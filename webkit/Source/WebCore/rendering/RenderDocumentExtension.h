@@ -18,6 +18,7 @@ class RenderDocumentExtension final : public DocumentExtension {
 public:
     explicit RenderDocumentExtension(Document&);
     ~RenderDocumentExtension() override;
+    bool hasRenderView() const final { return !!renderView; }
     static RenderDocumentExtension& ensure(Document&);
     std::unique_ptr<ContentVisibilityDocumentState> contentVisibilityDocumentState;
     RefPtr<ViewTransition> activeViewTransition;

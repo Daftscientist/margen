@@ -563,7 +563,7 @@ Document::~Document()
     // We need to remove from the contexts map very early in the destructor so that calling postTask() on this Document from another thread is safe.
     removeFromContextsMap();
 
-    ASSERT(!renderView());
+    ASSERT(!hasRenderView());
     ASSERT(m_backForwardCacheState != InBackForwardCache);
     ASSERT(!m_parentTreeScope);
     ASSERT(!m_disabledFieldsetElementsCount);
@@ -2396,11 +2396,17 @@ void Document::fontsNeedUpdate(FontSelector&)
     invalidateMatchedPropertiesCacheAndForceStyleRecalc();
 }
 
+bool Document::hasRenderView() const
+{
+    auto* state = extension(DocumentExtensionSlot::Render);
+    return state && state->hasRenderView();
+}
+
 void Document::invalidateMatchedPropertiesCacheAndForceStyleRecalc()
 {
     DOMLayerRegistry::style().documentStyleSheets(*this).invalidateMatchedDeclarationsCache();
 
-    if (backForwardCacheState() != NotInBackForwardCache || !renderView())
+    if (backForwardCacheState() != NotInBackForwardCache || !hasRenderView())
         return;
     scheduleFullStyleRebuild();
 }

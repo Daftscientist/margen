@@ -42,6 +42,7 @@
 #include "RenderElement.h"
 #include "SplitElementCommand.h"
 #include "Text.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 
 namespace WebCore {
@@ -136,7 +137,7 @@ void IndentOutdentCommand::indentIntoBlockquote(const Position& start, const Pos
 
 void IndentOutdentCommand::outdentParagraph()
 {
-    VisiblePosition visibleStartOfParagraph = startOfParagraph(endingSelection().visibleStart());
+    VisiblePosition visibleStartOfParagraph = startOfParagraph(visibleStartOf(endingSelection()));
     VisiblePosition visibleEndOfParagraph = endOfParagraph(visibleStartOfParagraph);
 
     RefPtr enclosingNode = downcast<HTMLElement>(enclosingNodeOfType(visibleStartOfParagraph.deepEquivalent(), &isListOrIndentBlockquote));

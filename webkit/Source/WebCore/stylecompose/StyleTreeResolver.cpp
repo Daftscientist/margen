@@ -104,11 +104,11 @@ TreeResolver::TreeResolver(Document& document, std::unique_ptr<Update> update)
 
 TreeResolver::~TreeResolver()
 {
-    m_document->styleScope().updateAnchorPositioningStateAfterStyleResolution();
+    Style::documentScope(m_document.get()).updateAnchorPositioningStateAfterStyleResolution();
 }
 
 TreeResolver::Scope::Scope(Document& document, Update& update)
-    : resolver(document.styleScope().resolver())
+    : resolver(Style::documentScope(document).resolver())
 {
     document.setIsResolvingTreeStyle(true);
 
@@ -198,7 +198,7 @@ ResolvedStyle TreeResolver::styleForStyleable(const Styleable& styleable, Resolu
         // If the only reason we are computing the style is that some parent inherited properties changed, we can just copy them.
         auto style = Style::ComputedStyle::clonePtr(*existingStyle);
         style->fastPathInheritFrom(parent().style);
-        m_document->styleScope().matchResultCache().updateForFastPathInherit(element, parent().style);
+        Style::documentScope(m_document.get()).matchResultCache().updateForFastPathInherit(element, parent().style);
         return { WTF::move(style) };
     }
 
@@ -210,14 +210,14 @@ ResolvedStyle TreeResolver::styleForStyleable(const Styleable& styleable, Resolu
         }
 
         if (resolutionType == ResolutionType::FullWithMatchResultCache) {
-            if (auto cachedResult = m_document->styleScope().matchResultCache().resultWithCurrentInlineStyle(element.get())) {
+            if (auto cachedResult = Style::documentScope(m_document.get()).matchResultCache().resultWithCurrentInlineStyle(element.get())) {
                 auto result = scope().resolver->unadjustedStyleForCachedMatchResult(element.get(), resolutionContext, WTF::move(*cachedResult));
                 MatchResultCache::update(*cachedResult, *result.style);
                 return result;
             }
         }
         auto result = scope().resolver->unadjustedStyleForElement(element.get(), resolutionContext);
-        m_document->styleScope().matchResultCache().set(element.get(), result);
+        Style::documentScope(m_document.get()).matchResultCache().set(element.get(), result);
         return result;
     }();
 
@@ -242,7 +242,7 @@ ResolvedStyle TreeResolver::styleForStyleable(const Styleable& styleable, Resolu
     // we have access to the old and new style, and hence we could determine whether the
     // style changes enough to invalidate.
     if (shouldInvalidateLastSuccessfulPositionOptionIndex(existingStyle, resolvedStyle.style.get()))
-        m_document->styleScope().forgetLastSuccessfulPositionOptionIndex(styleable);
+        Style::documentScope(m_document.get()).forgetLastSuccessfulPositionOptionIndex(styleable);
 
     generatePositionOptionsIfNeeded(resolvedStyle, styleable, resolutionContext);
 
@@ -554,7 +554,7 @@ std::optional<ElementUpdate> TreeResolver::resolvePseudoElement(Element& element
 
             if (resolvedStyle && pseudoSupportsPositionTry) {
                 if (shouldInvalidateLastSuccessfulPositionOptionIndex(existingStyle, resolvedStyle->style.get()))
-                    m_document->styleScope().forgetLastSuccessfulPositionOptionIndex(styleable);
+                    Style::documentScope(m_document.get()).forgetLastSuccessfulPositionOptionIndex(styleable);
 
                 generatePositionOptionsIfNeeded(*resolvedStyle, styleable, resolutionContext);
             }
@@ -1416,7 +1416,7 @@ void TreeResolver::resolveComposedTree()
         }();
 
         if (!m_didSeePendingStylesheet)
-            m_didSeePendingStylesheet = hasLoadingStylesheet(m_document->styleScope(), element.get(), !shouldIterateChildren);
+            m_didSeePendingStylesheet = hasLoadingStylesheet(Style::documentScope(m_document.get()), element.get(), !shouldIterateChildren);
 
         if (!parent.resolvedFirstLineAndLetterChild && style && style->display().doesGenerateBox() && supportsFirstLineAndLetterPseudoElement(*style))
             parent.resolvedFirstLineAndLetterChild = true;
@@ -1507,7 +1507,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
 
     RefPtr documentElement = m_document->documentElement();
     if (!documentElement) {
-        m_document->styleScope().resolver();
+        Style::documentScope(m_document.get()).resolver();
         return nullptr;
     }
 
@@ -1517,7 +1517,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
     if (!documentElement->childNeedsStyleRecalc() && !documentElement->needsStyleRecalc())
         return WTF::move(m_update);
 
-    m_didSeePendingStylesheet = m_document->styleScope().hasPendingSheetsBeforeBody();
+    m_didSeePendingStylesheet = Style::documentScope(m_document.get()).hasPendingSheetsBeforeBody();
 
     if (!m_update)
         m_update = makeUnique<Update>(m_document);
@@ -1566,7 +1566,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
 
     if (!m_changedAnchorNames.isEmpty() || m_allAnchorNamesInvalid) {
         // If there are changes to the anchor names then loop through the existing anchors and see if any of them references those names.
-        for (auto [weakAnchorPositioned, anchors] : m_document->styleScope().anchorPositionedToAnchorMap()) {
+        for (auto [weakAnchorPositioned, anchors] : Style::documentScope(m_document.get()).anchorPositionedToAnchorMap()) {
             auto anchorPositioned = weakAnchorPositioned.styleable();
             if (!anchorPositioned)
                 continue;
@@ -1606,7 +1606,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
         return { };
 
     // Ensure we do at least one interleaved layout as any style change may affect existing anchor positions.
-    if (!m_didFirstInterleavedLayout && !m_document->styleScope().anchorPositionedToAnchorMap().isEmptyIgnoringNullReferences())
+    if (!m_didFirstInterleavedLayout && !Style::documentScope(m_document.get()).anchorPositionedToAnchorMap().isEmptyIgnoringNullReferences())
         m_needsInterleavedLayout = true;
 
     StyleCompose::StylePipeline::propagateRootToUpdate(*m_update, m_document);
@@ -1783,7 +1783,7 @@ void TreeResolver::sortPositionOptionsIfNeeded(PositionOptions& options, const S
     }
 
     // If the styleable has a last successful position option...
-    if (auto lastSuccessfulIndex = m_document->styleScope().lastSuccessfulPositionOptionIndexFor(styleable)) {
+    if (auto lastSuccessfulIndex = Style::documentScope(m_document.get()).lastSuccessfulPositionOptionIndexFor(styleable)) {
         // ... find which style in options.optionStyles has that index
         auto lastSuccessfulIndexInOptionStyles = options.optionStyles.findIf([lastSuccessfulIndex] (const auto& option) {
             ASSERT(option.style);

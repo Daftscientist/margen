@@ -22,7 +22,7 @@ Style::Resolver& Element::styleResolver()
     if (RefPtr shadowRoot = containingShadowRoot())
         return shadowRoot->styleScope().resolver();
 
-    return document().styleScope().resolver();
+    return Style::documentScope(document()).resolver();
 }
 
 Style::UnadjustedStyle Element::resolveStyle(const Style::ResolutionContext& resolutionContext)

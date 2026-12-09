@@ -627,7 +627,7 @@ ScrollBehaviorForFixedElements LocalFrameViewBase::scrollBehaviorForFixedElement
 
 RenderView* LocalFrameViewBase::renderView() const
 {
-    return document() ? document()->renderView() : nullptr;
+    return document() ? renderViewOf(*(document())) : nullptr;
 }
 
 int LocalFrameViewBase::mapFromLayoutToCSSUnits(LayoutUnit value) const
@@ -686,7 +686,7 @@ void LocalFrameViewBase::setPagination(const Pagination& pagination)
 
     m_pagination = pagination;
 
-    this->document()->styleScope().didChangeStyleSheetEnvironment();
+    Style::documentScope(*(this->document())).didChangeStyleSheetEnvironment();
 }
 
 void LocalFrameViewBase::clearSizeOverrideForCSSDefaultViewportUnits()
@@ -696,7 +696,7 @@ void LocalFrameViewBase::clearSizeOverrideForCSSDefaultViewportUnits()
 
     m_defaultViewportSizeOverride = std::nullopt;
     if (RefPtr document = this->document())
-        document->styleScope().didChangeStyleSheetEnvironment();
+        Style::documentScope(*document).didChangeStyleSheetEnvironment();
 }
 
 void LocalFrameViewBase::setSizeForCSSDefaultViewportUnits(FloatSize size)
@@ -722,7 +722,7 @@ void LocalFrameViewBase::setOverrideSizeForCSSDefaultViewportUnits(OverrideViewp
     m_defaultViewportSizeOverride = size;
 
     if (RefPtr document = this->document())
-        document->styleScope().didChangeStyleSheetEnvironment();
+        Style::documentScope(*document).didChangeStyleSheetEnvironment();
 }
 
 FloatSize LocalFrameViewBase::sizeForCSSDefaultViewportUnits() const

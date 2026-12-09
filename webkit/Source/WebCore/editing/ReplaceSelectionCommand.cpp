@@ -69,6 +69,7 @@
 #include "NodeRenderStyle.h"
 #include "Page.h"
 #include "Position.h"
+#include "PositionLayout.h"
 #include "RenderInline.h"
 #include "RenderObjectStyle.h"
 #include "RenderText.h"
@@ -87,6 +88,7 @@
 #include "TextIterator.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UnicodeHelpers.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include "markup.h"
 #include "MarkupVisualAppearance.h"
@@ -1096,8 +1098,8 @@ void ReplaceSelectionCommand::mergeEndIfNeeded()
     // Merging forward will remove m_endOfInsertedContent from the document.
     if (mergeForward) {
         if (m_startOfInsertedContent.isOrphan())
-            m_startOfInsertedContent = endingSelection().visibleStart().deepEquivalent();
-         m_endOfInsertedContent = endingSelection().visibleEnd().deepEquivalent();
+            m_startOfInsertedContent = visibleStartOf(endingSelection()).deepEquivalent();
+         m_endOfInsertedContent = visibleEndOf(endingSelection()).deepEquivalent();
         // If we merged text nodes, m_endOfInsertedContent could be null. If this is the case, we use m_startOfInsertedContent.
         if (m_endOfInsertedContent.isNull())
             m_endOfInsertedContent = m_startOfInsertedContent;
@@ -1195,8 +1197,8 @@ void ReplaceSelectionCommand::doApply()
         protect(m_insertionStyle)->mergeTypingStyle(document());
     }
 
-    VisiblePosition visibleStart = selection.visibleStart();
-    VisiblePosition visibleEnd = selection.visibleEnd();
+    VisiblePosition visibleStart = visibleStartOf(selection);
+    VisiblePosition visibleEnd = visibleEndOf(selection);
     
     bool selectionEndWasEndOfParagraph = isEndOfParagraph(visibleEnd);
     bool selectionStartWasStartOfParagraph = isStartOfParagraph(visibleStart);
@@ -1224,7 +1226,7 @@ void ReplaceSelectionCommand::doApply()
         // selection and pasting it on top of itself.
         // FIXME: capturing the content of this delete would allow a replace accessibility notification instead of a simple insert
         deleteSelection(false, mergeBlocksAfterDelete, true, false, true);
-        visibleStart = endingSelection().visibleStart();
+        visibleStart = visibleStartOf(endingSelection());
         if (fragment.hasInterchangeNewlineAtStart()) {
             if (isEndOfParagraph(visibleStart) && !isStartOfParagraph(visibleStart)) {
                 if (!isEndOfEditableOrNonEditableContent(visibleStart))
@@ -1241,7 +1243,7 @@ void ReplaceSelectionCommand::doApply()
                 setEndingSelection(next);
             else  {
                 insertParagraphSeparator();
-                visibleStart = endingSelection().visibleStart();
+                visibleStart = visibleStartOf(endingSelection());
             }
         }
         // We split the current paragraph in two to avoid nesting the blocks from the fragment inside the current block.
@@ -1251,7 +1253,7 @@ void ReplaceSelectionCommand::doApply()
         // Don't do this if the selection started in a Mail blockquote.
         if (m_preventNesting && !shouldHandleMailBlockquote && !isEndOfParagraph(visibleStart) && !isStartOfParagraph(visibleStart)) {
             insertParagraphSeparator();
-            setEndingSelection(endingSelection().visibleStart().previous());
+            setEndingSelection(visibleStartOf(endingSelection()).previous());
         }
         insertionPos = endingSelection().start();
     }
@@ -1273,13 +1275,13 @@ void ReplaceSelectionCommand::doApply()
     prepareWhitespaceAtPositionForSplit(insertionPos);
 
     // If the downstream node has been removed there's no point in continuing.
-    if (!insertionPos.downstream().deprecatedNode())
+    if (!downstream(insertionPos).deprecatedNode())
       return;
     
     // NOTE: This would be an incorrect usage of downstream() if downstream() were changed to mean the last position after 
     // p that maps to the same visible position as p (since in the case where a br is at the end of a block and collapsed 
     // away, there are positions after the br which map to the same visible position as [br, 0]).  
-    RefPtr endBR = insertionPos.downstream().deprecatedNode()->hasTagName(brTag) ? insertionPos.downstream().deprecatedNode() : nullptr;
+    RefPtr endBR = downstream(insertionPos).deprecatedNode()->hasTagName(brTag) ? downstream(insertionPos).deprecatedNode() : nullptr;
     VisiblePosition originalVisPosBeforeEndBR;
     if (endBR)
         originalVisPosBeforeEndBR = VisiblePosition(positionBeforeNode(*endBR)).previous();
@@ -1519,9 +1521,9 @@ void ReplaceSelectionCommand::doApply()
         // FIXME: Maintain positions for the start and end of inserted content instead of keeping nodes.  The nodes are
         // only ever used to create positions where inserted content starts/ends.
         moveParagraph(startOfParagraphToMove, endOfParagraph(startOfParagraphToMove), destination);
-        m_startOfInsertedContent = endingSelection().visibleStart().deepEquivalent().downstream();
+        m_startOfInsertedContent = downstream(visibleStartOf(endingSelection()).deepEquivalent());
         if (m_endOfInsertedContent.isOrphan())
-            m_endOfInsertedContent = endingSelection().visibleEnd().deepEquivalent().upstream();
+            m_endOfInsertedContent = upstream(visibleEndOf(endingSelection()).deepEquivalent());
     }
 
     Position lastPositionToSelect;
@@ -1545,12 +1547,12 @@ void ReplaceSelectionCommand::doApply()
                 }
 
                 // Select up to the paragraph separator that was added.
-                lastPositionToSelect = endingSelection().visibleStart().deepEquivalent();
+                lastPositionToSelect = visibleStartOf(endingSelection()).deepEquivalent();
                 updateNodesInserted(protect(lastPositionToSelect.deprecatedNode()).get());
             }
         } else {
             // Select up to the beginning of the next paragraph.
-            lastPositionToSelect = next.deepEquivalent().downstream();
+            lastPositionToSelect = downstream(next.deepEquivalent());
         }
         
     } else
@@ -1660,7 +1662,7 @@ void ReplaceSelectionCommand::addNewLinesForSmartReplace()
         if (!isBlankParagraph(positionBeforeStart) && !isBlankParagraph(startOfInsertedContent) && isEndOfLine(positionBeforeStart) && !isEndOfEditableOrNonEditableContent(positionAfterEnd) && !isEndOfEditableOrNonEditableContent(endOfInsertedContent)) {
             setEndingSelection(startOfInsertedContent);
             insertParagraphSeparator();
-            auto newStart = endingSelection().visibleStart().previous(CannotCrossEditingBoundary, &reachedBoundaryStart);
+            auto newStart = visibleStartOf(endingSelection()).previous(CannotCrossEditingBoundary, &reachedBoundaryStart);
             if (!reachedBoundaryStart)
                 m_startOfInsertedContent = newStart.deepEquivalent();
         }
@@ -1685,7 +1687,7 @@ void ReplaceSelectionCommand::addSpacesForSmartReplace()
     VisiblePosition startOfInsertedContent = positionAtStartOfInsertedContent();
     VisiblePosition endOfInsertedContent = positionAtEndOfInsertedContent();
 
-    Position endUpstream = endOfInsertedContent.deepEquivalent().upstream();
+    Position endUpstream = upstream(endOfInsertedContent.deepEquivalent());
     RefPtr endNode { endUpstream.computeNodeBeforePosition() };
     RefPtr endTextNode = dynamicDowncast<Text>(endNode);
     int endOffset = endTextNode ? endTextNode->length() : 0;
@@ -1710,7 +1712,7 @@ void ReplaceSelectionCommand::addSpacesForSmartReplace()
 
     document().updateLayout();
 
-    Position startDownstream = startOfInsertedContent.deepEquivalent().downstream();
+    Position startDownstream = downstream(startOfInsertedContent.deepEquivalent());
     RefPtr startNode { startDownstream.computeNodeAfterPosition() };
     unsigned startOffset = 0;
     if (startDownstream.anchorType() == Position::PositionIsOffsetInAnchor) {
@@ -1911,8 +1913,8 @@ static bool fullySelectsEnclosingLink(const VisibleSelection& selection)
     if (!link)
         return false;
 
-    return positionBeforeNode(*link).downstream().equals(start)
-        && positionAfterNode(*link).upstream().equals(end);
+    return downstream(positionBeforeNode(*link)).equals(start)
+        && upstream(positionAfterNode(*link)).equals(end);
 }
 
 // During simple pastes, where we're just pasting a text node into a run of text, we insert the text node
@@ -1936,7 +1938,7 @@ bool ReplaceSelectionCommand::performTrivialReplace(const ReplacementFragment& f
     if (fullySelectsEnclosingLink(endingSelection()))
         return false;
 
-    RefPtr<Node> nodeAfterInsertionPos = endingSelection().end().downstream().anchorNode();
+    RefPtr<Node> nodeAfterInsertionPos = downstream(endingSelection().end()).anchorNode();
     // Our fragment creation code handles tabs, spaces, and newlines, so we don't have to worry about those here.
 
     Position start = endingSelection().start();

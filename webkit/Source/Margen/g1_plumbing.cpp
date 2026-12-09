@@ -6,6 +6,7 @@
 #include "config.h"
 #include "Comment.h"
 #include "NodeRendererInlines.h"
+#include "PositionLayout.h"
 #include "TextControlEditing.h"
 #include "ResizeObservation.h"
 #include "ResizeObserverBoxOptions.h"
@@ -460,8 +461,8 @@ static void checkStyleLayer(Margen::Engine& engine)
 
     auto& styleLayer = WebCore::DOMLayerRegistry::style();
     CHECK(&styleLayer == static_cast<WebCore::DOMStyleLayer*>(&WebCore::StyleDOMServices::singleton()));
-    CHECK(&styleLayer.documentStyleSheets(*document) == static_cast<WebCore::TreeScopeStyleSheets*>(&document->styleScope()));
-    CHECK(&styleLayer.documentStyleSheetSet(*document) == static_cast<WebCore::DocumentStyleSheets*>(&document->styleScope()));
+    CHECK(&styleLayer.documentStyleSheets(*document) == static_cast<WebCore::TreeScopeStyleSheets*>(&WebCore::Style::documentScope(*document)));
+    CHECK(&styleLayer.documentStyleSheetSet(*document) == static_cast<WebCore::DocumentStyleSheets*>(&WebCore::Style::documentScope(*document)));
     CHECK(styleLayer.createDocumentExtension(*document));
 
     RefPtr a = document->getElementById(AtomString("a"_s));
@@ -1161,7 +1162,7 @@ static void checkNodeLayer(Margen::Engine& engine)
     auto& box = element("box");
     auto& inner = element("inner");
     RefPtr boxText = box.firstChild();
-    CHECK(box.renderer() && inner.renderer() && boxText && boxText->renderer() && document->renderView());
+    CHECK(box.renderer() && inner.renderer() && boxText && boxText->renderer() && renderViewOf(*document));
     for (Node* node : { static_cast<Node*>(&box), static_cast<Node*>(&inner), boxText.get(), static_cast<Node*>(document.get()) }) {
         CHECK(node->rendererHandle() == static_cast<RendererHandle*>(node->renderer()));
         CHECK(static_cast<void*>(node->rendererHandle()) == static_cast<void*>(node->renderer()));
@@ -1214,9 +1215,9 @@ static void checkNodeLayer(Margen::Engine& engine)
     }
 
     // Style scopes: Style::Scope::forNode(node) is node.treeScope().styleSheets().
-    CHECK(&document->treeScope().styleSheets() == static_cast<TreeScopeStyleSheets*>(&document->styleScope()));
+    CHECK(&document->treeScope().styleSheets() == static_cast<TreeScopeStyleSheets*>(&WebCore::Style::documentScope(*document)));
     CHECK(&box.treeScope().styleSheets() == &document->treeScope().styleSheets());
-    CHECK(&Style::Scope::forNode(box) == &document->styleScope());
+    CHECK(&Style::Scope::forNode(box) == &WebCore::Style::documentScope(*document));
 
     // The SVG resources of a tree scope are its SVG extension, created by the SVG namespace provider on first use.
     {
@@ -1411,7 +1412,7 @@ static void checkD3Layers(Margen::Engine& engine)
                 return false;
             auto& probe = *static_cast<SheetsProbe*>(data);
             if (probe.instruction) {
-                CHECK(probe.document->styleScope().hasPendingSheet(*probe.instruction));
+                CHECK(Style::documentScope(*probe.document).hasPendingSheet(*probe.instruction));
                 ++probe.pendingLoads;
             }
             static constexpr char css[] = "span { opacity: .25 }";
@@ -1467,7 +1468,7 @@ static void checkD3Layers(Margen::Engine& engine)
         CHECK(probe.pendingLoads == 1);
         CHECK(instruction->sheet());
         CHECK(xml->styleSheets().length() == 1);
-        CHECK(!xml->styleScope().hasPendingSheets());
+        CHECK(!Style::documentScope(*xml).hasPendingSheets());
         RefPtr target = xml->getElementById(AtomString("pi-target"_s));
         CHECK(target && target->renderStyle()->opacity() == 1);
         Margen::MediaFeatures media;
@@ -1480,7 +1481,7 @@ static void checkD3Layers(Margen::Engine& engine)
         CHECK(target->renderStyle()->opacity() == 1);
         CHECK(!xml->removeChild(instruction).hasException());
         CHECK(!xml->styleSheets().length());
-        CHECK(!xml->styleScope().hasPendingSheets());
+        CHECK(!Style::documentScope(*xml).hasPendingSheets());
         engine.setResourceProvider({ });
     }
 
@@ -1512,11 +1513,11 @@ static void checkD3Layers(Margen::Engine& engine)
     {
         auto [page, document] = openDoc("<!doctype html><p>p</p>", "extension");
         document->updateStyleIfNeeded();
-        CHECK(!document->styleScope().hasPendingUpdate());
+        CHECK(!Style::documentScope(*document).hasPendingUpdate());
         auto contents = StyleSheetContents::create(String(), makeCSSParserContext(*document, URL()));
         contents->parseString("p { color: blue }"_s);
         document->extensionStyleSheets().addAuthorStyleSheetForTesting(WTF::move(contents));
-        CHECK(document->styleScope().hasPendingUpdate());
+        CHECK(Style::documentScope(*document).hasPendingUpdate());
     }
 
     // 4. The markup layer: the pseudo-attributes of an xml-stylesheet instruction, and the parser's stack of open elements.
@@ -1850,8 +1851,8 @@ static void checkDocumentLayer(Margen::Engine& engine)
     CHECK(&driver == &DOMLayerRegistry::style().updateDriver(*document));
     CHECK(!driver.needsLayout());
     CHECK(!driver.hasPendingRenderTreeUpdate());
-    CHECK(static_cast<RenderDocumentExtension*>(render)->renderView.get() == document->renderView());
-    CHECK(&static_cast<StyleDocumentExtension*>(style)->scope.get() == &document->styleScope());
+    CHECK(static_cast<RenderDocumentExtension*>(render)->renderView.get() == renderViewOf(*document));
+    CHECK(&static_cast<StyleDocumentExtension*>(style)->scope.get() == &WebCore::Style::documentScope(*document));
     CHECK(static_cast<StyleDocumentExtension*>(style)->fontSelector.get() == document->fontSelector());
     document->scheduleFullStyleRebuild();
     CHECK(document->updateStyleIfNeeded());
@@ -1880,7 +1881,7 @@ static void checkDocumentLayer(Margen::Engine& engine)
         CHECK(isolated->extension(DocumentExtensionSlot::Animation) == animation);
         weakFontSelector = isolated->fontSelector();
         CHECK(weakFontSelector);
-        weakScope = isolated->styleScope();
+        weakScope = Style::documentScope(isolated.get());
         CHECK(weakScope);
         isolated->stopActiveDOMObjects();
     }
@@ -1888,11 +1889,11 @@ static void checkDocumentLayer(Margen::Engine& engine)
     CHECK(!weakFontSelector);
     // Detaching the page destroys the view at destroyRenderTree, while the retained
     // Document keeps its extension slots and driver until Document destruction.
-    SingleThreadWeakPtr<RenderObject> weakView { document->renderView() };
+    SingleThreadWeakPtr<RenderObject> weakView { renderViewOf(*document) };
     CHECK(weakView);
     page = nullptr;
     CHECK(!weakView);
-    CHECK(!document->renderView());
+    CHECK(!renderViewOf(*document));
     CHECK(document->extension(DocumentExtensionSlot::Render) == render);
     CHECK(document->extension(DocumentExtensionSlot::Style) == style);
     CHECK(&DOMLayerRegistry::style().updateDriver(*document) == &driver);
@@ -3075,20 +3076,20 @@ static void checkEditingLayer(Margen::Engine& engine)
     auto& p1Text = firstText(p1);
     Position beforeText(&p1, 0, Position::PositionIsOffsetInAnchor);
     Position inText(&p1Text, 0);
-    CHECK(layout.downstream(beforeText, CannotCrossEditingBoundary) == beforeText.downstream(CannotCrossEditingBoundary));
+    CHECK(layout.downstream(beforeText, CannotCrossEditingBoundary) == downstream(beforeText, CannotCrossEditingBoundary));
     CHECK(layout.downstream(beforeText, CannotCrossEditingBoundary) == inText);
-    CHECK(layout.upstream(inText, CannotCrossEditingBoundary) == inText.upstream(CannotCrossEditingBoundary));
-    CHECK(layout.isCandidate(inText, AllowUserSelectNone::No) && inText.isCandidate());
-    CHECK(layout.isCandidate(beforeText, AllowUserSelectNone::No) == beforeText.isCandidate());
+    CHECK(layout.upstream(inText, CannotCrossEditingBoundary) == upstream(inText, CannotCrossEditingBoundary));
+    CHECK(layout.isCandidate(inText, AllowUserSelectNone::No) && isCandidate(inText));
+    CHECK(layout.isCandidate(beforeText, AllowUserSelectNone::No) == isCandidate(beforeText));
     for (const char* id : { "p1", "p2", "d1", "bold", "emoji", "li", "cell", "hr", "img", "ib" }) {
         auto& node = element(id);
         for (unsigned offset = 0; offset <= static_cast<unsigned>(lastOffsetForEditing(node)); ++offset) {
             Position position(&node, offset, Position::PositionIsOffsetInAnchor);
             for (auto rule : { CanCrossEditingBoundary, CannotCrossEditingBoundary }) {
-                CHECK(layout.upstream(position, rule) == position.upstream(rule));
-                CHECK(layout.downstream(position, rule) == position.downstream(rule));
+                CHECK(layout.upstream(position, rule) == upstream(position, rule));
+                CHECK(layout.downstream(position, rule) == downstream(position, rule));
             }
-            CHECK(layout.isCandidate(position, AllowUserSelectNone::No) == position.isCandidate(AllowUserSelectNone::No));
+            CHECK(layout.isCandidate(position, AllowUserSelectNone::No) == isCandidate(position, AllowUserSelectNone::No));
             CHECK(layout.canonicalPosition(position, AllowUserSelectNone::No) == VisiblePosition(position).deepEquivalent());
         }
     }
@@ -3099,8 +3100,8 @@ static void checkEditingLayer(Margen::Engine& engine)
         auto& node = element(id);
         for (unsigned offset = 0; offset <= static_cast<unsigned>(lastOffsetForEditing(node)); ++offset) {
             Position position(&node, offset, Position::PositionIsOffsetInAnchor);
-            Position nextPosition = position.downstream(CanCrossEditingBoundary);
-            Position prevPosition = position.upstream(CanCrossEditingBoundary);
+            Position nextPosition = downstream(position, CanCrossEditingBoundary);
+            Position prevPosition = upstream(position, CanCrossEditingBoundary);
             bool expected = (position.atFirstEditingPositionForNode() && nextPosition.isNotNull() && !nextPosition.deprecatedNode()->hasEditableStyle())
                 || (position.atLastEditingPositionForNode() && prevPosition.isNotNull() && !prevPosition.deprecatedNode()->hasEditableStyle())
                 || (nextPosition.isNotNull() && !nextPosition.deprecatedNode()->hasEditableStyle() && prevPosition.isNotNull() && !prevPosition.deprecatedNode()->hasEditableStyle());
@@ -3115,8 +3116,8 @@ static void checkEditingLayer(Margen::Engine& engine)
     CHECK(caret.start() == VisiblePosition(beforeText).deepEquivalent());
     VisibleSelection range(Position(&p1Text, 1), Position(&firstText(element("p2")), 3));
     CHECK(range.isRange());
-    CHECK(range.start() == VisiblePosition(Position(&p1Text, 1)).deepEquivalent().downstream());
-    CHECK(range.end() == VisiblePosition(Position(&firstText(element("p2")), 3)).deepEquivalent().upstream());
+    CHECK(range.start() == downstream(VisiblePosition(Position(&p1Text, 1)).deepEquivalent()));
+    CHECK(range.end() == upstream(VisiblePosition(Position(&firstText(element("p2")), 3)).deepEquivalent()));
     auto contents = VisibleSelection::selectionFromContentsOfNode(&element("p1"));
     CHECK(contents.isRange() && contents.start() == inText);
     CHECK(contents.toNormalizedRange() && contents.toNormalizedRange()->start.container.ptr() == &p1Text);

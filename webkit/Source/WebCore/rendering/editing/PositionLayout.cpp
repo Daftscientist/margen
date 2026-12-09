@@ -46,6 +46,7 @@
 #include "Logging.h"
 #include "NodeTraversal.h"
 #include "PositionIterator.h"
+#include "PositionLayout.h"
 #include "RenderBlock.h"
 #include "RenderBlockFlow.h"
 #include "RenderBoxInlines.h"
@@ -114,31 +115,31 @@ static Node* previousRenderedEditable(SUPPRESS_UNCHECKED_LOCAL Node* node)
 }
 
 // return first preceding DOM position rendered at a different location, or "this"
-Position Position::previousCharacterPosition(Affinity affinity) const
+Position previousCharacterPosition(const Position& self, Affinity affinity)
 {
-    if (isNull())
+    if (self.isNull())
         return { };
 
-    RefPtr fromRootEditableElement = protect(deprecatedNode())->rootEditableElement();
+    RefPtr fromRootEditableElement = protect(self.deprecatedNode())->rootEditableElement();
 
-    bool atStartOfLine = isStartOfLine(VisiblePosition(*this, affinity));
-    bool rendered = isCandidate();
+    bool atStartOfLine = isStartOfLine(VisiblePosition(self, affinity));
+    bool rendered = isCandidate(self);
     
-    Position currentPosition = *this;
+    Position currentPosition = self;
     while (!currentPosition.atStartOfTree()) {
         currentPosition = currentPosition.previous();
 
         if (protect(currentPosition.deprecatedNode())->rootEditableElement() != fromRootEditableElement)
-            return *this;
+            return self;
 
         if (atStartOfLine || !rendered) {
-            if (currentPosition.isCandidate())
+            if (isCandidate(currentPosition))
                 return currentPosition;
-        } else if (rendersInDifferentPosition(currentPosition))
+        } else if (rendersInDifferentPosition(self, currentPosition))
             return currentPosition;
     }
     
-    return *this;
+    return self;
 }
 
 // Whether or not [node, 0] and [node, lastOffsetForEditing(node)] are their own VisiblePositions.
@@ -164,7 +165,7 @@ static bool endsOfNodeAreVisuallyDistinctPositions(Node* node)
     if (!node->hasChildNodes())
         return true;
 
-    return !Position::hasRenderedNonAnonymousDescendantsWithHeight(downcast<RenderElement>(*node->renderer()));
+    return !hasRenderedNonAnonymousDescendantsWithHeight(downcast<RenderElement>(*node->renderer()));
 }
 
 static Node* enclosingVisualBoundary(SUPPRESS_UNCHECKED_LOCAL Node* node)
@@ -214,17 +215,17 @@ static bool isStreamer(const PositionIterator& pos)
 // and downstream() will return the right one.
 // Also, upstream() will return [boundary, 0] for any of the positions from [boundary, 0] to the first candidate
 // in boundary, where endsOfNodeAreVisuallyDistinctPositions(boundary) is true.
-Position Position::upstream(EditingBoundaryCrossingRule rule) const
+Position upstream(const Position& self, EditingBoundaryCrossingRule rule)
 {
-    RefPtr startNode = deprecatedNode();
+    RefPtr startNode = self.deprecatedNode();
     if (!startNode)
         return { };
 
     // iterate backward from there, looking for a qualified position
     RefPtr boundary = enclosingVisualBoundary(startNode.get());
     // FIXME: PositionIterator should respect Before and After positions.
-    RefPtr anchorNode = m_anchorNode;
-    PositionIterator lastVisible = m_anchorType == PositionIsAfterAnchor ? makeDeprecatedLegacyPosition(anchorNode.get(), caretMaxOffset(*anchorNode)) : *this;
+    RefPtr anchorNode = self.anchorNode();
+    PositionIterator lastVisible = self.anchorType() == Position::PositionIsAfterAnchor ? makeDeprecatedLegacyPosition(anchorNode.get(), caretMaxOffset(*anchorNode)) : self;
     PositionIterator currentPosition = lastVisible;
     bool startEditable = startNode->hasEditableStyle();
     RefPtr lastNode = startNode;
@@ -322,17 +323,17 @@ Position Position::upstream(EditingBoundaryCrossingRule rule) const
 // Also, downstream() will return the last position in the last atomic node in boundary for all of the positions
 // in boundary after the last candidate, where endsOfNodeAreVisuallyDistinctPositions(boundary).
 // FIXME: This function should never be called when the line box tree is dirty. See https://bugs.webkit.org/show_bug.cgi?id=97264
-Position Position::downstream(EditingBoundaryCrossingRule rule) const
+Position downstream(const Position& self, EditingBoundaryCrossingRule rule)
 {
-    RefPtr startNode = deprecatedNode();
+    RefPtr startNode = self.deprecatedNode();
     if (!startNode)
         return { };
 
     // iterate forward from there, looking for a qualified position
     RefPtr boundary = enclosingVisualBoundary(startNode.get());
     // FIXME: PositionIterator should respect Before and After positions.
-    RefPtr anchorNode = m_anchorNode;
-    PositionIterator lastVisible = m_anchorType == PositionIsAfterAnchor ? makeDeprecatedLegacyPosition(anchorNode.get(), caretMaxOffset(*anchorNode)) : *this;
+    RefPtr anchorNode = self.anchorNode();
+    PositionIterator lastVisible = self.anchorType() == Position::PositionIsAfterAnchor ? makeDeprecatedLegacyPosition(anchorNode.get(), caretMaxOffset(*anchorNode)) : self;
     PositionIterator currentPosition = lastVisible;
     bool startEditable = startNode->hasEditableStyle();
     auto lastNode = startNode;
@@ -427,7 +428,7 @@ Position Position::downstream(EditingBoundaryCrossingRule rule) const
     return lastVisible;
 }
 
-bool Position::hasRenderedNonAnonymousDescendantsWithHeight(const RenderElement& renderer)
+bool hasRenderedNonAnonymousDescendantsWithHeight(const RenderElement& renderer)
 {
     auto isHorizontal = renderer.isHorizontalWritingMode();
     CheckedPtr stop = renderer.nextInPreOrderAfterChildren();
@@ -470,12 +471,12 @@ bool Position::hasRenderedNonAnonymousDescendantsWithHeight(const RenderElement&
 }
 
 // This function should be kept in sync with PositionIterator::isCandidate().
-bool Position::isCandidate(AllowUserSelectNone allowUserSelectNone) const
+bool isCandidate(const Position& self, AllowUserSelectNone allowUserSelectNone)
 {
-    if (isNull())
+    if (self.isNull())
         return false;
 
-    RefPtr node = deprecatedNode();
+    RefPtr node = self.deprecatedNode();
     CheckedPtr renderer = node->renderer();
     if (!renderer)
         return false;
@@ -484,43 +485,43 @@ bool Position::isCandidate(AllowUserSelectNone allowUserSelectNone) const
         return false;
 
     if (renderer->isBR()) {
-        // FIXME: The condition should be m_anchorType == PositionIsBeforeAnchor, but for now we still need to support legacy positions.
-        return !m_offset && m_anchorType != PositionIsAfterAnchor && !nodeIsUserSelectNone(node->parentNode());
+        // FIXME: The condition should be m_anchorType == Position::PositionIsBeforeAnchor, but for now we still need to support legacy positions.
+        return !self.rawOffset() && self.anchorType() != Position::PositionIsAfterAnchor && !Position::nodeIsUserSelectNone(node->parentNode());
     }
 
     if (is<RenderText>(*renderer)) {
-        auto [resolvedText, resolvedOffset] = resolvedTextRendererAndOffset();
-        return (allowUserSelectNone == AllowUserSelectNone::Yes || !nodeIsUserSelectNone(node.get())) && resolvedText && resolvedText->containsCaretOffset(resolvedOffset);
+        auto [resolvedText, resolvedOffset] = resolvedTextRendererAndOffset(self);
+        return (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(node.get())) && resolvedText && resolvedText->containsCaretOffset(resolvedOffset);
     }
 
     if (positionBeforeOrAfterNodeIsCandidate(*node)) {
-        return ((atFirstEditingPositionForNode() && m_anchorType == PositionIsBeforeAnchor)
-            || (atLastEditingPositionForNode() && m_anchorType == PositionIsAfterAnchor))
-            && (allowUserSelectNone == AllowUserSelectNone::Yes || !nodeIsUserSelectNone(node->parentNode()));
+        return ((self.atFirstEditingPositionForNode() && self.anchorType() == Position::PositionIsBeforeAnchor)
+            || (self.atLastEditingPositionForNode() && self.anchorType() == Position::PositionIsAfterAnchor))
+            && (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(node->parentNode()));
     }
 
-    if (is<HTMLHtmlElement>(*m_anchorNode))
+    if (is<HTMLHtmlElement>(*self.anchorNode()))
         return false;
 
     if (CheckedPtr block = dynamicDowncast<RenderBlock>(*renderer)) {
         if (isAnyOf<RenderBlockFlow, RenderGrid, RenderFlexibleBox>(*block)) {
-            if (block->logicalHeight() || is<HTMLBodyElement>(*m_anchorNode) || protect(m_anchorNode)->isRootEditableElement()) {
-                if (!Position::hasRenderedNonAnonymousDescendantsWithHeight(*block))
-                    return atFirstEditingPositionForNode() && (allowUserSelectNone == AllowUserSelectNone::Yes  || !Position::nodeIsUserSelectNone(node.get()));
-                return protect(m_anchorNode)->hasEditableStyle() && (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(node.get())) && atEditingBoundary();
+            if (block->logicalHeight() || is<HTMLBodyElement>(*self.anchorNode()) || protect(self.anchorNode())->isRootEditableElement()) {
+                if (!hasRenderedNonAnonymousDescendantsWithHeight(*block))
+                    return self.atFirstEditingPositionForNode() && (allowUserSelectNone == AllowUserSelectNone::Yes  || !Position::nodeIsUserSelectNone(node.get()));
+                return protect(self.anchorNode())->hasEditableStyle() && (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(node.get())) && self.atEditingBoundary();
             }
             return false;
         }
     }
 
-    return protect(m_anchorNode)->hasEditableStyle() && (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(node.get())) && atEditingBoundary();
+    return protect(self.anchorNode())->hasEditableStyle() && (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(node.get())) && self.atEditingBoundary();
 }
 
-bool Position::isRenderedCharacter() const
+bool isRenderedCharacter(const Position& self)
 {
-    if (!is<Text>(deprecatedNode()))
+    if (!is<Text>(self.deprecatedNode()))
         return false;
-    auto [renderText, offset] = resolvedTextRendererAndOffset();
+    auto [renderText, offset] = resolvedTextRendererAndOffset(self);
     return renderText && renderText->containsRenderedCharacterOffset(offset);
 }
 
@@ -529,12 +530,12 @@ static bool inSameEnclosingBlockFlowElement(Node* a, Node* b)
     return a && b && deprecatedEnclosingBlockFlowElement(a) == deprecatedEnclosingBlockFlowElement(b);
 }
 
-bool Position::rendersInDifferentPosition(const Position& position) const
+bool rendersInDifferentPosition(const Position& self, const Position& position)
 {
-    if (isNull() || position.isNull())
+    if (self.isNull() || position.isNull())
         return false;
 
-    RefPtr node = deprecatedNode();
+    RefPtr node = self.deprecatedNode();
     CheckedPtr renderer = node->renderer();
     if (!renderer)
         return false;
@@ -551,38 +552,38 @@ bool Position::rendersInDifferentPosition(const Position& position) const
         if (is<HTMLBRElement>(*node))
             return false;
 
-        if (m_offset == static_cast<unsigned>(position.deprecatedEditingOffset()))
+        if (self.rawOffset() == static_cast<unsigned>(position.deprecatedEditingOffset()))
             return false;
 
         if (!is<Text>(*node))
             return true;
     }
 
-    if (is<HTMLBRElement>(*node) && position.isCandidate())
+    if (is<HTMLBRElement>(*node) && isCandidate(position))
         return true;
 
-    if (is<HTMLBRElement>(*positionNode) && isCandidate())
+    if (is<HTMLBRElement>(*positionNode) && isCandidate(self))
         return true;
 
     if (!inSameEnclosingBlockFlowElement(node.get(), positionNode.get()))
         return true;
 
-    auto [textRenderer, thisOffset] = resolvedTextRendererAndOffset();
+    auto [textRenderer, thisOffset] = resolvedTextRendererAndOffset(self);
     if (textRenderer && !textRenderer->containsCaretOffset(thisOffset))
         return false;
 
-    auto [textPositionRenderer, positionOffset] = position.resolvedTextRendererAndOffset();
+    auto [textPositionRenderer, positionOffset] = resolvedTextRendererAndOffset(position);
     if (textPositionRenderer && !textPositionRenderer->containsCaretOffset(positionOffset))
         return false;
 
-    unsigned thisRenderedOffset = textRenderer ? textRenderer->countRenderedCharacterOffsetsUntil(thisOffset) : m_offset;
-    unsigned positionRenderedOffset = textPositionRenderer ? textPositionRenderer->countRenderedCharacterOffsetsUntil(positionOffset) : position.m_offset;
+    unsigned thisRenderedOffset = textRenderer ? textRenderer->countRenderedCharacterOffsetsUntil(thisOffset) : self.rawOffset();
+    unsigned positionRenderedOffset = textPositionRenderer ? textPositionRenderer->countRenderedCharacterOffsetsUntil(positionOffset) : position.rawOffset();
 
     if (renderer == positionRenderer && thisRenderedOffset == positionRenderedOffset)
         return false;
 
-    auto box1 = inlineBoxAndOffset(Affinity::Downstream).box;
-    auto box2 = position.inlineBoxAndOffset(Affinity::Downstream).box;
+    auto box1 = inlineBoxAndOffset(self, Affinity::Downstream).box;
+    auto box2 = inlineBoxAndOffset(position, Affinity::Downstream).box;
 
     LOG(Editing, "renderer:               %p\n", renderer.get());
     LOG(Editing, "thisRenderedOffset:         %d\n", thisRenderedOffset);
@@ -608,19 +609,19 @@ bool Position::rendersInDifferentPosition(const Position& position) const
 }
 
 // This assumes that it starts in editable content.
-Position Position::leadingWhitespacePosition(Affinity affinity, bool considerNonCollapsibleWhitespace) const
+Position leadingWhitespacePosition(const Position& self, Affinity affinity, bool considerNonCollapsibleWhitespace)
 {
-    ASSERT(isEditablePosition(*this));
-    if (isNull())
+    ASSERT(isEditablePosition(self));
+    if (self.isNull())
         return { };
     
-    if (is<HTMLBRElement>(*upstream().deprecatedNode()))
+    if (is<HTMLBRElement>(*upstream(self).deprecatedNode()))
         return { };
 
-    Position prev = previousCharacterPosition(affinity);
-    RefPtr node = deprecatedNode();
+    Position prev = previousCharacterPosition(self, affinity);
+    RefPtr node = self.deprecatedNode();
     RefPtr previousNode = prev.deprecatedNode();
-    if (prev != *this && inSameEnclosingBlockFlowElement(node.get(), previousNode.get())) {
+    if (prev != self && inSameEnclosingBlockFlowElement(node.get(), previousNode.get())) {
         if (auto* previousText = dynamicDowncast<Text>(*previousNode)) {
             char16_t c = previousText->data()[prev.deprecatedEditingOffset()];
             if (considerNonCollapsibleWhitespace ? (isASCIIWhitespace(c) || c == noBreakSpace) : deprecatedIsCollapsibleWhitespace(c)) {
@@ -634,25 +635,25 @@ Position Position::leadingWhitespacePosition(Affinity affinity, bool considerNon
 }
 
 // This assumes that it starts in editable content.
-Position Position::trailingWhitespacePosition(Affinity, bool considerNonCollapsibleWhitespace) const
+Position trailingWhitespacePosition(const Position& self, Affinity, bool considerNonCollapsibleWhitespace)
 {
-    ASSERT(isEditablePosition(*this));
-    if (isNull())
+    ASSERT(isEditablePosition(self));
+    if (self.isNull())
         return { };
     
-    VisiblePosition v(*this);
+    VisiblePosition v(self);
     char16_t c = v.characterAfter();
     // The space must not be in another paragraph and it must be editable.
     if (!isEndOfParagraph(v) && v.next(CannotCrossEditingBoundary).isNotNull())
         if (considerNonCollapsibleWhitespace ? (isASCIIWhitespace(c) || c == noBreakSpace) : deprecatedIsCollapsibleWhitespace(c))
-            return *this;
+            return self;
     
     return { };
 }
 
-InlineBoxAndOffset Position::inlineBoxAndOffset(Affinity affinity) const
+InlineBoxAndOffset inlineBoxAndOffset(const Position& self, Affinity affinity)
 {
-    return inlineBoxAndOffset(affinity, primaryDirection());
+    return inlineBoxAndOffset(self, affinity, primaryDirection(self));
 }
 
 static bool isNonTextLeafChild(RenderObject& object)
@@ -686,7 +687,7 @@ static Position downstreamIgnoringEditingBoundaries(Position position)
     Position lastPosition;
     while (position != lastPosition) {
         lastPosition = position;
-        position = position.downstream(CanCrossEditingBoundary);
+        position = downstream(position, CanCrossEditingBoundary);
     }
     return position;
 }
@@ -696,20 +697,20 @@ static Position upstreamIgnoringEditingBoundaries(Position position)
     Position lastPosition;
     while (position != lastPosition) {
         lastPosition = position;
-        position = position.upstream(CanCrossEditingBoundary);
+        position = upstream(position, CanCrossEditingBoundary);
     }
     return position;
 }
 
-std::pair<RenderObject*, unsigned> Position::rendererAndOffset() const
+std::pair<RenderObject*, unsigned> rendererAndOffset(const Position& self)
 {
-    RefPtr node = anchorNode();
+    RefPtr node = self.anchorNode();
     if (!node)
         return { nullptr, 0 };
     auto* renderer = node->renderer();
     if (!renderer)
         return { nullptr, 0 };
-    unsigned offset = deprecatedEditingOffset();
+    unsigned offset = self.deprecatedEditingOffset();
     CheckedPtr textFragment = dynamicDowncast<RenderTextFragment>(*renderer);
     if (!textFragment || !textFragment->firstLetter())
         return { renderer, offset };
@@ -731,19 +732,19 @@ std::pair<RenderObject*, unsigned> Position::rendererAndOffset() const
     return { firstLetterRenderer, offset - firstLetterStart };
 }
 
-std::pair<RenderText*, unsigned> Position::resolvedTextRendererAndOffset() const
+std::pair<RenderText*, unsigned> resolvedTextRendererAndOffset(const Position& self)
 {
-    auto [renderer, offset] = rendererAndOffset();
+    auto [renderer, offset] = rendererAndOffset(self);
     if (auto* renderText = dynamicDowncast<RenderText>(renderer))
         return { renderText, offset };
     return { nullptr, 0 };
 }
 
-InlineBoxAndOffset Position::inlineBoxAndOffset(Affinity affinity, TextDirection primaryDirection) const
+InlineBoxAndOffset inlineBoxAndOffset(const Position& self, Affinity affinity, TextDirection primaryDirection)
 {
-    auto caretOffset = static_cast<unsigned>(deprecatedEditingOffset());
+    auto caretOffset = static_cast<unsigned>(self.deprecatedEditingOffset());
 
-    auto [renderer, resolvedOffset] = rendererAndOffset();
+    auto [renderer, resolvedOffset] = rendererAndOffset(self);
     if (!renderer)
         return { { }, caretOffset };
     caretOffset = resolvedOffset;
@@ -790,22 +791,22 @@ InlineBoxAndOffset Position::inlineBoxAndOffset(Affinity affinity, TextDirection
 
         box = textBox ? textBox : candidate;
     } else {
-        RefPtr node = deprecatedNode();
+        RefPtr node = self.deprecatedNode();
         if (canHaveChildrenForEditing(*node)) {
             CheckedPtr renderBlockFlow = dynamicDowncast<RenderBlockFlow>(*renderer);
             if (renderBlockFlow && hasRenderedNonAnonymousDescendantsWithHeight(*renderBlockFlow)) {
                 // Try a visually equivalent position with possibly opposite editability. This helps in case |this| is in
                 // an editable block but surrounded by non-editable positions. It acts to negate the logic at the beginning
                 // of RenderObject::createPositionWithAffinity().
-                Position equivalent = downstreamIgnoringEditingBoundaries(*this);
-                if (equivalent == *this) {
-                    equivalent = upstreamIgnoringEditingBoundaries(*this);
+                Position equivalent = downstreamIgnoringEditingBoundaries(self);
+                if (equivalent == self) {
+                    equivalent = upstreamIgnoringEditingBoundaries(self);
                     // FIXME: Can returning nullptr really be correct here?
-                    if (equivalent == *this || downstreamIgnoringEditingBoundaries(equivalent) == *this)
+                    if (equivalent == self || downstreamIgnoringEditingBoundaries(equivalent) == self)
                         return { { }, caretOffset };
                 }
 
-                return equivalent.inlineBoxAndOffset(Affinity::Upstream, primaryDirection);
+                return inlineBoxAndOffset(equivalent, Affinity::Upstream, primaryDirection);
             }
         }
         if (CheckedPtr renderBox = dynamicDowncast<RenderBox>(*renderer)) {
@@ -914,11 +915,11 @@ InlineBoxAndOffset Position::inlineBoxAndOffset(Affinity affinity, TextDirection
     return { box, caretOffset };
 }
 
-TextDirection Position::primaryDirection() const
+TextDirection primaryDirection(const Position& self)
 {
-    if (!m_anchorNode || !m_anchorNode->renderer())
+    if (!self.anchorNode() || !self.anchorNode()->renderer())
         return TextDirection::LTR;
-    if (auto* blockFlow = lineageOfType<RenderBlockFlow>(*m_anchorNode->renderer()).first())
+    if (auto* blockFlow = lineageOfType<RenderBlockFlow>(*self.anchorNode()->renderer()).first())
         return blockFlow->style().writingMode().bidiDirection();
     return TextDirection::LTR;
 }

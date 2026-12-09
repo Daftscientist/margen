@@ -65,7 +65,7 @@ ComputedStyle StylePipeline::resolveDocumentStyle(const Document& document)
     auto documentStyle = Style::resolveDocumentStyle(document);
 
     if (document.styleEnvironment()->viewPagination().mode != PaginationMode::Unpaginated) {
-        CheckedRef renderView = *document.renderView();
+        CheckedRef renderView = *renderViewOf(document);
         if (renderView->multiColumnFlow())
             renderView->updateColumnProgressionFromStyle(documentStyle);
     }

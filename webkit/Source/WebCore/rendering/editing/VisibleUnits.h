@@ -26,6 +26,7 @@
 #pragma once
 
 #include <WebCore/EditingBoundary.h>
+#include <WebCore/VisiblePosition.h>
 #include <WebCore/VisibleSelection.h>
 
 namespace WebCore {

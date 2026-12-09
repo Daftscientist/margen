@@ -446,7 +446,7 @@ public:
     Variant<Document::SkipTransition, Vector<AtomString>> resolveViewTransitionRule() final;
     void setVisuallyOrdered() final
     {
-if (auto* view = m_document.renderView()) view->mutableStyle().setRTLOrdering(Order::Visual);
+if (auto* view = renderViewOf(m_document)) view->mutableStyle().setRTLOrdering(Order::Visual);
     }
     void parsingDidFinish() final
     {
@@ -477,14 +477,14 @@ if (RefPtr view = m_document.frameView()) view->host().setIsInWindow(false);
     }
     void viewTransitionStateChanged(bool active) final
     {
-if (CheckedPtr view = m_document.renderView()) {
+if (CheckedPtr view = renderViewOf(m_document)) {
     if (active) view->compositor().enableCompositingMode();
     else view->layer()->setNeedsCompositingConfigurationUpdate();
 }
     }
     void suppressRenderingForViewTransition(bool suppressed) final
     {
-if (CheckedPtr view = m_document.renderView()) view->compositor().setRenderingIsSuppressed(suppressed);
+if (CheckedPtr view = renderViewOf(m_document)) view->compositor().setRenderingIsSuppressed(suppressed);
     }
     void serviceScrollAnimations() final
     {
@@ -531,18 +531,18 @@ if (area) area->didDispatchScrollEvent();
     }
     void updateQuirksMode() final
     {
-        if (CheckedPtr view = m_document.renderView())
+        if (CheckedPtr view = renderViewOf(m_document))
             view->updateQuirksMode();
     }
     void repaintView() final
     {
-        if (CheckedPtr view = m_document.renderView())
+        if (CheckedPtr view = renderViewOf(m_document))
             view->repaintViewAndCompositedLayers();
     }
     LayoutRect absoluteEventHandlerBounds(bool& fixed) final
     {
         fixed = false;
-        if (CheckedPtr view = m_document.renderView())
+        if (CheckedPtr view = renderViewOf(m_document))
             return view->documentRect();
         return { };
     }
@@ -632,7 +632,7 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
 
     TraceScope tracingScope(StyleRecalcStart, StyleRecalcEnd);
 
-    RenderView::RepaintRegionAccumulator repaintRegionAccumulator(document.renderView());
+    RenderView::RepaintRegionAccumulator repaintRegionAccumulator(renderViewOf(document));
 
     // FIXME: We should update style on our ancestor chain before proceeding, however doing so at
     // the time this comment was originally written caused several tests to crash.
@@ -641,7 +641,7 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
     for (auto& element : copyToVectorOf<Ref<Element>>(document.m_elementsWithPendingUserAgentShadowTreeUpdates))
         element->updateUserAgentShadowTree();
 
-    document.styleScope().flushPendingUpdate();
+    Style::documentScope(document).flushPendingUpdate();
     frameView->willRecalcStyle();
 
     bool updatedCompositingLayers = false;
@@ -664,7 +664,7 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
             if (documentChanges) {
                 styleState.initialContainingBlockStyle = ComputedStyleHandle(Style::ComputedStyle::clonePtr(newStyle).release());
                 // The used style may end up differing from the computed style due to propagation of properties from elements.
-                document.renderView()->setStyle(WTF::move(newStyle));
+                renderViewOf(document)->setStyle(WTF::move(newStyle));
             }
 
             if (RefPtr documentElement = document.documentElement())
@@ -672,7 +672,7 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
         }
 
         // Size media queries are affected by zoom which is read from root style set in resolveDocumentStyle above.
-        document.styleScope().evaluateMediaQueriesForViewportChange();
+        Style::documentScope(document).evaluateMediaQueriesForViewportChange();
 
         {
             // The interleaving of resolution, render tree application and layout is the compose pipeline's; this
@@ -797,7 +797,7 @@ bool RenderDocumentUpdateDriver::updateStyleIfNeeded()
         if (!frameView || frameView->layoutContext().isInRenderTreeLayout())
             return false;
 
-        document.styleScope().flushPendingUpdate();
+        Style::documentScope(document).flushPendingUpdate();
 
         if (!document.needsStyleRecalc())
             return false;
@@ -866,7 +866,7 @@ auto RenderDocumentUpdateDriver::updateLayout(OptionSet<LayoutOptions> layoutOpt
     Document::UpdateLayoutResult result = Document::UpdateLayoutResult::NoChange;
 
     {
-        RenderView::RepaintRegionAccumulator repaintRegionAccumulator(document.renderView());
+        RenderView::RepaintRegionAccumulator repaintRegionAccumulator(renderViewOf(document));
         ScriptDisallowedScope::InMainThread scriptDisallowedScope;
 
         if (!layoutOptions.contains(LayoutOptions::DoNotLayoutAncestorDocuments)) {
@@ -884,7 +884,7 @@ auto RenderDocumentUpdateDriver::updateLayout(OptionSet<LayoutOptions> layoutOpt
 
         StackStats::LayoutCheckPoint layoutCheckPoint;
 
-        if (frameView && document.renderView()) {
+        if (frameView && renderViewOf(document)) {
 
             CheckedRef layoutContext = frameView->layoutContext();
             auto runForcedLayoutOnSkippedContentIfNeeded = [&] {
@@ -894,7 +894,7 @@ auto RenderDocumentUpdateDriver::updateLayout(OptionSet<LayoutOptions> layoutOpt
                 if (context && (!context->renderer() || !context->renderer()->style().isSkippedRootOrSkippedContent()))
                     return false;
 
-                if (CheckedPtr rootForLayout = rootForSkippedLayout(context ? *context->renderer() : *document.renderView())) {
+                if (CheckedPtr rootForLayout = rootForSkippedLayout(context ? *context->renderer() : *renderViewOf(document))) {
 
                     auto markRendererDirtyIfNeeded = [&](auto& renderer) {
                         auto everhadLayoutAndWasSkippedDuringLast = renderer.wasSkippedDuringLastLayoutDueToContentVisibility();
@@ -1025,7 +1025,7 @@ bool RenderDocumentUpdateDriver::updateLayoutIfDimensionsOutOfDate(Element& elem
         return true;
     }
 
-    RenderView::RepaintRegionAccumulator repaintRegionAccumulator(document.renderView());
+    RenderView::RepaintRegionAccumulator repaintRegionAccumulator(renderViewOf(document));
 
     // Mimic the structure of updateLayout(), but at each step, see if we have been forced into doing a full layout.
     if (RefPtr owner = document.ownerElement()) {
@@ -1249,7 +1249,7 @@ bool RenderDocumentUpdateDriver::isPageBoxVisible(int pageIndex)
 {
     auto& document = m_document;
     updateStyleIfNeeded();
-    std::unique_ptr<Style::ComputedStyle> pageStyle(document.styleScope().resolver().styleForPage(pageIndex));
+    std::unique_ptr<Style::ComputedStyle> pageStyle(Style::documentScope(document).resolver().styleForPage(pageIndex));
     return pageStyle->usedVisibility() != Visibility::Hidden; // display property doesn't apply to @page.
 }
 
@@ -1257,7 +1257,7 @@ void RenderDocumentUpdateDriver::pageSizeAndMarginsInPixels(int pageIndex, IntSi
 {
     auto& document = m_document;
     updateStyleIfNeeded();
-    auto style = document.styleScope().resolver().styleForPage(pageIndex);
+    auto style = Style::documentScope(document).resolver().styleForPage(pageIndex);
     const auto& zoomFactor = style->usedZoomForLength();
 
     pageSize = WTF::switchOn(style->pageSize(),
@@ -1307,7 +1307,7 @@ bool RenderDocumentUpdateDriver::usesStyleBasedEditability() const
     ASSERT(!renderState.renderView || !document.frameView()->isPainting());
     ASSERT(!document.m_inStyleRecalc);
 
-    auto& styleScope = const_cast<Style::DocumentScope&>(document.styleScope());
+    auto& styleScope = const_cast<Style::DocumentScope&>(Style::documentScope(document));
     styleScope.flushPendingUpdate();
     return styleScope.usesStyleBasedEditability();
 }
@@ -1328,12 +1328,12 @@ Style::Update& RenderDocumentUpdateDriver::ensurePendingRenderTreeUpdate()
 
 void RenderDocumentUpdateDriver::invalidateEventListenerRegions()
 {
-    if (!m_document.renderView() || !m_document.documentElement())
+    if (!renderViewOf(m_document) || !m_document.documentElement())
         return;
 
     // We don't track style validity for Document and full rebuild is too big of a hammer.
     // Instead just mutate the style directly and trigger a minimal style update.
-    CheckedPtr renderView = m_document.renderView();
+    CheckedPtr renderView = renderViewOf(m_document);
     CheckedRef rootStyle = renderView->mutableStyle();
     auto changed = Style::Adjuster::adjustEventListenerRegionTypesForRootStyle(rootStyle, m_document);
 
@@ -1354,7 +1354,7 @@ void RenderDocumentUpdateDriver::updateEventRegions()
 {
     auto& document = m_document;
     // FIXME: Move updateTouchEventRegions() here, but it should only happen for the top document.
-    if (CheckedPtr view = document.renderView()) {
+    if (CheckedPtr view = renderViewOf(document)) {
         if (view->usesCompositing())
             view->compositor().updateEventRegions();
     }
@@ -1515,7 +1515,7 @@ Variant<Document::SkipTransition, Vector<AtomString>> RenderDocumentUpdateDriver
     if (document.hidden())
         return Document::SkipTransition { };
 
-    RefPtr rule = protect(document.styleScope().resolver())->viewTransitionRule();
+    RefPtr rule = protect(Style::documentScope(document).resolver())->viewTransitionRule();
     if (rule && rule->computedNavigation() == ViewTransitionNavigation::Auto)
         return rule->types();
     return Document::SkipTransition { };
@@ -1526,7 +1526,7 @@ bool RenderDocumentUpdateDriver::hitTest(const HitTestRequest& request, const Hi
     auto& document = m_document;
     Ref protectedThis { m_document };
 
-    if (!document.renderView())
+    if (!renderViewOf(document))
         return false;
 
     Ref frameView = *document.frameView();
@@ -1542,7 +1542,7 @@ bool RenderDocumentUpdateDriver::hitTest(const HitTestRequest& request, const Hi
     SetForScope hitTestRestorer { document.m_inHitTesting, true };
 #endif
 
-    bool resultLayer = document.renderView()->layer()->hitTest(request, location, result);
+    bool resultLayer = renderViewOf(document)->layer()->hitTest(request, location, result);
 
     // ScrollView scrollbars are not the same as RenderLayer scrollbars tested by RenderLayer::hitTestOverflowControls,
     // so we need to test ScrollView scrollbars separately here. In case of using overlay scrollbars, the layer hit test
@@ -1812,9 +1812,9 @@ RenderDocumentExtension& RenderDocumentExtension::ensure(Document& document)
     RELEASE_ASSERT(value);
     return static_cast<RenderDocumentExtension&>(*value);
 }
-RenderView* Document::renderView() const
+RenderView* renderViewOf(const Document& document)
 {
-    auto* state = static_cast<RenderDocumentExtension*>(extension(DocumentExtensionSlot::Render));
+    auto* state = static_cast<RenderDocumentExtension*>(document.extension(DocumentExtensionSlot::Render));
     return state ? state->renderView.get() : nullptr;
 }
 std::unique_ptr<Style::ComputedStyle> Document::styleForElementIgnoringPendingStylesheets(Element& element, const Style::ComputedStyle* parentStyle, const std::optional<Style::PseudoElementIdentifier>& pseudo)

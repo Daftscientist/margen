@@ -35,6 +35,7 @@
 #include "Editing.h"
 #include "EditingLayout.h"
 #include "InlineRunAndOffset.h"
+#include "PositionLayout.h"
 #include "RenderObjectInlines.h"
 #include "VisiblePosition.h"
 #include "NodeInlines.h"
@@ -92,7 +93,7 @@ RenderedPosition::RenderedPosition(const Position& position, Affinity affinity)
     if (position.isNull())
         return;
 
-    auto boxAndOffset = position.inlineBoxAndOffset(affinity);
+    auto boxAndOffset = inlineBoxAndOffset(position, affinity);
     m_box = boxAndOffset.box;
     m_offset = boxAndOffset.offset;
     if (m_box)

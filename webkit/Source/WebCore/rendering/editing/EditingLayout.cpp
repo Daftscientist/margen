@@ -57,6 +57,7 @@
 #include "ImageOverlay.h"
 #include "NodeTraversal.h"
 #include "PositionIterator.h"
+#include "PositionLayout.h"
 #include "Range.h"
 #include "RenderBlock.h"
 #include "RenderElement.h"
@@ -72,6 +73,7 @@
 #include "Text.h"
 #include "TextControlInnerElements.h"
 #include "TextIterator.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include "WritingMode.h"
 #include <wtf/Assertions.h>
@@ -88,7 +90,7 @@ Position nextCandidate(const Position& position, AllowUserSelectNone allowUserSe
 {
     for (PositionIterator nextPosition = position; !nextPosition.atEnd(); ) {
         nextPosition.increment();
-        if (nextPosition.isCandidate(allowUserSelectNone))
+        if (isCandidate(nextPosition, allowUserSelectNone))
             return nextPosition;
     }
     return { };
@@ -98,10 +100,10 @@ Position nextVisuallyDistinctCandidate(const Position& position, SkipDisplayCont
 {
     // FIXME: Use PositionIterator instead.
     Position nextPosition = position;
-    Position downstreamStart = nextPosition.downstream();
+    Position downstreamStart = downstream(nextPosition);
     while (!nextPosition.atEndOfTree()) {
         nextPosition = nextPosition.next(Character);
-        if (nextPosition.isCandidate() && nextPosition.downstream() != downstreamStart)
+        if (isCandidate(nextPosition) && downstream(nextPosition) != downstreamStart)
             return nextPosition;
         if (RefPtr node = nextPosition.containerNode()) {
             if (!node->renderer()) {
@@ -121,7 +123,7 @@ Position previousCandidate(const Position& position, AllowUserSelectNone allowUs
     PositionIterator previousPosition = position;
     while (!previousPosition.atStart()) {
         previousPosition.decrement();
-        if (previousPosition.isCandidate(allowUserSelectNone))
+        if (isCandidate(previousPosition, allowUserSelectNone))
             return previousPosition;
     }
     return { };
@@ -131,10 +133,10 @@ Position previousVisuallyDistinctCandidate(const Position& position)
 {
     // FIXME: Use PositionIterator instead.
     Position previousPosition = position;
-    Position downstreamStart = previousPosition.downstream();
+    Position downstreamStart = downstream(previousPosition);
     while (!previousPosition.atStartOfTree()) {
         previousPosition = previousPosition.previous(Character);
-        if (previousPosition.isCandidate() && previousPosition.downstream() != downstreamStart)
+        if (isCandidate(previousPosition) && downstream(previousPosition) != downstreamStart)
             return previousPosition;
         if (RefPtr node = previousPosition.containerNode()) {
             if (!node->renderer())
@@ -157,7 +159,7 @@ TextDirection directionOfEnclosingBlock(const Position& position)
 
 RefPtr<Element> isFirstPositionAfterTable(const VisiblePosition& position)
 {
-    Position upstream(position.deepEquivalent().upstream());
+    Position upstream(WebCore::upstream(position.deepEquivalent()));
     RefPtr node = upstream.deprecatedNode();
     if (!node)
         return nullptr;
@@ -169,7 +171,7 @@ RefPtr<Element> isFirstPositionAfterTable(const VisiblePosition& position)
 
 RefPtr<Element> isLastPositionBeforeTable(const VisiblePosition& position)
 {
-    Position downstream(position.deepEquivalent().downstream());
+    Position downstream(WebCore::downstream(position.deepEquivalent()));
     RefPtr node = downstream.deprecatedNode();
     if (!node)
         return nullptr;
@@ -319,7 +321,7 @@ unsigned convertNodeOffsetToOffsetInTextFragment(const RenderObject& renderer, u
 
 bool lineBreakExistsAtVisiblePosition(const VisiblePosition& position)
 {
-    return lineBreakExistsAtPosition(position.deepEquivalent().downstream());
+    return lineBreakExistsAtPosition(downstream(position.deepEquivalent()));
 }
 
 bool lineBreakExistsAtPosition(const Position& position)
@@ -347,8 +349,8 @@ bool lineBreakExistsAtPosition(const Position& position)
 VisibleSelection selectionForParagraphIteration(const VisibleSelection& original)
 {
     VisibleSelection newSelection(original);
-    VisiblePosition startOfSelection(newSelection.visibleStart());
-    VisiblePosition endOfSelection(newSelection.visibleEnd());
+    VisiblePosition startOfSelection(visibleStartOf(newSelection));
+    VisiblePosition endOfSelection(visibleEndOf(newSelection));
     
     // If the end of the selection to modify is just after a table, and
     // if the start of the selection is inside that table, then the last paragraph
@@ -450,7 +452,7 @@ VisiblePosition visiblePositionForIndexUsingCharacterIterator(Node& node, int in
 // while ignoring whitespaces and unrendered nodes
 static bool isVisiblyAdjacent(const Position& first, const Position& second)
 {
-    return VisiblePosition(first) == VisiblePosition(second.upstream());
+    return VisiblePosition(first) == VisiblePosition(upstream(second));
 }
 
 Position adjustedSelectionStartForStyleComputation(const VisibleSelection& selection)
@@ -460,7 +462,7 @@ Position adjustedSelectionStartForStyleComputation(const VisibleSelection& selec
     // It is important to skip certain irrelevant content at the start of the selection, so we do not wind up 
     // with a spurious "mixed" style.
 
-    auto visiblePosition = selection.visibleStart();
+    auto visiblePosition = visibleStartOf(selection);
     if (visiblePosition.isNull())
         return { };
 
@@ -471,11 +473,11 @@ Position adjustedSelectionStartForStyleComputation(const VisibleSelection& selec
 
     // if the selection starts just before a paragraph break, skip over it
     if (isEndOfParagraph(visiblePosition))
-        return visiblePosition.next().deepEquivalent().downstream();
+        return downstream(visiblePosition.next().deepEquivalent());
 
     // otherwise, make sure to be at the start of the first selected node,
     // instead of possibly at the end of the last node before the selection
-    return visiblePosition.deepEquivalent().downstream();
+    return downstream(visiblePosition.deepEquivalent());
 }
 
 static inline bool caretRendersInsideNode(const Node& node)
@@ -690,8 +692,8 @@ static void forEachRenderedBoxBetween(const RenderedPosition& first, const Rende
 PositionRange positionsForRange(const SimpleRange& range)
 {
     return {
-        makeContainerOffsetPosition(range.start).downstream(),
-        makeContainerOffsetPosition(range.end).upstream()
+        downstream(makeContainerOffsetPosition(range.start)),
+        upstream(makeContainerOffsetPosition(range.end))
     };
 }
 
@@ -713,7 +715,7 @@ TextDirection primaryDirectionForSingleLineRange(const Position& start, const Po
     RenderedPosition renderedStart { start, Affinity::Downstream };
     RenderedPosition renderedEnd { end, Affinity::Upstream };
 
-    auto direction = start.primaryDirection();
+    auto direction = primaryDirection(start);
     if (renderedStart.isNull() || renderedEnd.isNull())
         return direction;
 
@@ -757,7 +759,7 @@ static std::optional<SimpleRange> makeVisuallyContiguousIfNeeded(const SimpleRan
         }
     } else {
         bool firstLineOnlyContainsSelectedTextInOppositeDirection = true;
-        firstLineDirection = start.primaryDirection();
+        firstLineDirection = primaryDirection(start);
         std::optional<BoundaryPoint> firstPositionForSelectedTextInOppositeDirectionOnFirstLine;
         for (auto box = renderedStart.box(); box; box = advanceInDirection(box, firstLineDirection, BoxIterationDirection::SameAsLine)) {
             targetBidiLevelAtStart = std::min(targetBidiLevelAtStart, box->bidiLevel());
@@ -780,7 +782,7 @@ static std::optional<SimpleRange> makeVisuallyContiguousIfNeeded(const SimpleRan
             adjustedStart = WTF::move(firstPositionForSelectedTextInOppositeDirectionOnFirstLine);
 
         bool lastLineOnlyContainsSelectedTextInOppositeDirection = true;
-        lastLineDirection = end.primaryDirection();
+        lastLineDirection = primaryDirection(end);
         std::optional<BoundaryPoint> lastPositionForSelectedTextInOppositeDirectionOnLastLine;
         for (auto box = renderedEnd.box(); box; box = advanceInDirection(box, lastLineDirection, BoxIterationDirection::OppositeOfLine)) {
             targetBidiLevelAtEnd = std::min(targetBidiLevelAtEnd, box->bidiLevel());

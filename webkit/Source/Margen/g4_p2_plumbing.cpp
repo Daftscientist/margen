@@ -218,11 +218,11 @@ void checkLiveFacts(Margen::Engine& engine)
 
     // The view facts are P1's producer's (one producer), and the page zoom is the one the render view applies.
     auto viewport = services.viewportInputs(document);
-    CHECK(viewport.hasActiveRenderView && document.renderView());
-    CHECK(viewport.defaultViewportSize && *viewport.defaultViewportSize == document.renderView()->sizeForCSSDefaultViewportUnits());
-    CHECK(viewport.smallViewportSize && *viewport.smallViewportSize == document.renderView()->sizeForCSSSmallViewportUnits());
-    CHECK(viewport.pageZoomFactor == document.renderView()->pageZoomFactor());
-    CHECK(viewport.renderViewStyle == &document.renderView()->style());
+    CHECK(viewport.hasActiveRenderView && renderViewOf(document));
+    CHECK(viewport.defaultViewportSize && *viewport.defaultViewportSize == renderViewOf(document)->sizeForCSSDefaultViewportUnits());
+    CHECK(viewport.smallViewportSize && *viewport.smallViewportSize == renderViewOf(document)->sizeForCSSSmallViewportUnits());
+    CHECK(viewport.pageZoomFactor == renderViewOf(document)->pageZoomFactor());
+    CHECK(viewport.renderViewStyle == &renderViewOf(document)->style());
 
     // A laid-out box: content box (padding and border excluded), parent, eligible containment, writing mode, zoom.
     auto& sized = box(document, "sized");
@@ -266,7 +266,7 @@ void checkLiveFacts(Margen::Engine& engine)
     CHECK(rootStyles.style == &document.documentElement()->renderer()->style());
 
     // The compositor fact is the compositor's.
-    CHECK(services.canRender3DTransforms(document) == document.renderView()->compositor().canRender3DTransforms());
+    CHECK(services.canRender3DTransforms(document) == renderViewOf(document)->compositor().canRender3DTransforms());
     std::puts("G4 P2 live services: GREEN (view, container, renderer-style and compositor facts)");
 }
 
@@ -274,7 +274,7 @@ void checkDetachedDefault(Margen::Engine& engine)
 {
     auto loaded = load(engine, "g4-p2-detached", "<!doctype html><body style='margin:0'><div id=box style='container-type:size;width:50px;height:10px'></div></body>");
     auto& document = *loaded.document;
-    CHECK(document.renderView());
+    CHECK(renderViewOf(document));
 
     auto* live = Style::setQueryFactsServices(nullptr);
     CHECK(live);
@@ -314,7 +314,7 @@ void checkViewportUnits(Margen::Engine& engine)
     {
         auto loaded = load(engine, "g4-p2-vp-live", html);
         auto& document = *loaded.document;
-        auto* view = document.renderView();
+        auto* view = renderViewOf(document);
         CHECK(widthOf(document, "v") == static_cast<int>(10 * view->sizeForCSSDefaultViewportUnits().width() / 100));
         CHECK(heightOf(document, "v") == static_cast<int>(10 * view->sizeForCSSDefaultViewportUnits().height() / 100));
         CHECK(widthOf(document, "d") == static_cast<int>(10 * view->sizeForCSSDynamicViewportUnits().width() / 100));
@@ -442,7 +442,7 @@ void checkContainerUnits(Margen::Engine& engine)
     {
         auto loaded = load(engine, "g4-p2-cq-inline-live", inlineHtml);
         auto& document = *loaded.document;
-        auto small = document.renderView()->sizeForCSSSmallViewportUnits();
+        auto small = renderViewOf(document)->sizeForCSSSmallViewportUnits();
         CHECK(heightOf(document, "u") == static_cast<int>(10 * small.height() / 100));
     }
     {
@@ -564,7 +564,7 @@ void checkMediaAndConditional(Margen::Engine& engine)
     {
         auto loaded = load(engine, "g4-p2-mq-live", html);
         auto& document = *loaded.document;
-        real3D = document.renderView()->compositor().canRender3DTransforms();
+        real3D = renderViewOf(document)->compositor().canRender3DTransforms();
         CHECK(widthOf(document, "m1") == (real3D ? 121 : 5));
         CHECK(widthOf(document, "m2") == 5 && widthOf(document, "m3") == 5);
         CHECK(widthOf(document, "i") == (real3D ? 131 : 31));

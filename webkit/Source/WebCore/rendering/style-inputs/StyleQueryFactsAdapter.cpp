@@ -73,7 +73,7 @@ public:
 
     bool canRender3DTransforms(const Document& document) const final
     {
-        CheckedPtr view = document.renderView();
+        CheckedPtr view = renderViewOf(document);
         return view && view->compositor().canRender3DTransforms();
     }
 

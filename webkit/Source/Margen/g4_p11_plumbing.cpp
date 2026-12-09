@@ -220,20 +220,20 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     CHECK(s_innerFactory);
     RefPtr root = document.documentElement();
     CHECK(root);
-    CHECK(document.renderView()->writingMode().isHorizontal());
+    CHECK(renderViewOf(document)->writingMode().isHorizontal());
 
     auto before = s_publishedRootChanges;
     auto clientsBefore = s_createdClients;
     root->setAttribute(HTMLNames::styleAttr, AtomString("writing-mode:vertical-rl"_s));
     layout();
-    CHECK(!document.renderView()->writingMode().isHorizontal());
+    CHECK(!renderViewOf(document)->writingMode().isHorizontal());
     CHECK(s_publishedRootChanges == before + 1);
     CHECK(s_createdClients > clientsBefore);
 
     before = s_publishedRootChanges;
     root->removeAttribute(HTMLNames::styleAttr);
     layout();
-    CHECK(document.renderView()->writingMode().isHorizontal());
+    CHECK(renderViewOf(document)->writingMode().isHorizontal());
     CHECK(s_publishedRootChanges == before + 1);
 
     // An unrelated style change publishes nothing.
@@ -250,7 +250,7 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     style->setVisibility(Visibility::Hidden);
     Style::ResolutionRecords::ElementUpdateRecord record { *unrelated, unrelated->parentElementInComposedTree(), { WTF::move(style), { Style::Change::NonInherited }, false, false } };
     result.elements.append(WTF::move(record));
-    auto originalRootStyle = Style::ComputedStyle::clonePtr(document.renderView()->style());
+    auto originalRootStyle = Style::ComputedStyle::clonePtr(renderViewOf(document)->style());
     auto rootStyle = Style::ComputedStyle::clonePtr(*originalRootStyle);
     rootStyle->setVisibility(Visibility::Hidden);
     result.root.initialContainingBlockUpdate = WTF::move(rootStyle);
@@ -263,10 +263,10 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     before = s_publishedRootChanges;
     document.updateRenderTree(WTF::move(update));
     CHECK(unrelated->renderer()->style().visibility() == Visibility::Hidden);
-    CHECK(document.renderView()->style().visibility() == Visibility::Hidden);
+    CHECK(renderViewOf(document)->style().visibility() == Visibility::Hidden);
     CHECK(s_publishedRootChanges == before + 1);
     // Restore the view and the element: the applied record is not what style resolution would produce.
-    document.renderView()->setStyle(Style::ComputedStyle::clone(*originalRootStyle));
+    renderViewOf(document)->setStyle(Style::ComputedStyle::clone(*originalRootStyle));
     unrelated->setAttribute(HTMLNames::styleAttr, AtomString("width:22px"_s));
     layout();
     CHECK(unrelated->renderer()->style().visibility() == Visibility::Visible);

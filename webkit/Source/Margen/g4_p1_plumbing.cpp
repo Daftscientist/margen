@@ -149,13 +149,13 @@ void checkLiveFacts(Document& document)
     auto& services = Style::resolverRenderServices();
     auto viewport = services.viewportInputs(document);
     CHECK(viewport.hasActiveRenderView);
-    CHECK(document.renderView());
+    CHECK(renderViewOf(document));
     CHECK(viewport.rootWritingMode);
-    CHECK(*viewport.rootWritingMode == document.renderView()->writingMode());
-    CHECK(viewport.renderViewStyle == &document.renderView()->style());
+    CHECK(*viewport.rootWritingMode == renderViewOf(document)->writingMode());
+    CHECK(viewport.renderViewStyle == &renderViewOf(document)->style());
     CHECK(viewport.dynamicViewportSize && viewport.defaultViewportSize && viewport.smallViewportSize && viewport.largeViewportSize);
-    CHECK(*viewport.dynamicViewportSize == document.renderView()->sizeForCSSDynamicViewportUnits());
-    CHECK(*viewport.defaultViewportSize == document.renderView()->sizeForCSSDefaultViewportUnits());
+    CHECK(*viewport.dynamicViewportSize == renderViewOf(document)->sizeForCSSDynamicViewportUnits());
+    CHECK(*viewport.defaultViewportSize == renderViewOf(document)->sizeForCSSDefaultViewportUnits());
     CHECK(viewport.pageZoomFactor == document.styleEnvironment()->pageZoomFactor());
 
     RefPtr box = element(document, "box");
@@ -182,7 +182,7 @@ void checkDetachedDefault(Document& living)
     CHECK(live);
     auto& detached = Style::resolverRenderServices();
     CHECK(&detached != live);
-    CHECK(living.renderView());
+    CHECK(renderViewOf(living));
     auto viewport = detached.viewportInputs(living);
     CHECK(!viewport.hasActiveRenderView);
     CHECK(!viewport.defaultViewportSize && !viewport.dynamicViewportSize && !viewport.rootWritingMode && !viewport.renderViewStyle);
@@ -207,7 +207,7 @@ void checkHostlessDocument(Document& living)
     // inline reads did for it: absent view, neutral environment, no dereference of the missing environment.
     auto hostless = Document::create(living.settings(), URL { "http://app.test/g4-p1-hostless"_s });
     CHECK(!hostless->styleEnvironment());
-    CHECK(!hostless->renderView());
+    CHECK(!renderViewOf(hostless.get()));
     auto& services = Style::resolverRenderServices();
     auto viewport = services.viewportInputs(hostless);
     CHECK(!viewport.hasActiveRenderView);
@@ -229,8 +229,8 @@ void checkPropagation(Margen::Engine& engine)
     {
         auto loaded = load(engine, "g4-p1-body", "<!doctype html><html><body style='writing-mode:vertical-rl;direction:rtl;margin:0'><div id=box>x</div></body></html>");
         auto& document = *loaded.document;
-        CHECK(document.renderView()->style().writingMode().computedWritingMode() == StyleWritingMode::VerticalRl);
-        CHECK(document.renderView()->style().writingMode().computedTextDirection() == TextDirection::RTL);
+        CHECK(renderViewOf(document)->style().writingMode().computedWritingMode() == StyleWritingMode::VerticalRl);
+        CHECK(renderViewOf(document)->style().writingMode().computedTextDirection() == TextDirection::RTL);
         CHECK(document.documentElement()->renderStyle()->writingMode().computedWritingMode() == StyleWritingMode::VerticalRl);
         CHECK(document.documentElement()->renderStyle()->writingMode().computedTextDirection() == TextDirection::RTL);
     }
@@ -239,15 +239,15 @@ void checkPropagation(Margen::Engine& engine)
         auto loaded = load(engine, "g4-p1-html", "<!doctype html><html style='writing-mode:vertical-lr;direction:rtl'><body style='writing-mode:vertical-rl;direction:ltr;margin:0'><div id=box>x</div></body></html>");
         auto& document = *loaded.document;
         // Body wins for the writing mode when it propagates; the document element wins for direction.
-        CHECK(document.renderView()->style().writingMode().computedWritingMode() == StyleWritingMode::VerticalRl);
-        CHECK(document.renderView()->style().writingMode().computedTextDirection() == TextDirection::RTL);
+        CHECK(renderViewOf(document)->style().writingMode().computedWritingMode() == StyleWritingMode::VerticalRl);
+        CHECK(renderViewOf(document)->style().writingMode().computedTextDirection() == TextDirection::RTL);
     }
     // Containment on the document element disables propagation from the body (css-contain-2).
     {
         auto loaded = load(engine, "g4-p1-contain", "<!doctype html><html style='contain:layout'><body style='writing-mode:vertical-rl;direction:rtl;margin:0'><div id=box>x</div></body></html>");
         auto& document = *loaded.document;
-        CHECK(document.renderView()->style().writingMode().computedWritingMode() == StyleWritingMode::HorizontalTb);
-        CHECK(document.renderView()->style().writingMode().computedTextDirection() == TextDirection::LTR);
+        CHECK(renderViewOf(document)->style().writingMode().computedWritingMode() == StyleWritingMode::HorizontalTb);
+        CHECK(renderViewOf(document)->style().writingMode().computedTextDirection() == TextDirection::LTR);
         CHECK(document.documentElement()->renderStyle()->writingMode().computedWritingMode() == StyleWritingMode::HorizontalTb);
     }
     std::puts("G4 P1 propagation: GREEN (body, document element precedence, containment)");
@@ -260,13 +260,13 @@ void checkPropagationSwitch(Margen::Engine& engine)
     // that still reads RenderView directly ignores both, and the root style never changes.
     auto loaded = load(engine, "g4-p1-switch", "<!doctype html><html><body style='margin:0'><div id=box>x</div></body></html>");
     auto& document = *loaded.document;
-    CHECK(document.renderView()->style().visibility() == Visibility::Visible);
-    CHECK(document.renderView()->style().writingMode().computedWritingMode() == StyleWritingMode::HorizontalTb);
+    CHECK(renderViewOf(document)->style().visibility() == Visibility::Visible);
+    CHECK(renderViewOf(document)->style().writingMode().computedWritingMode() == StyleWritingMode::HorizontalTb);
     {
         ScopedDecorator scoped;
         auto& decorator = scoped.get();
         decorator.rootWritingMode = WritingMode { StyleWritingMode::VerticalRl, TextDirection::LTR, TextOrientation::Mixed };
-        decorator.renderViewStyle = Style::ComputedStyle::clonePtr(document.renderView()->style());
+        decorator.renderViewStyle = Style::ComputedStyle::clonePtr(renderViewOf(document)->style());
         decorator.renderViewStyle->setVisibility(Visibility::Hidden);
         unsigned before = decorator.viewportInputsCalls;
         document.documentElement()->setAttribute(HTMLNames::styleAttr, AtomString("color:rgb(4, 5, 6)"_s));
@@ -274,8 +274,8 @@ void checkPropagationSwitch(Margen::Engine& engine)
         CHECK(decorator.viewportInputsCalls > before);
         // The propagated (horizontal) mode differs from the reported (vertical) one: the update was built from the
         // reported style, then applied by the compose side.
-        CHECK(document.renderView()->style().visibility() == Visibility::Hidden);
-        CHECK(document.renderView()->style().writingMode().computedWritingMode() == StyleWritingMode::HorizontalTb);
+        CHECK(renderViewOf(document)->style().visibility() == Visibility::Hidden);
+        CHECK(renderViewOf(document)->style().writingMode().computedWritingMode() == StyleWritingMode::HorizontalTb);
     }
     std::puts("G4 P1 propagation inputs: GREEN (root writing mode and root style come from the services)");
 }
@@ -287,10 +287,10 @@ void checkFontCascadeAction(Margen::Engine& engine)
         auto& document = *loaded.document;
         CHECK(document.fontSelector());
         // The render view style's font cascade starts bound to the document's selector.
-        CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
+        CHECK(renderViewOf(document)->style().fontCascade().fontSelector() == document.fontSelector());
         // Make it stale: only a font-cascade refresh against the document's selector can rebind it.
-        document.renderView()->style().fontCascade().update(nullptr);
-        CHECK(document.renderView()->style().fontCascade().fontSelector() != document.fontSelector());
+        renderViewOf(document)->style().fontCascade().update(nullptr);
+        CHECK(renderViewOf(document)->style().fontCascade().fontSelector() != document.fontSelector());
     };
     auto appendAuthorSheet = [&](Document& document, const char* html) {
         RefPtr body = document.body();
@@ -311,7 +311,7 @@ void checkFontCascadeAction(Margen::Engine& engine)
         unsigned before = decorator.fontCascadeCalls;
         appendAuthorSheet(document, "<style>#box { width:33px }</style><div id=box>x</div>");
         CHECK(decorator.fontCascadeCalls > before);
-        CHECK(document.renderView()->style().fontCascade().fontSelector() != document.fontSelector());
+        CHECK(renderViewOf(document)->style().fontCascade().fontSelector() != document.fontSelector());
         document.updateLayout();
         auto* box = dynamicDowncast<RenderBox>(element(document, "box")->renderer());
         CHECK(box && box->borderBoxRect().width().toInt() == 33);
@@ -326,7 +326,7 @@ void checkFontCascadeAction(Margen::Engine& engine)
         unsigned before = decorator.fontCascadeCalls;
         appendAuthorSheet(document, "<style>#box { width:34px }</style><div id=box>x</div>");
         CHECK(decorator.fontCascadeCalls > before);
-        CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
+        CHECK(renderViewOf(document)->style().fontCascade().fontSelector() == document.fontSelector());
     }
     // Live services alone: the same stale state is repaired by the integrated action.
     {
@@ -334,7 +334,7 @@ void checkFontCascadeAction(Margen::Engine& engine)
         auto& document = *loaded.document;
         stale(loaded);
         appendAuthorSheet(document, "<style>#box { width:35px }</style><div id=box>x</div>");
-        CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
+        CHECK(renderViewOf(document)->style().fontCascade().fontSelector() == document.fontSelector());
         document.updateLayout();
     }
     std::puts("G4 P1 render view font action: GREEN (stale render view cascade repaired only by the live action)");
@@ -402,7 +402,7 @@ void checkPagination(Margen::Engine& engine)
         });
         loaded.page->layout();
         CHECK(document.styleEnvironment()->viewPagination().mode == mode);
-        CHECK(document.renderView()->multiColumnFlow());
+        CHECK(renderViewOf(document)->multiColumnFlow());
     };
 
     // The document style starts as ltr horizontal, so the expected progression is a constant of the mode. For every
@@ -417,7 +417,7 @@ void checkPagination(Margen::Engine& engine)
     };
     for (auto& expected : expectations) {
         setMode(expected.mode);
-        auto* flow = document.renderView()->multiColumnFlow();
+        auto* flow = renderViewOf(document)->multiColumnFlow();
         CHECK(flow);
         const bool expectInline = expected.axis == ColumnAxis::Horizontal;
         const bool expectReversed = expected.progression == ColumnProgression::Reverse;
@@ -445,10 +445,10 @@ void checkPagination(Margen::Engine& engine)
 
     // The propagated root style of the rtl document carries the pagination columns too.
     setMode(PaginationMode::LeftToRightPaginated);
-    CHECK(document.renderView()->style().columnAxis() == ColumnAxis::Horizontal);
-    CHECK(document.renderView()->style().columnFill() == ColumnFill::Auto);
+    CHECK(renderViewOf(document)->style().columnAxis() == ColumnAxis::Horizontal);
+    CHECK(renderViewOf(document)->style().columnFill() == ColumnFill::Auto);
     // rtl text with left-to-right paging runs the columns in reverse.
-    CHECK(document.renderView()->style().columnProgression() == ColumnProgression::Reverse);
+    CHECK(renderViewOf(document)->style().columnProgression() == ColumnProgression::Reverse);
     std::puts("G4 P1 pagination: GREEN (columns computed below, applied above from the opposite state)");
 }
 

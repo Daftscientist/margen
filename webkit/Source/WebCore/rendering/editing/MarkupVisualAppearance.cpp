@@ -76,6 +76,7 @@
 #include "NodeList.h"
 #include "PasteboardItemInfo.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "Range.h"
 #include "RenderBlock.h"
 #include "RenderElementInlines.h"
@@ -834,8 +835,8 @@ static bool propertyMissingOrEqualToNone(const StyleProperties* style, CSSProper
 static bool needInterchangeNewlineAfter(const VisiblePosition& v)
 {
     VisiblePosition next = v.next();
-    RefPtr upstreamNode = next.deepEquivalent().upstream().deprecatedNode();
-    RefPtr downstreamNode = v.deepEquivalent().downstream().deprecatedNode();
+    RefPtr upstreamNode = upstream(next.deepEquivalent()).deprecatedNode();
+    RefPtr downstreamNode = downstream(v.deepEquivalent()).deprecatedNode();
     // Add an interchange newline if a paragraph break is selected and a br won't already be added to the markup to represent it.
     return isEndOfParagraph(v) && isStartOfParagraph(next) && !(upstreamNode->hasTagName(brTag) && upstreamNode == downstreamNode);
 }

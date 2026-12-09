@@ -38,6 +38,7 @@
 #include "RenderObject.h"
 #include "TextBoundaries.h"
 #include "TextIterator.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include <wtf/CheckedArithmetic.h>
 #include <wtf/Scope.h>
@@ -264,8 +265,8 @@ String AXTextMarker::debugDescription() const
 }
 
 AXTextMarkerRange::AXTextMarkerRange(const VisibleSelection& selection)
-    : m_start(selection.visibleStart())
-    , m_end(selection.visibleEnd())
+    : m_start(visibleStartOf(selection))
+    , m_end(visibleEndOf(selection))
 {
     AX_ASSERT(isMainThread());
 }

@@ -264,7 +264,7 @@ int32_t Capture::styleFor(Element& element)
 void Capture::buildBoxes()
 {
     RefPtr document = m_frame.document();
-    RenderView* view = document ? document->renderView() : nullptr;
+    RenderView* view = document ? renderViewOf(*document) : nullptr;
     if (!view)
         return;
     BoxColumns& b = m_model.boxes;

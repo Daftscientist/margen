@@ -27,6 +27,7 @@
 
 #include <WebCore/AXTextStateChangeIntent.h>
 #include <WebCore/EditAction.h>
+#include <WebCore/VisiblePosition.h>
 #include <WebCore/VisibleSelection.h>
 #include <wtf/WeakPtr.h>
 

@@ -27,7 +27,8 @@
 
 #include <WebCore/SelectionType.h>
 #include <WebCore/TextGranularity.h>
-#include <WebCore/VisiblePosition.h>
+#include <WebCore/EditingBoundary.h>
+#include <WebCore/Position.h>
 
 namespace WebCore {
 
@@ -44,16 +45,25 @@ public:
     WEBCORE_EXPORT VisibleSelection();
     static const VisibleSelection& NODELETE emptySelection();
 
-    static constexpr auto defaultAffinity = VisiblePosition::defaultAffinity;
+    static constexpr auto defaultAffinity = Affinity::Downstream;
 
     VisibleSelection(const Position& anchor, const Position& focus, Affinity = defaultAffinity, Directionality = Directionality::None);
 
     // FIXME: A caret selection never has direction so we should remove the Directionality argument from this function.
     VisibleSelection(const Position&, Affinity, Directionality = Directionality::None);
     WEBCORE_EXPORT VisibleSelection(const SimpleRange&, Affinity = defaultAffinity, Directionality = Directionality::None);
-    // FIXME: A caret selection never has direction so we should remove the Directionality argument from this function.
-    WEBCORE_EXPORT VisibleSelection(const VisiblePosition&, Directionality = Directionality::None);
-    WEBCORE_EXPORT VisibleSelection(const VisiblePosition& anchor, const VisiblePosition& focus, Directionality = Directionality::None);
+
+    // G3 Z2 (Z36): VisiblePosition is above render, so no domtree header may name it. The constructors and setters that took VisiblePositions
+    // are templates over anything that has a deepEquivalent() and an affinity() (that is, VisiblePosition): fully defined here, instantiated
+    // only by the editing code above render, never by a domtree translation unit. They forward what the VisiblePosition overloads forwarded.
+    template<typename VisiblePositionType> requires requires (const VisiblePositionType& position) { position.deepEquivalent(); position.affinity(); }
+    VisibleSelection(const VisiblePositionType& position, Directionality directionality = Directionality::None)
+        : VisibleSelection(position.deepEquivalent(), position.affinity(), directionality) { }
+    template<typename AnchorType, typename FocusType> requires requires (const AnchorType& anchor, const FocusType& focus) { anchor.deepEquivalent(); anchor.affinity(); focus.deepEquivalent(); }
+    VisibleSelection(const AnchorType& anchor, const FocusType& focus, Directionality directionality = Directionality::None)
+        : VisibleSelection(anchor.deepEquivalent(), focus.deepEquivalent(), anchor.affinity(), directionality) { }
+    // A lone Position was converted to a VisiblePosition (canonicalised, downstream) first; the editing layer does the canonicalisation.
+    explicit VisibleSelection(const Position&, Directionality = Directionality::None);
 
     WEBCORE_EXPORT static VisibleSelection selectionFromContentsOfNode(Node*);
 
@@ -63,9 +73,11 @@ public:
     // FIXME: Move to the terms "focus" and "anchor" instead of "base" and "extent".
 
     void setBase(const Position&);
-    void setBase(const VisiblePosition&);
+    template<typename VisiblePositionType> requires requires (const VisiblePositionType& position) { position.deepEquivalent(); position.affinity(); }
+    void setBase(const VisiblePositionType& position) { setBase(position.deepEquivalent()); }
     void setExtent(const Position&);
-    void setExtent(const VisiblePosition&);
+    template<typename VisiblePositionType> requires requires (const VisiblePositionType& position) { position.deepEquivalent(); position.affinity(); }
+    void setExtent(const VisiblePositionType& position) { setExtent(position.deepEquivalent()); }
 
     // These functions return the values that were passed in, without the canonicalization done by VisiblePosition.
     // FIXME: When we expand granularity, we canonicalize as a side effect, so expanded values have been made canonical.
@@ -81,13 +93,6 @@ public:
     const Position& extent() const LIFETIME_BOUND { return m_extent; }
     const Position& start() const LIFETIME_BOUND { return m_start; }
     const Position& end() const LIFETIME_BOUND { return m_end; }
-
-    VisiblePosition visibleStart() const { return VisiblePosition(m_start, isRange() ? Affinity::Downstream : affinity()); }
-    VisiblePosition visibleEnd() const { return VisiblePosition(m_end, isRange() ? Affinity::Upstream : affinity()); }
-    VisiblePosition visibleBase() const { return VisiblePosition(m_base, isRange() ? (isBaseFirst() ? Affinity::Upstream : Affinity::Downstream) : affinity()); }
-    VisiblePosition visibleExtent() const { return VisiblePosition(m_extent, isRange() ? (isBaseFirst() ? Affinity::Downstream : Affinity::Upstream) : affinity()); }
-
-    operator VisiblePositionRange() const { return { visibleStart(), visibleEnd() }; }
 
     SelectionType type() const { return m_type; }
 
@@ -106,10 +111,6 @@ public:
 
     Directionality directionality() const { return m_directionality; }
     void setDirectionality(Directionality directionality) { m_directionality = directionality; }
-
-    WEBCORE_EXPORT bool isAll(EditingBoundaryCrossingRule) const;
-
-    void appendTrailingWhitespace();
 
     WEBCORE_EXPORT bool expandUsingGranularity(TextGranularity granularity);
 
@@ -148,18 +149,13 @@ public:
 
 private:
     friend class EditingLayoutQueries; // validateSelectionWithoutLayout
-    friend class RenderEditingServices; // validateInLayout
+    friend class VisibleSelectionLayout; // the layout half (rendering/editing/VisibleSelectionLayout.cpp): canonicalisation, granularity, editing boundaries
     // The DOM half (VisibleSelection.cpp) hands the validation to EditingLayoutQueries::validateSelection; the render layer runs
-    // validateInLayout (rendering/editing/VisibleSelectionLayout.cpp), which canonicalises and expands.
+    // VisibleSelectionLayout::validateInLayout, which canonicalises and expands.
     void validate(TextGranularity = TextGranularity::CharacterGranularity);
-    void validateInLayout(TextGranularity);
 
-    // Support methods for validate()
-    void setBaseAndExtentToDeepEquivalents();
-    void adjustSelectionRespectingGranularity(TextGranularity);
+    // Support method for validate()
     void adjustSelectionToAvoidCrossingShadowBoundaries();
-    void adjustSelectionToAvoidCrossingEditingBoundaries();
-    void updateSelectionType();
 
     // We store only Positions because VisibleSelection is used to store values in
     // editing commands for use when undoing the command. We need to be able to store

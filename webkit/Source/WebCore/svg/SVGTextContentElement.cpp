@@ -39,6 +39,7 @@
 #include "SVGPropertyOwnerRegistry.h"
 #include "SVGRect.h"
 #include "SVGTextQuery.h"
+#include "VisiblePosition.h"
 #include "VisibleSelection.h"
 #include "XMLNames.h"
 #include <wtf/NeverDestroyed.h>

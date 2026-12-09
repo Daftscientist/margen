@@ -74,7 +74,7 @@ void PrintContext::computePageRects(const FloatRect& printRect, float headerHeig
     m_pageRects.clear();
     outPageHeight = 0;
 
-    if (!frame->document() || !frame->view() || !frame->document()->renderView())
+    if (!frame->document() || !frame->view() || !renderViewOf(*(frame->document())))
         return;
 
     if (userScaleFactor <= 0) {
@@ -82,7 +82,7 @@ void PrintContext::computePageRects(const FloatRect& printRect, float headerHeig
         return;
     }
 
-    CheckedPtr view = frame->document()->renderView();
+    CheckedPtr view = renderViewOf(*(frame->document()));
     const IntRect& documentRect = view->documentRect();
     FloatSize pageSize = frame->resizePageRectsKeepingRatio(FloatSize(printRect.width(), printRect.height()), FloatSize(documentRect.width(), documentRect.height()));
     float pageWidth = pageSize.width();
@@ -104,7 +104,7 @@ FloatBoxExtent PrintContext::computedPageMargin(FloatBoxExtent printMargin)
     if (!frame() || !frame()->document())
         return printMargin;
     // FIXME Currently no pseudo class is supported.
-    auto style = protect(frame())->document()->styleScope().resolver().styleForPage(0);
+    auto style = Style::documentScope(*(protect(frame())->document())).resolver().styleForPage(0);
 
     float pixelToPointScaleFactor = 1.0f / CSS::pixelsPerPt;
 
@@ -146,10 +146,10 @@ void PrintContext::computePageRectsWithPageSizeInternal(const FloatSize& pageSiz
         return;
 
     Ref frame = *this->frame();
-    if (!frame->document() || !frame->view() || !frame->document()->renderView())
+    if (!frame->document() || !frame->view() || !renderViewOf(*(frame->document())))
         return;
 
-    CheckedPtr view = frame->document()->renderView();
+    CheckedPtr view = renderViewOf(*(frame->document()));
 
     IntRect docRect = view->documentRect();
 
@@ -241,8 +241,8 @@ float PrintContext::computeAutomaticScaleFactor(const FloatSize& availablePaperS
         return 1;
 
     bool useViewWidth = true;
-    if (frame->document() && frame->document()->renderView())
-        useViewWidth = frame->document()->renderView()->writingMode().isHorizontal();
+    if (frame->document() && renderViewOf(*(frame->document())))
+        useViewWidth = renderViewOf(*(frame->document()))->writingMode().isHorizontal();
 
     float viewLogicalWidth = useViewWidth ? protect(frame->view())->contentsWidth() : protect(frame->view())->contentsHeight();
     if (viewLogicalWidth < 1)
@@ -390,7 +390,7 @@ String PrintContext::pageProperty(LocalFrame* frame, const String& propertyName,
     Ref printContext = PrintContext::create(frame);
     printContext->begin(800); // Any width is OK here.
     document->updateLayout();
-    auto style = protect(document->styleScope().resolver())->styleForPage(pageNumber);
+    auto style = protect(Style::documentScope(*document).resolver())->styleForPage(pageNumber);
 
     // Implement formatters for properties we care about.
     if (propertyName == "margin-left"_s) {
@@ -457,7 +457,7 @@ String PrintContext::pageSizeAndMarginsInPixels(LocalFrame* frame, int pageNumbe
 
 bool PrintContext::beginAndComputePageRectsWithPageSize(LocalFrame& frame, const FloatSize& pageSizeInPixels)
 {
-    if (!frame.document() || !frame.view() || !frame.document()->renderView())
+    if (!frame.document() || !frame.view() || !renderViewOf(*(frame.document())))
         return false;
 
     protect(frame.document())->updateLayout();

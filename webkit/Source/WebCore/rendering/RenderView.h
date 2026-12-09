@@ -24,6 +24,7 @@
 #include <WebCore/Region.h>
 #include <WebCore/RenderBlockFlow.h>
 #include <WebCore/RenderSelection.h>
+#include <WebCore/RenderViewOf.h>
 #include <WebCore/RenderWidget.h>
 #include <memory>
 #include <wtf/HashSet.h>

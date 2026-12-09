@@ -21,6 +21,7 @@
 #include "config.h"
 #include "LocalFrameView.h"
 #include "AccessibilityObjectAtspi.h"
+#include "PositionLayout.h"
 
 #if USE(ATSPI)
 
@@ -39,6 +40,7 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "SurrogatePairAwareTextIterator.h"
 #include "TextIterator.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include <gio/gio.h>
 #include <wtf/Assertions.h>
@@ -650,7 +652,7 @@ IntPoint AccessibilityObjectAtspi::boundsForSelection(const VisibleSelection& se
     auto firstValidPosition = firstPositionInOrBeforeNode(node->firstDescendant());
     auto lastValidPosition = lastPositionInOrAfterNode(node->lastDescendant());
 
-    if (!intersects(makeVisiblePositionRange(makeSimpleRange(firstValidPosition, lastValidPosition)), VisiblePositionRange(selection)))
+    if (!intersects(makeVisiblePositionRange(makeSimpleRange(firstValidPosition, lastValidPosition)), visiblePositionRange(selection)))
         return { -1, -1 };
 
     // Find the proper range for the selection that falls inside the object.
@@ -856,7 +858,7 @@ AccessibilityObjectAtspi::TextAttributes AccessibilityObjectAtspi::textAttribute
     // visiblePositionForIndex() may canonicalize to an equivalent position in preceding content; use
     // the downstream position so childNode stays inside this object.
     if (childNode && !m_coreObject->node()->contains(*childNode)) {
-        if (RefPtr downstreamNode = deepPosition.downstream().deprecatedNode(); m_coreObject->node()->contains(downstreamNode.get()))
+        if (RefPtr downstreamNode = downstream(deepPosition).deprecatedNode(); m_coreObject->node()->contains(downstreamNode.get()))
             childNode = WTF::move(downstreamNode);
     }
     if (!childNode)

@@ -40,9 +40,11 @@
 #include "LocalFrame.h"
 #include "MutableStyleProperties.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "Text.h"
 #include "TextIterator.h"
 #include "TextListParser.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include <wtf/text/StringToIntegerConversion.h>
 
@@ -114,7 +116,7 @@ bool InsertTextCommand::performTrivialReplace(const String& text, bool selectIns
 
     setEndingSelectionWithoutValidation(start, endPosition);
     if (!selectInsertedText)
-        setEndingSelection(VisibleSelection(endingSelection().visibleEnd(), endingSelection().directionality()));
+        setEndingSelection(VisibleSelection(visibleEndOf(endingSelection()), endingSelection().directionality()));
 
     return true;
 }
@@ -135,7 +137,7 @@ bool InsertTextCommand::performOverwrite(const String& text, bool selectInserted
     Position endPosition = Position(textNode.get(), start.offsetInContainerNode() + text.length());
     setEndingSelectionWithoutValidation(start, endPosition);
     if (!selectInsertedText)
-        setEndingSelection(VisibleSelection(endingSelection().visibleEnd(), endingSelection().directionality()));
+        setEndingSelection(VisibleSelection(visibleEndOf(endingSelection()), endingSelection().directionality()));
 
     return true;
 }
@@ -304,7 +306,7 @@ void InsertTextCommand::doApply()
     // is inserted just before them.
     // FIXME: We shouldn't really have to do this, but removing placeholders is a workaround for 9661.
     // If the caret is just before a placeholder, downstream will normalize the caret to it.
-    Position downstream(startPosition.downstream());
+    Position downstream(WebCore::downstream(startPosition));
     if (lineBreakExistsAtPosition(downstream)) {
         // FIXME: This doesn't handle placeholders at the end of anonymous blocks.
         VisiblePosition caret(startPosition);
@@ -316,19 +318,19 @@ void InsertTextCommand::doApply()
     }
     
     // Insert the character at the leftmost candidate.
-    startPosition = startPosition.upstream();
+    startPosition = upstream(startPosition);
     
     // It is possible for the node that contains startPosition to contain only unrendered whitespace,
     // and so deleteInsignificantText could remove it.  Save the position before the node in case that happens.
     Position positionBeforeStartNode(positionInParentBeforeNode(*protect(startPosition.containerNode())));
 
     if (!document().editor().isInsertingTextForWritingSuggestion())
-        deleteInsignificantText(startPosition, startPosition.downstream());
+        deleteInsignificantText(startPosition, WebCore::downstream(startPosition));
 
     if (!startPosition.anchorNode()->isConnected())
         startPosition = positionBeforeStartNode;
-    if (!startPosition.isCandidate())
-        startPosition = startPosition.downstream();
+    if (!isCandidate(startPosition))
+        startPosition = WebCore::downstream(startPosition);
     
     startPosition = positionAvoidingSpecialElementBoundary(startPosition);
     if (endingSelection().isNoneOrOrphaned())

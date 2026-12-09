@@ -41,6 +41,7 @@
 #include "Editing.h"
 #include "EditingLayout.h"
 #include "NodeRendererInlines.h"
+#include "PositionLayout.h"
 #include "PseudoElement.h"
 #include "ReferencedSVGResources.h"
 #include "RenderChildIterator.h"
@@ -150,7 +151,7 @@ RenderObject::RenderObject(Type type, Node& node, OptionSet<TypeFlag> typeFlags,
     attachIntegratedRenderStageServices(node.document(), *this);
     if (auto* services = renderStageServices(*this))
         m_stageState->bind(*services);
-    if (auto* renderView = node.document().renderView())
+    if (auto* renderView = renderViewOf(node.document()))
         renderView->didCreateRenderer();
 }
 
@@ -1524,10 +1525,10 @@ PositionWithAffinity RenderObject::createPositionWithAffinity(int offset, Affini
         if (!node->hasEditableStyle()) {
             // If it can be found, we prefer a visually equivalent position that is editable.
             Position position = makeDeprecatedLegacyPosition(node.get(), convertOffsetInTextFragmentToNodeOffset(*this, offset));
-            Position candidate = position.downstream(CanCrossEditingBoundary);
+            Position candidate = downstream(position, CanCrossEditingBoundary);
             if (protect(candidate.deprecatedNode())->hasEditableStyle())
                 return PositionWithAffinity(candidate, affinity);
-            candidate = position.upstream(CanCrossEditingBoundary);
+            candidate = upstream(position, CanCrossEditingBoundary);
             if (protect(candidate.deprecatedNode())->hasEditableStyle())
                 return PositionWithAffinity(candidate, affinity);
         }
@@ -2061,7 +2062,7 @@ static bool usesVisuallyContiguousBidiTextSelection(const SimpleRange& range)
 
 SelectionEndpointDirections RenderObject::computeSelectionEndpointDirections(const SimpleRange& range)
 {
-    auto* view = range.start.document().renderView();
+    auto* view = renderViewOf(range.start.document());
     RELEASE_ASSERT(view); // Called only for an existing bidirectional selection.
     return view->objectLayoutClient().selectionEndpointDirections(range);
 }

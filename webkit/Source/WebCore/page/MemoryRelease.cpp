@@ -88,7 +88,7 @@ static void releaseNoncriticalMemory(MaintainMemoryCache maintainMemoryCache)
 
     for (auto& document : protectedDocuments) {
         document->asyncNodeDeletionQueue().deleteNodesNow();
-        if (CheckedPtr renderView = document->renderView()) {
+        if (CheckedPtr renderView = renderViewOf(document.get())) {
             LayoutIntegration::LineLayout::releaseCaches(*renderView);
             Layout::TextBreakingPositionCache::singleton().clear();
             renderView->layoutContext().deleteDetachedRenderersNow();
@@ -138,7 +138,7 @@ static void releaseCriticalMemory(Synchronous synchronous, MaintainBackForwardCa
     });
     for (auto& document : protectedDocuments) {
         document->clearQuerySelectorAllResults();
-        document->styleScope().releaseMemory();
+        Style::documentScope(document.get()).releaseMemory();
         if (RefPtr fontSelector = document->fontSelectorIfExists())
             downcast<CSSFontSelector>(*fontSelector).emptyCaches();
         protect(document->cachedResourceLoader())->garbageCollectDocumentResources();

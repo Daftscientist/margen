@@ -39,6 +39,7 @@
 #include <WebCore/TextChecking.h>
 #include <WebCore/TextEventInputType.h>
 #include <WebCore/TextIteratorBehavior.h>
+#include <WebCore/VisiblePosition.h>
 #include <WebCore/VisibleSelection.h>
 #include <WebCore/WritingDirection.h>
 #include <memory>

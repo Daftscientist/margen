@@ -76,7 +76,7 @@ public:
         inputs.deviceScaleFactor = document.deviceScaleFactor();
         inputs.printing = document.printing();
 
-        CheckedPtr renderView = document.renderView();
+        CheckedPtr renderView = renderViewOf(document);
         if (!renderView)
             return inputs;
         inputs.hasActiveRenderView = true;
@@ -91,7 +91,7 @@ public:
 
     void updateRenderViewFontCascade(const Document& document) const final
     {
-        if (CheckedPtr renderView = document.renderView())
+        if (CheckedPtr renderView = renderViewOf(document))
             renderView->style().fontCascade().update(protect(document)->fontSelector());
     }
 };

@@ -213,7 +213,7 @@ Scope& Scope::forNode(Node& node)
     auto* shadowRoot = node.containingShadowRoot();
     if (shadowRoot)
         return shadowRoot->styleScope();
-    return node.document().styleScope();
+    return Style::documentScope(node.document());
 }
 
 const Scope& Scope::forNode(const Node& node)
@@ -849,7 +849,7 @@ const Vector<Ref<StyleSheet>>& Scope::styleSheetsForStyleSheetList()
 
 DocumentScope& Scope::documentScope()
 {
-    return m_document->styleScope();
+    return Style::documentScope(m_document.get());
 }
 
 bool Scope::isForUserAgentShadowTree() const

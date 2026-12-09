@@ -46,6 +46,7 @@
 #include "HTMLTextFormControlElement.h"
 #include "LocalFrame.h"
 #include "NodeTraversal.h"
+#include "PositionLayout.h"
 #include "Range.h"
 #include "RenderBoxInlines.h"
 #include "RenderTableCell.h"
@@ -53,6 +54,7 @@
 #include "RenderedDocumentMarker.h"
 #include "ScriptDisallowedScope.h"
 #include "Text.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 
 namespace WebCore {
@@ -214,7 +216,7 @@ void DeleteSelectionCommand::initializeStartEnd(Position& start, Position& end)
 
         m_mergeBlocksAfterDelete = false;
 
-        if (VisiblePosition(start) != m_selectionToDelete.visibleStart() || VisiblePosition(end) != m_selectionToDelete.visibleEnd())
+        if (VisiblePosition(start) != visibleStartOf(m_selectionToDelete) || VisiblePosition(end) != visibleEndOf(m_selectionToDelete))
             break;
 
         // If we're going to expand to include the startSpecialContainer, it must be fully selected.
@@ -279,9 +281,9 @@ void DeleteSelectionCommand::smartDeleteParagraphSpacers()
             position = startOfNextParagraph(startOfNextParagraph(m_downstreamEnd)).deepEquivalent();
         else
             position = VisiblePosition(m_downstreamEnd).next().deepEquivalent();
-        m_upstreamEnd = position.upstream();
-        m_downstreamEnd = position.downstream();
-        m_trailingWhitespace = m_downstreamEnd.trailingWhitespacePosition(VisiblePosition::defaultAffinity);
+        m_upstreamEnd = upstream(position);
+        m_downstreamEnd = downstream(position);
+        m_trailingWhitespace = trailingWhitespacePosition(m_downstreamEnd, VisiblePosition::defaultAffinity);
         setStartingSelectionOnSmartDelete(m_upstreamStart, m_downstreamEnd);
     }
     if (startAndEndInSameUnsplittableElement && selectionEndIsEndOfContent && previousPositionIsBlankParagraph && selectionEndsInParagraphSeparator) {
@@ -292,9 +294,9 @@ void DeleteSelectionCommand::smartDeleteParagraphSpacers()
         else
             endOfParagraphBeforeStart = endOfParagraph(VisiblePosition { m_upstreamStart }.previous().previous());
         auto position = endOfParagraphBeforeStart.deepEquivalent();
-        m_upstreamStart = position.upstream();
-        m_downstreamStart = position.downstream();
-        m_leadingWhitespace = m_upstreamStart.leadingWhitespacePosition(Affinity::Downstream);
+        m_upstreamStart = upstream(position);
+        m_downstreamStart = downstream(position);
+        m_leadingWhitespace = leadingWhitespacePosition(m_upstreamStart, Affinity::Downstream);
         setStartingSelectionOnSmartDelete(m_upstreamStart, m_upstreamEnd);
     }
 }
@@ -312,10 +314,10 @@ bool DeleteSelectionCommand::initializePositionData()
     if (start.isNull() || end.isNull())
         return false;
 
-    m_upstreamStart = start.upstream();
-    m_downstreamStart = start.downstream();
-    m_upstreamEnd = end.upstream();
-    m_downstreamEnd = end.downstream();
+    m_upstreamStart = upstream(start);
+    m_downstreamStart = downstream(start);
+    m_upstreamEnd = upstream(end);
+    m_downstreamEnd = downstream(end);
 
     m_startRoot = editableRootForPosition(start);
     m_endRoot = editableRootForPosition(end);
@@ -355,40 +357,40 @@ bool DeleteSelectionCommand::initializePositionData()
     }
 
     // Handle leading and trailing whitespace, as well as smart delete adjustments to the selection
-    m_leadingWhitespace = m_upstreamStart.leadingWhitespacePosition(m_selectionToDelete.affinity());
-    m_trailingWhitespace = m_downstreamEnd.trailingWhitespacePosition(VisiblePosition::defaultAffinity);
+    m_leadingWhitespace = leadingWhitespacePosition(m_upstreamStart, m_selectionToDelete.affinity());
+    m_trailingWhitespace = trailingWhitespacePosition(m_downstreamEnd, VisiblePosition::defaultAffinity);
 
     if (m_smartDelete) {
     
         // skip smart delete if the selection to delete already starts or ends with whitespace
         Position pos = VisiblePosition(m_upstreamStart, m_selectionToDelete.affinity()).deepEquivalent();
-        bool skipSmartDelete = isEditablePosition(pos) && pos.trailingWhitespacePosition(VisiblePosition::defaultAffinity, true).isNotNull();
+        bool skipSmartDelete = isEditablePosition(pos) && trailingWhitespacePosition(pos, VisiblePosition::defaultAffinity, true).isNotNull();
         if (!skipSmartDelete)
-            skipSmartDelete = m_downstreamEnd.leadingWhitespacePosition(VisiblePosition::defaultAffinity, true).isNotNull();
+            skipSmartDelete = leadingWhitespacePosition(m_downstreamEnd, VisiblePosition::defaultAffinity, true).isNotNull();
 
         // extend selection upstream if there is whitespace there
-        bool hasLeadingWhitespaceBeforeAdjustment = m_upstreamStart.leadingWhitespacePosition(m_selectionToDelete.affinity(), true).isNotNull();
+        bool hasLeadingWhitespaceBeforeAdjustment = leadingWhitespacePosition(m_upstreamStart, m_selectionToDelete.affinity(), true).isNotNull();
         if (!skipSmartDelete && hasLeadingWhitespaceBeforeAdjustment) {
             auto visiblePos = VisiblePosition(m_upstreamStart).previous();
             pos = visiblePos.deepEquivalent();
             // Expand out one character upstream for smart delete and recalculate
             // positions based on this change.
-            m_upstreamStart = pos.upstream();
-            m_downstreamStart = pos.downstream();
-            m_leadingWhitespace = m_upstreamStart.leadingWhitespacePosition(visiblePos.affinity());
+            m_upstreamStart = upstream(pos);
+            m_downstreamStart = downstream(pos);
+            m_leadingWhitespace = leadingWhitespacePosition(m_upstreamStart, visiblePos.affinity());
 
             setStartingSelectionOnSmartDelete(m_upstreamStart, m_upstreamEnd);
         }
         
         // trailing whitespace is only considered for smart delete if there is no leading
         // whitespace, as in the case where you double-click the first word of a paragraph.
-        if (!skipSmartDelete && !hasLeadingWhitespaceBeforeAdjustment && m_downstreamEnd.trailingWhitespacePosition(VisiblePosition::defaultAffinity, true).isNotNull()) {
+        if (!skipSmartDelete && !hasLeadingWhitespaceBeforeAdjustment && trailingWhitespacePosition(m_downstreamEnd, VisiblePosition::defaultAffinity, true).isNotNull()) {
             // Expand out one character downstream for smart delete and recalculate
             // positions based on this change.
             pos = VisiblePosition(m_downstreamEnd).next().deepEquivalent();
-            m_upstreamEnd = pos.upstream();
-            m_downstreamEnd = pos.downstream();
-            m_trailingWhitespace = m_downstreamEnd.trailingWhitespacePosition(VisiblePosition::defaultAffinity);
+            m_upstreamEnd = upstream(pos);
+            m_downstreamEnd = downstream(pos);
+            m_trailingWhitespace = trailingWhitespacePosition(m_downstreamEnd, VisiblePosition::defaultAffinity);
 
             setStartingSelectionOnSmartDelete(m_downstreamStart, m_downstreamEnd);
         }
@@ -761,13 +763,13 @@ void DeleteSelectionCommand::fixupWhitespace()
 {
     document().updateLayoutIgnorePendingStylesheets();
     // FIXME: isRenderedCharacter should be removed, and we should use VisiblePosition::characterAfter and VisiblePosition::characterBefore
-    if (m_leadingWhitespace.isNotNull() && !m_leadingWhitespace.isRenderedCharacter()) {
+    if (m_leadingWhitespace.isNotNull() && !isRenderedCharacter(m_leadingWhitespace)) {
         if (RefPtr textNode = dynamicDowncast<Text>(*m_leadingWhitespace.deprecatedNode())) {
             ASSERT(!textNode->renderer() || textNode->renderer()->style().collapseWhiteSpace());
             replaceTextInNodePreservingMarkers(*textNode, m_leadingWhitespace.deprecatedEditingOffset(), 1, nonBreakingSpaceString());
         }
     }
-    if (m_trailingWhitespace.isNotNull() && !m_trailingWhitespace.isRenderedCharacter()) {
+    if (m_trailingWhitespace.isNotNull() && !isRenderedCharacter(m_trailingWhitespace)) {
         if (RefPtr textNode = dynamicDowncast<Text>(*m_trailingWhitespace.deprecatedNode())) {
             ASSERT(!textNode->renderer() || textNode->renderer()->style().collapseWhiteSpace());
             replaceTextInNodePreservingMarkers(*textNode, m_trailingWhitespace.deprecatedEditingOffset(), 1, nonBreakingSpaceString());
@@ -832,8 +834,8 @@ void DeleteSelectionCommand::mergeParagraphs()
     // The rule for merging into an empty block is: only do so if its farther to the right.
     // FIXME: Consider RTL.
     if (!m_startsAtEmptyLine && isStartOfParagraph(mergeDestination) && startOfParagraphToMove.absoluteCaretBounds().x() > mergeDestination.absoluteCaretBounds().x()) {
-        if (mergeDestination.deepEquivalent().downstream().deprecatedNode()->hasTagName(brTag)) {
-            RefPtr nodeToRemove = mergeDestination.deepEquivalent().downstream().deprecatedNode();
+        if (downstream(mergeDestination.deepEquivalent()).deprecatedNode()->hasTagName(brTag)) {
+            RefPtr nodeToRemove = downstream(mergeDestination.deepEquivalent()).deprecatedNode();
             removeNodeAndPruneAncestors(*nodeToRemove);
             m_endingPosition = startOfParagraphToMove.deepEquivalent();
             return;
@@ -1010,15 +1012,15 @@ void DeleteSelectionCommand::doApply()
     // save this to later make the selection with
     auto affinity = m_selectionToDelete.affinity();
 
-    Position downstreamEnd = m_selectionToDelete.end().downstream();
-    m_needPlaceholder = isStartOfParagraph(m_selectionToDelete.visibleStart(), CanCrossEditingBoundary)
-            && isEndOfParagraph(m_selectionToDelete.visibleEnd(), CanCrossEditingBoundary)
-            && !lineBreakExistsAtVisiblePosition(m_selectionToDelete.visibleEnd());
+    Position downstreamEnd = downstream(m_selectionToDelete.end());
+    m_needPlaceholder = isStartOfParagraph(visibleStartOf(m_selectionToDelete), CanCrossEditingBoundary)
+            && isEndOfParagraph(visibleEndOf(m_selectionToDelete), CanCrossEditingBoundary)
+            && !lineBreakExistsAtVisiblePosition(visibleEndOf(m_selectionToDelete));
     if (m_needPlaceholder) {
         // Don't need a placeholder when deleting a selection that starts just before a table
         // and ends inside it (we do need placeholders to hold open empty cells, but that's
         // handled elsewhere).
-        if (RefPtr table = isLastPositionBeforeTable(m_selectionToDelete.visibleStart())) {
+        if (RefPtr table = isLastPositionBeforeTable(visibleStartOf(m_selectionToDelete))) {
             if (m_selectionToDelete.end().deprecatedNode()->isDescendantOf(*table))
                 m_needPlaceholder = false;
         }

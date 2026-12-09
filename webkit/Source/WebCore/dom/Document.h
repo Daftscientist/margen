@@ -675,8 +675,6 @@ public:
 
     WEBCORE_EXPORT StyleSheetList& styleSheets();
 
-    Style::DocumentScope& styleScope();
-    const Style::DocumentScope& styleScope() const;
 
     ExtensionStyleSheets* extensionStyleSheetsIfExists() { return m_extensionStyleSheets.get(); }
     inline ExtensionStyleSheets& extensionStyleSheets(); // Defined in DocumentInlines.h.
@@ -783,7 +781,7 @@ public:
 
     void suspendFontLoading();
 
-    RenderView* renderView() const;
+    bool hasRenderView() const; // renderViewOf(const Document&) in RenderView.h is the render layer's accessor
     const Style::ComputedStyle* initialContainingBlockStyle() const LIFETIME_BOUND; // This may end up differing from renderView()->style() due to adjustments.
 
     const Style::ComputedStyle& initialStyle() const LIFETIME_BOUND;
@@ -792,7 +790,7 @@ public:
     void updateRenderTree(std::unique_ptr<Style::Update>);
 
     bool renderTreeBeingDestroyed() const { return m_renderTreeBeingDestroyed; }
-    bool hasLivingRenderTree() const { return renderView() && !renderTreeBeingDestroyed(); }
+    bool hasLivingRenderTree() const { return hasRenderView() && !renderTreeBeingDestroyed(); }
 
     bool updateLayoutIfDimensionsOutOfDate(Element&, OptionSet<DimensionsCheck> = { DimensionsCheck::Width, DimensionsCheck::Height }, OptionSet<LayoutOptions> = { });
 

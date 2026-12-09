@@ -98,6 +98,7 @@
 #include "PointerCaptureController.h"
 #include "PointerEvent.h"
 #include "PointerEventTypeNames.h"
+#include "PositionLayout.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "Range.h"
 #include "RemoteFrame.h"
@@ -138,6 +139,7 @@
 #include "UserGestureIndicator.h"
 #include "UserTypingGestureIndicator.h"
 #include "ValidationMessageClient.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include "WheelEvent.h"
 #include "WheelEventDeltaFilter.h"
@@ -573,8 +575,8 @@ static VisibleSelection expandSelectionToRespectSelectOnMouseDown(Node& targetNo
         return selection;
 
     VisibleSelection newSelection(selection);
-    newSelection.setBase(positionBeforeNode(*nodeToSelect).upstream(CanCrossEditingBoundary));
-    newSelection.setExtent(positionAfterNode(*nodeToSelect).downstream(CanCrossEditingBoundary));
+    newSelection.setBase(upstream(positionBeforeNode(*nodeToSelect), CanCrossEditingBoundary));
+    newSelection.setExtent(downstream(positionAfterNode(*nodeToSelect), CanCrossEditingBoundary));
 
     return newSelection;
 }
@@ -657,7 +659,7 @@ void EventHandler::selectClosestWordFromHitTestResult(const HitTestResult& resul
         }
 
         if (appendTrailingWhitespace == ShouldAppendTrailingWhitespace && newSelection.isRange())
-            newSelection.appendTrailingWhitespace();
+            WebCore::appendTrailingWhitespace(newSelection);
 
         expandAndUpdateSelectionForMouseDownIfNeeded(*targetNode, newSelection, TextGranularity::WordGranularity);
     }
@@ -691,7 +693,7 @@ void EventHandler::selectClosestContextualWordFromHitTestResult(const HitTestRes
         }
         
         if (appendTrailingWhitespace == ShouldAppendTrailingWhitespace && newSelection.isRange())
-            newSelection.appendTrailingWhitespace();
+            WebCore::appendTrailingWhitespace(newSelection);
         
         updateSelectionForMouseDownDispatchingSelectStart(targetNode.get(), expandSelectionToRespectSelectOnMouseDown(*targetNode, newSelection), TextGranularity::WordGranularity);
     }
@@ -834,7 +836,7 @@ bool EventHandler::handleMousePressEventSingleClick(const MouseEventWithHitTestR
                 if (!baseNode)
                     baseNode = newSelection.base().containerNode();
                 if (baseNode) {
-                    auto expandedBaseSelection = expandSelectionToRespectSelectOnMouseDown(*baseNode, VisibleSelection { newSelection.visibleBase() });
+                    auto expandedBaseSelection = expandSelectionToRespectSelectOnMouseDown(*baseNode, VisibleSelection { visibleBaseOf(newSelection) });
                     expandedBaseSelection.expandUsingGranularity(frame->selection().granularity());
                     if (expandedBaseSelection.isRange()) {
                         if (newSelection.isBaseFirst() && pos < newSelection.start())
@@ -1187,18 +1189,18 @@ void EventHandler::updateSelectionForMouseDrag(const HitTestResult& hitTestResul
 
     RefPtr rootUserSelectAllForMousePressNode = Position::rootUserSelectAllForNode(m_mousePressNode);
     if (rootUserSelectAllForMousePressNode && rootUserSelectAllForMousePressNode == Position::rootUserSelectAllForNode(target.get())) {
-        newSelection.setBase(positionBeforeNode(*rootUserSelectAllForMousePressNode).upstream(CanCrossEditingBoundary));
-        newSelection.setExtent(positionAfterNode(*rootUserSelectAllForMousePressNode).downstream(CanCrossEditingBoundary));
+        newSelection.setBase(upstream(positionBeforeNode(*rootUserSelectAllForMousePressNode), CanCrossEditingBoundary));
+        newSelection.setExtent(downstream(positionAfterNode(*rootUserSelectAllForMousePressNode), CanCrossEditingBoundary));
     } else {
         // Reset base for user select all when base is inside user-select-all area and extent < base.
         if (rootUserSelectAllForMousePressNode && target->renderer()->visiblePositionForPoint(hitTestResult.localPoint(), HitTestSource::User) < m_mousePressNode->renderer()->visiblePositionForPoint(m_dragStartPosition, HitTestSource::User))
-            newSelection.setBase(positionAfterNode(*rootUserSelectAllForMousePressNode).downstream(CanCrossEditingBoundary));
+            newSelection.setBase(downstream(positionAfterNode(*rootUserSelectAllForMousePressNode), CanCrossEditingBoundary));
 
         RefPtr rootUserSelectAllForTarget = Position::rootUserSelectAllForNode(target.get());
         if (rootUserSelectAllForTarget && m_mousePressNode->renderer() && target->renderer()->visiblePositionForPoint(hitTestResult.localPoint(), HitTestSource::User) < m_mousePressNode->renderer()->visiblePositionForPoint(m_dragStartPosition, HitTestSource::User))
-            newSelection.setExtent(positionBeforeNode(*rootUserSelectAllForTarget).upstream(CanCrossEditingBoundary));
+            newSelection.setExtent(upstream(positionBeforeNode(*rootUserSelectAllForTarget), CanCrossEditingBoundary));
         else if (rootUserSelectAllForTarget && m_mousePressNode->renderer())
-            newSelection.setExtent(positionAfterNode(*rootUserSelectAllForTarget).downstream(CanCrossEditingBoundary));
+            newSelection.setExtent(downstream(positionAfterNode(*rootUserSelectAllForTarget), CanCrossEditingBoundary));
         else
             newSelection.setExtent(targetPosition);
     }
@@ -3884,7 +3886,7 @@ bool EventHandler::sendContextMenuEventForKey()
         if (selection.isCaret())
             targetRange = selection.toNormalizedRange();
         else {
-            auto endPosition = selection.visibleEnd();
+            auto endPosition = visibleEndOf(selection);
             targetRange = VisibleSelection { endPosition.previous(CannotCrossEditingBoundary), endPosition }.toNormalizedRange();
         }
         if (targetRange) {

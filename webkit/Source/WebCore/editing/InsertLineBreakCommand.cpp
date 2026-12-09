@@ -36,11 +36,13 @@
 #include "HTMLNames.h"
 #include "HTMLTableElement.h"
 #include "LocalFrame.h"
+#include "PositionLayout.h"
 #include "RenderElement.h"
 #include "RenderObjectStyle.h"
 #include "RenderText.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "Text.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 
 namespace WebCore {
@@ -74,7 +76,7 @@ void InsertLineBreakCommand::doApply()
     if (selection.isNoneOrOrphaned())
         return;
     
-    VisiblePosition caret(selection.visibleStart());
+    VisiblePosition caret(visibleStartOf(selection));
     // FIXME: If the node is hidden, we should still be able to insert text. 
     // For now, we return to avoid a crash.  https://bugs.webkit.org/show_bug.cgi?id=40342
     if (caret.isNull())
@@ -128,7 +130,7 @@ void InsertLineBreakCommand::doApply()
 
         // Handle whitespace that occurs after the split
         document->updateLayoutIgnorePendingStylesheets();
-        if (!endingPosition.isRenderedCharacter()) {
+        if (!isRenderedCharacter(endingPosition)) {
             Position positionBeforeTextNode(positionInParentBeforeNode(*textNode));
             // Clear out all whitespace and insert one non-breaking space
             deleteInsignificantTextDownstream(endingPosition);
@@ -162,7 +164,7 @@ void InsertLineBreakCommand::doApply()
         // before the line break (if the line break is at the end of a block it isn't selectable).
         // So, this next call sets the endingSelection() to a caret just after the line break 
         // that we inserted, or just before it if it's at the end of a block.
-        setEndingSelection(endingSelection().visibleEnd());
+        setEndingSelection(visibleEndOf(endingSelection()));
     }
 
     rebalanceWhitespace();

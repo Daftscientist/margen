@@ -39,11 +39,13 @@
 #include "NodeName.h"
 #include "NodeTraversal.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "RenderObject.h"
 #include "RenderObjectStyle.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "RenderText.h"
 #include "Text.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 
 namespace WebCore {
@@ -118,7 +120,7 @@ bool InsertParagraphSeparatorCommand::shouldUseDefaultParagraphElement(Node* enc
         return true;
     
     // Assumes that if there was a range selection, it was already deleted.
-    if (!isEndOfBlock(endingSelection().visibleStart()))
+    if (!isEndOfBlock(visibleStartOf(endingSelection())))
         return false;
 
     return enclosingBlock->hasTagName(h1Tag) ||
@@ -266,9 +268,9 @@ void InsertParagraphSeparatorCommand::doApply()
     }
     
     // Use the leftmost candidate.
-    insertionPosition = insertionPosition.upstream();
-    if (!insertionPosition.isCandidate())
-        insertionPosition = insertionPosition.downstream();
+    insertionPosition = upstream(insertionPosition);
+    if (!isCandidate(insertionPosition))
+        insertionPosition = downstream(insertionPosition);
 
     // Adjust the insertion position after the delete
     insertionPosition = positionAvoidingSpecialElementBoundary(insertionPosition);
@@ -373,7 +375,7 @@ void InsertParagraphSeparatorCommand::doApply()
             refNode = insertionPosition.deprecatedNode();
 
         // find ending selection position easily before inserting the paragraph
-        insertionPosition = insertionPosition.downstream();
+        insertionPosition = downstream(insertionPosition);
         
         insertNodeBefore(blockToInsert, *refNode);
 
@@ -414,7 +416,7 @@ void InsertParagraphSeparatorCommand::doApply()
     
     // Move downstream. Typing style code will take care of carrying along the 
     // style of the upstream position.
-    insertionPosition = insertionPosition.downstream();
+    insertionPosition = downstream(insertionPosition);
 
     // At this point, the insertionPosition's node could be a container, and we want to make sure we include
     // all of the correct nodes when building the ancestor list.  So this needs to be the deepest representation of the position
@@ -427,14 +429,14 @@ void InsertParagraphSeparatorCommand::doApply()
     // we should move to its upstream or downstream position.
     if (editingIgnoresContent(protect(*insertionPosition.deprecatedNode()))) {
         if (insertionPosition.atLastEditingPositionForNode())
-            insertionPosition = insertionPosition.downstream();
+            insertionPosition = downstream(insertionPosition);
         else if (insertionPosition.atFirstEditingPositionForNode())
-            insertionPosition = insertionPosition.upstream();
+            insertionPosition = upstream(insertionPosition);
     }
 
     // Make sure we do not cause a rendered space to become unrendered.
     // FIXME: We need the affinity for pos, but pos.downstream() does not give it
-    Position leadingWhitespace = insertionPosition.leadingWhitespacePosition(VisiblePosition::defaultAffinity);
+    Position leadingWhitespace = leadingWhitespacePosition(insertionPosition, VisiblePosition::defaultAffinity);
     // FIXME: leadingWhitespacePosition is returning the position before preserved newlines for positions
     // after the preserved newline, causing the newline to be turned into a nbsp.
     if (RefPtr textNode = dynamicDowncast<Text>(leadingWhitespace.deprecatedNode())) {
@@ -499,7 +501,7 @@ void InsertParagraphSeparatorCommand::doApply()
     // Handle whitespace that occurs after the split
     if (positionAfterSplit.isNotNull()) {
         document->updateLayoutIgnorePendingStylesheets();
-        if (!positionAfterSplit.isRenderedCharacter()) {
+        if (!isRenderedCharacter(positionAfterSplit)) {
             // Clear out all whitespace and insert one non-breaking space
             ASSERT(!positionAfterSplit.containerNode()->renderer() || positionAfterSplit.containerNode()->renderer()->style().collapseWhiteSpace());
             deleteInsignificantTextDownstream(positionAfterSplit);

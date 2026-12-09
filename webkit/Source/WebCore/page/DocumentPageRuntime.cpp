@@ -776,7 +776,7 @@ void Document::willBeRemovedFromFrame()
     if (m_window && hasFrame())
         Ref { *window() }->willDetachDocumentFromFrame();
 
-    styleScope().clearResolver();
+    Style::documentScope(*this).clearResolver();
 
     if (hasLivingRenderTree())
         destroyRenderTree();
@@ -973,7 +973,7 @@ void Document::implicitClose()
         updateStyleIfNeeded();
 
         // Always do a layout after loading if needed.
-        if (view() && renderView() && (!renderView()->firstChild() || renderView()->needsLayout())) {
+        if (view() && renderViewOf(*this) && (!renderViewOf(*this)->firstChild() || renderViewOf(*this)->needsLayout())) {
             view()->layoutContext().layout();
             view()->layoutContext().updateCompositingLayersAfterLayoutIfNeeded();
         }
@@ -997,9 +997,9 @@ void Document::implicitClose()
         // catch new AND page history loads, and that uses AXLoadComplete
 
         if (isTopDocument())
-            axObjectCache()->onTopDocumentLoaded(*renderView());
+            axObjectCache()->onTopDocumentLoaded(*renderViewOf(*this));
         else {
-            axObjectCache()->onNonTopDocumentLoaded(*renderView());
+            axObjectCache()->onNonTopDocumentLoaded(*renderViewOf(*this));
         }
     }
 #endif
@@ -1215,7 +1215,7 @@ void Document::setBackForwardCacheState(BackForwardCacheState state)
         exitPointerLock();
 #endif
 
-        styleScope().clearResolver();
+        Style::documentScope(*this).clearResolver();
         m_styleRecalcTimer.stop();
 
         clearSharedObjectPool();
@@ -1246,7 +1246,7 @@ void Document::suspend(ReasonForSuspension reason)
     if (RefPtr page = this->page())
         page->lockAllOverlayScrollbarsToHidden(true);
 
-    if (CheckedPtr view = renderView()) {
+    if (CheckedPtr view = renderViewOf(*this)) {
         if (view->usesCompositing())
             view->compositor().cancelCompositingLayerUpdate();
     }
@@ -1277,7 +1277,7 @@ void Document::resume(ReasonForSuspension reason)
     for (auto element : copyToVectorOf<Ref<Element>>(m_documentSuspensionCallbackElements))
         element->resumeFromDocumentSuspension();
 
-    if (CheckedPtr view = renderView())
+    if (CheckedPtr view = renderViewOf(*this))
         view->setIsInWindow(true);
 
     if (RefPtr page = this->page())
@@ -1519,7 +1519,7 @@ void Document::updateIntersectionObservers()
     if (!page || page->shouldDeferIntersectionObservations())
         return;
 
-    bool needsLayout = frameView->layoutContext().isLayoutPending() || (renderView() && renderView()->needsLayout());
+    bool needsLayout = frameView->layoutContext().isLayoutPending() || (renderViewOf(*this) && renderViewOf(*this)->needsLayout());
     if (needsLayout || hasPendingStyleRecalc()) {
         if (numberOfIntersectionObservers()) {
             LOG_WITH_STREAM(IntersectionObserver, stream << "Document " << this << " updateIntersectionObservations - needsLayout " << needsLayout << " or has pending style recalc " << hasPendingStyleRecalc() << "; scheduling another update");
@@ -1542,11 +1542,11 @@ void Document::updateResizeObservations(Page& page)
         return;
     }
 
-    if (renderView()) {
+    if (renderViewOf(*this)) {
         // Per spec, this is recorded when ResizeObserver events are determined and delivered.
         // See https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option.
-        auto lastSuccessfulPositionOptionMap = StyleCompose::StyleAnchorSessionAdapter::recordLastSuccessfulPositionOptions(renderView()->positionTryBoxes());
-        styleScope().setLastSuccessfulPositionOptionIndexMap(WTF::move(lastSuccessfulPositionOptionMap));
+        auto lastSuccessfulPositionOptionMap = StyleCompose::StyleAnchorSessionAdapter::recordLastSuccessfulPositionOptions(renderViewOf(*this)->positionTryBoxes());
+        Style::documentScope(*this).setLastSuccessfulPositionOptionIndexMap(WTF::move(lastSuccessfulPositionOptionMap));
     }
 
     auto existingContentVisibilityState = [&]() -> ContentVisibilityDocumentState* {
@@ -1791,7 +1791,7 @@ void Document::applyPendingXSLTransformsTimerFired()
 
     m_hasPendingXSLTransforms = false;
     ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
-    for (auto& processingInstruction : styleScope().collectXSLTransforms()) {
+    for (auto& processingInstruction : Style::documentScope(*this).collectXSLTransforms()) {
         ASSERT(processingInstruction->isXSL());
 
         // Don't apply XSL transforms to already transformed documents -- <rdar://problem/4132806>

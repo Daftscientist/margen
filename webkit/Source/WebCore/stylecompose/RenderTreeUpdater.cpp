@@ -121,7 +121,7 @@ void RenderTreeUpdater::commit(std::unique_ptr<Style::Update> styleUpdate)
 {
     ASSERT(m_document.ptr() == &styleUpdate->document());
 
-    if (!m_document->shouldCreateRenderers() || !m_document->renderView())
+    if (!m_document->shouldCreateRenderers() || !renderViewOf(m_document.get()))
         return;
 
     TraceScope scope(RenderTreeBuildStart, RenderTreeBuildEnd);
@@ -696,7 +696,7 @@ void RenderTreeUpdater::tearDownRenderers(Element& root, TeardownType teardownTy
 {
     if (!root.renderer() && !root.hasDisplayContents())
         return;
-    auto* view = root.document().renderView();
+    auto* view = renderViewOf(root.document());
     if (!view)
         return;
 
@@ -719,7 +719,7 @@ void RenderTreeUpdater::tearDownRenderersForShadowRootInsertion(Element& host)
 void RenderTreeUpdater::tearDownRenderersAfterSlotChange(Element& host)
 {
     ASSERT(host.shadowRoot());
-    auto* view = host.document().renderView();
+    auto* view = renderViewOf(host.document());
     if (!view)
         return;
 
@@ -741,7 +741,7 @@ void RenderTreeUpdater::tearDownRenderersAfterSlotChange(Element& host)
 
 void RenderTreeUpdater::tearDownRenderer(Text& text)
 {
-    auto* view = text.document().renderView();
+    auto* view = renderViewOf(text.document());
     if (!view)
         return;
 
@@ -976,7 +976,7 @@ void RenderTreeUpdater::tearDownLeftoverPaginationRenderersIfNeeded(Element& roo
 {
     if (&root != root.document().documentElement())
         return;
-    WeakPtr renderView = root.document().renderView();
+    WeakPtr renderView = renderViewOf(root.document());
     for (auto* child = renderView->firstChild(); child;) {
         auto* nextSibling = child->nextSibling();
         if (is<RenderMultiColumnFlow>(*child)) {
@@ -1006,7 +1006,7 @@ void RenderTreeUpdater::tearDownLeftoverChildrenOfComposedTree(Element& element,
 
 RenderView& RenderTreeUpdater::renderView()
 {
-    return *m_document->renderView();
+    return *renderViewOf(m_document.get());
 }
 
 void RenderTreeUpdater::destroyAndCancelAnimationsForSubtree(RenderElement& renderer)

@@ -65,6 +65,7 @@
 #include "NodeDocument.h"
 #include "NodeTraversal.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "RemoveNodeCommand.h"
 #include "RemoveNodePreservingChildrenCommand.h"
 #include "RenderBlockFlow.h"
@@ -85,6 +86,7 @@
 #include "Text.h"
 #include "TextIterator.h"
 #include "TextListParser.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include "WrapContentsInDummySpanCommand.h"
 #include "markup.h"
@@ -755,7 +757,7 @@ void CompositeEditCommand::inputText(const String& text, bool selectInsertedText
     unsigned length = text.length();
     
     RefPtr<ContainerNode> scope;
-    unsigned startIndex = indexForVisiblePosition(endingSelection().visibleStart(), scope);
+    unsigned startIndex = indexForVisiblePosition(visibleStartOf(endingSelection()), scope);
     
     size_t newline;
     do {
@@ -765,7 +767,7 @@ void CompositeEditCommand::inputText(const String& text, bool selectInsertedText
             applyCommandToComposite(InsertTextCommand::create(document(), text.substring(offset, substringLength), AllowPasswordEcho::Yes, false));
         }
         if (newline != notFound) {
-            VisiblePosition caret(endingSelection().visibleStart());
+            VisiblePosition caret(visibleStartOf(endingSelection()));
             if (enclosingNodeOfType(caret.deepEquivalent(), &isMailBlockquote)) {
                 // FIXME: Breaking a blockquote when the caret is just after a space will collapse the 
                 // space. Modify startIndex or length to compensate for this so that the ending selection 
@@ -1017,9 +1019,9 @@ void CompositeEditCommand::prepareWhitespaceAtPositionForSplit(Position& positio
     }
 
     // Delete collapsed whitespace so that inserting nbsps doesn't uncollapse it.
-    Position upstreamPos = position.upstream();
-    deleteInsignificantText(upstreamPos, position.downstream());
-    position = upstreamPos.downstream();
+    Position upstreamPos = upstream(position);
+    deleteInsignificantText(upstreamPos, downstream(position));
+    position = downstream(upstreamPos);
 
     VisiblePosition visiblePos(position);
     VisiblePosition previousVisiblePos(visiblePos.previous());
@@ -1032,7 +1034,7 @@ void CompositeEditCommand::replaceCollapsibleWhitespaceWithNonBreakingSpaceIfNee
     if (!deprecatedIsCollapsibleWhitespace(visiblePosition.characterAfter()))
         return;
     
-    Position pos = visiblePosition.deepEquivalent().downstream();
+    Position pos = downstream(visiblePosition.deepEquivalent());
     if (!pos.containerNode() || !is<Text>(*pos.containerNode()) || is<HTMLBRElement>(*pos.deprecatedNode()))
         return;
     replaceTextInNodePreservingMarkers(*protect(pos.containerText()), pos.offsetInContainerNode(), 1, nonBreakingSpaceString());
@@ -1149,7 +1151,7 @@ void CompositeEditCommand::deleteInsignificantText(const Position& start, const 
 
 void CompositeEditCommand::deleteInsignificantTextDownstream(const Position& position)
 {
-    deleteInsignificantText(position, VisiblePosition(position).next().deepEquivalent().downstream());
+    deleteInsignificantText(position, downstream(VisiblePosition(position).next().deepEquivalent()));
 }
 
 RefPtr<Element> CompositeEditCommand::appendBlockPlaceholder(Ref<Element>&& container)
@@ -1245,8 +1247,8 @@ RefPtr<Node> CompositeEditCommand::moveParagraphContentsToNewBlockIfNecessary(co
     VisiblePosition next = visibleParagraphEnd.next();
     VisiblePosition visibleEnd = next.isNotNull() ? next : visibleParagraphEnd;
 
-    Position upstreamStart = visibleParagraphStart.deepEquivalent().upstream();
-    Position upstreamEnd = visibleEnd.deepEquivalent().upstream();
+    Position upstreamStart = upstream(visibleParagraphStart.deepEquivalent());
+    Position upstreamEnd = upstream(visibleEnd.deepEquivalent());
 
     // If there are no VisiblePositions in the same block as pos then 
     // upstreamStart will be outside the paragraph
@@ -1260,7 +1262,7 @@ RefPtr<Node> CompositeEditCommand::moveParagraphContentsToNewBlockIfNecessary(co
         if (upstreamStart.deprecatedNode() == editableRootForPosition(upstreamStart)) {
             // If the block is the root editable element and it contains no visible content, create a new
             // block but don't try and move content into it, since there's nothing for moveParagraphs to move.
-            if (!Position::hasRenderedNonAnonymousDescendantsWithHeight(downcast<RenderElement>(*upstreamStart.deprecatedNode()->renderer())))
+            if (!hasRenderedNonAnonymousDescendantsWithHeight(downcast<RenderElement>(*upstreamStart.deprecatedNode()->renderer())))
                 return insertNewDefaultParagraphElementAt(upstreamStart);
         } else if (upstreamEnd.deprecatedNode() && isBlock(*upstreamEnd.deprecatedNode())) {
             if (!upstreamEnd.deprecatedNode()->isDescendantOf(upstreamStart.deprecatedNode())) {
@@ -1381,10 +1383,10 @@ void CompositeEditCommand::cloneParagraphUnderNewElement(const Position& start, 
 
 void CompositeEditCommand::cleanupAfterDeletion(VisiblePosition destination)
 {
-    VisiblePosition caretAfterDelete = endingSelection().visibleStart();
+    VisiblePosition caretAfterDelete = visibleStartOf(endingSelection());
     if (!caretAfterDelete.equals(destination) && isStartOfParagraph(caretAfterDelete) && isEndOfParagraph(caretAfterDelete)) {
         // Note: We want the rightmost candidate.
-        Position position = caretAfterDelete.deepEquivalent().downstream();
+        Position position = downstream(caretAfterDelete.deepEquivalent());
         RefPtr node = position.deprecatedNode();
         ASSERT(node);
         // Normally deletion will leave a br as a placeholder.
@@ -1397,7 +1399,7 @@ void CompositeEditCommand::cleanupAfterDeletion(VisiblePosition destination)
         else if (isBlock(*node)) {
             // If caret position after deletion and destination position coincides,
             // node should not be removed.
-            if (!position.rendersInDifferentPosition(destination.deepEquivalent())) {
+            if (!rendersInDifferentPosition(position, destination.deepEquivalent())) {
                 prune(node.get());
                 return;
             }
@@ -1434,8 +1436,8 @@ void CompositeEditCommand::moveParagraphWithClones(const VisiblePosition& startO
     
     // We upstream() the end and downstream() the start so that we don't include collapsed whitespace in the move.
     // When we paste a fragment, spaces after the end and before the start are treated as though they were rendered.
-    Position start = startOfParagraphToMove.deepEquivalent().downstream();
-    Position end = startOfParagraphToMove == endOfParagraphToMove ? start : endOfParagraphToMove.deepEquivalent().upstream();
+    Position start = downstream(startOfParagraphToMove.deepEquivalent());
+    Position end = startOfParagraphToMove == endOfParagraphToMove ? start : upstream(endOfParagraphToMove.deepEquivalent());
 
     cloneParagraphUnderNewElement(start, end, outerNode, blockElement);
       
@@ -1488,8 +1490,8 @@ void CompositeEditCommand::moveParagraphs(const VisiblePosition& startOfParagrap
     std::optional<uint64_t> endIndex;
     auto originalDirectionality = endingSelection().directionality();
     if (preserveSelection && !endingSelection().isNone()) {
-        auto visibleStart = endingSelection().visibleStart();
-        auto visibleEnd = endingSelection().visibleEnd();
+        auto visibleStart = visibleStartOf(endingSelection());
+        auto visibleEnd = visibleEndOf(endingSelection());
         if (visibleStart <= endOfParagraphToMove && visibleEnd >= startOfParagraphToMove) {
             startIndex = 0;
             if (visibleStart >= startOfParagraphToMove) {
@@ -1509,8 +1511,8 @@ void CompositeEditCommand::moveParagraphs(const VisiblePosition& startOfParagrap
 
     // We upstream() the end and downstream() the start so that we don't include collapsed whitespace in the move.
     // When we paste a fragment, spaces after the end and before the start are treated as though they were rendered.
-    VisiblePosition start = startOfParagraphToMove.deepEquivalent().downstream();
-    VisiblePosition end = endOfParagraphToMove.deepEquivalent().upstream();
+    VisiblePosition start = downstream(startOfParagraphToMove.deepEquivalent());
+    VisiblePosition end = upstream(endOfParagraphToMove.deepEquivalent());
 
     if (start.isNull() || end.isNull())
         return;
@@ -1541,7 +1543,7 @@ void CompositeEditCommand::moveParagraphs(const VisiblePosition& startOfParagrap
     setEndingSelection(VisibleSelection(start, end));
     document->editor().clearMisspellingsAndBadGrammar(endingSelection());
 
-    auto downstreamDestination = destination.deepEquivalent().downstream();
+    auto downstreamDestination = downstream(destination.deepEquivalent());
 
     deleteSelection(false, false, false, false);
 
@@ -1587,7 +1589,7 @@ void CompositeEditCommand::moveParagraphs(const VisiblePosition& startOfParagrap
     document->editor().markMisspellingsAndBadGrammar(endingSelection());
 
     // If the selection is in an empty paragraph, restore styles from the old empty paragraph to the new empty paragraph.
-    bool selectionIsEmptyParagraph = endingSelection().isCaret() && isStartOfParagraph(endingSelection().visibleStart()) && isEndOfParagraph(endingSelection().visibleStart());
+    bool selectionIsEmptyParagraph = endingSelection().isCaret() && isStartOfParagraph(visibleStartOf(endingSelection())) && isEndOfParagraph(visibleStartOf(endingSelection()));
     if (styleInEmptyParagraph && selectionIsEmptyParagraph)
         applyStyle(styleInEmptyParagraph.get());
 
@@ -1605,7 +1607,7 @@ void CompositeEditCommand::moveParagraphs(const VisiblePosition& startOfParagrap
 
 VisibleSelection CompositeEditCommand::shouldBreakOutOfEmptyListItem() const
 {
-    RefPtr emptyListItem = enclosingEmptyListItem(endingSelection().visibleStart());
+    RefPtr emptyListItem = enclosingEmptyListItem(visibleStartOf(endingSelection()));
     if (!emptyListItem)
         return { };
 
@@ -1626,7 +1628,7 @@ bool CompositeEditCommand::breakOutOfEmptyListItem()
     if (shouldBreakOutOfEmptyListItem().isNone())
         return false;
 
-    RefPtr emptyListItem = enclosingEmptyListItem(endingSelection().visibleStart());
+    RefPtr emptyListItem = enclosingEmptyListItem(visibleStartOf(endingSelection()));
     RefPtr listNode = emptyListItem->parentNode();
     auto style = EditingStyle::create(endingSelection().start());
     Ref document = this->document();
@@ -1691,7 +1693,7 @@ bool CompositeEditCommand::breakOutOfEmptyMailBlockquotedParagraph()
     if (!endingSelection().isCaret())
         return false;
         
-    VisiblePosition caret(endingSelection().visibleStart());
+    VisiblePosition caret(visibleStartOf(endingSelection()));
     RefPtr highestBlockquote = highestEnclosingNodeOfType(caret.deepEquivalent(), &isMailBlockquote);
     if (!highestBlockquote)
         return false;
@@ -1720,7 +1722,7 @@ bool CompositeEditCommand::breakOutOfEmptyMailBlockquotedParagraph()
     if (!lineBreakExistsAtVisiblePosition(caret))
         return false;
 
-    Position caretPos(caret.deepEquivalent().downstream());
+    Position caretPos(downstream(caret.deepEquivalent()));
     // A line break is either a br or a preserved newline.
     ASSERT(caretPos.deprecatedNode()->hasTagName(brTag) || (caretPos.deprecatedNode()->isTextNode() && caretPos.deprecatedNode()->renderer()->style().preserveNewline()));
     
@@ -1771,7 +1773,7 @@ Position CompositeEditCommand::positionAvoidingSpecialElementBoundary(const Posi
             }
             // Don't insert outside an anchor if doing so would skip over a line break.  It would
             // probably be safe to move the line break so that we could still avoid the anchor here.
-            Position downstream(visiblePos.deepEquivalent().downstream());
+            Position downstream(WebCore::downstream(visiblePos.deepEquivalent()));
             if (lineBreakExistsAtVisiblePosition(visiblePos) && downstream.deprecatedNode()->isDescendantOf(enclosingAnchor.get()))
                 return original;
             

@@ -33,6 +33,7 @@
 #include "InsertListCommand.h"
 #include "ModifySelectionListLevel.h"
 #include "SimpleRange.h"
+#include "VisibleSelectionLayout.h"
 
 namespace WebCore {
 
@@ -51,7 +52,7 @@ void InsertNestedListCommand::doApply()
     if (endingSelection().isNoneOrOrphaned() || !endingSelection().isContentRichlyEditable())
         return;
 
-    if (RefPtr enclosingItem = enclosingElementWithTag(endingSelection().visibleStart().deepEquivalent(), HTMLNames::liTag)) {
+    if (RefPtr enclosingItem = enclosingElementWithTag(visibleStartOf(endingSelection()).deepEquivalent(), HTMLNames::liTag)) {
         auto newListItem = HTMLLIElement::create(document());
         insertNodeAfter(newListItem.copyRef(), *enclosingItem);
         setEndingSelection({ Position { newListItem.ptr(), Position::PositionIsBeforeChildren }, Affinity::Downstream });

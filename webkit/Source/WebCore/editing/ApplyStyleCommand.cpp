@@ -42,6 +42,7 @@
 #include "LocalFrame.h"
 #include "NodeList.h"
 #include "NodeTraversal.h"
+#include "PositionLayout.h"
 #include "RenderLineBreak.h"
 #include "RenderObject.h"
 #include "RenderText.h"
@@ -77,8 +78,8 @@ ApplyStyleCommand::ApplyStyleCommand(Ref<Document>&& document, const EditingStyl
     : CompositeEditCommand(WTF::move(document), editingAction)
     , m_style(style->copy())
     , m_propertyLevel(propertyLevel)
-    , m_start(endingSelection().start().downstream())
-    , m_end(endingSelection().end().upstream())
+    , m_start(downstream(endingSelection().start()))
+    , m_end(upstream(endingSelection().end()))
     , m_useEndingSelection(true)
     , m_removeOnly(false)
 {
@@ -98,8 +99,8 @@ ApplyStyleCommand::ApplyStyleCommand(Ref<Document>&& document, const EditingStyl
 ApplyStyleCommand::ApplyStyleCommand(Ref<Element>&& element, bool removeOnly, EditAction editingAction)
     : CompositeEditCommand(element->document(), editingAction)
     , m_style(EditingStyle::create())
-    , m_start(endingSelection().start().downstream())
-    , m_end(endingSelection().end().upstream())
+    , m_start(downstream(endingSelection().start()))
+    , m_end(upstream(endingSelection().end()))
     , m_useEndingSelection(true)
     , m_styledInlineElement(WTF::move(element))
     , m_removeOnly(removeOnly)
@@ -109,8 +110,8 @@ ApplyStyleCommand::ApplyStyleCommand(Ref<Element>&& element, bool removeOnly, Ed
 ApplyStyleCommand::ApplyStyleCommand(Ref<Document>&& document, const EditingStyle* style, IsInlineElementToRemoveFunction isInlineElementToRemoveFunction, EditAction editingAction)
     : CompositeEditCommand(WTF::move(document), editingAction)
     , m_style(style->copy())
-    , m_start(endingSelection().start().downstream())
-    , m_end(endingSelection().end().upstream())
+    , m_start(downstream(endingSelection().start()))
+    , m_end(upstream(endingSelection().end()))
     , m_useEndingSelection(true)
     , m_removeOnly(true)
     , m_isInlineElementToRemoveFunction(isInlineElementToRemoveFunction)
@@ -303,7 +304,7 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style)
     else
         beyondEnd = NodeTraversal::next(*end.deprecatedNode());
     
-    start = start.upstream(); // Move upstream to ensure we do not add redundant spans.
+    start = upstream(start); // Move upstream to ensure we do not add redundant spans.
     RefPtr startNode = start.deprecatedNode();
 
     if (!startNode)
@@ -567,7 +568,7 @@ void ApplyStyleCommand::applyInlineStyle(EditingStyle& style)
     // This will ensure we remove all traces of the relevant styles from the selection
     // and prevent us from adding redundant ones, as described in:
     // <rdar://problem/3724344> Bolding and unbolding creates extraneous tags
-    Position removeStart = start.upstream();
+    Position removeStart = upstream(start);
     auto textDirection = style.textDirection();
     RefPtr<EditingStyle> styleWithoutEmbedding;
     RefPtr<EditingStyle> embeddingStyle;
@@ -585,7 +586,7 @@ void ApplyStyleCommand::applyInlineStyle(EditingStyle& style)
 
         Position embeddingRemoveEnd = end;
         if (endUnsplitAncestor && nodeFullySelected(*endUnsplitAncestor, removeStart, end))
-            embeddingRemoveEnd = positionInParentBeforeNode(*endUnsplitAncestor).downstream();
+            embeddingRemoveEnd = downstream(positionInParentBeforeNode(*endUnsplitAncestor));
 
         if (embeddingRemoveEnd != removeStart || embeddingRemoveEnd != end) {
             styleWithoutEmbedding = style.copy();
@@ -1058,7 +1059,7 @@ void ApplyStyleCommand::removeInlineStyle(EditingStyle& style, const Position& s
     ASSERT(is_lteq(treeOrder<ShadowIncludingTree>(start, end)));
     // FIXME: We should assert that start/end are not in the middle of a text node.
 
-    Position pushDownStart = start.downstream();
+    Position pushDownStart = downstream(start);
     // If the pushDownStart is at the end of a text node, then this node is not fully selected.
     // Move it to the next deep quivalent position to avoid removing the style from this node.
     // e.g. if pushDownStart was at Position("hello", 5) in <b>hello<div>world</div></b>, we want Position("world", 0) instead.
@@ -1067,7 +1068,7 @@ void ApplyStyleCommand::removeInlineStyle(EditingStyle& style, const Position& s
         pushDownStart = nextVisuallyDistinctCandidate(pushDownStart);
     // If pushDownEnd is at the start of a text node, then this node is not fully selected.
     // Move it to the previous deep equivalent position to avoid removing the style from this node.
-    Position pushDownEnd = end.upstream();
+    Position pushDownEnd = upstream(end);
     RefPtr pushDownEndContainer { pushDownEnd.containerNode() };
     if (is<Text>(pushDownEndContainer) && !pushDownEnd.computeOffsetInContainerNode())
         pushDownEnd = previousVisuallyDistinctCandidate(pushDownEnd);
@@ -1136,7 +1137,7 @@ bool ApplyStyleCommand::nodeFullySelected(Element& element, const Position& star
 {
     // The tree may have changed and Position::upstream() relies on an up-to-date layout.
     protect(element.document())->updateLayoutIgnorePendingStylesheets();
-    return firstPositionInOrBeforeNode(&element) >= start && lastPositionInOrAfterNode(&element).upstream() <= end;
+    return firstPositionInOrBeforeNode(&element) >= start && upstream(lastPositionInOrAfterNode(&element)) <= end;
 }
 
 void ApplyStyleCommand::splitTextAtStart(const Position& start, const Position& end)

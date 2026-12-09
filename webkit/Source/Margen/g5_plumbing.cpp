@@ -103,7 +103,7 @@ static unsigned boxedRenderers(Document& document)
 {
     auto* services = renderStageServices(document); CHECK(services);
     unsigned boxed = 0;
-    for (RenderObject* r = document.renderView(); r; r = r->nextInPreOrder()) {
+    for (RenderObject* r = renderViewOf(document); r; r = r->nextInPreOrder()) {
         auto* attachment = services->layoutAttachment(*r);
         CHECK(!!r->layoutBox() == !!attachment);
         if (attachment) { CHECK(r->layoutBox()->rendererForIntegration() == r); ++boxed; }
@@ -120,7 +120,7 @@ static unsigned liveAttachments() { auto c = renderObjectLayoutAttachmentCounter
 } while (false)
 static RenderObject* firstInlineBlock(Document& document)
 {
-    for (RenderObject* r = document.renderView(); r; r = r->nextInPreOrder()) {
+    for (RenderObject* r = renderViewOf(document); r; r = r->nextInPreOrder()) {
         if (r->isRenderBlockFlow() && !r->isRenderView() && r->childrenInline() && r->layoutBox() && r->firstChildSlow())
             return r;
     }
@@ -173,7 +173,7 @@ static void checkLayoutAttachmentTeardown(Margen::Engine& engine)
     //    while detachRenderer runs its callbacks).
     {
         auto beforeDestroy = renderObjectLayoutAttachmentCounters();
-        auto* view = document->renderView(); CHECK(view);
+        auto* view = renderViewOf(*document); CHECK(view);
         RenderObject* siblingRenderer = nullptr;
         for (RenderObject* r = view; r; r = r->nextInPreOrder()) {
             if (r != block && r->isRenderBlockFlow() && !r->isRenderView() && r->childrenInline() && r->layoutBox() && r->firstChildSlow())
@@ -409,7 +409,7 @@ static void checkFrameViewStages(Margen::Engine& engine)
         "<div id=pt style='position:absolute;top:0;left:0;width:10px;height:10px;position-try-fallbacks:flip-block'>try</div>", url));
     page->layout();
     auto document = documentWithURL(url); CHECK(document);
-    auto* view = document->renderView(); CHECK(view);
+    auto* view = renderViewOf(*document); CHECK(view);
     CHECK(!view->positionTryBoxes().isEmptyIgnoringNullReferences()); // The box registered itself with the view.
     auto& frameView = view->frameView();
 
@@ -512,7 +512,7 @@ int main()
         auto* frame = p.localMainFrame();
         if (frame && frame->document() && frame->document()->url().string() == WTF::String::fromUTF8("http://app.test/g5")) document = frame->document();
     });
-    CHECK(document); auto* renderer = document->renderView(); CHECK(renderer);
+    CHECK(document); auto* renderer = renderViewOf(*document); CHECK(renderer);
     RefPtr automatic = renderStageServices(*document); CHECK(automatic);
     CHECK(renderStageServices(*renderer) == automatic.get());
     CHECK(automatic->require(RenderStageKind::Layout) == RenderStageStatus::Ok);

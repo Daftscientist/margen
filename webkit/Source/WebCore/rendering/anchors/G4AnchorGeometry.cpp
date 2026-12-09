@@ -254,7 +254,7 @@ CheckedPtr<RenderBoxModelObject> G4AnchorGeometry::defaultAnchorForBox(const Ren
     if (!styleable)
         return nullptr;
 
-    auto& anchorPositionedMap = box.document().styleScope().anchorPositionedToAnchorMap();
+    auto& anchorPositionedMap = Style::documentScope(box.document()).anchorPositionedToAnchorMap();
     auto it = anchorPositionedMap.find(*styleable);
     if (it == anchorPositionedMap.end())
         return nullptr;

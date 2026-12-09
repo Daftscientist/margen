@@ -34,6 +34,10 @@ namespace WebCore {
 
 class RenderObject;
 
+struct InlineBoxAndOffset;
+
+enum class TextDirection : bool;
+
 class VisiblePosition {
 public:
     // VisiblePosition default affinity is downstream for callers that do not really care because it is more efficient than upstream.

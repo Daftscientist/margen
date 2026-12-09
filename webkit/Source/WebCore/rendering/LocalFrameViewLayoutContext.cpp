@@ -107,7 +107,7 @@ void LocalFrameViewLayoutContext::layout(bool canDeferUpdateLayerPositions)
         return;
 
     Style::DocumentScope::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
-    while (document() && document()->styleScope().invalidateForLayoutDependencies(layoutDependencyUpdateContext)) {
+    while (document() && Style::documentScope(*(document())).invalidateForLayoutDependencies(layoutDependencyUpdateContext)) {
         protect(document())->updateStyleIfNeeded();
 
         if (!needsLayout())
@@ -129,7 +129,7 @@ void LocalFrameViewLayoutContext::interleavedLayout()
     performLayout(false);
 
     Style::DocumentScope::LayoutDependencyUpdateContext layoutDependencyUpdateContext;
-    document()->styleScope().invalidateForLayoutDependencies(layoutDependencyUpdateContext);
+    Style::documentScope(*(document())).invalidateForLayoutDependencies(layoutDependencyUpdateContext);
 }
 
 void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPositions)
@@ -658,7 +658,7 @@ bool LocalFrameViewLayoutContext::canPerformLayout() const
     if (view().isPainting())
         return false;
 
-    if (!subtreeLayoutRoot() && !document()->renderView())
+    if (!subtreeLayoutRoot() && !renderViewOf(*(document())))
         return false;
 
     return true;
@@ -670,11 +670,11 @@ void LocalFrameViewLayoutContext::updateStyleForLayout()
     Ref document = *this->document();
 
     // FIXME: This shouldn't be necessary, but see rdar://problem/36670246.
-    if (!document->styleScope().resolverIfExists())
-        document->styleScope().didChangeStyleSheetEnvironment();
+    if (!Style::documentScope(document.get()).resolverIfExists())
+        Style::documentScope(document.get()).didChangeStyleSheetEnvironment();
 
     // Viewport-dependent media queries may cause us to need completely different style information.
-    document->styleScope().evaluateMediaQueriesForViewportChange();
+    Style::documentScope(document.get()).evaluateMediaQueriesForViewportChange();
 
     document->updateElementsAffectedByMediaQueries();
     // If there is any pagination to apply, it will affect the RenderView's style, so we should
