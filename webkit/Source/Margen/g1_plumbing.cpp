@@ -27,7 +27,12 @@
 #include "margen/margen.h"
 #include <WebCore/AXObjectCache.h>
 #include <WebCore/BrowsingContext.h>
+#include <WebCore/CachedImageClient.h>
 #include <WebCore/CachedResourceLoader.h>
+#include <WebCore/DocumentLoader.h>
+#include <WebCore/FrameLoadRequest.h>
+#include <WebCore/ResourceError.h>
+#include <WebCore/SubresourceLoader.h>
 #include <WebCore/Chrome.h>
 #include <WebCore/ChromeClient.h>
 #include <WebCore/ContainerNodeInlines.h>
@@ -3481,7 +3486,7 @@ struct RecordingLoadDriver final : public WebCore::ResourceLoadDriver {
         lastResource = &resource;
         return allow;
     }
-    WebCore::CachePolicy cachePolicy(WebCore::CachedResourceType, const URL&) const final { calls.push_back("cachePolicy"); return WebCore::CachePolicy::Verify; }
+    WebCore::CachePolicy cachePolicy(WebCore::CachedResourceType, const URL&) const final { calls.push_back("cachePolicy"); return policy; }
     void addExtraRequestFields(WebCore::ResourceRequest& request) final
     {
         calls.push_back("addExtraRequestFields");
@@ -3513,6 +3518,7 @@ struct RecordingLoadDriver final : public WebCore::ResourceLoadDriver {
 
     mutable std::vector<std::string> calls;
     bool allow { true };
+    WebCore::CachePolicy policy { WebCore::CachePolicy::Verify };
     bool performImageLoad { true };
     bool lastBeaconOrPing { false };
     bool lastSecurityCheck { false };
@@ -3525,6 +3531,33 @@ struct RecordingLoadDriver final : public WebCore::ResourceLoadDriver {
     RefPtr<WebCore::ResourceLoadScope> scope;
     const WebCore::Settings* settingsValue { nullptr };
     WTF::Ref<WebCore::KeepaliveRequestTracker> tracker { WebCore::KeepaliveRequestTracker::create() };
+};
+
+// Reads what a loader reports about the frame while its document loader is stopping: the client of a resource that
+// DocumentLoader::stopLoading() cancels is notified inside the stop (PR #58 L5).
+class StopObserver final : public WebCore::CachedImageClient {
+public:
+    // Stack object that outlives its registration with the resource: no reference counting.
+    void ref() const final { }
+    void deref() const final { }
+    void notifyFinished(WebCore::CachedResource&, const WebCore::NetworkLoadMetrics&, WebCore::LoadWillContinueInAnotherProcess) final
+    {
+        ++notified;
+        if (!loader)
+            return;
+        state = loader->loadStartState();
+        WebCore::ResourceLoadDriver& driver = *loader;
+        refusedWithSecurityCheck = !driver.mayStartLoad(*probe, false, true);
+        allowedWithoutSecurityCheck = driver.mayStartLoad(*probe, false, false);
+        allowedForBeacon = driver.mayStartLoad(*probe, true, true);
+    }
+    WebCore::CachedResourceLoader* loader { nullptr };
+    WebCore::CachedResource* probe { nullptr };
+    std::optional<WebCore::CachedResourceLoader::LoadStartState> state;
+    unsigned notified { 0 };
+    bool refusedWithSecurityCheck { false };
+    bool allowedWithoutSecurityCheck { false };
+    bool allowedForBeacon { false };
 };
 
 }
@@ -3756,8 +3789,216 @@ static void checkResourceLoadDriver(Margen::Engine& engine)
         CHECK(framelessDriver.cachePolicy(CachedResourceType::ImageResource, URL { "http://app.test/a.png"_s }) == CachePolicy::Verify);
         image->load(framelessDriver);
         CHECK(image->errorOccurred() && image->status() == CachedResource::LoadError && !image->isLoading());
+
+        // PR #58 L5. The revalidation headers: a load that revalidates carries the validators of the cached response, and the
+        // driver's cache policy decides the cache-control header (Revalidate asks the network to check, Verify does not).
+        for (auto policy : { CachePolicy::Revalidate, CachePolicy::Verify }) {
+            RecordingLoadDriver driver;
+            driver.handle = adoptRef(*new RecordingLoadHandle);
+            driver.policy = policy;
+            Ref original = adoptRef(*new CachedImage(makeRequest("http://app.test/reval.png"), sessionID, nullptr));
+            ResourceResponse validators { URL { "http://app.test/reval.png"_s }, "image/png"_s, 0, String() };
+            validators.setHTTPHeaderField(HTTPHeaderName::LastModified, "Wed, 21 Oct 2015 07:28:00 GMT"_s);
+            validators.setHTTPHeaderField(HTTPHeaderName::ETag, "\"g2l\""_s);
+            original->setResponse(WTF::move(validators));
+            Ref revalidating = adoptRef(*new CachedImage(makeRequest("http://app.test/reval.png"), sessionID, nullptr));
+            revalidating->setResourceToRevalidate(original.ptr());
+            CHECK(revalidating->isCacheValidator());
+            revalidating->load(driver);
+            CHECK(driver.started);
+            CHECK(driver.startedRequest.httpHeaderField(HTTPHeaderName::IfModifiedSince) == "Wed, 21 Oct 2015 07:28:00 GMT"_s);
+            CHECK(driver.startedRequest.httpHeaderField(HTTPHeaderName::IfNoneMatch) == "\"g2l\""_s);
+            CHECK((driver.startedRequest.httpHeaderField(HTTPHeaderName::CacheControl) == "max-age=0"_s) == (policy == CachePolicy::Revalidate));
+            CHECK(driver.startedRequest.httpHeaderField(HTTPHeaderName::CacheControl).isEmpty() == (policy == CachePolicy::Verify));
+        }
+
+        // The decision of mayStartLoad as a function of the state it reads (the real function): back/forward cache of the top
+        // document and of the document, the beacon exemption, and the three security-state checks, in this order.
+        {
+            using Refusal = CachedResourceLoader::LoadStartRefusal;
+            using State = CachedResourceLoader::LoadStartState;
+            using Cache = State::BackForwardCache;
+            auto refusal = [](const State& state, bool beaconOrPing, bool securityCheck) { return CachedResourceLoader::refusalToStartLoad(state, beaconOrPing, securityCheck); };
+            State open;
+            for (bool beacon : { false, true }) {
+                for (bool security : { false, true })
+                    CHECK(!refusal(open, beacon, security));
+            }
+            State aboutTo; aboutTo.topDocument = Cache::AboutToEnter;
+            State inCache; inCache.topDocument = Cache::In;
+            State documentInCache; documentInCache.document = Cache::In;
+            for (bool security : { false, true }) {
+                CHECK(refusal(aboutTo, false, security) == Refusal::AboutToEnterBackForwardCache);
+                CHECK(!refusal(aboutTo, true, security));
+                for (bool beacon : { false, true }) {
+                    CHECK(refusal(inCache, beacon, security) == Refusal::InBackForwardCache);
+                    CHECK(refusal(documentInCache, beacon, security) == Refusal::DocumentInBackForwardCache);
+                }
+            }
+            State aboutToAndDocument = aboutTo; aboutToAndDocument.document = Cache::In;
+            CHECK(refusal(aboutToAndDocument, false, true) == Refusal::AboutToEnterBackForwardCache);
+            CHECK(refusal(aboutToAndDocument, true, true) == Refusal::DocumentInBackForwardCache);
+            State provisional; provisional.frameIsProvisional = true;
+            State noLoader; noLoader.hasActiveDocumentLoader = false;
+            State stopping; stopping.activeDocumentLoaderIsStopping = true;
+            State all = provisional; all.hasActiveDocumentLoader = false; all.activeDocumentLoaderIsStopping = true;
+            State noLoaderStopping = noLoader; noLoaderStopping.activeDocumentLoaderIsStopping = true;
+            CHECK(refusal(provisional, false, true) == Refusal::ProvisionalFrame);
+            CHECK(refusal(noLoader, false, true) == Refusal::NoActiveDocumentLoader);
+            CHECK(refusal(stopping, false, true) == Refusal::ActiveDocumentLoaderStopping);
+            CHECK(refusal(all, false, true) == Refusal::ProvisionalFrame);
+            CHECK(refusal(noLoaderStopping, false, true) == Refusal::NoActiveDocumentLoader);
+            for (auto* state : { &provisional, &noLoader, &stopping, &all }) {
+                // Without the security check, and for beacons and pings, the security-state checks do not apply.
+                CHECK(!refusal(*state, false, false));
+                CHECK(!refusal(*state, true, true));
+                CHECK(!refusal(*state, true, false));
+            }
+            State cacheBeforeSecurity = provisional; cacheBeforeSecurity.topDocument = Cache::In;
+            CHECK(refusal(cacheBeforeSecurity, false, true) == Refusal::InBackForwardCache);
+        }
+
+        // The state the real loader reads from the frame and the documents, and the answer of the real driver for it.
+        {
+            using State = CachedResourceLoader::LoadStartState;
+            using Cache = State::BackForwardCache;
+            auto expect = [](const std::optional<State>& state, Cache top, Cache own) {
+                return state && state->topDocument == top && state->document == own && !state->frameIsProvisional && state->hasActiveDocumentLoader && !state->activeDocumentLoaderIsStopping;
+            };
+            Ref probe = adoptRef(*new CachedImage(makeRequest("http://app.test/state.png"), sessionID, nullptr));
+            CHECK(expect(realLoader.loadStartState(), Cache::Not, Cache::Not));
+            CHECK(!CachedResourceLoader::create(nullptr)->loadStartState());
+            for (auto cacheState : { Document::AboutToEnterBackForwardCache, Document::InBackForwardCache }) {
+                bool aboutToEnter = cacheState == Document::AboutToEnterBackForwardCache;
+                Cache expected = aboutToEnter ? Cache::AboutToEnter : Cache::In;
+                document->setBackForwardCacheState(cacheState);
+                CHECK(expect(realLoader.loadStartState(), expected, expected));
+                CHECK(!realDriver.mayStartLoad(probe.get(), false, true));
+                CHECK(realDriver.mayStartLoad(probe.get(), true, true) == aboutToEnter);
+                Ref refused = adoptRef(*new CachedImage(makeRequest("http://app.test/bfcache.png"), sessionID, nullptr));
+                refused->load(realDriver);
+                CHECK(refused->errorOccurred() && !refused->loader() && !refused->isLoading());
+                document->setBackForwardCacheState(Document::NotInBackForwardCache);
+            }
+            CHECK(realDriver.mayStartLoad(probe.get(), false, true));
+
+            // A loader of this frame that is bound to another document (as a child frame's loader is bound to its own document):
+            // the top document's state and the loader's own document's state are read separately.
+            RefPtr<Document> ownDocument = otherDocument;
+            Ref composite = CachedResourceLoader::create(document->loader());
+            composite->setDocument(ownDocument.get());
+            ResourceLoadDriver& compositeDriver = composite.get();
+            CHECK(expect(composite->loadStartState(), Cache::Not, Cache::Not));
+            document->setBackForwardCacheState(Document::InBackForwardCache);
+            CHECK(expect(composite->loadStartState(), Cache::In, Cache::Not));
+            CHECK(!compositeDriver.mayStartLoad(probe.get(), false, true) && !compositeDriver.mayStartLoad(probe.get(), true, true));
+            document->setBackForwardCacheState(Document::NotInBackForwardCache);
+            ownDocument->setBackForwardCacheState(Document::InBackForwardCache);
+            CHECK(expect(composite->loadStartState(), Cache::Not, Cache::In));
+            CHECK(!compositeDriver.mayStartLoad(probe.get(), false, true) && !compositeDriver.mayStartLoad(probe.get(), true, true));
+            CHECK(realDriver.mayStartLoad(probe.get(), false, true));
+            ownDocument->setBackForwardCacheState(Document::NotInBackForwardCache);
+            document->setBackForwardCacheState(Document::AboutToEnterBackForwardCache);
+            CHECK(expect(composite->loadStartState(), Cache::AboutToEnter, Cache::Not));
+            CHECK(!compositeDriver.mayStartLoad(probe.get(), false, true) && compositeDriver.mayStartLoad(probe.get(), true, true));
+            document->setBackForwardCacheState(Document::NotInBackForwardCache);
+            CHECK(compositeDriver.mayStartLoad(probe.get(), false, true));
+        }
+
+        // The real driver adds the frame loader's extra fields, hands the strategy a loader that the runtime's checked downcast
+        // accepts (and that it refuses for a foreign handle), and answers a loader without a frame without touching one (PR #58 L1, L2).
+        {
+            ResourceRequest viaDriver { URL { "http://app.test/extra.png"_s } };
+            ResourceRequest direct = viaDriver;
+            ResourceRequest untouched = viaDriver;
+            realDriver.addExtraRequestFields(viaDriver);
+            document->frame()->loader().updateRequestAndAddExtraFields(direct, IsMainResource::No, FrameLoadType::Standard, ShouldUpdateAppInitiatedValue::Yes);
+            CHECK(ResourceRequest::equal(viaDriver, direct));
+            CHECK(!ResourceRequest::equal(viaDriver, untouched));
+
+            Ref loaderProbe = adoptRef(*new CachedImage(makeRequest("data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="), sessionID, nullptr));
+            RefPtr<ResourceLoadHandle> started;
+            bool startCompleted = false;
+            realDriver.startResourceLoad(loaderProbe.get(), ResourceRequest { URL { loaderProbe->url() } }, loaderProbe->options(), [&](RefPtr<ResourceLoadHandle>&& loader) {
+                startCompleted = true;
+                started = WTF::move(loader);
+            });
+            CHECK(startCompleted && started);
+            RefPtr runtimeLoader = SubresourceLoader::from(started.get());
+            CHECK(runtimeLoader && static_cast<ResourceLoadHandle*>(runtimeLoader.get()) == started.get());
+            if (started)
+                started->cancelLoad();
+            auto foreign = adoptRef(*new RecordingLoadHandle);
+            CHECK(!SubresourceLoader::from(foreign.ptr()) && !SubresourceLoader::from(nullptr));
+
+            Ref frameless = CachedResourceLoader::create(nullptr);
+            ResourceLoadDriver& framelessDriver = frameless.get();
+            ResourceRequest framelessRequest { URL { "http://app.test/frameless"_s } };
+            framelessDriver.addExtraRequestFields(framelessRequest);
+            CHECK(ResourceRequest::equal(framelessRequest, ResourceRequest { URL { "http://app.test/frameless"_s } }));
+            bool framelessCompleted = false;
+            RefPtr<ResourceLoadHandle> framelessLoader = foreign.ptr();
+            framelessDriver.startResourceLoad(loaderProbe.get(), ResourceRequest { URL { loaderProbe->url() } }, loaderProbe->options(), [&](RefPtr<ResourceLoadHandle>&& loader) {
+                framelessCompleted = true;
+                framelessLoader = WTF::move(loader);
+            });
+            CHECK(framelessCompleted && !framelessLoader);
+            bool pingCompleted = false;
+            ResourceError pingError;
+            framelessDriver.startPingLoad(framelessRequest, HTTPHeaderMap { }, loaderProbe->options(), ContentSecurityPolicyImposition::DoPolicyCheck, [&](const ResourceError& error, const ResourceResponse&) {
+                pingCompleted = true;
+                pingError = error;
+            });
+            CHECK(pingCompleted && !pingError.isNull());
+        }
+
+        // The scope token lives with the document that the loader is bound to: stable for one document, new for another,
+        // gone with the document, and never reused for a later binding (PR #58 L4).
+        {
+            Ref bound = CachedResourceLoader::create(nullptr);
+            ResourceLoadDriver& boundDriver = bound.get();
+            CHECK(!boundDriver.loadScope());
+            bound->setDocument(document.get());
+            auto first = boundDriver.loadScope();
+            CHECK(first && first == boundDriver.loadScope());
+            bound->setDocument(document.get());
+            CHECK(boundDriver.loadScope() == first);
+            bound->setDocument(otherDocument.get());
+            auto second = boundDriver.loadScope();
+            CHECK(second && second != first && second == boundDriver.loadScope());
+            bound->setDocument(nullptr);
+            CHECK(!boundDriver.loadScope());
+            bound->setDocument(document.get());
+            CHECK(boundDriver.loadScope() && boundDriver.loadScope() != first);
+        }
+
+        // The state that no ordinary load leaves a page in. Stopping: the document loader that stops its loads reports it to a
+        // resource that is cancelled inside the stop. A provisional frame cannot be produced here (MargenFrameLoaderClient ignores every
+        // navigation policy, so no navigation starts): that branch is checked through the decision function above.
+        {
+            auto stopPage = engine.createPage("g2-l-resload-stop", 200, 100);
+            CHECK(stopPage && stopPage->loadHTML("<!doctype html><p>stop", "http://app.test/g2-l-resload-stop"));
+            stopPage->layout();
+            RefPtr<Document> stopDocument = findDocumentByURL("http://app.test/g2-l-resload-stop");
+            CHECK(stopDocument && stopDocument->loader() && stopDocument->frame());
+            auto& stopLoader = stopDocument->cachedResourceLoader();
+            Ref pending = adoptRef(*new CachedImage(makeRequest("http://app.test/pending.png"), sessionID, nullptr));
+            pending->load(stopLoader);
+            CHECK(pending->loader() && pending->isLoading());
+            StopObserver stopObserver;
+            StopObserver* observer = &stopObserver;
+            observer->loader = &stopLoader;
+            observer->probe = pending.ptr();
+            pending->addClient(*observer);
+            stopDocument->loader()->stopLoading();
+            CHECK(observer->notified >= 1 && observer->state);
+            CHECK(observer->state && observer->state->activeDocumentLoaderIsStopping && observer->state->hasActiveDocumentLoader && !observer->state->frameIsProvisional);
+            CHECK(observer->refusedWithSecurityCheck && observer->allowedWithoutSecurityCheck && observer->allowedForBeacon);
+            pending->removeClient(*observer);
+            CHECK(!stopLoader.loadStartState()->activeDocumentLoaderIsStopping);
+        }
     }
-    std::puts("G2 L plumbing PASS: load driver order and failure states, loader handle operations, request origin, SVG image cache, scope identity");
+    std::puts("G2 L plumbing PASS: load driver order and failure states, loader handle operations, request origin, SVG image cache, scope identity, revalidation headers, load-start decision and states, frame handling, checked loader downcast, scope binding");
 }
 
 // G3 Z (closing step): the switches that the earlier plumbing checks do not reach, each with an observable result that
