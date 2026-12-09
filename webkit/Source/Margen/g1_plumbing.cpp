@@ -285,6 +285,7 @@
 #include "GraphicsContext.h"
 #include "HitTestRequestStyle.h"
 #include "InlineRunAndOffset.h"
+#include "NullPaintBackend.h"
 #include "PaintBackend.h"
 #include "Path.h"
 #include "PathSkia.h"
@@ -297,6 +298,15 @@
 #include "StyleDocumentScope.h"
 #include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
+#include "CachedResourceLoader.h"
+#include "FormSubmissionAttributes.h"
+#include "HTMLFormElement.h"
+#include "LinkLoaderHandle.h"
+#include "LocalDOMWindow.h"
+#include "Range.h"
+#include "SVGPathFromElement.h"
+#include "SVGShapePath.h"
+#include <WebCore/HighlightRegistry.h>
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
 
 // G3 IS: the style layer is registered with the DOM, and the dom RAII invalidation scopes
@@ -4602,6 +4612,162 @@ static void checkZ2Layer(Margen::Engine& engine)
     std::puts("G3 Z2 plumbing PASS: document accessors, Position/PositionIterator/VisibleSelection layout functions, HitTestRequest style, Path through the backend, filter appliers through the backend, SVG selectSubString through the editing layer");
 }
 
+// G3 Z2 (PR #61 fix round): the members of dom classes that the engine used to define above dom answer as before from their dom definitions (Document accessors, the form
+// attributes, the highlight registry), a link element preloads through the link loading service (dom/LinkLoaderHandle.h), and the shape paths of SVG elements come from
+// svg/SVGShapePath.cpp (the style-derived circle, ellipse and rect through the render layer) and equal the render layer's own pathFromGraphicsElement.
+static void checkZ2FixRound(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-z2-fix";
+    auto page = engine.createPage("g3-z2-fix", 400, 300);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><body style="margin:0">
+        <link id="pl" rel="preload" as="style" href="data:text/css,p%7Bcolor:red%7D">
+        <form id="f" action="  /go  " method="POST" enctype="multipart/form-data"></form>
+        <svg width="200" height="100">
+          <rect id="r" x="5" y="6" width="20" height="10"/>
+          <circle id="c" cx="50" cy="40" r="5"/>
+          <ellipse id="e" cx="80" cy="40" rx="8" ry="4"/>
+          <line id="l" x1="1" y1="2" x2="11" y2="22"/>
+          <polygon id="pg" points="0,0 10,0 10,10"/>
+          <polyline id="pp" points="0,0 10,0 10,10"/>
+          <path id="p" d="M0 0 L10 0 L10 10 z"/>
+          <g id="g"/>
+        </svg>)HTML", url));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL(url);
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        auto result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        Element* raw = result.get();
+        return *raw;
+    };
+
+    // Document: the accessors that dom defines now (Document.cpp) agree with the layers behind them.
+    ScriptExecutionContext& context = *document;
+    CHECK(context.cssFontSelector() && context.cssFontSelector() == downcast<CSSFontSelector>(document->fontSelector()));
+    CHECK(document->windowServices() && document->window() && document->window() == document->windowServices()->localDOMWindow());
+    CHECK(!document->activeViewTransition());
+    CHECK(&document->contentVisibilityDocumentState() == &document->contentVisibilityDocumentState());
+    document->keyframesRuleDidChange("no-such-keyframes"_s);
+
+    // FormSubmissionAttributes: the form element's attributes through html/FormSubmissionAttributes.cpp.
+    {
+        auto& form = downcast<HTMLFormElement>(element("f"));
+        const auto& attributes = form.attributes();
+        CHECK(attributes.action() == "/go"_s);
+        CHECK(attributes.method() == FormSubmissionMethod::Post);
+        CHECK(attributes.encodingType() == "multipart/form-data"_s && attributes.isMultiPartForm());
+        FormSubmissionAttributes loose;
+        loose.parseAction("\t x \n"_s);
+        loose.updateEncodingType("TEXT/PLAIN"_s);
+        CHECK(loose.action() == "x"_s && loose.encodingType() == "text/plain"_s && !loose.isMultiPartForm());
+        loose.updateEncodingType("anything"_s);
+        CHECK(loose.encodingType() == "application/x-www-form-urlencoded"_s);
+        loose.updateMethodType("Dialog"_s);
+        CHECK(loose.method() == FormSubmissionMethod::Dialog && FormSubmissionAttributes::methodString(loose.method()) == "dialog"_s);
+        loose.updateMethodType("nope"_s);
+        CHECK(loose.method() == FormSubmissionMethod::Get && FormSubmissionAttributes::methodString(FormSubmissionMethod::Post) == "post"_s);
+    }
+
+    // HighlightRegistry::clear empties the registry and every highlight it held.
+    {
+        Ref range = WebCore::Range::create(*document);
+        Ref highlight = Highlight::create({ std::ref<AbstractRange>(range.get()) });
+        auto& registry = document->highlightRegistry();
+        registry.set("g3-z2"_s, highlight.copyRef());
+        CHECK(!registry.isEmpty() && registry.highlightNames().size() == 1 && highlight->highlightRanges().size() == 1);
+        registry.clear();
+        CHECK(registry.isEmpty() && registry.highlightNames().isEmpty() && highlight->highlightRanges().isEmpty());
+    }
+
+    // The link element preloads through the link loading service the engine registered; cancelLoad on its handle is harmless.
+    {
+        CHECK(document->cachedResourceLoader().isPreloaded("data:text/css,p%7Bcolor:red%7D"_s));
+        auto handle = DOMLayerRegistry::linkLoading().createLinkLoader(downcast<HTMLLinkElement>(element("pl")));
+        CHECK(handle);
+        handle->cancelLoad();
+    }
+
+    // Shape paths: the svg-side function and the render layer's agree, and give the geometry of each shape.
+    {
+        struct Shape { const char* id; FloatRect bounds; };
+        const Shape shapes[] = {
+            { "r", FloatRect(5, 6, 20, 10) }, { "c", FloatRect(45, 35, 10, 10) }, { "e", FloatRect(72, 36, 16, 8) }, { "l", FloatRect(1, 2, 10, 20) },
+            { "pg", FloatRect(0, 0, 10, 10) }, { "pp", FloatRect(0, 0, 10, 10) }, { "p", FloatRect(0, 0, 10, 10) },
+        };
+        for (auto& shape : shapes) {
+            auto& svgElement = downcast<SVGElement>(element(shape.id));
+            Path viaSVG = shapeElementPath(svgElement);
+            Path viaRender = pathFromGraphicsElement(svgElement);
+            CHECK(viaSVG.boundingRect() == shape.bounds);
+            CHECK(viaRender.boundingRect() == shape.bounds);
+        }
+        auto& group = downcast<SVGElement>(element("g"));
+        CHECK(shapeElementPath(group).isEmpty() && pathFromGraphicsElement(group).isEmpty());
+        // circle, ellipse and rect are the renderer's style: through the render layer, and the same function that RenderSVGShape uses
+        CHECK(DOMLayerRegistry::render().svg().styledShapePath(downcast<SVGElement>(element("c"))).boundingRect() == FloatRect(45, 35, 10, 10));
+        CHECK(DOMLayerRegistry::render().svg().styledShapePath(downcast<SVGElement>(element("p"))).isEmpty());
+    }
+    std::puts("G3 Z2 fix-round plumbing PASS: Document accessors, form attributes, highlight registry, link loading service, shape paths");
+}
+
+// G3 Z2 (L2): a consumer without a rasteriser (the isolated crates' tests) has paths and filter effects without installing a paint backend, and nothing reaches paintBackend()'s
+// abort: with no backend installed, and with the null one, a path is a PathStream and answers like the null backend's path (geometry from the stream, no platform hit testing,
+// the stroke bounds are the geometric ones), a filter effect has no applier; with the Skia backend back the same path answers through Skia.
+static void checkNoRasteriser()
+{
+    using namespace WebCore;
+    auto saved = uninstallPaintBackendForTesting();
+    CHECK(saved);
+    const Function<void(GraphicsContext&)> thick = [](GraphicsContext& context) { context.setStrokeThickness(4); };
+    auto checkPathsAndFilters = [&] {
+        CHECK(createBackendPathImpl()->isPathStream());
+        Path rect;
+        rect.addRect(FloatRect { 10, 10, 20, 20 });
+        CHECK(rect.boundingRect() == FloatRect(10, 10, 20, 20));
+        CHECK(!rect.contains(FloatPoint { 15, 15 }) && !rect.contains(FloatPoint { 5, 5 }));
+        CHECK(!rect.strokeContains(FloatPoint { 10, 20 }, thick));
+        CHECK(rect.strokeBoundingRect(thick) == rect.boundingRect());
+        const Path& constRect = rect;
+        CHECK(constRect.asImpl() && constRect.asImpl()->isPathStream());
+        // A polygon of move/line segments is a stream the stream itself can express as elements, transform and combine; rect, arc and curve segments need a platform path
+        // for that (so without a rasteriser they keep their bounds but are not decomposed), which is what the null backend always answered.
+        Path triangle;
+        triangle.moveTo(FloatPoint { 10, 10 });
+        triangle.addLineTo(FloatPoint { 30, 10 });
+        triangle.addLineTo(FloatPoint { 30, 30 });
+        triangle.closeSubpath();
+        unsigned elements = 0;
+        triangle.applyElements([&](const PathElement&) { ++elements; });
+        CHECK(elements == 4);
+        CHECK(!triangle.contains(FloatPoint { 25, 15 }) && triangle.boundingRect() == FloatRect(10, 10, 20, 20));
+        CHECK(!triangle.strokeContains(FloatPoint { 20, 10 }, thick) && triangle.strokeBoundingRect(thick) == triangle.boundingRect());
+        Path moved = triangle;
+        moved.transform(AffineTransform::makeTranslation(FloatSize { 100, 0 }));
+        CHECK(moved.boundingRect() == FloatRect(110, 10, 20, 20) && triangle.boundingRect() == FloatRect(10, 10, 20, 20));
+        Path both = triangle;
+        both.addPath(moved, AffineTransform::makeTranslation(FloatSize { 0, 50 }));
+        CHECK(both.boundingRect() == FloatRect(10, 10, 120, 70));
+        auto flood = FEFlood::create(Color::black, 1);
+        CHECK(!createBackendFilterEffectApplier(flood.get(), FilterRenderingMode::Software));
+        CHECK(!createBackendFilterEffectApplier(flood.get(), FilterRenderingMode::Accelerated));
+    };
+    checkPathsAndFilters(); // no backend installed
+    installNullPaintBackend();
+    checkPathsAndFilters(); // the null backend
+    CHECK(uninstallPaintBackendForTesting());
+    installPaintBackend(WTF::move(saved));
+    Path rect;
+    rect.addRect(FloatRect { 10, 10, 20, 20 });
+    CHECK(rect.contains(FloatPoint { 15, 15 }) && !rect.contains(FloatPoint { 5, 5 }));
+    CHECK(!createBackendPathImpl()->isPathStream());
+    auto skiaFlood = FEFlood::create(Color::black, 1);
+    CHECK(createBackendFilterEffectApplier(skiaFlood.get(), FilterRenderingMode::Software));
+    std::puts("G3 Z2 no-rasteriser plumbing PASS: paths and filter effects without a paint backend, with the null backend, and with Skia");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
@@ -4619,6 +4785,8 @@ int main()
     checkEditingLayer(*engine);
     checkClosingLayer(*engine);
     checkZ2Layer(*engine);
+    checkZ2FixRound(*engine);
+    checkNoRasteriser();
     checkSVGLayoutBoundingBoxes(*engine, false);
     checkSVGLayoutBoundingBoxes(*engine, true);
     checkSVGRendererLayer(*engine, false);
