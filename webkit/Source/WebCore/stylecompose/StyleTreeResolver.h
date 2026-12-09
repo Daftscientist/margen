@@ -33,6 +33,7 @@
 #include "StyleChange.h"
 #include "StyleComputedStyle.h"
 #include "StyleDisplay.h"
+#include "StyleResolutionSessionAssembly.h"
 #include "StylePositionTryFallback.h"
 #include "StyleUpdate.h"
 #include "Styleable.h"
@@ -70,6 +71,10 @@ public:
     std::unique_ptr<Update> resolve();
 
     bool needsInterleavedLayout() const { return m_needsInterleavedLayout; }
+
+    // The explicit session of this resolution. Compose applies updates and lays out between the passes of one resolution;
+    // after each such layout generation it refreshes the session before the next resolve().
+    StyleCompose::ResolutionSession& session() LIFETIME_BOUND { return m_session; }
 
 private:
     enum class ResolutionType : uint8_t { RebuildUsingExisting, AnimationOnly, FastPathInherit, FullWithMatchResultCache, Full };
@@ -118,7 +123,7 @@ private:
         RefPtr<ShadowRoot> shadowRoot;
         RefPtr<Scope> enclosingScope;
 
-        Scope(Document&, Update&);
+        Scope(Document&, Update&, const StyleResolutionSession&);
         Scope(ShadowRoot&, Scope& enclosingScope);
         ~Scope();
     };
@@ -223,6 +228,9 @@ private:
 
     // This state gets passes to the style builder and holds state for a single tree resolution, including over any interleaving.
     TreeResolutionState m_treeResolutionState;
+    // The explicit session of this resolution (facts, session-owned action client, generation, the traversal's anchor
+    // positioning state). Lower code receives its lower view through the resolution contexts it builds.
+    StyleCompose::ResolutionSession m_session;
     HashMap<Ref<const Element>, std::unique_ptr<Style::ComputedStyle>> m_savedBeforeResolutionStylesForInterleaving;
 
     struct PositionOption {

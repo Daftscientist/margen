@@ -6,14 +6,13 @@
 
 #include "Document.h"
 #include "StyleComputedStyle.h"
-#include "StyleDOMServices.h"
-#include "StyleResolutionResult.h"
 #include "StyleScopeInvalidationServices.h"
+#include "StyleResolutionResult.h"
 #include "StyleUpdate.h"
 
 namespace WebCore::StyleCompose {
 
-void publishRootStyleChanges(Document& document, const Style::Update& update)
+void publishRootStyleChanges(Style::StyleInvalidationClient& client, const Style::Update& update)
 {
     auto* initialContainingBlockUpdate = update.initialContainingBlockUpdate();
     if (!initialContainingBlockUpdate)
@@ -21,7 +20,7 @@ void publishRootStyleChanges(Document& document, const Style::Update& update)
 
     Style::StyleRootStyleChanges changes;
     changes.initialContainingBlockUpdate = Style::ComputedStyle::clonePtr(*initialContainingBlockUpdate);
-    StyleDOMServices::singleton().createScopeInvalidationServices(document)->publishRootStyleChanges(changes);
+    client.publishRootStyleChanges(changes);
 }
 
 } // namespace WebCore::StyleCompose
