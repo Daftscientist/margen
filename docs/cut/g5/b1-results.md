@@ -1,7 +1,7 @@
 # G5 B1 — RenderBox sizing, geometry and paint
 
 Author: Claude Sonnet 5.5 (Claude Code). Branch g5-b1, based on origin/rust-workspace fbe94037 (G5 A2, #53 merged);
-origin/rust-workspace e0e4d8d2 (symbol-closure change only) merged (merge, never rebased).
+origin/rust-workspace e0e4d8d2 (symbol-closure change only) and later 2dfa736c (G2 Z, G2 L, G3 Z) merged (merges, never rebased).
 
 ## What changed
 
@@ -160,6 +160,39 @@ Merged tree (origin/rust-workspace e0e4d8d2 merged; head as in the PR); logs `bu
 - G1 layer includes: 248 lower-layer objects, 0 violations. G2: 10 boundary pairs into 7 headers (unchanged, reported for G2; none of
   B1's files).
 
+### Final verification on the head merged with origin/rust-workspace 2dfa736c (G2 Z, G2 L, G3 Z)
+
+The branch contains origin/rust-workspace 2dfa736c (merge 25d111ab; merged, never rebased; both sides kept, no conflict in
+g5_plumbing.cpp/g1_plumbing.cpp). Logs `build/b1-build6.log`, `b1-build7.log`, `b1-quick-r4.log`, `b1-quick-r5.log`, `b1-full-r4.log`,
+`after-gate-r2.log`.
+
+- Build: the six Margen targets plus every g1, g3_an, g4_p1/p2/p3/p4/p6/p9/p11 and g5 plumbing binary rebuilt on the merged
+  tree (build6 521 steps in 1843 s, build7 90 steps in 99 s), no FAILED step.
+- check-quick GREEN (exit 0, `build/b1-quick-r5.log`): 480 golden, 484 current, 0 lost, 4 newly passing; F01-F29 PASS (29 of 29);
+  every plumbing binary passes (g1, g3-an, G4 P1/P2/P3/P4/P6/P9/P11, G5); G1 includes 265 lower-layer objects, 0 violations; G2 link
+  gate GREEN (css and resload zero-strict), G2 includes 0/425, `ISOLATION OK (cssparse)`. Wall 1980 s (the G2 isolation step compiles
+  cssparse under a machine load of 15 to 19). The first run on this tree (`b1-quick-r4.log`) stopped in the isolation step with
+  `could not compile margen-build`: `scripts/check-isolation.sh` uses the fixed paths `/tmp/margen-isolation-src` and
+  `/tmp/margen-isolation-target`, which other worktrees' gate runs were using at the same time. The same isolation build with
+  private paths passes (`build/b1-iso.log`: 5 unit tests and the doc test), and the repeat of check-quick passed unchanged. The
+  script is the lead's; the fix other worktrees carry locally (per-worktree paths) is the remedy.
+- check-full GREEN (`build/b1-full-r4.log`): 14876 golden, 14982 current, 0 lost, 106 newly passing; F01-F29 PASS; golden
+  lists, harness and tolerances untouched; reftest manifest deleted before each run.
+- `scripts/g5-gate.sh --report-only` after the merge (before is the baseline at fbe94037 as above; exit 0 both times, "RED (measured
+  unfinished cuts)"):
+
+  | | before (fbe94037) | after (merged head) |
+  | --- | --- | --- |
+  | rendertree plain bytes | 12,821,068 | 12,692,112 |
+  | rendertree init-aware seams | 796 (B 286, L 445, compose 63, P 2) | 1061 (B 327, L 675, compose 58, P 1) |
+  | boxlayout plain bytes | 6,581,878 | 6,474,531 |
+  | boxlayout init-aware seams | 182 (B 170, compose 10, P 2) | 187 (B 176, compose 10, P 1) |
+  | B1 per-TU scan | 3 files, 89 pairs, 3 mixed | 6 files, 28 pairs, 0 mixed |
+  | all packages, per-TU | 746 files, 5313 pairs, 465 mixed inputs | 749 files, 5106 pairs, 462 mixed inputs |
+
+  The rendertree and boxlayout seam counts include the effect of the other packages that merged in between (G2/G3 moves, other
+  owners' callers of the moved algorithms, as described above); the B1 rows are B1's own.
+
 ## Source and include ownership
 
 All 3 original files and 5 new outputs are in b1-stages.tsv (8 rows, one stage each; mixed 3 -> 0, hidden C++ inputs 0). The
@@ -261,6 +294,10 @@ about 25 ns each, and the no-dispatch rows below confirm it.
 | layout x2, n=150 | final head | 14 -> 18 | -3.99 % / +0.51 % | +15.3 % (load bursts) / +1.24 % / -0.42 % | +17.1 % / +0.89 % / +1.44 % |
 | layout2 x1, n=100 | final head | 12 -> 10 | -0.47 % / -0.71 % | +1.08 % / +0.91 % / +6.07 % | +0.76 % / -0.11 % / -2.91 % |
 | paint2 x5, n=100 | final head | 12 -> 9 | -2.83 % / -1.08 % | +0.58 % / +0.09 % / +0.77 % | +4.88 % / +2.03 % / +2.44 % |
+| layout2 x1, n=150 | final head (re-run, same binaries) | 18.9 -> 13.3 | +0.07 % paired (cpu) / -1.36 % paired (wall) | +0.35 % / +0.09 % / -0.50 % (cpu) | -0.37 % / +0.10 % / +2.29 % (cpu) |
+| paint2 x5, n=150 | final head (re-run, same binaries) | 14.1 -> 13.5 | +0.13 % median, -0.33 % paired (cpu) | +0.23 % / +0.05 % / -4.52 % (cpu) | +3.28 % / +2.16 % / +0.62 % (cpu) |
+
+(The two n=100 rows were repeated at n=150 on the same binaries after the merge; B1 code is unchanged by the merge, so these are the figures for the PR head. CPU time, wall agrees within 1 point except where noted.)
 
 Reading. The A/A control moves between -4 % and +1.4 % in the medians (it is a byte-identical binary), so single medians cannot
 resolve one or two points; the paired median and the 10th percentile are steadier. Rendered output is identical (same PNG hashes).
@@ -276,29 +313,6 @@ What the measurements show:
 - What remains on the layout-heavy fixtures, about 1 point (paired +0.9 to +1.8 %, 10th percentile -0.4 to +2.1 %), is therefore code
   placement: the sizing algorithms no longer share a unified-source translation unit with RenderBlock*.cpp, RenderFlexibleBox.cpp
   and the other callers, so calls between them are no longer inlining candidates. A2 saw the same residual after moving 700 lines
-  of RenderElement.cpp. The container has no profiler, so this attribution rests on the no-dispatch experiment, not on a profile.
-  The rule "median above 2 % means remove hot-path overhead" was applied to what was measurable (the per-renderer allocation and
-  hashing); the placement cost cannot be removed inside B1 without putting stage code back into rendering/ bundles or into a shared
-  inline header that the callers' owners must include.
-- Follow-up (owner G5 Z, as for A2): profile on a quieter or bigger host, and decide whether the boxlayout-stage translation
-  units (a1, a2, b1, v and the later B3/B4/F/G/T ones) form one unified bundle of their own, which restores inlining between them
-  without mixing stages.
-| paint2 x5, n=100 | final head | 12 -> 9 | -2.83 % / -1.08 % | +0.58 % / +0.09 % / +0.77 % | +4.88 % / +2.03 % / +2.44 % |
-
-Reading. The A/A control moves between -4 % and +1.4 % in the medians (it is a byte-identical binary), so single medians cannot
-resolve one or two points; the last rows are the least noisy (the paired median and the 10th percentile agree within a point).
-Rendered output is identical (same PNG hashes). What the measurements show:
-
-- The first version kept one heap entry per renderer in a hash table (A2's side-table pattern): +2.6 % paired on the layout fixture.
-  Sharing one bundle of typed handles per services context removed about 0.8 points of it (the allocation and removal per
-  renderer; RenderBox also keeps its size).
-- The dispatch itself costs about nothing: the no-dispatch variant (same code placement) is not faster than the dispatching one
-  within noise (paired +0.70 / +1.47 / +0.89 / -0.11 % against +1.75 / +1.79 / +1.24 / +0.91 % on the layout fixtures, +2.03 % against
-  +0.09 % on the paint fixture, where the throwaway build was the slower). A direct-mapped cache of the resolved bundle (128 and
-  4096 entries) did not move the result either and was dropped (patches in build/opt-cache*.patch, not committed).
-- What remains on the layout-heavy fixtures, about 1 point (paired +0.9 to +1.8 %, 10th percentile -0.4 to +2.1 %), is therefore the
-  code placement: the sizing algorithms no longer share a unified-source translation unit with RenderBlock*.cpp, RenderFlexibleBox.cpp
-  and the other callers, so calls between them are no longer candidates for inlining. A2 saw the same residual after moving 700 lines
   of RenderElement.cpp. The container has no profiler, so this attribution rests on the no-dispatch experiment, not on a profile.
   The rule "median above 2 % means remove hot-path overhead" was applied to what was measurable (the per-renderer allocation and
   hashing); the placement cost cannot be removed inside B1 without putting stage code back into rendering/ bundles or into a shared
