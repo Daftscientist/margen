@@ -36,6 +36,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/LocalFrameServices.h
 
     loader/cache/ResourceRequester.h
+    style/StyleActionClient.h
     style/StyleDocumentExtension.h
     dom/SVGRendererUpdateType.h
     dom/StyleChangeValues.h
@@ -1992,7 +1993,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleImageInputs.h
     style/StyleInterpolationClient.h
     style/StyleInterpolationInputsClient.h
-    style/StyleInvalidationClient.h
     style/StyleNameScope.h
     style/StyleRenderFactsProvider.h
     style/StyleRenderInputs.h

@@ -13,7 +13,7 @@ p0	webkit/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	existin
 p0	webkit/Source/WebCore/style/StyleAnchorInputs.h	existing
 p0	webkit/Source/WebCore/style/StyleAnimationInputs.h	existing
 p0	webkit/Source/WebCore/style/StyleImageInputs.h	existing
-p0	webkit/Source/WebCore/style/StyleInvalidationClient.h	existing
+p0	webkit/Source/WebCore/style/StyleActionClient.h	existing
 p0	webkit/Source/WebCore/style/StyleRenderFactsProvider.h	existing
 p0	webkit/Source/WebCore/style/StyleRenderInputs.h	existing
 p0	webkit/Source/WebCore/style/StyleResolutionResult.h	existing

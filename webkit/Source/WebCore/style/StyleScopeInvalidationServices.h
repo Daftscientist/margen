@@ -4,7 +4,7 @@
 #pragma once
 
 #include "IntSize.h"
-#include "StyleInvalidationClient.h"
+#include "StyleActionClient.h"
 #include "StyleRenderFactsProvider.h"
 #include <tuple>
 

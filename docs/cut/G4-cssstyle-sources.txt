@@ -63,7 +63,7 @@ style/StyleImageInputs.h
 style/StyleInterpolation.cpp
 style/StyleInterpolationClient.h
 style/StyleInterpolationInputsClient.h
-style/StyleInvalidationClient.h
+style/StyleActionClient.h
 style/StyleInvalidator.cpp
 style/StyleLocalPropertyRegistry.cpp
 style/StyleNameScope.cpp
