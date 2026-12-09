@@ -13,6 +13,10 @@ crate="$1"; forbidden="$2"; shift 2
 deps=("$@")
 
 tmp="/tmp/margen-isolation-src"   # stable path so cargo can reuse its fingerprints
+# One isolation run at a time across all worktrees: the scratch paths are shared (so cargo keeps its warm
+# fingerprints), and parallel runs would delete each other's inputs. Wait for the lock instead.
+exec 9>/tmp/margen-isolation.lock
+flock 9
 rm -rf "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/crates" "$tmp/.cargo"
