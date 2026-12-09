@@ -3,7 +3,6 @@
 
 #include "config.h"
 #include "PaintBackend.h"
-#include "NullPaintBackend.h"
 #include <wtf/NeverDestroyed.h>
 namespace WebCore {
 static std::unique_ptr<PaintBackend>& installedBackend()
@@ -22,12 +21,22 @@ void installPaintBackend(std::unique_ptr<PaintBackend>&& backend)
     }
     installed = WTF::move(backend);
 }
+static PaintBackend& (*&fallbackProvider())()
+{
+    static PaintBackend& (*provider)() = nullptr;
+    return provider;
+}
+void registerFallbackPaintBackend(PaintBackend& (*provider)())
+{
+    fallbackProvider() = provider;
+}
 PaintBackend& paintBackend()
 {
     if (auto& backend = installedBackend())
         return *backend;
     ASSERT_NOT_REACHED();
-    static NeverDestroyed<NullPaintBackend> nullBackend;
-    return nullBackend.get();
+    auto provider = fallbackProvider();
+    RELEASE_ASSERT(provider);
+    return provider();
 }
 }
