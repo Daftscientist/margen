@@ -45,7 +45,7 @@ void RenderSVGResourceLinearGradient::collectGradientAttributesIfNeeded()
         return;
 
     Ref linearGradientElement = this->linearGradientElement();
-    linearGradientElement->synchronizeAllAttributes();
+    linearGradientElement->synchronizeAllLazyAttributes();
 
     auto attributes = LinearGradientAttributes { };
     if (linearGradientElement->collectGradientAttributes(attributes))

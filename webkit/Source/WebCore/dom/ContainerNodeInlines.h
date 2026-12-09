@@ -25,7 +25,6 @@
 
 #include <WebCore/ContainerNode.h>
 #include <WebCore/NodeInlines.h>
-#include <WebCore/RenderElement.h>
 #include <WebCore/TreeScopeInlines.h>
 
 namespace WebCore {
@@ -43,9 +42,11 @@ inline ContainerNode& ContainerNode::rootNode() const
     return downcast<ContainerNode>(shadowIncludingRoot());
 }
 
+// RenderElement derives from RenderObject with no other base and no offset (the handle chain of Node.h), so the
+// conversion needs no complete type; render, style and page TUs that dereference the result include RenderElement.h.
 inline RenderElement* ContainerNode::renderer() const
 {
-    return downcast<RenderElement>(Node::renderer());
+    return reinterpret_cast<RenderElement*>(Node::renderer());
 }
 
 } // namespace WebCore

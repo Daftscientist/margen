@@ -82,6 +82,7 @@
 #include "LegacyRenderSVGRoot.h"
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
+#include "NodeRendererInlines.h"
 #include "OverlapTestRequestClient.h"
 #include "PlatformMouseEvent.h"
 #include "ReferencedSVGResources.h"

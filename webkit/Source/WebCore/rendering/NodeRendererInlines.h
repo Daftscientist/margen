@@ -2,6 +2,9 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include <WebCore/Node.h>
+#include <WebCore/RenderBox.h>
+#include <WebCore/RenderBoxModelObject.h>
 #include <WebCore/RenderObject.h>
 #include <WebCore/RendererHandle.h>
 
@@ -11,17 +14,9 @@ namespace WebCore {
 // layout and page-runtime TUs include this header; dom and html TUs never do (they use RendererHandle).
 //
 // RenderObject derives from RendererHandle (RenderObjectHandle is its first base, rendering/RenderObject.h), so
-// Node::m_renderer can hold a RendererHandle* with no size or layout change, and these two conversions are all
-// that Node::renderer(), Node::renderBox(), Node::renderBoxModelObject() and Document::renderView() need:
-//
-//     inline RenderObject* Node::renderer() const { return toRenderer(m_renderer); }
-//     inline RenderBox* Node::renderBox() const { return dynamicDowncast<RenderBox>(renderer()); }
-//     inline RenderBoxModelObject* Node::renderBoxModelObject() const { return dynamicDowncast<RenderBoxModelObject>(renderer()); }
-//
-// N2 (Node.h, NodeInlines.h) and D1 (Document.h) move the four definitions here when they change m_renderer and
-// the render view to the handle and the render extension. Until then the definitions stay in dom, because a
-// definition that needs the complete RenderObject cannot leave Node.h while dom and html TUs still call
-// renderer() without including a render header (design D15).
+// Node::m_renderer holds a RendererHandle* with no size or layout change. Node::renderer() and ContainerNode::renderer()
+// convert back without a complete type (dom/Node.h, dom/ContainerNodeInlines.h); the two accessors that need the complete
+// types of the render tree are defined here (G3 Z, design D15 closed):
 
 inline RenderObject* toRenderer(RendererHandle* handle)
 {
@@ -45,5 +40,23 @@ inline const RenderObject& toRenderer(const RendererHandle& handle)
 
 inline RendererHandle* toHandle(RenderObject* renderer) { return renderer; }
 inline const RendererHandle* toHandle(const RenderObject* renderer) { return renderer; }
+
+
+inline void Node::setRenderer(RenderObject* renderer)
+{
+    m_renderer = toHandle(renderer);
+    // Node::renderer() converts back without the complete type (dom/Node.h).
+    ASSERT(!renderer || reinterpret_cast<RenderObject*>(m_renderer) == renderer);
+}
+
+inline RenderBox* Node::renderBox() const
+{
+    return dynamicDowncast<RenderBox>(renderer());
+}
+
+inline RenderBoxModelObject* Node::renderBoxModelObject() const
+{
+    return dynamicDowncast<RenderBoxModelObject>(renderer());
+}
 
 } // namespace WebCore

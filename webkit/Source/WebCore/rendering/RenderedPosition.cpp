@@ -33,6 +33,7 @@
 
 #include "CaretRectComputation.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "InlineRunAndOffset.h"
 #include "RenderObjectInlines.h"
 #include "VisiblePosition.h"

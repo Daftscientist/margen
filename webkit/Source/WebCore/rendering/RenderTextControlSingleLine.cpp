@@ -36,6 +36,7 @@
 #include "LayoutScope.h"
 #include "LocalFrameViewBase.h"
 #include "LocalizedStrings.h"
+#include "NodeRendererInlines.h"
 #include "PlatformRenderTheme.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBoxInlines.h"

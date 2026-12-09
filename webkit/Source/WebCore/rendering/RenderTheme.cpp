@@ -21,6 +21,7 @@
 
 #include "config.h"
 #include "RenderTheme.h"
+#include "ScrollbarTheme.h"
 #if USE(THEME_ADWAITA)
 #include "StyleThemeAdwaita.h"
 #endif
@@ -75,6 +76,7 @@
 #include "SearchFieldPart.h"
 #include "SearchFieldResultsPart.h"
 #include "SelectPopoverElement.h"
+#include "Settings.h"
 #include "SliderThumbElement.h"
 #include "SliderThumbPart.h"
 #include "SliderTrackPart.h"
@@ -2464,6 +2466,16 @@ Color RenderTheme::platformTapHighlightColor() const
 }
 
 #endif
+
+Seconds RenderTheme::spinButtonInitialRepeatDelay() const
+{
+    return ScrollbarTheme::theme().initialAutoscrollTimerDelay();
+}
+
+Seconds RenderTheme::spinButtonRepeatDelay() const
+{
+    return ScrollbarTheme::theme().autoscrollTimerDelay();
+}
 
 #if USE(THEME_ADWAITA)
 String RenderTheme::extraDefaultStyleSheet()

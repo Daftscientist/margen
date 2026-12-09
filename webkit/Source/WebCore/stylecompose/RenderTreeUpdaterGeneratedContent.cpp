@@ -28,6 +28,7 @@
 
 #include "ContainerNodeInlines.h"
 #include "DocumentEditing.h"
+#include "RenderEditingNotifications.h"
 #include "ElementInlines.h"
 #include "KeyframeEffectStack.h"
 #include "PseudoElement.h"
@@ -453,7 +454,7 @@ void RenderTreeUpdater::GeneratedContent::updateWritingSuggestionsRenderer(Rende
         auto writingSuggestionsText = WebCore::createRenderer<RenderText>(RenderObject::Type::Text, renderer.document(), writingSuggestionData->content());
         m_updater.m_builder.attach(*newWritingSuggestionsRenderer, WTF::move(writingSuggestionsText));
 
-        editor->setWritingSuggestionRenderer(*newWritingSuggestionsRenderer.get());
+        renderEditingNotifications().setWritingSuggestionRenderer(renderer.document(), *newWritingSuggestionsRenderer.get());
         m_updater.m_builder.attach(*parentForWritingSuggestions, WTF::move(newWritingSuggestionsRenderer), rendererAfterWritingSuggestions.get());
 
         if (!parentForWritingSuggestions) {

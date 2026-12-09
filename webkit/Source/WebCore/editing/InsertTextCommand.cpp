@@ -30,6 +30,7 @@
 #include "CSSValuePool.h"
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "Editor.h"
 #include "FontAttributes.h"
 #include "HTMLElement.h"

@@ -29,6 +29,7 @@
 #include "CSSSerializationContext.h"
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingStyle.h"
 #include "Element.h"
 #include "HTMLElement.h"

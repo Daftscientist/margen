@@ -46,7 +46,7 @@ void RenderSVGResourceRadialGradient::collectGradientAttributesIfNeeded()
         return;
 
     Ref radialGradientElement = this->radialGradientElement();
-    radialGradientElement->synchronizeAllAttributes();
+    radialGradientElement->synchronizeAllLazyAttributes();
 
     auto attributes = RadialGradientAttributes { };
     if (radialGradientElement->collectGradientAttributes(attributes))

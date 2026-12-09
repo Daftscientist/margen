@@ -45,11 +45,6 @@ namespace Style {
 
 class ComputedStyle;
 
-enum class SVGRendererUpdateType : bool {
-    Default, // Routes through Style::Update -> RenderTreeUpdater::updateSVGRenderer.
-    TransformAttributeOnly // LBSE in-place transform refresh, bypasses Style::Update.
-};
-
 // The per-element and per-text results are the lower, render-free records (G4 P0 StyleResolutionResult.h): the
 // traversal produces them, the compose side keeps them here and applies them to the render tree.
 using ElementUpdate = ResolutionRecords::ElementUpdate;

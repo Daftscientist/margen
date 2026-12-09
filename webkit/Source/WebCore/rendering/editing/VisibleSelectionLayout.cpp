@@ -29,6 +29,7 @@
 #include "BoundaryPointInlines.h"
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "ElementInlines.h"
 #include "HTMLInputElement.h"
 #include "PositionInlines.h"

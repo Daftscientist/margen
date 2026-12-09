@@ -32,7 +32,6 @@
 #include "CSSStyleSheet.h"
 #include "DeclaredStylePropertyMap.h"
 #include "MutableStyleProperties.h"
-#include "RuleSet.h"
 #include "StyleProperties.h"
 #include "StyleRule.h"
 #include "StyleSheetContents.h"
@@ -127,7 +126,7 @@ void CSSStyleRule::setSelectorText(const String& selectorText)
         return;
 
     // NOTE: The selector list has to fit into RuleData. <http://webkit.org/b/118369>
-    if (selectorList->componentCount() > Style::RuleData::maximumSelectorComponentCount)
+    if (selectorList->componentCount() > maximumSelectorComponentCount)
         return;
 
     CSSStyleSheet::RuleMutationScope mutationScope(this);

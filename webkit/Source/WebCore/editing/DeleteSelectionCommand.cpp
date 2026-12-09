@@ -32,6 +32,7 @@
 #include "DocumentMarkers.h"
 #include "DocumentView.h"
 #include "EditingInlines.h"
+#include "EditingLayout.h"
 #include "Editor.h"
 #include "EditorClient.h"
 #include "ElementInlines.h"

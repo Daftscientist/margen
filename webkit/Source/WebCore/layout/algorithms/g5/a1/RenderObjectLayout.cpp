@@ -27,6 +27,7 @@
 #include "config.h"
 
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "DocumentEditing.h"
 #include "SelectionGeometry.h"
 #include "LayoutBox.h"

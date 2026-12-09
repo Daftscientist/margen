@@ -14,6 +14,7 @@ namespace Style {
 
 // The bodies that moved, each defined in its package's style/StyleCustomStyleResolvers+<Group>.cpp.
 std::optional<UnadjustedStyle> resolveSelectFallbackButtonElementStyle(Element&, const ResolutionContext&, const ComputedStyle* shadowHostStyle); // H2, +FormControls
+std::optional<UnadjustedStyle> resolveSVGElementStyle(Element&, const ResolutionContext&, const ComputedStyle* shadowHostStyle); // SV, +SVG
 
 CustomStyleResolver customStyleResolver(CustomStyleKind kind)
 {
@@ -33,6 +34,9 @@ CustomStyleResolver customStyleResolver(CustomStyleKind kind)
     // H2:
     case CustomStyleKind::SelectFallbackButtonElement:
         return resolveSelectFallbackButtonElementStyle;
+    // SV (style/StyleCustomStyleResolvers+SVG.cpp):
+    case CustomStyleKind::SVGElement:
+        return resolveSVGElementStyle;
     case CustomStyleKind::None:
     default:
         break;
@@ -44,8 +48,8 @@ std::optional<UnadjustedStyle> resolveCustomStyle(CustomStyleKind kind, Element&
 {
     if (auto resolver = customStyleResolver(kind))
         return resolver(element, resolutionContext, shadowHostStyle);
-    // Transitional (D15): the kind's body is still the element's virtual. Z removes this path.
-    return element.resolveCustomStyle(resolutionContext, shadowHostStyle);
+    // Kind None: the element has no custom style (what the removed Element::resolveCustomStyle default answered).
+    return std::nullopt;
 }
 
 } // namespace Style

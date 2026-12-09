@@ -55,7 +55,7 @@ void RenderSVGResourcePattern::collectPatternAttributesIfNeeded()
 
     RefPtr current = patternElement();
 
-    current->synchronizeAllAttributes();
+    current->synchronizeAllLazyAttributes();
 
     while (current) {
         if (!current->renderer())

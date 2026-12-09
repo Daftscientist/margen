@@ -56,10 +56,7 @@ enum class AnimationMode : uint8_t;
 enum class CTMScope : bool;
 enum class CalcMode : uint8_t;
 enum class SVGParsingError : uint8_t;
-
-namespace Style {
 enum class SVGRendererUpdateType : bool;
-}
 
 template<typename PropertyType>
 class SVGAnimatedPrimitiveProperty;
@@ -117,7 +114,7 @@ public:
 
     inline void setAnimatedSVGAttributesAreDirty();
     inline void setPresentationalHintStyleIsDirty();
-    void updateSVGRendererForElementChange(Style::SVGRendererUpdateType = Style::SVGRendererUpdateType { });
+    void updateSVGRendererForElementChange(SVGRendererUpdateType = SVGRendererUpdateType { });
 
     // The instances of an element are clones made in shadow trees to implement <use>.
     const WeakHashSet<SVGElement, WeakPtrImplWithEventTargetData>& NODELETE instances() const;
@@ -141,7 +138,7 @@ public:
 
     void setCorrespondingElement(SVGElement*);
 
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle) override;
+    CustomStyleKind customStyleKind() const override;
 
     static QualifiedName animatableAttributeForName(const AtomString&);
 #ifndef NDEBUG
@@ -168,17 +165,13 @@ public:
     const SVGPropertyRegistry& propertyRegistry() const LIFETIME_BOUND { return m_propertyRegistry.get(); }
     inline void detachAllProperties(); // Defined in SVGElementInlines.h
 
-    bool isAnimatedPropertyAttribute(const QualifiedName&) const;
+    bool isAnimatedPropertyAttribute(const QualifiedName&) const override;
     bool isAnimatedAttribute(const QualifiedName&) const;
     bool isAnimatedStyleAttribute(const QualifiedName&) const;
 
-    // G3 D11: dom reaches these through the Element virtuals. synchronizeAttribute() and
-    // synchronizeAllAttributes() stay as forwarders for the callers that have not switched yet (D15).
     void synchronizeLazyAttribute(const QualifiedName&) override;
     void synchronizeAllLazyAttributes() override;
     void detachAllLazyProperties() override;
-    void synchronizeAttribute(const QualifiedName& name) { synchronizeLazyAttribute(name); }
-    void synchronizeAllAttributes() { synchronizeAllLazyAttributes(); }
 
     void commitPropertyChange(SVGProperty*) override;
     void commitPropertyChange(SVGAnimatedPropertyBase&);

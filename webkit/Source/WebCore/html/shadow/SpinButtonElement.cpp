@@ -32,12 +32,12 @@
 #include "DOMRenderLayer.h"
 #include "DocumentLayoutQueries.h"
 #include "EventNames.h"
+#include "FormControlTheme.h"
 #include "HTMLNames.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"
 #include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
-#include "ScrollbarTheme.h"
 #include "UserAgentParts.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -210,8 +210,8 @@ bool SpinButtonElement::matchesReadWritePseudoClass() const
 void SpinButtonElement::startRepeatingTimer()
 {
     m_pressStartingState = m_upDownState;
-    ScrollbarTheme& theme = ScrollbarTheme::theme();
-    m_repeatingTimer.start(theme.initialAutoscrollTimerDelay(), theme.autoscrollTimerDelay());
+    auto& theme = DOMLayerRegistry::render().formControlTheme();
+    m_repeatingTimer.start(theme.spinButtonInitialRepeatDelay(), theme.spinButtonRepeatDelay());
 }
 
 void SpinButtonElement::stopRepeatingTimer()

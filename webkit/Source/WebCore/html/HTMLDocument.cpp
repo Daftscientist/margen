@@ -64,7 +64,6 @@
 #include "HTMLElementFactory.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
-#include "StyleResolver.h"
 #include <wtf/RobinHoodHashSet.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/CString.h>

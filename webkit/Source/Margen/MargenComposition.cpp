@@ -6,6 +6,7 @@
 
 #include <WebCore/AXAccessibilityLayer.h>
 #include <WebCore/AccessibilityRuntimeHostImpl.h>
+#include <WebCore/EngineDOMLayers.h>
 
 // G4 P0 (PR #23) adds this header. Until that merges the G4 bootstrap does not exist and there is nothing to
 // call; the guard keeps this file building in either merge order. Drop it once G4 P0 is on rust-workspace.
@@ -27,7 +28,9 @@ void composeEngine()
     WebCore::StyleCompose::initializeG4StyleServices();
 #endif
     // G6   paint backend: WebCore::installSkiaPaintBackend(); the GPU module when USE(MARGEN_GPU)
-    // G3   DOM layers: WebCore::registerEngineDOMLayers() (Page::Page keeps its call; idempotent)
+    // G3   DOM layers: documents created before the first Page (the standalone-document entry of the embedding host) see the
+    //      real style, render, animation, markup and SVG layers, not the null ones (Page::Page keeps its call; idempotent).
+    WebCore::registerEngineDOMLayers();
     // G5   stage attach: the integrated render-stage installer (G5IntegratedStageRegistration)
     // P0A  accessibility: the layer, and pagerun's page-free operations (never null: AXR must not need a page for them)
     WebCore::registerAccessibilityLayer(WebCore::axtreeLayer());

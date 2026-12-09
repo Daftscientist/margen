@@ -230,14 +230,14 @@ css/CSSViewValue.cpp
 css/CSSWebkitBoxReflectValue.cpp
 css/ComputedStyleDependencies.cpp
 dom/cssom/DOMCSSNamespace.cpp
-dom/cssom/DOMCSSRegisterCustomProperty.cpp @cost:3
+style/DOMCSSRegisterCustomProperty.cpp @cost:3
 dom/cssom/DOMMatrix.cpp
 dom/cssom/DOMMatrixReadOnly.cpp @cost:4
 style/fonts/FontFace.cpp @cost:5
 style/fonts/FontFaceSet.cpp @cost:3
 css/ImmutableStyleProperties.cpp
 dom/cssom/MediaList.cpp
-dom/cssom/MediaQueryList.cpp
+style/query/MediaQueryList.cpp
 dom/cssom/MediaQueryListEvent.cpp
 style/query/MediaQueryMatcher.cpp @cost:3
 css/MediaQueryParserContext.cpp
@@ -785,6 +785,7 @@ html/HTMLOptionElement.cpp @header:RenderStyleGetters @cost:7
 html/HTMLOptionsCollection.cpp
 html/HTMLOutputElement.cpp
 html/HTMLParagraphElement.cpp
+html/HTMLParserIdioms.cpp
 html/HTMLPictureElement.cpp
 html/HTMLPreElement.cpp
 html/HTMLProgressElement.cpp @header:RenderStyleGetters @cost:6
@@ -795,6 +796,7 @@ html/HTMLSelectedContentElement.cpp
 html/HTMLSlotElement.cpp
 html/HTMLSourceElement.cpp
 html/HTMLSpanElement.cpp
+html/HTMLSrcsetParser.cpp
 html/HTMLStyleElement.cpp
 html/HTMLSummaryElement.cpp
 html/HTMLTableCaptionElement.cpp
@@ -859,17 +861,13 @@ html/parser/HTMLElementStack.cpp
 html/parser/HTMLEntityParser.cpp
 html/parser/HTMLEntitySearch.cpp
 html/parser/HTMLFormattingElementList.cpp
-html/parser/HTMLMetaCharsetParser.cpp
 html/parser/HTMLNameCache.cpp
-html/parser/HTMLParserIdioms.cpp
 html/parser/HTMLParserOptions.cpp
 html/parser/HTMLParserScheduler.cpp
-html/parser/HTMLSrcsetParser.cpp
 html/parser/HTMLTokenizer.cpp
 html/parser/HTMLTreeBuilder.cpp
 html/parser/MarkupLayer.cpp
 html/parser/TextDocumentParser.cpp
-html/parser/TextResourceDecoder.cpp
 html/shadow/AutoFillButtonElement.cpp
 html/shadow/DataListButtonElement.cpp @header:RenderStyleGetters @cost:5
 html/shadow/DateTimeEditElement.cpp
@@ -1130,7 +1128,7 @@ dom/csp/ContentSecurityPolicySourceList.cpp
 dom/csp/ContentSecurityPolicySourceListDirective.cpp
 dom/editing/CharacterRange.cpp
 dom/editing/Editing.cpp @header:RenderStyleGetters
-dom/editing/EditingStyle.cpp @header:RenderStyleGetters
+rendering/editing/EditingStyle.cpp @header:RenderStyleGetters
 dom/editing/HTMLInterchange.cpp @header:RenderStyleGetters
 dom/editing/ICUSearcher.cpp
 dom/editing/MarkupAccumulator.cpp @cost:5
@@ -1572,12 +1570,14 @@ platform/network/SynchronousLoaderClient.cpp
 platform/network/TimingAllowOrigin.cpp
 platform/text/BidiContext.cpp
 platform/text/DateTimeFormat.cpp
+platform/text/HTMLMetaCharsetParser.cpp
 platform/text/LocaleToScriptMapping.cpp
 platform/text/PlatformLocale.cpp
 platform/text/QuotedPrintable.cpp
 platform/text/SegmentedString.cpp
 platform/text/TextBoundaries.cpp
 platform/text/TextFlags.cpp
+platform/text/TextResourceDecoder.cpp
 platform/text/TextSpacing.cpp
 platform/text/UnicodeBidi.cpp
 platform/text/UnicodeHelpers.cpp
@@ -1647,6 +1647,7 @@ rendering/RenderCombineText.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderCounter.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderDOMServices.cpp @no-unify
 rendering/RenderDeprecatedFlexibleBox.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderEditingNotifications.cpp
 rendering/RenderElement.cpp @header:RenderStyleGetters @cost:12
 rendering/RenderFileUploadControl.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderFlexibleBox.cpp @header:RenderStyleGetters @cost:7
@@ -1901,6 +1902,7 @@ style/StyleCustomStyleResolvers+TextControls.cpp @no-unify
 style/StyleCustomStyleResolvers.cpp @no-unify
 style/StyleDOMInvalidationClient.cpp @no-unify
 style/StyleDOMServices.cpp @no-unify
+style/StyleDOMServices+ComputedStyle.cpp @no-unify
 style/StyleDifference.cpp @header:RenderStyleGetters @cost:5
 style/StyleExtractor.cpp @header:RenderStyleGetters @cost:6
 style/StyleFontSizeFunctions.cpp @header:RenderStyleGetters @cost:5

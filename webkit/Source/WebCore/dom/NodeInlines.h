@@ -31,7 +31,6 @@
 #include <WebCore/NodeDocument.h>
 #include <WebCore/NodeInlinesLight.h>
 #include <WebCore/PseudoElement.h>
-#include <WebCore/RenderBox.h>
 #include <WebCore/ShadowRoot.h>
 #include <WebCore/TreeScopeInlines.h>
 
@@ -57,16 +56,6 @@ inline Document* Node::ownerDocument() const
     return document == this ? nullptr : document;
 }
 
-inline RenderBox* Node::renderBox() const
-{
-    return dynamicDowncast<RenderBox>(renderer());
-}
-
-inline RenderBoxModelObject* Node::renderBoxModelObject() const
-{
-    return dynamicDowncast<RenderBoxModelObject>(renderer());
-}
-
 inline bool Node::hasAttributes() const
 {
     auto* element = dynamicDowncast<Element>(*this);
@@ -78,13 +67,6 @@ inline NamedNodeMap* Node::attributesMap() const
     if (auto* element = dynamicDowncast<Element>(*this))
         return &element->attributesMap();
     return nullptr;
-}
-
-inline void Node::setRenderer(RenderObject* renderer)
-{
-    m_renderer = renderer;
-    // renderer() converts back without the complete type (see Node.h).
-    ASSERT(!renderer || reinterpret_cast<RenderObject*>(m_renderer) == renderer);
 }
 
 inline Element* Node::parentElement() const

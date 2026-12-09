@@ -27,6 +27,7 @@
 #include "config.h"
 #include "Editing.h"
 
+#include "EditingLayout.h"
 #include "AXNotificationSink.h"
 #include "DocumentEditing.h"
 #include "EditableRootWalk.h"

@@ -2325,7 +2325,7 @@ void Document::updateTextRenderer(Text& text, unsigned offsetOfReplacedText, uns
     DOMLayerRegistry::style().updateDriver(*this).updateTextRenderer(text, offsetOfReplacedText, lengthOfReplacedText);
 }
 
-void Document::updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateType kind)
+void Document::updateSVGRenderer(Element& element, SVGRendererUpdateType kind)
 {
     DOMLayerRegistry::style().updateDriver(*this).updateSVGRenderer(element, kind);
 }

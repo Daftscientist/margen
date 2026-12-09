@@ -30,7 +30,6 @@ class SVGTextPositioningElement : public SVGTextContentElement {
     WTF_MAKE_TZONE_ALLOCATED(SVGTextPositioningElement);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGTextPositioningElement);
 public:
-    static RefPtr<SVGTextPositioningElement> elementFromRenderer(RenderBoxModelObject&);
 
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGTextPositioningElement, SVGTextContentElement>;
 

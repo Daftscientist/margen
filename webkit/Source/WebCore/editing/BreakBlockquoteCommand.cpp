@@ -28,6 +28,7 @@
 
 #include "CommonAtomStrings.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingInlines.h"
 #include "ElementInlines.h"
 #include "HTMLBRElement.h"

@@ -37,6 +37,10 @@ class StyleRuleCSSStyleProperties;
 
 class CSSStyleRule final : public CSSRule {
 public:
+    // The selector list of a style rule has to fit into RuleData (<http://webkit.org/b/118369>); equal to Style::RuleData::maximumSelectorComponentCount
+    // (static_assert in style/StyleDOMServices.cpp), which the style layer owns and this class may not include.
+    static constexpr unsigned maximumSelectorComponentCount = 8192;
+
     static Ref<CSSStyleRule> create(StyleRule& rule, CSSStyleSheet* sheet) { return adoptRef(*new CSSStyleRule(rule, sheet)); }
     static Ref<CSSStyleRule> create(StyleRuleWithNesting& rule, CSSStyleSheet* sheet) { return adoptRef(* new CSSStyleRule(rule, sheet)); };
 

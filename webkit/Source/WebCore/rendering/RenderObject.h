@@ -161,15 +161,13 @@ public:
     bool mayRepaintInsideViewport(const IntRect* visibleRect) const final; // RenderElement::mayCauseRepaintInsideViewport (P0b, N1)
     // P0b (H3), defined in rendering/RenderHTMLDOMUpdates.cpp.
     bool isImageRenderer() const final;
-    bool attachImageResource(CachedImage*) final;
+    bool attachImageResource(CachedImage*, ImageResourceAttach) final;
     void imageDevicePixelRatioDidChange(float) final;
     void areaElementFocusDidChange(HTMLAreaElement*) final;
     void tableColumnWidthAttributeDidChange(int newWidth) final;
     bool isBoxRenderer() const final; // RenderObject::isRenderBox() (P0b, H1; rendering/RenderTextControlDOMUpdates.cpp)
     void updateSearchPopup(const AtomString& name, const Vector<RecentSearch>&) final; // RenderSearchField::updatePopup (P0b, H1)
     bool isSearchFieldRenderer() const final; // is<RenderSearchField> (P0b, H1)
-    void imageInputAltTextDidChange() final; // RenderImage::updateAltText (P0b, H1)
-    void attachImageInputResource(CachedImage*) final; // RenderImageResource::setCachedImage, RenderImage::setImageSizeForAltText (P0b, H1)
 
 protected:
     ~RenderObjectHandle() = default;

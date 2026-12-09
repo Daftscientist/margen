@@ -38,6 +38,7 @@
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "Editor.h"
 #include "Element.h"
 #include "ElementAncestorIteratorInlines.h"

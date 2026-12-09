@@ -39,14 +39,14 @@ bool RenderObjectHandle::isImageRenderer() const
     return is<RenderImage>(toRenderer(*this));
 }
 
-bool RenderObjectHandle::attachImageResource(CachedImage* image)
+bool RenderObjectHandle::attachImageResource(CachedImage* image, ImageResourceAttach mode)
 {
     CheckedPtr renderImage = dynamicDowncast<RenderImage>(toRenderer(*this));
     if (!renderImage)
         return false;
 
     CheckedRef renderImageResource = renderImage->imageResource();
-    if (renderImageResource->cachedImage())
+    if (mode == ImageResourceAttach::OnlyIfNoImage && renderImageResource->cachedImage())
         return false;
     renderImageResource->setCachedImage(protect(image));
 
@@ -116,15 +116,6 @@ void RenderTableCol::elementStateDidChange(ElementRendererUpdate update)
         return;
     }
     RenderBox::elementStateDidChange(update);
-}
-
-// MARK: HTMLFrameOwnerElement.
-
-RenderWidget* HTMLFrameOwnerElement::renderWidget() const
-{
-    // HTMLObjectElement and HTMLEmbedElement may return arbitrary renderers
-    // when using fallback content.
-    return dynamicDowncast<RenderWidget>(renderer());
 }
 
 // MARK: DOMRenderLayer: ordered lists.
@@ -231,6 +222,20 @@ void RenderDOMServices::setViewScrollPosition(Document& document, const IntPoint
 {
     if (RefPtr view = document.frameView())
         view->setScrollPosition(position);
+}
+
+bool RenderDOMServices::frameViewNeedsLayout(const Document& document)
+{
+    RefPtr view = document.frameView();
+    return view && view->needsLayout();
+}
+
+std::optional<DocumentLayoutQueries::ViewScrollGeometry> RenderDOMServices::viewScrollGeometry(const Document& document)
+{
+    RefPtr view = document.frameView();
+    if (!view)
+        return std::nullopt;
+    return ViewScrollGeometry { view->scrollX(), view->scrollY(), view->visibleContentRect().height() };
 }
 
 } // namespace WebCore

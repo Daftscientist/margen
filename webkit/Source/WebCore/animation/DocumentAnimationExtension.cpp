@@ -181,11 +181,6 @@ ElementAnimationExtension* ElementAnimationExtension::resolve(const Element& ele
     return animationElementExistingResolver ? animationElementExistingResolver(element) : nullptr;
 }
 
-bool ElementAnimationExtension::hasResolver()
-{
-    return animationElementExistingResolver;
-}
-
 // DocumentAnimationLayer.
 
 DocumentAnimationLayer& DocumentAnimationLayer::singleton()
@@ -256,15 +251,14 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(ShadowRoot& shad
     });
 }
 
-// Queries never create a slot and never consult legacy data once N1 installs the resolver.
+// Queries never create a slot.
 static KeyframeEffectStack* animationLayerKeyframeEffectStack(Element& element)
 {
     if (auto* extension = ElementAnimationExtension::resolve(element)) {
         if (auto* animationData = extension->animationRareData({ }))
             return animationData->keyframeEffectStack();
-        return nullptr;
     }
-    return ElementAnimationExtension::hasResolver() ? nullptr : element.keyframeEffectStack({ });
+    return nullptr;
 }
 
 // Element::getAnimations as it is today.
@@ -408,6 +402,11 @@ void registerAnimationLayer()
         [](Document& document) {
             return static_cast<DocumentAnimationExtension*>(document.ensureExtension(DocumentExtensionSlot::Animation));
         });
+    // The element side: ElementRareData's Animation slot (N1). Existing-slot reads only; the slot is created by
+    // Element::ensureAnimationRareData().
+    ElementAnimationExtension::setResolver([](const Element& element) {
+        return static_cast<ElementAnimationExtension*>(element.elementExtension(ElementExtensionSlot::Animation));
+    });
     DOMLayerRegistry::registerAnimationLayer(DocumentAnimationLayer::singleton());
 }
 

@@ -31,6 +31,7 @@
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "ElementTraversal.h"
 #include "HTMLBRElement.h"
 #include "HTMLLIElement.h"

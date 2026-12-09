@@ -63,24 +63,17 @@ Element* lowestEditableAncestor(Node*);
 Element* deprecatedEnclosingBlockFlowElement(Node*); // Use enclosingBlock instead.
 RefPtr<Element> enclosingBlock(RefPtr<Node>, EditingBoundaryCrossingRule = CannotCrossEditingBoundary);
 RefPtr<Element> enclosingTableCell(const Position&);
-RefPtr<Node> enclosingEmptyListItem(const VisiblePosition&);
 RefPtr<Element> NODELETE enclosingAnchorElement(const Position&);
 Element* enclosingElementWithTag(const Position&, const QualifiedName&);
 RefPtr<Node> enclosingNodeOfType(const Position&, bool (*nodeIsOfType)(const Node&), EditingBoundaryCrossingRule = CannotCrossEditingBoundary);
 HTMLSpanElement* NODELETE tabSpanNode(Node*);
 HTMLSpanElement* NODELETE parentTabSpanNode(Node*);
-RefPtr<Element> isLastPositionBeforeTable(const VisiblePosition&); // FIXME: Strange to name this isXXX, but return an element.
-RefPtr<Element> isFirstPositionAfterTable(const VisiblePosition&); // FIXME: Strange to name this isXXX, but return an element.
 
 // These two deliver leaf nodes as if the whole DOM tree were a linear chain of its leaf nodes.
 Node* nextLeafNode(const Node*);
 Node* previousLeafNode(const Node*);
 
 WEBCORE_EXPORT int lastOffsetForEditing(const Node&);
-int caretMinOffset(const Node&);
-int caretMaxOffset(const Node&);
-unsigned convertOffsetInTextFragmentToNodeOffset(const RenderObject&, unsigned offset);
-unsigned convertNodeOffsetToOffsetInTextFragment(const RenderObject&, unsigned offset);
 
 bool hasEditableStyle(const Node&, EditableType);
 bool isEditableNode(const Node&);
@@ -100,14 +93,12 @@ bool NODELETE isInline(const Node&);
 bool isMailBlockquote(const Node&);
 bool NODELETE isRenderedTable(const Node*);
 bool NODELETE isTableCell(const Node&);
-bool isEmptyTableCell(const Node*);
 bool NODELETE isTableStructureNode(const Node&);
 bool NODELETE isListHTMLElement(Node*);
 bool NODELETE isListItem(const Node&);
 bool isRenderedAsNonInlineTableImageOrHR(const Node*);
 bool NODELETE isNonTableCellHTMLBlockElement(const Node*);
 
-bool isNodeVisiblyContainedWithin(Node&, const SimpleRange&);
 
 Element* elementIfEquivalent(const Element&, Node&);
 
@@ -117,72 +108,24 @@ bool positionBeforeOrAfterNodeIsCandidate(Node&);
 // SimpleRange
 // -------------------------------------------------------------------------
 
-PositionRange positionsForRange(const SimpleRange&);
-WEBCORE_EXPORT HashSet<Ref<HTMLImageElement>> visibleImageElementsInRangeWithNonLoadedImages(const SimpleRange&);
-WEBCORE_EXPORT SimpleRange adjustToVisuallyContiguousRange(const SimpleRange&);
-
-struct EnclosingLayerInfomation {
-    CheckedPtr<RenderLayer> startLayer;
-    CheckedPtr<RenderLayer> endLayer;
-    CheckedPtr<RenderLayer> enclosingLayer;
-    RefPtr<GraphicsLayer> enclosingGraphicsLayer;
-    std::optional<PlatformLayerIdentifier> enclosingGraphicsLayerID;
-};
-
-WEBCORE_EXPORT EnclosingLayerInfomation computeEnclosingLayer(const SimpleRange&);
 
 // -------------------------------------------------------------------------
 // Position
 // -------------------------------------------------------------------------
 
-Position nextCandidate(const Position&, AllowUserSelectNone = AllowUserSelectNone::No);
-Position previousCandidate(const Position&, AllowUserSelectNone = AllowUserSelectNone::No);
-
-enum class SkipDisplayContents : bool { No, Yes };
-Position nextVisuallyDistinctCandidate(const Position&, SkipDisplayContents = SkipDisplayContents::Yes);
-Position previousVisuallyDistinctCandidate(const Position&);
 
 inline Position firstPositionInOrBeforeNode(Node*); // Defined in EditingInlines.h
 inline Position lastPositionInOrAfterNode(Node*); // Defined in EditingInlines.h
 
-Position firstEditablePositionAfterPositionInRoot(const Position&, ContainerNode* root);
-Position lastEditablePositionBeforePositionInRoot(const Position&, ContainerNode* root);
 
 WEBCORE_EXPORT bool isEditablePosition(const Position&, EditableType = ContentIsEditable);
 bool isRichlyEditablePosition(const Position&);
-bool lineBreakExistsAtPosition(const Position&);
 bool isAtUnsplittableElement(const Position&);
 
 unsigned numEnclosingMailBlockquotes(const Position&);
 void updatePositionForNodeRemoval(Position&, Node&);
 
-WEBCORE_EXPORT TextDirection directionOfEnclosingBlock(const Position&);
-TextDirection primaryDirectionForSingleLineRange(const Position& start, const Position& end);
 
-// -------------------------------------------------------------------------
-// VisiblePosition
-// -------------------------------------------------------------------------
-
-VisiblePosition visiblePositionBeforeNode(Node&);
-VisiblePosition visiblePositionAfterNode(Node&);
-
-bool lineBreakExistsAtVisiblePosition(const VisiblePosition&);
-
-WEBCORE_EXPORT int indexForVisiblePosition(const VisiblePosition&, RefPtr<ContainerNode>& scope);
-int indexForVisiblePosition(Node&, const VisiblePosition&, TextIteratorBehaviors);
-WEBCORE_EXPORT VisiblePosition visiblePositionForPositionWithOffset(const VisiblePosition&, int offset);
-WEBCORE_EXPORT VisiblePosition visiblePositionForIndex(int index, Node* scope, TextIteratorBehaviors = TextIteratorBehavior::EmitsCharactersBetweenAllVisiblePositions, AllowUserSelectNone = AllowUserSelectNone::No);
-VisiblePosition visiblePositionForIndexUsingCharacterIterator(Node&, int index); // FIXME: Why do we need this version?
-
-WEBCORE_EXPORT VisiblePosition closestEditablePositionInElementForAbsolutePoint(const Element&, const IntPoint&);
-
-enum class SelectionExtentMovement : uint8_t {
-    Closest,
-    Left,
-    Right,
-};
-void adjustVisibleExtentPreservingVisualContiguity(const VisiblePosition& base, VisiblePosition& extent, SelectionExtentMovement);
-WEBCORE_EXPORT bool crossesBidiTextBoundaryInSameLine(const VisiblePosition&, const VisiblePosition& other);
 
 // -------------------------------------------------------------------------
 // HTMLElement
@@ -207,14 +150,7 @@ Ref<Element> createBlockPlaceholderElement(Document&);
 Element* editableRootForPosition(const Position&, EditableType = ContentIsEditable);
 RefPtr<Element> unsplittableElementForPosition(const Position&);
 
-bool canMergeLists(Element* firstList, Element* secondList);
 
-// -------------------------------------------------------------------------
-// VisibleSelection
-// -------------------------------------------------------------------------
-
-VisibleSelection selectionForParagraphIteration(const VisibleSelection&);
-Position adjustedSelectionStartForStyleComputation(const VisibleSelection&);
 
 // -------------------------------------------------------------------------
 
@@ -229,12 +165,6 @@ bool NODELETE isAmbiguousBoundaryCharacter(char16_t);
 String stringWithRebalancedWhitespace(const String&, bool startIsStartOfParagraph, bool shouldEmitNBSPbeforeEnd);
 const String& nonBreakingSpaceString();
 
-// Miscellaneous functions for caret rendering.
-
-RenderBlock* rendererForCaretPainting(const Node*);
-LayoutRect localCaretRectInRendererForCaretPainting(const VisiblePosition&, RenderBlock*&);
-LayoutRect localCaretRectInRendererForRect(LayoutRect&, Node*, RenderObject*, RenderBlock*&);
-IntRect absoluteBoundsForLocalCaretRect(RenderBlock* rendererForCaretPainting, const LayoutRect&, bool* insideFixed = nullptr);
 
 // -------------------------------------------------------------------------
 

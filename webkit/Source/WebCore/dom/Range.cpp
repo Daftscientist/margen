@@ -38,6 +38,7 @@
 #include "ElementInlines.h"
 #include "Event.h"
 #include "DocumentEditing.h"
+#include "Position.h"
 #include "SimpleRange.h"
 #include "WindowServices.h"
 #include "GeometryUtilities.h"

@@ -42,6 +42,7 @@
 #include "IntRect.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
+#include "NodeRendererInlines.h"
 #include "Page.h"
 #include "RenderBoxInlines.h"
 #include "RenderInline.h"
