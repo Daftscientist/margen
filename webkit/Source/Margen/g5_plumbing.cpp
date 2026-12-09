@@ -15,6 +15,9 @@
 #include <WebCore/LocalFrameInlines.h>
 #include <WebCore/Page.h>
 #include <WebCore/HitTestLocation.h>
+#include <WebCore/NullGraphicsContext.h>
+#include <WebCore/PaintInfo.h>
+#include <WebCore/PaintPhase.h>
 #include <WebCore/RenderBoxStageClients.h>
 #include <WebCore/RenderElementStageClients.h>
 #include <WebCore/RenderLayoutClient.h>
@@ -514,7 +517,7 @@ static void checkFrameViewStages(Margen::Engine& engine)
 struct FakeBoxLog {
     unsigned layout { 0 }, width { 0 }, height { 0 }, available { 0 }, point { 0 }, overflow { 0 }, contributions { 0 };
     unsigned firstPage { 0 }, floats { 0 }, outOfFlow { 0 }, styleNotifications { 0 }, stretch { 0 };
-    unsigned decorations { 0 }, masks { 0 }, maskClipRects { 0 }, images { 0 }, opacity { 0 }, compositor { 0 }, clipHits { 0 };
+    unsigned decorations { 0 }, masks { 0 }, clippingMasks { 0 }, maskClipRects { 0 }, images { 0 }, opacity { 0 }, compositor { 0 }, clipHits { 0 };
     unsigned layoutDetaches { 0 }, paintDetaches { 0 };
 };
 class FakeBoxLayout final : public RenderBoxLayoutClient, public RefCounted<FakeBoxLayout> {
@@ -552,7 +555,7 @@ public:
     void willDetachRenderer(RenderObject&) final { ++m_log.paintDetaches; }
     void paintBoxDecorations(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.decorations; }
     void paintMask(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.masks; }
-    void paintClippingMask(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.masks; }
+    void paintClippingMask(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.clippingMasks; }
     LayoutRect maskClipRect(RenderBox&, const LayoutPoint&) final { ++m_log.maskClipRects; return LayoutRect(LayoutUnit(3), LayoutUnit(4), LayoutUnit(5), LayoutUnit(6)); }
     void imageChanged(RenderBox&, WrappedImagePtr, const IntRect*) final { ++m_log.images; }
     bool backgroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&) final { ++m_log.opacity; return true; }
@@ -630,6 +633,7 @@ static void checkRenderBoxStages(Margen::Engine& engine)
         Margen::Bitmap bitmap;
         CHECK(page->paint(bitmap));
         CHECK(renderBoxPaintCounters().decorations > paintBefore.decorations);
+        CHECK(renderBoxPaintCounters().masks > paintBefore.masks); // The masked box paints its mask through the paint family.
         // The mask area is a paint-family operation that RenderLayer reaches through the lower forwarding entry.
         auto* mk = viewBoxRenderer(*document, "mk");
         auto maskClipBefore = renderBoxPaintCounters().maskClipRects;
@@ -679,6 +683,20 @@ static void checkRenderBoxStages(Margen::Engine& engine)
             RenderStageRendererBinding absBinding(fake, *abs);
             RenderStageRendererBinding cpBinding(fake, *cp);
             RenderStageRendererBinding fiBinding(fake, *fi);
+            // layout() and the three paint entries execute only in the fake family: a lower entry that bypasses its client
+            // runs the real body instead and leaves the fake log at zero.
+            box->RenderBox::layout();
+            CHECK(log.layout == 1);
+            {
+                NullGraphicsContext context;
+                PaintInfo paintInfo(context, LayoutRect(0, 0, 100, 100), PaintPhase::BlockBackground, { });
+                box->RenderBox::paintBoxDecorations(paintInfo, LayoutPoint());
+                CHECK(log.decorations == 1 && log.masks == 0 && log.clippingMasks == 0);
+                box->RenderBox::paintMask(paintInfo, LayoutPoint());
+                CHECK(log.decorations == 1 && log.masks == 1 && log.clippingMasks == 0);
+                box->RenderBox::paintClippingMask(paintInfo, LayoutPoint());
+                CHECK(log.decorations == 1 && log.masks == 1 && log.clippingMasks == 1);
+            }
             box->RenderBox::updateLogicalWidth();
             CHECK(log.width == 1);
             CHECK(box->RenderBox::computeLogicalHeight(LayoutUnit(1), LayoutUnit(2)).extent == 77);
