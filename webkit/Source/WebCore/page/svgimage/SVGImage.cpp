@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include "SVGImage.h"
+#include "SVGImageCache.h"
 
 #include "Chrome.h"
 #include "ContainerNodeInlines.h"
@@ -96,6 +97,13 @@ RefPtr<SVGSVGElement> SVGImage::rootElement() const
         return nullptr;
 
     return DocumentSVG::rootElement(*localMainFrame->document());
+}
+
+// SVGImageCache is the SVG layer's implementation of the resource family's SVGImageCacheHandle (G2 L). The size of the cached SVG image is
+// resolved here, in the page runtime that owns SVGImage, so that svg/ does not include page/.
+FloatSize SVGImageCache::resolvedIntrinsicSize(float density) const
+{
+    return downcast<SVGImage>(*m_svgImage).resolvedIntrinsicSize(density);
 }
 
 FloatSize SVGImage::resolvedIntrinsicSize(float density) const
