@@ -889,6 +889,7 @@ layout/LayoutUnits.cpp
 layout/Verification.cpp @header:RenderStyleGetters
 layout/algorithms/g5/a1/RenderObjectLayout.cpp @no-unify
 layout/algorithms/g5/a2/RenderElementLayout.cpp @no-unify
+layout/algorithms/g5/b1/RenderBoxLayout.cpp @no-unify
 layout/algorithms/g5/v/FrameViewLayout.cpp @no-unify
 layout/floats/FloatAvoider.cpp
 layout/floats/FloatingContext.cpp @header:RenderStyleGetters
@@ -1186,6 +1187,7 @@ page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
 paint/g5/a1/RenderObjectPaint.cpp @no-unify
 paint/g5/a2/RenderElementPaint.cpp @no-unify
 paint/g5/a2/RenderElementStyle.cpp @no-unify
+paint/g5/b1/RenderBoxPaint.cpp @no-unify
 paint/g5/v/FrameViewPaint.cpp @no-unify
 paint/g5/v/FrameViewStyle.cpp @no-unify
 

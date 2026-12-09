@@ -1,0 +1,16 @@
+Sources.txt (alphabetical layout and paint blocks, never tail):
+layout/algorithms/g5/b1/RenderBoxLayout.cpp @no-unify
+paint/g5/b1/RenderBoxPaint.cpp @no-unify
+
+Headers.cmake (rendering/stage, after the a2 entries):
+    rendering/stage/b1/RenderBoxStageClients.h
+    rendering/stage/b1/RenderBoxStageState.h
+
+Source/Margen/CMakeLists.txt (margen_COMMON_SOURCES, after the A2 registrar):
+    ../WebCore/paint/g5/b1/RenderBoxStageRegistration.cpp
+
+No Engine.cpp registration. The upper registrar is compiled directly into the
+Margen tools, so registration survives static archive dead stripping. The stage
+implementations compile separately (@no-unify), avoiding cross-stage unified
+bundles. No new include search paths: the stage headers are reached as
+<WebCore/...> through Headers.cmake.
