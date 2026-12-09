@@ -155,15 +155,12 @@ RenderElement::~RenderElement()
     ASSERT(!m_firstChild);
 }
 
-void RenderElementStageState::bind(RenderStageServices& services)
-{
-    layout.emplace(services.family<RenderElementLayoutClient>());
-    paint.emplace(services.family<RenderElementPaintClient>());
-    style.emplace(services.family<RenderElementStyleClient>());
-}
+void RenderElementStageState::bindLayout(RenderStageServices& services) { layout.emplace(services.family<RenderElementLayoutClient>()); }
+void RenderElementStageState::bindPaint(RenderStageServices& services) { paint.emplace(services.family<RenderElementPaintClient>()); }
+void RenderElementStageState::bindStyle(RenderStageServices& services) { style.emplace(services.family<RenderElementStyleClient>()); }
 
 // The typed clients are cached per renderer: a hash lookup of the services happens at the
-// first execution request, and again only when the cached handle no longer yields a client
+// first execution request of a family, and again only when the cached handle no longer yields a client
 // (its service was detached, shut down or replaced). Executing a family operation without its
 // service stops explicitly: a required layout, paint or style operation is never replaced by a
 // silent default.
@@ -184,7 +181,7 @@ RenderElementStageState& RenderElement::ensureStageState() const
 }
 
 template<typename Family>
-static Family* boundStageClient(const RenderElement& renderer, RenderElementStageState& state, std::optional<RenderStageFamilyHandle<Family>> RenderElementStageState::* member)
+static Family* boundStageClient(const RenderElement& renderer, RenderElementStageState& state, std::optional<RenderStageFamilyHandle<Family>> RenderElementStageState::* member, void (RenderElementStageState::*bind)(RenderStageServices&))
 {
     if (auto& handle = state.*member) {
         if (auto* client = handle->get())
@@ -193,13 +190,13 @@ static Family* boundStageClient(const RenderElement& renderer, RenderElementStag
     auto* services = renderStageServices(renderer);
     if (!services)
         return nullptr;
-    state.bind(*services);
+    (state.*bind)(*services);
     return (state.*member)->get();
 }
 
 RenderElementLayoutClient* RenderElement::elementLayoutClientIfAvailable() const
 {
-    return boundStageClient(*this, ensureStageState(), &RenderElementStageState::layout);
+    return boundStageClient(*this, ensureStageState(), &RenderElementStageState::layout, &RenderElementStageState::bindLayout);
 }
 
 RenderElementLayoutClient& RenderElement::elementLayoutClient() const
@@ -211,7 +208,7 @@ RenderElementLayoutClient& RenderElement::elementLayoutClient() const
 
 RenderElementPaintClient* RenderElement::elementPaintClientIfAvailable() const
 {
-    return boundStageClient(*this, ensureStageState(), &RenderElementStageState::paint);
+    return boundStageClient(*this, ensureStageState(), &RenderElementStageState::paint, &RenderElementStageState::bindPaint);
 }
 
 RenderElementPaintClient& RenderElement::elementPaintClient() const
@@ -223,7 +220,7 @@ RenderElementPaintClient& RenderElement::elementPaintClient() const
 
 RenderElementStyleClient& RenderElement::elementStyleClient() const
 {
-    auto* client = boundStageClient(*this, ensureStageState(), &RenderElementStageState::style);
+    auto* client = boundStageClient(*this, ensureStageState(), &RenderElementStageState::style, &RenderElementStageState::bindStyle);
     RELEASE_ASSERT_WITH_MESSAGE(client, "RenderElement style capability is unavailable");
     return *client;
 }

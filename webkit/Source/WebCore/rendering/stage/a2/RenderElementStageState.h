@@ -26,7 +26,11 @@ struct RenderElementStageState {
     std::optional<RenderStageFamilyHandle<RenderElementLayoutClient>> layout;
     std::optional<RenderStageFamilyHandle<RenderElementPaintClient>> paint;
     std::optional<RenderStageFamilyHandle<RenderElementStyleClient>> style;
-    void bind(RenderStageServices&); // Defined with the typed clients in RenderElement.cpp.
+    // Each family binds on its own first execution request, so an operation pays for the one
+    // family it uses. Defined with the typed clients in RenderElement.cpp.
+    void bindLayout(RenderStageServices&);
+    void bindPaint(RenderStageServices&);
+    void bindStyle(RenderStageServices&);
 };
 
 } // namespace WebCore
