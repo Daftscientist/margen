@@ -1936,6 +1936,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/RenderTreeNativeAPI.h
     rendering/stage/a1/RenderObjectStageClients.h
     rendering/stage/a1/RenderObjectStageState.h
+    rendering/stage/v/FrameViewStageClients.h
+    rendering/stage/v/FrameViewStageState.h
     rendering/style-inputs/StyleComputedValueAdapter.h
     rendering/style-inputs/StyleQueryFactsAdapter.h
     style/values/size-adjust/AutosizeStatus.h
