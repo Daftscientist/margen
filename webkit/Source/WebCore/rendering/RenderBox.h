@@ -41,6 +41,9 @@ class LayoutRoundedRectRadii;
 class LocalFrameViewBase;
 class RenderBlockFlow;
 class RenderBoxFragmentInfo;
+class RenderBoxLayoutClient;
+class RenderBoxPaintClient;
+struct RenderBoxStageState;
 class RenderFragmentContainer;
 class PositionedLayoutConstraints;
 struct PaintInfo;
@@ -322,7 +325,7 @@ public:
 
     // Called when an out-of-flow box moves but doesn't necessarily change size. A simplified layout is attempted
     // that just updates the object's position. If the size does change, the object remains dirty.
-    inline bool tryLayoutDoingOutOfFlowMovementOnly();
+    bool tryLayoutDoingOutOfFlowMovementOnly(); // Defined in layout/algorithms/g5/b1/RenderBoxLayout.cpp.
 
     virtual void updateLogicalWidth();
     void updateLogicalHeight();
@@ -355,8 +358,8 @@ public:
     // of a containing block).  HTML4 buttons, <select>s, <input>s, legends, and floating/compact elements do this.
     bool sizesLogicalWidthToFitContent() const;
 
-    inline bool hasStretchedLogicalHeight(StretchingMode = StretchingMode::Normal) const;
-    inline bool hasStretchedLogicalWidth(StretchingMode = StretchingMode::Normal) const;
+    bool hasStretchedLogicalHeight(StretchingMode = StretchingMode::Normal) const; // Defined in layout/algorithms/g5/b1/RenderBoxLayout.cpp.
+    bool hasStretchedLogicalWidth(StretchingMode = StretchingMode::Normal) const; // Defined in layout/algorithms/g5/b1/RenderBoxLayout.cpp.
     bool isStretchingColumnFlexItem() const;
 
     LayoutUnit shrinkLogicalWidthToAvoidFloats(LayoutUnit childMarginStart, LayoutUnit childMarginEnd, const RenderBlock& containingBlock, std::optional<LayoutUnit> logicalHeight = { }) const;
@@ -453,7 +456,7 @@ public:
     virtual std::optional<double> preferredAspectRatio() const;
     virtual FloatSize preferredAspectRatioAsSize() const;
 
-    inline bool stretchesToViewport() const;
+    bool stretchesToViewport() const; // Defined in layout/algorithms/g5/b1/RenderBoxLayout.cpp.
 
     virtual bool shouldInvalidateContentWidths() const;
 
@@ -598,6 +601,11 @@ public:
     bool requiresLayer() const override;
     bool NODELETE requiresLayerWithScrollableArea() const;
 
+    // The cached typed stage handles (G5 B1) are revoked when a service detaches; the renderer then
+    // rebinds them to the services it has at that time. Every family implementation calls it from
+    // willDetachRenderer, so a renderer that moves to another context never dispatches to the previous one.
+    void releaseStageHandles() const;
+
 protected:
     RenderBox(Type, Element&, Style::ComputedStyle&&, OptionSet<TypeFlag> = { }, TypeSpecificFlags = { });
     RenderBox(Type, Document&, Style::ComputedStyle&&, OptionSet<TypeFlag> = { }, TypeSpecificFlags = { });
@@ -727,6 +735,38 @@ private:
     void removeShapeOutsideInfo();
 
 private:
+    // G5 B1: the typed stage clients. The upper-stage implementations are in
+    // layout/algorithms/g5/b1 (layout) and paint/g5/b1 (paint). Null when the service is not attached
+    // (notifications that have a truthful answer without one).
+    RenderBoxLayoutClient& boxLayoutClient() const;
+    RenderBoxLayoutClient* boxLayoutClientIfAvailable() const;
+    RenderBoxPaintClient& boxPaintClient() const;
+    RenderBoxPaintClient* boxPaintClientIfAvailable() const;
+    RenderBoxStageState& ensureBoxStageState() const;
+
+    // G5 B1: the original bodies of the virtual entries that execute layout or paint. They are
+    // defined in the upper-stage translation units and reached only through the typed clients (the
+    // lower entries in RenderBox.cpp forward).
+    friend class IntegratedRenderBoxLayout;
+    friend class IntegratedRenderBoxPaint;
+    void layoutImplementation();
+    void updateLogicalWidthImplementation();
+    LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit logicalHeight, LayoutUnit logicalTop) const;
+    LayoutUnit availableLogicalHeightImplementation(AvailableLogicalHeightType) const;
+    PositionWithAffinity positionForPointImplementation(const LayoutPoint&, HitTestSource, const RenderFragmentContainer*);
+    void addOverflowFromInFlowChildrenImplementation(OptionSet<ComputeOverflowOptions>);
+    bool shouldResetLogicalHeightBeforeLayoutImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    LayoutUnit offsetFromLogicalTopOfFirstPageImplementation() const;
+    void removeFloatingOrOutOfFlowChildFromBlockListsImplementation();
+    void paintBoxDecorationsImplementation(PaintInfo&, const LayoutPoint&);
+    void paintMaskImplementation(PaintInfo&, const LayoutPoint&);
+    void paintClippingMaskImplementation(PaintInfo&, const LayoutPoint&);
+    void imageChangedImplementation(WrappedImagePtr, const IntRect*);
+    bool backgroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect&) const;
+    bool foregroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect& localRect, unsigned maxDepthToTest) const;
+    bool computeBackgroundIsKnownToBeObscuredImplementation(const LayoutPoint& paintOffset);
+
     // Relative to our container.
     LayoutRect m_borderBoxRectInContainer;
 

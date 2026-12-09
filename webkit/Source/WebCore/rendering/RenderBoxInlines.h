@@ -75,7 +75,6 @@ inline int RenderBox::scrollbarLogicalWidth() const { return writingMode().isHor
 inline void RenderBox::setLogicalLocation(LayoutPoint location) { setLocation(writingMode().isHorizontal() ? location : location.transposedPoint()); }
 inline void RenderBox::setLogicalSize(LayoutSize size) { setBorderBoxSize(writingMode().isHorizontal() ? size : size.transposedSize()); }
 inline bool RenderBox::shouldTrimChildMargin(Style::MarginTrimSide type, const RenderBox& child) const { return style().marginTrim().contains(type) && isChildEligibleForMarginTrim(type, child); }
-inline bool RenderBox::stretchesToViewport() const { return document().inQuirksMode() && style().logicalHeight().isAuto() && !isFloatingOrOutOfFlowPositioned() && (isDocumentElementRenderer() || isBody()) && !shouldComputeLogicalHeightFromAspectRatio() && !isInline(); }
 inline bool RenderBox::isColumnSpanner() const { return style().columnSpan() == ColumnSpan::All; }
 
 inline bool RenderBox::scrollsOverflow() const
@@ -234,41 +233,6 @@ inline void RenderBox::setLogicalWidth(LayoutUnit size)
         setBorderBoxWidth(size);
     else
         setBorderBoxHeight(size);
-}
-
-inline bool RenderBox::hasStretchedLogicalHeight(StretchingMode mode) const
-{
-    CheckedPtr containingBlock = this->containingBlock();
-    if (!containingBlock)
-        return false;
-
-    auto containingAxis = writingMode().isOrthogonal(containingBlock->writingMode())
-        ? LogicalBoxAxis::Inline : LogicalBoxAxis::Block;
-
-    return containingBlock->willStretchItem(*this, containingAxis, mode);
-}
-
-inline bool RenderBox::hasStretchedLogicalWidth(StretchingMode mode) const
-{
-    CheckedPtr containingBlock = this->containingBlock();
-    if (!containingBlock)
-        return false;
-
-    auto containingAxis = writingMode().isOrthogonal(containingBlock->writingMode())
-        ? LogicalBoxAxis::Block : LogicalBoxAxis::Inline;
-
-    return containingBlock->willStretchItem(*this, containingAxis, mode);
-}
-
-inline bool RenderBox::tryLayoutDoingOutOfFlowMovementOnly()
-{
-    LayoutUnit oldWidth = borderBoxWidth();
-    updateLogicalWidth();
-    // If we shrink to fit our width may have changed, so we still need full layout.
-    if (oldWidth != borderBoxWidth())
-        return false;
-    updateLogicalHeight();
-    return true;
 }
 
 inline void RenderBox::markShapeOutsideDependentsForLayout()
