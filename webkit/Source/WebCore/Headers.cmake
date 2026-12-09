@@ -2416,6 +2416,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/StyleAnimationCoordinator.h
     stylecompose/StylePipeline.h
     stylecompose/StylePipelineUpdate.h
+    stylecompose/StyleResolutionSessionAssembly.h
     stylecompose/StyleResolverInputsAdapter.h
     stylecompose/StyleScopeInvalidationAdapter.h
     stylecompose/StyleTreeResolver.h
