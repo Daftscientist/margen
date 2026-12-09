@@ -21,6 +21,8 @@
 #include "config.h"
 #include "SVGImageCache.h"
 
+#include "SVGImage.h"
+
 #include "LayoutSize.h"
 #include "RenderObject.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -38,6 +40,11 @@ SVGImageCache::SVGImageCache(Image* svgImage)
 SVGImageCache::~SVGImageCache()
 {
     m_imageForContainerMap.clear();
+}
+
+FloatSize SVGImageCache::resolvedIntrinsicSize(float density) const
+{
+    return downcast<SVGImage>(*m_svgImage).resolvedIntrinsicSize(density);
 }
 
 void SVGImageCache::removeClientFromCache(const CachedImageClient* client)

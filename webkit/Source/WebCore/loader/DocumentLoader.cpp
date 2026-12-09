@@ -200,7 +200,7 @@ SubresourceLoader* DocumentLoader::mainResourceLoader() const
 {
     if (!m_mainResource)
         return nullptr;
-    return m_mainResource->loader();
+    return SubresourceLoader::from(m_mainResource->loader());
 }
 
 DocumentLoader::~DocumentLoader()

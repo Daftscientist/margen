@@ -28,6 +28,7 @@
 
 #pragma once
 
+#include <WebCore/RequestOrigin.h>
 #include <WebCore/SecurityOriginData.h>
 #include <wtf/Ref.h>
 #include <wtf/ThreadSafeRefCounted.h>
@@ -37,7 +38,7 @@ namespace WebCore {
 
 class OriginAccessPatterns;
 
-class SecurityOrigin : public ThreadSafeRefCounted<SecurityOrigin> {
+class SecurityOrigin final : public RequestOrigin {
 public:
     enum class Policy : uint8_t {
         AlwaysDeny = 0,
@@ -166,6 +167,14 @@ public:
     // SecurityOrigin might be empty, or we might have explicitly decided that
     // we shouldTreatURLSchemeAsNoAccess.
     WEBCORE_EXPORT String toString() const;
+
+    // RequestOrigin (G2 L): what the resource family asks of the origin a resource was requested from.
+    bool canRequestURL(const URL&) const final;
+    Expected<void, String> passesAccessControlCheckForResponse(const ResourceResponse&, StoredCredentialsPolicy) const final;
+    String serialization() const final { return toString(); }
+    const SecurityOrigin& securityOrigin() const final { return *this; }
+    using RequestOrigin::securityOrigin;
+
 
     // Similar to toString(), but does not take into account any factors that
     // could make the string return "null".

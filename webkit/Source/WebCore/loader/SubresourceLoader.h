@@ -30,6 +30,7 @@
 
 #include <WebCore/CachedResourceLoader.h>
 #include <WebCore/FrameLoaderTypes.h>
+#include <WebCore/ResourceLoadHandle.h>
 #include <WebCore/ResourceLoader.h>
 #include <wtf/CompletionHandler.h>
 #include <wtf/Platform.h>
@@ -43,13 +44,33 @@ class NetworkLoadMetrics;
 class ResourceRequest;
 class SecurityOrigin;
 
-class SubresourceLoader final : public ResourceLoader {
+class SubresourceLoader final : public ResourceLoader, public ResourceLoadHandle {
 public:
     WEBCORE_EXPORT static void create(LocalFrame&, CachedResource&, ResourceRequest&&, const ResourceLoaderOptions&, CompletionHandler<void(RefPtr<SubresourceLoader>&&)>&&);
 
     virtual ~SubresourceLoader();
 
     void cancelIfNotFinishing();
+
+    // ResourceLoadHandle (G2 L): the operations the resource family performs on the loader that serves it.
+    void ref() const final { ResourceLoader::ref(); }
+    void deref() const final { ResourceLoader::deref(); }
+    std::optional<ResourceLoaderIdentifier> loadIdentifier() const final { return identifier(); }
+    void cancelLoad() final { cancel(); }
+    void cancelLoadIfNotFinishing() final { cancelIfNotFinishing(); }
+    bool loadReachedTerminalState() const final { return reachedTerminalState(); }
+    void setLoadDataBufferingPolicy(DataBufferingPolicy policy) final { setDataBufferingPolicy(policy); }
+    void setLoadDefersLoading(bool defers) final { setDefersLoading(defers); }
+    void clearLoadedData() final { clearResourceData(); }
+#if USE(QUICK_LOOK)
+    bool loadIsQuickLookResource() const final { return isQuickLookResource(); }
+#endif
+    std::optional<bool> shouldPaintBrokenImageForLoad(const URL&) const final;
+    std::optional<DownloadableBinaryFontTrustedTypes> downloadableBinaryFontTrustedTypesForLoad() const final;
+    bool loadIsDetachedOrStopping() const final;
+
+    // The runtime callers of CachedResource::loader() (a ResourceLoadHandle) that need the loader itself.
+    static SubresourceLoader* from(ResourceLoadHandle* handle) { return static_cast<SubresourceLoader*>(handle); }
     bool NODELETE isSubresourceLoader() const final;
     CachedResource* cachedResource() const final { return m_resource.get(); };
 

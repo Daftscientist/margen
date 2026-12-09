@@ -2471,7 +2471,7 @@ void Page::prioritizeVisibleResources()
         return;
 
     auto resourceLoaders = toPrioritize.map([](auto& resource) {
-        return Ref { *resource->loader() };
+        return Ref { *SubresourceLoader::from(resource->loader()) };
     });
 
     platformStrategies()->loaderStrategy()->prioritizeResourceLoads(resourceLoaders);
