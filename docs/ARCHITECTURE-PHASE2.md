@@ -79,8 +79,9 @@ Reading:
 | `textshape` | fonts, metrics, shaping | font stack | next |
 | `paintlist`, `pixpaint` | display list; Skia raster | recorder / Skia | after the leaf set |
 | `resload` | CachedResource family and resource slots | cssmodel + webdata; runtime loading through a driver interface | gated within G2 (O2); zero-strict, 0 seams after G2 L (50 at the start; closure 2.69 MB) |
-| `domtree` | `Document`, nodes, attributes, mutation, identity | needs the cuts below | blocked on core cuts |
-| `markdom` | HTML/XHTML/SVG parser populating a `domtree::Document` | tokenizer + tree builder + DOM | blocked on `domtree` |
+| `domtree` | `Document`, nodes, attributes, mutation, identity | needs the cuts below | **created (G3 Z2)**: 519 units vendored, all compile; the isolation link needs the resload, gfxtypes, textshape and webdata crates and the Z36 split of the members defined above dom (`docs/cut/G3-design.md` "Z2: results") |
+| `markdom` | HTML/XHTML/SVG parser populating a `domtree::Document` | tokenizer + tree builder + DOM | **created (G3 Z2)**: 15 units, compile; link blocked with `domtree` |
+| `svgdom` | SVG element classes, attribute parsing and reflection, length resolution (decision O2, at most 3 MB) | domtree + SVG | **created (G3 Z2)**: 128 units, compile; closure 0 seams 2.98 MB; link blocked with `domtree` |
 | `cssmodel`, `cssstyle`, `rendertree`, `boxlayout` | stylesheet model, computed style, render objects, geometry | the core | blocked on core cuts |
 | `docshot`, `axtree`, `pagerun`, `hostbridge`, `pageview` | snapshot export, accessibility, interaction runtime, host contract, window adapters | after the core | planned |
 | `margen` | facade composing the above | | planned |

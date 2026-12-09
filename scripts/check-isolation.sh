@@ -50,8 +50,17 @@ if [ "$status" -ne 0 ]; then
 fi
 rm -f "$log"
 
-# test binaries: older cargo layout (release/deps) or the newer per-package layout (release/build/<pkg>/<hash>/out)
-bins=$(find "$target/$profile" -type f -perm -u+x -regex '.*/\(deps\|out\)/[A-Za-z0-9_]+-[0-9a-f]+' ! -name 'build_script_build*' | head -20)
+# The test binaries of this crate only: the target directory is shared by every crate checked from this worktree, and another crate's binary there
+# (cssparse, domtree...) must not be scanned with this crate's forbidden set.
+bins=$( cd "$tmp" && CARGO_TARGET_DIR="$target" cargo test ${profile_flag[@]+"${profile_flag[@]}"} -p "$crate" --no-run --message-format=json 2>/dev/null \
+  | python3 -c 'import json, sys
+for line in sys.stdin:
+    try:
+        m = json.loads(line)
+    except ValueError:
+        continue
+    if m.get("reason") == "compiler-artifact" and m.get("executable") and m.get("profile", {}).get("test"):
+        print(m["executable"])' )
 echo "== linked test binaries"
 fail=0
 for b in $bins; do

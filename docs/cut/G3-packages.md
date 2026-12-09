@@ -226,6 +226,8 @@ Part 1 does steps 1, 4 (tiers, cssparse and htmlparse isolation) and 5 and the i
 
 G3 closes only when every item below is done and verified. They are G3 deliverables, not another gate's completion criteria: dependency owners implement the lower parts, G3 verifies the acceptance.
 
+**Status (branch `g3-z2`, 2026-12-09, `docs/cut/G3-design.md` "Z2: results"):** items 2 (svgdom 0 seams, 2.98 MB), 3 (strict gate, in `check-quick.sh`) and 4 (Z36) are done and verified; item 1 is open: the crates exist, vendored, and every translation unit compiles, but the isolation link is blocked by the lower crates that do not exist (resload, gfxtypes, textshape, webdata) and by members of dom classes that the engine defines above dom (nine live in the link, 208 in the tree). G3 stays open on item 1.
+
 **Own:** `crates/domtree`, `crates/markdom`, `crates/svgdom` (new); the declarations of Z36 (`dom/editing/Position.h`, `PositionIterator.h`, `VisiblePosition.h`, `VisibleSelection.h`, `Document.h` compatibility accessors); `scripts/check-quick.sh` (the gate line).
 
 1. **Crates (a).** Create `crates/domtree`, `crates/markdom` and `crates/svgdom`: vendor the manifests, shims and tests; `scripts/check-isolation.sh` for each (design 5.3), 0 forbidden symbols, binary sizes recorded. Prerequisites that were missing at Z part 1 (the crates `webnames`, `cssmodel`/`resload` of G2 Z; `gfxtypes`, `textshape` of G6 Z3-Z5) are dependencies of this package, not a reason to defer its acceptance; if they have not landed, Z2 waits (and stays open). The assertion-enabled text-control path (`HTMLTextFormControlElement::setInnerTextValue`, `LayoutDisallowedScope`) is verified in the isolated crate, linked without any `rendering/` object.
