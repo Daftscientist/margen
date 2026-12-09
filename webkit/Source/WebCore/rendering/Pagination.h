@@ -25,22 +25,11 @@
 
 #pragma once
 
+#include "PaginationValues.h"
+
 namespace WebCore {
 
 namespace Style { class ComputedStyle; }
-
-enum class PaginationMode : uint8_t { Unpaginated, LeftToRightPaginated, RightToLeftPaginated, TopToBottomPaginated, BottomToTopPaginated };
-
-struct Pagination {
-    using Mode = PaginationMode;
-
-    friend bool operator==(const Pagination&, const Pagination&) = default;
-
-    Mode mode { Pagination::Mode::Unpaginated };
-    bool behavesLikeColumns { false };
-    unsigned pageLength { 0 };
-    unsigned gap { 0 };
-};
 
 Pagination::Mode NODELETE paginationModeForRenderStyle(const Style::ComputedStyle&);
 

@@ -4,6 +4,7 @@
 
 #include "DOMLayerRegistry.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingLayoutQueries.h"
 #include "NodeRendererInlines.h"
 #include "Position.h"

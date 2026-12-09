@@ -867,8 +867,11 @@ bool RenderImage::nodeAtPoint(const HitTestRequest& request, HitTestResult& resu
             LayoutPoint mapLocation = locationInContainer.point() - toLayoutSize(accumulatedOffset) - locationOffset() - toLayoutSize(contentBox.location());
             mapLocation.scale(scaleFactor);
 
-            if (map->mapMouseEvent(mapLocation, contentBox.size(), tempResult))
+            if (RefPtr area = map->mapMouseEvent(mapLocation, contentBox.size())) {
+                tempResult.setInnerNode(area.get());
+                tempResult.setURLElement(area.get());
                 tempResult.setInnerNonSharedNode(protect(element()));
+            }
         }
     }
 

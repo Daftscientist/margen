@@ -39,6 +39,7 @@
 #include "Page.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "Settings.h"
+#include "StyleChangeInvalidation.h"
 
 namespace WebCore {
 
@@ -409,7 +410,7 @@ void DocumentImmersive::presentImmersiveElement(Ref<HTMLModelElement>&& element,
 
 void DocumentImmersive::updateElementIsImmersive(HTMLModelElement* element, bool isImmersive)
 {
-    Style::PseudoClassChangeInvalidation styleInvalidation(*element, { { CSSSelector::PseudoClass::Immersive, isImmersive } });
+    PseudoClassChangeInvalidation styleInvalidation(*element, { { CSSSelector::PseudoClass::Immersive, isImmersive } });
     queueImmersiveEventForElement(DocumentImmersive::EventType::Change, *element);
     document().scheduleRenderingUpdate(RenderingUpdateStep::Immersive);
 }

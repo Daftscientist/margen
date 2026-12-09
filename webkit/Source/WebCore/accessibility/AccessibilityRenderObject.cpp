@@ -51,6 +51,7 @@
 #include "DocumentSVG.h"
 #include "DocumentView.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "Editor.h"
 #include "EditorClient.h"
 #include "ElementAncestorIteratorInlines.h"
@@ -135,6 +136,7 @@
 #include "ShadowRootMode.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "Text.h"
+#include "TextControlEditing.h"
 #include "TextControlInnerElements.h"
 #include "TextIterator.h"
 #include "TextRecognitionOptions.h"
@@ -1745,7 +1747,7 @@ int AccessibilityRenderObject::insertionPointLineNumber() const
         if (start != end)
             return -1;
 
-        return lineForPosition(textControl->visiblePositionForIndex(start));
+        return lineForPosition(textControlVisiblePositionForIndex(textControl, start));
     }
 
     RefPtr frame = this->frame();
@@ -1957,7 +1959,7 @@ VisiblePosition AccessibilityRenderObject::visiblePositionForIndex(int index) co
     if (m_renderer) {
         if (isNativeTextControl()) {
             Ref textControl = downcast<RenderTextControl>(*m_renderer).textFormControlElement();
-            return textControl->visiblePositionForIndex(std::clamp(index, 0, static_cast<int>(textControl->value()->length())));
+            return textControlVisiblePositionForIndex(textControl, std::clamp(index, 0, static_cast<int>(textControl->value()->length())));
         }
 
         if (!allowsTextRanges() && !is<RenderText>(*m_renderer))
@@ -1970,7 +1972,7 @@ int AccessibilityRenderObject::indexForVisiblePosition(const VisiblePosition& po
 {
     if (m_renderer) {
         if (isNativeTextControl())
-            return protect(downcast<RenderTextControl>(*m_renderer).textFormControlElement())->indexForVisiblePosition(position);
+            return textControlIndexForVisiblePosition(protect(downcast<RenderTextControl>(*m_renderer).textFormControlElement()).get(), position);
 
         if (!allowsTextRanges() && !is<RenderText>(*m_renderer))
             return 0;
@@ -2048,8 +2050,8 @@ void AccessibilityRenderObject::setSelectedVisiblePositionRange(const VisiblePos
         textControl = enclosingTextFormControl(range.start.deepEquivalent());
 
     if (textControl) {
-        int start = textControl->indexForVisiblePosition(range.start);
-        int end = textControl->indexForVisiblePosition(range.end);
+        int start = textControlIndexForVisiblePosition(*textControl, range.start);
+        int end = textControlIndexForVisiblePosition(*textControl, range.end);
 
         // For ranges entirely contained in textControl, the start or end position may not be inside textControl.innerTextElement.
         // This would cause that the above indexes will be 0, leading to an incorrect selected range

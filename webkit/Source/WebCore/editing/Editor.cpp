@@ -62,6 +62,7 @@
 #include "DocumentResourceLoader.h"
 #include "DocumentView.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingInlines.h"
 #include "EditorClient.h"
 #include "ElementAncestorIteratorInlines.h"
@@ -107,6 +108,7 @@
 #include "PositionInlines.h"
 #include "Range.h"
 #include "RemoveFormatCommand.h"
+#include "RenderEditingNotifications.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBlock.h"
 #include "RenderBlockFlow.h"
@@ -138,6 +140,7 @@
 #include "Text.h"
 #include "TextCheckerClient.h"
 #include "TextCheckingHelper.h"
+#include "TextControlEditing.h"
 #include "TextEvent.h"
 #include "TextIterator.h"
 #include "TextNodeTraversal.h"
@@ -147,6 +150,7 @@
 #include "VisibleUnits.h"
 #include "WritingSuggestionData.h"
 #include "markup.h"
+#include "MarkupVisualAppearance.h"
 #include <pal/FileSizeFormatter.h>
 #include <pal/text/KillRing.h>
 #include <wtf/Scope.h>
@@ -4477,7 +4481,7 @@ static RefPtr<Node> findFirstMarkable(Node* startingNode)
                 return node;
         }
         if (RefPtr element = dynamicDowncast<HTMLTextFormControlElement>(*node); element && element->isTextField())
-            node = element->visiblePositionForIndex(1).deepEquivalent().deprecatedNode();
+            node = textControlVisiblePositionForIndex(*element, 1).deepEquivalent().deprecatedNode();
         else if (node->firstChild())
             node = node->firstChild();
         else
@@ -5092,6 +5096,21 @@ bool Editor::canCopyExcludingStandaloneImages() const
 void Editor::releaseMemory()
 {
     m_matchFinder = nullptr;
+}
+
+namespace {
+
+class EditorRenderNotifications final : public RenderEditingNotifications {
+    void renderLayerDidScroll(Document& document, const RenderLayer& layer) final { document.editor().renderLayerDidScroll(layer); }
+    void setWritingSuggestionRenderer(Document& document, RenderInline& renderer) final { document.editor().setWritingSuggestionRenderer(renderer); }
+};
+
+} // namespace
+
+void registerEditorRenderNotifications()
+{
+    static NeverDestroyed<EditorRenderNotifications> notifications;
+    registerRenderEditingNotifications(notifications.get());
 }
 
 } // namespace WebCore

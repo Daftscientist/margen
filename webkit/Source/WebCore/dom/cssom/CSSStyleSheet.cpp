@@ -34,13 +34,11 @@
 #include "MediaList.h"
 #include "MediaQueryParser.h"
 #include "Node.h"
+#include "NodeDocument.h"
 #include "OriginAccessPatterns.h"
-#include "SVGElementTypeHelpers.h"
-#include "SVGStyleElement.h"
+#include "SVGNames.h"
 #include "SecurityOrigin.h"
 #include "ShadowRoot.h"
-#include "StyleDocumentScope.h"
-#include "StyleResolver.h"
 #include "StyleRule.h"
 #include "StyleSheetContents.h"
 #include "StyleSheetContentsCache.h"
@@ -50,12 +48,10 @@
 
 namespace WebCore {
 
-static Style::Scope& NODELETE styleScopeFor(ContainerNode& treeScope)
+static TreeScopeStyleSheets& styleScopeFor(ContainerNode& treeScope)
 {
     ASSERT(is<Document>(treeScope) || is<ShadowRoot>(treeScope));
-    if (auto* shadowRoot = dynamicDowncast<ShadowRoot>(treeScope))
-        return shadowRoot->styleScope();
-    return downcast<Document>(treeScope).styleScope();
+    return treeScope.treeScope().styleSheets();
 }
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleSheetCSSRuleList);
@@ -78,12 +74,18 @@ private:
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleSheetCSSRuleList);
 
 #if ASSERT_ENABLED
+static bool isSVGStyleElement(const Node& node)
+{
+    auto* element = dynamicDowncast<Element>(node);
+    return element && element->isSVGElement() && element->hasLocalName(SVGNames::styleTag->localName());
+}
+
 static bool isAcceptableCSSStyleSheetParent(Node* parentNode)
 {
     // Only these nodes can be parents of StyleSheets, and they need to call clearOwnerNode() when moved out of document.
     return !parentNode
         || parentNode->isDocumentNode()
-        || isAnyOf<HTMLLinkElement, HTMLStyleElement, SVGStyleElement>(*parentNode)
+        || isAnyOf<HTMLLinkElement, HTMLStyleElement>(*parentNode) || isSVGStyleElement(*parentNode)
         || parentNode->nodeType() == NodeType::ProcessingInstruction;
 }
 #endif // ASSERT_ENABLED
@@ -125,7 +127,7 @@ CSSStyleSheet::CSSStyleSheet(Ref<StyleSheetContents>&& contents, CSSImportRule* 
     , m_ownerRule(ownerRule)
 {
     if (RefPtr parent = parentStyleSheet())
-        m_styleScope = parent->styleScope();
+        m_styleScope = parent->m_styleScope;
 
     protect(m_contents)->registerClient(this);
 }
@@ -134,7 +136,7 @@ CSSStyleSheet::CSSStyleSheet(Ref<StyleSheetContents>&& contents, Node& ownerNode
     : m_contents(WTF::move(contents))
     , m_isInlineStylesheet(isInlineStylesheet)
     , m_isOriginClean(isOriginClean)
-    , m_styleScope(Style::Scope::forNode(ownerNode))
+    , m_styleScope(ownerNode.treeScope().styleSheets().handle())
     , m_ownerNode(ownerNode)
     , m_startPosition(startPosition)
 {
@@ -234,11 +236,10 @@ void CSSStyleSheet::didMutateRules(RuleMutationType mutationType, ContentsCloned
     ASSERT(m_contents->hasOneClient());
     m_contents->setHasResolvedNesting(false);
 
-    forEachStyleScope([&](Style::Scope& scope) {
+    forEachStyleScope([&](TreeScopeStyleSheets& scope) {
         if ((mutationType == RuleInsertion || mutationType == RuleReplace) && contentsClonedForMutation == ContentsClonedForMutation::No && !scope.activeStyleSheetsContains(*this)) {
             if (insertedKeyframesRule) {
-                if (RefPtr resolver = scope.resolverIfExists())
-                    resolver->addKeyframeStyle(*insertedKeyframesRule);
+                scope.addKeyframeStyleIfResolverExists(*insertedKeyframesRule);
                 return;
             }
             scope.didChangeActiveStyleSheetCandidates();
@@ -265,7 +266,7 @@ void CSSStyleSheet::didMutate()
     });
 }
 
-void CSSStyleSheet::forEachStyleScope(NOESCAPE const Function<void(Style::Scope&)>& apply)
+void CSSStyleSheet::forEachStyleScope(NOESCAPE const Function<void(TreeScopeStyleSheets&)>& apply)
 {
     if (CheckedPtr scope = styleScope()) {
         apply(*scope);
@@ -498,9 +499,9 @@ Document* CSSStyleSheet::ownerDocument() const
     return root->ownerNode() ? &root->ownerNode()->document() : nullptr;
 }
 
-Style::Scope* CSSStyleSheet::styleScope()
+TreeScopeStyleSheets* CSSStyleSheet::styleScope()
 {
-    return m_styleScope.get();
+    return m_styleScope ? m_styleScope->get() : nullptr;
 }
 
 void CSSStyleSheet::clearChildRuleCSSOMWrappers()

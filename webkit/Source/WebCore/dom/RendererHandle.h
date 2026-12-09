@@ -28,6 +28,8 @@ class ComputedStyle;
 // isContentSkipped(), computedStyle() and setNeedsLayoutAndInvalidateLogicalWidths() here: RenderObject has
 // non-virtual members with exactly the P0 names and signatures, which would silently become virtual (and
 // style() is the hottest accessor of the render tree) once RenderObject derives from this interface.
+enum class ImageResourceAttach : bool { Always, OnlyIfNoImage };
+
 class RendererHandle {
 public:
     // CheckedPtr's inline protocol delegates to separate virtual hooks. Keep these names
@@ -54,10 +56,12 @@ public:
     // left them to their packages). Each is the RenderImage or RenderTableCol member of the same name in the comment;
     // renderers of other classes ignore them (false for the two queries), as the dynamicDowncast guards they replace did.
     virtual bool isImageRenderer() const = 0; // is<RenderImage>(renderer)
-    // HTMLImageElement::didAttachRenderers: gives a RenderImage's image resource the loader's image unless it has one
-    // (false: not a RenderImage, or the resource already has an image), and with no image at all sizes the renderer for
-    // its alt text (RenderImageResource::setCachedImage, RenderImage::setImageSizeForAltText).
-    virtual bool attachImageResource(CachedImage*) = 0;
+    // G3 Z: the one operation that gives a RenderImage's image resource the loader's image (RenderImageResource::setCachedImage),
+    // and with no image at all sizes the renderer for its alt text (RenderImage::setImageSizeForAltText). Always is
+    // ImageInputType::attach (the renderer of an <input type=image>), OnlyIfNoImage is HTMLImageElement::didAttachRenderers, which
+    // leaves a resource that already has an image alone. False: not a RenderImage, or (OnlyIfNoImage) the resource already has
+    // an image, where the caller stops. The alt text of both is ElementRendererUpdate::AltTextChanged.
+    virtual bool attachImageResource(CachedImage*, ImageResourceAttach) = 0;
     virtual void imageDevicePixelRatioDidChange(float) = 0; // RenderImage::setImageDevicePixelRatio
     virtual void areaElementFocusDidChange(HTMLAreaElement*) = 0; // RenderImage::areaElementFocusChanged
     // HTMLTableColElement's width attribute: relayout when the box does not already have the width (RenderTableCol).
@@ -68,11 +72,6 @@ public:
     virtual void updateSearchPopup(const AtomString& name, const Vector<RecentSearch>&) = 0;
     // P0b (H1): is<RenderSearchField>(renderer), for the places that read a search field renderer's style or state.
     virtual bool isSearchFieldRenderer() const = 0;
-    // P0b (H1): ImageInputType (the RenderImage of an <input type=image>): RenderImage::updateAltText(); and ImageInputType::attach's
-    // RenderImageResource::setCachedImage(image) followed, with no image at all, by RenderImage::setImageSizeForAltText().
-    // Renderers of other classes ignore both.
-    virtual void imageInputAltTextDidChange() = 0;
-    virtual void attachImageInputResource(CachedImage*) = 0;
 
 protected:
     ~RendererHandle() = default; // renderers are destroyed by the render layer only

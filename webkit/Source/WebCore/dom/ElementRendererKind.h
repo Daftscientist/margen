@@ -6,8 +6,8 @@
 
 namespace WebCore {
 
-// G3 D4: one enumerator per element class that overrides Element::createElementRenderer today
-// (13 html, 28 svg), plus Generic (Element's own body). The render layer's createRendererForElement()
+// G3 D4: one enumerator per element class whose renderer is not the generic one
+// (13 html, 28 svg), plus Generic (RenderElement::createFor). The render layer's createRendererForElement()
 // (rendering/updating/ElementRendererFactory.cpp) switches on it.
 enum class ElementRendererKind : uint8_t {
     Generic,

@@ -1,8 +1,11 @@
 set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     # G1 relocated internal headers, also available to the stage build helpers.
+    dom/HTMLParserScriptingFlagPolicy.h
     dom/IntersectionObserver.h
     dom/IntersectionObserverCallback.h
     dom/IntersectionObserverEntry.h
+    dom/LayoutDisallowedScopeValues.h
+    dom/PaginationValues.h
     dom/ResizeObservation.h
     dom/ResizeObserver.h
     dom/ResizeObserverBoxOptions.h
@@ -34,6 +37,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     loader/cache/ResourceRequester.h
     style/StyleDocumentExtension.h
+    dom/SVGRendererUpdateType.h
+    dom/StyleChangeValues.h
     dom/StyleEnvironment.h
     dom/DocumentHost.h
     dom/DocumentLoadFacts.h
@@ -60,6 +65,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/InvalidateContentEventRegionsReason.h
     platform/network/NewFrameOpenerPolicy.h
     platform/network/FrameLoadState.h
+    dom/FrameViewRetention.h
     css/ImageLoadingTypes.h
     css/ClearPreloadsMode.h
     css/CachedResourceType.h
@@ -181,8 +187,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/AnimationTimelinesController.h
     animation/BasicEffectTiming.h
     animation/CSSAnimation.h
-    platform/animation/CompositeOperation.h
     animation/CompositeOperationOrAuto.h
+    animation/CompositeOperationParsing.h
     animation/ComputedEffectTiming.h
     animation/CustomAnimationOptions.h
     animation/DocumentAnimationExtension.h
@@ -748,6 +754,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLOptionsCollection.h
     html/HTMLOptionsCollectionInlines.h
     html/HTMLParagraphElement.h
+    html/HTMLParserIdioms.h
     html/HTMLPictureElement.h
     html/HTMLPreElement.h
     html/HTMLQuoteElement.h
@@ -793,8 +800,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/forms/FileIconLoader.h
 
     html/parser/HTMLDocumentParserFastPath.h
-    html/parser/HTMLParserIdioms.h
-    html/parser/HTMLParserScriptingFlagPolicy.h
 
     html/shadow/TextControlInnerElements.h
     html/shadow/TextPlaceholderElement.h
@@ -1012,6 +1017,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DragController.h
     page/DummySpeechRecognitionProvider.h
     page/EditorClient.h
+    page/EngineDOMLayers.h
     page/EventHandler.h
     page/FocusController.h
     dom/FocusControllerTypes.h
@@ -1104,7 +1110,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/editing/EditingBehaviorType.h
     dom/editing/EditingBoundary.h
     dom/editing/EditingInlines.h
-    dom/editing/EditingStyle.h
     dom/editing/FindOptions.h
     dom/editing/HTMLInterchange.h
     dom/editing/ICUSearcher.h
@@ -1416,6 +1421,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ColorTypes.h
     platform/graphics/ColorUtilities.h
     platform/graphics/ComplexTextController.h
+    platform/graphics/CompositeOperation.h
     platform/graphics/ContentsFormat.h
     platform/graphics/CopyImageOptions.h
     platform/graphics/CornerRadii.h
@@ -1931,6 +1937,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/motion/TransformOperationData.h
     rendering/VisibleRectContext.h
 
+    rendering/editing/EditingStyle.h
     rendering/line/G4InlineTextBoxStyle.h
     rendering/anchors/G4AnchorGeometry.h
     rendering/anchors/G4AnchorScrollSnapshots.h
@@ -1954,6 +1961,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/RenderTreeNativeAPI.h
     rendering/stage/a1/RenderObjectStageClients.h
     rendering/stage/a1/RenderObjectStageState.h
+    rendering/stage/a2/RenderElementStageClients.h
+    rendering/stage/a2/RenderElementStageState.h
+    rendering/stage/v/FrameViewStageClients.h
+    rendering/stage/v/FrameViewStageState.h
     rendering/style-inputs/StyleComputedValueAdapter.h
     rendering/style-inputs/StyleQueryFactsAdapter.h
     style/values/size-adjust/AutosizeStatus.h

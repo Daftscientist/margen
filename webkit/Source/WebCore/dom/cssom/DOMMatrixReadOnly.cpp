@@ -35,7 +35,8 @@
 #include "MutableStyleProperties.h"
 #include "StyleProperties.h"
 #include "StyleTransform.h"
-#include "StyleTransformResolver.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
@@ -193,26 +194,15 @@ ExceptionOr<DOMMatrixReadOnly::AbstractMatrix> DOMMatrixReadOnly::parseStringInt
     if (string.isEmpty())
         return AbstractMatrix { };
 
-    auto transform = Style::parseTransformRaw(string, CSSParserContext(HTMLStandardMode), document);
-    if (!transform)
+    auto parsed = DOMLayerRegistry::style().parseTransformListToMatrix(document, string);
+    if (parsed.status == DOMStyleLayer::ParsedTransformList::Status::SyntaxError)
         return Exception { ExceptionCode::SyntaxError };
 
-    // Check for an empty transform operations list, in which case we can use the default identity matrix.
-    if (transform->isNone())
+    // An empty transform operations list: we can use the default identity matrix.
+    if (parsed.status == DOMStyleLayer::ParsedTransformList::Status::None)
         return AbstractMatrix { };
 
-    auto [isWidthDependent, isHeightDependent] = transform->computeSizeDependencies();
-    if (isWidthDependent || isHeightDependent)
-        return Exception { ExceptionCode::SyntaxError };
-
-    AbstractMatrix matrix;
-    for (auto& function : *transform) {
-        protect(function.function())->apply(matrix.matrix, { 0, 0 }, Style::ZoomFactor::none());
-        if (function->is3DOperation())
-            matrix.is2D = false;
-    }
-
-    return matrix;
+    return AbstractMatrix { WTF::move(parsed.matrix), parsed.is2D };
 }
 
 // https://drafts.fxtf.org/geometry/#dom-dommatrix-setmatrixvalue

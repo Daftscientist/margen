@@ -6,8 +6,13 @@
 #include "CSSPrimitiveNumericUnits.h"
 #include "CSSUnits.h"
 #include "CSSVariableData.h"
+#include "CSSParserToken.h"
+#include "CSSParserTokenRange.h"
+#include "CSSTokenizer.h"
 #include "CaretPositionFromPointOptions.h"
+#include "CommonAtomStrings.h"
 #include "DOMLayerRegistry.h"
+#include "MutableStyleProperties.h"
 
 #include "CachedImage.h"
 #include "Color.h"
@@ -36,6 +41,7 @@
 #include "NodeDocument.h"
 #include "Position.h"
 #include "SimpleRange.h"
+#include "StyleSheet.h"
 #include "Text.h"
 #include "VisibleSelection.h"
 #include "IntRect.h"
@@ -54,6 +60,102 @@ namespace WebCore {
 // "no style / no renderer / no layout / no parser" result. Operations that take a Style::ComputedStyle are
 // unreachable here: without a style layer no computed style exists.
 namespace {
+
+// The standalone (no style layer) answers of the renderer-independent operations. They are what the integrated engine's
+// operations answer for a document that has no frame view, computed from the cssparse tokens alone.
+
+// IntersectionObserver's rootMargin and scrollMargin: an empty string is zero, one to four absolute lengths or percentages
+// (an absolute length in canonical pixels, a unitless zero), SyntaxError otherwise. The style layer's operation also accepts
+// calc(); a document without a style layer has no calc evaluator.
+ExceptionOr<IntersectionObserverMarginBox> parseStandaloneIntersectionObserverMargin(String& margin, const String& marginName)
+{
+    CSSTokenizer tokenizer(margin);
+    auto tokenRange = tokenizer.tokenRange();
+    tokenRange.consumeWhitespace();
+
+    if (tokenRange.atEnd())
+        return IntersectionObserverMarginBox { IntersectionObserverMarginEdge::Dimension { 0 } };
+
+    auto consumeEdge = [&] -> std::optional<IntersectionObserverMarginEdge> {
+        if (tokenRange.atEnd())
+            return std::nullopt;
+        auto& token = tokenRange.consumeIncludingWhitespace();
+        switch (token.type()) {
+        case PercentageToken:
+            return IntersectionObserverMarginEdge { IntersectionObserverMarginEdge::Percentage { static_cast<float>(token.numericValue()) } };
+        case NumberToken:
+            if (token.numericValue())
+                return std::nullopt;
+            return IntersectionObserverMarginEdge { IntersectionObserverMarginEdge::Dimension { 0 } };
+        case DimensionToken: {
+            if (unitCategory(token.unitType()) != CSSUnitCategory::AbsoluteLength)
+                return std::nullopt;
+            auto scale = conversionToCanonicalUnitsScaleFactor(token.unitType());
+            if (!scale)
+                return std::nullopt;
+            return IntersectionObserverMarginEdge { IntersectionObserverMarginEdge::Dimension { static_cast<float>(token.numericValue() * *scale) } };
+        }
+        default:
+            return std::nullopt;
+        }
+    };
+
+    auto invalidEdge = [&] {
+        return Exception { ExceptionCode::SyntaxError, makeString("Failed to construct 'IntersectionObserver': "_s, marginName, " must be specified as an absolute length or a percentage."_s) };
+    };
+
+    std::array<std::optional<IntersectionObserverMarginEdge>, 4> edges;
+    size_t count = 0;
+    while (!tokenRange.atEnd() && count < 4) {
+        edges[count] = consumeEdge();
+        if (!edges[count])
+            return invalidEdge();
+        ++count;
+    }
+    if (!tokenRange.atEnd())
+        return Exception { ExceptionCode::SyntaxError, makeString("Failed to construct 'IntersectionObserver': Extra text found at the end of "_s, marginName, "."_s) };
+
+    // The shorthand expansion of completeQuad: top, right, bottom, left.
+    switch (count) {
+    case 1:
+        return IntersectionObserverMarginBox { *edges[0], *edges[0], *edges[0], *edges[0] };
+    case 2:
+        return IntersectionObserverMarginBox { *edges[0], *edges[1], *edges[0], *edges[1] };
+    case 3:
+        return IntersectionObserverMarginBox { *edges[0], *edges[1], *edges[2], *edges[1] };
+    default:
+        return IntersectionObserverMarginBox { *edges[0], *edges[1], *edges[2], *edges[3] };
+    }
+}
+
+// MQ::MediaQueryEvaluator::evaluate for a document without a frame view: the media type decides (a negated query that does
+// not match its type is true), a query without a condition is true unless negated, and a condition is unknown, which is false.
+bool evaluateStandaloneMediaQueryList(const AtomString& mediaType, const MQ::MediaQueryList& list)
+{
+    if (list.isEmpty())
+        return true;
+    for (auto& query : list) {
+        bool isNegated = query.prefix && *query.prefix == MQ::Prefix::Not;
+        bool typeMatches = query.mediaType.isEmpty() || query.mediaType == allAtom() || query.mediaType == mediaType;
+        if (!typeMatches) {
+            if (isNegated)
+                return true;
+            continue;
+        }
+        if (!query.condition && !isNegated)
+            return true;
+    }
+    return false;
+}
+
+// DOMMatrixReadOnly's `none` is the identity matrix; every other transform list needs the style layer's transform parser.
+DOMStyleLayer::ParsedTransformList parseStandaloneTransformList(const String& string)
+{
+    DOMStyleLayer::ParsedTransformList result;
+    if (equalLettersIgnoringASCIICase(StringView(string).trim(isASCIIWhitespace<char16_t>), "none"_s))
+        result.status = DOMStyleLayer::ParsedTransformList::Status::None;
+    return result;
+}
 
 class NullTreeScopeStyleSheets final : public TreeScopeStyleSheets, public CanMakeCheckedPtr<NullTreeScopeStyleSheets> {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(NullTreeScopeStyleSheets);
@@ -87,6 +189,14 @@ public:
     bool usesStyleBasedEditability() const final { return false; }
     bool usesHasPseudoClass() const final { return false; }
     Style::SelectorsForStyleAttribute selectorsForStyleAttribute() final { return Style::SelectorsForStyleAttribute::None; }
+    bool activeStyleSheetsContains(const CSSStyleSheet&) const final { return false; }
+    void addKeyframeStyleIfResolverExists(StyleRuleKeyframes&) final { }
+    const Vector<Ref<StyleSheet>>& styleSheetsForStyleSheetList() final
+    {
+        static NeverDestroyed<Vector<Ref<StyleSheet>>> empty;
+        return empty;
+    }
+    void clearLastSuccessfulPositionOptions() final { }
     void didChangeActiveStyleSheetCandidates() final { }
     void didChangeStyleSheetContents() final { }
     void didChangeViewportSize() final { }
@@ -165,7 +275,7 @@ public:
     bool isWidthPercent(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool hasContentData(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const FontCascade& fontCascade(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
-    FontCascade defaultFontCascade() const final { RELEASE_ASSERT_NOT_REACHED(); }
+    const FontCascade& defaultFontCascade() const final { RELEASE_ASSERT_NOT_REACHED(); }
     Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
 };
@@ -218,7 +328,7 @@ public:
     void resetPendingRenderTreeUpdate() final { }
     void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) final {  }
     void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) final {  }
-    void updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateType kind) final {  }
+    void updateSVGRenderer(Element&, SVGRendererUpdateType) final {  }
     bool isPageBoxVisible(int pageIndex) final { return false; }
     void pageSizeAndMarginsInPixels(int pageIndex, IntSize& pageSize, int& marginTop, int& marginRight, int& marginBottom, int& marginLeft) final {  }
     bool isLayoutPending() const final { return false; }
@@ -272,6 +382,7 @@ public:
         }
     }
     float xHeightOfPrimaryFont(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    ComputedStyleHandle overrideComputedStyle(Element&, const Style::ComputedStyle*) final { return { }; }
 };
 
 class NullConstantPropertyStorage final : public ConstantPropertyStorage {
@@ -292,13 +403,28 @@ public:
     std::unique_ptr<TreeScopeStyleSheets> createShadowRootStyleSheets(ShadowRoot&) final { return makeUnique<NullTreeScopeStyleSheets>(); }
     TreeScopeStyleSheets& documentStyleSheets(Document&) final { return m_documentStyleSheets; }
     DocumentStyleSheets& documentStyleSheetSet(Document&) final { return m_documentStyleSheetSet; }
-    const TreeScopeStyleSheets& styleSheetsForNode(const Node&) final { return m_documentStyleSheets; }
     const Style::ComputedStyle* resolveComputedStyle(Element&, ResolveComputedStyleMode) final { return nullptr; }
     const Style::ComputedStyle& resolvePseudoElementStyle(Element&, const Style::PseudoElementIdentifier&) final { RELEASE_ASSERT_NOT_REACHED(); }
     StyleInvalidationClient& invalidation() final { return m_invalidation; }
     const ComputedStyleFacts& facts() const final { return m_facts; }
     void destroyComputedStyle(Style::ComputedStyle* style) final { RELEASE_ASSERT(!style); }
     RefPtr<FontSelector> createFontSelector(Document&) final { return nullptr; }
+    bool evaluateMediaQueryList(const Document&, const AtomString& mediaType, const MQ::MediaQueryList& list) final { return evaluateStandaloneMediaQueryList(mediaType, list); }
+    OptionSet<MQ::MediaQueryDynamicDependency> mediaQueryDynamicDependencies(const Document&, const AtomString&, const MQ::MediaQueryList&) final { return { }; }
+    SizesAttributeResult parseSizesAttribute(const Document&, const String&) final { return { }; }
+    ParsedTransformList parseTransformListToMatrix(Document&, const String& string) final { return parseStandaloneTransformList(string); }
+    ExceptionOr<IntersectionObserverMarginBox> parseIntersectionObserverMargin(String& margin, const String& marginName) final { return parseStandaloneIntersectionObserverMargin(margin, marginName); }
+    Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final { return Color::black; }
+    RefPtr<CSSValue> computedPropertyValue(const ComputedStyleTarget&, CSSPropertyID, ComputedStyleLayout, ComputedStyleValueType) final { return nullptr; }
+    String computedPropertyValueSerialization(const ComputedStyleTarget&, CSSPropertyID, const CSS::SerializationContext&, ComputedStyleLayout, ComputedStyleValueType) final { return emptyString(); }
+    RefPtr<DeprecatedCSSOMValue> computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, CSSPropertyID, CSSStyleDeclaration&) final { return nullptr; }
+    RefPtr<CSSValue> computedCustomPropertyValue(const ComputedStyleTarget&, const AtomString&) final { return nullptr; }
+    String computedCustomPropertyValueSerialization(const ComputedStyleTarget&, const AtomString&, const CSS::SerializationContext&) final { return emptyString(); }
+    RefPtr<DeprecatedCSSOMValue> computedCustomPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, const AtomString&, CSSStyleDeclaration&) final { return nullptr; }
+    Ref<MutableStyleProperties> computedCopyProperties(const ComputedStyleTarget&) final { return MutableStyleProperties::create(); }
+    unsigned computedCustomPropertyCount(Element&, const std::optional<Style::PseudoElementIdentifier>&) final { return 0; }
+    String computedCustomPropertyKeyAt(Element&, const std::optional<Style::PseudoElementIdentifier>&, unsigned) final { return String(); }
+    std::optional<Vector<ComputedCustomPropertyEntry>> computedCustomPropertyEntries(Element&) final { return std::nullopt; }
     FontSelector* fontSelector(Document&, bool) final { return nullptr; }
     bool hasWebFontFaces(const Document&) const final { return false; }
     void clearFonts(Document&) final { }
@@ -383,6 +509,8 @@ public:
     bool haveSameOutOfFlowAncestor(const Node&, const Node&) final { return true; }
     std::optional<IntSize> visibleViewSize(Document&) final { return std::nullopt; }
     void setViewScrollPosition(Document&, const IntPoint&) final { }
+    bool frameViewNeedsLayout(const Document&) final { return false; }
+    std::optional<ViewScrollGeometry> viewScrollGeometry(const Document&) final { return std::nullopt; }
     IntRect absoluteBoundingBoxRect(const Element&) final { return { }; }
     std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final { return std::nullopt; }
     std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final { return std::nullopt; }
@@ -428,6 +556,8 @@ public:
     LayoutUnit sliderTickSnappingThreshold() const final { return 0; }
     bool hasSwitchHapticFeedback(SwitchTrigger) const final { return false; }
     Seconds switchAnimationHeldDuration() const final { return 0_s; }
+    Seconds spinButtonInitialRepeatDelay() const final { return 250_ms; } // ScrollbarTheme's base answers
+    Seconds spinButtonRepeatDelay() const final { return 50_ms; }
     Seconds switchAnimationVisuallyOnDuration() const final { return 0_s; }
     float switchPointerTrackingMagnitudeProportion() const final { return 0.4f; }
     Color datePlaceholderTextColor(const Color& textColor, const Color& backgroundColor) const final { return FormControlThemeBase::datePlaceholderTextColor(textColor, backgroundColor); }
@@ -454,6 +584,10 @@ public:
     bool isFilterPrimitive(const Element&) final { return false; }
     void setNeedsShapeUpdate(Element&) final { }
     void transformAttributeChanged(Element&) final { }
+    FloatSize useContainerTranslation(const Element&) final { return { }; }
+    void svgRootUpdate(Element&, RootUpdate) final { }
+    AffineTransform screenScopeTransform(const Element&, const AffineTransform&) final { return { }; }
+    RootViewportSize rootViewportSizeExcludingZoom(const Element&) final { return { }; }
     CSSTransformInfo cssTransformInfo(const Element&) final { return { }; }
     AffineTransform cssTransform(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
     FloatPoint cssTransformOrigin(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
@@ -583,7 +717,6 @@ public:
     bool viewTransitionDocumentElementIsCaptured(const ViewTransition&) final { return false; }
 
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
-    RendererHandle* rendererHandle(const Node&) final { return nullptr; }
     void suspendWidgetHierarchyUpdates() final { }
     void resumeWidgetHierarchyUpdates() final { }
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
@@ -680,6 +813,11 @@ DOMStyleLayer& DOMLayerRegistry::style()
 {
     if (registeredStyleLayer)
         return *registeredStyleLayer;
+    return nullDOMStyleLayer();
+}
+
+DOMStyleLayer& nullDOMStyleLayer()
+{
     static NeverDestroyed<NullDOMStyleLayer> nullLayer;
     return nullLayer.get();
 }

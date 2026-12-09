@@ -250,9 +250,9 @@ The Rust API of `margen` mirrors `margen.h` one to one (`Engine::new`, `set_reso
 | OVL | G7 P0, G6 P0 (`PaintBackend.h`) | adds `releaseMemory` to G6's interface |
 | AXD, R7 | G1 Z-D | Z-D relocates data headers and owns the relocation convention |
 | AN | G3 animation package and G5 hand-off of the `KeyframeEffect` callers | file owners |
-| X-stylecompose | G4 R and P12 (`cssstyle` exists), G3 Z (`domtree`), G5 N1/N2 (`rendertree`, `boxlayout`) | crate deps |
+| X-stylecompose | G4 R and P12 (`cssstyle` exists), G3 Z2 (`domtree`), G5 N1/N2 (`rendertree`, `boxlayout`) | crate deps |
 | X-paintcompose | G5 N1/N2, G6 Z (`paintlist`, `textshape`, `imgcodec`) | crate deps |
-| X-axtree-docshot | G3 Z, G4 P12, G5 N1/N2, AXR*, AXN*, AXD, DS | crate deps; own cuts |
+| X-axtree-docshot | G3 Z2, G4 P12, G5 N1/N2, AXR*, AXN*, AXD, DS | crate deps; own cuts |
 | X-pagerun | all X above, G2 Z (`resload`), EMB*, OVL, LFV, R7 | crate deps |
 | X-margen | X-pagerun, G6 Z (`pixpaint`, `margen-skia`), MF, PH, pageview | composition |
 | Z | everything; G1–G6 closed | strict gate, full parity |

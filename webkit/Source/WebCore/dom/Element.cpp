@@ -53,8 +53,8 @@
 #include "ChildListMutationScope.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
-#include "ComputedStylePropertyMapReadOnly.h"
 #include "ContainerNodeAlgorithms.h"
+#include "ComputedStylePropertyMapReadOnly.h"
 #include "ContainerNodeInlines.h"
 #include "ContentVisibilityDocumentState.h"
 #include "CustomElementRegistry.h"
@@ -77,7 +77,6 @@
 #include "FocusEvent.h"
 
 #include "FullscreenOptions.h"
-#include "GetAnimationsOptions.h"
 #include "GetHTMLOptions.h"
 #include "HTMLBDIElement.h"
 #include "HTMLBodyElement.h"
@@ -178,7 +177,7 @@ static bool hasSVGTagName(const Element& element, const SVGQualifiedName& name)
 
 static inline RendererHandle* rendererHandleOf(const Node& node)
 {
-    return DOMLayerRegistry::render().rendererHandle(node);
+    return node.rendererHandle();
 }
 
 static inline const ComputedStyleFacts& styleFacts()
@@ -870,8 +869,8 @@ bool Element::hasFocusableStyle() const
         return isFocusableStyle(&renderer->computedStyle());
 
     // Compute style in yet unstyled subtree without resolving full style.
-    CheckedPtr style = const_cast<Element&>(*this).resolveComputedStyle(ResolveComputedStyleMode::RenderedOnly);
-    return isFocusableStyle(style.get());
+    const Style::ComputedStyle* style = const_cast<Element&>(*this).resolveComputedStyle(ResolveComputedStyleMode::RenderedOnly);
+    return isFocusableStyle(style);
 }
 
 bool Element::isFocusable() const
@@ -3809,7 +3808,7 @@ const Style::ComputedStyle* Element::computedStyle(const std::optional<Style::Ps
     }
 
     // FIXME: This should call resolveComputedStyle() unconditionally so we check if the style is valid.
-    CheckedPtr style = existingComputedStyle();
+    const Style::ComputedStyle* style = existingComputedStyle();
     if (!style)
         style = resolveComputedStyle();
 
@@ -3819,7 +3818,7 @@ const Style::ComputedStyle* Element::computedStyle(const std::optional<Style::Ps
         return &resolvePseudoElementStyle(*pseudoElementIdentifier);
     }
 
-    return style.unsafeGet();
+    return style;
 }
 
 // FIXME: The caller should be able to just use computedStyle().
@@ -3836,7 +3835,7 @@ bool Element::needsStyleInvalidation() const
     if (!inRenderedDocument())
         return false;
     // If :has() is present a change in an element may affect elements outside its subtree.
-    if (styleValidity() >= Style::Validity::SubtreeInvalid && !DOMLayerRegistry::style().styleSheetsForNode(*this).usesHasPseudoClass())
+    if (styleValidity() >= Style::Validity::SubtreeInvalid && !treeScope().styleSheets().usesHasPseudoClass())
         return false;
     if (document().documentElement() && document().documentElement()->styleValidity() >= Style::Validity::SubtreeInvalid)
         return false;
@@ -4405,10 +4404,7 @@ bool Element::fastAttributeLookupAllowed(const QualifiedName& name) const
     if (name == HTMLNames::styleAttr)
         return false;
 
-    if (auto* svgElement = dynamicDowncast<SVGElement>(*this))
-        return !svgElement->isAnimatedPropertyAttribute(name);
-
-    return true;
+    return !isAnimatedPropertyAttribute(name);
 }
 #endif
 
@@ -4659,7 +4655,7 @@ void Element::resetComputedStyle()
         // style ends up identical, so observers may do redundant work.
         if (element.hasCustomStyleResolveCallbacks() && !element.renderer())
             element.willResetComputedStyle();
-        element.elementRareData()->setComputedStyle(nullptr);
+        element.elementRareData()->setComputedStyle(ComputedStyleHandle { });
     };
     reset(*this);
     for (Ref child : descendantsOfType<Element>(*this)) {

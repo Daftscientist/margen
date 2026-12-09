@@ -1,4 +1,4 @@
-animation/CompositeOperation.h	platform/animation/CompositeOperation.h
+animation/CompositeOperation.h	platform/graphics/CompositeOperation.h
 animation/CompositeOperation.cpp	platform/animation/CompositeOperation.cpp
 animation/CompositeOperation.idl	platform/animation/CompositeOperation.idl
 animation/IterationCompositeOperation.h	platform/animation/IterationCompositeOperation.h

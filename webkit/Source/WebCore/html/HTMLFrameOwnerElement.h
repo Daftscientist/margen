@@ -31,7 +31,6 @@
 
 namespace WebCore {
 
-class RenderWidget;
 class Frame;
 
 class HTMLFrameOwnerElement : public HTMLElement {
@@ -48,11 +47,6 @@ public:
     void NODELETE clearContentFrame();
 
     void disconnectContentFrame();
-
-    // Most subclasses use RenderWidget (either RenderEmbeddedObject or RenderIFrame)
-    // except for HTMLObjectElement and HTMLEmbedElement which may return any
-    // RenderElement when using fallback content.
-    RenderWidget* NODELETE renderWidget() const;
 
     virtual ScrollbarMode scrollingMode() const { return ScrollbarMode::Auto; }
 

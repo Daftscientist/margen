@@ -24,8 +24,10 @@
 #include "CachedSVGDocument.h"
 
 #include "ParserContentPolicy.h"
+#include "SVGDocument.h"
 #include "Settings.h"
 #include "SharedBuffer.h"
+#include "TextResourceDecoder.h"
 
 namespace WebCore {
 

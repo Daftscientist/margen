@@ -127,6 +127,7 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/platform/xr"
     "${WEBCORE_DIR}/plugins"
     "${WEBCORE_DIR}/rendering"
+    "${WEBCORE_DIR}/rendering/editing"
     "${WEBCORE_DIR}/rendering/line"
     "${WEBCORE_DIR}/rendering/mathml"
     "${WEBCORE_DIR}/rendering/shapes"
@@ -372,7 +373,7 @@ set(WebCore_NON_SVG_IDL_FILES
     style/fonts/FontFace.idl
     style/fonts/FontFaceSet.idl
     dom/cssom/MediaList.idl
-    dom/cssom/MediaQueryList.idl
+    style/query/MediaQueryList.idl
     dom/cssom/MediaQueryListEvent.idl
     dom/cssom/StyleMedia.idl
     dom/cssom/StyleSheet.idl

@@ -27,18 +27,25 @@
 
 #include <optional>
 #include <wtf/HashTraits.h>
+#include <wtf/text/TextStream.h>
 
 namespace WebCore {
 
-class CSSValue;
-
+// G3 Z43 (G6 S11, moved here from animation/): a pure enum header below dom, style and animation. The CSS keyword mapping
+// is animation/CompositeOperationParsing.h.
 enum class CompositeOperation : uint8_t { Replace, Add, Accumulate };
-
-std::optional<CompositeOperation> NODELETE toCompositeOperation(const CSSValue&);
 
 // MARK: - Logging
 
-TextStream& operator<<(TextStream&, CompositeOperation);
+inline TextStream& operator<<(TextStream& ts, CompositeOperation operation)
+{
+    switch (operation) {
+    case CompositeOperation::Add: ts << "add"_s; break;
+    case CompositeOperation::Accumulate: ts << "accumulate"_s; break;
+    case CompositeOperation::Replace: ts << "replace"_s; break;
+    }
+    return ts;
+}
 
 } // namespace WebCore
 

@@ -26,6 +26,7 @@
 #include <WebCore/MediaList.h>
 #include <WebCore/MediaQuery.h>
 #include <WebCore/StyleSheet.h>
+#include <WebCore/TreeScopeStyleSheets.h>
 #include <WebCore/StyleSheetContentsClient.h>
 #include <memory>
 #include <wtf/CheckedPtr.h>
@@ -52,10 +53,6 @@ class StyleRuleBase;
 class StyleRuleKeyframes;
 class StyleRuleWithNesting;
 class StyleSheetContents;
-
-namespace Style {
-class Scope;
-}
 
 class CSSStyleSheet final : public StyleSheet, public CanMakeSingleThreadWeakPtr<CSSStyleSheet>, public StyleSheetContentsClient, public CanMakeCheckedPtr<CSSStyleSheet> {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(CSSStyleSheet);
@@ -126,7 +123,7 @@ public:
     Document* ownerDocument() const;
     CSSStyleSheet& rootStyleSheet();
     const CSSStyleSheet& rootStyleSheet() const;
-    Style::Scope* NODELETE styleScope();
+    TreeScopeStyleSheets* NODELETE styleScope();
 
     const MQ::MediaQueryList& mediaQueries() const LIFETIME_BOUND { return m_mediaQueries; }
     void setMediaQueries(MQ::MediaQueryList&&);
@@ -181,7 +178,7 @@ private:
     CSSStyleSheet(Ref<StyleSheetContents>&&, Node& ownerNode, const TextPosition& startPosition, bool isInlineStylesheet, const std::optional<bool>&);
     CSSStyleSheet(Ref<StyleSheetContents>&&, Document&, Init&&);
 
-    void forEachStyleScope(NOESCAPE const Function<void(Style::Scope&)>&);
+    void forEachStyleScope(NOESCAPE const Function<void(TreeScopeStyleSheets&)>&);
 
     bool isCSSStyleSheet() const final { return true; }
     String type() const final { return cssContentTypeAtom(); }
@@ -195,7 +192,7 @@ private:
     std::optional<bool> m_isOriginClean;
     String m_title;
     MQ::MediaQueryList m_mediaQueries;
-    WeakPtr<Style::Scope> m_styleScope;
+    RefPtr<TreeScopeStyleSheetsHandle> m_styleScope; // G3 D3 weak handle: null once the collection is destroyed
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_constructorDocument;
     WeakHashSet<ContainerNode, WeakPtrImplWithEventTargetData> m_adoptingTreeScopes;
 

@@ -29,6 +29,7 @@
 #include "config.h"
 #include "markup.h"
 
+#include "MarkupVisualAppearance.h"
 #include "BoundaryPointInlines.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSPropertyNames.h"
@@ -49,6 +50,7 @@
 #include "DocumentQuirks.h"
 #include "DocumentType.h"
 #include "EditingInlines.h"
+#include "EditingLayout.h"
 #include "EditingStyle.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"

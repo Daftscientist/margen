@@ -31,7 +31,6 @@
 #include "HTMLImageElement.h"
 #include "HTMLMapElement.h"
 #include "HTMLParserIdioms.h"
-#include "HitTestResult.h"
 #include "NodeName.h"
 #include "Path.h"
 #include "RendererHandle.h"
@@ -89,19 +88,14 @@ void HTMLAreaElement::invalidateCachedRegion()
     m_lastSize = LayoutSize(-1, -1);
 }
 
-bool HTMLAreaElement::mapMouseEvent(LayoutPoint location, const LayoutSize& size, HitTestResult& result)
+bool HTMLAreaElement::mapMouseEvent(LayoutPoint location, const LayoutSize& size)
 {
     if (m_lastSize != size) {
         m_region = makeUnique<Path>(getRegion(size));
         m_lastSize = size;
     }
 
-    if (!m_region->contains(location, WindRule::EvenOdd))
-        return false;
-    
-    result.setInnerNode(this);
-    result.setURLElement(this);
-    return true;
+    return m_region->contains(location, WindRule::EvenOdd);
 }
 
 Path HTMLAreaElement::computePath(const Node& imageNode) const

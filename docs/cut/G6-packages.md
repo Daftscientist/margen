@@ -108,7 +108,7 @@ PathImpl& Path::ensurePlatformPathImpl() { ... m_data = PathSkia::create(); ... 
 PathImpl& Path::ensurePlatformPathImpl() { ... m_data = paintBackend().createPlatformPathImpl(); ... }   // PathSkia when the Skia backend is installed
 ```
 
-**Verify:** no seam from `Path::*`/`PathUtilities` to `PathSkia`. `Path.h`/`Path.cpp` include no pixpaint header. Full tier: SVG shapes and hit testing (`svg/` reftests), `clip-path: path()`, `offset-path`, border-radius clipping, focus rings.
+**Verify:** no seam from `Path::*`/`PathUtilities` to `PathSkia` (these are rows 8, 24 and 25 of the svgdom inventory in `G3-design.md`: `Path::transform`, `Path::ensurePlatformPathImpl`, `Path::applyElements`; G3 Z hands them over, 2026-12-08, and `g3-gate.sh` svgdom stays RED until they are gone). `Path.h`/`Path.cpp` include no pixpaint header. Full tier: SVG shapes and hit testing (`svg/` reftests), `clip-path: path()`, `offset-path`, border-radius clipping, focus rings.
 
 **Do not touch:** `GraphicsContextSkia.cpp` (P8), `Gradient`/`Pattern` (P4).
 
@@ -204,7 +204,7 @@ bool GraphicsContextSkia::makeGLContextCurrentIfNeeded() const { auto* bridge = 
 - S8: every `FE*::createSoftwareApplier()`/`createAcceleratedApplier()` override and every Skia-applier creation returns `paintBackend().createFilterEffectApplier(*this, mode)`. The effect files lose their applier includes. The per-effect choice moves unchanged into `FilterEffectApplierFactory.cpp` (pixpaint), which `SkiaPaintBackend` calls (P0b). That includes Neon on ARM and the software fallback when the Skia applier declines. `FilterImage`'s `SkPicture` members become an opaque `FilterImageBackingStore` slot (P0 interface), with the Skia implementation in `filters/skia/`. `FilterImage.cpp` stops including `PixelBufferConversion.h`; the conversion goes through the slot or pixpaint.
 - S16: `PreserveAspectRatio` (align, meet-or-slice, `transformRect`, `getCTM`) becomes a platform value. `SVGPreserveAspectRatioValue` derives from it or holds it, with every `svg/` caller compiling unchanged. `FEImage` uses the platform value.
 
-**Verify:** no seam from `FE*`/`SourceGraphic`/`SourceAlpha`/`FilterImage` to any applier, Skia or `svg/`. The filter headers include no applier or Skia header. Full tier: `css/filter-effects`, SVG filters, drop shadows, `backdrop-filter`.
+**Verify:** no seam from `FE*`/`SourceGraphic`/`SourceAlpha`/`FilterImage` to any applier, Skia or `svg/` (rows 37 and 39-44 of the svgdom inventory in `G3-design.md`: the `FE{Merge,Tile,Blend,Offset,DisplacementMap,Composite}SoftwareApplier` bodies reach `GraphicsContext::drawImageBuffer` and `ImageBuffer::create`; G3 Z hands them over, 2026-12-08). The filter headers include no applier or Skia header. Full tier: `css/filter-effects`, SVG filters, drop shadows, `backdrop-filter`.
 
 **Do not touch:** `rendering/CSSFilterRenderer.*`, `svg/graphics/filters/SVGFilterRenderer.*` (render/svg gates), `GraphicsContextSkia.cpp` (P8).
 

@@ -35,6 +35,8 @@
 
 namespace WebCore {
 
+class SVGImageCache;
+
 class CachedImageClient;
 class CachedResourceLoader;
 class WeakPtrImplWithEventTargetData;

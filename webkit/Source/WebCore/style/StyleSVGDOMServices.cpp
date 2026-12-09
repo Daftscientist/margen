@@ -6,12 +6,14 @@
 #include "CSSFontFaceSet.h"
 #include "CSSFontSelector.h"
 #include "CSSSerializationContext.h"
+#include "ComputedStyleHandle.h"
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "Element.h"
 #include "FontMetrics.h"
 #include "NodeInlines.h"
 #include "Path.h"
+#include "ResolvedStyle.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleExtractor.h"
@@ -20,6 +22,7 @@
 #include "StylePathComputation.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleResolutionContexts.h"
+#include "StyleResolver.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
@@ -105,6 +108,13 @@ String StyleSVGDOMServices::propertyValueSerialization(Element& element, CSSProp
 Color StyleSVGDOMServices::systemColorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)
 {
     return Style::colorFromKeyword(keyword, options);
+}
+
+// P0b (Z): the body of SVGElementRareData::overrideComputedStyle that resolved through Element::styleResolver().
+ComputedStyleHandle StyleSVGDOMServices::overrideComputedStyle(Element& element, const Style::ComputedStyle* parentStyle)
+{
+    // The style computed here contains no CSS Animations/Transitions or SMIL induced rules - this is needed to compute the "base value" for the SMIL animation sandwhich model.
+    return ComputedStyleHandle(protect(element.styleResolver())->styleForElement(element, { parentStyle }, RuleMatchingBehavior::MatchAllRulesExcludingSMIL).style.release());
 }
 
 void StyleSVGDOMServices::removeFontFaceForRule(Document& document, StyleRuleFontFace& rule)

@@ -87,7 +87,10 @@ public:
     virtual const Style::ComputedStyle& defaultStyle() const = 0;
 
     virtual const FontCascade& fontCascade(const Style::ComputedStyle&) const = 0;
-    virtual FontCascade defaultFontCascade() const = 0; // P0b (H2): the font of a freshly created default style (Style::ComputedStyle::createPtr()->fontCascade())
+    // P0b (H2, Z): the font of a freshly created default style (Style::ComputedStyle::createPtr()->fontCascade()). By reference to one
+    // font the style layer keeps: a dom caller that copied a FontCascade by value destroyed it, which put FontCascadeFonts and its
+    // display-list text cache into the domtree closure (G3 Z42).
+    virtual const FontCascade& defaultFontCascade() const = 0;
     virtual Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;
     virtual Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;
 

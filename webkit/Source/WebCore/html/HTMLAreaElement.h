@@ -29,7 +29,6 @@
 namespace WebCore {
 
 class HTMLImageElement;
-class HitTestResult;
 class Path;
 
 class HTMLAreaElement final : public HTMLAnchorElement {
@@ -41,7 +40,8 @@ public:
 
     bool isDefault() const { return m_shape == Shape::Default; }
 
-    bool mapMouseEvent(LayoutPoint location, const LayoutSize&, HitTestResult&);
+    // The area under the location, as the caller (RenderImage, the hit test) records it in its HitTestResult.
+    bool mapMouseEvent(LayoutPoint location, const LayoutSize&);
 
     // The node is the one whose renderer positions the area: the image of the map (a map element's own renderer for accessibility).
     WEBCORE_EXPORT LayoutRect computeRect(const Node*) const;

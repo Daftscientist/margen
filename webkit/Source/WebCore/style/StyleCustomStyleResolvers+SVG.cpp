@@ -7,14 +7,15 @@
 #include "StyleResolver.h"
 
 namespace WebCore {
+namespace Style {
 
-// G3 C3 (custom style bodies move to the style layer): SVGElement::resolveCustomStyle, unchanged. The
-// declaration stays on SVGElement as the Element::resolveCustomStyle override until IS's table keyed by
-// Element::customStyleKind() replaces the virtual.
-std::optional<Style::UnadjustedStyle> SVGElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle*)
+// G3 C3 (custom style bodies move to the style layer): SVGElement::resolveCustomStyle, unchanged, as the entry of the
+// custom-style table keyed by CustomStyleKind::SVGElement (StyleCustomStyleResolvers.cpp).
+std::optional<UnadjustedStyle> resolveSVGElementStyle(Element& element, const ResolutionContext& resolutionContext, const ComputedStyle*)
 {
+    Ref svgElement = downcast<SVGElement>(element);
     // If the element is in a <use> tree we get the style from the definition tree.
-    if (RefPtr styleElement = this->correspondingElement()) {
+    if (RefPtr styleElement = svgElement->correspondingElement()) {
         auto styleElementResolutionContext = resolutionContext;
         // Can't use the state since we are going to another part of the tree.
         styleElementResolutionContext.selectorMatchingState = nullptr;
@@ -22,7 +23,8 @@ std::optional<Style::UnadjustedStyle> SVGElement::resolveCustomStyle(const Style
         return styleElement->resolveStyle(styleElementResolutionContext);
     }
 
-    return resolveStyle(resolutionContext);
+    return svgElement->resolveStyle(resolutionContext);
 }
 
+} // namespace Style
 } // namespace WebCore

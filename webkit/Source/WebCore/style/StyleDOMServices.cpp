@@ -3,6 +3,18 @@
 
 #include "config.h"
 #include "StyleDOMServices.h"
+#include "CSSParserContext.h"
+#include "CSSParserTokenRange.h"
+#include "CSSPropertyParserConsumer+Background.h"
+#include "CSSPropertyParserConsumer+LengthPercentageDefinitions.h"
+#include "CSSPropertyParserConsumer+MetaConsumer.h"
+#include "CSSTokenizer.h"
+#include "StyleKeywordColor.h"
+#include "StylePrimitiveNumericTypes+Conversions.h"
+#include "StylePrimitiveNumericTypes+Evaluation.h"
+#include "DocumentSettingsValues.h"
+#include "MediaQueryEvaluator.h"
+#include "SizesAttributeParser.h"
 #include "StyleSVGDOMServices.h"
 #include "ConstantPropertyMap.h"
 #include "StyleEnvironment.h"
@@ -12,6 +24,8 @@
 #include "StyleCustomPropertyRegistry.h"
 
 #include "CSSFontSelector.h"
+#include "CSSStyleRule.h"
+#include "RuleData.h"
 #include "CSSFontFaceSet.h"
 #include "DOMLayerRegistry.h"
 #include "ComposedTreeAncestorIterator.h"
@@ -25,6 +39,7 @@
 #include "ElementRareData.h"
 #include "ShadowRoot.h"
 #include "StyleChange.h"
+#include "StyleTransformResolver.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDOMInvalidationClient.h"
 #include "StyleDocumentScope.h"
@@ -39,6 +54,9 @@
 #include "StyleCustomProperty.h"
 
 namespace WebCore {
+
+static_assert(CSSStyleRule::maximumSelectorComponentCount == Style::RuleData::maximumSelectorComponentCount);
+
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(StyleDocumentExtension);
 
@@ -113,18 +131,61 @@ std::unique_ptr<TreeScopeStyleSheets> StyleDOMServices::createShadowRootStyleShe
 
 TreeScopeStyleSheets& StyleDOMServices::documentStyleSheets(Document& document)
 {
-    return *StyleDocumentExtension::ensure(document).scope;
+    return StyleDocumentExtension::ensure(document).scope.get();
 }
 
 DocumentStyleSheets& StyleDOMServices::documentStyleSheetSet(Document& document)
 {
-    return *StyleDocumentExtension::ensure(document).scope;
+    return StyleDocumentExtension::ensure(document).scope.get();
 }
 
-// P0b (N1): Style::Scope::forNode().
-const TreeScopeStyleSheets& StyleDOMServices::styleSheetsForNode(const Node& node)
+// P0b (Z): media queries and the sizes attribute, as HTMLImageElement, HTMLLinkElement, HTMLMetaElement and LinkLoader
+// evaluated them.
+bool StyleDOMServices::evaluateMediaQueryList(const Document& document, const AtomString& mediaType, const MQ::MediaQueryList& list)
 {
-    return Style::Scope::forNode(node);
+    return MQ::MediaQueryEvaluator { mediaType, document }.evaluate(list);
+}
+
+OptionSet<MQ::MediaQueryDynamicDependency> StyleDOMServices::mediaQueryDynamicDependencies(const Document& document, const AtomString& mediaType, const MQ::MediaQueryList& list)
+{
+    return MQ::MediaQueryEvaluator { mediaType, document }.collectDynamicDependencies(list);
+}
+
+DOMStyleLayer::SizesAttributeResult StyleDOMServices::parseSizesAttribute(const Document& document, const String& sizes)
+{
+    SizesAttributeParser parser(sizes, document);
+    SizesAttributeResult result;
+    result.dynamicMediaQueryResults = parser.dynamicMediaQueryResults();
+    result.effectiveSize = parser.effectiveSize();
+    result.isAuto = parser.isAuto();
+    return result;
+}
+
+// P0b (Z): the body of DOMMatrixReadOnly::parseStringIntoAbstractMatrix that parsed and applied the transform list.
+DOMStyleLayer::ParsedTransformList StyleDOMServices::parseTransformListToMatrix(Document& document, const String& string)
+{
+    ParsedTransformList result;
+    auto transform = Style::parseTransformRaw(string, CSSParserContext(HTMLStandardMode), document);
+    if (!transform)
+        return result;
+
+    // Check for an empty transform operations list, in which case the caller uses the default identity matrix.
+    if (transform->isNone()) {
+        result.status = ParsedTransformList::Status::None;
+        return result;
+    }
+
+    auto [isWidthDependent, isHeightDependent] = transform->computeSizeDependencies();
+    if (isWidthDependent || isHeightDependent)
+        return result;
+
+    result.status = ParsedTransformList::Status::Matrix;
+    for (auto& function : *transform) {
+        protect(function.function())->apply(result.matrix, { 0, 0 }, Style::ZoomFactor::none());
+        if (function->is3DOperation())
+            result.is2D = false;
+    }
+    return result;
 }
 
 // P0b (N1): the bodies of Element::resolveComputedStyle() and Element::resolvePseudoElementStyle(), moved unchanged
@@ -479,9 +540,10 @@ const FontCascade& StyleDOMServices::fontCascade(const Style::ComputedStyle& sty
     return style.fontCascade();
 }
 
-FontCascade StyleDOMServices::defaultFontCascade() const
+const FontCascade& StyleDOMServices::defaultFontCascade() const
 {
-    return Style::ComputedStyle::createPtr()->fontCascade();
+    static NeverDestroyed<FontCascade> font { Style::ComputedStyle::createPtr()->fontCascade() };
+    return font;
 }
 
 Color StyleDOMServices::visitedDependentColorApplyingColorFilter(const Style::ComputedStyle& style) const
@@ -519,6 +581,72 @@ std::unique_ptr<ConstantPropertyStorage> StyleDOMServices::createConstantPropert
     return makeUnique<StyleConstantPropertyStorage>();
 }
 
+// P0b (Z): the body of IntersectionObserver's static parseMargin, unchanged.
+ExceptionOr<IntersectionObserverMarginBox> StyleDOMServices::parseIntersectionObserverMargin(String& margin, const String& marginName)
+{
+    using namespace CSSPropertyParserHelpers;
+
+    auto parserContext = CSSParserContext { HTMLStandardMode };
+    auto parserState = CSS::PropertyParserState {
+        .context = parserContext,
+        .absoluteLengthUnitsOnly = true
+    };
+
+    CSSTokenizer tokenizer(margin);
+    auto tokenRange = tokenizer.tokenRange();
+    tokenRange.consumeWhitespace();
+
+    if (tokenRange.atEnd())
+        return IntersectionObserverMarginBox { IntersectionObserverMarginEdge::Dimension { 0 } };
+
+    auto consumeEdge = [&] -> ExceptionOr<IntersectionObserverMarginEdge> {
+        auto parsedValue = MetaConsumer<CSS::LengthPercentageRaw<CSS::AllUnzoomed>>::consume(tokenRange, parserState);
+
+        if (!parsedValue)
+            return Exception { ExceptionCode::SyntaxError, makeString("Failed to construct 'IntersectionObserver': "_s, marginName, " must be specified as an absolute length or a percentage."_s) };
+
+        // Due to setting the parser state's `absoluteLengthUnitsOnly` to true, no units requiring conversion data should be present.
+        ASSERT(!conversionToCanonicalUnitRequiresConversionData(parsedValue->unit));
+
+        return Style::toStyle(*parsedValue, NoConversionDataRequiredToken { });
+    };
+
+    auto edge1 = consumeEdge();
+    if (edge1.hasException())
+        return edge1.releaseException();
+
+    if (tokenRange.atEnd())
+        return completeQuad<IntersectionObserverMarginBox>(edge1.releaseReturnValue());
+
+    auto edge2 = consumeEdge();
+    if (edge2.hasException())
+        return edge2.releaseException();
+
+    if (tokenRange.atEnd())
+        return completeQuad<IntersectionObserverMarginBox>(edge1.releaseReturnValue(), edge2.releaseReturnValue());
+
+    auto edge3 = consumeEdge();
+    if (edge3.hasException())
+        return edge3.releaseException();
+
+    if (tokenRange.atEnd())
+        return completeQuad<IntersectionObserverMarginBox>(edge1.releaseReturnValue(), edge2.releaseReturnValue(), edge3.releaseReturnValue());
+
+    auto edge4 = consumeEdge();
+    if (edge4.hasException())
+        return edge4.releaseException();
+
+    if (!tokenRange.atEnd())
+        return Exception { ExceptionCode::SyntaxError, makeString("Failed to construct 'IntersectionObserver': Extra text found at the end of "_s, marginName, "."_s) };
+
+    return IntersectionObserverMarginBox { edge1.releaseReturnValue(), edge2.releaseReturnValue(), edge3.releaseReturnValue(), edge4.releaseReturnValue() };
+}
+
+Color StyleDOMServices::systemColorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)
+{
+    return Style::colorFromKeyword(keyword, options);
+}
+
 } // namespace WebCore
 
 namespace WebCore {
@@ -545,7 +673,7 @@ void StyleDOMServices::clearFonts(Document& document)
         downcast<CSSFontSelector>(*selector).clearFonts();
 }
 StyleDocumentExtension::StyleDocumentExtension(Document& document)
-    : scope(makeUnique<Style::DocumentScope>(document))
+    : scope(makeUniqueRef<Style::DocumentScope>(document))
 {
 }
 StyleDocumentExtension::~StyleDocumentExtension() = default;
@@ -557,7 +685,7 @@ StyleDocumentExtension& StyleDocumentExtension::ensure(Document& document)
 }
 Style::DocumentScope& Document::styleScope()
 {
-    return *StyleDocumentExtension::ensure(*this).scope;
+    return StyleDocumentExtension::ensure(*this).scope.get();
 }
 const Style::DocumentScope& Document::styleScope() const
 {

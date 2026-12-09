@@ -39,6 +39,7 @@
 #include "TextIterator.h"
 #include "markup.h"
 
+#include "MarkupVisualAppearance.h"
 namespace WebCore {
 
 #if USE(AUTOCORRECTION_PANEL)

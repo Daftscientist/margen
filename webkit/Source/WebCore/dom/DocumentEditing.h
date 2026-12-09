@@ -73,11 +73,9 @@ public:
     virtual const Vector<CompositionUnderline>& customCompositionUnderlines() const = 0;
     virtual const Vector<CompositionHighlight>& customCompositionHighlights() const = 0;
     virtual RenderInline* writingSuggestionRenderer() const = 0;
-    virtual void setWritingSuggestionRenderer(RenderInline&) = 0;
     virtual WritingSuggestionData* writingSuggestionData() const = 0;
     virtual Node* nodeBeforeWritingSuggestions() const = 0;
     virtual Vector<String> dictationAlternativesForMarker(const DocumentMarker&) = 0;
-    virtual void renderLayerDidScroll(const RenderLayer&) = 0;
     // editing lifecycle driven by dom/html (Editor)
     virtual bool shouldBeginEditing(const SimpleRange&) = 0;
     virtual void didBeginEditing() = 0;

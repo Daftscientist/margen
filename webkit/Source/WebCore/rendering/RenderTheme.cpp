@@ -21,6 +21,7 @@
 
 #include "config.h"
 #include "RenderTheme.h"
+#include "ScrollbarTheme.h"
 #if USE(THEME_ADWAITA)
 #include "StyleThemeAdwaita.h"
 #endif
@@ -2465,6 +2466,16 @@ Color RenderTheme::platformTapHighlightColor() const
 }
 
 #endif
+
+Seconds RenderTheme::spinButtonInitialRepeatDelay() const
+{
+    return ScrollbarTheme::theme().initialAutoscrollTimerDelay();
+}
+
+Seconds RenderTheme::spinButtonRepeatDelay() const
+{
+    return ScrollbarTheme::theme().autoscrollTimerDelay();
+}
 
 #if USE(THEME_ADWAITA)
 String RenderTheme::extraDefaultStyleSheet()

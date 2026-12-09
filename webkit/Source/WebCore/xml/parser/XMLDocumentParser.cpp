@@ -29,6 +29,8 @@
 #include "CDATASection.h"
 #include "Comment.h"
 #include "CommonAtomStrings.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "Document.h"
 #include "DocumentFragment.h"
 #include "DocumentType.h"
@@ -45,8 +47,8 @@
 #include "SVGForeignObjectElement.h"
 #include "SVGNames.h"
 #include "SVGStyleElement.h"
-#include "StyleDocumentScope.h"
 #include "TextResourceDecoder.h"
+#include "TreeScopeStyleSheets.h"
 #include "XMLNSNames.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -196,7 +198,7 @@ void XMLDocumentParser::end()
         // Appending to the leaf text node may have fired mutation events, which can run arbitrary scripts.
         if (isDetached())
             return;
-        document()->styleScope().didChangeStyleSheetEnvironment();
+        DOMLayerRegistry::style().documentStyleSheetSet(*document()).didChangeStyleSheetEnvironment();
     }
 
     if (isParsing())

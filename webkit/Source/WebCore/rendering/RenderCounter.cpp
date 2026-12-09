@@ -30,6 +30,7 @@
 #include "ElementInlines.h"
 #include "HTMLNames.h"
 #include "HTMLOListElement.h"
+#include "NodeRendererInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"

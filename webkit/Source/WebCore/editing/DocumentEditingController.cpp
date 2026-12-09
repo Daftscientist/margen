@@ -161,10 +161,6 @@ RenderInline* DocumentEditingController::writingSuggestionRenderer() const
 {
     return editor().writingSuggestionRenderer();
 }
-void DocumentEditingController::setWritingSuggestionRenderer(RenderInline& arg0)
-{
-    editor().setWritingSuggestionRenderer(arg0);
-}
 WritingSuggestionData* DocumentEditingController::writingSuggestionData() const
 {
     return editor().writingSuggestionData();
@@ -176,10 +172,6 @@ Node* DocumentEditingController::nodeBeforeWritingSuggestions() const
 Vector<String> DocumentEditingController::dictationAlternativesForMarker(const DocumentMarker& arg0)
 {
     return editor().dictationAlternativesForMarker(arg0);
-}
-void DocumentEditingController::renderLayerDidScroll(const RenderLayer& arg0)
-{
-    editor().renderLayerDidScroll(arg0);
 }
 bool DocumentEditingController::shouldBeginEditing(const SimpleRange& arg0)
 {

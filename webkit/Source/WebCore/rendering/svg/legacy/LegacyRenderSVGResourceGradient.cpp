@@ -81,7 +81,7 @@ GradientData* LegacyRenderSVGResourceGradient::gradientDataForRenderer(RenderEle
     // synchronization to kick in, which causes removeAllClientsFromCacheAndMarkForInvalidation() to be called, which in turn deletes our
     // GradientData object! Leaving out the line below will cause svg/dynamic-updates/SVG*GradientElement-svgdom* to crash.
     if (m_shouldCollectGradientAttributes) {
-        protect(gradientElement())->synchronizeAllAttributes();
+        protect(gradientElement())->synchronizeAllLazyAttributes();
         if (!collectGradientAttributes())
             return nullptr;
 

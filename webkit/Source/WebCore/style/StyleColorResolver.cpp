@@ -27,6 +27,7 @@
 #include "PaintPhase.h"
 #include "StyleColorResolver.h"
 
+#include "PaintPhase.h"
 #include "StyleComputedStyle+GettersInlines.h"
 
 namespace WebCore {

@@ -52,7 +52,6 @@
 #include "LazyLoadImageObserver.h"
 #include "Logging.h"
 #include "MIMETypeRegistry.h"
-#include "MediaQueryEvaluator.h"
 #include "MouseEvent.h"
 #include "NodeName.h"
 #include "NodeTraversal.h"
@@ -60,7 +59,6 @@
 #include "RendererHandle.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
-#include "SizesAttributeParser.h"
 #include "StyleEnvironment.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringBuilder.h>
@@ -299,13 +297,13 @@ ImageCandidate HTMLImageElement::bestFitSourceFromPictureElement()
         }
 
         Ref document = this->document();
-        MQ::MediaQueryEvaluator evaluator { document->printing() ? printAtom() : screenAtom(), document.get() };
+        auto mediaType = document->printing() ? printAtom() : screenAtom();
         auto& queries = source->parsedMediaAttribute(document.get());
         LOG(MediaQueries, "HTMLImageElement %p bestFitSourceFromPictureElement evaluating media queries", this);
 
-        auto result = evaluator.evaluate(queries);
+        auto result = DOMLayerRegistry::style().evaluateMediaQueryList(document, mediaType, queries);
 
-        if (!evaluator.collectDynamicDependencies(queries).isEmpty())
+        if (!DOMLayerRegistry::style().mediaQueryDynamicDependencies(document, mediaType, queries).isEmpty())
             m_dynamicMediaQueryResults.append({ queries, result });
 
         if (!result)
@@ -314,12 +312,12 @@ ImageCandidate HTMLImageElement::bestFitSourceFromPictureElement()
         // Per the spec, if the source has no sizes attribute, use the img's sizes attribute.
         auto& sourceSizesAttr = source->attributeWithoutSynchronization(sizesAttr);
         auto sizesString = sourceSizesAttr.isNull() ? attributeWithoutSynchronization(sizesAttr).string() : sourceSizesAttr.string();
-        SizesAttributeParser sizesParser(sizesString, document.get());
+        auto sizes = DOMLayerRegistry::style().parseSizesAttribute(document, sizesString);
 
-        m_dynamicMediaQueryResults.appendVector(sizesParser.dynamicMediaQueryResults());
+        m_dynamicMediaQueryResults.appendVector(sizes.dynamicMediaQueryResults);
 
-        auto sourceSize = sizesParser.effectiveSize();
-        if (sizesParser.isAuto() && isLazyLoadable()) {
+        auto sourceSize = sizes.effectiveSize;
+        if (sizes.isAuto && isLazyLoadable()) {
             if (auto layoutWidth = autoSizesLayoutWidth())
                 sourceSize = std::optional<float>(*layoutWidth);
         }
@@ -344,11 +342,11 @@ void HTMLImageElement::setIsUserAgentShadowRootResource()
 
 void HTMLImageElement::evaluateDynamicMediaQueryDependencies()
 {
-    MQ::MediaQueryEvaluator evaluator { protect(document())->printing() ? printAtom() : screenAtom(), document() };
+    auto mediaType = protect(document())->printing() ? printAtom() : screenAtom();
 
     auto hasChanges = [&] {
         for (auto& results : m_dynamicMediaQueryResults) {
-            if (results.result != evaluator.evaluate(results.mediaQueryList))
+            if (results.result != DOMLayerRegistry::style().evaluateMediaQueryList(document(), mediaType, results.mediaQueryList))
                 return true;
         }
         return false;
@@ -386,10 +384,10 @@ void HTMLImageElement::selectImageSource(RelevantMutation relevantMutation)
                 candidate = ImageCandidate(StringViewWithUnderlyingString(srcAttribute, srcAttribute), DescriptorParsingResult(), ImageCandidate::SrcOrigin);
         } else {
             // If we don't have a <picture> or didn't find a source, then we use our own attributes.
-            SizesAttributeParser sizesParser(attributeWithoutSynchronization(sizesAttr).string(), document.get());
-            m_dynamicMediaQueryResults.appendVector(sizesParser.dynamicMediaQueryResults());
-            auto sourceSize = sizesParser.effectiveSize();
-            if (sizesParser.isAuto() && isLazyLoadable()) {
+            auto sizes = DOMLayerRegistry::style().parseSizesAttribute(document, attributeWithoutSynchronization(sizesAttr).string());
+            m_dynamicMediaQueryResults.appendVector(sizes.dynamicMediaQueryResults);
+            auto sourceSize = sizes.effectiveSize;
+            if (sizes.isAuto && isLazyLoadable()) {
                 if (auto layoutWidth = autoSizesLayoutWidth())
                     sourceSize = std::optional<float>(*layoutWidth);
             }
@@ -564,7 +562,7 @@ void HTMLImageElement::didAttachRenderers()
 
     // Gives the renderer's image resource the loader's image unless it has one already, and, with no image at all because
     // we have no src attribute, sizes the renderer for the alt text instead.
-    if (!handle->attachImageResource(protect(m_imageLoader->image()).get()))
+    if (!handle->attachImageResource(protect(m_imageLoader->image()).get(), ImageResourceAttach::OnlyIfNoImage))
         return;
 
     // https://html.spec.whatwg.org/multipage/images.html#relevant-mutations

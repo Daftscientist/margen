@@ -83,12 +83,10 @@ public:
     ElementAnimationRareData* animationRareData(const std::optional<Style::PseudoElementIdentifier>&) const LIFETIME_BOUND;
     ElementAnimationRareData& ensureAnimationRareData(const std::optional<Style::PseudoElementIdentifier>&) LIFETIME_BOUND;
 
-    // N1 installs an existing-slot resolver. A missing slot means no animation data; legacy accessors are
-    // used only while no resolver is installed.
+    // registerAnimationLayer() installs the existing-slot resolver. A missing slot means no animation data.
     using Resolver = ElementAnimationExtension* (*)(const Element&);
     static void setResolver(Resolver);
     static ElementAnimationExtension* resolve(const Element&);
-    static bool hasResolver();
 
 private:
     HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<ElementAnimationRareData>> m_animationRareData;

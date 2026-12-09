@@ -147,14 +147,24 @@ def demangle(names):
 
 
 def build_dir_index(src):
-    idx = {}
+    impl, headers = {}, {}
     for root_rel in ('Source/WebCore', 'Source/WTF/wtf', 'Source/PAL/pal', 'Source/Margen', 'Source/ThirdParty/skia'):
         base = os.path.join(src, root_rel)
-        for root, _, files in os.walk(base):
+        # Deterministic: walk directories and files in sorted order, so the result never depends on the
+        # filesystem's enumeration order.
+        for root, dirs, files in os.walk(base):
+            dirs.sort()
             rel = os.path.relpath(root, os.path.join(src, 'Source'))
-            for f in files:
-                if f.endswith(('.h', '.cpp', '.mm')):
-                    idx.setdefault(os.path.splitext(f)[0], rel)
+            for f in sorted(files):
+                stem, ext = os.path.splitext(f)
+                if ext in ('.cpp', '.mm'):
+                    impl.setdefault(stem, rel)
+                elif ext == '.h':
+                    headers.setdefault(stem, rel)
+    # A symbol's code lives where its implementation file is, so when a basename exists in two directories
+    # (e.g. dom/HitTestRequest.h and rendering/HitTestRequest.cpp) the implementation directory wins.
+    idx = dict(headers)
+    idx.update(impl)
     return idx
 
 

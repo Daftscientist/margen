@@ -8,7 +8,14 @@
 
 namespace WebCore {
 
+class FloatRect;
+class RenderBoxModelObject;
 class RenderElement;
+class SVGClipPathElement;
+class SVGGraphicsElement;
+class SVGMaskElement;
+class SVGTextPositioningElement;
+enum class RepaintRectCalculation : bool;
 
 // G3 SV2 (P0b): the render-layer side of svgdom. The bodies are the SVG element -> renderer calls that lived in svg/*.cpp,
 // moved unchanged with their renderer-type guards (design D3/C4b).
@@ -32,6 +39,10 @@ public:
     bool isFilterPrimitive(const Element&) final;
     void setNeedsShapeUpdate(Element&) final;
     void transformAttributeChanged(Element&) final;
+    FloatSize useContainerTranslation(const Element&) final;
+    void svgRootUpdate(Element&, RootUpdate) final;
+    AffineTransform screenScopeTransform(const Element&, const AffineTransform& viewBoxTransform) final;
+    RootViewportSize rootViewportSizeExcludingZoom(const Element&) final;
     CSSTransformInfo cssTransformInfo(const Element&) final;
     AffineTransform cssTransform(const Element&) final;
     FloatPoint cssTransformOrigin(const Element&) final;
@@ -42,5 +53,12 @@ public:
 
 // RenderElement::elementStateDidChange() forwards the ElementRendererUpdate::SVG* values here. False: not an SVG value.
 bool dispatchSVGElementStateDidChange(RenderElement&, ElementRendererUpdate);
+
+// G3 Z: renderer-only resource algorithms of the clip-path, mask and text positioning elements (formerly members of the
+// svgdom classes, declared there for their render callers).
+RefPtr<SVGGraphicsElement> shouldApplyPathClipping(const SVGClipPathElement&);
+FloatRect calculateClipContentRepaintRect(SVGClipPathElement&, RepaintRectCalculation);
+FloatRect calculateMaskContentRepaintRect(SVGMaskElement&, RepaintRectCalculation);
+RefPtr<SVGTextPositioningElement> textPositioningElementFromRenderer(RenderBoxModelObject&);
 
 } // namespace WebCore

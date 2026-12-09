@@ -27,13 +27,14 @@
 #include "Attribute.h"
 #include "CSSPropertyParserConsumer+Color.h"
 #include "Color.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "Document.h"
 #include "DocumentQuirks.h"
 #include "ElementInlines.h"
 #include "HTMLHeadElement.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
-#include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
 #include "MediaQueryParserContext.h"
 #include "NodeName.h"
@@ -84,8 +85,7 @@ bool HTMLMetaElement::mediaAttributeMatches()
     if (document->boundHost() && document->frameView())
         mediaType = document->boundHost()->styleEnvironment().mediaType();
 
-    auto evaluator = MQ::MediaQueryEvaluator { mediaType, document };
-    return evaluator.evaluate(*m_mediaQueryList);
+    return DOMLayerRegistry::style().evaluateMediaQueryList(document, mediaType, *m_mediaQueryList);
 }
 
 const Color& HTMLMetaElement::contentColor()

@@ -20,7 +20,6 @@
 
 #pragma once
 
-#include "StyleExtractor.h"
 #include <WebCore/CSSStyleProperties.h>
 #include <WebCore/PseudoElementIdentifier.h>
 #include <WebCore/RenderStyleConstants.h>
@@ -77,8 +76,6 @@ private:
 
     const Settings* NODELETE settings() const final;
     const FixedVector<CSSPropertyID>& exposedComputedCSSPropertyIDs() const;
-
-    Style::Extractor extractor() const;
 
     const Ref<Element> m_element;
     std::optional<Style::PseudoElementIdentifier> m_pseudoElementIdentifier { std::nullopt };

@@ -30,6 +30,7 @@
 #include "NativeImage.h"
 #include "RenderLayer.h"
 #include "RenderLayerInlines.h"
+#include "RenderSVGDOMUpdates.h"
 #include "RenderSVGModelObjectInlines.h"
 #include "RenderSVGResourceMaskerInlines.h"
 #include "SVGContainerLayout.h"
@@ -157,7 +158,7 @@ FloatRect RenderSVGResourceMasker::resourceBoundingBox(const RenderObject& objec
     SVGVisitedRendererTracking::Scope recursionScope(recursionTracking, *this);
 
     Ref maskElement = this->maskElement();
-    auto maskRect = maskElement->calculateMaskContentRepaintRect(repaintRectCalculation);
+    auto maskRect = calculateMaskContentRepaintRect(maskElement, repaintRectCalculation);
     if (maskElement->maskContentUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX) {
         AffineTransform contentTransform;
         contentTransform.translate(targetBoundingBox.location());

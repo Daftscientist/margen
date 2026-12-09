@@ -32,6 +32,7 @@
 #include "ComposedTreeIterator.h"
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementInlines.h"
 #include "ElementRareData.h"

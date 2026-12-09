@@ -41,6 +41,7 @@
 #include "LocalFrameViewBase.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "NodeRenderStyle.h"
+#include "NodeRendererInlines.h"
 #include "PseudoElement.h"
 #include "RenderBoxInlines.h"
 #include "RenderDescendantIterator.h"
