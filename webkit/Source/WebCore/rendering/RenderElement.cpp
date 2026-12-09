@@ -56,6 +56,7 @@
 #include "RenderDescendantIterator.h"
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
+#include <WebCore/RenderElementStageState.h>
 #include "RenderFlexibleBox.h"
 #include "RenderFragmentContainer.h"
 #include "RenderFragmentedFlow.h"
@@ -102,7 +103,9 @@
 #include "TextAutoSizing.h"
 #include "ViewTransition.h"
 #include "VisibleSelection.h"
+#include <wtf/HashMap.h>
 #include <wtf/MathExtras.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
@@ -119,7 +122,6 @@ struct SameSizeAsRenderElement : public RenderObject {
     SingleThreadPackedWeakPtr<RenderObject> firstChild;
     SingleThreadPackedWeakPtr<RenderObject> lastChild;
     unsigned bitfields : 21;
-    std::unique_ptr<RenderElementStageState> stageState;
     Style::ComputedStyle style;
 };
 
@@ -149,10 +151,22 @@ RenderElement::RenderElement(Type type, Document& document, Style::ComputedStyle
 {
 }
 
+// The cached handles are kept beside the renderers, not in them: only a renderer that executes a
+// family operation has an entry, and RenderElement (and every renderer kind derived from it) keeps
+// its size. The entry is removed when the renderer is destroyed.
+static HashMap<const RenderElement*, std::unique_ptr<RenderElementStageState>>& stageStates()
+{
+    static NeverDestroyed<HashMap<const RenderElement*, std::unique_ptr<RenderElementStageState>>> states;
+    return states;
+}
+
 RenderElement::~RenderElement()
 {
     // Do not add any code here. Add it to willBeDestroyed() instead.
     ASSERT(!m_firstChild);
+    // The only exception: the cached stage handles are keyed by this address, and the last
+    // dispatch that can reach them happens before this body runs.
+    stageStates().remove(this);
 }
 
 void RenderElementStageState::bindLayout(RenderStageServices& services) { layout.emplace(services.family<RenderElementLayoutClient>()); }
@@ -166,18 +180,17 @@ void RenderElementStageState::bindStyle(RenderStageServices& services) { style.e
 // silent default.
 void RenderElement::releaseStageHandles() const
 {
-    if (!m_elementStageState)
+    auto found = stageStates().find(this);
+    if (found == stageStates().end())
         return;
-    m_elementStageState->layout.reset();
-    m_elementStageState->paint.reset();
-    m_elementStageState->style.reset();
+    found->value->layout.reset();
+    found->value->paint.reset();
+    found->value->style.reset();
 }
 
 RenderElementStageState& RenderElement::ensureStageState() const
 {
-    if (!m_elementStageState)
-        m_elementStageState = makeUnique<RenderElementStageState>();
-    return *m_elementStageState;
+    return *stageStates().ensure(this, [] { return makeUnique<RenderElementStageState>(); }).iterator->value;
 }
 
 template<typename Family>

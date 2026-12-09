@@ -24,7 +24,6 @@
 
 #include <WebCore/BoxExtents.h>
 #include <WebCore/HitTestRequest.h>
-#include <WebCore/RenderElementStageState.h>
 #include <WebCore/RenderObject.h>
 #include <WebCore/RenderPtr.h>
 #include <WebCore/StyleComputedStyle.h>
@@ -40,6 +39,7 @@ class BlendingKeyframes;
 class RenderElementLayoutClient;
 class RenderElementPaintClient;
 class RenderElementStyleClient;
+struct RenderElementStageState;
 class GraphicsLayerAnimation;
 class ReferencedSVGResources;
 class RenderBlock;
@@ -525,9 +525,6 @@ private:
     unsigned m_scrollAnchoringSuppressionStyleChanged : 1 { false };
     unsigned m_isInPendingSVGTransformAttributeUpdates : 1 { false };
     // 11 bits free.
-
-    // Cached typed stage handles (rendering/stage/a2); created on the first execution request.
-    mutable std::unique_ptr<RenderElementStageState> m_elementStageState;
 
     Style::ComputedStyle m_style;
 };
