@@ -28,26 +28,18 @@
 #include "CachedImageClient.h"
 #include "CachedResourceClient.h"
 #include "CachedResourceClientWalker.h"
-#include "CachedResourceLoader.h"
+#include "CachedResourceRequest.h"
 #include "Font.h"
 #include "FontCascadeInlines.h"
-#include "FrameLoader.h"
-#include "FrameLoaderTypes.h"
 #include "ImageAdapter.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
 #include "MIMETypeRegistry.h"
 #include "MemoryCache.h"
 #include "RenderElement.h"
+#include "ResourceLoadDriver.h"
 #include "RenderImage.h"
-#include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
-#include "SVGImageCache.h"
-#include "SecurityOrigin.h"
 #include "Settings.h"
 #include "SharedBuffer.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "SubresourceLoader.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/StdLibExtras.h>
 
@@ -92,13 +84,13 @@ CachedImage::~CachedImage()
     clearImage();
 }
 
-void CachedImage::load(CachedResourceLoader& loader)
+void CachedImage::load(ResourceLoadDriver& driver)
 {
-    m_skippingRevalidationDocument = loader.document();
-    m_settings = loader.document() ? &loader.document()->settings() : nullptr;
+    m_skippingRevalidationScope = driver.loadScope();
+    m_settings = driver.settings();
 
-    if (loader.shouldPerformImageLoad(url()))
-        CachedResource::load(loader);
+    if (driver.shouldPerformImageLoad(url()))
+        CachedResource::load(driver);
     else
         setLoading(false);
 }
@@ -115,8 +107,8 @@ void CachedImage::setBodyDataFrom(const CachedResource& resource)
     if (m_imageObserver)
         m_imageObserver->cachedImages().add(*this);
 
-    if (RefPtr svgImage = dynamicDowncast<SVGImage>(m_image.get()))
-        m_svgImageCache = makeUnique<SVGImageCache>(svgImage.get());
+    if (RefPtr image = m_image; image && image->isSVGImage())
+        m_svgImageCache = SVGImageCacheHandle::create(*image);
 }
 
 void CachedImage::didAddClient(CachedResourceClient& client)
@@ -307,14 +299,14 @@ FloatSize CachedImage::internalImageSizeForRenderer(const RenderElement* rendere
     if (!image)
         return { };
 
-    if (RefPtr svgImage = dynamicDowncast<SVGImage>(*image)) {
+    if (image->isSVGImage()) {
         FloatSize size;
         if (sizeType == UsedSize) {
             // The SVG cache size is already in CSS pixels (set by the layout
             // system via setContainerContextForClient), so density does not apply.
             size = m_svgImageCache->imageSizeForRenderer(renderer);
         } else
-            size = svgImage->resolvedIntrinsicSize(density);
+            size = m_svgImageCache->resolvedIntrinsicSize(density);
         if (multiplier != 1.0f)
             size.scale(multiplier);
         return size;
@@ -380,10 +372,11 @@ void CachedImage::notifyObservers(const IntRect* changeRect)
 
 void CachedImage::checkShouldPaintBrokenImage()
 {
-    if (!m_loader || m_loader->reachedTerminalState() || !m_loader->frameLoader())
+    if (!m_loader || m_loader->loadReachedTerminalState())
         return;
 
-    m_shouldPaintBrokenImage = m_loader->frameLoader()->client().shouldPaintBrokenImage(url());
+    if (auto shouldPaintBrokenImage = m_loader->shouldPaintBrokenImageForLoad(url()))
+        m_shouldPaintBrokenImage = *shouldPaintBrokenImage;
 }
 
 void CachedImage::clear()
@@ -406,8 +399,8 @@ inline void CachedImage::createImage()
     m_image = Image::create(protect(*m_imageObserver).get());
 
     if (RefPtr image = m_image) {
-        if (auto* svgImage = dynamicDowncast<SVGImage>(*image))
-            m_svgImageCache = makeUnique<SVGImageCache>(svgImage);
+        if (image->isSVGImage())
+            m_svgImageCache = SVGImageCacheHandle::create(*image);
 
         // Send queued container size requests.
         if (image->usesContainerSize()) {
@@ -539,7 +532,7 @@ void CachedImage::updateBufferInternal(const FragmentedSharedBuffer& data)
         if (inCache())
             MemoryCache::singleton().remove(*this);
         if (RefPtr loader = m_loader; loader && encodedDataStatus == EncodedDataStatus::Error)
-            loader->cancel();
+            loader->cancelLoad();
         return;
     }
 
@@ -790,11 +783,11 @@ bool CachedImage::currentFrameIsComplete(const RenderElement* renderer)
     return image->currentFrameIsComplete();
 }
 
-bool CachedImage::isOriginClean(SecurityOrigin* origin)
+bool CachedImage::isOriginClean(RequestOrigin* origin)
 {
     ASSERT_UNUSED(origin, origin);
     ASSERT(this->origin());
-    ASSERT(origin->toString() == this->origin()->toString());
+    ASSERT(origin->serialization() == this->origin()->serialization());
     return !loadFailedOrCanceled() && isCORSSameOrigin();
 }
 
@@ -811,14 +804,14 @@ CachedResource::RevalidationDecision CachedImage::makeRevalidationDecision(Cache
     return CachedResource::makeRevalidationDecision(cachePolicy);
 }
 
-bool CachedImage::canSkipRevalidation(const CachedResourceLoader& loader, const CachedResourceRequest& request) const
+bool CachedImage::canSkipRevalidation(const ResourceLoadDriver& driver, const CachedResourceRequest& request) const
 {
     if (options().mode != request.options().mode || options().credentials != request.options().credentials || resourceRequest().allowCookies() != request.resourceRequest().allowCookies())
         return false;
 
     // Skip revalidation as per https://html.spec.whatwg.org/#ignore-higher-layer-caching which defines a per-document image list.
     // This rule is loosely implemented by other browsers, we could relax it and should update it once memory cache is properly specified.
-    return m_skippingRevalidationDocument && loader.document() == m_skippingRevalidationDocument;
+    return m_skippingRevalidationScope && driver.loadScope() == m_skippingRevalidationScope;
 }
 
 bool CachedImage::isVisibleInViewport(const Document& document) const

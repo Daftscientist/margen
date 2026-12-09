@@ -2470,9 +2470,11 @@ void Page::prioritizeVisibleResources()
     if (toPrioritize.isEmpty())
         return;
 
-    auto resourceLoaders = toPrioritize.map([](auto& resource) {
-        return Ref { *resource->loader() };
-    });
+    Vector<Ref<SubresourceLoader>> resourceLoaders;
+    for (auto& resource : toPrioritize) {
+        if (RefPtr loader = SubresourceLoader::from(resource->loader()))
+            resourceLoaders.append(loader.releaseNonNull());
+    }
 
     platformStrategies()->loaderStrategy()->prioritizeResourceLoads(resourceLoaders);
 }

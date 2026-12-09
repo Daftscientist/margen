@@ -195,9 +195,32 @@ void SubresourceLoader::init(ResourceRequest&& request, CompletionHandler<void(b
         ASSERT(!reachedTerminalState());
         m_state = Initialized;
         documentLoader->addSubresourceLoader(*this);
-        m_origin = m_resource->origin();
+        m_origin = m_resource->origin() ? &protect(m_resource->origin())->securityOrigin() : nullptr;
         completionHandler(true);
     });
+}
+
+std::optional<bool> SubresourceLoader::shouldPaintBrokenImageForLoad(const URL& url) const
+{
+    RefPtr frameLoader = this->frameLoader();
+    if (!frameLoader)
+        return std::nullopt;
+    return frameLoader->client().shouldPaintBrokenImage(url);
+}
+
+std::optional<DownloadableBinaryFontTrustedTypes> SubresourceLoader::downloadableBinaryFontTrustedTypesForLoad() const
+{
+    RefPtr frame = this->frame();
+    if (!frame)
+        return std::nullopt;
+    return frame->settings().downloadableBinaryFontTrustedTypes();
+}
+
+bool SubresourceLoader::loadIsDetachedOrStopping() const
+{
+    RefPtr frame = this->frame();
+    RefPtr documentLoader = frame ? frame->loader().activeDocumentLoader() : nullptr;
+    return !documentLoader || documentLoader->isStopping();
 }
 
 bool SubresourceLoader::isSubresourceLoader() const

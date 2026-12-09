@@ -78,7 +78,7 @@ Reading:
 | `imgcodec` | image decoding to pixels | decoders + WTF | next |
 | `textshape` | fonts, metrics, shaping | font stack | next |
 | `paintlist`, `pixpaint` | display list; Skia raster | recorder / Skia | after the leaf set |
-| `resload` | CachedResource family and resource slots | cssmodel + webdata; runtime loading through a driver interface | gated within G2 (O2); 50 starting seams / 2.72 MB after cuts |
+| `resload` | CachedResource family and resource slots | cssmodel + webdata; runtime loading through a driver interface | gated within G2 (O2); zero-strict, 0 seams after G2 L (50 at the start; closure 2.69 MB) |
 | `domtree` | `Document`, nodes, attributes, mutation, identity | needs the cuts below | blocked on core cuts |
 | `markdom` | HTML/XHTML/SVG parser populating a `domtree::Document` | tokenizer + tree builder + DOM | blocked on `domtree` |
 | `cssmodel`, `cssstyle`, `rendertree`, `boxlayout` | stylesheet model, computed style, render objects, geometry | the core | blocked on core cuts |

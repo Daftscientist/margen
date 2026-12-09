@@ -84,7 +84,7 @@ void CachedRawResource::updateBuffer(const FragmentedSharedBuffer& data)
 
     if (dataBufferingPolicy() == DataBufferingPolicy::DoNotBufferData) {
         if (RefPtr loader = m_loader)
-            loader->setDataBufferingPolicy(DataBufferingPolicy::DoNotBufferData);
+            loader->setLoadDataBufferingPolicy(DataBufferingPolicy::DoNotBufferData);
         clear();
     } else
         CachedResource::updateBuffer(data);
@@ -123,13 +123,13 @@ void CachedRawResource::finishLoading(const FragmentedSharedBuffer* data, const 
     }
 
 #if USE(QUICK_LOOK)
-    m_allowEncodedDataReplacement = m_loader && !protect(m_loader)->isQuickLookResource();
+    m_allowEncodedDataReplacement = m_loader && !protect(m_loader)->loadIsQuickLookResource();
 #endif
 
     CachedResource::finishLoading(data, metrics);
     if (dataBufferingPolicy == DataBufferingPolicy::BufferData && this->dataBufferingPolicy() == DataBufferingPolicy::DoNotBufferData) {
         if (RefPtr loader = m_loader)
-            loader->setDataBufferingPolicy(DataBufferingPolicy::DoNotBufferData);
+            loader->setLoadDataBufferingPolicy(DataBufferingPolicy::DoNotBufferData);
         clear();
     }
 }
@@ -202,7 +202,7 @@ void CachedRawResource::didAddClient(CachedResourceClient& c)
 void CachedRawResource::allClientsRemoved()
 {
     if (RefPtr loader = m_loader)
-        loader->cancelIfNotFinishing();
+        loader->cancelLoadIfNotFinishing();
 }
 
 static void iterateClients(CachedResourceClientWalker<CachedRawResourceClient>&& walker, Ref<CachedRawResource>&& handle, ResourceRequest&& request, std::unique_ptr<ResourceResponse>&& response, CompletionHandler<void(ResourceRequest&&)>&& completionHandler)
@@ -233,7 +233,7 @@ void CachedRawResource::responseReceived(ResourceResponse&& newResponse)
 {
     RefPtr protectedThis { this };
     if (!m_resourceLoaderIdentifier)
-        m_resourceLoaderIdentifier = m_loader->identifier();
+        m_resourceLoaderIdentifier = m_loader->loadIdentifier();
     CachedResource::responseReceived(WTF::move(newResponse));
     CachedResourceClientWalker<CachedRawResourceClient> walker(*this);
     while (RefPtr client = walker.next())
@@ -262,14 +262,14 @@ void CachedRawResource::switchClientsToRevalidatedResource()
     ASSERT(m_loader);
     // If we're in the middle of a successful revalidation, responseReceived() hasn't been called, so we haven't set m_identifier.
     ASSERT(!m_resourceLoaderIdentifier);
-    downcast<CachedRawResource>(*resourceToRevalidate()).m_resourceLoaderIdentifier = m_loader->identifier();
+    downcast<CachedRawResource>(*resourceToRevalidate()).m_resourceLoaderIdentifier = m_loader->loadIdentifier();
     CachedResource::switchClientsToRevalidatedResource();
 }
 
 void CachedRawResource::setDefersLoading(bool defers)
 {
     if (RefPtr loader = m_loader)
-        loader->setDefersLoading(defers);
+        loader->setLoadDefersLoading(defers);
 }
 
 void CachedRawResource::setDataBufferingPolicy(DataBufferingPolicy dataBufferingPolicy)
@@ -347,7 +347,7 @@ void CachedRawResource::clear()
     m_data = nullptr;
     setEncodedSize(0);
     if (RefPtr loader = m_loader)
-        loader->clearResourceData();
+        loader->clearLoadedData();
 }
 
 #if USE(QUICK_LOOK)

@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include "SVGImage.h"
+#include "SVGImageCache.h"
 
 #include "Chrome.h"
 #include "ContainerNodeInlines.h"
@@ -61,6 +62,7 @@
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
+#include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
 
 #if PLATFORM(MAC)
@@ -96,6 +98,30 @@ RefPtr<SVGSVGElement> SVGImage::rootElement() const
         return nullptr;
 
     return DocumentSVG::rootElement(*localMainFrame->document());
+}
+
+// The page runtime's SVG image cache (G2 L, PR #58 M1): the svg/ cache with the one operation that needs SVGImage. The
+// runtime's factory (PageRuntimeServicesProvider) creates this class, so resload sees only SVGImageCacheHandle and the
+// svg/ cache links without page/.
+class SVGImageCacheForSVGImage final : public SVGImageCache {
+    WTF_MAKE_TZONE_ALLOCATED(SVGImageCacheForSVGImage);
+public:
+    explicit SVGImageCacheForSVGImage(Image* image)
+        : SVGImageCache(image)
+    {
+    }
+
+    FloatSize resolvedIntrinsicSize(float density) const final
+    {
+        return downcast<SVGImage>(*svgImage()).resolvedIntrinsicSize(density);
+    }
+};
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGImageCacheForSVGImage);
+
+std::unique_ptr<SVGImageCacheHandle> SVGImage::createImageCache(Image& image)
+{
+    return makeUnique<SVGImageCacheForSVGImage>(&image);
 }
 
 FloatSize SVGImage::resolvedIntrinsicSize(float density) const

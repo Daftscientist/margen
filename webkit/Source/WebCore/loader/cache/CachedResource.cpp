@@ -28,30 +28,21 @@
 #include "CachedResourceClient.h"
 #include "CachedResourceClientWalker.h"
 #include "CachedResourceHandle.h"
-#include "CachedResourceLoader.h"
+#include "CachedResourceRequest.h"
 #include "CookieJar.h"
-#include "CrossOriginAccessControl.h"
 #include "DefaultResourceLoadPriority.h"
 #include "DiagnosticLoggingClient.h"
 #include "DiagnosticLoggingKeys.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
-#include "FrameInlines.h"
-#include "FrameLoader.h"
 #include "HTTPHeaderNames.h"
 #include "HTTPHeaderValues.h"
+#include "KeepaliveRequestTracker.h"
 #include "LegacySchemeRegistry.h"
-#include "LoaderStrategy.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameLoaderClient.h"
 #include "Logging.h"
 #include "MemoryCache.h"
-#include "PlatformStrategies.h"
-#include "ProgressTracker.h"
-#include "SecurityOrigin.h"
-#include "SubresourceLoader.h"
+#include "ResourceLoadDriver.h"
 #include <wtf/CompletionHandler.h>
 #include <wtf/MathExtras.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/URL.h>
 #include <wtf/Vector.h>
@@ -62,10 +53,7 @@
 #endif
 
 #undef CACHEDRESOURCE_RELEASE_LOG
-#define PAGE_ID(frame) (frame.pageID() ? frame.pageID()->toUInt64() : 0)
-#define FRAME_ID(frame) (frame.frameID().toUInt64())
 #define CACHEDRESOURCE_RELEASE_LOG(formatString, ...) RELEASE_LOG_FORWARDABLE(Network, CachedResource##formatString, ##__VA_ARGS__)
-#define CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME(fmt, frame, ...) RELEASE_LOG(Network, "%p - [pageID=%" PRIu64 ", frameID=%" PRIu64 "] CachedResource::" fmt, this, PAGE_ID(frame), FRAME_ID(frame), ##__VA_ARGS__)
 
 namespace WebCore {
 
@@ -143,59 +131,16 @@ void CachedResource::failBeforeStarting()
     error(CachedResource::LoadError);
 }
 
-void CachedResource::load(CachedResourceLoader& cachedResourceLoader)
+void CachedResource::load(ResourceLoadDriver& driver)
 {
-    if (!cachedResourceLoader.frame()) {
-        CACHEDRESOURCE_RELEASE_LOG(LoadNoAssociatedFrame);
+    // The driver decides whether the frame and the document are in a state that lets a load start (a frame exists, neither
+    // the top document nor the document is in or entering the back/forward cache, and the frame passes the security-state
+    // check) and logs the reason when they are not. Beacons and pings may go through while the page is being hidden and are
+    // not subject to the security-state check.
+    bool isBeaconOrPing = m_options.keepAlive || shouldUsePingLoad(type());
+    if (!driver.mayStartLoad(*this, isBeaconOrPing, m_options.securityCheck == SecurityCheckPolicy::DoSecurityCheck)) {
         failBeforeStarting();
         return;
-    }
-    Ref frame = *cachedResourceLoader.frame();
-
-    // Prevent new loads if we are in the BackForwardCache or being added to the BackForwardCache.
-    // We query the top document because new frames may be created in pagehide event handlers
-    // and their backForwardCacheState will not reflect the fact that they are about to enter page
-    // cache.
-    if (RefPtr localFrame = frame->localMainFrame()) {
-        if (RefPtr topDocument = localFrame->document()) {
-            switch (topDocument->backForwardCacheState()) {
-            case Document::NotInBackForwardCache:
-                break;
-            case Document::AboutToEnterBackForwardCache:
-                // Beacons are allowed to go through in 'pagehide' event handlers.
-                if (m_options.keepAlive || shouldUsePingLoad(type()))
-                    break;
-                CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: About to enter back/forward cache", frame.get());
-                failBeforeStarting();
-                return;
-            case Document::InBackForwardCache:
-                CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Already in back/forward cache", frame.get());
-                failBeforeStarting();
-                return;
-            }
-        }
-    }
-
-    if (RefPtr document = cachedResourceLoader.document(); document && document->backForwardCacheState() == Document::InBackForwardCache) {
-        CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Document already in back/forward cache", frame.get());
-        failBeforeStarting();
-        return;
-    }
-
-    Ref frameLoader = frame->loader();
-    if (m_options.securityCheck == SecurityCheckPolicy::DoSecurityCheck && !m_options.keepAlive && !shouldUsePingLoad(type())) {
-        while (true) {
-            if (frameLoader->state() == FrameState::Provisional)
-                CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- state is provisional", frame.get());
-            else if (!frameLoader->activeDocumentLoader())
-                CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- not active document", frame.get());
-            else if (frameLoader->activeDocumentLoader()->isStopping())
-                CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- active loader is stopping", frame.get());
-            else
-                break;
-            failBeforeStarting();
-            return;
-        }
     }
 
     m_loading = true;
@@ -207,8 +152,8 @@ void CachedResource::load(CachedResourceLoader& cachedResourceLoader)
         const String& lastModified = resourceToRevalidate->response().httpHeaderField(HTTPHeaderName::LastModified);
         const String& eTag = resourceToRevalidate->response().httpHeaderField(HTTPHeaderName::ETag);
         if (!lastModified.isEmpty() || !eTag.isEmpty()) {
-            ASSERT(cachedResourceLoader.cachePolicy(type(), url()) != CachePolicy::Reload);
-            if (cachedResourceLoader.cachePolicy(type(), url()) == CachePolicy::Revalidate)
+            ASSERT(driver.cachePolicy(type(), url()) != CachePolicy::Reload);
+            if (driver.cachePolicy(type(), url()) == CachePolicy::Revalidate)
                 m_resourceRequest.setHTTPHeaderField(HTTPHeaderName::CacheControl, HTTPHeaderValues::maxAge0());
             if (!lastModified.isEmpty())
                 m_resourceRequest.setHTTPHeaderField(HTTPHeaderName::IfModifiedSince, lastModified);
@@ -223,9 +168,8 @@ void CachedResource::load(CachedResourceLoader& cachedResourceLoader)
 
     // Navigation algorithm is setting up the request before sending it to CachedResourceLoader?CachedResource.
     // So no need for extra fields for MainResource.
-    if (type() != Type::MainResource) {
-        frameLoader->updateRequestAndAddExtraFields(m_resourceRequest, IsMainResource::No, FrameLoadType::Standard, ShouldUpdateAppInitiatedValue::Yes);
-    }
+    if (type() != Type::MainResource)
+        driver.addExtraRequestFields(m_resourceRequest);
 
     // FIXME: It's unfortunate that the cache layer and below get to know anything about fragment identifiers.
     // We should look into removing the expectation of that knowledge from the platform network stacks.
@@ -237,19 +181,18 @@ void CachedResource::load(CachedResourceLoader& cachedResourceLoader)
         m_fragmentIdentifierForRequest = String();
     }
 
-    if (m_options.keepAlive && type() != Type::Ping && !cachedResourceLoader.keepaliveRequestTracker().tryRegisterRequest(*this)) {
+    if (m_options.keepAlive && type() != Type::Ping && !driver.keepaliveRequestTracker().tryRegisterRequest(*this)) {
         setResourceError({ errorDomainWebKitInternal, 0, request.url(), "Reached maximum amount of queued data of 64Kb for keepalive requests"_s, ResourceError::Type::AccessControl });
         failBeforeStarting();
         return;
     }
 
     // FIXME: Deprecate that code path.
-    if (m_options.keepAlive && shouldUsePingLoad(type()) && platformStrategies()->loaderStrategy()->usePingLoad()) {
+    if (m_options.keepAlive && shouldUsePingLoad(type()) && driver.usePingLoad()) {
         ASSERT(m_originalRequest);
         RefPtr protectedThis { *this };
 
-
-        platformStrategies()->loaderStrategy()->startPingLoad(frame, request, m_originalRequest->httpHeaderFields(), m_options, m_options.contentSecurityPolicyImposition, [this, protectedThis = Ref { *this }] (const ResourceError& error, const ResourceResponse&) {
+        driver.startPingLoad(request, m_originalRequest->httpHeaderFields(), m_options, m_options.contentSecurityPolicyImposition, [this, protectedThis = Ref { *this }] (const ResourceError& error, const ResourceResponse&) {
             if (!error.isNull()) {
                 setResourceError(error);
                 this->error(LoadError);
@@ -260,10 +203,10 @@ void CachedResource::load(CachedResourceLoader& cachedResourceLoader)
         return;
     }
 
-    platformStrategies()->loaderStrategy()->loadResource(frame, *this, WTF::move(request), m_options, [this, protectedThis = RefPtr { *this }, frameRef = Ref { frame }] (RefPtr<SubresourceLoader>&& loader) {
+    // The driver logs when it cannot create the loader and then calls back with none.
+    driver.startResourceLoad(*this, WTF::move(request), m_options, [this, protectedThis = RefPtr { *this }] (RefPtr<ResourceLoadHandle>&& loader) {
         m_loader = WTF::move(loader);
         if (!m_loader) {
-            RELEASE_LOG(Network, "%p - [pageID=%" PRIu64 ", frameID=%" PRIu64 "] CachedResource::load: Unable to create SubresourceLoader", this, PAGE_ID(frameRef.get()), FRAME_ID(frameRef.get()));
             failBeforeStarting();
             return;
         }
@@ -279,7 +222,7 @@ void CachedResource::loadFrom(const CachedResource& resource)
 
     if (isCrossOrigin() && m_options.mode == FetchOptions::Mode::Cors) {
         ASSERT(m_origin);
-        auto accessControlCheckResult = WebCore::passesAccessControlCheck(resource.response(), m_options.storedCredentialsPolicy, *protect(m_origin), &CrossOriginAccessControlCheckDisabler::singleton());
+        auto accessControlCheckResult = protect(m_origin)->passesAccessControlCheckForResponse(resource.response(), m_options.storedCredentialsPolicy);
         if (!accessControlCheckResult) {
             setResourceError(ResourceError(String(), 0, url(), accessControlCheckResult.error(), ResourceError::Type::AccessControl));
             return;
@@ -351,8 +294,7 @@ void CachedResource::cancelLoad(LoadWillContinueInAnotherProcess loadWillContinu
         return;
 
     RefPtr loader = m_loader;
-    RefPtr documentLoader = (loader && loader->frame()) ? loader->frame()->loader().activeDocumentLoader() : nullptr;
-    if (m_options.keepAlive && (!documentLoader || documentLoader->isStopping())) {
+    if (m_options.keepAlive && (!loader || loader->loadIsDetachedOrStopping())) {
         if (m_response)
             m_response->m_error = { };
     } else
@@ -500,7 +442,7 @@ void CachedResource::responseReceived(ResourceResponse&& response)
 void CachedResource::clearLoader()
 {
     if (auto* loader = m_loader.get())
-        m_identifierForLoadWithoutResourceLoader = loader->identifier();
+        m_identifierForLoadWithoutResourceLoader = loader->loadIdentifier();
     else
         ASSERT_NOT_REACHED();
     m_loader = nullptr;
@@ -607,7 +549,7 @@ void CachedResource::allClientsRemoved()
 {
     if (isLinkPreload()) {
         if (RefPtr loader = m_loader)
-            loader->cancelIfNotFinishing();
+            loader->cancelLoadIfNotFinishing();
     }
 }
 
@@ -998,7 +940,4 @@ ResourceCryptographicDigest CachedResource::cryptographicDigest(ResourceCryptogr
 
 }
 
-#undef PAGE_ID
-#undef FRAME_ID
 #undef CACHEDRESOURCE_RELEASE_LOG
-#undef CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME
