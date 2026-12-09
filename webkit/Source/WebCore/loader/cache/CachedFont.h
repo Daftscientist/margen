@@ -35,7 +35,7 @@
 
 namespace WebCore {
 
-class CachedResourceLoader;
+class ResourceLoadDriver;
 class FontCreationContext;
 class FontDescription;
 class FontPlatformData;
@@ -52,7 +52,7 @@ public:
     CachedFont(CachedResourceRequest&&, PAL::SessionID, const CookieJar*, Type = Type::FontResource);
     virtual ~CachedFont();
 
-    void beginLoadIfNeeded(CachedResourceLoader&);
+    void beginLoadIfNeeded(ResourceLoadDriver&);
     bool stillNeedsLoad() const override { return !m_loadInitiated; }
 
     virtual bool ensureCustomFontData();
@@ -78,7 +78,7 @@ private:
     void checkNotify(const NetworkLoadMetrics&, LoadWillContinueInAnotherProcess = LoadWillContinueInAnotherProcess::No) override;
     bool NODELETE mayTryReplaceEncodedData() const override;
 
-    void load(CachedResourceLoader&) override;
+    void load(ResourceLoadDriver&) override;
     NO_RETURN_DUE_TO_ASSERT void setBodyDataFrom(const CachedResource&) final { ASSERT_NOT_REACHED(); }
 
     void didAddClient(CachedResourceClient&) override;

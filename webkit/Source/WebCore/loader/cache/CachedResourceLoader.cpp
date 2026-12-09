@@ -100,12 +100,18 @@
 #endif
 
 #undef CACHEDRESOURCELOADER_RELEASE_LOG
+#undef CACHEDRESOURCE_RELEASE_LOG
 #define PAGE_ID(frame) (frame.pageID() ? frame.pageID()->toUInt64() : 0)
 #define FRAME_ID(frame) (frame.frameID().toUInt64())
 #define CACHEDRESOURCELOADER_RELEASE_LOG(fmt, ...) RELEASE_LOG(Network, "%p - CachedResourceLoader::" fmt, this, ##__VA_ARGS__)
 #define CACHEDRESOURCELOADER_RELEASE_LOG_WITH_FRAME(fmt, frame, ...) RELEASE_LOG(Network, "%p - [pageID=%" PRIu64 ", frameID=%" PRIu64 "] CachedResourceLoader::" fmt, this, PAGE_ID(frame), FRAME_ID(frame), ##__VA_ARGS__)
+// The CachedResource::load log lines, printed by the load driver on the resource's behalf (the pointer is the resource's).
+#define CACHEDRESOURCE_RELEASE_LOG(formatString, ...) RELEASE_LOG_FORWARDABLE(Network, CachedResource##formatString, ##__VA_ARGS__)
+#define CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME(fmt, resource, frame, ...) RELEASE_LOG(Network, "%p - [pageID=%" PRIu64 ", frameID=%" PRIu64 "] CachedResource::" fmt, &resource, PAGE_ID(frame), FRAME_ID(frame), ##__VA_ARGS__)
 
 namespace WebCore {
+
+static const SecurityOrigin* securityOriginOrNull(const RequestOrigin*);
 
 void CachedResourceLoader::suspendPendingRequests()
 {
@@ -928,7 +934,7 @@ bool CachedResourceLoader::shouldUpdateCachedResourceWithCurrentRequest(const Ca
     if (resource.options().cachingPolicy == CachingPolicy::AllowCachingMainResourcePrefetch)
         return false;
 
-    if (resource.options().mode != request.options().mode || !serializedOriginsMatch(protect(request.origin()), protect(resource.origin())))
+    if (resource.options().mode != request.options().mode || !serializedOriginsMatch(securityOriginOrNull(request.origin()), securityOriginOrNull(resource.origin())))
         return true;
 
     if (resource.options().redirect != request.options().redirect && resource.hasRedirections())
@@ -1318,7 +1324,7 @@ ResourceErrorOr<Ref<CachedResource>> CachedResourceLoader::requestResource(Cache
         // returning a response WITHOUT performing an HTTP fetch (and thus no CORP check).
         if (request.options().mode == FetchOptions::Mode::NoCors && !url.protocolIsData()) {
             auto coep = document ? document->crossOriginEmbedderPolicy().value : CrossOriginEmbedderPolicyValue::UnsafeNone;
-            if (auto error = validateCrossOriginResourcePolicy(coep, *protect(request.origin()), request.resourceRequest().url(), resource->response(), ForNavigation::No, OriginAccessPatternsForWebProcess::singleton()))
+            if (auto error = validateCrossOriginResourcePolicy(coep, protect(request.origin())->securityOrigin(), request.resourceRequest().url(), resource->response(), ForNavigation::No, OriginAccessPatternsForWebProcess::singleton()))
                 return makeUnexpected(WTF::move(*error));
         }
         if (request.options().mode == FetchOptions::Mode::NoCors) {
@@ -1351,7 +1357,7 @@ ResourceErrorOr<Ref<CachedResource>> CachedResourceLoader::requestResource(Cache
             resource->setIsHashReportingNeeded();
     }
 
-    if (RefPtr subresourceLoader = resource->loader(); forPreload == ForPreload::No && subresourceLoader && resource->ignoreForRequestCount()) {
+    if (RefPtr subresourceLoader = SubresourceLoader::from(resource->loader()); forPreload == ForPreload::No && subresourceLoader && resource->ignoreForRequestCount()) {
         subresourceLoader->clearRequestCountTracker();
         resource->setIgnoreForRequestCount(false);
         subresourceLoader->resetRequestCountTracker(*this, *resource);
@@ -1671,6 +1677,109 @@ bool CachedResourceLoader::shouldPerformImageLoad(const URL& url) const
     return m_autoLoadImages || url.protocolIsData();
 }
 
+static const SecurityOrigin* securityOriginOrNull(const RequestOrigin* origin)
+{
+    return origin ? &origin->securityOrigin() : nullptr;
+}
+
+bool CachedResourceLoader::mayStartLoad(const CachedResource& resource, bool isBeaconOrPing, bool securityCheck)
+{
+    if (!frame()) {
+        CACHEDRESOURCE_RELEASE_LOG(LoadNoAssociatedFrame);
+        return false;
+    }
+    Ref frame = *this->frame();
+
+    // Prevent new loads if we are in the BackForwardCache or being added to the BackForwardCache.
+    // We query the top document because new frames may be created in pagehide event handlers
+    // and their backForwardCacheState will not reflect the fact that they are about to enter page
+    // cache.
+    if (RefPtr localFrame = frame->localMainFrame()) {
+        if (RefPtr topDocument = localFrame->document()) {
+            switch (topDocument->backForwardCacheState()) {
+            case Document::NotInBackForwardCache:
+                break;
+            case Document::AboutToEnterBackForwardCache:
+                // Beacons are allowed to go through in 'pagehide' event handlers.
+                if (isBeaconOrPing)
+                    break;
+                CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: About to enter back/forward cache", resource, frame.get());
+                return false;
+            case Document::InBackForwardCache:
+                CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Already in back/forward cache", resource, frame.get());
+                return false;
+            }
+        }
+    }
+
+    if (RefPtr document = this->document(); document && document->backForwardCacheState() == Document::InBackForwardCache) {
+        CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Document already in back/forward cache", resource, frame.get());
+        return false;
+    }
+
+    Ref frameLoader = frame->loader();
+    if (securityCheck && !isBeaconOrPing) {
+        if (frameLoader->state() == FrameState::Provisional) {
+            CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- state is provisional", resource, frame.get());
+            return false;
+        }
+        if (!frameLoader->activeDocumentLoader()) {
+            CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- not active document", resource, frame.get());
+            return false;
+        }
+        if (frameLoader->activeDocumentLoader()->isStopping()) {
+            CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- active loader is stopping", resource, frame.get());
+            return false;
+        }
+    }
+    return true;
+}
+
+void CachedResourceLoader::addExtraRequestFields(ResourceRequest& request)
+{
+    Ref frame = *this->frame();
+    frame->loader().updateRequestAndAddExtraFields(request, IsMainResource::No, FrameLoadType::Standard, ShouldUpdateAppInitiatedValue::Yes);
+}
+
+bool CachedResourceLoader::usePingLoad() const
+{
+    return platformStrategies()->loaderStrategy()->usePingLoad();
+}
+
+void CachedResourceLoader::startPingLoad(ResourceRequest& request, const HTTPHeaderMap& originalHeaders, const ResourceLoaderOptions& options, ContentSecurityPolicyImposition imposition, Function<void(const ResourceError&, const ResourceResponse&)>&& completionHandler)
+{
+    Ref frame = *this->frame();
+    platformStrategies()->loaderStrategy()->startPingLoad(frame, request, originalHeaders, options, imposition, WTF::move(completionHandler));
+}
+
+void CachedResourceLoader::startResourceLoad(CachedResource& resource, ResourceRequest&& request, const ResourceLoaderOptions& options, CompletionHandler<void(RefPtr<ResourceLoadHandle>&&)>&& completionHandler)
+{
+    Ref frame = *this->frame();
+    platformStrategies()->loaderStrategy()->loadResource(frame, resource, WTF::move(request), options, [resource = RefPtr { &resource }, frame, completionHandler = WTF::move(completionHandler)] (RefPtr<SubresourceLoader>&& loader) mutable {
+        if (!loader)
+            RELEASE_LOG(Network, "%p - [pageID=%" PRIu64 ", frameID=%" PRIu64 "] CachedResource::load: Unable to create SubresourceLoader", resource.get(), PAGE_ID(frame.get()), FRAME_ID(frame.get()));
+        completionHandler(RefPtr<ResourceLoadHandle> { WTF::move(loader) });
+    });
+}
+
+RefPtr<ResourceLoadScope> CachedResourceLoader::loadScope() const
+{
+    RefPtr document = m_document.get();
+    if (!document)
+        return nullptr;
+    // One token per document, never reused for another one: CachedImage compares scopes by identity.
+    static NeverDestroyed<WeakHashMap<Document, Ref<ResourceLoadScope>, WeakPtrImplWithEventTargetData>> scopes;
+    return scopes.get().ensure(*document, [] {
+        return ResourceLoadScope::create();
+    }).iterator->value.ptr();
+}
+
+const Settings* CachedResourceLoader::settings() const
+{
+    RefPtr document = m_document.get();
+    return document ? &document->settings() : nullptr;
+}
+
 bool CachedResourceLoader::shouldDeferImageLoad(const URL& url) const
 {
     return clientDefersImage(url) == ImageLoading::DeferredUntilVisible || !shouldPerformImageLoad(url);
@@ -1919,6 +2028,8 @@ const ResourceLoaderOptions& CachedResourceLoader::defaultCachedResourceOptions(
 #undef FRAME_ID
 #undef CACHEDRESOURCELOADER_RELEASE_LOG
 #undef CACHEDRESOURCELOADER_RELEASE_LOG_WITH_FRAME
+#undef CACHEDRESOURCE_RELEASE_LOG
+#undef CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME
 
 namespace WebCore {
 CachedResourceHandle<CachedCSSStyleSheet> CachedResourceLoader::requestUserCSSStyleSheet(CachedResourceRequest&& request)

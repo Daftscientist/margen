@@ -2,17 +2,19 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
-#include <WebCore/CachePolicy.h>
+
 #include <WebCore/CachedResourceType.h>
 #include <WebCore/ResourceLoaderOptions.h>
 #include <wtf/CompletionHandler.h>
 #include <wtf/Forward.h>
+#include <wtf/Function.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
 
 class CachedResource;
+enum class CachePolicy : uint8_t;
 class HTTPHeaderMap;
 class KeepaliveRequestTracker;
 class ResourceError;
@@ -55,7 +57,7 @@ public:
     // The loader strategy's ping path (deprecated) and its resource load. The completion handlers run as the strategy's do;
     // the load completion receives the loader (null when it could not be created, after the driver logged that).
     virtual bool usePingLoad() const = 0;
-    virtual void startPingLoad(const ResourceRequest&, const HTTPHeaderMap& originalHeaders, const ResourceLoaderOptions&, ContentSecurityPolicyImposition, CompletionHandler<void(const ResourceError&, const ResourceResponse&)>&&) = 0;
+    virtual void startPingLoad(ResourceRequest&, const HTTPHeaderMap& originalHeaders, const ResourceLoaderOptions&, ContentSecurityPolicyImposition, Function<void(const ResourceError&, const ResourceResponse&)>&&) = 0;
     virtual void startResourceLoad(CachedResource&, ResourceRequest&&, const ResourceLoaderOptions&, CompletionHandler<void(RefPtr<ResourceLoadHandle>&&)>&&) = 0;
 
     // CachedImage.
