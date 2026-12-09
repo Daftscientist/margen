@@ -38,6 +38,7 @@ class LocalFrameView;
 class Page;
 class RenderReplaced;
 class SVGSVGElement;
+class SVGImageCacheHandle;
 class SVGImageChromeClient;
 class SVGImageForContainer;
 class Settings;
@@ -82,6 +83,9 @@ public:
     WEBCORE_EXPORT RefPtr<SVGSVGElement> rootElement() const;
 
     FloatSize resolvedIntrinsicSize(float density = 1.0f) const;
+
+    // The SVG image cache of an SVG image (the factory that the page runtime registers with SVGImageCacheHandle).
+    WEBCORE_EXPORT static std::unique_ptr<SVGImageCacheHandle> createImageCache(Image&);
 
     RefPtr<NativeImage> nativeImage(const FloatSize&, const DestinationColorSpace& = DestinationColorSpace::SRGB());
 

@@ -29,6 +29,7 @@
 
 #include "config.h"
 #include "ShapeOutsideInfo.h"
+#include "SecurityOrigin.h"
 #include "RenderObjectInlines.h"
 
 #include "BoxLayoutShape.h"

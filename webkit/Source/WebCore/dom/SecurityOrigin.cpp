@@ -30,8 +30,10 @@
 #include "SecurityOrigin.h"
 
 #include "BlobURL.h"
+#include "CrossOriginAccessControl.h"
 #include "LegacySchemeRegistry.h"
 #include "OriginAccessEntry.h"
+#include "OriginAccessPatterns.h"
 #include "PublicSuffixStore.h"
 #include "SecurityPolicy.h"
 #include "ThreadableBlobRegistry.h"
@@ -327,6 +329,16 @@ bool SecurityOrigin::canRequest(const URL& url, const OriginAccessPatterns& patt
         return true;
 
     return false;
+}
+
+bool SecurityOrigin::canRequestURL(const URL& url) const
+{
+    return canRequest(url, OriginAccessPatternsForWebProcess::singleton());
+}
+
+Expected<void, String> SecurityOrigin::passesAccessControlCheckForResponse(const ResourceResponse& response, StoredCredentialsPolicy policy) const
+{
+    return WebCore::passesAccessControlCheck(response, policy, *this, &CrossOriginAccessControlCheckDisabler::singleton());
 }
 
 bool SecurityOrigin::canReceiveDragData(const SecurityOrigin& dragInitiator) const

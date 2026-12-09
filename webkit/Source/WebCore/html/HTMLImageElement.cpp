@@ -1062,7 +1062,7 @@ bool HTMLImageElement::originClean(const SecurityOrigin& origin) const
         return false;
 
     ASSERT(cachedImage->origin());
-    ASSERT(origin.toString() == cachedImage->origin()->toString());
+    ASSERT(origin.toString() == cachedImage->origin()->serialization());
     return true;
 }
 

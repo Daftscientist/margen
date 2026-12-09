@@ -21,6 +21,7 @@
 
 #include <WebCore/FloatSize.h>
 #include <WebCore/Image.h>
+#include <WebCore/SVGImageCacheHandle.h>
 #include <wtf/HashMap.h>
 #include <wtf/RefPtr.h>
 #include <wtf/TZoneMalloc.h>
@@ -33,18 +34,24 @@ class ImageBuffer;
 class LayoutSize;
 class RenderObject;
 
-class SVGImageCache {
+// The SVG layer's partial implementation of the resource family's SVGImageCacheHandle (G2 L, PR #58 M1). It keeps the
+// per-client container images and knows nothing of SVGImage or page/: resolvedIntrinsicSize stays pure virtual and the
+// page runtime's factory builds the subclass that implements it (SVGImageCacheForSVGImage in page/svgimage/SVGImage.cpp).
+class SVGImageCache : public SVGImageCacheHandle {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(SVGImageCache, WEBCORE_EXPORT);
 public:
     explicit SVGImageCache(Image*);
     ~SVGImageCache();
 
-    void removeClientFromCache(const CachedImageClient*);
+    void removeClientFromCache(const CachedImageClient*) final;
 
-    void setContainerContextForClient(const CachedImageClient&, const LayoutSize&, float, const URL&);
-    FloatSize imageSizeForRenderer(const RenderObject*) const;
+    void setContainerContextForClient(const CachedImageClient&, const LayoutSize&, float, const URL&) final;
+    FloatSize imageSizeForRenderer(const RenderObject*) const final;
 
-    Image* imageForRenderer(const RenderObject*) const;
+    Image* imageForRenderer(const RenderObject*) const final;
+
+protected:
+    Image* svgImage() const { return m_svgImage.get(); }
 
 private:
     Image* findImageForRenderer(const RenderObject*) const;

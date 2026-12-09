@@ -28,8 +28,10 @@
 #include <WebCore/CachedResourceClient.h>
 #include <WebCore/FrameLoaderTypes.h>
 #include <WebCore/LoaderMalloc.h>
+#include <WebCore/RequestOrigin.h>
 #include <WebCore/ResourceCryptographicDigest.h>
 #include <WebCore/ResourceError.h>
+#include <WebCore/ResourceLoadHandle.h>
 #include <WebCore/ResourceLoadPriority.h>
 #include <WebCore/ResourceLoaderIdentifier.h>
 #include <WebCore/ResourceLoaderOptions.h>
@@ -53,14 +55,12 @@ namespace WebCore {
 class CachedResourceCallback;
 class CachedResourceClient;
 class CachedResourceHandleBase;
-class CachedResourceLoader;
 class CachedResourceRequest;
 class CookieJar;
 class MemoryCache;
 class NetworkLoadMetrics;
-class SecurityOrigin;
 class FragmentedSharedBuffer;
-class SubresourceLoader;
+class ResourceLoadDriver;
 class TextResourceDecoder;
 
 template<typename> class CachedResourceHandle;
@@ -94,7 +94,7 @@ public:
     CachedResource(CachedResourceRequest&&, Type, PAL::SessionID, const CookieJar*);
     WEBCORE_EXPORT virtual ~CachedResource();
 
-    virtual void load(CachedResourceLoader&);
+    virtual void load(ResourceLoadDriver&);
 
     virtual void setEncoding(const String&) { }
     virtual ASCIILiteral encoding() const { return ASCIILiteral(); }
@@ -163,7 +163,7 @@ public:
     virtual bool stillNeedsLoad() const { return false; }
     void whenLoaded(CompletionHandler<void()>&&);
 
-    SubresourceLoader* loader() const { return m_loader.get(); }
+    ResourceLoadHandle* loader() const { return m_loader.get(); }
 
     bool isImage() const { return type() == Type::ImageResource; }
     // FIXME: CachedRawResource could be a main resource, an audio/video resource, or a raw XHR/icon resource.
@@ -216,8 +216,8 @@ public:
 
     void loadFrom(const CachedResource&);
 
-    const SecurityOrigin* origin() const { return m_origin.get(); }
-    SecurityOrigin* origin() { return m_origin.get(); }
+    const RequestOrigin* origin() const { return m_origin.get(); }
+    RequestOrigin* origin() { return m_origin.get(); }
     AtomString initiatorType() const { return m_initiatorType; }
 
     bool isExpired() const;
@@ -314,7 +314,7 @@ private:
 
     Seconds freshnessLifetime(const ResourceResponse&) const;
 
-    void addAdditionalRequestHeaders(CachedResourceLoader&);
+    void addAdditionalRequestHeaders(ResourceLoadDriver&);
     void failBeforeStarting();
 
 protected:
@@ -329,7 +329,7 @@ protected:
     // FIXME: Make the rest of these data members private and use functions in derived classes instead.
     SingleThreadWeakHashCountedSet<CachedResourceClient> m_clients;
     std::unique_ptr<ResourceRequest> m_originalRequest; // Needed by Ping loads.
-    RefPtr<SubresourceLoader> m_loader;
+    RefPtr<ResourceLoadHandle> m_loader;
     RefPtr<FragmentedSharedBuffer> m_data;
 
 private:
@@ -376,7 +376,7 @@ private:
 
     String m_fragmentIdentifierForRequest;
 
-    RefPtr<SecurityOrigin> m_origin;
+    RefPtr<RequestOrigin> m_origin;
     AtomString m_initiatorType;
 
     RedirectChainCacheStatus m_redirectChainCacheStatus;
