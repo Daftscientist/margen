@@ -2392,6 +2392,63 @@ void RenderBox::addOverflowFromFloatBox(const FloatingObject& floatBox)
     addOverflowWithRendererOffset(*floatBox.renderer(), floatBox.locationOffsetOfBorderBox());
 }
 
+// 'offsetFromThis' is normally the renderer's position (RenderBox::location()).
+// However in case of a float box, it may belong to a different container
+// (but is intrusive to this container hence calling this function),
+// meaning that the renderer's position may not be the same as its actual offset from this container.
+void RenderBox::addOverflowWithRendererOffset(const RenderBox& renderer, LayoutSize offsetFromThis, OptionSet<ComputeOverflowOptions> options)
+{
+    UNUSED_PARAM(options);
+
+    // Never allow flow threads to propagate overflow up to a parent.
+    if (renderer.isRenderFragmentedFlow())
+        return;
+
+    CheckedPtr fragmentedFlow = enclosingFragmentedFlow();
+    if (fragmentedFlow)
+        fragmentedFlow->addFragmentsOverflowFromChild(*this, renderer, offsetFromThis);
+
+    // Only propagate layout overflow from the child if the child isn't clipping its overflow.  If it is, then
+    // its overflow is internal to it, and we don't care about it. layoutOverflowRectForPropagation takes care of this
+    // and just propagates the border box rect instead.
+    auto childLayoutOverflowRect = renderer.layoutOverflowRectForPropagation(writingMode());
+    childLayoutOverflowRect.move(offsetFromThis);
+    addLayoutOverflow(childLayoutOverflowRect);
+
+    if ((hasPotentiallyScrollableOverflow() || isRenderView())
+        && options.containsAny({ ComputeOverflowOptions::MarginsExtendLayoutOverflow, ComputeOverflowOptions::MarginsExtendContentAreaX, ComputeOverflowOptions::MarginsExtendContentAreaY })) {
+        addMarginBoxOverflow(renderer, offsetFromThis, options);
+    }
+
+    if (paintContainmentApplies())
+        return;
+
+    // Add in visual overflow from the child. Even if the child clips its overflow, it may still
+    // have visual overflow of its own set from box shadows or reflections. It is unnecessary to propagate this
+    // overflow if we are clipping our own overflow.
+    if (hasPotentiallyScrollableOverflow())
+        return;
+
+    auto childVisualOverflowRect = std::optional<LayoutRect> { };
+    auto computeChildVisualOverflowRect = [&] () {
+        childVisualOverflowRect = renderer.visualOverflowRectForPropagation(writingMode());
+        childVisualOverflowRect->move(offsetFromThis);
+    };
+    // If this block is flowed inside a flow thread, make sure its overflow is propagated to the containing fragments.
+    if (fragmentedFlow) {
+        computeChildVisualOverflowRect();
+        fragmentedFlow->addFragmentsVisualOverflow(*this, *childVisualOverflowRect);
+    } else {
+        // Update our visual overflow in case the child spills out the block, but only if we were going to paint
+        // the child block ourselves.
+        if (renderer.hasSelfPaintingLayer() && !hasFilter())
+            return;
+    }
+    if (!childVisualOverflowRect)
+        computeChildVisualOverflowRect();
+    addVisualOverflow(*childVisualOverflowRect);
+}
+
 void RenderBox::addMarginBoxOverflow(const RenderBox& renderer, LayoutSize offsetFromThis, OptionSet<ComputeOverflowOptions> options)
 {
     auto childMarginRect = renderer.marginBoxRect();
@@ -2898,6 +2955,11 @@ public:
         ++layoutCounters().floatsAndOutOfFlow;
         PositionedLayoutConstraints constraints(renderer, LogicalBoxAxis::Inline);
         return constraints.containingInlineSize();
+    }
+    bool hasStretchedLogicalHeight(const RenderBox& renderer) final
+    {
+        ++layoutCounters().stretchQueries;
+        return renderer.hasStretchedLogicalHeight();
     }
     void flexItemWillBeRemoved(RenderBox& renderer) final
     {

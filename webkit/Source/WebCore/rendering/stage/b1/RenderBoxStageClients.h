@@ -49,6 +49,9 @@ public:
     virtual void removeFloatingOrOutOfFlowChildFromBlockLists(RenderBox&) = 0;
     // The inline size of the containing block of an out-of-flow positioned box.
     virtual LayoutUnit outOfFlowContainingInlineSize(const RenderBox&) = 0;
+    // Whether the containing block stretches this box in its block axis (flex and grid items): the only layout query the
+    // lower content-width invalidation needs.
+    virtual bool hasStretchedLogicalHeight(const RenderBox&) = 0;
     // Layout half of the style-change notifications.
     virtual void flexItemWillBeRemoved(RenderBox&) = 0;
     virtual void removePercentHeightDescendant(RenderBox&) = 0;
@@ -85,6 +88,7 @@ struct RenderBoxLayoutCounters {
     unsigned intrinsicContributions { 0 };
     unsigned floatsAndOutOfFlow { 0 };
     unsigned styleNotifications { 0 };
+    unsigned stretchQueries { 0 };
 };
 struct RenderBoxPaintCounters {
     unsigned decorations { 0 };

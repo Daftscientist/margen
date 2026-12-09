@@ -509,7 +509,7 @@ static void checkFrameViewStages(Margen::Engine& engine)
 // lower entry really forwards.
 struct FakeBoxLog {
     unsigned layout { 0 }, width { 0 }, height { 0 }, available { 0 }, point { 0 }, overflow { 0 }, contributions { 0 };
-    unsigned firstPage { 0 }, floats { 0 }, outOfFlow { 0 }, styleNotifications { 0 };
+    unsigned firstPage { 0 }, floats { 0 }, outOfFlow { 0 }, styleNotifications { 0 }, stretch { 0 };
     unsigned decorations { 0 }, masks { 0 }, images { 0 }, opacity { 0 }, compositor { 0 }, clipHits { 0 };
     unsigned layoutDetaches { 0 }, paintDetaches { 0 };
 };
@@ -530,6 +530,7 @@ public:
     LayoutUnit offsetFromLogicalTopOfFirstPage(const RenderBox&) final { ++m_log.firstPage; return LayoutUnit(555); }
     void removeFloatingOrOutOfFlowChildFromBlockLists(RenderBox&) final { ++m_log.floats; }
     LayoutUnit outOfFlowContainingInlineSize(const RenderBox&) final { ++m_log.outOfFlow; return LayoutUnit(321); }
+    bool hasStretchedLogicalHeight(const RenderBox&) final { ++m_log.stretch; return false; }
     void flexItemWillBeRemoved(RenderBox&) final { ++m_log.styleNotifications; }
     void removePercentHeightDescendant(RenderBox&) final { ++m_log.styleNotifications; }
     void clearPercentHeightDescendantsAfterWritingModeChange(RenderBox&) final { ++m_log.styleNotifications; }
@@ -563,7 +564,7 @@ static void checkRenderBoxStages(Margen::Engine& engine)
     auto page = engine.createPage("g5-b1", 320, 240); CHECK(page);
     CHECK(page->loadHTML("<!doctype html><style>body{margin:0} #a{width:50px;height:20px;background:#00f} #t{width:30px;height:10px} #fl{float:left;width:20px;height:20px;background:#0f0}"
         " #abs{position:absolute;left:10px;top:5px;width:30px;height:10px} #r{position:relative;width:100px;height:40px}</style>"
-        "<svg width=0 height=0><clipPath id=c><rect width=20 height=10></rect></clipPath></svg><div id=cp style=\"width:50px;height:30px;clip-path:url(#c)\">clip</div><div id=a>alpha</div><div id=t>transparent</div><div id=r><div id=fl></div><div id=abs></div></div>", url));
+        "<svg width=0 height=0><clipPath id=c><rect width=20 height=10></rect></clipPath></svg><div id=cp style=\"width:50px;height:30px;clip-path:url(#c)\">clip</div><div id=fx style=\"display:flex;width:200px;height:100px\"><div id=fi style=\"aspect-ratio:1/1;width:20px\"></div></div><div id=a>alpha</div><div id=t>transparent</div><div id=r><div id=fl></div><div id=abs></div></div>", url));
     page->layout();
     auto document = documentWithURL(url); CHECK(document);
 
@@ -606,6 +607,11 @@ static void checkRenderBoxStages(Margen::Engine& engine)
         CHECK(!t->backgroundIsKnownToBeOpaqueInRect(t->borderBoxRect())); // No background at all.
         CHECK(fl->backgroundIsKnownToBeOpaqueInRect(fl->borderBoxRect()) == true); // Opaque green float.
         CHECK(renderBoxPaintCounters().opacityQueries == opacityBefore + 3);
+        // The content-width invalidation of an aspect-ratio flex item asks the layout stage whether the container stretches it.
+        auto* fi = viewBoxRenderer(*document, "fi");
+        auto stretchBefore = renderBoxLayoutCounters().stretchQueries;
+        CHECK(fi->shouldInvalidateContentWidths() == true);
+        CHECK(renderBoxLayoutCounters().stretchQueries == stretchBefore + 1);
         // A clip-path reference is evaluated by the paint stage against the SVG clip content.
         auto* cp = viewBoxRenderer(*document, "cp");
         LayoutPoint rootOffset { };
@@ -621,7 +627,9 @@ static void checkRenderBoxStages(Margen::Engine& engine)
         auto* box = viewBoxRenderer(*document, "t");
         auto* abs = viewBoxRenderer(*document, "abs");
         auto* cp = viewBoxRenderer(*document, "cp");
+        auto* fi = viewBoxRenderer(*document, "fi");
         auto* services = renderStageServices(*document); CHECK(services);
+        services->detachRenderer(*fi);
         services->detachRenderer(*box);
         services->detachRenderer(*abs);
         services->detachRenderer(*cp);
@@ -636,6 +644,7 @@ static void checkRenderBoxStages(Margen::Engine& engine)
             RenderStageRendererBinding binding(fake, *box);
             RenderStageRendererBinding absBinding(fake, *abs);
             RenderStageRendererBinding cpBinding(fake, *cp);
+            RenderStageRendererBinding fiBinding(fake, *fi);
             box->RenderBox::updateLogicalWidth();
             CHECK(log.width == 1);
             CHECK(box->RenderBox::computeLogicalHeight(LayoutUnit(1), LayoutUnit(2)).extent == 77);
@@ -656,6 +665,8 @@ static void checkRenderBoxStages(Margen::Engine& engine)
             CHECK(log.opacity == 1);
             box->RenderBox::imageChanged(nullptr, nullptr);
             CHECK(log.images == 1);
+            CHECK(fi->shouldInvalidateContentWidths() == false); // The real answer is true: the fake layout client answers.
+            CHECK(log.stretch == 1);
             LayoutPoint inside { LayoutPoint(5, 5) + toLayoutSize(LayoutPoint(cp->x(), cp->y())) };
             LayoutPoint rootOffset { };
             CHECK(cp->hitTestClipPath(HitTestLocation { inside }, rootOffset) == false); // The real answer is true at this point.
@@ -663,24 +674,27 @@ static void checkRenderBoxStages(Margen::Engine& engine)
             // Detaching paint revokes the capability. Notification entries answer "no paint service" and never call the
             // detached client again.
             CHECK(fake->detachService(RenderStageKind::Paint) == RenderStageStatus::Ok);
-            CHECK(log.paintDetaches == 3);
+            CHECK(log.paintDetaches == 4);
             box->RenderBox::imageChanged(nullptr, nullptr);
             CHECK(log.images == 1);
             LayoutPoint outside { LayoutPoint(40, 25) + toLayoutSize(LayoutPoint(cp->x(), cp->y())) };
             CHECK(cp->hitTestClipPath(HitTestLocation { outside }, rootOffset) == true); // No paint service: the reference does not clip.
             CHECK(log.clipHits == 1);
             CHECK(fake->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
-            CHECK(log.layoutDetaches == 3);
+            CHECK(log.layoutDetaches == 4);
             box->removeFloatingOrOutOfFlowChildFromBlockLists(); // No layout service: no float lists to maintain.
             CHECK(log.floats == 1);
+            CHECK(fi->shouldInvalidateContentWidths() == false); // No layout service: nothing is stretched, and the fake is not asked again.
+            CHECK(log.stretch == 1);
         }
-        CHECK(log.layoutDetaches == 3 && log.paintDetaches == 3); // Once per renderer, not repeated.
+        CHECK(log.layoutDetaches == 4 && log.paintDetaches == 4); // Once per renderer, not repeated.
         // The renderers return to the integrated context while the fake context is still alive: the fake families
         // dropped the cached handles when the renderers left, so the next request binds to the integrated families.
         CHECK(fake->isActive());
         CHECK(services->attachRenderer(*box) == RenderStageStatus::Ok);
         CHECK(services->attachRenderer(*abs) == RenderStageStatus::Ok);
         CHECK(services->attachRenderer(*cp) == RenderStageStatus::Ok);
+        CHECK(services->attachRenderer(*fi) == RenderStageStatus::Ok);
         auto before = renderBoxLayoutCounters();
         auto beforeIntegratedHeight = box->RenderBox::computeLogicalHeight(LayoutUnit(1), LayoutUnit(2)).extent;
         CHECK(beforeIntegratedHeight != 77); // The real implementation computes the height of the box again.
@@ -689,6 +703,8 @@ static void checkRenderBoxStages(Margen::Engine& engine)
         CHECK(log.height == 1 && log.outOfFlow == 1); // The fake never hears of it again.
         CHECK(!box->RenderBox::backgroundIsKnownToBeOpaqueInRect(box->borderBoxRect()));
         CHECK(log.opacity == 1);
+        CHECK(fi->shouldInvalidateContentWidths() == true); // The integrated layout family answers again.
+        CHECK(log.stretch == 1);
         LayoutPoint rootOffsetAfter { };
         CHECK(cp->hitTestClipPath(HitTestLocation { LayoutPoint(40, 25) + toLayoutSize(LayoutPoint(cp->x(), cp->y())) }, rootOffsetAfter) == false); // The integrated paint family answers again.
         CHECK(log.clipHits == 1);
