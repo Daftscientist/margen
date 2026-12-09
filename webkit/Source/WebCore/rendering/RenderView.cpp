@@ -22,23 +22,15 @@
 #include "RenderView.h"
 #include "DocumentHost.h"
 #include "FrameViewHost.h"
+#include <WebCore/FrameViewStageClients.h>
 
 #include "ContainerNodeInlines.h"
 #include "Element.h"
 #include "FloatQuad.h"
-#include "GraphicsContext.h"
-#include "GraphicsLayerEnums.h"
 #include "HTMLBodyElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLHtmlElement.h"
-#include "HTMLImageElement.h"
 #include "HitTestResult.h"
-#include "ImageQualityController.h"
-#include "LayoutBoxGeometry.h"
-#include "LayoutInitialContainingBlock.h"
-#include "LayoutIntegrationFormattingContextLayout.h"
-#include "LayoutState.h"
-#include "LegacyRenderSVGRoot.h"
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "NodeRendererInlines.h"
@@ -49,26 +41,26 @@
 #include "RenderDescendantIterator.h"
 #include "RenderElementInlines.h"
 #include "RenderGeometryMap.h"
-#include "RenderImage.h"
 #include "RenderIterator.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayoutState.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderMultiColumnSet.h"
 #include "RenderMultiColumnSpannerPlaceholder.h"
-#include "RenderQuote.h"
-#include "RenderSVGRoot.h"
-#include "RenderTreeBuilder.h"
 #include "RenderWidget.h"
-#include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
-#include "StyleableRenderAdapter.h"
 #include "TransformState.h"
+#if ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
+// Only the accessibility animation controls look at image and SVG renderers here.
+#include "HTMLImageElement.h"
+#include "LegacyRenderSVGRoot.h"
+#include "RenderImage.h"
+#include "RenderSVGRoot.h"
+#include "SVGElementTypeHelpers.h"
+#endif
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -80,12 +72,18 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderView);
 RenderView::RenderView(Document& document, Style::ComputedStyle&& style)
     : RenderBlockFlow(Type::View, document, WTF::move(style))
     , m_frameView(*document.frameView())
-    , m_initialContainingBlock(makeUniqueRef<Layout::InitialContainingBlock>(Style::ComputedStyle::clone(this->style())))
-    , m_layoutState(makeUniqueRef<Layout::LayoutState>(document, m_initialContainingBlock, Layout::LayoutState::Type::Primary, LayoutIntegration::layoutWithFormattingContextForBox, LayoutIntegration::formattingContextRootLogicalWidthForType, LayoutIntegration::formattingContextRootLogicalHeightForType, LayoutIntegration::layoutWithFormattingContextForBlockInInline))
     , m_selection(*this)
 {
     // FIXME: We should find a way to enforce this at compile time.
     ASSERT(document.frameView());
+
+    // The initial containing block and the layout state belong to boxlayout. A view built without a layout
+    // service has none and cannot lay out: layout() stops with a capability assertion.
+    if (auto* layoutClient = frameView().layoutStageClientIfAvailable()) {
+        m_viewLayoutState = layoutClient->createViewLayoutState(*this);
+        m_initialContainingBlock = &m_viewLayoutState->initialContainingBlock();
+        m_layoutState = &m_viewLayoutState->layoutState();
+    }
 
     // init RenderObject attributes
     setInline(false);
@@ -169,59 +167,14 @@ bool RenderView::isChildAllowed(const RenderObject& child, const Style::Computed
 
 void RenderView::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    if (!protect(document())->paginated())
-        m_pageLogicalSize = { };
-
-    if (shouldUsePrintingLayout()) {
-        if (!m_pageLogicalSize)
-            m_pageLogicalSize = LayoutSize(logicalWidth(), 0_lu);
-        m_minContentLogicalWidthContribution = m_pageLogicalSize->width();
-        m_maxContentLogicalWidthContribution = m_minContentLogicalWidthContribution;
-    }
-
-    // Use calcWidth/Height to get the new width/height, since this will take the full page zoom factor into account.
-    bool relayoutChildren = !shouldUsePrintingLayout() && (borderBoxWidth() != viewWidth() || borderBoxHeight() != viewHeight());
-    if (relayoutChildren) {
-        setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
-
-        for (auto& box : childrenOfType<RenderBox>(*this)) {
-            if (box.hasRelativeLogicalHeight()
-                || box.style().logicalHeight().isPercentOrCalculated()
-                || box.style().logicalMinHeight().isPercentOrCalculated()
-                || box.style().logicalMaxHeight().isPercentOrCalculated()
-                || box.isRenderOrLegacyRenderSVGRoot()
-                )
-                box.setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
-        }
-    }
-
-    ASSERT(!frameView().layoutContext().layoutState());
-    if (!needsLayout())
-        return;
-
-    LayoutStateMaintainer statePusher(*this, { }, false, valueOrDefault(m_pageLogicalSize).height(), m_pageLogicalHeightChanged);
-
-    m_pageLogicalHeightChanged = false;
-
-    // FIXME: This should be called only when frame view (or the canvas we render onto) size changes.
-    updateInitialContainingBlockSize();
-    RenderBlockFlow::layout();
-
-#ifndef NDEBUG
-    frameView().layoutContext().checkLayoutState();
-#endif
+    frameView().layoutStageClient().layoutView(*this);
 }
 
 void RenderView::updateQuirksMode()
 {
-    m_layoutState->updateQuirksMode(protect(document()));
-}
-
-void RenderView::updateInitialContainingBlockSize()
-{
-    // Initial containing block has no margin/padding/border.
-    m_layoutState->ensureGeometryForBox(m_initialContainingBlock).setContentBoxSize(frameView().size());
+    // Without a layout service there is no layout state whose quirks mode could be stale.
+    if (m_viewLayoutState)
+        m_viewLayoutState->updateQuirksMode(protect(document()));
 }
 
 LayoutUnit RenderView::pageOrViewLogicalHeight() const
@@ -335,17 +288,7 @@ void RenderView::computeColumnCountAndWidth()
 
 void RenderView::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    // If we ever require layout but receive a paint anyway, something has gone horribly wrong.
-    ASSERT(!needsLayout());
-    // RenderViews should never be called to paint with an offset not on device pixels.
-    ASSERT(LayoutPoint(IntPoint(paintOffset.x(), paintOffset.y())) == paintOffset);
-
-    // This avoids painting garbage between columns if there is a column gap.
-    Ref frameView = this->frameView();
-    if (frameView->pagination().mode != Pagination::Mode::Unpaginated && paintInfo.shouldPaintWithinRoot(*this))
-        paintInfo.context().fillRect(paintInfo.rect, frameView->baseBackgroundColor());
-
-    paintObject(paintInfo, paintOffset);
+    frameView().paintStageClient().paintView(*this, paintInfo, paintOffset);
 }
 
 RenderElement* RenderView::rendererForRootBackground() const
@@ -374,104 +317,9 @@ RenderElement* RenderView::rendererForRootBackground() const
     return &documentRenderer;
 }
 
-static inline bool rendererObscuresBackground(const RenderElement& rootElement)
+void RenderView::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    auto& style = rootElement.style();
-    if (style.usedVisibility() != Visibility::Visible || !style.opacity().isOpaque() || !style.transform().isNone() || !style.offsetPath().isNone())
-        return false;
-
-    if (style.border().hasBorderRadius())
-        return false;
-
-    if (rootElement.isComposited())
-        return false;
-
-    if (rootElement.hasClipPath() && rootElement.isRenderOrLegacyRenderSVGRoot())
-        return false;
-
-    auto* rendererForBackground = rootElement.view().rendererForRootBackground();
-    if (!rendererForBackground)
-        return false;
-
-    if (rendererForBackground->style().backgroundLayers().usedFirst().clip() == FillBox::Text)
-        return false;
-
-    return true;
-}
-
-void RenderView::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint&)
-{
-    if (!paintInfo.shouldPaintWithinRoot(*this))
-        return;
-
-    // Check to see if we are enclosed by a layer that requires complex painting rules.  If so, we cannot blit
-    // when scrolling, and we need to use slow repaints.  Examples of layers that require this are transparent layers,
-    // layers with reflections, or transformed layers.
-    // FIXME: This needs to be dynamic.  We should be able to go back to blitting if we ever stop being inside
-    // a transform, transparency layer, etc.
-    Ref document = this->document();
-    for (RefPtr element = document->ownerElement(); element && element->renderer(); element = element->document().ownerElement()) {
-        CheckedPtr layer = element->renderer()->enclosingLayer();
-        if (layer->cannotBlitToWindow()) {
-            frameView().setCannotBlitToWindow();
-            break;
-        }
-
-        if (CheckedPtr compositingLayer = layer->enclosingCompositingLayerForRepaint().layer) {
-            if (!compositingLayer->backing()->paintsIntoWindow()) {
-                frameView().setCannotBlitToWindow();
-                break;
-            }
-        }
-    }
-
-    if (!shouldPaintBaseBackground())
-        return;
-
-    if (paintInfo.skipRootBackground())
-        return;
-
-    bool rootFillsViewport = false;
-    bool rootObscuresBackground = false;
-    auto shouldPropagateBackgroundPaintingToInitialContainingBlock = true;
-    RefPtr documentElement = document->documentElement();
-    if (RenderElement* rootRenderer = documentElement ? documentElement->renderer() : nullptr) {
-        // The document element's renderer is currently forced to be a block, but may not always be.
-        auto* rootBox = dynamicDowncast<RenderBox>(*rootRenderer);
-        rootFillsViewport = rootBox && !rootBox->x() && !rootBox->y() && rootBox->borderBoxWidth() >= borderBoxWidth() && rootBox->borderBoxHeight() >= borderBoxHeight();
-        rootObscuresBackground = rendererObscuresBackground(*rootRenderer);
-        shouldPropagateBackgroundPaintingToInitialContainingBlock = !!rendererForRootBackground();
-    }
-
-    compositor().rootBackgroundColorOrTransparencyChanged();
-
-    auto& host = frameView().host();
-    float pageScaleFactor = host.pageSettings() ? host.pageScaleFactor() : 1;
-
-    // If painting will entirely fill the view, no need to fill the background.
-    if (rootFillsViewport && rootObscuresBackground && pageScaleFactor >= 1 && rootElementShouldPaintBaseBackground())
-        return;
-
-    // This code typically only executes if the root element's visibility has been set to hidden,
-    // if there is a transform on the <html>, or if there is a page scale factor less than 1.
-    // Only fill with a background color (typically white) if we're the root document, 
-    // since iframes/frames with no background in the child document should show the parent's background.
-    // We use the base background color unless the backgroundShouldExtendBeyondPage setting is set,
-    // in which case we use the document's background color.
-    Ref frameView = this->frameView();
-    if (frameView->isTransparent()) // FIXME: This needs to be dynamic. We should be able to go back to blitting if we ever stop being transparent.
-        frameView->setCannotBlitToWindow(); // The parent must show behind the child.
-    else {
-        const Color& documentBackgroundColor = frameView->documentBackgroundColor();
-        const Color& backgroundColor = (shouldPropagateBackgroundPaintingToInitialContainingBlock && settings().backgroundShouldExtendBeyondPage() && documentBackgroundColor.isValid()) ? documentBackgroundColor : frameView->baseBackgroundColor();
-        if (backgroundColor.isVisible()) {
-            CompositeOperator previousOperator = paintInfo.context().compositeOperation();
-            paintInfo.context().setCompositeOperation(CompositeOperator::Copy);
-            paintInfo.context().fillRect(paintInfo.rect, backgroundColor);
-            paintInfo.context().setCompositeOperation(previousOperator);
-        } else
-            paintInfo.context().clearRect(paintInfo.rect);
-    }
+    frameView().paintStageClient().paintViewBoxDecorations(*this, paintInfo, paintOffset);
 }
 
 bool RenderView::shouldRepaint(const LayoutRect& rect) const
@@ -616,9 +464,7 @@ void RenderView::repaintViewAndCompositedLayers()
 {
     repaintRootContents();
 
-    RenderLayerCompositor& compositor = this->compositor();
-    if (compositor.usesCompositing())
-        compositor.repaintCompositedLayers();
+    paintState().repaintCompositedLayersIfCompositing();
 }
 
 auto RenderView::computeVisibleRectsInContainer(const RepaintRects& rects, const RenderLayerModelObject* container, VisibleRectContext context) const -> std::optional<RepaintRects>
@@ -899,28 +745,41 @@ void RenderView::setBestTruncatedAt(int y, RenderBoxModelObject* forRenderer, bo
 
 bool RenderView::usesCompositing() const
 {
-    return m_compositor && m_compositor->usesCompositing();
+    return m_paintState && m_paintState->usesCompositing();
+}
+
+RenderViewPaintState& RenderView::paintState()
+{
+    if (!m_paintState)
+        m_paintState = frameView().paintStageClient().createViewPaintState(*this);
+    return *m_paintState;
+}
+
+RenderViewPaintState* RenderView::paintStateIfAvailable()
+{
+    if (!m_paintState) {
+        auto* paintClient = frameView().paintStageClientIfAvailable();
+        if (!paintClient)
+            return nullptr;
+        m_paintState = paintClient->createViewPaintState(*this);
+    }
+    return m_paintState.get();
 }
 
 RenderLayerCompositor& RenderView::compositor()
 {
-    if (!m_compositor)
-        m_compositor = makeUnique<RenderLayerCompositor>(*this);
-
-    return *m_compositor;
+    return paintState().compositor();
 }
 
 void RenderView::setIsInWindow(bool isInWindow)
 {
-    if (m_compositor)
-        m_compositor->setIsInWindow(isInWindow);
+    if (m_paintState)
+        m_paintState->setIsInWindow(isInWindow);
 }
 
 ImageQualityController& RenderView::imageQualityController()
 {
-    if (!m_imageQualityController)
-        m_imageQualityController = makeUnique<ImageQualityController>(*this);
-    return *m_imageQualityController;
+    return paintState().imageQualityController();
 }
 
 void RenderView::registerForVisibleInViewportCallback(RenderElement& renderer)
@@ -1179,9 +1038,8 @@ void RenderView::unregisterPositionTryBox(const RenderBox& box)
 
     // Explicitly forget the last successful position option here, so if the box
     // ever comes back (i.e display: none to non-none), we don't accidentally reuse
-    // the last successful position option.
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(box))
-        document().styleScope().forgetLastSuccessfulPositionOptionIndex(*styleable);
+    // the last successful position option. The Styleable comes from the compose stage.
+    frameView().styleStageClient().forgetLastSuccessfulPositionOption(*this, box);
 }
 
 void RenderView::addCounterNeedingUpdate(RenderCounter& renderer)

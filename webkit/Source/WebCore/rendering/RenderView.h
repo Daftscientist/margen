@@ -35,6 +35,8 @@ class LocalFrameViewBase;
 class ImageQualityController;
 class RenderLayerCompositor;
 class RenderLayoutState;
+class RenderViewLayoutState;
+class RenderViewPaintState;
 class RenderCounter;
 class RenderQuote;
 
@@ -75,9 +77,11 @@ public:
 
     WEBCORE_EXPORT LocalFrameViewBase& NODELETE frameView() const LIFETIME_BOUND;
 
-    Layout::InitialContainingBlock& initialContainingBlock() { return m_initialContainingBlock.get(); }
-    const Layout::InitialContainingBlock& initialContainingBlock() const { return m_initialContainingBlock.get(); }
-    Layout::LayoutState& layoutState() { return m_layoutState; }
+    // Owned on behalf of boxlayout (RenderViewLayoutState, created by the layout service when the view is
+    // constructed); the view only caches the two references. A view built without a layout service has none.
+    Layout::InitialContainingBlock& initialContainingBlock() { RELEASE_ASSERT(m_initialContainingBlock); return *m_initialContainingBlock; }
+    const Layout::InitialContainingBlock& initialContainingBlock() const { RELEASE_ASSERT(m_initialContainingBlock); return *m_initialContainingBlock; }
+    Layout::LayoutState& layoutState() { RELEASE_ASSERT(m_layoutState); return *m_layoutState; }
     void updateQuirksMode();
 
     bool needsRepaintHackAfterCompositingLayerUpdateForDebugOverlaysOnly() const { return m_needsRepaintHackAfterCompositingLayerUpdateForDebugOverlaysOnly; };
@@ -146,8 +150,14 @@ public:
     // Notification that this view moved into or out of a native window.
     void setIsInWindow(bool);
 
+    // Compatibility accessor for paint-side callers; the compositor is created by the paint service.
     WEBCORE_EXPORT RenderLayerCompositor& compositor();
     WEBCORE_EXPORT bool NODELETE usesCompositing() const;
+    // The paint-side state of this view (compositor, image quality controller). paintState() creates it on
+    // first use and stops with a capability assertion when no paint service exists; paintStateIfAvailable()
+    // answers nullptr without one (notifications that have a truthful answer then: nothing to composite).
+    RenderViewPaintState& paintState();
+    RenderViewPaintState* paintStateIfAvailable();
 
     WEBCORE_EXPORT IntRect unscaledDocumentRect() const;
     LayoutRect unextendedBackgroundRect() const;
@@ -235,6 +245,17 @@ protected:
     void willBeDestroyed() override;
 
 private:
+    // G5 V: the original bodies of the operations that execute layout, paint or style resolution. They are
+    // defined in the upper-stage translation units (layout/algorithms/g5/v, paint/g5/v) and reached only
+    // through the typed clients (the lower entries forward).
+    friend class IntegratedFrameViewLayout;
+    friend class IntegratedFrameViewPaint;
+    friend class IntegratedFrameViewStyle;
+    void layoutImplementation();
+    void paintImplementation(PaintInfo&, const LayoutPoint&);
+    void paintBoxDecorationsImplementation(PaintInfo&, const LayoutPoint&);
+    void forgetLastSuccessfulPositionOptionImplementation(const RenderBox&);
+
     void styleDidChange(Style::Difference, const Style::ComputedStyle* oldStyle) override;
 
     void mapLocalToContainer(const RenderLayerModelObject* repaintContainer, TransformState&, OptionSet<MapCoordinatesMode>, bool* wasFixed) const override;
@@ -264,8 +285,10 @@ private:
     uint64_t m_rendererCount { 1 };
 
     // Note that currently RenderView::layoutBox(), if it exists, is a child of m_initialContainingBlock.
-    const UniqueRef<Layout::InitialContainingBlock> m_initialContainingBlock;
-    const UniqueRef<Layout::LayoutState> m_layoutState;
+    // The boxlayout-owned objects destruct here, after the members declared below, as they always did.
+    std::unique_ptr<RenderViewLayoutState> m_viewLayoutState;
+    Layout::InitialContainingBlock* m_initialContainingBlock { nullptr };
+    Layout::LayoutState* m_layoutState { nullptr };
 
     mutable std::unique_ptr<Region> m_accumulatedRepaintRegion;
     RenderSelection m_selection;
@@ -283,10 +306,10 @@ private:
 
     bool shouldUsePrintingLayout() const;
 
-    std::unique_ptr<ImageQualityController> m_imageQualityController;
     std::optional<LayoutSize> m_pageLogicalSize;
     bool m_pageLogicalHeightChanged { false };
-    std::unique_ptr<RenderLayerCompositor> m_compositor;
+    // The compositor and the image quality controller, created by the paint service on first use.
+    RefPtr<RenderViewPaintState> m_paintState;
 
     bool m_hasQuotesNeedingUpdate { false };
 

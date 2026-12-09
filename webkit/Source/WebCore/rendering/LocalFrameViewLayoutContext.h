@@ -40,6 +40,7 @@
 namespace WebCore {
 
 class Document;
+class DetachedInlineContentStore;
 class LayoutScope;
 class LayoutSize;
 class LocalFrameViewBase;
@@ -196,6 +197,7 @@ public:
     bool repaintsBlocked() const { return m_repaintsBlocked; }
 
 private:
+    friend class IntegratedFrameViewLayout;
     friend class LayoutFrameScope;
     friend class LayoutStateMaintainer;
     friend class LayoutStateDisabler;
@@ -206,7 +208,10 @@ private:
 
     bool NODELETE needsLayoutInternal() const;
 
+    // The layout driver (G5 V): performLayout() forwards to the layout service, which runs
+    // performLayoutImplementation(), the original body, in layout/algorithms/g5/v.
     void performLayout(bool canDeferUpdateLayerPositions);
+    void performLayoutImplementation(bool canDeferUpdateLayerPositions);
     bool NODELETE canPerformLayout() const;
     bool isLayoutSchedulingEnabled() const { return m_layoutSchedulingIsEnabled; }
 
@@ -321,16 +326,8 @@ private:
     };
     mutable DetachedRendererList m_detachedRendererList;
 
-    class DetachedInlineContentList {
-    public:
-        ~DetachedInlineContentList();
-        void append(std::unique_ptr<LayoutIntegration::InlineContent>&&);
-        void clear();
-
-    private:
-        Vector<std::unique_ptr<LayoutIntegration::InlineContent>> m_inlineContent;
-    };
-    mutable DetachedInlineContentList m_detachedInlineContent;
+    // Created by the layout service on first use (the content type is boxlayout's).
+    mutable std::unique_ptr<DetachedInlineContentStore> m_detachedInlineContent;
 };
 
 class RepaintBlocker {

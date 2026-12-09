@@ -2,18 +2,27 @@
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
 #include "margen/margen.h"
+#include <WebCore/ContainerNodeInlines.h>
 #include <WebCore/Document.h>
+#include <WebCore/Element.h>
+#include <WebCore/HTMLNames.h>
 #include "../WebCore/rendering/updating/RenderTreeBuilder.h"
+#include <WebCore/FrameViewStageClients.h>
 #include <WebCore/LayoutAttachment.h>
 #include <WebCore/LocalFrame.h>
+#include <WebCore/LocalFrameViewBase.h>
 #include <WebCore/LocalFrameInlines.h>
 #include <WebCore/Page.h>
 #include <WebCore/RenderLayoutClient.h>
 #include "../WebCore/rendering/stage/a1/RenderObjectStageClients.h"
 #include "LayoutBox.h"
+#include "LayoutBoxGeometry.h"
+#include "LayoutInitialContainingBlock.h"
+#include "LayoutState.h"
 #include "LayoutElementBox.h"
 #include <WebCore/RenderPaintClient.h>
 #include <WebCore/RenderStageServices.h>
+#include <WebCore/RenderBox.h>
 #include <WebCore/RenderView.h>
 #include <wtf/RefCounted.h>
 #include <cstdio>
@@ -194,6 +203,119 @@ static void checkLayoutAttachmentTeardown(Margen::Engine& engine)
     CHECK(liveAttachments() == baseline); // Every attachment of this page is gone.
 }
 
+static RenderBox* viewBoxRenderer(Document& document, const char* id)
+{
+    auto element = document.getElementById(WTF::String::fromUTF8(id)); CHECK(element);
+    auto* box = dynamicDowncast<RenderBox>(element->renderer()); CHECK(box);
+    return box;
+}
+// G5 V: the view model's three typed families execute the moved bodies (the counters live in the upper
+// translation units, so they only move when the lower entry really forwards), the layout service owns the
+// initial containing block, the paint service owns the per-view compositor and image quality controller, and a
+// revoked service answers "no capability" instead of a stale client.
+static void checkFrameViewStages(Margen::Engine& engine)
+{
+    const char* url = "http://app.test/g5-v";
+    const auto layoutStart = frameViewLayoutCounters();
+    const auto paintStart = frameViewPaintCounters();
+    const auto styleStart = frameViewStyleCounters();
+    auto page = engine.createPage("g5-v", 320, 240); CHECK(page);
+    CHECK(page->loadHTML("<!doctype html><style>body{margin:0} #a{width:50px;height:20px;background:#0a0} #t{width:100px;margin:0}</style>"
+        "<div id=a>alpha</div><p id=t>text <b id=b>bold</b> end</p>"
+        "<div id=pt style='position:absolute;top:0;left:0;width:10px;height:10px;position-try-fallbacks:flip-block'>try</div>", url));
+    page->layout();
+    auto document = documentWithURL(url); CHECK(document);
+    auto* view = document->renderView(); CHECK(view);
+    CHECK(!view->positionTryBoxes().isEmptyIgnoringNullReferences()); // The box registered itself with the view.
+    auto& frameView = view->frameView();
+
+    // 1. Layout service: the view owns no layout objects itself; the service created them when the view was
+    //    built, and the moved layout body gave the initial containing block the frame view's size.
+    {
+        auto built = frameViewLayoutCounters();
+        CHECK(built.viewStates > layoutStart.viewStates); // One per RenderView the page built (about:blank and the loaded document).
+        CHECK(built.viewLayouts > layoutStart.viewLayouts);
+        CHECK(built.layoutDrives > layoutStart.layoutDrives);
+        auto& geometry = view->layoutState().geometryForBox(view->initialContainingBlock());
+        CHECK(geometry.contentBoxWidth() == 320 && geometry.contentBoxHeight() == 240);
+        CHECK(view->viewWidth() == 320 && view->viewHeight() == 240);
+        // Both entries reach the service: a style change drives one more RenderView layout and one more driver run.
+        auto before = frameViewLayoutCounters();
+        document->getElementById(WTF::String::fromUTF8("a"))->setAttribute(HTMLNames::styleAttr, AtomString("width:90px"_s));
+        page->layout();
+        auto after = frameViewLayoutCounters();
+        CHECK(after.layoutDrives > before.layoutDrives);
+        CHECK(after.viewLayouts > before.viewLayouts);
+        CHECK(viewBoxRenderer(*document, "a")->borderBoxWidth() == 90);
+    }
+
+    // 2. Detached inline content is kept by the store that the layout service created, not by the layout context.
+    {
+        auto before = frameViewLayoutCounters();
+        auto t = document->getElementById(WTF::String::fromUTF8("t")); CHECK(t);
+        CHECK(!t->remove().hasException());
+        page->layout();
+        auto after = frameViewLayoutCounters();
+        CHECK(after.detachedInlineAppends > before.detachedInlineAppends);
+        CHECK(after.detachedInlineStores >= before.detachedInlineStores);
+        frameView.layoutContext().deleteDetachedInlineContentNow(); // Drains the store; nothing dangles afterwards.
+        page->layout();
+    }
+
+    // 3. Paint service: the view paint entries, the frame view paint entry and the per-view state.
+    {
+        auto before = frameViewPaintCounters();
+        CHECK(before.paintStates > paintStart.paintStates); // Created on first use.
+        Margen::Bitmap bitmap;
+        CHECK(page->paint(bitmap));
+        auto after = frameViewPaintCounters();
+        CHECK(after.viewPaints > before.viewPaints);
+        CHECK(after.contentPaints > before.contentPaints);
+        CHECK(after.viewBoxDecorations > before.viewBoxDecorations);
+        // The compatibility accessors answer from the one state the service created.
+        auto* state = view->paintStateIfAvailable(); CHECK(state);
+        CHECK(&view->paintState() == state);
+        CHECK(&view->compositor() == &state->compositor());
+        CHECK(&view->imageQualityController() == &state->imageQualityController());
+        CHECK(!view->usesCompositing()); // The CPU path composites nothing.
+        CHECK(frameViewPaintCounters().paintStates == after.paintStates); // No second state.
+        // The tiled backing queries go through the paint service and answer "none" on the CPU path.
+        auto queries = frameViewPaintCounters().tiledBackingQueries;
+        CHECK(!frameView.hasExtendedBackgroundRectForPainting());
+        CHECK(frameView.extendedBackgroundRectForPainting().isEmpty());
+        CHECK(frameViewPaintCounters().tiledBackingQueries == queries + 2);
+    }
+
+    // 4. Style service: a box leaving the position-try set resets the last successful option through the
+    //    compose stage (the Styleable is built there); the set itself stays with the view.
+    {
+        auto before = frameViewStyleCounters();
+        CHECK(before.positionOptionResets == styleStart.positionOptionResets);
+        auto pt = document->getElementById(WTF::String::fromUTF8("pt")); CHECK(pt);
+        CHECK(!pt->remove().hasException());
+        page->layout();
+        CHECK(frameViewStyleCounters().positionOptionResets == before.positionOptionResets + 1);
+        CHECK(view->positionTryBoxes().isEmptyIgnoringNullReferences());
+    }
+
+    // 5. Revocation: after the paint service detaches, the cached handle is revoked rather than reused. The
+    //    entries that have a truthful answer without a paint service give it; the layout service is untouched.
+    {
+        auto* services = renderStageServices(*document); CHECK(services);
+        CHECK(frameView.paintStageClientIfAvailable());
+        CHECK(services->detachService(RenderStageKind::Paint) == RenderStageStatus::Ok);
+        CHECK(!frameView.paintStageClientIfAvailable());
+        auto queries = frameViewPaintCounters().tiledBackingQueries;
+        CHECK(!frameView.hasExtendedBackgroundRectForPainting());
+        CHECK(frameView.extendedBackgroundRectForPainting().isEmpty());
+        CHECK(frameViewPaintCounters().tiledBackingQueries == queries); // The detached client was never called.
+        CHECK(frameView.layoutStageClientIfAvailable());
+        CHECK(frameView.styleStageClientIfAvailable());
+    }
+    document = nullptr;
+    page = nullptr;
+}
+
 int main()
 {
     registerIntegratedRenderStageInstaller(installProbe);
@@ -331,5 +453,6 @@ int main()
     CHECK(!automatic->isActive()); CHECK(!automaticFamily);
     CHECK(!renderStageServices(*document));
     checkLayoutAttachmentTeardown(*engine);
-    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders");
+    checkFrameViewStages(*engine);
+    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, frame-view stage families");
 }
