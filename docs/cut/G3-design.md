@@ -1212,7 +1212,7 @@ The debug-profile (assertion-enabled) text-control run is blocked by the same li
 
 ### Verification record
 
-- `check-phase1.sh` (BUILD_DIR unset, fresh Release and ASan trees) on `04443894`: **ALL PASS** (D1 to D13: build, no JSC, no network, dropped subsystems absent, 29 features, golden 14876 / current 14982 / lost 0 / newly passing 106, three identical full runs, ASan+UBSan zero reports, html and css fuzz 61732 and 65515 executions with 0 artifacts, screenshots, profiles, report, clean tree)..
+- `check-phase1.sh` (BUILD_DIR unset, fresh Release and ASan trees) on `04443894`: **ALL PASS** (D1 to D13: build, no JSC, no network, dropped subsystems absent, 29 features, golden 14876 / current 14982 / lost 0 / newly passing 106, three identical full runs, ASan+UBSan zero reports, html and css fuzz 61732 and 65515 executions with 0 artifacts, screenshots, profiles, report, clean tree).
 - Second merge of `origin/rust-workspace` (G4 P11b, G5 B1; 39 commits, `6a3655a9`, `970a1eb8`): the conflicts were the Z36 call-site conversions against the P11b session rework, resolved by keeping the upstream side whole and converting its calls again (plumbing check functions whole); `scripts/check-isolation.sh` keeps the per-worktree paths and takes the new cross-worktree lock. Re-verified on `970a1eb8` in a fresh tree: all plumbing targets, `check-quick.sh` GREEN (golden 480, current 484, lost 0, newly passing 4, features 29/29, G2 gate and `ISOLATION OK (cssparse)`, G3 gate: domtree 4.14 MB, markdom 4.87 MB, svgdom 2.98 MB, all 0 seams, includes 0 / 0), `check-full.sh` GREEN (golden 14876, current 14982, lost 0, newly passing 106), `g1-gate.sh` strict GREEN. `check-phase1.sh` was not repeated after that merge.
 
 ### P0b commits (interface changes)
