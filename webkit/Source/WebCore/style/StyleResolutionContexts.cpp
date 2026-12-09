@@ -44,6 +44,9 @@
 #include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLengthResolution.h"
+#include "StyleResolutionSession.h"
+#include "StyleScopeInvalidationServices.h"
+#include "StyleableInlines.h"
 #include "StyleLetterSpacing.h"
 #include "StyleWordSpacing.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -66,38 +69,16 @@ public:
     AnchorEvaluationInputs anchorInputs(const Styleable&, const Element&, std::optional<LogicalBoxAxis>) const final { return { }; }
 };
 
-// Real absence semantics: every answer is what the old inline reads computed with no render view and no renderer.
-class DetachedQueryFactsServices final : public QueryFactsServices {
-public:
-    StyleViewportInputs viewportInputs(const Document&) const final { return { }; }
-    ContainerQueryFacts containerFacts(const Element&) const final { return { }; }
-    QueryBoxStyles boxStyles(const Element&) const final { return { }; }
-    bool canRender3DTransforms(const Document&) const final { return false; }
-    std::optional<double> evaluateAnchor(BuilderState& state, std::optional<ScopedName> name, Variant<CSSValueID, double> side) const final
-    {
-        return AnchorPositionEvaluator::evaluate(state, WTF::move(name), WTF::move(side), DetachedAnchorEvaluationContext { });
-    }
-    std::optional<double> evaluateAnchorSize(BuilderState& state, std::optional<ScopedName> name, std::optional<AnchorSizeDimension> dimension) const final
-    {
-        return AnchorPositionEvaluator::evaluateSize(state, WTF::move(name), dimension, DetachedAnchorEvaluationContext { });
-    }
-};
-
-const QueryFactsServices* installedQueryFactsServices;
-
 } // namespace
 
-const QueryFactsServices& queryFactsServices()
+std::unique_ptr<AnchorEvaluationContext> DetachedStyleRenderFactsProvider::makeAnchorEvaluationContext() const
 {
-    if (installedQueryFactsServices)
-        return *installedQueryFactsServices;
-    static NeverDestroyed<DetachedQueryFactsServices> detached;
-    return detached.get();
+    return std::make_unique<DetachedAnchorEvaluationContext>();
 }
 
-const QueryFactsServices* setQueryFactsServices(const QueryFactsServices* services)
+std::unique_ptr<AnchorEvaluationContext> DetachedStyleScopeInvalidationServices::makeAnchorEvaluationContext() const
 {
-    return std::exchange(installedQueryFactsServices, services);
+    return m_facts.makeAnchorEvaluationContext();
 }
 
 float LengthResolutionContext::usedZoom() const
@@ -131,7 +112,7 @@ double LengthResolutionContext::resolveUnzoomedNonCalcLength(double value, CSS::
 StyleViewportInputs LengthResolutionContext::viewportInputs() const
 {
     if (auto* document = viewportDocument())
-        return queryFactsServices().viewportInputs(*document);
+        return viewportInputsFor(*document, resolutionSession());
     return { };
 }
 
@@ -246,7 +227,8 @@ std::optional<double> LengthResolutionContext::evaluateAnchor(const CSSCalc::Anc
         };
     }
 
-    return queryFactsServices().evaluateAnchor(*builderState, anchorScopedName, side);
+    auto context = renderFactsFor(builderState->document(), builderState->session()).makeAnchorEvaluationContext();
+    return AnchorPositionEvaluator::evaluate(*builderState, anchorScopedName, side, *context);
 }
 
 std::optional<double> LengthResolutionContext::evaluateAnchorSize(const CSSCalc::AnchorSize& anchorSize, const CSSCalc::EvaluationOptions&) const
@@ -261,7 +243,8 @@ std::optional<double> LengthResolutionContext::evaluateAnchorSize(const CSSCalc:
             .scopeOrdinal = builderState->styleScopeOrdinal()
         };
     }
-    return queryFactsServices().evaluateAnchorSize(*builderState, anchorSizeScopedName, anchorSize.dimension);
+    auto context = renderFactsFor(builderState->document(), builderState->session()).makeAnchorEvaluationContext();
+    return AnchorPositionEvaluator::evaluateSize(*builderState, anchorSizeScopedName, anchorSize.dimension, *context);
 }
 
 void LengthResolutionContext::setCurrentPropertyInvalidAtComputedValueTime() const
@@ -305,6 +288,8 @@ const Document* BuilderResolutionContext::viewportDocument() const
 
 BuilderResolutionContext::~BuilderResolutionContext() = default;
 
+const StyleResolutionSession* BuilderResolutionContext::resolutionSession() const { return m_builderState.session(); }
+
 uint32_t BuilderResolutionContext::checkedPtrCount() const { return m_builderState.checkedPtrCount(); }
 uint32_t BuilderResolutionContext::checkedPtrCountWithoutThreadCheck() const { return m_builderState.checkedPtrCountWithoutThreadCheck(); }
 void BuilderResolutionContext::incrementCheckedPtrCount() const { m_builderState.incrementCheckedPtrCount(); }
@@ -328,20 +313,20 @@ ElementResolutionContext::~ElementResolutionContext() = default;
 
 RefPtr<ElementResolutionContext> ElementResolutionContext::tryCreate(Element& element)
 {
-    auto& services = queryFactsServices();
-    auto styles = services.boxStyles(element);
-    if (!styles.style)
-        return nullptr;
     Ref document = element.document();
+    auto& facts = documentStyleServices(document);
+    auto elementFacts = facts.elementFacts(Styleable::fromElement(element), 0);
+    if (!elementFacts.currentStyle)
+        return nullptr;
     CheckedPtr documentElement = document->documentElement();
     if (!documentElement)
         return nullptr;
 
     // FIXME: Investigate container query units
     return adoptRef(*new ElementResolutionContext(element,
-        *styles.style,
-        services.boxStyles(*documentElement).style,
-        styles.parentStyle,
+        *elementFacts.currentStyle,
+        facts.elementFacts(Styleable::fromElement(*documentElement), 0).currentStyle,
+        elementFacts.parentBoxStyle,
         document.ptr()));
 }
 

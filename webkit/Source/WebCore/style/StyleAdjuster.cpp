@@ -60,7 +60,9 @@
 #include "StyleComputedStyle+InitialInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleFontSizeFunctions.h"
+#include "StyleResolutionSession.h"
 #include "StyleResolver.h"
+#include "StyleScopeInvalidationServices.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleSelfAlignmentData.h"
 #include "StyleTheme.h"
@@ -94,11 +96,12 @@ namespace Style {
 using namespace CSS::Literals;
 using namespace HTMLNames;
 
-Adjuster::Adjuster(const Document& document, const Style::ComputedStyle& parentStyle, const Style::ComputedStyle* parentBoxStyle, Element* element)
+Adjuster::Adjuster(const Document& document, const Style::ComputedStyle& parentStyle, const Style::ComputedStyle* parentBoxStyle, Element* element, const StyleResolutionSession* session)
     : m_document(document)
     , m_parentStyle(parentStyle)
     , m_parentBoxStyle(parentBoxStyle ? *parentBoxStyle : m_parentStyle)
     , m_element(element)
+    , m_session(session)
 {
 }
 
@@ -533,7 +536,7 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
             style.setTextDecorationLineInEffect(style.textDecorationLine());
     }
 
-    auto hasAutoZIndex = [](const Style::ComputedStyle& style, const Style::ComputedStyle& parentBoxStyle, const Element* element) {
+    auto hasAutoZIndex = [this](const Style::ComputedStyle& style, const Style::ComputedStyle& parentBoxStyle, const Element* element) {
         if (style.specifiedZIndex().isAuto())
             return true;
 
@@ -542,7 +545,7 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
         // must be positioned for z-index to apply to them.
         if (element && element->document().settings().layerBasedSVGEngineEnabled()) {
             if (auto* svgElement = dynamicDowncast<SVGElement>(*element); svgElement && svgElement->isOutermostSVGSVGElement()) {
-                auto renderFacts = resolverRenderServices().elementFacts(*element);
+                auto renderFacts = renderFactsFor(element->document(), m_session).elementFacts(Styleable::fromElement(const_cast<Element&>(*element)), generationFor(m_session));
                 return renderFacts.currentStyle && renderFacts.currentStyle->position() == PositionType::Static;
             }
 
@@ -1096,12 +1099,12 @@ void Adjuster::adjustForSiteSpecificQuirks(Style::ComputedStyle& style) const
 
 #if PLATFORM(IOS_FAMILY)
     if (documentQuirks.needsClaudeSidebarViewportUnitQuirk(protect(*m_element), style))
-        style.setHeight(PreferredSize::Fixed { resolverRenderServices().viewportInputs(m_document).dynamicViewportSize->height() });
+        style.setHeight(PreferredSize::Fixed { viewportInputsFor(m_document, m_session).dynamicViewportSize->height() });
 
     if (documentQuirks.needsAmazonDesignMenuViewportUnitQuirk(style, m_parentStyle)) {
         if (auto fixedHeight = style.height().tryFixed()) {
             auto resolvedHeight = fixedHeight->resolveZoom(ZoomFactor::none());
-            auto viewport = resolverRenderServices().viewportInputs(m_document);
+            auto viewport = viewportInputsFor(m_document, m_session);
             auto defaultViewportHeight = viewport.defaultViewportSize->height();
             auto dynamicViewportHeight = viewport.dynamicViewportSize->height();
             style.setHeight(PreferredSize::Fixed { resolvedHeight - (defaultViewportHeight - dynamicViewportHeight) });

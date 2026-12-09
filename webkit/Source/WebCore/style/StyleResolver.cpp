@@ -79,6 +79,7 @@
 #include "StyleResolveForDocument.h"
 #include "StyleRule.h"
 #include "StyleScope.h"
+#include "StyleScopeInvalidationServices.h"
 #include "StyleSheetContents.h"
 #include "StyleSingleAnimationRangeName.h"
 #include "TimingFunction.h"
@@ -106,40 +107,13 @@ using namespace HTMLNames;
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Resolver);
 
-namespace {
-
-// Real absence semantics: no renderer and no render view, as every renderer null check of the old code computed.
-class DetachedResolverRenderServices final : public ResolverRenderServices {
-public:
-    StyleElementRenderFacts elementFacts(const Element&) const final { return { }; }
-    StyleViewportInputs viewportInputs(const Document&) const final { return { }; }
-    void updateRenderViewFontCascade(const Document&) const final { }
-};
-
-const ResolverRenderServices* installedResolverRenderServices;
-
-} // namespace
-
-const ResolverRenderServices& resolverRenderServices()
-{
-    if (installedResolverRenderServices)
-        return *installedResolverRenderServices;
-    static NeverDestroyed<DetachedResolverRenderServices> detached;
-    return detached.get();
-}
-
-const ResolverRenderServices* setResolverRenderServices(const ResolverRenderServices* services)
-{
-    return std::exchange(installedResolverRenderServices, services);
-}
-
 class Resolver::State {
 public:
     State() = default;
-    State(const Element& element, const Style::ComputedStyle* parentStyle, const Style::ComputedStyle* documentElementStyle, StyleAnchorPositionedStates* anchorPositionedStates)
+    State(const Element& element, const Style::ComputedStyle* parentStyle, const Style::ComputedStyle* documentElementStyle, const StyleResolutionSession* session)
         : m_element(&element)
         , m_parentStyle(parentStyle)
-        , m_anchorPositionedStates(anchorPositionedStates)
+        , m_session(session)
     {
         ASSERT(element.isConnected());
 
@@ -169,7 +143,7 @@ public:
     const Style::ComputedStyle* NODELETE parentStyle() const { return m_parentStyle; }
     const Style::ComputedStyle* NODELETE rootElementStyle() const { return m_rootElementStyle; }
 
-    StyleAnchorPositionedStates* NODELETE anchorPositionedStates() { return m_anchorPositionedStates; }
+    const StyleResolutionSession* NODELETE session() const { return m_session; }
 
 private:
     const Element* m_element { };
@@ -178,7 +152,7 @@ private:
     std::unique_ptr<const Style::ComputedStyle> m_ownedParentStyle;
     const Style::ComputedStyle* m_rootElementStyle { };
 
-    StyleAnchorPositionedStates* m_anchorPositionedStates { nullptr };
+    const StyleResolutionSession* m_session { nullptr };
 };
 
 Ref<Resolver> Resolver::create(Document& document, ScopeType scopeType)
@@ -242,7 +216,7 @@ void Resolver::appendAuthorStyleSheets(std::span<const Ref<CSSStyleSheet>> style
 {
     m_ruleSets.appendAuthorStyleSheets(styleSheets, &m_mediaQueryEvaluator, m_inspectorCSSOMWrappers);
 
-    resolverRenderServices().updateRenderViewFontCascade(document());
+    documentStyleServices(document()).updateRenderViewFontCascade();
 }
 
 KeyframesRuleMap& Resolver::userAgentKeyframes()
@@ -267,7 +241,7 @@ void Resolver::addKeyframeStyle(Ref<StyleRuleKeyframes>&& rule)
 
 auto Resolver::initializeStateAndStyle(const Element& element, const ResolutionContext& context, std::unique_ptr<Style::ComputedStyle>&& initialStyle) -> State
 {
-    auto state = State { element, context.parentStyle, context.documentElementStyle, context.anchorPositionedStates };
+    auto state = State { element, context.parentStyle, context.documentElementStyle, context.session };
 
     if (initialStyle)
         state.setStyle(WTF::move(initialStyle));
@@ -304,7 +278,7 @@ BuilderContext Resolver::builderContext(State& state) const
         state.parentStyle(),
         state.rootElementStyle(),
         state.element(),
-        state.anchorPositionedStates()
+        state.session()
     };
 }
 
@@ -340,7 +314,7 @@ ResolvedStyle Resolver::styleForElement(Element& element, const ResolutionContex
 
     auto style = WTF::move(unadjustedStyle.style);
 
-    Adjuster adjuster(document(), parentStyle, context.parentBoxStyle, &element);
+    Adjuster adjuster(document(), parentStyle, context.parentBoxStyle, &element, context.session);
     adjuster.adjust(*style);
 
     return {
@@ -400,7 +374,7 @@ std::unique_ptr<Style::ComputedStyle> Resolver::styleForKeyframe(Element& elemen
         }
     }
 
-    auto state = State(element, nullptr, context.documentElementStyle, context.anchorPositionedStates);
+    auto state = State(element, nullptr, context.documentElementStyle, context.session);
 
     state.setStyle(Style::ComputedStyle::clonePtr(elementStyle));
     state.setParentStyle(Style::ComputedStyle::clonePtr(context.parentStyle ? *context.parentStyle : elementStyle));
@@ -426,7 +400,7 @@ std::unique_ptr<Style::ComputedStyle> Resolver::styleForKeyframe(Element& elemen
     if (state.style()->usesViewportUnits())
         element.document().setHasStyleWithViewportUnits();
 
-    Adjuster adjuster(document(), *state.parentStyle(), nullptr, !pseudoElementIdentifier ? &element : nullptr);
+    Adjuster adjuster(document(), *state.parentStyle(), nullptr, !pseudoElementIdentifier ? &element : nullptr, state.session());
     adjuster.adjust(*state.style());
 
     blendingKeyframe.setHasPropertiesWithRevertRuleOrLayer(builder.state().hasRevertRuleOrLayerInKeyframeStyle());
@@ -577,7 +551,7 @@ bool Resolver::keyframeStylesForAnimation(Element& element, const Style::Compute
 
 std::optional<ResolvedStyle> Resolver::styleForPseudoElement(Element& element, const PseudoElementRequest& pseudoElementRequest, const ResolutionContext& context)
 {
-    auto state = State(element, context.parentStyle, context.documentElementStyle, context.anchorPositionedStates);
+    auto state = State(element, context.parentStyle, context.documentElementStyle, context.session);
 
     if (state.parentStyle()) {
         state.setStyle(Style::ComputedStyle::createPtrWithRegisteredInitialValues(document().customPropertyRegistry()));
@@ -606,7 +580,7 @@ std::optional<ResolvedStyle> Resolver::styleForPseudoElement(Element& element, c
 
     applyMatchedProperties(state, collector.matchResult(), PropertyCascade::normalProperties());
 
-    Adjuster adjuster(document(), *state.parentStyle(), context.parentBoxStyle, nullptr);
+    Adjuster adjuster(document(), *state.parentStyle(), context.parentBoxStyle, nullptr, context.session);
     adjuster.adjust(*state.style());
 
     Adjuster::adjustVisibilityForPseudoElement(*state.style(), element);

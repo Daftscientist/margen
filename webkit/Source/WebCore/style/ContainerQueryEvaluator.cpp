@@ -38,8 +38,10 @@
 #include "NodeRenderStyle.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleResolutionContexts.h"
+#include "StyleResolutionSession.h"
 #include "StyleRule.h"
 #include "StyleScope.h"
+#include "StyleScopeInvalidationServices.h"
 #include <ranges>
 
 namespace WebCore::Style {
@@ -101,11 +103,12 @@ auto ContainerQueryEvaluator::featureEvaluationContextForQuery(const CQ::Contain
 
     Ref document = element->document();
     CheckedPtr rootStyle = document->documentElement()->renderStyle();
+    auto* session = m_evaluationState ? m_evaluationState->session : nullptr;
 
     return MQ::FeatureEvaluationContext {
         .document = document.get(),
         .conversionData = conversionDataForStyle(*containerStyle, rootStyle.get(), containerParentStyle.get(), document.ptr(), container.get()),
-        .container = queryFactsServices().containerFacts(*container)
+        .container = renderFactsFor(document, session).containerFacts(*container, generationFor(session))
     };
 }
 
@@ -130,7 +133,8 @@ RefPtr<const Element> ContainerQueryEvaluator::selectContainer(CQ::ContainerRequ
         if (containerType.hasSize())
             return true;
         if (containerType.hasInlineSize()) {
-            auto principalBox = queryFactsServices().containerFacts(candidate);
+            auto* session = evaluationState ? evaluationState->session : nullptr;
+            auto principalBox = renderFactsFor(candidate.document(), session).containerFacts(candidate, generationFor(session));
             // Without a principal box the container matches but the query against it will evaluate to Unknown.
             if (!principalBox.hasRenderer)
                 return true;

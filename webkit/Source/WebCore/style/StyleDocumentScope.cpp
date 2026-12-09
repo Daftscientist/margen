@@ -46,10 +46,11 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleCustomPropertyRegistry.h"
 #include "StyleInvalidator.h"
-#include "StyleDOMServices.h"
+#include "StyleResolutionSession.h"
 #include "StyleResolver.h"
 #include "StyleScopeInvalidationServices.h"
 #include "StyleSheetContents.h"
+#include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -130,15 +131,52 @@ void DocumentScope::setPreferredStylesheetSetName(const WTF::String& name)
     didChangeActiveStyleSheetCandidates();
 }
 
-auto DocumentScope::mediaQueryViewportStateForDocument(Document& document) -> MediaQueryViewportState
+StyleScopeInvalidationServices& DocumentScope::services() const
+{
+    if (m_services)
+        return *m_services;
+    static NeverDestroyed<DetachedStyleScopeInvalidationServices> detached;
+    return detached.get();
+}
+
+std::unique_ptr<StyleScopeInvalidationServices> DocumentScope::exchangeServices(std::unique_ptr<StyleScopeInvalidationServices>&& services)
+{
+    return std::exchange(m_services, WTF::move(services));
+}
+
+StyleScopeInvalidationServices& documentStyleServices(const Document& document)
+{
+    return const_cast<Document&>(document).styleScope().services();
+}
+
+const StyleRenderFactsProvider& renderFactsFor(const Document& document, const StyleResolutionSession* session)
+{
+    if (session)
+        return session->facts;
+    return documentStyleServices(document);
+}
+
+StyleResolutionGeneration generationFor(const StyleResolutionSession* session)
+{
+    return session ? session->generation() : 0;
+}
+
+StyleViewportInputs viewportInputsFor(const Document& document, const StyleResolutionSession* session)
+{
+    if (session)
+        return session->inputs.viewport;
+    return documentStyleServices(document).viewportInputs(0);
+}
+
+auto DocumentScope::mediaQueryViewportStateForDocument() const -> MediaQueryViewportState
 {
     // These things affect evaluation of viewport dependent media queries.
-    return StyleDOMServices::singleton().createScopeInvalidationServices(document)->mediaQueryViewportState();
+    return services().mediaQueryViewportState();
 }
 
 void DocumentScope::evaluateMediaQueriesForViewportChange()
 {
-    auto viewportState = mediaQueryViewportStateForDocument(m_document);
+    auto viewportState = mediaQueryViewportStateForDocument();
 
     if (m_viewportStateOnPreviousMediaQueryEvaluation && *m_viewportStateOnPreviousMediaQueryEvaluation == viewportState)
         return;
@@ -236,12 +274,28 @@ void DocumentScope::didChangeExtensionStyleSheets()
 
 bool DocumentScope::invalidateForLayoutDependencies(LayoutDependencyUpdateContext& context)
 {
-    auto services = StyleDOMServices::singleton().createScopeInvalidationServices(m_document);
-    return invalidateForLayoutDependencies(context, *services);
+    return invalidateForLayoutDependencies(context, services());
+}
+
+namespace {
+// One generation of the services' facts brackets a dependency pass: the identities it hands out stay alive for the pass only.
+class GenerationScope {
+public:
+    explicit GenerationScope(StyleScopeInvalidationServices& services)
+        : m_services(services)
+    {
+        m_services.beginGeneration();
+    }
+    ~GenerationScope() { m_services.endGeneration(); }
+
+private:
+    StyleScopeInvalidationServices& m_services;
+};
 }
 
 bool DocumentScope::invalidateForLayoutDependencies(LayoutDependencyUpdateContext& context, StyleScopeInvalidationServices& services)
 {
+    GenerationScope generation(services);
     // Phase order is observable: containers, anchors, then position-try fallbacks.
     auto didInvalidate = false;
     didInvalidate |= invalidateForContainerDependencies(context, services);
@@ -291,8 +345,8 @@ bool DocumentScope::invalidateForContainerDependencies(LayoutDependencyUpdateCon
 
 bool DocumentScope::invalidateForAnchorDependencies(LayoutDependencyUpdateContext& context)
 {
-    auto services = StyleDOMServices::singleton().createScopeInvalidationServices(m_document);
-    return invalidateForAnchorDependencies(context, *services);
+    GenerationScope generation(services());
+    return invalidateForAnchorDependencies(context, services());
 }
 
 bool DocumentScope::invalidateForAnchorDependencies(LayoutDependencyUpdateContext& context, StyleScopeInvalidationServices& services)
@@ -367,7 +421,7 @@ MatchResultCache& DocumentScope::matchResultCache()
 
 void DocumentScope::updateAnchorPositioningStateAfterStyleResolution()
 {
-    StyleDOMServices::singleton().updateAnchorScrollAdjustments(m_document); // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
+    services().updateAnchorScrollAdjustments(); // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
 
     m_anchorPositionedToAnchorMap.removeIf([](auto& elementAndState) {
         return elementAndState.value.anchors.isEmpty();

@@ -36,9 +36,13 @@ class Element;
 
 namespace Style {
 
+struct StyleResolutionSession;
+
 struct ContainerQueryEvaluationState {
     Vector<Ref<const Element>> sizeQueryContainers;
     CheckedPtr<StylePendingElementStyles> pendingStyles;
+    // P11b: the resolution pass the queries are evaluated in; its facts answer the containers' boxes.
+    const StyleResolutionSession* session { nullptr };
 };
 
 class ContainerQueryEvaluator : public MQ::GenericMediaQueryEvaluator<ContainerQueryEvaluator> {

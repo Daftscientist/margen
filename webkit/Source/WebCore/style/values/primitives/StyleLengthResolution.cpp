@@ -40,6 +40,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLineHeight.h"
 #include "StyleResolutionContexts.h"
+#include "StyleScopeInvalidationServices.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 
@@ -110,7 +111,7 @@ double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit lengthUn
     std::optional<StyleViewportInputs> viewportFacts;
     auto hasViewport = [&] {
         if (!viewportFacts)
-            viewportFacts = viewportDocument ? queryFactsServices().viewportInputs(*viewportDocument) : StyleViewportInputs { };
+            viewportFacts = viewportDocument ? viewportInputsFor(*viewportDocument, nullptr) : StyleViewportInputs { };
         return viewportFacts->hasActiveRenderView;
     };
     auto viewportSize = [&](CSSViewportUnitKind kind) -> FloatSize {
@@ -377,7 +378,8 @@ double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUn
         // "The query container for each axis is the nearest ancestor container that accepts container size queries on that axis."
         while ((element = Style::ContainerQueryEvaluator::selectContainer(CQ::ContainerRequirements { physicalAxis }, nullString(), *element, mode))) {
             // contentBoxSize is present only for a box, and only a box that can answer size queries is a container here.
-            auto container = queryFactsServices().containerFacts(*element);
+            auto* session = resolutionContext ? resolutionContext->resolutionSession() : nullptr;
+            auto container = renderFactsFor(element->document(), session).containerFacts(*element, generationFor(session));
             if (container.contentBoxSize && container.hasEligibleContainmentForSizeQuery) {
                 auto widthOrHeight = physicalAxis == CQ::Axis::Width ? container.contentBoxSize->width() : container.contentBoxSize->height();
                 auto adjustedWidthOrHeight = widthOrHeight.toDouble();
