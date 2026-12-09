@@ -69,11 +69,8 @@
 
 namespace WebCore {
 
-static RenderBoxPaintCounters& paintCounters()
-{
-    static RenderBoxPaintCounters counters;
-    return counters;
-}
+static RenderBoxPaintCounters s_paintCounters;
+static RenderBoxPaintCounters& paintCounters() { return s_paintCounters; }
 RenderBoxPaintCounters renderBoxPaintCounters() { return paintCounters(); }
 
 static const unsigned backgroundObscurationTestMaxDepth = 4;
@@ -680,11 +677,8 @@ public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
 
-    void willDetachRenderer(RenderObject& renderer) final
-    {
-        if (auto* box = dynamicDowncast<RenderBox>(renderer))
-            box->releaseStageHandles();
-    }
+    // The typed handles are shared by the renderers of the context, so a renderer holds no state to release.
+    void willDetachRenderer(RenderObject&) final { }
     void paintBoxDecorations(RenderBox& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) final
     {
         ++paintCounters().decorations;

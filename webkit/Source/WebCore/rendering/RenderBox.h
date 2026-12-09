@@ -42,7 +42,6 @@ class RenderBlockFlow;
 class RenderBoxFragmentInfo;
 class RenderBoxLayoutClient;
 class RenderBoxPaintClient;
-struct RenderBoxStageState;
 class RenderFragmentContainer;
 class PositionedLayoutConstraints;
 enum class PaintPhase : uint16_t;
@@ -601,11 +600,6 @@ public:
     bool requiresLayer() const override;
     bool NODELETE requiresLayerWithScrollableArea() const;
 
-    // The cached typed stage handles (G5 B1) are revoked when a service detaches; the renderer then
-    // rebinds them to the services it has at that time. Every family implementation calls it from
-    // willDetachRenderer, so a renderer that moves to another context never dispatches to the previous one.
-    void releaseStageHandles() const;
-
 protected:
     RenderBox(Type, Element&, Style::ComputedStyle&&, OptionSet<TypeFlag> = { }, TypeSpecificFlags = { });
     RenderBox(Type, Document&, Style::ComputedStyle&&, OptionSet<TypeFlag> = { }, TypeSpecificFlags = { });
@@ -742,7 +736,6 @@ private:
     RenderBoxLayoutClient* boxLayoutClientIfAvailable() const;
     RenderBoxPaintClient& boxPaintClient() const;
     RenderBoxPaintClient* boxPaintClientIfAvailable() const;
-    RenderBoxStageState& ensureBoxStageState() const;
 
     // G5 B1: the original bodies of the virtual entries that execute layout or paint. They are
     // defined in the upper-stage translation units and reached only through the typed clients (the

@@ -140,62 +140,46 @@ RenderBox::RenderBox(Type type, Document& document, Style::ComputedStyle&& style
     ASSERT(isRenderBox());
 }
 
-// The cached stage handles are kept beside the renderers, not in them: only a renderer that executes a
-// family operation has an entry, and RenderBox (and every renderer kind derived from it) keeps its size.
-static HashMap<const RenderBox*, std::unique_ptr<RenderBoxStageState>>& boxStageStates()
-{
-    static NeverDestroyed<HashMap<const RenderBox*, std::unique_ptr<RenderBoxStageState>>> states;
-    return states;
-}
-
 // Do not add any code in below destructor. Add it to willBeDestroyed() instead.
-// The only exception: the cached stage handles are keyed by this address, and the last
-// dispatch that can reach them happens before this body runs.
-RenderBox::~RenderBox()
+RenderBox::~RenderBox() = default;
+
+RenderBoxStageBundle::RenderBoxStageBundle(RenderStageServices& services)
+    : context(services)
+    , layout(services.family<RenderBoxLayoutClient>())
+    , paint(services.family<RenderBoxPaintClient>())
 {
-    boxStageStates().remove(this);
 }
 
-void RenderBoxStageState::bindLayout(RenderStageServices& services) { layout.emplace(services.family<RenderBoxLayoutClient>()); }
-void RenderBoxStageState::bindPaint(RenderStageServices& services) { paint.emplace(services.family<RenderBoxPaintClient>()); }
-
-// The typed clients are cached per renderer: a hash lookup of the services happens at the first
-// execution request of a family, and again only when the cached handle no longer yields a client
-// (its service was detached, shut down or replaced). Executing a family operation without its
-// service stops explicitly: a required layout or paint operation is never replaced by a silent
-// default. The *IfAvailable entries serve the notifications that have a truthful answer without a
-// service (no layout service: no layout state to update; no paint service: no compositor).
-void RenderBox::releaseStageHandles() const
+// The typed clients are shared by the renderers of a services context (a few bundles at most, the last
+// used one is remembered): a request resolves the renderer's services, then the bundle of those, then
+// asks the handle, which yields no client once its service was detached, shut down or replaced.
+// Executing a family operation without its service stops explicitly: a required layout or paint
+// operation is never replaced by a silent default. The *IfAvailable entries serve the notifications that
+// have a truthful answer without a service (no layout service: no layout state to update; no paint
+// service: no compositor).
+static RenderBoxStageBundle& boxStageBundle(RenderStageServices& services)
 {
-    auto found = boxStageStates().find(this);
-    if (found == boxStageStates().end())
-        return;
-    found->value->layout.reset();
-    found->value->paint.reset();
-}
-
-RenderBoxStageState& RenderBox::ensureBoxStageState() const
-{
-    return *boxStageStates().ensure(this, [] { return makeUnique<RenderBoxStageState>(); }).iterator->value;
-}
-
-template<typename Family>
-static Family* boundBoxStageClient(const RenderBox& renderer, RenderBoxStageState& state, std::optional<RenderStageFamilyHandle<Family>> RenderBoxStageState::* member, void (RenderBoxStageState::*bind)(RenderStageServices&))
-{
-    if (auto& handle = state.*member) {
-        if (auto* client = handle->get())
-            return client;
+    static NeverDestroyed<Vector<std::unique_ptr<RenderBoxStageBundle>>> bundles;
+    static RenderBoxStageBundle* last = nullptr;
+    if (last && last->context.get() == &services)
+        return *last;
+    last = nullptr;
+    bundles->removeAllMatching([](auto& bundle) { return !bundle->context; });
+    for (auto& bundle : bundles.get()) {
+        if (bundle->context.get() == &services) {
+            last = bundle.get();
+            return *last;
+        }
     }
-    auto* services = renderStageServices(renderer);
-    if (!services)
-        return nullptr;
-    (state.*bind)(*services);
-    return (state.*member)->get();
+    bundles->append(makeUnique<RenderBoxStageBundle>(services));
+    last = bundles->last().get();
+    return *last;
 }
 
 RenderBoxLayoutClient* RenderBox::boxLayoutClientIfAvailable() const
 {
-    return boundBoxStageClient(*this, ensureBoxStageState(), &RenderBoxStageState::layout, &RenderBoxStageState::bindLayout);
+    auto* services = renderStageServices(*this);
+    return services ? boxStageBundle(*services).layout.get() : nullptr;
 }
 
 RenderBoxLayoutClient& RenderBox::boxLayoutClient() const
@@ -207,7 +191,8 @@ RenderBoxLayoutClient& RenderBox::boxLayoutClient() const
 
 RenderBoxPaintClient* RenderBox::boxPaintClientIfAvailable() const
 {
-    return boundBoxStageClient(*this, ensureBoxStageState(), &RenderBoxStageState::paint, &RenderBoxStageState::bindPaint);
+    auto* services = renderStageServices(*this);
+    return services ? boxStageBundle(*services).paint.get() : nullptr;
 }
 
 RenderBoxPaintClient& RenderBox::boxPaintClient() const

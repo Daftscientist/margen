@@ -77,11 +77,8 @@
 
 namespace WebCore {
 
-static RenderBoxLayoutCounters& layoutCounters()
-{
-    static RenderBoxLayoutCounters counters;
-    return counters;
-}
+static RenderBoxLayoutCounters s_layoutCounters;
+static RenderBoxLayoutCounters& layoutCounters() { return s_layoutCounters; }
 RenderBoxLayoutCounters renderBoxLayoutCounters() { return layoutCounters(); }
 
 static RenderBlockFlow* NODELETE outermostBlockContainingFloatingObject(RenderBox& box)
@@ -2852,11 +2849,8 @@ public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
 
-    void willDetachRenderer(RenderObject& renderer) final
-    {
-        if (auto* box = dynamicDowncast<RenderBox>(renderer))
-            box->releaseStageHandles();
-    }
+    // The typed handles are shared by the renderers of the context, so a renderer holds no state to release.
+    void willDetachRenderer(RenderObject&) final { }
     void layout(RenderBox& renderer) final
     {
         ++layoutCounters().layout;

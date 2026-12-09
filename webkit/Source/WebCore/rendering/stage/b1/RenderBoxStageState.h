@@ -2,29 +2,30 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
-// G5 B1. Per-renderer cache of the typed RenderBox stage handles.
+// G5 B1. The typed RenderBox stage handles of one services context.
 //
-// RenderBox.cpp keeps these in a table keyed by the renderer, not in the renderer itself, so
-// RenderBox and every renderer kind derived from it keep their size (SameSizeAsRenderBox). The
-// handles own no renderer and no upper object: each is a weak context plus a stable family slot,
-// revoked when the owning service detaches. Each family binds on its own first execution request.
+// The handles are shared by every renderer of the context: a renderer resolves its services (the
+// registry the base layer keeps) and takes the bundle of those services, so RenderBox keeps its size
+// (SameSizeAsRenderBox) and no renderer allocates or removes anything when it first executes an
+// operation or is destroyed. Each handle is a weak context plus a stable family slot, revoked when
+// the owning service detaches; a renderer that is bound to another context resolves that context's
+// bundle on its next request. Defined and held in RenderBox.cpp.
 
 #include "RenderStageServices.h"
-#include <optional>
 #include <wtf/FastMalloc.h>
+#include <wtf/WeakPtr.h>
 
 namespace WebCore {
 
 class RenderBoxLayoutClient;
 class RenderBoxPaintClient;
 
-struct RenderBoxStageState {
-    WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(RenderBoxStageState);
-    std::optional<RenderStageFamilyHandle<RenderBoxLayoutClient>> layout;
-    std::optional<RenderStageFamilyHandle<RenderBoxPaintClient>> paint;
-    // Defined with the typed clients in RenderBox.cpp.
-    void bindLayout(RenderStageServices&);
-    void bindPaint(RenderStageServices&);
+struct RenderBoxStageBundle {
+    WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(RenderBoxStageBundle);
+    explicit RenderBoxStageBundle(RenderStageServices&); // Defined with the typed clients in RenderBox.cpp.
+    WeakPtr<RenderStageServices> context;
+    RenderStageFamilyHandle<RenderBoxLayoutClient> layout;
+    RenderStageFamilyHandle<RenderBoxPaintClient> paint;
 };
 
 } // namespace WebCore

@@ -518,12 +518,7 @@ public:
     explicit FakeBoxLayout(FakeBoxLog& log) : m_log(log) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
-    void willDetachRenderer(RenderObject& renderer) final
-    {
-        ++m_log.layoutDetaches;
-        if (auto* box = dynamicDowncast<RenderBox>(renderer))
-            box->releaseStageHandles();
-    }
+    void willDetachRenderer(RenderObject&) final { ++m_log.layoutDetaches; }
     void layout(RenderBox&) final { ++m_log.layout; }
     void updateLogicalWidth(RenderBox&) final { ++m_log.width; }
     RenderBox::LogicalExtentComputedValues computeLogicalHeight(const RenderBox&, LayoutUnit, LayoutUnit) final { ++m_log.height; return { LayoutUnit(77), LayoutUnit(), { } }; }
@@ -548,12 +543,7 @@ public:
     explicit FakeBoxPaint(FakeBoxLog& log) : m_log(log) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
-    void willDetachRenderer(RenderObject& renderer) final
-    {
-        ++m_log.paintDetaches;
-        if (auto* box = dynamicDowncast<RenderBox>(renderer))
-            box->releaseStageHandles();
-    }
+    void willDetachRenderer(RenderObject&) final { ++m_log.paintDetaches; }
     void paintBoxDecorations(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.decorations; }
     void paintMask(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.masks; }
     void paintClippingMask(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.masks; }
