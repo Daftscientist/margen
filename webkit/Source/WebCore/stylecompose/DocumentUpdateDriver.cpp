@@ -29,6 +29,8 @@
 #include "Document.h"
 #include "NodeRendererInlines.h"
 #include "StylePipeline.h"
+#include "StyleScopeInvalidationAdapter.h"
+#include "StyleScopeInvalidationServices.h"
 #include "StyleChangeInvalidation.h"
 #include "DocumentExtension.h"
 #include "TreeScopeStyleSheets.h"
@@ -381,6 +383,7 @@ public:
     using UpdateLayoutResult = Document::UpdateLayoutResult;
     void scheduleFullStyleRebuild() final;
     void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) final;
+    void applyRenderTreeUpdate(std::unique_ptr<Style::Update>&&, Style::StyleInvalidationClient&);
     void resolveStyle(Document::ResolveStyleType type = Document::ResolveStyleType::Normal) final;
     void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) final;
     void updateSVGRenderer(Element& svgElement, SVGRendererUpdateType kind) final;
@@ -592,6 +595,12 @@ void RenderDocumentUpdateDriver::scheduleFullStyleRebuild()
 
 void RenderDocumentUpdateDriver::updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate)
 {
+    // Outside a resolution session the update's actions go through the document's own services.
+    applyRenderTreeUpdate(WTF::move(styleUpdate), Style::documentStyleServices(m_document));
+}
+
+void RenderDocumentUpdateDriver::applyRenderTreeUpdate(std::unique_ptr<Style::Update>&& styleUpdate, Style::StyleInvalidationClient& client)
+{
     auto& document = m_document;
     ASSERT(!document.inRenderTreeUpdate());
 
@@ -599,7 +608,7 @@ void RenderDocumentUpdateDriver::updateRenderTree(std::unique_ptr<Style::Update>
     {
         SetForScope inRenderTreeUpdate(document.m_inRenderTreeUpdate, true);
         {
-            RenderTreeUpdater updater(document, callbackDisabler);
+            RenderTreeUpdater updater(document, callbackDisabler, client);
             updater.commit(WTF::move(styleUpdate));
         }
     }
@@ -685,11 +694,11 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
                 {
                 }
 
-                void applyInterleavedUpdate(std::unique_ptr<Style::Update>&& styleUpdate) final
+                void applyInterleavedUpdate(std::unique_ptr<Style::Update>&& styleUpdate, Style::StyleInvalidationClient& client) final
                 {
                     SetForScope interleavedLayoutScope(document.m_isInStyleInterleavedLayout, true);
 
-                    driver.updateRenderTree(WTF::move(styleUpdate));
+                    driver.applyRenderTreeUpdate(WTF::move(styleUpdate), client);
 
                     if (frameView.layoutContext().needsLayout())
                         frameView.layoutContext().interleavedLayout();
@@ -709,9 +718,9 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
                         fontLoader->loadPendingFonts();
                 }
 
-                void applyFinalUpdate(std::unique_ptr<Style::Update>&& styleUpdate) final
+                void applyFinalUpdate(std::unique_ptr<Style::Update>&& styleUpdate, Style::StyleInvalidationClient& client) final
                 {
-                    driver.updateRenderTree(WTF::move(styleUpdate));
+                    driver.applyRenderTreeUpdate(WTF::move(styleUpdate), client);
                     frameView.styleAndRenderTreeDidChange();
                 }
 
@@ -1804,6 +1813,8 @@ void Document::clearInboundViewTransitionParams()
 RenderDocumentExtension::RenderDocumentExtension(Document& document)
     : driver(makeUniqueWithoutFastMallocCheck<RenderDocumentUpdateDriver>(document))
 {
+    // A document with render state has the live style services (render facts, actions, scope invalidation).
+    StyleCompose::bindDocumentStyleServices(document);
 }
 RenderDocumentExtension::~RenderDocumentExtension() = default;
 RenderDocumentExtension& RenderDocumentExtension::ensure(Document& document)

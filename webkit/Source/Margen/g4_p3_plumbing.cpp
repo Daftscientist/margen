@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 // Invalidation policy probes plus live class/child/stylesheet/CQ/anchor/viewport parity.
 #include "config.h"
+#include "RenderViewOf.h"
 #include "margen/margen.h"
 #include "Document.h"
 #include "DOMImplementation.h"
@@ -26,6 +27,7 @@
 #include "StyleDOMServices.h"
 #include "StyleDocumentScope.h"
 #include "StyleEnvironment.h"
+#include "StyleResolutionResult.h"
 #include "StyleScopeInvalidationServices.h"
 #include <cstdio>
 #include <cstdlib>
@@ -60,6 +62,19 @@ public:
     }
     void requestStylePass(OptionSet<Style::StyleInvalidationReason>) final { }
     void publishRootStyleChanges(const Style::StyleRootStyleChanges&) final { }
+    void updateRenderViewFontCascade() final { }
+    // The pass brackets its consumption of the facts: every generation it begins it ends.
+    Style::StyleResolutionGeneration beginGeneration() final { return ++begun; }
+    void endGeneration() final { ++ended; }
+    // The dependency pass reads no other fact: the probe answers with no box tree.
+    Style::StyleElementRenderFacts elementFacts(const Styleable&, Style::StyleResolutionGeneration) const final { return { }; }
+    Style::ContainerQueryFacts containerFacts(const Element&, Style::StyleResolutionGeneration) const final { return { }; }
+    std::unique_ptr<Style::ComputedStyle> copyExistingStyle(const Styleable&, Style::StyleResolutionGeneration) const final { return nullptr; }
+    Style::StyleViewportInputs viewportInputs(Style::StyleResolutionGeneration) const final { return { }; }
+    bool canRender3DTransforms() const final { return false; }
+    std::unique_ptr<Style::AnchorEvaluationContext> makeAnchorEvaluationContext(Style::StyleResolutionGeneration generation) const final { return Style::DetachedStyleRenderFactsProvider().makeAnchorEvaluationContext(generation); }
+    unsigned begun { 0 };
+    unsigned ended { 0 };
     bool viewExists { true };
     Vector<Style::StyleContainerDependencySnapshot> containers;
     Vector<Style::StyleAnchorDependencySnapshot> anchors;
@@ -90,6 +105,8 @@ static void checkDependencyPolicy(Document& document, Element& container, Elemen
     Style::DocumentScope::LayoutDependencyUpdateContext first;
     CHECK(scope.invalidateForLayoutDependencies(first, probe));
     CHECK(first.invalidatedContainers.contains(container));
+    // The pass reads the dependency lists inside one generation of the services it was given.
+    CHECK(probe.begun == 1 && probe.ended == 1);
     Style::DocumentScope::LayoutDependencyUpdateContext heightOnly;
     probe.containers[0].logicalBorderBoxSize.setHeight(90);
     CHECK(!scope.invalidateForLayoutDependencies(heightOnly, probe));
@@ -145,16 +162,15 @@ static void checkDependencyPolicy(Document& document, Element& container, Elemen
 
 static void checkDetachedServices(Document& source)
 {
-    auto& bridge = StyleDOMServices::singleton();
-    auto previous = bridge.setScopeInvalidationServicesFactory(nullptr);
     Ref document = source.implementation().createHTMLDocument("detached"_s);
-    CHECK(!renderViewOf(document.get()));
-    auto services = bridge.createScopeInvalidationServices(document);
-    CHECK(!services->hasRenderView());
-    CHECK(services->mediaQueryViewportState() == Style::StyleMediaQueryViewportState());
-    CHECK(services->containerDependencies(0).isEmpty());
-    CHECK(services->anchorDependencies(0).isEmpty());
-    CHECK(services->positionTryDependencies(0).isEmpty());
+    CHECK(!renderViewOf(*document));
+    // A document without render state has no live services bound: its scope answers with the lower detached ones.
+    auto& services = Style::documentStyleServices(document);
+    CHECK(!services.hasRenderView());
+    CHECK(services.mediaQueryViewportState() == Style::StyleMediaQueryViewportState());
+    CHECK(services.containerDependencies(0).isEmpty());
+    CHECK(services.anchorDependencies(0).isEmpty());
+    CHECK(services.positionTryDependencies(0).isEmpty());
     RefPtr body = document->body();
     CHECK(body);
     // No render tree means no active author sheets, so use inline declarations.
@@ -171,13 +187,12 @@ static void checkDetachedServices(Document& source)
     Style::documentScope(document.get()).didChangeViewportSize();
     CHECK(last->computedStyle()->writingMode().isBidiRTL());
     CHECK(!last->renderStyle());
-    services->updateAnchorScrollAdjustments();
-    services->requestStylePass({ Style::StyleInvalidationReason::Root });
+    services.updateAnchorScrollAdjustments();
+    services.requestStylePass({ Style::StyleInvalidationReason::Root });
     Style::StyleRootStyleChanges changes;
     changes.initialContainingBlockUpdate = Style::ComputedStyle::createPtr();
-    services->publishRootStyleChanges(changes);
-    CHECK(!renderViewOf(document.get()));
-    bridge.setScopeInvalidationServicesFactory(previous);
+    services.publishRootStyleChanges(changes);
+    CHECK(!renderViewOf(*document));
     std::puts("G4 P3 detached default: GREEN (resolve, first/last child, viewport, absent root actions)");
 }
 
@@ -245,35 +260,38 @@ int main()
     page->layout();
     CHECK(width(*animated) == 60);
 
-    auto services = StyleDOMServices::singleton().createScopeInvalidationServices(*document);
-    CHECK(services->hasRenderView());
+    // The document's render state bound the live services to its style scope.
+    auto& services = Style::documentStyleServices(*document);
+    CHECK(services.hasRenderView());
     // P11 owns production callers. These must match setStyle(clone) and scheduling.
     auto originalRootStyle = Style::ComputedStyle::clonePtr(renderViewOf(*document)->style());
     Style::StyleRootStyleChanges rootChanges;
     rootChanges.initialContainingBlockUpdate = Style::ComputedStyle::clonePtr(*originalRootStyle);
     rootChanges.initialContainingBlockUpdate->setVisibility(Visibility::Hidden);
-    services->publishRootStyleChanges(rootChanges);
+    services.publishRootStyleChanges(rootChanges);
     CHECK(renderViewOf(*document)->style().visibility() == Visibility::Hidden);
     CHECK(rootChanges.initialContainingBlockUpdate->visibility() == Visibility::Hidden);
     rootChanges.initialContainingBlockUpdate = WTF::move(originalRootStyle);
-    services->publishRootStyleChanges(rootChanges);
+    services.publishRootStyleChanges(rootChanges);
     page->layout();
     CHECK(!document->hasPendingStyleRecalc());
     // Same as the old direct Document::scheduleStyleRecalc call: a clean tree only arms the timer.
-    services->requestStylePass({ Style::StyleInvalidationReason::Root });
+    services.requestStylePass({ Style::StyleInvalidationReason::Root });
     CHECK(!document->hasPendingStyleRecalc());
     page->layout();
     RefPtr scheduled = element(*document, "unrelated");
     CHECK(scheduled);
     scheduled->setAttribute(HTMLNames::styleAttr, AtomString("width:23px !important"_s));
     CHECK(document->hasPendingStyleRecalc());
-    services->requestStylePass({ Style::StyleInvalidationReason::Root });
+    services.requestStylePass({ Style::StyleInvalidationReason::Root });
     CHECK(document->hasPendingStyleRecalc());
     page->layout();
     CHECK(!document->hasPendingStyleRecalc());
     CHECK(width(*scheduled) == 23);
     std::puts("G4 P3 P11 root actions: GREEN (publish clone, request style pass)");
-    auto snapshots = services->containerDependencies(0);
+    // The dependency lists hand out identities for one generation.
+    auto generation = services.beginGeneration();
+    auto snapshots = services.containerDependencies(generation);
     CHECK(!snapshots.isEmpty());
     bool sawInlineSize = false;
     bool sawPseudoSize = false;
@@ -285,11 +303,12 @@ int main()
         sawPseudoSize |= snapshot.containerType.hasSize();
     }
     CHECK(sawInlineSize && sawPseudoSize);
-    auto anchors = services->anchorDependencies(0);
+    auto anchors = services.anchorDependencies(generation);
     CHECK(!anchors.isEmpty());
     CHECK(anchors[0].identifier);
-    CHECK(anchors[0].identifier == services->anchorDependencies(0)[0].identifier);
-    CHECK(services->mediaQueryViewportState() == Style::StyleMediaQueryViewportState(document->frameView()->layoutSize(), document->styleEnvironment()->pageZoomFactor(), document->printing()));
+    CHECK(anchors[0].identifier == services.anchorDependencies(generation)[0].identifier);
+    services.endGeneration();
+    CHECK(services.mediaQueryViewportState() == Style::StyleMediaQueryViewportState(document->frameView()->layoutSize(), document->styleEnvironment()->pageZoomFactor(), document->printing()));
     // Force a real position-try fallback, then restore the wider viewport.
     anchor->setAttribute(HTMLNames::styleAttr, AtomString("margin-left:380px"_s));
     page->setViewport(400, 300, 1);

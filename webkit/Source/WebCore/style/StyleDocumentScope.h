@@ -28,6 +28,7 @@ class StyleRuleKeyframes;
 
 namespace Style {
 
+class DocumentEnvironmentStyleServices;
 class StyleScopeInvalidationServices;
 
 // Style scope for the document tree. Owns the document-level state that is shared
@@ -70,6 +71,15 @@ public:
     bool invalidateForLayoutDependencies(LayoutDependencyUpdateContext&, StyleScopeInvalidationServices&);
     bool invalidateForAnchorDependencies(LayoutDependencyUpdateContext&, StyleScopeInvalidationServices&);
 
+    // G4 P11b: the document's style services (render facts, actions and the dependency lists of this scope's passes).
+    // Compose binds the live services when it creates the document's render state; until then, and for a document
+    // without one, they are the document's environment services (no render tree, the environment facts a hosted document
+    // always answered). The scope owns them, so no registry outside the document names them.
+    StyleScopeInvalidationServices& services() const LIFETIME_BOUND;
+    // Installs services (nullptr: back to the environment ones) and returns the previously installed ones, so a caller can
+    // bracket a scope with a decorator.
+    std::unique_ptr<StyleScopeInvalidationServices> exchangeServices(std::unique_ptr<StyleScopeInvalidationServices>&&);
+
     AnchorPositionedToAnchorMap& anchorPositionedToAnchorMap() LIFETIME_BOUND { return m_anchorPositionedToAnchorMap; }
     const AnchorPositionedToAnchorMap& anchorPositionedToAnchorMap() const LIFETIME_BOUND { return m_anchorPositionedToAnchorMap; }
     void updateAnchorPositioningStateAfterStyleResolution();
@@ -86,12 +96,14 @@ private:
     template <typename TestFunction> void evaluateMediaQueries(TestFunction&&);
 
     using MediaQueryViewportState = std::tuple<IntSize, float, bool>;
-    static MediaQueryViewportState mediaQueryViewportStateForDocument(Document&);
+    MediaQueryViewportState mediaQueryViewportStateForDocument() const;
 
     bool invalidateForContainerDependencies(LayoutDependencyUpdateContext&, StyleScopeInvalidationServices&);
     bool invalidateForPositionTryFallbacks(LayoutDependencyUpdateContext&, StyleScopeInvalidationServices&);
 
     WTF::String m_preferredStylesheetSetName;
+    std::unique_ptr<StyleScopeInvalidationServices> m_services;
+    std::unique_ptr<DocumentEnvironmentStyleServices> m_environmentServices;
 
     RefPtr<RuleSet> m_dynamicViewTransitionsStyle;
     Vector<Ref<StyleRuleKeyframes>> m_viewTransitionKeyframes;

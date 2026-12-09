@@ -21,6 +21,9 @@ deps=("$@")
 # ISOLATION_TARGET override them.
 wt="$(basename "$PWD")"
 tmp="${ISOLATION_SRC:-/tmp/margen-isolation-src-$wt}"
+# One isolation run at a time across all worktrees (upstream): the cargo registry and the ccache are shared, and parallel runs contend for them.
+exec 9>/tmp/margen-isolation.lock
+flock 9
 rm -rf "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/crates" "$tmp/.cargo"

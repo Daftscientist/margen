@@ -847,3 +847,10 @@ G3	rendering/editing/VisiblePosition.cpp	paint	.*	landed by G3 ED (decision O3 (
 G3	rendering/editing/VisibleSelectionLayout.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
 G3	rendering/editing/VisibleUnits.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
 G3	rendering/svg/RenderSVGDOMUpdates.h	paint	.*	landed by G3 SV: declarations of the render-side DOM update helpers (bodies in the reserved .cpp)
+G3	rendering/RenderEditingNotifications.cpp	rendertree	.*	landed by G3 Z40: the render layer's own notification interface (declared here, implemented and registered by the editing runtime); holds only a registered pointer
+G3	rendering/RenderEditingNotifications.h	rendertree	.*	landed by G3 Z40: the render layer's own notification interface (declared here, implemented and registered by the editing runtime); holds only a registered pointer
+G3	rendering/editing/EditingLayout.h	paint	.*	landed by G3 ED (decision O3 (b)): header of the line-box half of the editing model, above render
+G3	rendering/editing/EditingStyle.cpp	paint	.*	landed by G3 Z (Z37/Z40): EditingStyle moved above domtree; editing model, above render
+G3	rendering/editing/EditingStyle.h	paint	.*	landed by G3 Z (Z37/Z40): EditingStyle moved above domtree; editing model, above render
+G3	rendering/editing/MarkupVisualAppearance.h	paint	.*	landed by G3 ED (decision O3 (b)): header of the markup visual-appearance serialisation, above render
+G3	rendering/editing/TextControlEditing.h	paint	.*	landed by G3 Z36: declarations of the text-control index/VisiblePosition conversions, above render

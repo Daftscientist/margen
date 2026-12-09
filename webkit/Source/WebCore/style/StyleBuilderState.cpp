@@ -30,6 +30,7 @@
 #include "config.h"
 #include "StyleBuilderState.h"
 #include "StyleBuilderStateInlines.h"
+#include "Styleable.h"
 
 #include "CSSCalcRandomCachingKey.h"
 #include "CSSColorImageValue.h"
@@ -80,6 +81,11 @@ namespace WebCore {
 namespace Style {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(BuilderState);
+
+StyleAnchorPositionedStates* BuilderState::anchorPositionedStates()
+{
+    return m_context.session ? &m_context.session->anchorPositionedStates : nullptr;
+}
 
 BuilderState::BuilderState(ComputedStyle& style, BuilderContext&& context)
     : m_style(style)

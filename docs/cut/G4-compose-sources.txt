@@ -49,3 +49,5 @@ stylecompose/StylePipeline.cpp
 stylecompose/StylePipeline.h
 stylecompose/StylePipelineUpdate.cpp
 stylecompose/StylePipelineUpdate.h
+stylecompose/StyleResolutionSessionAssembly.cpp
+stylecompose/StyleResolutionSessionAssembly.h

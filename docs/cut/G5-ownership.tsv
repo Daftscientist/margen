@@ -848,3 +848,10 @@ G3	rendering/editing/VisiblePosition.cpp
 G3	rendering/editing/VisibleSelectionLayout.cpp
 G3	rendering/editing/VisibleUnits.cpp
 G3	rendering/svg/RenderSVGDOMUpdates.h
+G3	rendering/RenderEditingNotifications.cpp
+G3	rendering/RenderEditingNotifications.h
+G3	rendering/editing/EditingLayout.h
+G3	rendering/editing/EditingStyle.cpp
+G3	rendering/editing/EditingStyle.h
+G3	rendering/editing/MarkupVisualAppearance.h
+G3	rendering/editing/TextControlEditing.h

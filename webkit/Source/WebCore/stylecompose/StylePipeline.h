@@ -17,7 +17,9 @@ class Document;
 
 namespace Style {
 class ComputedStyle;
+class StyleInvalidationClient;
 class Update;
+struct StyleViewportInputs;
 }
 
 namespace StyleCompose {
@@ -28,12 +30,13 @@ public:
     // state. Each operation is one step of the sequence the entry used to run inline between the resolver's passes.
     class Host {
     public:
-        // Applies the update produced so far, then runs the layout that lets the remaining resolution proceed.
-        virtual void applyInterleavedUpdate(std::unique_ptr<Style::Update>&&) = 0;
+        // Applies the update produced so far, then runs the layout that lets the remaining resolution proceed. The client
+        // is the resolution session's action client: the application sends its renderer-side actions through it.
+        virtual void applyInterleavedUpdate(std::unique_ptr<Style::Update>&&, Style::StyleInvalidationClient&) = 0;
         // Resolution is complete. updateSize is the entry count of the update about to be applied (0 for none).
         virtual void styleResolutionDidComplete(unsigned updateSize) = 0;
         // Applies the last update. Runs before the resolver is destroyed, as it always did.
-        virtual void applyFinalUpdate(std::unique_ptr<Style::Update>&&) = 0;
+        virtual void applyFinalUpdate(std::unique_ptr<Style::Update>&&, Style::StyleInvalidationClient&) = 0;
 
     protected:
         ~Host() = default;
@@ -49,10 +52,10 @@ public:
     // progression from the new style. Requires a living render tree. (Was Style::resolveForDocument, T-P1-document.)
     static Style::ComputedStyle resolveDocumentStyle(const Document&);
 
-    // Runs the lower root propagation (Adjuster::computeRootPropagation) over the pending update and the live view
-    // and records the changes in the update: initial containing block first, then the document element.
-    // (Was Adjuster::propagateToDocumentElementAndInitialContainingBlock, T-P1-adjuster.)
-    static void propagateRootToUpdate(Style::Update&, const Document&);
+    // Runs the lower root propagation (Adjuster::computeRootPropagation) over the pending update and the view facts of the
+    // resolution session's current generation, and records the changes in the update: initial containing block first,
+    // then the document element. (Was Adjuster::propagateToDocumentElementAndInitialContainingBlock, T-P1-adjuster.)
+    static void propagateRootToUpdate(Style::Update&, const Document&, const Style::StyleViewportInputs&);
 
     // Counters since process start, read by the plumbing check: every tree resolution that went through the
     // pipeline, and the updates it applied between interleaved layouts.

@@ -42,13 +42,16 @@ class Text;
 
 namespace Style {
 class ComputedStyle;
+class StyleInvalidationClient;
 }
 
 class RenderTreeUpdater {
 public:
     class GeneratedContent;
 
-    RenderTreeUpdater(Document&, Style::PostResolutionCallbackDisabler&);
+    // client: the action client the application's renderer-side effects go through (the resolution session's, or the
+    // document's services when the update is applied outside a resolution).
+    RenderTreeUpdater(Document&, Style::PostResolutionCallbackDisabler&, Style::StyleInvalidationClient&);
     ~RenderTreeUpdater();
 
     void commit(std::unique_ptr<Style::Update>);
@@ -116,6 +119,7 @@ private:
     RenderView& NODELETE renderView();
 
     const Ref<Document> m_document;
+    Style::StyleInvalidationClient& m_client;
     std::unique_ptr<Style::Update> m_styleUpdate;
 
     Vector<Parent> m_parentStack;

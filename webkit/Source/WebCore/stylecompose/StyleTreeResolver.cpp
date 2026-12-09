@@ -98,6 +98,7 @@ DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(TreeResolverScope);
 
 TreeResolver::TreeResolver(Document& document, std::unique_ptr<Update> update)
     : m_document(document)
+    , m_session(document, m_treeResolutionState.anchorPositionedStates)
     , m_update(WTF::move(update))
 {
 }
@@ -107,7 +108,7 @@ TreeResolver::~TreeResolver()
     Style::documentScope(m_document.get()).updateAnchorPositioningStateAfterStyleResolution();
 }
 
-TreeResolver::Scope::Scope(Document& document, Update& update)
+TreeResolver::Scope::Scope(Document& document, Update& update, const StyleResolutionSession& session)
     : resolver(Style::documentScope(document).resolver())
 {
     document.setIsResolvingTreeStyle(true);
@@ -118,10 +119,11 @@ TreeResolver::Scope::Scope(Document& document, Update& update)
         const_cast<ShadowRoot&>(shadowRoot.get()).styleScope().resolver();
 
     selectorMatchingState.containerQueryEvaluationState.pendingStyles = &update;
+    selectorMatchingState.containerQueryEvaluationState.session = &session;
 }
 
 TreeResolver::Scope::Scope(ShadowRoot& shadowRoot, Scope& enclosingScope)
-    : resolver(shadowRoot.styleScope().resolver())
+    : resolver(Style::documentScope(shadowRoot).resolver())
     , shadowRoot(&shadowRoot)
     , enclosingScope(&enclosingScope)
 {
@@ -228,7 +230,7 @@ ResolvedStyle TreeResolver::styleForStyleable(const Styleable& styleable, Resolu
 
     // Fully custom styles in UA shadow trees that don't originate from selector matching don't need adjusting.
     if (unadjustedStyle.matchResult) {
-        Adjuster adjuster(m_document, *resolutionContext.parentStyle, resolutionContext.parentBoxStyle, element.ptr());
+        Adjuster adjuster(m_document, *resolutionContext.parentStyle, resolutionContext.parentBoxStyle, element.ptr(), resolutionContext.session);
         adjuster.adjust(*style);
     }
 
@@ -723,7 +725,7 @@ ResolutionContext TreeResolver::makeResolutionContext()
         parentBoxStyle(),
         documentElementStyle(),
         &scope().selectorMatchingState,
-        &m_treeResolutionState.anchorPositionedStates
+        &m_session.lower()
     };
 }
 
@@ -742,7 +744,7 @@ ResolutionContext TreeResolver::makeResolutionContextForPseudoElement(const Elem
         parentBoxStyleForPseudoElement(elementUpdate),
         documentElementStyle(),
         &scope().selectorMatchingState,
-        &m_treeResolutionState.anchorPositionedStates
+        &m_session.lower()
     };
 }
 
@@ -758,7 +760,7 @@ std::optional<ResolutionContext> TreeResolver::makeResolutionContextForInherited
         parentBoxStyleForPseudoElement(elementUpdate),
         documentElementStyle(),
         &scope().selectorMatchingState,
-        &m_treeResolutionState.anchorPositionedStates
+        &m_session.lower()
     };
 }
 
@@ -920,7 +922,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
             styleable.setHasPropertiesOverridenAfterAnimation(!overriddenAnimatedProperties.isEmpty());
         }
 
-        Adjuster adjuster(document, *resolutionContext.parentStyle, resolutionContext.parentBoxStyle, !styleable.pseudoElementIdentifier ? &styleable.element : nullptr);
+        Adjuster adjuster(document, *resolutionContext.parentStyle, resolutionContext.parentBoxStyle, !styleable.pseudoElementIdentifier ? &styleable.element : nullptr, resolutionContext.session);
         adjuster.adjustAnimatedStyle(*animatedStyle, animationImpact);
 
         return { WTF::move(animatedStyle), animationImpact };
@@ -1049,7 +1051,7 @@ std::unique_ptr<Style::ComputedStyle> TreeResolver::resolveAgainInDifferentConte
         &parentStyle,
         resolutionContext.documentElementStyle,
         &styleable.element,
-        &m_treeResolutionState.anchorPositionedStates,
+        &m_session.lower(),
         WTF::move(positionTryFallback)
     };
 
@@ -1087,7 +1089,7 @@ HashSet<AnimatableCSSProperty> TreeResolver::applyCascadeAfterAnimation(Style::C
         resolutionContext.parentStyle,
         resolutionContext.documentElementStyle,
         &element,
-        &m_treeResolutionState.anchorPositionedStates
+        &m_session.lower()
     };
 
     auto styleBuilder = Builder {
@@ -1521,7 +1523,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
 
     if (!m_update)
         m_update = makeUnique<Update>(m_document);
-    m_scopeStack.append(adoptRef(*new Scope(m_document, *m_update)));
+    m_scopeStack.append(adoptRef(*new Scope(m_document, *m_update, m_session.lower())));
     m_parentStack.append(Parent(m_document));
 
     resolveComposedTree();
@@ -1609,7 +1611,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
     if (!m_didFirstInterleavedLayout && !Style::documentScope(m_document.get()).anchorPositionedToAnchorMap().isEmptyIgnoringNullReferences())
         m_needsInterleavedLayout = true;
 
-    StyleCompose::StylePipeline::propagateRootToUpdate(*m_update, m_document);
+    StyleCompose::StylePipeline::propagateRootToUpdate(*m_update, m_document, m_session.lower().inputs.viewport);
 
     return WTF::move(m_update);
 }

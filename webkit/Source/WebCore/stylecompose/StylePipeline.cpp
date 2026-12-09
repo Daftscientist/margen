@@ -16,6 +16,7 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleEnvironment.h"
 #include "StyleResolveForDocument.h"
+#include "StyleRenderInputs.h"
 #include "StyleResolver.h"
 #include "StyleTreeResolver.h"
 #include "StyleUpdate.h"
@@ -42,7 +43,10 @@ void StylePipeline::resolveTree(Document& document, std::unique_ptr<Update>&& pe
     while (resolver.needsInterleavedLayout()) {
         if (styleUpdate) {
             ++s_statistics.interleavedUpdatesApplied;
-            host.applyInterleavedUpdate(WTF::move(styleUpdate));
+            host.applyInterleavedUpdate(WTF::move(styleUpdate), resolver.session().client());
+            // The application replaced the view's style and the layout moved boxes: a new render generation. The session's
+            // inputs and facts are refreshed before the resolver reads them again.
+            resolver.session().refresh();
         }
 
         styleUpdate = resolver.resolve();
@@ -52,7 +56,7 @@ void StylePipeline::resolveTree(Document& document, std::unique_ptr<Update>&& pe
 
     if (styleUpdate) {
         ++s_statistics.finalUpdatesApplied;
-        host.applyFinalUpdate(WTF::move(styleUpdate));
+        host.applyFinalUpdate(WTF::move(styleUpdate), resolver.session().client());
     }
 }
 
@@ -75,7 +79,7 @@ ComputedStyle StylePipeline::resolveDocumentStyle(const Document& document)
 
 // T-P1-adjuster: reads the pending Update and the live box tree, runs the lower calculation and records its changes in
 // the Update in the order the old function did (initial containing block first, then the document element).
-void StylePipeline::propagateRootToUpdate(Update& update, const Document& document)
+void StylePipeline::propagateRootToUpdate(Update& update, const Document& document, const StyleViewportInputs& viewport)
 {
     RefPtr body = document.body();
     auto* bodyStyle = body ? update.elementStyle(*body) : nullptr;
@@ -84,9 +88,9 @@ void StylePipeline::propagateRootToUpdate(Update& update, const Document& docume
     if (!documentElementStyle)
         return;
 
-    auto viewport = resolverRenderServices().viewportInputs(document);
-    // Installing the detached services over a living render tree is an error: fail loudly rather than skip the propagation.
-    RELEASE_ASSERT(viewport.hasActiveRenderView && viewport.rootWritingMode && viewport.renderViewStyle);
+    // Detached facts over a living render tree are an error: fail loudly rather than skip the propagation.
+    // The propagation reads the view's own writing mode and style; a document that has a living render tree always reports both.
+    RELEASE_ASSERT(viewport.rootWritingMode && viewport.renderViewStyle);
 
     auto changes = Adjuster::computeRootPropagation({
         *documentElementStyle,

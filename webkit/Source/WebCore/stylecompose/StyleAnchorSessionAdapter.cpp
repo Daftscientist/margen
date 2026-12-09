@@ -85,17 +85,11 @@ private:
 };
 }
 
-std::optional<double> StyleCompose::StyleAnchorSessionAdapter::evaluate(Style::BuilderState& state, std::optional<Style::ScopedName> name, Style::AnchorPositionEvaluator::Side side)
+std::unique_ptr<Style::AnchorEvaluationContext> StyleCompose::StyleAnchorSessionAdapter::makeLiveContext()
 {
-    LiveAnchorEvaluationContext context;
-    return Style::AnchorPositionEvaluator::evaluate(state, name, side, context);
+    return std::make_unique<LiveAnchorEvaluationContext>();
 }
 
-std::optional<double> StyleCompose::StyleAnchorSessionAdapter::evaluateSize(Style::BuilderState& state, std::optional<Style::ScopedName> name, std::optional<Style::AnchorSizeDimension> dimension)
-{
-    LiveAnchorEvaluationContext context;
-    return Style::AnchorPositionEvaluator::evaluateSize(state, name, dimension, context);
-}
 static const RenderElement* penultimateContainingBlockChainElement(const RenderElement& descendant, const RenderElement& ancestor)
 {
     auto* currentElement = &descendant;

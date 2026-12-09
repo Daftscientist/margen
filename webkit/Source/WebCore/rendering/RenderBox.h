@@ -26,7 +26,6 @@
 #include <WebCore/CSSPrimitiveNumeric.h>
 #include <WebCore/FontBaseline.h>
 #include <WebCore/LayoutRange.h>
-#include <WebCore/PaintPhase.h>
 #include <WebCore/RenderBoxModelObject.h>
 #include <WebCore/RenderOverflow.h>
 #include <WebCore/ScrollSnapOffsetsInfo.h>
@@ -41,8 +40,11 @@ class LayoutRoundedRectRadii;
 class LocalFrameViewBase;
 class RenderBlockFlow;
 class RenderBoxFragmentInfo;
+class RenderBoxLayoutClient;
+class RenderBoxPaintClient;
 class RenderFragmentContainer;
 class PositionedLayoutConstraints;
+enum class PaintPhase : uint16_t;
 struct PaintInfo;
 
 enum class AvailableLogicalHeightType : bool { ExcludeMarginBorderPadding, IncludeMarginBorderPadding };
@@ -322,7 +324,7 @@ public:
 
     // Called when an out-of-flow box moves but doesn't necessarily change size. A simplified layout is attempted
     // that just updates the object's position. If the size does change, the object remains dirty.
-    inline bool tryLayoutDoingOutOfFlowMovementOnly();
+    bool tryLayoutDoingOutOfFlowMovementOnly(); // Defined in layout/algorithms/g5/b1/RenderBoxLayout.cpp.
 
     virtual void updateLogicalWidth();
     void updateLogicalHeight();
@@ -355,8 +357,8 @@ public:
     // of a containing block).  HTML4 buttons, <select>s, <input>s, legends, and floating/compact elements do this.
     bool sizesLogicalWidthToFitContent() const;
 
-    inline bool hasStretchedLogicalHeight(StretchingMode = StretchingMode::Normal) const;
-    inline bool hasStretchedLogicalWidth(StretchingMode = StretchingMode::Normal) const;
+    bool hasStretchedLogicalHeight(StretchingMode = StretchingMode::Normal) const; // Defined in layout/algorithms/g5/b1/RenderBoxLayout.cpp.
+    bool hasStretchedLogicalWidth(StretchingMode = StretchingMode::Normal) const; // Defined in layout/algorithms/g5/b1/RenderBoxLayout.cpp.
     bool isStretchingColumnFlexItem() const;
 
     LayoutUnit shrinkLogicalWidthToAvoidFloats(LayoutUnit childMarginStart, LayoutUnit childMarginEnd, const RenderBlock& containingBlock, std::optional<LayoutUnit> logicalHeight = { }) const;
@@ -453,7 +455,7 @@ public:
     virtual std::optional<double> preferredAspectRatio() const;
     virtual FloatSize preferredAspectRatioAsSize() const;
 
-    inline bool stretchesToViewport() const;
+    bool stretchesToViewport() const; // Defined in layout/algorithms/g5/b1/RenderBoxLayout.cpp.
 
     virtual bool shouldInvalidateContentWidths() const;
 
@@ -461,14 +463,14 @@ public:
     virtual bool NODELETE hasRelativeLogicalHeight() const;
     virtual bool NODELETE hasRelativeLogicalWidth() const;
 
-    virtual LayoutRect overflowClipRect(const LayoutPoint& location, OverlayScrollbarSizeRelevancy = OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize, PaintPhase = PaintPhase::BlockBackground) const;
+    virtual LayoutRect overflowClipRect(const LayoutPoint& location, OverlayScrollbarSizeRelevancy = OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize, PaintPhase = PaintPhase { /* BlockBackground; asserted in paint/g5/b1/RenderBoxPaint.cpp */ }) const;
     virtual LayoutRect overflowClipRectForChildLayers(const LayoutPoint& location, OverlayScrollbarSizeRelevancy relevancy) const { return overflowClipRect(location, relevancy); }
     LayoutRect clipRect(const LayoutPoint& location) const;
     virtual bool hasControlClip() const { return false; }
     virtual LayoutRect controlClipRect(const LayoutPoint&) const { return LayoutRect(); }
     bool pushContentsClip(PaintInfo&, const LayoutPoint& accumulatedOffset);
     void popContentsClip(PaintInfo&, PaintPhase originalPhase, const LayoutPoint& accumulatedOffset);
-    LayoutRect maskClipRect(const LayoutPoint& paintOffset);
+    LayoutRect maskClipRect(const LayoutPoint& paintOffset); // Forwards to the paint family; RenderLayer calls it for its bounds.
 
     ControlPart* ensureControlPart();
     ControlPart* ensureControlPartForRenderer();
@@ -727,6 +729,39 @@ private:
     void removeShapeOutsideInfo();
 
 private:
+    // G5 B1: the typed stage clients. The upper-stage implementations are in
+    // layout/algorithms/g5/b1 (layout) and paint/g5/b1 (paint). Null when the service is not attached
+    // (notifications that have a truthful answer without one).
+    RenderBoxLayoutClient& boxLayoutClient() const;
+    RenderBoxLayoutClient* boxLayoutClientIfAvailable() const;
+    RenderBoxPaintClient& boxPaintClient() const;
+    RenderBoxPaintClient* boxPaintClientIfAvailable() const;
+
+    // G5 B1: the original bodies of the virtual entries that execute layout or paint. They are
+    // defined in the upper-stage translation units and reached only through the typed clients (the
+    // lower entries in RenderBox.cpp forward).
+    friend class IntegratedRenderBoxLayout;
+    friend class IntegratedRenderBoxPaint;
+    void layoutImplementation();
+    void updateLogicalWidthImplementation();
+    LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit logicalHeight, LayoutUnit logicalTop) const;
+    LayoutUnit availableLogicalHeightImplementation(AvailableLogicalHeightType) const;
+    PositionWithAffinity positionForPointImplementation(const LayoutPoint&, HitTestSource, const RenderFragmentContainer*);
+    void addOverflowFromInFlowChildrenImplementation(OptionSet<ComputeOverflowOptions>);
+    bool shouldResetLogicalHeightBeforeLayoutImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    LayoutUnit offsetFromLogicalTopOfFirstPageImplementation() const;
+    void removeFloatingOrOutOfFlowChildFromBlockListsImplementation();
+    void updateFloatPainterAfterSelfPaintingLayerChangeImplementation();
+    void paintBoxDecorationsImplementation(PaintInfo&, const LayoutPoint&);
+    void paintMaskImplementation(PaintInfo&, const LayoutPoint&);
+    void paintClippingMaskImplementation(PaintInfo&, const LayoutPoint&);
+    LayoutRect maskClipRectImplementation(const LayoutPoint& paintOffset);
+    void imageChangedImplementation(WrappedImagePtr, const IntRect*);
+    bool backgroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect&) const;
+    bool foregroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect& localRect, unsigned maxDepthToTest) const;
+    bool computeBackgroundIsKnownToBeObscuredImplementation(const LayoutPoint& paintOffset);
+
     // Relative to our container.
     LayoutRect m_borderBoxRectInContainer;
 
