@@ -1,0 +1,9 @@
+package	path	stage	symbol_regex	evidence
+b1	layout/algorithms/g5/b1/RenderBoxLayout.cpp	boxlayout	.*	typed B1 output (sizing, margins, positioned layout, preferred widths, overflow propagation, floats, shape-outside)
+b1	paint/g5/b1/RenderBoxPaint.cpp	paint	.*	typed B1 output (box decorations, masks, clips, control part, opacity queries, image-change repaints)
+b1	paint/g5/b1/RenderBoxStageRegistration.cpp	paint	.*	typed B1 output (integration-only registrar)
+b1	rendering/RenderBox.cpp	rendertree	.*	stored box geometry, flag queries, overriding and grid-area sizes, overflow storage, scroll and geometry-mapping operations; layout and paint execution extracted
+b1	rendering/RenderBox.h	rendertree	.*	stored box geometry, flag queries, overriding and grid-area sizes, overflow storage, scroll and geometry-mapping operations; layout and paint execution extracted
+b1	rendering/RenderBoxInlines.h	rendertree	.*	stored box geometry, flag queries, overriding and grid-area sizes, overflow storage, scroll and geometry-mapping operations; layout and paint execution extracted
+b1	rendering/stage/b1/RenderBoxStageClients.h	rendertree	.*	typed B1 output
+b1	rendering/stage/b1/RenderBoxStageState.h	rendertree	.*	typed B1 output

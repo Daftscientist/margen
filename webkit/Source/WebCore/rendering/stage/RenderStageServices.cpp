@@ -128,6 +128,8 @@ RenderStageStatus RenderStageServices::require(RenderStageKind kind) const
     RELEASE_ASSERT_NOT_REACHED();
 }
 
+bool RenderStageServices::wasDetached(RenderStageKind kind) const { return m_state->serviceDetached[static_cast<size_t>(kind)]; }
+
 Ref<RenderStageFamilySlot> RenderStageServices::familySlot(const void* key)
 {
     auto found = m_state->families.find(key);
