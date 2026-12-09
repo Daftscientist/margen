@@ -2753,7 +2753,7 @@ bool RenderBox::shouldIgnoreLogicalMinMaxHeightSizes() const
     return false;
 }
 
-void RenderBox::updateFloatPainterAfterSelfPaintingLayerChange()
+void RenderBox::updateFloatPainterAfterSelfPaintingLayerChangeImplementation()
 {
     ASSERT(isFloating());
     ASSERT(!hasLayer() || !layer()->isSelfPaintingLayer());
@@ -2949,6 +2949,11 @@ public:
     {
         ++layoutCounters().floatsAndOutOfFlow;
         renderer.removeFloatingOrOutOfFlowChildFromBlockListsImplementation();
+    }
+    void updateFloatPainterAfterSelfPaintingLayerChange(RenderBox& renderer) final
+    {
+        ++layoutCounters().floatsAndOutOfFlow;
+        renderer.updateFloatPainterAfterSelfPaintingLayerChangeImplementation();
     }
     LayoutUnit outOfFlowContainingInlineSize(const RenderBox& renderer) final
     {

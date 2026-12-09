@@ -47,6 +47,8 @@ public:
     virtual LayoutUnit offsetFromLogicalTopOfFirstPage(const RenderBox&) = 0;
     // Float and out-of-flow lists of the containing blocks.
     virtual void removeFloatingOrOutOfFlowChildFromBlockLists(RenderBox&) = 0;
+    // A float whose layer stopped self-painting is painted by an ancestor float list entry.
+    virtual void updateFloatPainterAfterSelfPaintingLayerChange(RenderBox&) = 0;
     // The inline size of the containing block of an out-of-flow positioned box.
     virtual LayoutUnit outOfFlowContainingInlineSize(const RenderBox&) = 0;
     // Whether the containing block stretches this box in its block axis (flex and grid items): the only layout query the

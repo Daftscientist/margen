@@ -256,6 +256,13 @@ void RenderBox::removeFloatingOrOutOfFlowChildFromBlockLists()
         layoutClient->removeFloatingOrOutOfFlowChildFromBlockLists(*this);
 }
 
+// The float lists exist only where a layout service has run; RenderLayer calls this when a layer stops self-painting.
+void RenderBox::updateFloatPainterAfterSelfPaintingLayerChange()
+{
+    if (auto* layoutClient = boxLayoutClientIfAvailable())
+        layoutClient->updateFloatPainterAfterSelfPaintingLayerChange(*this);
+}
+
 void RenderBox::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
     boxPaintClient().paintBoxDecorations(*this, paintInfo, paintOffset);

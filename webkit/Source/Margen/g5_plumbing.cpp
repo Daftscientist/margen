@@ -529,6 +529,7 @@ public:
     void computeIntrinsicLogicalWidthContributions(RenderBox&) final { ++m_log.contributions; }
     LayoutUnit offsetFromLogicalTopOfFirstPage(const RenderBox&) final { ++m_log.firstPage; return LayoutUnit(555); }
     void removeFloatingOrOutOfFlowChildFromBlockLists(RenderBox&) final { ++m_log.floats; }
+    void updateFloatPainterAfterSelfPaintingLayerChange(RenderBox&) final { ++m_log.floats; }
     LayoutUnit outOfFlowContainingInlineSize(const RenderBox&) final { ++m_log.outOfFlow; return LayoutUnit(321); }
     bool hasStretchedLogicalHeight(const RenderBox&) final { ++m_log.stretch; return false; }
     void flexItemWillBeRemoved(RenderBox&) final { ++m_log.styleNotifications; }
@@ -586,6 +587,10 @@ static void checkRenderBoxStages(Margen::Engine& engine)
         auto floatsBefore = renderBoxLayoutCounters().floatsAndOutOfFlow;
         CHECK(abs->containingBlockLogicalWidthForContent() == 100);
         CHECK(renderBoxLayoutCounters().floatsAndOutOfFlow == floatsBefore + 1);
+        // The float painter update (called by RenderLayer) reaches the layout stage.
+        auto floatsBefore2 = renderBoxLayoutCounters().floatsAndOutOfFlow;
+        viewBoxRenderer(*document, "fl")->updateFloatPainterAfterSelfPaintingLayerChange();
+        CHECK(renderBoxLayoutCounters().floatsAndOutOfFlow == floatsBefore2 + 1);
         // Shape-outside information is owned by the layout stage: created by the style change, removed by the next one.
         auto* fl = viewBoxRenderer(*document, "fl");
         CHECK(!fl->shapeOutsideInfo());
@@ -661,6 +666,8 @@ static void checkRenderBoxStages(Margen::Engine& engine)
             CHECK(log.outOfFlow == 1);
             box->removeFloatingOrOutOfFlowChildFromBlockLists();
             CHECK(log.floats == 1);
+            box->updateFloatPainterAfterSelfPaintingLayerChange();
+            CHECK(log.floats == 2);
             CHECK(box->RenderBox::backgroundIsKnownToBeOpaqueInRect(box->borderBoxRect()) == true); // The real answer is false: this box has no background.
             CHECK(log.opacity == 1);
             box->RenderBox::imageChanged(nullptr, nullptr);
@@ -683,7 +690,8 @@ static void checkRenderBoxStages(Margen::Engine& engine)
             CHECK(fake->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
             CHECK(log.layoutDetaches == 4);
             box->removeFloatingOrOutOfFlowChildFromBlockLists(); // No layout service: no float lists to maintain.
-            CHECK(log.floats == 1);
+            box->updateFloatPainterAfterSelfPaintingLayerChange();
+            CHECK(log.floats == 2);
             CHECK(fi->shouldInvalidateContentWidths() == false); // No layout service: nothing is stretched, and the fake is not asked again.
             CHECK(log.stretch == 1);
         }

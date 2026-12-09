@@ -752,6 +752,7 @@ private:
     void computeIntrinsicLogicalWidthContributionsImplementation();
     LayoutUnit offsetFromLogicalTopOfFirstPageImplementation() const;
     void removeFloatingOrOutOfFlowChildFromBlockListsImplementation();
+    void updateFloatPainterAfterSelfPaintingLayerChangeImplementation();
     void paintBoxDecorationsImplementation(PaintInfo&, const LayoutPoint&);
     void paintMaskImplementation(PaintInfo&, const LayoutPoint&);
     void paintClippingMaskImplementation(PaintInfo&, const LayoutPoint&);
