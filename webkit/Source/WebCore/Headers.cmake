@@ -36,7 +36,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/LocalFrameServices.h
 
     loader/cache/ResourceRequester.h
-    style/StyleActionClient.h
     style/StyleDocumentExtension.h
     dom/SVGRendererUpdateType.h
     dom/StyleChangeValues.h
@@ -1993,6 +1992,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
     style/values/ScopedName.h
+    style/StyleActionClient.h
     style/StyleAnchorInputs.h
     style/StyleAnimationInputs.h
     style/StyleChange.h
