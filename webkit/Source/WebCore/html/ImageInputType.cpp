@@ -113,7 +113,7 @@ void ImageInputType::attributeChanged(const QualifiedName& name)
     if (name == altAttr) {
         if (RefPtr element = this->element()) {
             if (auto* renderer = element->rendererHandle())
-                renderer->imageInputAltTextDidChange();
+                renderer->elementStateDidChange(ElementRendererUpdate::AltTextChanged);
         }
     } else if (name == srcAttr) {
         if (RefPtr element = this->element()) {
@@ -141,7 +141,7 @@ void ImageInputType::attach()
 
     // Gives the RenderImage's image resource the loader's image and, if we have no image at all because we have no src
     // attribute, sets image height and width for the alt text instead.
-    renderer->attachImageInputResource(protect(imageLoader->image()).get());
+    renderer->attachImageResource(protect(imageLoader->image()).get(), ImageResourceAttach::Always);
 }
 
 bool ImageInputType::shouldRespectAlignAttribute()

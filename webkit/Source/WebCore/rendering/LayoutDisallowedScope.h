@@ -25,33 +25,5 @@
 
 #pragma once
 
-namespace WebCore {
-
-class LayoutDisallowedScope {
-public:
-    enum class Reason { PerformanceOptimization, ReentrancyAvoidance };
-
-#if !ASSERT_ENABLED
-    LayoutDisallowedScope(Reason) { }
-    static bool isLayoutAllowed() { return true; }
-#else // ASSERT_ENABLED
-    LayoutDisallowedScope(Reason)
-        : m_previousAssertion(s_currentAssertion)
-    {
-        s_currentAssertion = this;
-    }
-
-    ~LayoutDisallowedScope()
-    {
-        s_currentAssertion = m_previousAssertion;
-    }
-
-    static bool isLayoutAllowed() { return !s_currentAssertion; }
-
-private:
-    LayoutDisallowedScope* m_previousAssertion;
-    static LayoutDisallowedScope* s_currentAssertion;
-#endif // ASSERT_ENABLED
-};
-
-}
+// G3 Z: the class is defined in dom/LayoutDisallowedScopeValues.h.
+#include "LayoutDisallowedScopeValues.h"

@@ -25,22 +25,26 @@
  */
 
 #include "config.h"
-#include "ElementRendererKind.h"
-#include "SVGDOMNamespace.h"
 #include "SVGUseElement.h"
 
 #include "AbortSignal.h"
 #include "CachedResourceRequest.h"
 #include "CachedSVGDocument.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
 #include "DocumentResourceRequester.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
+#include "ElementRendererKind.h"
 #include "Event.h"
 #include "EventNames.h"
 #include "LegacyRenderSVGTransformableContainer.h"
 #include "NodeName.h"
 #include "RenderSVGTransformableContainer.h"
+#include "SVGDOMNamespace.h"
+#include "SVGDocument.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGGElement.h"
@@ -162,16 +166,7 @@ FloatRect SVGUseElement::getBBox(StyleUpdateStrategy styleUpdateStrategy)
     if (bbox.isEmpty())
         return { };
 
-    if (document().settings().layerBasedSVGEngineEnabled()) {
-        auto* transformableContainer = dynamicDowncast<RenderSVGTransformableContainer>(renderer());
-        ASSERT(transformableContainer);
-        bbox.move(transformableContainer->additionalContainerTranslation());
-        return bbox;
-    }
-
-    auto* transformableContainer = dynamicDowncast<LegacyRenderSVGTransformableContainer>(renderer());
-    ASSERT(transformableContainer && transformableContainer->isObjectBoundingBoxValid());
-    bbox.move(transformableContainer->additionalTranslation());
+    bbox.move(DOMLayerRegistry::render().svg().useContainerTranslation(*this));
     return bbox;
 }
 

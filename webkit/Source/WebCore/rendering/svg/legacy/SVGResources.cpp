@@ -20,6 +20,7 @@
 #include "config.h"
 #include "SVGDocument.h"
 #include "SVGDOMNamespace.h"
+#include "SVGDocument.h"
 #include "SVGResources.h"
 
 #include "Document.h"

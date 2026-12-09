@@ -33,6 +33,7 @@
 #include "ValidationMessage.h"
 
 #include "CSSPropertyNames.h"
+#include "CSSUnits.h"
 #include "CSSValueKeywords.h"
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"

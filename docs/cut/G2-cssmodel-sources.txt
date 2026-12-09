@@ -1209,8 +1209,8 @@ style/values/will-change/StyleWillChange.h
 # dom/cssom/DOMCSSCustomPropertyDescriptor.h
 # dom/cssom/DOMCSSNamespace.cpp
 # dom/cssom/DOMCSSNamespace.h
-# dom/cssom/DOMCSSRegisterCustomProperty.cpp
-# dom/cssom/DOMCSSRegisterCustomProperty.h
+# style/DOMCSSRegisterCustomProperty.cpp
+# style/DOMCSSRegisterCustomProperty.h
 # dom/cssom/DOMMatrix.cpp
 # dom/cssom/DOMMatrix.h
 # dom/cssom/DOMMatrix2DInit.h
@@ -1219,8 +1219,8 @@ style/values/will-change/StyleWillChange.h
 # dom/cssom/DOMMatrixReadOnly.h
 # dom/cssom/MediaList.cpp
 # dom/cssom/MediaList.h
-# dom/cssom/MediaQueryList.cpp
-# dom/cssom/MediaQueryList.h
+# style/query/MediaQueryList.cpp
+# style/query/MediaQueryList.h
 # dom/cssom/MediaQueryListEvent.cpp
 # dom/cssom/MediaQueryListEvent.h
 # dom/cssom/PropertySetCSSDescriptors.cpp

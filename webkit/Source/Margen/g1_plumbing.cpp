@@ -4,10 +4,16 @@
 // Legacy accessors intentionally serve as the parity oracle during P1-P8.
 
 #include "config.h"
+#include "Comment.h"
+#include "NodeRendererInlines.h"
+#include "TextControlEditing.h"
 #include "ResizeObservation.h"
 #include "ResizeObserverBoxOptions.h"
 #include "StyleZoomPrimitivesInlines.h"
+#include "DOMMatrix.h"
+#include "DOMStyleLayer.h"
 #include "IntersectionObserver.h"
+#include "Settings.h"
 #include "IntersectionObserverCallback.h"
 #include "IntersectionObserverEntry.h"
 #include "DocumentMarkers.h"
@@ -70,6 +76,17 @@
 #include "StyleSheetList.h"
 #include "StyledElement.h"
 #include "XMLDocumentParser.h"
+#include "DocumentAnimationExtension.h"
+#include "DocumentExtension.h"
+#include "EventListener.h"
+#include "MediaQueryEvaluator.h"
+#include "MediaQueryParser.h"
+#include "RenderWidget.h"
+#include "SVGDocumentExtensions.h"
+#include "SVGElement.h"
+#include "ShadowRoot.h"
+#include "SizesAttributeParser.h"
+#include "WidgetHierarchyUpdatesScope.h"
 #include "CSSFontSelector.h"
 #include "ComputedStyleFacts.h"
 #include "ComputedStyleHandle.h"
@@ -81,6 +98,7 @@
 #include "DOMRectList.h"
 #include "DocumentLayoutQueries.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingInlines.h"
 #include "EditingLayoutQueries.h"
 #include "Position.h"
@@ -1882,41 +1900,21 @@ static void checkDocumentLayer(Margen::Engine& engine)
     std::puts("D1 plumbing PASS: extension ownership, lazy animation resolvers, stable update driver, style lifetime");
 }
 
-// This fork has no <iframe>, <object> or <embed> element class, so HTMLFrameOwnerElement::renderWidget() has no real owner. The
-// plumbing check gives it one: a frame owner that either builds a widget renderer it remembers (the independent expectation:
-// the exact object it created) or an ordinary renderer (no widget: renderWidget() must stay null though renderer() is not).
-class PlumbingWidgetRenderer final : public WebCore::RenderWidget {
-    WTF_MAKE_TZONE_ALLOCATED_INLINE(PlumbingWidgetRenderer);
-public:
-    PlumbingWidgetRenderer(WebCore::HTMLFrameOwnerElement& owner, WebCore::Style::ComputedStyle&& style)
-        : RenderWidget(WebCore::RenderObject::Type::IFrame, owner, WTF::move(style)) { }
-    ASCIILiteral renderName() const final { return "PlumbingWidgetRenderer"_s; }
-};
-
+// This fork has no <iframe>, <object> or <embed> element class. HTMLFrameOwnerElement::renderWidget() had no caller and no real
+// owner, so G3 Z deleted it (with the Element::createElementRenderer virtual that this double used to build a widget renderer).
+// The double stays as the one frame owner there is: its renderer is the ordinary one the render layer's generic factory case builds.
 class PlumbingFrameOwner final : public WebCore::HTMLFrameOwnerElement {
     WTF_MAKE_TZONE_ALLOCATED_INLINE(PlumbingFrameOwner);
 public:
-    static Ref<PlumbingFrameOwner> create(WebCore::Document& document, bool buildsWidget)
+    static Ref<PlumbingFrameOwner> create(WebCore::Document& document)
     {
-        return adoptRef(*new PlumbingFrameOwner(document, buildsWidget));
+        return adoptRef(*new PlumbingFrameOwner(document));
     }
-    WebCore::RenderObject* createdRenderer() const { return m_created; }
 
 private:
-    PlumbingFrameOwner(WebCore::Document& document, bool buildsWidget)
-        : HTMLFrameOwnerElement(WebCore::QualifiedName { nullAtom(), "plumbingframe"_s, WebCore::HTMLNames::xhtmlNamespaceURI }, document)
-        , m_buildsWidget(buildsWidget) { }
+    explicit PlumbingFrameOwner(WebCore::Document& document)
+        : HTMLFrameOwnerElement(WebCore::QualifiedName { nullAtom(), "plumbingframe"_s, WebCore::HTMLNames::xhtmlNamespaceURI }, document) { }
     bool canLoadScriptURL(const URL&) const final { return false; }
-    WebCore::RenderPtr<WebCore::RenderElement> createElementRenderer(WebCore::Style::ComputedStyle&& style, const WebCore::RenderTreePosition& position) final
-    {
-        if (!m_buildsWidget)
-            return HTMLFrameOwnerElement::createElementRenderer(WTF::move(style), position);
-        auto renderer = WebCore::createRenderer<PlumbingWidgetRenderer>(*this, WTF::move(style));
-        m_created = renderer.get();
-        return renderer;
-    }
-    bool m_buildsWidget;
-    WebCore::RenderObject* m_created { nullptr };
 };
 
 // G3 H3: the HTML elements that H3 owns reach the render and style layers through the dom interfaces. Each check compares
@@ -2189,28 +2187,22 @@ static void checkHtmlLayer(Margen::Engine& engine)
         CHECK(view->scrollPosition() == IntPoint());
     }
 
-    // The frame owner finds its renderer without the render tree headers. The expectations do not come from renderWidget()'s own
-    // body: a frame owner whose renderer is the widget it built answers that object, one with an ordinary renderer answers null
-    // although renderer() is not.
+    // A frame owner gets the ordinary renderer of the generic factory case (RenderElement::createFor, the body of the removed
+    // Element::createElementRenderer): a renderer, no widget, and none after it leaves the tree.
     {
         auto body = document->bodyOrFrameset();
         CHECK(body);
-        auto widgetOwner = PlumbingFrameOwner::create(*document, true);
-        auto plainOwner = PlumbingFrameOwner::create(*document, false);
-        CHECK(body->appendChild(widgetOwner).hasException() == false);
+        auto plainOwner = PlumbingFrameOwner::create(*document);
+        CHECK(plainOwner->rendererKind() == ElementRendererKind::Generic);
         CHECK(body->appendChild(plainOwner).hasException() == false);
         page->layout();
         document->updateLayout();
-        CHECK(widgetOwner->renderer() && widgetOwner->createdRenderer() == widgetOwner->renderer());
-        CHECK(widgetOwner->renderer()->isRenderIFrame());
-        CHECK(widgetOwner->renderWidget() == static_cast<RenderWidget*>(widgetOwner->createdRenderer()));
-        CHECK(plainOwner->renderer() && !plainOwner->createdRenderer() && !plainOwner->renderer()->isRenderWidget());
-        CHECK(!plainOwner->renderWidget());
-        CHECK(!static_cast<HTMLFrameOwnerElement&>(widgetOwner.get()).contentFrame());
-        body->removeChild(widgetOwner);
+        CHECK(plainOwner->renderer() && !plainOwner->renderer()->isRenderWidget());
+        CHECK(!dynamicDowncast<RenderWidget>(plainOwner->renderer()));
+        CHECK(!static_cast<HTMLFrameOwnerElement&>(plainOwner.get()).contentFrame());
         body->removeChild(plainOwner);
         page->layout();
-        CHECK(!widgetOwner->renderer() && !widgetOwner->renderWidget() && !plainOwner->renderWidget());
+        CHECK(!plainOwner->renderer());
     }
 
     // C1: the popover scopes invalidate through the dom classes: the :popover-open rule of the user agent style makes the
@@ -2497,14 +2489,14 @@ static void checkInputElementsLayer(Margen::Engine& engine)
         CHECK(cached); // ImageInputType::attach() gave the render image the loader's image
         auto* sourceHandle = withSource.rendererHandle();
         CHECK(sourceHandle);
-        sourceHandle->attachImageInputResource(nullptr);
+        sourceHandle->attachImageResource(nullptr, ImageResourceAttach::Always);
         CHECK(!sourceRenderer.imageResource().cachedImage());
-        sourceHandle->attachImageInputResource(cached);
+        sourceHandle->attachImageResource(cached, ImageResourceAttach::Always);
         CHECK(sourceRenderer.imageResource().cachedImage() == cached);
         // Other renderers ignore the image operations.
         auto* textHandle = element("text").rendererHandle();
-        textHandle->imageInputAltTextDidChange();
-        textHandle->attachImageInputResource(cached);
+        textHandle->elementStateDidChange(ElementRendererUpdate::AltTextChanged);
+        CHECK(!textHandle->attachImageResource(cached, ImageResourceAttach::Always));
     }
     {
         // C3: every H1 custom-style kind is registered with the body the element's virtual used to be (the results button
@@ -3421,20 +3413,373 @@ static void checkEditingLayer(Margen::Engine& engine)
             CHECK(!document->bodyOrFrameset()->appendChild(*input).hasException());
             page->layout();
             for (int index = 0; index <= 5; ++index) {
-                auto position = input->visiblePositionForIndex(index);
+                auto position = textControlVisiblePositionForIndex(*input, index);
                 CHECK(position.isNotNull());
-                CHECK(input->indexForVisiblePosition(position) == index);
+                CHECK(textControlIndexForVisiblePosition(*input, position) == index);
             }
-            CHECK(input->indexForVisiblePosition(VisiblePosition(Position(&p1Text, 1))) == 0);
+            CHECK(textControlIndexForVisiblePosition(*input, VisiblePosition(Position(&p1Text, 1))) == 0);
         }
     }
     std::puts("G3 ED plumbing PASS: renderer kinds, position readers, selection validation, range expansion, rendered text, caret offsets, no-layout contract, caller handoffs");
+}
+
+// G3 Z (closing step): the switches that the earlier plumbing checks do not reach, each with an observable result that
+// is wrong when the switch is broken (lead, PR #37 finding 3: ChildChangeInvalidation on ContainerNode and CharacterData,
+// <use> event retargeting through eventRetargetingHost(), rebuildElements, the shadow-root side of
+// TreeScope::styleSheets(), the widget scope), plus the Z removals (production animation resolver, tree scope
+// collections, the style layer's media query, sizes and transform operations).
+namespace {
+class ClosingRecordingListener final : public WebCore::EventListener {
+public:
+    static Ref<ClosingRecordingListener> create() { return adoptRef(*new ClosingRecordingListener); }
+    void handleEvent(WebCore::ScriptExecutionContext&, WebCore::Event& event) final
+    {
+        ++count;
+        lastTarget = event.target();
+    }
+    unsigned count { 0 };
+    RefPtr<WebCore::EventTarget> lastTarget;
+private:
+    ClosingRecordingListener() : EventListener(CPPEventListenerType) { }
+};
+}
+
+static void checkClosingLayer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-z-closing";
+    auto page = engine.createPage("g3-z-closing", 400, 300);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><style>
+        #empty:empty { display: none }
+        #text:empty { display: none }
+        #parent:has(> .marker) { display: none }
+        </style><body style="margin:0">
+        <div id="empty"></div><p id="text">x</p><div id="parent"><i>a</i></div>
+        <div id="first"></div><b id="sib">s</b><div id="host"></div>
+        <svg id="svg" width="100" height="100" viewBox="0 0 50 50"><defs id="defs"><rect id="r" width="10" height="10"/></defs><use id="u" href="#r" x="3" y="4"/></svg>
+        <input id="img" type="image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">)HTML", url));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL(url);
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        auto result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        Element* raw = result.get();
+        return *raw;
+    };
+    auto update = [&] { document->updateStyleIfNeeded(); document->updateLayout(); };
+
+    // ChildChangeInvalidation of ContainerNode: appending a child ends :empty, a child matching :has(> .marker) starts it, a
+    // previous sibling changes the sibling combinator. The renderer follows display, so a lost invalidation keeps the old one.
+    {
+        auto& empty = element("empty");
+        CHECK(!empty.renderer());
+        CHECK(!empty.appendChild(document->createElementForBindings("span"_s).releaseReturnValue()).hasException());
+        update();
+        CHECK(empty.renderer());
+
+        auto& parent = element("parent");
+        CHECK(parent.renderer());
+        Ref marker = document->createElementForBindings("b"_s).releaseReturnValue();
+        marker->setAttributeWithoutSynchronization(HTMLNames::classAttr, "marker"_s);
+        CHECK(!parent.appendChild(marker.copyRef()).hasException());
+        update();
+        CHECK(!parent.renderer());
+        CHECK(!parent.removeChild(marker).hasException());
+        update();
+        CHECK(parent.renderer());
+    }
+    // ChildChangeInvalidation of CharacterData: a text node whose data becomes empty makes its parent :empty.
+    {
+        auto& text = element("text");
+        CHECK(text.renderer());
+        RefPtr data = dynamicDowncast<CharacterData>(text.firstChild());
+        CHECK(data);
+        data->setData(emptyString());
+        update();
+        CHECK(!text.renderer());
+        data->setData("again"_s);
+        update();
+        CHECK(text.renderer());
+    }
+
+    // TreeScope::styleSheets(): the document's collection and a shadow root's own collection; a <style> in the shadow root
+    // registers with the shadow root's collection only, and styles the shadow tree.
+    {
+        auto& host = element("host");
+        ShadowRootInit init { };
+        init.mode = ShadowRootMode::Open;
+        auto shadow = host.attachShadow(init);
+        CHECK(!shadow.hasException());
+        Ref root = shadow.releaseReturnValue();
+        auto& documentSheets = document->treeScope().styleSheets();
+        auto& rootSheets = root->treeScope().styleSheets();
+        CHECK(&documentSheets != &rootSheets);
+        CHECK(&rootSheets == &root->styleSheetCollection());
+        unsigned documentSheetCount = documentSheets.styleSheetsForStyleSheetList().size();
+        CHECK(!rootSheets.styleSheetsForStyleSheetList().size());
+        auto setMarkup = root->setInnerHTML("<style>#sb { display: none }</style><b id=\"sb\">x</b><i id=\"si\">y</i>"_s);
+        CHECK(!setMarkup.hasException());
+        update();
+        CHECK(rootSheets.styleSheetsForStyleSheetList().size() == 1);
+        CHECK(documentSheets.styleSheetsForStyleSheetList().size() == documentSheetCount);
+        RefPtr hidden = root->getElementById(AtomString("sb"_s));
+        RefPtr shown = root->getElementById(AtomString("si"_s));
+        CHECK(hidden && shown);
+        CHECK(!hidden->renderer() && shown->renderer());
+        CHECK(&hidden->treeScope().styleSheets() == &rootSheets);
+        CHECK(&element("empty").treeScope().styleSheets() == &documentSheets);
+    }
+
+    // The widget scope: nested dom scopes count in the render layer's counter, the outermost closes it.
+    {
+        CHECK(!WidgetHierarchyUpdatesSuspensionScope::isSuspended());
+        {
+            WidgetHierarchyUpdatesScope outer;
+            CHECK(WidgetHierarchyUpdatesSuspensionScope::isSuspended());
+            {
+                WidgetHierarchyUpdatesScope inner;
+                CHECK(WidgetHierarchyUpdatesSuspensionScope::isSuspended());
+            }
+            CHECK(WidgetHierarchyUpdatesSuspensionScope::isSuspended());
+        }
+        CHECK(!WidgetHierarchyUpdatesSuspensionScope::isSuspended());
+    }
+
+    // <use>: the instance's event target is the <use> element for a listener outside (eventRetargetingHost()), and
+    // rebuildElements (ContainerNode's mutation guard, the SVG namespace provider) rebuilds the queued <use>.
+    {
+        auto& use = element("u");
+        RefPtr shadowRoot = use.userAgentShadowRoot();
+        CHECK(shadowRoot);
+        RefPtr instance = shadowRoot->firstElementChild();
+        CHECK(instance && instance->isSVGElement());
+        CHECK(instance->eventRetargetingHost() == &use);
+        CHECK(!use.eventRetargetingHost());
+        auto listener = ClosingRecordingListener::create();
+        document->addEventListener(eventNames().clickEvent, listener.copyRef(), { });
+        Ref event = Event::create(eventNames().clickEvent, Event::CanBubble::Yes, Event::IsCancelable::Yes, Event::IsComposed::Yes);
+        instance->dispatchEvent(event);
+        CHECK(listener->count == 1);
+        CHECK(listener->lastTarget == &use);
+        document->removeEventListener(eventNames().clickEvent, listener.get(), { });
+
+        CHECK(document->extension(DocumentExtensionSlot::SVG));
+        auto& extensions = document->svgExtensions();
+        RefPtr before = use.userAgentShadowRoot()->firstChild();
+        // ContainerNode::removeChild ends in rebuildSVGExtensionsElementsIfNecessary (appendChild does not): the queued <use>
+        // gets its href re-evaluated and its user agent shadow tree rebuilt on the next update.
+        Ref comment = document->createComment("rebuild"_s);
+        CHECK(!element("defs").appendChild(comment.get()).hasException());
+        update();
+        CHECK(use.userAgentShadowRoot()->firstChild() == before);
+        extensions.addElementToRebuild(downcast<SVGElement>(use));
+        CHECK(!element("defs").removeChild(comment.get()).hasException());
+        CHECK(document->hasElementWithPendingUserAgentShadowTreeUpdate(use));
+        update();
+        RefPtr after = use.userAgentShadowRoot() ? use.userAgentShadowRoot()->firstChild() : nullptr;
+        CHECK(after && after != before);
+    }
+
+    // The animation layer installs the production element resolver: it answers the element's own slot.
+    {
+        auto& box = element("first");
+        CHECK(!ElementAnimationExtension::resolve(box));
+        box.ensureKeyframeEffectStack({ });
+        CHECK(ElementAnimationExtension::resolve(box));
+        CHECK(ElementAnimationExtension::resolve(box) == box.elementExtension(ElementExtensionSlot::Animation));
+    }
+
+    // The style layer's media query, sizes and transform operations are the constructions their callers made.
+    {
+        auto& style = DOMLayerRegistry::style();
+        auto printQueries = MQ::MediaQueryParser::parse("print"_s, document->cssParserContext());
+        auto screenQueries = MQ::MediaQueryParser::parse("screen and (min-width: 1px)"_s, document->cssParserContext());
+        MQ::MediaQueryEvaluator evaluator { screenAtom(), *document };
+        CHECK(style.evaluateMediaQueryList(*document, screenAtom(), screenQueries) == evaluator.evaluate(screenQueries));
+        CHECK(style.evaluateMediaQueryList(*document, screenAtom(), screenQueries));
+        CHECK(!style.evaluateMediaQueryList(*document, screenAtom(), printQueries));
+        CHECK(style.mediaQueryDynamicDependencies(*document, screenAtom(), screenQueries) == evaluator.collectDynamicDependencies(screenQueries));
+        CHECK(style.mediaQueryDynamicDependencies(*document, screenAtom(), screenQueries).contains(MQ::MediaQueryDynamicDependency::Viewport));
+        auto sizes = style.parseSizesAttribute(*document, "(min-width: 1px) 123px, 50px"_s);
+        SizesAttributeParser parser("(min-width: 1px) 123px, 50px"_s, *document);
+        CHECK(sizes.dynamicMediaQueryResults.size() == parser.dynamicMediaQueryResults().size());
+        CHECK(sizes.effectiveSize == parser.effectiveSize());
+        CHECK(sizes.effectiveSize && *sizes.effectiveSize == 123);
+        CHECK(!sizes.isAuto);
+        auto transform = style.parseTransformListToMatrix(*document, "translate(10px, 20px)"_s);
+        CHECK(transform.status == DOMStyleLayer::ParsedTransformList::Status::Matrix);
+        CHECK(transform.is2D && transform.matrix.e() == 10 && transform.matrix.f() == 20);
+        CHECK(style.parseTransformListToMatrix(*document, "none"_s).status == DOMStyleLayer::ParsedTransformList::Status::None);
+        CHECK(style.parseTransformListToMatrix(*document, "translate(50%, 0)"_s).status == DOMStyleLayer::ParsedTransformList::Status::SyntaxError);
+        CHECK(style.parseTransformListToMatrix(*document, "rotateX(10deg)"_s).status == DOMStyleLayer::ParsedTransformList::Status::Matrix);
+        CHECK(!style.parseTransformListToMatrix(*document, "rotateX(10deg)"_s).is2D);
+    }
+
+    // The single image attach operation: Always replaces the loader image, OnlyIfNoImage leaves an existing one alone and
+    // reports it; a renderer that is not a RenderImage refuses both.
+    {
+        auto& img = element("img");
+        auto* handle = img.rendererHandle();
+        CHECK(handle && handle->isImageRenderer());
+        auto& renderImage = downcast<RenderImage>(*img.renderer());
+        auto* cached = renderImage.imageResource().cachedImage();
+        CHECK(cached);
+        CHECK(!handle->attachImageResource(cached, ImageResourceAttach::OnlyIfNoImage));
+        CHECK(renderImage.imageResource().cachedImage() == cached);
+        CHECK(handle->attachImageResource(nullptr, ImageResourceAttach::Always));
+        CHECK(!renderImage.imageResource().cachedImage());
+        CHECK(handle->attachImageResource(cached, ImageResourceAttach::OnlyIfNoImage));
+        CHECK(renderImage.imageResource().cachedImage() == cached);
+        auto* boxHandle = element("empty").rendererHandle();
+        CHECK(boxHandle);
+        CHECK(!boxHandle->attachImageResource(cached, ImageResourceAttach::Always));
+    }
+    std::puts("G3 Z plumbing PASS: child-change invalidation, tree scope sheets, widget scope, use retargeting and rebuild, animation resolver, media query/sizes/transform operations, image attach");
+}
+
+
+// G3 Z (PR #56 review M2): the checks that run BEFORE any Page exists. A document created before the first Page (the
+// embedding host's standalone-document entry, or a DOM-only harness inside the full engine) must see the real DOM layers: the
+// registry answers with the registered style and render layers, so IntersectionObserver margins are validated and kept,
+// DOMMatrix parses `none` and absolute transforms, and media queries are answered by media type. The same operations are run
+// against the standalone (null) style layer, the registration set of a build without upper layers, and must agree with the real
+// layer wherever the standalone contract can: margins, `none`, media types. A registry that is not installed before the first
+// Page, or a null layer that answers a constant, fails here.
+static String marginBoxString(const WebCore::IntersectionObserverMarginBox& box)
+{
+    using namespace WebCore;
+    StringBuilder builder;
+    for (auto side : allBoxSides) {
+        auto& edge = box.at(side);
+        if (auto percentage = edge.tryPercentage())
+            builder.append(percentage->value, "%"_s, side != BoxSide::Left ? " "_s : ""_s);
+        else
+            builder.append(edge.tryDimension()->resolveZoom(Style::ZoomFactor::none()), "px"_s, side != BoxSide::Left ? " "_s : ""_s);
+    }
+    return builder.toString();
+}
+
+static void checkLayersBeforeAnyPage()
+{
+    using namespace WebCore;
+    CHECK(DocumentServicesProvider::nonUtilityPageCount() == 0);
+    bool pageExists = false;
+    Page::forEachPage([&](Page&) { pageExists = true; });
+    CHECK(!pageExists);
+
+    // The registry serves the registered layers, not the null ones.
+    auto& nullStyle = nullDOMStyleLayer();
+    CHECK(&DOMLayerRegistry::style() != &nullStyle);
+    CHECK(&DOMLayerRegistry::render().editingLayout() != &nullEditingLayoutQueries());
+
+    Ref settings = Settings::create(nullptr);
+    Ref document = Document::create(settings.get(), URL { "http://app.test/before-any-page"_s });
+    CHECK(!document->page());
+
+    auto parseMargin = [](DOMStyleLayer& layer, const char* text) -> std::optional<String> {
+        String margin = String::fromUTF8(text);
+        auto result = layer.parseIntersectionObserverMargin(margin, "rootMargin"_s);
+        if (result.hasException())
+            return std::nullopt;
+        return marginBoxString(result.returnValue());
+    };
+    auto& real = DOMLayerRegistry::style();
+
+    // Margins: valid input keeps its values (through the IntersectionObserver constructor, the real caller, and the layers).
+    {
+        Ref callback = D2IntersectionCallback::create(document);
+        IntersectionObserver::Init init { Ref<Document>(document), "10px"_s, "5%"_s, 0.0 };
+        auto observerResult = IntersectionObserver::create(document, WTF::move(callback), WTF::move(init));
+        CHECK(!observerResult.hasException());
+        Ref observer = observerResult.releaseReturnValue();
+        CHECK(observer->rootMargin() == "10px 10px 10px 10px"_s);
+        CHECK(observer->scrollMargin() == "5% 5% 5% 5%"_s);
+
+        Ref invalidCallback = D2IntersectionCallback::create(document);
+        IntersectionObserver::Init invalid { Ref<Document>(document), "banana"_s, "0px"_s, 0.0 };
+        auto invalidResult = IntersectionObserver::create(document, WTF::move(invalidCallback), WTF::move(invalid));
+        CHECK(invalidResult.hasException() && invalidResult.exception().code() == ExceptionCode::SyntaxError);
+        Ref invalidScrollCallback = D2IntersectionCallback::create(document);
+        IntersectionObserver::Init invalidScroll { Ref<Document>(document), "0px"_s, "10"_s, 0.0 };
+        auto invalidScrollResult = IntersectionObserver::create(document, WTF::move(invalidScrollCallback), WTF::move(invalidScroll));
+        CHECK(invalidScrollResult.hasException() && invalidScrollResult.exception().code() == ExceptionCode::SyntaxError);
+    }
+    struct MarginCase { const char* text; const char* expected; }; // expected null: SyntaxError
+    static constexpr MarginCase marginCases[] = {
+        { "", "0px 0px 0px 0px" }, { "   ", "0px 0px 0px 0px" }, { "10px", "10px 10px 10px 10px" },
+        { "10px 20px", "10px 20px 10px 20px" }, { "1px 2px 3px", "1px 2px 3px 2px" }, { "1px 2px 3px 4px", "1px 2px 3px 4px" },
+        { "5%", "5% 5% 5% 5%" }, { "0", "0px 0px 0px 0px" }, { "0 10%", "0px 10% 0px 10%" }, { " 7px  8% ", "7px 8% 7px 8%" },
+        { "1in", "96px 96px 96px 96px" }, { "1pc 1pt", "16px 1.3333334px 16px 1.3333334px" },
+        { "10", nullptr }, { "1em", nullptr }, { "banana", nullptr }, { "1px 2px 3px 4px 5px", nullptr }, { "10px,", nullptr },
+        { "10px 20", nullptr }, { "5deg", nullptr }, { "-", nullptr },
+    };
+    for (auto& marginCase : marginCases) {
+        auto realResult = parseMargin(real, marginCase.text);
+        auto standalone = parseMargin(nullStyle, marginCase.text);
+        if (!marginCase.expected) {
+            CHECK(!realResult);
+            CHECK(!standalone);
+            continue;
+        }
+        CHECK(realResult && *realResult == String::fromUTF8(marginCase.expected));
+        CHECK(standalone && *standalone == *realResult);
+    }
+
+    // Transforms: `none` is the identity, an absolute list parses, an unparsable one is a SyntaxError, all before any Page.
+    {
+        Ref matrix = DOMMatrix::create(TransformationMatrix { }, DOMMatrixReadOnly::Is2D::Yes);
+        CHECK(!matrix->setMatrixValue(document, "translate(10px, 20px)"_s).hasException());
+        CHECK(matrix->transformationMatrix().e() == 10 && matrix->transformationMatrix().f() == 20);
+        CHECK(!matrix->setMatrixValue(document, "none"_s).hasException());
+        CHECK(matrix->isIdentity());
+        CHECK(!matrix->setMatrixValue(document, " NONE "_s).hasException());
+        CHECK(matrix->isIdentity());
+        auto rotated = matrix->setMatrixValue(document, "rotateX(10deg)"_s);
+        CHECK(!rotated.hasException() && !matrix->is2D());
+        CHECK(matrix->setMatrixValue(document, "banana"_s).hasException());
+        CHECK(matrix->setMatrixValue(document, "translate(50%, 0)"_s).hasException());
+    }
+    {
+        using Status = DOMStyleLayer::ParsedTransformList::Status;
+        for (auto* layer : { &real, &nullStyle }) {
+            CHECK(layer->parseTransformListToMatrix(document, "none"_s).status == Status::None);
+            CHECK(layer->parseTransformListToMatrix(document, "  none "_s).status == Status::None);
+            CHECK(layer->parseTransformListToMatrix(document, "NoNe"_s).status == Status::None);
+            CHECK(layer->parseTransformListToMatrix(document, "banana"_s).status == Status::SyntaxError);
+            CHECK(layer->parseTransformListToMatrix(document, "none none"_s).status == Status::SyntaxError);
+        }
+        // The real layer parses the absolute list; the standalone layer has no transform parser and reports a SyntaxError.
+        CHECK(real.parseTransformListToMatrix(document, "translate(10px, 20px)"_s).status == Status::Matrix);
+        CHECK(nullStyle.parseTransformListToMatrix(document, "translate(10px, 20px)"_s).status == Status::SyntaxError);
+    }
+
+    // Media queries: answered by media type before any Page, not true for every list.
+    {
+        struct MediaCase { const char* text; bool screen; bool print; };
+        static constexpr MediaCase mediaCases[] = {
+            { "", true, true }, { "all", true, true }, { "screen", true, false }, { "print", false, true },
+            { "not print", true, false }, { "not screen", false, true }, { "only screen", true, false },
+            { "print, screen", true, true }, { "print, braille", false, true }, { "screen and (min-width: 1px)", false, false },
+            { "not screen and (min-width: 1px)", false, true },
+        };
+        for (auto& mediaCase : mediaCases) {
+            auto queries = MQ::MediaQueryParser::parse(String::fromUTF8(mediaCase.text), document->cssParserContext());
+            CHECK(real.evaluateMediaQueryList(document, screenAtom(), queries) == mediaCase.screen);
+            CHECK(real.evaluateMediaQueryList(document, printAtom(), queries) == mediaCase.print);
+            CHECK(nullStyle.evaluateMediaQueryList(document, screenAtom(), queries) == mediaCase.screen);
+            CHECK(nullStyle.evaluateMediaQueryList(document, printAtom(), queries) == mediaCase.print);
+        }
+    }
+    std::puts("G3 Z plumbing PASS (before any Page): registered layers, margins, none/absolute transforms, media types; standalone layer parity");
 }
 
 int main()
 {
     auto engine = Margen::Engine::create();
     CHECK(engine);
+    checkLayersBeforeAnyPage();
     checkStyleLayer(*engine);
     checkNodeLayer(*engine);
     checkD3Layers(*engine);
@@ -3444,6 +3789,7 @@ int main()
     checkHtmlLayer(*engine);
     checkInputElementsLayer(*engine);
     checkEditingLayer(*engine);
+    checkClosingLayer(*engine);
     checkSVGLayoutBoundingBoxes(*engine, false);
     checkSVGLayoutBoundingBoxes(*engine, true);
     checkSVGRendererLayer(*engine, false);

@@ -28,11 +28,12 @@
 #include <WebCore/ImageObserver.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/LayoutSize.h>
-#include <WebCore/SVGImageCache.h>
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 
 namespace WebCore {
+
+class SVGImageCache;
 
 class CachedImageClient;
 class CachedResourceLoader;

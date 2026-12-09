@@ -32,6 +32,7 @@
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
+#include "DocumentExtension.h"
 #include "ElementNamespaceProvider.h"
 #include "DocumentInlines.h"
 #include "DocumentQuirks.h"
@@ -925,7 +926,8 @@ void ContainerNode::stringReplaceAll(String&& string)
 inline void ContainerNode::rebuildSVGExtensionsElementsIfNecessary()
 {
     Ref<Document> document = this->document();
-    if (!document->svgExtensionsIfExists())
+    // The SVG document extension exists once an SVG element was created in the document (slot-typed read, no svg type).
+    if (!document->extension(DocumentExtensionSlot::SVG))
         return;
     // The shadow tree of a <use> element is rebuilt by the <use> itself.
     if (auto* host = shadowHost(); host && host->elementName() == ElementNames::SVG::use)

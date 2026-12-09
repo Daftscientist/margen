@@ -33,6 +33,7 @@
 #include "LegacyRenderSVGContainer.h"
 #include "LegacyRenderSVGRoot.h"
 #include "NodeInlines.h"
+#include "NodeRendererInlines.h"
 #include "LocalFrameViewBase.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "RenderBlockFlowInlines.h"

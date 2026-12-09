@@ -42,6 +42,7 @@
 #include "CSSStyleSheet.h"
 #include "CSSViewTransitionRule.h"
 #include "CompositeOperation.h"
+#include "CompositeOperationParsing.h"
 #include "CustomFunctionRegistry.h"
 #include "DocumentInlines.h"
 #include "ElementRuleCollector.h"

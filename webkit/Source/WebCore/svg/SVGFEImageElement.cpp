@@ -27,6 +27,7 @@
 #include "DOMSVGLayers.h"
 #include "FloatRect.h"
 #include "ElementRendererUpdate.h"
+#include "RenderElement.h"
 #include "RendererHandle.h"
 #include "SVGDOMNamespace.h"
 

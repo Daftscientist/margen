@@ -62,7 +62,6 @@
 #include "ShadowRoot.h"
 #include "TextControlInnerElements.h"
 #include "TextEvent.h"
-#include "TextIterator.h"
 #include "TextNodeTraversal.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgentParts.h"

@@ -2260,7 +2260,7 @@ void HTMLInputElement::invalidateStyleOnFocusChangeIfNeeded()
     if (!isTextField())
         return;
     // Focus change may affect the result of shouldTruncateText().
-    if (CheckedPtr style = renderStyle(); style && DOMLayerRegistry::style().facts().isTextOverflowEllipsis(*style))
+    if (auto* style = renderStyle(); style && DOMLayerRegistry::style().facts().isTextOverflowEllipsis(*style))
         invalidateStyleForSubtree();
 }
 

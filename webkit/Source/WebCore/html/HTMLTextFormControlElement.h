@@ -71,8 +71,9 @@ public:
     WEBCORE_EXPORT void setCanShowPlaceholder(bool);
     bool canShowPlaceholder() const { return m_canShowPlaceholder; }
 
-    int indexForVisiblePosition(const VisiblePosition&) const;
-    WEBCORE_EXPORT VisiblePosition visiblePositionForIndex(int index) const;
+    // The character index of a position inside the inner text. The VisiblePosition conversions of a text control are free functions
+    // in rendering/editing/TextControlEditing.h (G3 Z36).
+    unsigned indexForPosition(const Position&) const;
     WEBCORE_EXPORT unsigned selectionStart() const;
     WEBCORE_EXPORT unsigned selectionEnd() const;
     WEBCORE_EXPORT const AtomString& selectionDirection() const;
@@ -164,7 +165,6 @@ private:
 
     void effectiveSpellcheckAttributeChanged(bool) final;
 
-    unsigned indexForPosition(const Position&) const;
 
     // Returns true if user-editable value is empty. Used to check placeholder visibility.
     virtual bool isEmptyValue() const = 0;

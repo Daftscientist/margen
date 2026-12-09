@@ -35,6 +35,7 @@
 #include "HitTestResult.h"
 #include "LocalFrameViewBase.h"
 #include "LocalizedStrings.h"
+#include "NodeRendererInlines.h"
 #include "PopupMenu.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"

@@ -55,11 +55,9 @@ public:
     const Vector<CompositionUnderline>& customCompositionUnderlines() const final;
     const Vector<CompositionHighlight>& customCompositionHighlights() const final;
     RenderInline* writingSuggestionRenderer() const final;
-    void setWritingSuggestionRenderer(RenderInline& arg0) final;
     WritingSuggestionData* writingSuggestionData() const final;
     Node* nodeBeforeWritingSuggestions() const final;
     Vector<String> dictationAlternativesForMarker(const DocumentMarker& arg0) final;
-    void renderLayerDidScroll(const RenderLayer& arg0) final;
     bool shouldBeginEditing(const SimpleRange& arg0) final;
     void didBeginEditing() final;
     void didEndEditing() final;

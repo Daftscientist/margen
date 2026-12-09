@@ -35,6 +35,7 @@
 #include "FrameDestructionObserverInlines.h"
 #include "FrameSelection.h"
 #include "LocalFrameInlines.h"
+#include "NodeRendererInlines.h"
 #include "Range.h"
 #include "Settings.h"
 #include "TextCheckerClient.h"

@@ -55,7 +55,7 @@ public:
 private:
     explicit FallbackPopupMenu(HTMLSelectElement&);
 
-    void buildPopupTree(const IntRect& elementBounds, LocalFrameViewBase&);
+    void buildPopupTree(const IntRect& elementBounds);
     void deletePopupTree();
 
     void updateFromElementTimerFired();

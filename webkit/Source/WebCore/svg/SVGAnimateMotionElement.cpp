@@ -29,6 +29,7 @@
 #include "ElementChildIteratorInlines.h"
 #include "LegacyRenderSVGResource.h"
 #include "PathTraversalState.h"
+#include "RenderElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGImageElement.h"
 #include "SVGMPathElement.h"
@@ -37,6 +38,7 @@
 #include "SVGPathElement.h"
 #include "SVGPathFromElement.h"
 #include "SVGPathUtilities.h"
+#include "SVGRendererUpdateType.h"
 #include "Settings.h"
 #include "StyleUpdate.h"
 #include <wtf/MathExtras.h>
@@ -267,7 +269,7 @@ void SVGAnimateMotionElement::applyResultsToTarget()
 
     auto updateTargetElement = [](SVGElement& element) {
         if (element.document().settings().layerBasedSVGEngineEnabled()) {
-            element.updateSVGRendererForElementChange(Style::SVGRendererUpdateType::TransformAttributeOnly);
+            element.updateSVGRendererForElementChange(SVGRendererUpdateType::TransformAttributeOnly);
             return;
         }
         if (CheckedPtr renderer = element.renderer())

@@ -1,0 +1,15 @@
+Sources.txt (alphabetical layout and paint blocks, never tail):
+layout/algorithms/g5/v/FrameViewLayout.cpp @no-unify
+paint/g5/v/FrameViewPaint.cpp @no-unify
+paint/g5/v/FrameViewStyle.cpp @no-unify
+
+Headers.cmake (rendering/stage, after the a1 headers):
+    rendering/stage/v/FrameViewStageClients.h
+    rendering/stage/v/FrameViewStageState.h
+
+Source/Margen/CMakeLists.txt (margen_COMMON_SOURCES, after the P0 registrar):
+    ../WebCore/paint/g5/v/FrameViewStageRegistration.cpp
+
+No Engine.cpp registration. Direct upper registrar source inclusion preserves registration under static
+archive dead stripping. The three stage implementations compile separately (@no-unify), avoiding cross-stage
+unified bundles. Stage headers are included as <WebCore/...>: no new include search paths.

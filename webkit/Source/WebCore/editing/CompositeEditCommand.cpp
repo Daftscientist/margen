@@ -40,6 +40,7 @@
 #include "DocumentMarkers.h"
 #include "DocumentView.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingInlines.h"
 #include "Editor.h"
 #include "EditorInsertAction.h"
@@ -87,6 +88,7 @@
 #include "VisibleUnits.h"
 #include "WrapContentsInDummySpanCommand.h"
 #include "markup.h"
+#include "MarkupVisualAppearance.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 

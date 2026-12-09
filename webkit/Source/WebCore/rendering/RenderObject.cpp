@@ -39,6 +39,7 @@
 #include "HitTestResult.h"
 #include "LocalFrameViewBase.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "NodeRendererInlines.h"
 #include "PseudoElement.h"
 #include "ReferencedSVGResources.h"

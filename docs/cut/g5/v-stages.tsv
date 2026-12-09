@@ -1,0 +1,30 @@
+package	path	stage	symbol_regex	evidence
+v	rendering/FrameView.cpp	rendertree	.*	view interface and frame-view geometry over the ScrollView base; no layout or paint execution
+v	rendering/FrameView.h	rendertree	.*	view interface and frame-view geometry over the ScrollView base; no layout or paint execution
+v	rendering/FrameViewHost.h	rendertree	.*	view interface and frame-view geometry over the ScrollView base; no layout or paint execution
+v	rendering/LayoutDisallowedScope.cpp	rendertree	.*	process-wide layout-allowed guard read by dom/style/page; no layout execution
+v	rendering/LayoutDisallowedScope.h	rendertree	.*	process-wide layout-allowed guard read by dom/style/page; no layout execution
+v	rendering/LayoutRepainter.cpp	rendertree	.*	repaint-after-layout damage bookkeeping over published geometry (D3: damage stays low); used by layout bodies, executes no layout
+v	rendering/LayoutRepainter.h	rendertree	.*	repaint-after-layout damage bookkeeping over published geometry (D3: damage stays low); used by layout bodies, executes no layout
+v	rendering/LayoutScope.cpp	boxlayout	.*	RAII of the layout algorithms (every user is a Render* layout body); one-way boxlayout -> rendertree
+v	rendering/LayoutScope.h	boxlayout	.*	RAII of the layout algorithms (every user is a Render* layout body); one-way boxlayout -> rendertree
+v	rendering/RelayoutScopeForScrollbarChange.cpp	boxlayout	.*	RAII of the layout algorithms (every user is a Render* layout body); one-way boxlayout -> rendertree
+v	rendering/RelayoutScopeForScrollbarChange.h	boxlayout	.*	RAII of the layout algorithms (every user is a Render* layout body); one-way boxlayout -> rendertree
+v	rendering/LocalFrameViewBase.cpp	rendertree	.*	viewport, zoom, scroll/anchoring and milestone state stay low; layout driving, owned layout objects, paint and compositor creation extracted
+v	rendering/LocalFrameViewBase.h	rendertree	.*	viewport, zoom, scroll/anchoring and milestone state stay low; layout driving, owned layout objects, paint and compositor creation extracted
+v	rendering/LocalFrameViewLayoutContext.cpp	rendertree	.*	viewport, zoom, scroll/anchoring and milestone state stay low; layout driving, owned layout objects, paint and compositor creation extracted
+v	rendering/LocalFrameViewLayoutContext.h	rendertree	.*	viewport, zoom, scroll/anchoring and milestone state stay low; layout driving, owned layout objects, paint and compositor creation extracted
+v	rendering/RenderView.cpp	rendertree	.*	viewport, zoom, scroll/anchoring and milestone state stay low; layout driving, owned layout objects, paint and compositor creation extracted
+v	rendering/RenderView.h	rendertree	.*	viewport, zoom, scroll/anchoring and milestone state stay low; layout driving, owned layout objects, paint and compositor creation extracted
+v	rendering/ScrollAnchoringController.cpp	rendertree	.*	scroll anchoring / scrollbar-change state over published geometry; no layout or paint execution
+v	rendering/ScrollAnchoringController.h	rendertree	.*	scroll anchoring / scrollbar-change state over published geometry; no layout or paint execution
+v	rendering/ScrollbarUpdateScope.cpp	rendertree	.*	scroll anchoring / scrollbar-change state over published geometry; no layout or paint execution
+v	rendering/ScrollbarUpdateScope.h	rendertree	.*	scroll anchoring / scrollbar-change state over published geometry; no layout or paint execution
+v	rendering/SubtreeScrollbarChangesState.cpp	rendertree	.*	scroll anchoring / scrollbar-change state over published geometry; no layout or paint execution
+v	rendering/SubtreeScrollbarChangesState.h	rendertree	.*	scroll anchoring / scrollbar-change state over published geometry; no layout or paint execution
+v	layout/algorithms/g5/v/FrameViewLayout.cpp	boxlayout	.*	typed V output: RenderView layout, initial containing block and layout state, layout driver, detached inline content
+v	paint/g5/v/FrameViewPaint.cpp	paint	.*	typed V output: RenderView/frame-view paint, per-view compositor and image quality controller, tiled backing
+v	paint/g5/v/FrameViewStyle.cpp	compose	.*	typed V output: the position-try Styleable reset
+v	paint/g5/v/FrameViewStageRegistration.cpp	paint	.*	typed V output: integration-only registrar
+v	rendering/stage/v/FrameViewStageClients.h	rendertree	.*	typed V output
+v	rendering/stage/v/FrameViewStageState.h	rendertree	.*	typed V output

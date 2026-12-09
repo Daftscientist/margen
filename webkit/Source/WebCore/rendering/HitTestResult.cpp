@@ -36,6 +36,7 @@
 #include "HTMLTextAreaElement.h"
 #include "ImageOverlay.h"
 #include "LocalFrameViewBase.h"
+#include "NodeRendererInlines.h"
 #include "PseudoElement.h"
 #include "Range.h"
 #include "RenderBlockFlow.h"

@@ -3,6 +3,9 @@
 #pragma once
 
 #include <WebCore/CSSToLengthConversionData.h>
+#include "ComputedStyleHandle.h"
+#include "FloatSize.h"
+
 #include <cstdint>
 #include <optional>
 #include <wtf/Forward.h>
@@ -83,6 +86,34 @@ public:
     virtual void setNeedsShapeUpdate(Element&) = 0;
     virtual void transformAttributeChanged(Element&) = 0;
 
+    // P0b (Z): SVGUseElement::getBBox: the translation the <use> container renderer applies to the bounding box (layer based:
+    // RenderSVGTransformableContainer::additionalContainerTranslation(); legacy: LegacyRenderSVGTransformableContainer::
+    // additionalTranslation(), which asserts a valid object bounding box). The callers assert that the renderer exists.
+    virtual FloatSize useContainerTranslation(const Element&) = 0;
+
+    // P0b (Z): the renderer-dependent halves of SVGSVGElement (the seams SV2 left to Z), each the guarded body it replaces
+    // (the renderer-type guards stay in the render layer). Without a renderer none does anything.
+    enum class RootUpdate : uint8_t {
+        LayerBasedViewportTransformFlags, // RenderSVGRoot: viewportContainer()->updateHasSVGTransformFlags() (updateCurrentTranslate)
+        LayerBasedViewBox,                // RenderSVGRoot: the same plus setNeedsLayoutIfNeededAfterIntrinsicSizeChange(); RenderSVGViewportContainer: updateHasSVGTransformFlags()
+        LegacyViewBox,                    // setNeedsTransformUpdate(); LegacyRenderSVGRoot: setNeedsLayoutIfNeededAfterIntrinsicSizeChange()
+        EmbeddedSizeAttribute,            // width or height of a root embedded through a frame containing an SVG document: the view and the owner renderer need layout
+        EmbeddedViewBox,                  // viewBox of such a root: the owner renderer needs layout and its content logical widths invalidated
+    };
+    virtual void svgRootUpdate(Element&, RootUpdate) = 0;
+    // SVGSVGElement::localCoordinateSpaceTransform, CTMScope::ScreenScope of an outermost <svg>: the transform that is multiplied
+    // with the view box transform (the legacy root's accumulated CSS transform with page zoom undone, or the point mapping of an
+    // inner svg, minus the scroll position). Identity without a renderer.
+    virtual AffineTransform screenScopeTransform(const Element&, const AffineTransform& viewBoxTransform) = 0;
+    // SVGSVGElement::computeCurrentViewportSizeExcludingZoom's renderer part. UnknownRenderer: the renderer is none of the four
+    // root and viewport container classes (the caller returns an empty size, as the ASSERT_NOT_REACHED branch did).
+    struct RootViewportSize {
+        enum class Status : uint8_t { NoRenderer, Measured, UnknownRenderer };
+        Status status { Status::NoRenderer };
+        FloatSize size;
+    };
+    virtual RootViewportSize rootViewportSizeExcludingZoom(const Element&) = 0;
+
     // SVGGraphicsElement::animatedLocalTransform (legacy engine): the CSS transform properties of the renderer's style.
     struct CSSTransformInfo {
         bool hasStyle { false };
@@ -147,6 +178,9 @@ public:
     virtual double computeNonCalcLength(double value, CSS::LengthUnit, const CSSToLengthConversionData&) const = 0;
     // style.metricsOfPrimaryFont().xHeight().value_or(0): the x-height of the primary font in CSS px.
     virtual float xHeightOfPrimaryFont(const Style::ComputedStyle&) const = 0;
+    // P0b (Z): SVGElementRareData::overrideComputedStyle: the style of the element resolved without CSS animations, transitions
+    // or SMIL rules (RuleMatchingBehavior::MatchAllRulesExcludingSMIL), the "base value" of the SMIL animation sandwich.
+    virtual ComputedStyleHandle overrideComputedStyle(Element&, const Style::ComputedStyle* parentStyle) = 0;
 };
 
 } // namespace WebCore

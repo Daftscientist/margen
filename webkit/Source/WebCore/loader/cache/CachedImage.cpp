@@ -42,6 +42,7 @@
 #include "RenderImage.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGImage.h"
+#include "SVGImageCache.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include "SharedBuffer.h"

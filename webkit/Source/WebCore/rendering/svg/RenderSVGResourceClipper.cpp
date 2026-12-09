@@ -31,6 +31,7 @@
 #include "HitTestResult.h"
 #include "ReferencedSVGResources.h"
 #include "RenderLayerInlines.h"
+#include "RenderSVGDOMUpdates.h"
 #include "RenderSVGResourceClipperInlines.h"
 #include "RenderSVGShape.h"
 #include "RenderSVGText.h"
@@ -83,7 +84,7 @@ RefPtr<SVGGraphicsElement> RenderSVGResourceClipper::shouldApplyPathClipping() c
 {
     if (currentClippingMode() == ClippingMode::MaskClipping)
         return nullptr;
-    return protect(clipPathElement())->shouldApplyPathClipping();
+    return WebCore::shouldApplyPathClipping(protect(clipPathElement()));
 }
 
 void RenderSVGResourceClipper::applyPathClipping(GraphicsContext& context, const RenderLayerModelObject& targetRenderer, const FloatRect& objectBoundingBox, SVGGraphicsElement& graphicsElement)
@@ -275,7 +276,7 @@ FloatRect RenderSVGResourceClipper::resourceBoundingBox(const RenderObject& obje
 
     SVGVisitedRendererTracking::Scope recursionScope(recursionTracking, *this);
 
-    auto clipContentRepaintRect = protect(clipPathElement())->calculateClipContentRepaintRect(repaintRectCalculation);
+    auto clipContentRepaintRect = calculateClipContentRepaintRect(protect(clipPathElement()), repaintRectCalculation);
     if (clipPathUnits() == SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX) {
         AffineTransform contentTransform;
         contentTransform.translate(targetBoundingBox.location());

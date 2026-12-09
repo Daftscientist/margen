@@ -30,6 +30,7 @@ public:
     CSSToLengthConversionData lengthConversionData(const Style::ComputedStyle& current, const Style::ComputedStyle* root, const Style::ComputedStyle* parent, const Element&) const final;
     double computeNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const final;
     float xHeightOfPrimaryFont(const Style::ComputedStyle&) const final;
+    ComputedStyleHandle overrideComputedStyle(Element&, const Style::ComputedStyle* parentStyle) final;
 
     StyleSVGDOMServices() = default; // public for NeverDestroyed; use singleton()
 };

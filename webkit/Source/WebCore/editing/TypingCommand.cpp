@@ -33,6 +33,7 @@
 #include "DeleteSelectionCommand.h"
 #include "EditCommand.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "Editor.h"
 #include "Element.h"
 #include "FrameDestructionObserverInlines.h"

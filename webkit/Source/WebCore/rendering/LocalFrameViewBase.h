@@ -67,10 +67,15 @@ class RenderView;
 class RenderWidget;
 class ScrollingCoordinator;
 class ScrollAnchoringController;
+class FrameViewLayoutClient;
+class FrameViewPaintClient;
+class FrameViewStyleClient;
+class RenderViewPaintState;
 class TemporarySelectionChange;
 class TiledBacking;
 
 struct FixedContainerEdges;
+struct FrameViewStageState;
 struct ScrollRectToVisibleOptions;
 struct SimpleRange;
 struct VelocityData;
@@ -255,6 +260,7 @@ public:
     bool hasAnchorPositionedViewportConstrainedObjects() const;
     void NODELETE clearCachedHasAnchorPositionedViewportConstrainedObjects();
     WEBCORE_EXPORT void paintContents(GraphicsContext&, const IntRect& dirtyRect, SecurityOriginPaintPolicy = SecurityOriginPaintPolicy::AnyOrigin, RegionContext* = nullptr) final;
+    // Defined with the paint family (paint/g5/v): called by painters only.
     void willPaintContents(GraphicsContext&, const IntRect& dirtyRect, PaintingState&, RegionContext* = nullptr);
     void didPaintContents(GraphicsContext&, const IntRect& dirtyRect, PaintingState&);
     WEBCORE_EXPORT void NODELETE setPaintBehavior(OptionSet<PaintBehavior>);
@@ -336,6 +342,19 @@ public:
 
     void willRecalcStyle();
     void styleAndRenderTreeDidChange() override;
+
+    // The typed stage clients (G5 V, rendering/stage/v). The upper-stage implementations are in
+    // layout/algorithms/g5/v (layout), paint/g5/v (paint, style). A view without the service of a
+    // family stops with a capability assertion in the entries that cannot answer without it.
+    FrameViewLayoutClient& layoutStageClient() const;
+    FrameViewPaintClient& paintStageClient() const;
+    FrameViewStyleClient& styleStageClient() const;
+    FrameViewLayoutClient* layoutStageClientIfAvailable() const;
+    FrameViewPaintClient* paintStageClientIfAvailable() const;
+    FrameViewStyleClient* styleStageClientIfAvailable() const;
+    // Drops the cached typed handles; the next execution request rebinds them to the services of the
+    // document at that time. Every family calls it from willDetachRenderer.
+    void releaseStageHandles() const;
     LayoutRect layoutViewportRectIncludingObscuredInsets() const;
     IntSize scrollGeometryContentSize() const { return m_scrollGeometryContentSize; }
     bool speculativeTilingEnabled() const { return m_speculativeTilingEnabled; }
@@ -356,6 +375,8 @@ public:
 #endif
 
 protected:
+    friend class IntegratedFrameViewLayout;
+    friend class IntegratedFrameViewPaint;
     bool m_isPainting { false };
     LocalFrameViewBase();
     LocalFrameViewLayoutContext m_layoutContext;
@@ -416,6 +437,13 @@ protected:
     bool m_useCustomFixedPositionLayoutRect { false };
     IntRect m_customFixedPositionLayoutRect;
 #endif
+
+private:
+    // The original paintContents() body (G5 V), reached only through FrameViewPaintClient.
+    void paintContentsImplementation(GraphicsContext&, const IntRect& dirtyRect, Node* subtreePaintRoot, SecurityOriginPaintPolicy, RegionContext*);
+    FrameViewStageState& ensureStageState() const;
+    // Cached typed stage handles (rendering/stage/v); created on the first execution request.
+    mutable std::unique_ptr<FrameViewStageState> m_stageState;
 };
 
 } // namespace WebCore

@@ -32,6 +32,7 @@
 #include "CaretRectComputation.h"
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "FloatQuad.h"
 #include "HTMLElement.h"
 #include "HTMLHtmlElement.h"

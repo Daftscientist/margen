@@ -68,7 +68,7 @@ class AnimationTimelinesController;
 class RenderWidget;
 class Page;
 enum class DocumentClass : uint16_t;
-class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
+class HostWindow; class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
 class RegistrableDomain; class SecurityOrigin; struct CrossOriginOpenerPolicy; struct DocumentLoadFacts; struct ContentSecurityPolicyOverride; class GraphicsClient;
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
@@ -105,6 +105,15 @@ public:
     virtual DocumentUIClient& uiClient() = 0;
     virtual DocumentInteraction& interaction() = 0;
     virtual LocalFrameViewBase* frameView() const = 0;              // replaces document.view() below page
+    // P0b (Z): dom and html code that keeps the view alive across a call, or hands it on, never names its type
+    // (FrameViewRetention below). retainFrameView() refs the view; the release function derefs that exact view and does not
+    // need the host, which may be gone by then. A host without a view answers { nullptr, nullptr }.
+    struct RetainedFrameView {
+        LocalFrameViewBase* view { nullptr };
+        void (*release)(LocalFrameViewBase*) { nullptr };
+    };
+    virtual RetainedFrameView retainFrameView() = 0;
+    virtual HostWindow* hostWindow() const = 0;                     // frameView()->hostWindow(); null without a view
     virtual Document* document() const = 0;                         // the frame's current document
     virtual LocalFrame* localFrame() const = 0;                     // opaque back pointer for Document::frame(); never dereferenced below page
 

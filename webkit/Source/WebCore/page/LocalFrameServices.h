@@ -48,6 +48,8 @@ public:
     DocumentUIClient& uiClient() final;
     DocumentInteraction& interaction() final;
     LocalFrameViewBase* frameView() const final;
+    RetainedFrameView retainFrameView() final;
+    HostWindow* hostWindow() const final;
     Document* document() const final;
     LocalFrame* localFrame() const final;
     bool canDisplayURL(const Document&, const URL&) const final;

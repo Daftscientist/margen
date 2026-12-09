@@ -337,8 +337,9 @@ class Resolver;
 class Scope;
 class DocumentScope;
 class Update;
-enum class SVGRendererUpdateType : bool;
 }
+
+enum class SVGRendererUpdateType : bool;
 
 enum class PageshowEventPersistence : bool { NotPersisted, Persisted };
 
@@ -1532,7 +1533,7 @@ public:
     void NODELETE setIsResolvingTreeStyle(bool);
 
     void updateTextRenderer(Text&, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText);
-    void updateSVGRenderer(SVGElement&, Style::SVGRendererUpdateType = Style::SVGRendererUpdateType { });
+    void updateSVGRenderer(Element& svgElement, SVGRendererUpdateType = SVGRendererUpdateType { });
 
     // Return a Locale for the default locale if the argument is null or empty.
     Locale& getCachedLocale(const AtomString& locale = nullAtom());

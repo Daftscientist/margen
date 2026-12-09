@@ -55,11 +55,9 @@ class ComputedStyle;
 }
 
 // G3 D4: renderer creation keyed by ElementRendererKind. createRendererForElement() switches on the kind and
-// calls one createRendererFor<Kind>() per element class that overrides Element::createElementRenderer today.
-// Transitional (D15): P0 defines every createRendererFor<Kind>() in ElementRendererFactory.cpp as a call of
-// the old virtual. Each owning package (N1, H1, H2, H3, SV2) deletes its transitional bodies when it moves the
-// real body into its own rendering/updating/ElementRendererFactory+<Group>.cpp. RenderTreeUpdater keeps
-// calling the virtual until IR switches it to createRendererForElement().
+// calls one createRendererFor<Kind>() per element class whose renderer is not the generic one. Each body lives in
+// its package's rendering/updating/ElementRendererFactory+<Group>.cpp; RenderTreeUpdater calls
+// createRendererForElement(). There is no Element virtual behind it.
 RenderPtr<RenderElement> createRendererForElement(Element&, Style::ComputedStyle&&, const RenderTreePosition&);
 
 RenderPtr<RenderElement> createRendererForGenericElement(Element&, Style::ComputedStyle&&, const RenderTreePosition&);

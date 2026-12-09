@@ -30,6 +30,7 @@
 #include "BoundaryPointInlines.h"
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingInlines.h"
 #include "HTMLBRElement.h"
 #include "HTMLElement.h"

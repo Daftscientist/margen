@@ -191,6 +191,16 @@ public:
     // without a view.
     virtual std::optional<IntSize> visibleViewSize(Document&) = 0;
     virtual void setViewScrollPosition(Document&, const IntPoint&) = 0;
+    // P0b (Z): the reads of the document's view that dom and html code made through Document::frameView(). HTMLFormElement's
+    // submission assertion (a layout is pending: false without a view); FallbackPopupMenu::buildPopupTree (scrollX(), scrollY()
+    // and visibleContentRect().height()); nullopt without a view.
+    virtual bool frameViewNeedsLayout(const Document&) = 0;
+    struct ViewScrollGeometry {
+        int scrollX { 0 };
+        int scrollY { 0 };
+        int visibleContentHeight { 0 };
+    };
+    virtual std::optional<ViewScrollGeometry> viewScrollGeometry(const Document&) = 0;
     // P0b (H1): the layout-dependent bodies of the input elements and text controls. Each is the code the DOM member ran
     // against its renderer, moved unchanged; the DOM member keeps its own guards, layout updates and DOM work around it.
     // Without a render layer there is no renderer: the null implementation answers as a node without one.

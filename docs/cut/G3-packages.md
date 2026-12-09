@@ -24,7 +24,8 @@ Read `CLAUDE.md`, `docs/CUT-PLAN.md` (including its Scope rule), `docs/cut/G3-de
 | D1 | `Document`: extensions, update driver, style/render ownership moved out | **after G2 P5** | P0, G2 P5 (verify after IS, IR, AN, SV) | L |
 | D3 | stylesheet owners, selector queries, `ColorInputType` | **after G2 P5**; before G2 Z (O7) | P0, G2 P5 | M |
 | ED | editing model split (decision O3) | **after G1 Z-D** | P0, G1 Z-D, O3 | M–L |
-| Z | transitional removal, crates, gate, records (lead, serial) | after all above, G2 R, G2 Z | everything | M |
+| Z (part 1) | transitional removal, include gate, records (lead, serial); an intermediate step: **G3 stays open** (PR #56) | after all above | everything | M |
+| Z2 | the open closing requirements of G3: the crates `domtree`, `markdom`, `svgdom` with isolation checks, svgdom 0 seams and at most 3 MB, the strict `g3-gate.sh` in `check-quick.sh`, the Z36 editing declaration split (decision of 2026-12-09) | after Z part 1, G2 Z; the svgdom seam owners G2 Z, G6 P3, G6 P9 (or Z2 itself) | Z part 1 | L |
 
 All packages after P0 own disjoint files (lists below; checked for duplicates). They depend on each other only through P0's interfaces. Files are relative to `webkit/Source/WebCore/`.
 
@@ -211,13 +212,27 @@ if (auto* renderer = rendererHandle()) renderer->repaint();
 
 **Verify:** the 55 editing-model seams are 0; editing feature tests, caret and selection reftests; full tier.
 
-## Z — Closing (lead, serial)
+## Z — Closing, part 1 (lead, serial; intermediate step, G3 is NOT closed)
+
+Part 1 does steps 1, 4 (tiers, cssparse and htmlparse isolation) and 5 and the include gate. Steps 2 and 3 are **not done**: they are the closing requirements of package Z2 below, which belong to G3. Nothing here is accepted as G3 closing.
 
 1. Delete the transitional paths (D15): the factory's virtual fallback and `Element::createElementRenderer`; old `Style::*ChangeInvalidation` headers' lower uses; no-op registrations.
 2. Create `crates/domtree`, `crates/markdom` (and `crates/svgdom`, O2): vendor the manifests, shims, tests; `check-isolation.sh` for each (design 5.3).
 3. `scripts/g3-gate.sh` (not report-only) passes; wire it into `check-quick.sh`.
 4. Full, viewer and Phase 1 tiers; isolation for cssparse, htmlparse.
 5. Record before/after numbers in `docs/CUT-PLAN.md` and `docs/cut/G3-design.md`.
+
+## Z2 — Closing, part 2 (G3, open; lead decision 2026-12-09)
+
+G3 closes only when every item below is done and verified. They are G3 deliverables, not another gate's completion criteria: dependency owners implement the lower parts, G3 verifies the acceptance.
+
+**Own:** `crates/domtree`, `crates/markdom`, `crates/svgdom` (new); the declarations of Z36 (`dom/editing/Position.h`, `PositionIterator.h`, `VisiblePosition.h`, `VisibleSelection.h`, `Document.h` compatibility accessors); `scripts/check-quick.sh` (the gate line).
+
+1. **Crates (a).** Create `crates/domtree`, `crates/markdom` and `crates/svgdom`: vendor the manifests, shims and tests; `scripts/check-isolation.sh` for each (design 5.3), 0 forbidden symbols, binary sizes recorded. Prerequisites that were missing at Z part 1 (the crates `webnames`, `cssmodel`/`resload` of G2 Z; `gfxtypes`, `textshape` of G6 Z3-Z5) are dependencies of this package, not a reason to defer its acceptance; if they have not landed, Z2 waits (and stays open). The assertion-enabled text-control path (`HTMLTextFormControlElement::setInnerTextValue`, `LayoutDisallowedScope`) is verified in the isolated crate, linked without any `rendering/` object.
+2. **svgdom (b).** 0 seams and at most 3 MB above the boundary (O2), verified by G3. The 18 seams are implemented by G2 Z (`SVGLengthContext` length conversion, 8 seams), G6 P3 (`Path::transform`, `ensurePlatformPathImpl`, `applyElements` -> `PathSkia`, 3 seams) and G6 P9 (the six filter software appliers, 7 seams); Z2 does any of them itself if its owner has not. Do not exclude svgdom from the gate or relax the bound.
+3. **Strict gate (c).** `scripts/g3-gate.sh` (not report-only) exits 0 and is wired into `scripts/check-quick.sh`.
+4. **Z36 (d).** The editing declaration split: move the class-level members that are declared in dom and defined above render out of the domtree headers: `Position` (`upstream`, `downstream`, `isCandidate`, `inlineBoxAndOffset`, `rendererAndOffset`, `resolvedTextRendererAndOffset`, `primaryDirection`, `leadingWhitespacePosition`, `trailingWhitespacePosition`, `rendersInDifferentPosition`, `previousCharacterPosition`, `isRenderedCharacter`, `hasRenderedNonAnonymousDescendantsWithHeight`), `PositionIterator::isCandidate`, `VisiblePosition` (35 members), the upper members of `VisibleSelection`, and the `Document::renderView()` and `styleScope()` compatibility accessors, to upper headers or free functions (about 70 and 250 call-site rewrites; the exact inventory is the ED section's "DOM headers that declare symbols defined above render" list in `G3-design.md`). Each batch needs a full tier.
+5. **Verify.** The isolated crates link and pass their shims; the strict gate, the include gate (0 / 0), `check-quick.sh` and `check-full.sh` GREEN with 0 lost, an ASan or debug build of the text-control path, `check-phase1.sh` as recorded (D9 stays a disclosed failure until G5 fixes the slow layouts). Record the numbers in `docs/CUT-PLAN.md` and `docs/cut/G3-design.md`; only then mark G3 closed.
 
 ## Cross-gate collision risks
 
@@ -254,5 +269,6 @@ Files that G3 edits and that other gates are likely to edit. The lead should sch
 - G6 P9 owns svg/SVGPreserveAspectRatioValue.*; G3 must not touch it.
 
 - Lead note: the compose directory and crate are named `stylecompose` (G4 decision).
+- Lead decision (2026-12-09, PR #56 review): G3 Z part 1 is merged as an intermediate step and **G3 stays open**. The crates, svgdom's acceptance, the strict gate in `check-quick.sh` and Z36 are G3's own closing requirements (package Z2); the G7 "X-DT" deferral is removed.
 
 **Shared build files** (lead standing rule, 2026-12-01): make the Sources.txt, Headers.cmake and CMake insertions your package needs yourself. Additions only, in alphabetical position inside the right blocks, never the Sources.txt end block, no edits to others' lines. Use one separate "P0b: <pkg> wiring" commit and list it in the PR. Never wait for the lead to apply them.

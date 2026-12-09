@@ -34,6 +34,7 @@
 #include "LegacyRenderSVGModelObject.h"
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
+#include "NodeRendererInlines.h"
 #include "Quirks.h"
 #include "RenderBlockFlow.h"
 #include "RenderBox.h"

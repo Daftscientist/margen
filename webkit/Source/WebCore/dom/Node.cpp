@@ -876,7 +876,7 @@ Node::Editability Node::computeEditabilityWithStyle(const Style::ComputedStyle* 
         document->updateStyleIfNeeded();
     }
 
-    CheckedPtr style = [&]() -> const Style::ComputedStyle* {
+    const Style::ComputedStyle* style = [&]() -> const Style::ComputedStyle* {
         if (incomingStyle)
             return incomingStyle;
         if (isDocumentNode())

@@ -26,7 +26,10 @@
 #include "config.h"
 #include "ElementTextDirection.h"
 
+#include "ComputedStyleFacts.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
@@ -35,6 +38,7 @@
 #include "HTMLSlotElement.h"
 #include "HTMLTextFormControlElement.h"
 #include "NodeTraversal.h"
+#include "RendererHandle.h"
 #include "StyleChangeInvalidation.h"
 #include "TypedElementDescendantIteratorInlines.h"
 
@@ -269,7 +273,7 @@ static void updateEffectiveTextDirectionOfElementAndShadowTree(Element& element,
         }
     }
 
-    if (element.renderer() && element.renderer()->writingMode().computedTextDirection() != effectiveDirection)
+    if (auto* handle = element.rendererHandle(); handle && DOMLayerRegistry::style().facts().writingMode(handle->computedStyle()).computedTextDirection() != effectiveDirection)
         element.invalidateStyleForSubtree();
 }
 
