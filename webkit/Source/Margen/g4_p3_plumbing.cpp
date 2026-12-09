@@ -71,7 +71,7 @@ public:
     std::unique_ptr<Style::ComputedStyle> copyExistingStyle(const Styleable&, Style::StyleResolutionGeneration) const final { return nullptr; }
     Style::StyleViewportInputs viewportInputs(Style::StyleResolutionGeneration) const final { return { }; }
     bool canRender3DTransforms() const final { return false; }
-    std::unique_ptr<Style::AnchorEvaluationContext> makeAnchorEvaluationContext() const final { return Style::DetachedStyleRenderFactsProvider().makeAnchorEvaluationContext(); }
+    std::unique_ptr<Style::AnchorEvaluationContext> makeAnchorEvaluationContext(Style::StyleResolutionGeneration generation) const final { return Style::DetachedStyleRenderFactsProvider().makeAnchorEvaluationContext(generation); }
     unsigned begun { 0 };
     unsigned ended { 0 };
     bool viewExists { true };

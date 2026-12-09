@@ -49,7 +49,7 @@ public:
     std::unique_ptr<ComputedStyle> copyExistingStyle(const Styleable& styleable, StyleResolutionGeneration generation) const final { return m_facts.copyExistingStyle(styleable, generation); }
     StyleViewportInputs viewportInputs(StyleResolutionGeneration generation) const override { return m_facts.viewportInputs(generation); }
     bool canRender3DTransforms() const final { return m_facts.canRender3DTransforms(); }
-    std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext() const final;
+    std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext(StyleResolutionGeneration) const final;
     Vector<StyleContainerDependencySnapshot> containerDependencies(StyleResolutionGeneration generation) const final { return m_facts.containerDependencies(generation); }
     Vector<StyleAnchorDependencySnapshot> anchorDependencies(StyleResolutionGeneration generation) const final { return m_facts.anchorDependencies(generation); }
     Vector<StyleElementIdentity> positionTryDependencies(StyleResolutionGeneration generation) const final { return m_facts.positionTryDependencies(generation); }

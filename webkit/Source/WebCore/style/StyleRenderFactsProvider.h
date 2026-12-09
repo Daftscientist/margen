@@ -93,8 +93,9 @@ public:
     // (the compositor is created on first use).
     virtual bool canRender3DTransforms() const = 0;
     // The synchronous geometry behind one anchor() / anchor-size() evaluation in a length: a new context for each query, so a
-    // second lookup never reuses a rectangle. The lower evaluator supplies the semantics.
-    virtual std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext() const = 0;
+    // second lookup never reuses a rectangle. The lower evaluator supplies the semantics. Carries the generation of the
+    // pass that asks (0 outside a resolution session).
+    virtual std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext(StyleResolutionGeneration) const = 0;
 };
 
 // Real absence semantics for a document without a render tree (detached documents,
@@ -114,7 +115,7 @@ public:
     StyleViewportInputs viewportInputs(StyleResolutionGeneration) const final { return { }; }
     bool canRender3DTransforms() const final { return false; }
     // Defined with the lower anchor evaluator's absent-geometry context (StyleResolutionContexts.cpp).
-    std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext() const final;
+    std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext(StyleResolutionGeneration) const final;
 };
 
 } // namespace Style

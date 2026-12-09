@@ -122,7 +122,7 @@ public:
         return m_state.can3D ? *m_state.can3D : m_inner->canRender3DTransforms();
     }
 
-    std::unique_ptr<Style::AnchorEvaluationContext> makeAnchorEvaluationContext() const final;
+    std::unique_ptr<Style::AnchorEvaluationContext> makeAnchorEvaluationContext(Style::StyleResolutionGeneration) const final;
 
     // Dependency facts and scope operations: pass-through.
     Vector<Style::StyleContainerDependencySnapshot> containerDependencies(Style::StyleResolutionGeneration generation) const final { return m_inner->containerDependencies(generation); }
@@ -188,10 +188,10 @@ private:
     std::optional<LayoutUnit> m_shift;
 };
 
-inline std::unique_ptr<Style::AnchorEvaluationContext> DecoratingServices::makeAnchorEvaluationContext() const
+inline std::unique_ptr<Style::AnchorEvaluationContext> DecoratingServices::makeAnchorEvaluationContext(Style::StyleResolutionGeneration generation) const
 {
     ++m_state.anchorCalls;
-    return std::make_unique<ShiftingAnchorContext>(m_inner->makeAnchorEvaluationContext(), m_state.anchorShift);
+    return std::make_unique<ShiftingAnchorContext>(m_inner->makeAnchorEvaluationContext(generation), m_state.anchorShift);
 }
 
 inline DecoratorState*& pendingDecoratorState()

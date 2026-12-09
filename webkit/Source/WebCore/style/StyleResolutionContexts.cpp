@@ -71,14 +71,14 @@ public:
 
 } // namespace
 
-std::unique_ptr<AnchorEvaluationContext> DetachedStyleRenderFactsProvider::makeAnchorEvaluationContext() const
+std::unique_ptr<AnchorEvaluationContext> DetachedStyleRenderFactsProvider::makeAnchorEvaluationContext(StyleResolutionGeneration) const
 {
     return std::make_unique<DetachedAnchorEvaluationContext>();
 }
 
-std::unique_ptr<AnchorEvaluationContext> DetachedStyleScopeInvalidationServices::makeAnchorEvaluationContext() const
+std::unique_ptr<AnchorEvaluationContext> DetachedStyleScopeInvalidationServices::makeAnchorEvaluationContext(StyleResolutionGeneration generation) const
 {
-    return m_facts.makeAnchorEvaluationContext();
+    return m_facts.makeAnchorEvaluationContext(generation);
 }
 
 float LengthResolutionContext::usedZoom() const
@@ -208,7 +208,7 @@ std::optional<double> LengthResolutionContext::evaluateAnchor(const CSSCalc::Anc
         };
     }
 
-    auto context = renderFactsFor(builderState->document(), builderState->session()).makeAnchorEvaluationContext();
+    auto context = renderFactsFor(builderState->document(), builderState->session()).makeAnchorEvaluationContext(generationFor(builderState->session()));
     return AnchorPositionEvaluator::evaluate(*builderState, anchorScopedName, side, *context);
 }
 
@@ -224,7 +224,7 @@ std::optional<double> LengthResolutionContext::evaluateAnchorSize(const CSSCalc:
             .scopeOrdinal = builderState->styleScopeOrdinal()
         };
     }
-    auto context = renderFactsFor(builderState->document(), builderState->session()).makeAnchorEvaluationContext();
+    auto context = renderFactsFor(builderState->document(), builderState->session()).makeAnchorEvaluationContext(generationFor(builderState->session()));
     return AnchorPositionEvaluator::evaluateSize(*builderState, anchorSizeScopedName, anchorSize.dimension, *context);
 }
 

@@ -71,7 +71,7 @@ public:
     StyleViewportInputs viewportInputs(StyleResolutionGeneration) const final { return liveViewportInputs(m_document); }
     bool canRender3DTransforms() const final { return StyleQueryFactsAdapter::canRender3DTransforms(m_document); }
     // Each query builds its own synchronous geometry context, so a second anchor lookup never reuses a rectangle.
-    std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext() const final { return StyleAnchorSessionAdapter::makeLiveContext(); }
+    std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext(StyleResolutionGeneration) const final { return StyleAnchorSessionAdapter::makeLiveContext(); }
 
     StyleResolutionGeneration beginGeneration() final
     {
