@@ -81,6 +81,8 @@
 #include "RenderBlock.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectStyle.h"
+#include "RenderText.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "SVGAnimationElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGForeignObjectElement.h"
@@ -443,7 +445,8 @@ void StyledMarkupAccumulator::appendText(StringBuilder& out, const Text& text)
         String content = useRenderedText ? renderedTextRespectingRange(text) : textContentRespectingRange(text);
         StringBuilder buffer;
         appendCharactersReplacingEntities(buffer, content, EntityMaskInPCDATA);
-        out.append(convertHTMLTextToInterchangeFormat(buffer.toString(), &text));
+        // Assume all the text comes from this node.
+        out.append(convertHTMLTextToInterchangeFormat(buffer.toString(), text.renderer() && text.renderer()->style().preserveNewline()));
     }
 
     if (wrappingSpan)

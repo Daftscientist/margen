@@ -27,19 +27,17 @@
 #include "HTMLInterchange.h"
 
 #include "Editing.h"
-#include "RenderText.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "Text.h"
+#include <wtf/NeverDestroyed.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 #include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
 
-String convertHTMLTextToInterchangeFormat(const String& in, const Text* node)
+String convertHTMLTextToInterchangeFormat(const String& in, bool preserveNewline)
 {
-    // Assume all the text comes from node.
-    if (node->renderer() && node->renderer()->style().preserveNewline())
+    if (preserveNewline)
         return in;
 
     static NeverDestroyed<const String> convertedSpaceString { makeString("<span class=\""_s, AppleConvertedSpace, "\">"_s, noBreakSpace, "</span>"_s) };

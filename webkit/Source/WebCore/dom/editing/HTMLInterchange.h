@@ -49,6 +49,7 @@ constexpr auto AppleDiscListClass = "Apple-disc-list"_s;
 // See https://trac.webkit.org/r8087 and https://trac.webkit.org/r8096.
 enum class AnnotateForInterchange : bool { No, Yes };
 
-String convertHTMLTextToInterchangeFormat(const String&, const Text*);
+// preserveNewline: the text's renderer preserves newlines (the caller, which has the render tree, answers it).
+String convertHTMLTextToInterchangeFormat(const String&, bool preserveNewline);
 
 } // namespace WebCore

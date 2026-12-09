@@ -42,6 +42,7 @@ enum class CSSTransformType : uint8_t {
     Translate
 };
 
+class CSSValue;
 class DOMMatrix;
 template<typename> class ExceptionOr;
 
