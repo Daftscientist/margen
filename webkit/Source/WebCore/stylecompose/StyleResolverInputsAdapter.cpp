@@ -20,9 +20,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleEnvironment.h"
-#include "StyleResolveForDocument.h"
 #include "StyleResolver.h"
-#include "StyleUpdate.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore::StyleCompose {
@@ -114,62 +112,3 @@ void initializeResolverRenderServices()
 }
 
 } // namespace WebCore::StyleCompose
-
-namespace WebCore::Style {
-
-// T-P1-adjuster: reads the pending Update and the live box tree, runs the lower calculation and records its changes in
-// the Update in the order the old function did (initial containing block first, then the document element).
-void Adjuster::propagateToDocumentElementAndInitialContainingBlock(Update& update, const Document& document)
-{
-    RefPtr body = document.body();
-    auto* bodyStyle = body ? update.elementStyle(*body) : nullptr;
-    auto* documentElementStyle = update.elementStyle(*document.documentElement());
-
-    if (!documentElementStyle)
-        return;
-
-    auto viewport = resolverRenderServices().viewportInputs(document);
-    // Installing the detached services over a living render tree is an error: fail loudly rather than skip the propagation.
-    RELEASE_ASSERT(viewport.hasActiveRenderView && viewport.rootWritingMode && viewport.renderViewStyle);
-
-    auto changes = computeRootPropagation({
-        *documentElementStyle,
-        bodyStyle,
-        *viewport.rootWritingMode,
-        *viewport.renderViewStyle,
-        document.styleEnvironment()->viewPagination().mode
-    });
-
-    if (changes.initialContainingBlockUpdate)
-        update.addInitialContainingBlockUpdate(WTF::move(changes.initialContainingBlockUpdate));
-
-    if (changes.documentElement) {
-        auto* documentElementUpdate = update.elementUpdate(*document.documentElement());
-        if (!documentElementUpdate) {
-            update.addElement(protect(*document.documentElement()), nullptr, { Style::ComputedStyle::clonePtr(*documentElementStyle) });
-            documentElementUpdate = update.elementUpdate(*document.documentElement());
-        }
-        documentElementUpdate->style->setWritingMode(changes.documentElement->writingMode);
-        documentElementUpdate->style->setDirection(changes.documentElement->direction);
-        documentElementUpdate->changes.add(Change::Inherited);
-    }
-}
-
-// T-P1-document: the lower style, then the renderer application: a paginated view with a multi-column flow takes its
-// column progression from the new style (the old function did this between setting the columns and the font).
-ComputedStyle resolveForDocument(const Document& document)
-{
-    ASSERT(document.hasLivingRenderTree());
-
-    auto documentStyle = resolveDocumentStyle(document);
-
-    if (document.styleEnvironment()->viewPagination().mode != PaginationMode::Unpaginated) {
-        CheckedRef renderView = *document.renderView();
-        if (renderView->multiColumnFlow())
-            renderView->updateColumnProgressionFromStyle(documentStyle);
-    }
-
-    return documentStyle;
-}
-
-} // namespace WebCore::Style

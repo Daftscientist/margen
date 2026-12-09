@@ -19,12 +19,12 @@
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "DocumentSettingsValues.h"
+#include "DocumentUpdateDriver.h"
 #include "Element.h"
 #include "ElementInlines.h"
 #include "ElementRareData.h"
 #include "ShadowRoot.h"
 #include "StyleChange.h"
-#include "StyleTreeResolver.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDOMInvalidationClient.h"
 #include "StyleDocumentScope.h"
@@ -32,6 +32,7 @@
 #include "StyleScopeInvalidationServices.h"
 #include <ranges>
 #include <wtf/NeverDestroyed.h>
+#include <wtf/Scope.h>
 #include <wtf/TZoneMallocInlines.h>
 
 #include "ConstantPropertyMap.h"
@@ -186,7 +187,14 @@ const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& targ
     SUPPRESS_UNCHECKED_LOCAL auto* computedStyle = ancestorWithValidStyle ? ancestorWithValidStyle->existingComputedStyle() : nullptr;
 
     // On iOS request delegates called during styleForElement may result in re-entering WebKit and killing the style resolver.
-    Style::PostResolutionCallbackDisabler disabler(document, Style::PostResolutionCallbackDisabler::DrainCallbacks::No);
+    // Post resolution callbacks stay queued while the style is computed (the update driver owns that state); a
+    // renderer-free session registers no driver and has no callbacks to hold back.
+    auto* callbackDriver = m_updateDriverProvider ? &updateDriver(document) : nullptr;
+    auto callbackToken = callbackDriver ? callbackDriver->suspendPostResolutionCallbacks(false) : 0;
+    auto resumeCallbacks = makeScopeExit([&] {
+        if (callbackDriver)
+            callbackDriver->resumePostResolutionCallbacks(callbackToken);
+    });
 
     // Resolve and cache styles starting from the most distant ancestor.
     // FIXME: This is not as efficient as it could be. For example if an ancestor has a non-inherited style change but
@@ -228,7 +236,14 @@ const Style::ComputedStyle& StyleDOMServices::resolvePseudoElementStyle(Element&
     ASSERT(!parentStyle->pseudoElementStyle(pseudoElementIdentifier));
 
     Ref document = target.document();
-    Style::PostResolutionCallbackDisabler disabler(document, Style::PostResolutionCallbackDisabler::DrainCallbacks::No);
+    // Post resolution callbacks stay queued while the style is computed (the update driver owns that state); a
+    // renderer-free session registers no driver and has no callbacks to hold back.
+    auto* callbackDriver = m_updateDriverProvider ? &updateDriver(document) : nullptr;
+    auto callbackToken = callbackDriver ? callbackDriver->suspendPostResolutionCallbacks(false) : 0;
+    auto resumeCallbacks = makeScopeExit([&] {
+        if (callbackDriver)
+            callbackDriver->resumePostResolutionCallbacks(callbackToken);
+    });
 
     auto style = document->styleForElementIgnoringPendingStylesheets(target, parentStyle.get(), pseudoElementIdentifier);
     if (!style) {

@@ -47,7 +47,6 @@ enum class PaginationMode : uint8_t;
 namespace Style {
 
 class ComputedStyle;
-class Update;
 
 // G4 P1: the root / body / initial containing block propagation as a calculation on plain inputs.
 // https://drafts.csswg.org/css-writing-modes-3/#principal-flow and #icb
@@ -88,9 +87,7 @@ public:
     static void adjustColumnStylesForPaginationMode(Style::ComputedStyle&, PaginationMode);
     // Lower: pure style arithmetic over copied inputs, no Update and no box tree.
     static RootPropagationChanges computeRootPropagation(const RootPropagationInputs&);
-    // Upper compatibility entry (T-P1-adjuster), defined in stylecompose/StyleResolverInputsAdapter.cpp: reads the
-    // pending Update and the live box tree, runs computeRootPropagation, records the changes in the Update.
-    static void propagateToDocumentElementAndInitialContainingBlock(Update&, const Document&);
+    // The pending Update's record of these changes is the compose side's: StyleCompose::StylePipeline::propagateRootToUpdate.
     static std::unique_ptr<Style::ComputedStyle> restoreUsedDocumentElementStyleToComputed(const Style::ComputedStyle&);
 
 #if ENABLE(TEXT_AUTOSIZING)

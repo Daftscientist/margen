@@ -140,6 +140,25 @@ void Update::addInitialContainingBlockUpdate(std::unique_ptr<Style::ComputedStyl
     m_initialContainingBlockUpdate = WTF::move(style);
 }
 
+void Update::addResolutionResult(StyleResolutionResult&& result)
+{
+    for (auto& record : result.elements) {
+        Ref element = record.element;
+        addElement(element, record.parent.get(), WTF::move(record.update));
+    }
+    for (auto& record : result.texts) {
+        Ref text = record.text;
+        if (record.parent)
+            addText(text, record.parent.get(), WTF::move(record.update));
+        else
+            addText(text, WTF::move(record.update));
+    }
+    for (auto& element : result.svgRendererUpdates)
+        addSVGRendererUpdate(element);
+    if (result.root.initialContainingBlockUpdate)
+        addInitialContainingBlockUpdate(WTF::move(result.root.initialContainingBlockUpdate));
+}
+
 void Update::addPossibleRoot(Element* element)
 {
     if (!element) {
