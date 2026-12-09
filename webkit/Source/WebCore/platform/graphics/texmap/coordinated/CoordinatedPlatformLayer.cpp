@@ -38,6 +38,7 @@
 #include "GraphicsContext.h"
 #include "GraphicsLayerCoordinated.h"
 #include "NativeImage.h"
+#include "PathSkia.h"
 #include "TextureMapperLayer.h"
 #include <wtf/MainThread.h>
 
@@ -1357,7 +1358,7 @@ void CoordinatedPlatformLayer::flushCompositingStateOnSkiaTarget(const OptionSet
         }
 
         if (m_pendingChanges.contains(Change::ClipPath)) {
-            auto clipPath = *m_clipPath.path.platformPath();
+            auto clipPath = *skiaPlatformPath(m_clipPath.path);
             clipPath.setFillType(m_clipPath.windRule == WindRule::EvenOdd ? SkPathFillType::kEvenOdd : SkPathFillType::kWinding);
             layer.setClipPath(WTF::move(clipPath));
             m_pendingChanges.remove(Change::ClipPath);

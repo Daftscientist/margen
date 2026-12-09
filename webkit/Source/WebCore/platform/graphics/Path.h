@@ -30,7 +30,6 @@
 #include <WebCore/PathElement.h>
 #include <WebCore/PathImpl.h>
 #include <WebCore/PathSegment.h>
-#include <WebCore/PlatformPath.h>
 #include <WebCore/WindRule.h>
 #include <wtf/DataRef.h>
 #include <wtf/TZoneMalloc.h>
@@ -85,7 +84,9 @@ public:
 
     bool isEmpty() const;
     bool definitelySingleLine() const;
-    WEBCORE_EXPORT PlatformPathPtr platformPath() const;
+    // The backend's implementation of this path (converted from a single segment or a stream, and cached, as before). The
+    // Skia accessor is skiaPlatformPath() in PathSkia.h.
+    WEBCORE_EXPORT PathImpl& platformPathImpl() const;
 
     const PathSegment* singleSegmentIfExists() const { return asSingle(); }
     WEBCORE_EXPORT const Vector<PathSegment>* segmentsIfExists() const;
@@ -111,7 +112,7 @@ public:
     void setNotTransient();
 
 private:
-    PlatformPathImpl& ensurePlatformPathImpl();
+    PathImpl& ensurePlatformPathImpl();
     PathImpl& setImpl(Ref<PathImpl>&&);
     WEBCORE_EXPORT PathImpl& ensureImpl();
 

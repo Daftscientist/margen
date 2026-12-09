@@ -26,7 +26,9 @@
 #include "config.h"
 #include "PathStream.h"
 
+#include "AffineTransform.h"
 #include "GeometryUtilities.h"
+#include "PaintBackend.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -225,6 +227,47 @@ std::optional<PathSegment> PathStream::singleSegment() const
     return m_segments.first();
 }
 
+
+void PathStream::addPath(const PathImpl& other, const AffineTransform& transform)
+{
+    other.applyElements([&](const PathElement& element) {
+        switch (element.type) {
+        case PathElement::Type::MoveToPoint:
+            add(PathMoveTo { transform.mapPoint(element.points[0]) });
+            break;
+        case PathElement::Type::AddLineToPoint:
+            add(PathLineTo { transform.mapPoint(element.points[0]) });
+            break;
+        case PathElement::Type::AddQuadCurveToPoint:
+            add(PathQuadCurveTo { transform.mapPoint(element.points[0]), transform.mapPoint(element.points[1]) });
+            break;
+        case PathElement::Type::AddCurveToPoint:
+            add(PathBezierCurveTo { transform.mapPoint(element.points[0]), transform.mapPoint(element.points[1]), transform.mapPoint(element.points[2]) });
+            break;
+        case PathElement::Type::CloseSubpath:
+            add(PathCloseSubpath { });
+            break;
+        }
+    });
+}
+
+bool PathStream::contains(const FloatPoint& point, WindRule rule) const
+{
+    Ref platform = paintBackend().createPlatformPathImpl(*this);
+    return !platform->isPathStream() && platform->contains(point, rule);
+}
+
+bool PathStream::strokeContains(const FloatPoint& point, NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const
+{
+    Ref platform = paintBackend().createPlatformPathImpl(*this);
+    return !platform->isPathStream() && platform->strokeContains(point, strokeStyleApplier);
+}
+
+FloatRect PathStream::strokeBoundingRect(NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const
+{
+    Ref platform = paintBackend().createPlatformPathImpl(*this);
+    return platform->isPathStream() ? boundingRect() : platform->strokeBoundingRect(strokeStyleApplier);
+}
 
 bool PathStream::isClosed() const
 {
