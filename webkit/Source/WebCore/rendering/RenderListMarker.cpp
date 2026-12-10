@@ -23,6 +23,7 @@
  */
 
 #include "config.h"
+#include "StyleImageRenderer.h"
 #include "RenderListMarker.h"
 
 #include "CSSCounterStyleDescriptors.h"
@@ -75,7 +76,7 @@ RenderListMarker::~RenderListMarker() = default;
 void RenderListMarker::willBeDestroyed()
 {
     if (m_image)
-        protect(m_image)->removeClient(*this);
+        StyleCompose::StyleImageRenderer(*m_image).removeClient(*this);
     RenderBox::willBeDestroyed();
 }
 
@@ -104,10 +105,10 @@ void RenderListMarker::styleDidChange(Style::Difference diff, const Style::Compu
 
     if (RefPtr newImage = style().listStyleImage().tryStyleImage(); m_image != newImage) {
         if (m_image)
-            protect(m_image)->removeClient(*this);
+            StyleCompose::StyleImageRenderer(*m_image).removeClient(*this);
         m_image = WTF::move(newImage);
         if (m_image)
-            protect(m_image)->addClient(*this);
+            StyleCompose::StyleImageRenderer(*m_image).addClient(*this);
     }
 }
 
@@ -241,7 +242,7 @@ void RenderListMarker::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffse
     GraphicsContext& context = paintInfo.context();
 
     if (isImage()) {
-        if (RefPtr markerImage = protect(m_image)->image(this, markerRect.size(), context))
+        if (RefPtr markerImage = StyleCompose::StyleImageRenderer(*m_image).image(this, markerRect.size(), context))
             context.drawImage(*markerImage, markerRect, { imageOrientation() });
         if (selectionState() != HighlightState::None) {
             LayoutRect selectionRect = localSelectionRect();
@@ -329,8 +330,8 @@ void RenderListMarker::layout()
     } else if (isImage()) {
         updateInlineMarginsAndContent();
         RefPtr image = m_image;
-        setBorderBoxWidth(image->imageSize(this, style().usedZoom()).width());
-        setBorderBoxHeight(image->imageSize(this, style().usedZoom()).height());
+        setBorderBoxWidth(StyleCompose::StyleImageRenderer(*image).imageSize(this, style().usedZoom()).width());
+        setBorderBoxHeight(StyleCompose::StyleImageRenderer(*image).imageSize(this, style().usedZoom()).height());
         m_layoutBounds = { borderBoxHeight(), 0 };
     } else {
         setLogicalWidth(minContentLogicalWidthContribution());
@@ -389,7 +390,7 @@ void RenderListMarker::imageChanged(WrappedImagePtr o, const IntRect* rect)
     if (parent()) {
         RefPtr image = m_image;
         if (image && o == image->data()) {
-            if (borderBoxWidth() != image->imageSize(this, style().usedZoom()).width() || borderBoxHeight() != image->imageSize(this, style().usedZoom()).height() || image->errorOccurred())
+            if (borderBoxWidth() != StyleCompose::StyleImageRenderer(*image).imageSize(this, style().usedZoom()).width() || borderBoxHeight() != StyleCompose::StyleImageRenderer(*image).imageSize(this, style().usedZoom()).height() || image->errorOccurred())
                 setNeedsLayoutAndInvalidateContentLogicalWidths();
             else
                 repaint();
@@ -420,7 +421,7 @@ void RenderListMarker::updateContent()
         LayoutUnit bulletWidth = style().metricsOfPrimaryFont().intAscent() / 2_lu;
         LayoutSize defaultBulletSize(bulletWidth, bulletWidth);
         LayoutSize imageSize = calculateImageIntrinsicDimensions(m_image.get(), defaultBulletSize, ScaleByUsedZoom::No);
-        protect(m_image)->setContainerContextForRenderer(*this, imageSize, style().usedZoom());
+        StyleCompose::StyleImageRenderer(*m_image).setContainerContextForRenderer(*this, imageSize, style().usedZoom());
         m_textContent = {
             .textWithSuffix = emptyString(),
             .textWithoutSuffixLength = 0,
@@ -487,7 +488,7 @@ void RenderListMarker::computeIntrinsicLogicalWidthContributions()
     }
 
     if (isImage()) {
-        LayoutSize imageSize = LayoutSize(protect(m_image)->imageSize(this, style().usedZoom()));
+        LayoutSize imageSize = LayoutSize(StyleCompose::StyleImageRenderer(*m_image).imageSize(this, style().usedZoom()));
         m_maxContentLogicalWidthContribution = writingMode().isHorizontal() ? imageSize.width() : imageSize.height();
         m_minContentLogicalWidthContribution = m_maxContentLogicalWidthContribution;
         clearContentLogicalWidthsInvalidation();
@@ -580,7 +581,7 @@ Node* RenderListMarker::nodeForHitTest() const
 FloatRect RenderListMarker::relativeMarkerRect()
 {
     if (isImage())
-        return { 0.f, 0.f, protect(m_image)->imageSize(this, style().usedZoom()).width(), protect(m_image)->imageSize(this, style().usedZoom()).height() };
+        return { 0.f, 0.f, StyleCompose::StyleImageRenderer(*m_image).imageSize(this, style().usedZoom()).width(), StyleCompose::StyleImageRenderer(*m_image).imageSize(this, style().usedZoom()).height() };
 
     FloatRect relativeRect;
     if (widthUsesMetricsOfPrimaryFont()) {

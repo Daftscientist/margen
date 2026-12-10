@@ -33,6 +33,8 @@
 #include <wtf/Packed.h>
 
 namespace WebCore {
+class G4StyleImageClient;
+namespace Style { class StyleImageClient; }
 
 class ContainerNode;
 class BlendingKeyframes;
@@ -67,6 +69,7 @@ class RenderElement : public RenderObject {
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderElement);
 public:
     virtual ~RenderElement();
+    Style::StyleImageClient& styleImageClient() const;
 
     static bool isContentDataSupported(const Style::Content&);
 
@@ -429,6 +432,7 @@ protected:
     inline bool shouldApplySizeOrStyleContainment(bool) const;
 
 private:
+    mutable std::unique_ptr<G4StyleImageClient> m_styleImageClient;
     RenderElement(Type, ContainerNode&, Style::ComputedStyle&&, OptionSet<TypeFlag>, TypeSpecificFlags);
     void node() const = delete;
     void nonPseudoNode() const = delete;

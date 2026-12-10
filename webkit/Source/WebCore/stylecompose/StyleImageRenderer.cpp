@@ -54,12 +54,55 @@ bool StyleImageRenderer::knownToBeOpaque(const CSSImageValue& value, const Rende
 {
     return Style::knownToBeOpaque(value, renderer);
 }
+}
+
+namespace WebCore::StyleCompose {
+Style::StyleImageInputs StyleImageRenderer::inputsForRenderer(const RenderElement* renderer)
+{
+    Style::StyleImageInputs inputs;
+    if (!renderer)
+        return inputs;
+    inputs.client = renderer->styleImageClient().identifier();
+    inputs.style = &renderer->style();
+    inputs.firstLineStyle = &renderer->firstLineStyle();
+    inputs.currentColor = renderer->style().color();
+    inputs.scaleFactor = renderer->document().deviceScaleFactor();
+    return inputs;
+}
+
+}
+namespace WebCore::StyleCompose {
 bool StyleImageRenderer::hasOpaqueImage(const Style::BackgroundLayer& layer, const RenderElement& renderer)
 {
-    return layer.hasOpaqueImage(renderer);
+    RefPtr image = layer.image().tryStyleImage();
+    if (!image)
+        return false;
+
+    if (layer.composite() == CompositeOperator::Clear
+        || layer.composite() == CompositeOperator::Copy)
+        return true;
+
+    return layer.blendMode() == BlendMode::Normal
+        && layer.composite() == CompositeOperator::SourceOver
+        && StyleCompose::StyleImageRenderer(*image).knownToBeOpaque(renderer);
 }
+
+}
+
+namespace WebCore::StyleCompose {
 bool StyleImageRenderer::hasOpaqueImage(const Style::MaskLayer& layer, const RenderElement& renderer)
 {
-    return layer.hasOpaqueImage(renderer);
+    RefPtr image = layer.image().tryStyleImage();
+    if (!image)
+        return false;
+
+    if (layer.composite() == CompositeOperator::Clear
+        || layer.composite() == CompositeOperator::Copy)
+        return true;
+
+    return layer.blendMode() == BlendMode::Normal
+        && layer.composite() == CompositeOperator::SourceOver
+        && StyleCompose::StyleImageRenderer(*image).knownToBeOpaque(renderer);
 }
+
 }
