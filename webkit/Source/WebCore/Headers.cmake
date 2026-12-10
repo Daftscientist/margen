@@ -1947,6 +1947,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/line/G4InlineTextBoxStyle.h
     rendering/anchors/G4AnchorGeometry.h
     rendering/anchors/G4AnchorScrollSnapshots.h
+    rendering/grid/G4GridPositionsResolver.h
 
     rendering/line/LineWidth.h
     rendering/line/TrailingObjects.h
@@ -1975,6 +1976,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/v/FrameViewStageState.h
     rendering/style-inputs/StyleComputedValueAdapter.h
     rendering/style-inputs/StyleQueryFactsAdapter.h
+    rendering/style-inputs/StyleRenderValueOverloads.h
     style/values/size-adjust/AutosizeStatus.h
     style/values/borders/BorderData.h
     style/values/borders/BorderValue.h

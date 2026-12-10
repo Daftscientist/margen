@@ -50,13 +50,13 @@ struct ZoomFactor {
 
 // Map from computed style values (which take zoom into account) to web-exposed values, which are zoom-independent.
 inline int adjustForAbsoluteZoom(int, const Style::ComputedStyle&);
-inline int adjustForAbsoluteZoom(int, const RenderElement&);
+int adjustForAbsoluteZoom(int, const RenderElement&);
 inline float adjustFloatForAbsoluteZoom(float, const Style::ComputedStyle&);
-inline float adjustFloatForAbsoluteZoom(float, const RenderElement&);
+float adjustFloatForAbsoluteZoom(float, const RenderElement&);
 inline LayoutUnit adjustLayoutUnitForAbsoluteZoom(LayoutUnit, const Style::ComputedStyle&);
-inline LayoutUnit adjustLayoutUnitForAbsoluteZoom(LayoutUnit, const RenderElement&);
+LayoutUnit adjustLayoutUnitForAbsoluteZoom(LayoutUnit, const RenderElement&);
 inline LayoutSize adjustLayoutSizeForAbsoluteZoom(LayoutSize, const Style::ComputedStyle&);
-inline LayoutSize adjustLayoutSizeForAbsoluteZoom(LayoutSize, const RenderElement&);
+LayoutSize adjustLayoutSizeForAbsoluteZoom(LayoutSize, const RenderElement&);
 
 // Map from zoom-independent style values to computed style values (which take zoom into account).
 inline float applyZoom(float, const Style::ComputedStyle&);
