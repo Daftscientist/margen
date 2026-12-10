@@ -38,6 +38,7 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 namespace WebCore {
 
 class GraphicsContext;
+class Path;
 class PathStream;
 
 class PathSkia final : public PathImpl {
@@ -50,7 +51,7 @@ public:
 
     PlatformPathPtr platformPath() const LIFETIME_BOUND;
 
-    void addPath(const PathSkia&, const AffineTransform&);
+    void addPath(const PathImpl&, const AffineTransform&) final;
 
     bool definitelyEqual(const PathImpl&) const final;
     Ref<PathImpl> copy() const final;
@@ -72,10 +73,10 @@ public:
 
     bool transform(const AffineTransform&) final;
 
-    bool contains(const FloatPoint&, WindRule) const;
-    bool strokeContains(const FloatPoint&, NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const;
+    bool contains(const FloatPoint&, WindRule) const final;
+    bool strokeContains(const FloatPoint&, NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const final;
 
-    FloatRect strokeBoundingRect(NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const;
+    FloatRect strokeBoundingRect(NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const final;
 
 private:
     PathSkia() = default;
@@ -102,6 +103,10 @@ private:
     SkPathBuilder m_builder;
     mutable std::optional<SkPath> m_platformPath;
 };
+
+// The Skia path of a Path (formerly Path::platformPath(), which named SkPath in the platform-neutral Path.h); an empty Path gives the
+// shared empty path.
+WEBCORE_EXPORT PlatformPathPtr skiaPlatformPath(const Path&);
 
 } // namespace WebCore
 

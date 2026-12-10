@@ -1,0 +1,130 @@
+/*
+ * Copyright (C) 2006-2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2013 Google Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Library General Public
+ * License as published by the Free Software Foundation; either
+ * version 2 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Library General Public License for more details.
+ *
+ * You should have received a copy of the GNU Library General Public License
+ * along with this library; see the file COPYING.LIB.  If not, write to
+ * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
+ * Boston, MA 02110-1301, USA.
+ *
+ */
+
+#include "config.h"
+#include "HTMLFrameOwnerElement.h"
+
+#include "ContainerNodeInlines.h"
+#include "DocumentUpdateDriver.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "ShadowRoot.h"
+#include <wtf/Ref.h>
+#include <wtf/TZoneMallocInlines.h>
+
+namespace WebCore {
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLFrameOwnerElement);
+
+HTMLFrameOwnerElement::HTMLFrameOwnerElement(const QualifiedName& tagName, Document& document, OptionSet<TypeFlag> constructionType)
+    : HTMLElement(tagName, document, constructionType)
+{
+}
+
+void HTMLFrameOwnerElement::setContentFrame(BrowsingContext& frame)
+{
+    // Make sure we will not end up with two frames referencing the same owner element.
+    ASSERT(!m_contentFrame || m_contentFrame->ownerElementForContext() != this);
+    // Disconnected frames should not be allowed to load.
+    ASSERT(isConnected());
+    m_contentFrame = frame;
+
+    for (Node* node = this; node; node = node->parentOrShadowHostNode())
+        node->incrementConnectedSubframeCount();
+}
+
+void HTMLFrameOwnerElement::clearContentFrame()
+{
+    if (!m_contentFrame)
+        return;
+
+    m_contentFrame = nullptr;
+
+    for (Node* node = this; node; node = node->parentOrShadowHostNode())
+        node->decrementConnectedSubframeCount();
+}
+
+void HTMLFrameOwnerElement::disconnectContentFrame()
+{
+    if (RefPtr frame = m_contentFrame.get()) {
+        if (auto* innerDocument = contentDocument())
+            innerDocument->willBeDisconnectedFromFrame(document());
+        frame->frameDetached();
+        if (frame == m_contentFrame.get())
+            frame->disconnectOwnerElement();
+        RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(frame != m_contentFrame.get());
+    }
+}
+
+HTMLFrameOwnerElement::~HTMLFrameOwnerElement()
+{
+    if (RefPtr contentFrame = m_contentFrame.get())
+        contentFrame->disconnectOwnerElement();
+}
+
+Document* HTMLFrameOwnerElement::contentDocument() const
+{
+    return m_contentFrame ? m_contentFrame->contentDocument() : nullptr;
+}
+
+void HTMLFrameOwnerElement::setSandboxFlags(SandboxFlags flags)
+{
+    m_sandboxFlags = flags;
+    if (RefPtr contentFrame = m_contentFrame.get())
+        contentFrame->ownerElementDidChangeSandboxFlags(flags);
+}
+
+bool HTMLFrameOwnerElement::isKeyboardFocusable(const FocusEventData& focusEventData) const
+{
+    return m_contentFrame && HTMLElement::isKeyboardFocusable(focusEventData);
+}
+
+void HTMLFrameOwnerElement::scheduleInvalidateStyleAndLayerComposition()
+{
+    auto& updateDriver = DOMLayerRegistry::style().updateDriver(document());
+    if (updateDriver.postResolutionCallbacksAreSuspended()) {
+        RefPtr<HTMLFrameOwnerElement> element = this;
+        updateDriver.deprecatedQueuePostResolutionCallback([element] {
+            element->invalidateStyleAndLayerComposition();
+        });
+    } else
+        invalidateStyleAndLayerComposition();
+}
+
+bool HTMLFrameOwnerElement::isProhibitedSelfReference(const URL& completeURL) const
+{
+    if (completeURL.isAboutBlank() || completeURL.isAboutSrcDoc())
+        return false;
+    if (auto* host = document().boundHost())
+        return host->isProhibitedSelfReference(completeURL);
+    return false;
+}
+
+bool SubframeLoadingDisabler::canLoadFrame(HTMLFrameOwnerElement& owner)
+{
+    for (RefPtr<ContainerNode> node = owner; node; node = node->parentOrShadowHostNode()) {
+        if (disabledSubtreeRoots().contains(node.get()))
+            return false;
+    }
+    return true;
+}
+
+} // namespace WebCore

@@ -101,7 +101,7 @@ RuleSet* ScopeRuleSets::dynamicViewTransitionsStyle() const
 RuleSet* ScopeRuleSets::userStyle() const
 {
     if (m_usesSharedUserStyle)
-        return m_styleResolver.document().styleScope().resolver().ruleSets().userStyle();
+        return Style::documentScope(m_styleResolver.document()).resolver().ruleSets().userStyle();
     return m_userStyle.get();
 }
 

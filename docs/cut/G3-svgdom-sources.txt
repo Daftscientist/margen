@@ -211,6 +211,8 @@ svg/SVGScriptElement.cpp
 svg/SVGScriptElement.h
 svg/SVGSetElement.cpp
 svg/SVGSetElement.h
+svg/SVGShapePath.cpp
+svg/SVGShapePath.h
 svg/SVGStopElement.cpp
 svg/SVGStopElement.h
 svg/SVGStringList.cpp

@@ -25,6 +25,10 @@
 #include "config.h"
 #include "HTMLOptGroupElement.h"
 
+#include "CSSPrimitiveValue.h"
+#include "CSSPropertyNames.h"
+#include "CSSValueKeywords.h"
+
 #include "Document.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIterator.h"

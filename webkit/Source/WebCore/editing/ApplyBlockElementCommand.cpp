@@ -31,10 +31,12 @@
 #include "EditingLayout.h"
 #include "HTMLBRElement.h"
 #include "HTMLNames.h"
+#include "PositionLayout.h"
 #include "RenderElement.h"
 #include "RenderText.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "Text.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 
 namespace WebCore {
@@ -59,8 +61,8 @@ void ApplyBlockElementCommand::doApply()
     if (!endingSelection().rootEditableElement())
         return;
 
-    VisiblePosition visibleEnd = endingSelection().visibleEnd();
-    VisiblePosition visibleStart = endingSelection().visibleStart();
+    VisiblePosition visibleEnd = visibleEndOf(endingSelection());
+    VisiblePosition visibleStart = visibleStartOf(endingSelection());
     if (visibleStart.isNull() || visibleStart.isOrphan() || visibleEnd.isNull() || visibleEnd.isOrphan())
         return;
 
@@ -81,10 +83,10 @@ void ApplyBlockElementCommand::doApply()
 
     VisibleSelection selection = selectionForParagraphIteration(endingSelection());
 
-    VisiblePosition startOfSelection = selection.visibleStart();
+    VisiblePosition startOfSelection = visibleStartOf(selection);
     if (startOfSelection.isNull())
         return;
-    VisiblePosition endOfSelection = selection.visibleEnd();
+    VisiblePosition endOfSelection = visibleEndOf(selection);
     if (endOfSelection.isNull())
         return;
     RefPtr<ContainerNode> startScope;
@@ -110,7 +112,7 @@ void ApplyBlockElementCommand::doApply()
         if (start.isNotNull() && end.isNotNull()) {
             VisibleSelection selection { start, end, endingSelection().directionality() };
             // Use canonicalized positions for start & end.
-            setEndingSelection(VisibleSelection(selection.start(), selection.end(), selection.directionality()));
+            setEndingSelection(VisibleSelection(VisiblePosition(selection.start()), VisiblePosition(selection.end()), selection.directionality()));
         }
     }
 }
@@ -119,7 +121,7 @@ void ApplyBlockElementCommand::formatSelection(const VisiblePosition& startOfSel
 {
     // Special case empty unsplittable elements because there's nothing to split
     // and there's nothing to move.
-    Position start = startOfSelection.deepEquivalent().downstream();
+    Position start = downstream(startOfSelection.deepEquivalent());
     if (isAtUnsplittableElement(start) && startOfParagraph(start) == endOfParagraph(endOfSelection)) {
         auto blockquote = createBlockElement();
         insertNodeAt(blockquote.copyRef(), start);

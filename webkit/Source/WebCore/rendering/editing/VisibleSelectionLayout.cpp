@@ -24,7 +24,7 @@
  */
   
 #include "config.h"
-#include "VisibleSelection.h"
+#include "VisibleSelectionLayout.h"
 
 #include "BoundaryPointInlines.h"
 #include "Document.h"
@@ -33,6 +33,7 @@
 #include "ElementInlines.h"
 #include "HTMLInputElement.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "TextIterator.h"
@@ -49,55 +50,55 @@
 
 namespace WebCore {
 
-bool VisibleSelection::isAll(EditingBoundaryCrossingRule rule) const
+bool VisibleSelectionLayout::isAll(const VisibleSelection& self, EditingBoundaryCrossingRule rule)
 {
-    return !nonBoundaryShadowTreeRootNode() && visibleStart().previous(rule).isNull() && visibleEnd().next(rule).isNull();
+    return !self.nonBoundaryShadowTreeRootNode() && visibleStartOf(self).previous(rule).isNull() && visibleEndOf(self).next(rule).isNull();
 }
 
-void VisibleSelection::appendTrailingWhitespace()
+void VisibleSelectionLayout::appendTrailingWhitespace(VisibleSelection& self)
 {
-    RefPtr scope = deprecatedEnclosingBlockFlowElement(protect(m_end.deprecatedNode()).get());
+    RefPtr scope = deprecatedEnclosingBlockFlowElement(protect(self.m_end.deprecatedNode()).get());
     if (!scope)
         return;
 
-    CharacterIterator charIt(*makeSimpleRange(m_end, makeBoundaryPointAfterNodeContents(*scope)), TextIteratorBehavior::EmitsCharactersBetweenAllVisiblePositions);
+    CharacterIterator charIt(*makeSimpleRange(self.m_end, makeBoundaryPointAfterNodeContents(*scope)), TextIteratorBehavior::EmitsCharactersBetweenAllVisiblePositions);
     for (; !charIt.atEnd() && charIt.text().length(); charIt.advance(1)) {
         char16_t c = charIt.text()[0];
         if ((!deprecatedIsSpaceOrNewline(c) && c != noBreakSpace) || c == '\n')
             break;
-        m_end = makeDeprecatedLegacyPosition(charIt.range().end);
-        if (m_anchorIsFirst)
-            m_focus = m_end;
+        self.m_end = makeDeprecatedLegacyPosition(charIt.range().end);
+        if (self.m_anchorIsFirst)
+            self.m_focus = self.m_end;
         else
-            m_anchor = m_end;
+            self.m_anchor = self.m_end;
     }
 }
 
-void VisibleSelection::setBaseAndExtentToDeepEquivalents()
+void VisibleSelectionLayout::setBaseAndExtentToDeepEquivalents(VisibleSelection& self)
 {
     // If only one of anchor and focus is null, convert to a caret selection.
     // FIXME: Seems like a better rule would be to convert to no selection.
-    if (m_anchor.isNull())
-        m_anchor = m_focus;
-    if (m_focus.isNull())
-        m_focus = m_anchor;
+    if (self.m_anchor.isNull())
+        self.m_anchor = self.m_focus;
+    if (self.m_focus.isNull())
+        self.m_focus = self.m_anchor;
 
-    m_anchorIsFirst = is_lteq(treeOrder<ShadowIncludingTree>(m_anchor, m_focus));
+    self.m_anchorIsFirst = is_lteq(treeOrder<ShadowIncludingTree>(self.m_anchor, self.m_focus));
 
-    m_base = VisiblePosition(m_anchor, m_affinity).deepEquivalent();
-    if (m_anchor == m_focus)
-        m_extent = m_base;
+    self.m_base = VisiblePosition(self.m_anchor, self.m_affinity).deepEquivalent();
+    if (self.m_anchor == self.m_focus)
+        self.m_extent = self.m_base;
     else
-        m_extent = VisiblePosition(m_focus, m_affinity).deepEquivalent();
-    if (m_base.isNull() != m_extent.isNull()) {
-        if (m_base.isNull())
-            m_base = m_extent;
+        self.m_extent = VisiblePosition(self.m_focus, self.m_affinity).deepEquivalent();
+    if (self.m_base.isNull() != self.m_extent.isNull()) {
+        if (self.m_base.isNull())
+            self.m_base = self.m_extent;
         else
-            m_extent = m_base;
+            self.m_extent = self.m_base;
     }
 }
 
-void VisibleSelection::adjustSelectionRespectingGranularity(TextGranularity granularity)
+void VisibleSelectionLayout::adjustSelectionRespectingGranularity(VisibleSelection& self, TextGranularity granularity)
 {
     switch (granularity) {
         case TextGranularity::CharacterGranularity:
@@ -109,12 +110,12 @@ void VisibleSelection::adjustSelectionRespectingGranularity(TextGranularity gran
             // the document, select that last word (LeftWordIfOnBoundary).
             // Edge case: If the caret is after the last word in a paragraph, select from the end of the
             // last word to the line break (also RightWordIfOnBoundary);
-            VisiblePosition start = VisiblePosition(m_start, m_affinity);
-            VisiblePosition originalEnd(m_end, m_affinity);
+            VisiblePosition start = VisiblePosition(self.m_start, self.m_affinity);
+            VisiblePosition originalEnd(self.m_end, self.m_affinity);
             WordSide side = WordSide::RightWordIfOnBoundary;
             if (isEndOfEditableOrNonEditableContent(start) || (isEndOfLine(start) && !isStartOfLine(start) && !isEndOfParagraph(start)))
                 side = WordSide::LeftWordIfOnBoundary;
-            m_start = startOfWord(start, side).deepEquivalent();
+            self.m_start = startOfWord(start, side).deepEquivalent();
             side = WordSide::RightWordIfOnBoundary;
             if (isEndOfEditableOrNonEditableContent(originalEnd) || (isEndOfLine(originalEnd) && !isStartOfLine(originalEnd) && !isEndOfParagraph(originalEnd)))
                 side = WordSide::LeftWordIfOnBoundary;
@@ -122,7 +123,7 @@ void VisibleSelection::adjustSelectionRespectingGranularity(TextGranularity gran
             VisiblePosition wordEnd(endOfWord(originalEnd, side));
             VisiblePosition end(wordEnd);
             
-            if (isEndOfParagraph(originalEnd) && !isEmptyTableCell(protect(m_start.deprecatedNode()).get())) {
+            if (isEndOfParagraph(originalEnd) && !isEmptyTableCell(protect(self.m_start.deprecatedNode()).get())) {
                 // Select the paragraph break (the space from the end of a paragraph to the start of 
                 // the next one) to match TextEdit.
                 end = wordEnd.next();
@@ -141,20 +142,20 @@ void VisibleSelection::adjustSelectionRespectingGranularity(TextGranularity gran
                     
             }
                 
-            m_end = end.deepEquivalent();
+            self.m_end = end.deepEquivalent();
 
             // End must not be before start.
-            if (m_start.deprecatedNode() == m_end.deprecatedNode() && m_start.deprecatedEditingOffset() > m_end.deprecatedEditingOffset())
-                std::swap(m_start, m_end);
+            if (self.m_start.deprecatedNode() == self.m_end.deprecatedNode() && self.m_start.deprecatedEditingOffset() > self.m_end.deprecatedEditingOffset())
+                std::swap(self.m_start, self.m_end);
             break;
         }
         case TextGranularity::SentenceGranularity:
-            m_start = startOfSentence(VisiblePosition(m_start, m_affinity)).deepEquivalent();
-            m_end = endOfSentence(VisiblePosition(m_end, m_affinity)).deepEquivalent();
+            self.m_start = startOfSentence(VisiblePosition(self.m_start, self.m_affinity)).deepEquivalent();
+            self.m_end = endOfSentence(VisiblePosition(self.m_end, self.m_affinity)).deepEquivalent();
             break;
         case TextGranularity::LineGranularity: {
-            m_start = startOfLine(VisiblePosition(m_start, m_affinity)).deepEquivalent();
-            VisiblePosition end = endOfLine(VisiblePosition(m_end, m_affinity));
+            self.m_start = startOfLine(VisiblePosition(self.m_start, self.m_affinity)).deepEquivalent();
+            VisiblePosition end = endOfLine(VisiblePosition(self.m_end, self.m_affinity));
             // If the end of this line is at the end of a paragraph, include the space 
             // after the end of the line in the selection.
             if (isEndOfParagraph(end)) {
@@ -162,19 +163,19 @@ void VisibleSelection::adjustSelectionRespectingGranularity(TextGranularity gran
                 if (next.isNotNull())
                     end = next;
             }
-            m_end = end.deepEquivalent();
+            self.m_end = end.deepEquivalent();
             break;
         }
         case TextGranularity::LineBoundary:
-            m_start = startOfLine(VisiblePosition(m_start, m_affinity)).deepEquivalent();
-            m_end = endOfLine(VisiblePosition(m_end, m_affinity)).deepEquivalent();
+            self.m_start = startOfLine(VisiblePosition(self.m_start, self.m_affinity)).deepEquivalent();
+            self.m_end = endOfLine(VisiblePosition(self.m_end, self.m_affinity)).deepEquivalent();
             break;
         case TextGranularity::ParagraphGranularity: {
-            VisiblePosition position(m_start, m_affinity);
+            VisiblePosition position(self.m_start, self.m_affinity);
             if (isStartOfLine(position) && isEndOfEditableOrNonEditableContent(position))
                 position = position.previous();
-            m_start = startOfParagraph(position).deepEquivalent();
-            VisiblePosition visibleParagraphEnd = endOfParagraph(VisiblePosition(m_end, m_affinity));
+            self.m_start = startOfParagraph(position).deepEquivalent();
+            VisiblePosition visibleParagraphEnd = endOfParagraph(VisiblePosition(self.m_end, self.m_affinity));
             
             // Include the "paragraph break" (the space from the end of this paragraph to the start
             // of the next one) in the selection.
@@ -193,20 +194,20 @@ void VisibleSelection::adjustSelectionRespectingGranularity(TextGranularity gran
             if (end.isNull())
                 end = visibleParagraphEnd;
 
-            m_end = end.deepEquivalent();
+            self.m_end = end.deepEquivalent();
             break;
         }
         case TextGranularity::DocumentBoundary:
-            m_start = startOfDocument(protect(m_start.document())).deepEquivalent();
-            m_end = endOfDocument(protect(m_end.document())).deepEquivalent();
+            self.m_start = startOfDocument(protect(self.m_start.document())).deepEquivalent();
+            self.m_end = endOfDocument(protect(self.m_end.document())).deepEquivalent();
             break;
         case TextGranularity::ParagraphBoundary:
-            m_start = startOfParagraph(VisiblePosition(m_start, m_affinity)).deepEquivalent();
-            m_end = endOfParagraph(VisiblePosition(m_end, m_affinity)).deepEquivalent();
+            self.m_start = startOfParagraph(VisiblePosition(self.m_start, self.m_affinity)).deepEquivalent();
+            self.m_end = endOfParagraph(VisiblePosition(self.m_end, self.m_affinity)).deepEquivalent();
             break;
         case TextGranularity::SentenceBoundary:
-            m_start = startOfSentence(VisiblePosition(m_start, m_affinity)).deepEquivalent();
-            m_end = endOfSentence(VisiblePosition(m_end, m_affinity)).deepEquivalent();
+            self.m_start = startOfSentence(VisiblePosition(self.m_start, self.m_affinity)).deepEquivalent();
+            self.m_end = endOfSentence(VisiblePosition(self.m_end, self.m_affinity)).deepEquivalent();
             break;
         case TextGranularity::DocumentGranularity:
             ASSERT_NOT_REACHED();
@@ -214,45 +215,45 @@ void VisibleSelection::adjustSelectionRespectingGranularity(TextGranularity gran
     }
     
     // Make sure we do not have a dangling start or end.
-    if (m_start.isNull())
-        m_start = m_end;
-    if (m_end.isNull())
-        m_end = m_start;
+    if (self.m_start.isNull())
+        self.m_start = self.m_end;
+    if (self.m_end.isNull())
+        self.m_end = self.m_start;
 }
 
-void VisibleSelection::updateSelectionType()
+void VisibleSelectionLayout::updateSelectionType(VisibleSelection& self)
 {
-    if (m_start.isNull()) {
-        ASSERT(m_end.isNull());
-        m_type = SelectionType::None;
-        m_affinity = Affinity::Downstream;
-    } else if (m_start == m_end || m_start.upstream() == m_end.upstream())
-        m_type = SelectionType::Caret;
+    if (self.m_start.isNull()) {
+        ASSERT(self.m_end.isNull());
+        self.m_type = SelectionType::None;
+        self.m_affinity = Affinity::Downstream;
+    } else if (self.m_start == self.m_end || upstream(self.m_start) == upstream(self.m_end))
+        self.m_type = SelectionType::Caret;
     else {
-        m_type = SelectionType::Range;
-        m_affinity = Affinity::Downstream;
+        self.m_type = SelectionType::Range;
+        self.m_affinity = Affinity::Downstream;
     }
 }
 
-void VisibleSelection::validateInLayout(TextGranularity granularity)
+void VisibleSelectionLayout::validateInLayout(VisibleSelection& self, TextGranularity granularity)
 {
-    setBaseAndExtentToDeepEquivalents();
+    setBaseAndExtentToDeepEquivalents(self);
 
-    m_start = m_anchorIsFirst ? m_base : m_extent;
-    m_end = m_anchorIsFirst ? m_extent : m_base;
+    self.m_start = self.m_anchorIsFirst ? self.m_base : self.m_extent;
+    self.m_end = self.m_anchorIsFirst ? self.m_extent : self.m_base;
 
-    auto startBeforeAdjustments = m_start;
-    auto endBeforeAdjustments = m_end;
+    auto startBeforeAdjustments = self.m_start;
+    auto endBeforeAdjustments = self.m_end;
 
-    adjustSelectionRespectingGranularity(granularity);
-    adjustSelectionToAvoidCrossingShadowBoundaries();
-    adjustSelectionToAvoidCrossingEditingBoundaries();
-    updateSelectionType();
+    adjustSelectionRespectingGranularity(self, granularity);
+    self.adjustSelectionToAvoidCrossingShadowBoundaries();
+    adjustSelectionToAvoidCrossingEditingBoundaries(self);
+    updateSelectionType(self);
 
-    bool shouldUpdateAnchor = m_start != startBeforeAdjustments;
-    bool shouldUpdateFocus = m_end != endBeforeAdjustments;
+    bool shouldUpdateAnchor = self.m_start != startBeforeAdjustments;
+    bool shouldUpdateFocus = self.m_end != endBeforeAdjustments;
 
-    if (isRange()) {
+    if (self.isRange()) {
         // "Constrain" the selection to be the smallest equivalent range of nodes.
         // This is a somewhat arbitrary choice, but experience shows that it is
         // useful to make to make the selection "canonical" (if only for
@@ -261,41 +262,41 @@ void VisibleSelection::validateInLayout(TextGranularity granularity)
         // come through here before anyone uses it.
         // FIXME: Canonicalizing is good, but haven't we already done it (when we
         // set these two positions to VisiblePosition deepEquivalent()s above)?
-        m_start = m_start.downstream();
-        m_end = m_end.upstream();
+        self.m_start = downstream(self.m_start);
+        self.m_end = upstream(self.m_end);
 
         // Position::downstream() or Position::upstream() might violate editing boundaries
         // if an anchor node has a Shadow DOM even though they should not. But because this
         // happens in practice, adjust selection to avoid crossing editing boundaries again.
         // See https://bugs.webkit.org/show_bug.cgi?id=87463.
-        adjustSelectionToAvoidCrossingEditingBoundaries();
+        adjustSelectionToAvoidCrossingEditingBoundaries(self);
     }
 
     if (shouldUpdateAnchor) {
-        m_anchor = m_anchorIsFirst ? m_start : m_end;
-        m_base = m_anchor;
+        self.m_anchor = self.m_anchorIsFirst ? self.m_start : self.m_end;
+        self.m_base = self.m_anchor;
     }
     if (shouldUpdateFocus) {
-        m_focus = m_anchorIsFirst ? m_end : m_start;
-        m_extent = m_focus;
+        self.m_focus = self.m_anchorIsFirst ? self.m_end : self.m_start;
+        self.m_extent = self.m_focus;
     }
 }
 
-void VisibleSelection::adjustSelectionToAvoidCrossingEditingBoundaries()
+void VisibleSelectionLayout::adjustSelectionToAvoidCrossingEditingBoundaries(VisibleSelection& self)
 {
-    if (m_start.isNull() || m_end.isNull())
+    if (self.m_start.isNull() || self.m_end.isNull())
         return;
 
     // Early return in the caret case (the state hasn't actually been set yet, so we can't use isCaret()) to avoid the
     // expense of computing highestEditableRoot.
-    if (m_base == m_start && m_base == m_end)
+    if (self.m_base == self.m_start && self.m_base == self.m_end)
         return;
 
-    auto baseRoot = highestEditableRoot(m_base);
-    auto startRoot = highestEditableRoot(m_start);
-    auto endRoot = highestEditableRoot(m_end);
+    auto baseRoot = highestEditableRoot(self.m_base);
+    auto startRoot = highestEditableRoot(self.m_start);
+    auto endRoot = highestEditableRoot(self.m_end);
     
-    RefPtr baseEditableAncestor = lowestEditableAncestor(protect(m_base.containerNode()).get());
+    RefPtr baseEditableAncestor = lowestEditableAncestor(protect(self.m_base.containerNode()).get());
     
     // The base, start and end are all in the same region.  No adjustment necessary.
     if (baseRoot == startRoot && baseRoot == endRoot)
@@ -307,21 +308,21 @@ void VisibleSelection::adjustSelectionToAvoidCrossingEditingBoundaries()
         // If the start is in non-editable content that is inside the base's editable root, put it
         // at the first editable position after start inside the base's editable root.
         if (startRoot != baseRoot) {
-            VisiblePosition first = firstEditablePositionAfterPositionInRoot(m_start, baseRoot.get());
-            m_start = first.deepEquivalent();
-            if (m_start.isNull()) {
+            VisiblePosition first = firstEditablePositionAfterPositionInRoot(self.m_start, baseRoot.get());
+            self.m_start = first.deepEquivalent();
+            if (self.m_start.isNull()) {
                 ASSERT_NOT_REACHED();
-                m_start = m_end;
+                self.m_start = self.m_end;
             }
         }
         // If the end is outside the base's editable root, cap it at the end of that root.
         // If the end is in non-editable content that is inside the base's root, put it
         // at the last editable position before the end inside the base's root.
         if (endRoot != baseRoot) {
-            VisiblePosition last = lastEditablePositionBeforePositionInRoot(m_end, baseRoot.get());
-            m_end = last.deepEquivalent();
-            if (m_end.isNull())
-                m_end = m_start;
+            VisiblePosition last = lastEditablePositionBeforePositionInRoot(self.m_end, baseRoot.get());
+            self.m_end = last.deepEquivalent();
+            if (self.m_end.isNull())
+                self.m_end = self.m_start;
         }
     // The selection is based in non-editable content.
     } else {
@@ -330,10 +331,10 @@ void VisibleSelection::adjustSelectionToAvoidCrossingEditingBoundaries()
     
         // The selection ends in editable content or non-editable content inside a different editable ancestor, 
         // move backward until non-editable content inside the same lowest editable ancestor is reached.
-        RefPtr endEditableAncestor = lowestEditableAncestor(protect(m_end.containerNode()).get());
+        RefPtr endEditableAncestor = lowestEditableAncestor(protect(self.m_end.containerNode()).get());
         if (endRoot || endEditableAncestor != baseEditableAncestor) {
             
-            Position p = previousVisuallyDistinctCandidate(m_end);
+            Position p = previousVisuallyDistinctCandidate(self.m_end);
             RefPtr shadowAncestor = endRoot ? endRoot->shadowHost() : nullptr;
             if (p.isNull() && shadowAncestor)
                 p = positionAfterNode(*shadowAncestor);
@@ -347,17 +348,17 @@ void VisibleSelection::adjustSelectionToAvoidCrossingEditingBoundaries()
             VisiblePosition previous(p);
 
             if (previous.isNull()) {
-                *this = { };
+                self = { };
                 return;
             }
-            m_end = previous.deepEquivalent();
+            self.m_end = previous.deepEquivalent();
         }
 
         // The selection starts in editable content or non-editable content inside a different editable ancestor, 
         // move forward until non-editable content inside the same lowest editable ancestor is reached.
-        RefPtr startEditableAncestor = lowestEditableAncestor(protect(m_start.containerNode()).get());
+        RefPtr startEditableAncestor = lowestEditableAncestor(protect(self.m_start.containerNode()).get());
         if (startRoot || startEditableAncestor != baseEditableAncestor) {
-            Position p = nextVisuallyDistinctCandidate(m_start);
+            Position p = nextVisuallyDistinctCandidate(self.m_start);
             RefPtr shadowAncestor = startRoot ? startRoot->shadowHost() : nullptr;
             if (p.isNull() && shadowAncestor)
                 p = positionBeforeNode(*shadowAncestor);
@@ -371,18 +372,28 @@ void VisibleSelection::adjustSelectionToAvoidCrossingEditingBoundaries()
             VisiblePosition next(p);
             
             if (next.isNull()) {
-                *this = { };
+                self = { };
                 return;
             }
-            m_start = next.deepEquivalent();
+            self.m_start = next.deepEquivalent();
         }
     }
     
     // Correct the focus if necessary.
-    if (baseEditableAncestor != lowestEditableAncestor(protect(m_extent.containerNode()).get())) {
-        m_extent = m_anchorIsFirst ? m_end : m_start;
-        m_focus = m_extent;
+    if (baseEditableAncestor != lowestEditableAncestor(protect(self.m_extent.containerNode()).get())) {
+        self.m_extent = self.m_anchorIsFirst ? self.m_end : self.m_start;
+        self.m_focus = self.m_extent;
     }
+}
+
+bool isAll(const VisibleSelection& selection, EditingBoundaryCrossingRule rule)
+{
+    return VisibleSelectionLayout::isAll(selection, rule);
+}
+
+void appendTrailingWhitespace(VisibleSelection& selection)
+{
+    VisibleSelectionLayout::appendTrailingWhitespace(selection);
 }
 
 } // namespace WebCore

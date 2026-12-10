@@ -938,6 +938,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/FrameNetworkingContext.h
     loader/HistoryController.h
     loader/cache/LinkPreloadResourceClients.h
+    loader/LinkLoader.h
     loader/LoadSchedulingMode.h
     loader/LoaderStrategy.h
     loader/LocalFrameLoaderClient.h
@@ -1038,8 +1039,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/ImmediateActionStage.h
     dom/IntersectionObserverMarginBox.h
     dom/LinkHeader.h
-    dom/LinkLoader.h
+    dom/LinkLoadParameters.h
     dom/LinkLoaderClient.h
+    dom/LinkLoaderHandle.h
     dom/MediaCanStartListener.h
     dom/MediaProducer.h
     dom/OriginAccessPatterns.h
@@ -1116,11 +1118,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/editing/MarkupExclusionRule.h
     dom/editing/TextAffinity.h
     dom/editing/TextGranularity.h
-    dom/editing/TextIterator.h
     dom/editing/TextIteratorBehavior.h
-    dom/editing/VisiblePosition.h
     dom/editing/VisibleSelection.h
-    dom/editing/VisibleUnits.h
     dom/editing/WritingDirection.h
     dom/editing/markup.h
     page/RemoteDOMWindow.h
@@ -1928,6 +1927,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderTreeAsText.h
     rendering/RenderTreeOrder.h
     rendering/RenderView.h
+    rendering/RenderViewOf.h
     rendering/RenderViewTransition.h
     rendering/RenderWidget.h
     rendering/RepaintRectCalculation.h
@@ -1938,6 +1938,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/VisibleRectContext.h
 
     rendering/editing/EditingStyle.h
+    rendering/editing/PositionLayout.h
+    rendering/editing/TextIterator.h
+    rendering/editing/VisiblePosition.h
+    rendering/editing/VisibleSelectionLayout.h
+    rendering/editing/VisibleUnits.h
     rendering/line/G4InlineTextBoxStyle.h
     rendering/anchors/G4AnchorGeometry.h
     rendering/anchors/G4AnchorScrollSnapshots.h

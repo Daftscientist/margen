@@ -25,17 +25,8 @@
 #include "FEColorMatrix.h"
 
 #include "ColorMatrix.h"
-#include "FEColorMatrixSoftwareApplier.h"
 #include "Filter.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEColorMatrixCoreImageApplier.h"
-#endif
-
-#if USE(SKIA)
-#include "FEColorMatrixSkiaApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -159,26 +150,6 @@ OptionSet<FilterRenderingMode> FEColorMatrix::supportedFilterRenderingModes(Opti
         modes.add(FilterRenderingMode::GraphicsContext);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FEColorMatrix::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEColorMatrixCoreImageApplier>(*this);
-#elif USE(SKIA)
-    return FilterEffectApplier::create<FEColorMatrixSkiaApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEColorMatrix::createSoftwareApplier() const
-{
-#if USE(SKIA)
-    return FilterEffectApplier::create<FEColorMatrixSkiaApplier>(*this);
-#else
-    return FilterEffectApplier::create<FEColorMatrixSoftwareApplier>(*this);
-#endif
 }
 
 std::optional<GraphicsStyle> FEColorMatrix::createGraphicsStyle(GraphicsContext&, const Filter&) const

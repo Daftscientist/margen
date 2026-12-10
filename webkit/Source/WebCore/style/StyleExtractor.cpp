@@ -187,7 +187,7 @@ bool Extractor::updateStyleIfNeededForProperty(Element& element, CSSPropertyID p
 {
     Ref document = element.document();
 
-    document->styleScope().flushPendingUpdate();
+    Style::documentScope(document.get()).flushPendingUpdate();
 
     auto hasValidStyle = [&] {
         auto shorthand = shorthandForProperty(propertyID);
@@ -440,9 +440,9 @@ const Style::ComputedStyle* Extractor::computeStyle(CSSPropertyID propertyID, Up
                 return ForcedLayout::Yes;
             if (!document->ownerElement())
                 return ForcedLayout::No;
-            if (!document->styleScope().resolverIfExists())
+            if (!Style::documentScope(document.get()).resolverIfExists())
                 return ForcedLayout::No;
-            if (auto& ruleSets = document->styleScope().resolverIfExists()->ruleSets(); ruleSets.hasViewportDependentMediaQueries() || ruleSets.hasContainerQueries())
+            if (auto& ruleSets = Style::documentScope(document.get()).resolverIfExists()->ruleSets(); ruleSets.hasViewportDependentMediaQueries() || ruleSets.hasContainerQueries())
                 return ForcedLayout::Yes;
             // FIXME: Can we limit this to properties whose computed length value derived from a viewport unit?
             if (document->hasStyleWithViewportUnits())

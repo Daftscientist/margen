@@ -42,6 +42,7 @@
 #include "InlineRunAndOffset.h"
 #include "NodeTraversal.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "Range.h"
 #include "RenderBlockFlow.h"
 #include "RenderObjectStyle.h"
@@ -101,7 +102,7 @@ static Position previousLineCandidatePosition(Node* node, const VisiblePosition&
         Position pos = previousNode->hasTagName(HTMLNames::brTag) ? positionBeforeNode(*previousNode) :
             makeDeprecatedLegacyPosition(previousNode.get(), caretMaxOffset(*previousNode));
         
-        if (pos.isCandidate(visiblePosition.allowUserSelectNone()))
+        if (isCandidate(pos, visiblePosition.allowUserSelectNone()))
             return pos;
 
         previousNode = previousLeafWithSameEditability(previousNode.get(), editableType);
@@ -123,7 +124,7 @@ static Position nextLineCandidatePosition(Node* node, const VisiblePosition& vis
         Position pos;
         pos = makeDeprecatedLegacyPosition(nextNode.get(), caretMinOffset(*nextNode));
         
-        if (pos.isCandidate(visiblePosition.allowUserSelectNone()))
+        if (isCandidate(pos, visiblePosition.allowUserSelectNone()))
             return pos;
 
         nextNode = nextLeafWithSameEditability(nextNode.get(), editableType);
@@ -340,7 +341,7 @@ static VisiblePosition visualWordPosition(const VisiblePosition& visiblePosition
             return VisiblePosition();
     
         // FIXME: Why force the use of upstream affinity here instead of VisiblePosition::inlineBoxAndOffset, which will get affinity from adjacentCharacterPosition?
-        auto [box, offsetInBox] = adjacentCharacterPosition.deepEquivalent().inlineBoxAndOffset(Affinity::Upstream);
+        auto [box, offsetInBox] = inlineBoxAndOffset(adjacentCharacterPosition.deepEquivalent(), Affinity::Upstream);
     
         if (!box)
             break;

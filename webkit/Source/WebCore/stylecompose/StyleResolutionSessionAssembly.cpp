@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 
 #include "config.h"
+#include "RenderViewOf.h"
 #include "StyleResolutionSessionAssembly.h"
 
 #include "ContainerNodeInlines.h"
@@ -59,7 +60,7 @@ void LiveInvalidationClient::requestStylePass(OptionSet<StyleInvalidationReason>
 void LiveInvalidationClient::publishRootStyleChanges(const StyleRootStyleChanges& changes)
 {
     if (changes.initialContainingBlockUpdate) {
-        if (auto* view = m_document->renderView())
+        if (auto* view = renderViewOf(m_document.get()))
             view->setStyle(ComputedStyle::clone(*changes.initialContainingBlockUpdate));
     }
 }

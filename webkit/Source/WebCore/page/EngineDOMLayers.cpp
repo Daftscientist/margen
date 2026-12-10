@@ -26,6 +26,7 @@ void registerEngineDOMLayers()
         registerRenderLayer();
         registerAnimationLayer();
         registerMarkupLayer();
+        registerLinkLoading();
         registerHTMLMetaCharsetParser();
         registerSVGNamespace();
         registerEditorRenderNotifications();

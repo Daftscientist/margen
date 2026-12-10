@@ -108,7 +108,7 @@ void ExpectIdTargetObserver::idTargetChanged(Element& element)
 
 inline HTMLLinkElement::HTMLLinkElement(const QualifiedName& tagName, Document& document, bool createdByParser)
     : HTMLElement(tagName, document)
-    , m_linkLoader(LinkLoader::create(*this))
+    , m_linkLoader(DOMLayerRegistry::linkLoading().createLinkLoader(*this))
     , m_disabledState(Unset)
     , m_loading(false)
     , m_createdByParser(createdByParser)

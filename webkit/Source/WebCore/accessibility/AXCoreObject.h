@@ -45,6 +45,7 @@
 #include <WebCore/SimpleRange.h>
 #include <WebCore/TextChecking.h>
 #include <WebCore/TextIteratorBehavior.h>
+#include <WebCore/VisiblePosition.h>
 #include <WebCore/VisibleSelection.h>
 #include <WebCore/Widget.h>
 #include <wtf/HashSet.h>

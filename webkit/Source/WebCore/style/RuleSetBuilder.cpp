@@ -544,7 +544,7 @@ void RuleSetBuilder::addMutatingRulesToResolver()
         if (RefPtr styleRuleCounterStyle = dynamicDowncast<StyleRuleCounterStyle>(rule.get())) {
             if (resolver->scopeType() == Resolver::ScopeType::ShadowTree)
                 continue;
-            auto& registry = document->styleScope().counterStyleRegistry();
+            auto& registry = Style::documentScope(document.get()).counterStyleRegistry();
             registry.addCounterStyle(styleRuleCounterStyle->descriptors());
             continue;
         }
@@ -553,7 +553,7 @@ void RuleSetBuilder::addMutatingRulesToResolver()
             // https://drafts.css-houdini.org/css-properties-values-api/#at-property-rule
             if (resolver->scopeType() == Resolver::ScopeType::ShadowTree)
                 continue;
-            auto& registry = document->styleScope().customPropertyRegistry();
+            auto& registry = Style::documentScope(document.get()).customPropertyRegistry();
             registry.registerFromStylesheet(styleRuleProperty->descriptor());
             continue;
         }

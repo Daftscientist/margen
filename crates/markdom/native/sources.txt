@@ -1,0 +1,15 @@
+native/Source/WebCore/html/parser/HTMLConstructionSite.cpp
+native/Source/WebCore/html/parser/HTMLDocumentParser.cpp
+native/Source/WebCore/html/parser/HTMLDocumentParserFastPath.cpp
+native/Source/WebCore/html/parser/HTMLElementStack.cpp
+native/Source/WebCore/html/parser/HTMLFormattingElementList.cpp
+native/Source/WebCore/html/parser/HTMLNameCache.cpp
+native/Source/WebCore/html/parser/HTMLParserOptions.cpp
+native/Source/WebCore/html/parser/HTMLParserScheduler.cpp
+native/Source/WebCore/html/parser/HTMLTreeBuilder.cpp
+native/Source/WebCore/html/parser/MarkupLayer.cpp
+native/Source/WebCore/html/parser/TextDocumentParser.cpp
+native/Source/WebCore/xml/XMLErrors.cpp
+native/Source/WebCore/xml/parser/XMLDocumentParser.cpp
+native/Source/WebCore/xml/parser/XMLDocumentParserLibxml2.cpp
+native/Source/WebCore/xml/parser/XMLDocumentParserScope.cpp

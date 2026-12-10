@@ -2317,7 +2317,7 @@ bool Quirks::needsClaudeSidebarViewportUnitQuirk(Element& element, const Style::
         return false;
 
     if (auto fixedHeight = style.height().tryFixed()) {
-        if (fixedHeight->resolveZoom(style.usedZoomForLength()) == m_document->renderView()->sizeForCSSDefaultViewportUnits().height())
+        if (fixedHeight->resolveZoom(style.usedZoomForLength()) == renderViewOf(*m_document)->sizeForCSSDefaultViewportUnits().height())
             return true;
     }
 
@@ -2354,7 +2354,7 @@ bool Quirks::needsAmazonDesignMenuViewportUnitQuirk(const Style::ComputedStyle& 
 
     auto resolvedPaddingTop = fixedPaddingTop->resolveZoom(Style::ZoomFactor::none());
     auto resolvedHeight = fixedHeight->resolveZoom(Style::ZoomFactor::none());
-    auto dynamicViewportHeight = m_document->renderView()->sizeForCSSDynamicViewportUnits().height();
+    auto dynamicViewportHeight = renderViewOf(*m_document)->sizeForCSSDynamicViewportUnits().height();
 
     return (resolvedPaddingTop + resolvedHeight) > dynamicViewportHeight;
 }

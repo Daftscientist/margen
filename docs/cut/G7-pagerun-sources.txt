@@ -343,6 +343,8 @@ loader/HeaderFieldTokenizer.cpp
 loader/HeaderFieldTokenizer.h
 loader/HistoryController.cpp
 loader/HistoryController.h
+loader/LinkLoader.cpp
+loader/LinkLoader.h
 loader/LinkPreloadResourceClients.cpp
 loader/LoadSchedulingMode.h
 loader/LoaderMalloc.cpp

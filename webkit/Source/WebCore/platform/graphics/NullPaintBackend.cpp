@@ -99,4 +99,8 @@ Ref<ControlFactory> NullPaintBackend::createControlFactory()
 {
     return adoptRef(*new EmptyControlFactory());
 }
+void installNullPaintBackend()
+{
+    installPaintBackend(std::make_unique<NullPaintBackend>());
+}
 }

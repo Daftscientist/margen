@@ -68,6 +68,11 @@ public:
 
     bool transform(const AffineTransform&) final;
 
+    void addPath(const PathImpl&, const AffineTransform&) final;
+    bool contains(const FloatPoint&, WindRule) const final;
+    bool strokeContains(const FloatPoint&, NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const final;
+    FloatRect strokeBoundingRect(NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const final;
+
     FloatRect fastBoundingRect() const final;
     FloatRect boundingRect() const final;
 

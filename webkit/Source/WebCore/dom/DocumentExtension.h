@@ -15,6 +15,9 @@ namespace WebCore {
 class DocumentExtension {
 public:
     virtual ~DocumentExtension();
+    // G3 Z2 (Z36): whether the extension of slot Render owns a render tree (Document::hasRenderView(); the RenderView itself is reached
+    // through renderViewOf() in the render layer).
+    virtual bool hasRenderView() const { return false; }
 };
 
 enum class DocumentExtensionSlot : uint8_t { Style, Render, Animation, SVG, Count };

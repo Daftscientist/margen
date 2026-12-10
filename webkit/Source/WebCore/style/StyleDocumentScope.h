@@ -132,6 +132,11 @@ private:
     AnchorPositionedToAnchorMap m_anchorPositionedToAnchorMap;
 };
 
+// G3 Z2 (Z36): the style scope of a document (created on first use). Was Document::styleScope(), declared in dom/Document.h and defined in the
+// style layer.
+DocumentScope& documentScope(Document&);
+const DocumentScope& documentScope(const Document&);
+
 }
 }
 

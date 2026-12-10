@@ -30,6 +30,7 @@
 #include "RenderView.h"
 #include "SVGImage.h"
 #include "TextCheckingHelper.h"
+#include "VisiblePosition.h"
 #include "VisibleSelection.h"
 #include <wtf/NeverDestroyed.h>
 

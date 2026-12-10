@@ -6,6 +6,7 @@
 // layout and read by the lower code; root changes leave through the session's action client; post resolution callbacks
 // keep their order. Every check observes a result that a broken switch changes.
 #include "config.h"
+#include "RenderViewOf.h"
 #include "g4_services_decorator.h"
 #include "margen/margen.h"
 #include "ContainerNodeInlines.h"
@@ -219,13 +220,13 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     CHECK(!previousFactory);
     RefPtr root = document.documentElement();
     CHECK(root);
-    CHECK(document.renderView()->writingMode().isHorizontal());
+    CHECK(renderViewOf(document)->writingMode().isHorizontal());
 
     auto before = s_publishedRootChanges;
     auto clientsBefore = s_sessionClients;
     root->setAttribute(HTMLNames::styleAttr, AtomString("writing-mode:vertical-rl"_s));
     layout();
-    CHECK(!document.renderView()->writingMode().isHorizontal());
+    CHECK(!renderViewOf(document)->writingMode().isHorizontal());
     CHECK(s_publishedRootChanges == before + 1);
     // Each resolution created its own client; none was fetched from a registry.
     CHECK(s_sessionClients > clientsBefore);
@@ -233,7 +234,7 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     before = s_publishedRootChanges;
     root->removeAttribute(HTMLNames::styleAttr);
     layout();
-    CHECK(document.renderView()->writingMode().isHorizontal());
+    CHECK(renderViewOf(document)->writingMode().isHorizontal());
     CHECK(s_publishedRootChanges == before + 1);
 
     // An unrelated style change publishes nothing.
@@ -252,7 +253,7 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     style->setVisibility(Visibility::Hidden);
     Style::ResolutionRecords::ElementUpdateRecord record { *unrelated, unrelated->parentElementInComposedTree(), { WTF::move(style), { Style::Change::NonInherited }, false, false } };
     result.elements.append(WTF::move(record));
-    auto originalRootStyle = Style::ComputedStyle::clonePtr(document.renderView()->style());
+    auto originalRootStyle = Style::ComputedStyle::clonePtr(renderViewOf(document)->style());
     auto rootStyle = Style::ComputedStyle::clonePtr(*originalRootStyle);
     rootStyle->setVisibility(Visibility::Hidden);
     result.root.initialContainingBlockUpdate = WTF::move(rootStyle);
@@ -266,11 +267,11 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     auto documentBefore = documentServices.get().publishRootCalls;
     document.updateRenderTree(WTF::move(update));
     CHECK(unrelated->renderer()->style().visibility() == Visibility::Hidden);
-    CHECK(document.renderView()->style().visibility() == Visibility::Hidden);
+    CHECK(renderViewOf(document)->style().visibility() == Visibility::Hidden);
     CHECK_EQ(documentServices.get().publishRootCalls, documentBefore + 1);
     CHECK(s_publishedRootChanges == before);
     // Restore the view and the element: the applied record is not what style resolution would produce.
-    document.renderView()->setStyle(Style::ComputedStyle::clone(*originalRootStyle));
+    renderViewOf(document)->setStyle(Style::ComputedStyle::clone(*originalRootStyle));
     unrelated->setAttribute(HTMLNames::styleAttr, AtomString("width:22px"_s));
     layout();
     CHECK(unrelated->renderer()->style().visibility() == Visibility::Visible);
@@ -288,7 +289,7 @@ static void checkFinalRootAction(const std::function<void()>& layout, Document& 
     CHECK(!previousFactory);
     RefPtr root = document.documentElement();
     CHECK(root);
-    CHECK(document.renderView()->writingMode().isHorizontal());
+    CHECK(renderViewOf(document)->writingMode().isHorizontal());
     auto start = StyleCompose::StylePipeline::statistics();
     auto before = s_publishedRootChanges;
     root->setAttribute(HTMLNames::styleAttr, AtomString("writing-mode:vertical-rl"_s));
@@ -296,11 +297,11 @@ static void checkFinalRootAction(const std::function<void()>& layout, Document& 
     auto after = StyleCompose::StylePipeline::statistics();
     CHECK_EQ(after.interleavedUpdatesApplied, start.interleavedUpdatesApplied);
     CHECK_EQ(after.finalUpdatesApplied, start.finalUpdatesApplied + 1);
-    CHECK(!document.renderView()->writingMode().isHorizontal());
+    CHECK(!renderViewOf(document)->writingMode().isHorizontal());
     CHECK(s_publishedRootChanges == before + 1);
     root->removeAttribute(HTMLNames::styleAttr);
     layout();
-    CHECK(document.renderView()->writingMode().isHorizontal());
+    CHECK(renderViewOf(document)->writingMode().isHorizontal());
     CHECK(s_publishedRootChanges == before + 2);
     StyleCompose::ResolutionSession::setClientFactory(previousFactory);
     std::puts("G4 P11 final root action: GREEN (single-pass resolution publishes its root change through the session's client)");

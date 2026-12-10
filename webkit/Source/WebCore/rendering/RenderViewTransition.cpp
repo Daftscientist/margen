@@ -258,7 +258,7 @@ ExceptionOr<void> RenderViewTransition::captureOldState()
     // Ensure style & layout are up-to-date.
     protect(m_transition.document())->updateLayoutIgnorePendingStylesheets();
 
-    if (CheckedPtr view = m_transition.document()->renderView()) {
+    if (CheckedPtr view = renderViewOf(*(m_transition.document()))) {
         RefPtr host = m_transition.document()->host();
         m_transition.m_initialLargeViewportSize = view->sizeForCSSLargeViewportUnits();
         m_transition.m_initialPageZoom = view->frameView().documentToAbsoluteScaleFactor();
@@ -271,7 +271,7 @@ ExceptionOr<void> RenderViewTransition::captureOldState()
             if (rendererIsFragmented(renderer))
                 return { };
 
-            if (auto name = effectiveViewTransitionName(renderer, protect(styleable->element), m_transition.document()->styleScope(), m_transition.isCrossDocument()); !name.isNull()) {
+            if (auto name = effectiveViewTransitionName(renderer, protect(styleable->element), Style::documentScope(*(m_transition.document())), m_transition.isCrossDocument()); !name.isNull()) {
                 if (auto check = checkDuplicateViewTransitionName(name, usedTransitionNames); check.hasException())
                     return check.releaseException();
 
@@ -297,9 +297,9 @@ ExceptionOr<void> RenderViewTransition::captureOldState()
         auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
         ASSERT(styleable);
         Ref element = styleable->element;
-        capture.classList = effectiveViewTransitionClassList(renderer, element, m_transition.document()->styleScope());
+        capture.classList = effectiveViewTransitionClassList(renderer, element, Style::documentScope(*(m_transition.document())));
 
-        auto transitionName = effectiveViewTransitionName(renderer, element, m_transition.document()->styleScope(), m_transition.isCrossDocument());
+        auto transitionName = effectiveViewTransitionName(renderer, element, Style::documentScope(*(m_transition.document())), m_transition.isCrossDocument());
         m_namedElements.add(transitionName, capture);
     }
 
@@ -323,7 +323,7 @@ bool RenderViewTransition::updatePropertiesForGroupPseudo(CapturedElement& captu
         // group styles rule
         if (!capturedElement.groupStyleProperties) {
             capturedElement.groupStyleProperties = properties;
-            protect(m_transition.document()->styleScope().resolver())->setViewTransitionStyles(CSSSelector::PseudoElement::ViewTransitionGroup, name, *properties);
+            protect(Style::documentScope(*(m_transition.document())).resolver())->setViewTransitionStyles(CSSSelector::PseudoElement::ViewTransitionGroup, name, *properties);
             return true;
         }
         return protect(*capturedElement.groupStyleProperties)->mergeAndOverrideOnConflict(*properties);
@@ -337,7 +337,7 @@ ExceptionOr<void> RenderViewTransition::captureNewState()
     if (!m_transition.document())
         return { };
     OrderedHashSet<AtomString> usedTransitionNames;
-    if (CheckedPtr view = m_transition.document()->renderView()) {
+    if (CheckedPtr view = renderViewOf(*(m_transition.document()))) {
         auto result = forEachRendererInPaintOrder([&](RenderLayerModelObject& renderer) -> ExceptionOr<void> {
             auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
             if (!styleable)
@@ -347,7 +347,7 @@ ExceptionOr<void> RenderViewTransition::captureNewState()
                 return { };
 
             Ref element = styleable->element;
-            if (auto name = effectiveViewTransitionName(renderer, element, m_transition.document()->styleScope(), m_transition.isCrossDocument()); !name.isNull()) {
+            if (auto name = effectiveViewTransitionName(renderer, element, Style::documentScope(*(m_transition.document())), m_transition.isCrossDocument()); !name.isNull()) {
                 if (auto check = checkDuplicateViewTransitionName(name, usedTransitionNames); check.hasException())
                     return check.releaseException();
 
@@ -356,7 +356,7 @@ ExceptionOr<void> RenderViewTransition::captureNewState()
                     m_namedElements.add(name, capturedElement);
                 }
                 auto namedElement = m_namedElements.find(name);
-                namedElement->classList = effectiveViewTransitionClassList(renderer, element, m_transition.document()->styleScope());
+                namedElement->classList = effectiveViewTransitionClassList(renderer, element, Style::documentScope(*(m_transition.document())));
                 namedElement->newElement = *styleable;
 
                 // Do the work on updatePseudoElementStylesRead now
@@ -374,7 +374,7 @@ ExceptionOr<void> RenderViewTransition::captureNewState()
 
 void RenderViewTransition::setupDynamicStyleSheet(const AtomString& name, const CapturedElement& capturedElement)
 {
-    Ref resolver = m_transition.document()->styleScope().resolver();
+    Ref resolver = Style::documentScope(*(m_transition.document())).resolver();
 
     // image animation name rule
     if (capturedElement.oldImage) {
@@ -440,7 +440,7 @@ void RenderViewTransition::setupDynamicStyleSheet(const AtomString& name, const 
     // Register through the document scope so the keyframes are re-established if the resolver
     // is recreated (e.g. by a stylesheet mutation) during the transition. The keyframes are
     // discarded when the transition ends and the view transition styles are cleared.
-    m_transition.document()->styleScope().addViewTransitionKeyframes(WTF::move(keyframes));
+    Style::documentScope(*m_transition.document()).addViewTransitionKeyframes(WTF::move(keyframes));
 }
 
 // https://drafts.csswg.org/css-view-transitions/#setup-transition-pseudo-elements
@@ -454,7 +454,7 @@ void RenderViewTransition::setupTransitionPseudoElements()
 
 ExceptionOr<void> RenderViewTransition::checkForViewportSizeChange()
 {
-    CheckedPtr view = m_transition.document()->renderView();
+    CheckedPtr view = renderViewOf(*(m_transition.document()));
     if (!view)
         return Exception { ExceptionCode::InvalidStateError, "Skipping view transition because viewport size changed."_s };
 
@@ -579,7 +579,7 @@ void RenderViewTransition::clearViewTransition()
     }
 
     document->setHasViewTransitionPseudoElementTree(false);
-    document->styleScope().clearViewTransitionStyles();
+    Style::documentScope(document.get()).clearViewTransitionStyles();
     document->setActiveViewTransition(nullptr);
 
     if (RefPtr documentElement = document->documentElement())

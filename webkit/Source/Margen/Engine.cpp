@@ -115,7 +115,7 @@ void Page::Impl::applyMediaFeatures()
         return;
     localFrame->view()->setMediaType(media.mediaType == MediaFeatures::MediaType::Print ? "print"_s : "screen"_s);
     if (RefPtr document = localFrame->document())
-        document->styleScope().didChangeStyleSheetEnvironment();
+        Style::documentScope(*document).didChangeStyleSheetEnvironment();
 }
 
 RefPtr<Element> Page::Impl::elementById(const std::string& elementId) const
@@ -240,7 +240,7 @@ void Page::Impl::settleAndLayout()
     // reports "has alpha". Decoding happens lazily at the first draw, so the first page that uses an image in a
     // process painted the background and every later page (memory cache hit, frame already decoded) did not:
     // the same markup rendered differently depending on what the process had rendered before (KI-3, white-space-trim-inline-block).
-    if (CheckedPtr renderView = document ? document->renderView() : nullptr) {
+    if (CheckedPtr renderView = document ? renderViewOf(*document) : nullptr) {
         for (auto& renderImage : descendantsOfType<RenderImage>(*renderView)) {
             if (CachedImage* cachedImage = renderImage.cachedImage(); cachedImage && cachedImage->isLoaded()) {
                 if (RefPtr image = cachedImage->imageForRenderer(&renderImage))
@@ -250,7 +250,7 @@ void Page::Impl::settleAndLayout()
     }
     // WebCore applies selection changes to the render tree (the highlight) as part of its rendering update,
     // which Margen does not run; do it here so a paint after a selection change shows the highlight (KI-6).
-    if (localFrame->document() && localFrame->document()->renderView())
+    if (localFrame->document() && renderViewOf(*(localFrame->document())))
         localFrame->selection().updateAppearanceAfterUpdatingRendering();
     // WebCore is not on the stack here: deliver queued host callbacks (navigation and picker requests).
     flushHostCallbacks();

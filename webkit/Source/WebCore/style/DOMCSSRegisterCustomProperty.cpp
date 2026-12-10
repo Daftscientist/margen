@@ -87,7 +87,7 @@ ExceptionOr<void> DOMCSSRegisterCustomProperty::registerProperty(Document& docum
         WTF::move(initialValueTokensForViewportUnits)
     };
 
-    auto& registry = document.styleScope().customPropertyRegistry();
+    auto& registry = Style::documentScope(document).customPropertyRegistry();
     if (!registry.registerFromAPI(WTF::move(property)))
         return Exception { ExceptionCode::InvalidModificationError, "This property has already been registered."_s };
 

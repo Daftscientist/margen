@@ -24,6 +24,9 @@ namespace WebCore {
 class SVGElement;
 class Path;
 
+// The path of a shape element: svg/SVGShapePath.h (shapeElementPath), whose circle, ellipse and rect shapes come back here (pathFromStyledShapeElement) through the render layer.
 Path pathFromGraphicsElement(const SVGElement&);
+// circle, ellipse and rect: their geometry is the renderer's computed style. Empty for any other element, and without a renderer.
+Path pathFromStyledShapeElement(const SVGElement&);
 
 } // namespace WebCore

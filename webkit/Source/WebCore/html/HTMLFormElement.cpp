@@ -24,6 +24,7 @@
 
 #include "config.h"
 #include "HTMLFormElement.h"
+#include "DocumentLayoutQueries.h"
 
 #include "CommonAtomStrings.h"
 #include "DOMFormData.h"

@@ -28,8 +28,8 @@
 #include <WebCore/CachedStyleSheetClient.h>
 #include <WebCore/DOMTokenList.h>
 #include <WebCore/HTMLElement.h>
-#include <WebCore/LinkLoader.h>
 #include <WebCore/LinkLoaderClient.h>
+#include <WebCore/LinkLoaderHandle.h>
 #include <WebCore/LinkRelAttribute.h>
 #include <WebCore/TreeScopeStyleSheets.h>
 #include <wtf/CheckedPtr.h>
@@ -150,7 +150,7 @@ private:
 
     void removePendingSheet();
 
-    const Ref<LinkLoader> m_linkLoader;
+    const std::unique_ptr<LinkLoaderHandle> m_linkLoader;
     CheckedPtr<TreeScopeStyleSheets> m_styleScope;
     CachedResourceHandle<CachedCSSStyleSheet> m_cachedSheet;
     RefPtr<CSSStyleSheet> m_sheet;

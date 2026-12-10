@@ -106,6 +106,7 @@
 #include "PagePasteboardContext.h"
 #include "Pasteboard.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "Range.h"
 #include "RemoveFormatCommand.h"
 #include "RenderEditingNotifications.h"
@@ -147,6 +148,7 @@
 #include "TextPlaceholderElement.h"
 #include "TypingCommand.h"
 #include "UserTypingGestureIndicator.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include "WritingSuggestionData.h"
 #include "markup.h"
@@ -772,7 +774,7 @@ void Editor::replaceSelectionWithFragment(DocumentFragment& fragment, SelectRepl
         return;
 
     if (AXObjectCache::accessibilityEnabled() && editingAction == EditAction::Paste) {
-        String text = AccessibilityObject::stringForVisiblePositionRange(command->visibleSelectionForInsertedText());
+        String text = AccessibilityObject::stringForVisiblePositionRange(WebCore::visiblePositionRange(command->visibleSelectionForInsertedText()));
         replacedText.postTextStateChangeNotification(document->existingAXObjectCache(), AXTextEditType::Paste, text, document->selection().selection());
         protect(command->composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
     }
@@ -863,12 +865,12 @@ bool Editor::hasBidiSelection() const
 
     RefPtr<Node> startNode;
     if (document->selection().isRange()) {
-        startNode = document->selection().selection().start().downstream().deprecatedNode();
-        RefPtr endNode = document->selection().selection().end().upstream().deprecatedNode();
+        startNode = downstream(document->selection().selection().start()).deprecatedNode();
+        RefPtr endNode = upstream(document->selection().selection().end()).deprecatedNode();
         if (enclosingBlock(startNode.get()) != enclosingBlock(endNode.get()))
             return false;
     } else
-        startNode = document->selection().selection().visibleStart().deepEquivalent().deprecatedNode();
+        startNode = visibleStartOf(document->selection().selection()).deepEquivalent().deprecatedNode();
 
     if (!startNode || !startNode->renderer())
         return false;
@@ -1446,7 +1448,7 @@ bool Editor::insertTextWithoutSendingTextEvent(const String& text, bool selectIn
 
     // FIXME: Should pass false to updateMarkersForWordsAffectedByEditing() to not remove markers if
     // a leading or trailing no-break space is being inserted. See <https://webkit.org/b/212098>.
-    bool isStartOfNewWord = deprecatedIsSpaceOrNewline(selection.visibleStart().characterBefore());
+    bool isStartOfNewWord = deprecatedIsSpaceOrNewline(visibleStartOf(selection).characterBefore());
     updateMarkersForWordsAffectedByEditing(deprecatedIsSpaceOrNewline(text[0]) || isStartOfNewWord);
 
     bool shouldConsiderApplyingAutocorrection = false;
@@ -1505,7 +1507,7 @@ bool Editor::insertLineBreak()
     if (!shouldInsertText("\n"_s, document->selection().selection().toNormalizedRange(), EditorInsertAction::Typed))
         return true;
 
-    VisiblePosition caret = document->selection().selection().visibleStart();
+    VisiblePosition caret = visibleStartOf(document->selection().selection());
     bool alignToEdge = isEndOfEditableOrNonEditableContent(caret);
     bool autocorrectionIsApplied = m_alternativeTextController->applyAutocorrectionBeforeTypingIfAppropriate();
     TypingCommand::insertLineBreak(WTF::move(document), autocorrectionIsApplied ? TypingCommand::Option::RetainAutocorrectionIndicator : OptionSet<TypingCommand::Option> { });
@@ -1526,7 +1528,7 @@ bool Editor::insertParagraphSeparator()
     if (!shouldInsertText("\n"_s, document->selection().selection().toNormalizedRange(), EditorInsertAction::Typed))
         return true;
 
-    VisiblePosition caret = document->selection().selection().visibleStart();
+    VisiblePosition caret = visibleStartOf(document->selection().selection());
     bool alignToEdge = isEndOfEditableOrNonEditableContent(caret);
     bool autocorrectionIsApplied = m_alternativeTextController->applyAutocorrectionBeforeTypingIfAppropriate();
     TypingCommand::insertParagraphSeparator(WTF::move(document), autocorrectionIsApplied ? TypingCommand::Option::RetainAutocorrectionIndicator : OptionSet<TypingCommand::Option> { });
@@ -1647,7 +1649,7 @@ void Editor::performCutOrCopy(EditorActionSpecifier action)
     if (action == CutAction) {
         String text;
         if (AXObjectCache::accessibilityEnabled())
-            text = AccessibilityObject::stringForVisiblePositionRange(document->selection().selection());
+            text = AccessibilityObject::stringForVisiblePositionRange(visiblePositionRange(document->selection().selection()));
         deleteSelectionWithSmartDelete(canSmartCopyOrDelete(), EditAction::Cut);
         if (AXObjectCache::accessibilityEnabled())
             postTextStateChangeNotificationForCut(text, document->selection().selection());
@@ -2258,7 +2260,7 @@ WritingDirection Editor::baseWritingDirectionForSelectionStart() const
 {
     auto result = WritingDirection::LeftToRight;
 
-    Position pos = document().selection().selection().visibleStart().deepEquivalent();
+    Position pos = visibleStartOf(document().selection().selection()).deepEquivalent();
     RefPtr node = pos.deprecatedNode();
     if (!node)
         return result;
@@ -2648,7 +2650,7 @@ void Editor::setComposition(const String& text, const Vector<CompositionUnderlin
         TypingCommand::insertText(document.copyRef(), text, event.get(), OptionSet { TypingCommand::Option::SelectInsertedText, TypingCommand::Option::PreventSpellChecking }, TypingCommand::TextCompositionType::Pending);
 
         // Find out what node has the composition now.
-        Position base = document->selection().selection().base().downstream();
+        Position base = downstream(document->selection().selection().base());
         Position extent = document->selection().selection().extent();
         RefPtr baseNode = base.deprecatedNode();
         unsigned baseOffset = base.deprecatedEditingOffset();
@@ -2749,13 +2751,13 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection)
         startedWithSelection = true;
         if (startBeforeSelection) {
             // Match AppKit's rule: Start 1 character before the selection.
-            auto start = selection.visibleStart();
+            auto start = visibleStartOf(selection);
             auto beforeStart = start.previous();
             if (beforeStart.isNotNull())
                 start = beforeStart;
             spellingSearchRange.start = *makeBoundaryPoint(start);
         } else
-            spellingSearchRange.start = *makeBoundaryPoint(selection.visibleEnd());
+            spellingSearchRange.start = *makeBoundaryPoint(visibleEndOf(selection));
     }
 
     auto position = makeDeprecatedLegacyPosition(spellingSearchRange.start);
@@ -3091,7 +3093,7 @@ void Editor::markMisspellingsAfterTypingToWord(const VisiblePosition& wordStart,
             if (previousPosition.isNull() || previousPosition == spellCheckingStart)
                 break;
 
-            RefPtr container = previousPosition.deepEquivalent().downstream().containerNode();
+            RefPtr container = downstream(previousPosition.deepEquivalent()).containerNode();
             RefPtr containerElement = dynamicDowncast<Element>(container);
             if (!containerElement)
                 containerElement = container->parentElement();
@@ -3106,7 +3108,7 @@ void Editor::markMisspellingsAfterTypingToWord(const VisiblePosition& wordStart,
             if (nextPosition.isNull() || nextPosition == spellCheckingEnd)
                 break;
 
-            if (RefPtr containerElement = nextPosition.deepEquivalent().upstream().containerOrParentElement()) {
+            if (RefPtr containerElement = upstream(nextPosition.deepEquivalent()).containerOrParentElement()) {
                 if (!containerElement->isSpellCheckingEnabled())
                     break;
             }
@@ -3744,7 +3746,7 @@ void Editor::transpose()
         return;
 
     // Make a selection that goes back one character and forward two characters.
-    VisiblePosition caret = selection.visibleStart();
+    VisiblePosition caret = visibleStartOf(selection);
     VisiblePosition next = isEndOfParagraph(caret) ? caret : caret.next();
     VisiblePosition previous = next.previous();
     if (next == previous)
@@ -3982,7 +3984,7 @@ void Editor::computeAndSetTypingStyle(EditingStyle& style, EditAction editingAct
         typingStyle = existingTypingStyle->copy();
     else
         typingStyle = EditingStyle::create();
-    typingStyle->overrideTypingStyleAt(style, document->selection().selection().visibleStart().deepEquivalent());
+    typingStyle->overrideTypingStyleAt(style, visibleStartOf(document->selection().selection()).deepEquivalent());
 
     // Handle block styles, substracting these from the typing style.
     RefPtr<EditingStyle> blockStyle = typingStyle->extractAndRemoveBlockProperties();
@@ -4407,7 +4409,7 @@ void Editor::editorUIUpdateTimerFired()
         VisibleSelection newSelectedSentence;
         bool caretBrowsing = document->settings().caretBrowsingEnabled();
         if (document->selection().selection().isContentEditable() || caretBrowsing) {
-            VisiblePosition newStart(document->selection().selection().visibleStart());
+            VisiblePosition newStart(visibleStartOf(document->selection().selection()));
 #if !PLATFORM(IOS_FAMILY)
             newAdjacentWords = VisibleSelection(startOfWord(newStart, WordSide::LeftWordIfOnBoundary), endOfWord(newStart, WordSide::RightWordIfOnBoundary));
 #else
@@ -4430,7 +4432,7 @@ void Editor::editorUIUpdateTimerFired()
         // If this is a change in selection resulting from a delete operation,
         // oldSelection may no longer be in the document.
         if (m_editorUIUpdateTimerShouldCheckSpellingAndGrammar && oldSelection.isContentEditable() && oldSelection.start().deprecatedNode() && oldSelection.start().anchorNode()->isConnected()) {
-            VisiblePosition oldStart(oldSelection.visibleStart());
+            VisiblePosition oldStart(visibleStartOf(oldSelection));
             VisibleSelection oldAdjacentWords = VisibleSelection(startOfWord(oldStart, WordSide::LeftWordIfOnBoundary), endOfWord(oldStart, WordSide::RightWordIfOnBoundary));
             if (oldAdjacentWords != newAdjacentWords) {
                 if (isContinuousGrammarCheckingEnabled) {
@@ -4606,7 +4608,7 @@ static bool candidateWouldReplaceText(const VisibleSelection& selection)
     // If the character behind the caret in the current selection is anything but a space or a newline then we should
     // replace the whole current word with the candidate.
     char32_t characterAfterSelection, characterBeforeSelection, twoCharacterBeforeSelection = 0;
-    charactersAroundPosition(selection.visibleStart(), characterAfterSelection, characterBeforeSelection, twoCharacterBeforeSelection);
+    charactersAroundPosition(visibleStartOf(selection), characterAfterSelection, characterBeforeSelection, twoCharacterBeforeSelection);
     return !(characterBeforeSelection == '\0' || characterBeforeSelection == '\n' || characterBeforeSelection == ' ');
 }
 
@@ -4624,7 +4626,7 @@ String Editor::stringForCandidateRequest() const
 std::optional<SimpleRange> Editor::contextRangeForCandidateRequest() const
 {
     auto& selection = document().selection().selection();
-    return makeSimpleRange(startOfParagraph(selection.visibleStart()), endOfParagraph(selection.visibleEnd()));
+    return makeSimpleRange(startOfParagraph(visibleStartOf(selection)), endOfParagraph(visibleEndOf(selection)));
 }
 
 std::optional<SimpleRange> Editor::rangeForTextCheckingResult(const TextCheckingResult& result) const
@@ -4957,7 +4959,7 @@ void Editor::handleAcceptedCandidate(TextCheckingResult acceptedCandidate)
     } else
         insertText(acceptedCandidate.replacement, nullptr);
 
-    if (auto insertedCandidateRange = rangeExpandedByCharactersInDirectionAtWordBoundary(selection.visibleStart(), acceptedCandidate.replacement.length(), SelectionDirection::Backward))
+    if (auto insertedCandidateRange = rangeExpandedByCharactersInDirectionAtWordBoundary(visibleStartOf(selection), acceptedCandidate.replacement.length(), SelectionDirection::Backward))
         addMarker(*insertedCandidateRange, DocumentMarkerType::AcceptedCandidate, acceptedCandidate.replacement);
 
     m_isHandlingAcceptedCandidate = false;
@@ -5007,7 +5009,7 @@ const Style::ComputedStyle* Editor::styleForSelectionStart(RefPtr<Node>& nodeToR
         return nullptr;
 
     Position position = adjustedSelectionStartForStyleComputation(document->selection().selection());
-    if (!position.isCandidate() || position.isNull())
+    if (!isCandidate(position) || position.isNull())
         return nullptr;
 
     RefPtr typingStyle { document->selection().typingStyle() };

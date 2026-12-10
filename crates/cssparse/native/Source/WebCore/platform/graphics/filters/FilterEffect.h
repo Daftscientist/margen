@@ -90,8 +90,6 @@ protected:
 
     std::unique_ptr<FilterEffectApplier> createApplier(const Filter&) const;
 
-    virtual std::unique_ptr<FilterEffectApplier> createAcceleratedApplier() const { return nullptr; }
-    virtual std::unique_ptr<FilterEffectApplier> createSoftwareApplier() const = 0;
     virtual std::optional<GraphicsStyle> createGraphicsStyle(GraphicsContext&, const Filter&) const { return std::nullopt; }
 
     RefPtr<FilterImage> apply(const Filter&, FilterImage& input, FilterResults&) override;

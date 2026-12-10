@@ -24,13 +24,8 @@
 #include "config.h"
 #include "FEImage.h"
 
-#include "FEImageSoftwareApplier.h"
 #include "Filter.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEImageCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -78,20 +73,6 @@ OptionSet<FilterRenderingMode> FEImage::supportedFilterRenderingModes(OptionSet<
     modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FEImage::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEImageCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEImage::createSoftwareApplier() const
-{
-    return FilterEffectApplier::create<FEImageSoftwareApplier>(*this);
 }
 
 TextStream& FEImage::externalRepresentation(TextStream& ts, FilterRepresentation representation) const

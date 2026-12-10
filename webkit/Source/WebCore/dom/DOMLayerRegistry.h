@@ -11,6 +11,7 @@ class DOMMarkupLayer;
 class DOMRenderLayer;
 class DOMStyleLayer;
 class ElementNamespaceProvider;
+class LinkLoadingService;
 
 // G3 D1: the upper layers (style, render, animation, markup, namespaces such as SVG) attach to the DOM
 // through providers registered here. Until a layer registers, the accessors return the null
@@ -24,12 +25,14 @@ public:
     static DOMAnimationLayer& animation();
     static DOMMarkupLayer& markup();
     static ElementNamespaceProvider* namespaceProvider(const AtomString& namespaceURI); // null: unknown namespace
+    static LinkLoadingService& linkLoading(); // G3 Z2 M1: the link loader behind HTMLLinkElement; the null service never loads
 
     static void registerStyleLayer(DOMStyleLayer&);
     static void registerRenderLayer(DOMRenderLayer&);
     static void registerAnimationLayer(DOMAnimationLayer&);
     static void registerMarkupLayer(DOMMarkupLayer&);
     static void registerNamespaceProvider(const AtomString& namespaceURI, ElementNamespaceProvider&);
+    static void registerLinkLoading(LinkLoadingService&);
 };
 
 // Defined by the layer that implements each interface (IS, IR, AN, MD, SV). P0 defines them as no-ops in
@@ -40,5 +43,6 @@ void registerRenderLayer();
 void registerAnimationLayer();
 void registerMarkupLayer();
 void registerSVGNamespace();
+void registerLinkLoading(); // loader/LinkLoader.cpp
 
 } // namespace WebCore

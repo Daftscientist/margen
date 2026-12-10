@@ -50,6 +50,9 @@ public:
     virtual void setCaretRectNeedsUpdate() = 0;
     virtual void setSelection(const VisibleSelection&) = 0; // FrameSelection defaults, without page-owned intent data
     virtual void clearSelection() = 0;
+    // Selects `count` visible positions, starting `startSteps` visible positions after the first position in `scope` (what an element's
+    // selectSubString() asks for); a document with no layout has no visible positions and selects nothing.
+    virtual void selectVisibleSteps(Node& scope, unsigned startSteps, unsigned count) = 0;
     virtual bool isFocusedAndActive() const = 0;
     virtual bool selectionContains(const LayoutPoint&) const = 0;
     // caret painting (rendering)

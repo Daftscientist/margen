@@ -441,11 +441,6 @@ Vector<Ref<WebAnimation>> Document::getAnimations()
     return DOMLayerRegistry::animation().getAnimations(*this);
 }
 
-void Document::keyframesRuleDidChange(const String& name)
-{
-    DOMLayerRegistry::animation().keyframesRuleDidChange(*this, name);
-}
-
 Vector<Ref<WebAnimation>> Document::matchingAnimations(NOESCAPE const Function<bool(Element&)>& function)
 {
     // For the list of animations to be current, we need to account for any pending CSS changes,

@@ -31,7 +31,7 @@
 #include "AffineTransform.h"
 #include "PathStream.h"
 #include "PathTraversalState.h"
-#include "PlatformPathImpl.h"
+#include "PaintBackend.h"
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
@@ -91,18 +91,27 @@ PathImpl& Path::setImpl(Ref<PathImpl>&& impl)
     return platformPathImpl;
 }
 
-PlatformPathImpl& Path::ensurePlatformPathImpl()
+// G3 Z2 (G6 P3, S3): the platform implementation comes from the paint backend, so Path names no backend type.
+PathImpl& Path::ensurePlatformPathImpl()
 {
-    if (auto* segment = asSingle())
-        return downcast<PlatformPathImpl>(setImpl(PlatformPathImpl::create(singleElementSpan(*segment))));
+    if (auto* segment = asSingle()) {
+        auto platform = createBackendPathImpl();
+        platform->addSegment(*segment);
+        return setImpl(WTF::move(platform));
+    }
 
     if (RefPtr impl = asImpl()) {
         if (const auto* stream = dynamicDowncast<PathStream>(*impl))
-            return downcast<PlatformPathImpl>(setImpl(PlatformPathImpl::create(stream->segments())));
-        return downcast<PlatformPathImpl>(*impl.unsafeGet());
+            return setImpl(createBackendPathImpl(*stream));
+        return *impl.unsafeGet();
     }
     // Generally platform path is never empty. This should only be called during Path::add() on an empty path.
-    return downcast<PlatformPathImpl>(setImpl(PlatformPathImpl::create()));
+    return setImpl(createBackendPathImpl());
+}
+
+PathImpl& Path::platformPathImpl() const
+{
+    return const_cast<Path&>(*this).ensurePlatformPathImpl();
 }
 
 PathImpl& Path::ensureImpl()
@@ -241,7 +250,7 @@ void Path::addPath(const Path& path, const AffineTransform& transform)
         return;
 
     // FIXME: This should inspect the incoming path and add just the segments if possible.
-    protect(ensurePlatformPathImpl())->addPath(protect(const_cast<Path&>(path).ensurePlatformPathImpl()), transform);
+    protect(ensurePlatformPathImpl())->addPath(protect(path.platformPathImpl()), transform);
 }
 
 void Path::applySegments(const PathSegmentApplier& applier) const
@@ -317,18 +326,6 @@ std::optional<PathDataLine> Path::singleDataLine() const
 bool Path::definitelySingleLine() const
 {
     return !!singleDataLine();
-}
-
-PlatformPathPtr Path::platformPath() const
-{
-    if (isEmpty())
-        return PlatformPathImpl::emptyPlatformPath();
-
-#if USE(CG)
-    return const_cast<Path&>(*this).ensurePlatformPathImpl().platformPath();
-#else
-    return const_cast<Path&>(*this).ensurePlatformPathImpl().platformPath();
-#endif
 }
 
 const Vector<PathSegment>* Path::segmentsIfExists() const

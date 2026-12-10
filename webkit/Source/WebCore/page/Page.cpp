@@ -532,7 +532,7 @@ uint64_t Page::renderTreeSize() const
 {
     uint64_t total = 0;
     forEachDocument([&] (Document& document) {
-        if (auto* renderView = document.renderView())
+        if (auto* renderView = renderViewOf(document))
             total += renderView->rendererCount();
     });
     return total;
@@ -962,10 +962,10 @@ void Page::initGroup()
 void Page::updateStyleAfterChangeInEnvironment()
 {
     forEachDocument([] (Document& document) {
-        if (RefPtr styleResolver = document.styleScope().resolverIfExists())
+        if (RefPtr styleResolver = Style::documentScope(document).resolverIfExists())
             styleResolver->invalidateMatchedDeclarationsCache();
         document.scheduleFullStyleRebuild();
-        document.styleScope().didChangeStyleSheetEnvironment();
+        Style::documentScope(document).didChangeStyleSheetEnvironment();
         document.updateElementsAffectedByMediaQueries();
         document.scheduleRenderingUpdate(RenderingUpdateStep::MediaQueryEvaluation);
     });
@@ -987,7 +987,7 @@ void Page::setNeedsRecalcStyleInAllFrames()
 {
     // FIXME: Figure out what this function is actually trying to add in different call sites.
     forEachDocument([] (Document& document) {
-        document.styleScope().didChangeStyleSheetEnvironment();
+        Style::documentScope(document).didChangeStyleSheetEnvironment();
     });
 }
 
@@ -1558,7 +1558,7 @@ void Page::setPageScaleFactor(float scale, const IntPoint& origin, bool inStable
                 view->setViewportConstrainedObjectsNeedLayout();
         }
 
-        if (mainFrameView && mainFrameView->scrollPosition() != origin && !delegatesScaling() && mainDocument->renderView() && mainDocument->renderView()->needsLayout() && mainFrameView->didFirstLayout()) {
+        if (mainFrameView && mainFrameView->scrollPosition() != origin && !delegatesScaling() && renderViewOf(*mainDocument) && renderViewOf(*mainDocument)->needsLayout() && mainFrameView->didFirstLayout()) {
             CheckedRef layoutContext = mainFrameView->layoutContext();
             layoutContext->layout();
             layoutContext->updateCompositingLayersAfterLayoutIfNeeded();
@@ -2211,7 +2211,7 @@ void Page::updateRendering()
     });
 
     runProcessingStep(RenderingUpdateStep::SnapshottedScrollOffsets, [&] (Document& document) {
-        if (CheckedPtr renderView = document.renderView())
+        if (CheckedPtr renderView = renderViewOf(document))
             G4AnchorScrollSnapshots::updateScrollAdjustments(*renderView);
     });
 
@@ -3890,7 +3890,7 @@ void Page::setCaptionUserPreferencesStyleSheet(const String& styleSheet)
 void Page::accessibilitySettingsDidChange()
 {
     forEachDocument([] (auto& document) {
-        document.styleScope().evaluateMediaQueriesForAccessibilitySettingsChange();
+        Style::documentScope(document).evaluateMediaQueriesForAccessibilitySettingsChange();
         document.updateElementsAffectedByMediaQueries();
         document.scheduleRenderingUpdate(RenderingUpdateStep::MediaQueryEvaluation);
     });

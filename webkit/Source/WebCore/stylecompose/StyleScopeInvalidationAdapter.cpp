@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 
 #include "config.h"
+#include "RenderViewOf.h"
 #include "StyleScopeInvalidationAdapter.h"
 
 #include <WebCore/G4AnchorGeometry.h>
@@ -57,7 +58,7 @@ public:
     {
     }
 
-    bool hasRenderView() const final { return m_document->renderView(); }
+    bool hasRenderView() const final { return renderViewOf(m_document.get()); }
 
     StyleElementRenderFacts elementFacts(const Styleable& styleable, StyleResolutionGeneration) const final { return liveElementFacts(styleable); }
     ContainerQueryFacts containerFacts(const Element& element, StyleResolutionGeneration) const final { return StyleQueryFactsAdapter::containerFacts(element); }
@@ -89,7 +90,7 @@ public:
     Vector<StyleContainerDependencySnapshot> containerDependencies(StyleResolutionGeneration) const final
     {
         Vector<StyleContainerDependencySnapshot> result;
-        auto* view = m_document->renderView();
+        auto* view = renderViewOf(m_document.get());
         if (!view)
             return result;
         for (auto& box : view->containerQueryBoxes()) {
@@ -105,10 +106,10 @@ public:
     Vector<StyleAnchorDependencySnapshot> anchorDependencies(StyleResolutionGeneration) const final
     {
         Vector<StyleAnchorDependencySnapshot> result;
-        auto* view = m_document->renderView();
+        auto* view = renderViewOf(m_document.get());
         if (!view || view->anchors().isEmptyIgnoringNullReferences())
             return result;
-        auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(m_document->styleScope().anchorPositionedToAnchorMap());
+        auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(Style::documentScope(m_document.get()).anchorPositionedToAnchorMap());
         for (auto& box : view->anchors()) {
             StyleAnchorDependencySnapshot snapshot;
             snapshot.identifier = identifierForAnchor(box);
@@ -138,7 +139,7 @@ public:
     Vector<StyleElementIdentity> positionTryDependencies(StyleResolutionGeneration) const final
     {
         Vector<StyleElementIdentity> result;
-        auto* view = m_document->renderView();
+        auto* view = renderViewOf(m_document.get());
         if (!view)
             return result;
         for (auto& box : view->positionTryBoxes()) {
@@ -160,7 +161,7 @@ public:
 
     void updateAnchorScrollAdjustments() final
     {
-        if (auto* view = m_document->renderView())
+        if (auto* view = renderViewOf(m_document.get()))
             G4AnchorScrollSnapshots::updateScrollAdjustments(*view);
     }
 
@@ -194,7 +195,7 @@ void bindDocumentStyleServices(Document& document)
     std::unique_ptr<StyleScopeInvalidationServices> services = std::make_unique<LiveDocumentStyleServices>(document);
     if (s_decorator)
         services = s_decorator(WTF::move(services), document);
-    document.styleScope().exchangeServices(WTF::move(services));
+    Style::documentScope(document).exchangeServices(WTF::move(services));
 }
 
 } // namespace WebCore::StyleCompose

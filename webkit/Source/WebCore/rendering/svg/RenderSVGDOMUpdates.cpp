@@ -3,6 +3,11 @@
 #include "config.h"
 #include "RenderSVGDOMUpdates.h"
 
+#include "Path.h"
+#include "SVGElement.h"
+#include "SVGElementTypeHelpers.h"
+#include "SVGPathFromElement.h"
+
 #include "ContainerNodeInlines.h"
 #include "Element.h"
 #include "ElementInlines.h"
@@ -327,6 +332,12 @@ void RenderSVGDOMUpdates::transformAttributeChanged(Element& element)
         renderer->setNeedsTransformUpdate();
         svgElement.updateSVGRendererForElementChange();
     }
+}
+
+Path RenderSVGDOMUpdates::styledShapePath(const Element& element)
+{
+    auto* svgElement = dynamicDowncast<SVGElement>(element);
+    return svgElement ? pathFromStyledShapeElement(*svgElement) : Path { };
 }
 
 FloatSize RenderSVGDOMUpdates::useContainerTranslation(const Element& element)

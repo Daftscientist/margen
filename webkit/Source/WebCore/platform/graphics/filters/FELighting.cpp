@@ -29,13 +29,7 @@
 #include "config.h"
 #include "FELighting.h"
 
-#include "FELightingNeonParallelApplier.h"
-#include "FELightingSoftwareParallelApplier.h"
 #include "Filter.h"
-
-#if USE(CORE_IMAGE)
-#include "FELightingCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -113,24 +107,6 @@ OptionSet<FilterRenderingMode> FELighting::supportedFilterRenderingModes(OptionS
     modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FELighting::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FELightingCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FELighting::createSoftwareApplier() const
-{
-#if (CPU(ARM_NEON) && CPU(ARM_TRADITIONAL) && COMPILER(GCC_COMPATIBLE))
-    return FilterEffectApplier::create<FELightingNeonParallelApplier>(*this);
-#else
-    return FilterEffectApplier::create<FELightingSoftwareParallelApplier>(*this);
-#endif
 }
 
 } // namespace WebCore

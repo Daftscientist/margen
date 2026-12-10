@@ -378,7 +378,7 @@ void LocalFrame::didFinishLoadInAnotherProcess()
 
 void LocalFrame::invalidateContentEventRegionsIfNeeded(InvalidateContentEventRegionsReason reason)
 {
-    if (!page() || !m_doc || !m_doc->renderView())
+    if (!page() || !m_doc || !renderViewOf(*m_doc))
         return;
 
     bool needsUpdateForTouchEventHandlers = false;
@@ -413,7 +413,7 @@ void LocalFrame::invalidateContentEventRegionsIfNeeded(InvalidateContentEventReg
     if (!needsUpdateForTouchActionElements && !needsUpdateForEditableElements && !needsUpdateForWheelEventHandlers && !needsUpdateForInteractionRegions && !needsUpdateForTouchEventHandlers)
         return;
 
-    if (!m_doc->renderView()->compositor().viewNeedsToInvalidateEventRegionOfEnclosingCompositingLayerForRepaint())
+    if (!renderViewOf(*m_doc)->compositor().viewNeedsToInvalidateEventRegionOfEnclosingCompositingLayerForRepaint())
         return;
 
     if (RefPtr ownerElement = this->ownerElement())
@@ -508,7 +508,7 @@ void LocalFrame::setPrinting(bool printing, FloatSize pageSize, FloatSize origin
     protect(view())->adjustMediaTypeForPrinting(printing);
 
     // FIXME: Consider invoking Page::updateRendering or an equivalent.
-    document->styleScope().didChangeStyleSheetEnvironment();
+    Style::documentScope(*document).didChangeStyleSheetEnvironment();
     document->evaluateMediaQueriesAndReportChanges();
     if (!view())
         return;
@@ -563,7 +563,7 @@ FloatSize LocalFrame::resizePageRectsKeepingRatio(const FloatSize& originalSize,
 
 RenderView* NODELETE LocalFrame::contentRenderer() const
 {
-    return document() ? document()->renderView() : nullptr;
+    return document() ? renderViewOf(*(document())) : nullptr;
 }
 
 LocalFrame* LocalFrame::frameForWidget(const Widget& widget)
@@ -821,7 +821,7 @@ void LocalFrame::setPageAndTextZoomFactors(float pageZoomFactor, float textZoomF
     }
 
     if (RefPtr view = this->view()) {
-        if (document->renderView() && document->renderView()->needsLayout() && view->didFirstLayout())
+        if (renderViewOf(*document) && renderViewOf(*document)->needsLayout() && view->didFirstLayout())
             protect(view->layoutContext())->layout();
 
         // Scrolling to the calculated position must be done after the layout.

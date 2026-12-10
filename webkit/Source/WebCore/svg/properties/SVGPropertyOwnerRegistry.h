@@ -60,6 +60,11 @@ struct SVGAttributeHashTranslator {
     static constexpr bool hasHashInValue = true;
 };
 
+// The map every owner type keeps, type-erased (one HashMap instantiation, and one copy of its add and find code, for every owner type).
+using SVGAccessorMap = HashMap<QualifiedName, const void*, SVGAttributeHashTranslator>;
+void addSVGAccessor(SVGAccessorMap&, const QualifiedName&, const void* accessor);
+const void* findSVGAccessor(const SVGAccessorMap&, const QualifiedName&);
+
 template<typename OwnerType, typename... BaseTypes>
 class SVGPropertyOwnerRegistry : public SVGPropertyRegistry {
     WTF_MAKE_TZONE_ALLOCATED_TEMPLATE(SVGPropertyOwnerRegistry);
@@ -177,26 +182,60 @@ public:
         registerProperty(attributeName, SVGAnimatedNumberPairAccessor<OwnerType>::template singleton<property1, property2>());
     }
 
-    // Enumerate all the SVGMemberAccessors recursively. The functor will be called and will
-    // be given the pair<QualifiedName, SVGMemberAccessor> till the functor returns false.
-    template<typename Functor>
-    static bool enumerateRecursively(NOESCAPE const Functor& functor)
+    // Enumerate all the SVGMemberAccessors recursively, applying the operation to each (the owner is converted to the base types' owner
+    // types as the walk descends) till an operation reports that it is done (returns false).
+    NEVER_INLINE static bool enumerateRecursively(SVGAccessorEnumeration operation, SVGAccessorEnumerationState& state, OwnerType& owner)
     {
         for (const auto& entry : attributeNameToAccessorMap()) {
-            if (!functor(entry))
-                return false;
+            auto* accessor = accessorOf(entry.value);
+            switch (operation) {
+            case SVGAccessorEnumeration::PropertyAttributeName:
+                if (accessor->matches(owner, *state.property)) {
+                    state.attributeName = entry.key;
+                    return false;
+                }
+                break;
+            case SVGAccessorEnumeration::AnimatedPropertyAttributeName:
+                if (accessor->matches(owner, *state.animatedProperty)) {
+                    state.attributeName = entry.key;
+                    return false;
+                }
+                break;
+            case SVGAccessorEnumeration::DetachAll:
+                accessor->detach(owner);
+                break;
+            case SVGAccessorEnumeration::SynchronizeAll:
+                if (auto string = accessor->synchronize(owner))
+                    state.attributes.add(entry.key, *string);
+                break;
+            }
         }
-        return enumerateRecursivelyBaseTypes(functor);
+        return enumerateRecursivelyBaseTypes(operation, state, owner);
     }
 
-    template<typename Functor>
-    static bool lookupRecursivelyAndApply(const QualifiedName& attributeName, NOESCAPE const Functor& functor)
+    NEVER_INLINE static bool lookupRecursivelyAndApply(const QualifiedName& attributeName, SVGAccessorLookup operation, SVGAccessorLookupState& state, OwnerType& owner)
     {
-        if (auto* accessor = findAccessor(attributeName)) {
-            functor(*accessor);
-            return true;
+        auto* accessor = findAccessor(attributeName);
+        if (!accessor)
+            return lookupRecursivelyAndApplyBaseTypes(attributeName, operation, state, owner);
+        switch (operation) {
+        case SVGAccessorLookup::SetDirty:
+            accessor->setDirty(owner, *state.animatedProperty);
+            break;
+        case SVGAccessorLookup::Synchronize:
+            state.value = accessor->synchronize(owner);
+            break;
+        case SVGAccessorLookup::IsAnimatedProperty:
+            state.isAnimatedProperty = accessor->isAnimatedProperty();
+            break;
+        case SVGAccessorLookup::CreateAnimator:
+            state.createdAnimator = accessor->createAnimator(owner, attributeName, state.animationMode, state.calcMode, state.isAccumulated, state.isAdditive);
+            break;
+        case SVGAccessorLookup::AppendAnimatedInstance:
+            accessor->appendAnimatedInstance(owner, *state.animator);
+            break;
         }
-        return lookupRecursivelyAndApplyBaseTypes(attributeName, functor);
+        return true;
     }
 
     // Returns true if OwnerType owns a property whose name is attributeName.
@@ -214,49 +253,25 @@ public:
         return false;
     }
 
-    QualifiedName propertyAttributeName(const SVGProperty& property) const override
+    // The four things only this owner type can answer; every operation of SVGPropertyRegistry is written once on top of them.
+    bool enumerate(SVGAccessorEnumeration operation, SVGAccessorEnumerationState& state) const override
     {
-        QualifiedName attributeName = nullQName();
-        enumerateRecursively([&](const auto& entry) -> bool {
-            if (!entry.value->matches(m_owner, property))
-                return true;
-            attributeName = entry.key;
-            return false;
-        });
-        return attributeName;
+        return enumerateRecursively(operation, state, m_owner);
     }
 
-    QualifiedName animatedPropertyAttributeName(const SVGAnimatedPropertyBase& animatedProperty) const override
+    bool lookup(const QualifiedName& attributeName, SVGAccessorLookup operation, SVGAccessorLookupState& state) const override
     {
-        QualifiedName attributeName = nullQName();
-        enumerateRecursively([&](const auto& entry) -> bool {
-            if (!entry.value->matches(m_owner, animatedProperty))
-                return true;
-            attributeName = entry.key;
-            return false;
-        });
-        return attributeName;
+        return lookupRecursivelyAndApply(attributeName, operation, state, m_owner);
     }
 
-    void setAnimatedPropertyDirty(const QualifiedName& attributeName, SVGAnimatedPropertyBase& animatedProperty) const override
+    SVGAnimatedPropertyBase* fastAnimatedProperty(const QualifiedName& attributeName) const override
     {
-        if (RefPtr property = fastAnimatedPropertyLookup(m_owner, attributeName)) {
-            property->setDirty();
-            return;
-        }
-
-        lookupRecursivelyAndApply(attributeName, [&](auto& accessor) {
-            accessor.setDirty(m_owner, animatedProperty);
-        });
+        return fastAnimatedPropertyLookup(m_owner, attributeName);
     }
 
-    // Detach all the properties recursively from their OwnerTypes.
-    void detachAllProperties() const override
+    bool ownsAnimatedLengthAttribute(const QualifiedName& attributeName) const override
     {
-        enumerateRecursively([&](const auto& entry) -> bool {
-            entry.value->detach(m_owner);
-            return true;
-        });
+        return isAnimatedLengthAttribute(attributeName);
     }
 
     static inline SVGAnimatedPropertyBase* fastAnimatedPropertyLookup(OwnerType& owner, const QualifiedName& attributeName)
@@ -269,80 +284,11 @@ public:
         }
     }
 
-    // Finds the property whose name is attributeName and returns the synchronize
-    // string through the associated SVGMemberAccessor.
-    std::optional<String> synchronize(const QualifiedName& attributeName) const override
-    {
-        if (RefPtr property = fastAnimatedPropertyLookup(m_owner, attributeName))
-            return property->synchronize();
-
-        std::optional<String> value;
-        lookupRecursivelyAndApply(attributeName, [&](auto& accessor) {
-            value = accessor.synchronize(m_owner);
-        });
-        return value;
-    }
-
-    // Enumerate recursively the SVGMemberAccessors of the OwnerType and all its BaseTypes.
-    // Collect all the pairs <AttributeName, String> only for the dirty properties.
-    HashMap<QualifiedName, String> synchronizeAllAttributes() const override
-    {
-        HashMap<QualifiedName, String> map;
-        enumerateRecursively([&](const auto& entry) -> bool {
-            if (auto string = entry.value->synchronize(m_owner))
-                map.add(entry.key, *string);
-            return true;
-        });
-        return map;
-    }
-
-    bool isAnimatedPropertyAttribute(const QualifiedName& attributeName) const override
-    {
-        if (auto* property = fastAnimatedPropertyLookup(m_owner, attributeName))
-            return true;
-
-        bool isAnimatedPropertyAttribute = false;
-        lookupRecursivelyAndApply(attributeName, [&](auto& accessor) {
-            isAnimatedPropertyAttribute = accessor.isAnimatedProperty();
-        });
-        return isAnimatedPropertyAttribute;
-    }
-
-    bool isAnimatedStylePropertyAttribute(const QualifiedName& attributeName) const override
-    {
-        static NeverDestroyed<HashSet<QualifiedName::QualifiedNameImpl*>> animatedStyleAttributes = std::initializer_list<QualifiedName::QualifiedNameImpl*> {
-            SVGNames::cxAttr->impl(),
-            SVGNames::cyAttr->impl(),
-            SVGNames::rAttr->impl(),
-            SVGNames::rxAttr->impl(),
-            SVGNames::ryAttr->impl(),
-            SVGNames::heightAttr->impl(),
-            SVGNames::widthAttr->impl(),
-            SVGNames::xAttr->impl(),
-            SVGNames::yAttr->impl()
-        };
-        return isAnimatedLengthAttribute(attributeName) && animatedStyleAttributes.get().contains(attributeName.impl());
-    }
-
-    RefPtr<SVGAttributeAnimator> createAnimator(const QualifiedName& attributeName, AnimationMode animationMode, CalcMode calcMode, bool isAccumulated, bool isAdditive) const override
-    {
-        RefPtr<SVGAttributeAnimator> animator;
-        lookupRecursivelyAndApply(attributeName, [&](auto& accessor) {
-            animator = accessor.createAnimator(m_owner, attributeName, animationMode, calcMode, isAccumulated, isAdditive);
-        });
-        return animator;
-    }
-
-    void appendAnimatedInstance(const QualifiedName& attributeName, SVGAttributeAnimator& animator) const override
-    {
-        lookupRecursivelyAndApply(attributeName, [&](auto& accessor) {
-            accessor.appendAnimatedInstance(m_owner, animator);
-        });
-    }
-
 private:
     // Singleton map for every OwnerType.
-    using QualifiedNameAccessorHashMap = HashMap<QualifiedName, const SVGMemberAccessor<OwnerType>*, SVGAttributeHashTranslator>;
+    // The values are the registered accessors of OwnerType; the map does not name the type, so its code is shared by every owner.
+    using QualifiedNameAccessorHashMap = SVGAccessorMap;
+    static const SVGMemberAccessor<OwnerType>* accessorOf(const void* value) { return static_cast<const SVGMemberAccessor<OwnerType>*>(value); }
 
     static QualifiedNameAccessorHashMap& attributeNameToAccessorMap()
     {
@@ -352,51 +298,50 @@ private:
 
     static void registerProperty(const QualifiedName& attributeName, const SVGMemberAccessor<OwnerType>& propertyAccessor)
     {
-        attributeNameToAccessorMap().add(attributeName, &propertyAccessor);
+        addSVGAccessor(attributeNameToAccessorMap(), attributeName, &propertyAccessor);
     }
 
-    template<typename Functor, size_t I = 0>
-    static bool enumerateRecursivelyBaseTypes(NOESCAPE const Functor&)
+    template<size_t I = 0>
+    static bool enumerateRecursivelyBaseTypes(SVGAccessorEnumeration, SVGAccessorEnumerationState&, OwnerType&)
         requires (I == sizeof...(BaseTypes))
     {
         return true;
     }
 
-    template<typename Functor, size_t I = 0>
-    static bool enumerateRecursivelyBaseTypes(NOESCAPE const Functor& functor)
+    template<size_t I = 0>
+    static bool enumerateRecursivelyBaseTypes(SVGAccessorEnumeration operation, SVGAccessorEnumerationState& state, OwnerType& owner)
         requires (I < sizeof...(BaseTypes))
     {
         using BaseType = std::tuple_element_t<I, std::tuple<BaseTypes...>>;
 
-        if (!BaseType::PropertyRegistry::enumerateRecursively(functor))
+        if (!BaseType::PropertyRegistry::enumerateRecursively(operation, state, owner))
             return false;
 
-        return enumerateRecursivelyBaseTypes<Functor, I + 1>(functor);
+        return enumerateRecursivelyBaseTypes<I + 1>(operation, state, owner);
     }
 
     static const SVGMemberAccessor<OwnerType>* findAccessor(const QualifiedName& attributeName)
     {
-        auto it = attributeNameToAccessorMap().find(attributeName);
-        return it != attributeNameToAccessorMap().end() ? it->value : nullptr;
+        return accessorOf(findSVGAccessor(attributeNameToAccessorMap(), attributeName));
     }
 
-    template<typename Functor, size_t I = 0>
-    static bool lookupRecursivelyAndApplyBaseTypes(const QualifiedName&, NOESCAPE const Functor&)
+    template<size_t I = 0>
+    static bool lookupRecursivelyAndApplyBaseTypes(const QualifiedName&, SVGAccessorLookup, SVGAccessorLookupState&, OwnerType&)
         requires (I == sizeof...(BaseTypes))
     {
         return false;
     }
 
-    template<typename Functor, size_t I = 0>
-    static bool lookupRecursivelyAndApplyBaseTypes(const QualifiedName& attributeName, NOESCAPE const Functor& functor)
+    template<size_t I = 0>
+    static bool lookupRecursivelyAndApplyBaseTypes(const QualifiedName& attributeName, SVGAccessorLookup operation, SVGAccessorLookupState& state, OwnerType& owner)
         requires (I < sizeof...(BaseTypes))
     {
         using BaseType = std::tuple_element_t<I, std::tuple<BaseTypes...>>;
 
-        if (BaseType::PropertyRegistry::lookupRecursivelyAndApply(attributeName, functor))
+        if (BaseType::PropertyRegistry::lookupRecursivelyAndApply(attributeName, operation, state, owner))
             return true;
 
-        return lookupRecursivelyAndApplyBaseTypes<Functor, I + 1>(attributeName, functor);
+        return lookupRecursivelyAndApplyBaseTypes<I + 1>(attributeName, operation, state, owner);
     }
 
     OwnerType& m_owner;

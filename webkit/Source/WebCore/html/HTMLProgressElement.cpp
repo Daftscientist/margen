@@ -22,6 +22,10 @@
 #include "config.h"
 #include "HTMLProgressElement.h"
 
+#include "CSSPrimitiveValue.h"
+#include "CSSPropertyNames.h"
+#include "CSSValueKeywords.h"
+
 #include "AXNotificationSink.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"

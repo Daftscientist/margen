@@ -29,6 +29,7 @@
 #include "Editing.h"
 #include "EditingLayout.h"
 #include "DocumentEditing.h"
+#include "PositionLayout.h"
 #include "SelectionGeometry.h"
 #include "LayoutBox.h"
 #include "RenderedPosition.h"
@@ -127,7 +128,7 @@ static SelectionEndpointDirections computeSelectionEndpointDirections(const Simp
         auto direction = primaryDirectionForSingleLineRange(start, end);
         return { direction, direction, true };
     }
-    return { start.primaryDirection(), end.primaryDirection(), false };
+    return { primaryDirection(start), primaryDirection(end), false };
 }
 
 #if PLATFORM(IOS_FAMILY)

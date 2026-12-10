@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 
 #include "config.h"
+#include "RenderViewOf.h"
 #include "StyleResolverInputsAdapter.h"
 
 #include "CSSFontSelector.h"
@@ -67,7 +68,7 @@ StyleViewportInputs liveViewportInputs(const Document& document)
     // its own. A document without a host or a view keeps the neutral defaults.
     auto inputs = environmentViewportInputs(document);
 
-    CheckedPtr renderView = document.renderView();
+    CheckedPtr renderView = renderViewOf(document);
     if (!renderView)
         return inputs;
     inputs.hasActiveRenderView = true;
@@ -82,7 +83,7 @@ StyleViewportInputs liveViewportInputs(const Document& document)
 
 void liveUpdateRenderViewFontCascade(const Document& document)
 {
-    if (CheckedPtr renderView = document.renderView())
+    if (CheckedPtr renderView = renderViewOf(document))
         renderView->style().fontCascade().update(protect(document)->fontSelector());
 }
 

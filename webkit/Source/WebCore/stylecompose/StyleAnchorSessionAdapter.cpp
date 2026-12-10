@@ -267,12 +267,12 @@ static RefPtr<Element> findLastAcceptableAnchorWithName(Style::ResolvedScopedNam
 
 static Style::AnchorsForAnchorName collectAnchorsForAnchorName(const Document& document)
 {
-    if (!document.renderView())
+    if (!renderViewOf(document))
         return { };
 
     Style::AnchorsForAnchorName anchorsForAnchorName;
 
-    auto& anchors = document.renderView()->anchors();
+    auto& anchors = renderViewOf(document)->anchors();
     for (auto& anchorRenderer : anchors) {
         CheckedPtr anchorElement = anchorRenderer.element();
         ASSERT(anchorElement);
@@ -325,7 +325,7 @@ void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfter
     // FIXME: Make the code below oeprate on renderers (boxes) rather than elements.
     auto anchorsForAnchorName = collectAnchorsForAnchorName(document);
 
-    auto& anchorPositionedToAnchorMap = document.styleScope().anchorPositionedToAnchorMap();
+    auto& anchorPositionedToAnchorMap = Style::documentScope(document).anchorPositionedToAnchorMap();
 
     for (auto& [weakAnchorPositioned, state] : anchorPositionedStates) {
         auto anchorPositioned = weakAnchorPositioned.styleable();

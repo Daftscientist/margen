@@ -36,11 +36,10 @@
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "SVGPathElement.h"
-#include "SVGPathFromElement.h"
+#include "SVGShapePath.h"
 #include "SVGPathUtilities.h"
 #include "SVGRendererUpdateType.h"
 #include "Settings.h"
-#include "StyleUpdate.h"
 #include <wtf/MathExtras.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -131,7 +130,7 @@ void SVGAnimateMotionElement::updateAnimationPath()
 
     for (Ref mPath : childrenOfType<SVGMPathElement>(*this)) {
         if (RefPtr pathElement = mPath->pathElement()) {
-            m_animationPath = pathFromGraphicsElement(*pathElement);
+            m_animationPath = shapeElementPath(*pathElement);
             foundMPath = true;
             break;
         }
