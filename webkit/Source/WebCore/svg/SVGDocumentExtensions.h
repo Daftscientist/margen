@@ -70,7 +70,7 @@ public:
     void addElementToRebuild(SVGElement&);
     void removeElementToRebuild(SVGElement&);
     void rebuildElements() override;
-    SVGReferencePathData resolveReferencePath(const String&, const TreeScope&) override;
+    std::optional<Path> resolveReferencePath(const String&, const TreeScope&) override;
     void clearTargetDependencies(SVGElement&);
     void rebuildAllElementReferencesForTarget(SVGElement&);
 
