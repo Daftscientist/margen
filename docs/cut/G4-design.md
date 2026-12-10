@@ -161,7 +161,7 @@ SHARED BUILD FILES (lead standing rule, 2026-12-01): make the Sources.txt, Heade
     "^WebCore::Style::Adjuster::adjust",
     "^WebCore::Style::Scope::",
     "^WebCore::Style::DocumentScope::",
-    "^WebCore::Style::Extractor::",
+    "^WebCore::Style::(?:Extractor|ComputedStyleSerializer)::",
     "^WebCore::Style::ComputedStyle::",
     "^WebCore::Style::ContainerQueryEvaluator::",
     "^WebCore::Style::AnchorPositionEvaluator::",
@@ -523,3 +523,83 @@ Completes what P11 left (review of PR #54: explicit session assembly, generation
   failed an assertion, then reverted): removing `session().refresh()` (refresh count 0 vs 1), not re-reading the viewport inputs in `refresh()` (viewport generation stays 0), asking the container
   facts outside the session (a generation-0 request in the resumed pass), applying the final update through the document's services instead of the session client (root publication count),
   and the same for the interleaved update.
+
+
+## P5 deviations (computed serialization and renderer-aware CSSOM used values)
+
+- **Current interfaces.** P5 starts after G2 R and G3 Z: CSSOM lives in dom/cssom, and its reads already go through
+  DOMStyleLayer into StyleDOMServices+ComputedStyle.cpp. The one mechanical handoff changes that bridge, the SVG bridge,
+  animation, editing and renderer callers to StyleCompose::StyleUsedValueExtractor; it preserves their arguments and order.
+  Style::Extractor remains an upper source-compatibility class, forwarding by inheritance, outside the lower manifest.
+  The legacy serializeShorthandValue(Style::Extractor) definition had no caller and is deleted (PR62 L6); its declaration in the lower
+  css/ShorthandSerializer.h (owner G2 R) is removed in a caller-handoff commit of that fix round, together with the now unused Style::Extractor forward declaration.
+- **Callable lower successor.** Style::ComputedStyleSerializer::propertyValue/propertyValueSerialization accept a ComputedStyle,
+  property, CSSValuePool and visited-style permission, with no Element, Document, renderer or update policy. The custom-property
+  serializer likewise reads only the supplied style. The explicit renderer-free overload uses computed-value semantics (including
+  min-size:auto and a transform list). The integrated resolved path keeps its historical no-box branches. The measured root
+  expression above accepts the old family or its actual lower successor, so the preserved census still matches Extractor; the P5
+  baseline inputs.json records the original expression. Both generated extraction entry points remain shared, with recursive shorthand acquisition routed through the lower serializer.
+  No build-generated file is edited.
+- **D7 snapshot refinement.** The frozen StyleUsedValueInputs box/track record is not a sufficient representation of the existing
+  inset, sticky, margin-trim, implicit-grid and SVG branches. Rather than duplicate those algorithms across the boundary, their
+  complete custom adaptors live in StyleUsedValueExtractorCustom.h and compose evaluates only the requested property/longhands.
+  It supplies a borrowed map of copied CSSValue results in ExtractorState::usedValues. These values contain no renderer or callback;
+  the lower serializer consumes them before its pure computed fallback, including recursive shorthand longhands.
+  A root-element boolean preserves direction/writing-mode propagation serialization. An optional borrowed ComputedStyle snapshot
+  preserves background/mask layer sampling and distinguishes no supplied snapshot from an explicitly absent existing style.
+  Every borrow ends on return from serialization; compose retains any owned animated snapshot through that call.
+  StyleUsedValueInputs remains the P0 record for other future consumers, but is not a second, partially filled production path.
+- **Preserved upper policy.** Style flush, exposure checks, shadow-tree/owner-document layout decisions, viewport dependencies,
+  renderer/pseudo lookup and accelerated-style reads keep their original sequence. Inset percentages/auto positioning, margin-trim
+  and the special percentage margin-right calculation, padding, SVG non-box lengths, transform reference boxes/matrices, inline
+  transform components, grid tracks and subgrid line expansion retain their original algorithms above style. No null or detached
+  service is installed over a live render tree. P11b sessions, AnchorEvaluationContext and defaultStyleTheme remain authoritative.
+- **Mechanical handoff owners.** G3: StyleDOMServices+ComputedStyle.cpp, StyleSVGDOMServices.cpp, animation/{KeyframeEffect,WebAnimation}.cpp,
+  svg/SVGElement.cpp. G5: rendering/{RenderViewTransition.cpp,editing/EditingStyle.cpp}. G7/page runtime: editing/{ApplyStyleCommand,
+  ReplaceSelectionCommand}.cpp. G2 P5/R: style/StyleShorthandSerialization.cpp. The shared CSS property generator needs no edit: its existing
+  include/config now points entirely at the pure lower custom/state family; all generated outputs stay generated. P6: StyleDifference.cpp (replace its null-element custom-paint comparison extractor with the lower serializer). New Sources.txt/Headers.cmake
+  and optional Margen plumbing target wiring are P0b commits. R may delete the old Extractor compatibility class after external
+  downstream callers are reconciled. Lead: add margen_g4_p5_plumbing to check-quick; P5 runs it separately without changing gates.
+- **Verification.** Baseline HEAD 52ca1ec5 builds all six targets. Baseline core/wider seams: 464/475 (one unknown owner each);
+  whole-manifest includes: 216/849 files, 824 pairs, 95 headers. The mixed extractor-family scan: 2/5 files, 109 pairs, 74 headers.
+  P5 lower scan: 0/5 files, 0 pairs, 0 forbidden headers (ComputedStyleSerializer.cpp/.h, StyleExtractorCustom.h,
+  StyleExtractorState.h, StyleExtractorGenerated.h). Final merged code HEAD ce3ed60c includes origin/rust-workspace
+  983c413676fa9383c5f62576d5469a01215b5eb4 (G3 Z2); the three new documentScope calls from that merge live in the upper extractor.
+  The restored six-target build and all twelve plumbing targets pass. Standalone syntax checks pass for all six lower/upper public
+  headers. Breaking both lower usedValues reads fails the integrated assertion (37% instead of 148px); restoring them passes.
+  Logs: build/p5-wiring-check-build.log, p5-header-syntax.log, p5-mutation-failure.log, p5-final-build.log,
+  p5-final-plumbing.log, p5-p7-plumbing.log and p5-check-quick.log (all under build/).
+- **Final rebuilt G4 evidence.** build/closure/p5-after records 335 core / 349 wider seams (one unknown owner in each),
+  stock 106 / corrected 50, 21,846,901 plain bytes and 225 matched roots, including seven callable ComputedStyleSerializer roots.
+  Whole-manifest includes are 216/854 files, 832 pairs, 96 headers. The eight added pairs against the saved baseline are all
+  rendering/RenderViewOf.h in query/{MediaQueryEvaluator,SizesAttributeParser}, values/grid/StyleGridPositionsResolver and
+  values/images/kinds/{StyleCachedImage,StyleFilterImage,StyleGeneratedImage,StyleMultiImage,StylePaintImage}; none is in P5.
+  Both raw deltas include the G3 Z2 merge and are not an attribution of all changes to P5. The final five-file lower scan is zero.
+  G1 reports 267 lower objects / zero violations (baseline 265 / zero); G2-boundary diagnostics improve from 12 pairs / 7 headers
+  to 7 / 2. Source-specific before/after seam snapshots are core-p5-exact-edges.json and wider-p5-exact-edges.json in the before/after
+  report directories (120/121 to 2/2). Their source filter selects Style::Extractor, PropertyExtractorAdaptor, *SharedAdaptor,
+  ExtractorGenerated, extractCSSValue, extractSerialization, extractGridTemplate, extractFillLayerProperty and ComputedStyleSerializer;
+  generic WTF KeyExtractor/IdentityExtractor template rows are excluded. These two files and their 120/121 to 2/2 counts are diagnostic, not
+  g4-gate.sh output; scripts/g4-p5-roots.py edges re-derives them from the saved edge reports (PR62 L5). The mapping of each of the 27 old
+  census roots to its lower or compose successor, which approves the census-expression edit as D7 intent, is docs/cut/g4/p5-roots.md.
+- **Remaining diagnostic chains / handback.** The two remaining P5-selected rows are generated property 589 (text-box):
+  ComputedStyleSerializer -> ExtractorGenerated -> PropertyExtractorAdaptor -> CSSValueCreation or serializationForCSSOnTupleLike
+  for SpaceSeparatedTuple<WebCore::TextBoxTrim, Style::TextBoxEdge>. The gate conflates the neutral TextBoxTrim enum in
+  style/values/RenderStyleConstants.h with the nested LocalFrameViewLayoutContext::TextBoxTrim struct. Both targets are pure
+  style serialization; the include scan is zero. This conservative provenance collision is handed to P0/R/Z without changing the
+  classifier or hiding the rows. The pre-existing unknown-owner chain remains Resolver::styleForKeyframe -> Builder ->
+  BuilderGenerated -> mangled applyValueCoordinatedValueListProperty (mask/composite) -> CSSValueConversion<CompositeOperator>
+  (P1/conversion plus gate-owner attribution). Other remaining global chains include AnchorPositionEvaluator -> add(Hasher&,
+  WeakStyleable) (P4/P9, object-attributed render ownership), and Resolver::styleForKeyframe -> Node::removedLastRef (G3/P1).
+  Whole G4 remains RED for other implementation/include cuts, P12 ABI/isolation and Z integration. P5 is an engine seam cut,
+  not evidence of an isolated cssstyle crate. R retains the explicitly listed upper Extractor compatibility class until downstream
+  reconciliation; there is no renderer-typed lower entry point. Lead still owns adding the optional P5 plumbing target to quick.
+
+- **Completed parity evidence (resume audit).** Saved exit files confirm the six-target build, P5/P7 checks, header syntax checks,
+  quick and full tiers all exited 0 on the merged code. Quick: 585 tests / 484 passing, golden 480, lost 0, newly passing 4.
+  Full: 18,120 tests / 14,982 passing, golden 14,876, lost 0, newly passing 106. Both feature runs: 29 passing / 0 failing,
+  golden 29, lost 0. Quick also runs the other ten plumbing executables and the strict G1 include, G2 and G3 gates successfully;
+  P5 and P7 were checked separately, completing all twelve plumbing executables. No golden/test/gate files changed.
+  G5 report tooling passes its self-tests but cannot complete its native audit: `invalid/missing native input:
+  rendering/HitTestRequest.cpp` (exit 2, existing manifest relocation mismatch; G5/R owner). G6 report-only completes (exit 0)
+  with its existing open cuts. These reports do not establish G5/G6 closure. No P12 isolation claim is made.

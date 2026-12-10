@@ -75,7 +75,7 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleExtractor.h"
+#include "StyleUsedValueExtractor.h"
 #include "StyleKeyword+Mappings.h"
 #include "StyleResolver.h"
 #include "XMLNames.h"
@@ -705,7 +705,7 @@ ColorInterpolation SVGElement::colorInterpolation() const
         return renderer->style().colorInterpolationFilters();
 
     // Try to determine the property value from the computed style.
-    if (auto value = Style::Extractor(const_cast<SVGElement*>(this)).propertyValue(CSSPropertyColorInterpolationFilters, Style::Extractor::UpdateLayout::No))
+    if (auto value = StyleCompose::StyleUsedValueExtractor(const_cast<SVGElement*>(this)).propertyValue(CSSPropertyColorInterpolationFilters, StyleCompose::StyleUsedValueExtractor::UpdateLayout::No))
         return fromCSSValue<ColorInterpolation>(*value);
 
     return ColorInterpolation::Auto;

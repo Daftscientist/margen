@@ -79,7 +79,7 @@
 #include "SimplifyMarkupCommand.h"
 #include "SmartReplace.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleExtractor.h"
+#include "StyleUsedValueExtractor.h"
 #include "StyleKeyword+Mappings.h"
 #include "StylePropertiesInlines.h"
 #include "SVGElementTypeHelpers.h"
@@ -216,7 +216,7 @@ ReplacementFragment::ReplacementFragment(RefPtr<DocumentFragment>&& inputFragmen
 
     ASSERT(stagingDocument->body());
 
-    Style::Extractor computedStyleOfEditableRoot(editableRoot.get());
+    StyleCompose::StyleUsedValueExtractor computedStyleOfEditableRoot(editableRoot.get());
     protect(stagingDocument->body())->setAttributeWithoutSynchronization(styleAttr, computedStyleOfEditableRoot.copyProperties()->asTextAtom(CSS::defaultSerializationContext()));
 
     RefPtr holder = insertFragmentForTestRendering(protect(stagingDocument->body()).get());
