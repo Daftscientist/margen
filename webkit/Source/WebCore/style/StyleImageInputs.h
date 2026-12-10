@@ -12,7 +12,10 @@
 #include <WebCore/IntRect.h>
 #include "StyleRenderInputs.h"
 #include <wtf/ObjectIdentifier.h>
+#include <wtf/WeakPtr.h>
 #include <wtf/URL.h>
+
+namespace WebCore { class CachedImageClient; }
 
 namespace WebCore::Style {
 
@@ -48,10 +51,11 @@ struct StyleImageInputs {
 };
 
 // Replaces RenderElement as the image client (RenderObject::imageChanged signature).
-class StyleImageClient {
+class StyleImageClient : public CanMakeSingleThreadWeakPtr<StyleImageClient> {
 public:
     virtual ~StyleImageClient() = default;
     virtual StyleImageClientIdentifier identifier() const = 0;
+    virtual WebCore::CachedImageClient& resourceClient() const = 0;
     virtual void imageChanged(StyleWrappedImagePtr, const WebCore::IntRect* changeRect = nullptr) = 0;
 };
 
