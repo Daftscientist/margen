@@ -52,7 +52,6 @@ struct UsedValueState : ExtractorState {
 class UsedValueCustom {
 public:
     static Ref<CSSValue> extractTransform(UsedValueState&);
-    static void extractTransformSerialization(UsedValueState&, StringBuilder&, const CSS::SerializationContext&);
 };
 template<CSSPropertyID> struct UsedPropertyAdaptor;
 template<CSSPropertyID propertyID> struct InsetEdgeSharedAdaptor {
@@ -539,32 +538,6 @@ inline Ref<CSSValue> UsedValueCustom::extractTransform(UsedValueState& state)
         return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
 
     return createCSSValue(state.pool, state.style, state.style.transform());
-}
-
-inline void UsedValueCustom::extractTransformSerialization(UsedValueState& state, StringBuilder& builder, const CSS::SerializationContext& context)
-{
-    if (state.style.transform().isNone() && state.style.offsetPath().isNone()) {
-        Style::serializationForCSS(builder, context, state.style, CSS::Keyword::None { });
-        return;
-    }
-
-    if (state.renderer) {
-        auto transform = TransformResolver::computeTransform(state.style, TransformOperationData(state.renderer->transformReferenceBoxRect(state.style), state.renderer), { });
-        transform.unzoom(state.style.usedZoomForLength().value);
-
-        Style::serializationForCSS(builder, context, state.style, transform);
-        return;
-    }
-
-    // https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value
-    // If we don't have a renderer, then the value should be "none" if we're asking for the
-    // resolved value (such as when calling getComputedStyle()).
-    if (state.valueType == ExtractorState::PropertyValueType::Resolved) {
-        Style::serializationForCSS(builder, context, state.style, CSS::Keyword::None { });
-        return;
-    }
-
-    Style::serializationForCSS(builder, context, state.style, state.style.transform());
 }
 
 template<> struct UsedPropertyAdaptor<CSSPropertyTop> {
