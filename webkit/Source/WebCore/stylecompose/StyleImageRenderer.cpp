@@ -127,13 +127,15 @@ Style::StyleImageInputs StyleImageRenderer::inputsForRenderer(const RenderElemen
 struct StyleImageRenderer::Cache final : Style::StyleImageAttachment {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(Cache);
 public:
+    explicit Cache(const Style::Image& descriptor) : descriptor(descriptor) { }
+    const Style::Image& descriptor;
     struct Entry {
         WTF_DEPRECATED_MAKE_FAST_ALLOCATED(Entry);
     public:
         Entry(Cache& owner, FloatSize size, WebCore::GeneratedImage& image)
-            : image(image), timer([&owner, size] { owner.images.remove(size); }) { timer.startOneShot(3_s); }
+            : image(image), timer([&owner, size] { Ref protectedDescriptor = owner.descriptor; owner.images.remove(size); }, 3_s) { timer.restart(); }
         Ref<WebCore::GeneratedImage> image;
-        Timer timer;
+        DeferrableOneShotTimer timer;
     };
     std::optional<bool> isRenderSVGResource;
     FloatSize containerSize;
@@ -142,7 +144,7 @@ public:
 StyleImageRenderer::Cache& StyleImageRenderer::cache(const Style::Image& descriptor)
 {
     if (!descriptor.attachment())
-        descriptor.setAttachment(makeUnique<Cache>());
+        descriptor.setAttachment(makeUnique<Cache>(descriptor));
     return static_cast<Cache&>(*descriptor.attachment());
 }
 WebCore::GeneratedImage* StyleImageRenderer::cachedImageForSize(const Style::Image& descriptor, FloatSize size)
@@ -152,7 +154,7 @@ WebCore::GeneratedImage* StyleImageRenderer::cachedImageForSize(const Style::Ima
     auto* entry = cache(descriptor).images.get(size);
     if (!entry)
         return nullptr;
-    entry->timer.startOneShot(3_s);
+    entry->timer.restart();
     return entry->image.ptr();
 }
 void StyleImageRenderer::saveCachedImageForSize(const Style::Image& descriptor, FloatSize size, WebCore::GeneratedImage& image)
