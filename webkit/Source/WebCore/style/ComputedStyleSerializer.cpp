@@ -24,17 +24,8 @@ RefPtr<CSSValue> ComputedStyleSerializer::propertyValue(const ComputedStyle& sty
 WTF::String ComputedStyleSerializer::propertyValueSerialization(const ComputedStyle& style, CSSPropertyID id, const CSS::SerializationContext& context, CSSValuePool& pool, bool allowVisitedStyle)
 {
     ExtractorState state { .valueType = ExtractorState::PropertyValueType::Computed, .style = style, .allowVisitedStyle = allowVisitedStyle, .pool = pool };
-    return propertyValueSerialization(state, id, context);
-}
-RefPtr<CSSValue> ComputedStyleSerializer::propertyValue(ExtractorState& state, CSSPropertyID id)
-{
-    id = CSSProperty::resolveDirectionAwareProperty(id, state.style.writingMode());
-    if (auto value = state.usedValue(id))
-        return value;
-    return ExtractorGenerated::extractValue(state, id);
-}
-WTF::String ComputedStyleSerializer::propertyValueSerialization(ExtractorState& state, CSSPropertyID id, const CSS::SerializationContext& context)
-{
+    // The five shorthands that the shorthand serializer owns are routed here only (the renderer-free entry). The ...InStyle entry of the
+    // upper extractor keeps its historical path through the generated serialization: the two serializers can disagree (PR62 L3).
     switch (id) {
     case CSSPropertyGap:
     case CSSPropertyGridArea:
@@ -50,6 +41,17 @@ WTF::String ComputedStyleSerializer::propertyValueSerialization(ExtractorState& 
     default:
         break;
     }
+    return propertyValueSerialization(state, id, context);
+}
+RefPtr<CSSValue> ComputedStyleSerializer::propertyValue(ExtractorState& state, CSSPropertyID id)
+{
+    id = CSSProperty::resolveDirectionAwareProperty(id, state.style.writingMode());
+    if (auto value = state.usedValue(id))
+        return value;
+    return ExtractorGenerated::extractValue(state, id);
+}
+WTF::String ComputedStyleSerializer::propertyValueSerialization(ExtractorState& state, CSSPropertyID id, const CSS::SerializationContext& context)
+{
     StringBuilder builder;
     appendPropertyValueSerialization(state, builder, context, id);
     return builder.toString();
