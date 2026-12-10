@@ -19,14 +19,18 @@
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
 #include "NullGraphicsContext.h"
+#include "NodeInlines.h"
 #include "Page.h"
 #include "RenderElement.h"
+#include "SVGResourceImage.h"
 #include "StyleCachedImage.h"
 #include "StyleColorImage.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include "StyleCursorImage.h"
 #include "StyleCrossfadeImage.h"
 #include "StyleFilterImage.h"
+#include "StyleGeneratedImage.h"
 #include "StyleGradientImage.h"
 #include "StyleImageCreation.h"
 #include "StyleImageRenderer.h"
@@ -34,6 +38,8 @@
 #include "StylePendingResources.h"
 #include <cstdio>
 #include <cstdlib>
+#include <wtf/RunLoop.h>
+#include <wtf/Threading.h>
 #include <map>
 #include <string>
 
@@ -262,6 +268,23 @@ static void checkGeneratedNotifications(Document& document)
     std::puts("P8 notifications: real resource update -> crossfade/filter -> neutral clients, counted add/remove OK");
 }
 
+static void spinFor(Seconds duration)
+{
+    bool done = false;
+    RunLoop::mainSingleton().dispatchAfter(duration, [&done] { done = true; });
+    while (!done) {
+        RunLoop::cycle();
+        sleep(5_ms);
+    }
+}
+
+static Ref<Style::Image> maskImageOf(RenderElement& renderer)
+{
+    RefPtr image = renderer.style().maskLayers().computedFirst().image().tryStyleImage();
+    CHECK(image);
+    return image.releaseNonNull();
+}
+
 // L4: paint and layout realization on a renderer that never subscribed to an image must not create its image
 // client (nothing reads the identifier), and probing a cached image that cannot name an SVG resource must not
 // allocate its render attachment.
@@ -311,6 +334,164 @@ static void checkNoWastedAllocation(Document& document)
     CHECK(!StyleCompose::StyleImageRenderer::legacyRenderSVGResource(downcast<Style::CachedImage>(pristine.get()), &bare));
     CHECK(!pristine->attachment());
     std::puts("P8 allocation: no renderer client from realization facts, no attachment from non-SVG cached probes OK");
+}
+
+// L3: cursor images take the cursor container context (not the used-size cache of a selected image).
+static void checkCursorRealization(Document& document)
+{
+    auto& renderer = rendererFor(document, "cursor");
+    auto cursor = renderer.style().cursor();
+    CHECK(cursor.images && cursor.images->size() == 1);
+    Ref<Style::Image> image = cursor.images->begin()->image;
+    CHECK(image->isCursorImage());
+    CHECK(image->hasCachedImage());
+    RefPtr resource = image->cachedImage();
+    CHECK(resource && resource->image());
+    Ref<Style::Image> selected = *image->selectedImage();
+    CHECK(!selected->attachment());
+    StyleCompose::StyleImageRenderer(image).setContainerContextForRenderer(renderer, { 43, 17 }, 1.5f);
+    RefPtr container = resource->imageForRenderer(&renderer);
+    CHECK(container && container->size() == FloatSize(43, 17));
+    // The cursor image keeps no used-size state in the selected image's cache.
+    CHECK(!selected->attachment());
+    // An explicit URL replaces the original one; the container size still reaches the resource.
+    StyleCompose::StyleImageRenderer(image).setContainerContextForRenderer(renderer, { 29, 31 }, 1.5f, URL { String::fromUTF8("http://app.test/lo.svg#frag") });
+    container = resource->imageForRenderer(&renderer);
+    CHECK(container && container->size() == FloatSize(29, 31));
+    CHECK(!selected->attachment());
+    std::puts("P8 cursor: original-URL container context reaches the resource, no used-size cache on the selected image OK");
+}
+
+// L3: mask-image:url(#fragment) resolves an SVG resource in the document's tree scope and remembers a negative answer.
+static void checkSVGMaskImage(Document& document, auto& page)
+{
+    auto& masked = rendererFor(document, "masked");
+    auto maskDescriptor = maskImageOf(masked);
+    CHECK(maskDescriptor->isCachedImage());
+    auto& mask = downcast<Style::CachedImage>(maskDescriptor.get());
+    auto* resource = StyleCompose::StyleImageRenderer::renderSVGResource(mask, &masked);
+    auto* legacyResource = StyleCompose::StyleImageRenderer::legacyRenderSVGResource(mask, &masked);
+    CHECK(resource || legacyResource);
+    auto realize = StyleCompose::StyleImageRenderer(maskDescriptor);
+    CHECK(realize.canRender(&masked, 1));
+    CHECK(realize.isLoaded(&masked));
+    auto resourceImage = realize.image(&masked, { 31, 14 }, NullGraphicsContext());
+    CHECK(resourceImage && resourceImage->isSVGResourceImage());
+    // The used container size is the one set for this descriptor.
+    realize.setContainerContextForRenderer(masked, { 23, 47 }, 1);
+    CHECK(realize.imageSize(&masked, 1) == FloatSize(23, 47));
+    float width = 0, height = 0;
+    FloatSize ratio;
+    realize.computeIntrinsicDimensions(&masked, width, height, ratio);
+    CHECK(width == 23 && height == 47);
+
+    // A fragment nobody defines is not loaded or renderable, and the negative answer is remembered even after the id appears.
+    auto& absent = rendererFor(document, "absent");
+    auto absentDescriptor = maskImageOf(absent);
+    CHECK(absentDescriptor->isCachedImage());
+    auto& absentMask = downcast<Style::CachedImage>(absentDescriptor.get());
+    CHECK(!StyleCompose::StyleImageRenderer::renderSVGResource(absentMask, &absent));
+    CHECK(!StyleCompose::StyleImageRenderer::legacyRenderSVGResource(absentMask, &absent));
+    CHECK(!StyleCompose::StyleImageRenderer(absentDescriptor).canRender(&absent, 1));
+    CHECK(!StyleCompose::StyleImageRenderer(absentDescriptor).isLoaded(&absent));
+
+    auto& late = rendererFor(document, "late");
+    auto lateDescriptor = maskImageOf(late);
+    auto& lateMask = downcast<Style::CachedImage>(lateDescriptor.get());
+    CHECK(!StyleCompose::StyleImageRenderer::renderSVGResource(lateMask, &late));
+    CHECK(!StyleCompose::StyleImageRenderer::legacyRenderSVGResource(lateMask, &late));
+    auto spare = document.getElementById(AtomString { "spare"_s });
+    CHECK(spare);
+    spare->setAttributeWithoutSynchronization(HTMLNames::idAttr, AtomString { "later"_s });
+    page.layout();
+    CHECK(document.getElementById(AtomString { "later"_s }));
+    CHECK(!StyleCompose::StyleImageRenderer::renderSVGResource(lateMask, &late));
+    CHECK(!StyleCompose::StyleImageRenderer::legacyRenderSVGResource(lateMask, &late));
+    CHECK(!StyleCompose::StyleImageRenderer(lateDescriptor).canRender(&late, 1));
+    std::puts("P8 SVG mask image: fragment resource, container-size branches, remembered negative lookup OK");
+}
+
+// L3: a cacheable gradient is reused for the same size until 3 s without use, and the use restarts the timer.
+static void checkGradientCache(Document& document)
+{
+    auto& renderer = rendererFor(document, "cached");
+    auto descriptor = background(renderer);
+    CHECK(descriptor->isGradientImage());
+    auto realize = StyleCompose::StyleImageRenderer(descriptor);
+    CHECK(!descriptor->attachment());
+    RefPtr first = realize.image(&renderer, { 41, 23 }, NullGraphicsContext());
+    CHECK(first);
+    CHECK(descriptor->attachment());
+    CHECK(first->refCount() == 2);
+    RefPtr again = realize.image(&renderer, { 41, 23 }, NullGraphicsContext());
+    CHECK(again.get() == first.get());
+    RefPtr other = realize.image(&renderer, { 43, 23 }, NullGraphicsContext());
+    CHECK(other && other.get() != first.get());
+    CHECK(first->refCount() == 3);
+    // A gradient that depends on currentColor is not cacheable: every call builds an image.
+    auto& dynamic = rendererFor(document, "gradient");
+    auto dynamicRealize = StyleCompose::StyleImageRenderer(background(dynamic));
+    RefPtr one = dynamicRealize.image(&dynamic, { 41, 23 }, NullGraphicsContext());
+    RefPtr two = dynamicRealize.image(&dynamic, { 41, 23 }, NullGraphicsContext());
+    CHECK(one && two && one.get() != two.get());
+    CHECK(one->hasOneRef() && two->hasOneRef());
+    again = nullptr;
+    CHECK(first->refCount() == 2);
+    CHECK(other->refCount() == 2);
+    spinFor(2_s);
+    CHECK(realize.image(&renderer, { 41, 23 }, NullGraphicsContext()).get() == first.get()); // restarts the 3 s timer
+    spinFor(2_s);
+    // 4 s: the entry nobody asked for again is gone, the one used at 2 s stays until 3 s after that use.
+    CHECK(other->hasOneRef());
+    CHECK(first->refCount() == 2);
+    spinFor(2.6_s);
+    CHECK(first->hasOneRef());
+    RefPtr rebuilt = realize.image(&renderer, { 41, 23 }, NullGraphicsContext());
+    CHECK(rebuilt && rebuilt.get() != first.get());
+    CHECK(first->hasOneRef());
+    std::puts("P8 gradient cache: same-size reuse, per-size entries, uncacheable currentColor, restart on use, eviction after 3 s OK");
+}
+
+// L3: tearing the renderer down while it is subscribed to a generated image unregisters its client.
+static void checkRendererTeardown(Document& document, auto& page)
+{
+    auto cross = background(rendererFor(document, "cross"));
+    auto& generated = downcast<Style::GeneratedImage>(cross.get());
+    RefPtr crossElement = document.getElementById(AtomString { "cross"_s });
+    CHECK(crossElement && crossElement->renderer());
+    RefPtr<Style::StyleImageClient> client = &crossElement->renderer()->styleImageClient();
+    CHECK(cross->hasClient(*client));
+    CHECK(generated.clients().contains(*client));
+    auto plain = background(rendererFor(document, "plain"));
+    Ref watchOwner = adoptRef(*new CountingClient);
+    auto& watch = watchOwner.get();
+    cross->addClient(watch);
+    CHECK(generated.clients().contains(watch));
+    RefPtr resource = plain->cachedImage();
+    CHECK(resource && resource->resourceBuffer());
+    RefPtr buffer = resource->resourceBuffer();
+    resource->setForceUpdateImageDataEnabledForTesting(true);
+
+    auto removed = crossElement->remove();
+    CHECK(!removed.hasException());
+    CHECK(!crossElement->renderer());
+    page.layout();
+    // The renderer's client is no longer a client of the generated image, the other subscriber is.
+    CHECK(!cross->hasClient(*client));
+    CHECK(!generated.clients().contains(*client));
+    CHECK(cross->hasClient(watch));
+    unsigned before = watch.notifications;
+    resource->updateBuffer(*buffer);
+    CHECK(watch.notifications > before);
+    CHECK(watch.lastImage == cross.ptr());
+    client = nullptr;
+    cross->removeClient(watch);
+    CHECK(!cross->hasClient(watch));
+    CHECK(generated.clients().isEmptyIgnoringNullReferences());
+    before = watch.notifications;
+    resource->updateBuffer(*buffer);
+    CHECK(watch.notifications == before);
+    std::puts("P8 renderer teardown: client unregistered from the generated image, remaining subscribers still notified, no stale client OK");
 }
 
 static void checkResourceHandleRevalidation(Document& document)
@@ -382,13 +563,20 @@ int main()
       #cross {background-image:-webkit-cross-fade(url('/lo.svg'),url('/other.svg'),25%)}
       #filter {background-image:filter(url('/lo.svg'),opacity(50%))}
       #broken {background-image:url('/missing.svg')}
-    </style><div id="gradient">first line</div><div id="plain"></div><div id="set"></div><div id="cross"></div><div id="filter"></div><div id="broken"></div><div id="bare"></div>)HTML", "http://app.test/g4-p8"));
+      #cached {background-image:linear-gradient(rgb(61,7,129),rgb(203,157,11))}
+      #cursor {cursor:url('/lo.svg') 2 2, auto}
+      #masked {mask-image:url(#m)} #absent {mask-image:url(#nowhere)} #late {mask-image:url(#later)}
+    </style><svg width="0" height="0"><mask id="m"><rect width="9" height="9" fill="white"/></mask><mask id="spare"><rect width="3" height="3" fill="white"/></mask></svg><div id="gradient">first line</div><div id="plain"></div><div id="set"></div><div id="cross"></div><div id="filter"></div><div id="broken"></div><div id="bare"></div><div id="cached"></div><div id="cursor"></div><div id="masked"></div><div id="absent"></div><div id="late"></div>)HTML", "http://app.test/g4-p8"));
     page->layout();
     auto& document = documentForURL("http://app.test/g4-p8");
     checkFactsAndRealization(document);
     checkResourceHandleRevalidation(document);
     checkGeneratedNotifications(document);
     checkNoWastedAllocation(document);
+    checkCursorRealization(document);
+    checkSVGMaskImage(document, *page);
+    checkRendererTeardown(document, *page);
+    checkGradientCache(document);
     auto before = requests;
     for (unsigned i = 0; i < 3; ++i) {
         Margen::Bitmap bitmap;
