@@ -26,7 +26,6 @@
 #include "StyleImageRenderer.h"
 
 #include "RenderElement.h"
-#include <WebCore/G4StyleImageClient.h>
 #include <WebCore/RenderElementStageClients.h>
 #include <wtf/ZippedRange.h>
 

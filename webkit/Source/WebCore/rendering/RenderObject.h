@@ -113,6 +113,7 @@ class Box;
 }
 
 namespace Style {
+class StyleImageClient;
 class ComputedStyle;
 class PseudoElementRequest;
 enum class MarginTrimSide : uint8_t;
@@ -1159,6 +1160,7 @@ public:
     virtual void imageContentChanged(CachedImage&) { }
     virtual void scheduleRenderingUpdateForImage(CachedImage&) { }
     CachedImageClient& cachedImageClient() const;
+    Style::StyleImageClient& styleImageClient() const;
 
     // Map points and quads through elements, potentially via 3d transforms. You should never need to call these directly; use
     // localToAbsolute/absoluteToLocal methods instead.
@@ -1255,6 +1257,8 @@ private:
         WTF_MAKE_TZONE_ALLOCATED(CachedImageListener);
     public:
         static Ref<CachedImageListener> create(RenderObject&);
+        ~CachedImageListener();
+        std::unique_ptr<Style::StyleImageClient> styleImageClient;
 
         // CachedImageClient.
         void ref() const final { RefCounted::ref(); }

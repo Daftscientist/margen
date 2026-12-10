@@ -16,10 +16,13 @@ void G4StyleImageClient::imageChanged(Style::StyleWrappedImagePtr image, const I
     if (m_renderer)
         m_renderer->imageChanged(image, rect);
 }
-Style::StyleImageClient& RenderElement::styleImageClient() const
+Style::StyleImageClient& RenderObject::styleImageClient() const
 {
-    if (!m_styleImageClient)
-        m_styleImageClient = makeUnique<G4StyleImageClient>(*const_cast<RenderElement*>(this));
-    return *m_styleImageClient;
+    RELEASE_ASSERT(is<RenderElement>(*this));
+    cachedImageClient();
+    auto& client = m_cachedImageClient->styleImageClient;
+    if (!client)
+        client = makeUnique<G4StyleImageClient>(downcast<RenderElement>(*const_cast<RenderObject*>(this)));
+    return *client;
 }
 }

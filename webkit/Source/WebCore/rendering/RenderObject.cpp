@@ -26,6 +26,7 @@
 
 #include "config.h"
 #include "RenderObject.h"
+#include "StyleImageInputs.h"
 
 #include "AXNotificationSink.h"
 #include "BoundaryPointInlines.h"
@@ -83,6 +84,8 @@ using namespace HTMLNames;
 
 WTF_MAKE_PREFERABLY_COMPACT_TZONE_ALLOCATED_IMPL(RenderObject);
 WTF_MAKE_PREFERABLY_COMPACT_TZONE_ALLOCATED_IMPL(RenderObject::RenderObjectRareData);
+
+RenderObject::CachedImageListener::~CachedImageListener() = default;
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderObject::CachedImageListener);
 
 #if ASSERT_ENABLED
