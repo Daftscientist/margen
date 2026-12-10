@@ -2,7 +2,10 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include <WebCore/Path.h>
+#include <wtf/text/AtomString.h>
 #include <cstdint>
+#include <optional>
 
 namespace WebCore {
 
@@ -22,6 +25,14 @@ public:
 
 enum class DocumentExtensionSlot : uint8_t { Style, Render, Animation, SVG, Count };
 
+class TreeScope;
+
+// Copied reference data only: URL identity stays with the style value, and no SVG element escapes.
+struct SVGReferencePathData {
+    AtomString fragment;
+    std::optional<Path> path;
+};
+
 // G3 SV (P0b): the operations dom calls on the extension of slot SVG, so that dom needs no SVG header:
 // Document::commonTeardown pauses SMIL animations, and ContainerNode's mutation hooks rebuild the elements that
 // wait for a <use> target. The SVG namespace provider's extension implements them (SVGDocumentExtensions).
@@ -29,6 +40,9 @@ class SVGDocumentExtensionHooks : public DocumentExtension {
 public:
     virtual void pauseAnimations() = 0;
     virtual void rebuildElements() = 0;
+    // Same local-IRI/scoping and geometry rules as SVGURIReference + pathFromGraphicsElement.
+    // Remote and missing targets keep their fragment/empty-path behavior; this does not fetch.
+    virtual SVGReferencePathData resolveReferencePath(const String&, const TreeScope&) = 0;
 };
 
 class TreeScopeExtension {

@@ -22,6 +22,11 @@
 #include "config.h"
 #include "SVGDocumentExtensions.h"
 
+#include "SVGElementTypeHelpers.h"
+#include "SVGPathElement.h"
+#include "SVGPathFromElement.h"
+#include "SVGURIReference.h"
+
 #include "CachedImage.h"
 #include "Document.h"
 #include "DocumentHost.h"
@@ -57,6 +62,15 @@ SVGDocumentExtensions::SVGDocumentExtensions(Document& document)
 }
 
 SVGDocumentExtensions::~SVGDocumentExtensions() = default;
+
+SVGReferencePathData SVGDocumentExtensions::resolveReferencePath(const String& iri, const TreeScope& scope)
+{
+    SVGReferencePathData result { SVGURIReference::fragmentIdentifierFromIRIString(iri, m_document), std::nullopt };
+    auto target = SVGURIReference::targetElementFromIRIString(iri, scope);
+    if (RefPtr element = dynamicDowncast<SVGElement>(target.element); isAnyOf<SVGPathElement, SVGGeometryElement>(element))
+        result.path = pathFromGraphicsElement(*element);
+    return result;
+}
 
 void SVGDocumentExtensions::addTimeContainer(SVGSVGElement& element)
 {
