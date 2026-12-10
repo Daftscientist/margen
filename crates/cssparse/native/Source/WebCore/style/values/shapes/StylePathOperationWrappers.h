@@ -29,6 +29,7 @@
 #include <WebCore/PathOperation.h>
 
 namespace WebCore {
+class Document;
 
 struct AcceleratedEffectBoxPath;
 struct AcceleratedEffectBasicShapePath;
@@ -36,6 +37,9 @@ struct AcceleratedEffectRayPath;
 struct AcceleratedEffectReferencePath;
 
 namespace Style {
+
+// URL identity/fragment decoding needs no SVG implementation or renderer.
+AtomString referencePathFragment(const URL&, const Document&);
 
 struct OffsetPath;
 struct ClipPath;
