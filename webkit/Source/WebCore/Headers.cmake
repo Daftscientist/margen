@@ -1986,6 +1986,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/align/StyleContentAlignmentData.h
     style/values/align/StyleSelfAlignmentData.h
 
+    rendering/style-images/G4StyleImageClient.h
     rendering/svg/RenderSVGDOMUpdates.h
     rendering/svg/RenderSVGInlineText.h
     rendering/svg/RenderSVGModelObject.h
@@ -2234,6 +2235,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/images/StyleObjectViewBox.h
 
     style/values/images/kinds/StyleImage.h
+    style/values/images/kinds/StyleImageClient.h
 
     style/values/inline/StyleLineFitEdge.h
     style/values/inline/StyleLineHeight.h
@@ -2443,6 +2445,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/G4StyleServices.h
     stylecompose/StyleAnchorSessionAdapter.h
     stylecompose/StyleAnimationCoordinator.h
+    stylecompose/StyleImageRenderer.h
     stylecompose/StylePipeline.h
     stylecompose/StylePipelineUpdate.h
     stylecompose/StyleResolutionSessionAssembly.h

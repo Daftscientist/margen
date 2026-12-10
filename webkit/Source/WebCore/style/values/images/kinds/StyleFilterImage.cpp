@@ -28,21 +28,11 @@
 #include "config.h"
 #include "StyleFilterImage.h"
 
-#include "FrameViewHost.h"
-
-#include "BitmapImage.h"
 #include "CSSFilterImageValue.h"
-#include "CSSFilterRenderer.h"
 #include "CSSValuePool.h"
 #include "CachedImage.h"
 #include "ResourceRequester.h"
 #include "DeprecatedCSSOMValue.h"
-#include "HostWindow.h"
-#include "ImageBuffer.h"
-#include "NullGraphicsContext.h"
-#include "RenderElement.h"
-#include "RenderObjectInlines.h"
-#include "Settings.h"
 #include "StyleFilter.h"
 #include <wtf/PointerComparison.h>
 
@@ -128,69 +118,14 @@ void FilterImage::load(ResourceRequester& cachedResourceLoader, const ResourceLo
     m_inputImageIsReady = true;
 }
 
-RefPtr<WebCore::Image> FilterImage::image(const RenderElement* renderElement, const FloatSize& size, const GraphicsContext& destinationContext, bool isForFirstLine) const
-{
-    CheckedPtr renderer = renderElement;
-    if (!renderer)
-        return &WebCore::Image::nullImage();
-
-    if (size.isEmpty())
-        return nullptr;
-
-    RefPtr styleImage = m_image;
-    if (!styleImage)
-        return &WebCore::Image::nullImage();
-
-    auto image = styleImage->image(renderer, size, destinationContext, isForFirstLine);
-    if (!image || image->isNull())
-        return &WebCore::Image::nullImage();
-
-    auto preferredFilterRenderingModes = renderer->viewHost().preferredFilterRenderingModes(destinationContext);
-    auto sourceImageRect = FloatRect { { }, size };
-
-    auto renderingOptions(protect(renderer->settings())->showDebugBorders() ? std::make_optional(FilterRenderingOption::ShowDebugOverlay) : std::nullopt);
-    auto cssFilter = CSSFilterRenderer::create(const_cast<RenderElement&>(*renderer), m_filter, {
-            .referenceBox = sourceImageRect,
-            .filterRegion = sourceImageRect,
-            .scale = { 1, 1 },
-        }, preferredFilterRenderingModes, renderingOptions, NullGraphicsContext());
-    if (!cssFilter)
-        return &WebCore::Image::nullImage();
-
-    cssFilter->setFilterRegion(sourceImageRect);
-
-    auto sourceImage = ImageBuffer::create(size, destinationContext.renderingMode(), RenderingPurpose::DOM, 1, DestinationColorSpace::SRGB(), PixelFormat::BGRA8, renderer->hostWindow());
-    if (!sourceImage)
-        return &WebCore::Image::nullImage();
-
-    auto filteredImage = sourceImage->filteredNativeImage(*cssFilter, [&](GraphicsContext& context) {
-        context.drawImage(*image, sourceImageRect);
-    });
-    if (!filteredImage)
-        return &WebCore::Image::nullImage();
-    return BitmapImage::create(WTF::move(filteredImage));
-}
-
-bool FilterImage::knownToBeOpaque(const RenderElement&) const
-{
-    return false;
-}
-
-FloatSize FilterImage::fixedSize(const RenderElement& renderer) const
-{
-    if (RefPtr image = m_image)
-        return image->imageSize(&renderer, 1);
-    return { };
-}
-
 void FilterImage::imageChanged(WebCore::CachedImage*, const IntRect*)
 {
     if (!m_inputImageIsReady)
         return;
 
     for (auto entry : clients()) {
-        CheckedRef client = entry.key;
-        client->imageChanged(static_cast<WrappedImagePtr>(this));
+        auto& client = entry.key;
+        client.imageChanged(static_cast<WrappedImagePtr>(this));
     }
 }
 

@@ -26,7 +26,7 @@
 
 #include <WebCore/CSSValue.h>
 #include <WebCore/FloatSize.h>
-#include <WebCore/Image.h>
+#include <WebCore/StyleImageClient.h>
 #include <WebCore/ImageSizeType.h>
 #include <WebCore/StyleURL.h>
 #include <WebCore/WrappedImagePtr.h>
@@ -36,6 +36,7 @@
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
+namespace StyleCompose { class StyleImageRenderer; }
 
 class CachedImage;
 class ResourceRequester;
@@ -43,8 +44,6 @@ class CSSStyleDeclaration;
 class CSSValue;
 class CSSValuePool;
 class Document;
-class RenderElement;
-class RenderObject;
 struct ResourceLoaderOptions;
 
 namespace Style {
@@ -52,8 +51,12 @@ namespace Style {
 class ComputedStyle;
 
 class Image : public RefCountedAndCanMakeWeakPtr<Image> {
+    friend class StyleCompose::StyleImageRenderer;
 public:
     virtual ~Image() = default;
+
+    StyleImageAttachment* attachment() const { return m_attachment.get(); }
+    void setAttachment(std::unique_ptr<StyleImageAttachment>&& attachment) const { m_attachment = WTF::move(attachment); }
 
     virtual bool operator==(const Image&) const = 0;
 
@@ -67,21 +70,21 @@ public:
     // Loading.
     virtual bool isPending() const = 0;
     virtual void load(ResourceRequester&, const ResourceLoaderOptions&) = 0;
-    virtual bool isLoaded(const RenderElement*) const { return true; }
     virtual bool errorOccurred() const { return false; }
     virtual bool usesDataProtocol() const { return false; }
     virtual bool hasImage() const { return false; }
     virtual URL url() const { return { }; }
 
     // Clients.
-    virtual void addClient(RenderElement&) = 0;
-    virtual void removeClient(RenderElement&) = 0;
-    virtual bool hasClient(RenderElement&) const = 0;
+    virtual void addClient(StyleImageClient&) = 0;
+    virtual void removeClient(StyleImageClient&) = 0;
+    virtual bool hasClient(StyleImageClient&) const = 0;
+
+    // Intrinsic resource metadata; no used sizing, SVG lookup or realization.
+    virtual void intrinsicDimensions(float& width, float& height, FloatSize& ratio) const { width = 0; height = 0; ratio = { }; }
 
     // Size / scale.
-    virtual FloatSize imageSize(const RenderElement*, float multiplier, ImageSizeType = ImageSizeType::UsedSize) const = 0;
     virtual bool usesImageContainerSize() const = 0;
-    virtual void computeIntrinsicDimensions(const RenderElement*, float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio) = 0;
     virtual bool imageHasRelativeWidth() const = 0;
     virtual bool imageHasRelativeHeight() const = 0;
     virtual float imageScaleFactor() const { return 1; }
@@ -89,18 +92,11 @@ public:
     virtual bool imageHasNaturalAspectRatio() const { return true; }
 
     // Platform Image.
-    virtual RefPtr<WebCore::Image> image(const RenderElement*, const FloatSize&, const GraphicsContext& destinationContext, bool isForFirstLine = false) const = 0;
     virtual WebCore::CachedImage* cachedImage() const { return nullptr; }
-    virtual bool currentFrameIsComplete(const RenderElement*) const { return true; }
 
     // Multiple Image selection.
     virtual Image* selectedImage() { return this; }
     virtual const Image* selectedImage() const { return this; }
-
-    // Rendering.
-    virtual bool canRender(const RenderElement*, float /*multiplier*/) const { return true; }
-    virtual void setContainerContextForRenderer(const RenderElement&, const FloatSize&, float, const WTF::URL& = WTF::URL()) = 0;
-    virtual bool knownToBeOpaque(const RenderElement&) const = 0;
 
     // Derived type.
     ALWAYS_INLINE bool isCachedImage() const { return m_type == Type::CachedImage; }
@@ -115,7 +111,7 @@ public:
     ALWAYS_INLINE bool isPaintImage() const { return m_type == Type::PaintImage; }
     ALWAYS_INLINE bool isInvalidImage() const { return m_type == Type::InvalidImage; }
 
-    bool hasCachedImage() const { return m_type == Type::CachedImage || selectedImage()->isCachedImage(); }
+    bool hasCachedImage() const { return m_type == Type::CachedImage || (selectedImage() && selectedImage()->isCachedImage()); }
 
 protected:
     enum class Type : uint8_t {
@@ -136,6 +132,7 @@ protected:
     {
     }
 
+    mutable std::unique_ptr<StyleImageAttachment> m_attachment;
     Type m_type;
 };
 

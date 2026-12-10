@@ -29,12 +29,14 @@
 #include "StyleGeneratedImage.h"
 
 namespace WebCore {
+namespace StyleCompose { class StyleImageRenderer; }
 
 class CSSInvalidImageValue;
 
 namespace Style {
 
 class InvalidImage final : public GeneratedImage {
+    friend class StyleCompose::StyleImageRenderer;
 public:
     static Ref<InvalidImage> create();
 
@@ -42,24 +44,19 @@ public:
 
     bool operator==(const Image&) const final { return false; }
     bool equals(const InvalidImage&) const { return false; }
-    bool canRender(const RenderElement*, float) const final { return false; }
 
     static constexpr bool isFixedSize = true;
 
 protected:
-    void didAddClient(RenderElement&) final { }
-    void didRemoveClient(RenderElement&) final { }
-
-    FloatSize fixedSize(const RenderElement&) const final { return { }; }
+    void didAddClient(StyleImageClient&) final { }
+    void didRemoveClient(StyleImageClient&) final { }
 
 private:
     InvalidImage();
 
     bool isPending() const final { return false; }
     void load(ResourceRequester&, const ResourceLoaderOptions&) final;
-    bool knownToBeOpaque(const RenderElement&) const { return false; }
 
-    RefPtr<WebCore::Image> image(const RenderElement*, const FloatSize&, const GraphicsContext& destinationContext, bool isForFirstLine) const final;
     Ref<CSSValue> computedStyleValue(const Style::ComputedStyle&) const;
     Ref<DeprecatedCSSOMValue> computedStyleDeprecatedCSSOMValue(CSSValuePool&, const Style::ComputedStyle&, CSSStyleDeclaration&) const final;
 };

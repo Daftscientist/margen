@@ -41,7 +41,6 @@
 #include "CachedResourceRequestInitiatorTypes.h"
 #include "CachedResourceSlot.h"
 #include "Document.h"
-#include "RenderElement.h"
 #include "ResourceRequest.h"
 #include "ResourceRequester.h"
 #include "StyleBuilderState.h"
@@ -240,13 +239,6 @@ WebCore::CachedImage* loadImage(CSSImageValue& value, ResourceRequester& loader,
     return value.cachedImage();
 }
 
-bool knownToBeOpaque(const CSSImageValue& value, const RenderElement& renderer)
-{
-    if (!value.loadRequested())
-        return false;
-    RefPtr cacheImage = value.cachedImage();
-    return cacheImage && cacheImage->currentFrameKnownToBeOpaque(&renderer);
-}
 
 } // namespace Style
 
