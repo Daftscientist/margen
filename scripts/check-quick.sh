@@ -44,6 +44,11 @@ BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g2-gate.sh | grep -E "^G2 (css|r
 # isolation builds are scripts/g3-isolation.sh (docs/cut/G3-design.md "Z2: results").
 echo "== G3 gate (link closure, includes)"
 BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g3-gate.sh | grep -E "^G3 (domtree|markdom|svgdom|link|includes)|^ERROR"
+# Vendored crate snapshots (lead-requested, PR62 M1): every crates/*/native/MANIFEST.tsv sha256 must match the engine tree (UPSTREAM.md: regenerate with
+# scripts/vendor-crates.sh after changing a vendored file). Fail-closed self-test first, then the tree.
+echo "== vendored snapshot freshness (fail-closed self-test, then the tree)"
+python3 -I scripts/check-vendored-snapshots.py --self-test | tail -1
+python3 -I scripts/check-vendored-snapshots.py
 echo "== assertion-enabled LayoutDisallowedScope state (lower layer only)"
 scripts/check-assertion-state.sh
 
