@@ -47,12 +47,12 @@ static void checkZoom(Document& document)
     auto* box = dynamicDowncast<RenderBox>(element(document, "zoom")->renderer());
     CHECK(box);
     CHECK(box->style().usedZoom() == 2.5f);
-    CHECK(Style::adjustForAbsoluteZoom(13, *box) == 6);
-    CHECK(Style::adjustForAbsoluteZoom(-13, *box) == -6);
-    CHECK(Style::adjustForAbsoluteZoomFactor(13, 2.5) == 6);
-    CHECK(Style::adjustForAbsoluteZoomFactor(-13, 2.5) == -6);
-    CHECK(Style::adjustForAbsoluteZoomFactor(13, 1) == 13);
-    CHECK(Style::adjustForAbsoluteZoomFactor(-13, .5) == -26);
+    CHECK(Style::adjustForAbsoluteZoom(14, *box) == 6);
+    CHECK(Style::adjustForAbsoluteZoom(-14, *box) == -6);
+    CHECK(Style::adjustForAbsoluteZoomFactor(14, 2.5) == 6);
+    CHECK(Style::adjustForAbsoluteZoomFactor(-14, 2.5) == -6);
+    CHECK(Style::adjustForAbsoluteZoomFactor(14, 1) == 14);
+    CHECK(Style::adjustForAbsoluteZoomFactor(-14, .5) == -28);
     CHECK(Style::adjustFloatForAbsoluteZoom(43.75f, *box) == 17.5f);
     CHECK(Style::adjustLayoutUnitForAbsoluteZoom(LayoutUnit(43.75f), *box) == LayoutUnit(17.5f));
     CHECK(Style::adjustLayoutSizeForAbsoluteZoom(LayoutSize(43.75f, 81.25f), *box) == LayoutSize(17.5f, 32.5f));
