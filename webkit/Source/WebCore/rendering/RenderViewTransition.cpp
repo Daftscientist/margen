@@ -61,7 +61,7 @@
 #include "StyleExtractor.h"
 #include "StyleResolver.h"
 #include "StyleTransformFunction.h"
-#include "StyleZoomPrimitivesInlines.h"
+#include "StyleRenderValueOverloads.h"
 #include "Styleable.h"
 #include "StyleableRenderAdapter.h"
 #include "TransformState.h"

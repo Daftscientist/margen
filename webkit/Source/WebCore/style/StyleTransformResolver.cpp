@@ -34,7 +34,7 @@
 #include "FloatPoint.h"
 #include "FloatPoint3D.h"
 #include "FloatRect.h"
-#include "MotionPath.h"
+#include "PathTraversalState.h"
 #include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -204,6 +204,53 @@ TransformationMatrix TransformResolver::computeTransform(const ComputedStyle& st
     return transform;
 }
 
+static PathTraversalState traversalStateAtDistance(const WebCore::Path& path, float distanceValue)
+{
+    auto pathLength = path.length();
+    float resolvedLength = 0;
+    if (path.isClosed()) {
+        if (pathLength) {
+            resolvedLength = fmod(distanceValue, pathLength);
+            if (resolvedLength < 0)
+                resolvedLength += pathLength;
+        }
+    } else
+        resolvedLength = clampTo<float>(distanceValue, 0, pathLength);
+
+    ASSERT(resolvedLength >= 0);
+    return path.traversalStateAtLength(resolvedLength);
+}
+
+void TransformResolver::applyMotionPathTransform(TransformationMatrix& matrix, const TransformOperationData& transformData, FloatPoint transformOrigin, TransformBox transformBox, const WebCore::Path& offsetPath, std::optional<FloatPoint> offsetAnchor, float offsetDistance, float offsetRotate, bool offsetRotateHasAuto)
+{
+    auto boundingBox = transformData.boundingBox;
+    auto anchor = transformOrigin;
+
+    if (offsetAnchor)
+        anchor = *offsetAnchor + boundingBox.location();
+
+    auto shiftToOrigin = anchor - transformOrigin;
+
+    if (transformData.isSVGRenderer && transformBox != TransformBox::ViewBox)
+        anchor += boundingBox.location();
+
+    auto traversalState = traversalStateAtDistance(offsetPath, offsetDistance);
+    matrix.translate(traversalState.current().x(), traversalState.current().y());
+
+    // Shift element to the anchor specified by offset-anchor.
+    matrix.translate(-anchor.x(), -anchor.y());
+
+    matrix.translate(shiftToOrigin.width(), shiftToOrigin.height());
+
+    // Apply rotation.
+    if (offsetRotateHasAuto)
+        matrix.rotate(traversalState.normalAngle() + offsetRotate);
+    else
+        matrix.rotate(offsetRotate);
+
+    matrix.translate(-shiftToOrigin.width(), -shiftToOrigin.height());
+}
+
 void TransformResolver::applyMotionPathTransform(const TransformOperationData& transformData, ZoomFactor zoom)
 {
     auto offsetPath = tryPath(m_style->offsetPath(), transformData, zoom);
@@ -227,7 +274,7 @@ void TransformResolver::applyMotionPathTransform(const TransformOperationData& t
     auto offsetRotate = m_style->offsetRotate().angle().value;
     auto offsetRotateHasAuto = m_style->offsetRotate().hasAuto();
 
-    MotionPath::applyMotionPathTransform(
+    TransformResolver::applyMotionPathTransform(
         m_transform,
         transformData,
         transformOrigin,

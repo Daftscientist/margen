@@ -37,6 +37,7 @@ class FloatPoint;
 class FloatPoint3D;
 class FloatRect;
 class TransformationMatrix;
+class Path;
 struct CSSParserContext;
 struct TransformOperationData;
 
@@ -88,6 +89,9 @@ public:
     void applyTransform(const TransformOperationData&, OptionSet<Option> = allTransformOperations);
 
     static void applyTransform(TransformationMatrix&, const ComputedStyle&, const TransformOperationData&, OptionSet<Option> = allTransformOperations);
+
+    // Pure matrix arithmetic shared with the renderer/accelerated adapters.
+    static void applyMotionPathTransform(TransformationMatrix&, const TransformOperationData&, FloatPoint transformOrigin, TransformBox, const WebCore::Path&, std::optional<FloatPoint> offsetAnchor, float offsetDistance, float offsetRotate, bool offsetRotateHasAuto);
 
     static TransformationMatrix computeTransform(const ComputedStyle&, const TransformOperationData&, OptionSet<Option> = allTransformOperations);
 

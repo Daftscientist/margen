@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "StyleRenderValueOverloads.h"
 #include "RenderBox.h"
 #include "AnchorPositionEvaluator.h"
 #include "BorderShape.h"
@@ -758,7 +759,7 @@ void RenderBox::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) const
 
 void RenderBox::applyTransform(TransformationMatrix& t, const Style::ComputedStyle& style, const FloatRect& boundingBox, OptionSet<Style::TransformResolverOption> options) const
 {
-    Style::TransformResolver::applyTransform(t, style, TransformOperationData(boundingBox, this), options);
+    Style::TransformResolver::applyTransform(t, style, Style::transformOperationData(boundingBox, this), options);
 }
 
 // FIXME: Despite the name, this returns rounded borders based on the padding box, which seems wrong.

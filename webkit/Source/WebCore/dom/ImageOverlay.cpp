@@ -77,7 +77,7 @@
 #include "SharedBuffer.h"
 #include "SimpleRange.h"
 #if ENABLE(IMAGE_ANALYSIS)
-#include "StyleZoomPrimitivesInlines.h"
+#include "StyleRenderValueOverloads.h"
 #endif
 #include "Text.h"
 #include "EditingLayoutInlines.h"

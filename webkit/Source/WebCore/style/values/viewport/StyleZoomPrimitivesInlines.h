@@ -34,18 +34,7 @@ namespace Style {
 
 inline int adjustForAbsoluteZoom(int value, const Style::ComputedStyle& style)
 {
-    double zoomFactor = style.usedZoom();
-    if (zoomFactor == 1)
-        return value;
-    // Needed because resolveAsLength<int> truncates (rather than rounds) when scaling up.
-    if (zoomFactor > 1) {
-        if (value < 0)
-            value--;
-        else
-            value++;
-    }
-
-    return roundForImpreciseConversion<int>(value / zoomFactor);
+    return adjustForAbsoluteZoomFactor(value, style.usedZoom());
 }
 
 inline float adjustFloatForAbsoluteZoom(float value, const Style::ComputedStyle& style)

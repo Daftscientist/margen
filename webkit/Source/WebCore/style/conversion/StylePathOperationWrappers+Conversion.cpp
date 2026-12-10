@@ -39,7 +39,7 @@
 #include "StyleKeyword+Serialization.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
-#include "SVGURIReference.h"
+#include <WebCore/SVGReferencePathProvider.h>
 
 namespace WebCore {
 namespace Style {
@@ -63,16 +63,16 @@ RefPtr<PathOperation> CSSValueConversion<RefPtr<PathOperation>>::operator()(Buil
 
         // FIXME: ReferencePathOperation are not hooked up to support remote URLs yet, so only works with document local references. To see an example of how this should work, see Style::FilterReference which supports both document local and remote URLs.
 
-        auto fragment = SVGURIReference::fragmentIdentifierFromIRIString(styleURL, state.document());
-
         Ref treeScope = [&] -> Ref<const TreeScope> {
             if (auto* element = state.element())
                 return element->treeScopeForSVGReferences();
             return state.document();
         }();
-        auto target = SVGURIReference::targetElementFromIRIString(styleURL, treeScope);
-
-        return ReferencePathOperation::create(WTF::move(styleURL), fragment, dynamicDowncast<SVGElement>(target.element.get()));
+        auto fragment = referencePathFragment(styleURL, state.document());
+        std::optional<WebCore::Path> referencePath;
+        if (auto* extension = const_cast<Document&>(state.document()).ensureExtension(DocumentExtensionSlot::SVG))
+            referencePath = static_cast<SVGReferencePathProvider&>(*extension).resolveReferencePath(styleURL.resolved.string(), treeScope);
+        return ReferencePathOperation::create(styleURL, fragment, WTF::move(referencePath));
     }
 
     if (RefPtr ray = dynamicDowncast<CSSRayValue>(value)) {

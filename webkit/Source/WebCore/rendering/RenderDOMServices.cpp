@@ -64,7 +64,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleEnvironment.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "StyleZoomPrimitivesInlines.h"
+#include "StyleRenderValueOverloads.h"
 #include "TreeScope.h"
 #include <wtf/NeverDestroyed.h>
 

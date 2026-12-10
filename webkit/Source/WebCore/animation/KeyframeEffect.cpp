@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "StyleRenderValueOverloads.h"
 #include "KeyframeEffect.h"
 
 #include "AnimationTimelinesController.h"
@@ -1943,7 +1944,7 @@ bool KeyframeEffect::computeExtentOfTransformAnimation(LayoutRect& bounds) const
         return true;
 
     auto rendererBox = snapRectToDevicePixels(box->borderBoxRect(), protect(box->document())->deviceScaleFactor());
-    TransformOperationData transformOperationData(rendererBox, renderer());
+    auto transformOperationData = Style::transformOperationData(rendererBox, renderer());
     LayoutRect cumulativeBounds;
 
     CheckedPtr unanimatedStyle = [&]() {

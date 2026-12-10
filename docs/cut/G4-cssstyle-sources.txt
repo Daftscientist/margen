@@ -861,3 +861,9 @@ style/theme/StyleThemeBackend.h
 style/theme/StyleThemeBackend.cpp
 style/theme/StyleThemeAdwaita.h
 style/theme/StyleThemeAdwaita.cpp
+
+# P10 public value/helper contracts (renderer overloads are upper, never cssstyle roots).
+style/StyleTransformResolver.h
+style/values/grid/StyleGridPositionsResolver.h
+style/values/motion/TransformOperationData.h
+style/values/viewport/StyleZoomPrimitivesInlines.h
