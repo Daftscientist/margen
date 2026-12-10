@@ -41,6 +41,7 @@ public:
     void setContainerContextForRenderer(const RenderElement& renderer, const FloatSize& size, float zoom, const WTF::URL& url = { }) const;
     RefPtr<WebCore::Image> image(const RenderElement* renderer, const FloatSize& size, const GraphicsContext& context, bool firstLine = false) const;
     static Style::StyleImageInputs inputsForRenderer(const RenderElement*);
+    static Style::StyleImageClientIdentifier clientIdentifierForRenderer(const RenderElement&);
     void addClient(RenderElement&) const;
     void removeClient(RenderElement&) const;
     bool hasClient(RenderElement&) const;
@@ -53,6 +54,7 @@ private:
     FloatSize fixedSize(const RenderElement&) const;
     struct Cache;
     static Cache& cache(const Style::Image&);
+    static Cache* existingCache(const Style::Image&);
     static WebCore::GeneratedImage* cachedImageForSize(const Style::Image&, FloatSize);
     static void saveCachedImageForSize(const Style::Image&, FloatSize, WebCore::GeneratedImage&);
     static void setContainerContextForRenderer(const Style::CursorImage& descriptor, const RenderElement& renderer, const FloatSize& containerSize, float containerZoom, const WTF::URL& url);

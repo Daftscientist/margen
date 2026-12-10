@@ -5,7 +5,15 @@
 #include "G4StyleImageClient.h"
 #include "RenderElement.h"
 namespace WebCore {
-G4StyleImageClient::G4StyleImageClient(RenderElement& renderer) : m_renderer(renderer) { }
+G4StyleImageClient::G4StyleImageClient(RenderElement& renderer) : m_renderer(renderer)
+{
+    ++s_created;
+    ++s_live;
+}
+G4StyleImageClient::~G4StyleImageClient()
+{
+    --s_live;
+}
 CachedImageClient& G4StyleImageClient::resourceClient() const
 {
     RELEASE_ASSERT(m_renderer);

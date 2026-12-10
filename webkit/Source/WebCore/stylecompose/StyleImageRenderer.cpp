@@ -116,12 +116,17 @@ Style::StyleImageInputs StyleImageRenderer::inputsForRenderer(const RenderElemen
     Style::StyleImageInputs inputs;
     if (!renderer)
         return inputs;
-    inputs.client = renderer->styleImageClient().identifier();
     inputs.style = &renderer->style();
     inputs.firstLineStyle = &renderer->firstLineStyle();
     inputs.currentColor = renderer->style().color();
     inputs.scaleFactor = renderer->document().deviceScaleFactor();
     return inputs;
+}
+
+Style::StyleImageClientIdentifier StyleImageRenderer::clientIdentifierForRenderer(const RenderElement& renderer)
+{
+    // The renderer client is created on first use. Paint and layout realization never asks for it.
+    return renderer.styleImageClient().identifier();
 }
 
 struct StyleImageRenderer::Cache final : Style::StyleImageAttachment {
@@ -141,6 +146,10 @@ public:
     FloatSize containerSize;
     HashMap<FloatSize, std::unique_ptr<Entry>> images;
 };
+StyleImageRenderer::Cache* StyleImageRenderer::existingCache(const Style::Image& descriptor)
+{
+    return static_cast<Cache*>(descriptor.attachment());
+}
 StyleImageRenderer::Cache& StyleImageRenderer::cache(const Style::Image& descriptor)
 {
     if (!descriptor.attachment())
@@ -209,7 +218,7 @@ FloatSize StyleImageRenderer::imageSize(const Style::GeneratedImage& descriptor,
     float height = fixedSize.height() * multiplier;
 
     // Don't let images that have a width/height >= 1 shrink below 1 device pixel when zoomed.
-    float deviceScaleFactor = inputsForRenderer(renderer).scaleFactor;
+    float deviceScaleFactor = protect(renderer->document())->deviceScaleFactor();
     if (fixedSize.width() > 0)
         width = std::max<float>(1 / deviceScaleFactor, width);
     if (fixedSize.height() > 0)
@@ -239,10 +248,9 @@ LegacyRenderSVGResourceContainer* StyleImageRenderer::uncheckedRenderSVGResource
     if (!renderer)
         return nullptr;
 
-    if (!descriptor.m_url.resolved.string().contains('#')) {
-        cache(descriptor).isRenderSVGResource = false;
+    // Without a fragment the URL can never name an SVG resource, and both lookups answer null before they read the remembered result.
+    if (!descriptor.m_url.resolved.string().contains('#'))
         return nullptr;
-    }
 
     if (!descriptor.m_cachedImage) {
         auto fragmentIdentifier = SVGURIReference::fragmentIdentifierFromIRIString(descriptor.m_url, protect(renderer->document()));
@@ -263,14 +271,14 @@ LegacyRenderSVGResourceContainer* StyleImageRenderer::uncheckedRenderSVGResource
 
 LegacyRenderSVGResourceContainer* StyleImageRenderer::legacyRenderSVGResource(const Style::CachedImage& descriptor, const RenderElement* renderer)
 {
-    if (cache(descriptor).isRenderSVGResource && !*cache(descriptor).isRenderSVGResource)
+    if (auto* remembered = existingCache(descriptor); remembered && remembered->isRenderSVGResource && !*remembered->isRenderSVGResource)
         return nullptr;
     return uncheckedRenderSVGResource(descriptor, renderer);
 }
 
 RenderSVGResourceContainer* StyleImageRenderer::renderSVGResource(const Style::CachedImage& descriptor, const RenderElement* renderer)
 {
-    if (cache(descriptor).isRenderSVGResource)
+    if (auto* remembered = existingCache(descriptor); remembered && remembered->isRenderSVGResource)
         return nullptr;
 
     if (!renderer)

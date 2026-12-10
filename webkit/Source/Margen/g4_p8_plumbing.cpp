@@ -12,6 +12,7 @@
 #include "ContainerNodeInlines.h"
 #include "DocumentInlines.h"
 #include "ElementInlines.h"
+#include <WebCore/G4StyleImageClient.h>
 #include "Gradient.h"
 #include "GradientImage.h"
 #include "HTMLNames.h"
@@ -159,7 +160,9 @@ static void checkFactsAndRealization(Document& document)
     auto inputs = StyleCompose::StyleImageRenderer::inputsForRenderer(&renderer);
     CHECK(inputs.style == &renderer.style());
     CHECK(inputs.firstLineStyle == &renderer.firstLineStyle());
-    CHECK(inputs.client == renderer.styleImageClient().identifier());
+    // Realization facts never create the renderer's image client: its identifier is asked for separately, on demand.
+    CHECK(!inputs.client);
+    CHECK(StyleCompose::StyleImageRenderer::clientIdentifierForRenderer(renderer) == renderer.styleImageClient().identifier());
     CHECK(inputs.currentColor == distinctiveColor(17, 83, 149));
     CHECK(inputs.scaleFactor == 2);
     CHECK(inputs.firstLineStyle->color() == distinctiveColor(191, 37, 61));
@@ -259,6 +262,57 @@ static void checkGeneratedNotifications(Document& document)
     std::puts("P8 notifications: real resource update -> crossfade/filter -> neutral clients, counted add/remove OK");
 }
 
+// L4: paint and layout realization on a renderer that never subscribed to an image must not create its image
+// client (nothing reads the identifier), and probing a cached image that cannot name an SVG resource must not
+// allocate its render attachment.
+static void checkNoWastedAllocation(Document& document)
+{
+    auto& gradientRenderer = rendererFor(document, "gradient");
+    auto& bare = rendererFor(document, "bare");
+    auto gradient = background(gradientRenderer);
+    auto color = Style::ColorImage::create(Style::Color { distinctiveColor(71, 13, 223) });
+    auto crossfade = background(rendererFor(document, "cross"));
+    auto realizeGradient = StyleCompose::StyleImageRenderer(gradient);
+    unsigned created = G4StyleImageClient::createdCount();
+    CHECK(!bare.style().backgroundLayers().computedFirst().image().tryStyleImage());
+    auto first = realizeGradient.image(&bare, { 41, 23 }, NullGraphicsContext(), false);
+    auto firstLine = realizeGradient.image(&bare, { 41, 23 }, NullGraphicsContext(), true);
+    CHECK(first && firstLine);
+    auto colorImage = StyleCompose::StyleImageRenderer(color).image(&bare, { 9, 5 }, NullGraphicsContext());
+    CHECK(colorImage && colorImage->size() == FloatSize(9, 5));
+    (void)StyleCompose::StyleImageRenderer(color).knownToBeOpaque(bare);
+    // Fixed-size generated image with a multiplier other than 1 reads the device scale factor only.
+    auto unit = StyleCompose::StyleImageRenderer(crossfade).imageSize(&bare, 1);
+    CHECK(StyleCompose::StyleImageRenderer(crossfade).imageSize(&bare, 2) == unit * 2);
+    auto inputs = StyleCompose::StyleImageRenderer::inputsForRenderer(&bare);
+    CHECK(inputs.style == &bare.style() && !inputs.client);
+    CHECK(G4StyleImageClient::createdCount() == created);
+    // The client is created only when a consumer asks for it.
+    auto identifier = StyleCompose::StyleImageRenderer::clientIdentifierForRenderer(bare);
+    CHECK(G4StyleImageClient::createdCount() == created + 1);
+    CHECK(identifier == bare.styleImageClient().identifier());
+    CHECK(G4StyleImageClient::createdCount() == created + 1);
+
+    auto resource = background(rendererFor(document, "plain"))->cachedImage();
+    CHECK(resource);
+    Ref<Style::Image> pristine = Style::CachedImage::create(*resource);
+    auto probe = StyleCompose::StyleImageRenderer(pristine);
+    CHECK(!pristine->attachment());
+    CHECK(probe.canRender(&bare, 1));
+    CHECK(probe.isLoaded(&bare));
+    CHECK(probe.currentFrameIsComplete(&bare));
+    (void)probe.imageSize(&bare, 1);
+    float width = 0, height = 0;
+    FloatSize ratio;
+    probe.computeIntrinsicDimensions(&bare, width, height, ratio);
+    CHECK(width == 13 && height == 7);
+    CHECK(probe.image(&bare, { 13, 7 }, NullGraphicsContext()));
+    CHECK(!StyleCompose::StyleImageRenderer::renderSVGResource(downcast<Style::CachedImage>(pristine.get()), &bare));
+    CHECK(!StyleCompose::StyleImageRenderer::legacyRenderSVGResource(downcast<Style::CachedImage>(pristine.get()), &bare));
+    CHECK(!pristine->attachment());
+    std::puts("P8 allocation: no renderer client from realization facts, no attachment from non-SVG cached probes OK");
+}
+
 static void checkResourceHandleRevalidation(Document& document)
 {
     auto image = background(rendererFor(document, "plain"));
@@ -328,12 +382,13 @@ int main()
       #cross {background-image:-webkit-cross-fade(url('/lo.svg'),url('/other.svg'),25%)}
       #filter {background-image:filter(url('/lo.svg'),opacity(50%))}
       #broken {background-image:url('/missing.svg')}
-    </style><div id="gradient">first line</div><div id="plain"></div><div id="set"></div><div id="cross"></div><div id="filter"></div><div id="broken"></div>)HTML", "http://app.test/g4-p8"));
+    </style><div id="gradient">first line</div><div id="plain"></div><div id="set"></div><div id="cross"></div><div id="filter"></div><div id="broken"></div><div id="bare"></div>)HTML", "http://app.test/g4-p8"));
     page->layout();
     auto& document = documentForURL("http://app.test/g4-p8");
     checkFactsAndRealization(document);
     checkResourceHandleRevalidation(document);
     checkGeneratedNotifications(document);
+    checkNoWastedAllocation(document);
     auto before = requests;
     for (unsigned i = 0; i < 3; ++i) {
         Margen::Bitmap bitmap;
