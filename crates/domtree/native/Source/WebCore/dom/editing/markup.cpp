@@ -549,7 +549,7 @@ ExceptionOr<void> replaceChildrenWithFragment(ContainerNode& container, Ref<Docu
     containerNode->removeChildren();
     auto result = containerNode->appendChild(fragment);
     ASSERT(!fragment->hasChildNodes());
-    ASSERT(!fragment->wrapper());
+    // upstream: ASSERT(!fragment->wrapper()). This engine has no JavaScript and so no script wrapper (DocumentFragment has no wrapper()); the fragment cannot have been handed to script.
     return result;
 }
 

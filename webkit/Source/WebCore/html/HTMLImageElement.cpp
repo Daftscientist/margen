@@ -22,6 +22,7 @@
 
 #include "config.h"
 #include "HTMLImageElement.h"
+#include "SecurityOrigin.h"
 
 #include "CSSPropertyNames.h"
 #include "CSSSerializationContext.h"
