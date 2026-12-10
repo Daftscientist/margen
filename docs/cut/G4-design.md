@@ -578,7 +578,9 @@ Completes what P11 left (review of PR #54: explicit session assembly, generation
   to 7 / 2. Source-specific before/after seam snapshots are core-p5-exact-edges.json and wider-p5-exact-edges.json in the before/after
   report directories (120/121 to 2/2). Their source filter selects Style::Extractor, PropertyExtractorAdaptor, *SharedAdaptor,
   ExtractorGenerated, extractCSSValue, extractSerialization, extractGridTemplate, extractFillLayerProperty and ComputedStyleSerializer;
-  generic WTF KeyExtractor/IdentityExtractor template rows are excluded.
+  generic WTF KeyExtractor/IdentityExtractor template rows are excluded. These two files and their 120/121 to 2/2 counts are diagnostic, not
+  g4-gate.sh output; scripts/g4-p5-roots.py edges re-derives them from the saved edge reports (PR62 L5). The mapping of each of the 27 old
+  census roots to its lower or compose successor, which approves the census-expression edit as D7 intent, is docs/cut/g4/p5-roots.md.
 - **Remaining diagnostic chains / handback.** The two remaining P5-selected rows are generated property 589 (text-box):
   ComputedStyleSerializer -> ExtractorGenerated -> PropertyExtractorAdaptor -> CSSValueCreation or serializationForCSSOnTupleLike
   for SpaceSeparatedTuple<WebCore::TextBoxTrim, Style::TextBoxEdge>. The gate conflates the neutral TextBoxTrim enum in
