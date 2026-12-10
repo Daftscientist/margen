@@ -60,7 +60,7 @@
 #include "StyleAppleColorFilter.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleExtractor.h"
+#include "StyleUsedValueExtractor.h"
 #include "StyleFontSizeFunctions.h"
 #include "StyleFontWeight.h"
 #include "StylePrimitiveNumericTypes+DeprecatedCSSValueConversion.h"
@@ -147,7 +147,7 @@ static inline bool NODELETE isEditingProperty(int id)
     return false;
 }
 
-static Ref<MutableStyleProperties> copyPropertiesFromComputedStyle(Style::Extractor& computedStyle, EditingStyle::PropertiesToInclude propertiesToInclude)
+static Ref<MutableStyleProperties> copyPropertiesFromComputedStyle(StyleCompose::StyleUsedValueExtractor& computedStyle, EditingStyle::PropertiesToInclude propertiesToInclude)
 {
     switch (propertiesToInclude) {
     case EditingStyle::PropertiesToInclude::OnlyEditingInheritableProperties:
@@ -164,7 +164,7 @@ static Ref<MutableStyleProperties> copyPropertiesFromComputedStyle(Style::Extrac
 
 static Ref<MutableStyleProperties> copyPropertiesFromComputedStyle(Node* node, EditingStyle::PropertiesToInclude propertiesToInclude)
 {
-    Style::Extractor computedStyle(node);
+    StyleCompose::StyleUsedValueExtractor computedStyle(node);
     return copyPropertiesFromComputedStyle(computedStyle, propertiesToInclude);
 }
 
@@ -173,7 +173,7 @@ static RefPtr<CSSValue> extractPropertyValue(const StyleProperties& style, CSSPr
     return style.getPropertyCSSValue(propertyID);
 }
 
-static RefPtr<CSSValue> extractPropertyValue(Style::Extractor& computedStyle, CSSPropertyID propertyID)
+static RefPtr<CSSValue> extractPropertyValue(StyleCompose::StyleUsedValueExtractor& computedStyle, CSSPropertyID propertyID)
 {
     return computedStyle.propertyValue(propertyID);
 }
@@ -559,7 +559,7 @@ void EditingStyle::init(Node* initialNode, PropertiesToInclude propertiesToInclu
     else if (tabSpanNode(node.get()))
         node = node->parentNode();
 
-    Style::Extractor computedStyleAtPosition(node.get());
+    StyleCompose::StyleUsedValueExtractor computedStyleAtPosition(node.get());
     // FIXME: It's strange to not set background-color and text-decoration when propertiesToInclude is EditingPropertiesInEffect.
     // However editing/selection/contains-boundaries.html fails without this ternary.
     m_mutableStyle = copyPropertiesFromComputedStyle(computedStyleAtPosition,
@@ -926,7 +926,7 @@ TriState EditingStyle::triStateOfStyle(const VisibleSelection& selection) const
     bool nodeIsStart = true;
     for (RefPtr node = selection.start().deprecatedNode(); node; node = NodeTraversal::next(*node)) {
         if (node->rendererHandle() && node->hasEditableStyle()) {
-            Style::Extractor computedStyle(node.get());
+            StyleCompose::StyleUsedValueExtractor computedStyle(node.get());
             TriState nodeState = triStateOfStyle(computedStyle, node->isTextNode() ? EditingStyle::ShouldIgnoreTextOnlyProperties::No : EditingStyle::ShouldIgnoreTextOnlyProperties::Yes);
             if (nodeIsStart) {
                 state = nodeState;
@@ -1142,7 +1142,7 @@ bool EditingStyle::styleIsPresentInComputedStyleOfNode(Node& node) const
 {
     if (isEmpty())
         return true;
-    Style::Extractor computedStyle(&node);
+    StyleCompose::StyleUsedValueExtractor computedStyle(&node);
 
     bool shouldAddUnderline = underlineChange() == TextDecorationChange::Add;
     bool shouldAddLineThrough = strikeThroughChange() == TextDecorationChange::Add;
@@ -1440,7 +1440,7 @@ void EditingStyle::mergeStyleFromRulesForSerialization(StyledElement& element, S
     // For example: style="height: 1%; overflow: visible;" in quirksmode
     // FIXME: There are others like this, see <rdar://problem/5195123> Slashdot copy/paste fidelity problem
     auto fromComputedStyle = MutableStyleProperties::create();
-    Style::Extractor computedStyle(&element);
+    StyleCompose::StyleUsedValueExtractor computedStyle(&element);
     RefPtr mutableStyle = style();
     bool shouldRemoveFontFamily = false;
     {
@@ -1772,7 +1772,7 @@ WritingDirection EditingStyle::textDirectionForSelection(const VisibleSelection&
         for (Ref intersectingNode : intersectingNodes(*makeSimpleRange(position, end))) {
             if (!intersectingNode->isStyledElement())
                 continue;
-            auto value = valueID(Style::Extractor(intersectingNode.ptr()).propertyValue(CSSPropertyUnicodeBidi).get());
+            auto value = valueID(StyleCompose::StyleUsedValueExtractor(intersectingNode.ptr()).propertyValue(CSSPropertyUnicodeBidi).get());
             if (value == CSSValueEmbed || value == CSSValueBidiOverride)
                 return WritingDirection::Natural;
         }
@@ -1797,7 +1797,7 @@ WritingDirection EditingStyle::textDirectionForSelection(const VisibleSelection&
         if (!node->isStyledElement())
             continue;
 
-        Style::Extractor computedStyle(node.get());
+        StyleCompose::StyleUsedValueExtractor computedStyle(node.get());
         RefPtr unicodeBidi = dynamicDowncast<CSSKeywordValue>(computedStyle.propertyValue(CSSPropertyUnicodeBidi));
         if (!unicodeBidi)
             continue;
@@ -1905,7 +1905,7 @@ StyleChange::StyleChange(EditingStyle* style, const Position& position, std::opt
     if (!node)
         return;
 
-    Style::Extractor computedStyle(node.get());
+    StyleCompose::StyleUsedValueExtractor computedStyle(node.get());
 
     // FIXME: take care of background-color in effect
     Ref mutableStyle = style->style() ? getPropertiesNotIn(*protect(style->style()), computedStyle) : MutableStyleProperties::create();
@@ -2143,7 +2143,7 @@ bool hasTransparentBackgroundColor(StyleProperties* style)
 RefPtr<CSSValue> backgroundColorInEffect(Node* node)
 {
     for (RefPtr ancestor = node; ancestor; ancestor = ancestor->parentNode()) {
-        auto value = Style::Extractor(ancestor.get()).propertyValue(CSSPropertyBackgroundColor);
+        auto value = StyleCompose::StyleUsedValueExtractor(ancestor.get()).propertyValue(CSSPropertyBackgroundColor);
         if (!isTransparentColorValue(value.get()))
             return value;
     }

@@ -26,13 +26,4 @@
 #include "config.h"
 #include "ShorthandSerializer.h"
 
-#include "StyleExtractor.h"
-
-namespace WebCore {
-
-String serializeShorthandValue(const CSS::SerializationContext& context, const Style::Extractor& extractor, CSSPropertyID shorthand)
-{
-    return ShorthandSerializer(context, extractor, shorthand).serialize();
-}
-
-} // namespace WebCore
+// Upper compatibility overload lives in StyleUsedValueExtractor.cpp (G4 P5).

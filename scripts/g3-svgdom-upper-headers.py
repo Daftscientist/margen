@@ -9,7 +9,7 @@ work (D15, docs/cut/G3-design.md "Transitional paths left"), and each header has
 headers that table does not list are recorded below), so the crate is not left depending on an unowned header.
 
   g3-svgdom-upper-headers.py --write   regenerate docs/cut/G3-svgdom-upper-headers.tsv from the vendored manifest
-  g3-svgdom-upper-headers.py --check   fail (exit 1) unless the table is exactly what --write would produce: every vendored rendering/ and layout/ header has a row
+  g3-svgdom-upper-headers.py --check   fail (exit 1) unless the table is exactly what --write would produce: every vendored rendering/, layout/ and stylecompose/ header has a row
                                        with an owner, and no row is stale. A header that enters (or leaves) the crate changes the table, so it cannot happen unrecorded.
 """
 import csv
@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / 'crates/svgdom/native/MANIFEST.tsv'
 OWNERSHIP = ROOT / 'docs/cut/G5-ownership.tsv'
+G4_OWNERSHIP = ROOT / 'docs/cut/G4-ownership.tsv'
 TABLE = ROOT / 'docs/cut/G3-svgdom-upper-headers.tsv'
 SVG_SOURCES = ROOT / 'scripts/native/svgdom.sources'
 CORE = ROOT / 'webkit/Source/WebCore'
@@ -36,7 +37,7 @@ def vendored_upper_headers():
     rows = list(csv.reader(MANIFEST.open(), delimiter='\t'))[1:]
     out = []
     for row in rows:
-        m = re.match(r'Source/WebCore/((?:rendering|layout)/.*\.h)$', row[1])
+        m = re.match(r'Source/WebCore/((?:rendering|layout|stylecompose)/.*\.h)$', row[1])
         if m:
             out.append(m.group(1))
     return sorted(set(out))
@@ -62,12 +63,21 @@ def build():
     owners = {}
     for row in csv.DictReader(OWNERSHIP.open(), delimiter='\t'):
         owners[row['path']] = row['owner']
+    g4_owners = {}  # stylecompose/ headers are the compose layer above style/: their owner is the G4 package in G4-ownership.tsv (P5 for the used-value extractor)
+    for line in G4_OWNERSHIP.read_text().splitlines():
+        if line.startswith('#') or line.startswith('package'):
+            continue
+        parts = line.split('\t')
+        if len(parts) >= 2 and parts[1].startswith('webkit/Source/WebCore/stylecompose/'):
+            g4_owners[parts[1][len('webkit/Source/WebCore/'):]] = parts[0]
     texts, _ = includers()
     lines = ['header\towner\tincluded directly by\tcut owner\tnote']
     problems = []
     for header in vendored_upper_headers():
         base = header.rsplit('/', 1)[1]
-        if header in owners:
+        if header in g4_owners:
+            owner, note = "G4 " + g4_owners[header].upper(), "docs/cut/G4-ownership.tsv (stylecompose/, a real package)"
+        elif header in owners:
             owner, note = owners[header], 'docs/cut/G5-ownership.tsv'
             if not owner.startswith('G'):
                 owner = 'G5 ' + owner.upper()  # a G5 package id (S1A, L2, ...); G2-R, G3 and G6 rows already name their gate

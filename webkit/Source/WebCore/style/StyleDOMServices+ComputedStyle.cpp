@@ -12,21 +12,21 @@
 #include "MutableStyleProperties.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleCustomProperty.h"
-#include "StyleExtractor.h"
+#include "StyleUsedValueExtractor.h"
 
 namespace WebCore {
 
-// G3 Z (P0b): the Style::Extractor reads and the custom property walks of CSSComputedStyleDeclaration and
+// G3 Z (P0b): the StyleCompose::StyleUsedValueExtractor reads and the custom property walks of CSSComputedStyleDeclaration and
 // ComputedStylePropertyMapReadOnly, unchanged (dom/cssom keeps the guards, the sorting and the property-id arithmetic).
 
-static Style::Extractor extractorFor(const DOMStyleLayer::ComputedStyleTarget& target)
+static StyleCompose::StyleUsedValueExtractor extractorFor(const DOMStyleLayer::ComputedStyleTarget& target)
 {
-    return Style::Extractor(&target.element, target.allowVisitedStyle, target.pseudoElementIdentifier);
+    return StyleCompose::StyleUsedValueExtractor(&target.element, target.allowVisitedStyle, target.pseudoElementIdentifier);
 }
 
-static Style::Extractor::UpdateLayout toUpdateLayout(DOMStyleLayer::ComputedStyleLayout layout)
+static StyleCompose::StyleUsedValueExtractor::UpdateLayout toUpdateLayout(DOMStyleLayer::ComputedStyleLayout layout)
 {
-    return layout == DOMStyleLayer::ComputedStyleLayout::Yes ? Style::Extractor::UpdateLayout::Yes : Style::Extractor::UpdateLayout::No;
+    return layout == DOMStyleLayer::ComputedStyleLayout::Yes ? StyleCompose::StyleUsedValueExtractor::UpdateLayout::Yes : StyleCompose::StyleUsedValueExtractor::UpdateLayout::No;
 }
 
 static Style::ExtractorState::PropertyValueType toValueType(DOMStyleLayer::ComputedStyleValueType type)
@@ -71,7 +71,7 @@ Ref<MutableStyleProperties> StyleDOMServices::computedCopyProperties(const Compu
 
 unsigned StyleDOMServices::computedCustomPropertyCount(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
 {
-    Style::Extractor::updateStyleIfNeededForProperty(element, CSSPropertyCustom);
+    StyleCompose::StyleUsedValueExtractor::updateStyleIfNeededForProperty(element, CSSPropertyCustom);
 
     CheckedPtr style = protect(element)->computedStyle(pseudoElementIdentifier);
     if (!style)
@@ -102,7 +102,7 @@ String StyleDOMServices::computedCustomPropertyKeyAt(Element& element, const std
 std::optional<Vector<DOMStyleLayer::ComputedCustomPropertyEntry>> StyleDOMServices::computedCustomPropertyEntries(Element& element)
 {
     // Ensure custom property counts are correct.
-    Style::Extractor::updateStyleIfNeededForProperty(element, CSSPropertyCustom);
+    StyleCompose::StyleUsedValueExtractor::updateStyleIfNeededForProperty(element, CSSPropertyCustom);
 
     CheckedPtr style = element.computedStyle();
     if (!style)

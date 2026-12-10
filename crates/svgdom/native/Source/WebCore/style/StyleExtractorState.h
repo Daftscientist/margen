@@ -25,14 +25,15 @@
 
 #pragma once
 
-#include "PseudoElementIdentifier.h"
+#include <optional>
 #include <wtf/Ref.h>
+#include <wtf/HashMap.h>
 
 namespace WebCore {
 
+enum CSSPropertyID : uint16_t;
 class CSSValuePool;
-class Element;
-class RenderElement;
+class CSSValue;
 
 namespace Style {
 
@@ -44,14 +45,16 @@ struct ExtractorState {
 
     const Style::ComputedStyle& style;
 
-    Ref<Element> element;
-    const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier;
-
-    const RenderElement* renderer;
+    // Copied CSS values from compose; no live renderer or callback crosses this boundary.
+    const HashMap<CSSPropertyID, Ref<CSSValue>>* usedValues { nullptr };
+    std::optional<const ComputedStyle*> fillLayerStyle { std::nullopt };
+    bool isDocumentElement { false };
 
     bool allowVisitedStyle;
 
     CSSValuePool& pool;
+
+    RefPtr<CSSValue> usedValue(CSSPropertyID) const;
 };
 
 } // namespace Style
