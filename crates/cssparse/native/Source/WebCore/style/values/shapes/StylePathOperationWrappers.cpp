@@ -41,7 +41,7 @@
 namespace WebCore {
 namespace Style {
 
-AtomString referencePathFragment(const String& iri, const WTF::URL& parsedIRI, const WTF::URL& documentURL)
+AtomString referencePathFragment(const WTF::String& iri, const WTF::URL& parsedIRI, const WTF::URL& documentURL)
 {
     size_t start = iri.find('#');
     if (start == notFound)
