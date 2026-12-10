@@ -41,7 +41,6 @@ enum class SingleAnimationRangeType : bool;
 }
 
 class StyleProperties;
-namespace Style { class Extractor; }
 
 constexpr unsigned maxShorthandLength = 18; // FIXME: Generate this from CSSProperties.json.
 
@@ -181,6 +180,5 @@ public:
 };
 
 String serializeShorthandValue(const CSS::SerializationContext&, const StyleProperties&, CSSPropertyID);
-String serializeShorthandValue(const CSS::SerializationContext&, const Style::Extractor&, CSSPropertyID);
 
 } // namespace WebCore

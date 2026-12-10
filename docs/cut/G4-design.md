@@ -531,7 +531,8 @@ Completes what P11 left (review of PR #54: explicit session assembly, generation
   DOMStyleLayer into StyleDOMServices+ComputedStyle.cpp. The one mechanical handoff changes that bridge, the SVG bridge,
   animation, editing and renderer callers to StyleCompose::StyleUsedValueExtractor; it preserves their arguments and order.
   Style::Extractor remains an upper source-compatibility class, forwarding by inheritance, outside the lower manifest.
-  The legacy serializeShorthandValue(Style::Extractor) definition moves unchanged to the upper TU; its old lower TU is empty.
+  The legacy serializeShorthandValue(Style::Extractor) definition had no caller and is deleted (PR62 L6); its declaration in the lower
+  css/ShorthandSerializer.h (owner G2 R) is removed in a caller-handoff commit of that fix round, together with the now unused Style::Extractor forward declaration.
 - **Callable lower successor.** Style::ComputedStyleSerializer::propertyValue/propertyValueSerialization accept a ComputedStyle,
   property, CSSValuePool and visited-style permission, with no Element, Document, renderer or update policy. The custom-property
   serializer likewise reads only the supplied style. The explicit renderer-free overload uses computed-value semantics (including
