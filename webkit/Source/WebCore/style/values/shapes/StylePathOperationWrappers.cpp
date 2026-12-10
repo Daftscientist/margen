@@ -27,7 +27,6 @@
 #include "StylePathOperationWrappers.h"
 
 #include "AcceleratedEffectOffsetPath.h"
-#include "Document.h"
 #include <pal/text/TextEncoding.h>
 #include "CSSBasicShapeValue.h"
 #include "CSSKeywordValue.h"
@@ -42,17 +41,15 @@
 namespace WebCore {
 namespace Style {
 
-AtomString referencePathFragment(const URL& url, const Document& document)
+AtomString referencePathFragment(const String& iri, const WebCore::URL& parsedIRI, const WebCore::URL& documentURL)
 {
-    auto& iri = url.resolved.string();
     size_t start = iri.find('#');
     if (start == notFound)
         return emptyAtom();
     if (!start)
         return AtomString(PAL::decodeURLEscapeSequences(StringView(iri).substring(1)));
-    auto parsedURL = document.encodingParseURL(iri);
-    if (equalIgnoringFragmentIdentifier(parsedURL, document.url()))
-        return AtomString(PAL::decodeURLEscapeSequences(parsedURL.fragmentIdentifier()));
+    if (equalIgnoringFragmentIdentifier(parsedIRI, documentURL))
+        return AtomString(PAL::decodeURLEscapeSequences(parsedIRI.fragmentIdentifier()));
     return emptyAtom();
 }
 

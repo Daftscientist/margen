@@ -68,7 +68,8 @@ RefPtr<PathOperation> CSSValueConversion<RefPtr<PathOperation>>::operator()(Buil
                 return element->treeScopeForSVGReferences();
             return state.document();
         }();
-        auto fragment = referencePathFragment(styleURL, state.document());
+        auto& iri = styleURL.resolved.string();
+        auto fragment = referencePathFragment(iri, state.document().encodingParseURL(iri), state.document().url());
         std::optional<WebCore::Path> referencePath;
         if (auto* extension = const_cast<Document&>(state.document()).ensureExtension(DocumentExtensionSlot::SVG))
             referencePath = static_cast<SVGReferencePathProvider&>(*extension).resolveReferencePath(styleURL.resolved.string(), treeScope);

@@ -39,7 +39,7 @@ struct AcceleratedEffectReferencePath;
 namespace Style {
 
 // URL identity/fragment decoding needs no SVG implementation or renderer.
-AtomString referencePathFragment(const URL&, const Document&);
+AtomString referencePathFragment(const String& iri, const WebCore::URL& parsedIRI, const WebCore::URL& documentURL);
 
 struct OffsetPath;
 struct ClipPath;

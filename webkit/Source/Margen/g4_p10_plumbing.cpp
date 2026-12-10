@@ -118,7 +118,14 @@ static void checkSVG(const std::function<void()>& layout, Document& document)
     CHECK(svg);
     auto data = svg->resolveReferencePath("#%70ath"_s, document);
     CHECK(data && data->length() == 173);
-    CHECK(Style::referencePathFragment(Style::URL { }, document).isEmpty());
+    auto fragmentFor = [&](const String& iri) {
+        return Style::referencePathFragment(iri, document.encodingParseURL(iri), document.url());
+    };
+    CHECK(fragmentFor(emptyString()).isEmpty());
+    CHECK(fragmentFor("#%70ath"_s) == "path"_s);
+    CHECK(fragmentFor("http://app.test/g4-p10#%70ath"_s) == "path"_s);
+    CHECK(fragmentFor("http://app.test/g4-p10?different#path"_s).isEmpty());
+    CHECK(fragmentFor("http://elsewhere.test/remote.svg#path"_s).isEmpty());
     auto* moving = dynamicDowncast<RenderBox>(element(document, "moving")->renderer());
     auto* missing = dynamicDowncast<RenderBox>(element(document, "missing")->renderer());
     auto* remote = dynamicDowncast<RenderBox>(element(document, "remote")->renderer());
