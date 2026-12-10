@@ -1994,6 +1994,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     style/AnchorPositionEvaluator.h
+    style/ComputedStyleSerializer.h
     style/InlineTextBoxStyle.h
     style/values/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
@@ -2444,6 +2445,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/StyleScopeInvalidationAdapter.h
     stylecompose/StyleTreeResolver.h
     stylecompose/StyleUsedValueExtractor.h
+    stylecompose/StyleUsedValueExtractorCustom.h
     stylecompose/StyleableRenderAdapter.h
 
     svg/SVGAngle.h

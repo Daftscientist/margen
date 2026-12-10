@@ -1910,6 +1910,7 @@ style/AnchorPositionEvaluator.cpp @header:RenderStyleGetters @cost:8
 style/AttributeChangeInvalidation.cpp @cost:4
 style/ChildChangeInvalidation.cpp @header:RenderStyleGetters @cost:5
 style/ClassChangeInvalidation.cpp @cost:4
+style/ComputedStyleSerializer.cpp @no-unify
 style/ContainerQueryEvaluator.cpp @header:RenderStyleGetters @cost:5
 style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
