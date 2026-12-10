@@ -728,6 +728,7 @@ WebCore/StyleHyphenateCharacter.h	Source/WebCore/style/values/text/StyleHyphenat
 WebCore/StyleHyphenateLimitEdge.h	Source/WebCore/style/values/text/StyleHyphenateLimitEdge.h
 WebCore/StyleHyphenateLimitLines.h	Source/WebCore/style/values/text/StyleHyphenateLimitLines.h
 WebCore/StyleImage.h	Source/WebCore/style/values/images/kinds/StyleImage.h
+WebCore/StyleImageClient.h	Source/WebCore/style/values/images/kinds/StyleImageClient.h
 WebCore/StyleImageOrNone.h	Source/WebCore/style/values/images/StyleImageOrNone.h
 WebCore/StyleImageOrientation.h	Source/WebCore/style/values/images/StyleImageOrientation.h
 WebCore/StyleImageWrapper.h	Source/WebCore/style/values/images/StyleImageWrapper.h

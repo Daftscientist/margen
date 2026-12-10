@@ -36,8 +36,6 @@
 
 namespace WebCore {
 
-class RenderElement;
-
 namespace Style {
 
 // Utilities for working with the BackgroundLayers and MaskLayers types.
@@ -61,12 +59,12 @@ void computeClipMax(const CoordinatedValueList<T>& list)
     }
 }
 
-template<FillLayer T>
-bool imagesAreLoaded(const CoordinatedValueList<T>& list, const RenderElement& renderer)
+template<FillLayer T, typename IsLoaded>
+bool imagesAreLoaded(const CoordinatedValueList<T>& list, IsLoaded&& isLoaded)
 {
-    return std::ranges::all_of(list.usedValues(), [&renderer](auto& layer) {
+    return std::ranges::all_of(list.usedValues(), [&isLoaded](auto& layer) {
         RefPtr image = layer.image().tryStyleImage();
-        return !image || image->isLoaded(&renderer);
+        return !image || isLoaded(*image);
     });
 }
 
