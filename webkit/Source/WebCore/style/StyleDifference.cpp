@@ -26,10 +26,10 @@
 #include "StyleDifference.h"
 
 #include "CSSValuePool.h"
+#include "ComputedStyleSerializer.h"
 #include "InlineTextBoxStyle.h"
 #include "RenderStyleConstants.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleExtractor.h"
 
 namespace WebCore {
 namespace Style {
@@ -818,9 +818,9 @@ public:
         auto& propertiesB = bData.customPaintWatchedProperties;
 
         if (!propertiesA.isEmpty() || !propertiesB.isEmpty()) [[unlikely]] {
-            // FIXME: We should not need to use Extractor here.
-            Extractor extractor((Element*)nullptr);
             auto& pool = CSSValuePool::singleton();
+            ExtractorState stateA { .valueType = ExtractorState::PropertyValueType::Resolved, .style = a, .allowVisitedStyle = false, .pool = pool };
+            ExtractorState stateB { .valueType = ExtractorState::PropertyValueType::Resolved, .style = b, .allowVisitedStyle = false, .pool = pool };
 
             for (auto& watchPropertiesMap : { propertiesA, propertiesB }) {
                 for (auto& name : watchPropertiesMap) {
@@ -831,8 +831,8 @@ public:
                         if (valueA != valueB && (!valueA || !valueB || *valueA != *valueB))
                             return true;
                     } else if (auto propertyID = cssPropertyID(name)) {
-                        auto valueA = extractor.propertyValueInStyle(a, propertyID, pool);
-                        auto valueB = extractor.propertyValueInStyle(b, propertyID, pool);
+                        auto valueA = ComputedStyleSerializer::propertyValue(stateA, propertyID);
+                        auto valueB = ComputedStyleSerializer::propertyValue(stateB, propertyID);
 
                         if (valueA != valueB && (!valueA || !valueB || *valueA != *valueB))
                             return true;

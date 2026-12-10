@@ -663,3 +663,12 @@ Ref<MutableStyleProperties> StyleUsedValueExtractor::copyProperties() const
 
 } // namespace Style
 } // namespace WebCore
+
+namespace WebCore {
+
+String serializeShorthandValue(const CSS::SerializationContext& context, const Style::Extractor& extractor, CSSPropertyID shorthand)
+{
+    return ShorthandSerializer(context, extractor, shorthand).serialize();
+}
+
+} // namespace WebCore

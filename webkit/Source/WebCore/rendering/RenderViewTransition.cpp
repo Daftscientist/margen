@@ -58,7 +58,7 @@
 #include "SecurityOrigin.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
-#include "StyleExtractor.h"
+#include "StyleUsedValueExtractor.h"
 #include "StyleResolver.h"
 #include "StyleTransformFunction.h"
 #include "StyleZoomPrimitivesInlines.h"
@@ -618,7 +618,7 @@ void RenderViewTransition::copyElementBaseProperties(RenderLayerModelObject& ren
 {
     std::optional<const Styleable> styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
     ASSERT(styleable);
-    Style::Extractor styleExtractor { &styleable->element, false, styleable->pseudoElementIdentifier };
+    StyleCompose::StyleUsedValueExtractor styleExtractor { &styleable->element, false, styleable->pseudoElementIdentifier };
 
     static constexpr auto transitionProperties = WTF::toArray<CSSPropertyID>({
         CSSPropertyWritingMode,
