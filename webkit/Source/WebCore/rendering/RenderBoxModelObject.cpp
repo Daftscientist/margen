@@ -25,69 +25,98 @@
 
 #include "config.h"
 #include "RenderBoxModelObject.h"
-
 #include "AnchorPositionEvaluator.h"
-#include "BitmapImage.h"
 #include "BorderEdge.h"
-#include "BorderPainter.h"
 #include "BorderShape.h"
-#include "CachedImage.h"
-#include "ColorBlending.h"
 #include "Document.h"
 #include "FloatRoundedRect.h"
-#include "GeometryUtilities.h"
-#include "GraphicsContext.h"
-#include "HTMLImageElement.h"
-#include "HTMLNames.h"
-#include "ImageBuffer.h"
-#include "ImageQualityController.h"
-#include "InlineIteratorInlineBox.h"
 #include "LocalFrameViewBase.h"
-#include "Path.h"
 #include "RenderBlock.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderFlexibleBox.h"
-#include "RenderFragmentContainer.h"
 #include "RenderInline.h"
 #include "RenderLayer.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderObjectInlines.h"
 #include "RenderTable.h"
-#include "RenderText.h"
 #include "RenderTextFragment.h"
-#include "RenderTreeBuilder.h"
 #include "RenderView.h"
 #include "ScrollingConstraints.h"
-#include "Settings.h"
-#include "StyleAnimationCoordinator.h"
-#include "StyleImage.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
-#include "Styleable.h"
-#include "StyleableRenderAdapter.h"
-#include "TextBoxPainter.h"
 #include "TransformState.h"
+#include <WebCore/RenderBoxModelStageClients.h>
+#include <WebCore/RenderBoxModelStageState.h>
 #include <wtf/NeverDestroyed.h>
-#if ASSERT_ENABLED
-#include <wtf/SetForScope.h>
-#endif
 #include <wtf/TZoneMallocInlines.h>
-
-#if PLATFORM(IOS_FAMILY)
-#include <wtf/RuntimeApplicationChecks.h>
-#endif
 
 namespace WebCore {
 
-using namespace HTMLNames;
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderBoxModelObject);
+
+RenderBoxModelStageBundle::RenderBoxModelStageBundle(RenderStageServices& services)
+    : context(services)
+    , layout(services.family<RenderBoxModelLayoutClient>())
+    , paint(services.family<RenderBoxModelPaintClient>())
+{
+}
+
+// The typed clients are shared by the renderers of a services context (a few bundles at most, the last
+// used one is remembered): a request resolves the renderer's services, then the bundle of those, then
+// asks the handle, which yields no client once its service was detached, shut down or replaced.
+// Executing a family operation without its service stops explicitly: a required layout or paint
+// operation is never replaced by a silent default. The *IfAvailable entries serve the notifications that
+// have a truthful answer without a service (no layout service: no layout state to update; no paint
+// service: no compositor).
+static RenderBoxModelStageBundle& boxModelStageBundle(RenderStageServices& services)
+{
+    static NeverDestroyed<Vector<std::unique_ptr<RenderBoxModelStageBundle>>> bundles;
+    static RenderBoxModelStageBundle* last = nullptr;
+    if (last && last->context.get() == &services)
+        return *last;
+    last = nullptr;
+    bundles->removeAllMatching([](auto& bundle) { return !bundle->context; });
+    for (auto& bundle : bundles.get()) {
+        if (bundle->context.get() == &services) {
+            last = bundle.get();
+            return *last;
+        }
+    }
+    bundles->append(makeUnique<RenderBoxModelStageBundle>(services));
+    last = bundles->last().get();
+    return *last;
+}
+
+RenderBoxModelLayoutClient* RenderBoxModelObject::boxModelLayoutClientIfAvailable() const
+{
+    auto* services = renderStageServices(*this);
+    return services ? boxModelStageBundle(*services).layout.get() : nullptr;
+}
+
+RenderBoxModelLayoutClient& RenderBoxModelObject::boxModelLayoutClient() const
+{
+    auto* client = boxModelLayoutClientIfAvailable();
+    RELEASE_ASSERT_WITH_MESSAGE(client, "RenderBoxModel layout capability is unavailable");
+    return *client;
+}
+
+RenderBoxModelPaintClient* RenderBoxModelObject::boxModelPaintClientIfAvailable() const
+{
+    auto* services = renderStageServices(*this);
+    return services ? boxModelStageBundle(*services).paint.get() : nullptr;
+}
+
+RenderBoxModelPaintClient& RenderBoxModelObject::boxModelPaintClient() const
+{
+    auto* client = boxModelPaintClientIfAvailable();
+    RELEASE_ASSERT_WITH_MESSAGE(client, "RenderBoxModel paint capability is unavailable");
+    return *client;
+}
+
+
 
 LayoutUnit borderLeft(const RenderBoxModelObject& renderer)
 {
@@ -167,8 +196,8 @@ RenderBoxModelObject::~RenderBoxModelObject()
 
 void RenderBoxModelObject::willBeDestroyed()
 {
-    if (!renderTreeBeingDestroyed())
-        view().imageQualityController().rendererWillBeDestroyed(*this);
+    if (auto* client = boxModelPaintClientIfAvailable())
+        client->rendererWillBeDestroyed(*this);
 
     RenderLayerModelObject::willBeDestroyed();
 }
@@ -197,239 +226,33 @@ void RenderBoxModelObject::updateFromStyle()
         view().frameView().setHasFlippedBlockRenderers(true);
 }
 
-static inline bool NODELETE isOutOfFlowPositionedWithImplicitHeight(const RenderBoxModelObject& child)
-{
-    return child.isOutOfFlowPositioned() && !child.style().logicalTop().isAuto() && !child.style().logicalBottom().isAuto();
-}
     
-RenderBlock* RenderBoxModelObject::containingBlockForAutoHeightDetectionGeneric(const auto& logicalHeight) const
-{
-    // For percentage heights: The percentage is calculated with respect to the
-    // height of the generated box's containing block. If the height of the
-    // containing block is not specified explicitly (i.e., it depends on content
-    // height), and this element is not absolutely positioned, the used height is
-    // calculated as if 'auto' was specified.
-    if (!logicalHeight.isPercentOrCalculated() || isOutOfFlowPositioned())
-        return nullptr;
-
-    // Anonymous block boxes are ignored when resolving percentage values that
-    // would refer to it: the closest non-anonymous ancestor box is used instead.
-    auto* ancestor = containingBlock();
-    while (ancestor && ancestor->shouldSkipForPercentageResolution())
-        ancestor = ancestor->containingBlock();
-    if (!ancestor) {
-        ASSERT_NOT_REACHED();
-        return nullptr;
-    }
-
-    // Matching RenderBox::percentageLogicalHeightIsResolvable() by
-    // ignoring table cell's attribute value, where it says that table cells
-    // violate what the CSS spec says to do with heights. Basically we don't care
-    // if the cell specified a height or not.
-    if (ancestor->isRenderTableCell())
-        return nullptr;
-
-    // Match RenderBox::availableLogicalHeightUsing by special casing the layout
-    // view. The available height is taken from the frame.
-    if (ancestor->isRenderView())
-        return nullptr;
-
-    if (isOutOfFlowPositionedWithImplicitHeight(*ancestor))
-        return nullptr;
-
-    return ancestor;
-}
 
 RenderBlock* RenderBoxModelObject::containingBlockForAutoHeightDetection(const Style::PreferredSize& logicalHeight) const
 {
-    return containingBlockForAutoHeightDetectionGeneric(logicalHeight);
+    return boxModelLayoutClient().containingBlockForAutoHeightDetection(*this, logicalHeight);
 }
 
 RenderBlock* RenderBoxModelObject::containingBlockForAutoHeightDetection(const Style::MinimumSize& logicalHeight) const
 {
-    return containingBlockForAutoHeightDetectionGeneric(logicalHeight);
+    return boxModelLayoutClient().containingBlockForAutoHeightDetection(*this, logicalHeight);
 }
 
 RenderBlock* RenderBoxModelObject::containingBlockForAutoHeightDetection(const Style::MaximumSize& logicalHeight) const
 {
-    return containingBlockForAutoHeightDetectionGeneric(logicalHeight);
+    return boxModelLayoutClient().containingBlockForAutoHeightDetection(*this, logicalHeight);
 }
 
 DecodingMode RenderBoxModelObject::decodingModeForImageDraw(const Image& image, const PaintInfo& paintInfo) const
 {
-    // Some document types force synchronous decoding.
-    if (document().isImageDocument())
-        return DecodingMode::Synchronous;
-
-    // A PaintBehavior may force synchronous decoding.
-    if (paintInfo.paintBehavior.contains(PaintBehavior::Snapshotting))
-        return DecodingMode::Synchronous;
-
-
-    auto* bitmapImage = dynamicDowncast<BitmapImage>(image);
-    if (!bitmapImage)
-        return DecodingMode::Synchronous;
-
-    auto defaultDecodingMode = [&]() -> DecodingMode {
-        if (paintInfo.paintBehavior.contains(PaintBehavior::ForceSynchronousImageDecode))
-            return DecodingMode::Synchronous;
-
-        // First tile paint.
-        if (paintInfo.paintBehavior.contains(PaintBehavior::DefaultAsynchronousImageDecode)) {
-            // No image has been painted in this element yet and it should not flicker with previous painting.
-            auto observer = bitmapImage->imageObserver();
-            bool mayOverlapOtherClients = observer && observer->numberOfClients() > 1 && bitmapImage->currentFrameDecodingOptions().decodingMode() == DecodingMode::Asynchronous;
-            if (element() && !element()->hasEverPaintedImages() && !mayOverlapOtherClients)
-                return DecodingMode::Asynchronous;
-        }
-
-        // FIXME: Calling isVisibleInViewport() is not cheap. Find a way to make this faster.
-        return isVisibleInViewport() ? DecodingMode::Synchronous : DecodingMode::Asynchronous;
-    };
-
-    if (RefPtr imgElement = dynamicDowncast<HTMLImageElement>(element())) {
-        // <img decoding="sync"> forces synchronous decoding.
-        if (imgElement->decodingMode() == DecodingMode::Synchronous)
-            return DecodingMode::Synchronous;
-
-        // <img decoding="async"> forces asynchronous decoding but make sure this
-        // will not cause flickering.
-        if (imgElement->decodingMode() == DecodingMode::Asynchronous) {
-            if (bitmapImage->isAsyncDecodingEnabledForTesting() || bitmapImage->isAnimated())
-                return DecodingMode::Asynchronous;
-
-            // Choose a decodingMode such that the image does not flicker.
-            return defaultDecodingMode();
-        }
-    }
-
-    // isAsyncDecodingEnabledForTesting() forces async image decoding regardless of the size.
-    if (bitmapImage->isAsyncDecodingEnabledForTesting())
-        return DecodingMode::Asynchronous;
-
-    // Animated image case.
-    if (bitmapImage->isAnimated()) {
-        if (bitmapImage->isLargeForDecoding() && settings().animatedImageAsyncDecodingEnabled())
-            return DecodingMode::Asynchronous;
-        return DecodingMode::Synchronous;
-    }
-
-    // Large image case.
-    if (!(bitmapImage->isLargeForDecoding() && settings().largeImageAsyncDecodingEnabled()))
-        return DecodingMode::Synchronous;
-
-    // Choose a decodingMode such that the image does not flicker.
-    return defaultDecodingMode();
+    return boxModelPaintClient().decodingModeForImageDraw(*this, image, paintInfo);
 }
 
-#if ASSERT_ENABLED
-static void verifyDefiniteHeightConsistencyBetweenStyleAndContainingBlockChain(const RenderBlock& containingBlock, bool hasDefiniteHeightByStyleOnly)
-{
-    // The fast path is more correct than the slow path for these cases.
-    auto& logicalHeight = containingBlock.style().logicalHeight();
-    if (containingBlock.shouldComputeLogicalHeightFromAspectRatio() || containingBlock.stretchesToViewport() || logicalHeight.isStretch() || logicalHeight.isPercentOrCalculated() || logicalHeight.isIntrinsic())
-        return;
 
-    for (auto* ancestor = containingBlock.parent(); ancestor; ancestor = ancestor->parent()) {
-        // Only compare post-layout - the slow path's results are unreliable mid-layout.
-        if (ancestor->needsLayout())
-            return;
-    }
-    auto containingBlockHasDefiniteHeight = !containingBlock.hasAutoHeightOrContainingBlockWithAutoHeight(RenderBox::UpdatePercentageHeightDescendants::No);
-    ASSERT(hasDefiniteHeightByStyleOnly == containingBlockHasDefiniteHeight);
-}
-#endif
 
 LayoutSize RenderBoxModelObject::relativePositionOffset() const
 {
-    auto containingBlockSkippingAnonymous = [&] {
-        // This is a workaround for anonymous blocks interfering with percentage
-        // offset resolution. The proper fix is to not construct anonymous blocks in the
-        // first place (see webkit.org/b/307004).
-        auto* containingBlock = this->containingBlock();
-        while (containingBlock && containingBlock->isAnonymousBlock())
-            containingBlock = containingBlock->containingBlock();
-        return containingBlock;
-    };
-    auto* containingBlock = containingBlockSkippingAnonymous();
-
-    auto& style = this->style();
-    auto& left = style.left();
-    auto& right = style.right();
-    auto& top = style.top();
-    auto& bottom = style.bottom();
-
-    LayoutSize offset;
-    auto topFixed = top.tryFixed();
-    auto leftFixed = left.tryFixed();
-    if (topFixed && leftFixed && bottom.isAuto() && right.isAuto() && containingBlock->writingMode().isAnyLeftToRight()) {
-        offset.expand(leftFixed->resolveZoom(style.usedZoomForLength()), topFixed->resolveZoom(style.usedZoomForLength()));
-        return offset;
-    }
-
-    // Objects that shrink to avoid floats normally use available line width when computing containing block width. However
-    // in the case of relative positioning using percentages, we can't do this. The offset should always be resolved using the
-    // available width of the containing block. Therefore we don't use containingBlockLogicalWidthForContent() here, but instead explicitly
-    // call availableWidth on our containing block.
-    if (!left.isAuto() || !right.isAuto()) {
-        auto availableWidth = [&] {
-            auto* renderBox = dynamicDowncast<RenderBox>(*this);
-            if (!renderBox || !renderBox->isGridItem())
-                return containingBlock->contentBoxWidth();
-            // For grid items the containing block is the grid area, so offsets should be resolved against that.
-            auto containingBlockContentWidth = renderBox->gridAreaContentWidth(containingBlock->writingMode());
-            if (!containingBlockContentWidth || !*containingBlockContentWidth) {
-                ASSERT_NOT_REACHED();
-                return containingBlock->contentBoxWidth();
-            }
-            return **containingBlockContentWidth;
-        };
-        if (!left.isAuto()) {
-            if (!right.isAuto() && !containingBlock->writingMode().isAnyLeftToRight())
-                offset.setWidth(-Style::evaluate<LayoutUnit>(right, !right.isFixed() ? availableWidth() : 0_lu, style.usedZoomForLength()));
-            else
-                offset.expand(Style::evaluate<LayoutUnit>(left, !left.isFixed() ? availableWidth() : 0_lu, style.usedZoomForLength()), 0_lu);
-        } else if (!right.isAuto())
-            offset.expand(-Style::evaluate<LayoutUnit>(right, !right.isFixed() ? availableWidth() : 0_lu, style.usedZoomForLength()), 0_lu);
-    }
-
-    // If the containing block of a relatively positioned element does not
-    // specify a height, a percentage top or bottom offset should be resolved as
-    // auto. An exception to this is if the containing block has the WinIE quirk
-    // where <html> and <body> assume the size of the viewport. In this case,
-    // calculate the percent offset based on this height.
-    // See <https://bugs.webkit.org/show_bug.cgi?id=26396>.
-    // Another exception is a grid item, as the containing block is the grid area:
-    // https://drafts.csswg.org/css-grid/#grid-item-sizing
-    if (top.isAuto() && bottom.isAuto())
-        return offset;
-
-    auto containingBlockHasDefiniteHeight = containingBlock->hasDefiniteLogicalHeightForPercentageResolutionFromStyle();
-#if ASSERT_ENABLED
-    verifyDefiniteHeightConsistencyBetweenStyleAndContainingBlockChain(*containingBlock, containingBlockHasDefiniteHeight);
-#endif
-    auto availableHeight = [&] {
-        auto* renderBox = dynamicDowncast<RenderBox>(*this);
-        if (!renderBox || !renderBox->isGridItem())
-            return containingBlock->contentBoxHeight();
-        // For grid items the containing block is the grid area, so offsets should be resolved against that.
-        auto containingBlockContentHeight = renderBox->gridAreaContentHeight(containingBlock->style().writingMode());
-        if (!containingBlockContentHeight || !*containingBlockContentHeight) {
-            ASSERT_NOT_REACHED();
-            return containingBlock->contentBoxHeight();
-        }
-        return **containingBlockContentHeight;
-    };
-    if (!top.isAuto() && (!top.isPercentOrCalculated() || containingBlockHasDefiniteHeight)) {
-        // FIXME: The computation of the available height is repeated later for "bottom".
-        // We could refactor this and move it to some common code for both ifs, however moving it outside of the ifs
-        // is not possible as it'd cause performance regressions.
-        offset.expand(0_lu, Style::evaluate<LayoutUnit>(top, !top.isFixed() ? availableHeight() : 0_lu, style.usedZoomForLength()));
-    } else if (!bottom.isAuto() && (!bottom.isPercentOrCalculated() || containingBlockHasDefiniteHeight)) {
-        // FIXME: Check comment above for "top", it applies here too.
-        offset.expand(0_lu, -Style::evaluate<LayoutUnit>(bottom, !bottom.isFixed() ? availableHeight() : 0_lu, style.usedZoomForLength()));
-    }
-    return offset;
+    return boxModelLayoutClient().relativePositionOffset(*this);
 }
 
 LayoutPoint RenderBoxModelObject::adjustedPositionRelativeToOffsetParent(const LayoutPoint& startPoint) const
@@ -700,131 +523,26 @@ LayoutUnit RenderBoxModelObject::offsetTop() const
 
 InterpolationQuality RenderBoxModelObject::chooseInterpolationQuality(GraphicsContext& context, Image& image, const void* layer, const LayoutSize& size) const
 {
-    return view().imageQualityController().chooseInterpolationQuality(context, const_cast<RenderBoxModelObject*>(this), image, layer, size);
+    return boxModelPaintClient().chooseInterpolationQuality(*this, context, image, layer, size);
 }
 
 void RenderBoxModelObject::paintMaskForTextFillBox(GraphicsContext& context, const FloatRect& paintRect, const InlineIterator::InlineBoxIterator& inlineBox, const LayoutRect& scrolledPaintRect)
 {
-    // Now add the text to the clip. We do this by painting using a special paint phase that signals to
-    // the painter it should just modify the clip.
-    PaintInfo maskInfo(context, LayoutRect { paintRect }, PaintPhase::TextClip, PaintBehavior::ForceBlackText);
-    if (inlineBox) {
-        auto paintOffset = scrolledPaintRect.location() - toLayoutSize(LayoutPoint(inlineBox->visualRectIgnoringBlockDirection().location()));
-
-        for (auto box = inlineBox->firstLeafBox(), end = inlineBox->endLeafBox(); box != end; box.traverseLineRightwardOnLine()) {
-            if (!box->isText())
-                continue;
-            TextBoxPainter { box->modernPath().inlineContent(), box->modernPath().box(), box->modernPath().box().style(), maskInfo, paintOffset }.paint();
-        }
-        return;
-    }
-
-    auto* renderBox = dynamicDowncast<RenderBox>(*this);
-    auto localOffset = renderBox ? renderBox->locationOffset() : LayoutSize();
-    paint(maskInfo, scrolledPaintRect.location() - localOffset);
+    return boxModelPaintClient().paintMaskForTextFillBox(*this, context, paintRect, inlineBox, scrolledPaintRect);
 }
 
-static inline LayoutUnit NODELETE resolveWidthForRatio(LayoutUnit height, const LayoutSize& intrinsicRatio)
-{
-    return height * intrinsicRatio.width() / intrinsicRatio.height();
-}
 
-static inline LayoutUnit NODELETE resolveHeightForRatio(LayoutUnit width, const LayoutSize& intrinsicRatio)
-{
-    return width * intrinsicRatio.height() / intrinsicRatio.width();
-}
 
-static inline LayoutSize NODELETE resolveAgainstIntrinsicWidthOrHeightAndRatio(const LayoutSize& size, const LayoutSize& intrinsicRatio, LayoutUnit useWidth, LayoutUnit useHeight)
-{
-    if (intrinsicRatio.isEmpty()) {
-        if (useWidth)
-            return LayoutSize(useWidth, size.height());
-        return LayoutSize(size.width(), useHeight);
-    }
 
-    if (useWidth)
-        return LayoutSize(useWidth, resolveHeightForRatio(useWidth, intrinsicRatio));
-    return LayoutSize(resolveWidthForRatio(useHeight, intrinsicRatio), useHeight);
-}
-
-static inline LayoutSize NODELETE resolveAgainstIntrinsicRatio(const LayoutSize& size, const LayoutSize& intrinsicRatio)
-{
-    // Two possible solutions: (size.width(), solutionHeight) or (solutionWidth, size.height())
-    // "... must be assumed to be the largest dimensions..." = easiest answer: the rect with the largest surface area.
-
-    LayoutUnit solutionWidth = resolveWidthForRatio(size.height(), intrinsicRatio);
-    LayoutUnit solutionHeight = resolveHeightForRatio(size.width(), intrinsicRatio);
-    if (solutionWidth <= size.width()) {
-        if (solutionHeight <= size.height()) {
-            // If both solutions fit, choose the one covering the larger area.
-            LayoutUnit areaOne = solutionWidth * size.height();
-            LayoutUnit areaTwo = size.width() * solutionHeight;
-            if (areaOne < areaTwo)
-                return LayoutSize(size.width(), solutionHeight);
-            return LayoutSize(solutionWidth, size.height());
-        }
-
-        // Only the first solution fits.
-        return LayoutSize(solutionWidth, size.height());
-    }
-
-    // Only the second solution fits, assert that.
-    ASSERT(solutionHeight <= size.height());
-    return LayoutSize(size.width(), solutionHeight);
-}
 
 LayoutSize RenderBoxModelObject::calculateImageIntrinsicDimensions(Style::Image* image, const LayoutSize& positioningAreaSize, ScaleByUsedZoom scaleByUsedZoom) const
 {
-    // A generated image without a fixed size, will always return the container size as intrinsic size.
-    if (!image->imageHasNaturalDimensions())
-        return LayoutSize(positioningAreaSize.width(), positioningAreaSize.height());
-
-    float intrinsicWidth = 0;
-    float intrinsicHeight = 0;
-    FloatSize intrinsicRatio;
-    image->computeIntrinsicDimensions(this, intrinsicWidth, intrinsicHeight, intrinsicRatio);
-
-    LayoutSize resolvedSize(intrinsicWidth, intrinsicHeight);
-    LayoutSize minimumSize(resolvedSize.width() > 0 ? 1 : 0, resolvedSize.height() > 0 ? 1 : 0);
-
-    if (scaleByUsedZoom == ScaleByUsedZoom::Yes)
-        resolvedSize.scale(style().usedZoom());
-    resolvedSize.clampToMinimumSize(minimumSize);
-
-    if (!resolvedSize.isEmpty())
-        return resolvedSize;
-
-    // If the image has one of either an intrinsic width or an intrinsic height:
-    // * and an intrinsic aspect ratio, then the missing dimension is calculated from the given dimension and the ratio.
-    // * and no intrinsic aspect ratio, then the missing dimension is assumed to be the size of the rectangle that
-    //   establishes the coordinate system for the 'background-position' property.
-    if (resolvedSize.width() > 0 || resolvedSize.height() > 0)
-        return resolveAgainstIntrinsicWidthOrHeightAndRatio(positioningAreaSize, LayoutSize(intrinsicRatio), resolvedSize.width(), resolvedSize.height());
-
-    // If the image has no intrinsic dimensions and has an intrinsic ratio the dimensions must be assumed to be the
-    // largest dimensions at that ratio such that neither dimension exceeds the dimensions of the rectangle that
-    // establishes the coordinate system for the 'background-position' property.
-    if (!intrinsicRatio.isEmpty())
-        return resolveAgainstIntrinsicRatio(positioningAreaSize, LayoutSize(intrinsicRatio));
-
-    // If the image has no intrinsic ratio either, then the dimensions must be assumed to be the rectangle that
-    // establishes the coordinate system for the 'background-position' property.
-    return positioningAreaSize;
+    return boxModelLayoutClient().calculateImageIntrinsicDimensions(*this, image, positioningAreaSize, scaleByUsedZoom);
 }
 
 bool RenderBoxModelObject::fixedBackgroundPaintsInLocalCoordinates() const
 {
-    if (!isDocumentElementRenderer())
-        return false;
-
-    if (view().frameView().paintBehavior().contains(PaintBehavior::FlattenCompositingLayers))
-        return false;
-
-    auto* rootLayer = view().layer();
-    if (!rootLayer || !rootLayer->isComposited())
-        return false;
-
-    return rootLayer->backing()->backgroundLayerPaintsFixedRootBackground();
+    return boxModelPaintClient().fixedBackgroundPaintsInLocalCoordinates(*this);
 }
 
 bool RenderBoxModelObject::borderObscuresBackgroundEdge(const FloatSize& contextScale) const
@@ -917,9 +635,9 @@ void RenderBoxModelObject::mapAbsoluteToLocalPoint(OptionSet<MapCoordinatesMode>
 
 bool RenderBoxModelObject::hasRunningAcceleratedAnimations() const
 {
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*this))
-        return StyleCompose::StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable);
-    return false;
+    if (auto* client = boxModelPaintClientIfAvailable())
+        return client->hasRunningAcceleratedAnimations(*this);
+    return false; // A tree without paint services has no accelerated animation.
 }
 
 void RenderBoxModelObject::applyTransform(TransformationMatrix&, const Style::ComputedStyle&, const FloatRect&, OptionSet<Style::TransformResolverOption>) const
@@ -936,34 +654,11 @@ bool RenderBoxModelObject::requiresLayer() const
 
 void RenderBoxModelObject::removeOutOfFlowBoxesIfNeededOnStyleChange(RenderBlock& delegateBlock, const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle)
 {
-    auto wasContainingBlockForFixedContent = canContainFixedPositionObjects(&oldStyle);
-    auto wasContainingBlockForAbsoluteContent = canContainAbsolutelyPositionedObjects(&oldStyle);
-    auto isContainingBlockForFixedContent = canContainFixedPositionObjects(&newStyle);
-    auto isContainingBlockForAbsoluteContent = canContainAbsolutelyPositionedObjects(&newStyle);
-
-    // FIXME: If an inline becomes a containing block, but the delegate was already one (or vice-versa),
-    // then we don't really need to remove the out-of-flows from the delegate only for them to be re-added
-    // to the same spot. We would need to correctly mark for layout instead though.
-
-    if ((wasContainingBlockForFixedContent && !isContainingBlockForFixedContent) || (wasContainingBlockForAbsoluteContent && !isContainingBlockForAbsoluteContent)) {
-        // We are no longer the containing block for out-of-flow descendants.
-        delegateBlock.removeOutOfFlowBoxes({ }, RenderBlock::ContainingBlockState::NewContainingBlock);
-    }
-
-    if (!wasContainingBlockForFixedContent && isContainingBlockForFixedContent) {
-        // We are a new containing block for all out-of-flow boxes. Find first ancestor that has our fixed positioned boxes and remove them.
-        // They will be inserted into our positioned objects list during their static position layout.
-        if (CheckedPtr containingBlock = RenderObject::containingBlockForPositionType(PositionType::Fixed, *this))
-            containingBlock->removeOutOfFlowBoxes(&delegateBlock,  RenderBlock::ContainingBlockState::NewContainingBlock);
-    }
-
-    if (!wasContainingBlockForAbsoluteContent && isContainingBlockForAbsoluteContent) {
-        // We are a new containing block for absolute positioning.
-        // Remove our absolutely positioned descendants from their current containing block.
-        // They will be inserted into our positioned objects list during layout.
-        if (CheckedPtr containingBlock = RenderObject::containingBlockForPositionType(PositionType::Absolute, *this))
-            containingBlock->removeOutOfFlowBoxes(&delegateBlock,  RenderBlock::ContainingBlockState::NewContainingBlock);
-    }
+    if (auto* client = boxModelLayoutClientIfAvailable())
+        return client->removeOutOfFlowBoxesIfNeededOnStyleChange(*this, delegateBlock, oldStyle, newStyle);
+    auto* services = renderStageServices(*this);
+    RELEASE_ASSERT_WITH_MESSAGE(!services || (services->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout && !services->wasDetached(RenderStageKind::Layout)), "Layout without its B2 family cannot maintain out-of-flow lists");
+    // A tree that never had layout has no out-of-flow lists.
 }
 
 } // namespace WebCore
