@@ -25,6 +25,9 @@
 
 #include "config.h"
 #include "StyleUsedValueExtractor.h"
+#include "StyleExtractor.h"
+#include "ComputedStyleSerializer.h"
+#include "StyleUsedValueExtractorCustom.h"
 
 #include "CSSProperty.h"
 #include "CSSRegisteredCustomProperty.h"
@@ -253,11 +256,7 @@ RefPtr<CSSValue> StyleUsedValueExtractor::customPropertyValue(const AtomString& 
     if (!style)
         return nullptr;
 
-    RefPtr value = style->customPropertyValue(propertyName);
-    if (!value)
-        return nullptr;
-
-    return value->propertyValue(CSSValuePool::singleton(), *style);
+    return ComputedStyleSerializer::customPropertyValue(*style, propertyName, CSSValuePool::singleton());
 }
 
 RefPtr<DeprecatedCSSOMValue> StyleUsedValueExtractor::customPropertyValueDeprecatedCSSOMValue(const AtomString& propertyName, CSSStyleDeclaration& owner) const
@@ -284,9 +283,7 @@ WTF::String StyleUsedValueExtractor::customPropertyValueSerialization(const Atom
 
 WTF::String StyleUsedValueExtractor::customPropertyValueSerializationInStyle(const Style::ComputedStyle& style, const AtomString& propertyName, const CSS::SerializationContext& serializationContext) const
 {
-    if (RefPtr value = style.customPropertyValue(propertyName))
-        return value->propertyValueSerialization(serializationContext, style);
-    return emptyString();
+    return ComputedStyleSerializer::customPropertyValueSerialization(style, propertyName, serializationContext);
 }
 
 static bool isLayoutDependent(CSSPropertyID propertyID, const Style::ComputedStyle* style, const RenderObject* renderer)
@@ -523,56 +520,106 @@ WTF::String StyleUsedValueExtractor::propertyValueSerialization(CSSPropertyID pr
     );
 }
 
+
+static RefPtr<CSSValue> usedValue(UsedValueState& state, CSSPropertyID property)
+{
+    switch (property) {
+    case CSSPropertyTop:
+        return UsedPropertyAdaptor<CSSPropertyTop> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyRight:
+        return UsedPropertyAdaptor<CSSPropertyRight> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyBottom:
+        return UsedPropertyAdaptor<CSSPropertyBottom> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyLeft:
+        return UsedPropertyAdaptor<CSSPropertyLeft> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyMarginTop:
+        return UsedPropertyAdaptor<CSSPropertyMarginTop> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyMarginRight:
+        return UsedPropertyAdaptor<CSSPropertyMarginRight> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyMarginBottom:
+        return UsedPropertyAdaptor<CSSPropertyMarginBottom> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyMarginLeft:
+        return UsedPropertyAdaptor<CSSPropertyMarginLeft> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyPaddingTop:
+        return UsedPropertyAdaptor<CSSPropertyPaddingTop> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyPaddingRight:
+        return UsedPropertyAdaptor<CSSPropertyPaddingRight> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyPaddingBottom:
+        return UsedPropertyAdaptor<CSSPropertyPaddingBottom> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyPaddingLeft:
+        return UsedPropertyAdaptor<CSSPropertyPaddingLeft> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyWidth:
+        return UsedPropertyAdaptor<CSSPropertyWidth> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyHeight:
+        return UsedPropertyAdaptor<CSSPropertyHeight> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyMinWidth:
+        return UsedPropertyAdaptor<CSSPropertyMinWidth> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyMinHeight:
+        return UsedPropertyAdaptor<CSSPropertyMinHeight> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyRotate:
+        return UsedPropertyAdaptor<CSSPropertyRotate> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyScale:
+        return UsedPropertyAdaptor<CSSPropertyScale> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyTranslate:
+        return UsedPropertyAdaptor<CSSPropertyTranslate> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyPerspectiveOrigin:
+        return UsedPropertyAdaptor<CSSPropertyPerspectiveOrigin> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyTransformOrigin:
+        return UsedPropertyAdaptor<CSSPropertyTransformOrigin> { }.computedValue(state, [&](auto&& value) { return createCSSValue(state.pool, state.style, value); });
+    case CSSPropertyTransform:
+        return UsedValueCustom::extractTransform(state);
+    case CSSPropertyGridTemplateColumns:
+        return extractGridTemplateValue<GridTrackSizingDirection::Columns>(state);
+    case CSSPropertyGridTemplateRows:
+        return extractGridTemplateValue<GridTrackSizingDirection::Rows>(state);
+    default:
+        return nullptr;
+    }
+}
+
+template<typename F> static decltype(auto) withUsedValues(const ComputedStyle& style, CSSPropertyID property, CSSValuePool& pool, const RenderElement* renderer, ExtractorState::PropertyValueType valueType, Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudo, bool allowVisited, F&& consume)
+{
+    HashMap<CSSPropertyID, Ref<CSSValue>> values;
+    ExtractorState lower { .valueType = valueType, .style = style, .usedValues = &values, .isDocumentElement = &element == element.document().documentElement(), .allowVisitedStyle = allowVisited, .pool = pool };
+    UsedValueState state { lower, renderer, element };
+    auto collect = [&](auto&& collect, CSSPropertyID id) -> void {
+        id = CSSProperty::resolveDirectionAwareProperty(id, style.writingMode());
+        if (auto value = usedValue(state, id))
+            values.set(id, value.releaseNonNull());
+        else {
+            for (auto longhand : shorthandForProperty(id))
+                collect(collect, longhand);
+        }
+    };
+    collect(collect, property);
+
+    // Preserve the original background/mask layer sampling, including its pseudo-style cache.
+    std::unique_ptr<ComputedStyle> ownedFillStyle;
+    if (property == CSSPropertyBackground || property == CSSPropertyMask) {
+        if (auto* box = element.renderer(); box && box->isComposited() && Interpolation::isAccelerated(property, element.document().settings())) {
+            ownedFillStyle = box->animatedStyle();
+            lower.fillLayerStyle = pseudo ? ownedFillStyle->pseudoElementStyle(*pseudo) : ownedFillStyle.get();
+        } else
+            lower.fillLayerStyle = element.computedStyle(pseudo);
+    }
+    return consume(lower);
+}
+
 RefPtr<CSSValue> StyleUsedValueExtractor::propertyValueInStyle(const Style::ComputedStyle& style, CSSPropertyID propertyID, CSSValuePool& cssValuePool, const RenderElement* renderer, ExtractorState::PropertyValueType valueType) const
 {
     ASSERT(isExposed(propertyID, m_element->document().settings()));
 
-    ExtractorState state {
-        .valueType = valueType,
-        .style = style,
-        .element = *m_element,
-        .pseudoElementIdentifier = m_pseudoElementIdentifier,
-        .renderer = renderer,
-        .allowVisitedStyle = m_allowVisitedStyle,
-        .pool = cssValuePool,
-    };
-    return ExtractorGenerated::extractValue(state, propertyID);
+    return withUsedValues(style, propertyID, cssValuePool, renderer, valueType, *m_element, m_pseudoElementIdentifier, m_allowVisitedStyle, [&](auto& state) {
+        return ComputedStyleSerializer::propertyValue(state, propertyID);
+    });
 }
 
 WTF::String StyleUsedValueExtractor::propertyValueSerializationInStyle(const Style::ComputedStyle& style, CSSPropertyID propertyID, const CSS::SerializationContext& serializationContext, CSSValuePool& cssValuePool, const RenderElement* renderer, ExtractorState::PropertyValueType valueType) const
 {
     ASSERT(isExposed(propertyID, m_element->document().settings()));
-
-    StringBuilder builder;
-
-    ExtractorState state {
-        .valueType = valueType,
-        .style = style,
-        .element = *m_element,
-        .pseudoElementIdentifier = m_pseudoElementIdentifier,
-        .renderer = renderer,
-        .allowVisitedStyle = m_allowVisitedStyle,
-        .pool = cssValuePool,
-    };
-    ExtractorGenerated::extractValueSerialization(state, builder, serializationContext, propertyID);
-
-#if VALIDATE_DIRECT_COMPUTED_VALUE_SERIALIZATION
-    auto directSerialization = builder.toString();
-
-    auto value = propertyValueInStyle(style, propertyID, cssValuePool, renderer, valueType);
-    if (!value) {
-        RELEASE_ASSERT(directSerialization.isEmpty());
-        return directSerialization;
-    }
-
-    auto valueSerialization = value->cssText(serializationContext);
-
-    RELEASE_ASSERT_WITH_MESSAGE(directSerialization == valueSerialization, "Direct serialization, '%s', does not match value serialization, '%s', for property '%s'", directSerialization.utf8().data(), valueSerialization.utf8().data(), nameLiteral(propertyID).characters());
-
-    return directSerialization;
-#else
-    return builder.toString();
-#endif
+    return withUsedValues(style, propertyID, cssValuePool, renderer, valueType, *m_element, m_pseudoElementIdentifier, m_allowVisitedStyle, [&](auto& state) {
+        return ComputedStyleSerializer::propertyValueSerialization(state, propertyID, serializationContext);
+    });
 }
 
 bool StyleUsedValueExtractor::propertyMatches(CSSPropertyID propertyID, const CSSValue* value) const

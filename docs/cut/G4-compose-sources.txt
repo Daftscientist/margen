@@ -32,14 +32,14 @@ stylecompose/RenderTreeUpdaterViewTransition.cpp
 stylecompose/RenderTreeUpdaterViewTransition.h
 style/StyleExtractor.cpp
 style/StyleExtractor.h
-style/StyleExtractorCustom.h
-style/StyleExtractorGenerated.h
-style/StyleExtractorState.h
 stylecompose/StyleTreeResolver.cpp
 stylecompose/StyleTreeResolver.h
 stylecompose/StyleTreeResolverInlines.h
 stylecompose/StyleUpdate.cpp
 stylecompose/StyleUpdate.h
+stylecompose/StyleUsedValueExtractor.cpp
+stylecompose/StyleUsedValueExtractor.h
+stylecompose/StyleUsedValueExtractorCustom.h
 stylecompose/TreeResolutionState.h
 stylecompose/G4StyleServices.cpp
 stylecompose/G4StyleServices.h

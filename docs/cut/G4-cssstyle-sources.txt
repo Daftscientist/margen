@@ -10,6 +10,8 @@ style/AnchorPositionEvaluator.h
 style/AttributeChangeInvalidation.cpp
 style/ChildChangeInvalidation.cpp
 style/ClassChangeInvalidation.cpp
+style/ComputedStyleSerializer.cpp
+style/ComputedStyleSerializer.h
 style/ContainerQueryEvaluator.cpp
 style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
@@ -27,6 +29,9 @@ style/PageRuleCollector.cpp
 style/PropertyAllowlist.cpp
 style/PropertyCascade.cpp
 style/PseudoClassChangeInvalidation.cpp
+style/StyleExtractorCustom.h
+style/StyleExtractorGenerated.h
+style/StyleExtractorState.h
 style/values/PseudoElementIdentifier.h
 style/PseudoElementUtilities.cpp
 style/ResolvedScopedName.cpp

@@ -31,10 +31,8 @@
 
 #pragma once
 
-#include <WebCore/G4AnchorGeometry.h>
 
 #include "ColorSerialization.h"
-#include "ContainerNodeInlines.h"
 #include "CSSFontValue.h"
 #include "CSSGridTemplateList.h"
 #include "CSSKeywordValueInlines.h"
@@ -51,21 +49,10 @@
 #include "CSSValuePair.h"
 #include "CSSValuePool.h"
 #include "FontSelectionValueInlines.h"
-#include "HTMLFrameOwnerElement.h"
-#include "RenderBlock.h"
-#include "RenderBoxInlines.h"
-#include "RenderElementInlines.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderGrid.h"
-#include "RenderInline.h"
-#include "RenderSVGModelObject.h"
-#include "SVGElement.h"
-#include "SVGLengthContext.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
 #include "StyleExtractorState.h"
-#include "StyleInterpolation.h"
-#include "StyleKeyword+CSSValueConversion.h"
+#include "ComputedStyleSerializer.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Serialization.h"
 #include "StyleOrderedNamedLinesCollector.h"
@@ -77,8 +64,6 @@
 #include "StylePropertyShorthand.h"
 #include "StylePropertyShorthandFunctions.h"
 #include "StyleTransformFunction.h"
-#include "StyleTransformResolver.h"
-#include "WebAnimationUtilities.h"
 #include "WritingMode.h"
 
 namespace WebCore {
@@ -296,308 +281,29 @@ template<typename T> Length<CSS::AllUnzoomed> unzoomedLengthIfEvaluationTimeZoom
 // Shared adaptors are used by adaptors to further adapt a value that has been partially extracted from a ComputedStyle. Like adaptors, they use a provided functor to allow them to be used for both CSSValue creation and serialization.
 
 template<CSSPropertyID propertyID> struct InsetEdgeSharedAdaptor {
-    template<typename F> decltype(auto) computedValue(ExtractorState& state, const InsetEdge& value, F&& functor) const
+    template<typename F> decltype(auto) computedValue(ExtractorState&, const InsetEdge& value, F&& functor) const
     {
-        // If the element is not displayed; return the "computed value".
-        CheckedPtr box = dynamicDowncast<RenderBox>(state.renderer);
-        if (!box)
-            return functor(value);
-
-        auto* containingBlock = dynamicDowncast<RenderBoxModelObject>(box->container());
-
-        // Resolve a "computed value" percentage if the element is positioned.
-        if (containingBlock && value.isPercentOrCalculated() && box->isPositioned()) {
-            constexpr bool isVerticalProperty = (propertyID == CSSPropertyTop || propertyID == CSSPropertyBottom);
-
-            LayoutUnit containingBlockSize;
-            if (box->isStickilyPositioned()) {
-                auto& enclosingClippingBox = box->enclosingClippingBoxForStickyPosition().first;
-                if (isVerticalProperty == enclosingClippingBox.isHorizontalWritingMode())
-                    containingBlockSize = enclosingClippingBox.contentBoxLogicalHeight();
-                else
-                    containingBlockSize = enclosingClippingBox.contentBoxLogicalWidth();
-            } else {
-                if (box->isOutOfFlowPositioned()) {
-                    if (isVerticalProperty)
-                        containingBlockSize = box->containingBlockRangeForPositioned(*containingBlock, BoxAxis::Vertical).size();
-                    else
-                        containingBlockSize = box->containingBlockRangeForPositioned(*containingBlock, BoxAxis::Horizontal).size();
-                } else {
-                    if (isVerticalProperty == containingBlock->isHorizontalWritingMode())
-                        containingBlockSize = box->containingBlockLogicalHeightForContent(AvailableLogicalHeightType::ExcludeMarginBorderPadding);
-                    else
-                        containingBlockSize = box->containingBlockLogicalWidthForContent();
-                }
-            }
-            return functor(unzoomedLengthIfEvaluationTimeZoomEnabled(state, evaluate<LayoutUnit>(value, containingBlockSize, state.style.usedZoomForLength())));
-        }
-
-        // Return a "computed value" length.
-        if (!value.isAuto())
-            return functor(value);
-
-        auto insetUsedStyleRelative = [&](const RenderBox& box) -> LayoutUnit {
-            // For relatively positioned boxes, the inset is with respect to the top edges
-            // of the box itself. This ties together top/bottom and left/right to be
-            // opposites of each other.
-            //
-            // See http://www.w3.org/TR/CSS2/visuren.html#relative-positioning
-            //
-            // Specifically;
-            //   Since boxes are not split or stretched as a result of 'left' or
-            //   'right', the used values are always: left = -right.
-            // and
-            //   Since boxes are not split or stretched as a result of 'top' or
-            //   'bottom', the used values are always: top = -bottom.
-
-            if constexpr (propertyID == CSSPropertyTop)
-                return box.relativePositionOffset().height();
-            else if constexpr (propertyID == CSSPropertyRight)
-                return -(box.relativePositionOffset().width());
-            else if constexpr (propertyID == CSSPropertyBottom)
-                return -(box.relativePositionOffset().height());
-            else if constexpr (propertyID == CSSPropertyLeft)
-                return box.relativePositionOffset().width();
-        };
-
-        // The property won't be over-constrained if its computed value is "auto", so the "used value" can be returned.
-        if (box->isRelativelyPositioned())
-            return functor(unzoomedLengthIfEvaluationTimeZoomEnabled(state, insetUsedStyleRelative(*box)));
-
-        auto insetUsedStyleOutOfFlowPositioned = [&](auto& container, auto& box) {
-            // For out-of-flow positioned boxes, the inset is how far an box's margin
-            // edge is inset below the edge of the box's containing block.
-            // See http://www.w3.org/TR/CSS2/visuren.html#position-props
-            //
-            // Margins are included in offsetTop/offsetLeft so we need to remove them here.
-
-            // Per spec, when position-area or anchor-center is used, the used value
-            // of any auto inset properties and auto margin properties resolves to 0.
-            // See https://drafts.csswg.org/css-anchor-position-1/#position-area.
-            if (AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(box.style()) && G4AnchorGeometry::defaultAnchorForBox(box)) [[unlikely]]
-                return LayoutUnit { };
-
-            auto paddingBoxWidth = [&]() -> LayoutUnit {
-                if (CheckedPtr renderBlock = dynamicDowncast<RenderBlock>(container))
-                    return renderBlock->paddingBoxWidth();
-                if (CheckedPtr inlineBox = dynamicDowncast<RenderInline>(container))
-                    return inlineBox->innerPaddingBoxWidth();
-                ASSERT_NOT_REACHED();
-                return { };
-            };
-            auto paddingBoxHeight = [&]() -> LayoutUnit {
-                if (CheckedPtr renderBlock = dynamicDowncast<RenderBlock>(container))
-                    return renderBlock->paddingBoxHeight();
-                if (CheckedPtr inlineBox = dynamicDowncast<RenderInline>(container))
-                    return inlineBox->innerPaddingBoxHeight();
-                ASSERT_NOT_REACHED();
-                return { };
-            };
-            if constexpr (propertyID == CSSPropertyTop)
-                return box.offsetTop() - box.marginTop();
-            else if constexpr (propertyID == CSSPropertyRight)
-                return paddingBoxWidth() - (box.offsetLeft() + box.offsetWidth()) - box.marginRight();
-            else if constexpr (propertyID == CSSPropertyBottom)
-                return paddingBoxHeight() - (box.offsetTop() + box.offsetHeight()) - box.marginBottom();
-            else if constexpr (propertyID == CSSPropertyLeft)
-                return box.offsetLeft() - box.marginLeft();
-        };
-
-        if (containingBlock && box->isOutOfFlowPositioned())
-            return functor(unzoomedLengthIfEvaluationTimeZoomEnabled(state, insetUsedStyleOutOfFlowPositioned(*containingBlock, *box)));
-
-        return functor(CSS::Keyword::Auto { });
+        return functor(value);
     }
 };
 
 template<CSSPropertyID propertyID> struct MarginEdgeSharedAdaptor {
-    template<typename F> decltype(auto) computedValue(ExtractorState& state, const MarginEdge& value, F&& functor) const
+    template<typename F> decltype(auto) computedValue(ExtractorState&, const MarginEdge& value, F&& functor) const
     {
-        auto rendererCanHaveTrimmedMargin = [](const RenderBox& renderer) {
-            auto marginTrimSide = [] -> MarginTrimSide {
-                if constexpr (propertyID == CSSPropertyMarginTop)
-                    return MarginTrimSide::BlockStart;
-                else if constexpr (propertyID == CSSPropertyMarginRight)
-                    return MarginTrimSide::InlineEnd;
-                else if constexpr (propertyID == CSSPropertyMarginBottom)
-                    return MarginTrimSide::BlockEnd;
-                else if constexpr (propertyID == CSSPropertyMarginLeft)
-                    return MarginTrimSide::InlineStart;
-            };
-
-            // A renderer will have a specific margin marked as trimmed by setting its rare data bit if:
-            // 1.) The layout system the box is in has this logic (setting the rare data bit for this
-            // specific margin) implemented
-            // 2.) The block container/flexbox/grid has this margin specified in its margin-trim style
-            // If marginTrimSide is empty we will check if any of the supported margins are in the style
-            if (renderer.isFlexItem() || renderer.isGridItem())
-                return renderer.parent()->style().marginTrim().contains(marginTrimSide());
-
-            // Even though margin-trim is not inherited, it is possible for nested block level boxes
-            // to get placed at the block-start of an containing block ancestor which does have margin-trim.
-            // In this case it is not enough to simply check the immediate containing block of the child. It is
-            // also probably too expensive to perform an arbitrary walk up the tree to check for the existence
-            // of an ancestor containing block with the property, so we will just return true and let
-            // the rest of the logic in RenderBox::hasTrimmedMargin to determine if the rare data bit
-            // were set at some point during layout
-            if (renderer.isBlockLevelBox()) {
-                auto containingBlock = renderer.containingBlock();
-                return containingBlock && containingBlock->isHorizontalWritingMode();
-            }
-            return false;
-        };
-
-        auto toMarginTrimSide = [](const RenderBox& renderer) -> MarginTrimSide {
-            auto formattingContextRootStyle = [](const RenderBox& renderer) -> const ComputedStyle& {
-                if (auto* ancestorToUse = (renderer.isFlexItem() || renderer.isGridItem()) ? renderer.parent() : renderer.containingBlock())
-                    return ancestorToUse->style();
-                ASSERT_NOT_REACHED();
-                return renderer.style();
-            };
-
-            auto boxSide = [] -> BoxSide {
-                if constexpr (propertyID == CSSPropertyMarginTop)
-                    return BoxSide::Top;
-                else if constexpr (propertyID == CSSPropertyMarginRight)
-                    return BoxSide::Right;
-                else if constexpr (propertyID == CSSPropertyMarginBottom)
-                    return BoxSide::Bottom;
-                else if constexpr (propertyID == CSSPropertyMarginLeft)
-                    return BoxSide::Left;
-            };
-
-            switch (mapSidePhysicalToLogical(formattingContextRootStyle(renderer).writingMode(), boxSide())) {
-            case LogicalBoxSide::BlockStart:
-                return MarginTrimSide::BlockStart;
-            case LogicalBoxSide::BlockEnd:
-                return MarginTrimSide::BlockEnd;
-            case LogicalBoxSide::InlineStart:
-                return MarginTrimSide::InlineStart;
-            case LogicalBoxSide::InlineEnd:
-                return MarginTrimSide::InlineEnd;
-            default:
-                ASSERT_NOT_REACHED();
-                return MarginTrimSide::BlockStart;
-            }
-        };
-
-        auto usedValue = [](auto& box) {
-            if constexpr (propertyID == CSSPropertyMarginTop)
-                return box.marginTop();
-            else if constexpr (propertyID == CSSPropertyMarginRight)
-                return box.marginRight();
-            else if constexpr (propertyID == CSSPropertyMarginBottom)
-                return box.marginBottom();
-            else if constexpr (propertyID == CSSPropertyMarginLeft)
-                return box.marginLeft();
-        };
-
-        CheckedPtr box = dynamicDowncast<RenderBox>(state.renderer);
-        if (!box)
-            return functor(value);
-
-        if constexpr (propertyID == CSSPropertyMarginRight) {
-            if (rendererCanHaveTrimmedMargin(*box) && box->hasTrimmedMargin(toMarginTrimSide(*box)))
-                return functor(unzoomedLengthIfEvaluationTimeZoomEnabled(state, usedValue(*box)));
-
-            if (value.isFixed())
-                return functor(value);
-
-            if (value.isPercentOrCalculated()) {
-                // RenderBox gives a marginRight() that is the distance between the right-edge of the child box
-                // and the right-edge of the containing box, when display == DisplayType::BlockFlow. Let's calculate the absolute
-                // value of the specified margin-right % instead of relying on RenderBox's marginRight() value.
-                return functor(unzoomedLengthIfEvaluationTimeZoomEnabled(state, evaluateMinimum<float>(value, box->containingBlockLogicalWidthForContent(), state.style.usedZoomForLength())));
-            }
-        }
-
-        return functor(unzoomedLengthIfEvaluationTimeZoomEnabled(state, usedValue(*box)));
+        return functor(value);
     }
 };
 
 template<CSSPropertyID propertyID> struct PaddingEdgeSharedAdaptor {
-    template<typename F> decltype(auto) computedValue(ExtractorState& state, const PaddingEdge& value, F&& functor) const
+    template<typename F> decltype(auto) computedValue(ExtractorState&, const PaddingEdge& value, F&& functor) const
     {
-        auto* box = dynamicDowncast<RenderBox>(state.renderer);
-        if (!box || value.value.isFixed())
-            return functor(value);
-
-        auto usedValue = [&](auto& box) {
-            if constexpr (propertyID == CSSPropertyPaddingTop)
-                return box.computedCSSPaddingTop();
-            else if constexpr (propertyID == CSSPropertyPaddingRight)
-                return box.computedCSSPaddingRight();
-            else if constexpr (propertyID == CSSPropertyPaddingBottom)
-                return box.computedCSSPaddingBottom();
-            else if constexpr (propertyID == CSSPropertyPaddingLeft)
-                return box.computedCSSPaddingLeft();
-        };
-
-        return functor(unzoomedLengthIfEvaluationTimeZoomEnabled(state, usedValue(*box)));
+        return functor(value);
     }
 };
 
 template<CSSPropertyID propertyID> struct PreferredSizeSharedAdaptor {
-    template<typename F> decltype(auto) computedValue(ExtractorState& state, const PreferredSize& value, F&& functor) const
+    template<typename F> decltype(auto) computedValue(ExtractorState&, const PreferredSize& value, F&& functor) const
     {
-        auto sizingBox = [](auto& renderer) -> LayoutRect {
-            if (auto* svgModelObject = dynamicDowncast<RenderSVGModelObject>(renderer))
-                return svgModelObject->borderBoxRectEquivalent();
-            auto* box = dynamicDowncast<RenderBox>(renderer);
-            if (box)
-                return box->style().boxSizing() == BoxSizing::BorderBox ? box->borderBoxRect() : box->computedCSSContentBoxRect();
-            return LayoutRect();
-        };
-
-        auto isNonReplacedInline = [](auto& renderer) {
-            return renderer.isInline() && !renderer.isBlockLevelReplacedOrAtomicInline();
-        };
-
-        // In SVG, width/height are geometry properties that only apply to specific elements
-        // (svg, rect, image, foreignObject, inner svg). For those, the resolved value is the
-        // used value. For other SVG elements (text, g, etc.), the resolved value is the computed value.
-        // SVG shapes and inner svg elements that are not RenderBox subclasses need their CSS
-        // values resolved directly via SVGLengthContext rather than from the bounding box.
-        auto isSVGNonBoxGeometryElement = [](auto& renderer) {
-            return renderer.isRenderOrLegacyRenderSVGImage()
-                || renderer.isRenderOrLegacyRenderSVGRect();
-        };
-
-        if (state.renderer) {
-            if (state.renderer->isSVGRenderer() && isSVGNonBoxGeometryElement(*state.renderer)) {
-                // For SVG geometry elements that are not RenderBox subclasses, resolve the CSS
-                // value directly using SVGLengthContext rather than reading from the bounding box,
-                // because the bounding box may be empty when only one dimension is set. Per the
-                // SVG2 sizing spec, keywords like 'auto' resolve to 0 for these elements; that
-                // happens via SVGLengthContext's non-numeric fallback path.
-                if (RefPtr svgElement = dynamicDowncast<SVGElement>(state.element.get())) {
-                    SVGLengthContext lengthContext(svgElement.get());
-                    if (!state.style.evaluationTimeZoomEnabled()) {
-                        // When evaluationTimeZoomEnabled() is false, Length<> will be unconditionally
-                        // divided by usedZoom on serialization so pre-multiply to round-trip the value.
-                        if constexpr (propertyID == CSSPropertyWidth)
-                            return functor(Length<CSS::AllUnzoomed> { lengthContext.valueForLength(state.style.width(), ZoomFactor::none(), SVGLengthMode::Width) * state.style.usedZoom() });
-                        else if constexpr (propertyID == CSSPropertyHeight)
-                            return functor(Length<CSS::AllUnzoomed> { lengthContext.valueForLength(state.style.height(), ZoomFactor::none(), SVGLengthMode::Height) * state.style.usedZoom() });
-                    } else {
-                        if constexpr (propertyID == CSSPropertyWidth)
-                            return functor(Length<CSS::AllUnzoomed> { lengthContext.valueForLength(state.style.width(), ZoomFactor::none(), SVGLengthMode::Width) });
-                        else if constexpr (propertyID == CSSPropertyHeight)
-                            return functor(Length<CSS::AllUnzoomed> { lengthContext.valueForLength(state.style.height(), ZoomFactor::none(), SVGLengthMode::Height) });
-                    }
-                }
-            } else if (!state.renderer->isSVGRenderer() || state.renderer->isRenderOrLegacyRenderSVGRoot() || state.renderer->isRenderOrLegacyRenderSVGForeignObject()) {
-                // For non-SVG elements (and SVG root / foreignObject which are proper RenderBox
-                // subclasses), use the sizing box. Per CSS2 the "height"/"width" property does
-                // not apply for non-replaced inline elements.
-                if (!isNonReplacedInline(*state.renderer)) {
-                    if constexpr (propertyID == CSSPropertyHeight)
-                        return functor(unzoomedLengthIfEvaluationTimeZoomEnabled(state, sizingBox(*state.renderer).height()));
-                    else if constexpr (propertyID == CSSPropertyWidth)
-                        return functor(unzoomedLengthIfEvaluationTimeZoomEnabled(state, sizingBox(*state.renderer).width()));
-                }
-            }
-        }
         return functor(value);
     }
 };
@@ -614,16 +320,8 @@ template<CSSPropertyID> struct MaximumSizeSharedAdaptor {
 template<CSSPropertyID> struct MinimumSizeSharedAdaptor {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, const MinimumSize& value, F&& functor) const
     {
-        auto isFlexOrGridItem = [](auto renderer) {
-            auto* box = dynamicDowncast<RenderBox>(renderer);
-            return box && (box->isFlexItem() || box->isGridItem());
-        };
-
-        if (value.isAuto()) {
-            if (isFlexOrGridItem(state.renderer))
-                return functor(CSS::Keyword::Auto { });
+        if (value.isAuto() && state.valueType == ExtractorState::PropertyValueType::Resolved)
             return functor(Length<CSS::AllUnzoomed> { 0 });
-        }
         return functor(value);
     }
 };
@@ -708,7 +406,7 @@ template<CSSPropertyID> struct PropertyExtractorAdaptor;
 template<> struct PropertyExtractorAdaptor<CSSPropertyDirection> {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
-        if (state.element.ptr() == state.element->document().documentElement() && !state.style.hasExplicitlySetDirection())
+        if (state.isDocumentElement && !state.style.hasExplicitlySetDirection())
             return functor(ComputedStyle::initialDirection());
         return functor(state.style.writingMode().computedTextDirection());
     }
@@ -717,7 +415,7 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyDirection> {
 template<> struct PropertyExtractorAdaptor<CSSPropertyWritingMode> {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
-        if (state.element.ptr() == state.element->document().documentElement() && !state.style.hasExplicitlySetWritingMode())
+        if (state.isDocumentElement && !state.style.hasExplicitlySetWritingMode())
             return functor(ComputedStyle::initialWritingMode());
         return functor(state.style.writingMode().computedWritingMode());
     }
@@ -1005,8 +703,6 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyGridAutoFlow> {
 template<> struct PropertyExtractorAdaptor<CSSPropertyRotate> {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
-        if (is<RenderInline>(state.renderer))
-            return functor(CSS::Keyword::None { });
         return functor(state.style.rotate());
     }
 };
@@ -1014,8 +710,6 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyRotate> {
 template<> struct PropertyExtractorAdaptor<CSSPropertyScale> {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
-        if (is<RenderInline>(state.renderer))
-            return functor(CSS::Keyword::None { });
         return functor(state.style.scale());
     }
 };
@@ -1023,8 +717,6 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyScale> {
 template<> struct PropertyExtractorAdaptor<CSSPropertyTranslate> {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
-        if (is<RenderInline>(state.renderer))
-            return functor(CSS::Keyword::None { });
         return functor(state.style.translate());
     }
 };
@@ -1199,16 +891,6 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyWebkitColumnBreakInside> {
 template<> struct PropertyExtractorAdaptor<CSSPropertyPerspectiveOrigin> {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
-        if (state.renderer) {
-            auto box = state.renderer->transformReferenceBoxRect(state.style);
-            auto zoom = state.style.usedZoomForLength();
-
-            auto perspectiveOriginX = unzoomedLengthIfEvaluationTimeZoomEnabled(state, evaluate<float>(state.style.perspectiveOriginX(), box.width(), zoom));
-            auto perspectiveOriginY = unzoomedLengthIfEvaluationTimeZoomEnabled(state, evaluate<float>(state.style.perspectiveOriginY(), box.height(), zoom));
-
-            return functor(SpaceSeparatedTuple { perspectiveOriginX, perspectiveOriginY });
-        }
-
         return functor(SpaceSeparatedTuple { state.style.perspectiveOriginX(), state.style.perspectiveOriginY() });
     }
 };
@@ -1286,18 +968,6 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyTextWrap> {
 template<> struct PropertyExtractorAdaptor<CSSPropertyTransformOrigin> {
     template<typename F> decltype(auto) computedValue(ExtractorState& state, F&& functor) const
     {
-        if (state.renderer) {
-            auto box = state.renderer->transformReferenceBoxRect(state.style);
-            auto zoom = state.style.usedZoomForLength();
-
-            auto transformOriginX = unzoomedLengthIfEvaluationTimeZoomEnabled(state, evaluate<float>(state.style.transformOriginX(), box.width(), zoom));
-            auto transformOriginY = unzoomedLengthIfEvaluationTimeZoomEnabled(state, evaluate<float>(state.style.transformOriginY(), box.height(), zoom));
-
-            if (auto transformOriginZ = state.style.transformOriginZ(); !transformOriginZ.isZero())
-                return functor(SpaceSeparatedTuple { transformOriginX, transformOriginY, transformOriginZ });
-            return functor(SpaceSeparatedTuple { transformOriginX, transformOriginY });
-        }
-
         if (auto transformOriginZ = state.style.transformOriginZ(); !transformOriginZ.isZero())
             return functor(SpaceSeparatedTuple { state.style.transformOriginX(), state.style.transformOriginY(), transformOriginZ });
         return functor(SpaceSeparatedTuple { state.style.transformOriginX(), state.style.transformOriginY() });
@@ -1396,77 +1066,10 @@ template<CSSPropertyID propertyID, typename List, typename Mapper> void extractC
 
 template<GridTrackSizingDirection direction> Ref<CSSValue> extractGridTemplateValue(ExtractorState& state)
 {
-    auto addValuesForNamedGridLinesAtIndex = [&](auto& list, auto& collector, auto i, auto renderEmpty) {
-        if (collector.isEmpty() && !renderEmpty)
-            return;
-
-        GridLineNames lineNames;
-        collector.collectLineNamesForIndex(lineNames, i);
-        if (!lineNames.isEmpty() || renderEmpty)
-            list.append(toCSS(lineNames, state.style));
-    };
-
-    auto* renderGrid = dynamicDowncast<RenderGrid>(state.renderer);
-
     auto& tracks = state.style.gridTemplateList(direction);
-    auto& trackSizes = tracks.sizes;
-    auto& autoRepeatTrackSizes = tracks.autoRepeatSizes;
-
-    // Handle the 'none' case.
-    bool trackListIsEmpty = trackSizes.isEmpty() && autoRepeatTrackSizes.isEmpty();
-    if (renderGrid && trackListIsEmpty) {
-        // For grids we should consider every listed track, whether implicitly or explicitly
-        // created. Empty grids have a sole grid line per axis.
-        auto& positions = renderGrid->positions(direction);
-        trackListIsEmpty = positions.size() == 1;
-    }
-
-    bool isSubgrid = tracks.subgrid;
-
-    if (trackListIsEmpty && !isSubgrid)
+    if (tracks.sizes.isEmpty() && tracks.autoRepeatSizes.isEmpty() && !tracks.subgrid)
         return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
-
-    // If the element is a grid container, the resolved value is the used value,
-    // specifying track sizes in pixels and expanding the repeat() notation.
-    // If subgrid was specified, but the element isn't a subgrid (due to not having
-    // an appropriate grid parent), then we fall back to using the specified value.
-    if (renderGrid && (!isSubgrid || renderGrid->isSubgrid(direction))) {
-        if (isSubgrid) {
-            CSS::GridSubgrid subgrid;
-
-            OrderedNamedLinesCollectorInSubgridLayout collector(state, tracks, renderGrid->numTracks(direction));
-            for (int i = 0; i < collector.namedGridLineCount(); i++)
-                addValuesForNamedGridLinesAtIndex(subgrid.value.value, collector, i, true);
-
-            return CSS::createCSSValue(state.pool, CSS::GridTemplateList { WTF::move(subgrid) });
-        }
-
-        CSS::GridTrackList trackList;
-
-        OrderedNamedLinesCollectorInGridLayout collector(state, tracks, renderGrid->autoRepeatCountForDirection(direction), autoRepeatTrackSizes.size());
-        auto& computedTrackSizes = renderGrid->trackSizesForComputedStyle(direction);
-        // Named grid line indices are relative to the explicit grid, but we are including all tracks.
-        // So we need to subtract the number of leading implicit tracks in order to get the proper line index.
-        int offset = -renderGrid->explicitGridStartForDirection(direction);
-
-        int start = 0;
-        int end = computedTrackSizes.size();
-        ASSERT(start <= end);
-        ASSERT(static_cast<unsigned>(end) <= computedTrackSizes.size());
-        for (int i = start; i < end; ++i) {
-            if (i + offset >= 0)
-                addValuesForNamedGridLinesAtIndex(trackList.value.value, collector, i + offset, false);
-
-            trackList.value.value.append(CSS::GridTrackSize { CSS::GridTrackBreadth {
-                toCSS(LengthPercentage<CSS::Nonnegative> { Length<CSS::Nonnegative> { computedTrackSizes[i] } }, state.style)
-            } });
-        }
-        if (end + offset >= 0)
-            addValuesForNamedGridLinesAtIndex(trackList.value.value, collector, end + offset, false);
-
-        return CSS::createCSSValue(state.pool, CSS::GridTemplateList { WTF::move(trackList) });
-    }
-
+    bool isSubgrid = tracks.subgrid;
     // Otherwise, the resolved value is the computed value, preserving repeat().
     auto& computedTracks = tracks.list;
 
@@ -1601,27 +1204,27 @@ template<GridTrackSizingDirection direction> void extractGridTemplateSerializati
 inline Ref<CSSValue> extractSingleShorthand(ExtractorState& state, const StylePropertyShorthand& shorthand)
 {
     ASSERT(shorthand.length() == 1);
-    return ExtractorGenerated::extractValue(state, *shorthand.begin()).releaseNonNull();
+    return ComputedStyleSerializer::propertyValue(state, *shorthand.begin()).releaseNonNull();
 }
 
 inline void extractSingleShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context, const StylePropertyShorthand& shorthand)
 {
     ASSERT(shorthand.length() == 1);
-    ExtractorGenerated::extractValueSerialization(state, builder, context, *shorthand.begin());
+    ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, *shorthand.begin());
 }
 
 inline Ref<CSSValueList> extractStandardSpaceSeparatedShorthand(ExtractorState& state, const StylePropertyShorthand& shorthand)
 {
     CSSValueListBuilder list;
     for (auto longhand : shorthand)
-        list.append(ExtractorGenerated::extractValue(state, longhand).releaseNonNull());
+        list.append(ComputedStyleSerializer::propertyValue(state, longhand).releaseNonNull());
     return CSSValueList::createSpaceSeparated(WTF::move(list));
 }
 
 inline void extractStandardSpaceSeparatedShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context, const StylePropertyShorthand& shorthand)
 {
     builder.append(interleave(shorthand, [&](auto& builder, const auto& longhand) {
-        ExtractorGenerated::extractValueSerialization(state, builder, context, longhand);
+        ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, longhand);
     }, ' '));
 }
 
@@ -1629,14 +1232,14 @@ inline Ref<CSSValue> extractStandardSlashSeparatedShorthand(ExtractorState& stat
 {
     CSSValueListBuilder builder;
     for (auto longhand : shorthand)
-        builder.append(ExtractorGenerated::extractValue(state, longhand).releaseNonNull());
+        builder.append(ComputedStyleSerializer::propertyValue(state, longhand).releaseNonNull());
     return CSSValueList::createSlashSeparated(WTF::move(builder));
 }
 
 inline void extractStandardSlashSeparatedShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context, const StylePropertyShorthand& shorthand)
 {
     builder.append(interleave(shorthand, [&](auto& builder, const auto& longhand) {
-        ExtractorGenerated::extractValueSerialization(state, builder, context, longhand);
+        ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, longhand);
     }, " / "_s));
 }
 
@@ -1644,8 +1247,8 @@ inline RefPtr<CSSValue> extractCoalescingPairShorthand(ExtractorState& state, co
 {
     // Assume the properties are in the usual order start, end.
     auto longhands = shorthand.properties();
-    auto startValue = ExtractorGenerated::extractValue(state, longhands[0]);
-    auto endValue = ExtractorGenerated::extractValue(state, longhands[1]);
+    auto startValue = ComputedStyleSerializer::propertyValue(state, longhands[0]);
+    auto endValue = ComputedStyleSerializer::propertyValue(state, longhands[1]);
 
     // All 2 properties must be specified.
     if (!startValue || !endValue)
@@ -1659,7 +1262,7 @@ inline void extractCoalescingPairShorthandSerialization(ExtractorState& state, S
     auto longhands = shorthand.properties();
 
     auto offsetBeforeFirst = builder.length();
-    ExtractorGenerated::extractValueSerialization(state, builder, context, longhands[0]);
+    ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, longhands[0]);
     auto offsetAfterFirst = builder.length();
 
     if (offsetBeforeFirst == offsetAfterFirst)
@@ -1668,7 +1271,7 @@ inline void extractCoalescingPairShorthandSerialization(ExtractorState& state, S
     builder.append(' ');
 
     auto offsetBeforeSecond = builder.length();
-    ExtractorGenerated::extractValueSerialization(state, builder, context, longhands[1]);
+    ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, longhands[1]);
     auto offsetAfterSecond = builder.length();
 
     if (offsetBeforeSecond == offsetAfterSecond) {
@@ -1689,10 +1292,10 @@ inline RefPtr<CSSValue> extractCoalescingQuadShorthand(ExtractorState& state, co
 {
     // Assume the properties are in the usual order top, right, bottom, left.
     auto longhands = shorthand.properties();
-    auto topValue = ExtractorGenerated::extractValue(state, longhands[0]);
-    auto rightValue = ExtractorGenerated::extractValue(state, longhands[1]);
-    auto bottomValue = ExtractorGenerated::extractValue(state, longhands[2]);
-    auto leftValue = ExtractorGenerated::extractValue(state, longhands[3]);
+    auto topValue = ComputedStyleSerializer::propertyValue(state, longhands[0]);
+    auto rightValue = ComputedStyleSerializer::propertyValue(state, longhands[1]);
+    auto bottomValue = ComputedStyleSerializer::propertyValue(state, longhands[2]);
+    auto leftValue = ComputedStyleSerializer::propertyValue(state, longhands[3]);
 
     // All 4 properties must be specified.
     if (!topValue || !rightValue || !bottomValue || !leftValue)
@@ -1720,7 +1323,7 @@ inline void extractCoalescingQuadShorthandSerialization(ExtractorState& state, S
     // All 4 properties must be specified.
 
     auto offsetBeforeTop = builder.length();
-    ExtractorGenerated::extractValueSerialization(state, builder, context, longhands[0]);
+    ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, longhands[0]);
     auto offsetAfterTop = builder.length();
     if (offsetBeforeTop == offsetAfterTop)
         return;
@@ -1728,7 +1331,7 @@ inline void extractCoalescingQuadShorthandSerialization(ExtractorState& state, S
     builder.append(' ');
 
     auto offsetBeforeRight = builder.length();
-    ExtractorGenerated::extractValueSerialization(state, builder, context, longhands[1]);
+    ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, longhands[1]);
     auto offsetAfterRight = builder.length();
     if (offsetBeforeRight == offsetAfterRight) {
         builder.shrink(offsetBeforeTop);
@@ -1738,7 +1341,7 @@ inline void extractCoalescingQuadShorthandSerialization(ExtractorState& state, S
     builder.append(' ');
 
     auto offsetBeforeBottom = builder.length();
-    ExtractorGenerated::extractValueSerialization(state, builder, context, longhands[2]);
+    ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, longhands[2]);
     auto offsetAfterBottom = builder.length();
     if (offsetBeforeBottom == offsetAfterBottom) {
         builder.shrink(offsetBeforeTop);
@@ -1748,7 +1351,7 @@ inline void extractCoalescingQuadShorthandSerialization(ExtractorState& state, S
     builder.append(' ');
 
     auto offsetBeforeLeft = builder.length();
-    ExtractorGenerated::extractValueSerialization(state, builder, context, longhands[3]);
+    ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, longhands[3]);
     auto offsetAfterLeft = builder.length();
     if (offsetBeforeLeft == offsetAfterLeft) {
         builder.shrink(offsetBeforeTop);
@@ -1783,9 +1386,9 @@ inline void extractCoalescingQuadShorthandSerialization(ExtractorState& state, S
 
 inline RefPtr<CSSValue> extractBorderShorthand(ExtractorState& state, std::span<const CSSPropertyID> sections)
 {
-    auto value = ExtractorGenerated::extractValue(state, sections[0]);
+    auto value = ComputedStyleSerializer::propertyValue(state, sections[0]);
     for (auto& section : sections.subspan(1)) {
-        if (!compareCSSValuePtr<CSSValue>(value, ExtractorGenerated::extractValue(state, section)))
+        if (!compareCSSValuePtr<CSSValue>(value, ComputedStyleSerializer::propertyValue(state, section)))
             return nullptr;
     }
     return value;
@@ -1869,24 +1472,8 @@ template<CSSPropertyID property> inline Ref<CSSValue> extractFillLayerPropertySh
 {
     static_assert(property == CSSPropertyBackground || property == CSSPropertyMask);
 
-    auto computeRenderStyle = [&](std::unique_ptr<ComputedStyle>& ownedStyle) -> const ComputedStyle* {
-        if (auto renderer = state.element->renderer(); renderer && renderer->isComposited() && Interpolation::isAccelerated(property, state.element->document().settings())) {
-            ownedStyle = renderer->animatedStyle();
-            if (state.pseudoElementIdentifier) {
-                // FIXME: This cached pseudo style will only exist if the animation has been run at least once.
-                return ownedStyle->pseudoElementStyle(*state.pseudoElementIdentifier);
-            }
-            return ownedStyle.get();
-        }
-
-        return state.element->computedStyle(state.pseudoElementIdentifier);
-    };
-
     auto layerCount = [&] -> size_t {
-        // FIXME: Why does this not use state.style?
-
-        std::unique_ptr<ComputedStyle> ownedStyle;
-        auto style = computeRenderStyle(ownedStyle);
+        auto* style = state.fillLayerStyle.value_or(&state.style);
         if (!style)
             return 0;
 
@@ -1909,7 +1496,7 @@ template<CSSPropertyID property> inline Ref<CSSValue> extractFillLayerPropertySh
         return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
     }
 
-    auto lastValue = lastLayerProperty != CSSPropertyInvalid ? ExtractorGenerated::extractValue(state, lastLayerProperty) : nullptr;
+    auto lastValue = lastLayerProperty != CSSPropertyInvalid ? ComputedStyleSerializer::propertyValue(state, lastLayerProperty) : nullptr;
     auto before = extractStandardSpaceSeparatedShorthand(state, propertiesBeforeSlashSeparator);
     auto after = extractStandardSpaceSeparatedShorthand(state, propertiesAfterSlashSeparator);
 
@@ -2293,13 +1880,6 @@ inline Ref<CSSValue> ExtractorCustom::extractTransform(ExtractorState& state)
     if (state.style.transform().isNone() && state.style.offsetPath().isNone())
         return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
 
-    if (state.renderer) {
-        auto transform = TransformResolver::computeTransform(state.style, TransformOperationData(state.renderer->transformReferenceBoxRect(state.style), state.renderer), { });
-        transform.unzoom(state.style.usedZoomForLength().value);
-
-        return CSSTransformListValue::create(createCSSValue(state.pool, state.style, transform));
-    }
-
     // https://w3c.github.io/csswg-drafts/css-transforms-1/#serialization-of-the-computed-value
     // If we don't have a renderer, then the value should be "none" if we're asking for the
     // resolved value (such as when calling getComputedStyle()).
@@ -2313,14 +1893,6 @@ inline void ExtractorCustom::extractTransformSerialization(ExtractorState& state
 {
     if (state.style.transform().isNone() && state.style.offsetPath().isNone()) {
         serializationForCSS(builder, context, state.style, CSS::Keyword::None { });
-        return;
-    }
-
-    if (state.renderer) {
-        auto transform = TransformResolver::computeTransform(state.style, TransformOperationData(state.renderer->transformReferenceBoxRect(state.style), state.renderer), { });
-        transform.unzoom(state.style.usedZoomForLength().value);
-
-        serializationForCSS(builder, context, state.style, transform);
         return;
     }
 
@@ -2902,7 +2474,7 @@ inline RefPtr<CSSValue> ExtractorCustom::extractContainerShorthand(ExtractorStat
     auto name = [&]() -> Ref<CSSValue> {
         if (state.style.containerNames().isNone())
             return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
-        return ExtractorGenerated::extractValue(state, CSSPropertyContainerName).releaseNonNull();
+        return ComputedStyleSerializer::propertyValue(state, CSSPropertyContainerName).releaseNonNull();
     }();
 
     if (state.style.containerType().isNormal())
@@ -2910,7 +2482,7 @@ inline RefPtr<CSSValue> ExtractorCustom::extractContainerShorthand(ExtractorStat
 
     return CSSValueList::createSlashSeparated(
         WTF::move(name),
-        ExtractorGenerated::extractValue(state, CSSPropertyContainerType).releaseNonNull()
+        ComputedStyleSerializer::propertyValue(state, CSSPropertyContainerType).releaseNonNull()
     );
 }
 
@@ -2919,13 +2491,13 @@ inline void ExtractorCustom::extractContainerShorthandSerialization(ExtractorSta
     if (state.style.containerNames().isNone())
         serializationForCSS(builder, context, state.style, CSS::Keyword::None { });
     else
-        ExtractorGenerated::extractValueSerialization(state, builder, context, CSSPropertyContainerName);
+        ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, CSSPropertyContainerName);
 
     if (state.style.containerType().isNormal())
         return;
 
     builder.append(" / "_s);
-    ExtractorGenerated::extractValueSerialization(state, builder, context, CSSPropertyContainerType);
+    ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, CSSPropertyContainerType);
 }
 
 inline RefPtr<CSSValue> ExtractorCustom::extractFlexFlowShorthand(ExtractorState& state)
@@ -2980,7 +2552,7 @@ inline RefPtr<CSSValue> ExtractorCustom::extractFontShorthand(ExtractorState& st
 
     computedFont->size = createCSSValue(state.pool, state.style, Length<CSS::AllUnzoomed> { description.computedSizeForRangeZoomOption(CSS::RangeZoomOptions::Unzoomed) });
 
-    auto computedLineHeight = ExtractorGenerated::extractValue(state, CSSPropertyLineHeight);
+    auto computedLineHeight = ComputedStyleSerializer::propertyValue(state, CSSPropertyLineHeight);
     if (computedLineHeight && !isValueID(*computedLineHeight, CSSValueNormal))
         computedFont->lineHeight = computedLineHeight.releaseNonNull();
 
@@ -3018,7 +2590,7 @@ inline RefPtr<CSSValue> ExtractorCustom::extractFontVariantShorthand(ExtractorSt
 {
     CSSValueListBuilder list;
     for (auto longhand : fontVariantShorthand()) {
-        auto value = ExtractorGenerated::extractValue(state, longhand);
+        auto value = ComputedStyleSerializer::propertyValue(state, longhand);
         // We may not have a value if the longhand is disabled.
         if (!value || isValueID(value, CSSValueNormal))
             continue;
@@ -3203,14 +2775,14 @@ inline void ExtractorCustom::extractPerspectiveOriginShorthandSerialization(Extr
 inline RefPtr<CSSValue> ExtractorCustom::extractPositionTryShorthand(ExtractorState& state)
 {
     if (state.style.positionTryOrder() == ComputedStyle::initialPositionTryOrder())
-        return ExtractorGenerated::extractValue(state, CSSPropertyPositionTryFallbacks);
+        return ComputedStyleSerializer::propertyValue(state, CSSPropertyPositionTryFallbacks);
     return extractStandardSpaceSeparatedShorthand(state, positionTryShorthand());
 }
 
 inline void ExtractorCustom::extractPositionTryShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
 {
     if (state.style.positionTryOrder() == ComputedStyle::initialPositionTryOrder()) {
-        ExtractorGenerated::extractValueSerialization(state, builder, context, CSSPropertyPositionTryFallbacks);
+        ComputedStyleSerializer::appendPropertyValueSerialization(state, builder, context, CSSPropertyPositionTryFallbacks);
         return;
     }
     return extractStandardSpaceSeparatedShorthandSerialization(state, builder, context, positionTryShorthand());
