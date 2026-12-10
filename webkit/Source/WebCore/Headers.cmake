@@ -1970,6 +1970,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/a2/RenderElementStageState.h
     rendering/stage/b1/RenderBoxStageClients.h
     rendering/stage/b1/RenderBoxStageState.h
+    rendering/stage/b2/RenderBoxModelStageClients.h
+    rendering/stage/b2/RenderBoxModelStageState.h
     rendering/stage/v/FrameViewStageClients.h
     rendering/stage/v/FrameViewStageState.h
     rendering/style-inputs/StyleComputedValueAdapter.h
