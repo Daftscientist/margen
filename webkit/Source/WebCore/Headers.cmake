@@ -596,6 +596,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/RenderedDocumentMarker.h
     dom/RendererHandle.h
     platform/network/SandboxFlags.h
+    dom/SVGReferencePathProvider.h
     dom/ScriptDisallowedScope.h
     dom/ScriptElement.h
     dom/ScriptExecutionContext.h
