@@ -392,18 +392,18 @@ bool StyleImageRenderer::knownToBeOpaque(const Style::CachedImage& descriptor, c
 
 bool StyleImageRenderer::currentFrameIsComplete(const Style::CrossfadeImage& descriptor, const RenderElement* renderer)
 {
-    if (descriptor.m_from && !StyleImageRenderer(*descriptor.m_from).currentFrameIsComplete(renderer))
+    if (descriptor.m_from && !StyleImageRenderer(*protect(descriptor.m_from)).currentFrameIsComplete(renderer))
         return false;
-    if (descriptor.m_to && !StyleImageRenderer(*descriptor.m_to).currentFrameIsComplete(renderer))
+    if (descriptor.m_to && !StyleImageRenderer(*protect(descriptor.m_to)).currentFrameIsComplete(renderer))
         return false;
     return true;
 }
 
 bool StyleImageRenderer::knownToBeOpaque(const Style::CrossfadeImage& descriptor, const RenderElement& renderer)
 {
-    if (descriptor.m_from && !StyleImageRenderer(*descriptor.m_from).knownToBeOpaque(renderer))
+    if (descriptor.m_from && !StyleImageRenderer(*protect(descriptor.m_from)).knownToBeOpaque(renderer))
         return false;
-    if (descriptor.m_to && !StyleImageRenderer(*descriptor.m_to).knownToBeOpaque(renderer))
+    if (descriptor.m_to && !StyleImageRenderer(*protect(descriptor.m_to)).knownToBeOpaque(renderer))
         return false;
     return true;
 }
@@ -413,8 +413,8 @@ FloatSize StyleImageRenderer::fixedSize(const Style::CrossfadeImage& descriptor,
     if (!descriptor.m_from || !descriptor.m_to)
         return { };
 
-    auto fromImageSize = StyleImageRenderer(*descriptor.m_from).imageSize(&renderer, 1);
-    auto toImageSize = StyleImageRenderer(*descriptor.m_to).imageSize(&renderer, 1);
+    auto fromImageSize = StyleImageRenderer(*protect(descriptor.m_from)).imageSize(&renderer, 1);
+    auto toImageSize = StyleImageRenderer(*protect(descriptor.m_to)).imageSize(&renderer, 1);
 
     // Rounding issues can cause transitions between images of equal size to return
     // a different fixed size; avoid performing the interpolation if the images are the same size.
@@ -555,7 +555,7 @@ FloatSize StyleImageRenderer::fixedSize(const Style::GradientImage&, const Rende
 
 bool StyleImageRenderer::isLoaded(const RenderElement* renderer) const
 {
-    auto* selected = m_descriptor.selectedImage();
+    RefPtr<const Style::Image> selected = m_descriptor.selectedImage();
     if (!selected)
         return { };
     if (auto* descriptor = dynamicDowncast<Style::CachedImage>(*selected))
@@ -579,7 +579,7 @@ bool StyleImageRenderer::isLoaded(const RenderElement* renderer) const
 
 bool StyleImageRenderer::canRender(const RenderElement* renderer, float multiplier) const
 {
-    auto* selected = m_descriptor.selectedImage();
+    RefPtr<const Style::Image> selected = m_descriptor.selectedImage();
     if (!selected)
         return { };
     if (auto* descriptor = dynamicDowncast<Style::CachedImage>(*selected))
@@ -603,7 +603,7 @@ bool StyleImageRenderer::canRender(const RenderElement* renderer, float multipli
 
 bool StyleImageRenderer::currentFrameIsComplete(const RenderElement* renderer) const
 {
-    auto* selected = m_descriptor.selectedImage();
+    RefPtr<const Style::Image> selected = m_descriptor.selectedImage();
     if (!selected)
         return { };
     if (auto* descriptor = dynamicDowncast<Style::CachedImage>(*selected))
@@ -627,7 +627,7 @@ bool StyleImageRenderer::currentFrameIsComplete(const RenderElement* renderer) c
 
 bool StyleImageRenderer::knownToBeOpaque(const RenderElement& renderer) const
 {
-    auto* selected = m_descriptor.selectedImage();
+    RefPtr<const Style::Image> selected = m_descriptor.selectedImage();
     if (!selected)
         return { };
     if (auto* descriptor = dynamicDowncast<Style::CachedImage>(*selected))
@@ -651,7 +651,7 @@ bool StyleImageRenderer::knownToBeOpaque(const RenderElement& renderer) const
 
 FloatSize StyleImageRenderer::imageSize(const RenderElement* renderer, float multiplier, ImageSizeType sizeType) const
 {
-    auto* selected = m_descriptor.selectedImage();
+    RefPtr<const Style::Image> selected = m_descriptor.selectedImage();
     if (!selected)
         return { };
     if (auto* descriptor = dynamicDowncast<Style::CachedImage>(*selected))
@@ -675,7 +675,7 @@ FloatSize StyleImageRenderer::imageSize(const RenderElement* renderer, float mul
 
 void StyleImageRenderer::computeIntrinsicDimensions(const RenderElement* renderer, float& width, float& height, FloatSize& ratio) const
 {
-    auto* selected = m_descriptor.selectedImage();
+    RefPtr<const Style::Image> selected = m_descriptor.selectedImage();
     if (!selected)
         return;
     if (auto* descriptor = dynamicDowncast<Style::CachedImage>(*selected))
@@ -701,7 +701,7 @@ void StyleImageRenderer::setContainerContextForRenderer(const RenderElement& ren
 {
     if (auto* cursor = dynamicDowncast<Style::CursorImage>(m_descriptor))
         return setContainerContextForRenderer(*cursor, renderer, size, zoom, url);
-    auto* selected = m_descriptor.selectedImage();
+    RefPtr<const Style::Image> selected = m_descriptor.selectedImage();
     if (!selected)
         return;
     if (auto* descriptor = dynamicDowncast<Style::CachedImage>(*selected))
@@ -725,7 +725,7 @@ void StyleImageRenderer::setContainerContextForRenderer(const RenderElement& ren
 
 RefPtr<WebCore::Image> StyleImageRenderer::image(const RenderElement* renderer, const FloatSize& size, const GraphicsContext& context, bool firstLine) const
 {
-    auto* selected = m_descriptor.selectedImage();
+    RefPtr<const Style::Image> selected = m_descriptor.selectedImage();
     if (!selected)
         return { };
     if (auto* descriptor = dynamicDowncast<Style::CachedImage>(*selected))

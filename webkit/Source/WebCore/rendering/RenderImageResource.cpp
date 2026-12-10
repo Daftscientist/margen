@@ -57,7 +57,7 @@ void RenderImageResource::initialize(RenderElement& renderer)
 
     m_renderer = renderer;
     if (m_styleImage)
-        StyleCompose::StyleImageRenderer(*m_styleImage).addClient(renderer);
+        StyleCompose::StyleImageRenderer(*protect(m_styleImage)).addClient(renderer);
 }
 
 void RenderImageResource::willBeDestroyed()
@@ -65,7 +65,7 @@ void RenderImageResource::willBeDestroyed()
     RefPtr cachedImage = this->cachedImage();
     Ref image = this->image();
     if (m_styleImage && m_renderer)
-        StyleCompose::StyleImageRenderer(*m_styleImage).removeClient(*m_renderer);
+        StyleCompose::StyleImageRenderer(*protect(m_styleImage)).removeClient(*m_renderer);
     if (image->isAnimated() && cachedImage && !cachedImage->hasRendererClients())
         image->stopAnimation();
 }
@@ -76,7 +76,7 @@ void RenderImageResource::clearCachedImage()
         return;
 
     if (m_renderer)
-        StyleCompose::StyleImageRenderer(*m_styleImage).removeClient(*m_renderer);
+        StyleCompose::StyleImageRenderer(*protect(m_styleImage)).removeClient(*m_renderer);
 
     m_styleImage = nullptr;
 }
@@ -143,21 +143,21 @@ bool RenderImageResource::currentFrameIsComplete() const
 {
     if (!m_styleImage)
         return false;
-    return StyleCompose::StyleImageRenderer(*m_styleImage).currentFrameIsComplete(m_renderer.get());
+    return StyleCompose::StyleImageRenderer(*protect(m_styleImage)).currentFrameIsComplete(m_renderer.get());
 }
 
 void RenderImageResource::setContainerContext(const IntSize& imageContainerSize, const URL& url)
 {
     if (!m_styleImage || !m_renderer)
         return;
-    StyleCompose::StyleImageRenderer(*m_styleImage).setContainerContextForRenderer(*m_renderer, imageContainerSize, m_renderer->style().usedZoom(), url);
+    StyleCompose::StyleImageRenderer(*protect(m_styleImage)).setContainerContextForRenderer(*m_renderer, imageContainerSize, m_renderer->style().usedZoom(), url);
 }
 
 LayoutSize RenderImageResource::imageSize(float multiplier, CachedImage::SizeType type) const
 {
     if (!m_styleImage)
         return { };
-    return LayoutSize(StyleCompose::StyleImageRenderer(*m_styleImage).imageSize(m_renderer.get(), multiplier, type));
+    return LayoutSize(StyleCompose::StyleImageRenderer(*protect(m_styleImage)).imageSize(m_renderer.get(), multiplier, type));
 }
 
 } // namespace WebCore

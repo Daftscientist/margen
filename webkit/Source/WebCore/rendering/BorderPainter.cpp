@@ -216,10 +216,10 @@ void BorderPainter::paintBorder(const LayoutRect& rect, const Style::ComputedSty
         if (!image)
             return false;
 
-        if (!StyleCompose::StyleImageRenderer(image->value.get()).isLoaded(m_renderer.ptr()))
+        if (!StyleCompose::StyleImageRenderer(protect(image->value).get()).isLoaded(m_renderer.ptr()))
             return false;
 
-        if (!StyleCompose::StyleImageRenderer(image->value.get()).canRender(m_renderer.ptr(), style.usedZoom()))
+        if (!StyleCompose::StyleImageRenderer(protect(image->value).get()).canRender(m_renderer.ptr(), style.usedZoom()))
             return false;
 
         auto rectWithOutsets = rect;

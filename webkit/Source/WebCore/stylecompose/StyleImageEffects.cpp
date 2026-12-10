@@ -116,8 +116,8 @@ RefPtr<WebCore::Image> StyleImageRenderer::image(const Style::CrossfadeImage& de
     if (!descriptor.m_from || !descriptor.m_to)
         return &WebCore::Image::nullImage();
 
-    auto fromImage = StyleImageRenderer(*descriptor.m_from).image(renderer, size, destinationContext, isForFirstLine);
-    auto toImage = StyleImageRenderer(*descriptor.m_to).image(renderer, size, destinationContext, isForFirstLine);
+    auto fromImage = StyleImageRenderer(*protect(descriptor.m_from)).image(renderer, size, destinationContext, isForFirstLine);
+    auto toImage = StyleImageRenderer(*protect(descriptor.m_to)).image(renderer, size, destinationContext, isForFirstLine);
 
     if (!fromImage || !toImage)
         return &WebCore::Image::nullImage();
