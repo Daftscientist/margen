@@ -94,8 +94,10 @@ static void checkDescriptorsAndLifetime()
         CHECK(clone.backgroundLayers().computedFirst().image().tryStyleImage().get() == image.ptr());
         CHECK(!image->attachment());
     }
-    CountingClient client;
-    CountingClient other;
+    Ref clientOwner = adoptRef(*new CountingClient);
+    auto& client = clientOwner.get();
+    Ref otherOwner = adoptRef(*new CountingClient);
+    auto& other = otherOwner.get();
     CHECK(client.identifier() != other.identifier());
     auto count = image->refCount();
     image->addClient(client);
@@ -223,8 +225,10 @@ static void checkGeneratedNotifications(Document& document)
     auto plain = background(rendererFor(document, "plain"));
     auto cross = background(rendererFor(document, "cross"));
     auto filter = background(rendererFor(document, "filter"));
-    CountingClient crossClient;
-    CountingClient filterClient;
+    Ref crossClientOwner = adoptRef(*new CountingClient);
+    auto& crossClient = crossClientOwner.get();
+    Ref filterClientOwner = adoptRef(*new CountingClient);
+    auto& filterClient = filterClientOwner.get();
     cross->addClient(crossClient);
     cross->addClient(crossClient);
     filter->addClient(filterClient);
@@ -264,7 +268,8 @@ static void checkResourceHandleRevalidation(Document& document)
     validator->setResourceToRevalidate(target.get());
     Ref<Style::Image> descriptor = Style::CachedImage::create(validator.get());
     auto value = CSSImageValue::create(validator.get());
-    CountingClient client;
+    Ref clientOwner = adoptRef(*new CountingClient);
+    auto& client = clientOwner.get();
     descriptor->addClient(client);
     CHECK(descriptor->cachedImage() == validator.ptr());
     CHECK(descriptor->hasClient(client));
