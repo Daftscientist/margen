@@ -24,7 +24,7 @@
 
 #include "SVGElementTypeHelpers.h"
 #include "SVGPathElement.h"
-#include "SVGPathFromElement.h"
+#include "SVGShapePath.h"
 #include "SVGURIReference.h"
 
 #include "CachedImage.h"
@@ -67,7 +67,7 @@ std::optional<Path> SVGDocumentExtensions::resolveReferencePath(const String& ir
 {
     auto target = SVGURIReference::targetElementFromIRIString(iri, scope);
     if (RefPtr element = dynamicDowncast<SVGElement>(target.element); isAnyOf<SVGPathElement, SVGGeometryElement>(element))
-        return pathFromGraphicsElement(*element);
+        return shapeElementPath(*element);
     return std::nullopt;
 }
 
