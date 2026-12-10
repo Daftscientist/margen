@@ -32,6 +32,8 @@
 #include "CSSPaintImageValue.h"
 #include "CSSVariableData.h"
 #include "CachedImage.h"
+#include "Document.h"
+#include <wtf/PointerComparison.h>
 #include "ResourceRequester.h"
 #include "StyleCachedImage.h"
 #include "StyleCrossfadeImage.h"

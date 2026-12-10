@@ -125,7 +125,7 @@ void FilterImage::imageChanged(WebCore::CachedImage*, const IntRect*)
 
     for (auto entry : clients()) {
         auto& client = entry.key;
-        client->imageChanged(static_cast<WrappedImagePtr>(this));
+        client.imageChanged(static_cast<WrappedImagePtr>(this));
     }
 }
 
