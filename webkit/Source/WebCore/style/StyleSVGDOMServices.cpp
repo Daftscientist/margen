@@ -16,7 +16,7 @@
 #include "ResolvedStyle.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleExtractor.h"
+#include "StyleUsedValueExtractor.h"
 #include "StyleKeywordColor.h"
 #include "StyleLengthResolution.h"
 #include "StylePathComputation.h"
@@ -102,7 +102,7 @@ const SVGPathByteStream* StyleSVGDOMServices::pathByteStreamFromCSSD(const Style
 
 String StyleSVGDOMServices::propertyValueSerialization(Element& element, CSSPropertyID id)
 {
-    return Style::Extractor(&element).propertyValueSerialization(id, CSS::defaultSerializationContext());
+    return StyleCompose::StyleUsedValueExtractor(&element).propertyValueSerialization(id, CSS::defaultSerializationContext());
 }
 
 Color StyleSVGDOMServices::systemColorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)

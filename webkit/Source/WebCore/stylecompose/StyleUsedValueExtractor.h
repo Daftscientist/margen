@@ -49,19 +49,21 @@ namespace CSS {
 struct SerializationContext;
 }
 
-namespace Style {
+namespace StyleCompose {
 
-class ComputedStyle;
+using Style::ExtractorState;
 
-DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(Extractor);
-class Extractor {
+
+
+DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleUsedValueExtractor);
+class StyleUsedValueExtractor {
 public:
-    WTF_DEPRECATED_MAKE_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(Extractor, Extractor);
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(StyleUsedValueExtractor, StyleUsedValueExtractor);
 public:
-    Extractor(Node*, bool allowVisitedStyle = false);
-    Extractor(Node*, bool allowVisitedStyle, const std::optional<Style::PseudoElementIdentifier>&);
-    Extractor(Element*, bool allowVisitedStyle = false);
-    Extractor(Element*, bool allowVisitedStyle, const std::optional<Style::PseudoElementIdentifier>&);
+    StyleUsedValueExtractor(Node*, bool allowVisitedStyle = false);
+    StyleUsedValueExtractor(Node*, bool allowVisitedStyle, const std::optional<Style::PseudoElementIdentifier>&);
+    StyleUsedValueExtractor(Element*, bool allowVisitedStyle = false);
+    StyleUsedValueExtractor(Element*, bool allowVisitedStyle, const std::optional<Style::PseudoElementIdentifier>&);
 
     enum class UpdateLayout : bool { No, Yes };
 

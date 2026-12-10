@@ -51,7 +51,7 @@
 #include "ScrollTimeline.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleBuilderState.h"
-#include "StyleExtractor.h"
+#include "StyleUsedValueExtractor.h"
 #include "StyleOriginatedAnimation.h"
 #include "StylePropertyShorthand.h"
 #include "StyleResolutionContexts.h"
@@ -1765,7 +1765,7 @@ ExceptionOr<void> WebAnimation::commitStyles()
         return Style::ComputedStyle::clone(renderer->style());
     }();
 
-    Style::Extractor computedStyleExtractor { styledElement.get() };
+    StyleCompose::StyleUsedValueExtractor computedStyleExtractor { styledElement.get() };
 
     auto inlineStyle = [&]() {
         if (RefPtr existinInlineStyle = styledElement->inlineStyle())

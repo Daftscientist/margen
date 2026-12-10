@@ -69,7 +69,7 @@
 #include "StyleAdjuster.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleEasingFunction.h"
-#include "StyleExtractor.h"
+#include "StyleUsedValueExtractor.h"
 #include "StyleInterpolation.h"
 #include "StylePendingResources.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -348,7 +348,7 @@ auto KeyframeEffect::getKeyframes() -> Vector<ComputedKeyframe>
     CheckedPtr lastStyleChangeEventStyle = targetStyleable()->lastStyleChangeEventStyle();
     CheckedRef elementStyle = lastStyleChangeEventStyle ? *lastStyleChangeEventStyle : currentStyle();
 
-    Style::Extractor computedStyleExtractor { target.get(), false, m_pseudoElementIdentifier };
+    StyleCompose::StyleUsedValueExtractor computedStyleExtractor { target.get(), false, m_pseudoElementIdentifier };
 
     BlendingKeyframes computedBlendingKeyframes(m_blendingKeyframes.identifier());
     computedBlendingKeyframes.copyKeyframes(m_blendingKeyframes);
