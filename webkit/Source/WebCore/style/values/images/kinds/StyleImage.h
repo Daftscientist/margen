@@ -26,7 +26,7 @@
 
 #include <WebCore/CSSValue.h>
 #include <WebCore/FloatSize.h>
-#include <WebCore/StyleImageInputs.h>
+#include <WebCore/StyleImageClient.h>
 #include <WebCore/ImageSizeType.h>
 #include <WebCore/StyleURL.h>
 #include <WebCore/WrappedImagePtr.h>

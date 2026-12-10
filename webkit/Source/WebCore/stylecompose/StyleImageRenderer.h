@@ -3,6 +3,7 @@
 
 #pragma once
 #include <WebCore/StyleImage.h>
+#include <WebCore/StyleImageInputs.h>
 namespace WebCore {
 class RenderElement;
 class CSSImageValue;

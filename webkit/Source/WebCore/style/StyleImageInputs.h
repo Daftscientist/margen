@@ -9,24 +9,11 @@
 
 #include <WebCore/Color.h>
 #include <WebCore/FloatSize.h>
-#include <WebCore/IntRect.h>
+#include <WebCore/StyleImageClient.h>
 #include "StyleRenderInputs.h"
-#include <wtf/ObjectIdentifier.h>
-#include <wtf/RefCounted.h>
-#include <wtf/WeakPtr.h>
 #include <wtf/URL.h>
 
-namespace WebCore { class CachedImageClient; }
-
 namespace WebCore::Style {
-
-// Same representation as RenderObject.h's WrappedImagePtr (the image's identity).
-using StyleWrappedImagePtr = const void*;
-
-// Stable across resource callbacks; neither a castable renderer pointer nor an inline
-// renderer refcount.
-struct StyleImageClientIdentifierType;
-using StyleImageClientIdentifier = AtomicObjectIdentifier<StyleImageClientIdentifierType>;
 
 enum class StyleImageSizeRequest : bool { Intrinsic, Used };
 
@@ -49,23 +36,6 @@ struct StyleImageInputs {
     float scaleFactor { 1 };
     WTF::URL url;
     std::optional<StyleSVGImageContext> svgContext;
-};
-
-// Replaces RenderElement as the image client (RenderObject::imageChanged signature).
-class StyleImageClient : public CanMakeSingleThreadWeakPtr<StyleImageClient>, public RefCounted<StyleImageClient> {
-    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(StyleImageClient);
-public:
-    virtual ~StyleImageClient() = default;
-    virtual StyleImageClientIdentifier identifier() const = 0;
-    virtual WebCore::CachedImageClient& resourceClient() const = 0;
-    virtual void imageChanged(StyleWrappedImagePtr, const WebCore::IntRect* changeRect = nullptr) = 0;
-};
-
-// Neutral, virtually destroyed per-image render-cache attachment. Its concrete
-// creators live above style.
-class StyleImageAttachment {
-public:
-    virtual ~StyleImageAttachment() = default;
 };
 
 } // namespace WebCore::Style
