@@ -202,7 +202,19 @@ static void checkFactsAndRealization(Document& document)
     CHECK(!StyleCompose::StyleImageRenderer(broken).canRender(&brokenRenderer, 1));
     auto invalid = Style::InvalidImage::create();
     CHECK(!StyleCompose::StyleImageRenderer(invalid).canRender(&renderer, 1));
-    CHECK(!StyleCompose::StyleImageRenderer(invalid).image(&renderer, { 10, 10 }, NullGraphicsContext()));
+    CHECK(StyleCompose::StyleImageRenderer(invalid).image(&renderer, { 10, 10 }, NullGraphicsContext())->isNull());
+    auto& plainRenderer = rendererFor(document, "plain");
+    auto plain = background(plainRenderer);
+    auto cachedRealization = StyleCompose::StyleImageRenderer(plain);
+    cachedRealization.setContainerContextForRenderer(plainRenderer, { 37, 11 }, 1.75f);
+    cachedRealization.setContainerContextForRenderer(renderer, { 19, 31 }, 2.25f);
+    auto plainContextImage = cachedRealization.image(&plainRenderer, { 37, 11 }, NullGraphicsContext());
+    auto otherContextImage = cachedRealization.image(&renderer, { 19, 31 }, NullGraphicsContext());
+    CHECK(plainContextImage && otherContextImage);
+    CHECK(plainContextImage->size() == FloatSize(37, 11));
+    CHECK(otherContextImage->size() == FloatSize(19, 31));
+    CHECK(cachedRealization.imageSize(&plainRenderer, 1) == FloatSize(37, 11));
+    CHECK(cachedRealization.imageSize(&renderer, 1) == FloatSize(19, 31));
     std::puts("P8 realization: first-line/currentColor/scale, image-set selection, used container size, crossfade/filter, broken/invalid/null branches OK");
 }
 
