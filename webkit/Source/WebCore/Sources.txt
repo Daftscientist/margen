@@ -1811,6 +1811,7 @@ style/values/anchor-position/PositionTryOrder.cpp
 style/values/RenderStyleConstants.cpp
 style/values/align/StyleContentAlignmentData.cpp
 style/values/align/StyleSelfAlignmentData.cpp
+rendering/style-images/G4StyleImageClient.cpp @no-unify
 rendering/svg/RenderSVGBlock.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGContainer.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGDOMUpdates.cpp @no-unify
@@ -2376,6 +2377,8 @@ stylecompose/RenderTreeUpdaterGeneratedContent.cpp @no-unify
 stylecompose/RenderTreeUpdaterViewTransition.cpp @no-unify
 stylecompose/StyleAnchorSessionAdapter.cpp
 stylecompose/StyleAnimationCoordinator.cpp @no-unify
+stylecompose/StyleImageEffects.cpp @no-unify
+stylecompose/StyleImageRenderer.cpp @no-unify
 stylecompose/StylePipeline.cpp @no-unify
 stylecompose/StylePipelineUpdate.cpp @no-unify
 stylecompose/StyleResolutionSessionAssembly.cpp @no-unify
