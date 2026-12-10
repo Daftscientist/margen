@@ -855,3 +855,9 @@ G3	rendering/editing/EditingStyle.cpp
 G3	rendering/editing/EditingStyle.h
 G3	rendering/editing/MarkupVisualAppearance.h
 G3	rendering/editing/TextControlEditing.h
+G3	rendering/RenderViewOf.h
+G3	rendering/editing/PositionLayout.h
+G3	rendering/editing/TextIterator.h
+G3	rendering/editing/VisiblePosition.h
+G3	rendering/editing/VisibleSelectionLayout.h
+G3	rendering/editing/VisibleUnits.h
