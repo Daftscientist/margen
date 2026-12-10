@@ -562,4 +562,41 @@ Completes what P11 left (review of PR #54: explicit session assembly, generation
 - **Verification.** Baseline HEAD 52ca1ec5 builds all six targets. Baseline core/wider seams: 464/475 (one unknown owner each);
   whole-manifest includes: 216/849 files, 824 pairs, 95 headers. The mixed extractor-family scan: 2/5 files, 109 pairs, 74 headers.
   P5 lower scan: 0/5 files, 0 pairs, 0 forbidden headers (ComputedStyleSerializer.cpp/.h, StyleExtractorCustom.h,
-  StyleExtractorState.h, StyleExtractorGenerated.h). Full parity and final rebuilt gate evidence are recorded in the PR.
+  StyleExtractorState.h, StyleExtractorGenerated.h). Final merged code HEAD ce3ed60c includes origin/rust-workspace
+  983c413676fa9383c5f62576d5469a01215b5eb4 (G3 Z2); the three new documentScope calls from that merge live in the upper extractor.
+  The restored six-target build and all twelve plumbing targets pass. Standalone syntax checks pass for all six lower/upper public
+  headers. Breaking both lower usedValues reads fails the integrated assertion (37% instead of 148px); restoring them passes.
+  Logs: build/p5-wiring-check-build.log, p5-header-syntax.log, p5-mutation-failure.log, p5-final-build.log,
+  p5-final-plumbing.log, p5-p7-plumbing.log and p5-check-quick.log (all under build/).
+- **Final rebuilt G4 evidence.** build/closure/p5-after records 335 core / 349 wider seams (one unknown owner in each),
+  stock 106 / corrected 50, 21,846,901 plain bytes and 225 matched roots, including seven callable ComputedStyleSerializer roots.
+  Whole-manifest includes are 216/854 files, 832 pairs, 96 headers. The eight added pairs against the saved baseline are all
+  rendering/RenderViewOf.h in query/{MediaQueryEvaluator,SizesAttributeParser}, values/grid/StyleGridPositionsResolver and
+  values/images/kinds/{StyleCachedImage,StyleFilterImage,StyleGeneratedImage,StyleMultiImage,StylePaintImage}; none is in P5.
+  Both raw deltas include the G3 Z2 merge and are not an attribution of all changes to P5. The final five-file lower scan is zero.
+  G1 reports 267 lower objects / zero violations (baseline 265 / zero); G2-boundary diagnostics improve from 12 pairs / 7 headers
+  to 7 / 2. Source-specific before/after seam snapshots are core-p5-exact-edges.json and wider-p5-exact-edges.json in the before/after
+  report directories (120/121 to 2/2). Their source filter selects Style::Extractor, PropertyExtractorAdaptor, *SharedAdaptor,
+  ExtractorGenerated, extractCSSValue, extractSerialization, extractGridTemplate, extractFillLayerProperty and ComputedStyleSerializer;
+  generic WTF KeyExtractor/IdentityExtractor template rows are excluded.
+- **Remaining diagnostic chains / handback.** The two remaining P5-selected rows are generated property 589 (text-box):
+  ComputedStyleSerializer -> ExtractorGenerated -> PropertyExtractorAdaptor -> CSSValueCreation or serializationForCSSOnTupleLike
+  for SpaceSeparatedTuple<WebCore::TextBoxTrim, Style::TextBoxEdge>. The gate conflates the neutral TextBoxTrim enum in
+  style/values/RenderStyleConstants.h with the nested LocalFrameViewLayoutContext::TextBoxTrim struct. Both targets are pure
+  style serialization; the include scan is zero. This conservative provenance collision is handed to P0/R/Z without changing the
+  classifier or hiding the rows. The pre-existing unknown-owner chain remains Resolver::styleForKeyframe -> Builder ->
+  BuilderGenerated -> mangled applyValueCoordinatedValueListProperty (mask/composite) -> CSSValueConversion<CompositeOperator>
+  (P1/conversion plus gate-owner attribution). Other remaining global chains include AnchorPositionEvaluator -> add(Hasher&,
+  WeakStyleable) (P4/P9, object-attributed render ownership), and Resolver::styleForKeyframe -> Node::removedLastRef (G3/P1).
+  Whole G4 remains RED for other implementation/include cuts, P12 ABI/isolation and Z integration. P5 is an engine seam cut,
+  not evidence of an isolated cssstyle crate. R retains the explicitly listed upper Extractor compatibility class until downstream
+  reconciliation; there is no renderer-typed lower entry point. Lead still owns adding the optional P5 plumbing target to quick.
+
+- **Completed parity evidence (resume audit).** Saved exit files confirm the six-target build, P5/P7 checks, header syntax checks,
+  quick and full tiers all exited 0 on the merged code. Quick: 585 tests / 484 passing, golden 480, lost 0, newly passing 4.
+  Full: 18,120 tests / 14,982 passing, golden 14,876, lost 0, newly passing 106. Both feature runs: 29 passing / 0 failing,
+  golden 29, lost 0. Quick also runs the other ten plumbing executables and the strict G1 include, G2 and G3 gates successfully;
+  P5 and P7 were checked separately, completing all twelve plumbing executables. No golden/test/gate files changed.
+  G5 report tooling passes its self-tests but cannot complete its native audit: `invalid/missing native input:
+  rendering/HitTestRequest.cpp` (exit 2, existing manifest relocation mismatch; G5/R owner). G6 report-only completes (exit 0)
+  with its existing open cuts. These reports do not establish G5/G6 closure. No P12 isolation claim is made.
