@@ -37,7 +37,7 @@ struct StyleSVGImageContext {
 };
 
 struct StyleImageInputs {
-    StyleImageClientIdentifier client;
+    std::optional<StyleImageClientIdentifier> client;
     const ComputedStyle* style { nullptr };
     const ComputedStyle* firstLineStyle { nullptr };
     WebCore::Color currentColor;
