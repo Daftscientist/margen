@@ -21,19 +21,10 @@
 #include "config.h"
 #include "FEDropShadow.h"
 
-#include "FEDropShadowSoftwareApplier.h"
 #include "FEGaussianBlur.h"
 #include "Filter.h"
 #include "GraphicsContext.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEDropShadowCoreImageApplier.h"
-#endif
-
-#if USE(SKIA)
-#include "FEDropShadowSkiaApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -161,26 +152,6 @@ std::optional<GraphicsStyle> FEDropShadow::createGraphicsStyle(GraphicsContext& 
     auto radius = FEGaussianBlur::calculateUnscaledKernelSize(filter.resolvedSize({ m_stdX, m_stdY }));
 
     return GraphicsDropShadow { offset, static_cast<float>(radius.width()), m_shadowColor, ShadowRadiusMode::Default, m_shadowOpacity };
-}
-
-std::unique_ptr<FilterEffectApplier> FEDropShadow::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEDropShadowCoreImageApplier>(*this);
-#elif USE(SKIA)
-    return FilterEffectApplier::create<FEDropShadowSkiaApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEDropShadow::createSoftwareApplier() const
-{
-#if USE(SKIA)
-    return FilterEffectApplier::create<FEDropShadowSkiaApplier>(*this);
-#else
-    return FilterEffectApplier::create<FEDropShadowSoftwareApplier>(*this);
-#endif
 }
 
 TextStream& FEDropShadow::externalRepresentation(TextStream& ts, FilterRepresentation representation) const

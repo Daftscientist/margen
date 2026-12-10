@@ -38,9 +38,11 @@
 #include "HTMLNames.h"
 #include "HTMLUListElement.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "Range.h"
 #include "SimpleRange.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 
 namespace WebCore {
@@ -99,12 +101,12 @@ Ref<HTMLElement> InsertListCommand::mergeWithNeighboringLists(HTMLElement& list)
 
 bool InsertListCommand::selectionHasListOfType(const VisibleSelection& selection, const HTMLQualifiedName& listTag)
 {
-    VisiblePosition start = selection.visibleStart();
+    VisiblePosition start = visibleStartOf(selection);
 
     if (!enclosingList(protect(start.deepEquivalent().deprecatedNode())))
         return false;
 
-    VisiblePosition end = startOfParagraph(selection.visibleEnd());
+    VisiblePosition end = startOfParagraph(visibleEndOf(selection));
     while (start.isNotNull() && start != end) {
         RefPtr listNode = enclosingList(protect(start.deepEquivalent().deprecatedNode()));
         if (!listNode || !listNode->hasTagName(listTag))
@@ -124,8 +126,8 @@ InsertListCommand::InsertListCommand(Ref<Document>&& document, Type type, Style:
 
 void InsertListCommand::doApply()
 {
-    VisiblePosition visibleEnd = endingSelection().visibleEnd();
-    VisiblePosition visibleStart = endingSelection().visibleStart();
+    VisiblePosition visibleEnd = visibleEndOf(endingSelection());
+    VisiblePosition visibleStart = visibleStartOf(endingSelection());
 
     if (visibleEnd.isNull() || visibleStart.isNull() || !endingSelection().isContentRichlyEditable())
         return;
@@ -148,8 +150,8 @@ void InsertListCommand::doApply()
     if (endingSelection().isRange()) {
         VisibleSelection selection = selectionForParagraphIteration(endingSelection());
         if (selection.isRange()) {
-            VisiblePosition startOfSelection = selection.visibleStart();
-            VisiblePosition endOfSelection = selection.visibleEnd();
+            VisiblePosition startOfSelection = visibleStartOf(selection);
+            VisiblePosition endOfSelection = visibleEndOf(selection);
             VisiblePosition startOfLastParagraph = startOfParagraph(endOfSelection, CanSkipOverEditingBoundary);
 
             RefPtr<ContainerNode> startScope;
@@ -196,11 +198,11 @@ void InsertListCommand::doApply()
                     // We'll use the new start to restore the original selection after
                     // we modified all selected paragraphs.
                     if (startOfCurrentParagraph == startOfSelection)
-                        startOfSelection = endingSelection().visibleStart();
+                        startOfSelection = visibleStartOf(endingSelection());
 
                     // Move to the start of the next paragraph.
                     VisiblePosition oldStartOfCurrentParagraph = startOfCurrentParagraph;
-                    startOfCurrentParagraph = startOfNextParagraph(endingSelection().visibleStart());
+                    startOfCurrentParagraph = startOfNextParagraph(visibleStartOf(endingSelection()));
                     if (!oldStartOfCurrentParagraph.isOrphan()) {
                         // If we didn't move forward, return early to avoid an infinite loop.
                         if (startOfCurrentParagraph <= oldStartOfCurrentParagraph)
@@ -210,7 +212,7 @@ void InsertListCommand::doApply()
                     } else {
                         // Handle the case when oldStartOfCurrentParagraph gets orphaned and startOfCurrentParagraph stays at startOfNextParagraph(oldPositionBeforeReplacedParagraph).
                         if (oldPositionBeforeReplacedParagraph.isNull())
-                            oldPositionBeforeReplacedParagraph = endingSelection().visibleStart();
+                            oldPositionBeforeReplacedParagraph = visibleStartOf(endingSelection());
                         else if (startOfCurrentParagraph <= startOfNextParagraph(oldPositionBeforeReplacedParagraph))
                             break;
                     }
@@ -218,7 +220,7 @@ void InsertListCommand::doApply()
                 setEndingSelection(endOfSelection);
                 doApplyForSingleParagraph(forceCreateList, listTag, currentSelection);
                 // Fetch the end of the selection, for the reason mentioned above.
-                endOfSelection = endingSelection().visibleEnd();
+                endOfSelection = visibleEndOf(endingSelection());
                 if (startOfSelection.isOrphan())
                     startOfSelection = visiblePositionForIndex(startIndex, startScope.get());
                 setEndingSelection(VisibleSelection(startOfSelection, endOfSelection, endingSelection().directionality()));
@@ -305,11 +307,11 @@ void InsertListCommand::doApplyForSingleParagraph(bool forceCreateList, const HT
             return;
         }
         
-        unlistifyParagraph(endingSelection().visibleStart(), *listNode, listChildNode.get());
+        unlistifyParagraph(visibleStartOf(endingSelection()), *listNode, listChildNode.get());
     }
 
     if (!listChildNode || switchListType || forceCreateList)
-        m_listElement = listifyParagraph(endingSelection().visibleStart(), listTag);
+        m_listElement = listifyParagraph(visibleStartOf(endingSelection()), listTag);
 }
 
 void InsertListCommand::unlistifyParagraph(const VisiblePosition& originalStart, HTMLElement& listNode, Node* listChildNode)
@@ -441,7 +443,7 @@ RefPtr<HTMLElement> InsertListCommand::listifyParagraph(const VisiblePosition& o
         // Try to avoid inserting it somewhere where it will be surrounded by 
         // inline ancestors of start, since it is easier for editing to produce 
         // clean markup when inline elements are pushed down as far as possible.
-        Position insertionPos(start.deepEquivalent().upstream());
+        Position insertionPos(upstream(start.deepEquivalent()));
         // Also avoid the containing list item.
         RefPtr listChild = enclosingListChild(protect(insertionPos.deprecatedNode()));
         if (listChild && listChild->hasTagName(liTag))

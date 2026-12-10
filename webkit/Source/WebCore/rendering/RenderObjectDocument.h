@@ -29,6 +29,7 @@
 #include <WebCore/Element.h>
 #include <WebCore/NodeDocument.h>
 #include <WebCore/RenderObject.h>
+#include <WebCore/RenderViewOf.h>
 
 namespace WebCore {
 
@@ -41,7 +42,7 @@ inline bool RenderObject::isDocumentElementRenderer() const
 
 inline RenderView& RenderObject::view() const LIFETIME_BOUND
 {
-    return *document().renderView();
+    return *renderViewOf(document());
 }
 
 inline const Settings& RenderObject::settings() const

@@ -37,7 +37,9 @@
 #include "DocumentExtension.h"
 #include "TreeScopeStyleSheets.h"
 #include "FontSelector.h"
+#include "ContentVisibilityDocumentState.h"
 #include "DOMLayerRegistry.h"
+#include "ViewTransition.h"
 #include "DOMStyleLayer.h"
 #include "DOMRenderLayer.h"
 #include "DocumentLayoutQueries.h"
@@ -563,7 +565,7 @@ Document::~Document()
     // We need to remove from the contexts map very early in the destructor so that calling postTask() on this Document from another thread is safe.
     removeFromContextsMap();
 
-    ASSERT(!renderView());
+    ASSERT(!hasRenderView());
     ASSERT(m_backForwardCacheState != InBackForwardCache);
     ASSERT(!m_parentTreeScope);
     ASSERT(!m_disabledFieldsetElementsCount);
@@ -2396,11 +2398,17 @@ void Document::fontsNeedUpdate(FontSelector&)
     invalidateMatchedPropertiesCacheAndForceStyleRecalc();
 }
 
+bool Document::hasRenderView() const
+{
+    auto* state = extension(DocumentExtensionSlot::Render);
+    return state && state->hasRenderView();
+}
+
 void Document::invalidateMatchedPropertiesCacheAndForceStyleRecalc()
 {
     DOMLayerRegistry::style().documentStyleSheets(*this).invalidateMatchedDeclarationsCache();
 
-    if (backForwardCacheState() != NotInBackForwardCache || !renderView())
+    if (backForwardCacheState() != NotInBackForwardCache || !hasRenderView())
         return;
     scheduleFullStyleRebuild();
 }
@@ -8155,6 +8163,48 @@ FontSelector* Document::fontSelector() const
 {
     ASSERT(m_constructionDidFinish);
     return DOMLayerRegistry::style().fontSelector(const_cast<Document&>(*this), true);
+}
+}
+
+namespace WebCore {
+CSSFontSelector* Document::cssFontSelector()
+{
+    ASSERT(m_constructionDidFinish);
+    return DOMLayerRegistry::style().cssFontSelector(*this);
+}
+
+void Document::keyframesRuleDidChange(const String& name)
+{
+    DOMLayerRegistry::animation().keyframesRuleDidChange(*this, name);
+}
+
+ViewTransition* Document::activeViewTransition() const
+{
+    return m_activeViewTransition.get();
+}
+
+bool Document::isObservingContentVisibilityTargets() const
+{
+    return m_contentVisibilityDocumentState && m_contentVisibilityDocumentState->hasObservationTargets();
+}
+
+DidUpdateAnyContentRelevancy Document::updateRelevancyOfContentVisibilityElements(UpdateLayoutIfContentVisibilityChanged updateLayout)
+{
+    if (m_contentRelevancyUpdate.isEmpty() || !isObservingContentVisibilityTargets())
+        return DidUpdateAnyContentRelevancy::No;
+    const DidUpdateAnyContentRelevancy result = m_contentVisibilityDocumentState->updateRelevancyOfContentVisibilityElements(m_contentRelevancyUpdate);
+    if (result == DidUpdateAnyContentRelevancy::Yes && updateLayout == UpdateLayoutIfContentVisibilityChanged::Yes)
+        updateLayoutIgnorePendingStylesheets();
+
+    m_contentRelevancyUpdate = { };
+    return result;
+}
+
+void Document::updateContentRelevancyForScrollIfNeeded(const Element& scrollAnchor)
+{
+    if (!m_contentVisibilityDocumentState)
+        return;
+    m_contentVisibilityDocumentState->updateContentRelevancyForScrollIfNeeded(scrollAnchor);
 }
 }
 

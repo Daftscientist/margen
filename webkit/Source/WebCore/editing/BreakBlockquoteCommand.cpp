@@ -37,8 +37,10 @@
 #include "NodeRenderStyle.h"
 #include "NodeTraversal.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "RenderListItem.h"
 #include "Text.h"
+#include "VisibleSelectionLayout.h"
 
 namespace WebCore {
 
@@ -66,11 +68,11 @@ void BreakBlockquoteCommand::doApply()
     if (endingSelection().isNone())
         return;
         
-    VisiblePosition visiblePos = endingSelection().visibleStart();
+    VisiblePosition visiblePos = visibleStartOf(endingSelection());
     
     // pos is a position equivalent to the caret.  We use downstream() so that pos will 
     // be in the first node that we need to move (there are a few exceptions to this, see below).
-    Position pos = endingSelection().start().downstream();
+    Position pos = downstream(endingSelection().start());
 
     // Find the top-most blockquote from the start.
     RefPtr topBlockquote = dynamicDowncast<Element>(highestEnclosingNodeOfType(pos, isMailBlockquote));

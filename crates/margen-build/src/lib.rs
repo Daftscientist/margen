@@ -82,7 +82,7 @@ impl Native {
             dirs.retain(|d| !d.starts_with(&pal_in_webcore));
             // PAL's own text codecs are found by the unquoted-name includes of PAL translation units (ThreadGlobalData.cpp includes "TextCodecICU.h").
             dirs.push(pal_in_webcore.join("pal/text"));
-            write_forwarding(root, &forward);
+            write_forwarding(root, &self.roots, &forward);
         }
         dirs.push(forward);
         for d in dirs {
@@ -90,10 +90,12 @@ impl Native {
                 build.include(d);
             }
         }
-        // GLib is part of WTF's platform layer on this port.
-        if let Ok(glib) = pkg_config::Config::new().cargo_metadata(false).probe("glib-2.0") {
-            for p in glib.include_paths {
-                build.include(p);
+        // GLib is part of WTF's platform layer on this port; HarfBuzz and libxml2 are headers the font and XML parser declarations name.
+        for library in ["glib-2.0", "harfbuzz", "libxml-2.0"] {
+            if let Ok(found) = pkg_config::Config::new().cargo_metadata(false).probe(library) {
+                for p in found.include_paths {
+                    build.include(p);
+                }
             }
         }
     }
@@ -122,7 +124,7 @@ fn collect_dirs(dir: &Path, out: &mut Vec<PathBuf>) {
 
 /// Recreate the forwarding headers: `<forward>/WebCore/X.h` containing `#include "<vendored upstream X.h>"`.
 /// Names that already resolve directly through an include root are skipped.
-fn write_forwarding(root: &Path, forward: &Path) {
+fn write_forwarding(root: &Path, roots: &[PathBuf], forward: &Path) {
     let table = root.join("forwarding.tsv");
     let Ok(text) = fs::read_to_string(&table) else { return };
     for line in text.lines() {
@@ -137,7 +139,8 @@ fn write_forwarding(root: &Path, forward: &Path) {
         if direct.is_file() {
             continue;
         }
-        let target = root.join(rel);
+        // A crate may forward to a file that a crate below it vendors (it reaches that header through the lower crate's native root).
+        let target = roots.iter().map(|r| r.join(rel)).find(|t| t.is_file()).unwrap_or_else(|| root.join(rel));
         let path = forward.join(name);
         if let Some(parent) = path.parent() {
             let _ = fs::create_dir_all(parent);

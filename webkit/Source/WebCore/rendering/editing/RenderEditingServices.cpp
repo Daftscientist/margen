@@ -8,12 +8,14 @@
 #include "EditingLayoutQueries.h"
 #include "NodeRendererInlines.h"
 #include "Position.h"
+#include "PositionLayout.h"
 #include "RenderDOMServices.h"
 #include "RenderObjectInlines.h"
 #include "SimpleRange.h"
 #include "TextIterator.h"
 #include "VisiblePosition.h"
 #include "VisibleSelection.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include <wtf/NeverDestroyed.h>
 
@@ -65,9 +67,9 @@ public:
     int previousOffsetForBackwardDeletion(const Node& node, unsigned current) final { return node.renderer() ? node.renderer()->previousOffsetForBackwardDeletion(current) : current - 1; }
     int nextOffset(const Node& node, unsigned current) final { return node.renderer() ? node.renderer()->nextOffset(current) : current + 1; }
 
-    Position upstream(const Position& position, EditingBoundaryCrossingRule rule) final { return position.upstream(rule); }
-    Position downstream(const Position& position, EditingBoundaryCrossingRule rule) final { return position.downstream(rule); }
-    bool isCandidate(const Position& position, AllowUserSelectNone allowUserSelectNone) final { return position.isCandidate(allowUserSelectNone); }
+    Position upstream(const Position& position, EditingBoundaryCrossingRule rule) final { return WebCore::upstream(position, rule); }
+    Position downstream(const Position& position, EditingBoundaryCrossingRule rule) final { return WebCore::downstream(position, rule); }
+    bool isCandidate(const Position& position, AllowUserSelectNone allowUserSelectNone) final { return WebCore::isCandidate(position, allowUserSelectNone); }
     Position nextVisuallyDistinctCandidate(const Position& position) final { return WebCore::nextVisuallyDistinctCandidate(position); }
     Position adjustedSelectionStartForStyleComputation(const VisibleSelection& selection) final { return WebCore::adjustedSelectionStartForStyleComputation(selection); }
     Position canonicalPosition(const Position& position, AllowUserSelectNone allowUserSelectNone) final { return VisiblePosition::canonicalPosition(position, allowUserSelectNone); }
@@ -93,7 +95,7 @@ public:
         return std::pair { start.deepEquivalent(), end.deepEquivalent() };
     }
 
-    void validateSelection(VisibleSelection& selection, TextGranularity granularity) final { selection.validateInLayout(granularity); }
+    void validateSelection(VisibleSelection& selection, TextGranularity granularity) final { VisibleSelectionLayout::validateInLayout(selection, granularity); }
 
     String plainText(const SimpleRange& range, TextIteratorBehaviors behaviors, bool isDisplayString) final { return WebCore::plainText(range, behaviors, isDisplayString); }
     SimpleRange findPlainText(const SimpleRange& range, const String& target, FindOptions options) final { return WebCore::findPlainText(range, target, options); }

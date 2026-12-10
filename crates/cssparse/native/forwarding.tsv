@@ -111,7 +111,7 @@ WebCore/ColorSpace.h	Source/WebCore/platform/graphics/ColorSpace.h
 WebCore/ColorTransferFunctions.h	Source/WebCore/platform/graphics/ColorTransferFunctions.h
 WebCore/ColorTypes.h	Source/WebCore/platform/graphics/ColorTypes.h
 WebCore/ColorUtilities.h	Source/WebCore/platform/graphics/ColorUtilities.h
-WebCore/CompositeOperation.h	Source/WebCore/platform/animation/CompositeOperation.h
+WebCore/CompositeOperation.h	Source/WebCore/platform/graphics/CompositeOperation.h
 WebCore/ComputedStyleDependencies.h	Source/WebCore/css/ComputedStyleDependencies.h
 WebCore/ContainerQuery.h	Source/WebCore/css/query/ContainerQuery.h
 WebCore/ContentSecurityPolicyResponseHeaders.h	Source/WebCore/platform/network/ContentSecurityPolicyResponseHeaders.h
@@ -178,7 +178,7 @@ WebCore/GraphicsTypes.h	Source/WebCore/platform/graphics/GraphicsTypes.h
 WebCore/GraphicsTypesGL.h	Source/WebCore/platform/graphics/GraphicsTypesGL.h
 WebCore/GridArea.h	Source/WebCore/style/values/grid/GridArea.h
 WebCore/GridSpan.h	Source/WebCore/style/values/grid/GridSpan.h
-WebCore/HTMLParserScriptingFlagPolicy.h	Source/WebCore/html/parser/HTMLParserScriptingFlagPolicy.h
+WebCore/HTMLParserScriptingFlagPolicy.h	Source/WebCore/dom/HTMLParserScriptingFlagPolicy.h
 WebCore/HTTPHeaderMap.h	Source/WebCore/platform/network/HTTPHeaderMap.h
 WebCore/HTTPHeaderNames.h	generated/WebCore/DerivedSources/HTTPHeaderNames.h
 WebCore/HTTPHeadersToKeepFromCleaning.h	Source/WebCore/platform/network/HTTPHeadersToKeepFromCleaning.h
@@ -229,7 +229,6 @@ WebCore/PlatformDynamicRangeLimit.h	Source/WebCore/platform/graphics/PlatformDyn
 WebCore/PlatformExportMacros.h	Source/WebCore/platform/PlatformExportMacros.h
 WebCore/PlatformImage.h	Source/WebCore/platform/graphics/PlatformImage.h
 WebCore/PlatformLayer.h	Source/WebCore/platform/graphics/PlatformLayer.h
-WebCore/PlatformPath.h	Source/WebCore/platform/graphics/PlatformPath.h
 WebCore/PlatformScreen.h	Source/WebCore/platform/PlatformScreen.h
 WebCore/PositionTryOrder.h	Source/WebCore/style/values/anchor-position/PositionTryOrder.h
 WebCore/ProcessIdentifier.h	Source/WebCore/platform/ProcessIdentifier.h

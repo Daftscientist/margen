@@ -27,6 +27,7 @@
 #include "DragController.h"
 
 #include "HTMLAnchorElement.h"
+#include "PositionLayout.h"
 #include "SVGAElement.h"
 #include "SVGElementTypeHelpers.h"
 
@@ -1720,12 +1721,12 @@ DragImageRef createDragImageForRange(LocalFrame& frame, const SimpleRange& range
 
     // To snapshot the range, temporarily select it and take selection snapshot.
     Position start = makeDeprecatedLegacyPosition(range.start);
-    Position candidate = start.downstream();
+    Position candidate = downstream(start);
     if (candidate.deprecatedNode() && candidate.deprecatedNode()->renderer())
         start = candidate;
 
     Position end = makeDeprecatedLegacyPosition(range.end);
-    candidate = end.upstream();
+    candidate = upstream(end);
     if (candidate.deprecatedNode() && candidate.deprecatedNode()->renderer())
         end = candidate;
 

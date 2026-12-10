@@ -4,17 +4,24 @@
 # Isolation test for one crate: it must build and pass its tests from a copy of the workspace that contains
 # only the crate and its dependencies (no webkit/ tree, no engine build), and its linked test binary must not
 # contain engine subsystems it does not own.
+# ISOLATION_PROFILE=debug builds and tests the unoptimised profile instead of release: assertions are on (no NDEBUG, so WTF's ASSERT and
+# the debug members of RefCounted and LayoutDisallowedScope exist), which is how the assertion-enabled text-control path is verified.
 # Usage: scripts/check-isolation.sh CRATE "FORBIDDEN_SYMBOL_REGEX" [DEP_CRATE...]
 #   e.g. scripts/check-isolation.sh cssparse 'WebCore::(Document|Render|Style::|Node|Frame|Page)|Skia|SkCanvas|FontCascade' margen-wtf margen-build
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 . scripts/rust-env.sh
 crate="$1"; forbidden="$2"; shift 2
+profile="${ISOLATION_PROFILE:-release}"
+case "$profile" in release) profile_flag=(--release) ;; debug) profile_flag=() ;; *) echo "ISOLATION_PROFILE must be release or debug" >&2; exit 2 ;; esac
 deps=("$@")
 
-tmp="/tmp/margen-isolation-src"   # stable path so cargo can reuse its fingerprints
-# One isolation run at a time across all worktrees: the scratch paths are shared (so cargo keeps its warm
-# fingerprints), and parallel runs would delete each other's inputs. Wait for the lock instead.
+# Stable per-worktree paths (so cargo can reuse its fingerprints, and concurrent worktrees never share a source copy or a target directory:
+# a shared target held another worktree's test binary, which the forbidden-symbol scan then counted as this crate's). ISOLATION_SRC and
+# ISOLATION_TARGET override them.
+wt="$(basename "$PWD")"
+tmp="${ISOLATION_SRC:-/tmp/margen-isolation-src-$wt}"
+# One isolation run at a time across all worktrees (upstream): the cargo registry and the ccache are shared, and parallel runs contend for them.
 exec 9>/tmp/margen-isolation.lock
 flock 9
 rm -rf "$tmp"
@@ -31,13 +38,32 @@ for c in "$crate" "${deps[@]}"; do cp -a "crates/$c" "$tmp/crates/$c"; done
 } > "$tmp/Cargo.toml"
 cp Cargo.lock "$tmp/" 2>/dev/null || true
 
-echo "== isolated build in $tmp (crates: $(ls "$tmp/crates" | tr '\n' ' '))"
+echo "== isolated build ($profile) in $tmp (crates: $(ls "$tmp/crates" | tr '\n' ' '))"
 test ! -e "$tmp/webkit" && echo "no webkit/ tree present"
-target="/tmp/margen-isolation-target"
-( cd "$tmp" && CARGO_TARGET_DIR="$target" cargo test --release -p "$crate" -j "${JOBS:-3}" 2>&1 | grep -E "^error|test result|FAILED|Finished" )
+target="${ISOLATION_TARGET:-/tmp/margen-isolation-target-$wt-$profile}"
+log="$(mktemp)"
+status=0
+( cd "$tmp" && CARGO_TARGET_DIR="$target" cargo test ${profile_flag[@]+"${profile_flag[@]}"} -p "$crate" -j "${JOBS:-3}" > "$log" 2>&1 ) || status=$?
+grep -E "^error|test result|FAILED|Finished" "$log" || true
+if [ "$status" -ne 0 ]; then
+  # the summary alone hides compiler and linker diagnostics of the native build; show them
+  grep -E -B1 -A6 "error(\[|:)|undefined reference|undefined symbol|panicked|FAILED" "$log" | head -150
+  echo "ISOLATION FAILED ($crate): the isolated build or its tests failed (full log: $log)"
+  exit 1
+fi
+rm -f "$log"
 
-# test binaries: older cargo layout (release/deps) or the newer per-package layout (release/build/<pkg>/<hash>/out)
-bins=$(find "$target/release" -type f -perm -u+x -regex '.*/\(deps\|out\)/[A-Za-z0-9_]+-[0-9a-f]+' ! -name 'build_script_build*' | head -20)
+# The test binaries of this crate only: the target directory is shared by every crate checked from this worktree, and another crate's binary there
+# (cssparse, domtree...) must not be scanned with this crate's forbidden set.
+bins=$( cd "$tmp" && CARGO_TARGET_DIR="$target" cargo test ${profile_flag[@]+"${profile_flag[@]}"} -p "$crate" --no-run --message-format=json 2>/dev/null \
+  | python3 -c 'import json, sys
+for line in sys.stdin:
+    try:
+        m = json.loads(line)
+    except ValueError:
+        continue
+    if m.get("reason") == "compiler-artifact" and m.get("executable") and m.get("profile", {}).get("test"):
+        print(m["executable"])' )
 echo "== linked test binaries"
 fail=0
 for b in $bins; do

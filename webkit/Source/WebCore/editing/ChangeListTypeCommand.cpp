@@ -122,7 +122,7 @@ void ChangeListTypeCommand::doApply()
     insertNodeBefore(newList.copyRef(), listToReplace);
     moveRemainingSiblingsToNewParent(protect(listToReplace->firstChild()).get(), nullptr, newList);
     removeNode(listToReplace);
-    setEndingSelection({ Position { newList.ptr(), Position::PositionIsAfterChildren }});
+    setEndingSelection(VisibleSelection(Position { newList.ptr(), Position::PositionIsAfterChildren }));
 }
 
 } // namespace WebCore

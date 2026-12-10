@@ -26,14 +26,8 @@
 #include "config.h"
 #include "FEBlend.h"
 
-#include "FEBlendNeonApplier.h"
-#include "FEBlendSoftwareApplier.h"
 #include "ImageBuffer.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEBlendCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -68,24 +62,6 @@ OptionSet<FilterRenderingMode> FEBlend::supportedFilterRenderingModes(OptionSet<
     modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FEBlend::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEBlendCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEBlend::createSoftwareApplier() const
-{
-#if HAVE(ARM_NEON_INTRINSICS)
-    return FilterEffectApplier::create<FEBlendNeonApplier>(*this);
-#else
-    return FilterEffectApplier::create<FEBlendSoftwareApplier>(*this);
-#endif
 }
 
 TextStream& FEBlend::externalRepresentation(TextStream& ts, FilterRepresentation representation) const

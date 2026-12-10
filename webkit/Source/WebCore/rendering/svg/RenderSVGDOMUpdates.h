@@ -40,6 +40,7 @@ public:
     void setNeedsShapeUpdate(Element&) final;
     void transformAttributeChanged(Element&) final;
     FloatSize useContainerTranslation(const Element&) final;
+    Path styledShapePath(const Element&) final;
     void svgRootUpdate(Element&, RootUpdate) final;
     AffineTransform screenScopeTransform(const Element&, const AffineTransform& viewBoxTransform) final;
     RootViewportSize rootViewportSizeExcludingZoom(const Element&) final;

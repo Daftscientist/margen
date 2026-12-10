@@ -246,7 +246,7 @@ public:
 
     // An existing document.
     explicit ScopedDecorator(Document& document)
-        : m_scope(&document.styleScope())
+        : m_scope(&Style::documentScope(document))
     {
         auto live = m_scope->exchangeServices(nullptr);
         RELEASE_ASSERT(live);
@@ -269,7 +269,7 @@ public:
             RefPtr document = entry.document.get();
             if (!document)
                 continue;
-            auto& scope = document->styleScope();
+            auto& scope = Style::documentScope(*document);
             auto current = scope.exchangeServices(nullptr);
             if (current.get() == static_cast<Style::StyleScopeInvalidationServices*>(entry.services))
                 scope.exchangeServices(entry.services->releaseInner());

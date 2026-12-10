@@ -1,0 +1,28 @@
+# G3 gate boundary: the translation units of the resload lower crate (G2), one source per line (the --stop-units manifest format).
+# The resload crate does not exist yet, so it has no manifest of its own; until it does this file names its units: every unit of loader/cache/ (the G7 pagerun
+# partition excludes loader/cache/** from pagerun, docs/cut/G7-pagerun-sources.txt) except CachedResourceLoader.cpp. CachedResourceLoader is the loading runtime that implements
+# the resload driver interfaces (docs/cut/G2-resload-handoff.md), a forbidden class of the G1 gate, so it is never boundary. When the resload crate lands, its
+# scripts/native/resload.sources replaces this file in scripts/g3-gate.sh.
+Source/WebCore/loader/cache/CachedApplicationManifest.cpp
+Source/WebCore/loader/cache/CachedCSSStyleSheet.cpp
+Source/WebCore/loader/cache/CachedFont.cpp
+Source/WebCore/loader/cache/CachedImage.cpp
+Source/WebCore/loader/cache/CachedImageClient.cpp
+Source/WebCore/loader/cache/CachedRawResource.cpp
+Source/WebCore/loader/cache/CachedResource.cpp
+Source/WebCore/loader/cache/CachedResourceClient.cpp
+Source/WebCore/loader/cache/CachedResourceHandle.cpp
+Source/WebCore/loader/cache/CachedResourceRequest.cpp
+Source/WebCore/loader/cache/CachedResourceRequestInitiatorTypes.cpp
+Source/WebCore/loader/cache/CachedResourceSlot.cpp
+Source/WebCore/loader/cache/CachedSVGDocument.cpp
+Source/WebCore/loader/cache/CachedSVGDocumentReference.cpp
+Source/WebCore/loader/cache/CachedSVGFont.cpp
+Source/WebCore/loader/cache/CachedScript.cpp
+Source/WebCore/loader/cache/CachedTextTrack.cpp
+Source/WebCore/loader/cache/CachedXSLStyleSheet.cpp
+Source/WebCore/loader/cache/KeepaliveRequestTracker.cpp
+Source/WebCore/loader/cache/MemoryCache.cpp
+Source/WebCore/loader/cache/ResourceRequester.cpp
+Source/WebCore/loader/cache/SVGImageCacheHandle.cpp
+Source/WebCore/loader/cache/SubresourceIntegrity.cpp

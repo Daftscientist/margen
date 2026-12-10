@@ -105,6 +105,7 @@
 #include "LocalFrame.h"
 #include "Logging.h"
 #include "Page.h"
+#include "PositionLayout.h"
 #include "ProgressTracker.h"
 #include "Range.h"
 #include "RemoteFrame.h"
@@ -126,6 +127,7 @@
 #include "RenderTableCell.h"
 #include "RenderTableRow.h"
 #include "RenderView.h"
+#include "RenderViewOf.h"
 #include "SVGElement.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollView.h"
@@ -147,6 +149,7 @@
 
 #if PLATFORM(COCOA)
 #include "AXLiveRegionManager.h"
+#include "VisibleSelectionLayout.h"
 #include <wtf/spi/darwin/OSVariantSPI.h>
 #endif
 
@@ -190,10 +193,10 @@ static bool NODELETE nodeAndRendererAreValid(Node* node)
 AccessibilityReplacedText::AccessibilityReplacedText(const VisibleSelection& selection)
 {
     if (AXObjectCache::accessibilityEnabled()) {
-        m_replacedRange.startIndex.value = indexForVisiblePosition(selection.visibleStart(), m_replacedRange.startIndex.scope);
+        m_replacedRange.startIndex.value = indexForVisiblePosition(visibleStartOf(selection), m_replacedRange.startIndex.scope);
         if (selection.isRange()) {
-            m_replacedText = AccessibilityObject::stringForVisiblePositionRange(selection);
-            m_replacedRange.endIndex.value = indexForVisiblePosition(selection.visibleEnd(), m_replacedRange.endIndex.scope);
+            m_replacedText = AccessibilityObject::stringForVisiblePositionRange(visiblePositionRange(selection));
+            m_replacedRange.endIndex.value = indexForVisiblePosition(visibleEndOf(selection), m_replacedRange.endIndex.scope);
         } else
             m_replacedRange.endIndex = m_replacedRange.startIndex;
     }
@@ -1065,7 +1068,7 @@ Document* AXObjectCache::document() const
 AccessibilityObject* AXObjectCache::get(Node& node) const
 {
     if (CheckedPtr document = dynamicDowncast<Document>(node)) [[unlikely]]
-        return get(document->renderView());
+        return get(renderViewOf(*document));
     return m_nodeObjectMapping.get(node);
 }
 
@@ -1119,7 +1122,7 @@ AccessibilityObject* AXObjectCache::getOrCreateSlow(Node& node, IsPartOfRelation
     }
 
     if (CheckedPtr document = dynamicDowncast<Document>(node)) [[unlikely]]
-        return getOrCreate(document->renderView());
+        return getOrCreate(renderViewOf(*document));
 
     RefPtr composedParent = node.parentElementInComposedTree();
     if (!composedParent)
@@ -2200,7 +2203,7 @@ void AXObjectCache::postNotification(AccessibilityObject* object, Document* docu
         axObject = axObject->observableObject();
 
     if (!axObject && document)
-        axObject = get(document->renderView());
+        axObject = get(renderViewOf(*document));
 
     if (!axObject)
         return;
@@ -5162,7 +5165,7 @@ LayoutRect AXObjectCache::localCaretRectForCharacterOffset(RenderObject*& render
     if (!range)
         return IntRect();
 
-    auto boxAndOffset = makeContainerOffsetPosition(range->start).inlineBoxAndOffset(Affinity::Downstream);
+    auto boxAndOffset = inlineBoxAndOffset(makeContainerOffsetPosition(range->start), Affinity::Downstream);
     if (boxAndOffset.box)
         renderer = const_cast<RenderObject*>(&boxAndOffset.box->renderer());
 

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 // Invalidation policy probes plus live class/child/stylesheet/CQ/anchor/viewport parity.
 #include "config.h"
+#include "RenderViewOf.h"
 #include "margen/margen.h"
 #include "Document.h"
 #include "DOMImplementation.h"
@@ -162,7 +163,7 @@ static void checkDependencyPolicy(Document& document, Element& container, Elemen
 static void checkDetachedServices(Document& source)
 {
     Ref document = source.implementation().createHTMLDocument("detached"_s);
-    CHECK(!document->renderView());
+    CHECK(!renderViewOf(document.get()));
     // A document without render state has no live services bound: its scope answers with the lower detached ones.
     auto& services = Style::documentStyleServices(document);
     CHECK(!services.hasRenderView());
@@ -180,10 +181,10 @@ static void checkDetachedServices(Document& source)
     CHECK(parent && first && last);
     CHECK(first->computedStyle()->visibility() == Visibility::Hidden);
     CHECK(last->computedStyle()->writingMode().isBidiRTL());
-    document->styleScope().updateAnchorPositioningStateAfterStyleResolution();
+    Style::documentScope(document.get()).updateAnchorPositioningStateAfterStyleResolution();
     CHECK(!parent->removeChild(*first).hasException());
     CHECK(last->computedStyle()->visibility() == Visibility::Hidden);
-    document->styleScope().didChangeViewportSize();
+    Style::documentScope(document.get()).didChangeViewportSize();
     CHECK(last->computedStyle()->writingMode().isBidiRTL());
     CHECK(!last->renderStyle());
     services.updateAnchorScrollAdjustments();
@@ -191,7 +192,7 @@ static void checkDetachedServices(Document& source)
     Style::StyleRootStyleChanges changes;
     changes.initialContainingBlockUpdate = Style::ComputedStyle::createPtr();
     services.publishRootStyleChanges(changes);
-    CHECK(!document->renderView());
+    CHECK(!renderViewOf(document.get()));
     std::puts("G4 P3 detached default: GREEN (resolve, first/last child, viewport, absent root actions)");
 }
 
@@ -263,12 +264,12 @@ int main()
     auto& services = Style::documentStyleServices(*document);
     CHECK(services.hasRenderView());
     // P11 owns production callers. These must match setStyle(clone) and scheduling.
-    auto originalRootStyle = Style::ComputedStyle::clonePtr(document->renderView()->style());
+    auto originalRootStyle = Style::ComputedStyle::clonePtr(renderViewOf(*document)->style());
     Style::StyleRootStyleChanges rootChanges;
     rootChanges.initialContainingBlockUpdate = Style::ComputedStyle::clonePtr(*originalRootStyle);
     rootChanges.initialContainingBlockUpdate->setVisibility(Visibility::Hidden);
     services.publishRootStyleChanges(rootChanges);
-    CHECK(document->renderView()->style().visibility() == Visibility::Hidden);
+    CHECK(renderViewOf(*document)->style().visibility() == Visibility::Hidden);
     CHECK(rootChanges.initialContainingBlockUpdate->visibility() == Visibility::Hidden);
     rootChanges.initialContainingBlockUpdate = WTF::move(originalRootStyle);
     services.publishRootStyleChanges(rootChanges);

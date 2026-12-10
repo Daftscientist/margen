@@ -464,7 +464,7 @@ bool RenderWidget::requiresAcceleratedCompositing() const
 {
     // If this is a renderer with a contentDocument and that document needs a layer, then we need a layer.
     if (auto* contentDocument = frameOwnerElement().contentDocument()) {
-        if (RenderView* view = contentDocument->renderView())
+        if (RenderView* view = renderViewOf(*contentDocument))
             return view->usesCompositing();
     }
 

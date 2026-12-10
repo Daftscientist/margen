@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Copyright (c) 2026 Margen contributors
 # G3 link and include gate (docs/cut/G3-design.md section 5): domtree, markdom and svgdom (O2) against the
-# forbidden set G3-F, with the lower crates (cssmodel, resload, webnames) as a boundary that is not traversed.
+# forbidden set G3-F, with the lower crates (cssparse: the css model, the name tables and the parser; resload; for svgdom also domtree) as a boundary that is
+# not traversed. The boundary and the forbidden layers are decided by the unit that defines a symbol (docs/cut/G3-design.md "Z2: closing, part 2"), not by the
+# symbol's name or its class's header.
 # --report-only measures without claiming the gate passes.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -52,12 +54,22 @@ RENDER_DIRS="$RENDER_DIRS,WebCore/layout,WebCore/page/scrolling"
 ANIM_DIRS='WebCore/animation'
 SVG_DIRS='WebCore/svg'
 
-# --- boundary (STOP): cssmodel, resload, webnames ---
-CSSMODEL_CLASSES=$(grep -v '^#' docs/cut/G2-cssmodel-sources.txt | awk '{print $1}' | grep '\.h$' | sed 's#.*/##; s#\.h$##' | grep -E '^[A-Za-z_][A-Za-z0-9_]*$' | sort -u | names)
-STYLE_VALUES=$(class_names $CORE/style/values $CORE/style/calc | names)
+# --- boundary (STOP): the lower crates ---
+# By provenance (symbol-closure.py --stop-units): a symbol is a lower crate's when the translation unit that defines it is listed in that crate's source manifest
+# (the manifests the crates are vendored from, scripts/native/*.sources). cssparse is the css model, the webnames crate (QualifiedName, NodeName, TagName, Namespace,
+# the generated *Names tables) and the parser; its generated gperf tables (CSSPropertyNames, CSSValueKeywords, ColorData) and the SelectorPseudo maps are units of it, so no
+# symbol-name pattern lists them. domtree is the boundary of svgdom (O2: measured above domtree), so its generated EventNames is its unit like any other.
+# Inline functions and template instances belong to the code that uses them and are decided by the symbol's own class instead (not by name patterns for lower crates).
+# Resload (G2) has no crate yet, so docs/cut/G3-resload-boundary.txt names its units (loader/cache/ minus the loading runtime) until its own manifest exists; RESLOAD, the
+# class-name list of the G1 gate, stays as well (it also names resource-loading runtime classes that are resload seams by decision O2).
 RESLOAD=$(grep -m1 "^STOP=" scripts/g1-gate.sh | sed "s/^STOP='//; s/'$//")
-WEBNAMES='SVGNames|HTMLNames|XMLNames|XLinkNames|XMLNSNames|MathMLNames'
-STOP="(${P}WebCore::(?:$CSSMODEL_CLASSES)(?:::|\$|[ <>,(]))|(${P}WebCore::Style::(?:$STYLE_VALUES)(?:::|\$|[ <>,(]))|(${P}WebCore::(?:CSS|CSSCalc|CSSPropertyParserHelpers)::)|($RESLOAD)|(${P}WebCore::(?:$WEBNAMES)::)"
+STOP="$RESLOAD"
+LOWER_CSSPARSE=(--stop-units scripts/native/cssparse.sources --stop-units docs/cut/G3-resload-boundary.txt)
+LOWER_DOMTREE=("${LOWER_CSSPARSE[@]}" --stop-units scripts/native/domtree.sources)
+# Definition above the component's layer (H1): a symbol whose own definition is in an object of one of these source directories is forbidden whatever its class is, so
+# a member of a dom class that the engine defines above dom (Document::window in page/, FormSubmissionAttributes::parseAction in loader/) is a seam, where the class's header
+# used to file it under dom. A lower crate's units in these directories (resload in loader/, the css model in css/) are the boundary first, never a seam.
+UPPER_OBJECT_DIRS='page,style,stylecompose,rendering,layout,animation,accessibility,editing,loader,paint,history'
 
 FORBID_COMMON="($PAGE)|($LOAD_RUNTIME)|($STYLE_RX)|($AX_RX)|($PAINT_RX)"
 DOMTREE_ROOTS=(
@@ -89,24 +101,20 @@ SVGDOM_ROOTS=(
   '^WebCore::SVGElementFactory::createElement\('
   '^WebCore::SVGElement::attributeChanged\('
 )
-# svgdom (O2) is measured above domtree: the dom/html/xml classes are its boundary too, so its seams are SVG's own.
-DOMTREE_DIRS=$(find $CORE/dom $CORE/html $CORE/xml -type d | sed "s#^webkit/Source/##" | awk -F/ 'NF<=3' | grep -v -E 'html/parser|xml/parser' | paste -sd, -)
+# svgdom (O2) is measured above domtree: the units of the domtree manifest are its boundary too (LOWER_DOMTREE), so its seams are SVG's own.
 
-run() { # name, forbid regex, forbid dirs, stop dirs, allow regex, roots...
-  local name=$1 forbid=$2 dirs=$3 stopdirs=$4 allow=$5; shift 5
+run() { # name, forbid regex, forbid dirs, object dirs, allow regex, roots...   (the lower-crate manifests are in LOWER_UNITS)
+  local name=$1 forbid=$2 dirs=$3 objdirs=$4 allow=$5; shift 5
   python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache "$OUT/g3-graph.pkl" --seams "$forbid" --forbid-dirs "$dirs" \
-    --stop "$STOP" --stop-dirs "$stopdirs" ${allow:+--allow "$allow"} "$@" > "$OUT/seams-g3-$name.txt" 2>&1
+    --stop "$STOP" "${LOWER_UNITS[@]}" --forbid-object-dirs "$objdirs" ${allow:+--allow "$allow"} ${G3_BREAKDOWN:+--breakdown $G3_BREAKDOWN} --composition "$@" > "$OUT/seams-g3-$name.txt" 2>&1
   python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache "$OUT/g3-graph.pkl" "$@" > "$OUT/closure-g3-$name.txt" 2>&1
   python3 scripts/g3-classify.py "$OUT/seams-g3-$name.txt" --json "$OUT/g3-classify-$name.json" > "$OUT/classify-g3-$name.txt"
 }
-# The generated SVG factory and its static per-tag constructor functions have no source file, so group_of() files
-# them under their Document&/QualifiedName& arguments (dom); in the svgdom run, where dom is boundary, they are
-# explicitly svgdom's own. (The HTML and MathML factories' constructor functions have the same signature; they are
-# reachable only through their factories, which stay boundary.)
-SVG_GENERATED="(${P}WebCore::SVGElementFactory::)|(^WebCore::[a-z][A-Za-z0-9]*Constructor\\(WebCore::QualifiedName const&, WebCore::Document&, bool\\)\$)"
-run domtree "($FORBID_COMMON)|($PARSERS_RX)" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" '' '' "${DOMTREE_ROOTS[@]}"
-run markdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" '' '' "${MARKDOM_ROOTS[@]}"
-run svgdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS" "$DOMTREE_DIRS" "$SVG_GENERATED" "${SVGDOM_ROOTS[@]}"
+LOWER_UNITS=("${LOWER_CSSPARSE[@]}")
+run domtree "($FORBID_COMMON)|($PARSERS_RX)" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" "$UPPER_OBJECT_DIRS,svg" '' "${DOMTREE_ROOTS[@]}"
+run markdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" "$UPPER_OBJECT_DIRS,svg" '' "${MARKDOM_ROOTS[@]}"
+LOWER_UNITS=("${LOWER_DOMTREE[@]}")
+run svgdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS" "$UPPER_OBJECT_DIRS" '' "${SVGDOM_ROOTS[@]}"
 
 status=0
 python3 - "$REPORT" <<'CHECK' || status=$?
@@ -140,5 +148,12 @@ if [ "$REPORT" = 1 ]; then
   python3 scripts/g3-dom-includes.py --report-only | grep '^G3 includes'
 else
   python3 scripts/g3-dom-includes.py | grep '^G3 includes' || status=1
+fi
+# svgdom still vendors upper-layer (rendering/, layout/) headers for the bodies the roots do not reach (D15): each has an owner and a row, and a header that enters or
+# leaves the crate changes the table, so it cannot happen unrecorded (docs/cut/G3-svgdom-upper-headers.tsv, scripts/g3-svgdom-upper-headers.py).
+if [ "$REPORT" = 1 ]; then
+  python3 -I scripts/g3-svgdom-upper-headers.py --check | grep -E '^G3 svgdom|^ERROR' || true
+else
+  python3 -I scripts/g3-svgdom-upper-headers.py --check | grep -E '^G3 svgdom|^ERROR' || status=1
 fi
 exit "$status"

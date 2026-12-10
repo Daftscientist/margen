@@ -46,11 +46,13 @@
 #include "Logging.h"
 #include "MarkupAccumulator.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "Range.h"
 #include "RenderElement.h"
 #include "StaticRange.h"
 #include "TextEvent.h"
 #include "TextIterator.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 
 namespace WebCore {
@@ -346,10 +348,10 @@ void TypingCommand::postTextStateChangeNotificationForDeletion(const VisibleSele
 {
     if (!AXObjectCache::accessibilityEnabled())
         return;
-    postTextStateChangeNotification(AXTextEditType::Delete, AccessibilityObject::stringForVisiblePositionRange(selection), selection.start());
+    postTextStateChangeNotification(AXTextEditType::Delete, AccessibilityObject::stringForVisiblePositionRange(WebCore::visiblePositionRange(selection)), selection.start());
     VisiblePositionIndexRange range;
-    range.startIndex.value = indexForVisiblePosition(selection.visibleStart(), range.startIndex.scope);
-    range.endIndex.value = indexForVisiblePosition(selection.visibleEnd(), range.endIndex.scope);
+    range.startIndex.value = indexForVisiblePosition(visibleStartOf(selection), range.startIndex.scope);
+    range.endIndex.value = indexForVisiblePosition(visibleEndOf(selection), range.endIndex.scope);
     protect(composition())->setRangeDeletedByUnapply(range);
 }
 
@@ -690,7 +692,7 @@ void TypingCommand::deleteKeyPressed(TextGranularity granularity, bool shouldAdd
         if (shouldAddToKillRing && selection->isCaret() && granularity != TextGranularity::CharacterGranularity)
             selection->modify(FrameSelection::Alteration::Extend, SelectionDirection::Backward, TextGranularity::CharacterGranularity);
 
-        const VisiblePosition& visibleStart = endingSelection().visibleStart();
+        const VisiblePosition& visibleStart = visibleStartOf(endingSelection());
         const VisiblePosition& previousPosition = visibleStart.previous(CannotCrossEditingBoundary);
         RefPtr enclosingTableCell = enclosingNodeOfType(visibleStart.deepEquivalent(), &isTableCell);
         RefPtr enclosingTableCellForPreviousPosition = enclosingNodeOfType(previousPosition.deepEquivalent(), &isTableCell);
@@ -851,13 +853,13 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity, bool sh
         if (shouldAddToKillRing && selection->isCaret() && granularity != TextGranularity::CharacterGranularity)
             selection->modify(FrameSelection::Alteration::Extend, SelectionDirection::Forward, TextGranularity::CharacterGranularity);
 
-        Position downstreamEnd = endingSelection().end().downstream();
-        VisiblePosition visibleEnd = endingSelection().visibleEnd();
+        Position downstreamEnd = downstream(endingSelection().end());
+        VisiblePosition visibleEnd = visibleEndOf(endingSelection());
         auto enclosingTableCell = enclosingNodeOfType(visibleEnd.deepEquivalent(), &isTableCell);
         if (enclosingTableCell && visibleEnd == lastPositionInNode(*enclosingTableCell))
             return;
         if (visibleEnd == endOfParagraph(visibleEnd))
-            downstreamEnd = visibleEnd.next(CannotCrossEditingBoundary).deepEquivalent().downstream();
+            downstreamEnd = downstream(visibleEnd.next(CannotCrossEditingBoundary).deepEquivalent());
         // When deleting tables: Select the table first, then perform the deletion
         if (downstreamEnd.containerNode() && downstreamEnd.containerNode()->renderer() && downstreamEnd.containerNode()->renderer()->isRenderTable()
             && downstreamEnd.computeOffsetInContainerNode() <= caretMinOffset(*protect(downstreamEnd.containerNode()))) {
@@ -867,7 +869,7 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity, bool sh
         }
 
         // deleting to end of paragraph when at end of paragraph needs to merge the next paragraph (if any)
-        if (granularity == TextGranularity::ParagraphBoundary && selection->selection().isCaret() && isEndOfParagraph(selection->selection().visibleEnd()))
+        if (granularity == TextGranularity::ParagraphBoundary && selection->selection().isCaret() && isEndOfParagraph(visibleEndOf(selection->selection())))
             selection->modify(FrameSelection::Alteration::Extend, SelectionDirection::Forward, TextGranularity::CharacterGranularity);
 
         selectionToDelete = selection->selection();

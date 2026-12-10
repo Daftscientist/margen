@@ -122,6 +122,7 @@
 #include "TextCheckingHelper.h"
 #include "TextIterator.h"
 #include "UserGestureIndicator.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include <numeric>
 #include <ranges>
@@ -1533,7 +1534,7 @@ IntPoint AccessibilityObject::clickPoint()
     if (!isWebArea() || !canSetValueAttribute())
         return clickPointFromElementRect();
 
-    return boundsForVisiblePositionRange(selection()).center();
+    return boundsForVisiblePositionRange(WebCore::visiblePositionRange(selection())).center();
 }
 
 IntPoint AccessibilityObject::clickPointFromElementRect() const
@@ -1738,7 +1739,7 @@ Document* AccessibilityObject::topDocument() const
 RenderView* AccessibilityObject::topRenderer() const
 {
     if (RefPtr topDocument = this->topDocument())
-        return topDocument->renderView();
+        return renderViewOf(*topDocument);
     return nullptr;
 }
 
@@ -1820,7 +1821,7 @@ VisiblePosition AccessibilityObject::visiblePositionForPoint(const IntPoint& poi
         if (!document)
             break;
 
-        renderView = document->renderView();
+        renderView = renderViewOf(*document);
 #if PLATFORM(MAC)
         // FIXME: Can this be removed? This seems like a redundant assignment.
         frameView = downcast<LocalFrameView>(widget);
@@ -4140,7 +4141,7 @@ bool AccessibilityObject::isWithinHiddenWebArea() const
         if (isVisibilityHidden(style) || style->effectiveInert())
             return true;
 
-        renderView = frameRenderer->document().renderView();
+        renderView = renderViewOf(frameRenderer->document());
         frameRenderer = renderView ? renderView->frameView().frame().ownerRenderer() : nullptr;
     }
     return false;

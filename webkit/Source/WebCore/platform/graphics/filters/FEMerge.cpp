@@ -23,13 +23,8 @@
 #include "config.h"
 #include "FEMerge.h"
 
-#include "FEMergeSoftwareApplier.h"
 #include "ImageBuffer.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEMergeCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -56,20 +51,6 @@ OptionSet<FilterRenderingMode> FEMerge::supportedFilterRenderingModes(OptionSet<
     modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FEMerge::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEMergeCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEMerge::createSoftwareApplier() const
-{
-    return FilterEffectApplier::create<FEMergeSoftwareApplier>(*this);
 }
 
 TextStream& FEMerge::externalRepresentation(TextStream& ts, FilterRepresentation representation) const

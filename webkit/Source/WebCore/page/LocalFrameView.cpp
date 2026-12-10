@@ -3741,7 +3741,7 @@ void LocalFrameView::autoSizeIfEnabled()
     if (!document)
         return;
 
-    CheckedPtr renderView = document->renderView();
+    CheckedPtr renderView = renderViewOf(*document);
     if (!renderView)
         return;
 
@@ -3773,7 +3773,7 @@ void LocalFrameView::performFixedWidthAutoSize()
     LOG(Layout, "LocalFrameView %p performFixedWidthAutoSize", this);
 
     RefPtr document = m_frame->document();
-    CheckedPtr renderView = document->renderView();
+    CheckedPtr renderView = renderViewOf(*document);
     CheckedPtr firstChild = renderView->firstChild();
 
     auto horizonalScrollbarMode = ScrollbarMode::AlwaysOff;
@@ -3809,7 +3809,7 @@ void LocalFrameView::performSizeToContentAutoSize()
     ASSERT(m_frame->document() && m_frame->document()->renderView());
 
     RefPtr document = m_frame->document();
-    CheckedRef renderView = *document->renderView();
+    CheckedRef renderView = *renderViewOf(*document);
     CheckedPtr documentRenderer = dynamicDowncast<RenderBox>(renderView->firstChild());
     if (!documentRenderer) {
         ASSERT_NOT_REACHED();
@@ -4447,7 +4447,7 @@ bool LocalFrameView::qualifiesAsSignificantRenderedText() const
 {
     ASSERT(!m_renderedSignificantAmountOfText);
     RefPtr document = m_frame->document();
-    if (!document || document->styleScope().hasPendingSheetsBeforeBody())
+    if (!document || Style::documentScope(*document).hasPendingSheetsBeforeBody())
         return false;
     return m_hasReachedSignificantRenderedTextThreshold;
 }
@@ -4465,7 +4465,7 @@ void LocalFrameView::checkAndDispatchDidReachVisuallyNonEmptyState()
             return true;
 
         // FIXME: We should also ignore renderers with non-final style.
-        if (document->styleScope().hasPendingSheetsBeforeBody())
+        if (Style::documentScope(document.get()).hasPendingSheetsBeforeBody())
             return false;
 
         auto finishedParsingMainDocument = m_frame->loader().stateMachine().committedFirstRealDocumentLoad()

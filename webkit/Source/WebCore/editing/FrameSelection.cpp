@@ -73,6 +73,7 @@
 #include "Page.h"
 #include "PlatformRenderTheme.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "Range.h"
 #include "RenderLayer.h"
@@ -94,6 +95,7 @@
 #include "StyleTreeResolver.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "TypingCommand.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include <stdio.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -334,9 +336,9 @@ void FrameSelection::setSelectionByMouseIfDifferent(const VisibleSelection& pass
     VisibleSelection newSelection = passedNewSelection;
     auto directionality = shouldAlwaysUseDirectionalSelection(m_document.get()) ? Directionality::Strong : newSelection.directionality();
 
-    VisiblePosition base = m_originalBase.isNotNull() ? m_originalBase : newSelection.visibleBase();
+    VisiblePosition base = m_originalBase.isNotNull() ? m_originalBase : visibleBaseOf(newSelection);
     VisiblePosition newBase = base;
-    VisiblePosition extent = newSelection.visibleExtent();
+    VisiblePosition extent = visibleExtentOf(newSelection);
     VisiblePosition newExtent = extent;
     if (endpointsAdjustmentMode == EndPointsAdjustmentMode::AdjustAtBidiBoundary)
         adjustEndpointsAtBidiBoundary(newBase, newExtent);
@@ -543,7 +545,7 @@ void FrameSelection::setNeedsSelectionUpdate(RevealSelectionAfterUpdate revealMo
     if (revealMode == RevealSelectionAfterUpdate::Forced)
         m_selectionRevealMode = SelectionRevealMode::Reveal;
     m_pendingSelectionUpdate = true;
-    if (CheckedPtr view = m_document->renderView())
+    if (CheckedPtr view = renderViewOf(*m_document))
         view->selection().clear();
 }
 
@@ -600,7 +602,7 @@ void DragCaretController::nodeWillBeRemoved(Node& node)
     if (!removingNodeRemovesPosition(node, m_position.deepEquivalent()))
         return;
 
-    if (CheckedPtr view = node.document().renderView())
+    if (CheckedPtr view = renderViewOf(node.document()))
         view->selection().clear();
 
     // It's important to avoid updating style or layout here, since we're in the middle of removing the node from the document.
@@ -752,7 +754,7 @@ void FrameSelection::respondToNodeModification(Node& node, bool anchorRemoved, b
     }
 
     if (clearRenderTreeSelection) {
-        if (CheckedPtr renderView = node.document().renderView()) {
+        if (CheckedPtr renderView = renderViewOf(node.document())) {
             renderView->selection().clear();
 
             // Trigger a selection update so the selection will be set again.
@@ -822,8 +824,8 @@ TextDirection FrameSelection::directionOfSelection()
 {
     // Get bot VisiblePositions first because visibleStart() and visibleEnd()
     // can cause layout, which has the potential to invalidate lineboxes.
-    auto startPosition = m_selection.visibleStart();
-    auto endPosition = m_selection.visibleEnd();
+    auto startPosition = visibleStartOf(m_selection);
+    auto endPosition = visibleEndOf(m_selection);
     auto startBox = startPosition.inlineBoxAndOffset().box;
     auto endBox = endPosition.inlineBoxAndOffset().box;
     if (startBox && endBox && startBox->direction() == endBox->direction())
@@ -899,9 +901,9 @@ VisiblePosition FrameSelection::positionForPlatform(bool isGetStart) const
     // to which depends on the value of isBaseFirst. Then this can be changed
     // to just return m_sel.extent().
     if (m_document && protect(m_document)->editor().behavior().shouldAlwaysExtendSelectionFromExtentEndpoint())
-        return m_selection.isBaseFirst() ? m_selection.visibleEnd() : m_selection.visibleStart();
+        return m_selection.isBaseFirst() ? visibleEndOf(m_selection) : visibleStartOf(m_selection);
 
-    return isGetStart ? m_selection.visibleStart() : m_selection.visibleEnd();
+    return isGetStart ? visibleStartOf(m_selection) : visibleEndOf(m_selection);
 }
 
 VisiblePosition FrameSelection::startForPlatform() const
@@ -946,7 +948,7 @@ void FrameSelection::adjustSelectionExtentIfNeeded(VisiblePosition& extent, bool
     }
 
     if (RefPtr rootUserSelectAll = Position::rootUserSelectAllForNode(protect(extent.deepEquivalent().anchorNode())))
-        extent = isForward ? positionAfterNode(*rootUserSelectAll).downstream(CanCrossEditingBoundary) : positionBeforeNode(*rootUserSelectAll).upstream(CanCrossEditingBoundary);
+        extent = isForward ? downstream(positionAfterNode(*rootUserSelectAll), CanCrossEditingBoundary) : upstream(positionBeforeNode(*rootUserSelectAll), CanCrossEditingBoundary);
 }
 
 VisiblePosition FrameSelection::modifyExtendingRight(TextGranularity granularity, UserTriggered userTriggered)
@@ -1775,7 +1777,7 @@ void FrameSelection::willBeRemovedFromFrame()
     caretAnimator().stop();
 #endif
 
-    if (CheckedPtr view = m_document->renderView())
+    if (CheckedPtr view = renderViewOf(*m_document))
         view->selection().clear();
 
     setSelectionWithoutUpdatingAppearance(VisibleSelection(), defaultSetSelectionOptions() | SetSelectionOption::DoNotNotifyEditorClients,
@@ -1905,7 +1907,7 @@ bool FrameSelection::recomputeCaretRect()
         if (!isNonOrphanedCaret(m_selection))
             clearCaretRect();
         else {
-            VisiblePosition visibleStart = m_selection.visibleStart();
+            VisiblePosition visibleStart = visibleStartOf(m_selection);
             if (updateCaretRect(*document, visibleStart)) {
                 caretNode = visibleStart.deepEquivalent().deprecatedNode();
                 m_absCaretBoundsDirty = true;
@@ -1931,7 +1933,7 @@ bool FrameSelection::recomputeCaretRect()
         return false;
 
 #if ENABLE(TEXT_CARET)
-    if (CheckedPtr view = document->renderView()) {
+    if (CheckedPtr view = renderViewOf(*document)) {
         bool previousOrNewCaretNodeIsContentEditable = m_selection.isContentEditable() || (m_previousCaretNode && m_previousCaretNode->isContentEditable());
         if (shouldRepaintCaret(view.get(), previousOrNewCaretNodeIsContentEditable)) {
             if (m_previousCaretNode)
@@ -1977,7 +1979,7 @@ void CaretBase::invalidateCaretRect(Node* node, bool caretRectChanged, CaretAnim
     if (caretRectChanged)
         return;
 
-    if (CheckedPtr view = node->document().renderView()) {
+    if (CheckedPtr view = renderViewOf(node->document())) {
         if (shouldRepaintCaret(view.get(), isEditableNode(*node)))
             repaintCaretForLocalRect(node, localCaretRectWithoutUpdate(), caretAnimator);
     }
@@ -2105,7 +2107,7 @@ Document* FrameSelection::document()
 
 Node* FrameSelection::caretNode()
 {
-    return selection().visibleStart().deepEquivalent().deprecatedNode();
+    return visibleStartOf(selection()).deepEquivalent().deprecatedNode();
 }
 
 // Formerly CaretAnimator::page(): the caret animator reaches the page only through these client hooks.
@@ -2185,9 +2187,9 @@ void FrameSelection::selectFrameElementInParentIfFullySelected()
     // Check if the selection contains the entire frame contents; if not, then there is nothing to do.
     if (!isRange())
         return;
-    if (!isStartOfDocument(selection().visibleStart()))
+    if (!isStartOfDocument(visibleStartOf(selection())))
         return;
-    if (!isEndOfDocument(selection().visibleEnd()))
+    if (!isEndOfDocument(visibleEndOf(selection())))
         return;
 
     // Get to the <iframe> or <frame> (or even <object>) element in the parent frame.
@@ -2324,7 +2326,7 @@ void FrameSelection::focusedOrActiveStateChanged()
     // Because RenderObject::selectionBackgroundColor() and
     // RenderObject::selectionForegroundColor() check if the frame is active,
     // we have to update places those colors were painted.
-    if (CheckedPtr view = document->renderView())
+    if (CheckedPtr view = renderViewOf(*document))
         view->selection().repaint();
 
     // Caret appears in the active frame.
@@ -2403,7 +2405,7 @@ void FrameSelection::updateAppearance()
 
     RefPtr document = m_document.get();
 #if ENABLE(TEXT_CARET)
-    bool paintBlockCursor = m_shouldShowBlockCursor && m_selection.isCaret() && !isLogicalEndOfLine(m_selection.visibleEnd());
+    bool paintBlockCursor = m_shouldShowBlockCursor && m_selection.isCaret() && !isLogicalEndOfLine(visibleEndOf(m_selection));
     bool caretRectChangedOrCleared = recomputeCaretRect();
 
     bool caretBrowsing = document->settings().caretBrowsingEnabled();
@@ -2427,15 +2429,15 @@ void FrameSelection::updateAppearance()
     // Construct a new VisibleSolution, since m_selection is not necessarily valid, and the following steps
     // assume a valid selection. See <https://bugs.webkit.org/show_bug.cgi?id=69563> and <rdar://problem/10232866>.
 #if ENABLE(TEXT_CARET)
-    VisiblePosition endVisiblePosition = paintBlockCursor ? modifyExtendingForward(TextGranularity::CharacterGranularity, UserTriggered::No) : oldSelection.visibleEnd();
-    VisibleSelection selection(oldSelection.visibleStart(), endVisiblePosition);
+    VisiblePosition endVisiblePosition = paintBlockCursor ? modifyExtendingForward(TextGranularity::CharacterGranularity, UserTriggered::No) : visibleEndOf(oldSelection);
+    VisibleSelection selection(visibleStartOf(oldSelection), endVisiblePosition);
 #else
     VisibleSelection selection(oldSelection.visibleStart(), oldSelection.visibleEnd());
 #endif
 
     {
         ScriptDisallowedScope::InMainThread scriptDisallowedScope;
-        CheckedPtr view = document->renderView();
+        CheckedPtr view = renderViewOf(*document);
         if (!view)
             return;
         if (!selection.isRange()) {
@@ -2449,19 +2451,19 @@ void FrameSelection::updateAppearance()
     // as the start of the selection, the selection painting code will think that content on the line containing 'foo' is selected
     // and will fill the gap before 'bar'.
     Position startPos = selection.start();
-    Position candidate = startPos.downstream();
-    if (candidate.isCandidate())
+    Position candidate = downstream(startPos);
+    if (isCandidate(candidate))
         startPos = candidate;
     Position endPos = selection.end();
-    candidate = endPos.upstream();
-    if (candidate.isCandidate())
+    candidate = upstream(endPos);
+    if (isCandidate(candidate))
         endPos = candidate;
 
     // We can get into a state where the selection endpoints map to the same VisiblePosition when a selection is deleted
     // because we don't yet notify the FrameSelection of text removal.
-    if (CheckedPtr view = document->renderView(); startPos.isNotNull() && endPos.isNotNull() && selection.visibleStart() != selection.visibleEnd()) {
-        auto [startRenderer, startOffset] = startPos.rendererAndOffset();
-        auto [endRenderer, endOffset] = endPos.rendererAndOffset();
+    if (CheckedPtr view = renderViewOf(*document); startPos.isNotNull() && endPos.isNotNull() && visibleStartOf(selection) != visibleEndOf(selection)) {
+        auto [startRenderer, startOffset] = rendererAndOffset(startPos);
+        auto [endRenderer, endOffset] = rendererAndOffset(endPos);
         if (startRenderer && endRenderer)
             view->selection().set({ startRenderer, endRenderer, startOffset, endOffset });
     }
@@ -2592,7 +2594,7 @@ FloatRect FrameSelection::selectionBounds(ClipToVisibleContent clipToVisibleCont
         return LayoutRect();
 
     updateSelectionAppearanceNow();
-    CheckedPtr renderView = m_document->renderView();
+    CheckedPtr renderView = renderViewOf(*m_document);
     if (!renderView)
         return LayoutRect();
 
@@ -2621,7 +2623,7 @@ FloatRect FrameSelection::selectionBounds(ClipToVisibleContent clipToVisibleCont
 
 void FrameSelection::getClippedVisibleTextRectangles(Vector<FloatRect>& rectangles, TextRectangleHeight textRectHeight) const
 {
-    if (!m_document->renderView())
+    if (!renderViewOf(*m_document))
         return;
 
     auto range = selection().toNormalizedRange();

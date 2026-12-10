@@ -28,7 +28,6 @@
 #include "CSSPropertyNames.h"
 #include "CSSSerializationContext.h"
 #include "CSSValue.h"
-#include "StyleSingleAnimationRange.h"
 #include "StylePropertyShorthand.h"
 #include <array>
 #include <type_traits>
@@ -36,6 +35,10 @@
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
+
+namespace Style {
+enum class SingleAnimationRangeType : bool;
+}
 
 class StyleProperties;
 namespace Style { class Extractor; }

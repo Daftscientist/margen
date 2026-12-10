@@ -582,3 +582,17 @@ Removed as dead (no file matches): `page/Settings.h` (the file is generated into
 | `style/StyleEnvironment.h` | allow-interface | Pure abstract environment queried by Document and style; no implementation. | lower data and WTF | no runtime | G3 D1 | domtree: `dom/` | Document | `dom/StyleEnvironment.h` |
 | `style/PseudoElementIdentifier.h` | allow-data | Pseudo-element key and hash traits used in DOM declarations. | enum data and WTF | no runtime | G3 D1 | domtree: `dom/` | Document, Element | `style/values/PseudoElementIdentifier.h` |
 | `animation/CompositeOperation.h` | allow-data | The enum, its hash traits and its text-stream operator; the CSS keyword mapping `toCompositeOperation` stays in the animation layer (`animation/CompositeOperationParsing.h`, `animation/CompositeOperation.cpp`). `AffineTransform.h`, `TransformationMatrix.h`, `Quaternion.h`, `TransformOperation.h` and `FilterOperations.h` include it, which put `animation/` into the closure of 272 domtree translation units (G6 S11). | enum data and WTF | no runtime | G3 Z (G6 P2 row S11 done here; basename unchanged, no includer edits) | gfxtypes (G6 D2): `platform/graphics/` | dom, style, animation, platform transforms | `platform/graphics/CompositeOperation.h` |
+
+## G3 Z2 (PR #61) header moves
+
+None of these is in `scripts/layer-includes-allow.txt`; `g1-include-entries.py --check-decisions` still reports 0 problems.
+
+| Header | Decision | Reason | Includes | Scope | Owner | Target crate | Uses | New path |
+|---|---|---|---|---|---|---|---|---|
+| `loader/LinkLoader.h` | not-data | The preload and prefetch runtime (`CachedResourceClient` base, `CachedResourceHandle`, the resource loader); dom reached it only through `HTMLLinkElement`, which now uses `LinkLoaderHandle` | CachedResource, CachedResourceClient, CachedResourceHandle | runtime | G7 pagerun | pagerun: `loader/` | FrameLoader, SubresourceLoader, LinkPreloadResourceClients | moved from `dom/LinkLoader.h` |
+| `dom/LinkLoadParameters.h` (new) | allow-data | The value struct `HTMLLinkElement` fills (rel attribute, URL, strings, two platform enums), moved out of `LinkLoader.h` | LinkRelAttribute, ReferrerPolicy, RequestPriority, WTF | no runtime | G3 M1 | domtree: `dom/` | HTMLLinkElement, LinkLoader | `dom/LinkLoadParameters.h` |
+| `dom/LinkLoaderHandle.h` (new) | allow-model | `LinkLoaderHandle` and `LinkLoadingService`: what dom and html ask of the link loader; the engine registers its implementation, the crates get the null one | LinkLoadParameters, WTF | no runtime | G3 M1 | domtree: `dom/` | HTMLLinkElement, HTMLDocumentParser, DOMLayerRegistry | `dom/LinkLoaderHandle.h` |
+| `rendering/svg/SVGPathFromElement.h` | stays | declares `pathFromGraphicsElement` (a forwarder to `shapeElementPath`) and `pathFromStyledShapeElement` for the render layer; svg/ no longer includes it | none | render | G5 S1A | rendering | RenderSVG*, style conversion | unchanged |
+| `svg/SVGShapePath.h` (new) | allow-model | `shapeElementPath`: the path of a shape element; circle, ellipse and rect through `DOMSVGRenderLayer::styledShapePath` | forward declarations | no runtime | G3 SV | svgdom: `svg/` | SVGGraphicsElement, SVGAnimateMotionElement, rendering/svg | `svg/SVGShapePath.h` |
+
+Translation units moved or added by the same round: `Modules/highlight/{Highlight,HighlightRegistry}.cpp` to `dom/` (the headers and the IDL stay), `html/FormSubmissionAttributes.cpp` (from `loader/FormSubmission.cpp`), `svg/SVGShapePath.cpp`.

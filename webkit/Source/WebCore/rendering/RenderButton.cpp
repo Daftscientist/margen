@@ -35,6 +35,7 @@
 #include "RenderElementInlines.h"
 #include "RenderTheme.h"
 #include "RenderTreeBuilder.h"
+#include "RenderViewOf.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -123,7 +124,7 @@ void RenderButton::setText(const String& str)
         if (RenderTreeBuilder::current())
             RenderTreeBuilder::current()->attach(*this, WTF::move(newButtonText));
         else
-            RenderTreeBuilder(*document().renderView()).attach(*this, WTF::move(newButtonText));
+            RenderTreeBuilder(*renderViewOf(document())).attach(*this, WTF::move(newButtonText));
         return;
     }
 
@@ -134,7 +135,7 @@ void RenderButton::setText(const String& str)
     if (RenderTreeBuilder::current())
         RenderTreeBuilder::current()->destroy(*m_buttonText);
     else
-        RenderTreeBuilder(*document().renderView()).destroy(*m_buttonText);
+        RenderTreeBuilder(*renderViewOf(document())).destroy(*m_buttonText);
 }
 
 String RenderButton::text() const

@@ -76,10 +76,13 @@
 #include "NodeList.h"
 #include "PasteboardItemInfo.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "Range.h"
 #include "RenderBlock.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectStyle.h"
+#include "RenderText.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "SVGAnimationElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGForeignObjectElement.h"
@@ -442,7 +445,8 @@ void StyledMarkupAccumulator::appendText(StringBuilder& out, const Text& text)
         String content = useRenderedText ? renderedTextRespectingRange(text) : textContentRespectingRange(text);
         StringBuilder buffer;
         appendCharactersReplacingEntities(buffer, content, EntityMaskInPCDATA);
-        out.append(convertHTMLTextToInterchangeFormat(buffer.toString(), &text));
+        // Assume all the text comes from this node.
+        out.append(convertHTMLTextToInterchangeFormat(buffer.toString(), text.renderer() && text.renderer()->style().preserveNewline()));
     }
 
     if (wrappingSpan)
@@ -834,8 +838,8 @@ static bool propertyMissingOrEqualToNone(const StyleProperties* style, CSSProper
 static bool needInterchangeNewlineAfter(const VisiblePosition& v)
 {
     VisiblePosition next = v.next();
-    RefPtr upstreamNode = next.deepEquivalent().upstream().deprecatedNode();
-    RefPtr downstreamNode = v.deepEquivalent().downstream().deprecatedNode();
+    RefPtr upstreamNode = upstream(next.deepEquivalent()).deprecatedNode();
+    RefPtr downstreamNode = downstream(v.deepEquivalent()).deprecatedNode();
     // Add an interchange newline if a paragraph break is selected and a br won't already be added to the markup to represent it.
     return isEndOfParagraph(v) && isStartOfParagraph(next) && !(upstreamNode->hasTagName(brTag) && upstreamNode == downstreamNode);
 }

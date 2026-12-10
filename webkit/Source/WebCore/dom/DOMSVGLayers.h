@@ -91,6 +91,10 @@ public:
     // additionalTranslation(), which asserts a valid object bounding box). The callers assert that the renderer exists.
     virtual FloatSize useContainerTranslation(const Element&) = 0;
 
+    // P0b (G3 Z2): svg/SVGShapePath.cpp (shapeElementPath): the path of a circle, ellipse or rect element, which is the renderer's computed CSS geometry
+    // (cx, cy, r, rx, ry, x, y, width, height) read through its style. Empty for another element and without a renderer, as before.
+    virtual Path styledShapePath(const Element&) = 0; // an SVG element (circle, ellipse, rect); empty for any other
+
     // P0b (Z): the renderer-dependent halves of SVGSVGElement (the seams SV2 left to Z), each the guarded body it replaces
     // (the renderer-type guards stay in the render layer). Without a renderer none does anything.
     enum class RootUpdate : uint8_t {

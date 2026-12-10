@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 
 #include "config.h"
+#include "RenderViewOf.h"
 #include "StyleQueryFactsAdapter.h"
 
 #include "ContainerNodeInlines.h"
@@ -43,7 +44,7 @@ Style::ContainerQueryFacts containerFacts(const Element& element)
 
 bool canRender3DTransforms(const Document& document)
 {
-    CheckedPtr view = document.renderView();
+    CheckedPtr view = renderViewOf(document);
     return view && view->compositor().canRender3DTransforms();
 }
 

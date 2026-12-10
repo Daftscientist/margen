@@ -426,7 +426,7 @@ int RenderDOMServices::clientWidth(Element& element)
     if (!document->hasLivingRenderTree())
         return 0;
 
-    CheckedRef renderView = *document->renderView();
+    CheckedRef renderView = *renderViewOf(document.get());
 
     // When in strict mode, clientWidth for the document element should return the width of the containing frame.
     // When in quirks mode, clientWidth for the body element should return the width of the containing frame.
@@ -462,7 +462,7 @@ int RenderDOMServices::clientHeight(Element& element)
     if (!document->hasLivingRenderTree())
         return 0;
 
-    CheckedRef renderView = *document->renderView();
+    CheckedRef renderView = *renderViewOf(document.get());
 
     // When in strict mode, clientHeight for the document element should return the height of the containing frame.
     // When in quirks mode, clientHeight for the body element should return the height of the containing frame.

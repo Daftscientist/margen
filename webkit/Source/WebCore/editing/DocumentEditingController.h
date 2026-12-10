@@ -34,6 +34,7 @@ public:
     void setCaretRectNeedsUpdate() final;
     void setSelection(const VisibleSelection&) final;
     void clearSelection() final;
+    void selectVisibleSteps(Node&, unsigned startSteps, unsigned count) final;
     bool isFocusedAndActive() const final;
     bool selectionContains(const LayoutPoint& arg0) const final;
     RenderBlock* caretRendererWithoutUpdatingLayout() const final;

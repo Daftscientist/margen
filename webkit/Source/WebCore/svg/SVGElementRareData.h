@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include "CSSParserMode.h"
 #include "ComputedStyleHandle.h"
 #include "MutableStyleProperties.h"
 #include "SVGResourceElementClient.h"

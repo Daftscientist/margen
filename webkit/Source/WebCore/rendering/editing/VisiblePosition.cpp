@@ -43,6 +43,7 @@
 #include "LineSelection.h"
 #include "Logging.h"
 #include "PositionInlines.h"
+#include "PositionLayout.h"
 #include "Range.h"
 #include "RenderBlockFlow.h"
 #include "RenderBoxModelObject.h"
@@ -138,13 +139,13 @@ Position VisiblePosition::leftVisuallyDistinctCandidate() const
     if (p.isNull())
         return Position();
 
-    Position downstreamStart = p.downstream();
-    TextDirection primaryDirection = p.primaryDirection();
+    Position downstreamStart = downstream(p);
+    TextDirection primaryDirection = WebCore::primaryDirection(p);
 
     InlineIterator::LineLogicalOrderCache orderCache;
 
     while (true) {
-        auto [box, offset] = p.inlineBoxAndOffset(m_affinity, primaryDirection);
+        auto [box, offset] = WebCore::inlineBoxAndOffset(p, m_affinity, primaryDirection);
         if (!box)
             return primaryDirection == TextDirection::LTR ? previousVisuallyDistinctCandidate(m_deepPosition) : nextVisuallyDistinctCandidate(m_deepPosition);
 
@@ -177,7 +178,7 @@ Position VisiblePosition::leftVisuallyDistinctCandidate() const
                 auto previousBox = box->nextLineLeftwardOnLineIgnoringLineBreak();
                 if (!previousBox) {
                     Position positionOnLeft = primaryDirection == TextDirection::LTR ? previousVisuallyDistinctCandidate(m_deepPosition) : nextVisuallyDistinctCandidate(m_deepPosition);
-                    auto boxOnLeft = positionOnLeft.inlineBoxAndOffset(m_affinity, primaryDirection).box;
+                    auto boxOnLeft = WebCore::inlineBoxAndOffset(positionOnLeft, m_affinity, primaryDirection).box;
                     if (boxOnLeft && boxOnLeft->lineBox() == box->lineBox())
                         return Position();
                     return positionOnLeft;
@@ -271,7 +272,7 @@ Position VisiblePosition::leftVisuallyDistinctCandidate() const
         RefPtr node = remainingFragment ? remainingFragment->textNode() : renderer->node();
         p = makeDeprecatedLegacyPosition(protect(node).get(), convertOffsetInTextFragmentToNodeOffset(*renderer, offset));
 
-        if ((p.isCandidate() && p.downstream() != downstreamStart) || p.atStartOfTree() || p.atEndOfTree())
+        if ((isCandidate(p) && downstream(p) != downstreamStart) || p.atStartOfTree() || p.atEndOfTree())
             return p;
 
         ASSERT(p != m_deepPosition);
@@ -305,13 +306,13 @@ Position VisiblePosition::rightVisuallyDistinctCandidate() const
     if (p.isNull())
         return Position();
 
-    Position downstreamStart = p.downstream();
-    TextDirection primaryDirection = p.primaryDirection();
+    Position downstreamStart = downstream(p);
+    TextDirection primaryDirection = WebCore::primaryDirection(p);
 
     InlineIterator::LineLogicalOrderCache orderCache;
 
     while (true) {
-        auto [box, offset] = p.inlineBoxAndOffset(m_affinity, primaryDirection);
+        auto [box, offset] = WebCore::inlineBoxAndOffset(p, m_affinity, primaryDirection);
         if (!box)
             return primaryDirection == TextDirection::LTR ? nextVisuallyDistinctCandidate(m_deepPosition) : previousVisuallyDistinctCandidate(m_deepPosition);
 
@@ -344,7 +345,7 @@ Position VisiblePosition::rightVisuallyDistinctCandidate() const
                 auto nextBox = box->nextLineRightwardOnLineIgnoringLineBreak();
                 if (!nextBox) {
                     Position positionOnRight = primaryDirection == TextDirection::LTR ? nextVisuallyDistinctCandidate(m_deepPosition) : previousVisuallyDistinctCandidate(m_deepPosition);
-                    auto boxOnRight = positionOnRight.inlineBoxAndOffset(m_affinity, primaryDirection).box;
+                    auto boxOnRight = WebCore::inlineBoxAndOffset(positionOnRight, m_affinity, primaryDirection).box;
                     if (boxOnRight && boxOnRight->lineBox() == box->lineBox())
                         return Position();
                     return positionOnRight;
@@ -442,7 +443,7 @@ Position VisiblePosition::rightVisuallyDistinctCandidate() const
         RefPtr node = remainingFragment ? remainingFragment->textNode() : renderer->node();
         p = makeDeprecatedLegacyPosition(protect(node).get(), convertOffsetInTextFragmentToNodeOffset(*renderer, offset));
 
-        if ((p.isCandidate() && p.downstream() != downstreamStart) || p.atStartOfTree() || p.atEndOfTree())
+        if ((isCandidate(p) && downstream(p) != downstreamStart) || p.atStartOfTree() || p.atEndOfTree())
             return p;
 
         ASSERT(p != m_deepPosition);
@@ -549,8 +550,8 @@ static Position canonicalizeCandidate(const Position& candidate, AllowUserSelect
     if (candidate.isNull())
         return Position();
     ASSERT(candidate.isCandidate(allowUserSelectNone));
-    Position upstream = candidate.upstream();
-    if (upstream.isCandidate(allowUserSelectNone))
+    Position upstream = WebCore::upstream(candidate);
+    if (isCandidate(upstream, allowUserSelectNone))
         return upstream;
     return candidate;
 }
@@ -575,11 +576,11 @@ Position VisiblePosition::canonicalPosition(const Position& passedPosition, Allo
 
     RefPtr node = position.containerNode();
 
-    Position candidate = position.upstream();
-    if (candidate.isCandidate(allowUserSelectNone))
+    Position candidate = upstream(position);
+    if (isCandidate(candidate, allowUserSelectNone))
         return candidate;
-    candidate = position.downstream();
-    if (candidate.isCandidate(allowUserSelectNone))
+    candidate = downstream(position);
+    if (isCandidate(candidate, allowUserSelectNone))
         return candidate;
 
     // When neither upstream or downstream gets us to a candidate (upstream/downstream won't leave 
@@ -629,7 +630,7 @@ char32_t VisiblePosition::characterAfter() const
 {
     // We canonicalize to the first of two equivalent candidates, but the second of the two candidates
     // is the one that will be inside the text node containing the character after this visible position.
-    Position pos = m_deepPosition.downstream();
+    Position pos = downstream(m_deepPosition);
     if (!is<Text>(pos.containerNode()))
         return 0;
     switch (pos.anchorType()) {
@@ -654,12 +655,12 @@ char32_t VisiblePosition::characterAfter() const
 
 InlineBoxAndOffset VisiblePosition::inlineBoxAndOffset() const
 {
-    return m_deepPosition.inlineBoxAndOffset(m_affinity);
+    return WebCore::inlineBoxAndOffset(m_deepPosition, m_affinity);
 }
 
 InlineBoxAndOffset VisiblePosition::inlineBoxAndOffset(TextDirection primaryDirection) const
 {
-    return m_deepPosition.inlineBoxAndOffset(m_affinity, primaryDirection);
+    return WebCore::inlineBoxAndOffset(m_deepPosition, m_affinity, primaryDirection);
 }
 
 auto VisiblePosition::localCaretRect() const -> LocalCaretRect

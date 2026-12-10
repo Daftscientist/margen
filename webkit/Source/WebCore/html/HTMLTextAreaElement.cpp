@@ -26,6 +26,9 @@
 #include "config.h"
 #include "HTMLTextAreaElement.h"
 
+#include "CSSPropertyNames.h"
+#include "CSSValueKeywords.h"
+
 #include "AXNotificationSink.h"
 #include "BeforeTextInsertedEvent.h"
 #include "CSSValueKeywords.h"

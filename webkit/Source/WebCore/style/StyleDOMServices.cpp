@@ -152,7 +152,7 @@ const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& targ
     ASSERT(target.isConnected());
 
     Ref document = target.document();
-    document->styleScope().flushPendingUpdate();
+    Style::documentScope(document.get()).flushPendingUpdate();
 
     bool isInDisplayNoneTree = false;
 
@@ -607,6 +607,11 @@ Color StyleDOMServices::systemColorFromKeyword(CSSValueID keyword, OptionSet<Sty
 } // namespace WebCore
 
 namespace WebCore {
+CSSFontSelector* StyleDOMServices::cssFontSelector(Document& document)
+{
+    return downcast<CSSFontSelector>(fontSelector(document, true));
+}
+
 FontSelector* StyleDOMServices::fontSelector(Document& document, bool ensure)
 {
     auto* extension = static_cast<StyleDocumentExtension*>(document.extension(DocumentExtensionSlot::Style));
@@ -640,13 +645,13 @@ StyleDocumentExtension& StyleDocumentExtension::ensure(Document& document)
     RELEASE_ASSERT(value);
     return static_cast<StyleDocumentExtension&>(*value);
 }
-Style::DocumentScope& Document::styleScope()
+Style::DocumentScope& Style::documentScope(Document& document)
 {
-    return StyleDocumentExtension::ensure(*this).scope.get();
+    return StyleDocumentExtension::ensure(document).scope.get();
 }
-const Style::DocumentScope& Document::styleScope() const
+const Style::DocumentScope& Style::documentScope(const Document& document)
 {
-    return const_cast<Document&>(*this).styleScope();
+    return documentScope(const_cast<Document&>(document));
 }
 const Style::ComputedStyle* Document::initialContainingBlockStyle() const
 {
@@ -701,22 +706,15 @@ void StyleDOMServices::invalidateCachedInitialStyle(Document& document)
 }
 const Style::CustomPropertyRegistry& Document::customPropertyRegistry() const
 {
-    return styleScope().customPropertyRegistry();
+    return Style::documentScope(*this).customPropertyRegistry();
 }
 const CSSCounterStyleRegistry& Document::counterStyleRegistry() const
 {
-    return styleScope().counterStyleRegistry();
+    return Style::documentScope(*this).counterStyleRegistry();
 }
 CSSCounterStyleRegistry& Document::counterStyleRegistry()
 {
-    return styleScope().counterStyleRegistry();
-}
-}
-
-namespace WebCore {
-CSSFontSelector* Document::cssFontSelector()
-{
-    return downcast<CSSFontSelector>(fontSelector());
+    return Style::documentScope(*this).counterStyleRegistry();
 }
 }
 

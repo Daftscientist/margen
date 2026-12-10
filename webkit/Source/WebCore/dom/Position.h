@@ -36,10 +36,6 @@ class TextStream;
 
 namespace WebCore {
 
-class LegacyInlineBox;
-class RenderElement;
-class RenderObject;
-class RenderText;
 class Text;
 
 struct BoundaryPoint;
@@ -52,8 +48,6 @@ enum PositionMoveType {
 };
 
 enum class AllowUserSelectNone : bool { No, Yes };
-
-struct InlineBoxAndOffset;
 
 class Position {
 public:
@@ -80,6 +74,10 @@ public:
     WEBCORE_EXPORT Position(RefPtr<Node>&& anchorNode, unsigned offset, AnchorType);
 
     AnchorType anchorType() const { return static_cast<AnchorType>(m_anchorType); }
+    // The stored offset and legacy flag, for the layout half of the editing model (rendering/editing/PositionLayout.cpp), which
+    // reads them where the members used to.
+    unsigned rawOffset() const { return m_offset; }
+    bool isLegacyEditingPosition() const { return m_isLegacyEditingPosition; }
 
     void clear() { m_anchorNode = nullptr; m_offset = 0; m_anchorType = PositionIsOffsetInAnchor; m_isLegacyEditingPosition = false; }
 
@@ -106,12 +104,6 @@ public:
             return m_offset;
         return offsetForPositionAfterAnchor();
     }
-
-    // Returns the renderer and fragment-local offset for this position, correctly
-    // handling first-letter text fragment splits where the DOM text node's renderer
-    // is the remaining fragment rather than the first-letter fragment.
-    std::pair<RenderObject*, unsigned> rendererAndOffset() const;
-    std::pair<RenderText*, unsigned> resolvedTextRendererAndOffset() const;
 
     RefPtr<Node> firstNode() const;
 
@@ -167,28 +159,9 @@ public:
     bool atStartOfTree() const;
     bool atEndOfTree() const;
 
-    // FIXME: Make these non-member functions and put them somewhere in the editing directory.
-    // These aren't really basic "position" operations. More high level editing helper functions.
-    WEBCORE_EXPORT Position leadingWhitespacePosition(Affinity, bool considerNonCollapsibleWhitespace = false) const;
-    WEBCORE_EXPORT Position trailingWhitespacePosition(Affinity, bool considerNonCollapsibleWhitespace = false) const;
-    
-    // These return useful visually equivalent positions.
-    WEBCORE_EXPORT Position upstream(EditingBoundaryCrossingRule = CannotCrossEditingBoundary) const;
-    WEBCORE_EXPORT Position downstream(EditingBoundaryCrossingRule = CannotCrossEditingBoundary) const;
-    
-    bool isCandidate(AllowUserSelectNone = AllowUserSelectNone::No) const;
-    bool isRenderedCharacter() const;
-    bool rendersInDifferentPosition(const Position&) const;
-
-    InlineBoxAndOffset inlineBoxAndOffset(Affinity) const;
-    InlineBoxAndOffset inlineBoxAndOffset(Affinity, TextDirection primaryDirection) const;
-
-    TextDirection NODELETE primaryDirection() const;
-
     // Returns the number of positions that exist between two positions.
     static unsigned positionCountBetweenPositions(const Position&, const Position&);
 
-    static bool hasRenderedNonAnonymousDescendantsWithHeight(const RenderElement&);
     static bool NODELETE nodeIsUserSelectNone(const Node*);
     static bool NODELETE nodeIsUserSelectAll(const Node*);
     static RefPtr<Node> rootUserSelectAllForNode(Node*);
@@ -213,8 +186,6 @@ private:
 
     WEBCORE_EXPORT int offsetForPositionAfterAnchor() const;
     
-    Position previousCharacterPosition(Affinity) const;
-
     static AnchorType anchorTypeForLegacyEditingPosition(Node* anchorNode, unsigned offset);
 
     RefPtr<Node> m_anchorNode;

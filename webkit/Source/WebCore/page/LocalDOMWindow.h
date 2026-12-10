@@ -263,8 +263,8 @@ public:
     ReducedResolutionSeconds frozenNowTimestamp() const final;
 
 #if PLATFORM(IOS_FAMILY)
-    void incrementScrollEventListenersCount();
-    void decrementScrollEventListenersCount(unsigned count = 1);
+    void incrementScrollEventListenersCount() final;
+    void decrementScrollEventListenersCount(unsigned count = 1) final;
     unsigned scrollEventListenerCount() const { return m_scrollEventListenerCount; }
 #endif
 

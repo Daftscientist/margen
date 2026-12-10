@@ -124,6 +124,7 @@
 #include "TextIterator.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserGestureIndicator.h"
+#include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include "XLinkNames.h"
 #include <numeric>
@@ -1990,7 +1991,7 @@ VisiblePositionRange AccessibilityNodeObject::selectedVisiblePositionRange() con
     RefPtr document = this->document();
     if (RefPtr localFrame = document ? document->frame() : nullptr) {
         if (auto selection = localFrame->selection().selection(); !selection.isNone())
-            return selection;
+            return WebCore::visiblePositionRange(selection);
     }
     return { };
 }
@@ -2028,7 +2029,7 @@ VisiblePositionRange AccessibilityNodeObject::visiblePositionRangeForLine(unsign
         return { };
 
     RefPtr document = this->document();
-    CheckedPtr renderView = document ? document->renderView() : nullptr;
+    CheckedPtr renderView = document ? renderViewOf(*document) : nullptr;
     if (!renderView)
         return { };
 
@@ -2048,7 +2049,7 @@ VisiblePositionRange AccessibilityNodeObject::visiblePositionRangeForLine(unsign
     auto selection = makeUniqueRef<FrameSelection>();
     selection->setSelection(position);
     selection->modify(FrameSelection::Alteration::Extend, SelectionDirection::Right, TextGranularity::LineBoundary);
-    return selection->selection();
+    return WebCore::visiblePositionRange(selection->selection());
 }
 
 bool AccessibilityNodeObject::isGenericFocusableElement() const

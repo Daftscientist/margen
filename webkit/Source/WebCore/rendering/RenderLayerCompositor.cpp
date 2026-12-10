@@ -3013,7 +3013,7 @@ std::optional<String> RenderLayerCompositor::platformLayerTreeAsText(Element& el
 static RenderView* frameContentsRenderView(RenderWidget& renderer)
 {
     if (RefPtr contentDocument = renderer.frameOwnerElement().contentDocument())
-        return contentDocument->renderView();
+        return renderViewOf(*contentDocument);
 
     return nullptr;
 }
@@ -4346,7 +4346,7 @@ bool RenderLayerCompositor::isLayerForIFrameWithScrollCoordinatedContents(const 
     if (!contentDocument)
         return false;
 
-    auto* view = contentDocument->renderView();
+    auto* view = renderViewOf(*contentDocument);
     if (!view)
         return false;
 

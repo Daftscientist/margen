@@ -172,7 +172,7 @@ std::unique_ptr<StyleScopeInvalidationServices> DocumentScope::exchangeServices(
 
 StyleScopeInvalidationServices& documentStyleServices(const Document& document)
 {
-    return const_cast<Document&>(document).styleScope().services();
+    return documentScope(const_cast<Document&>(document)).services();
 }
 
 const StyleRenderFactsProvider& renderFactsFor(const Document& document, const StyleResolutionSession* session)

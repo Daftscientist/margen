@@ -37,6 +37,7 @@
 #include "NativeImage.h"
 #include "NotImplemented.h"
 #include "PathSegment.h"
+#include "PathSkia.h"
 #include "Pattern.h"
 #include "PreparedGlyphRun.h"
 #include "ProcessCapabilities.h"
@@ -474,7 +475,7 @@ void GraphicsContextSkia::fillPath(const Path& path)
         return;
 
     auto fillRule = toSkiaFillType(state().fillRule());
-    auto& skiaPath= *path.platformPath();
+    auto& skiaPath= *skiaPlatformPath(path);
     if (skiaPath.getFillType() == fillRule) {
         drawSkiaPath(skiaPath, paint);
         return;
@@ -499,7 +500,7 @@ void GraphicsContextSkia::strokePath(const Path& path)
     if (drawPathAsSingleElement(path, strokePaint))
         return;
 
-    drawSkiaPath(*path.platformPath(), strokePaint);
+    drawSkiaPath(*skiaPlatformPath(path), strokePaint);
 }
 
 sk_sp<SkImageFilter> GraphicsContextSkia::createDropShadowFilterIfNeeded(ShadowStyle shadowStyle) const
@@ -677,7 +678,7 @@ void GraphicsContextSkia::clip(const FloatRect& rect)
 void GraphicsContextSkia::clipPath(const Path& path, WindRule clipRule)
 {
     auto fillRule = toSkiaFillType(clipRule);
-    auto& skiaPath = *path.platformPath();
+    auto& skiaPath = *skiaPlatformPath(path);
 
     const SkPath* pathForClip = &skiaPath;
     SkPath skiaPathCopy;
@@ -1010,7 +1011,7 @@ void GraphicsContextSkia::setMiterLimit(float miter)
 
 void GraphicsContextSkia::clipOut(const Path& path)
 {
-    auto& skiaPath = *path.platformPath();
+    auto& skiaPath = *skiaPlatformPath(path);
     skiaPath.toggleInverseFillType();
 
     recordClipIfNeeded({

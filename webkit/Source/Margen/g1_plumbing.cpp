@@ -6,6 +6,7 @@
 #include "config.h"
 #include "Comment.h"
 #include "NodeRendererInlines.h"
+#include "PositionLayout.h"
 #include "TextControlEditing.h"
 #include "ResizeObservation.h"
 #include "ResizeObserverBoxOptions.h"
@@ -264,6 +265,48 @@
 #include "StyleCustomStyleResolvers+TextControls.h"
 #include "TextControlInnerElements.h"
 #include <pal/text/TextEncoding.h>
+#include "DistantLightSource.h"
+#include "FEBlend.h"
+#include "FEColorMatrix.h"
+#include "FEComponentTransfer.h"
+#include "FEComposite.h"
+#include "FEDiffuseLighting.h"
+#include "FEDisplacementMap.h"
+#include "FEDropShadow.h"
+#include "FEFlood.h"
+#include "FEGaussianBlur.h"
+#include "FEMerge.h"
+#include "FEMorphology.h"
+#include "FEOffset.h"
+#include "FESpecularLighting.h"
+#include "FETile.h"
+#include "FETurbulence.h"
+#include "HitTestRequest.h"
+#include "GraphicsContext.h"
+#include "HitTestRequestStyle.h"
+#include "InlineRunAndOffset.h"
+#include "NullPaintBackend.h"
+#include "PaintBackend.h"
+#include "Path.h"
+#include "PathSkia.h"
+#include "PositionIterator.h"
+#include "PositionLayout.h"
+#include "RenderViewOf.h"
+#include "SourceAlpha.h"
+#include "SVGTextContentElement.h"
+#include "SourceGraphic.h"
+#include "StyleDocumentScope.h"
+#include "VisibleSelectionLayout.h"
+#include "VisibleUnits.h"
+#include "CachedResourceLoader.h"
+#include "FormSubmissionAttributes.h"
+#include "HTMLFormElement.h"
+#include "LinkLoaderHandle.h"
+#include "LocalDOMWindow.h"
+#include "Range.h"
+#include "SVGPathFromElement.h"
+#include "SVGShapePath.h"
+#include <WebCore/HighlightRegistry.h>
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
 
 // G3 IS: the style layer is registered with the DOM, and the dom RAII invalidation scopes
@@ -478,8 +521,8 @@ static void checkStyleLayer(Margen::Engine& engine)
 
     auto& styleLayer = WebCore::DOMLayerRegistry::style();
     CHECK(&styleLayer == static_cast<WebCore::DOMStyleLayer*>(&WebCore::StyleDOMServices::singleton()));
-    CHECK(&styleLayer.documentStyleSheets(*document) == static_cast<WebCore::TreeScopeStyleSheets*>(&document->styleScope()));
-    CHECK(&styleLayer.documentStyleSheetSet(*document) == static_cast<WebCore::DocumentStyleSheets*>(&document->styleScope()));
+    CHECK(&styleLayer.documentStyleSheets(*document) == static_cast<WebCore::TreeScopeStyleSheets*>(&WebCore::Style::documentScope(*document)));
+    CHECK(&styleLayer.documentStyleSheetSet(*document) == static_cast<WebCore::DocumentStyleSheets*>(&WebCore::Style::documentScope(*document)));
     CHECK(styleLayer.createDocumentExtension(*document));
 
     RefPtr a = document->getElementById(AtomString("a"_s));
@@ -1179,7 +1222,7 @@ static void checkNodeLayer(Margen::Engine& engine)
     auto& box = element("box");
     auto& inner = element("inner");
     RefPtr boxText = box.firstChild();
-    CHECK(box.renderer() && inner.renderer() && boxText && boxText->renderer() && document->renderView());
+    CHECK(box.renderer() && inner.renderer() && boxText && boxText->renderer() && renderViewOf(*document));
     for (Node* node : { static_cast<Node*>(&box), static_cast<Node*>(&inner), boxText.get(), static_cast<Node*>(document.get()) }) {
         CHECK(node->rendererHandle() == static_cast<RendererHandle*>(node->renderer()));
         CHECK(static_cast<void*>(node->rendererHandle()) == static_cast<void*>(node->renderer()));
@@ -1232,9 +1275,9 @@ static void checkNodeLayer(Margen::Engine& engine)
     }
 
     // Style scopes: Style::Scope::forNode(node) is node.treeScope().styleSheets().
-    CHECK(&document->treeScope().styleSheets() == static_cast<TreeScopeStyleSheets*>(&document->styleScope()));
+    CHECK(&document->treeScope().styleSheets() == static_cast<TreeScopeStyleSheets*>(&WebCore::Style::documentScope(*document)));
     CHECK(&box.treeScope().styleSheets() == &document->treeScope().styleSheets());
-    CHECK(&Style::Scope::forNode(box) == &document->styleScope());
+    CHECK(&Style::Scope::forNode(box) == &WebCore::Style::documentScope(*document));
 
     // The SVG resources of a tree scope are its SVG extension, created by the SVG namespace provider on first use.
     {
@@ -1429,7 +1472,7 @@ static void checkD3Layers(Margen::Engine& engine)
                 return false;
             auto& probe = *static_cast<SheetsProbe*>(data);
             if (probe.instruction) {
-                CHECK(probe.document->styleScope().hasPendingSheet(*probe.instruction));
+                CHECK(Style::documentScope(*probe.document).hasPendingSheet(*probe.instruction));
                 ++probe.pendingLoads;
             }
             static constexpr char css[] = "span { opacity: .25 }";
@@ -1485,7 +1528,7 @@ static void checkD3Layers(Margen::Engine& engine)
         CHECK(probe.pendingLoads == 1);
         CHECK(instruction->sheet());
         CHECK(xml->styleSheets().length() == 1);
-        CHECK(!xml->styleScope().hasPendingSheets());
+        CHECK(!Style::documentScope(*xml).hasPendingSheets());
         RefPtr target = xml->getElementById(AtomString("pi-target"_s));
         CHECK(target && target->renderStyle()->opacity() == 1);
         Margen::MediaFeatures media;
@@ -1498,7 +1541,7 @@ static void checkD3Layers(Margen::Engine& engine)
         CHECK(target->renderStyle()->opacity() == 1);
         CHECK(!xml->removeChild(instruction).hasException());
         CHECK(!xml->styleSheets().length());
-        CHECK(!xml->styleScope().hasPendingSheets());
+        CHECK(!Style::documentScope(*xml).hasPendingSheets());
         engine.setResourceProvider({ });
     }
 
@@ -1530,11 +1573,11 @@ static void checkD3Layers(Margen::Engine& engine)
     {
         auto [page, document] = openDoc("<!doctype html><p>p</p>", "extension");
         document->updateStyleIfNeeded();
-        CHECK(!document->styleScope().hasPendingUpdate());
+        CHECK(!Style::documentScope(*document).hasPendingUpdate());
         auto contents = StyleSheetContents::create(String(), makeCSSParserContext(*document, URL()));
         contents->parseString("p { color: blue }"_s);
         document->extensionStyleSheets().addAuthorStyleSheetForTesting(WTF::move(contents));
-        CHECK(document->styleScope().hasPendingUpdate());
+        CHECK(Style::documentScope(*document).hasPendingUpdate());
     }
 
     // 4. The markup layer: the pseudo-attributes of an xml-stylesheet instruction, and the parser's stack of open elements.
@@ -1868,8 +1911,8 @@ static void checkDocumentLayer(Margen::Engine& engine)
     CHECK(&driver == &DOMLayerRegistry::style().updateDriver(*document));
     CHECK(!driver.needsLayout());
     CHECK(!driver.hasPendingRenderTreeUpdate());
-    CHECK(static_cast<RenderDocumentExtension*>(render)->renderView.get() == document->renderView());
-    CHECK(&static_cast<StyleDocumentExtension*>(style)->scope.get() == &document->styleScope());
+    CHECK(static_cast<RenderDocumentExtension*>(render)->renderView.get() == renderViewOf(*document));
+    CHECK(&static_cast<StyleDocumentExtension*>(style)->scope.get() == &WebCore::Style::documentScope(*document));
     CHECK(static_cast<StyleDocumentExtension*>(style)->fontSelector.get() == document->fontSelector());
     document->scheduleFullStyleRebuild();
     CHECK(document->updateStyleIfNeeded());
@@ -1898,7 +1941,7 @@ static void checkDocumentLayer(Margen::Engine& engine)
         CHECK(isolated->extension(DocumentExtensionSlot::Animation) == animation);
         weakFontSelector = isolated->fontSelector();
         CHECK(weakFontSelector);
-        weakScope = isolated->styleScope();
+        weakScope = Style::documentScope(isolated.get());
         CHECK(weakScope);
         isolated->stopActiveDOMObjects();
     }
@@ -1906,11 +1949,11 @@ static void checkDocumentLayer(Margen::Engine& engine)
     CHECK(!weakFontSelector);
     // Detaching the page destroys the view at destroyRenderTree, while the retained
     // Document keeps its extension slots and driver until Document destruction.
-    SingleThreadWeakPtr<RenderObject> weakView { document->renderView() };
+    SingleThreadWeakPtr<RenderObject> weakView { renderViewOf(*document) };
     CHECK(weakView);
     page = nullptr;
     CHECK(!weakView);
-    CHECK(!document->renderView());
+    CHECK(!renderViewOf(*document));
     CHECK(document->extension(DocumentExtensionSlot::Render) == render);
     CHECK(document->extension(DocumentExtensionSlot::Style) == style);
     CHECK(&DOMLayerRegistry::style().updateDriver(*document) == &driver);
@@ -3093,20 +3136,20 @@ static void checkEditingLayer(Margen::Engine& engine)
     auto& p1Text = firstText(p1);
     Position beforeText(&p1, 0, Position::PositionIsOffsetInAnchor);
     Position inText(&p1Text, 0);
-    CHECK(layout.downstream(beforeText, CannotCrossEditingBoundary) == beforeText.downstream(CannotCrossEditingBoundary));
+    CHECK(layout.downstream(beforeText, CannotCrossEditingBoundary) == downstream(beforeText, CannotCrossEditingBoundary));
     CHECK(layout.downstream(beforeText, CannotCrossEditingBoundary) == inText);
-    CHECK(layout.upstream(inText, CannotCrossEditingBoundary) == inText.upstream(CannotCrossEditingBoundary));
-    CHECK(layout.isCandidate(inText, AllowUserSelectNone::No) && inText.isCandidate());
-    CHECK(layout.isCandidate(beforeText, AllowUserSelectNone::No) == beforeText.isCandidate());
+    CHECK(layout.upstream(inText, CannotCrossEditingBoundary) == upstream(inText, CannotCrossEditingBoundary));
+    CHECK(layout.isCandidate(inText, AllowUserSelectNone::No) && isCandidate(inText));
+    CHECK(layout.isCandidate(beforeText, AllowUserSelectNone::No) == isCandidate(beforeText));
     for (const char* id : { "p1", "p2", "d1", "bold", "emoji", "li", "cell", "hr", "img", "ib" }) {
         auto& node = element(id);
         for (unsigned offset = 0; offset <= static_cast<unsigned>(lastOffsetForEditing(node)); ++offset) {
             Position position(&node, offset, Position::PositionIsOffsetInAnchor);
             for (auto rule : { CanCrossEditingBoundary, CannotCrossEditingBoundary }) {
-                CHECK(layout.upstream(position, rule) == position.upstream(rule));
-                CHECK(layout.downstream(position, rule) == position.downstream(rule));
+                CHECK(layout.upstream(position, rule) == upstream(position, rule));
+                CHECK(layout.downstream(position, rule) == downstream(position, rule));
             }
-            CHECK(layout.isCandidate(position, AllowUserSelectNone::No) == position.isCandidate(AllowUserSelectNone::No));
+            CHECK(layout.isCandidate(position, AllowUserSelectNone::No) == isCandidate(position, AllowUserSelectNone::No));
             CHECK(layout.canonicalPosition(position, AllowUserSelectNone::No) == VisiblePosition(position).deepEquivalent());
         }
     }
@@ -3117,8 +3160,8 @@ static void checkEditingLayer(Margen::Engine& engine)
         auto& node = element(id);
         for (unsigned offset = 0; offset <= static_cast<unsigned>(lastOffsetForEditing(node)); ++offset) {
             Position position(&node, offset, Position::PositionIsOffsetInAnchor);
-            Position nextPosition = position.downstream(CanCrossEditingBoundary);
-            Position prevPosition = position.upstream(CanCrossEditingBoundary);
+            Position nextPosition = downstream(position, CanCrossEditingBoundary);
+            Position prevPosition = upstream(position, CanCrossEditingBoundary);
             bool expected = (position.atFirstEditingPositionForNode() && nextPosition.isNotNull() && !nextPosition.deprecatedNode()->hasEditableStyle())
                 || (position.atLastEditingPositionForNode() && prevPosition.isNotNull() && !prevPosition.deprecatedNode()->hasEditableStyle())
                 || (nextPosition.isNotNull() && !nextPosition.deprecatedNode()->hasEditableStyle() && prevPosition.isNotNull() && !prevPosition.deprecatedNode()->hasEditableStyle());
@@ -3133,8 +3176,8 @@ static void checkEditingLayer(Margen::Engine& engine)
     CHECK(caret.start() == VisiblePosition(beforeText).deepEquivalent());
     VisibleSelection range(Position(&p1Text, 1), Position(&firstText(element("p2")), 3));
     CHECK(range.isRange());
-    CHECK(range.start() == VisiblePosition(Position(&p1Text, 1)).deepEquivalent().downstream());
-    CHECK(range.end() == VisiblePosition(Position(&firstText(element("p2")), 3)).deepEquivalent().upstream());
+    CHECK(range.start() == downstream(VisiblePosition(Position(&p1Text, 1)).deepEquivalent()));
+    CHECK(range.end() == upstream(VisiblePosition(Position(&firstText(element("p2")), 3)).deepEquivalent()));
     auto contents = VisibleSelection::selectionFromContentsOfNode(&element("p1"));
     CHECK(contents.isRange() && contents.start() == inText);
     CHECK(contents.toNormalizedRange() && contents.toNormalizedRange()->start.container.ptr() == &p1Text);
@@ -4353,6 +4396,378 @@ static void checkLayersBeforeAnyPage()
     std::puts("G3 Z plumbing PASS (before any Page): registered layers, margins, none/absolute transforms, media types; standalone layer parity");
 }
 
+// G3 Z2 (closing part 2): the declaration split of Z36 (free functions of Position and VisibleSelection, renderViewOf and
+// Style::documentScope, the dom-side Document::hasRenderView), the isVisibleForStyle move, Path through the paint backend (G6 P3) and the filter
+// appliers through the paint backend (G6 P9). Every assertion is on observable behaviour (geometry, directions, identity, which effect has which
+// applier), not on the code paths.
+static void checkZ2Layer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-z2";
+    auto page = engine.createPage("g3-z2", 400, 400);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><body style="margin:0">
+        <p id="p1" style="margin:0">Hello  world again</p>
+        <p id="rtl" dir="rtl" style="margin:0">abc</p>
+        <div id="vh" style="visibility:hidden">invisible</div>
+        <span id="hidden" style="display:none">gone</span>
+        <div id="empty" style="margin:0"></div>)HTML", url));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL(url);
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        auto result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        Element* raw = result.get();
+        return *raw;
+    };
+    auto firstText = [&](Element& parent) -> Text& {
+        auto* text = dynamicDowncast<Text>(parent.firstChild());
+        CHECK(text);
+        return *text;
+    };
+
+    // Document: the render tree and the style scope are reached through the layers' accessors; dom only asks hasRenderView().
+    CHECK(document->hasRenderView() && document->hasLivingRenderTree());
+    RenderView* view = renderViewOf(*document);
+    CHECK(view && view->isRenderView() && &view->document() == document.get());
+    CHECK(renderViewOf(*document) == view);
+    auto& scope = Style::documentScope(*document);
+    CHECK(&Style::documentScope(*document) == &scope);
+    CHECK(&Style::documentScope(std::as_const(*document)) == &scope);
+    CHECK(&scope.document() == document.get());
+    {
+        Ref settings = Settings::create(nullptr);
+        Ref bare = Document::create(settings.get(), URL { "http://app.test/z2-bare"_s });
+        CHECK(!bare->hasRenderView() && !bare->hasLivingRenderTree());
+        CHECK(!renderViewOf(bare.get()));
+        CHECK(&Style::documentScope(bare.get()).document() == bare.ptr());
+    }
+
+    // Position's layout half (free functions): the rendered facts of a text position.
+    Text& helloText = firstText(element("p1"));
+    Position start { &helloText, 0 };
+    Position middle { &helloText, 5 };
+    CHECK(isCandidate(start) && isCandidate(middle));
+    CHECK(isCandidate(start, AllowUserSelectNone::Yes) && isCandidate(start, AllowUserSelectNone::No));
+    CHECK(isRenderedCharacter(start));
+    CHECK(primaryDirection(start) == TextDirection::LTR);
+    CHECK(primaryDirection(Position { &firstText(element("rtl")), 0 }) == TextDirection::RTL);
+    CHECK(rendersInDifferentPosition(start, middle) && !rendersInDifferentPosition(start, start));
+    auto [startRenderer, startOffset] = rendererAndOffset(start);
+    CHECK(startRenderer == helloText.renderer() && !startOffset);
+    auto [startText, startTextOffset] = resolvedTextRendererAndOffset(middle);
+    CHECK(startText == helloText.renderer() && startTextOffset == 5);
+    auto box = inlineBoxAndOffset(start, Affinity::Downstream);
+    CHECK(box.box && !box.offset);
+    CHECK(inlineBoxAndOffset(start, Affinity::Downstream, TextDirection::LTR).box == box.box);
+    auto& editingLayer = DOMLayerRegistry::render().editingLayout();
+    CHECK(downstream(start) == editingLayer.downstream(start, CannotCrossEditingBoundary) && upstream(start) == editingLayer.upstream(start, CannotCrossEditingBoundary));
+    CHECK(downstream(middle, CanCrossEditingBoundary) == editingLayer.downstream(middle, CanCrossEditingBoundary) && isCandidate(start) == editingLayer.isCandidate(start, AllowUserSelectNone::No));
+    CHECK(downstream(start).containerNode() == &helloText && upstream(middle).containerNode() == &helloText);
+    CHECK(hasRenderedNonAnonymousDescendantsWithHeight(*element("p1").renderer()));
+    CHECK(!hasRenderedNonAnonymousDescendantsWithHeight(*element("empty").renderer()));
+    // What is not rendered is not a candidate and has no box.
+    Position hiddenPosition { &firstText(element("hidden")), 0 };
+    CHECK(!element("hidden").renderer() && !isCandidate(hiddenPosition) && !rendererAndOffset(hiddenPosition).first);
+    CHECK(!inlineBoxAndOffset(hiddenPosition, Affinity::Downstream).box);
+    // PositionIterator::isCandidate answers as the Position it stands for.
+    CHECK(isCandidate(PositionIterator(start)) == isCandidate(start) && isCandidate(PositionIterator(middle)));
+    CHECK(!isCandidate(PositionIterator(hiddenPosition)));
+
+    // VisibleSelection's upper half: the VisiblePosition constructors are templates over deepEquivalent()/affinity(), a lone Position
+    // canonicalises, the accessors and conversions are free functions, validation runs in VisibleSelectionLayout.
+    VisiblePosition startVisible { start };
+    VisiblePosition middleVisible { middle };
+    VisibleSelection caret { startVisible };
+    CHECK(caret.isCaret() && caret.start() == startVisible.deepEquivalent() && caret.affinity() == startVisible.affinity());
+    CHECK(visibleStartOf(caret) == startVisible && visibleEndOf(caret) == startVisible);
+    CHECK(VisibleSelection { start } == caret);
+    VisibleSelection range { startVisible, middleVisible };
+    CHECK(range.isRange() && range.start() == startVisible.deepEquivalent() && range.end() == middleVisible.deepEquivalent());
+    // A range's ends are built with downstream / upstream affinity; VisiblePosition keeps upstream only where the position is at a line wrap,
+    // so on one line both ends are downstream and equal to the positions built that way directly.
+    CHECK(visibleStartOf(range) == VisiblePosition(range.start(), Affinity::Downstream) && visibleEndOf(range) == VisiblePosition(range.end(), Affinity::Upstream));
+    CHECK(visibleStartOf(range).affinity() == Affinity::Downstream);
+    CHECK(visibleBaseOf(range) == startVisible && visibleExtentOf(range) == middleVisible);
+    auto visibleRange = visiblePositionRange(range);
+    CHECK(visibleRange.start == visibleStartOf(range) && visibleRange.end == visibleEndOf(range) && !visibleRange.isNull());
+    CHECK(!isAll(range, CanCrossEditingBoundary) && !isAll(caret, CanCrossEditingBoundary));
+    VisibleSelection everything { startOfDocument(document.get()), endOfDocument(document.get()) };
+    CHECK(everything.isRange() && isAll(everything, CanCrossEditingBoundary));
+    VisibleSelection moved = range;
+    moved.setExtent(VisiblePosition { Position { &helloText, 11 } });
+    CHECK(moved.isRange() && moved.end().deprecatedEditingOffset() >= 11 && moved.start() == range.start());
+    moved.setBase(VisiblePosition { Position { &helloText, 2 } });
+    CHECK(moved.start().deprecatedEditingOffset() == 2);
+    VisibleSelection word { startVisible, VisiblePosition { Position { &helloText, 5 } } };
+    auto endBefore = word.end().deprecatedEditingOffset();
+    appendTrailingWhitespace(word);
+    CHECK(word.end().deprecatedEditingOffset() >= endBefore && word.start() == range.start());
+
+    // HitTestRequest no longer reads a style: the free function reads the visibility the request asks for.
+    HitTestRequest userRequest { HitTestSource::User };
+    HitTestRequest scriptRequest { HitTestSource::Script };
+    CHECK(isVisibleForStyle(userRequest, element("p1").renderer()->style()) && isVisibleForStyle(scriptRequest, element("p1").renderer()->style()));
+    CHECK(!isVisibleForStyle(userRequest, element("vh").renderer()->style()) && !isVisibleForStyle(scriptRequest, element("vh").renderer()->style()));
+
+    // Path (G6 P3): the implementation comes from the paint backend; geometry, hit testing, stroking, transforms and the Skia accessor agree.
+    {
+        CHECK(!paintBackend().createPlatformPathImpl()->isPathStream());
+        Path rect;
+        rect.addRect(FloatRect { 10, 10, 20, 20 });
+        CHECK(rect.contains(FloatPoint { 15, 15 }) && !rect.contains(FloatPoint { 5, 5 }) && !rect.contains(FloatPoint { 35, 15 }));
+        CHECK(rect.boundingRect() == FloatRect(10, 10, 20, 20));
+        const Function<void(GraphicsContext&)> thick = [](GraphicsContext& context) { context.setStrokeThickness(4); };
+        CHECK(rect.strokeContains(FloatPoint { 10, 20 }, thick) && !rect.strokeContains(FloatPoint { 20, 20 }, thick) && !rect.strokeContains(FloatPoint { 5, 5 }, thick));
+        CHECK(rect.strokeBoundingRect(thick).contains(rect.boundingRect()) && rect.strokeBoundingRect(thick).width() > rect.boundingRect().width());
+        auto* skia = skiaPlatformPath(rect);
+        CHECK(skia && skia->getBounds().left() == 10 && skia->getBounds().top() == 10 && skia->getBounds().right() == 30 && skia->getBounds().bottom() == 30);
+        CHECK(skiaPlatformPath(Path { }) != nullptr && skiaPlatformPath(Path { })->isEmpty());
+        unsigned elements = 0;
+        rect.applyElements([&](const PathElement&) { ++elements; });
+        CHECK(elements >= 4);
+        Path moved = rect;
+        moved.transform(AffineTransform::makeTranslation(FloatSize { 100, 0 }));
+        CHECK(moved.boundingRect() == FloatRect(110, 10, 20, 20) && moved.contains(FloatPoint { 115, 15 }) && !moved.contains(FloatPoint { 15, 15 }));
+        CHECK(rect.boundingRect() == FloatRect(10, 10, 20, 20)); // the copy did not alias
+        Path both = rect;
+        both.addPath(moved, AffineTransform::makeTranslation(FloatSize { 0, 50 }));
+        CHECK(both.contains(FloatPoint { 15, 15 }) && both.contains(FloatPoint { 115, 65 }) && !both.contains(FloatPoint { 115, 15 }));
+        // A path built from several segments is a stream until a platform query converts it; the answers do not change.
+        Vector<PathSegment> segments;
+        segments.append(PathSegment { PathMoveTo { FloatPoint { 0, 0 } } });
+        segments.append(PathSegment { PathLineTo { FloatPoint { 20, 0 } } });
+        segments.append(PathSegment { PathLineTo { FloatPoint { 20, 20 } } });
+        segments.append(PathSegment { PathLineTo { FloatPoint { 0, 20 } } });
+        segments.append(PathSegment { PathCloseSubpath { } });
+        Path stream { WTF::move(segments) };
+        const Path& constStream = stream;
+        CHECK(constStream.asImpl() && constStream.asImpl()->isPathStream());
+        CHECK(stream.contains(FloatPoint { 10, 10 }) && !stream.contains(FloatPoint { 30, 10 }));
+        CHECK(constStream.asImpl() && !constStream.asImpl()->isPathStream());
+        CHECK(stream.boundingRect() == FloatRect(0, 0, 20, 20));
+    }
+
+    // Filter appliers (G6 P9): every effect has a software applier from the backend; the accelerated one exists exactly for the five effects
+    // that had one (colour matrix, component transfer, drop shadow, gaussian blur, source graphic).
+    {
+        auto lightSource = DistantLightSource::create(0, 0);
+        ComponentTransferFunction identity;
+        Vector<Ref<FilterEffect>> all;
+        Vector<bool> accelerated;
+        auto add = [&](Ref<FilterEffect>&& effect, bool hasAccelerated) {
+            all.append(WTF::move(effect));
+            accelerated.append(hasAccelerated);
+        };
+        add(FEBlend::create(BlendMode::Multiply), false);
+        add(FEColorMatrix::create(ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE, Vector<float> { 0.5f }), true);
+        add(FEComponentTransfer::create(identity, identity, identity, identity), true);
+        add(FEComposite::create(CompositeOperationType::FECOMPOSITE_OPERATOR_OVER, 0, 0, 0, 0), false);
+        add(FEComposite::create(CompositeOperationType::FECOMPOSITE_OPERATOR_ARITHMETIC, 1, 0, 0, 0), false);
+        add(FEDisplacementMap::create(ChannelSelectorType::CHANNEL_R, ChannelSelectorType::CHANNEL_G, 5), false);
+        add(FEDropShadow::create(2, 2, 3, 3, Color::black, 1), true);
+        add(FEFlood::create(Color::black, 1), false);
+        add(FEGaussianBlur::create(2, 2, EdgeModeType::None), true);
+        add(FEGaussianBlur::create(2, 2, EdgeModeType::Duplicate), true);
+        add(FEMerge::create(2), false);
+        add(FEMorphology::create(MorphologyOperatorType::Dilate, 1, 1), false);
+        add(FEOffset::create(3, 4), false);
+        add(FETile::create(), false);
+        add(FETurbulence::create(TurbulenceType::Turbulence, 0.1f, 0.1f, 2, 1, false), false);
+        add(FEDiffuseLighting::create(Color::white, 1, 1, 1, 1, lightSource.copyRef()), false);
+        add(FESpecularLighting::create(Color::white, 1, 1, 1, 1, 1, lightSource.copyRef()), false);
+        add(SourceAlpha::create(), false);
+        add(SourceGraphic::create(), true);
+        for (size_t i = 0; i < all.size(); ++i) {
+            CHECK(paintBackend().createFilterEffectApplier(all[i].get(), FilterRenderingMode::Software));
+            CHECK(!!paintBackend().createFilterEffectApplier(all[i].get(), FilterRenderingMode::Accelerated) == accelerated[i]);
+        }
+    }
+
+    // SVGTextContentElement::selectSubString no longer walks visible positions itself: the editing layer does (DocumentEditing::selectVisibleSteps).
+    {
+        static constexpr const char* svgURL = "http://app.test/g3-z2-svg";
+        auto svgPage = engine.createPage("g3-z2-svg", 300, 100);
+        CHECK(svgPage);
+        CHECK(svgPage->loadHTML(R"HTML(<!doctype html><body style="margin:0"><svg width="200" height="50"><text id="st" x="0" y="20">Hello</text></svg>)HTML", svgURL));
+        svgPage->layout();
+        RefPtr<Document> svgDocument = findDocumentByURL(svgURL);
+        CHECK(svgDocument);
+        auto textElement = svgDocument->getElementById(AtomString("st"_s));
+        auto* textContent = dynamicDowncast<SVGTextContentElement>(textElement.get());
+        CHECK(textContent);
+        CHECK(!textContent->selectSubString(1, 3).hasException());
+        const VisibleSelection& selection = svgDocument->editing().selection();
+        CHECK(selection.isRange());
+        CHECK(selection.start().deprecatedEditingOffset() == 1 && selection.end().deprecatedEditingOffset() == 4);
+        CHECK(selection.start().containerNode() == selection.end().containerNode() && selection.start().containerNode()->isTextNode());
+        // out of range: the exception, and the selection is untouched
+        CHECK(textContent->selectSubString(10, 1).hasException());
+        CHECK(svgDocument->editing().selection().start().deprecatedEditingOffset() == 1);
+        // a count past the end clamps to the text: 'ello' from 1
+        CHECK(!textContent->selectSubString(1, 99).hasException());
+        CHECK(svgDocument->editing().selection().end().deprecatedEditingOffset() == 5);
+    }
+    std::puts("G3 Z2 plumbing PASS: document accessors, Position/PositionIterator/VisibleSelection layout functions, HitTestRequest style, Path through the backend, filter appliers through the backend, SVG selectSubString through the editing layer");
+}
+
+// G3 Z2 (PR #61 fix round): the members of dom classes that the engine used to define above dom answer as before from their dom definitions (Document accessors, the form
+// attributes, the highlight registry), a link element preloads through the link loading service (dom/LinkLoaderHandle.h), and the shape paths of SVG elements come from
+// svg/SVGShapePath.cpp (the style-derived circle, ellipse and rect through the render layer) and equal the render layer's own pathFromGraphicsElement.
+static void checkZ2FixRound(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-z2-fix";
+    auto page = engine.createPage("g3-z2-fix", 400, 300);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><body style="margin:0">
+        <link id="pl" rel="preload" as="style" href="data:text/css,p%7Bcolor:red%7D">
+        <form id="f" action="  /go  " method="POST" enctype="multipart/form-data"></form>
+        <svg width="200" height="100">
+          <rect id="r" x="5" y="6" width="20" height="10"/>
+          <circle id="c" cx="50" cy="40" r="5"/>
+          <ellipse id="e" cx="80" cy="40" rx="8" ry="4"/>
+          <line id="l" x1="1" y1="2" x2="11" y2="22"/>
+          <polygon id="pg" points="0,0 10,0 10,10"/>
+          <polyline id="pp" points="0,0 10,0 10,10"/>
+          <path id="p" d="M0 0 L10 0 L10 10 z"/>
+          <g id="g"/>
+        </svg>)HTML", url));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL(url);
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        auto result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        Element* raw = result.get();
+        return *raw;
+    };
+
+    // Document: the accessors that dom defines now (Document.cpp) agree with the layers behind them.
+    ScriptExecutionContext& context = *document;
+    CHECK(context.cssFontSelector() && context.cssFontSelector() == downcast<CSSFontSelector>(document->fontSelector()));
+    CHECK(document->windowServices() && document->window() && document->window() == document->windowServices()->localDOMWindow());
+    CHECK(!document->activeViewTransition());
+    CHECK(&document->contentVisibilityDocumentState() == &document->contentVisibilityDocumentState());
+    document->keyframesRuleDidChange("no-such-keyframes"_s);
+
+    // FormSubmissionAttributes: the form element's attributes through html/FormSubmissionAttributes.cpp.
+    {
+        auto& form = downcast<HTMLFormElement>(element("f"));
+        const auto& attributes = form.attributes();
+        CHECK(attributes.action() == "/go"_s);
+        CHECK(attributes.method() == FormSubmissionMethod::Post);
+        CHECK(attributes.encodingType() == "multipart/form-data"_s && attributes.isMultiPartForm());
+        FormSubmissionAttributes loose;
+        loose.parseAction("\t x \n"_s);
+        loose.updateEncodingType("TEXT/PLAIN"_s);
+        CHECK(loose.action() == "x"_s && loose.encodingType() == "text/plain"_s && !loose.isMultiPartForm());
+        loose.updateEncodingType("anything"_s);
+        CHECK(loose.encodingType() == "application/x-www-form-urlencoded"_s);
+        loose.updateMethodType("Dialog"_s);
+        CHECK(loose.method() == FormSubmissionMethod::Dialog && FormSubmissionAttributes::methodString(loose.method()) == "dialog"_s);
+        loose.updateMethodType("nope"_s);
+        CHECK(loose.method() == FormSubmissionMethod::Get && FormSubmissionAttributes::methodString(FormSubmissionMethod::Post) == "post"_s);
+    }
+
+    // HighlightRegistry::clear empties the registry and every highlight it held.
+    {
+        Ref range = WebCore::Range::create(*document);
+        Ref highlight = Highlight::create({ std::ref<AbstractRange>(range.get()) });
+        auto& registry = document->highlightRegistry();
+        registry.set("g3-z2"_s, highlight.copyRef());
+        CHECK(!registry.isEmpty() && registry.highlightNames().size() == 1 && highlight->highlightRanges().size() == 1);
+        registry.clear();
+        CHECK(registry.isEmpty() && registry.highlightNames().isEmpty() && highlight->highlightRanges().isEmpty());
+    }
+
+    // The link element preloads through the link loading service the engine registered; cancelLoad on its handle is harmless.
+    {
+        CHECK(document->cachedResourceLoader().isPreloaded("data:text/css,p%7Bcolor:red%7D"_s));
+        auto handle = DOMLayerRegistry::linkLoading().createLinkLoader(downcast<HTMLLinkElement>(element("pl")));
+        CHECK(handle);
+        handle->cancelLoad();
+    }
+
+    // Shape paths: the svg-side function and the render layer's agree, and give the geometry of each shape.
+    {
+        struct Shape { const char* id; FloatRect bounds; };
+        const Shape shapes[] = {
+            { "r", FloatRect(5, 6, 20, 10) }, { "c", FloatRect(45, 35, 10, 10) }, { "e", FloatRect(72, 36, 16, 8) }, { "l", FloatRect(1, 2, 10, 20) },
+            { "pg", FloatRect(0, 0, 10, 10) }, { "pp", FloatRect(0, 0, 10, 10) }, { "p", FloatRect(0, 0, 10, 10) },
+        };
+        for (auto& shape : shapes) {
+            auto& svgElement = downcast<SVGElement>(element(shape.id));
+            Path viaSVG = shapeElementPath(svgElement);
+            Path viaRender = pathFromGraphicsElement(svgElement);
+            CHECK(viaSVG.boundingRect() == shape.bounds);
+            CHECK(viaRender.boundingRect() == shape.bounds);
+        }
+        auto& group = downcast<SVGElement>(element("g"));
+        CHECK(shapeElementPath(group).isEmpty() && pathFromGraphicsElement(group).isEmpty());
+        // circle, ellipse and rect are the renderer's style: through the render layer, and the same function that RenderSVGShape uses
+        CHECK(DOMLayerRegistry::render().svg().styledShapePath(downcast<SVGElement>(element("c"))).boundingRect() == FloatRect(45, 35, 10, 10));
+        CHECK(DOMLayerRegistry::render().svg().styledShapePath(downcast<SVGElement>(element("p"))).isEmpty());
+    }
+    std::puts("G3 Z2 fix-round plumbing PASS: Document accessors, form attributes, highlight registry, link loading service, shape paths");
+}
+
+// G3 Z2 (L2): a consumer without a rasteriser (the isolated crates' tests) has paths and filter effects without installing a paint backend, and nothing reaches paintBackend()'s
+// abort: with no backend installed, and with the null one, a path is a PathStream and answers like the null backend's path (geometry from the stream, no platform hit testing,
+// the stroke bounds are the geometric ones), a filter effect has no applier; with the Skia backend back the same path answers through Skia.
+static void checkNoRasteriser()
+{
+    using namespace WebCore;
+    auto saved = uninstallPaintBackendForTesting();
+    CHECK(saved);
+    const Function<void(GraphicsContext&)> thick = [](GraphicsContext& context) { context.setStrokeThickness(4); };
+    auto checkPathsAndFilters = [&] {
+        CHECK(createBackendPathImpl()->isPathStream());
+        Path rect;
+        rect.addRect(FloatRect { 10, 10, 20, 20 });
+        CHECK(rect.boundingRect() == FloatRect(10, 10, 20, 20));
+        CHECK(!rect.contains(FloatPoint { 15, 15 }) && !rect.contains(FloatPoint { 5, 5 }));
+        CHECK(!rect.strokeContains(FloatPoint { 10, 20 }, thick));
+        CHECK(rect.strokeBoundingRect(thick) == rect.boundingRect());
+        const Path& constRect = rect;
+        CHECK(constRect.asImpl() && constRect.asImpl()->isPathStream());
+        // A polygon of move/line segments is a stream the stream itself can express as elements, transform and combine; rect, arc and curve segments need a platform path
+        // for that (so without a rasteriser they keep their bounds but are not decomposed), which is what the null backend always answered.
+        Path triangle;
+        triangle.moveTo(FloatPoint { 10, 10 });
+        triangle.addLineTo(FloatPoint { 30, 10 });
+        triangle.addLineTo(FloatPoint { 30, 30 });
+        triangle.closeSubpath();
+        unsigned elements = 0;
+        triangle.applyElements([&](const PathElement&) { ++elements; });
+        CHECK(elements == 4);
+        CHECK(!triangle.contains(FloatPoint { 25, 15 }) && triangle.boundingRect() == FloatRect(10, 10, 20, 20));
+        CHECK(!triangle.strokeContains(FloatPoint { 20, 10 }, thick) && triangle.strokeBoundingRect(thick) == triangle.boundingRect());
+        Path moved = triangle;
+        moved.transform(AffineTransform::makeTranslation(FloatSize { 100, 0 }));
+        CHECK(moved.boundingRect() == FloatRect(110, 10, 20, 20) && triangle.boundingRect() == FloatRect(10, 10, 20, 20));
+        Path both = triangle;
+        both.addPath(moved, AffineTransform::makeTranslation(FloatSize { 0, 50 }));
+        CHECK(both.boundingRect() == FloatRect(10, 10, 120, 70));
+        auto flood = FEFlood::create(Color::black, 1);
+        CHECK(!createBackendFilterEffectApplier(flood.get(), FilterRenderingMode::Software));
+        CHECK(!createBackendFilterEffectApplier(flood.get(), FilterRenderingMode::Accelerated));
+    };
+    checkPathsAndFilters(); // no backend installed
+    installNullPaintBackend();
+    checkPathsAndFilters(); // the null backend
+    CHECK(uninstallPaintBackendForTesting());
+    installPaintBackend(WTF::move(saved));
+    Path rect;
+    rect.addRect(FloatRect { 10, 10, 20, 20 });
+    CHECK(rect.contains(FloatPoint { 15, 15 }) && !rect.contains(FloatPoint { 5, 5 }));
+    CHECK(!createBackendPathImpl()->isPathStream());
+    auto skiaFlood = FEFlood::create(Color::black, 1);
+    CHECK(createBackendFilterEffectApplier(skiaFlood.get(), FilterRenderingMode::Software));
+    std::puts("G3 Z2 no-rasteriser plumbing PASS: paths and filter effects without a paint backend, with the null backend, and with Skia");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
@@ -4369,6 +4784,9 @@ int main()
     checkInputElementsLayer(*engine);
     checkEditingLayer(*engine);
     checkClosingLayer(*engine);
+    checkZ2Layer(*engine);
+    checkZ2FixRound(*engine);
+    checkNoRasteriser();
     checkSVGLayoutBoundingBoxes(*engine, false);
     checkSVGLayoutBoundingBoxes(*engine, true);
     checkSVGRendererLayer(*engine, false);

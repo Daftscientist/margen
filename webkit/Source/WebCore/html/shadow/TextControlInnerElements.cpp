@@ -27,6 +27,8 @@
 #include "config.h"
 #include "TextControlInnerElements.h"
 
+#include "CSSPrimitiveNumericUnits.h"
+
 #include "ContainerNodeInlines.h"
 #include "CommonAtomStrings.h"
 #include "CustomStyleKind.h"

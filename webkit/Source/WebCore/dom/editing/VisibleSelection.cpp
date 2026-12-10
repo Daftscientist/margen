@@ -70,16 +70,10 @@ VisibleSelection::VisibleSelection(const Position& position, Affinity affinity, 
 {
 }
 
-VisibleSelection::VisibleSelection(const VisiblePosition& position, Directionality directionality)
-    : VisibleSelection(position.deepEquivalent(), position.affinity(), directionality)
+VisibleSelection::VisibleSelection(const Position& position, Directionality directionality)
+    : VisibleSelection(editingLayout().canonicalPosition(position, AllowUserSelectNone::No), defaultAffinity, directionality)
 {
-    // FIXME: Wasteful that this re-canonicalizes, but risky to change since the VisiblePosition object could be from before a mutation and its position may no longer be canonical.
-}
-
-VisibleSelection::VisibleSelection(const VisiblePosition& anchor, const VisiblePosition& focus, Directionality directionality)
-    : VisibleSelection(anchor.deepEquivalent(), focus.deepEquivalent(), anchor.affinity(), directionality)
-{
-    // FIXME: Wasteful that this re-canonicalizes, but risky to change since the VisiblePosition objects could be from before a mutation and their positions may no longer be canonical.
+    // The body of the former VisibleSelection(const VisiblePosition&, Directionality) for the VisiblePosition(position) the caller got by conversion.
 }
 
 VisibleSelection::VisibleSelection(const SimpleRange& range, Affinity affinity, Directionality directionality)
@@ -122,20 +116,10 @@ void VisibleSelection::setBase(const Position& position)
     validate();
 }
 
-void VisibleSelection::setBase(const VisiblePosition& visiblePosition)
-{
-    setBase(visiblePosition.deepEquivalent());
-}
-
 void VisibleSelection::setExtent(const Position& position)
 {
     m_focus = position;
     validate();
-}
-
-void VisibleSelection::setExtent(const VisiblePosition& visiblePosition)
-{
-    setExtent(visiblePosition.deepEquivalent());
 }
 
 bool VisibleSelection::isOrphan() const

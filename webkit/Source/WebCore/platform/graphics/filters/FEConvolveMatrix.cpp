@@ -25,13 +25,8 @@
 #include "config.h"
 #include "FEConvolveMatrix.h"
 
-#include "FEConvolveMatrixSoftwareApplier.h"
 #include "Filter.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEConvolveMatrixCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -145,20 +140,6 @@ OptionSet<FilterRenderingMode> FEConvolveMatrix::supportedFilterRenderingModes(O
         modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FEConvolveMatrix::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEConvolveMatrixCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEConvolveMatrix::createSoftwareApplier() const
-{
-    return FilterEffectApplier::create<FEConvolveMatrixSoftwareApplier>(*this);
 }
 
 static TextStream& operator<<(TextStream& ts, const EdgeModeType& type)

@@ -27,12 +27,7 @@
 #include "FEMorphology.h"
 
 #include "Filter.h"
-#include "FEMorphologySoftwareApplier.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEMorphologyCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -99,23 +94,9 @@ OptionSet<FilterRenderingMode> FEMorphology::supportedFilterRenderingModes(Optio
     return modes & preferredFilterRenderingModes;
 }
 
-std::unique_ptr<FilterEffectApplier> FEMorphology::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEMorphologyCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
 bool FEMorphology::resultIsAlphaImage(std::span<const Ref<FilterImage>> inputs) const
 {
     return inputs[0]->isAlphaImage();
-}
-
-std::unique_ptr<FilterEffectApplier> FEMorphology::createSoftwareApplier() const
-{
-    return FilterEffectApplier::create<FEMorphologySoftwareApplier>(*this);
 }
 
 static TextStream& operator<<(TextStream& ts, const MorphologyOperatorType& type)

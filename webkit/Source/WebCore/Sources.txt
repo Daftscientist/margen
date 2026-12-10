@@ -23,8 +23,6 @@
 
 Modules/highlight/AppHighlightRangeData.cpp
 Modules/highlight/AppHighlightStorage.cpp @cost:4
-Modules/highlight/Highlight.cpp @cost:4
-Modules/highlight/HighlightRegistry.cpp @cost:3
 accessibility/AXAccessibilityLayer.cpp
 accessibility/AXAttributeCacheScope.cpp
 accessibility/AXComputedObjectAttributeCache.cpp
@@ -595,6 +593,8 @@ dom/FragmentDirectiveParser.cpp
 dom/FragmentDirectiveRangeFinder.cpp @header:RenderStyleGetters
 dom/FragmentDirectiveUtilities.cpp @header:RenderStyleGetters
 dom/HashChangeEvent.cpp
+dom/Highlight.cpp @cost:4
+dom/HighlightRegistry.cpp @cost:3
 dom/IdTargetObserver.cpp
 dom/IdTargetObserverRegistry.cpp
 dom/ImageLoader.cpp
@@ -773,6 +773,7 @@ html/EnterKeyHint.cpp
 html/FallbackPopupMenu.cpp
 html/FileInputType.cpp
 html/FormAssociatedElement.cpp
+html/FormSubmissionAttributes.cpp
 html/FormControlTheme.cpp
 html/FormController.cpp
 html/FormListedElement.cpp
@@ -1030,6 +1031,7 @@ loader/FrameLoaderStateMachine.cpp
 loader/FrameMemoryMonitor.cpp
 loader/HeaderFieldTokenizer.cpp
 loader/HistoryController.cpp
+loader/LinkLoader.cpp
 loader/LinkPreloadResourceClients.cpp
 loader/LoaderMalloc.cpp
 loader/LoaderStrategy.cpp
@@ -1111,7 +1113,6 @@ page/InteractionRegion.cpp @header:RenderStyleGetters @cost:9
 dom/IntersectionObserver.cpp @header:RenderStyleGetters @cost:9
 dom/IntersectionObserverEntry.cpp
 dom/LinkHeader.cpp
-dom/LinkLoader.cpp
 dom/OriginAccessEntry.cpp
 dom/OriginAccessPatterns.cpp
 page/LocalDOMWindow.cpp
@@ -1522,6 +1523,7 @@ platform/graphics/filters/FETile.cpp
 platform/graphics/filters/FETurbulence.cpp
 platform/graphics/filters/Filter.cpp
 platform/graphics/filters/FilterEffect.cpp
+platform/graphics/filters/FilterEffectApplierFactory.cpp
 platform/graphics/filters/FilterFunction.cpp
 platform/graphics/filters/FilterImage.cpp
 platform/graphics/filters/FilterOperation.cpp
@@ -1657,7 +1659,7 @@ rendering/RenderGridLayoutState.cpp
 rendering/GridMasonryLayout.cpp @header:RenderStyleGetters @cost:5
 rendering/GridTrackSizingAlgorithm.cpp @header:RenderStyleGetters @cost:6
 rendering/HitTestLocation.cpp
-rendering/HitTestRequest.cpp @header:RenderStyleGetters @cost:4
+rendering/HitTestRequestStyle.cpp @header:RenderStyleGetters @cost:4
 rendering/HitTestResult.cpp @header:RenderStyleGetters @cost:7
 rendering/HitTestingTransformState.cpp
 rendering/ImageQualityController.cpp @header:RenderStyleGetters @cost:5
@@ -2489,6 +2491,7 @@ svg/SVGRectElement.cpp
 svg/SVGSVGElement.cpp @header:RenderStyleGetters
 svg/SVGScriptElement.cpp
 svg/SVGSetElement.cpp
+svg/SVGShapePath.cpp
 svg/SVGStopElement.cpp @header:RenderStyleGetters
 svg/SVGStringList.cpp
 svg/SVGStyleElement.cpp

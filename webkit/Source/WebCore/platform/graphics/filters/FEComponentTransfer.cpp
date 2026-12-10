@@ -25,17 +25,8 @@
 #include "config.h"
 #include "FEComponentTransfer.h"
 
-#include "FEComponentTransferSoftwareApplier.h"
 #include "Filter.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEComponentTransferCoreImageApplier.h"
-#endif
-
-#if USE(SKIA)
-#include "FEComponentTransferSkiaApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -76,26 +67,6 @@ OptionSet<FilterRenderingMode> FEComponentTransfer::supportedFilterRenderingMode
     modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FEComponentTransfer::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEComponentTransferCoreImageApplier>(*this);
-#elif USE(SKIA)
-    return FilterEffectApplier::create<FEComponentTransferSkiaApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEComponentTransfer::createSoftwareApplier() const
-{
-#if USE(SKIA)
-    return FilterEffectApplier::create<FEComponentTransferSkiaApplier>(*this);
-#else
-    return FilterEffectApplier::create<FEComponentTransferSoftwareApplier>(*this);
-#endif
 }
 
 bool FEComponentTransfer::setType(ComponentTransferChannel channel, ComponentTransferType type)

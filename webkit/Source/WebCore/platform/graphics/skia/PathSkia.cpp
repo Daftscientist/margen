@@ -29,6 +29,7 @@
 #if USE(SKIA)
 #include "GraphicsContextSkia.h"
 #include "NotImplemented.h"
+#include "Path.h"
 #include "PathStream.h"
 #include <mutex>
 #include <numbers>
@@ -235,9 +236,9 @@ void PathSkia::add(PathCloseSubpath)
     resetPlatformPath();
 }
 
-void PathSkia::addPath(const PathSkia& path, const AffineTransform& transform)
+void PathSkia::addPath(const PathImpl& other, const AffineTransform& transform)
 {
-    m_builder.addPath(*path.platformPath(), transform);
+    m_builder.addPath(*downcast<PathSkia>(other).platformPath(), transform);
     resetPlatformPath();
 }
 
@@ -383,6 +384,13 @@ FloatRect PathSkia::strokeBoundingRect(NOESCAPE const Function<void(GraphicsCont
     SkPathBuilder strokePath;
     skpathutils::FillPathWithPaint(*m_platformPath, paint, &strokePath, nullptr, SkMatrix::Scale(strokePrecision, strokePrecision));
     return strokePath.detach().computeTightBounds();
+}
+
+PlatformPathPtr skiaPlatformPath(const Path& path)
+{
+    if (path.isEmpty())
+        return PathSkia::emptyPlatformPath();
+    return downcast<PathSkia>(path.platformPathImpl()).platformPath();
 }
 
 } // namespace WebCore

@@ -35,7 +35,9 @@
 #include <WebCore/ScrollAlignment.h>
 #include <WebCore/ScrollBehavior.h>
 #include <WebCore/ScrollTypes.h>
+#include <WebCore/VisiblePosition.h>
 #include <WebCore/VisibleSelection.h>
+#include <WebCore/VisibleSelectionLayout.h>
 #include <wtf/CheckedRef.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/Platform.h>
@@ -190,7 +192,7 @@ public:
     bool isCaret() const { return m_selection.isCaret(); }
     bool isRange() const { return m_selection.isRange(); }
     bool isCaretOrRange() const { return m_selection.isCaretOrRange(); }
-    bool isAll(EditingBoundaryCrossingRule rule = CannotCrossEditingBoundary) const { return m_selection.isAll(rule); }
+    bool isAll(EditingBoundaryCrossingRule rule = CannotCrossEditingBoundary) const { return WebCore::isAll(m_selection, rule); }
     
     void nodeWillBeRemoved(Node&);
     void textWasReplaced(CharacterData&, unsigned offset, unsigned oldLength, unsigned newLength);
