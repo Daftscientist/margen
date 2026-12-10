@@ -32,7 +32,6 @@
 #include "CachedImage.h"
 #include "DeprecatedCSSOMValue.h"
 #include "FloatSize.h"
-#include "StyleBuilderState.h"
 #include "StyleCachedImage.h"
 #include "StyleImageSet.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
