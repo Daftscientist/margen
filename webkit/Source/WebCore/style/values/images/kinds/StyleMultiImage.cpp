@@ -33,8 +33,6 @@
 #include "CSSVariableData.h"
 #include "CachedImage.h"
 #include "ResourceRequester.h"
-#include "RenderElement.h"
-#include "RenderView.h"
 #include "StyleCachedImage.h"
 #include "StyleCrossfadeImage.h"
 #include "StyleFilterImage.h"
@@ -103,26 +101,15 @@ WrappedImagePtr MultiImage::data() const
     return protect(m_selectedImage)->data();
 }
 
-bool MultiImage::canRender(const RenderElement* renderer, float multiplier) const
-{
-    return m_selectedImage && protect(m_selectedImage)->canRender(renderer, multiplier);
-}
-
-bool MultiImage::isLoaded(const RenderElement* renderer) const
-{
-    return m_selectedImage && protect(m_selectedImage)->isLoaded(renderer);
-}
-
 bool MultiImage::errorOccurred() const
 {
     return m_selectedImage && protect(m_selectedImage)->errorOccurred();
 }
 
-FloatSize MultiImage::imageSize(const RenderElement* renderer, float multiplier, ImageSizeType sizeType) const
+void MultiImage::intrinsicDimensions(float& width, float& height, FloatSize& ratio) const
 {
-    if (!m_selectedImage)
-        return { };
-    return protect(m_selectedImage)->imageSize(renderer, multiplier, sizeType);
+    if (m_selectedImage)
+        protect(m_selectedImage)->intrinsicDimensions(width, height, ratio);
 }
 
 bool MultiImage::imageHasRelativeWidth() const
@@ -135,56 +122,30 @@ bool MultiImage::imageHasRelativeHeight() const
     return m_selectedImage && protect(m_selectedImage)->imageHasRelativeHeight();
 }
 
-void MultiImage::computeIntrinsicDimensions(const RenderElement* element, float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio)
-{
-    if (!m_selectedImage)
-        return;
-    protect(m_selectedImage)->computeIntrinsicDimensions(element, intrinsicWidth, intrinsicHeight, intrinsicRatio);
-}
-
 bool MultiImage::usesImageContainerSize() const
 {
     return m_selectedImage && protect(m_selectedImage)->usesImageContainerSize();
 }
 
-void MultiImage::setContainerContextForRenderer(const RenderElement& renderer, const FloatSize& containerSize, float containerZoom, const WTF::URL& url)
-{
-    if (!m_selectedImage)
-        return;
-    protect(m_selectedImage)->setContainerContextForRenderer(renderer, containerSize, containerZoom, url);
-}
-
-void MultiImage::addClient(RenderElement& renderer)
+void MultiImage::addClient(StyleImageClient& renderer)
 {
     if (!m_selectedImage)
         return;
     protect(m_selectedImage)->addClient(renderer);
 }
 
-void MultiImage::removeClient(RenderElement& renderer)
+void MultiImage::removeClient(StyleImageClient& renderer)
 {
     if (!m_selectedImage)
         return;
     protect(m_selectedImage)->removeClient(renderer);
 }
 
-bool MultiImage::hasClient(RenderElement& renderer) const
+bool MultiImage::hasClient(StyleImageClient& renderer) const
 {
     if (!m_selectedImage)
         return false;
     return protect(m_selectedImage)->hasClient(renderer);
-}
-
-RefPtr<WebCore::Image> MultiImage::image(const RenderElement* renderer, const FloatSize& size, const GraphicsContext& destinationContext, bool isForFirstLine) const
-{
-    if (!m_selectedImage)
-        return nullptr;
-    return protect(m_selectedImage)->image(renderer, size, destinationContext, isForFirstLine);
-}
-
-bool MultiImage::currentFrameIsComplete(const RenderElement* renderer) const
-{
-    return m_selectedImage && protect(m_selectedImage)->currentFrameIsComplete(renderer);
 }
 
 float MultiImage::imageScaleFactor() const
@@ -192,11 +153,6 @@ float MultiImage::imageScaleFactor() const
     if (!m_selectedImage)
         return 1;
     return protect(m_selectedImage)->imageScaleFactor();
-}
-
-bool MultiImage::knownToBeOpaque(const RenderElement& renderer) const
-{
-    return m_selectedImage && protect(m_selectedImage)->knownToBeOpaque(renderer);
 }
 
 } // namespace Style

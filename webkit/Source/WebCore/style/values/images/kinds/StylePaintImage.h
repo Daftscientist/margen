@@ -31,12 +31,14 @@
 #include "StyleGeneratedImage.h"
 
 namespace WebCore {
+namespace StyleCompose { class StyleImageRenderer; }
 
 class CSSVariableData;
 
 namespace Style {
 
 class PaintImage final : public GeneratedImage {
+    friend class StyleCompose::StyleImageRenderer;
 public:
     static Ref<PaintImage> create(CustomIdent&& name, Ref<CSSVariableData> arguments)
     {
@@ -55,11 +57,8 @@ private:
     Ref<DeprecatedCSSOMValue> computedStyleDeprecatedCSSOMValue(CSSValuePool&, const Style::ComputedStyle&, CSSStyleDeclaration&) const final;
     bool isPending() const final;
     void load(ResourceRequester&, const ResourceLoaderOptions&) final;
-    RefPtr<WebCore::Image> image(const RenderElement*, const FloatSize&, const GraphicsContext& destinationContext, bool isForFirstLine) const final;
-    bool knownToBeOpaque(const RenderElement&) const final;
-    FloatSize fixedSize(const RenderElement&) const final;
-    void didAddClient(RenderElement&) final { }
-    void didRemoveClient(RenderElement&) final { }
+    void didAddClient(StyleImageClient&) final { }
+    void didRemoveClient(StyleImageClient&) final { }
 
     CustomIdent m_name;
     const Ref<CSSVariableData> m_arguments;

@@ -49,6 +49,52 @@ public:
     static RenderSVGResourceContainer* renderSVGResource(const Style::CachedImage&, const RenderElement*);
     static LegacyRenderSVGResourceContainer* legacyRenderSVGResource(const Style::CachedImage&, const RenderElement*);
 private:
+    FloatSize fixedSize(const RenderElement&) const;
+    struct Cache;
+    static Cache& cache(const Style::Image&);
+    static WebCore::GeneratedImage* cachedImageForSize(const Style::Image&, FloatSize);
+    static void saveCachedImageForSize(const Style::Image&, FloatSize, WebCore::GeneratedImage&);
+    static void setContainerContextForRenderer(const Style::CursorImage& descriptor, const RenderElement& renderer, const FloatSize& containerSize, float containerZoom, const WTF::URL& url);
+    static FloatSize imageSize(const Style::GeneratedImage& descriptor, const RenderElement* renderer, float multiplier, ImageSizeType);
+    static void computeIntrinsicDimensions(const Style::GeneratedImage& descriptor, const RenderElement* renderer, float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio);
+    static LegacyRenderSVGResourceContainer* uncheckedRenderSVGResource(const Style::CachedImage& descriptor, TreeScope& treeScope, const AtomString& fragment);
+    static LegacyRenderSVGResourceContainer* uncheckedRenderSVGResource(const Style::CachedImage& descriptor, const RenderElement* renderer);
+    static bool isRenderSVGResource(const Style::CachedImage& descriptor, const RenderElement* renderer);
+    static bool canRender(const Style::CachedImage& descriptor, const RenderElement* renderer, float multiplier);
+    static bool isLoaded(const Style::CachedImage& descriptor, const RenderElement* renderer);
+    static FloatSize imageSize(const Style::CachedImage& descriptor, const RenderElement* renderer, float multiplier, ImageSizeType sizeType);
+    static void computeIntrinsicDimensions(const Style::CachedImage& descriptor, const RenderElement* renderer, float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio);
+    static void setContainerContextForRenderer(const Style::CachedImage& descriptor, const RenderElement& renderer, const FloatSize& containerSize, float containerZoom, const WTF::URL& url);
+    static RefPtr<WebCore::Image> image(const Style::CachedImage& descriptor, const RenderElement* renderer, const FloatSize&, const GraphicsContext&, bool);
+    static bool currentFrameIsComplete(const Style::CachedImage& descriptor, const RenderElement* renderer);
+    static bool knownToBeOpaque(const Style::CachedImage& descriptor, const RenderElement& renderer);
+    static RefPtr<WebCore::Image> image(const Style::CrossfadeImage& descriptor, const RenderElement* renderer, const FloatSize& size, const GraphicsContext& destinationContext, bool isForFirstLine);
+    static bool currentFrameIsComplete(const Style::CrossfadeImage& descriptor, const RenderElement* renderer);
+    static bool knownToBeOpaque(const Style::CrossfadeImage& descriptor, const RenderElement& renderer);
+    static FloatSize fixedSize(const Style::CrossfadeImage& descriptor, const RenderElement& renderer);
+    static RefPtr<WebCore::Image> image(const Style::InvalidImage& descriptor, const RenderElement*, const FloatSize&, const GraphicsContext&, bool);
+    static RefPtr<WebCore::Image> image(const Style::ColorImage& descriptor, const RenderElement* renderer, const FloatSize& size, const GraphicsContext&, bool);
+    static bool knownToBeOpaque(const Style::ColorImage& descriptor, const RenderElement& renderer);
+    static FloatSize fixedSize(const Style::ColorImage& descriptor, const RenderElement&);
+    static RefPtr<WebCore::Image> image(const Style::PaintImage& descriptor, const RenderElement* renderer, const FloatSize& size, const GraphicsContext&, bool);
+    static bool knownToBeOpaque(const Style::PaintImage& descriptor, const RenderElement&);
+    static FloatSize fixedSize(const Style::PaintImage& descriptor, const RenderElement&);
+    static RefPtr<WebCore::Image> image(const Style::NamedImage& descriptor, const RenderElement* renderer, const FloatSize& size, const GraphicsContext&, bool);
+    static bool knownToBeOpaque(const Style::NamedImage& descriptor, const RenderElement&);
+    static FloatSize fixedSize(const Style::NamedImage& descriptor, const RenderElement&);
+    static RefPtr<WebCore::Image> image(const Style::FilterImage& descriptor, const RenderElement* renderElement, const FloatSize& size, const GraphicsContext& destinationContext, bool isForFirstLine);
+    static bool knownToBeOpaque(const Style::FilterImage& descriptor, const RenderElement&);
+    static FloatSize fixedSize(const Style::FilterImage& descriptor, const RenderElement& renderer);
+    static RefPtr<WebCore::Image> image(const Style::GradientImage& descriptor, const RenderElement* renderer, const FloatSize& size, const GraphicsContext&, bool isForFirstLine);
+    static bool knownToBeOpaque(const Style::GradientImage& descriptor, const RenderElement& renderer);
+    static FloatSize fixedSize(const Style::GradientImage& descriptor, const RenderElement&);
+    static bool isLoaded(const Style::Image&, const RenderElement*) { return true; }
+    static bool canRender(const Style::Image&, const RenderElement*, float) { return true; }
+    static bool currentFrameIsComplete(const Style::Image&, const RenderElement*) { return true; }
+    static bool canRender(const Style::InvalidImage&, const RenderElement*, float) { return false; }
+    static FloatSize fixedSize(const Style::InvalidImage&, const RenderElement&) { return { }; }
+    static bool knownToBeOpaque(const Style::InvalidImage&, const RenderElement&) { return false; }
+    static void setContainerContextForRenderer(const Style::GeneratedImage& descriptor, const RenderElement&, const FloatSize& size, float, const WTF::URL&);
     const Style::Image& m_descriptor;
 };
 }

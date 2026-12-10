@@ -30,18 +30,6 @@
 #include "CachedResourceSlot.h"
 #include "ContainerNodeInlines.h"
 #include "DeprecatedCSSOMPrimitiveValue.h"
-#include "ReferencedSVGResources.h"
-#include "RenderElement.h"
-#include "RenderImage.h"
-#include "RenderObjectInlines.h"
-#include "RenderSVGResourceMasker.h"
-#include "RenderView.h"
-#include "SVGDocument.h"
-#include "DocumentSVG.h"
-#include "SVGMaskElement.h"
-#include "SVGResourceImage.h"
-#include "SVGSVGElement.h"
-#include "SVGURIReference.h"
 #include "StyleImageCreation.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -110,87 +98,6 @@ URL CachedImage::url() const
     return m_url;
 }
 
-LegacyRenderSVGResourceContainer* CachedImage::uncheckedRenderSVGResource(TreeScope& treeScope, const AtomString& fragment) const
-{
-    auto renderSVGResource = ReferencedSVGResources::referencedRenderResource(treeScope, fragment);
-    m_isRenderSVGResource = renderSVGResource != nullptr;
-    return renderSVGResource;
-}
-
-LegacyRenderSVGResourceContainer* CachedImage::uncheckedRenderSVGResource(const RenderElement* renderer) const
-{
-    if (!renderer)
-        return nullptr;
-
-    if (!m_url.resolved.string().contains('#')) {
-        m_isRenderSVGResource = false;
-        return nullptr;
-    }
-
-    if (!m_cachedImage) {
-        auto fragmentIdentifier = SVGURIReference::fragmentIdentifierFromIRIString(m_url, protect(renderer->document()));
-        return uncheckedRenderSVGResource(protect(renderer->treeScopeForSVGReferences()), fragmentIdentifier);
-    }
-
-    RefPtr image = protect(m_cachedImage)->image();
-    if (!image)
-        return nullptr;
-
-    RefPtr svgDocument = image->svgDocument();
-    auto rootElement = svgDocument ? DocumentSVG::rootElement(*svgDocument) : nullptr;
-    if (!rootElement)
-        return nullptr;
-
-    return uncheckedRenderSVGResource(protect(rootElement->treeScopeForSVGReferences()), m_url.resolved.fragmentIdentifier().toAtomString());
-}
-
-LegacyRenderSVGResourceContainer* CachedImage::legacyRenderSVGResource(const RenderElement* renderer) const
-{
-    if (m_isRenderSVGResource && !*m_isRenderSVGResource)
-        return nullptr;
-    return uncheckedRenderSVGResource(renderer);
-}
-
-RenderSVGResourceContainer* CachedImage::renderSVGResource(const RenderElement* renderer) const
-{
-    if (m_isRenderSVGResource)
-        return nullptr;
-
-    if (!renderer)
-        return nullptr;
-
-    if (!m_url.resolved.string().contains('#'))
-        return nullptr;
-
-    if (!m_cachedImage) {
-        if (RefPtr referencedMaskElement = ReferencedSVGResources::referencedMaskElement(protect(renderer->treeScopeForSVGReferences()), *this)) {
-            if (auto* referencedMaskerRenderer = dynamicDowncast<RenderSVGResourceMasker>(referencedMaskElement->renderer()))
-                return referencedMaskerRenderer;
-        }
-        return nullptr;
-    }
-
-    RefPtr image = protect(m_cachedImage)->image();
-    if (!image)
-        return nullptr;
-
-    RefPtr svgDocument = image->svgDocument();
-    auto rootElement = svgDocument ? DocumentSVG::rootElement(*svgDocument) : nullptr;
-    if (!rootElement)
-        return nullptr;
-
-    auto referencedMaskElement = ReferencedSVGResources::referencedMaskElement(protect(rootElement->treeScopeForSVGReferences()), m_url.resolved.fragmentIdentifier().toAtomString());
-    if (!referencedMaskElement)
-        return nullptr;
-
-    return dynamicDowncast<RenderSVGResourceMasker>(referencedMaskElement->renderer());
-}
-
-bool CachedImage::isRenderSVGResource(const RenderElement* renderer) const
-{
-    return renderSVGResource(renderer) || legacyRenderSVGResource(renderer);
-}
-
 void CachedImage::load(ResourceRequester& loader, const ResourceLoaderOptions& options)
 {
     ASSERT(m_isPending);
@@ -214,27 +121,9 @@ Ref<DeprecatedCSSOMValue> CachedImage::computedStyleDeprecatedCSSOMValue(CSSValu
     return createDeprecatedCSSOMValue(pool, style, owner, m_url);
 }
 
-bool CachedImage::canRender(const RenderElement* renderer, float multiplier) const
-{
-    if (isRenderSVGResource(renderer))
-        return true;
-    if (!m_cachedImage)
-        return false;
-    return protect(m_cachedImage)->canRender(renderer, multiplier);
-}
-
 bool CachedImage::isPending() const
 {
     return m_isPending;
-}
-
-bool CachedImage::isLoaded(const RenderElement* renderer) const
-{
-    if (isRenderSVGResource(renderer))
-        return true;
-    if (!m_cachedImage)
-        return false;
-    return m_cachedImage->isLoaded();
 }
 
 bool CachedImage::errorOccurred() const
@@ -244,16 +133,10 @@ bool CachedImage::errorOccurred() const
     return m_cachedImage->errorOccurred();
 }
 
-FloatSize CachedImage::imageSize(const RenderElement* renderer, float multiplier, ImageSizeType sizeType) const
+void CachedImage::intrinsicDimensions(float& width, float& height, FloatSize& ratio) const
 {
-    if (isRenderSVGResource(renderer))
-        return m_containerSize;
-    if (!m_cachedImage)
-        return { };
-    float density = 1.0f;
-    if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(renderer))
-        density = renderImage->imageDevicePixelRatio();
-    return protect(m_cachedImage)->imageSizeForRenderer(renderer, multiplier, sizeType, density) / m_scaleFactor;
+    if (m_cachedImage)
+        protect(m_cachedImage)->computeIntrinsicDimensions(width, height, ratio);
 }
 
 bool CachedImage::imageHasRelativeWidth() const
@@ -277,23 +160,6 @@ bool CachedImage::imageHasNaturalAspectRatio() const
     return m_cachedImage->imageHasNaturalAspectRatio();
 }
 
-void CachedImage::computeIntrinsicDimensions(const RenderElement* renderer, float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio)
-{
-    // In case of an SVG resource, we should return the container size.
-    if (isRenderSVGResource(renderer)) {
-        FloatSize size = floorSizeToDevicePixels(LayoutSize(m_containerSize), renderer ? protect(renderer->document())->deviceScaleFactor() : 1);
-        intrinsicWidth = size.width();
-        intrinsicHeight = size.height();
-        intrinsicRatio = size;
-        return;
-    }
-
-    if (!m_cachedImage)
-        return;
-
-    protect(m_cachedImage)->computeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio);
-}
-
 bool CachedImage::usesImageContainerSize() const
 {
     if (!m_cachedImage)
@@ -301,36 +167,28 @@ bool CachedImage::usesImageContainerSize() const
     return protect(m_cachedImage)->usesImageContainerSize();
 }
 
-void CachedImage::setContainerContextForRenderer(const RenderElement& renderer, const FloatSize& containerSize, float containerZoom, const WTF::URL& url)
-{
-    m_containerSize = containerSize;
-    if (!m_cachedImage)
-        return;
-    protect(m_cachedImage)->setContainerContextForClient(protect(renderer.cachedImageClient()), LayoutSize(containerSize), containerZoom, !url.isNull() ? url : m_url.resolved);
-}
-
-void CachedImage::addClient(RenderElement& renderer)
+void CachedImage::addClient(StyleImageClient& renderer)
 {
     ASSERT(!m_isPending);
     if (!m_cachedImage)
         return;
-    protect(m_cachedImage)->addClient(protect(renderer.cachedImageClient()));
+    protect(m_cachedImage)->addClient(protect(renderer.resourceClient()));
 }
 
-void CachedImage::removeClient(RenderElement& renderer)
+void CachedImage::removeClient(StyleImageClient& renderer)
 {
     ASSERT(!m_isPending);
     if (!m_cachedImage)
         return;
-    protect(m_cachedImage)->removeClient(protect(renderer.cachedImageClient()));
+    protect(m_cachedImage)->removeClient(protect(renderer.resourceClient()));
 }
 
-bool CachedImage::hasClient(RenderElement& renderer) const
+bool CachedImage::hasClient(StyleImageClient& renderer) const
 {
     ASSERT(!m_isPending);
     if (!m_cachedImage)
         return false;
-    return m_cachedImage->hasClient(renderer.cachedImageClient());
+    return m_cachedImage->hasClient(renderer.resourceClient());
 }
 
 bool CachedImage::hasImage() const
@@ -340,35 +198,9 @@ bool CachedImage::hasImage() const
     return m_cachedImage->hasImage();
 }
 
-RefPtr<WebCore::Image> CachedImage::image(const RenderElement* renderer, const FloatSize&, const GraphicsContext&, bool) const
-{
-    ASSERT(!m_isPending);
-
-    if (CheckedPtr renderSVGResource = this->renderSVGResource(renderer))
-        return SVGResourceImage::create(*renderSVGResource, m_url);
-
-    if (auto renderSVGResource = this->legacyRenderSVGResource(renderer))
-        return SVGResourceImage::create(*renderSVGResource, m_url);
-
-    if (!m_cachedImage)
-        return nullptr;
-
-    return protect(m_cachedImage)->imageForRenderer(renderer);
-}
-
-bool CachedImage::currentFrameIsComplete(const RenderElement* renderer) const
-{
-    return m_cachedImage && protect(m_cachedImage)->currentFrameIsComplete(renderer);
-}
-
 float CachedImage::imageScaleFactor() const
 {
     return m_scaleFactor;
-}
-
-bool CachedImage::knownToBeOpaque(const RenderElement& renderer) const
-{
-    return m_cachedImage && protect(m_cachedImage)->currentFrameKnownToBeOpaque(&renderer);
 }
 
 bool CachedImage::usesDataProtocol() const
