@@ -2443,6 +2443,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/StyleResolverInputsAdapter.h
     stylecompose/StyleScopeInvalidationAdapter.h
     stylecompose/StyleTreeResolver.h
+    stylecompose/StyleUsedValueExtractor.h
     stylecompose/StyleableRenderAdapter.h
 
     svg/SVGAngle.h

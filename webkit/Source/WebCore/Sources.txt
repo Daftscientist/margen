@@ -2381,6 +2381,7 @@ stylecompose/StyleResolverInputsAdapter.cpp @no-unify
 stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 stylecompose/StyleTreeResolver.cpp @no-unify
 stylecompose/StyleUpdate.cpp @no-unify
+stylecompose/StyleUsedValueExtractor.cpp @no-unify
 stylecompose/StyleableRenderAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp
