@@ -1258,7 +1258,7 @@ private:
     public:
         static Ref<CachedImageListener> create(RenderObject&);
         ~CachedImageListener();
-        std::unique_ptr<Style::StyleImageClient> styleImageClient;
+        RefPtr<Style::StyleImageClient> styleImageClient;
 
         // CachedImageClient.
         void ref() const final { RefCounted::ref(); }

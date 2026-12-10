@@ -22,7 +22,7 @@ Style::StyleImageClient& RenderObject::styleImageClient() const
     cachedImageClient();
     auto& client = m_cachedImageClient->styleImageClient;
     if (!client)
-        client = makeUnique<G4StyleImageClient>(downcast<RenderElement>(*const_cast<RenderObject*>(this)));
+        client = adoptRef(*new G4StyleImageClient(downcast<RenderElement>(*const_cast<RenderObject*>(this))));
     return *client;
 }
 }

@@ -12,6 +12,7 @@
 #include <WebCore/IntRect.h>
 #include "StyleRenderInputs.h"
 #include <wtf/ObjectIdentifier.h>
+#include <wtf/RefCounted.h>
 #include <wtf/WeakPtr.h>
 #include <wtf/URL.h>
 
@@ -51,7 +52,8 @@ struct StyleImageInputs {
 };
 
 // Replaces RenderElement as the image client (RenderObject::imageChanged signature).
-class StyleImageClient : public CanMakeSingleThreadWeakPtr<StyleImageClient> {
+class StyleImageClient : public CanMakeSingleThreadWeakPtr<StyleImageClient>, public RefCounted<StyleImageClient> {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(StyleImageClient);
 public:
     virtual ~StyleImageClient() = default;
     virtual StyleImageClientIdentifier identifier() const = 0;
