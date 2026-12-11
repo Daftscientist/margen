@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "StyleRenderValueOverloads.h"
 #include "RenderLayerModelObject.h"
 #include <WebCore/RenderElementStageClients.h>
 
@@ -493,7 +494,7 @@ void RenderLayerModelObject::applySVGTransform(TransformationMatrix& transform, 
 
     // CSS transforms take precedence over SVG transforms.
     if (hasCSSTransform)
-        transformResolver.applyCSSTransform(TransformOperationData(boundingBox, this), options);
+        transformResolver.applyCSSTransform(Style::transformOperationData(boundingBox, this), options);
     else if (!svgTransform.isIdentity())
         transform.multiplyAffineTransform(svgTransform);
 

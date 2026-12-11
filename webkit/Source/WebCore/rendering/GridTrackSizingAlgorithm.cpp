@@ -36,7 +36,7 @@
 #include "RenderGrid.h"
 #include "RenderObjectInlines.h"
 #include "RenderStyleConstants.h"
-#include "StyleGridPositionsResolver.h"
+#include <WebCore/G4GridPositionsResolver.h>
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "StyleSelfAlignmentData.h"
@@ -1460,7 +1460,7 @@ void IndefiniteSizeStrategy::accumulateFlexFractionMasonry(double& flexFraction,
 {
     // Definite Items
     while (auto* gridItem = iterator.nextGridItem()) {
-        if (!Style::GridPositionsResolver::resolveGridPositionsFromStyle(*m_algorithm.renderGrid(), *gridItem, direction).isIndefinite()) {
+        if (!Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(*m_algorithm.renderGrid(), *gridItem, direction).isIndefinite()) {
             // Do not include already processed items.
             if (!itemsSet.add(*gridItem).isNewEntry)
                 continue;
@@ -1544,7 +1544,7 @@ double IndefiniteSizeStrategy::findUsedFlexFraction(Vector<unsigned>& flexibleSi
         for (size_t trackIndex = 0; trackIndex < m_algorithm.tracks(direction).size(); trackIndex++) {
             GridIterator iterator(grid, direction, trackIndex);
             while (auto* gridItem = iterator.nextGridItem()) {
-                if (Style::GridPositionsResolver::resolveGridPositionsFromStyle(*m_algorithm.renderGrid(), *gridItem, direction).isIndefinite())
+                if (Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(*m_algorithm.renderGrid(), *gridItem, direction).isIndefinite())
                     indefiniteItems.append(gridItem);
             }
         }
@@ -1903,7 +1903,7 @@ void GridTrackSizingAlgorithm::computeDefiniteAndIndefiniteItemsForMasonry(StdMa
         // not be considered indefinite even if their CSS style uses auto placement.
         // We check isMasonry() (no direction argument) to see if the parent uses grid-lanes
         // display at all, rather than checking the specific direction.
-        bool isIndefinite = parentGrid->isMasonry() && Style::GridPositionsResolver::resolveGridPositionsFromStyle(parentGrid, gridItem, parentDirection).isIndefinite();
+        bool isIndefinite = parentGrid->isMasonry() && Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(parentGrid, gridItem, parentDirection).isIndefinite();
         bool isDirectChildOfMasonryGrid = parentGrid.ptr() == m_renderGrid;
 
         if (isIndefinite && !isDirectChildOfMasonryGrid) {

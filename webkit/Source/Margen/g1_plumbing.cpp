@@ -11,6 +11,7 @@
 #include "ResizeObservation.h"
 #include "ResizeObserverBoxOptions.h"
 #include "StyleZoomPrimitivesInlines.h"
+#include "StyleRenderValueOverloads.h"
 #include "DOMMatrix.h"
 #include "DOMStyleLayer.h"
 #include "IntersectionObserver.h"

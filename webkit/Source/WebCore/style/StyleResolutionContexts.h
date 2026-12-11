@@ -34,7 +34,7 @@
 #include <WebCore/CSSResolutionContext.h>
 #include <WebCore/CSSToLengthConversionData.h>
 #include <WebCore/ScopedName.h>
-#include <WebCore/StylePrimitiveNumericTypes+Rounding.h>
+#include <WebCore/StyleZoomPrimitives.h>
 #include <WebCore/StyleRenderInputs.h>
 #include <optional>
 #include <wtf/CheckedPtr.h>
@@ -74,22 +74,6 @@ namespace Style {
 // The CheckedPtr count lives in each concrete subclass: heap-allocated contexts carry their own
 // (StyleResolutionContext), and the builder context, which is embedded in its BuilderState,
 // shares the count of that heap-allocated BuilderState.
-// adjustForAbsoluteZoom(int, style) with the style's used zoom already read: the evaluators receive the zoom as a fact.
-inline int adjustForAbsoluteZoomFactor(int value, double zoomFactor)
-{
-    if (zoomFactor == 1)
-        return value;
-    // Needed because resolveAsLength<int> truncates (rather than rounds) when scaling up.
-    if (zoomFactor > 1) {
-        if (value < 0)
-            value--;
-        else
-            value++;
-    }
-
-    return roundForImpreciseConversion<int>(value / zoomFactor);
-}
-
 class LengthResolutionContext : public CSSResolutionContext {
 public:
     virtual const ComputedStyle* style() const = 0;

@@ -26,19 +26,14 @@
 #include "config.h"
 #include "TransformOperationData.h"
 
-#include "LegacyRenderSVGModelObject.h"
-#include "MotionPath.h"
-#include "RenderSVGModelObject.h"
+#include "StyleRenderValueOverloads.h"
 
 namespace WebCore {
 
 TransformOperationData::TransformOperationData(FloatRect boundingBox, const RenderElement* renderer)
-    : boundingBox(boundingBox)
+    : TransformOperationData(Style::transformOperationData(boundingBox, renderer))
 {
-    if (renderer) {
-        motionPathData = MotionPath::motionPathDataForRenderer(*renderer);
-        isSVGRenderer = isAnyOf<RenderSVGModelObject, LegacyRenderSVGModelObject>(renderer);
-    }
+
 }
 
 }

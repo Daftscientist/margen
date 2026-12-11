@@ -29,7 +29,7 @@
 #include "BorderShape.h"
 #include "GeometryUtilities.h"
 #include "PathOperation.h"
-#include "PathTraversalState.h"
+#include "StyleTransformResolver.h"
 #include "RenderBlock.h"
 #include "RenderObjectInlines.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -134,51 +134,9 @@ std::optional<MotionPathData> MotionPath::motionPathDataForRenderer(const Render
     return data;
 }
 
-static PathTraversalState traversalStateAtDistance(const Path& path, float distanceValue)
+void MotionPath::applyMotionPathTransform(TransformationMatrix& matrix, const TransformOperationData& data, FloatPoint origin, TransformBox box, const Path& path, std::optional<FloatPoint> anchor, float distance, float rotate, bool autoRotate)
 {
-    auto pathLength = path.length();
-    float resolvedLength = 0;
-    if (path.isClosed()) {
-        if (pathLength) {
-            resolvedLength = fmod(distanceValue, pathLength);
-            if (resolvedLength < 0)
-                resolvedLength += pathLength;
-        }
-    } else
-        resolvedLength = clampTo<float>(distanceValue, 0, pathLength);
-
-    ASSERT(resolvedLength >= 0);
-    return path.traversalStateAtLength(resolvedLength);
-}
-
-void MotionPath::applyMotionPathTransform(TransformationMatrix& matrix, const TransformOperationData& transformData, FloatPoint transformOrigin, TransformBox transformBox, const Path& offsetPath, std::optional<FloatPoint> offsetAnchor, float offsetDistance, float offsetRotate, bool offsetRotateHasAuto)
-{
-    auto boundingBox = transformData.boundingBox;
-    auto anchor = transformOrigin;
-
-    if (offsetAnchor)
-        anchor = *offsetAnchor + boundingBox.location();
-
-    auto shiftToOrigin = anchor - transformOrigin;
-
-    if (transformData.isSVGRenderer && transformBox != TransformBox::ViewBox)
-        anchor += boundingBox.location();
-
-    auto traversalState = traversalStateAtDistance(offsetPath, offsetDistance);
-    matrix.translate(traversalState.current().x(), traversalState.current().y());
-
-    // Shift element to the anchor specified by offset-anchor.
-    matrix.translate(-anchor.x(), -anchor.y());
-
-    matrix.translate(shiftToOrigin.width(), shiftToOrigin.height());
-
-    // Apply rotation.
-    if (offsetRotateHasAuto)
-        matrix.rotate(traversalState.normalAngle() + offsetRotate);
-    else
-        matrix.rotate(offsetRotate);
-
-    matrix.translate(-shiftToOrigin.width(), -shiftToOrigin.height());
+    Style::TransformResolver::applyMotionPathTransform(matrix, data, origin, box, path, anchor, distance, rotate, autoRotate);
 }
 
 bool MotionPath::needsUpdateAfterContainingBlockLayout(const Style::OffsetPath& offsetPath)

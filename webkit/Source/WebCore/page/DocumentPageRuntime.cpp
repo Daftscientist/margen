@@ -255,7 +255,7 @@
 #include "StyleSheetList.h"
 #include "StyleTreeResolverInlines.h"
 #include "StyleUpdate.h"
-#include "StyleZoomPrimitivesInlines.h"
+#include "StyleRenderValueOverloads.h"
 #include "SubresourceLoader.h"
 #include "SystemPreviewInfo.h"
 #include "TextAutoSizing.h"

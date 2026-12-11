@@ -27,6 +27,7 @@
 #include "StylePathOperationWrappers.h"
 
 #include "AcceleratedEffectOffsetPath.h"
+#include <pal/text/TextEncoding.h>
 #include "CSSBasicShapeValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSRayValue.h"
@@ -39,6 +40,18 @@
 
 namespace WebCore {
 namespace Style {
+
+AtomString referencePathFragment(const WTF::String& iri, const WTF::URL& parsedIRI, const WTF::URL& documentURL)
+{
+    size_t start = iri.find('#');
+    if (start == notFound)
+        return emptyAtom();
+    if (!start)
+        return AtomString(PAL::decodeURLEscapeSequences(StringView(iri).substring(1)));
+    if (equalIgnoringFragmentIdentifier(parsedIRI, documentURL))
+        return AtomString(PAL::decodeURLEscapeSequences(parsedIRI.fragmentIdentifier()));
+    return emptyAtom();
+}
 
 // MARK: - Serialization
 

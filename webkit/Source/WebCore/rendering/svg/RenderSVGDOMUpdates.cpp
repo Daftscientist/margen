@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "StyleRenderValueOverloads.h"
 #include "RenderSVGDOMUpdates.h"
 
 #include "Path.h"
@@ -514,7 +515,7 @@ AffineTransform RenderSVGDOMUpdates::cssTransform(const Element& element)
     CheckedPtr renderer = element.renderer();
     // Note: objectBoundingBox is an emptyRect for elements like pattern or clipPath.
     // See the "Object bounding box units" section of http://dev.w3.org/csswg/css3-transforms/
-    auto transform = Style::TransformResolver::computeTransform(renderer->style(), TransformOperationData(renderer->transformReferenceBoxRect(), renderer.get()));
+    auto transform = Style::TransformResolver::computeTransform(renderer->style(), Style::transformOperationData(renderer->transformReferenceBoxRect(), renderer.get()));
 
     // Flatten any 3D transform.
     return transform.toAffineTransform();

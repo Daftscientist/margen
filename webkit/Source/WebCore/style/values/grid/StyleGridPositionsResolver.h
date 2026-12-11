@@ -33,23 +33,16 @@
 
 namespace WebCore {
 
-class GridSpan;
-class RenderBox;
-class RenderGrid;
-
 namespace Style {
 
 enum class GridPositionSide : uint8_t;
 enum class GridTrackSizingDirection : bool;
 
-// Class with all the code related to grid items positions resolution.
+// Renderer-free mapping from a grid axis to its initial/final value side.
 class GridPositionsResolver {
 public:
     static GridPositionSide NODELETE initialPositionSide(GridTrackSizingDirection);
     static GridPositionSide NODELETE finalPositionSide(GridTrackSizingDirection);
-    static unsigned spanSizeForAutoPlacedItem(const RenderBox&, GridTrackSizingDirection);
-    static GridSpan resolveGridPositionsFromStyle(const RenderGrid&, const RenderBox&, GridTrackSizingDirection);
-    static unsigned explicitGridCount(const RenderGrid&, GridTrackSizingDirection);
 };
 
 } // namespace Style

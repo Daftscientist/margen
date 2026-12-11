@@ -544,6 +544,7 @@ WebCore/StylePrimitiveNumeric+Forward.h	Source/WebCore/style/values/primitives/S
 WebCore/StylePrimitiveNumeric.h	Source/WebCore/style/values/primitives/StylePrimitiveNumeric.h
 WebCore/StylePrimitiveNumericConcepts.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericConcepts.h
 WebCore/StylePrimitiveNumericOrKeyword.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericOrKeyword.h
+WebCore/StylePrimitiveNumericTypes+Rounding.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+Rounding.h
 WebCore/StylePrimitiveNumericTypes.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes.h
 WebCore/StyleProperties.h	Source/WebCore/css/StyleProperties.h
 WebCore/StyleRule.h	Source/WebCore/css/StyleRule.h

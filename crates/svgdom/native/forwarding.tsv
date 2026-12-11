@@ -189,6 +189,7 @@ WebCore/DocumentClasses.h	Source/WebCore/dom/DocumentClasses.h
 WebCore/DocumentEditing.h	Source/WebCore/dom/DocumentEditing.h
 WebCore/DocumentEnums.h	Source/WebCore/dom/DocumentEnums.h
 WebCore/DocumentEventTiming.h	Source/WebCore/dom/DocumentEventTiming.h
+WebCore/DocumentExtension.h	Source/WebCore/dom/DocumentExtension.h
 WebCore/DocumentFragment.h	Source/WebCore/dom/DocumentFragment.h
 WebCore/DocumentHost.h	Source/WebCore/dom/DocumentHost.h
 WebCore/DocumentParser.h	Source/WebCore/dom/DocumentParser.h
@@ -551,6 +552,7 @@ WebCore/SVGPreserveAspectRatioValue.h	Source/WebCore/svg/SVGPreserveAspectRatioV
 WebCore/SVGProperty.h	Source/WebCore/svg/properties/SVGProperty.h
 WebCore/SVGPropertyOwner.h	Source/WebCore/svg/properties/SVGPropertyOwner.h
 WebCore/SVGPropertyTraits.h	Source/WebCore/svg/properties/SVGPropertyTraits.h
+WebCore/SVGReferencePathProvider.h	Source/WebCore/dom/SVGReferencePathProvider.h
 WebCore/SVGRenderSupport.h	Source/WebCore/rendering/svg/SVGRenderSupport.h
 WebCore/SVGTextLayoutAttributes.h	Source/WebCore/rendering/svg/SVGTextLayoutAttributes.h
 WebCore/SVGTextMetrics.h	Source/WebCore/rendering/svg/SVGTextMetrics.h

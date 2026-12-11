@@ -24,11 +24,12 @@
 
 #pragma once
 
+#include <WebCore/StylePrimitiveNumericTypes+Rounding.h>
+
 namespace WebCore {
 
 class LayoutSize;
 class LayoutUnit;
-class RenderElement;
 
 namespace Style {
 
@@ -49,14 +50,24 @@ struct ZoomFactor {
 };
 
 // Map from computed style values (which take zoom into account) to web-exposed values, which are zoom-independent.
+inline int adjustForAbsoluteZoomFactor(int value, double zoomFactor)
+{
+    if (zoomFactor == 1)
+        return value;
+    // Needed because resolveAsLength<int> truncates (rather than rounds) when scaling up.
+    if (zoomFactor > 1) {
+        if (value < 0)
+            value--;
+        else
+            value++;
+    }
+
+    return roundForImpreciseConversion<int>(value / zoomFactor);
+}
 inline int adjustForAbsoluteZoom(int, const Style::ComputedStyle&);
-inline int adjustForAbsoluteZoom(int, const RenderElement&);
 inline float adjustFloatForAbsoluteZoom(float, const Style::ComputedStyle&);
-inline float adjustFloatForAbsoluteZoom(float, const RenderElement&);
 inline LayoutUnit adjustLayoutUnitForAbsoluteZoom(LayoutUnit, const Style::ComputedStyle&);
-inline LayoutUnit adjustLayoutUnitForAbsoluteZoom(LayoutUnit, const RenderElement&);
 inline LayoutSize adjustLayoutSizeForAbsoluteZoom(LayoutSize, const Style::ComputedStyle&);
-inline LayoutSize adjustLayoutSizeForAbsoluteZoom(LayoutSize, const RenderElement&);
 
 // Map from zoom-independent style values to computed style values (which take zoom into account).
 inline float applyZoom(float, const Style::ComputedStyle&);
