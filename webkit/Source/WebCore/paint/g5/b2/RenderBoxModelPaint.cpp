@@ -169,13 +169,25 @@ class IntegratedRenderBoxModelPaint final : public RenderBoxModelPaintClient, pu
 public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
-    void willDetachRenderer(RenderObject& renderer) final { if (auto* box = dynamicDowncast<RenderBoxModelObject>(renderer)) rendererWillBeDestroyed(*box); }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        if (auto* box = dynamicDowncast<RenderBoxModelObject>(renderer)) {
+            ++s_counters.detached;
+            cleanUp(*box);
+        }
+    }
     DecodingMode decodingModeForImageDraw(const RenderBoxModelObject& renderer, const Image& image, const PaintInfo& paintInfo) final { ++s_counters.operations; return renderer.decodingModeForImageDrawImplementation(image, paintInfo); }
     InterpolationQuality chooseInterpolationQuality(const RenderBoxModelObject& renderer, GraphicsContext& context, Image& image, const void* layer, const LayoutSize& size) final { ++s_counters.operations; return renderer.chooseInterpolationQualityImplementation(context, image, layer, size); }
     void paintMaskForTextFillBox(RenderBoxModelObject& renderer, GraphicsContext& context, const FloatRect& paintRect, const InlineIterator::InlineBoxIterator& inlineBox, const LayoutRect& scrolledPaintRect) final { ++s_counters.operations; return renderer.paintMaskForTextFillBoxImplementation(context, paintRect, inlineBox, scrolledPaintRect); }
     bool fixedBackgroundPaintsInLocalCoordinates(const RenderBoxModelObject& renderer) final { ++s_counters.operations; return renderer.fixedBackgroundPaintsInLocalCoordinatesImplementation(); }
     bool hasRunningAcceleratedAnimations(const RenderBoxModelObject& renderer) final { ++s_counters.operations; return renderer.hasRunningAcceleratedAnimationsImplementation(); }
     void rendererWillBeDestroyed(RenderBoxModelObject& renderer) final
+    {
+        ++s_counters.destroyed;
+        cleanUp(renderer);
+    }
+private:
+    static void cleanUp(RenderBoxModelObject& renderer)
     {
         ++s_counters.cleanups;
         if (renderer.renderTreeBeingDestroyed())

@@ -24,7 +24,8 @@ public:
     virtual bool hasRunningAcceleratedAnimations(const RenderBoxModelObject& renderer) = 0;
     virtual void rendererWillBeDestroyed(RenderBoxModelObject&) = 0;
 };
-struct RenderBoxModelPaintCounters { unsigned operations { 0 }; unsigned cleanups { 0 }; };
+// cleanups counts every renderer cleanup; destroyed only the willBeDestroyed forwarding, detached only the stage detach hook.
+struct RenderBoxModelPaintCounters { unsigned operations { 0 }; unsigned cleanups { 0 }; unsigned destroyed { 0 }; unsigned detached { 0 }; };
 RenderBoxModelPaintCounters renderBoxModelPaintCounters();
 void installRenderBoxModelPaintFamily(RenderStageServices&);
 // Family identity is lower contract data. Emit one copy in rendertree, never in an upper adapter.
