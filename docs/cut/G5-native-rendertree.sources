@@ -275,7 +275,8 @@ rendering/TextAutoSizing.h
 rendering/TextBoxSelectableRange.h
 rendering/TextBoxTrimmer.cpp
 rendering/TextBoxTrimmer.h
-rendering/TransformOperationData.cpp
+rendering/style-inputs/StyleRenderValueOverloads.cpp
+rendering/style-inputs/StyleRenderValueOverloads.h
 style/values/motion/TransformOperationData.h
 rendering/VisibleRectContext.h
 rendering/line/BreakingContext.h
@@ -519,3 +520,9 @@ rendering/updating/RenderTreeBuilderTable.cpp
 rendering/updating/RenderTreeBuilderTable.h
 rendering/updating/RenderTreePosition.cpp
 rendering/updating/RenderTreePosition.h
+rendering/RenderViewOf.h
+rendering/editing/PositionLayout.h
+rendering/editing/TextIterator.h
+rendering/editing/VisiblePosition.h
+rendering/editing/VisibleSelectionLayout.h
+rendering/editing/VisibleUnits.h

@@ -279,7 +279,8 @@ g	rendering/GridTrackSizingAlgorithm.cpp	mixed	.*	P0 inventory; not a completed 
 g	rendering/GridTrackSizingAlgorithm.h	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestLocation.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestLocation.h	mixed	.*	P0 inventory; not a completed source cut
-d	rendering/HitTestRequest.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestRequestStyle.cpp	mixed	.*	R follows the existing hit-test style successor; classification unchanged
+d	rendering/HitTestRequestStyle.h	mixed	.*	R follows the existing hit-test style successor; classification unchanged
 d	dom/HitTestRequest.h	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestResult.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestResult.h	mixed	.*	P0 inventory; not a completed source cut
@@ -335,7 +336,7 @@ f	rendering/OrderIterator.h	mixed	.*	P0 inventory; not a completed source cut
 G6	rendering/OutlinePainter.cpp	paint	.*	exclusive owner
 G6	rendering/OutlinePainter.h	paint	.*	exclusive owner
 h	rendering/OverlapTestRequestClient.h	mixed	.*	P0 inventory; not a completed source cut
-d	rendering/Pagination.h	mixed	.*	P0 inventory; not a completed source cut
+d	style/Pagination.h	mixed	.*	P0 inventory; not a completed source cut
 h	rendering/PaintFrequencyTracker.h	mixed	.*	P0 inventory; not a completed source cut
 G6	rendering/PaintInfo.h	paint	.*	exclusive owner
 G6	rendering/PaintInfoInlines.h	paint	.*	exclusive owner
@@ -550,7 +551,8 @@ G6	rendering/TextPaintStyle.cpp	paint	.*	exclusive owner
 G6	rendering/TextPaintStyle.h	paint	.*	exclusive owner
 G6	rendering/TextPainter.cpp	paint	.*	exclusive owner
 G6	rendering/TextPainter.h	paint	.*	exclusive owner
-d	rendering/TransformOperationData.cpp	mixed	.*	P0 inventory; not a completed source cut
+G4-P10	rendering/style-inputs/StyleRenderValueOverloads.cpp	mixed	.*	R follows the live renderer adapter; classification remains conservative
+G4-P10	rendering/style-inputs/StyleRenderValueOverloads.h	mixed	.*	R follows the live renderer adapter; classification remains conservative
 d	style/values/motion/TransformOperationData.h	mixed	.*	P0 inventory; not a completed source cut
 G6	rendering/TransformPaintScope.h	paint	.*	exclusive owner
 d	rendering/VisibleRectContext.h	mixed	.*	P0 inventory; not a completed source cut
@@ -824,12 +826,12 @@ u	rendering/updating/RenderTreeBuilderTable.cpp	mixed	.*	P0 inventory; not a com
 u	rendering/updating/RenderTreeBuilderTable.h	mixed	.*	P0 inventory; not a completed source cut
 u	rendering/updating/RenderTreePosition.cpp	mixed	.*	P0 inventory; not a completed source cut
 u	rendering/updating/RenderTreePosition.h	mixed	.*	P0 inventory; not a completed source cut
-G4	rendering/updating/RenderTreeUpdater.cpp	compose	.*	exclusive owner
-G4	rendering/updating/RenderTreeUpdater.h	compose	.*	exclusive owner
-G4	rendering/updating/RenderTreeUpdaterGeneratedContent.cpp	compose	.*	exclusive owner
-G4	rendering/updating/RenderTreeUpdaterGeneratedContent.h	compose	.*	exclusive owner
-G4	rendering/updating/RenderTreeUpdaterViewTransition.cpp	compose	.*	exclusive owner
-G4	rendering/updating/RenderTreeUpdaterViewTransition.h	compose	.*	exclusive owner
+G4	stylecompose/RenderTreeUpdater.cpp	compose	.*	exclusive owner
+G4	stylecompose/RenderTreeUpdater.h	compose	.*	exclusive owner
+G4	stylecompose/RenderTreeUpdaterGeneratedContent.cpp	compose	.*	exclusive owner
+G4	stylecompose/RenderTreeUpdaterGeneratedContent.h	compose	.*	exclusive owner
+G4	stylecompose/RenderTreeUpdaterViewTransition.cpp	compose	.*	exclusive owner
+G4	stylecompose/RenderTreeUpdaterViewTransition.h	compose	.*	exclusive owner
 G3	rendering/RenderIntersectionObserver.cpp	paint	.*	landed by G3 IR: observer geometry reads layout and style above render; not a completed source cut
 G3	rendering/RenderViewTransition.cpp	paint	.*	landed by G3 AN: capture, paint-order traversal and snapshots live above render
 G3	rendering/RenderViewTransition.h	paint	.*	landed by G3 AN: capture, paint-order traversal and snapshots live above render
@@ -854,3 +856,9 @@ G3	rendering/editing/EditingStyle.cpp	paint	.*	landed by G3 Z (Z37/Z40): Editing
 G3	rendering/editing/EditingStyle.h	paint	.*	landed by G3 Z (Z37/Z40): EditingStyle moved above domtree; editing model, above render
 G3	rendering/editing/MarkupVisualAppearance.h	paint	.*	landed by G3 ED (decision O3 (b)): header of the markup visual-appearance serialisation, above render
 G3	rendering/editing/TextControlEditing.h	paint	.*	landed by G3 Z36: declarations of the text-control index/VisiblePosition conversions, above render
+G3	rendering/RenderViewOf.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
+G3	rendering/editing/PositionLayout.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
+G3	rendering/editing/TextIterator.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
+G3	rendering/editing/VisiblePosition.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
+G3	rendering/editing/VisibleSelectionLayout.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
+G3	rendering/editing/VisibleUnits.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
