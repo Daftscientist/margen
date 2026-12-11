@@ -71,6 +71,13 @@ RefPtr<PathOperation> CSSValueConversion<RefPtr<PathOperation>>::operator()(Buil
         auto& iri = styleURL.resolved.string();
         auto fragment = referencePathFragment(iri, state.document().encodingParseURL(iri), state.document().url());
         std::optional<WebCore::Path> referencePath;
+        // Create the SVG document extension only when the fragment names an SVG element in this tree scope: other code reads
+        // the existence of the extension as "this document has SVG" (ContainerNode::rebuildSVGExtensionsElementsIfNecessary),
+        // so creating it for a url() that references nothing would add SVG rebuild work to every child change on the page.
+        // Without such an element there is no geometry to reference, so the result is the same (no path).
+        RefPtr<Element> fragmentTarget = fragment.isEmpty() ? nullptr : treeScope->getElementById(fragment);
+        if (!fragmentTarget || !fragmentTarget->isSVGElement())
+            return ReferencePathOperation::create(styleURL, fragment, WTF::move(referencePath));
         if (auto* extension = const_cast<Document&>(state.document()).ensureExtension(DocumentExtensionSlot::SVG))
             referencePath = static_cast<SVGReferencePathProvider&>(*extension).resolveReferencePath(styleURL.resolved.string(), treeScope);
         return ReferencePathOperation::create(styleURL, fragment, WTF::move(referencePath));

@@ -861,7 +861,6 @@ style/query/SizesAttributeParser.h
 style/values/borders/BorderData.cpp
 style/values/size-adjust/AutosizeStatus.cpp
 
-style/conversion/ReferencePathOperation+SVG.cpp
 # G4 P7 renderer-free platform theme
 style/theme/StyleThemeBackend.h
 style/theme/StyleThemeBackend.cpp

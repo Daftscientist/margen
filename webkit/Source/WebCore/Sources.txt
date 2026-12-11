@@ -2292,7 +2292,6 @@ style/values/shapes/StylePathFunction.cpp @header:RenderStyleGetters @cost:5
 style/conversion/StylePathFunction+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/shapes/StylePathOperationWrappers.cpp
 style/conversion/StylePathOperationWrappers+Conversion.cpp
-style/conversion/ReferencePathOperation+SVG.cpp
 style/values/shapes/StylePolygonFunction.cpp
 style/values/shapes/StyleRectFunction.cpp
 style/values/shapes/StyleShapeFunction.cpp

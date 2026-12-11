@@ -76,7 +76,7 @@ static void checkGrid(Document& document)
     auto namedSpan = Resolver::resolveGridPositionsFromStyle(*grid, *named, Direction::Columns);
     CHECK(namedSpan.untranslatedStartLine() == 1 && namedSpan.untranslatedEndLine() == 3);
     auto negSpan = Resolver::resolveGridPositionsFromStyle(*grid, *negative, Direction::Columns);
-    CHECK(negSpan.untranslatedStartLine() == 1 && negSpan.untranslatedEndLine() == 3);
+    CHECK(negSpan.untranslatedStartLine() == 0 && negSpan.untranslatedEndLine() == 2);
     auto implicitSpan = Resolver::resolveGridPositionsFromStyle(*grid, *implicit, Direction::Columns);
     CHECK(implicitSpan.untranslatedStartLine() == 4 && implicitSpan.untranslatedEndLine() == 6);
     CHECK(Resolver::spanSizeForAutoPlacedItem(*span, Direction::Columns) == 2);
@@ -110,6 +110,33 @@ static void checkTransforms(Document& document)
     CHECK(mapped == FloatPoint(31, 103));
     CHECK(matrix.mapPoint(FloatPoint(32, 104)) == FloatPoint(33, 106));
     std::puts("G4 P10 transforms: GREEN (renderer-free operation data, nonzero reference box and percentage origin)");
+}
+
+static Document* documentForURL(const char* url)
+{
+    Document* result = nullptr;
+    auto expected = String::fromUTF8(url);
+    Page::forEachPage([&](Page& candidate) {
+        if (auto* frame = candidate.localMainFrame(); frame && frame->document() && frame->document()->url().string() == expected)
+            result = frame->document();
+    });
+    CHECK(result);
+    return result;
+}
+
+static void checkNoSVGExtension(Document& document)
+{
+    // References to a missing id and to a non-SVG element: no geometry, and the document stays without the SVG extension
+    // (whose existence other code reads as "this document has SVG").
+    auto* none = dynamicDowncast<RenderBox>(element(document, "none-ref")->renderer());
+    auto* plain = dynamicDowncast<RenderBox>(element(document, "plain-ref")->renderer());
+    CHECK(none && plain);
+    auto nonePath = none->style().offsetPath().tryReference();
+    CHECK(nonePath && !nonePath->path() && nonePath->fragment() == "nowhere"_s);
+    auto plainClip = plain->style().clipPath().tryReference();
+    CHECK(plainClip && !plainClip->path() && plainClip->fragment() == "plain"_s);
+    CHECK(!document.extension(DocumentExtensionSlot::SVG));
+    std::puts("G4 P10 no-SVG references: GREEN (missing and non-SVG targets resolve to no path without creating the SVG extension)");
 }
 
 static void checkSVG(const std::function<void()>& layout, Document& document)
@@ -148,6 +175,7 @@ static void checkSVG(const std::function<void()>& layout, Document& document)
     auto matrix = Style::TransformResolver::computeTransform(moving->style(), TransformOperationData(FloatRect(0, 0, 10, 10)));
     CHECK(std::abs(matrix.m41() - 47) < .01 && std::abs(matrix.m42()) < .01);
     // Inserting a formerly missing reference then invalidating style must resolve through the same neutral operation.
+    // (The style attribute change forces the restyle; an id change alone does not restyle the referencing element, as before.)
     element(document, "path")->setAttribute(HTMLNames::idAttr, AtomString("later"_s));
     element(document, "missing")->setAttribute(HTMLNames::styleAttr, AtomString("offset-path:url(#later);offset-distance:23px"_s));
     layout();
@@ -166,7 +194,7 @@ int main()
       #zoom { zoom:2.5; width:17px; height:19px }
       #grid { display:grid; grid-template-columns:31px 47px 59px; grid-template-areas:"left main main"; grid-auto-columns:11px }
       #named { grid-area:main }
-      #negative { grid-column:-3 / -1 }
+      #negative { grid-column:-4 / -2 }
       #implicit { grid-column:5 / span 2 }
       #sub { display:grid; grid-column:2 / 4; grid-template-columns:subgrid }
       #child { grid-column:main-start / main-end }
@@ -180,12 +208,15 @@ int main()
     <div id="transform"></div><svg width="200" height="20"><path id="path" d="M0 0H173"/></svg>
     <div id="moving"></div><div id="missing"></div><div id="remote"></div><div id="counter"></div>)HTML", "http://app.test/g4-p10"));
     page->layout();
-    Document* document = nullptr;
-    Page::forEachPage([&](Page& candidate) {
-        if (auto* frame = candidate.localMainFrame(); frame && frame->document() && frame->document()->url().string() == "http://app.test/g4-p10"_s)
-            document = frame->document();
-    });
-    CHECK(document);
+    auto noSVGPage = engine->createPage("g4-p10-nosvg", 320, 240);
+    CHECK(noSVGPage && noSVGPage->loadHTML(R"HTML(<!doctype html><style>
+      #none-ref { width:10px; height:10px; offset-path:url(#nowhere) }
+      #plain-ref { width:10px; height:10px; clip-path:url(#plain) }
+    </style><div id="plain"></div><div id="none-ref"></div><div id="plain-ref"></div>)HTML", "http://app.test/g4-p10-nosvg"));
+    noSVGPage->layout();
+    checkNoSVGExtension(*documentForURL("http://app.test/g4-p10-nosvg"));
+
+    Document* document = documentForURL("http://app.test/g4-p10");
     checkZoom(*document);
     checkGrid(*document);
     checkTransforms(*document);
