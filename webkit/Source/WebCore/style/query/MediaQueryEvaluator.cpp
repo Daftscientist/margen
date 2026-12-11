@@ -24,6 +24,7 @@
 
 #include "config.h"
 #include "MediaQueryEvaluator.h"
+#include "CommonAtomStrings.h"
 
 #include "CSSToLengthConversionData.h"
 #include "Document.h"

@@ -30,6 +30,7 @@
 
 #include "config.h"
 #include "SizesAttributeParser.h"
+#include "CommonAtomStrings.h"
 
 #include "CSSCalcTree+Evaluation.h"
 #include "CSSCalcTree+Parser.h"
