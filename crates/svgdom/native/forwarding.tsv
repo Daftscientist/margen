@@ -59,9 +59,6 @@ WebCore/CSSKeywordValue.h	Source/WebCore/css/CSSKeywordValue.h
 WebCore/CSSKeywordValueInlines.h	Source/WebCore/css/CSSKeywordValueInlines.h
 WebCore/CSSNamespacePrefixMap.h	Source/WebCore/css/CSSNamespacePrefixMap.h
 WebCore/CSSNoConversionDataRequiredToken.h	Source/WebCore/css/values/CSSNoConversionDataRequiredToken.h
-WebCore/CSSNumericBaseType.h	Source/WebCore/dom/cssom/typedom/numeric/CSSNumericBaseType.h
-WebCore/CSSNumericType.h	Source/WebCore/dom/cssom/typedom/numeric/CSSNumericType.h
-WebCore/CSSNumericValue.h	Source/WebCore/dom/cssom/typedom/CSSNumericValue.h
 WebCore/CSSOMWrapperHandle.h	Source/WebCore/css/CSSOMWrapperHandle.h
 WebCore/CSSParserContext.h	Source/WebCore/css/parser/CSSParserContext.h
 WebCore/CSSParserEnum.h	Source/WebCore/css/parser/CSSParserEnum.h
@@ -104,7 +101,6 @@ WebCore/CSSString.h	Source/WebCore/css/values/primitives/CSSString.h
 WebCore/CSSStyleDeclaration.h	Source/WebCore/dom/cssom/CSSStyleDeclaration.h
 WebCore/CSSStyleProperties.h	Source/WebCore/dom/cssom/CSSStyleProperties.h
 WebCore/CSSStyleSheet.h	Source/WebCore/dom/cssom/CSSStyleSheet.h
-WebCore/CSSStyleValue.h	Source/WebCore/dom/cssom/typedom/CSSStyleValue.h
 WebCore/CSSSubstitutionValue.h	Source/WebCore/css/CSSSubstitutionValue.h
 WebCore/CSSSymbol.h	Source/WebCore/css/values/primitives/CSSSymbol.h
 WebCore/CSSTextShadow.h	Source/WebCore/css/values/text-decoration/CSSTextShadow.h
@@ -1006,7 +1002,6 @@ WebCore/ValidatedFormListedElement.h	Source/WebCore/html/ValidatedFormListedElem
 WebCore/ValidationMessage.h	Source/WebCore/html/ValidationMessage.h
 WebCore/ViewportArguments.h	Source/WebCore/dom/ViewportArguments.h
 WebCore/VisibleRectContext.h	Source/WebCore/rendering/VisibleRectContext.h
-WebCore/WebAnimationTime.h	Source/WebCore/animation/WebAnimationTime.h
 WebCore/WebCoreLogDefinitions.h	generated/WebCore/DerivedSources/WebCoreLogDefinitions.h
 WebCore/WebKitFontFamilyNames.h	generated/WebCore/DerivedSources/WebKitFontFamilyNames.h
 WebCore/Widget.h	Source/WebCore/platform/Widget.h
