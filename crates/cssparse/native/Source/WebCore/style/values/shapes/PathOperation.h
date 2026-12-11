@@ -41,7 +41,6 @@
 
 namespace WebCore {
 
-class SVGElement;
 struct BlendingContext;
 
 class PathOperation : public RefCounted<PathOperation> {
@@ -87,7 +86,6 @@ protected:
 
 class ReferencePathOperation final : public PathOperation {
 public:
-    static Ref<ReferencePathOperation> create(const Style::URL&, const AtomString& fragment, const RefPtr<SVGElement>);
     static Ref<ReferencePathOperation> create(const Style::URL&, const AtomString& fragment, std::optional<Path>&&);
     WEBCORE_EXPORT static Ref<ReferencePathOperation> create(std::optional<Path>&&);
 
@@ -112,7 +110,6 @@ private:
         return *this == uncheckedDowncast<ReferencePathOperation>(other);
     }
 
-    ReferencePathOperation(const Style::URL&, const AtomString& fragment, const RefPtr<SVGElement>);
     ReferencePathOperation(const Style::URL&, const AtomString& fragment, std::optional<Path>&&);
     ReferencePathOperation(std::optional<Path>&&);
 
