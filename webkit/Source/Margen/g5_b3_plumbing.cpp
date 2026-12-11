@@ -139,14 +139,17 @@ static RenderBox& box(Document& document, const char* id)
     B3_CHECK(element && element->renderer() && is<RenderBox>(*element->renderer()));
     return downcast<RenderBox>(*element->renderer());
 }
-static bool missingCapabilityCrashes(RenderBlock& block)
+static bool missingCapabilityCrashes(RenderBlock& block, bool paint = false)
 {
     auto pid = fork();
     B3_CHECK(pid >= 0);
     if (!pid) {
         rlimit limit { 0, 0 };
         setrlimit(RLIMIT_CORE, &limit);
-        block.availableLogicalHeightForPercentageComputation();
+        if (paint)
+            block.paintRectToClipOutFromBorder(LayoutRect());
+        else
+            block.availableLogicalHeightForPercentageComputation();
         _exit(0);
     }
     int status;
@@ -210,6 +213,7 @@ void checkRenderBlockStages(Margen::Engine& engine)
         B3_CHECK(missingCapabilityCrashes(block));
         B3_CHECK(explicitContext->detachService(RenderStageKind::Paint) == RenderStageStatus::Ok);
         B3_CHECK(log.detaches == 2);
+        B3_CHECK(missingCapabilityCrashes(block, true));
     }
     B3_CHECK(log.detaches == 2);
     B3_CHECK(integrated->attachRenderer(block) == RenderStageStatus::Ok);
