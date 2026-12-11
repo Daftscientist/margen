@@ -131,7 +131,7 @@ Final build, parity, mutation, gate and merged-base evidence is recorded in the 
 | `bool BorderEdge::obscuresBackground() const` | rendertree | unchanged body |
 | `void BorderEdge::getDoubleBorderStripeWidths(LayoutUnit& outerWidth, LayoutUnit& innerWidth) const` | rendertree | unchanged body |
 
-## Final merged-base verification (B2 only)
+## P8-base verification checkpoint (superseded by P10 below)
 
 The before tree is **origin/rust-workspace `38cd8c355b726c25647ee120372e709b0d8a5c41`**, merged by `8bcd782d`; after is implementation head `70589aff` plus the documentation-only completion commit. A fresh fetch/merge before final verification reported already up to date; P10 #64 was not present. The before build temporarily reversed only the B2 delta in this worktree, applied the same stale-inventory reconciliation needed to measure the merged base, and restored the implementation with an EXIT trap. Its counts.json records the enclosing merge HEAD, not a separate baseline commit. No other package's implementation was removed. These measurements supersede the initial-base numbers above and isolate B2 from the P8 merge.
 
@@ -163,3 +163,150 @@ Final verification logs are under build/b2-final/ (the implementation/mutation e
 - Vendored snapshot freshness and its fail-closed self-test pass in check-quick. svgdom was regenerated with the prescribed vendor command in separate commits; no other snapshot needs regeneration.
 
 P0b commit `60acec82` adds build/header wiring only and contains no implementation. Mechanical caller/inventory handoff `7272a86a` names P0/D/G3 owners; no ordinary public caller rewrite was needed. Derived SVG provenance regeneration `35ba2f66` retains G3 ownership. Remaining bridge work is assigned above, with no B3, P8 or P10 source edits.
+
+## Final P10 merged-base verification (authoritative B2-only result)
+
+Before = merged rust-workspace `22e0a4fdf45550f511c245f03ef228d5ee974a07` (P10 #64 included by `df300fcd`); after = implementation `4e3e9f1968d5d7f1cbae31c61e5f560f5e4d2a64` plus this documentation-only report commit. This supersedes the earlier P8 checkpoint. The final merge retained both packages' source/build/plumbing additions; the sole conflict was generated svgdom provenance counts. The prescribed svgdom regeneration is separate commit `4e3e9f19`. P10's published grid-area accessors still satisfy B2; no P10 or B3 source was edited by B2.
+
+The before run reversed only B2 against the pinned merged base, retained the same mechanical G3/D inventory reconciliation needed for complete gate input, and restored the full implementation with an EXIT trap. Before JSON HEAD names the enclosing B2 head; the built source is the reconstructed merged base. Later origin updates cannot alter this pinned comparison.
+
+| Stage | Before plain bytes | After plain bytes | Before seams (P/B/L/compose) | After seams (P/B/L/compose) |
+| --- | ---: | ---: | --- | --- |
+| rendertree | 12,673,017 | 12,655,793 | 1,028 (1/217/751/59) | 979 (1/204/715/59) |
+| boxlayout | 6,456,796 | 6,453,526 | 78 (1/69/0/8) | 78 (1/69/0/8) |
+
+Init-aware / after-cut bytes:
+- rendertree: init-aware 21,846,101 -> 21,830,838; after-cut 11,238,506 -> 10,751,857.
+- boxlayout: init-aware 21,958,664 -> 21,943,401; after-cut 5,999,139 -> 5,995,869.
+
+B2 includes: 7 inputs / 59 pairs {'B': 32, 'L': 26, 'compose': 1} / 7 mixed -> 10 inputs / 19 pairs {'B': 18, 'compose': 1} / 0 mixed. Full per-TU counts:
+
+| Input | Before pairs | After pairs |
+| --- | ---: | ---: |
+| layout/algorithms/g5/b2/RenderBoxModelLayout.cpp | new | 8 |
+| rendering/BorderEdge.cpp | 0 | 0 |
+| rendering/BorderEdge.h | 0 | 0 |
+| rendering/BorderShape.cpp | 6 | 0 |
+| rendering/BorderShape.h | 0 | 0 |
+| rendering/RenderBoxModelObject.cpp | 53 | 11 |
+| rendering/RenderBoxModelObject.h | 0 | 0 |
+| rendering/RenderBoxModelObjectInlines.h | 0 | 0 |
+| rendering/stage/b2/RenderBoxModelStageClients.h | new | 0 |
+| rendering/stage/b2/RenderBoxModelStageState.h | new | 0 |
+
+Final surviving include pairs (shared owner assignments remain the G1 interface owner, G3 ED, G4 P8/G5 R, G5 V/Q/H and G6 bridges listed above; these are required cuts, never exemptions):
+- layout/algorithms/g5/b2/RenderBoxModelLayout.cpp: platform/graphics/GraphicsContext.h (B); platform/graphics/GraphicsContextState.h (B); platform/graphics/GraphicsContextStateSaver.h (B); platform/graphics/ImageBufferFormat.h (B); platform/graphics/NativeImage.h (B); platform/graphics/skia/SkiaGPUTypes.h (B); rendering/PaintPhase.h (B); stylecompose/StyleImageRenderer.h (compose)
+- rendering/RenderBoxModelObject.cpp: platform/graphics/GraphicsContext.h (B); platform/graphics/GraphicsContextState.h (B); platform/graphics/GraphicsContextStateSaver.h (B); platform/graphics/GraphicsLayerEnums.h (B); platform/graphics/ImageBufferFormat.h (B); platform/graphics/NativeImage.h (B); platform/graphics/skia/SkiaGPUTypes.h (B); rendering/PaintInfo.h (B); rendering/PaintPhase.h (B); rendering/RegionContext.h (B); rendering/editing/VisiblePosition.h (B)
+
+The strict global G5 gate remains RED for unfinished package/shared cuts and native extraction. Both report-only runs exit 0 with complete valid input; B2 does not claim independent rendertree/boxlayout crates are finished. Exact final diagnostics:
+
+```text
+G5 rendertree: 12655793 plain bytes; 21830838 init-aware bytes; 979 init-aware seams {'L': 715, 'B': 204, 'compose': 59, 'P': 1}; native not extracted
+G5 boxlayout: 6453526 plain bytes; 21943401 init-aware bytes; 78 init-aware seams {'B': 69, 'compose': 8, 'P': 1}; native not extracted
+G5 original diagnostics: {"core-backend": {"after_cut_mb": 12.05, "seams": 136}, "core-layoutcut": {"after_cut_mb": 10.91, "seams": 243}, "core-page": {"after_cut_mb": 12.66, "seams": 0}, "core-plain": {"plain_mb": 12.66, "root_matches": 4}, "layout-backend": {"after_cut_mb": 2.33, "seams": 3}, "layout-page": {"after_cut_mb": 2.34, "seams": 0}, "layout-plain": {"plain_mb": 2.34, "root_matches": 5}}
+G5 per-TU includes: 754 files; 5092 forbidden file/header pairs; {'B': 3328, 'compose': 35, 'L': 1729}; 456 mixed inventory inputs
+G5 gate: RED (measured unfinished cuts)
+```
+
+All six production TUs compiled individually. Object audit:
+
+```text
+COMPILED rendering/BorderEdge.cpp
+COMPILED rendering/BorderShape.cpp
+COMPILED rendering/RenderBoxModelObject.cpp
+COMPILED layout/algorithms/g5/b2/RenderBoxModelLayout.cpp
+COMPILED paint/g5/b2/RenderBoxModelPaint.cpp
+COMPILED paint/g5/b2/BorderShapePaint.cpp
+BorderEdge direct B2 upper implementation edges: 0
+BorderShape direct B2 upper implementation edges: 0
+RenderBoxModelObject direct B2 upper implementation edges: 0
+RenderBoxModelLayout direct B2 upper implementation edges: 0
+SHARED G4 P8 SIZING BRIDGE U WebCore::StyleCompose::StyleImageRenderer::computeIntrinsicDimensions(WebCore::RenderElement const*, float&, float&, WebCore::FloatSize&) const
+```
+
+All six Margen targets and G5 plumbing built; every quick-tier plumbing check, including P10, passed. Exact final build tail:
+
+```text
+[161/171] Building CXX object Source/Margen/CMakeFiles/margen_drive.dir/Engine.cpp.o
+[162/171] Building CXX object Source/Margen/CMakeFiles/margen_drive.dir/snapshot/SnapshotCapture.cpp.o
+[163/171] Building CXX object Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-svg-14.cpp.o
+[164/171] Linking CXX static library lib/libWebCore.a
+[165/171] Linking CXX executable bin/margen_reftest
+[166/171] Linking CXX executable bin/margen_smoke
+[167/171] Linking CXX executable bin/margen_render
+[168/171] Linking CXX executable bin/margen_g5_plumbing
+[169/171] Linking CXX executable bin/margen_features
+[170/171] Linking CXX executable bin/margen_snapshot
+[171/171] Linking CXX executable bin/margen_drive
+build finished in 10s
+```
+
+Unfiltered G5 plumbing:
+
+```text
+G5 B2 plumbing GREEN: positioning, border/padding/radii, paint dispatch, detach/rebind and cleanup
+G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families
+```
+
+Quick/full ratchet and feature evidence:
+
+```text
+quick:
+run 1/1: 585 tests in 5s: FAIL=101, PASS=484
+golden: 480   current: 484   lost: 0   newly passing: 4
+GREEN
+--- full: 29 passing, 0 failing
+golden: 29   current: 29   lost: 0   newly passing: 0
+GREEN
+QUICK TIER OK
+full:
+run 1/1: 18120 tests in 122s: FAIL=3138, PASS=14982
+golden: 14876   current: 14982   lost: 0   newly passing: 106
+GREEN
+--- full: 29 passing, 0 failing
+golden: 29   current: 29   lost: 0   newly passing: 0
+GREEN
+FULL TIER OK
+```
+
+F01-F28 and F29 PASS. Golden lists, tolerances, harnesses and gate scripts have no B2 diff. The stale manifest was deleted before testing. Strict G3 and vendored snapshot freshness pass inside quick. The earlier renderer-context mutation demonstration remains valid: distinctive offset (137,251) failed with exit 1 after the broken switch, and restoring/rebuilding passed; no mutation remains.
+
+| Full-tier filename group (overlapping) | Selected | Passing | Golden lost |
+| --- | ---: | ---: | ---: |
+| borders | 773 | 732 | 0 |
+| box-model | 133 | 119 | 0 |
+| outline | 98 | 85 | 0 |
+| box-shadow | 41 | 32 | 0 |
+
+G1/G2 exact before/after summary:
+
+```text
+build/b2-p10-before:
+G1 dom: 0 PAGE cuts (0 exempt AccessibilityRegionContext edges not counted); 117 STOP cuts {'CachedResourceHandleBase': 78, 'CachedImage': 5, 'CachedResource': 25, 'CachedCSSStyleSheet': 4, 'MemoryCache': 3, None: 2}
+G1 style: 0 PAGE cuts (0 exempt AccessibilityRegionContext edges not counted); 105 STOP cuts {'CachedResourceHandleBase': 72, 'CachedImage': 4, None: 7, 'CachedResource': 20, 'CachedFont': 1, 'MemoryCache': 1}
+G1 render: 0 PAGE cuts (9 exempt AccessibilityRegionContext edges not counted); 253 STOP cuts {'CachedResourceHandleBase': 145, 'CachedImage': 52, 'CachedResource': 39, 'MemoryCache': 5, None: 8, 'CachedCSSStyleSheet': 3, 'CachedFont': 1}
+G1 css: 0 PAGE cuts (0 exempt AccessibilityRegionContext edges not counted); 0 STOP cuts {}
+G1 link gate: GREEN
+G1 includes: 270 lower-layer objects, 0 violations; G2 boundary: 7 pairs into 2 headers (reported for G2, not counted)
+G2 css: 0 seams; 4.19 MB plain closure; 4.19 MB after cuts
+G2 resload: 0 seams; 2.68 MB plain closure; 2.68 MB after cuts
+G2 link gate: GREEN (css and resload zero-strict)
+G2 includes: 0/425 files; 0 file/header violations; 0 distinct forbidden headers
+build/b2-p10-after:
+G1 dom: 0 PAGE cuts (0 exempt AccessibilityRegionContext edges not counted); 117 STOP cuts {'CachedResourceHandleBase': 78, 'CachedImage': 5, 'CachedResource': 25, 'CachedCSSStyleSheet': 4, 'MemoryCache': 3, None: 2}
+G1 style: 0 PAGE cuts (0 exempt AccessibilityRegionContext edges not counted); 104 STOP cuts {'CachedResourceHandleBase': 72, 'CachedImage': 3, None: 7, 'CachedResource': 20, 'CachedFont': 1, 'MemoryCache': 1}
+G1 render: 0 PAGE cuts (9 exempt AccessibilityRegionContext edges not counted); 253 STOP cuts {'CachedResourceHandleBase': 145, 'CachedImage': 52, 'CachedResource': 39, 'MemoryCache': 5, None: 8, 'CachedCSSStyleSheet': 3, 'CachedFont': 1}
+G1 css: 0 PAGE cuts (0 exempt AccessibilityRegionContext edges not counted); 0 STOP cuts {}
+G1 link gate: GREEN
+G1 includes: 271 lower-layer objects, 0 violations; G2 boundary: 7 pairs into 2 headers (reported for G2, not counted)
+G2 css: 0 seams; 4.19 MB plain closure; 4.19 MB after cuts
+G2 resload: 0 seams; 2.68 MB plain closure; 2.68 MB after cuts
+G2 link gate: GREEN (css and resload zero-strict)
+G2 includes: 0/425 files; 0 file/header violations; 0 distinct forbidden headers
+```
+
+All required commands exit 0. Logs and JSON: build/b2-p10-before/, build/b2-p10-after/; initial merged build: build/b2-p10-build.log; mutation: build/b2-resume-mutation*. Source/body audit, lifecycle review, the P0b wiring-only disclosure, and owner handoffs above remain applicable.
+
+Separate production object text/data/bss totals (includes template instantiations; not unique linked closure sizes): rendertree 50,481 bytes; boxlayout 8,708; paint 10,875. Independent native artifact sizes/isolation belong to N1/N2 after the shared cuts; B2 does not claim that extraction is complete.
+
+All 15 plumbing/theme executables were also run unfiltered with exit 0, including G4 P7's integrated plumbing and lower standalone theme root (outside quick), plus P10. See build/b2-p10-after/all-plumbing.log.
