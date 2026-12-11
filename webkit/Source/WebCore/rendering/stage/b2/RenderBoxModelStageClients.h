@@ -27,4 +27,7 @@ public:
 struct RenderBoxModelPaintCounters { unsigned operations { 0 }; unsigned cleanups { 0 }; };
 RenderBoxModelPaintCounters renderBoxModelPaintCounters();
 void installRenderBoxModelPaintFamily(RenderStageServices&);
+// Family identity is lower contract data. Emit one copy in rendertree, never in an upper adapter.
+extern template const uint8_t renderStageFamilyKey<RenderBoxModelLayoutClient>;
+extern template const uint8_t renderStageFamilyKey<RenderBoxModelPaintClient>;
 } // namespace WebCore

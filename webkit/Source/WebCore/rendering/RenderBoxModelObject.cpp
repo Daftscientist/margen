@@ -54,6 +54,10 @@
 
 namespace WebCore {
 
+// The operation-family keys are identities, not layout or paint implementations.
+template const uint8_t renderStageFamilyKey<RenderBoxModelLayoutClient>;
+template const uint8_t renderStageFamilyKey<RenderBoxModelPaintClient>;
+
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderBoxModelObject);
 
