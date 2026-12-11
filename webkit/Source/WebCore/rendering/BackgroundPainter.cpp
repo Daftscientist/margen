@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "StyleImageRenderer.h"
 #include "BackgroundPainter.h"
 
 #include "BorderPainter.h"
@@ -155,8 +156,8 @@ template<typename Layers> void BackgroundPainter::paintFillLayersImpl(const Colo
         // the layer recursion into paintFillLayer, or to compute the layer geometry here
         // and pass it down.
         if (layer.clipOccludesNextLayers()
-            && layer.hasOpaqueImage(m_renderer)
-            && layer.image().tryStyleImage()->canRender(&m_renderer, m_renderer.style().usedZoom())
+            && StyleCompose::StyleImageRenderer::hasOpaqueImage(layer, m_renderer)
+            && StyleCompose::StyleImageRenderer(*layer.image().tryStyleImage()).canRender(&m_renderer, m_renderer.style().usedZoom())
             && layer.hasRepeatXY()
             && layer.blendMode() == BlendMode::Normal
             && !boxShadowShouldBeAppliedToBackground(m_renderer, rect.location(), bleedAvoidance, { }))
@@ -233,7 +234,7 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
 
     Color bgColor = color;
     RefPtr bgImage = layer.layer.image().tryStyleImage();
-    bool shouldPaintBackgroundImage = bgImage && bgImage->canRender(&m_renderer, style.usedZoom());
+    bool shouldPaintBackgroundImage = bgImage && StyleCompose::StyleImageRenderer(*bgImage).canRender(&m_renderer, style.usedZoom());
 
     if (context.detectingContentfulPaint()) {
         if (!context.contentfulPaintDetected() && shouldPaintBackgroundImage && bgImage->cachedImage()) {
@@ -485,7 +486,7 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
     if (layer.isLast) {
         LayoutRect backgroundRect(scrolledPaintRect);
         bool applyBoxShadowToBackground = boxShadowShouldBeAppliedToBackground(m_renderer, rect.location(), bleedAvoidance, inlineBoxIterator);
-        if (applyBoxShadowToBackground || !shouldPaintBackgroundImage || !layer.layer.hasOpaqueImage(m_renderer) || !layer.layer.hasRepeatXY() || layer.layer.size().isEmpty()) {
+        if (applyBoxShadowToBackground || !shouldPaintBackgroundImage || !StyleCompose::StyleImageRenderer::hasOpaqueImage(layer.layer, m_renderer) || !layer.layer.hasRepeatXY() || layer.layer.size().isEmpty()) {
             if (!applyBoxShadowToBackground)
                 backgroundRect.intersect(m_paintInfo.rect);
 
@@ -529,12 +530,12 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
         auto geometry = calculateFillLayerImageGeometry(m_renderer, m_paintInfo.paintContainer, layer.layer, layer.zoom, paintOffset, imageRect, m_overrideOrigin);
 
         auto& clientForBackgroundImage = backgroundObject ? *backgroundObject : m_renderer;
-        bgImage->setContainerContextForRenderer(clientForBackgroundImage, geometry.tileSizeWithoutPixelSnapping, m_renderer.style().usedZoom());
+        StyleCompose::StyleImageRenderer(*bgImage).setContainerContextForRenderer(clientForBackgroundImage, geometry.tileSizeWithoutPixelSnapping, m_renderer.style().usedZoom());
 
         geometry.clip(LayoutRect(pixelSnappedRect));
         RefPtr<Image> image;
         bool isFirstLine = inlineBoxIterator && inlineBoxIterator->lineBox()->isFirst();
-        if (!geometry.destinationRect.isEmpty() && (image = bgImage->image(backgroundObject ? backgroundObject : &m_renderer, geometry.tileSize, context, isFirstLine))) {
+        if (!geometry.destinationRect.isEmpty() && (image = StyleCompose::StyleImageRenderer(*bgImage).image(backgroundObject ? backgroundObject : &m_renderer, geometry.tileSize, context, isFirstLine))) {
             context.setDrawLuminanceMask(layer.layer.maskMode() == Style::MaskMode::Luminance);
 
             // image-orientation does not apply to mask images (https://drafts.csswg.org/css-images-3/#propdef-image-orientation).
@@ -1088,7 +1089,7 @@ bool BackgroundPainter::boxShadowShouldBeAppliedToBackground(const RenderBoxMode
         if (!inlineBox->nextInlineBoxLineLeftward() && !inlineBox->nextInlineBoxLineRightward())
             return true;
         auto& renderer = inlineBox->renderer();
-        bool hasFillImage = image && image->canRender(&renderer, renderer.style().usedZoom());
+        bool hasFillImage = image && StyleCompose::StyleImageRenderer(*image).canRender(&renderer, renderer.style().usedZoom());
         return !hasFillImage && !renderer.style().border().hasBorderRadius();
     };
 

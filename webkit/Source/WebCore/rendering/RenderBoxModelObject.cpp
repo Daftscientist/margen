@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "StyleImageRenderer.h"
 #include "RenderBoxModelObject.h"
 
 #include "AnchorPositionEvaluator.h"
@@ -782,7 +783,7 @@ LayoutSize RenderBoxModelObject::calculateImageIntrinsicDimensions(Style::Image*
     float intrinsicWidth = 0;
     float intrinsicHeight = 0;
     FloatSize intrinsicRatio;
-    image->computeIntrinsicDimensions(this, intrinsicWidth, intrinsicHeight, intrinsicRatio);
+    StyleCompose::StyleImageRenderer(*image).computeIntrinsicDimensions(this, intrinsicWidth, intrinsicHeight, intrinsicRatio);
 
     LayoutSize resolvedSize(intrinsicWidth, intrinsicHeight);
     LayoutSize minimumSize(resolvedSize.width() > 0 ? 1 : 0, resolvedSize.height() > 0 ? 1 : 0);

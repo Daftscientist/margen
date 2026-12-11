@@ -31,6 +31,7 @@
 // PaintInfo. The lower classes reach them only through RenderElementPaintClient.
 
 #include "config.h"
+#include "StyleImageRenderer.h"
 #include <WebCore/RenderElementStageClients.h>
 
 #include <wtf/ZippedRange.h>
@@ -147,7 +148,7 @@ template<typename FillLayers> static bool mustRepaintFillLayers(const RenderElem
 
     // Make sure we have a valid image.
     RefPtr image = layer.image().tryStyleImage();
-    if (!image || !image->canRender(&renderer, renderer.style().usedZoom()))
+    if (!image || !StyleCompose::StyleImageRenderer(*image).canRender(&renderer, renderer.style().usedZoom()))
         return false;
 
     if (!layer.positionX().isKnownZero() || !layer.positionY().isKnownZero())

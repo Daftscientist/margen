@@ -31,8 +31,6 @@
 #include "CSSPaintImageValue.h"
 #include "CSSVariableData.h"
 #include "DeprecatedCSSOMValue.h"
-#include "RenderElement.h"
-#include "RenderObjectInlines.h"
 #include <wtf/PointerComparison.h>
 
 namespace WebCore {
@@ -71,28 +69,6 @@ bool PaintImage::isPending() const
 
 void PaintImage::load(ResourceRequester&, const ResourceLoaderOptions&)
 {
-}
-
-RefPtr<WebCore::Image> PaintImage::image(const RenderElement* renderer, const FloatSize& size, const GraphicsContext&, bool) const
-{
-    if (!renderer)
-        return &WebCore::Image::nullImage();
-
-    if (size.isEmpty())
-        return nullptr;
-
-    // paint() needs a paint worklet, and worklets went with JavaScript (PROJECT.md 4.2): nothing is drawn.
-    return nullptr;
-}
-
-bool PaintImage::knownToBeOpaque(const RenderElement&) const
-{
-    return false;
-}
-
-FloatSize PaintImage::fixedSize(const RenderElement&) const
-{
-    return { };
 }
 
 } // namespace Style

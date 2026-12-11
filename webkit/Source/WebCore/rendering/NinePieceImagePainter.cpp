@@ -23,6 +23,7 @@
  */
 
 #include "config.h"
+#include "StyleImageRenderer.h"
 #include "NinePieceImagePainter.h"
 
 #include "BoxExtents.h"
@@ -227,7 +228,7 @@ static void paintNinePieceImage(const T& ninePieceImage, GraphicsContext& graphi
 {
     auto styleImage = ninePieceImage.source().tryStyleImage();
     ASSERT(styleImage);
-    ASSERT(styleImage->isLoaded(renderer));
+    ASSERT(StyleCompose::StyleImageRenderer(*styleImage).isLoaded(renderer));
 
     auto zoom = style.usedZoomForLength();
 
@@ -241,7 +242,7 @@ static void paintNinePieceImage(const T& ninePieceImage, GraphicsContext& graphi
 
     auto tileScales = computeTileScales(destinationRects, sourceRects, ninePieceImage.repeat().horizontalRule(), ninePieceImage.repeat().verticalRule());
 
-    RefPtr image = styleImage->image(renderer, source, graphicsContext);
+    RefPtr image = StyleCompose::StyleImageRenderer(*styleImage).image(renderer, source, graphicsContext);
     if (!image)
         return;
 

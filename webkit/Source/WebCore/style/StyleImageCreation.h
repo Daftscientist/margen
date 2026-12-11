@@ -36,7 +36,6 @@ class CSSLightDarkImageValue;
 class CSSNamedImageValue;
 class CSSPaintImageValue;
 class CachedImage;
-class RenderElement;
 class ResourceRequester;
 struct ResourceLoaderOptions;
 
@@ -61,7 +60,6 @@ RefPtr<Image> createStyleImage(const CSSPaintImageValue&, const BuilderState&);
 
 // Requests the image of the value once; later calls (and copies of the value) reuse the stored slot.
 WebCore::CachedImage* loadImage(CSSImageValue&, ResourceRequester&, const ResourceLoaderOptions&);
-bool knownToBeOpaque(const CSSImageValue&, const RenderElement&);
 
 } // namespace Style
 } // namespace WebCore

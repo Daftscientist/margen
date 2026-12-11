@@ -39,7 +39,6 @@
 
 namespace WebCore {
 
-class RenderElement;
 
 namespace Style {
 
@@ -108,7 +107,6 @@ struct MaskLayer {
     static constexpr MaskMode initialMaskMode() { return MaskMode::MatchSource; }
 
     bool hasImage() const { return m_image.isImage(); }
-    bool hasOpaqueImage(const RenderElement&) const;
     bool hasRepeatXY() const { return repeat() == FillRepeat::Repeat; }
 
     bool clipOccludesNextLayers() const { return m_clip == m_clipMax; }

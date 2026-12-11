@@ -30,10 +30,6 @@
 
 #include "CSSGradientValue.h"
 #include "DeprecatedCSSOMValue.h"
-#include "GeneratedImage.h"
-#include "GradientImage.h"
-#include "NodeRenderStyle.h"
-#include "RenderElement.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 
@@ -77,40 +73,6 @@ bool GradientImage::isPending() const
 
 void GradientImage::load(ResourceRequester&, const ResourceLoaderOptions&)
 {
-}
-
-RefPtr<WebCore::Image> GradientImage::image(const RenderElement* renderer, const FloatSize& size, const GraphicsContext&, bool isForFirstLine) const
-{
-    if (!renderer)
-        return &WebCore::Image::nullImage();
-
-    if (size.isEmpty())
-        return nullptr;
-
-    CheckedRef style = isForFirstLine ? renderer->firstLineStyle() : renderer->style();
-
-    bool cacheable = m_knownCacheableBarringFilter && style->appleColorFilter().isNone();
-    if (cacheable) {
-        if (auto* result = const_cast<GradientImage&>(*this).cachedImageForSize(size))
-            return result;
-    }
-
-    auto gradient = createPlatformGradient(m_gradient, size, style);
-
-    auto newImage = WebCore::GradientImage::create(WTF::move(gradient), size);
-    if (cacheable)
-        const_cast<GradientImage&>(*this).saveCachedImageForSize(size, newImage);
-    return newImage;
-}
-
-bool GradientImage::knownToBeOpaque(const RenderElement& renderer) const
-{
-    return isOpaque(m_gradient, renderer.style());
-}
-
-FloatSize GradientImage::fixedSize(const RenderElement&) const
-{
-    return { };
 }
 
 } // namespace Style

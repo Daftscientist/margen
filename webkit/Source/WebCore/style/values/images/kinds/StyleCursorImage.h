@@ -29,6 +29,7 @@
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
+namespace StyleCompose { class StyleImageRenderer; }
 
 class CSSValue;
 class Document;
@@ -36,6 +37,7 @@ class Document;
 namespace Style {
 
 class CursorImage final : public MultiImage {
+    friend class StyleCompose::StyleImageRenderer;
     WTF_MAKE_TZONE_ALLOCATED(CursorImage);
 public:
     using HotSpot = SpaceSeparatedPoint<Number<>>;
@@ -56,7 +58,6 @@ private:
     explicit CursorImage(const Ref<Image>&, std::optional<HotSpot>, const URL&);
     explicit CursorImage(Ref<Image>&&, std::optional<HotSpot>, URL&&);
 
-    void setContainerContextForRenderer(const RenderElement& renderer, const FloatSize& containerSize, float containerZoom, const WTF::URL& = WTF::URL()) final;
     Ref<CSSValue> computedStyleValue(const Style::ComputedStyle&) const final;
     Ref<DeprecatedCSSOMValue> computedStyleDeprecatedCSSOMValue(CSSValuePool&, const Style::ComputedStyle&, CSSStyleDeclaration&) const final;
     ImageWithScale selectBestFitImage(const Document&) final;

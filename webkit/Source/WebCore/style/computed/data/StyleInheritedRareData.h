@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include <WebCore/GraphicsTypes.h>
 #include <WebCore/RenderStyleConstants.h>
 #include <WebCore/StyleAccentColor.h>
 #include <WebCore/StyleBlockEllipsis.h>

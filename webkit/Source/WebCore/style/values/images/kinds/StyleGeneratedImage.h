@@ -31,19 +31,20 @@
 #include <wtf/WeakHashCountedSet.h>
 
 namespace WebCore {
+namespace StyleCompose { class StyleImageRenderer; }
 
 class CSSValue;
 class CachedImage;
 class CachedResourceLoader;
 class GeneratedImage;
-class RenderElement;
 struct ResourceLoaderOptions;
 
 namespace Style {
 
 class GeneratedImage : public Image {
+    friend class StyleCompose::StyleImageRenderer;
 public:
-    const SingleThreadWeakHashCountedSet<RenderElement>& clients() const LIFETIME_BOUND { return m_clients; }
+    const SingleThreadWeakHashCountedSet<StyleImageClient>& clients() const LIFETIME_BOUND { return m_clients; }
 
 protected:
     explicit GeneratedImage(Image::Type, bool fixedSize);
@@ -51,35 +52,22 @@ protected:
 
     WrappedImagePtr data() const final { return this; }
 
-    FloatSize imageSize(const RenderElement*, float multiplier, ImageSizeType = ImageSizeType::UsedSize) const final;
-    void computeIntrinsicDimensions(const RenderElement*, float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio) final;
     bool imageHasRelativeWidth() const final { return !m_fixedSize; }
     bool imageHasRelativeHeight() const final { return !m_fixedSize; }
     bool usesImageContainerSize() const final { return !m_fixedSize; }
-    void setContainerContextForRenderer(const RenderElement&, const FloatSize& containerSize, float, const WTF::URL& = WTF::URL()) final { m_containerSize = containerSize; }
     bool imageHasNaturalDimensions() const final { return !usesImageContainerSize(); }
     bool imageHasNaturalAspectRatio() const final { return !usesImageContainerSize(); }
 
-    void addClient(RenderElement&) final;
-    void removeClient(RenderElement&) final;
-    bool hasClient(RenderElement&) const final;
+    void addClient(StyleImageClient&) final;
+    void removeClient(StyleImageClient&) final;
+    bool hasClient(StyleImageClient&) const final;
 
     // Allow subclasses to react to clients being added/removed.
-    virtual void didAddClient(RenderElement&) = 0;
-    virtual void didRemoveClient(RenderElement&) = 0;
+    virtual void didAddClient(StyleImageClient&) = 0;
+    virtual void didRemoveClient(StyleImageClient&) = 0;
 
-    // All generated images must be able to compute their fixed size.
-    virtual FloatSize fixedSize(const RenderElement&) const = 0;
-
-    class CachedGeneratedImage;
-    WebCore::GeneratedImage* cachedImageForSize(FloatSize);
-    void saveCachedImageForSize(FloatSize, WebCore::GeneratedImage&);
-    void evictCachedGeneratedImage(FloatSize);
-
-    FloatSize m_containerSize;
     bool m_fixedSize;
-    SingleThreadWeakHashCountedSet<RenderElement> m_clients;
-    HashMap<FloatSize, std::unique_ptr<CachedGeneratedImage>> m_images;
+    SingleThreadWeakHashCountedSet<StyleImageClient> m_clients;
 };
 
 } // namespace Style
