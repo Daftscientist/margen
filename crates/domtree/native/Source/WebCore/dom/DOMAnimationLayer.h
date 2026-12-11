@@ -75,6 +75,8 @@ public:
     virtual bool viewportSizeDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) = 0;
     // Styleable::queryContainerDidChange(): the same for keyframes that use container units; no result.
     virtual void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) = 0;
+    // Registration changes only affect effects targeting this document, in WebAnimation instance order.
+    virtual void customPropertyRegistrationDidChange(Document&, const AtomString&) = 0;
 };
 
 } // namespace WebCore

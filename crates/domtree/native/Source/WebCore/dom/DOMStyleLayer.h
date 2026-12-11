@@ -143,6 +143,9 @@ public:
     enum class ComputedStyleValueType : bool { Resolved, Computed }; // Style::ExtractorState::PropertyValueType
     virtual RefPtr<CSSValue> computedPropertyValue(const ComputedStyleTarget&, CSSPropertyID, ComputedStyleLayout, ComputedStyleValueType) = 0;
     virtual String computedPropertyValueSerialization(const ComputedStyleTarget&, CSSPropertyID, const CSS::SerializationContext&, ComputedStyleLayout, ComputedStyleValueType) = 0;
+    // Animation serializes a supplied sampled style. Preserve the CSSOM element/pseudo context without
+    // a static animation-to-compose call or another style/layout update.
+    virtual String computedPropertyValueSerializationInStyle(const ComputedStyleTarget&, const Style::ComputedStyle&, CSSPropertyID, const CSS::SerializationContext&) = 0;
     virtual RefPtr<DeprecatedCSSOMValue> computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, CSSPropertyID, CSSStyleDeclaration&) = 0;
     virtual RefPtr<CSSValue> computedCustomPropertyValue(const ComputedStyleTarget&, const AtomString& name) = 0;
     virtual String computedCustomPropertyValueSerialization(const ComputedStyleTarget&, const AtomString& name, const CSS::SerializationContext&) = 0;

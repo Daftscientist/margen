@@ -418,6 +418,7 @@ public:
     Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final { return Color::black; }
     RefPtr<CSSValue> computedPropertyValue(const ComputedStyleTarget&, CSSPropertyID, ComputedStyleLayout, ComputedStyleValueType) final { return nullptr; }
     String computedPropertyValueSerialization(const ComputedStyleTarget&, CSSPropertyID, const CSS::SerializationContext&, ComputedStyleLayout, ComputedStyleValueType) final { return emptyString(); }
+    String computedPropertyValueSerializationInStyle(const ComputedStyleTarget&, const Style::ComputedStyle&, CSSPropertyID, const CSS::SerializationContext&) final { return emptyString(); }
     RefPtr<DeprecatedCSSOMValue> computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, CSSPropertyID, CSSStyleDeclaration&) final { return nullptr; }
     RefPtr<CSSValue> computedCustomPropertyValue(const ComputedStyleTarget&, const AtomString&) final { return nullptr; }
     String computedCustomPropertyValueSerialization(const ComputedStyleTarget&, const AtomString&, const CSS::SerializationContext&) final { return emptyString(); }
@@ -761,6 +762,7 @@ public:
     void cancelBackdropAnimations(Element&) final { }
     bool viewportSizeDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final { return false; }
     void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final { }
+    void customPropertyRegistrationDidChange(Document&, const AtomString&) final { }
 };
 
 // A parser that ignores its input, bytes and strings alike; finishing it finishes the document (as
