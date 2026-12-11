@@ -279,8 +279,8 @@ g	rendering/GridTrackSizingAlgorithm.cpp	mixed	.*	P0 inventory; not a completed 
 g	rendering/GridTrackSizingAlgorithm.h	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestLocation.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestLocation.h	mixed	.*	P0 inventory; not a completed source cut
-d	rendering/HitTestRequestStyle.cpp	mixed	.*	R follows the existing hit-test style successor; classification unchanged
-d	rendering/HitTestRequestStyle.h	mixed	.*	R follows the existing hit-test style successor; classification unchanged
+d	rendering/HitTestRequestStyle.cpp	mixed	.*	G3 Z2 rename; not a completed source cut
+d	rendering/HitTestRequestStyle.h	mixed	.*	G3 Z2 declaration; not a completed source cut
 d	dom/HitTestRequest.h	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestResult.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestResult.h	mixed	.*	P0 inventory; not a completed source cut
@@ -856,9 +856,9 @@ G3	rendering/editing/EditingStyle.cpp	paint	.*	landed by G3 Z (Z37/Z40): Editing
 G3	rendering/editing/EditingStyle.h	paint	.*	landed by G3 Z (Z37/Z40): EditingStyle moved above domtree; editing model, above render
 G3	rendering/editing/MarkupVisualAppearance.h	paint	.*	landed by G3 ED (decision O3 (b)): header of the markup visual-appearance serialisation, above render
 G3	rendering/editing/TextControlEditing.h	paint	.*	landed by G3 Z36: declarations of the text-control index/VisiblePosition conversions, above render
-G3	rendering/RenderViewOf.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
-G3	rendering/editing/PositionLayout.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
-G3	rendering/editing/TextIterator.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
-G3	rendering/editing/VisiblePosition.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
-G3	rendering/editing/VisibleSelectionLayout.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
-G3	rendering/editing/VisibleUnits.h	mixed	.*	G3 Z2 upper header; R registers live audit coverage without a completed-stage claim
+G3	rendering/RenderViewOf.h	rendertree	.*	G3 Z2 declaration; matches existing owner stage
+G3	rendering/editing/PositionLayout.h	paint	.*	G3 Z2 declaration; matches existing owner stage
+G3	rendering/editing/TextIterator.h	paint	.*	G3 Z2 declaration; matches existing owner stage
+G3	rendering/editing/VisiblePosition.h	paint	.*	G3 Z2 declaration; matches existing owner stage
+G3	rendering/editing/VisibleSelectionLayout.h	paint	.*	G3 Z2 declaration; matches existing owner stage
+G3	rendering/editing/VisibleUnits.h	paint	.*	G3 Z2 declaration; matches existing owner stage

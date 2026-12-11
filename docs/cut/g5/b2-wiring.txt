@@ -1,0 +1,14 @@
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/b2/RenderBoxModelLayout.cpp @no-unify
+paint/g5/b2/BorderShapePaint.cpp @no-unify
+paint/g5/b2/RenderBoxModelPaint.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/b2/RenderBoxModelStageClients.h
+    rendering/stage/b2/RenderBoxModelStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/b2/RenderBoxModelStageRegistration.cpp
+
+Margen/CMakeLists.txt, only margen_g5_plumbing:
+target_sources(margen_g5_plumbing PRIVATE ../WebCore/paint/g5/b2/RenderBoxModelPlumbing.cpp)
