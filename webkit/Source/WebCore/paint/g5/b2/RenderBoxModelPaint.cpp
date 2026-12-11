@@ -26,62 +26,21 @@
 #include "config.h"
 #include "RenderBoxModelObject.h"
 
-#include "AnchorPositionEvaluator.h"
 #include "BitmapImage.h"
-#include "BorderEdge.h"
-#include "BorderPainter.h"
-#include "BorderShape.h"
-#include "CachedImage.h"
-#include "ColorBlending.h"
 #include "Document.h"
-#include "FloatRoundedRect.h"
-#include "GeometryUtilities.h"
 #include "GraphicsContext.h"
 #include "HTMLImageElement.h"
-#include "HTMLNames.h"
-#include "ImageBuffer.h"
 #include "ImageQualityController.h"
 #include "InlineIteratorInlineBox.h"
-#include "LocalFrameViewBase.h"
-#include "Path.h"
-#include "RenderBlock.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
-#include "RenderElementInlines.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderFlexibleBox.h"
-#include "RenderFragmentContainer.h"
-#include "RenderInline.h"
 #include "RenderLayer.h"
 #include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
-#include "RenderLayerScrollableArea.h"
-#include "RenderMultiColumnFlow.h"
-#include "RenderObjectInlines.h"
-#include "RenderTable.h"
-#include "RenderText.h"
-#include "RenderTextFragment.h"
-#include "RenderTreeBuilder.h"
 #include "RenderView.h"
-#include "ScrollingConstraints.h"
 #include "Settings.h"
 #include "StyleAnimationCoordinator.h"
-#include "StyleImage.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
-#include "Styleable.h"
 #include "StyleableRenderAdapter.h"
 #include "TextBoxPainter.h"
-#include "TransformState.h"
-#include <wtf/NeverDestroyed.h>
-#if ASSERT_ENABLED
-#include <wtf/SetForScope.h>
-#endif
-#include <wtf/TZoneMallocInlines.h>
-
-#if PLATFORM(IOS_FAMILY)
-#include <wtf/RuntimeApplicationChecks.h>
-#endif
 
 #include <WebCore/FrameViewStageClients.h>
 #include <WebCore/RenderBoxModelStageClients.h>
