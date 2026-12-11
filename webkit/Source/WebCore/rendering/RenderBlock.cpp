@@ -35,7 +35,9 @@
 #include "Element.h"
 #include "ElementInlines.h"
 #include "FloatQuad.h"
+#if PLATFORM(COCOA)
 #include "FontCascadeInlines.h"
+#endif
 #include "HTMLNames.h"
 #include "HTMLTextFormControlElement.h"
 #include "HitTestLocation.h"

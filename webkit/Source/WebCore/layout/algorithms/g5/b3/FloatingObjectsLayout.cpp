@@ -24,17 +24,17 @@
 #include "config.h"
 #include "FloatingObjects.h"
 
-#include "LegacyRootInlineBox.h"
 #include "PODIntervalTree.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBox.h"
-#include "RenderView.h"
 #include "StyleComputedValueAdapter.h"
 #include <wtf/HexNumber.h>
 #include <wtf/TZoneMallocInlines.h>
 
 
 namespace WebCore {
+
+class LegacyRootInlineBox;
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(FloatingObject);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(FloatingObjects);
