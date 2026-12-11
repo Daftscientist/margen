@@ -70,20 +70,6 @@ bool MaskLayer::operator==(const MaskLayer& other) const
     });
 }
 
-bool MaskLayer::hasOpaqueImage(const RenderElement& renderer) const
-{
-    RefPtr image = m_image.tryStyleImage();
-    if (!image)
-        return false;
-
-    if (composite() == CompositeOperator::Clear
-        || composite() == CompositeOperator::Copy)
-        return true;
-
-    return blendMode() == BlendMode::Normal
-        && composite() == CompositeOperator::SourceOver
-        && image->knownToBeOpaque(renderer);
-}
 
 // MARK: - Blending
 

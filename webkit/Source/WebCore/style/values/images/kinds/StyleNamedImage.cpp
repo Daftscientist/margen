@@ -30,7 +30,6 @@
 
 #include "CSSNamedImageValue.h"
 #include "DeprecatedCSSOMValue.h"
-#include "NamedImageGeneratedImage.h"
 
 namespace WebCore {
 namespace Style {
@@ -71,27 +70,6 @@ bool NamedImage::isPending() const
 
 void NamedImage::load(ResourceRequester&, const ResourceLoaderOptions&)
 {
-}
-
-RefPtr<WebCore::Image> NamedImage::image(const RenderElement* renderer, const FloatSize& size, const GraphicsContext&, bool) const
-{
-    if (!renderer)
-        return &WebCore::Image::nullImage();
-
-    if (size.isEmpty())
-        return nullptr;
-
-    return NamedImageGeneratedImage::create(m_name.value, size);
-}
-
-bool NamedImage::knownToBeOpaque(const RenderElement&) const
-{
-    return false;
-}
-
-FloatSize NamedImage::fixedSize(const RenderElement&) const
-{
-    return { };
 }
 
 } // namespace Style

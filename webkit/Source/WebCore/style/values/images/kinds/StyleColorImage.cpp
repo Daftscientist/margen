@@ -27,9 +27,7 @@
 #include "StyleColorImage.h"
 
 #include "CSSColorImageValue.h"
-#include "ColorImageGeneratedImage.h"
 #include "DeprecatedCSSOMValue.h"
-#include "RenderElement.h"
 #include "StyleColorResolver.h"
 
 namespace WebCore {
@@ -71,28 +69,6 @@ bool ColorImage::isPending() const
 
 void ColorImage::load(ResourceRequester&, const ResourceLoaderOptions&)
 {
-}
-
-RefPtr<WebCore::Image> ColorImage::image(const RenderElement* renderer, const FloatSize& size, const GraphicsContext&, bool) const
-{
-    if (!renderer)
-        return &WebCore::Image::nullImage();
-
-    if (size.isEmpty())
-        return nullptr;
-
-    auto color = ColorResolver { renderer->style() }.colorResolvingCurrentColor(m_color);
-    return ColorImageGeneratedImage::create(color, size);
-}
-
-bool ColorImage::knownToBeOpaque(const RenderElement& renderer) const
-{
-    return ColorResolver { renderer.style() }.colorResolvingCurrentColor(m_color).isOpaque();
-}
-
-FloatSize ColorImage::fixedSize(const RenderElement&) const
-{
-    return { };
 }
 
 } // namespace Style

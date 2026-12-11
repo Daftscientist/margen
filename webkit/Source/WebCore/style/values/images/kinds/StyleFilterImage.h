@@ -33,9 +33,11 @@
 #include "StyleGeneratedImage.h"
 
 namespace WebCore {
+namespace StyleCompose { class StyleImageRenderer; }
 namespace Style {
 
 class FilterImage final : public GeneratedImage, private CachedImageClient {
+    friend class StyleCompose::StyleImageRenderer;
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(FilterImage);
 public:
     static Ref<FilterImage> create(RefPtr<Image> image, Filter filter)
@@ -64,11 +66,8 @@ private:
     Ref<DeprecatedCSSOMValue> computedStyleDeprecatedCSSOMValue(CSSValuePool&, const Style::ComputedStyle&, CSSStyleDeclaration&) const final;
     bool isPending() const final;
     void load(ResourceRequester&, const ResourceLoaderOptions&) final;
-    RefPtr<WebCore::Image> image(const RenderElement*, const FloatSize&, const GraphicsContext& destinationContext, bool isForFirstLine) const final;
-    bool knownToBeOpaque(const RenderElement&) const final;
-    FloatSize fixedSize(const RenderElement&) const final;
-    void didAddClient(RenderElement&) final { }
-    void didRemoveClient(RenderElement&) final { }
+    void didAddClient(StyleImageClient&) final { }
+    void didRemoveClient(StyleImageClient&) final { }
 
     // CachedImageClient.
     void imageChanged(WebCore::CachedImage*, const IntRect* = nullptr) final;

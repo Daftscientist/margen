@@ -39,7 +39,6 @@
 
 namespace WebCore {
 
-class RenderElement;
 
 namespace Style {
 
@@ -104,7 +103,6 @@ struct BackgroundLayer {
     static constexpr BlendMode initialBlendMode() { return BlendMode::Normal; }
 
     bool hasImage() const { return m_image.isImage(); }
-    bool hasOpaqueImage(const RenderElement&) const;
     bool hasRepeatXY() const { return repeat() == FillRepeat::Repeat; }
 
     bool clipOccludesNextLayers() const { return m_clip == m_clipMax; }

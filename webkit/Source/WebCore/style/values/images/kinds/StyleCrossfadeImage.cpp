@@ -33,9 +33,7 @@
 #include "CSSValuePool.h"
 #include "CachedImage.h"
 #include "ResourceRequester.h"
-#include "CrossfadeGeneratedImage.h"
 #include "DeprecatedCSSOMValue.h"
-#include "RenderElement.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include <wtf/PointerComparison.h>
@@ -155,84 +153,13 @@ void CrossfadeImage::load(ResourceRequester& loader, const ResourceLoaderOptions
     m_inputImagesAreReady = true;
 }
 
-RefPtr<WebCore::Image> CrossfadeImage::image(const RenderElement* renderer, const FloatSize& size, const GraphicsContext& destinationContext, bool isForFirstLine) const
-{
-    if (!renderer)
-        return &WebCore::Image::nullImage();
-
-    if (size.isEmpty())
-        return nullptr;
-
-    if (!m_from || !m_to)
-        return &WebCore::Image::nullImage();
-
-    auto fromImage = protect(m_from)->image(renderer, size, destinationContext, isForFirstLine);
-    auto toImage = protect(m_to)->image(renderer, size, destinationContext, isForFirstLine);
-
-    if (!fromImage || !toImage)
-        return &WebCore::Image::nullImage();
-
-    RefPtr protectedFromImage = fromImage;
-    RefPtr protectedToImage = toImage;
-
-    if (RefPtr fromSVGImage = protectedFromImage; fromSVGImage->isSVGImage()) {
-        auto fromURL = m_cachedFromImage ? protect(m_cachedFromImage)->url() : WTF::URL();
-        if (RefPtr containerImage = fromSVGImage->createForContainer(size, 1, fromURL))
-            protectedFromImage = WTF::move(containerImage);
-    }
-    if (RefPtr toSVGImage = protectedToImage; toSVGImage->isSVGImage()) {
-        auto toURL = m_cachedToImage ? protect(m_cachedToImage)->url() : WTF::URL();
-        if (RefPtr containerImage = toSVGImage->createForContainer(size, 1, toURL))
-            protectedToImage = WTF::move(containerImage);
-    }
-
-    return CrossfadeGeneratedImage::create(*protectedFromImage, *protectedToImage, m_progress.value.value, fixedSize(*renderer), size);
-}
-
-bool CrossfadeImage::currentFrameIsComplete(const RenderElement* renderer) const
-{
-    if (m_from && !protect(m_from)->currentFrameIsComplete(renderer))
-        return false;
-    if (m_to && !protect(m_to)->currentFrameIsComplete(renderer))
-        return false;
-    return true;
-}
-
-bool CrossfadeImage::knownToBeOpaque(const RenderElement& renderer) const
-{
-    if (m_from && !protect(m_from)->knownToBeOpaque(renderer))
-        return false;
-    if (m_to && !protect(m_to)->knownToBeOpaque(renderer))
-        return false;
-    return true;
-}
-
-FloatSize CrossfadeImage::fixedSize(const RenderElement& renderer) const
-{
-    if (!m_from || !m_to)
-        return { };
-
-    auto fromImageSize = protect(m_from)->imageSize(&renderer, 1);
-    auto toImageSize = protect(m_to)->imageSize(&renderer, 1);
-
-    // Rounding issues can cause transitions between images of equal size to return
-    // a different fixed size; avoid performing the interpolation if the images are the same size.
-    if (fromImageSize == toImageSize)
-        return fromImageSize;
-
-    float progress = m_progress.value.value;
-    float inverseProgress = 1 - progress;
-
-    return fromImageSize * inverseProgress + toImageSize * progress;
-}
-
 void CrossfadeImage::imageChanged(WebCore::CachedImage*, const IntRect*)
 {
     if (!m_inputImagesAreReady)
         return;
     for (auto entry : clients()) {
-        CheckedRef client = entry.key;
-        client->imageChanged(static_cast<WrappedImagePtr>(this));
+        auto& client = entry.key;
+        client.imageChanged(static_cast<WrappedImagePtr>(this));
     }
 }
 

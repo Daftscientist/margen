@@ -32,6 +32,7 @@
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
+namespace StyleCompose { class StyleImageRenderer; }
 
 class Document;
 
@@ -49,6 +50,7 @@ struct ImageWithScale {
 };
 
 class MultiImage : public Image {
+    friend class StyleCompose::StyleImageRenderer;
     WTF_MAKE_TZONE_ALLOCATED(MultiImage);
 public:
     virtual ~MultiImage();
@@ -64,24 +66,17 @@ protected:
 private:
     WrappedImagePtr data() const final;
 
-    bool canRender(const RenderElement*, float multiplier) const final;
     bool isPending() const final { return m_isPending; }
     void load(ResourceRequester&, const ResourceLoaderOptions&) final;
-    bool isLoaded(const RenderElement*) const final;
     bool errorOccurred() const final;
-    FloatSize imageSize(const RenderElement*, float multiplier, ImageSizeType = ImageSizeType::UsedSize) const final;
+    void intrinsicDimensions(float&, float&, FloatSize&) const final;
     bool imageHasRelativeWidth() const final;
     bool imageHasRelativeHeight() const final;
-    void computeIntrinsicDimensions(const RenderElement*, float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio) final;
     bool usesImageContainerSize() const final;
-    void setContainerContextForRenderer(const RenderElement&, const FloatSize&, float, const WTF::URL& = WTF::URL());
-    void addClient(RenderElement&) final;
-    void removeClient(RenderElement&) final;
-    bool hasClient(RenderElement&) const final;
-    RefPtr<WebCore::Image> image(const RenderElement*, const FloatSize&, const GraphicsContext& destinationContext, bool isForFirstLine) const final;
-    bool currentFrameIsComplete(const RenderElement*) const final;
+    void addClient(StyleImageClient&) final;
+    void removeClient(StyleImageClient&) final;
+    bool hasClient(StyleImageClient&) const final;
     float imageScaleFactor() const final;
-    bool knownToBeOpaque(const RenderElement&) const final;
     const Image* selectedImage() const final { return m_selectedImage.get(); }
     Image* selectedImage() final { return m_selectedImage.get(); }
 

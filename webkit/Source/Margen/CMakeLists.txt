@@ -173,6 +173,14 @@ set_target_properties(margen_g4_p6_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g4_p6_plumbing PRIVATE -Wall -Wextra -Werror)
 
 # G4 P9 interpolation facts, Styleable identity and animation composition; optional, separate from features.
+set(margen_g4_p8_plumbing_SOURCES g4_p8_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g4_p8_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g4_p8_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g4_p8_plumbing)
+WEBKIT_EXECUTABLE(margen_g4_p8_plumbing)
+set_target_properties(margen_g4_p8_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g4_p8_plumbing PRIVATE -Wall -Wextra -Werror)
+
 set(margen_g4_p9_plumbing_SOURCES g4_p9_plumbing.cpp ${margen_COMMON_SOURCES})
 set(margen_g4_p9_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
 set(margen_g4_p9_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})

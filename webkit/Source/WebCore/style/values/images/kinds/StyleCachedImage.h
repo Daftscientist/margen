@@ -30,19 +30,18 @@
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
+namespace StyleCompose { class StyleImageRenderer; }
 
 class CSSValue;
 class CSSImageValue;
 class CachedImage;
 class Document;
-class LegacyRenderSVGResourceContainer;
-class RenderElement;
-class RenderSVGResourceContainer;
 class TreeScope;
 
 namespace Style {
 
 class CachedImage final : public Image {
+    friend class StyleCompose::StyleImageRenderer;
     WTF_MAKE_TZONE_ALLOCATED(CachedImage);
 public:
     static Ref<CachedImage> create(URL&&, Ref<CSSImageValue>&&, float scaleFactor = 1);
@@ -61,26 +60,19 @@ public:
     Ref<CSSValue> computedStyleValue(const Style::ComputedStyle&) const final;
     Ref<DeprecatedCSSOMValue> computedStyleDeprecatedCSSOMValue(CSSValuePool&, const Style::ComputedStyle&, CSSStyleDeclaration&) const final;
 
-    bool canRender(const RenderElement*, float multiplier) const final;
     bool isPending() const final;
     void load(ResourceRequester&, const ResourceLoaderOptions&) final;
-    bool isLoaded(const RenderElement*) const final;
     bool errorOccurred() const final;
-    FloatSize imageSize(const RenderElement*, float multiplier, ImageSizeType = ImageSizeType::UsedSize) const final;
+    void intrinsicDimensions(float&, float&, FloatSize&) const final;
     bool imageHasRelativeWidth() const final;
     bool imageHasRelativeHeight() const final;
     bool imageHasNaturalAspectRatio() const final;
-    void computeIntrinsicDimensions(const RenderElement*, float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio) final;
     bool usesImageContainerSize() const final;
-    void setContainerContextForRenderer(const RenderElement&, const FloatSize&, float, const WTF::URL& = WTF::URL()) final;
-    void addClient(RenderElement&) final;
-    void removeClient(RenderElement&) final;
-    bool hasClient(RenderElement&) const final;
+    void addClient(StyleImageClient&) final;
+    void removeClient(StyleImageClient&) final;
+    bool hasClient(StyleImageClient&) const final;
     bool hasImage() const final;
-    RefPtr<WebCore::Image> image(const RenderElement*, const FloatSize&, const GraphicsContext& destinationContext, bool isForFirstLine) const final;
-    bool currentFrameIsComplete(const RenderElement*) const final;
     float imageScaleFactor() const final;
-    bool knownToBeOpaque(const RenderElement&) const final;
     bool usesDataProtocol() const final;
 
     URL url() const final;
@@ -88,19 +80,11 @@ public:
 private:
     CachedImage(URL&&, Ref<CSSImageValue>&&, float);
 
-    LegacyRenderSVGResourceContainer* uncheckedRenderSVGResource(TreeScope&, const AtomString& fragment) const;
-    LegacyRenderSVGResourceContainer* uncheckedRenderSVGResource(const RenderElement*) const;
-    LegacyRenderSVGResourceContainer* legacyRenderSVGResource(const RenderElement*) const;
-    RenderSVGResourceContainer* renderSVGResource(const RenderElement*) const;
-    bool isRenderSVGResource(const RenderElement*) const;
-
     URL m_url;
     const Ref<CSSImageValue> m_cssValue;
     bool m_isPending { true };
     mutable float m_scaleFactor { 1 };
     mutable CachedResourceHandle<WebCore::CachedImage> m_cachedImage;
-    mutable std::optional<bool> m_isRenderSVGResource;
-    FloatSize m_containerSize;
 };
 
 } // namespace Style

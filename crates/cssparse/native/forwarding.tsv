@@ -167,7 +167,6 @@ WebCore/FontSizeAdjust.h	Source/WebCore/platform/graphics/FontSizeAdjust.h
 WebCore/FontTaggedSettings.h	Source/WebCore/platform/graphics/FontTaggedSettings.h
 WebCore/ForcedAccessibilityValue.h	Source/WebCore/dom/ForcedAccessibilityValue.h
 WebCore/FourCC.h	Source/WebCore/platform/graphics/FourCC.h
-WebCore/GainMap.h	Source/WebCore/platform/graphics/GainMap.h
 WebCore/GenericMediaQueryTypes.h	Source/WebCore/css/query/GenericMediaQueryTypes.h
 WebCore/Gradient.h	Source/WebCore/platform/graphics/Gradient.h
 WebCore/GradientColorStop.h	Source/WebCore/platform/graphics/GradientColorStop.h
@@ -183,8 +182,6 @@ WebCore/HTTPHeaderMap.h	Source/WebCore/platform/network/HTTPHeaderMap.h
 WebCore/HTTPHeaderNames.h	generated/WebCore/DerivedSources/HTTPHeaderNames.h
 WebCore/HTTPHeadersToKeepFromCleaning.h	Source/WebCore/platform/network/HTTPHeadersToKeepFromCleaning.h
 WebCore/IPAddressSpace.h	Source/WebCore/platform/network/IPAddressSpace.h
-WebCore/Image.h	Source/WebCore/platform/graphics/Image.h
-WebCore/ImageAdapter.h	Source/WebCore/platform/graphics/ImageAdapter.h
 WebCore/ImageBuffer.h	Source/WebCore/platform/graphics/ImageBuffer.h
 WebCore/ImageBufferAllocator.h	Source/WebCore/platform/graphics/ImageBufferAllocator.h
 WebCore/ImageBufferBackend.h	Source/WebCore/platform/graphics/ImageBufferBackend.h
@@ -212,7 +209,6 @@ WebCore/MediaQuery.h	Source/WebCore/css/query/MediaQuery.h
 WebCore/MotionPathData.h	Source/WebCore/style/values/motion/MotionPathData.h
 WebCore/MutableStyleProperties.h	Source/WebCore/css/MutableStyleProperties.h
 WebCore/Namespace.h	generated/WebCore/DerivedSources/Namespace.h
-WebCore/NativeImage.h	Source/WebCore/platform/graphics/NativeImage.h
 WebCore/NetworkLoadMetrics.h	Source/WebCore/platform/network/NetworkLoadMetrics.h
 WebCore/ParsedContentRange.h	Source/WebCore/platform/network/ParsedContentRange.h
 WebCore/Path.h	Source/WebCore/platform/graphics/Path.h
@@ -227,7 +223,6 @@ WebCore/PixelFormat.h	Source/WebCore/platform/graphics/PixelFormat.h
 WebCore/PlatformColorSpace.h	Source/WebCore/platform/graphics/PlatformColorSpace.h
 WebCore/PlatformDynamicRangeLimit.h	Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.h
 WebCore/PlatformExportMacros.h	Source/WebCore/platform/PlatformExportMacros.h
-WebCore/PlatformImage.h	Source/WebCore/platform/graphics/PlatformImage.h
 WebCore/PlatformLayer.h	Source/WebCore/platform/graphics/PlatformLayer.h
 WebCore/PlatformScreen.h	Source/WebCore/platform/PlatformScreen.h
 WebCore/PositionTryOrder.h	Source/WebCore/style/values/anchor-position/PositionTryOrder.h
@@ -304,6 +299,7 @@ WebCore/StyleGridTrackSize.h	Source/WebCore/style/values/grid/StyleGridTrackSize
 WebCore/StyleGridTrackSizingDirection.h	Source/WebCore/style/values/grid/StyleGridTrackSizingDirection.h
 WebCore/StyleHueRotateFunction.h	Source/WebCore/style/values/filter-effects/StyleHueRotateFunction.h
 WebCore/StyleImage.h	Source/WebCore/style/values/images/kinds/StyleImage.h
+WebCore/StyleImageClient.h	Source/WebCore/style/values/images/kinds/StyleImageClient.h
 WebCore/StyleImageOrNone.h	Source/WebCore/style/values/images/StyleImageOrNone.h
 WebCore/StyleImageWrapper.h	Source/WebCore/style/values/images/StyleImageWrapper.h
 WebCore/StyleInsetFunction.h	Source/WebCore/style/values/shapes/StyleInsetFunction.h
