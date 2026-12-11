@@ -4,6 +4,7 @@
 #include "config.h"
 #include "RenderViewOf.h"
 #include "margen/margen.h"
+#include "AnchorPositionEvaluator.h"
 #include "Document.h"
 #include "DOMImplementation.h"
 #include "HTMLBodyElement.h"

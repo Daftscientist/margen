@@ -11,6 +11,7 @@
 // hook), so a check can see the first style resolution of a page it is about to load.
 #pragma once
 
+#include "AnchorPositionEvaluator.h"
 #include "Document.h"
 #include "Element.h"
 #include "StyleComputedStyle.h"
