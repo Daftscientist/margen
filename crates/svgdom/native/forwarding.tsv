@@ -392,7 +392,6 @@ WebCore/LegacyInlineFlowBox.h	Source/WebCore/rendering/LegacyInlineFlowBox.h
 WebCore/LegacyInlineTextBox.h	Source/WebCore/rendering/LegacyInlineTextBox.h
 WebCore/LegacyRootInlineBox.h	Source/WebCore/rendering/LegacyRootInlineBox.h
 WebCore/LightSource.h	Source/WebCore/platform/graphics/filters/LightSource.h
-WebCore/LineWidth.h	Source/WebCore/rendering/line/LineWidth.h
 WebCore/LinkDecorationFilteringTrigger.h	Source/WebCore/dom/LinkDecorationFilteringTrigger.h
 WebCore/LiveNodeList.h	Source/WebCore/dom/LiveNodeList.h
 WebCore/LoadedFromOpaqueSource.h	Source/WebCore/platform/network/LoadedFromOpaqueSource.h

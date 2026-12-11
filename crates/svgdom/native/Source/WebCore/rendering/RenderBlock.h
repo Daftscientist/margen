@@ -23,7 +23,6 @@
 #pragma once
 
 #include <WebCore/GapRects.h>
-#include <WebCore/LineWidth.h>
 #include <WebCore/RenderBox.h>
 #include <WebCore/TextRun.h>
 #include <memory>
@@ -31,6 +30,10 @@
 
 namespace WebCore {
 
+class RenderBlockLayoutClient;
+class RenderBlockPaintClient;
+class IntegratedRenderBlockLayout;
+class IntegratedRenderBlockPaint;
 class LayoutScope;
 class LogicalSelectionOffsetCaches;
 class RelayoutScopeForScrollbarChange;
@@ -403,6 +406,77 @@ private:
     bool contentBoxLogicalWidthChanged(const Style::ComputedStyle&, const Style::ComputedStyle&);
     bool paddingBoxLogicalHeightChanged(const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle);
     bool scrollbarWidthDidChange(const Style::ComputedStyle&, const Style::ComputedStyle&, ScrollbarOrientation);
+
+
+private:
+    friend class IntegratedRenderBlockLayout;
+    friend class IntegratedRenderBlockPaint;
+    LayoutUnit adjustLogicalLeftOffsetForLineImplementation(LayoutUnit offsetFromFloats) const;
+    LayoutUnit adjustLogicalRightOffsetForLineImplementation(LayoutUnit offsetFromFloats) const;
+    RenderBlockLayoutClient* blockLayoutClientIfAvailable() const;
+    RenderBlockLayoutClient& blockLayoutClient() const;
+    RenderBlockPaintClient* blockPaintClientIfAvailable() const;
+    RenderBlockPaintClient& blockPaintClient() const;
+    bool childrenPreventSelfCollapsingImplementation() const;
+    bool isSelfCollapsingBlockImplementation() const;
+    void beginUpdateScrollInfoAfterLayoutTransactionImplementation();
+    void endAndCommitUpdateScrollInfoAfterLayoutTransactionImplementation();
+    std::optional<ScrollbarUpdateScope> updateScrollInfoAfterLayoutImplementation();
+    static void relayoutRenderBlockForScrollbarChangeImplementation(RenderBlock& block);
+    void layoutImplementation();
+    void preparePaginationBeforeBlockLayoutImplementation(RelayoutChildren& relayoutChildren);
+    bool recomputeLogicalWidthImplementation();
+    void layoutBlockImplementation(RelayoutChildren relayoutChildren, LayoutUnit pageLogicalHeight);
+    void computeInFlowOverflowImplementation(LayoutRect contentArea, OptionSet<ComputeOverflowOptions> options);
+    void addOverflowFromOutOfFlowBoxesImplementation();
+    void addVisualOverflowFromThemeImplementation();
+    void setLogicalLeftForChildImplementation(RenderBox& child, LayoutUnit logicalLeft, ApplyLayoutDeltaMode applyDelta);
+    void setLogicalTopForChildImplementation(RenderBox& child, LayoutUnit logicalTop, ApplyLayoutDeltaMode applyDelta);
+    void updateBlockChildDirtyBitsBeforeLayoutImplementation(RelayoutChildren relayoutChildren, RenderBox& child);
+    void simplifiedNormalFlowLayoutImplementation();
+    bool canPerformSimplifiedLayoutImplementation() const;
+    bool simplifiedLayoutImplementation();
+    void markFixedPositionBoxForLayoutIfNeededImplementation(RenderBox& positionedChild);
+    std::pair<LayoutUnit, LayoutUnit> intrinsicLogicalMarginStartAndEndImplementation(const RenderBox& child) const;
+    void layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly);
+    void layoutOutOfFlowBoxesImplementation(RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly);
+    void markOutOfFlowBoxesForLayoutImplementation();
+    void markForPaginationRelayoutIfNeededImplementation();
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintChildrenImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset, PaintInfo& paintInfoForChild, bool usePrintRect);
+    void paintObjectImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    TrackedRendererListHashSet* outOfFlowBoxesImplementation() const;
+    void addOutOfFlowBoxImplementation(RenderBox& outOfFlowBox);
+    static void removeOutOfFlowBoxImplementation(const RenderBox& rendererToRemove);
+    void removeOutOfFlowBoxesImplementation(const RenderBlock* newContainingBlockCandidate, ContainingBlockState containingBlockState);
+    void addPercentHeightDescendantImplementation(RenderBox& descendant);
+    static void removePercentHeightDescendantImplementation(RenderBox& descendant);
+    TrackedRendererListHashSet* percentHeightDescendantsImplementation() const;
+    static void clearPercentHeightDescendantsFromImplementation(RenderBox& parent);
+    bool willStretchItemImplementation(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode mode) const;
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    std::pair<LayoutUnit, LayoutUnit> computeBlockIntrinsicLogicalWidthsImplementation() const;
+    std::pair<LayoutUnit, LayoutUnit> computeChildIntrinsicLogicalWidthsImplementation(RenderBox& childBox) const;
+    LayoutUnit offsetFromLogicalTopOfFirstPageImplementation() const;
+    RenderFragmentContainer* fragmentAtBlockOffsetImplementation(LayoutUnit blockOffset) const;
+    bool childBoxIsUnsplittableForFragmentationImplementation(const RenderBox& child) const;
+    void computeFragmentRangeForBoxChildImplementation(const RenderBox& box) const;
+    void estimateFragmentRangeForBoxChildImplementation(const RenderBox& box) const;
+    bool updateFragmentRangeForBoxChildImplementation(const RenderBox& box) const;
+    bool hasDefiniteLogicalHeightImplementation() const;
+    bool hasDefiniteLogicalHeightForPercentageResolutionFromStyleImplementation() const;
+    std::optional<LayoutUnit> availableLogicalHeightForPercentageComputationImplementation() const;
+    void layoutExcludedChildrenImplementation(RelayoutChildren relayoutChildren);
+    void adjustBorderBoxRectForPaintingImplementation(LayoutRect& paintRect);
+    LayoutRect paintRectToClipOutFromBorderImplementation(const LayoutRect& paintRect);
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsForFieldsetLegendImplementation() const;
+    LayoutSize intrinsicSizeImplementation() const;
+    void paintExcludedChildrenInBorderImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void updateInFlowDescendantTransformsAfterLayoutImplementation();
+    void updateOutOfFlowDescendantTransformsAfterLayoutImplementation();
+    void clipSelectionGapsImplementation(RenderBlock& rootBlock, const PaintInfo& info, const LayoutPoint& rootBlockPhysicalPosition, const LayoutSize& offsetFromRootBlock);
+    void fillSelectionGapImplementation(const PaintInfo& paintInfo, const LayoutRect& gapRect, RenderElement& selectionRenderer);
 
 private:
     // Used to store state between styleWillChange and styleDidChange
