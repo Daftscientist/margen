@@ -431,7 +431,7 @@ WebCore/OverlapTestRequestClient.h	Source/WebCore/rendering/OverlapTestRequestCl
 WebCore/PCMSites.h	Source/WebCore/platform/network/PCMSites.h
 WebCore/PCMTokens.h	Source/WebCore/platform/network/PCMTokens.h
 WebCore/PageIdentifier.h	Source/WebCore/platform/PageIdentifier.h
-WebCore/Pagination.h	Source/WebCore/rendering/Pagination.h
+WebCore/Pagination.h	Source/WebCore/style/Pagination.h
 WebCore/PaginationValues.h	Source/WebCore/dom/PaginationValues.h
 WebCore/PaintFont.h	Source/WebCore/platform/graphics/PaintFont.h
 WebCore/PaintInfo.h	Source/WebCore/rendering/PaintInfo.h

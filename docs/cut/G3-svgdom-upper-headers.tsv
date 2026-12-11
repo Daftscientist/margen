@@ -35,7 +35,6 @@ rendering/LegacyRootInlineBox.h	G5 I2	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/LocalFrameViewBase.h	G5 V	svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
 rendering/LocalFrameViewLayoutContext.h	G5 V	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/OverlapTestRequestClient.h	G5 H	transitive	G3 SV	docs/cut/G5-ownership.tsv
-rendering/Pagination.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/PaintInfo.h	G6	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/PaintPhase.h	G6	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/RegionContext.h	G6	transitive	G3 SV	docs/cut/G5-ownership.tsv
