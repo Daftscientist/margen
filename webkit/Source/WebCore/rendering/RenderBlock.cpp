@@ -39,7 +39,6 @@
 #include "HTMLNames.h"
 #include "HitTestLocation.h"
 #include "HitTestResult.h"
-#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "LogicalSelectionOffsetCachesInlines.h"
 #include "NodeRendererInlines.h"
@@ -55,7 +54,6 @@
 #include "RenderLayer.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderListMarker.h"
-#include "RenderMenuList.h"
 #include "RenderObjectInlines.h"
 #include "RenderTableCell.h"
 #include "RenderText.h"
@@ -1522,7 +1520,7 @@ std::pair<RenderObject*, RenderElement*> RenderBlock::firstLetterAndContainer(Re
                 break;
             }
             firstLetter = current.nextSibling();
-        } else if (current.isBlockLevelReplacedOrAtomicInline() || (current.isRenderButton() || is<RenderMenuList>(current)))
+        } else if (current.isBlockLevelReplacedOrAtomicInline() || current.isRenderButton() || current.isRenderMenuList())
             break;
         else if (current.isFlexibleBoxIncludingDeprecated() || current.isRenderGrid())
             return { };
