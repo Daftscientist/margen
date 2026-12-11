@@ -54,6 +54,7 @@ public:
     Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final;
     RefPtr<CSSValue> computedPropertyValue(const ComputedStyleTarget&, CSSPropertyID, ComputedStyleLayout, ComputedStyleValueType) final;
     String computedPropertyValueSerialization(const ComputedStyleTarget&, CSSPropertyID, const CSS::SerializationContext&, ComputedStyleLayout, ComputedStyleValueType) final;
+    String computedPropertyValueSerializationInStyle(const ComputedStyleTarget&, const Style::ComputedStyle&, CSSPropertyID, const CSS::SerializationContext&) final;
     RefPtr<DeprecatedCSSOMValue> computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, CSSPropertyID, CSSStyleDeclaration&) final;
     RefPtr<CSSValue> computedCustomPropertyValue(const ComputedStyleTarget&, const AtomString&) final;
     String computedCustomPropertyValueSerialization(const ComputedStyleTarget&, const AtomString&, const CSS::SerializationContext&) final;

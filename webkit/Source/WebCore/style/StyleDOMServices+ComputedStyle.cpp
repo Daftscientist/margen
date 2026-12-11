@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "CSSValuePool.h"
 #include "StyleDOMServices.h"
 
 #include "CSSSerializationContext.h"
@@ -37,6 +38,11 @@ static Style::ExtractorState::PropertyValueType toValueType(DOMStyleLayer::Compu
 RefPtr<CSSValue> StyleDOMServices::computedPropertyValue(const ComputedStyleTarget& target, CSSPropertyID propertyID, ComputedStyleLayout layout, ComputedStyleValueType type)
 {
     return extractorFor(target).propertyValue(propertyID, toUpdateLayout(layout), toValueType(type));
+}
+
+String StyleDOMServices::computedPropertyValueSerializationInStyle(const ComputedStyleTarget& target, const Style::ComputedStyle& style, CSSPropertyID propertyID, const CSS::SerializationContext& context)
+{
+    return extractorFor(target).propertyValueSerializationInStyle(style, propertyID, context, CSSValuePool::singleton(), nullptr, Style::ExtractorState::PropertyValueType::Computed);
 }
 
 String StyleDOMServices::computedPropertyValueSerialization(const ComputedStyleTarget& target, CSSPropertyID propertyID, const CSS::SerializationContext& context, ComputedStyleLayout layout, ComputedStyleValueType type)

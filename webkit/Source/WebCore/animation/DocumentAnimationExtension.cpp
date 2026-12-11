@@ -514,3 +514,17 @@ StyleOriginatedTimelinesController* Document::styleOriginatedTimelinesController
 }
 
 }
+
+namespace WebCore {
+void DocumentAnimationLayer::customPropertyRegistrationDidChange(Document& document, const AtomString& customProperty)
+{
+    for (auto& animation : WebAnimation::instances()) {
+        if (RefPtr keyframeEffect = animation->keyframeEffect()) {
+            if (RefPtr target = keyframeEffect->target()) {
+                if (&target->document() == &document)
+                    keyframeEffect->customPropertyRegistrationDidChange(customProperty);
+            }
+        }
+    }
+}
+}
