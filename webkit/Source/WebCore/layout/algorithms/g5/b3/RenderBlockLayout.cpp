@@ -154,7 +154,7 @@ public:
         if (descendants->isEmptyIgnoringNullReferences())
             m_descendantsMap.remove(descendantsIterator);
     }
-    
+
     void removeContainingBlock(const RenderBlock& containingBlock)
     {
         auto descendants = m_descendantsMap.take(containingBlock);
@@ -164,7 +164,7 @@ public:
         for (auto& renderer : *descendants)
             m_containerMap.remove(renderer);
     }
-    
+
     TrackedRendererListHashSet* NODELETE positionedRenderers(const RenderBlock& containingBlock) const
     {
         return m_descendantsMap.get(containingBlock);
@@ -173,7 +173,7 @@ public:
 private:
     using DescendantsMap = SingleThreadWeakHashMap<const RenderBlock, std::unique_ptr<TrackedRendererListHashSet>>;
     using ContainerMap = SingleThreadWeakHashMap<const RenderBox, SingleThreadWeakPtr<const RenderBlock>>;
-    
+
     DescendantsMap m_descendantsMap;
     ContainerMap m_containerMap;
 };
@@ -220,7 +220,7 @@ static void insertIntoTrackedRendererMaps(const RenderBlock& container, RenderBo
         percentHeightDescendantsMap = makeUnique<TrackedDescendantsMap>();
         percentHeightContainerMap = makeUnique<TrackedContainerMap>();
     }
-    
+
     auto& descendantSet = percentHeightDescendantsMap->ensure(container, [] {
         return makeUnique<TrackedRendererListHashSet>();
     }).iterator->value;
@@ -234,7 +234,7 @@ static void insertIntoTrackedRendererMaps(const RenderBlock& container, RenderBo
 #endif
         return;
     }
-    
+
     auto& containerSet = percentHeightContainerMap->add(descendant, SingleThreadWeakHashSet<const RenderBlock>()).iterator->value;
     ASSERT(!containerSet.contains(container));
     containerSet.add(container);
@@ -247,7 +247,7 @@ static void removeFromTrackedRendererMaps(RenderBox& descendant)
     auto& percentHeightContainerMap = state.percentHeightContainerMap;
     if (!percentHeightDescendantsMap)
         return;
-    
+
     auto containerSet = percentHeightContainerMap->take(descendant);
     for (auto& container : containerSet) {
         // FIXME: Disabling this assert temporarily until we fix the layout
@@ -546,7 +546,7 @@ bool RenderBlock::recomputeLogicalWidthImplementation()
     LayoutUnit oldWidth = logicalWidth();
 
     updateLogicalWidth();
-    
+
     bool hasBorderOrPaddingLogicalWidthChanged = this->hasBorderOrPaddingLogicalWidthChanged();
     setShouldForceRelayoutChildren(false);
 
@@ -772,7 +772,7 @@ void RenderBlock::layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, Rela
     estimateFragmentRangeForBoxChild(outOfFlowBox);
 
     // A fixed position element with an absolute positioned ancestor has no way of knowing if the latter has changed position. So
-    // if this is a fixed position element, mark it for layout if it has an abspos ancestor and needs to move with that ancestor, i.e. 
+    // if this is a fixed position element, mark it for layout if it has an abspos ancestor and needs to move with that ancestor, i.e.
     // it has static position.
     markFixedPositionBoxForLayoutIfNeeded(outOfFlowBox);
     if (fixedPositionObjectsOnly) {
@@ -804,9 +804,9 @@ void RenderBlock::layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, Rela
     // If relayoutChildren is set and the child has percentage padding or an embedded content box, we also need to invalidate the childs pref widths.
     if (relayoutChildren == RelayoutChildren::Yes && outOfFlowBox.shouldInvalidateContentWidths())
         outOfFlowBox.invalidateContentLogicalWidths(MarkingBehavior::MarkOnlyThis);
-    
+
     outOfFlowBox.markForPaginationRelayoutIfNeeded();
-    
+
     // We don't have to do a full layout.  We just have to update our position. Try that first. If we have shrink-to-fit width
     // and we hit the available width constraint, the layoutIfNeeded() will catch it and do a full layout.
     if (outOfFlowBox.needsOutOfFlowMovementLayoutOnly() && outOfFlowBox.tryLayoutDoingOutOfFlowMovementOnly()) {
@@ -829,7 +829,7 @@ void RenderBlock::layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, Rela
     }
 
     outOfFlowBox.layoutIfNeeded();
-    
+
     auto* parent = outOfFlowBox.parent();
     bool layoutChanged = false;
     if (auto* flexibleBox = dynamicDowncast<RenderFlexibleBox>(*parent); flexibleBox && flexibleBox->setStaticPositionForPositionedLayout(outOfFlowBox)) {
@@ -850,7 +850,7 @@ void RenderBlock::layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, Rela
         outOfFlowBox.setNeedsLayout(MarkingBehavior::MarkOnlyThis);
         outOfFlowBox.layoutIfNeeded();
     }
-    
+
     if (layoutState && layoutState->isPaginated()) {
         if (CheckedPtr blockFlow = dynamicDowncast<RenderBlockFlow>(*this))
             blockFlow->adjustSizeContainmentChildForPagination(outOfFlowBox, outOfFlowBox.logicalTop());
@@ -1213,7 +1213,7 @@ LayoutUnit RenderBlock::offsetFromLogicalTopOfFirstPageImplementation() const
         LayoutSize offsetDelta = layoutState->layoutOffset() - layoutState->pageOffset();
         return isHorizontalWritingMode() ? offsetDelta.height() : offsetDelta.width();
     }
-    
+
     ASSERT_NOT_REACHED();
     return 0;
 }
@@ -1482,7 +1482,7 @@ void RenderBlock::layoutExcludedChildrenImplementation(RelayoutChildren relayout
     if (relayoutChildren == RelayoutChildren::Yes)
         legend.setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
     legend.layoutIfNeeded();
-    
+
     LayoutUnit logicalLeft;
     if (writingMode().isBidiLTR()) {
         switch (legend.style().textAlign()) {
@@ -1513,9 +1513,9 @@ void RenderBlock::layoutExcludedChildrenImplementation(RelayoutChildren relayout
             break;
         }
     }
-    
+
     setLogicalLeftForChild(legend, logicalLeft);
-    
+
     LayoutUnit fieldsetBorderBefore = borderBefore();
     LayoutUnit legendLogicalHeight = logicalHeightForChild(legend);
     LayoutUnit legendBeforeMargin = marginBeforeForChild(legend);
@@ -1535,7 +1535,7 @@ void RenderBlock::layoutExcludedChildrenImplementation(RelayoutChildren relayout
 
     if (legendBeforeMargin > 0)
         setIntrinsicMarginBeforeForFieldset(legendBeforeMargin);
-    
+
     // Now that the legend is included in the border extent, we can set our logical height
     // to the borderBefore (which includes the legend and its after margin if they were bigger
     // than the actual fieldset border) and then add in our padding before.
@@ -1623,7 +1623,7 @@ LayoutUnit RenderBlock::adjustLogicalLeftOffsetForLineImplementation(LayoutUnit 
 
     if (style().lineAlign() == LineAlign::None)
         return left;
-    
+
     // Push in our left offset so that it is aligned with the character grid.
     auto* layoutState = view().frameView().layoutContext().layoutState();
     if (!layoutState)
@@ -1640,7 +1640,7 @@ LayoutUnit RenderBlock::adjustLogicalLeftOffsetForLineImplementation(LayoutUnit 
 
     LayoutUnit lineGridOffset = lineGrid->isHorizontalWritingMode() ? layoutState->lineGridOffset().width(): layoutState->lineGridOffset().height();
     LayoutUnit layoutOffset = lineGrid->isHorizontalWritingMode() ? layoutState->layoutOffset().width() : layoutState->layoutOffset().height();
-    
+
     // Push in to the nearest character width (truncated so that we pixel snap left).
     // FIXME: Should be patched when subpixel layout lands, since this calculation doesn't have to pixel snap
     // any more (https://bugs.webkit.org/show_bug.cgi?id=79946).
@@ -1660,7 +1660,7 @@ LayoutUnit RenderBlock::adjustLogicalRightOffsetForLineImplementation(LayoutUnit
 
     if (style().lineAlign() == LineAlign::None)
         return right;
-    
+
     // Push in our right offset so that it is aligned with the character grid.
     auto* layoutState = view().frameView().layoutContext().layoutState();
     if (!layoutState)
@@ -1677,7 +1677,7 @@ LayoutUnit RenderBlock::adjustLogicalRightOffsetForLineImplementation(LayoutUnit
 
     LayoutUnit lineGridOffset = lineGrid->isHorizontalWritingMode() ? layoutState->lineGridOffset().width(): layoutState->lineGridOffset().height();
     LayoutUnit layoutOffset = lineGrid->isHorizontalWritingMode() ? layoutState->layoutOffset().width() : layoutState->layoutOffset().height();
-    
+
     // Push in to the nearest character width (truncated so that we pixel snap right).
     // FIXME: Should be patched when subpixel layout lands, since this calculation doesn't have to pixel snap
     // any more (https://bugs.webkit.org/show_bug.cgi?id=79946).

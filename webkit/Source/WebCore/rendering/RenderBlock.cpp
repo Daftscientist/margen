@@ -488,7 +488,7 @@ public:
     LayoutUnit m_pageLogicalOffset;
     LayoutUnit m_intrinsicBorderForFieldset;
     LayoutUnit m_intrinsicMarginBeforeForFieldset;
-    
+
     std::optional<SingleThreadWeakPtr<RenderFragmentedFlow>> m_enclosingFragmentedFlow;
 };
 
@@ -769,7 +769,7 @@ bool RenderBlock::isSelectionRoot() const
     if (isPseudoElement())
         return false;
     ASSERT(element() || isAnonymous());
-        
+
     // FIXME: Eventually tables should have to learn how to fill gaps between cells, at least in simple non-spanning cases.
     if (isRenderTable())
         return false;
@@ -781,13 +781,13 @@ bool RenderBlock::isSelectionRoot() const
         || isRenderFragmentedFlow() || style().columnSpan() == ColumnSpan::All
         || isFlexItemIncludingDeprecated() || isGridItem())
         return true;
-    
+
     if (view().selection().start()) {
         RefPtr startElement = view().selection().start()->node();
         if (startElement && startElement->rootEditableElement() == element())
             return true;
     }
-    
+
     return false;
 }
 
@@ -808,7 +808,7 @@ GapRects RenderBlock::selectionGapRectsForRepaint(const RenderLayerModelObject* 
     LayoutUnit lastTop;
     LayoutUnit lastLeft = logicalLeftSelectionOffset(*this, lastTop, cache);
     LayoutUnit lastRight = logicalRightSelectionOffset(*this, lastTop, cache);
-    
+
     return selectionGaps(*this, offsetFromRepaintContainer, IntSize(), lastTop, lastLeft, lastRight, cache);
 }
 
@@ -899,7 +899,7 @@ GapRects RenderBlock::blockSelectionGaps(RenderBlock& rootBlock, const LayoutPoi
     // Jump right to the first block child that contains some selected objects.
     RenderBox* curr;
     for (curr = firstChildBox(); curr && curr->selectionState() == HighlightState::None; curr = curr->nextSiblingBox()) { }
-    
+
     if (!curr)
         return { };
 
@@ -1483,7 +1483,7 @@ static inline RenderBlock* findFirstLetterBlock(RenderBlock* start)
             || !isRenderBlockFlowOrRenderButton(*parentBlock))
             return nullptr;
         firstLetterBlock = downcast<RenderBlock>(parentBlock);
-    } 
+    }
 
     return nullptr;
 }
@@ -1493,13 +1493,13 @@ std::pair<RenderObject*, RenderElement*> RenderBlock::firstLetterAndContainer(Re
     // Don't recur
     if (style().pseudoElementType() == PseudoElementType::FirstLetter)
         return { };
-    
+
     // FIXME: We need to destroy the first-letter object if it is no longer the first child. Need to find
     // an efficient way to check for that situation though before implementing anything.
     RenderElement* firstLetterContainer = findFirstLetterBlock(this);
     if (!firstLetterContainer)
         return { };
-    
+
     // Drill into inlines looking for our first text descendant.
     auto* firstLetter = firstLetterContainer->firstChild();
     while (firstLetter) {
@@ -1531,7 +1531,7 @@ std::pair<RenderObject*, RenderElement*> RenderBlock::firstLetterAndContainer(Re
         } else
             firstLetter = current.firstChild();
     }
-    
+
     if (!firstLetter)
         return { };
 
@@ -1698,14 +1698,14 @@ LayoutUnit RenderBlock::collapsedMarginBeforeForChild(const RenderBox& child) co
     // collapsed margin.
     if (!child.isWritingModeRoot())
         return child.collapsedMarginBefore();
-    
+
     // The child has a different directionality.  If the child is parallel, then it's just
     // flipped relative to us.  We can use the collapsed margin for the opposite edge.
     if (child.isHorizontalWritingMode() == isHorizontalWritingMode())
         return child.collapsedMarginAfter();
-    
+
     // The child is perpendicular to us, which means its margins don't collapse but are on the
-    // "logical left/right" sides of the child box.  We can just return the raw margin in this case.  
+    // "logical left/right" sides of the child box.  We can just return the raw margin in this case.
     return marginBeforeForChild(child);
 }
 
@@ -1715,14 +1715,14 @@ LayoutUnit RenderBlock::collapsedMarginAfterForChild(const RenderBox& child) con
     // collapsed margin.
     if (!child.isWritingModeRoot())
         return child.collapsedMarginAfter();
-    
+
     // The child has a different directionality.  If the child is parallel, then it's just
     // flipped relative to us.  We can use the collapsed margin for the opposite edge.
     if (child.isHorizontalWritingMode() == isHorizontalWritingMode())
         return child.collapsedMarginBefore();
-    
+
     // The child is perpendicular to us, which means its margins don't collapse but are on the
-    // "logical left/right" side of the child box.  We can just return the raw margin in this case.  
+    // "logical left/right" side of the child box.  We can just return the raw margin in this case.
     return marginAfterForChild(child);
 }
 
@@ -1866,7 +1866,7 @@ TextRun RenderBlock::constructTextRun(std::span<const char16_t> characters, cons
 
 
 
-    
+
 
 
 RenderBox* RenderBlock::findFieldsetLegend(FieldsetFindLegendOption option) const

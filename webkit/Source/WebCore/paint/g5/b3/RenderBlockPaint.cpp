@@ -106,7 +106,7 @@ static void clipOutOutOfFlowBoxes(const PaintInfo* paintInfo, const LayoutPoint&
 {
     if (!outOfFlowBoxes)
         return;
-    
+
     for (auto& renderer : *outOfFlowBoxes)
         paintInfo->context().clipOut(IntRect(offset.x() + renderer.x(), offset.y() + renderer.y(), renderer.borderBoxWidth(), renderer.borderBoxHeight()));
 }
@@ -341,11 +341,11 @@ void RenderBlock::paintObjectImplementation(PaintInfo& paintInfo, const LayoutPo
             paintBoxDecorations(paintInfo, paintOffset);
         paintDebugBoxShadowIfApplicable(paintInfo.context(), { paintOffset, borderBoxSize() });
     }
-    
+
     // Paint legends just above the border before we scroll or clip.
     if (shouldPaintContent && (paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground || paintPhase == PaintPhase::Selection))
         paintExcludedChildrenInBorder(paintInfo, paintOffset);
-    
+
     if (paintPhase == PaintPhase::Mask && style().usedVisibility() == Visibility::Visible) {
         paintMask(paintInfo, paintOffset);
         return;
@@ -426,7 +426,7 @@ void RenderBlock::paintObjectImplementation(PaintInfo& paintInfo, const LayoutPo
     // Done with backgrounds, borders and column rules.
     if (paintPhase == PaintPhase::BlockBackground)
         return;
-    
+
     // 2. paint contents
     if (shouldPaintContent) {
         if (paintPhase != PaintPhase::SelfOutline)
@@ -492,7 +492,7 @@ void RenderBlock::adjustBorderBoxRectForPaintingImplementation(LayoutRect& paint
 {
     if (!isFieldset() || !intrinsicBorderForFieldset())
         return;
-    
+
     auto* legend = findFieldsetLegend();
     if (!legend)
         return;
@@ -551,11 +551,11 @@ void RenderBlock::paintExcludedChildrenInBorderImplementation(PaintInfo& paintIn
 {
     if (!isFieldset())
         return;
-    
+
     RenderBox* box = findFieldsetLegend();
     if (!box || !box->isExcludedFromNormalLayout() || box->hasSelfPaintingLayer())
         return;
-    
+
     LayoutPoint childPoint = flipForWritingModeForChild(*box, paintOffset);
     box->paintAsInlineBlock(paintInfo, childPoint);
 }
