@@ -33,7 +33,13 @@ namespace WebCore {
 class RenderElement;
 
 struct TransformOperationData {
-    explicit TransformOperationData(FloatRect boundingBox, const RenderElement* renderer = nullptr);
+    explicit TransformOperationData(FloatRect boundingBox)
+        : boundingBox(boundingBox)
+    {
+    }
+    // Temporary P5/G5 caller compatibility, implemented only in rendering/TransformOperationData.cpp.
+    // Upper callers should acquire renderer facts through StyleRenderValueOverloads.
+    explicit TransformOperationData(FloatRect boundingBox, const RenderElement* renderer);
     explicit TransformOperationData(FloatRect boundingBox, std::optional<MotionPathData> motionPathData, bool isSVGRenderer)
         : boundingBox(boundingBox)
         , motionPathData(motionPathData)

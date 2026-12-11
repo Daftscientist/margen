@@ -30,7 +30,7 @@
 #include "RenderGrid.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleFlowTolerance.h"
-#include "StyleGridPositionsResolver.h"
+#include <WebCore/G4GridPositionsResolver.h>
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "WritingMode.h"
 
@@ -216,7 +216,7 @@ LayoutUnit GridMasonryLayout::maxRunningPositionForSpan(unsigned startLine, unsi
 
 GridArea GridMasonryLayout::gridAreaForIndefiniteGridAxisItem(const RenderBox& item)
 {
-    auto itemSpanLength = std::min<unsigned>(Style::GridPositionsResolver::spanSizeForAutoPlacedItem(item, gridAxisDirection()), m_gridAxisTracksCount);
+    auto itemSpanLength = std::min<unsigned>(Style::G4GridPositionsResolver::spanSizeForAutoPlacedItem(item, gridAxisDirection()), m_gridAxisTracksCount);
     auto gridAxisLines = m_gridAxisTracksCount + 1;
 
     // Get flow-tolerance from the masonry container's style
@@ -304,7 +304,7 @@ inline Style::GridTrackSizingDirection GridMasonryLayout::gridAxisDirection() co
 
 bool GridMasonryLayout::hasDefiniteGridAxisPosition(const RenderBox& gridItem, Style::GridTrackSizingDirection gridAxisDirection) const
 {
-    return !Style::GridPositionsResolver::resolveGridPositionsFromStyle(m_renderGrid, gridItem, gridAxisDirection).isIndefinite();
+    return !Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(m_renderGrid, gridItem, gridAxisDirection).isIndefinite();
 }
 
 GridSpan GridMasonryLayout::gridAxisSpanFromArea(const GridArea& gridArea) const

@@ -25,7 +25,6 @@
 #pragma once
 
 #include "LayoutSize.h"
-#include "RenderElement.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Rounding.h"
 #include "StyleZoomPrimitives.h"
@@ -35,23 +34,7 @@ namespace Style {
 
 inline int adjustForAbsoluteZoom(int value, const Style::ComputedStyle& style)
 {
-    double zoomFactor = style.usedZoom();
-    if (zoomFactor == 1)
-        return value;
-    // Needed because resolveAsLength<int> truncates (rather than rounds) when scaling up.
-    if (zoomFactor > 1) {
-        if (value < 0)
-            value--;
-        else
-            value++;
-    }
-
-    return roundForImpreciseConversion<int>(value / zoomFactor);
-}
-
-inline int adjustForAbsoluteZoom(int value, const RenderElement& renderer)
-{
-    return adjustForAbsoluteZoom(value, renderer.style());
+    return adjustForAbsoluteZoomFactor(value, style.usedZoom());
 }
 
 inline float adjustFloatForAbsoluteZoom(float value, const Style::ComputedStyle& style)
@@ -59,30 +42,15 @@ inline float adjustFloatForAbsoluteZoom(float value, const Style::ComputedStyle&
     return value / style.usedZoom();
 }
 
-inline float adjustFloatForAbsoluteZoom(float value, const RenderElement& renderer)
-{
-    return adjustFloatForAbsoluteZoom(value, renderer.style());
-}
-
 inline LayoutUnit adjustLayoutUnitForAbsoluteZoom(LayoutUnit value, const Style::ComputedStyle& style)
 {
     return LayoutUnit(value / style.usedZoom());
-}
-
-inline LayoutUnit adjustLayoutUnitForAbsoluteZoom(LayoutUnit value, const RenderElement& renderer)
-{
-    return adjustLayoutUnitForAbsoluteZoom(value, renderer.style());
 }
 
 inline LayoutSize adjustLayoutSizeForAbsoluteZoom(LayoutSize size, const Style::ComputedStyle& style)
 {
     auto zoom = style.usedZoom();
     return { size.width() / zoom, size.height() / zoom };
-}
-
-inline LayoutSize adjustLayoutSizeForAbsoluteZoom(LayoutSize size, const RenderElement& renderer)
-{
-    return adjustLayoutSizeForAbsoluteZoom(size, renderer.style());
 }
 
 inline float applyZoom(float value, const Style::ComputedStyle& style)

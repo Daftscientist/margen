@@ -24,7 +24,7 @@
 #include "RenderTableCell.h"
 #include "RenderTableCol.h"
 #include "RenderWidget.h"
-#include "StyleZoomPrimitivesInlines.h"
+#include "StyleRenderValueOverloads.h"
 
 namespace WebCore {
 

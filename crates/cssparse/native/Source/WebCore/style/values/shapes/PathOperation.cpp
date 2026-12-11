@@ -34,6 +34,19 @@ namespace WebCore {
 
 PathOperation::~PathOperation() = default;
 
+Ref<ReferencePathOperation> ReferencePathOperation::create(const Style::URL& url, const AtomString& fragment, std::optional<Path>&& path)
+{
+    return adoptRef(*new ReferencePathOperation(url, fragment, WTF::move(path)));
+}
+
+ReferencePathOperation::ReferencePathOperation(const Style::URL& url, const AtomString& fragment, std::optional<Path>&& path)
+    : PathOperation(Type::Reference)
+    , m_url(url)
+    , m_fragment(fragment)
+    , m_path(WTF::move(path))
+{
+}
+
 Ref<ReferencePathOperation> ReferencePathOperation::create(std::optional<Path>&& path)
 {
     return adoptRef(*new ReferencePathOperation(WTF::move(path)));

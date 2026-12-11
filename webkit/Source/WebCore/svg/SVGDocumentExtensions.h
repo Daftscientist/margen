@@ -20,7 +20,7 @@
 
 #pragma once
 
-#include "DocumentExtension.h"
+#include <WebCore/SVGReferencePathProvider.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
@@ -44,7 +44,7 @@ class SVGUseElement;
 class WeakPtrImplWithEventTargetData;
 
 // G3 D11: the SVG DocumentExtension (slot SVG), created by the SVG namespace provider (SVGDOMNamespace.cpp).
-class SVGDocumentExtensions final : public SVGDocumentExtensionHooks, public CanMakeCheckedPtr<SVGDocumentExtensions> {
+class SVGDocumentExtensions final : public SVGReferencePathProvider, public CanMakeCheckedPtr<SVGDocumentExtensions> {
     WTF_MAKE_TZONE_ALLOCATED(SVGDocumentExtensions);
     WTF_MAKE_NONCOPYABLE(SVGDocumentExtensions);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGDocumentExtensions);
@@ -70,6 +70,7 @@ public:
     void addElementToRebuild(SVGElement&);
     void removeElementToRebuild(SVGElement&);
     void rebuildElements() override;
+    std::optional<Path> resolveReferencePath(const String&, const TreeScope&) override;
     void clearTargetDependencies(SVGElement&);
     void rebuildAllElementReferencesForTarget(SVGElement&);
 

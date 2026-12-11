@@ -331,6 +331,7 @@ WebCore/StylePrimitiveNumeric.h	Source/WebCore/style/values/primitives/StylePrim
 WebCore/StylePrimitiveNumericConcepts.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericConcepts.h
 WebCore/StylePrimitiveNumericOrKeyword.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericOrKeyword.h
 WebCore/StylePrimitiveNumericTypes+Calculation.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+Calculation.h
+WebCore/StylePrimitiveNumericTypes+Rounding.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+Rounding.h
 WebCore/StylePrimitiveNumericTypes.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes.h
 WebCore/StyleProgressTimelineAxis.h	Source/WebCore/style/values/scroll-animations/StyleProgressTimelineAxis.h
 WebCore/StyleProgressTimelineName.h	Source/WebCore/style/values/scroll-animations/StyleProgressTimelineName.h
@@ -401,3 +402,5 @@ WebCore/WrappedImagePtr.h	Source/WebCore/platform/graphics/WrappedImagePtr.h
 WebCore/WritingMode.h	Source/WebCore/platform/text/WritingMode.h
 pal/ExportMacros.h	Source/WebCore/PAL/pal/ExportMacros.h
 pal/ThreadGlobalData.h	Source/WebCore/PAL/pal/ThreadGlobalData.h
+pal/text/TextEncoding.h	Source/WebCore/PAL/pal/text/TextEncoding.h
+pal/text/UnencodableHandling.h	Source/WebCore/PAL/pal/text/UnencodableHandling.h

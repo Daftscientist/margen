@@ -26,7 +26,7 @@
 #include "RenderTextControl.h"
 #include "RenderTheme.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleZoomPrimitivesInlines.h"
+#include "StyleRenderValueOverloads.h"
 
 namespace WebCore {
 
