@@ -5,6 +5,7 @@
 #include <WebCore/Document.h>
 #include <WebCore/Element.h>
 #include <WebCore/HTMLNames.h>
+#include <WebCore/LayoutAttachment.h>
 #include <WebCore/LocalFrame.h>
 #include <WebCore/LocalFrameInlines.h>
 #include <WebCore/NullGraphicsContext.h>
