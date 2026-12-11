@@ -28,6 +28,7 @@ set(margen_COMMON_SOURCES
     ../WebCore/paint/g5/a2/RenderElementStageRegistration.cpp
     ../WebCore/paint/g5/b1/RenderBoxStageRegistration.cpp
     ../WebCore/paint/g5/b2/RenderBoxModelStageRegistration.cpp
+    ../WebCore/paint/g5/b4/RenderBlockFlowStageRegistration.cpp
     ../WebCore/paint/g5/p0/G5IntegratedStageRegistration.cpp
     ../WebCore/paint/g5/v/FrameViewStageRegistration.cpp
     Engine.cpp
@@ -282,3 +283,4 @@ target_compile_definitions(margen_g4_p7_plumbing PRIVATE MARGEN_P7_INTEGRATED=1)
 
 # B2 stage plumbing is compiled only into its test executable.
 target_sources(margen_g5_plumbing PRIVATE ../WebCore/paint/g5/b2/RenderBoxModelPlumbing.cpp)
+target_sources(margen_g5_plumbing PRIVATE ../WebCore/paint/g5/b4/RenderBlockFlowPlumbing.cpp)
