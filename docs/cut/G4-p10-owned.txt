@@ -1,0 +1,16 @@
+style/StyleTransformResolver.cpp
+style/StyleTransformResolver.h
+style/values/grid/StyleGridPositionsResolver.cpp
+style/values/grid/StyleGridPositionsResolver.h
+style/values/grid/StyleGridTemplateAreas.cpp
+style/values/grid/StyleGridTemplateAreas.h
+style/values/shapes/StylePathOperationWrappers.cpp
+style/values/shapes/StylePathOperationWrappers.h
+style/values/masking/StyleClipPath.cpp
+style/values/masking/StyleClipPath.h
+style/values/motion/StyleOffsetPath.cpp
+style/values/motion/StyleOffsetPath.h
+style/values/motion/TransformOperationData.h
+style/values/viewport/StyleZoomPrimitives.h
+style/values/viewport/StyleZoomPrimitivesInlines.h
+style/values/primitives/StylePrimitiveNumericTypes+Evaluation.h
