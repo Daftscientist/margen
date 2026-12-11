@@ -39,7 +39,6 @@
 #include "HTMLTextFormControlElement.h"
 #include "HitTestLocation.h"
 #include "HitTestResult.h"
-#include "InlineIteratorInlineBox.h"
 #include "LayoutRepainter.h"
 #include "LayoutScope.h"
 #include "LocalFrameViewBase.h"
@@ -71,8 +70,6 @@
 #include "RenderTableCell.h"
 #include "RenderTextControl.h"
 #include "RenderTextFragment.h"
-#include "RenderTreeBuilder.h"
-#include "RenderTreePosition.h"
 #include "RenderView.h"
 #include "ScrollbarUpdateScope.h"
 #include "Settings.h"
@@ -101,57 +98,11 @@ using namespace WTF::Unicode;
 using TrackedDescendantsMap = SingleThreadWeakHashMap<const RenderBlock, std::unique_ptr<TrackedRendererListHashSet>>;
 using TrackedContainerMap = SingleThreadWeakHashMap<const RenderBox, SingleThreadWeakHashSet<const RenderBlock>>;
 
-static TrackedDescendantsMap* percentHeightDescendantsMap;
-static TrackedContainerMap* percentHeightContainerMap;
 
-static void insertIntoTrackedRendererMaps(const RenderBlock& container, RenderBox& descendant)
-{
-    if (!percentHeightDescendantsMap) {
-        percentHeightDescendantsMap = new TrackedDescendantsMap;
-        percentHeightContainerMap = new TrackedContainerMap;
-    }
-    
-    auto& descendantSet = percentHeightDescendantsMap->ensure(container, [] {
-        return makeUnique<TrackedRendererListHashSet>();
-    }).iterator->value;
 
-    bool added = descendantSet->add(descendant).isNewEntry;
-    if (!added) {
-#if ASSERT_ENABLED
-        auto it = percentHeightContainerMap->find(descendant);
-        ASSERT(it != percentHeightContainerMap->end());
-        ASSERT(it->value.contains(container));
-#endif
-        return;
-    }
-    
-    auto& containerSet = percentHeightContainerMap->add(descendant, SingleThreadWeakHashSet<const RenderBlock>()).iterator->value;
-    ASSERT(!containerSet.contains(container));
-    containerSet.add(container);
-}
 
-static void removeFromTrackedRendererMaps(RenderBox& descendant)
-{
-    if (!percentHeightDescendantsMap)
-        return;
-    
-    auto containerSet = percentHeightContainerMap->take(descendant);
-    for (auto& container : containerSet) {
-        // FIXME: Disabling this assert temporarily until we fix the layout
-        // bugs associated with positioned objects not properly cleared from
-        // their ancestor chain before being moved. See webkit bug 93766.
-        // ASSERT(descendant->isDescendantOf(container));
-        auto descendantsMapIterator = percentHeightDescendantsMap->find(container);
-        ASSERT(descendantsMapIterator != percentHeightDescendantsMap->end());
-        if (descendantsMapIterator == percentHeightDescendantsMap->end())
-            continue;
-        auto& descendantSet = descendantsMapIterator->value;
-        ASSERT(descendantSet->contains(descendant));
-        descendantSet->remove(descendant);
-        if (descendantSet->isEmptyIgnoringNullReferences())
-            percentHeightDescendantsMap->remove(descendantsMapIterator);
-    }
-}
+
+
 
 class OutOfFlowDescendantsMap {
 public:
@@ -239,10 +190,92 @@ private:
     ContainerMap m_containerMap;
 };
 
-static OutOfFlowDescendantsMap& NODELETE outOfFlowDescendantsMap()
+// State is owned by the layout family of one services context, never by a
+// renderer or by the registry. Weak registry entries only find that context.
+class BlockTrackingState : public RefCounted<BlockTrackingState>, public CanMakeWeakPtr<BlockTrackingState> {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(BlockTrackingState);
+public:
+    std::unique_ptr<TrackedDescendantsMap> percentHeightDescendantsMap;
+    std::unique_ptr<TrackedContainerMap> percentHeightContainerMap;
+    OutOfFlowDescendantsMap outOfFlowDescendants;
+};
+struct BlockTrackingEntry {
+    WeakPtr<RenderStageServices> services;
+    WeakPtr<BlockTrackingState> state;
+};
+static Vector<BlockTrackingEntry>& blockTrackingEntries()
 {
-    static NeverDestroyed<OutOfFlowDescendantsMap> mapForOutOfFlowDescendants;
-    return mapForOutOfFlowDescendants;
+    static NeverDestroyed<Vector<BlockTrackingEntry>> entries;
+    return entries;
+}
+static BlockTrackingState& blockTrackingState(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    for (auto& entry : blockTrackingEntries()) {
+        if (entry.services.get() == services && entry.state)
+            return *entry.state;
+    }
+    RELEASE_ASSERT_NOT_REACHED();
+}
+static OutOfFlowDescendantsMap& NODELETE outOfFlowDescendantsMap(const RenderObject& renderer)
+{
+    return blockTrackingState(renderer).outOfFlowDescendants;
+}
+
+
+static void insertIntoTrackedRendererMaps(const RenderBlock& container, RenderBox& descendant)
+{
+    auto& state = blockTrackingState(container);
+    auto& percentHeightDescendantsMap = state.percentHeightDescendantsMap;
+    auto& percentHeightContainerMap = state.percentHeightContainerMap;
+    if (!percentHeightDescendantsMap) {
+        percentHeightDescendantsMap = makeUnique<TrackedDescendantsMap>();
+        percentHeightContainerMap = makeUnique<TrackedContainerMap>();
+    }
+    
+    auto& descendantSet = percentHeightDescendantsMap->ensure(container, [] {
+        return makeUnique<TrackedRendererListHashSet>();
+    }).iterator->value;
+
+    bool added = descendantSet->add(descendant).isNewEntry;
+    if (!added) {
+#if ASSERT_ENABLED
+        auto it = percentHeightContainerMap->find(descendant);
+        ASSERT(it != percentHeightContainerMap->end());
+        ASSERT(it->value.contains(container));
+#endif
+        return;
+    }
+    
+    auto& containerSet = percentHeightContainerMap->add(descendant, SingleThreadWeakHashSet<const RenderBlock>()).iterator->value;
+    ASSERT(!containerSet.contains(container));
+    containerSet.add(container);
+}
+
+static void removeFromTrackedRendererMaps(RenderBox& descendant)
+{
+    auto& state = blockTrackingState(descendant);
+    auto& percentHeightDescendantsMap = state.percentHeightDescendantsMap;
+    auto& percentHeightContainerMap = state.percentHeightContainerMap;
+    if (!percentHeightDescendantsMap)
+        return;
+    
+    auto containerSet = percentHeightContainerMap->take(descendant);
+    for (auto& container : containerSet) {
+        // FIXME: Disabling this assert temporarily until we fix the layout
+        // bugs associated with positioned objects not properly cleared from
+        // their ancestor chain before being moved. See webkit bug 93766.
+        // ASSERT(descendant->isDescendantOf(container));
+        auto descendantsMapIterator = percentHeightDescendantsMap->find(container);
+        ASSERT(descendantsMapIterator != percentHeightDescendantsMap->end());
+        if (descendantsMapIterator == percentHeightDescendantsMap->end())
+            continue;
+        auto& descendantSet = descendantsMapIterator->value;
+        ASSERT(descendantSet->contains(descendant));
+        descendantSet->remove(descendant);
+        if (descendantSet->isEmptyIgnoringNullReferences())
+            percentHeightDescendantsMap->remove(descendantsMapIterator);
+    }
 }
 
 
@@ -871,7 +904,7 @@ void RenderBlock::markForPaginationRelayoutIfNeededImplementation()
 
 TrackedRendererListHashSet* RenderBlock::outOfFlowBoxesImplementation() const
 {
-    return outOfFlowDescendantsMap().positionedRenderers(*this);
+    return outOfFlowDescendantsMap(*this).positionedRenderers(*this);
 }
 
 void RenderBlock::addOutOfFlowBoxImplementation(RenderBox& outOfFlowBox)
@@ -889,12 +922,12 @@ void RenderBlock::addOutOfFlowBoxImplementation(RenderBox& outOfFlowBox)
         ASSERT(outOfFlowChildNeedsLayout() || view().frameView().layoutContext().isInLayout());
         setOutOfFlowChildNeedsLayoutBit(true);
     }
-    outOfFlowDescendantsMap().addDescendant(*this, outOfFlowBox);
+    outOfFlowDescendantsMap(*this).addDescendant(*this, outOfFlowBox);
 }
 
 void RenderBlock::removeOutOfFlowBoxImplementation(const RenderBox& rendererToRemove)
 {
-    outOfFlowDescendantsMap().removeDescendant(rendererToRemove);
+    outOfFlowDescendantsMap(rendererToRemove).removeDescendant(rendererToRemove);
 }
 
 void RenderBlock::removeOutOfFlowBoxesImplementation(const RenderBlock* newContainingBlockCandidate, ContainingBlockState containingBlockState)
@@ -950,16 +983,22 @@ void RenderBlock::removePercentHeightDescendantImplementation(RenderBox& descend
 
 TrackedRendererListHashSet* RenderBlock::percentHeightDescendantsImplementation() const
 {
+    auto& percentHeightDescendantsMap = blockTrackingState(*this).percentHeightDescendantsMap;
     return percentHeightDescendantsMap ? percentHeightDescendantsMap->get(*this) : nullptr;
 }
 
 bool RenderBlock::hasPercentHeightContainerMap()
 {
-    return percentHeightContainerMap;
+    for (auto& entry : blockTrackingEntries()) {
+        if (entry.state && entry.state->percentHeightContainerMap)
+            return true;
+    }
+    return false;
 }
 
 void RenderBlock::clearPercentHeightDescendantsFromImplementation(RenderBox& parent)
 {
+    auto& percentHeightContainerMap = blockTrackingState(parent).percentHeightContainerMap;
     if (!percentHeightContainerMap)
         return;
 
@@ -1666,6 +1705,12 @@ LayoutUnit RenderBlock::adjustLogicalRightOffsetForLineImplementation(LayoutUnit
 
 class IntegratedRenderBlockLayout final : public RenderBlockLayoutClient, public RefCounted<IntegratedRenderBlockLayout> {
 public:
+    explicit IntegratedRenderBlockLayout(RenderStageServices& services)
+    {
+        auto& entries = blockTrackingEntries();
+        entries.removeAllMatching([](auto& entry) { return !entry.services || !entry.state; });
+        entries.append(BlockTrackingEntry { services, m_trackingState.get() });
+    }
     LayoutUnit adjustLogicalRightOffsetForLine(const RenderBlock& renderer, LayoutUnit offsetFromFloats) final { return renderer.adjustLogicalRightOffsetForLineImplementation(offsetFromFloats); }
     LayoutUnit adjustLogicalLeftOffsetForLine(const RenderBlock& renderer, LayoutUnit offsetFromFloats) final { return renderer.adjustLogicalLeftOffsetForLineImplementation(offsetFromFloats); }
     void ref() const final { RefCounted::ref(); }
@@ -1875,9 +1920,11 @@ public:
     {
         return renderer.updateOutOfFlowDescendantTransformsAfterLayoutImplementation();
     }
+private:
+    Ref<BlockTrackingState> m_trackingState { adoptRef(*new BlockTrackingState) };
 };
 void installRenderBlockLayoutFamily(RenderStageServices& services)
 {
-    RELEASE_ASSERT(services.installFamily<RenderBlockLayoutClient>(adoptRef(*new IntegratedRenderBlockLayout), RenderStageKind::Layout) == RenderStageStatus::Ok);
+    RELEASE_ASSERT(services.installFamily<RenderBlockLayoutClient>(adoptRef(*new IntegratedRenderBlockLayout(services)), RenderStageKind::Layout) == RenderStageStatus::Ok);
 }
 } // namespace WebCore

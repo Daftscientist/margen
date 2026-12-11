@@ -177,6 +177,15 @@ void checkRenderBlockStages(Margen::Engine& engine)
     B3_CHECK(page->paint(bitmap));
     // Deliberately different replies prove the lower entry uses the bound family.
     integrated->detachRenderer(block);
+    {
+        // A second real layout family has its own tracking state, even for the same renderer.
+        auto independent = RenderStageServices::create();
+        B3_CHECK(independent->installLayout(adoptRef(*new BaseLayout)) == RenderStageStatus::Ok);
+        installRenderBlockLayoutFamily(independent);
+        RenderStageRendererBinding binding(independent, block);
+        B3_CHECK(!block.outOfFlowBoxes());
+        B3_CHECK(!block.percentHeightDescendants());
+    }
     Log log;
     auto explicitContext = RenderStageServices::create();
     B3_CHECK(explicitContext->installLayout(adoptRef(*new BaseLayout)) == RenderStageStatus::Ok);
