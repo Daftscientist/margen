@@ -231,10 +231,10 @@ p9	webkit/Source/WebCore/style/values/transforms/StyleTransform.cpp	existing
 p9	webkit/Source/WebCore/style/values/transforms/StyleTransform.h	existing
 p9	webkit/Source/WebCore/style/values/transforms/StyleTransformList.cpp	existing
 p9	webkit/Source/WebCore/style/values/transforms/StyleTransformList.h	existing
-p9	webkit/Source/WebCore/stylecompose/StyleAnimationCoordinator.cpp	new-reserved
-p9	webkit/Source/WebCore/stylecompose/StyleAnimationCoordinator.h	new-reserved
-p9	webkit/Source/WebCore/stylecompose/StyleableRenderAdapter.cpp	new-reserved
-p9	webkit/Source/WebCore/stylecompose/StyleableRenderAdapter.h	new-reserved
+p9	webkit/Source/WebCore/animation/StyleAnimationCoordinator.cpp	new-reserved
+p9	webkit/Source/WebCore/animation/StyleAnimationCoordinator.h	new-reserved
+p9	webkit/Source/WebCore/rendering/style-inputs/StyleableRenderAdapter.cpp	new-reserved
+p9	webkit/Source/WebCore/rendering/style-inputs/StyleableRenderAdapter.h	new-reserved
 p10	webkit/Source/WebCore/rendering/grid/G4GridPositionsResolver.cpp	new-reserved
 p10	webkit/Source/WebCore/rendering/grid/G4GridPositionsResolver.h	new-reserved
 p10	webkit/Source/WebCore/rendering/style-inputs/StyleRenderValueOverloads.cpp	new-reserved

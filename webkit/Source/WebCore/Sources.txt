@@ -93,6 +93,7 @@ animation/KeyframeEffectStack.cpp @header:RenderStyleGetters
 animation/KeyframeInterpolation.cpp
 platform/animation/ScrollAxis.cpp
 animation/ScrollTimeline.cpp @header:RenderStyleGetters
+animation/StyleAnimationCoordinator.cpp @no-unify
 animation/StyleOriginatedAnimation.cpp
 animation/StyleOriginatedAnimationEvent.cpp
 animation/StyleOriginatedTimelinesController.cpp
@@ -1804,6 +1805,7 @@ rendering/stage/RenderStageServices.cpp @no-unify
 rendering/style-inputs/StyleComputedValueAdapter.cpp @no-unify
 rendering/style-inputs/StyleQueryFactsAdapter.cpp @no-unify
 rendering/style-inputs/StyleRenderValueOverloads.cpp @no-unify
+rendering/style-inputs/StyleableRenderAdapter.cpp @no-unify
 style/values/size-adjust/AutosizeStatus.cpp @header:RenderStyleGetters
 style/values/borders/BorderData.cpp
 style/values/borders/BorderValue.cpp
@@ -2378,7 +2380,6 @@ stylecompose/RenderTreeUpdater.cpp @no-unify
 stylecompose/RenderTreeUpdaterGeneratedContent.cpp @no-unify
 stylecompose/RenderTreeUpdaterViewTransition.cpp @no-unify
 stylecompose/StyleAnchorSessionAdapter.cpp
-stylecompose/StyleAnimationCoordinator.cpp @no-unify
 stylecompose/StyleImageEffects.cpp @no-unify
 stylecompose/StyleImageRenderer.cpp @no-unify
 stylecompose/StylePipeline.cpp @no-unify
@@ -2389,7 +2390,6 @@ stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 stylecompose/StyleTreeResolver.cpp @no-unify
 stylecompose/StyleUpdate.cpp @no-unify
 stylecompose/StyleUsedValueExtractor.cpp @no-unify
-stylecompose/StyleableRenderAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp
 svg/SVGAElement.cpp @header:RenderStyleGetters

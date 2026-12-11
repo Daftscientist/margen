@@ -1,0 +1,7 @@
+# Pure git moves; paths relative to WebCore. Content unchanged in relocation commit.
+old_path	new_path	owner_handoff
+animation/WebAnimationTypes.h	style/values/animations/WebAnimationTypes.h	G3 AN / G4 P9 to R
+stylecompose/StyleAnimationCoordinator.cpp	animation/StyleAnimationCoordinator.cpp	G3 AN / G4 P9 to R
+stylecompose/StyleAnimationCoordinator.h	animation/StyleAnimationCoordinator.h	G3 AN / G4 P9 to R
+stylecompose/StyleableRenderAdapter.cpp	rendering/style-inputs/StyleableRenderAdapter.cpp	G3 AN / G4 P9 to R
+stylecompose/StyleableRenderAdapter.h	rendering/style-inputs/StyleableRenderAdapter.h	G3 AN / G4 P9 to R

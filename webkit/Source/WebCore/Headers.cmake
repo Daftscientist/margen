@@ -208,6 +208,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/animation/ScrollAxis.h
     animation/ScrollTimeline.h
     animation/ScrollTimelineOptions.h
+    animation/StyleAnimationCoordinator.h
     animation/StyleOriginatedAnimation.h
     animation/TimelineRangeOffset.h
     animation/TimelineRangeValue.h
@@ -215,7 +216,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/ViewTimelineOptions.h
     animation/WebAnimation.h
     animation/WebAnimationTime.h
-    animation/WebAnimationTypes.h
     animation/WebAnimationUtilities.h
 
 
@@ -1879,6 +1879,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/PaintFrequencyTracker.h
     rendering/PaintInfo.h
     rendering/PaintPhase.h
+    style/values/animations/WebAnimationTypes.h
     style/values/shapes/PathOperation.h
     rendering/PlatformRenderTheme.h
     rendering/RegionContext.h
@@ -1977,6 +1978,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/style-inputs/StyleComputedValueAdapter.h
     rendering/style-inputs/StyleQueryFactsAdapter.h
     rendering/style-inputs/StyleRenderValueOverloads.h
+    rendering/style-inputs/StyleableRenderAdapter.h
     style/values/size-adjust/AutosizeStatus.h
     style/values/borders/BorderData.h
     style/values/borders/BorderValue.h
@@ -2447,7 +2449,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     stylecompose/G4StyleServices.h
     stylecompose/StyleAnchorSessionAdapter.h
-    stylecompose/StyleAnimationCoordinator.h
     stylecompose/StyleImageRenderer.h
     stylecompose/StylePipeline.h
     stylecompose/StylePipelineUpdate.h
@@ -2457,7 +2458,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/StyleTreeResolver.h
     stylecompose/StyleUsedValueExtractor.h
     stylecompose/StyleUsedValueExtractorCustom.h
-    stylecompose/StyleableRenderAdapter.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h
