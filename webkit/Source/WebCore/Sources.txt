@@ -930,6 +930,7 @@ layout/Verification.cpp @header:RenderStyleGetters
 layout/algorithms/g5/a1/RenderObjectLayout.cpp @no-unify
 layout/algorithms/g5/a2/RenderElementLayout.cpp @no-unify
 layout/algorithms/g5/b1/RenderBoxLayout.cpp @no-unify
+layout/algorithms/g5/b2/RenderBoxModelLayout.cpp @no-unify
 layout/algorithms/g5/b3/FloatingObjectsLayout.cpp @no-unify
 layout/algorithms/g5/b3/PositionedLayoutConstraintsLayout.cpp @no-unify
 layout/algorithms/g5/b3/RenderBlockLayout.cpp @no-unify
@@ -1232,6 +1233,8 @@ paint/g5/a1/RenderObjectPaint.cpp @no-unify
 paint/g5/a2/RenderElementPaint.cpp @no-unify
 paint/g5/a2/RenderElementStyle.cpp @no-unify
 paint/g5/b1/RenderBoxPaint.cpp @no-unify
+paint/g5/b2/BorderShapePaint.cpp @no-unify
+paint/g5/b2/RenderBoxModelPaint.cpp @no-unify
 paint/g5/b3/RenderBlockPaint.cpp @no-unify
 paint/g5/v/FrameViewPaint.cpp @no-unify
 paint/g5/v/FrameViewStyle.cpp @no-unify

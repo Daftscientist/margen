@@ -40,6 +40,8 @@ enum class BleedAvoidance : uint8_t {
     BackgroundOverBorder
 };
 
+class RenderBoxModelLayoutClient;
+class RenderBoxModelPaintClient;
 class BorderEdge;
 class BorderShape;
 class GraphicsContext;
@@ -229,6 +231,23 @@ protected:
     LayoutUnit resolveLengthPercentageUsingContainerLogicalWidth(const auto&, const Style::ZoomFactor&) const;
 
 private:
+    friend class IntegratedRenderBoxModelLayout;
+    friend class IntegratedRenderBoxModelPaint;
+    RenderBoxModelLayoutClient* boxModelLayoutClientIfAvailable() const;
+    RenderBoxModelLayoutClient& boxModelLayoutClient() const;
+    RenderBoxModelPaintClient* boxModelPaintClientIfAvailable() const;
+    RenderBoxModelPaintClient& boxModelPaintClient() const;
+    LayoutSize relativePositionOffsetImplementation() const;
+    RenderBlock* containingBlockForAutoHeightDetectionImplementation(const Style::PreferredSize& logicalHeight) const;
+    RenderBlock* containingBlockForAutoHeightDetectionImplementation(const Style::MinimumSize& logicalHeight) const;
+    RenderBlock* containingBlockForAutoHeightDetectionImplementation(const Style::MaximumSize& logicalHeight) const;
+    LayoutSize calculateImageIntrinsicDimensionsImplementation(Style::Image* image, const LayoutSize& positioningAreaSize, ScaleByUsedZoom scaleByUsedZoom) const;
+    void removeOutOfFlowBoxesIfNeededOnStyleChangeImplementation(RenderBlock& delegateBlock, const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle);
+    DecodingMode decodingModeForImageDrawImplementation(const Image& image, const PaintInfo& paintInfo) const;
+    InterpolationQuality chooseInterpolationQualityImplementation(GraphicsContext& context, Image& image, const void* layer, const LayoutSize& size) const;
+    void paintMaskForTextFillBoxImplementation(GraphicsContext& context, const FloatRect& paintRect, const InlineIterator::InlineBoxIterator& inlineBox, const LayoutRect& scrolledPaintRect);
+    bool fixedBackgroundPaintsInLocalCoordinatesImplementation() const;
+    bool hasRunningAcceleratedAnimationsImplementation() const;
     virtual LayoutRect frameRectForStickyPositioning() const = 0;
 
     RenderBlock* containingBlockForAutoHeightDetectionGeneric(const auto& logicalHeight) const;

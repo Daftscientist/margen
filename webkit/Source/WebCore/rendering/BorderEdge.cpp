@@ -29,7 +29,6 @@
 
 #include "Color.h"
 #include "LayoutUnit.h"
-#include "RenderObject.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 

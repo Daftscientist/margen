@@ -35,7 +35,6 @@
 #include "BorderData.h"
 #include "CornerShapeUtilities.h"
 #include "FloatRoundedRect.h"
-#include "GraphicsContext.h"
 #include "LayoutRect.h"
 #include "LayoutRoundedRect.h"
 #include "Path.h"
@@ -451,120 +450,12 @@ Path BorderShape::pathForBorderArea(float deviceScaleFactor) const
     return path;
 }
 
-void BorderShape::clipToOuterShape(GraphicsContext& context, float deviceScaleFactor) const
-{
-    auto outerSnapped = m_borderRect.pixelSnappedRoundedRectForPainting(deviceScaleFactor);
-    if (hasNonRoundCornerShape()) {
-        context.clipPath(pathForOuterCornerShape(outerSnapped));
-        return;
-    }
 
-    if (outerSnapped.hasNonZeroRadii())
-        context.clipRoundedRect(outerSnapped);
-    else
-        context.clip(outerSnapped.rect());
-}
 
-void BorderShape::clipToInnerShape(GraphicsContext& context, float deviceScaleFactor) const
-{
-    auto outerSnapped = m_borderRect.pixelSnappedRoundedRectForPainting(deviceScaleFactor);
-    auto innerSnapped = m_innerEdgeRect.pixelSnappedRoundedRectForPainting(deviceScaleFactor);
-    if (hasNonRoundCornerShape()) {
-        context.clipPath(pathForInnerCornerShape(outerSnapped, innerSnapped));
-        return;
-    }
 
-    ASSERT(innerSnapped.isRenderable());
-    if (innerSnapped.hasNonZeroRadii())
-        context.clipRoundedRect(innerSnapped);
-    else
-        context.clip(innerSnapped.rect());
-}
 
-void BorderShape::clipOutOuterShape(GraphicsContext& context, float deviceScaleFactor) const
-{
-    auto outerSnapped = m_borderRect.pixelSnappedRoundedRectForPainting(deviceScaleFactor);
-    if (outerSnapped.isEmpty())
-        return;
 
-    if (hasNonRoundCornerShape()) {
-        context.clipOut(pathForOuterCornerShape(outerSnapped));
-        return;
-    }
 
-    if (outerSnapped.hasNonZeroRadii())
-        context.clipOutRoundedRect(outerSnapped);
-    else
-        context.clipOut(outerSnapped.rect());
-}
-
-void BorderShape::clipOutInnerShape(GraphicsContext& context, float deviceScaleFactor) const
-{
-    auto outerSnapped = m_borderRect.pixelSnappedRoundedRectForPainting(deviceScaleFactor);
-    auto innerSnapped = m_innerEdgeRect.pixelSnappedRoundedRectForPainting(deviceScaleFactor);
-    if (innerSnapped.isEmpty())
-        return;
-
-    if (hasNonRoundCornerShape()) {
-        context.clipOut(pathForInnerCornerShape(outerSnapped, innerSnapped));
-        return;
-    }
-
-    if (innerSnapped.hasNonZeroRadii())
-        context.clipOutRoundedRect(innerSnapped);
-    else
-        context.clipOut(innerSnapped.rect());
-}
-
-void BorderShape::fillOuterShape(GraphicsContext& context, const Color& color, float deviceScaleFactor) const
-{
-    auto outerSnapped = m_borderRect.pixelSnappedRoundedRectForPainting(deviceScaleFactor);
-    if (hasNonRoundCornerShape()) {
-        context.setFillColor(color);
-        context.fillPath(pathForOuterCornerShape(outerSnapped));
-        return;
-    }
-
-    if (outerSnapped.hasNonZeroRadii())
-        context.fillRoundedRect(outerSnapped, color);
-    else
-        context.fillRect(outerSnapped.rect(), color);
-}
-
-void BorderShape::fillInnerShape(GraphicsContext& context, const Color& color, float deviceScaleFactor) const
-{
-    auto outerSnapped = m_borderRect.pixelSnappedRoundedRectForPainting(deviceScaleFactor);
-    auto innerSnapped = m_innerEdgeRect.pixelSnappedRoundedRectForPainting(deviceScaleFactor);
-    if (hasNonRoundCornerShape()) {
-        context.setFillColor(color);
-        context.fillPath(pathForInnerCornerShape(outerSnapped, innerSnapped));
-        return;
-    }
-
-    ASSERT(innerSnapped.isRenderable());
-    if (innerSnapped.hasNonZeroRadii())
-        context.fillRoundedRect(innerSnapped, color);
-    else
-        context.fillRect(innerSnapped.rect(), color);
-}
-
-void BorderShape::fillRectWithInnerHoleShape(GraphicsContext& context, const LayoutRect& outerRect, const Color& color, float deviceScaleFactor) const
-{
-    auto outerSnapped = snapRectToDevicePixels(outerRect, deviceScaleFactor);
-
-    if (hasNonRoundCornerShape()) {
-        Path path;
-        path.addRect(outerSnapped);
-        addInnerShapeToPath(path, deviceScaleFactor);
-        context.setFillColor(color);
-        context.fillPath(path);
-        return;
-    }
-
-    auto innerSnapped = snappedInnerEdgeRectForPainting(deviceScaleFactor);
-    ASSERT(innerSnapped.isRenderable());
-    context.fillRectWithRoundedHole(outerSnapped, innerSnapped, color);
-}
 
 FloatRoundedRect BorderShape::snappedInnerEdgeRectForPainting(float deviceScaleFactor) const
 {

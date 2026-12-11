@@ -67,7 +67,7 @@ rendering/RenderSelectionGeometry.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.
 rendering/RenderText.h	G5 I1	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/RenderTextLineBoxes.h	G5 I1	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/RenderView.h	G5 V	svg/SVGLengthContext.cpp, svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
-rendering/RenderViewOf.h	G3	transitive	G3 SV	Z36 free-function accessor of the render layer (G3 Z2); moves with the render crate
+rendering/RenderViewOf.h	G3	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/RenderWidget.h	G5 E	svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
 rendering/RepaintRectCalculation.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/ScrollSnapOffsetsInfo.h	G2-R	transitive	G3 SV	docs/cut/G5-ownership.tsv
