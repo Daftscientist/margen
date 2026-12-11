@@ -29,9 +29,7 @@
 #include <WebCore/RenderBlockStageState.h>
 #include "ScrollbarUpdateScope.h"
 
-#include "AXNotificationSink.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentEditing.h"
 #include "Element.h"
 #include "ElementInlines.h"
 #include "FloatQuad.h"
@@ -39,7 +37,6 @@
 #include "FontCascadeInlines.h"
 #endif
 #include "HTMLNames.h"
-#include "HTMLTextFormControlElement.h"
 #include "HitTestLocation.h"
 #include "HitTestResult.h"
 #include "LocalFrameViewBase.h"
@@ -49,11 +46,8 @@
 #include "RenderBlockFlow.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"
-#include "RenderButton.h"
 #include "RenderChildIterator.h"
-#include "RenderDeprecatedFlexibleBox.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderFlexibleBox.h"
 #include "RenderFragmentedFlow.h"
 #include "RenderGrid.h"
 #include "RenderInline.h"
@@ -64,16 +58,14 @@
 #include "RenderMenuList.h"
 #include "RenderObjectInlines.h"
 #include "RenderTableCell.h"
-#include "RenderTextFragment.h"
+#include "RenderText.h"
 #include "RenderView.h"
 #include "Settings.h"
-#include "ShadowRoot.h"
 #include "StyleComputedValueAdapter.h"
 #include "StyleContainmentCheckerInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "TransformState.h"
-#include "VisibleSelection.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
@@ -933,7 +925,7 @@ GapRects RenderBlock::blockSelectionGaps(RenderBlock& rootBlock, const LayoutPoi
         }
 
         // FIXME: Eventually we won't special-case table and other layout roots like this.
-        auto propagatesSelectionToChildren = isAnyOf<RenderTable, RenderFlexibleBox, RenderDeprecatedFlexibleBox, RenderGrid>(*curr);
+        auto propagatesSelectionToChildren = (curr->isRenderTable() || curr->isFlexibleBoxIncludingDeprecated() || curr->isRenderGrid());
         auto paintsOwnSelection = curr->shouldPaintSelectionGaps() || propagatesSelectionToChildren;
         bool fillBlockGaps = paintsOwnSelection || (curr->canBeSelectionLeaf() && childState != HighlightState::None);
         if (fillBlockGaps) {
@@ -1530,7 +1522,7 @@ std::pair<RenderObject*, RenderElement*> RenderBlock::firstLetterAndContainer(Re
                 break;
             }
             firstLetter = current.nextSibling();
-        } else if (current.isBlockLevelReplacedOrAtomicInline() || isAnyOf<RenderButton, RenderMenuList>(current))
+        } else if (current.isBlockLevelReplacedOrAtomicInline() || (current.isRenderButton() || is<RenderMenuList>(current)))
             break;
         else if (current.isFlexibleBoxIncludingDeprecated() || current.isRenderGrid())
             return { };
