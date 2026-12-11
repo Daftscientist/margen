@@ -855,3 +855,9 @@ G3	rendering/editing/EditingStyle.cpp	paint	.*	landed by G3 Z (Z37/Z40): Editing
 G3	rendering/editing/EditingStyle.h	paint	.*	landed by G3 Z (Z37/Z40): EditingStyle moved above domtree; editing model, above render
 G3	rendering/editing/MarkupVisualAppearance.h	paint	.*	landed by G3 ED (decision O3 (b)): header of the markup visual-appearance serialisation, above render
 G3	rendering/editing/TextControlEditing.h	paint	.*	landed by G3 Z36: declarations of the text-control index/VisiblePosition conversions, above render
+G3	rendering/RenderViewOf.h	rendertree	.*	G3 Z2 neutral render-view query
+G3	rendering/editing/PositionLayout.h	paint	.*	G3 Z2 editing layout header; matching existing upper implementation
+G3	rendering/editing/TextIterator.h	paint	.*	G3 Z2 editing layout header; matching existing upper implementation
+G3	rendering/editing/VisiblePosition.h	paint	.*	G3 Z2 editing layout header; matching existing upper implementation
+G3	rendering/editing/VisibleSelectionLayout.h	paint	.*	G3 Z2 editing layout header; matching existing upper implementation
+G3	rendering/editing/VisibleUnits.h	paint	.*	G3 Z2 editing layout header; matching existing upper implementation
