@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include <WebCore/WebAnimationTime.h>
 #include "ViewTimeline.h"
 
 #include "AnimationTimelinesController.h"
@@ -316,7 +317,7 @@ void ViewTimeline::cacheCurrentTime()
         if (!subject)
             return { };
 
-        CheckedPtr subjectRenderer = StyleCompose::StyleableRenderAdapter::renderer(*subject);
+        CheckedPtr subjectRenderer = RenderingIntegration::StyleableRenderAdapter::renderer(*subject);
         if (!subjectRenderer)
             return { };
 
@@ -487,7 +488,7 @@ const RenderBox* ViewTimeline::sourceScrollerRenderer() const
     if (!subject)
         return nullptr;
 
-    CheckedPtr subjectRenderer = StyleCompose::StyleableRenderAdapter::renderer(*subject);
+    CheckedPtr subjectRenderer = RenderingIntegration::StyleableRenderAdapter::renderer(*subject);
     if (!subjectRenderer)
         return { };
 
@@ -502,7 +503,7 @@ CheckedPtr<const RenderElement> ViewTimeline::stickyContainer() const
     if (!subject)
         return nullptr;
 
-    CheckedPtr renderer = StyleCompose::StyleableRenderAdapter::renderer(*subject);
+    CheckedPtr renderer = RenderingIntegration::StyleableRenderAdapter::renderer(*subject);
 
     CheckedPtr scrollerRenderer = sourceScrollerRenderer();
     while (renderer && renderer.get() != scrollerRenderer) {

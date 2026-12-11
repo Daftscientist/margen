@@ -1,0 +1,17 @@
+id	original_owner	disposition
+T-P0-theme	P0 (then P7)	Closed before R by P7: real lower theme backend; bootstrap is a permanent notification bridge.
+T-P1-resolver	P1	Closed before R by P11b: explicit session facts and document services; no process-wide provider.
+T-P1-adjuster	P1	Closed before R by P11: computeRootPropagation is lower; StylePipeline applies the result.
+T-P1-document	P1	Closed before R by P11: lower resolveDocumentStyle plus upper column-progression action.
+T-P2-context	P2	Closed before R by P11b; R removes unused StyleAnchorSessionAdapter include. Anchor and anchor-size use makeAnchorEvaluationContext on the session provider. Zoom primitive follow-up already applied by P10.
+T-P3-scope	P3	Closed by R: document services remain real providers; renderer-keyed anchor storage moves to RenderDocumentExtension.
+T-P4-anchor	P4	Closed by R: lower Scope includes ScopedName, not G4AnchorGeometry; renderer-keyed anchor map and cleanup are upper. Live anchor/anchor-size provider and upper layout consumers retained.
+T-P5-extractor	P5	Closed by R: unused Style::Extractor compatibility class/TU deleted. Lower ComputedStyleSerializer and upper used-value API remain; ShorthandSerializer declaration was already removed by c6314e9e.
+T-P6-computed	P6	Closed before R by P6: renderer overloads removed; enum/writing-mode lower operations and real upper callers retained.
+T-P8-image	P8	Closed before R by P8: renderer API family removed together; neutral subscriptions and upper realization retain all guards.
+T-P9-styleable	P9	Closed by R: animation coordinator belongs to animation; renderer adapter belongs to rendering/style-inputs. Namespaces and all callers follow owners.
+T-P9-animation-callers	P9	Closed by R: runtime helpers relocated; supplied-style serialization goes through DOMStyleLayer with the same element/pseudo and computed semantics. Custom registration notification moves behind DOMAnimationLayer with original loop order.
+T-P10-values	P10	Closed by R: both remaining renderer constructor callers use Style::transformOperationData; lower renderer declaration and compatibility TU removed.
+T-P11-tree	P11	Closed before R by P11/P11b: upper traversal and lower result/session contracts are live; no compatibility entry remains.
+T-P11-updater	P11	Open: rendering-to-compose updater calls require G5 inversion. See live ledger for owner and due date.
+T-G7-bootstrap	G7/lead	Closed before R by P7/P11b: permanent theme/platform-color notification bootstrap; no legacy facts factory.

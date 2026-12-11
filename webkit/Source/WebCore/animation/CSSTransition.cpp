@@ -64,7 +64,7 @@ void CSSTransition::animationDidFinish()
     StyleOriginatedAnimation::animationDidFinish();
 
     if (auto owningElement = this->owningElement())
-        StyleCompose::StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement, *this);
+        AnimationIntegration::StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement, *this);
 }
 
 void CSSTransition::setTimingProperties(Seconds delay, Seconds duration)

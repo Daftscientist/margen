@@ -25,6 +25,7 @@
  */
 
 #pragma once
+#include <WebCore/WebAnimationTime.h>
 
 #include <WebCore/WebAnimationTypes.h>
 #include <wtf/Forward.h>

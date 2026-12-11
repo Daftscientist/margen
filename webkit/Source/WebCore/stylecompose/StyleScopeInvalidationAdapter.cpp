@@ -64,7 +64,7 @@ public:
     ContainerQueryFacts containerFacts(const Element& element, StyleResolutionGeneration) const final { return StyleQueryFactsAdapter::containerFacts(element); }
     std::unique_ptr<ComputedStyle> copyExistingStyle(const Styleable& styleable, StyleResolutionGeneration) const final
     {
-        CheckedPtr renderer = StyleableRenderAdapter::renderer(styleable);
+        CheckedPtr renderer = RenderingIntegration::StyleableRenderAdapter::renderer(styleable);
         if (!renderer)
             return nullptr;
         return ComputedStyle::clonePtr(renderer->style());
@@ -109,7 +109,7 @@ public:
         auto* view = renderViewOf(m_document.get());
         if (!view || view->anchors().isEmptyIgnoringNullReferences())
             return result;
-        auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(Style::documentScope(m_document.get()).anchorPositionedToAnchorMap());
+        auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(G4AnchorGeometry::anchorPositionedToAnchorMap(m_document.get()));
         for (auto& box : view->anchors()) {
             StyleAnchorDependencySnapshot snapshot;
             snapshot.identifier = identifierForAnchor(box);
@@ -163,6 +163,9 @@ public:
     {
         if (auto* view = renderViewOf(m_document.get()))
             G4AnchorScrollSnapshots::updateScrollAdjustments(*view);
+        G4AnchorGeometry::anchorPositionedToAnchorMap(m_document.get()).removeIf([](auto& elementAndState) {
+            return elementAndState.value.anchors.isEmpty();
+        });
     }
 
 private:

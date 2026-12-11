@@ -27,7 +27,6 @@
 
 #include <WebCore/CSSPropertyNames.h>
 #include <WebCore/EventTarget.h>
-#include <WebCore/WebAnimationTime.h>
 #include <wtf/BitSet.h>
 #include <wtf/HashMap.h>
 #include <wtf/Markable.h>

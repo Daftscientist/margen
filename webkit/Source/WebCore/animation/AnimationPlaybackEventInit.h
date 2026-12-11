@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include <WebCore/WebAnimationTime.h>
 
 #include <WebCore/EventInit.h>
 #include <WebCore/WebAnimationTypes.h>

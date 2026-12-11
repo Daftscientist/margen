@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include <WebCore/WebAnimationTime.h>
 #include "DocumentTimeline.h"
 
 #include "AnimationEventBase.h"
@@ -251,7 +252,7 @@ bool DocumentTimeline::animationCanBeRemoved(WebAnimation& animation)
 
 IGNORE_GCC_WARNINGS_BEGIN("dangling-reference")
     CheckedRef style = [&]() -> const Style::ComputedStyle& {
-        if (auto* renderer = StyleCompose::StyleableRenderAdapter::renderer(*target))
+        if (auto* renderer = RenderingIntegration::StyleableRenderAdapter::renderer(*target))
             return renderer->style();
         return Style::ComputedStyle::defaultStyleSingleton();
     }();

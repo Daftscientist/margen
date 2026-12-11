@@ -52,7 +52,6 @@
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleWordSpacing.h"
-#include <WebCore/StyleAnchorSessionAdapter.h>
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {

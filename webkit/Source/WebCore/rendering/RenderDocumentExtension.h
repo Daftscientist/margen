@@ -2,6 +2,7 @@
 #pragma once
 #include "DocumentExtension.h"
 #include "RenderPtr.h"
+#include <WebCore/G4AnchorGeometry.h>
 #include <memory>
 #include <wtf/RefPtr.h>
 #include <wtf/TZoneMalloc.h>
@@ -22,6 +23,7 @@ public:
     static RenderDocumentExtension& ensure(Document&);
     std::unique_ptr<ViewTransitionParams> inboundViewTransitionParams;
     RenderPtr<RenderView> renderView;
+    Style::AnchorPositionedToAnchorMap anchorPositionedToAnchorMap;
     std::unique_ptr<Style::Update> pendingRenderTreeUpdate;
     std::unique_ptr<RenderDocumentUpdateDriver> driver;
 };

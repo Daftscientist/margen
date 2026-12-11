@@ -80,8 +80,6 @@ public:
     // bracket a scope with a decorator.
     std::unique_ptr<StyleScopeInvalidationServices> exchangeServices(std::unique_ptr<StyleScopeInvalidationServices>&&);
 
-    AnchorPositionedToAnchorMap& anchorPositionedToAnchorMap() LIFETIME_BOUND { return m_anchorPositionedToAnchorMap; }
-    const AnchorPositionedToAnchorMap& anchorPositionedToAnchorMap() const LIFETIME_BOUND { return m_anchorPositionedToAnchorMap; }
     void updateAnchorPositioningStateAfterStyleResolution();
 
     std::optional<size_t> lastSuccessfulPositionOptionIndexFor(const Styleable&);
@@ -129,7 +127,6 @@ private:
 
     HashMap<ResolverSharingKey, Ref<Resolver>> m_sharedShadowTreeResolvers;
 
-    AnchorPositionedToAnchorMap m_anchorPositionedToAnchorMap;
 };
 
 // G3 Z2 (Z36): the style scope of a document (created on first use). Was Document::styleScope(), declared in dom/Document.h and defined in the

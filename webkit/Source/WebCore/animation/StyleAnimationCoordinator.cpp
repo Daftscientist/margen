@@ -56,7 +56,7 @@
 #include <ranges>
 
 namespace WebCore {
-namespace StyleCompose {
+namespace AnimationIntegration {
 
 std::unique_ptr<Style::ComputedStyle> StyleAnimationCoordinator::computeAnimatedStyle(const Styleable& styleable)
 {
@@ -781,5 +781,5 @@ void StyleAnimationCoordinator::updateCSSViewTimelines(const Styleable& styleabl
     }
 };
 
-} // namespace StyleCompose
+} // namespace AnimationIntegration
 } // namespace WebCore

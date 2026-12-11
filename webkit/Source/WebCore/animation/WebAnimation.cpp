@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include <WebCore/WebAnimationTime.h>
 #include "WebAnimation.h"
 
 #include "AnimationEffect.h"
@@ -51,7 +52,9 @@
 #include "ScrollTimeline.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleBuilderState.h"
-#include "StyleUsedValueExtractor.h"
+#include "ComputedStyleSerializer.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "StyleOriginatedAnimation.h"
 #include "StylePropertyShorthand.h"
 #include "StyleResolutionContexts.h"
@@ -232,13 +235,13 @@ void WebAnimation::setEffectInternal(RefPtr<AnimationEffect>&& newEffect, bool d
     if (oldEffect) {
         oldEffect->setAnimation(nullptr);
         if (!doNotRemoveFromTimeline && previousTarget && previousTarget != newTarget)
-            StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
+            AnimationIntegration::StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
     }
 
     if (m_effect) {
         protect(m_effect)->setAnimation(this);
         if (newTarget && previousTarget != newTarget)
-            StyleCompose::StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
+            AnimationIntegration::StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
     }
 }
 
@@ -304,8 +307,8 @@ void WebAnimation::setTimeline(RefPtr<AnimationTimeline>&& timeline)
             // while the timeline was set via the API, the element still has a transition or animation set up and we must
             // not break the relationship.
             if (!isStyleOriginatedAnimation())
-                StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*target, *this);
-            StyleCompose::StyleAnimationCoordinator::animationWasAdded(*target, *this);
+                AnimationIntegration::StyleAnimationCoordinator::animationWasRemoved(*target, *this);
+            AnimationIntegration::StyleAnimationCoordinator::animationWasAdded(*target, *this);
         }
     }
 
@@ -384,10 +387,10 @@ void WebAnimation::effectTargetDidChange(const std::optional<const Styleable>& p
 {
     if (m_timeline) {
         if (previousTarget)
-            StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
+            AnimationIntegration::StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
 
         if (newTarget)
-            StyleCompose::StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
+            AnimationIntegration::StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
 
         // This could have changed whether we have replaced animations, so we may need to schedule an update.
         protect(m_timeline)->animationTimingDidChange(*this);
@@ -1756,7 +1759,7 @@ ExceptionOr<void> WebAnimation::commitStyles()
     // attribute, let inline style be a new empty CSS declaration block with the readonly flag unset and owner node set to target.
 
     auto unanimatedStyle = [&]() {
-        if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*renderer)) {
+        if (auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(*renderer)) {
             if (auto* lastStyleChangeEventStyle = styleable->lastStyleChangeEventStyle())
                 return Style::ComputedStyle::clone(*lastStyleChangeEventStyle);
         }
@@ -1765,7 +1768,6 @@ ExceptionOr<void> WebAnimation::commitStyles()
         return Style::ComputedStyle::clone(renderer->style());
     }();
 
-    StyleCompose::StyleUsedValueExtractor computedStyleExtractor { styledElement.get() };
 
     auto inlineStyle = [&]() {
         if (RefPtr existinInlineStyle = styledElement->inlineStyle())
@@ -1819,14 +1821,14 @@ ExceptionOr<void> WebAnimation::commitStyles()
             protect(effect->animation())->resolve(*animatedStyle, { nullptr }, EndpointInclusiveActiveInterval::Yes);
         return WTF::switchOn(property,
             [&](CSSPropertyID propertyId) {
-                auto string = computedStyleExtractor.propertyValueSerializationInStyle(*animatedStyle, propertyId, CSS::defaultSerializationContext(), CSSValuePool::singleton(), nullptr, Style::ExtractorState::PropertyValueType::Computed);
+                auto string = DOMLayerRegistry::style().computedPropertyValueSerializationInStyle({ *styledElement, false, { } }, *animatedStyle, propertyId, CSS::defaultSerializationContext());
                 if (string.isEmpty())
                     return false;
                 auto resolvedCSSProperty = CSSProperty::resolveDirectionAwareProperty(propertyId, animatedStyle->writingMode());
                 return inlineStyle->setProperty(resolvedCSSProperty, WTF::move(string), styledElement->document().cssParserContext());
             },
             [&](const AtomString& customProperty) {
-                auto string = computedStyleExtractor.customPropertyValueSerializationInStyle(*animatedStyle, customProperty, CSS::defaultSerializationContext());
+                auto string = Style::ComputedStyleSerializer::customPropertyValueSerialization(*animatedStyle, customProperty, CSS::defaultSerializationContext());
                 if (!string.isEmpty())
                     return inlineStyle->setCustomProperty(customProperty, WTF::move(string), styledElement->document().cssParserContext());
                 return false;

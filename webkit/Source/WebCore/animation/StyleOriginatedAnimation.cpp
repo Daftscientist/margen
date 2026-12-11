@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include <WebCore/WebAnimationTime.h>
 #include "StyleOriginatedAnimation.h"
 
 #include "CSSAnimation.h"
@@ -95,7 +96,7 @@ void StyleOriginatedAnimation::disassociateFromOwningElement()
     if (!m_owningElement)
         return;
 
-    StyleCompose::StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement(), *this);
+    AnimationIntegration::StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement(), *this);
     m_owningElement = nullptr;
 }
 

@@ -876,20 +876,20 @@ void RenderTreeUpdater::tearDownRenderersInternal(Element& root, TeardownType te
             case TeardownType::FullAfterShadowRootInsertion:
                 if (element.ptr() == &root) {
                     // Keep animations going on the host.
-                    StyleCompose::StyleableRenderAdapter::willChangeRenderer(styleable);
+                    RenderingIntegration::StyleableRenderAdapter::willChangeRenderer(styleable);
                     break;
                 }
                 element->clearHoverAndActiveStatusBeforeDetachingRenderer();
                 break;
             case TeardownType::Full:
-                StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
+                AnimationIntegration::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
                 element->clearHoverAndActiveStatusBeforeDetachingRenderer();
                 break;
             case TeardownType::RendererUpdateCancelingAnimations:
-                StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
+                AnimationIntegration::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
                 break;
             case TeardownType::RendererUpdate:
-                StyleCompose::StyleableRenderAdapter::willChangeRenderer(styleable);
+                RenderingIntegration::StyleableRenderAdapter::willChangeRenderer(styleable);
                 break;
             }
 
@@ -902,7 +902,7 @@ void RenderTreeUpdater::tearDownRenderersInternal(Element& root, TeardownType te
                 // we cannot create a Styleable with a PseudoElement.
                 if (auto* renderListItem = dynamicDowncast<RenderListItem>(element->renderer())) {
                     if (renderListItem->markerRenderer())
-                        StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(Styleable(element.get(), Style::PseudoElementIdentifier { PseudoElementType::Marker }));
+                        AnimationIntegration::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(Styleable(element.get(), Style::PseudoElementIdentifier { PseudoElementType::Marker }));
                 }
             }
 
@@ -1012,14 +1012,14 @@ RenderView& RenderTreeUpdater::renderView()
 
 void RenderTreeUpdater::destroyAndCancelAnimationsForSubtree(RenderElement& renderer)
 {
-    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
+    auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(renderer);
     if (styleable)
-        StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
+        AnimationIntegration::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
 
     for (auto& descendant : descendantsOfType<RenderElement>(renderer)) {
-        auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(descendant);
+        auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(descendant);
         if (styleable)
-            StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
+            AnimationIntegration::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
     }
 
     m_builder.destroy(renderer);

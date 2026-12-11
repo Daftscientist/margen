@@ -29,6 +29,7 @@
 
 #include "config.h"
 #include "StyleBuilder.h"
+#include "AnchorPositionEvaluator.h"
 
 #include "CSSCustomPropertySyntax.h"
 #include "CSSCustomPropertyValue.h"

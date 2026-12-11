@@ -1786,8 +1786,8 @@ TransformationMatrix RenderLayer::currentTransform(OptionSet<Style::TransformRes
     // Therefore we can only use the cached m_transform, if the animation doesn't alter transform-box or excludes transform-origin.
 
     // Query the animatedStyle() to obtain the current transformation, when accelerated transform animations are running.
-    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer());
-    if ((styleable && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable)) || !options.contains(Style::TransformResolverOption::TransformOrigin)) {
+    auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(renderer());
+    if ((styleable && AnimationIntegration::StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable)) || !options.contains(Style::TransformResolverOption::TransformOrigin)) {
         std::unique_ptr<Style::ComputedStyle> animatedStyle = renderer().animatedStyle();
 
         TransformationMatrix transform;
@@ -5592,8 +5592,8 @@ bool RenderLayer::getOverlapBoundsIncludingChildrenAccountingForTransformAnimati
     bounds = calculateLayerBounds(this, LayoutSize(), boundsFlags);
 
     LayoutRect animatedBounds = bounds;
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer())) {
-        if (StyleCompose::StyleAnimationCoordinator::computeAnimationExtent(*styleable, animatedBounds)) {
+    if (auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(renderer())) {
+        if (AnimationIntegration::StyleAnimationCoordinator::computeAnimationExtent(*styleable, animatedBounds)) {
             bounds = animatedBounds;
             return true;
         }

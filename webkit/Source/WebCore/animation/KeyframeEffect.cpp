@@ -69,7 +69,9 @@
 #include "StyleAdjuster.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleEasingFunction.h"
-#include "StyleUsedValueExtractor.h"
+#include "ComputedStyleSerializer.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "StyleInterpolation.h"
 #include "StylePendingResources.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -348,7 +350,6 @@ auto KeyframeEffect::getKeyframes() -> Vector<ComputedKeyframe>
     CheckedPtr lastStyleChangeEventStyle = targetStyleable()->lastStyleChangeEventStyle();
     CheckedRef elementStyle = lastStyleChangeEventStyle ? *lastStyleChangeEventStyle : currentStyle();
 
-    StyleCompose::StyleUsedValueExtractor computedStyleExtractor { target.get(), false, m_pseudoElementIdentifier };
 
     BlendingKeyframes computedBlendingKeyframes(m_blendingKeyframes.identifier());
     computedBlendingKeyframes.copyKeyframes(m_blendingKeyframes);
@@ -469,7 +470,7 @@ auto KeyframeEffect::getKeyframes() -> Vector<ComputedKeyframe>
                 }
             }
             if (styleString.isEmpty())
-                styleString = computedStyleExtractor.propertyValueSerializationInStyle(style, cssPropertyId, CSS::defaultSerializationContext(), CSSValuePool::singleton(), nullptr, Style::ExtractorState::PropertyValueType::Computed);
+                styleString = DOMLayerRegistry::style().computedPropertyValueSerializationInStyle({ *target, false, m_pseudoElementIdentifier }, style, cssPropertyId, CSS::defaultSerializationContext());
             computedKeyframe.styleStrings.set(cssPropertyId, styleString);
         };
 
@@ -1911,7 +1912,7 @@ Document* KeyframeEffect::document() const
 RenderElement* KeyframeEffect::renderer() const
 {
     if (auto target = targetStyleable())
-        return StyleCompose::StyleableRenderAdapter::renderer(*target);
+        return RenderingIntegration::StyleableRenderAdapter::renderer(*target);
     return nullptr;
 }
 
@@ -2368,7 +2369,7 @@ void KeyframeEffect::computeAnimationIsAcceleratedAndAffectsAnchorGeometry()
             if (!target)
                 return false;
 
-            CheckedPtr<const RenderObject> targetRenderer = StyleCompose::StyleableRenderAdapter::renderer(*target);
+            CheckedPtr<const RenderObject> targetRenderer = RenderingIntegration::StyleableRenderAdapter::renderer(*target);
             if (!targetRenderer)
                 return false;
 

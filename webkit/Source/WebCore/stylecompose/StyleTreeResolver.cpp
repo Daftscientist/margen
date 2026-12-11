@@ -862,13 +862,13 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
             return;
 
         if (oldStyle && (!oldStyle->transitions().isInitial() || !resolvedStyle.style->transitions().isInitial()))
-            StyleCompose::StyleAnimationCoordinator::updateCSSTransitions(styleable, *oldStyle, *resolvedStyle.style, newStyleOriginatedAnimations);
+            AnimationIntegration::StyleAnimationCoordinator::updateCSSTransitions(styleable, *oldStyle, *resolvedStyle.style, newStyleOriginatedAnimations);
 
         if ((oldStyle && !oldStyle->scrollTimelines().isInitial()) || !resolvedStyle.style->scrollTimelines().isInitial())
-            StyleCompose::StyleAnimationCoordinator::updateCSSScrollTimelines(styleable, oldStyle, *resolvedStyle.style);
+            AnimationIntegration::StyleAnimationCoordinator::updateCSSScrollTimelines(styleable, oldStyle, *resolvedStyle.style);
 
         if ((oldStyle && !oldStyle->viewTimelines().isInitial()) || !resolvedStyle.style->viewTimelines().isInitial())
-            StyleCompose::StyleAnimationCoordinator::updateCSSViewTimelines(styleable, oldStyle, *resolvedStyle.style);
+            AnimationIntegration::StyleAnimationCoordinator::updateCSSViewTimelines(styleable, oldStyle, *resolvedStyle.style);
 
         if ((oldStyle && oldStyle->timelineScope().type != NameScope::Type::None) || resolvedStyle.style->timelineScope().type != NameScope::Type::None) {
             CheckedRef styleOriginatedTimelinesController = DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(protect(element->document()).get());
@@ -908,7 +908,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
         HashSet<AnimatableCSSProperty> animatedProperties;
         auto animatedStyle = Style::ComputedStyle::clonePtr(*resolvedStyle.style);
 
-        auto animationImpact = StyleCompose::StyleAnimationCoordinator::applyKeyframeEffects(styleable, *animatedStyle, animatedProperties, previousLastStyleChangeEventStyle.get(), resolutionContext);
+        auto animationImpact = AnimationIntegration::StyleAnimationCoordinator::applyKeyframeEffects(styleable, *animatedStyle, animatedProperties, previousLastStyleChangeEventStyle.get(), resolutionContext);
 
         if (*resolvedStyle.style == *animatedStyle && animationImpact.isEmpty() && previousLastStyleChangeEventStyle)
             return { WTF::move(resolvedStyle.style), animationImpact };
@@ -941,7 +941,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
     // such that when CSS Transitions are updated the CSS Animations data is the same as during the previous style change event.
     if (document->backForwardCacheState() == Document::NotInBackForwardCache && !skipAnimationForAnchorPosition) {
         if ((oldStyle && !oldStyle->animations().isInitial()) || !resolvedStyle.style->animations().isInitial())
-            StyleCompose::StyleAnimationCoordinator::updateCSSAnimations(styleable, oldStyle, *resolvedStyle.style, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
+            AnimationIntegration::StyleAnimationCoordinator::updateCSSAnimations(styleable, oldStyle, *resolvedStyle.style, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
     }
 
     // Now we can update all Web animations, which will include CSS Animations as well
@@ -974,7 +974,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
         // and the update did not change the "display" value then we should cancel all
         // style-originated animations while ensuring that the new ones are canceled silently,
         // as if they hadn't been created.
-        StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable, newStyleOriginatedAnimations);
+        AnimationIntegration::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable, newStyleOriginatedAnimations);
     } else if (!newStyleOriginatedAnimations.isEmpty()) {
         // If style-originated animations were not canceled, then we should make sure that
         // the creation of new style-originated animations during this update is known to the
@@ -1568,7 +1568,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
 
     if (!m_changedAnchorNames.isEmpty() || m_allAnchorNamesInvalid) {
         // If there are changes to the anchor names then loop through the existing anchors and see if any of them references those names.
-        for (auto [weakAnchorPositioned, anchors] : Style::documentScope(m_document.get()).anchorPositionedToAnchorMap()) {
+        for (auto [weakAnchorPositioned, anchors] : G4AnchorGeometry::anchorPositionedToAnchorMap(m_document.get())) {
             auto anchorPositioned = weakAnchorPositioned.styleable();
             if (!anchorPositioned)
                 continue;
@@ -1608,7 +1608,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
         return { };
 
     // Ensure we do at least one interleaved layout as any style change may affect existing anchor positions.
-    if (!m_didFirstInterleavedLayout && !Style::documentScope(m_document.get()).anchorPositionedToAnchorMap().isEmptyIgnoringNullReferences())
+    if (!m_didFirstInterleavedLayout && !G4AnchorGeometry::anchorPositionedToAnchorMap(m_document.get()).isEmptyIgnoringNullReferences())
         m_needsInterleavedLayout = true;
 
     StyleCompose::StylePipeline::propagateRootToUpdate(*m_update, m_document, m_session.lower().inputs.viewport);
@@ -1640,7 +1640,7 @@ auto TreeResolver::updateAnchorPositioningState(Element& element, const Style::C
 
 static std::optional<LayoutSize> scrollContainerSizeForPositionOptions(const Styleable& anchored)
 {
-    CheckedPtr anchoredRenderer = StyleCompose::StyleableRenderAdapter::renderer(anchored);
+    CheckedPtr anchoredRenderer = RenderingIntegration::StyleableRenderAdapter::renderer(anchored);
     if (!anchoredRenderer)
         return { };
     // Overlay scrollbars can't affect anchor() function resolution so we don't need to save the size.
@@ -1753,7 +1753,7 @@ void TreeResolver::sortPositionOptionsIfNeeded(PositionOptions& options, const S
         return;
     options.sorted = true;
 
-    CheckedPtr box = dynamicDowncast<RenderBox>(StyleCompose::StyleableRenderAdapter::renderer(styleable));
+    CheckedPtr box = dynamicDowncast<RenderBox>(RenderingIntegration::StyleableRenderAdapter::renderer(styleable));
     if (!box || !box->isOutOfFlowPositioned())
         return;
 
@@ -1826,7 +1826,7 @@ std::optional<ResolvedStyle> TreeResolver::tryChoosePositionOption(const Styleab
         iter->value.invalidated = false;
     };
 
-    auto renderer = dynamicDowncast<RenderBox>(StyleCompose::StyleableRenderAdapter::renderer(styleable));
+    auto renderer = dynamicDowncast<RenderBox>(RenderingIntegration::StyleableRenderAdapter::renderer(styleable));
     if (!renderer) {
         invalidateQueryContainer();
 
@@ -1898,7 +1898,7 @@ void TreeResolver::updateForPositionVisibility(Style::ComputedStyle& style, cons
         return;
 
     auto shouldHideAnchorPositioned = [&] {
-        CheckedPtr anchored = dynamicDowncast<RenderBox>(StyleCompose::StyleableRenderAdapter::renderer(styleable));
+        CheckedPtr anchored = dynamicDowncast<RenderBox>(RenderingIntegration::StyleableRenderAdapter::renderer(styleable));
         if (!anchored)
             return false;
 

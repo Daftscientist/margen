@@ -50,7 +50,7 @@ StyleBoxKind boxKindFor(const RenderObject& renderer)
 StyleElementRenderFacts liveElementFacts(const Styleable& styleable)
 {
     StyleElementRenderFacts facts;
-    CheckedPtr renderer = StyleableRenderAdapter::renderer(styleable);
+    CheckedPtr renderer = RenderingIntegration::StyleableRenderAdapter::renderer(styleable);
     if (!renderer)
         return facts;
     facts.kind = boxKindFor(*renderer);

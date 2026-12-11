@@ -28,6 +28,7 @@
 #include "config.h"
 #include "NodeRenderStyle.h"
 #include "StyleDocumentScope.h"
+#include "AnchorPositionEvaluator.h"
 
 #include "CSSCounterStyleRegistry.h"
 #include "CSSFontSelector.h"
@@ -448,10 +449,6 @@ MatchResultCache& DocumentScope::matchResultCache()
 void DocumentScope::updateAnchorPositioningStateAfterStyleResolution()
 {
     services().updateAnchorScrollAdjustments(); // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
-
-    m_anchorPositionedToAnchorMap.removeIf([](auto& elementAndState) {
-        return elementAndState.value.anchors.isEmpty();
-    });
 }
 
 std::optional<size_t> DocumentScope::lastSuccessfulPositionOptionIndexFor(const Styleable& styleable)

@@ -649,3 +649,55 @@ Completes what P11 left (review of PR #54: explicit session assembly, generation
   G5 report tooling passes its self-tests but cannot complete its native audit: `invalid/missing native input:
   rendering/HitTestRequest.cpp` (exit 2, existing manifest relocation mismatch; G5/R owner). G6 report-only completes (exit 0)
   with its existing open cuts. These reports do not establish G5/G6 closure. No P12 isolation claim is made.
+
+## R: serialized relocation and boundary reconciliation
+
+R starts from `22e0a4fd` with the merged P1–P11/P11b implementations. The
+pure `git mv` operations are recorded in `G4-R-moves.tsv`; source/header mappings
+follow those moves without changing file contents in the relocation commits.
+`WebAnimationTypes.h` ends in `style/`, not `style/values/`: its weak DOM identities
+belong to style facts, while the latter directory belongs to G2's CSS model.
+The unused `WebAnimationTime.h` import is removed in the implementation commit.
+`Pagination.h` and `CompositeOperationParsing.h` are lower declarations.
+The DOM computed-style and SVG style bridges now live in `stylecompose/`.
+
+The animation coordinator belongs to `animation/` / `AnimationIntegration`, and
+the renderer mapping adapter to `rendering/style-inputs/` / `RenderingIntegration`.
+All callers retain their argument order and lifetime guards. Animation's supplied
+style serialization uses `DOMStyleLayer` with the same element/pseudo identity and
+computed semantics; the bridge calls the same upper extraction implementation.
+Custom property registration notifications use `DOMAnimationLayer`, whose live
+implementation retains the original instance iteration and RefPtr guards.
+
+The renderer-keyed anchor map moves from lower `DocumentScope` into
+`RenderDocumentExtension`; `Scope` includes only the lower `ScopedName` contract.
+The live invalidation action still updates scroll adjustments before removing
+empty anchor entries. Anchor and anchor-size evaluations retain P11b's explicit
+session provider. Both remaining renderer-taking transform constructor callers
+switch to the existing upper `Style::transformOperationData`; the compatibility
+constructor and TU are deleted. The unused `Style::Extractor` compatibility class
+and TU are deleted after all callers have switched. The ShorthandSerializer
+declaration was already removed by `c6314e9e`, before R.
+
+`G4-cssstyle-sources.txt` now covers every active `style/` TU and public header,
+plus the explicit lower contracts. `G4-cssstyle-generated.txt` records the seven
+generated TUs separately. `G4-compose-sources.txt` and the G7 handoff contain the
+exact live upper files. `scripts/g4-r-check-manifests.py` checks completeness,
+physical existence, build membership, duplicated ownership and generated inputs.
+The G5 native manifest follows the already merged HitTestRequestStyle successor
+instead of referring to deleted HitTestRequest.cpp.
+
+The original ledger is preserved in `G4-R-original-transitional.tsv` and every
+disposition is recorded in `G4-R-handoffs.tsv`. The live ledger records unresolved
+dependencies with owners, concrete replacement work and target due dates. These
+are prerequisites, not exemptions from G4. R uses 2026-12-17 as the integration
+target for those handoffs; the G3 Z36 date is already recorded in G3-design.
+No root regex, classifier, golden list, test tolerance or enforcement gate is
+weakened. This is a preparation handback to P12/Z while G4 remains RED. There is
+no `crates/cssstyle` at this base, hence no actual cssstyle isolation result can be
+claimed. The strict G2 gate exercises the real lower cssparse isolation instead.
+
+P0b commit `fcaa1147` adds the two minimal callback operations and their live/null
+adapters. Its title does not imply declarations only: the live animation adapter
+contains the existing notification loop and the style adapter forwards to the
+existing computed serializer policy. No algorithm is replaced with a stub.

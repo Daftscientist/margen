@@ -1450,8 +1450,8 @@ void RenderLayerBacking::updateGeometry(const RenderLayer* compositedAncestor)
     const Style::ComputedStyle& style = renderer().style();
     const auto deviceScaleFactor = this->deviceScaleFactor();
 
-    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer());
-    bool isRunningAcceleratedTransformAnimation = styleable && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable);
+    auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(renderer());
+    bool isRunningAcceleratedTransformAnimation = styleable && AnimationIntegration::StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable);
 
     updateTransform(style);
     updateOpacity(style);
@@ -3537,8 +3537,8 @@ bool RenderLayerBacking::containsPaintedContent(PaintedContentsInfo& contentsInf
     if (contentsInfo.isDirectlyCompositedImage())
         return false;
 
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer())) {
-        if (!StyleCompose::StyleableRenderAdapter::mayHaveNonZeroOpacity(*styleable))
+    if (auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(renderer())) {
+        if (!RenderingIntegration::StyleableRenderAdapter::mayHaveNonZeroOpacity(*styleable))
             return false;
     }
 
@@ -4716,7 +4716,7 @@ void RenderLayerBacking::updateAcceleratedEffectsAndBaseValues(HashSet<Ref<Accel
     if (!rendererAllowsTransform)
         disallowedAcceleratedProperties.add(transformRelatedAcceleratedProperties);
 
-    auto target = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
+    auto target = RenderingIntegration::StyleableRenderAdapter::fromRenderer(renderer);
     ASSERT(target);
 
     bool hasEffectAffectingFilter = false;

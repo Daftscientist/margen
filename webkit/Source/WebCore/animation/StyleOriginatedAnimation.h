@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include <WebCore/WebAnimationTime.h>
 
 #include <WebCore/AnimationEffect.h>
 #include <WebCore/AnimationEffectPhase.h>

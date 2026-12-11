@@ -34,6 +34,8 @@
 
 namespace WebCore {
 
+class WebAnimationTime;
+
 class KeyframeInterpolation {
 public:
     using Property = Variant<AnimatableCSSProperty, AcceleratedEffectProperty>;

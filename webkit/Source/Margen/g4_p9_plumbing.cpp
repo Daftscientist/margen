@@ -53,8 +53,8 @@
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
 
 using namespace WebCore;
-using StyleCompose::StyleAnimationCoordinator;
-using StyleCompose::StyleableRenderAdapter;
+using AnimationIntegration::StyleAnimationCoordinator;
+using RenderingIntegration::StyleableRenderAdapter;
 
 static Document* documentForURL(const char* url)
 {
@@ -237,10 +237,10 @@ int main()
         CHECK(std::fabs(animatedMatrix.m41()) > 10);
 
         auto boxStyleable = Styleable::fromElement(box);
-        auto animatedStyle = StyleAnimationCoordinator::computeAnimatedStyle(boxStyleable);
+        auto animatedStyle = AnimationIntegration::StyleAnimationCoordinator::computeAnimatedStyle(boxStyleable);
         CHECK(animatedStyle);
         CHECK(sameMatrix(applied(*animatedStyle, FloatSize(200, 100)), animatedMatrix));
-        CHECK(!StyleAnimationCoordinator::computeAnimatedStyle(Styleable::fromElement(fromElement)));
+        CHECK(!AnimationIntegration::StyleAnimationCoordinator::computeAnimatedStyle(Styleable::fromElement(fromElement)));
     }
 
     // ---- 3. Styleable identity without render, and the renderer mapping above it. -----------------------------
@@ -248,8 +248,8 @@ int main()
         auto boxStyleable = Styleable::fromElement(box);
         CHECK(&boxStyleable.element == box.ptr());
         CHECK(!boxStyleable.pseudoElementIdentifier);
-        CHECK(StyleableRenderAdapter::renderer(boxStyleable) == box->renderer());
-        auto mapped = StyleableRenderAdapter::fromRenderer(*box->renderer());
+        CHECK(RenderingIntegration::StyleableRenderAdapter::renderer(boxStyleable) == box->renderer());
+        auto mapped = RenderingIntegration::StyleableRenderAdapter::fromRenderer(*box->renderer());
         CHECK(mapped && *mapped == boxStyleable);
 
         WeakStyleable weak = boxStyleable;
@@ -261,8 +261,8 @@ int main()
         auto pb = element("pb");
         CHECK(pb->beforePseudoElement() && pb->beforePseudoElement()->renderer());
         Styleable beforeStyleable(pb, Style::PseudoElementIdentifier { PseudoElementType::Before });
-        CHECK(StyleableRenderAdapter::renderer(beforeStyleable) == pb->beforePseudoElement()->renderer());
-        auto fromBefore = StyleableRenderAdapter::fromRenderer(*pb->beforePseudoElement()->renderer());
+        CHECK(RenderingIntegration::StyleableRenderAdapter::renderer(beforeStyleable) == pb->beforePseudoElement()->renderer());
+        auto fromBefore = RenderingIntegration::StyleableRenderAdapter::fromRenderer(*pb->beforePseudoElement()->renderer());
         CHECK(fromBefore && *fromBefore == beforeStyleable);
         CHECK(!(beforeStyleable == Styleable::fromElement(pb)));
         // Pseudo-element animations belong to the pseudo styleable, not to the host.
@@ -273,22 +273,22 @@ int main()
         // A detached element has identity and nothing else.
         Ref detached = document->createElement(HTMLNames::divTag, false);
         auto detachedStyleable = Styleable::fromElement(detached);
-        CHECK(!StyleableRenderAdapter::renderer(detachedStyleable));
+        CHECK(!RenderingIntegration::StyleableRenderAdapter::renderer(detachedStyleable));
         CHECK(!detachedStyleable.capturedInViewTransition());
         CHECK(!detachedStyleable.animations());
-        CHECK(!StyleAnimationCoordinator::computeAnimatedStyle(detachedStyleable));
-        CHECK(!StyleAnimationCoordinator::hasRunningAcceleratedAnimations(detachedStyleable));
+        CHECK(!AnimationIntegration::StyleAnimationCoordinator::computeAnimatedStyle(detachedStyleable));
+        CHECK(!AnimationIntegration::StyleAnimationCoordinator::hasRunningAcceleratedAnimations(detachedStyleable));
         LayoutRect bounds(0, 0, 10, 10);
-        CHECK(!StyleAnimationCoordinator::computeAnimationExtent(detachedStyleable, bounds));
+        CHECK(!AnimationIntegration::StyleAnimationCoordinator::computeAnimationExtent(detachedStyleable, bounds));
 
         // View-transition capture: the element records the name and the renderer is told.
         CHECK(!boxStyleable.capturedInViewTransition());
         CHECK(!box->renderer()->capturedInViewTransition());
-        StyleableRenderAdapter::setCapturedInViewTransition(boxStyleable, AtomString("captured"_s));
+        RenderingIntegration::StyleableRenderAdapter::setCapturedInViewTransition(boxStyleable, AtomString("captured"_s));
         CHECK(boxStyleable.capturedInViewTransition());
         CHECK(box->viewTransitionCapturedName(std::nullopt) == "captured"_s);
         CHECK(box->renderer()->capturedInViewTransition());
-        StyleableRenderAdapter::setCapturedInViewTransition(boxStyleable, nullAtom());
+        RenderingIntegration::StyleableRenderAdapter::setCapturedInViewTransition(boxStyleable, nullAtom());
         CHECK(!boxStyleable.capturedInViewTransition());
         CHECK(!box->renderer()->capturedInViewTransition());
     }
@@ -298,19 +298,19 @@ int main()
         auto zero = Styleable::fromElement(element("zero"));
         auto pulse = Styleable::fromElement(element("pulse"));
         auto zeroanim = Styleable::fromElement(element("zeroanim"));
-        CHECK(!StyleableRenderAdapter::mayHaveNonZeroOpacity(zero));
-        CHECK(StyleableRenderAdapter::mayHaveNonZeroOpacity(pulse));
+        CHECK(!RenderingIntegration::StyleableRenderAdapter::mayHaveNonZeroOpacity(zero));
+        CHECK(RenderingIntegration::StyleableRenderAdapter::mayHaveNonZeroOpacity(pulse));
         // An opacity:0 element with an opacity animation may become visible.
-        CHECK(StyleableRenderAdapter::mayHaveNonZeroOpacity(zeroanim));
+        CHECK(RenderingIntegration::StyleableRenderAdapter::mayHaveNonZeroOpacity(zeroanim));
         // Margen composites on the CPU: no animation is accelerated, through every query.
         for (auto* styleable : { &pulse, &zeroanim }) {
-            CHECK(!StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable));
-            CHECK(!StyleAnimationCoordinator::isRunningAcceleratedAnimationOfProperty(*styleable, CSSPropertyOpacity));
-            CHECK(!StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable));
+            CHECK(!AnimationIntegration::StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable));
+            CHECK(!AnimationIntegration::StyleAnimationCoordinator::isRunningAcceleratedAnimationOfProperty(*styleable, CSSPropertyOpacity));
+            CHECK(!AnimationIntegration::StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable));
         }
         // The extent of a non-transform animation does not change the bounds.
         LayoutRect bounds(0, 0, 10, 10);
-        CHECK(StyleAnimationCoordinator::computeAnimationExtent(pulse, bounds));
+        CHECK(AnimationIntegration::StyleAnimationCoordinator::computeAnimationExtent(pulse, bounds));
         CHECK(bounds == LayoutRect(0, 0, 10, 10));
     }
 
@@ -332,7 +332,7 @@ int main()
         CHECK(relevantAnimationCount(pulseElement) == 1);
         CHECK(pulse.animationsCreatedByMarkup().size() == 1);
         // Explicit cancellation.
-        StyleAnimationCoordinator::cancelStyleOriginatedAnimations(pulse);
+        AnimationIntegration::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(pulse);
         CHECK(relevantAnimationCount(pulseElement) == 0);
         CHECK(pulse.animationsCreatedByMarkup().isEmpty());
         CHECK(!pulse.keyframeEffectStack() || !pulse.keyframeEffectStack()->cssAnimationList());
@@ -357,7 +357,7 @@ int main()
         CHECK(!trans->renderer()->style().opacity().isZero());
         CHECK(transStyleable.lastStyleChangeEventStyle() && transStyleable.lastStyleChangeEventStyle()->opacity().isZero());
         // Cancel: the running transition is removed and not completed.
-        StyleAnimationCoordinator::cancelStyleOriginatedAnimations(transStyleable);
+        AnimationIntegration::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(transStyleable);
         CHECK(!transStyleable.hasRunningTransitionForProperty(CSSPropertyOpacity));
         CHECK(!transStyleable.hasCompletedTransitionForProperty(CSSPropertyOpacity));
         CHECK(relevantAnimationCount(trans) == 0);

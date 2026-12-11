@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include <WebCore/WebAnimationTime.h>
 #include "ScrollTimeline.h"
 
 #include "AnimationTimelinesController.h"
@@ -143,7 +144,7 @@ RefPtr<Element> ScrollTimeline::source() const
 
     switch (m_scroller) {
     case Scroller::Nearest: {
-        if (CheckedPtr subjectRenderer = StyleCompose::StyleableRenderAdapter::renderer(*source)) {
+        if (CheckedPtr subjectRenderer = RenderingIntegration::StyleableRenderAdapter::renderer(*source)) {
             if (CheckedPtr nearestScrollableContainer = subjectRenderer->enclosingScrollableContainer()) {
                 if (RefPtr nearestSource = nearestScrollableContainer->element()) {
                     Ref document = nearestSource->document();

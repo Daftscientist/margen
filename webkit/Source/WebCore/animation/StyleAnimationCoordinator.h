@@ -35,7 +35,7 @@ namespace Style {
 struct ResolutionContext;
 }
 
-namespace StyleCompose {
+namespace AnimationIntegration {
 
 // G4 P9: animation scheduling, list management and style-originated animation updates for a Styleable. Styleable
 // (cssstyle) keeps only identity and the element's animation-state accessors; the operations that create, update,
@@ -62,5 +62,5 @@ public:
     static void updateCSSViewTimelines(const Styleable& styleable, const Style::ComputedStyle* currentStyle, const Style::ComputedStyle& afterChangeStyle);
 };
 
-} // namespace StyleCompose
+} // namespace AnimationIntegration
 } // namespace WebCore

@@ -32,7 +32,7 @@ namespace WebCore {
 
 class RenderElement;
 
-namespace StyleCompose {
+namespace RenderingIntegration {
 
 // G4 P9: the renderer half of Styleable. Styleable (cssstyle) is the stable element/pseudo-element identity; this
 // adapter maps it to and from the live render tree, notifies animations of renderer changes and records
@@ -50,5 +50,5 @@ public:
     static void setCapturedInViewTransition(const Styleable&, AtomString);
 };
 
-} // namespace StyleCompose
+} // namespace RenderingIntegration
 } // namespace WebCore

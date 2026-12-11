@@ -23,6 +23,7 @@
  */
 
 #include "config.h"
+#include "RenderDocumentExtension.h"
 #include "G4AnchorGeometry.h"
 #include "Document.h"
 #include "Element.h"
@@ -250,11 +251,11 @@ CheckedPtr<RenderBoxModelObject> G4AnchorGeometry::defaultAnchorForBox(const Ren
     if (!box.element())
         return nullptr;
 
-    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(box);
+    auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(box);
     if (!styleable)
         return nullptr;
 
-    auto& anchorPositionedMap = Style::documentScope(box.document()).anchorPositionedToAnchorMap();
+    auto& anchorPositionedMap = G4AnchorGeometry::anchorPositionedToAnchorMap(box.document());
     auto it = anchorPositionedMap.find(*styleable);
     if (it == anchorPositionedMap.end())
         return nullptr;
@@ -274,3 +275,10 @@ CheckedPtr<RenderBoxModelObject> G4AnchorGeometry::defaultAnchorForBox(const Ren
 
 
 } // namespace WebCore
+
+namespace WebCore {
+Style::AnchorPositionedToAnchorMap& G4AnchorGeometry::anchorPositionedToAnchorMap(Document& document)
+{
+    return RenderDocumentExtension::ensure(document).anchorPositionedToAnchorMap;
+}
+}

@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include <WebCore/WebAnimationTime.h>
 
 #include "AnimationFrameRate.h"
 #include "AnimationTimeline.h"

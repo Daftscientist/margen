@@ -30,6 +30,7 @@
  */
 
 #pragma once
+#include <WebCore/StyleRenderValueOverloads.h>
 #include "StyleExtractorCustom.h"
 #include <WebCore/G4AnchorGeometry.h>
 #include "RenderBlock.h"
@@ -525,7 +526,7 @@ inline Ref<CSSValue> UsedValueCustom::extractTransform(UsedValueState& state)
         return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
 
     if (state.renderer) {
-        auto transform = TransformResolver::computeTransform(state.style, TransformOperationData(state.renderer->transformReferenceBoxRect(state.style), state.renderer), { });
+        auto transform = TransformResolver::computeTransform(state.style, Style::transformOperationData(state.renderer->transformReferenceBoxRect(state.style), state.renderer), { });
         transform.unzoom(state.style.usedZoomForLength().value);
 
         return CSSTransformListValue::create(createCSSValue(state.pool, state.style, transform));

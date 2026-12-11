@@ -42,6 +42,7 @@
 #include "StyleTransformResolver.h"
 #include "TransformationMatrix.h"
 #include "TransformOperationData.h"
+#include "StyleRenderValueOverloads.h"
 
 namespace WebCore {
 
@@ -111,7 +112,7 @@ AcceleratedEffectValues::AcceleratedEffectValues(const Style::ComputedStyle& sty
     auto borderBoxSize = borderBoxRect.size();
 
     if (renderer)
-        transformOperationData = TransformOperationData(renderer->transformReferenceBoxRect(style), renderer);
+        transformOperationData = Style::transformOperationData(renderer->transformReferenceBoxRect(style), renderer);
 
     // FIXME: Style::ComputedStyle::applyCSSTransform uses `transformOperationData.boundingBox` for all the reference boxes, but this uses a mixture of `transformOperationData.boundingBox` and the passed in `borderBoxSize`. Instead, probably `TransformOperationData` should be passed in directly and `borderBoxRect` removed.
 

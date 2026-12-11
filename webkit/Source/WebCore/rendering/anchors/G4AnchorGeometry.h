@@ -28,6 +28,7 @@
 #include <wtf/WeakHashMap.h>
 #include <wtf/WeakHashSet.h>
 namespace WebCore {
+class Document;
 class RenderBox;
 class RenderBoxModelObject;
 class RenderLayerModelObject;
@@ -56,6 +57,7 @@ using AnchorToAnchorPositionedMap = SingleThreadWeakHashMap<const RenderBoxModel
 } // namespace Style
 class G4AnchorGeometry {
 public:
+    static Style::AnchorPositionedToAnchorMap& anchorPositionedToAnchorMap(Document&);
     static LayoutRect computeAnchorRectRelativeToContainingBlock(CheckedRef<const RenderBoxModelObject>, const RenderLayerModelObject&, const RenderBox&);
     static bool overflowsInsetModifiedContainingBlock(const RenderBox&);
     static bool isDefaultAnchorInvisibleOrClippedByInterveningBoxes(const RenderBox&);

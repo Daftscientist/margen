@@ -25,6 +25,7 @@
  */
 
 #include "config.h"
+#include <WebCore/WebAnimationTime.h>
 #include "AnimationTimeline.h"
 
 #include "AnimationTimelinesController.h"
@@ -67,7 +68,7 @@ void AnimationTimeline::animationTimingDidChange(WebAnimation& animation)
         else if (timeline.get() == this) {
             if (RefPtr keyframeEffect = animation.keyframeEffect()) {
                 if (auto styleable = keyframeEffect->targetStyleable())
-                    StyleCompose::StyleAnimationCoordinator::animationWasAdded(*styleable, animation);
+                    AnimationIntegration::StyleAnimationCoordinator::animationWasAdded(*styleable, animation);
             }
         }
     }
@@ -86,7 +87,7 @@ void AnimationTimeline::removeAnimation(WebAnimation& animation)
     m_animations.remove(animation);
     if (RefPtr keyframeEffect = animation.keyframeEffect()) {
         if (auto styleable = keyframeEffect->targetStyleable()) {
-            StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*styleable, animation);
+            AnimationIntegration::StyleAnimationCoordinator::animationWasRemoved(*styleable, animation);
             if (auto* effectStack = styleable->keyframeEffectStack())
                 effectStack->removeEffect(*keyframeEffect);
         }

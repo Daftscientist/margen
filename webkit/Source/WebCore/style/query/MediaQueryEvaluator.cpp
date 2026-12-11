@@ -30,7 +30,6 @@
 #include "FontCascade.h"
 #include "MediaQuery.h"
 #include "MediaQueryFeatures.h"
-#include "RenderView.h"
 #include "StyleResolutionContexts.h"
 #include "StyleFontSizeFunctions.h"
 

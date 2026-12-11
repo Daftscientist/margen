@@ -294,7 +294,7 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
 
 void DocumentAnimationLayer::elementWasRemoved(Element& element)
 {
-    StyleCompose::StyleAnimationCoordinator::elementWasRemoved(Styleable::fromElement(element));
+    AnimationIntegration::StyleAnimationCoordinator::elementWasRemoved(Styleable::fromElement(element));
 }
 
 void DocumentAnimationLayer::detachFromDocument(Document& document)
@@ -349,8 +349,8 @@ void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 {
     if (CheckedPtr renderer = element.renderer()) {
         if (CheckedPtr backdrop = renderer->pseudoElementRenderer(PseudoElementType::Backdrop).get()) {
-            if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*backdrop))
-                StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
+            if (auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(*backdrop))
+                AnimationIntegration::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
         }
     }
 }

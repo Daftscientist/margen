@@ -918,8 +918,8 @@ void RenderBoxModelObject::mapAbsoluteToLocalPoint(OptionSet<MapCoordinatesMode>
 
 bool RenderBoxModelObject::hasRunningAcceleratedAnimations() const
 {
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*this))
-        return StyleCompose::StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable);
+    if (auto styleable = RenderingIntegration::StyleableRenderAdapter::fromRenderer(*this))
+        return AnimationIntegration::StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable);
     return false;
 }
 

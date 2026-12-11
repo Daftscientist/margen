@@ -1,0 +1,9 @@
+# Generated cpp inputs relative to the selected build/WebCore/DerivedSources.
+# P12 extracts these with the configured compiler flags; never edit generated output.
+StyleBuilderGenerated.cpp
+StyleChangedAnimatablePropertiesGenerated.cpp
+StyleComputedStyleProperties.cpp
+StyleExtractorGenerated.cpp
+StyleInterpolationWrapperMap.cpp
+StylePropertyShorthandFunctions.cpp
+UserAgentStyleSheetsData.cpp

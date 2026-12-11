@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include <WebCore/WebAnimationTime.h>
 #include "AnimationEffect.h"
 
 #include "CSSAnimation.h"

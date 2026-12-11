@@ -1775,7 +1775,6 @@ rendering/TextBoxTrimmer.cpp @header:RenderStyleGetters
 rendering/TextDecorationPainter.cpp @header:RenderStyleGetters
 rendering/TextPaintStyle.cpp @header:RenderStyleGetters
 rendering/TextPainter.cpp @header:RenderStyleGetters
-rendering/TransformOperationData.cpp
 rendering/line/G4InlineTextBoxStyle.cpp @no-unify
 rendering/anchors/G4AnchorGeometry.cpp
 rendering/anchors/G4AnchorScrollSnapshots.cpp
@@ -1959,7 +1958,6 @@ style/StyleCustomStyleResolvers.cpp @no-unify
 style/StyleDOMInvalidationClient.cpp @no-unify
 style/StyleDOMServices.cpp @no-unify
 style/StyleDifference.cpp @header:RenderStyleGetters @cost:5
-style/StyleExtractor.cpp @header:RenderStyleGetters @cost:6
 style/StyleFontSizeFunctions.cpp @header:RenderStyleGetters @cost:5
 style/StyleImageCreation.cpp
 style/StyleInterpolation.cpp @header:RenderStyleGetters @cost:6

@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include <WebCore/WebAnimationTime.h>
 
 #include <WebCore/StyleAnimation.h>
 #include <WebCore/StyleOriginatedAnimation.h>
