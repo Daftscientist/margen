@@ -5,3 +5,6 @@ layout/algorithms/g5/b3/RenderBlockLayout.cpp @no-unify
 paint/g5/b3/RenderBlockPaint.cpp @no-unify
 Headers.cmake: rendering/stage/b3/RenderBlockStageClients.h and RenderBlockStageState.h
 Margen/CMakeLists.txt: ../WebCore/paint/g5/b3/RenderBlockStageRegistration.cpp in common sources
+Margen/CMakeLists.txt additional plumbing source:
+target_sources(margen_g5_plumbing PRIVATE g5_b3_plumbing.cpp)
+The existing P0 test entry invokes the complete B3 check in its own TU.

@@ -132,6 +132,7 @@ set(margen_g5_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
 set(margen_g5_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
 WEBKIT_EXECUTABLE_DECLARE(margen_g5_plumbing)
 WEBKIT_EXECUTABLE(margen_g5_plumbing)
+target_sources(margen_g5_plumbing PRIVATE g5_b3_plumbing.cpp)
 set_target_properties(margen_g5_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g5_plumbing PRIVATE -Wall -Wextra -Werror)
 
