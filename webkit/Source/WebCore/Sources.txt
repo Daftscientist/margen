@@ -1958,7 +1958,6 @@ style/StyleCustomStyleResolvers+TextControls.cpp @no-unify
 style/StyleCustomStyleResolvers.cpp @no-unify
 style/StyleDOMInvalidationClient.cpp @no-unify
 style/StyleDOMServices.cpp @no-unify
-style/StyleDOMServices+ComputedStyle.cpp @no-unify
 style/StyleDifference.cpp @header:RenderStyleGetters @cost:5
 style/StyleExtractor.cpp @header:RenderStyleGetters @cost:6
 style/StyleFontSizeFunctions.cpp @header:RenderStyleGetters @cost:5
@@ -1974,7 +1973,6 @@ style/StyleResolveForFont.cpp
 style/StyleResolutionContexts.cpp
 style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10
-style/StyleSVGDOMServices.cpp @no-unify
 style/StyleScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScopeRuleSets.cpp
 dom/cssom/StyleSheetContentsCache.cpp
@@ -2380,12 +2378,14 @@ stylecompose/RenderTreeUpdater.cpp @no-unify
 stylecompose/RenderTreeUpdaterGeneratedContent.cpp @no-unify
 stylecompose/RenderTreeUpdaterViewTransition.cpp @no-unify
 stylecompose/StyleAnchorSessionAdapter.cpp
+stylecompose/StyleDOMServices+ComputedStyle.cpp @no-unify
 stylecompose/StyleImageEffects.cpp @no-unify
 stylecompose/StyleImageRenderer.cpp @no-unify
 stylecompose/StylePipeline.cpp @no-unify
 stylecompose/StylePipelineUpdate.cpp @no-unify
 stylecompose/StyleResolutionSessionAssembly.cpp @no-unify
 stylecompose/StyleResolverInputsAdapter.cpp @no-unify
+stylecompose/StyleSVGDOMServices.cpp @no-unify
 stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 stylecompose/StyleTreeResolver.cpp @no-unify
 stylecompose/StyleUpdate.cpp @no-unify

@@ -48,7 +48,8 @@ rendering/GridTrackSizingAlgorithm.cpp
 rendering/GridTrackSizingAlgorithm.h
 rendering/HitTestLocation.cpp
 rendering/HitTestLocation.h
-rendering/HitTestRequest.cpp
+rendering/HitTestRequestStyle.cpp
+rendering/HitTestRequestStyle.h
 dom/HitTestRequest.h
 rendering/HitTestResult.cpp
 rendering/HitTestResult.h
@@ -90,7 +91,7 @@ rendering/MotionPath.h
 rendering/OrderIterator.cpp
 rendering/OrderIterator.h
 rendering/OverlapTestRequestClient.h
-rendering/Pagination.h
+style/Pagination.h
 rendering/PaintFrequencyTracker.h
 style/values/shapes/PathOperation.cpp
 style/values/shapes/PathOperation.h

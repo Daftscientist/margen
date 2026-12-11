@@ -188,7 +188,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/BasicEffectTiming.h
     animation/CSSAnimation.h
     animation/CompositeOperationOrAuto.h
-    animation/CompositeOperationParsing.h
     animation/ComputedEffectTiming.h
     animation/CustomAnimationOptions.h
     animation/DocumentAnimationExtension.h
@@ -1875,11 +1874,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/NodeRendererInlines.h
     rendering/OrderIterator.h
     rendering/OverlapTestRequestClient.h
-    rendering/Pagination.h
     rendering/PaintFrequencyTracker.h
     rendering/PaintInfo.h
     rendering/PaintPhase.h
-    style/values/animations/WebAnimationTypes.h
     style/values/shapes/PathOperation.h
     rendering/PlatformRenderTheme.h
     rendering/RegionContext.h
@@ -2005,9 +2002,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     style/AnchorPositionEvaluator.h
+    style/CompositeOperationParsing.h
     style/ComputedStyleSerializer.h
     style/InlineTextBoxStyle.h
     style/values/PseudoElementIdentifier.h
+    style/Pagination.h
     style/ResolvedScopedName.h
     style/values/ScopedName.h
     style/StyleActionClient.h
@@ -2040,6 +2039,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleTheme.h
     style/StyleUsedValueInputs.h
     style/Styleable.h
+    style/WebAnimationTypes.h
 
     style/calc/StyleCalculationTree.h
     style/calc/StyleCalculationValue.h

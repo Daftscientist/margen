@@ -336,7 +336,7 @@ f	rendering/OrderIterator.h
 G6	rendering/OutlinePainter.cpp
 G6	rendering/OutlinePainter.h
 h	rendering/OverlapTestRequestClient.h
-d	rendering/Pagination.h
+d	style/Pagination.h
 h	rendering/PaintFrequencyTracker.h
 G6	rendering/PaintInfo.h
 G6	rendering/PaintInfoInlines.h

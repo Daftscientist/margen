@@ -5,3 +5,8 @@ stylecompose/StyleAnimationCoordinator.cpp	animation/StyleAnimationCoordinator.c
 stylecompose/StyleAnimationCoordinator.h	animation/StyleAnimationCoordinator.h	G3 AN / G4 P9 to R
 stylecompose/StyleableRenderAdapter.cpp	rendering/style-inputs/StyleableRenderAdapter.cpp	G3 AN / G4 P9 to R
 stylecompose/StyleableRenderAdapter.h	rendering/style-inputs/StyleableRenderAdapter.h	G3 AN / G4 P9 to R
+style/values/animations/WebAnimationTypes.h	style/WebAnimationTypes.h	G3 AN / G4 P9: style facts, not cssmodel (contains DOM weak identities)
+style/StyleDOMServices+ComputedStyle.cpp	stylecompose/StyleDOMServices+ComputedStyle.cpp	G3 D1 / G4 P5 to R
+style/StyleSVGDOMServices.cpp	stylecompose/StyleSVGDOMServices.cpp	G3 SV / G4 P5 to R
+rendering/Pagination.h	style/Pagination.h	G5 D / G4 P1 to R: pure style function declaration
+animation/CompositeOperationParsing.h	style/CompositeOperationParsing.h	G3 AN / G4 P9 to R: pure CSS conversion declaration
