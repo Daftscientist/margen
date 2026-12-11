@@ -586,6 +586,8 @@ template<typename Body> static bool crashesWhen(Body&& body)
     return WIFSIGNALED(status) && WTERMSIG(status) != SIGALRM;
 }
 
+void checkRenderBoxModelStages(Margen::Engine&);
+
 static void checkRenderBoxStages(Margen::Engine& engine)
 {
     const char* url = "http://app.test/g5-b1";
@@ -934,5 +936,6 @@ int main()
     checkRenderElementStages(*engine);
     checkFrameViewStages(*engine);
     checkRenderBoxStages(*engine);
+    checkRenderBoxModelStages(*engine);
     std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families");
 }

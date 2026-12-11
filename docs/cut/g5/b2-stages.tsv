@@ -1,0 +1,15 @@
+package	path	stage	symbol_regex	evidence
+b2	rendering/BorderEdge.cpp	rendertree	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	rendering/BorderEdge.h	rendertree	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	rendering/BorderShape.cpp	rendertree	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	rendering/BorderShape.h	rendertree	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	rendering/RenderBoxModelObject.cpp	rendertree	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	rendering/RenderBoxModelObject.h	rendertree	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	rendering/RenderBoxModelObjectInlines.h	rendertree	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	layout/algorithms/g5/b2/RenderBoxModelLayout.cpp	boxlayout	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	paint/g5/b2/BorderShapePaint.cpp	paint	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	paint/g5/b2/RenderBoxModelPaint.cpp	paint	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	paint/g5/b2/RenderBoxModelPlumbing.cpp	paint	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	paint/g5/b2/RenderBoxModelStageRegistration.cpp	paint	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	rendering/stage/b2/RenderBoxModelStageClients.h	rendertree	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
+b2	rendering/stage/b2/RenderBoxModelStageState.h	rendertree	.*	B2: geometry and lower typed forwarders; algorithms and GraphicsContext operations transferred by responsibility
