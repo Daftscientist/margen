@@ -135,7 +135,7 @@ static RefPtr<Document> fixtureDocument(const char* url)
 }
 static RenderBox& box(Document& document, const char* id)
 {
-    auto* element = document.getElementById(WTF::String::fromUTF8(id));
+    RefPtr element = document.getElementById(WTF::String::fromUTF8(id));
     B3_CHECK(element && element->renderer() && is<RenderBox>(*element->renderer()));
     return downcast<RenderBox>(*element->renderer());
 }
