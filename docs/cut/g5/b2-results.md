@@ -310,3 +310,18 @@ All required commands exit 0. Logs and JSON: build/b2-p10-before/, build/b2-p10-
 Separate production object text/data/bss totals (includes template instantiations; not unique linked closure sizes): rendertree 50,481 bytes; boxlayout 8,708; paint 10,875. Independent native artifact sizes/isolation belong to N1/N2 after the shared cuts; B2 does not claim that extraction is complete.
 
 All 15 plumbing/theme executables were also run unfiltered with exit 0, including G4 P7's integrated plumbing and lower standalone theme root (outside quick), plus P10. See build/b2-p10-after/all-plumbing.log.
+
+## Fix round (PR #65 review, lead decisions L1-L4)
+
+| Decision | Commit | Result |
+| --- | --- | --- |
+| L3 trim RenderBoxModelPaint.cpp includes | 49e3b686 | 30 unused includes dropped (RenderTreeBuilder, HTMLNames, iOS block, RenderFlexibleBox, ScrollingConstraints, AnchorPositionEvaluator, ...). Paint TU include closure before 1328 files / 16,651,591 bytes, after 1242 files / 15,874,540 bytes. |
+| L1 observable willBeDestroyed | b852d59b | `RenderBoxModelPaintCounters` gained `destroyed` (only the willBeDestroyed forwarding) and `detached` (only the stage detach hook); the teardown check asserts on `destroyed`. |
+| L2 plumbing coverage | b852d59b | Probes record the renderer and operands and answer distinctive values for the three auto-height lookups, out-of-flow removal, decoding mode, interpolation quality and text-fill mask; a recording GraphicsContext asserts the seven BorderShape drawing operations (plus the square-corner clip/clipOut/fill) and their operands; a context with no families checks the hasRunningAcceleratedAnimations() and out-of-flow fallbacks; the paint-service-detached fallback is asserted against the probe's true answer. |
+| L4 deviations note | 4e98bc74 | G5-design.md B2 deviations: without a paint service hasRunningAcceleratedAnimations() is false (correct, no compositor); a compositor requires the paint service. |
+
+Mutation evidence (temporary env-gated local mutations in RenderBoxModelObject.cpp and BorderShapePaint.cpp, built, run, then reverted with git checkout; none committed; log build/fix/mut-results.txt). Unmutated run: GREEN. Each mutation made the plumbing fail: 1 willBeDestroyed forwarding deleted (RenderBoxModelObject.cpp:203): `teardownAfter.destroyed > teardownBefore.destroyed`; 2/3/4 the Preferred/Minimum/Maximum auto-height lookup: its `== parentBlock/grandParentBlock/rootBlock` check; 5 out-of-flow removal skipped: `log.outOfFlow == 1`; 6 decoding mode bypassed: the integrated operations counter; 7 interpolation quality bypassed: the DoNotInterpolate check; 8 text-fill mask skipped: the recorded-operand check; 9 clipOutInnerShape using the outer rect: ops[3]; 10 fillOuterShape dropped: `ops.size() == 7`; 11 no-paint fallback returning true: `!box->hasRunningAcceleratedAnimations()`; 12 no-layout fallback demanding the required client: abort (exit 134).
+
+Not covered: willBeDestroyed with no paint family installed. It needs a renderer destroyed while bound to an explicit context, which leaves the binding with a dangling renderer; the branch is the same null check that the no-family `hasRunningAcceleratedAnimations()` case exercises.
+
+Verification after the fix round (logs build/fix/): six targets + margen_g5_plumbing exit 0; all plumbing executables exit 0 (all-plumbing.log); quick GREEN lost 0 (golden 480, current 484; full-feature 29/29); full GREEN lost 0 (golden 14876, current 14982); G5 gate report-only exit 0 with unchanged numbers (rendertree 12,655,793 plain bytes / 979 seams; boxlayout 6,453,526 / 78).
