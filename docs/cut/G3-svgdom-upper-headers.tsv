@@ -75,7 +75,6 @@ rendering/SubtreeScrollbarChangesState.h	G5 V	transitive	G3 SV	docs/cut/G5-owner
 rendering/TextBoxSelectableRange.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/VisibleRectContext.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/anchors/G4AnchorScrollSnapshots.h	G4	transitive	G3 SV	anchor-positioning scroll snapshots of the style driver (G4 P11b)
-rendering/line/LineWidth.h	G5 I2	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/shapes/LayoutShape.h	G5 L1	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/shapes/ShapeOutsideInfo.h	G5 L1	transitive	G3 SV	docs/cut/G5-ownership.tsv
 rendering/stage/LayoutAttachment.h	G5 P0	transitive	G3 SV	docs/cut/G5-ownership.tsv
