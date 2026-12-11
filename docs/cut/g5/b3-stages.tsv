@@ -1,0 +1,15 @@
+package	path	stage	symbol_regex	evidence
+b3	rendering/stage/b3/RenderBlockStageState.h	rendertree	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	rendering/stage/b3/RenderBlockStageClients.h	rendertree	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	layout/algorithms/g5/b3/RenderBlockLayout.cpp	boxlayout	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	layout/algorithms/g5/b3/PositionedLayoutConstraintsLayout.cpp	boxlayout	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	layout/algorithms/g5/b3/FloatingObjectsLayout.cpp	boxlayout	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	paint/g5/b3/RenderBlockPaint.cpp	paint	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	paint/g5/b3/RenderBlockStageRegistration.cpp	paint	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	rendering/RenderBlock.cpp	rendertree	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	rendering/RenderBlock.h	rendertree	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	rendering/RenderBlockInlines.h	rendertree	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	rendering/FloatingObjects.cpp	boxlayout	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	rendering/FloatingObjects.h	boxlayout	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	rendering/PositionedLayoutConstraints.cpp	boxlayout	.*	B3 typed stage extraction; original signatures and body ordering preserved
+b3	rendering/PositionedLayoutConstraints.h	boxlayout	.*	B3 typed stage extraction; original signatures and body ordering preserved
