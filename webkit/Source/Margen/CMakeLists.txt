@@ -27,6 +27,7 @@ set(margen_COMMON_SOURCES
     ../WebCore/paint/g5/a1/RenderObjectStageRegistration.cpp
     ../WebCore/paint/g5/a2/RenderElementStageRegistration.cpp
     ../WebCore/paint/g5/b1/RenderBoxStageRegistration.cpp
+    ../WebCore/paint/g5/b3/RenderBlockStageRegistration.cpp
     ../WebCore/paint/g5/p0/G5IntegratedStageRegistration.cpp
     ../WebCore/paint/g5/v/FrameViewStageRegistration.cpp
     Engine.cpp

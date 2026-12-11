@@ -1,0 +1,7 @@
+Sources.txt additions in layout/paint blocks:
+layout/algorithms/g5/b3/FloatingObjectsLayout.cpp @no-unify
+layout/algorithms/g5/b3/PositionedLayoutConstraintsLayout.cpp @no-unify
+layout/algorithms/g5/b3/RenderBlockLayout.cpp @no-unify
+paint/g5/b3/RenderBlockPaint.cpp @no-unify
+Headers.cmake: rendering/stage/b3/RenderBlockStageClients.h and RenderBlockStageState.h
+Margen/CMakeLists.txt: ../WebCore/paint/g5/b3/RenderBlockStageRegistration.cpp in common sources
