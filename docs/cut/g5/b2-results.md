@@ -42,7 +42,7 @@ Baseline six-target build plus G5 plumbing: exit 0, 5,251 steps, 68 s, at 9add94
 
 Baseline all-package includes: 751 files, 5,162 pairs (B 3,377, compose 30, L 1,755), 463 mixed inputs. The original diagnostic roots report P 0 in core/layout; core backend 136 seams, core combined layout cut 284, modern-layout backend 3. Init-aware stage reports include additional ownership/initializer edges; these are distinct metrics.
 
-Final build, parity, mutation, gate and merged-base evidence follows below once completed. Golden lists, tolerances, harnesses and gate rules are unchanged.
+Final build, parity, mutation, gate and merged-base evidence is recorded in the final merged-base section below. Golden lists, tolerances, harnesses and gate rules are unchanged.
 ## Complete original out-of-line body ownership
 
 81 original definitions audited; 19 moved bodies match the original byte-for-byte after removing the Implementation suffix. Every remaining original definition stays lower; forwarding bodies and the destruction hook are explicitly changed. Header inline functions retain their original definitions.
@@ -130,3 +130,36 @@ Final build, parity, mutation, gate and merged-base evidence follows below once 
 | `bool BorderEdge::obscuresBackgroundEdge(float scale) const` | rendertree | unchanged body |
 | `bool BorderEdge::obscuresBackground() const` | rendertree | unchanged body |
 | `void BorderEdge::getDoubleBorderStripeWidths(LayoutUnit& outerWidth, LayoutUnit& innerWidth) const` | rendertree | unchanged body |
+
+## Final merged-base verification (B2 only)
+
+The before tree is **origin/rust-workspace `38cd8c355b726c25647ee120372e709b0d8a5c41`**, merged by `8bcd782d`; after is implementation head `70589aff` plus the documentation-only completion commit. A fresh fetch/merge before final verification reported already up to date; P10 #64 was not present. The before build temporarily reversed only the B2 delta in this worktree, applied the same stale-inventory reconciliation needed to measure the merged base, and restored the implementation with an EXIT trap. Its counts.json records the enclosing merge HEAD, not a separate baseline commit. No other package's implementation was removed. These measurements supersede the initial-base numbers above and isolate B2 from the P8 merge.
+
+| Stage | Before plain bytes | After plain bytes | Before init-aware seams (P/B/L/compose) | After init-aware seams (P/B/L/compose) |
+| --- | ---: | ---: | --- | --- |
+| rendertree | 12,671,727 | 12,654,503 | 1,028 (1/217/751/59) | 979 (1/204/715/59) |
+| boxlayout | 6,458,726 | 6,455,456 | 78 (1/69/0/8) | 78 (1/69/0/8) |
+
+Init-aware bytes: rendertree 21,846,929 -> 21,831,666; boxlayout 21,959,492 -> 21,944,229. Original diagnostic roots retain P=0 in core/layout; core backend=136, combined layout-cut=284 -> 243, modern-layout backend=3. Root matches remain core 4 and layout 5. G5 report-only exits 0 with valid complete inputs; the strict global gate remains **RED**, with unfinished package cuts and native extraction still required. No gate exceptions were added.
+
+B2 includes: **7 files / 59 pairs (B32/L26/compose1), 7 mixed -> 10 native-stage inputs / 19 pairs (B18/compose1), 0 mixed**. All-package pairs: 5,141 -> 5,101; mixed inputs 463 -> 456. Eight B2 inputs have zero pairs, including both family/state headers and all BorderEdge/BorderShape inputs. The remaining exact per-TU counts are:
+
+| Input | B | compose | Shared owner |
+| --- | ---: | ---: | --- |
+| rendering/RenderBoxModelObject.cpp | 11 | 0 | G5 V/Q/H view/layer contracts; G6 graphics/image types; G3 ED VisiblePosition declaration |
+| layout/algorithms/g5/b2/RenderBoxModelLayout.cpp | 7 | 1 | G5 V/Q view facts; G6 graphics/image bridge; G4 P8/G5 R used image sizing |
+
+The render TU's transitive headers are GraphicsContext, GraphicsContextState, GraphicsContextStateSaver, GraphicsLayerEnums, ImageBufferFormat, NativeImage, SkiaGPUTypes, PaintInfo, PaintPhase, RegionContext and rendering/editing/VisiblePosition. The layout TU reaches GraphicsContext, GraphicsContextState, GraphicsContextStateSaver, ImageBufferFormat, NativeImage, SkiaGPUTypes and PaintPhase, plus its direct StyleImageRenderer sizing bridge. Earlier include-chain inventory above describes the initial base; the final list here is authoritative. Four separately compiled lower objects have **zero direct references to B2 concrete upper implementations**; the layout object explicitly reports the P8 computeIntrinsicDimensions shared bridge. P8 behavior is preserved, not replaced with raw intrinsic metadata.
+
+All six changed production TUs compiled individually. llvm-size text/data/bss totals for separate package objects: lower 50,481 bytes, layout 8,708 bytes, paint 10,875 bytes; these include headers/template instantiations and are not unique linked closure sizes. Independent crate binaries and isolation sizes belong to N1/N2 after the shared closures are cut; B2 does not claim native extraction is complete.
+
+Final verification logs are under build/b2-final/ (the implementation/mutation evidence is also retained under build/b2-resume-after/):
+
+- Six targets margen_render, margen_reftest, margen_features, margen_snapshot, margen_drive and margen_smoke, plus margen_g5_plumbing: exit 0. The final build reports `ninja: no work to do.` and `build finished in 1s`; the preceding implementation build compiled B2 TUs and linked all seven executables in 13 steps / 41s.
+- All plumbing from check-quick passes, including P8; the unfiltered G5 executable also reports `G5 B2 plumbing GREEN: positioning, border/padding/radii, paint dispatch, detach/rebind and cleanup`.
+- Mutation demonstration: temporarily changed renderer-specific context lookup to document lookup. The distinctive assertion `box->relativePositionOffset() == LayoutSize(137, 251)` failed with exit 1. Restored the source, rebuilt plumbing and all six tools, and passed again. Mutation-check wrapper exit 0; no mutation remains in git.
+- check-quick: ratchet GREEN, golden 480 / current 484 / lost 0. check-full: ratchet GREEN, golden 14,876 / current 14,982 / lost 0, across 18,120 selected tests. Full parity includes borders, box-model, outline and box-shadow tests. F01-F28 and F29 PASS, 29/29 with 0 lost. Golden lists, tolerances, harness and gate scripts have no diff against the merged base.
+- G1 before/after: 0 PAGE seams in dom/style/render/css; link GREEN, include violations 0 (268 -> 269 lower objects); existing G2-boundary pairs stay 7 into 2 headers. G2 before/after: css 0 seams / 4.19 MB, resload 0 seams / 2.68 MB, link GREEN, 0/425 include violations. No regression.
+- Vendored snapshot freshness and its fail-closed self-test pass in check-quick. svgdom was regenerated with the prescribed vendor command in separate commits; no other snapshot needs regeneration.
+
+P0b commit `60acec82` adds build/header wiring only and contains no implementation. Mechanical caller/inventory handoff `7272a86a` names P0/D/G3 owners; no ordinary public caller rewrite was needed. Derived SVG provenance regeneration `35ba2f66` retains G3 ownership. Remaining bridge work is assigned above, with no B3, P8 or P10 source edits.
