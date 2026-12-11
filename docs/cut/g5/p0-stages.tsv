@@ -279,7 +279,8 @@ g	rendering/GridTrackSizingAlgorithm.cpp	mixed	.*	P0 inventory; not a completed 
 g	rendering/GridTrackSizingAlgorithm.h	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestLocation.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestLocation.h	mixed	.*	P0 inventory; not a completed source cut
-d	rendering/HitTestRequest.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestRequestStyle.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestRequestStyle.h	mixed	.*	P0 inventory; not a completed source cut
 d	dom/HitTestRequest.h	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestResult.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestResult.h	mixed	.*	P0 inventory; not a completed source cut
