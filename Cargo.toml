@@ -1,23 +1,6 @@
 [workspace]
 resolver = "2"
-members = [
-    "crates/margen-build",
-    "crates/margen-wtf",
-    "crates/cssparse",
-    "crates/htmlparse",
-    "crates/domtree",
-    "crates/markdom",
-    "crates/svgdom",
-    "crates/hostbridge",
-    "crates/docshot",
-    "crates/axtree",
-    "crates/pagerun",
-    "crates/stylecompose",
-    "crates/paintcompose",
-    "crates/margen",
-    "crates/margen-tools",
-    "crates/pageview",
-]
+members = ["crates/*"]
 # The engine fork and build products are not Rust.
 exclude = ["webkit", "upstream", "third_party", "build"]
 
