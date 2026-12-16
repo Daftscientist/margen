@@ -1,0 +1,13 @@
+[package]
+name = "docshot"
+description = "Document snapshots: a columnar, versioned record of a laid-out document (DOM nodes, boxes, text runs, styles, images) with a binary FlatBuffers codec, a JSON view and a layout text view, in pure Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# The snapshot model and its codecs are plain Rust with no dependencies: a
+# program that only reads or writes snapshots links no engine code at all.
+# The capture walker (filling a snapshot from a laid-out document) will arrive
+# later behind an optional `capture` feature; see README.md.
+[dependencies]

@@ -30,6 +30,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "docshot"
+version = "0.0.1"
+
+[[package]]
 name = "domtree"
 version = "0.0.1"
 dependencies = [
