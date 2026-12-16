@@ -29,12 +29,12 @@
 
 namespace WebCore {
 
-Ref<FEImage> FEImage::create(SourceImage&& sourceImage, const FloatRect& sourceImageRect, const SVGPreserveAspectRatioValue& preserveAspectRatio)
+Ref<FEImage> FEImage::create(SourceImage&& sourceImage, const FloatRect& sourceImageRect, const PreserveAspectRatio& preserveAspectRatio)
 {
     return adoptRef(*new FEImage(WTF::move(sourceImage), sourceImageRect, preserveAspectRatio));
 }
 
-FEImage::FEImage(SourceImage&& sourceImage, const FloatRect& sourceImageRect, const SVGPreserveAspectRatioValue& preserveAspectRatio)
+FEImage::FEImage(SourceImage&& sourceImage, const FloatRect& sourceImageRect, const PreserveAspectRatio& preserveAspectRatio)
     : FilterEffect(Type::FEImage)
     , m_sourceImage(WTF::move(sourceImage))
     , m_sourceImageRect(sourceImageRect)
