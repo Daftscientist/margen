@@ -28,7 +28,7 @@
 
 #include "ColorBlending.h"
 #include "FontCascadeInlines.h"
-#include "Pagination.h"
+#include "StylePaginationMode.h"
 #include "StyleComputedStyle+ConstructionInlines.h"
 #include "StyleCustomPropertyRegistry.h"
 #include "StyleLineHeight.h"

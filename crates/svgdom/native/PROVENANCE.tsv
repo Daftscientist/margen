@@ -41,6 +41,7 @@ native/Source/WebCore/platform/graphics/IntPointHash.h	webkit/Source/WebCore/pla
 native/Source/WebCore/platform/graphics/IntRectHash.h	webkit/Source/WebCore/platform/graphics/IntRectHash.h	identical	-	-
 native/Source/WebCore/platform/graphics/IntSizeHash.h	webkit/Source/WebCore/platform/graphics/IntSizeHash.h	identical	-	-
 native/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	webkit/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	identical	-	-
+native/Source/WebCore/platform/graphics/PaintBehavior.h	webkit/Source/WebCore/platform/graphics/PaintBehavior.h	new	-	-
 native/Source/WebCore/platform/graphics/PathTraversalState.h	webkit/Source/WebCore/platform/graphics/PathTraversalState.h	identical	-	-
 native/Source/WebCore/platform/graphics/Pattern.h	webkit/Source/WebCore/platform/graphics/Pattern.h	modified	webkit/Source/WebCore/platform/graphics/Pattern.h	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
 native/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	webkit/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	identical	-	-
@@ -211,6 +212,7 @@ native/Source/WebCore/style/computed/StyleComputedStyle.h	webkit/Source/WebCore/
 native/Source/WebCore/style/computed/StyleComputedStyleBase+GettersInlines.h	webkit/Source/WebCore/style/computed/StyleComputedStyleBase+GettersInlines.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyleBase+GettersInlines.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
 native/Source/WebCore/style/computed/StyleComputedStyleBase.h	webkit/Source/WebCore/style/computed/StyleComputedStyleBase.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyleBase.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
 native/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h	webkit/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
+native/Source/WebCore/style/computed/StylePaginationMode.h	webkit/Source/WebCore/style/computed/StylePaginationMode.h	new	-	-
 native/Source/WebCore/style/computed/data/StyleAppleColorFilterData.h	webkit/Source/WebCore/style/computed/data/StyleAppleColorFilterData.h	identical	-	-
 native/Source/WebCore/style/computed/data/StyleBackdropFilterData.h	webkit/Source/WebCore/style/computed/data/StyleBackdropFilterData.h	identical	-	-
 native/Source/WebCore/style/computed/data/StyleBackgroundData.h	webkit/Source/WebCore/style/computed/data/StyleBackgroundData.h	identical	-	-

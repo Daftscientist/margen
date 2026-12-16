@@ -87,7 +87,7 @@
 
 #include "StyleEnvironment.h"
 
-#include "Pagination.h"
+#include "StylePaginationMode.h"
 
 
 namespace WebCore {

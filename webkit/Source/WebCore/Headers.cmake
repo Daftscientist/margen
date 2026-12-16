@@ -1570,6 +1570,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/NullImageBufferBackend.h
     platform/graphics/NullPaintBackend.h
     platform/graphics/PaintBackend.h
+    platform/graphics/PaintBehavior.h
     platform/graphics/PaintFont.h
     platform/graphics/Path.h
     platform/graphics/PathElement.h
@@ -2053,6 +2054,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/computed/StyleComputedStyleBase+GettersInlines.h
     style/computed/StyleComputedStyleProperties+GettersCustomInlines.h
     style/computed/StyleComputedStyleProperties+InitialCustomInlines.h
+    style/computed/StylePaginationMode.h
 
     style/computed/data/StyleAppleColorFilterData.h
     style/computed/data/StyleBackdropFilterData.h
