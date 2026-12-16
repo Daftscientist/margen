@@ -27,7 +27,6 @@
 #include "ImageUtilities.h"
 
 #if USE(SKIA)
-#include "MIMETypeRegistry.h"
 #include "NativeImage.h"
 #if USE(MARGEN_GPU)
 #include "GLContext.h"
@@ -90,7 +89,7 @@ static sk_sp<SkData> encodeAcceleratedImage(const NativeImage& nativeImage, cons
     auto* grContext = nativeImage.grContext();
     auto* image = nativeImage.platformImage().get();
 
-    if (MIMETypeRegistry::isJPEGMIMEType(mimeType)) {
+    if (isJPEGMIMETypeForEncoding(mimeType)) {
         SkJpegEncoder::Options options;
         if (quality && *quality >= 0.0 && *quality <= 1.0)
             options.fQuality = static_cast<int>(*quality * 100.0 + 0.5);
@@ -113,7 +112,7 @@ static Vector<uint8_t> encodeUnacceleratedImage(const SkPixmap& pixmap, const St
     Vector<uint8_t> result;
     VectorSkiaWritableStream stream(result);
 
-    if (MIMETypeRegistry::isJPEGMIMEType(mimeType)) {
+    if (isJPEGMIMETypeForEncoding(mimeType)) {
         SkJpegEncoder::Options options;
         if (quality && *quality >= 0.0 && *quality <= 1.0)
             options.fQuality = static_cast<int>(*quality * 100.0 + 0.5);
