@@ -1,6 +1,11 @@
 # Margen
 
-**A real browser engine's HTML and CSS, as a set of building blocks you can use from any language.**
+**HTML and CSS as a native software primitive. Any language. Any renderer. No browser required.**
+
+- **Native primitive.** Parsing, the DOM, style, layout and painting are libraries you link, not a browser you embed. Take only the pieces you need.
+- **Any language.** The standard web APIs, with the same names and behaviour as in JavaScript, through a C ABI that any language can call.
+- **Any renderer.** Margen produces layout geometry and a backend-neutral display list. Draw them with the included Skia rasterizer, or with your own GPU, terminal or game renderer.
+- **No browser required.** No JavaScript engine, no networking, no windows of its own. Your program owns those.
 
 Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no JavaScript engine, no networking, no media), then split into small crates you can use on their own or combine. You get exactly how a browser parses, styles, lays out and paints a page, without shipping a browser.
 

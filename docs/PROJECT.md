@@ -368,4 +368,5 @@ The Margen library (layers in section 1) plus tools: `Source/Margen/` (API), a h
 23. Animation becomes the optional crate `animtimeline`; scrolling is split across `rendertree`, `paintcompose` and `pagerun`; per-thread state, timers and text encoders join `margen-wtf`. (User: yes to the proposals.)
 24. Builds move to Depot; the dedicated build container is no longer used. Work happens on `main`; old branches were removed, with unmerged work kept as `wip/*` and `archive/*` tags.
 25. User: "keep window management and platform integration outside pagerun itself, so the same interactive document can run inside a native window, an embedded application, a remote surface or a headless environment." Decided; also applied to accessibility (platform bridges are host adapters) and to the run loop (host-driven). See `ARCHITECTURE.md`, section Hosts.
+26. User, the idea in one line: "HTML and CSS as a native software primitive. Any language. Any renderer. No browser required." Now the README headline and the project description.
 

@@ -1,5 +1,7 @@
 # Architecture
 
+> HTML and CSS as a native software primitive. Any language. Any renderer. No browser required.
+
 How Margen is put together: where the code comes from, how it is split into crates, the rules that keep the crates independent, and how the web APIs will reach other languages. For what Margen is and why, see the [README](../README.md). For what is being worked on, see the [roadmap](ROADMAP.md).
 
 ## Where the code comes from
@@ -69,6 +71,18 @@ Two areas cross layers and are split along them:
 
 - **Animation.** Parsing `@keyframes` and `transition` is in `cssparse`; the maths of blending one value into another is in `cssstyle`. The running part (clocks, timelines, play and pause, events, the Web Animations API) needs the box tree, so it is its own optional crate, `animtimeline`. A program that renders still pages can leave it out.
 - **Scrolling.** Scroll offsets and limits are state of the box tree (`rendertree`), drawing scrollbars is painting (`paintcompose`), and responding to wheel and keyboard input is interaction (`pagerun`).
+
+## Any renderer
+
+Margen does not decide how a document reaches the screen. It offers three levels to take output from:
+
+| Level | What you get | Crates |
+|---|---|---|
+| Geometry | The position and size of every box and line of text | `boxlayout` |
+| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `paintcompose` into `paintlist` |
+| Pixels | A bitmap, drawn by Skia on the CPU | `pixpaint` |
+
+The display list is the main contract: a GPU renderer, a terminal renderer, a remote viewer or a game engine can replay it with its own backend, the same way `pixpaint` replays it with Skia. `paintlist` never depends on `pixpaint` or Skia.
 
 ## Hosts: windows and platforms stay outside
 

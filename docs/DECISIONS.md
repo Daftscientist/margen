@@ -216,3 +216,8 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **Applied to:** `pagerun` (no windows, event loop or OS services; plain-data input, time and viewport in, repaint areas, wake-up times and callback requests out) and `axtree` (the tree only; AT-SPI and other platform bridges are host adapters).
 - **Consequence:** WebKit's run loop and timers, today on GLib's main loop, need a host-driven backend in `margen-wtf`. The platform parts of `webkit/Source/Margen` (pasteboard strategy, desktop defaults, viewer) move to host adapters, not into `pagerun`.
 
+## 2026-12-16: the project statement
+
+- **Decided (user):** "HTML and CSS as a native software primitive. Any language. Any renderer. No browser required." This is the test for scope: a change that ties a crate to one language, one renderer or a browser-like environment is out of line with it.
+- **Any renderer** means the backend-neutral display list (`paintlist`) is a first-class output alongside layout geometry and pixels, and nothing below `pixpaint` depends on Skia.
+
