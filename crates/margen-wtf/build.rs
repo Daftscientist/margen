@@ -12,6 +12,8 @@ fn main() {
     }
     // Allocator shim: the system allocator replaces bmalloc/libpas, which are not part of this crate.
     build.file(manifest.join("shim/allocator_shim.cpp"));
+    // C entry points of the host-driven run loop, wrapped by src/host_loop.rs.
+    build.file(manifest.join("src/host_loop.cpp"));
     build.compile("margen_wtf");
 
     // Platform libraries WTF's GLib/ICU layer needs.
@@ -28,5 +30,6 @@ fn main() {
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
+    println!("cargo:rerun-if-changed=src/host_loop.cpp");
     println!("cargo:rerun-if-changed=native");
 }
