@@ -244,3 +244,9 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 - An exception or panic inside a callback is reported and never unwinds into the engine.
 - Attributes map to each language's idiomatic properties (getters and setters).
 - Bindings never hold an event listener's target strongly; the READMEs explain the reference-cycle problem this avoids.
+
+## 2026-12-16: paint reaches compositing through its own interface
+
+- **Decided:** the operations the paint bodies need from compositing (compositor facts and notifications, layer backings, accelerated animations, the tiled backing and the per-view compositor) are one interface owned by `paintcompose`, `PaintCompositingClient` (webkit/Source/WebCore/paint/compose/PaintCompositingClient.h). It is installed per render tree as a typed family on `RenderStageServices`, and its one implementation, `IntegratedCompositing.cpp`, is the start of `paintcompose`'s `compositing` feature.
+- **Without it** each operation answers as WebKit's compositor does with accelerated compositing off. Margen's integrated engine installs it from `Margen::composeEngine()`.
+- **Why not on rendertree's `RenderCompositingClient`,** as the paintcompose plan first proposed: only paint code calls these operations, and the rendertree crate vendors that header and implements it in its own tests, so new pure virtual functions there would break a lower crate for an upper crate's needs.
