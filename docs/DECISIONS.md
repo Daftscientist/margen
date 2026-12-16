@@ -223,3 +223,10 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 - **Decided (user):** "HTML and CSS as a native software primitive. Any language. Any renderer. No browser required." This is the test for scope: a change that ties a crate to one language, one renderer or a browser-like environment is out of line with it.
 - **Any renderer** means the backend-neutral display list (`paintlist`) is a first-class output alongside layout geometry and pixels, and nothing below `pixpaint` depends on Skia.
 
+
+## 2026-12-16: the crates are the source of truth
+
+- **Decided (user):** the code lives inside its crate. WebKit's tree is no longer the source of truth; each C++ file lives once, in the crate that owns it, and is edited there.
+- `webkit/` becomes the pool of code no crate has claimed yet and shrinks as crates take their files. Creating a crate means moving its files in, not copying them. Lower layers' headers are reached through include roots that lower crates export.
+- The regenerate-from-webkit machinery (vendor-crates.sh, extract-native.py, check-vendored-snapshots.py) is being retired by the source-flip work item; provenance is kept as a one-time record per crate.
+- Parallel work items run in their own worktrees and may touch the same files; the maintainer reconciles merges rather than serializing the work.
