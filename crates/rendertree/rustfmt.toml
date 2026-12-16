@@ -1,0 +1,3 @@
+# The Margen crates are written at 140 columns.
+max_width = 140
+use_small_heuristics = "Max"
