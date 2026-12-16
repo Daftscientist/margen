@@ -1,0 +1,240 @@
+//! Hand-written C++ the generator inserts into the glue: the classes that turn C function pointers into WebCore callback
+//! objects, and the members whose WebKit implementation lived in the JavaScript bindings.
+//!
+//! WebCore's callback classes have hand-written virtual signatures (some take the observer twice, some once, some have a
+//! second "rethrowing" entry point), so each adapter is written out here rather than derived from the IDL.
+
+use crate::abi;
+use crate::groups::Group;
+use crate::model::Model;
+use crate::naming;
+
+/// The C++ class adapting a C callback struct to WebCore callback `name`.
+pub fn callback_adapter_class(name: &str) -> String {
+    format!("Margen{name}")
+}
+
+/// Callbacks with an adapter: (callback, header, observer interface, entry interface, takes `this` observer first,
+/// has a rethrowing entry point, returns `CallbackResult`).
+const OBSERVER_CALLBACKS: &[(&str, &str, &str, bool, bool, bool)] = &[
+    ("MutationCallback", "MutationObserver", "MutationRecord", true, false, true),
+    ("IntersectionObserverCallback", "IntersectionObserver", "IntersectionObserverEntry", true, true, true),
+    ("ResizeObserverCallback", "ResizeObserver", "ResizeObserverEntry", false, false, false),
+];
+
+/// Is there an adapter for callback `name`?
+pub fn has_callback_adapter(name: &str) -> bool {
+    OBSERVER_CALLBACKS.iter().any(|c| c.0 == name)
+}
+
+/// Callback interfaces with an adapter.
+pub fn has_callback_interface_adapter(name: &str) -> bool {
+    matches!(name, "EventListener" | "NodeFilter")
+}
+
+pub fn callback_adapter(_m: &Model, name: &str) -> String {
+    let Some(&(cb, observer, entry, this_first, rethrowing, result)) = OBSERVER_CALLBACKS.iter().find(|c| c.0 == name) else {
+        return String::new();
+    };
+    let class = callback_adapter_class(cb);
+    let c = abi::callback(cb);
+    let obs_h = abi::handle(observer);
+    let entry_h = abi::handle(entry);
+    let slice = format!("margen_{}_slice", naming::snake(entry));
+    let ret = if result { "WebCore::CallbackResult<void>" } else { "void" };
+    let params = if this_first {
+        format!("WebCore::{observer}&, const WTF::Vector<WTF::Ref<WebCore::{entry}>>& entries, WebCore::{observer}& observer")
+    } else {
+        format!("WebCore::{observer}& observer, const WTF::Vector<WTF::Ref<WebCore::{entry}>>& entries")
+    };
+    let args = if this_first { "thisObject, entries, observer" } else { "observer, entries" };
+    let _ = args;
+    let body = format!(
+        "        BorrowedHandleSlice<{slice}, {entry_h}> slice {{ entries }};\n        m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<{obs_h}>(observer));\n{}",
+        if result { "        return { };\n" } else { "" }
+    );
+    let mut o = format!(
+        "// Calls a {c} (docs/BINDINGS.md, section 8). The engine owns the adapter; free_user_data runs when it is destroyed.\n\
+class {class} final : public WebCore::{cb} {{\n\
+public:\n\
+    static WTF::Ref<{class}> create(WebCore::ScriptExecutionContext* context, const {c}& callback)\n\
+    {{\n\
+        return WTF::adoptRef(*new {class}(context, callback));\n\
+    }}\n\
+    ~{class}()\n\
+    {{\n\
+        if (m_callback.free_user_data)\n\
+            m_callback.free_user_data(m_callback.user_data);\n\
+    }}\n"
+    );
+    if result {
+        o.push_str("    bool hasCallback() const final { return !!m_callback.invoke; }\n");
+    }
+    o.push_str(&format!("    {ret} invoke({params}) final\n    {{\n{body}    }}\n"));
+    if rethrowing {
+        o.push_str(&format!("    {ret} invokeRethrowingException({params}) final\n    {{\n{body}    }}\n"));
+    }
+    o.push_str(&format!(
+        "\nprivate:\n    {class}(WebCore::ScriptExecutionContext* context, const {c}& callback)\n        : WebCore::{cb}(context)\n        , m_callback(callback)\n    {{\n    }}\n\n    {c} m_callback;\n}};\n\n"
+    ));
+    o
+}
+
+pub fn callback_interface_adapter(_m: &Model, name: &str) -> String {
+    match name {
+        "EventListener" => "\
+// An event listener calling a C function (docs/BINDINGS.md, section 8).
+class MargenEventListener final : public WebCore::EventListener {
+public:
+    static WTF::Ref<MargenEventListener> create(margen_event_listener_handle_event_fn handleEvent, void* userData, margen_free_fn freeUserData)
+    {
+        return WTF::adoptRef(*new MargenEventListener(handleEvent, userData, freeUserData));
+    }
+    ~MargenEventListener()
+    {
+        if (m_freeUserData)
+            m_freeUserData(m_userData);
+    }
+    void handleEvent(WebCore::ScriptExecutionContext&, WebCore::Event& event) final
+    {
+        m_handleEvent(m_userData, borrowHandle<margen_event>(event));
+    }
+
+private:
+    MargenEventListener(margen_event_listener_handle_event_fn handleEvent, void* userData, margen_free_fn freeUserData)
+        : WebCore::EventListener(CPPEventListenerType)
+        , m_handleEvent(handleEvent)
+        , m_userData(userData)
+        , m_freeUserData(freeUserData)
+    {
+    }
+
+    margen_event_listener_handle_event_fn m_handleEvent;
+    void* m_userData;
+    margen_free_fn m_freeUserData;
+};
+
+"
+        .to_string(),
+        "NodeFilter" => "\
+// A node filter calling a C function (docs/BINDINGS.md, section 8).
+class MargenNodeFilter final : public WebCore::NodeFilter {
+public:
+    static WTF::Ref<MargenNodeFilter> create(margen_node_filter_accept_node_fn acceptNode, void* userData, margen_free_fn freeUserData)
+    {
+        return WTF::adoptRef(*new MargenNodeFilter(acceptNode, userData, freeUserData));
+    }
+    ~MargenNodeFilter()
+    {
+        if (m_freeUserData)
+            m_freeUserData(m_userData);
+    }
+    WebCore::CallbackResult<unsigned short> acceptNode(WebCore::Node& node) final
+    {
+        return static_cast<unsigned short>(m_acceptNode(m_userData, borrowHandle<margen_node>(node)));
+    }
+    WebCore::CallbackResult<unsigned short> acceptNodeRethrowingException(WebCore::Node& node) final
+    {
+        return acceptNode(node);
+    }
+    bool hasCallback() const final { return true; }
+
+private:
+    MargenNodeFilter(margen_node_filter_accept_node_fn acceptNode, void* userData, margen_free_fn freeUserData)
+        : WebCore::NodeFilter(nullptr)
+        , m_acceptNode(acceptNode)
+        , m_userData(userData)
+        , m_freeUserData(freeUserData)
+    {
+    }
+
+    margen_node_filter_accept_node_fn m_acceptNode;
+    void* m_userData;
+    margen_free_fn m_freeUserData;
+};
+
+"
+        .to_string(),
+        _ => String::new(),
+    }
+}
+
+/// The exported `margen_<callback interface>_new`.
+pub fn callback_interface_new(_m: &Model, name: &str) -> String {
+    let h = abi::handle(name);
+    let (fn_ty, param, class) = match name {
+        "EventListener" => ("margen_event_listener_handle_event_fn", "handle_event", "MargenEventListener"),
+        "NodeFilter" => ("margen_node_filter_accept_node_fn", "accept_node", "MargenNodeFilter"),
+        _ => return String::new(),
+    };
+    format!(
+        "MARGEN_API {h}* {h}_new({fn_ty} {param}, void* user_data, margen_free_fn free_user_data)\n{{\n    if (!{param}) {{\n        if (free_user_data)\n            free_user_data(user_data);\n        nullArgument(\"{param}\");\n        return nullptr;\n    }}\n    return toHandle<{h}>({class}::create({param}, user_data, free_user_data));\n}}\n\n"
+    )
+}
+
+/// Headers the hand-written C++ of a group needs.
+pub fn extra_headers(_g: Group, group: &str) -> &'static [&'static str] {
+    match group {
+        "dom" => &["AbortSignal.h", "AddEventListenerOptions.h", "CallbackResult.h", "Event.h", "EventListener.h", "EventListenerOptions.h", "EventTarget.h", "NodeFilter.h", "ScriptExecutionContext.h", "ShadowRoot.h"],
+        _ => &[],
+    }
+}
+
+/// Hand-written replacements for members WebKit implemented in its JavaScript bindings (see `GLUE_OVERRIDES` in the plan).
+pub fn overrides(_g: Group, group: &str) -> String {
+    if group != "dom" {
+        return String::new();
+    }
+    "\
+// EventTarget.addEventListener: the options are either a dictionary or the `capture` flag.
+inline void addEventListener(WebCore::EventTarget& target, WTF::AtomString&& type, WTF::RefPtr<WebCore::EventListener>&& listener, std::optional<WTF::Variant<WebCore::AddEventListenerOptions, bool>>&& options)
+{
+    if (!listener)
+        return;
+    WebCore::AddEventListenerOptions resolved;
+    if (options) {
+        WTF::switchOn(*options, [&](WebCore::AddEventListenerOptions& dictionary) {
+            resolved = WTF::move(dictionary);
+        }, [&](bool capture) {
+            resolved.capture = capture;
+        });
+    }
+    target.addEventListener(type, listener.releaseNonNull(), resolved);
+}
+
+// EventTarget.removeEventListener.
+inline void removeEventListener(WebCore::EventTarget& target, WTF::AtomString&& type, WTF::RefPtr<WebCore::EventListener>&& listener, std::optional<WTF::Variant<WebCore::EventListenerOptions, bool>>&& options)
+{
+    if (!listener)
+        return;
+    WebCore::EventListenerOptions resolved;
+    if (options) {
+        WTF::switchOn(*options, [&](WebCore::EventListenerOptions& dictionary) {
+            resolved = dictionary;
+        }, [&](bool capture) {
+            resolved.capture = capture;
+        });
+    }
+    target.removeEventListener(type, *listener, resolved);
+}
+
+// EventTarget.dispatchEvent: events dispatched through the API are untrusted.
+inline WebCore::ExceptionOr<bool> dispatchEvent(WebCore::EventTarget& target, WebCore::Event& event)
+{
+    if (!event.isInitialized() || event.isBeingDispatched())
+        return WebCore::Exception { WebCore::ExceptionCode::InvalidStateError };
+    event.setUntrusted();
+    target.dispatchEvent(event);
+    return event.legacyReturnValue();
+}
+
+// Element.shadowRoot: only open shadow roots are visible.
+inline WebCore::ShadowRoot* openShadowRoot(WebCore::Element& element)
+{
+    auto* root = element.shadowRoot();
+    return root && root->mode() == WebCore::ShadowRootMode::Open ? root : nullptr;
+}
+
+"
+    .to_string()
+}
