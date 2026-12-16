@@ -71,7 +71,7 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 #include <wtf/MathExtras.h>
 
 #if USE(THEME_ADWAITA)
-#include "Adwaita.h"
+#include "AdwaitaPainting.h"
 #endif
 
 namespace WebCore {

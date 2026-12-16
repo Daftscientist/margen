@@ -26,7 +26,7 @@
  */
 
 #include "config.h"
-#include "Adwaita.h"
+#include "AdwaitaPainting.h"
 
 #if USE(THEME_ADWAITA)
 
