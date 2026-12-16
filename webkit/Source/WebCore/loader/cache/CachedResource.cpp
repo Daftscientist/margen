@@ -31,8 +31,6 @@
 #include "CachedResourceRequest.h"
 #include "CookieJar.h"
 #include "DefaultResourceLoadPriority.h"
-#include "DiagnosticLoggingClient.h"
-#include "DiagnosticLoggingKeys.h"
 #include "HTTPHeaderNames.h"
 #include "HTTPHeaderValues.h"
 #include "KeepaliveRequestTracker.h"

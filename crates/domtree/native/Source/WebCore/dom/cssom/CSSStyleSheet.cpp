@@ -717,7 +717,13 @@ RefPtr<CSSImportFetch> CSSStyleSheet::requestImport(URL&& url, const CSSImportRe
     RefPtr owner = ownerNode();
     if (!owner)
         return nullptr;
-    return requestCSSImport(owner->document(), WTF::move(url), request, client, previousFetch);
+    Ref document = owner->document();
+    // A document that has no host loads no imports. The host stays referenced for the whole request, as it did when
+    // this check sat inside requestCSSImport.
+    RefPtr host = document->host();
+    if (!host)
+        return nullptr;
+    return requestCSSImport(document->resourceRequester(), WTF::move(url), request, client, previousFetch);
 }
 
 }

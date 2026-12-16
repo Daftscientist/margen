@@ -234,6 +234,9 @@ public:
     const ResourceLoaderOptions& options() const LIFETIME_BOUND { return m_options; }
 
     virtual void destroyDecodedData() { }
+    // Called by MemoryCache when the system is under memory pressure: drop decoded data (for example decoded image frames)
+    // but keep the resource itself. Distinct from destroyDecodedData(), which a subclass may implement by dropping more.
+    virtual void destroyDecodedDataForMemoryPressure() { }
 
     bool isPreloaded() const { return m_isPreloaded; }
     void setIsPreloaded(bool isPreloaded) { m_isPreloaded = isPreloaded; }

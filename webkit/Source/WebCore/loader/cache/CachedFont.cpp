@@ -39,7 +39,6 @@
 #include "ResourceLoadDriver.h"
 #include "TextResourceDecoder.h"
 #include "TrustedFonts.h"
-#include "TypedElementDescendantIteratorInlines.h"
 #include "WOFFFileFormat.h"
 #include <pal/crypto/CryptoDigest.h>
 #include <wtf/Vector.h>
