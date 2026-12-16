@@ -56,7 +56,7 @@ SVG_DIRS='WebCore/svg'
 
 # --- boundary (STOP): the lower crates ---
 # By provenance (symbol-closure.py --stop-units): a symbol is a lower crate's when the translation unit that defines it is listed in that crate's source manifest
-# (the manifests the crates are vendored from, scripts/native/*.sources). cssparse is the css model, the webnames crate (QualifiedName, NodeName, TagName, Namespace,
+# (crates/<crate>/native/sources.txt; margen-wtf's WebCore and PAL units, per-thread data, timers and text codecs, are boundary for every layer). cssparse is the css model, the webnames crate (QualifiedName, NodeName, TagName, Namespace,
 # the generated *Names tables) and the parser; its generated gperf tables (CSSPropertyNames, CSSValueKeywords, ColorData) and the SelectorPseudo maps are units of it, so no
 # symbol-name pattern lists them. domtree is the boundary of svgdom (O2: measured above domtree), so its generated EventNames is its unit like any other.
 # Inline functions and template instances belong to the code that uses them and are decided by the symbol's own class instead (not by name patterns for lower crates).
@@ -64,8 +64,8 @@ SVG_DIRS='WebCore/svg'
 # class-name list of the G1 gate, stays as well (it also names resource-loading runtime classes that are resload seams by decision O2).
 RESLOAD=$(grep -m1 "^STOP=" scripts/g1-gate.sh | sed "s/^STOP='//; s/'$//")
 STOP="$RESLOAD"
-LOWER_CSSPARSE=(--stop-units scripts/native/cssparse.sources --stop-units docs/cut/G3-resload-boundary.txt)
-LOWER_DOMTREE=("${LOWER_CSSPARSE[@]}" --stop-units scripts/native/domtree.sources)
+LOWER_CSSPARSE=(--stop-units crates/margen-wtf/native/sources.txt --stop-units crates/cssparse/native/sources.txt --stop-units docs/cut/G3-resload-boundary.txt)
+LOWER_DOMTREE=("${LOWER_CSSPARSE[@]}" --stop-units crates/domtree/native/sources.txt)
 # Definition above the component's layer (H1): a symbol whose own definition is in an object of one of these source directories is forbidden whatever its class is, so
 # a member of a dom class that the engine defines above dom (Document::window in page/, FormSubmissionAttributes::parseAction in loader/) is a seam, where the class's header
 # used to file it under dom. A lower crate's units in these directories (resload in loader/, the css model in css/) are the boundary first, never a seam.
