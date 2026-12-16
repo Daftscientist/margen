@@ -349,7 +349,7 @@ void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 {
     if (CheckedPtr renderer = element.renderer()) {
         if (CheckedPtr backdrop = renderer->pseudoElementRenderer(PseudoElementType::Backdrop).get()) {
-            if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*backdrop))
+            if (auto styleable = StyleableRenderAdapter::fromRenderer(*backdrop))
                 StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
         }
     }

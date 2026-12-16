@@ -1698,7 +1698,7 @@ std::optional<Cursor> EventHandler::selectCursor(const HitTestResult& result, bo
 
     CheckedPtr renderer = node->renderer();
     if (RefPtr element = dynamicDowncast<Element>(*node); element && result.pseudoElementIdentifier()) {
-        CheckedPtr pseudoElementRenderer = StyleCompose::StyleableRenderAdapter::renderer(Styleable(*element, result.pseudoElementIdentifier()));
+        CheckedPtr pseudoElementRenderer = StyleableRenderAdapter::renderer(Styleable(*element, result.pseudoElementIdentifier()));
         renderer = pseudoElementRenderer ? pseudoElementRenderer.get() : renderer;
     }
     CheckedPtr style = renderer ? &renderer->style() : nullptr;

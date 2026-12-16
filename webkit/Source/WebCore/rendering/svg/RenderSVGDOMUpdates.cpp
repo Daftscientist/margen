@@ -56,7 +56,6 @@
 #include "RenderSVGText.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleTransformResolver.h"
-#include "StyleUpdate.h"
 #include "Settings.h"
 #include "SVGClipPathElement.h"
 #include "SVGGraphicsElement.h"

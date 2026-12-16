@@ -1771,6 +1771,7 @@ rendering/RenderWidget.cpp @header:RenderStyleGetters
 rendering/RenderedPosition.cpp @header:RenderStyleGetters
 rendering/SubtreeScrollbarChangesState.cpp
 rendering/StyledMarkedText.cpp @header:RenderStyleGetters
+rendering/StyleableRenderAdapter.cpp @no-unify
 rendering/TableLayout.cpp @header:RenderStyleGetters
 rendering/TextBoxPainter.cpp @header:RenderStyleGetters
 rendering/TextBoxTrimmer.cpp @header:RenderStyleGetters
@@ -1907,6 +1908,7 @@ rendering/updating/RenderTreeBuilderBlock.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlockFlow.cpp
 rendering/updating/RenderTreeBuilderFirstLetter.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderFormControls.cpp @header:RenderStyleGetters
+rendering/updating/RenderTreeBuilderGeneratedContent.cpp @no-unify
 rendering/updating/RenderTreeBuilderInline.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderList.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderMultiColumn.cpp @header:RenderStyleGetters
@@ -1914,6 +1916,7 @@ rendering/updating/RenderTreeBuilderRuby.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderSVG.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderTable.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreePosition.cpp @header:RenderStyleGetters
+rendering/updating/RenderTreeTeardown.cpp @no-unify
 style/AnchorPositionEvaluator.cpp @header:RenderStyleGetters @cost:8
 style/AttributeChangeInvalidation.cpp @cost:4
 style/ChildChangeInvalidation.cpp @header:RenderStyleGetters @cost:5
@@ -1959,9 +1962,7 @@ style/StyleCustomStyleResolvers+TextControls.cpp @no-unify
 style/StyleCustomStyleResolvers.cpp @no-unify
 style/StyleDOMInvalidationClient.cpp @no-unify
 style/StyleDOMServices.cpp @no-unify
-style/StyleDOMServices+ComputedStyle.cpp @no-unify
 style/StyleDifference.cpp @header:RenderStyleGetters @cost:5
-style/StyleExtractor.cpp @header:RenderStyleGetters @cost:6
 style/StyleFontSizeFunctions.cpp @header:RenderStyleGetters @cost:5
 style/StyleImageCreation.cpp
 style/StyleInterpolation.cpp @header:RenderStyleGetters @cost:6
@@ -2382,6 +2383,7 @@ stylecompose/RenderTreeUpdaterGeneratedContent.cpp @no-unify
 stylecompose/RenderTreeUpdaterViewTransition.cpp @no-unify
 stylecompose/StyleAnchorSessionAdapter.cpp
 stylecompose/StyleAnimationCoordinator.cpp @no-unify
+stylecompose/StyleComputedStyleServices.cpp @no-unify
 stylecompose/StyleImageEffects.cpp @no-unify
 stylecompose/StyleImageRenderer.cpp @no-unify
 stylecompose/StylePipeline.cpp @no-unify
@@ -2392,7 +2394,6 @@ stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 stylecompose/StyleTreeResolver.cpp @no-unify
 stylecompose/StyleUpdate.cpp @no-unify
 stylecompose/StyleUsedValueExtractor.cpp @no-unify
-stylecompose/StyleableRenderAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp
 svg/SVGAElement.cpp @header:RenderStyleGetters

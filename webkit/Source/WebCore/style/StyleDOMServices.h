@@ -10,6 +10,33 @@
 
 namespace WebCore {
 
+// The getComputedStyle() half of the style layer: the computed-value operations of DOMStyleLayer, each with the same
+// signature and meaning. The resolved value of some properties is a used value (a box size, an offset), which only the
+// render tree knows, so these are implemented above the style layer by the style composer (stylecompose), which installs
+// them with StyleDOMServices::setComputedValueProvider(). Until one is installed, the style layer answers as the null
+// layer does (as for an element without computed style).
+class StyleComputedValueProvider {
+public:
+    using ComputedStyleTarget = DOMStyleLayer::ComputedStyleTarget;
+    using ComputedStyleLayout = DOMStyleLayer::ComputedStyleLayout;
+    using ComputedStyleValueType = DOMStyleLayer::ComputedStyleValueType;
+    using ComputedCustomPropertyEntry = DOMStyleLayer::ComputedCustomPropertyEntry;
+
+    virtual RefPtr<CSSValue> computedPropertyValue(const ComputedStyleTarget&, CSSPropertyID, ComputedStyleLayout, ComputedStyleValueType) = 0;
+    virtual String computedPropertyValueSerialization(const ComputedStyleTarget&, CSSPropertyID, const CSS::SerializationContext&, ComputedStyleLayout, ComputedStyleValueType) = 0;
+    virtual RefPtr<DeprecatedCSSOMValue> computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, CSSPropertyID, CSSStyleDeclaration&) = 0;
+    virtual RefPtr<CSSValue> computedCustomPropertyValue(const ComputedStyleTarget&, const AtomString&) = 0;
+    virtual String computedCustomPropertyValueSerialization(const ComputedStyleTarget&, const AtomString&, const CSS::SerializationContext&) = 0;
+    virtual RefPtr<DeprecatedCSSOMValue> computedCustomPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, const AtomString&, CSSStyleDeclaration&) = 0;
+    virtual Ref<MutableStyleProperties> computedCopyProperties(const ComputedStyleTarget&) = 0;
+    virtual unsigned computedCustomPropertyCount(Element&, const std::optional<Style::PseudoElementIdentifier>&) = 0;
+    virtual String computedCustomPropertyKeyAt(Element&, const std::optional<Style::PseudoElementIdentifier>&, unsigned index) = 0;
+    virtual std::optional<Vector<ComputedCustomPropertyEntry>> computedCustomPropertyEntries(Element&) = 0;
+
+protected:
+    ~StyleComputedValueProvider() = default;
+};
+
 // G3 D1/D5/D6/D7/C15: the style layer as the DOM sees it. One object implements the layer and the computed-style
 // facts. Every operation is the expression the DOM caller evaluates today: the stylesheet collections are the
 // document's and shadow roots' Style::Scope objects, the facts read the same Style::ComputedStyle getter, the font
@@ -22,6 +49,10 @@ public:
     // moves Document's style and layout driving into it. No DOM caller uses the driver before then.
     using UpdateDriverProvider = DocumentUpdateDriver& (*)(Document&);
     void setUpdateDriverProvider(UpdateDriverProvider);
+
+    // The computed-value operations below forward to this provider (see StyleComputedValueProvider). Set once, by the
+    // style composer's registration; the provider must outlive the style layer (a process-wide singleton).
+    void setComputedValueProvider(StyleComputedValueProvider&);
 
     // DOMStyleLayer.
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final;
@@ -111,6 +142,7 @@ public:
 
 private:
     UpdateDriverProvider m_updateDriverProvider { nullptr };
+    StyleComputedValueProvider* m_computedValueProvider { nullptr };
 };
 
 } // namespace WebCore

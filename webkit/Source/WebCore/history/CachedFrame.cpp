@@ -43,12 +43,12 @@
 #include "LocalFrameView.h"
 #include "Logging.h"
 #include "NavigationDisabler.h"
+#include "PostResolutionCallbackScope.h"
 #include "RemoteFrame.h"
 #include "RemoteFrameView.h"
 #include "RenderWidgetInlines.h"
 #include "SVGDocumentExtensions.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleTreeResolver.h"
 #include "WindowEventLoop.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/CString.h>
@@ -106,7 +106,7 @@ void CachedFrameBase::restore()
     if (m_document) {
         ASSERT(m_document->view() == view);
         Ref document = *m_document;
-        Style::PostResolutionCallbackDisabler disabler(document);
+        PostResolutionCallbackScope postResolutionCallbacks(document);
         WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
         NavigationDisabler disableNavigation { nullptr }; // Disable navigation globally.
 

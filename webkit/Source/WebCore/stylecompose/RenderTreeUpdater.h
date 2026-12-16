@@ -27,6 +27,7 @@
 
 #include "RenderTreeBuilder.h"
 #include "RenderTreePosition.h"
+#include "RenderTreeTeardown.h"
 #include "StyleChange.h"
 #include "StyleTreeResolver.h"
 #include "StyleUpdate.h"
@@ -56,10 +57,11 @@ public:
 
     void commit(std::unique_ptr<Style::Update>);
 
-    static void tearDownRenderers(Element&);
-    static void tearDownRenderersForShadowRootInsertion(Element&);
-    static void tearDownRenderersAfterSlotChange(Element& host);
-    static void tearDownRenderer(Text&);
+    // Renderer teardown is render-tree work (rendering/updating/RenderTreeTeardown); these names stay for the composer's callers.
+    static void tearDownRenderers(Element& root) { RenderTreeTeardown::tearDownRenderers(root); }
+    static void tearDownRenderersForShadowRootInsertion(Element& host) { RenderTreeTeardown::tearDownRenderersForShadowRootInsertion(host); }
+    static void tearDownRenderersAfterSlotChange(Element& host) { RenderTreeTeardown::tearDownRenderersAfterSlotChange(host); }
+    static void tearDownRenderer(Text& text) { RenderTreeTeardown::tearDownRenderer(text); }
 
 private:
     class ViewTransition;
@@ -102,17 +104,9 @@ private:
     void popParent();
     void popParentsToDepth(unsigned depth);
 
-    // FIXME: Use OptionSet.
-    enum class TeardownType { Full, FullAfterShadowRootInsertion, RendererUpdate, RendererUpdateCancelingAnimations };
-    static void tearDownRenderers(Element&, TeardownType);
-    static void tearDownRenderers(Element&, TeardownType, RenderTreeBuilder&);
-    static void tearDownDescendantRenderers(Element&, TeardownType, RenderTreeBuilder&);
-    enum class TeardownScope { IncludingRoot, DescendantsOnly };
-    template<TeardownScope> static void tearDownRenderersInternal(Element&, TeardownType, RenderTreeBuilder&);
-    enum class NeedsRepaintAndLayout : bool { No, Yes };
-    static void tearDownTextRenderer(Text&, const ContainerNode* root, RenderTreeBuilder&, NeedsRepaintAndLayout = NeedsRepaintAndLayout::Yes);
-    static void tearDownLeftoverChildrenOfComposedTree(Element&, RenderTreeBuilder&);
-    static void tearDownLeftoverPaginationRenderersIfNeeded(Element&, RenderTreeBuilder&);
+    using TeardownType = RenderTreeTeardown::TeardownType;
+    static void tearDownRenderers(Element& root, TeardownType teardownType, RenderTreeBuilder& builder) { RenderTreeTeardown::tearDownRenderers(root, teardownType, builder); }
+    static void tearDownTextRenderer(Text& text, const ContainerNode* root, RenderTreeBuilder& builder) { RenderTreeTeardown::tearDownTextRenderer(text, root, builder); }
 
     void updateRebuildRoots();
 

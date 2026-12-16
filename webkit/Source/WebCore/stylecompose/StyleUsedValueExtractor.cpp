@@ -25,7 +25,6 @@
 
 #include "config.h"
 #include "StyleUsedValueExtractor.h"
-#include "StyleExtractor.h"
 #include "ComputedStyleSerializer.h"
 #include "StyleUsedValueExtractorCustom.h"
 
@@ -142,7 +141,7 @@ const RenderElement* StyleUsedValueExtractor::computeRenderer() const
     if (!element)
         return nullptr;
     if (m_pseudoElementIdentifier)
-        return StyleCompose::StyleableRenderAdapter::renderer(Styleable(*element, m_pseudoElementIdentifier));
+        return StyleableRenderAdapter::renderer(Styleable(*element, m_pseudoElementIdentifier));
     if (element->hasDisplayContents())
         return nullptr;
     return element->renderer();
@@ -216,8 +215,8 @@ static inline const Style::ComputedStyle* computeRenderStyleForProperty(Element&
 {
     if (Style::Interpolation::isAccelerated(propertyID, element.document().settings())) {
         Styleable styleable(element, pseudoElementIdentifier);
-        if (StyleCompose::StyleableRenderAdapter::renderer(styleable) && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedAnimationOfProperty(styleable, propertyID)) {
-            ownedStyle = StyleCompose::StyleableRenderAdapter::renderer(styleable)->animatedStyle();
+        if (StyleableRenderAdapter::renderer(styleable) && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedAnimationOfProperty(styleable, propertyID)) {
+            ownedStyle = StyleableRenderAdapter::renderer(styleable)->animatedStyle();
             return ownedStyle.get();
         }
     }

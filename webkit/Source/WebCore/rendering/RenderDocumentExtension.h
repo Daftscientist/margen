@@ -25,5 +25,4 @@ public:
     std::unique_ptr<Style::Update> pendingRenderTreeUpdate;
     std::unique_ptr<RenderDocumentUpdateDriver> driver;
 };
-void registerDocumentUpdateDriver();
 }

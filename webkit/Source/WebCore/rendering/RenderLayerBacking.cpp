@@ -1450,7 +1450,7 @@ void RenderLayerBacking::updateGeometry(const RenderLayer* compositedAncestor)
     const Style::ComputedStyle& style = renderer().style();
     const auto deviceScaleFactor = this->deviceScaleFactor();
 
-    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer());
+    auto styleable = StyleableRenderAdapter::fromRenderer(renderer());
     bool isRunningAcceleratedTransformAnimation = styleable && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable);
 
     updateTransform(style);
@@ -3537,8 +3537,8 @@ bool RenderLayerBacking::containsPaintedContent(PaintedContentsInfo& contentsInf
     if (contentsInfo.isDirectlyCompositedImage())
         return false;
 
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer())) {
-        if (!StyleCompose::StyleableRenderAdapter::mayHaveNonZeroOpacity(*styleable))
+    if (auto styleable = StyleableRenderAdapter::fromRenderer(renderer())) {
+        if (!StyleableRenderAdapter::mayHaveNonZeroOpacity(*styleable))
             return false;
     }
 
@@ -4716,7 +4716,7 @@ void RenderLayerBacking::updateAcceleratedEffectsAndBaseValues(HashSet<Ref<Accel
     if (!rendererAllowsTransform)
         disallowedAcceleratedProperties.add(transformRelatedAcceleratedProperties);
 
-    auto target = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
+    auto target = StyleableRenderAdapter::fromRenderer(renderer);
     ASSERT(target);
 
     bool hasEffectAffectingFilter = false;
