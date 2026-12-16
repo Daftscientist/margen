@@ -583,6 +583,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/PortIdentifier.h
     dom/Position.h
     dom/PositionInlines.h
+    dom/PostResolutionCallbackScope.h
     dom/ProcessingInstruction.h
     dom/ProgressEvent.h
     dom/PseudoElement.h
