@@ -1,5 +1,7 @@
 # P0 candidate inventory, NOT extraction-ready while stages contain mixed.
 # Paths relative to Source/WebCore. One native implementation owner per TU.
+# Not listed because another crate owns them: dom/HitTestRequest.h, dom/HitTestSource.h, dom/RenderPtr.h and
+# dom/ScrollRectToVisibleOptions.h (domtree), style/values/motion/TransformOperationData.h (cssstyle).
 rendering/AncestorSubgridIterator.cpp
 rendering/AncestorSubgridIterator.h
 rendering/AutoTableLayout.cpp
@@ -50,10 +52,8 @@ rendering/HitTestLocation.cpp
 rendering/HitTestLocation.h
 rendering/HitTestRequestStyle.cpp
 rendering/HitTestRequestStyle.h
-dom/HitTestRequest.h
 rendering/HitTestResult.cpp
 rendering/HitTestResult.h
-dom/HitTestSource.h
 rendering/HitTestingTransformState.cpp
 rendering/HitTestingTransformState.h
 rendering/InlineWalker.h
@@ -197,7 +197,6 @@ rendering/RenderObjectStyle.h
 rendering/RenderOverflow.h
 rendering/RenderProgress.cpp
 rendering/RenderProgress.h
-dom/RenderPtr.h
 rendering/RenderQuote.cpp
 rendering/RenderQuote.h
 rendering/RenderReplaced.cpp
@@ -261,7 +260,6 @@ rendering/RenderWidgetInlines.h
 rendering/RepaintRectCalculation.h
 rendering/ScrollAnchoringController.cpp
 rendering/ScrollAnchoringController.h
-dom/ScrollRectToVisibleOptions.h
 rendering/ScrollbarUpdateScope.cpp
 rendering/ScrollbarUpdateScope.h
 rendering/ScrollingNodeLayers.h
@@ -276,7 +274,6 @@ rendering/TextBoxSelectableRange.h
 rendering/TextBoxTrimmer.cpp
 rendering/TextBoxTrimmer.h
 rendering/TransformOperationData.cpp
-style/values/motion/TransformOperationData.h
 rendering/VisibleRectContext.h
 rendering/line/BreakingContext.h
 rendering/line/LineBreaker.cpp
