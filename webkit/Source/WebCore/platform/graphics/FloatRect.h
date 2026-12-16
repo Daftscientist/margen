@@ -227,8 +227,8 @@ public:
 #endif
 
 #if USE(SKIA)
-    FloatRect(const SkRect&);
-    operator SkRect() const;
+    [[deprecated("S10/S11")]] FloatRect(const SkRect&);
+    [[deprecated("S10/S11")]] operator SkRect() const;
 #endif
 
 #if USE(CAIRO)

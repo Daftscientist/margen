@@ -221,8 +221,8 @@ public:
 #endif
 
 #if USE(SKIA)
-    IntRect(const SkIRect&);
-    WEBCORE_EXPORT operator SkIRect() const;
+    [[deprecated("S10/S11")]] IntRect(const SkIRect&);
+    [[deprecated("S10/S11")]] WEBCORE_EXPORT operator SkIRect() const;
 #endif
 
 private:

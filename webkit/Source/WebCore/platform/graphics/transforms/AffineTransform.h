@@ -74,7 +74,7 @@ public:
 #endif
 
 #if USE(SKIA)
-    WEBCORE_EXPORT AffineTransform(const SkMatrix&);
+    [[deprecated("S10/S11")]] WEBCORE_EXPORT AffineTransform(const SkMatrix&);
 #endif
 
     void NODELETE setMatrix(double a, double b, double c, double d, double e, double f);
@@ -197,7 +197,7 @@ public:
 #endif
 
 #if USE(SKIA)
-    WEBCORE_EXPORT operator SkMatrix() const;
+    [[deprecated("S10/S11")]] WEBCORE_EXPORT operator SkMatrix() const;
 #endif
 
     constexpr std::span<const double, 6> span() const LIFETIME_BOUND;

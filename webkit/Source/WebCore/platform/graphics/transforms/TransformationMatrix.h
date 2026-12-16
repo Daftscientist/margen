@@ -412,8 +412,8 @@ public:
     WEBCORE_EXPORT static TransformationMatrix makeLookAt(simd_float3, simd_float3);
 #endif
 #if USE(SKIA)
-    WEBCORE_EXPORT TransformationMatrix(const SkM44&);
-    WEBCORE_EXPORT operator SkM44() const;
+    [[deprecated("S10/S11")]] WEBCORE_EXPORT TransformationMatrix(const SkM44&);
+    [[deprecated("S10/S11")]] WEBCORE_EXPORT operator SkM44() const;
 #endif
 
 #if PLATFORM(WIN) || (PLATFORM(GTK) && OS(WINDOWS))
