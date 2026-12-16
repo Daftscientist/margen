@@ -2,6 +2,8 @@
 
 > Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
 
+> **Update 2026-12-16 (supersedes parts of this plan):** `pagerun` must know nothing about windows, event loops or the operating system, so the same document runs in a native window, embedded in another application, on a remote surface or headless. Its embedding layer takes plain data (viewport, scale, input in document coordinates, time, fetched bytes) and returns plain data and callback requests (repaint areas, next wake-up, cursor, pickers, clipboard, drag, navigation). The platform-specific parts of `webkit/Source/Margen` (pasteboard and clipboard strategy, desktop defaults, the SDL viewer) go to host adapters, not into this crate. There is no `hostbridge` crate; `pagerun` declares its own host callbacks. See [ARCHITECTURE.md](../ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside).
+
 ## Purpose
 
 The interaction runtime above render and compose. It covers page/** (minus the DOM and render models that G1 Z-D moved out), loader/** except loader/cache, the editing runtime (Editor, FrameSelection, edit commands), history/**, events, focus, drag, scrolling and page overlays. It also owns the embedding layer: PageEmbedding with plain-data operations, plus the WebCore client and strategy adapters that speak the hostbridge contract. It must not reach axtree, docshot, the margen facade, pageview, pixpaint/Skia or the GPU module.

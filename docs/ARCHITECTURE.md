@@ -61,14 +61,41 @@ Bottom to top. "Exists" means the crate is in `crates/` today; the rest have wri
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines | |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes | |
 | | `paintcompose` | Paints a laid-out document into a display list, including scrollbars | |
-| Extras | `axtree` | Accessibility tree and platform bridge | |
+| Extras | `axtree` | The accessibility tree. Platform bridges (AT-SPI, UI Automation, NSAccessibility) are host adapters | |
 | | `docshot` | Structured snapshot of a laid-out document | |
-| | `pagerun` | Live interaction: events, focus, selection, editing, forms, scrolling, drag and drop, observers | |
+| | `pagerun` | Live interaction: events, focus, selection, editing, forms, scrolling, drag and drop, observers. Knows nothing about windows or the operating system | |
 
 Two areas cross layers and are split along them:
 
 - **Animation.** Parsing `@keyframes` and `transition` is in `cssparse`; the maths of blending one value into another is in `cssstyle`. The running part (clocks, timelines, play and pause, events, the Web Animations API) needs the box tree, so it is its own optional crate, `animtimeline`. A program that renders still pages can leave it out.
 - **Scrolling.** Scroll offsets and limits are state of the box tree (`rendertree`), drawing scrollbars is painting (`paintcompose`), and responding to wheel and keyboard input is interaction (`pagerun`).
+
+## Hosts: windows and platforms stay outside
+
+An interactive document must run the same way inside a native window, embedded in another application, on a remote surface or with no screen at all. So no crate owns a window, an event loop or anything else from the operating system. That belongs to a **host adapter**, which sits outside the crates and drives them.
+
+What `pagerun` takes from a host and gives back:
+
+| From the host | To the host |
+|---|---|
+| Viewport size and device scale | Which areas need repainting |
+| Input: pointer, keyboard, wheel, touch, text input (IME), in document coordinates | A display list or pixels for those areas (through `paintcompose` / `pixpaint`) |
+| Media settings: colour scheme, reduced motion, and so on | Requests: cursor shape, open a picker, read or write the clipboard, start a drag, navigate |
+| The current time, and "run pending work now" | When it next needs to run (the next timer or animation frame) |
+| Fetched bytes, when asked | Accessibility tree changes (through `axtree`) |
+
+All of it is plain data and callbacks. The host decides how to draw, how to wait and which platform services to call.
+
+Examples of hosts, none of which are part of `pagerun`:
+
+- **Native window.** An adapter for a desktop windowing system (SDL, GTK, Win32, AppKit) that also maps clipboard, cursors and pickers to the platform.
+- **Embedded.** An application that already has its own surface and event loop, such as a game engine or another UI toolkit, renders the document into it.
+- **Remote.** A host that sends display lists or pixels to another machine and returns its input.
+- **Headless.** Tests, servers and screenshot tools: no screen, time advanced by the program.
+
+The same applies to accessibility: `axtree` builds the tree, and a platform bridge such as AT-SPI on Linux is a separate adapter that the host chooses.
+
+One consequence for the base: WebKit's event loop and timers currently run on GLib's main loop (`margen-wtf` compiles the GLib backend). For host-driven timing they need a backend in which the host runs pending work and is told when to call again. That is planned work (see the [roadmap](ROADMAP.md)).
 
 ## Web APIs in other languages
 

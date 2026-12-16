@@ -210,3 +210,9 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **Branches:** `main` is the only long-lived branch. Old per-package branches were deleted; unmerged work is kept as tags `wip/g4-r`, `wip/g5-b3`, `wip/g5-b4`, `archive/g2-p1`, `archive/g2-p5`, `archive/agent-dom-links`.
 - **Linker:** `.cargo/config.toml` passes `--error-limit=0` so a crate's missing symbols are always listed in full.
 
+## 2026-12-16: windows and platform integration stay outside the crates
+
+- **Decided (user):** "keep window management and platform integration outside pagerun itself, so the same interactive document can run inside a native window, an embedded application, a remote surface or a headless environment."
+- **Applied to:** `pagerun` (no windows, event loop or OS services; plain-data input, time and viewport in, repaint areas, wake-up times and callback requests out) and `axtree` (the tree only; AT-SPI and other platform bridges are host adapters).
+- **Consequence:** WebKit's run loop and timers, today on GLib's main loop, need a host-driven backend in `margen-wtf`. The platform parts of `webkit/Source/Margen` (pasteboard strategy, desktop defaults, viewer) move to host adapters, not into `pagerun`.
+

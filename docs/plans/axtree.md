@@ -2,6 +2,8 @@
 
 > Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
 
+> **Update 2026-12-16 (supersedes parts of this plan):** `axtree` builds the accessibility tree only. The AT-SPI bridge (`accessibility/atspi/**`) is platform integration and becomes a separate host adapter, not a feature of this crate. See [ARCHITECTURE.md](../ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside).
+
 ## Purpose
 
 Accessibility for a laid-out document: AXObjectCache, the AccessibilityObject class family (node, render, SVG, table, list, form-control, MathML objects), text markers, live regions, search, the AX tree dump, and optionally the AT-SPI bridge. It sits beside pagerun, not inside it (G7 decision L2). It reaches the runtime only through dom/AccessibilityLayer.h's AccessibilityRuntimeHost, and the runtime reaches it only through AXNotificationSink. The isolated tree is NOT really part of this crate on GTK: ENABLE_ACCESSIBILITY_ISOLATED_TREE is OFF, so those files compile to nothing.

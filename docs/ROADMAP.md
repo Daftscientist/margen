@@ -64,6 +64,7 @@ Recorded in full in [DECISIONS.md](DECISIONS.md). The ones that shape the plan:
 - **Animation** is its own optional crate, `animtimeline`, between style and rendering. (2026-12-16)
 - **Scrolling** is split: state in `rendertree`, scrollbar drawing in `paintcompose`, input handling in `pagerun`. (2026-12-16)
 - **Shared base.** Per-thread state, timers and text encoders join `margen-wtf` rather than a separate crate. (2026-12-16)
+- **Windows and platforms stay outside the crates.** `pagerun` and `axtree` know nothing about windows, event loops or the operating system; host adapters (native window, embedded, remote, headless) supply input, time and platform services. (2026-12-16)
 - **Builds run on Depot**; the old dedicated build machine is no longer used. (2026-12-16)
 
 ## Open questions
@@ -71,6 +72,7 @@ Recorded in full in [DECISIONS.md](DECISIONS.md). The ones that shape the plan:
 | Question | Proposed answer |
 |---|---|
 | `docshot` needs the FlatBuffers headers. Add a pinned copy of v2.0.8 (Apache-2.0) to `webkit/Source/ThirdParty/`? | Yes, with its checksum recorded |
+| WebKit's event loop and timers run on GLib's main loop. How does a host drive them? | A host-driven backend in `margen-wtf`: the host calls "run pending work" and is told the next wake-up time; GLib becomes one adapter |
 | Which PNG encoder for test images? | The Rust `png` crate; compare decoded pixels, not file bytes |
 
 ## Unfinished earlier work

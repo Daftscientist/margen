@@ -105,8 +105,8 @@ Listed bottom to top. Each crate uses only crates above it in this list.
 
 | Crate | Takes | Gives |
 |---|---|---|
-| `pagerun` | A laid-out document and your input events | A live page: events, focus, selection, editing, forms, scrolling, drag and drop, observers |
-| `axtree` | A laid-out document | The accessibility tree and the platform bridge |
+| `pagerun` | A laid-out document, a viewport and your input events | A live page: events, focus, selection, editing, forms, scrolling, drag and drop, observers. No windows: it runs the same in a native window, embedded in another app, on a remote surface or headless |
+| `axtree` | A laid-out document | The accessibility tree, ready for a platform bridge (AT-SPI, UI Automation, NSAccessibility) |
 | `docshot` | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers |
 
 ### Combining them
@@ -129,6 +129,7 @@ Listed bottom to top. Each crate uses only crates above it in this list.
 
 - **No JavaScript engine.** Your program is the script; it uses the same APIs through the bindings.
 - **No networking.** You supply bytes when a crate asks for them.
+- **No windowing or platform code in the crates.** Your program (or a separate adapter) owns the window, event loop, clipboard and platform accessibility, and drives the crates. See [hosts](docs/ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside).
 - No video, audio, WebGL, WebRTC, service workers or storage APIs.
 
 ---
