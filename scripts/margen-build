@@ -7,7 +7,7 @@
 #   cssparse build=OK 10s test=OK 0s tests_passed=18
 #
 # Why remote: compiling a crate's WebKit C++ needs more CPU and memory than a
-# laptop comfortably has. The builder (16 vCPU) shares a compiler cache
+# laptop comfortably has. The builder shares a compiler cache
 # (sccache on Depot Cache), so unchanged C++ is not recompiled.
 #
 # What is sent: only Cargo.toml, Cargo.lock, .cargo/ and crates/ (see
