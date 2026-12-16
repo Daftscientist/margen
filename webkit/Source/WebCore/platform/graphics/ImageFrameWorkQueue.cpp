@@ -28,6 +28,7 @@
 
 #include "BitmapImageSource.h"
 #include "ImageDecoder.h"
+#include "ImageDecoderNativeImage.h"
 #include "Logging.h"
 #include <wtf/SystemTracing.h>
 #include <wtf/text/TextStream.h>
@@ -79,7 +80,7 @@ void ImageFrameWorkQueue::start()
             RefPtr<NativeImage> nativeImage;
             DecodingDestination decodingDestination = request.options.decodingDestination();
 
-            if (auto result = protectedDecoder->createNativeImageAtIndex(request.index, request.subsamplingLevel, request.options)) {
+            if (auto result = createNativeImageAtIndex(protectedDecoder.get(), request.index, request.subsamplingLevel, request.options)) {
                 nativeImage = WTF::move(std::get<Ref<NativeImage>>(*result));
                 decodingDestination = std::get<DecodingDestination>(*result);
             }
