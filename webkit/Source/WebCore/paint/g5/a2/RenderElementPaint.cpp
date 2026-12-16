@@ -28,7 +28,9 @@
 // The original bodies of paintAsInlineBlock, paintOutline, issueRepaintForOutlineAuto and
 // repaintAfterLayoutIfNeeded, moved unchanged out of rendering/RenderElement.cpp, plus the
 // RenderLayerModelObject operations that reach a layer backing, the compositor or a
-// PaintInfo. The lower classes reach them only through RenderElementPaintClient.
+// PaintInfo. The lower classes reach them only through RenderElementPaintClient. The layer
+// backing and the compositor are reached through the tree's compositing client
+// (PaintCompositingClient; integrated bodies in paint/compose/IntegratedCompositing.cpp).
 
 #include "config.h"
 #include "StyleImageRenderer.h"
@@ -61,6 +63,7 @@
 #include "PathUtilities.h"
 #include "ReferencedSVGResources.h"
 #include "RenderBlock.h"
+#include <WebCore/PaintCompositingClient.h>
 #include "RenderBlockFlowInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderChildIterator.h"
@@ -78,7 +81,6 @@
 #include "RenderInline.h"
 #include "RenderIterator.h"
 #include "RenderLayer.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerSVGAdditionsInlines.h"
 #include "RenderLayerScrollableArea.h"
@@ -124,7 +126,6 @@
 #include "ContentChangeObserver.h"
 #endif
 #include "BlendingKeyframes.h"
-#include "RenderLayerBacking.h"
 #include "RenderSVGResourceClipper.h"
 #include "RenderSVGResourceMasker.h"
 #include <wtf/RefCounted.h>
@@ -470,50 +471,49 @@ public:
         ++paintCounters().repaintAfterLayout;
         return renderer.repaintAfterLayoutIfNeededImplementation(WTF::move(repaintContainer), requiresFullRepaint, oldRects, newRects);
     }
+    // The compositor and the layer backing are reached through the tree's compositing client. Without one,
+    // the answers are those of a compositor with accelerated compositing off (PaintCompositingClient.h).
     bool supportsFixedRootBackgroundCompositing(const RenderElement& renderer) final
     {
-        return renderer.view().compositor().supportsFixedRootBackgroundCompositing();
+        auto* compositing = paintCompositingClient(renderer);
+        return compositing && compositing->supportsFixedRootBackgroundCompositing(renderer.view());
     }
 
     // RenderLayerModelObject
     bool startAnimation(RenderLayerModelObject& renderer, double timeOffset, const GraphicsLayerAnimation& animation, const BlendingKeyframes& keyframes) final
     {
         ++paintCounters().layerOperations;
-        if (!renderer.layer() || !renderer.layer()->backing())
-            return false;
-        return renderer.layer()->backing()->startAnimation(timeOffset, animation, keyframes);
+        auto* compositing = paintCompositingClient(renderer);
+        return compositing && compositing->startAnimation(renderer, timeOffset, animation, keyframes);
     }
     void animationPaused(RenderLayerModelObject& renderer, double timeOffset, const BlendingKeyframes& keyframes) final
     {
         ++paintCounters().layerOperations;
-        if (!renderer.layer() || !renderer.layer()->backing())
-            return;
-        renderer.layer()->backing()->animationPaused(timeOffset, keyframes.acceleratedAnimationName());
+        if (auto* compositing = paintCompositingClient(renderer))
+            compositing->animationPaused(renderer, timeOffset, keyframes);
     }
     void animationFinished(RenderLayerModelObject& renderer, const BlendingKeyframes& keyframes) final
     {
         ++paintCounters().layerOperations;
-        if (!renderer.layer() || !renderer.layer()->backing())
-            return;
-        renderer.layer()->backing()->animationFinished(keyframes.acceleratedAnimationName());
+        if (auto* compositing = paintCompositingClient(renderer))
+            compositing->animationFinished(renderer, keyframes);
     }
     void transformRelatedPropertyDidChange(RenderLayerModelObject& renderer) final
     {
         ++paintCounters().layerOperations;
-        if (!renderer.layer() || !renderer.layer()->backing())
-            return;
-        renderer.layer()->backing()->transformRelatedPropertyDidChange();
+        if (auto* compositing = paintCompositingClient(renderer))
+            compositing->transformRelatedPropertyDidChange(renderer);
     }
     void suspendAnimations(RenderLayerModelObject& renderer, MonotonicTime time) final
     {
         ++paintCounters().layerOperations;
-        if (!renderer.layer() || !renderer.layer()->backing())
-            return;
-        renderer.layer()->backing()->suspendAnimations(time);
+        if (auto* compositing = paintCompositingClient(renderer))
+            compositing->suspendAnimations(renderer, time);
     }
     bool hasAcceleratedCompositing(const RenderLayerModelObject& renderer) final
     {
-        return renderer.view().compositor().hasAcceleratedCompositing();
+        auto* compositing = paintCompositingClient(renderer);
+        return compositing && compositing->hasAcceleratedCompositing(renderer.view());
     }
     bool shouldPaintSVGRenderer(const RenderLayerModelObject& renderer, const PaintInfo& paintInfo, OptionSet<PaintPhase> relevantPaintPhases) final
     {
