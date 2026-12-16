@@ -1,3 +1,4 @@
+WebCore/AnimationDataTypes.h	Source/WebCore/platform/animation/AnimationDataTypes.h
 WebCore/AutosizeStatus.h	Source/WebCore/style/values/size-adjust/AutosizeStatus.h
 WebCore/BidiContext.h	Source/WebCore/platform/text/BidiContext.h
 WebCore/BorderData.h	Source/WebCore/style/values/borders/BorderData.h

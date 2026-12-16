@@ -74,7 +74,7 @@
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgentParts.h"
 #include "VisibilityAdjustment.h"
-#include "WebAnimationTypes.h"
+#include "AnimationDataTypes.h"
 #include <wtf/RobinHoodHashSet.h>
 
 #if PLATFORM(COCOA)

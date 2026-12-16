@@ -30,7 +30,6 @@
 #include "config.h"
 #include "StyleResolver.h"
 
-#include "BlendingKeyframes.h"
 #include "CSSCustomPropertyValue.h"
 #include "CSSFontSelector.h"
 #include "CSSKeywordValueInlines.h"
@@ -77,6 +76,7 @@
 #include "StyleProperties.h"
 #include "StylePropertyShorthand.h"
 #include "StyleResolveForDocument.h"
+#include "StyleResolvedKeyframes.h"
 #include "StyleRule.h"
 #include "StyleScope.h"
 #include "StyleScopeInvalidationServices.h"
@@ -87,7 +87,6 @@
 #include "UserAgentStyle.h"
 #include "VisibilityAdjustment.h"
 #include "VisitedLinkState.h"
-#include "WebAnimationTypes.h"
 #include "WebKitFontFamilyNames.h"
 #include <wtf/HashFunctions.h>
 #include <wtf/HashTraits.h>
@@ -520,7 +519,7 @@ Vector<Ref<StyleRuleKeyframe>> Resolver::keyframeRulesForName(const AtomString& 
     return deduplicatedKeyframes;
 }
 
-bool Resolver::keyframeStylesForAnimation(Element& element, const Style::ComputedStyle& elementStyle, const ResolutionContext& context, BlendingKeyframes& list, const TimingFunction* defaultTimingFunction) const
+bool Resolver::keyframeStylesForAnimation(Element& element, const Style::ComputedStyle& elementStyle, const ResolutionContext& context, ResolvedKeyframes& list, const TimingFunction* defaultTimingFunction) const
 {
     list.clear();
 

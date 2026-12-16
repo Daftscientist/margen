@@ -42,7 +42,6 @@
 namespace WebCore {
 
 class BlendingKeyframe;
-class BlendingKeyframes;
 class CSSStyleSheet;
 class Document;
 class Element;
@@ -69,6 +68,7 @@ namespace Style {
 
 class ComputedStyle;
 class CustomFunctionRegistry;
+class ResolvedKeyframes;
 struct BuilderContext;
 struct CachedMatchResult;
 struct ResolvedStyle;
@@ -103,7 +103,7 @@ public:
 
     ResolvedStyle styleForElement(Element&, const ResolutionContext&, RuleMatchingBehavior = RuleMatchingBehavior::MatchAllRules);
 
-    bool keyframeStylesForAnimation(Element&, const Style::ComputedStyle& elementStyle, const ResolutionContext&, BlendingKeyframes&, const TimingFunction*) const;
+    bool keyframeStylesForAnimation(Element&, const Style::ComputedStyle& elementStyle, const ResolutionContext&, ResolvedKeyframes&, const TimingFunction*) const;
 
     WEBCORE_EXPORT std::optional<ResolvedStyle> styleForPseudoElement(Element&, const PseudoElementRequest&, const ResolutionContext&);
 
