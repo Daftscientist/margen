@@ -27,15 +27,27 @@ class RenderElement; class RenderObject; class RenderText; class RenderView; cla
 class TextControlClassifier;
 // G7 P0A: forward declarations for the pagerun-to-axtree operations below.
 class LocalFrame; class Position; class RemoteFrame; class Scrollbar; class ScrollView; class VisiblePosition; class VisibleSelection;
-struct AXTextReplacement; struct AXTextStateChangeIntent; struct AXTreeData;
+struct AXTextReplacement; struct AXTextStateChangeIntent; struct AXTreeData; struct VisiblePositionRange;
 enum class ActivityState : uint16_t;
-enum class AXLoadingEvent : uint8_t;
 enum class AXStreamOptions : uint16_t;
 enum class AXTextEditType : uint8_t;
-enum class CompositionState : uint8_t;
 namespace Style { class ComputedStyle; enum class Change : uint8_t; struct Difference; }
 
 enum class PostTarget { Element, ObservableParent };
+
+// Loading milestones of a frame, as the loader reports them (FrameLoader::prepareForLoadStart, checkLoadCompleteForThisFrame).
+// Moved here from accessibility/AXObjectCache.h (G7 AXN1) so the loader can name them without including accessibility.
+enum class AXLoadingEvent : uint8_t {
+    Started,
+    Reloaded,
+    Failed,
+    Finished
+};
+
+// The state of an input method composition, as the editing runtime reports it (Editor::setComposition, confirmComposition).
+// G7 AXN2: the sink's own vocabulary, so the editor needs no accessibility header. accessibility/AXCoreObject.h keeps its
+// CompositionState with the same three values; AXObjectCache converts.
+enum class TextCompositionState : uint8_t { Started, InProgress, Ended };
 
 class AXNotificationSink : public CanMakeWeakPtr<AXNotificationSink>, public AbstractCanMakeCheckedPtr {
 public:
@@ -143,11 +155,14 @@ public:
     virtual void onFrameSelectionFocusedOrActiveStateChanged(Document&) = 0;                    // FrameSelection::focusedOrActiveStateChanged
     virtual void postTextStateChange(const Position&, const AXTextStateChangeIntent&, const VisibleSelection&) = 0; // FrameSelection::notifyAccessibilityForSelectionChange (ATSPI)
     // editing/Editor.cpp, EditCommand.cpp, TypingCommand.cpp, CompositeEditCommand.cpp, ReplaceSelectionCommand.cpp
-    virtual void onTextCompositionChange(Node&, CompositionState, bool valid, const String&, size_t compositionStart, bool isHandlingAcceptedCandidate) = 0; // Editor::setComposition (both overloads)
+    virtual void onTextCompositionChange(Node&, TextCompositionState, bool valid, const String&, size_t compositionStart, bool isHandlingAcceptedCandidate) = 0; // Editor::setComposition (both overloads)
     virtual void onAutocorrectionOccured(Element&) = 0;                                         // Editor::markAndReplaceFor
     virtual void postTextStateChange(Node*, AXTextEditType, const String&, const VisiblePosition&) = 0;             // Editor::postTextStateChangeNotificationForCut, EditCommand::postTextStateChangeNotification, CompositeEditCommand (undo/redo)
     virtual void postTextReplacement(Node*, AXTextEditType deletionType, const String& deletedText, AXTextEditType insertionType, const String& insertedText, const VisiblePosition&) = 0; // CompositeEditCommand (undo/redo replace)
     virtual void postTextReplacement(const AXTextReplacement&, const String& insertedText) = 0;                     // AccessibilityReplacedText users: Editor::replaceSelectionWithFragment, TypingCommand::insertTextAndNotifyAccessibility and the line-break inserts, ReplaceSelectionCommand::completeHTMLReplacement
+    // G7 AXN2: the text that accessibility reports for a range (list-marker text included, U+FFFC for each replaced element
+    // that has an accessibility object). The editing runtime puts it into the text-change notifications above.
+    virtual String accessibilityText(const VisiblePositionRange&) = 0;            // AccessibilityObject::stringForVisiblePositionRange users: Editor (paste, cut), TypingCommand (deletion), CompositeEditCommand (undo/redo)
 };
 
 } // namespace WebCore

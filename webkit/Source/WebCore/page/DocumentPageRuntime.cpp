@@ -16,8 +16,11 @@
 #include "FrameDestructionObserverInlines.h"
 #include "DocumentServicesProvider.h"
 
-#include "AXIsolatedTree.h"
-#include "AXObjectCacheInlines.h"
+#include "AXNotificationSink.h"
+// Only for the two compatibility accessors existingAXObjectCache() and axObjectCache() below, which downcast the sink.
+// Every other accessibility call in this file goes through AXNotificationSink. The axtree plan removes those two Document
+// members (free functions in accessibility/AXObjectCacheDocument.h); this include goes with them.
+#include "AXObjectCache.h"
 #include "AnimationTimelinesController.h"
 #include "AriaNotifyOptions.h"
 #include "AsyncNodeDeletionQueueInlines.h"
@@ -761,7 +764,7 @@ void Document::willBeRemovedFromFrame()
 
     if (!isTopDocument()) {
         // Let the ax cache know that this subframe goes out of scope.
-        if (CheckedPtr cache = existingAXObjectCache())
+        if (CheckedPtr cache = axSink())
             cache->prepareForDocumentDestruction(*this);
     }
 
@@ -987,7 +990,7 @@ void Document::implicitClose()
     }
 
 #if PLATFORM(COCOA) || PLATFORM(WIN) || PLATFORM(GTK)
-    if (frame && hasLivingRenderTree() && AXObjectCache::accessibilityEnabled()) {
+    if (frame && hasLivingRenderTree() && AXNotificationSink::accessibilityEnabled()) {
         // The AX cache may have been cleared at this point, but we need to make sure it contains an
         // AX object to send the notification to. getOrCreate will make sure that an valid AX object
         // exists in the cache (we ignore the return value because we don't need it here). This is
@@ -996,10 +999,12 @@ void Document::implicitClose()
         // This notification is now called AXNewDocumentLoadComplete because there are other handlers that will
         // catch new AND page history loads, and that uses AXLoadComplete
 
-        if (isTopDocument())
-            axObjectCache()->onTopDocumentLoaded(*renderViewOf(*this));
-        else {
-            axObjectCache()->onNonTopDocumentLoaded(*renderViewOf(*this));
+        // ensureAXSink() is null only when no accessibility layer is composed; the AXObjectCache it replaced never was.
+        if (CheckedPtr sink = ensureAXSink()) {
+            if (isTopDocument())
+                sink->onTopDocumentLoaded(*renderViewOf(*this));
+            else
+                sink->onNonTopDocumentLoaded(*renderViewOf(*this));
         }
     }
 #endif

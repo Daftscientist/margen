@@ -26,7 +26,7 @@
 #include "config.h"
 #include "RemoteFrameView.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "DocumentPage.h"
@@ -58,7 +58,7 @@ void RemoteFrameView::setFrameRect(const IntRect& newRect)
         m_frame->client().frameRectDidChange(newRect);
 
 #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-        if (AXObjectCache::accessibilityEnabled()) {
+        if (AXNotificationSink::accessibilityEnabled()) {
             if (RefPtr page = m_frame->page())
                 page->chrome().client().scheduleAccessibilityFrameGeometryUpdate();
         }
