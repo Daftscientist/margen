@@ -1,7 +1,21 @@
 # G6 source ownership: COMPONENT PATH (relative to Source/WebCore).
 # Headers and TUs; media is outside this gate. No include exceptions.
+gfxtypes	platform/BoxExtents.cpp
+gfxtypes	platform/BoxExtents.h
+gfxtypes	platform/BoxSides.h
+gfxtypes	platform/FloatConversion.h
+gfxtypes	platform/LayoutUnit.cpp
+gfxtypes	platform/LayoutUnit.h
+gfxtypes	platform/PODInterval.h
+gfxtypes	platform/PODIntervalTree.h
+gfxtypes	platform/PODRedBlackTree.h
+gfxtypes	platform/PlatformExportMacros.h
+gfxtypes	platform/RectCorners.h
+gfxtypes	platform/RectEdges.h
 paintlist	platform/SharedBuffer.cpp
 paintlist	platform/SharedBuffer.h
+gfxtypes	platform/animation/AnimationUtilities.h
+gfxtypes	platform/animation/IterationCompositeOperation.h
 gfxtypes	platform/graphics/AlphaPremultiplication.cpp
 gfxtypes	platform/graphics/AlphaPremultiplication.h
 gfxtypes	platform/graphics/AnimationFrameRate.cpp
@@ -50,13 +64,14 @@ gfxtypes	platform/graphics/ColorUtilities.h
 textshape	platform/graphics/ComplexTextController.cpp
 textshape	platform/graphics/ComplexTextController.h
 textshape	platform/graphics/ComposedCharacterClusterTextIterator.h
+gfxtypes	platform/graphics/CompositeOperation.h
 gfxtypes	platform/graphics/ContentsFormat.cpp
 gfxtypes	platform/graphics/ContentsFormat.h
 gfxtypes	platform/graphics/CopyImageOptions.h
 gfxtypes	platform/graphics/CornerRadii.cpp
 gfxtypes	platform/graphics/CornerRadii.h
-gfxtypes	platform/graphics/CornerShapeUtilities.cpp
-gfxtypes	platform/graphics/CornerShapeUtilities.h
+paintlist	platform/graphics/CornerShapeUtilities.cpp
+paintlist	platform/graphics/CornerShapeUtilities.h
 paintlist	platform/graphics/CrossfadeGeneratedImage.cpp
 paintlist	platform/graphics/CrossfadeGeneratedImage.h
 pixpaint-gpu	platform/graphics/DMABufBuffer.cpp
@@ -835,5 +850,6 @@ imgcodec	platform/image-decoders/ico/ICOImageDecoder.cpp
 imgcodec	platform/image-decoders/jpeg/JPEGImageDecoder.cpp
 imgcodec	platform/image-decoders/jpegxl/JPEGXLImageDecoder.cpp
 imgcodec	platform/image-decoders/png/PNGImageDecoder.cpp
-imgcodec	platform/image-decoders/skia/ImageBackingStoreSkia.cpp
+pixpaint	platform/image-decoders/skia/ImageBackingStoreSkia.cpp
 imgcodec	platform/image-decoders/webp/WEBPImageDecoder.cpp
+gfxtypes	platform/text/WritingMode.h
