@@ -150,7 +150,7 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 | Planned | every other crate; plans in [`docs/plans/`](docs/plans/) for most (not yet for `webdata`, `webnames`, `margen-skia`, `animtimeline`) |
 | Planned | IDL to C ABI generator and language bindings, Canvas |
 
-The whole engine still builds and passes its reference tests as one CMake build (`scripts/configure.sh`, `scripts/build.sh`; last fully verified at the end of Phase 1, 2026-11-25, commit `a4f3408a`). That build stays as the correctness reference until the crates can render the same pages.
+Until the source flip (2026-12-16) the whole engine also built as one CMake build, which passed the reference tests (last fully verified 2026-11-25, commit `a4f3408a`). Now that the crates own their files, that build is history; the reference results it produced (`tests/golden/`) remain the target the crates must match.
 
 Crates are being built from the bottom up. What is being worked on now, and the milestones ahead, are in the [roadmap](docs/ROADMAP.md).
 
