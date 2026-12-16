@@ -27,6 +27,12 @@
 #include "config.h"
 #include <wtf/RunLoop.h>
 
+// The generic backend: WTF's own timer queue, which a thread can run itself (run(), cycle()) or which a
+// host can drive without blocking (runPendingWork()). Margen compiles it on GLib ports too, see
+// WTF_RUN_LOOP_USES_GENERIC in RunLoop.h.
+#if WTF_RUN_LOOP_USES_GENERIC
+
+#include <algorithm>
 #include <wtf/DataLog.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/ProcessID.h>
@@ -68,7 +74,7 @@ public:
     void updateReadyTime()
     {
         ASSERT(!isScheduled());
-        m_scheduledTimePoint = MonotonicTime::now();
+        m_scheduledTimePoint = m_timer.m_runLoop->currentTime();
         if (!m_fireInterval)
             return;
         m_scheduledTimePoint += m_fireInterval;
@@ -107,6 +113,10 @@ public:
         m_isActive.store(false);
     }
 
+    // Written and read with the run loop's m_loopLock held.
+    int priority() const { return m_priority; }
+    void setPriority(int priority) { m_priority = priority; }
+
 private:
     ScheduledTask(RunLoop::TimerBase& timer)
         : m_timer(timer)
@@ -119,6 +129,7 @@ private:
     std::atomic<bool> m_isActive { };
     bool m_isRepeating { };
     bool m_isScheduled { };
+    int m_priority { 0 };
 };
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RunLoop::TimerBase::ScheduledTask);
@@ -136,7 +147,42 @@ RunLoop::~RunLoop()
         m_stopCondition.wait(m_loopLock);
 }
 
-inline bool RunLoop::populateTasks(RunMode runMode, Status& statusOfThisLoop, Deque<Ref<TimerBase::ScheduledTask>>& firedTimers)
+Vector<Ref<RunLoop::TimerBase::ScheduledTask>> RunLoop::takeDueTimersWithLock(MonotonicTime now)
+{
+    Vector<Ref<TimerBase::ScheduledTask>> dueTimers;
+    while (!m_schedules.isEmpty()) {
+        auto task = m_schedules.first();
+        if (task->scheduledTimePoint() > now)
+            break;
+        unscheduleWithLock(*task);
+        dueTimers.append(Ref(*task));
+    }
+    // Like GLib, which dispatches ready sources by priority. The sort is stable, so timers of one priority
+    // keep the schedule's order: earliest deadline first, and the order they were started for equal
+    // deadlines (RedBlackTree inserts equal keys after the existing ones).
+    std::stable_sort(dueTimers.begin(), dueTimers.end(), [](auto& a, auto& b) {
+        return a->priority() < b->priority();
+    });
+    return dueTimers;
+}
+
+void RunLoop::fireTimers(Vector<Ref<TimerBase::ScheduledTask>>&& dueTimers)
+{
+    for (auto& task : dueTimers) {
+        task->fired();
+
+        Locker locker { m_loopLock };
+        // It is possible the task is already scheduled while executing fired().
+        if (task->isActive() && !task->isScheduled()) {
+            // Reschedule because the timer requires repeating.
+            // Since we will query the timers' time points before sleeping,
+            // we do not call wakeUp() here.
+            scheduleWithLock(task.get());
+        }
+    }
+}
+
+inline bool RunLoop::populateTasks(RunMode runMode, Status& statusOfThisLoop, Vector<Ref<TimerBase::ScheduledTask>>& firedTimers)
 {
     Locker locker { m_loopLock };
 
@@ -161,14 +207,7 @@ inline bool RunLoop::populateTasks(RunMode runMode, Status& statusOfThisLoop, De
         statusOfThisLoop = Status::Stopping;
 
     // Check expired timers.
-    MonotonicTime now = MonotonicTime::now();
-    while (!m_schedules.isEmpty()) {
-        auto task = m_schedules.first();
-        if (task->scheduledTimePoint() > now)
-            break;
-        unscheduleWithLock(*task);
-        firedTimers.append(Ref(*task));
-    }
+    firedTimers = takeDueTimersWithLock(currentTime());
 
     return true;
 }
@@ -209,27 +248,66 @@ void RunLoop::runImpl(RunMode runMode)
         m_mainLoops.append(&statusOfThisLoop);
     }
 
-    Deque<Ref<TimerBase::ScheduledTask>> firedTimers;
+    Vector<Ref<TimerBase::ScheduledTask>> firedTimers;
     while (true) {
         if (!populateTasks(runMode, statusOfThisLoop, firedTimers))
             return;
 
         // Dispatch scheduled timers.
-        while (!firedTimers.isEmpty()) {
-            auto task = firedTimers.takeFirst();
-            task->fired();
-
-            Locker locker { m_loopLock };
-            // It is possible the task is already scheduled while executing fired().
-            if (task->isActive() && !task->isScheduled()) {
-                // Reschedule because the timer requires repeating.
-                // Since we will query the timers' time points before sleeping,
-                // we do not call wakeUp() here.
-                scheduleWithLock(task.get());
-            }
-        }
+        fireTimers(std::exchange(firedTimers, { }));
         performWork();
     }
+}
+
+MonotonicTime RunLoop::runPendingWork(MonotonicTime now)
+{
+    ASSERT(isCurrent());
+    ++m_runPendingWorkDepth;
+
+    Vector<Ref<TimerBase::ScheduledTask>> dueTimers;
+    {
+        Locker locker { m_loopLock };
+        m_pendingTasks = false;
+        dueTimers = takeDueTimersWithLock(now);
+    }
+    fireTimers(WTF::move(dueTimers));
+    performWork();
+
+    --m_runPendingWorkDepth;
+
+    if (hasPendingFunctions())
+        return now;
+    Locker locker { m_loopLock };
+    if (m_schedules.isEmpty())
+        return MonotonicTime::infinity();
+    // A deadline at or before `now` (a repeating timer with a zero interval, or one started with no delay
+    // while this ran) means: call again right away.
+    return std::max(m_schedules.first()->scheduledTimePoint(), now);
+}
+
+bool RunLoop::hasPendingFunctions()
+{
+    // Functions left over by suspendFunctionDispatchForCurrentCycle() stay in m_currentIteration.
+    if (!m_currentIteration.isEmpty())
+        return true;
+    Locker locker { m_nextIterationLock };
+    return !m_nextIteration.isEmpty();
+}
+
+void RunLoop::setClock(Function<MonotonicTime()>&& clock)
+{
+    Function<MonotonicTime()> previous;
+    {
+        Locker locker { m_clockLock };
+        previous = std::exchange(m_clock, WTF::move(clock));
+    }
+    // `previous` is destroyed here, outside the lock.
+}
+
+MonotonicTime RunLoop::currentTime() const
+{
+    Locker locker { m_clockLock };
+    return m_clock ? m_clock() : MonotonicTime::now();
 }
 
 void RunLoop::run()
@@ -239,7 +317,15 @@ void RunLoop::run()
 
 void RunLoop::setWakeUpCallback(WTF::Function<void()>&& function)
 {
-    RunLoop::currentSingleton().m_wakeUpCallback = WTF::move(function);
+    auto& runLoop = RunLoop::currentSingleton();
+    RefPtr<SharedTask<void()>> callback;
+    if (function)
+        callback = createSharedTask<void()>(WTF::move(function));
+    {
+        Locker locker { runLoop.m_loopLock };
+        std::swap(runLoop.m_wakeUpCallback, callback);
+    }
+    // The previous callback is released here, outside the lock.
 }
 
 // RunLoop operations are thread-safe. These operations can be called from outside of the RunLoop's thread.
@@ -263,15 +349,28 @@ void RunLoop::wakeUpWithLock()
 {
     m_pendingTasks = true;
     m_readyToRun.notifyOne();
+}
 
-    if (m_wakeUpCallback)
-        m_wakeUpCallback();
+RefPtr<SharedTask<void()>> RunLoop::wakeUpCallbackToCallWithLock()
+{
+    // Wake-ups from inside runPendingWork() on the run loop's own thread are already reflected in the
+    // deadline it returns. m_runPendingWorkDepth is only read on that thread.
+    if (isCurrent() && m_runPendingWorkDepth)
+        return nullptr;
+    return m_wakeUpCallback;
 }
 
 void RunLoop::wakeUp()
 {
-    Locker locker { m_loopLock };
-    wakeUpWithLock();
+    RefPtr<SharedTask<void()>> callback;
+    {
+        Locker locker { m_loopLock };
+        wakeUpWithLock();
+        callback = wakeUpCallbackToCallWithLock();
+    }
+    // Called without the lock, so that the host's callback may dispatch, start timers or query the loop.
+    if (callback)
+        callback->run();
 }
 
 RunLoop::CycleResult RunLoop::cycle(RunLoopMode)
@@ -320,11 +419,26 @@ RunLoop::TimerBase::~TimerBase()
 
 void RunLoop::TimerBase::start(Seconds interval, bool repeating)
 {
+    RefPtr<SharedTask<void()>> callback;
+    {
+        Locker locker { m_runLoop->m_loopLock };
+        stopWithLock();
+        m_scheduledTask->activate(interval, repeating);
+        m_runLoop->scheduleWithLock(m_scheduledTask.get());
+        m_runLoop->wakeUpWithLock();
+        // The host only needs waking when the time it must next run moves earlier: when this timer is
+        // now the first to fire.
+        if (m_runLoop->m_schedules.first() == m_scheduledTask.ptr())
+            callback = m_runLoop->wakeUpCallbackToCallWithLock();
+    }
+    if (callback)
+        callback->run();
+}
+
+void RunLoop::TimerBase::setPriority(int priority)
+{
     Locker locker { m_runLoop->m_loopLock };
-    stopWithLock();
-    m_scheduledTask->activate(interval, repeating);
-    m_runLoop->scheduleWithLock(m_scheduledTask.get());
-    m_runLoop->wakeUpWithLock();
+    m_scheduledTask->setPriority(priority);
 }
 
 void RunLoop::TimerBase::stopWithLock()
@@ -356,8 +470,10 @@ Seconds RunLoop::TimerBase::secondsUntilFire() const
 {
     Locker locker { m_runLoop->m_loopLock };
     if (isActiveWithLock())
-        return std::max<Seconds>(m_scheduledTask->scheduledTimePoint() - MonotonicTime::now(), 0_s);
+        return std::max<Seconds>(m_scheduledTask->scheduledTimePoint() - m_runLoop->currentTime(), 0_s);
     return 0_s;
 }
 
 } // namespace WTF
+
+#endif // WTF_RUN_LOOP_USES_GENERIC
