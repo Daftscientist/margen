@@ -34,6 +34,7 @@
 #include "FontCache.h"
 #include "FrameTree.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
 #include "Page.h"
 #include "RenderObjectInlines.h"
