@@ -29,7 +29,6 @@
 #include "AlphaPremultiplication.h"
 #include "DestinationColorSpace.h"
 #include "IntSize.h"
-#include "Logging.h"
 #include "PixelFormat.h"
 #include <array>
 #include <wtf/StdLibExtras.h>
@@ -37,6 +36,8 @@
 #include <wtf/text/TextStream.h>
 
 #if USE(ACCELERATE) && USE(CG)
+// Logging.h is only needed for the error logs of the vImage conversion path.
+#include "Logging.h"
 #include <Accelerate/Accelerate.h>
 #elif USE(SKIA)
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN

@@ -26,6 +26,8 @@
 #include "config.h"
 #include "ControlAdwaita.h"
 
+#include "AdwaitaPainting.h"
+
 #if USE(THEME_ADWAITA)
 
 namespace WebCore {

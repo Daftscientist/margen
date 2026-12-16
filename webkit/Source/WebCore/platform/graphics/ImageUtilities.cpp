@@ -29,18 +29,31 @@
 #include "DestinationColorSpace.h"
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
-#include "MIMETypeRegistry.h"
 #include "NativeImage.h"
 #include "PixelBuffer.h"
 #include <wtf/text/Base64.h>
 #include <wtf/text/MakeString.h>
 
+#if USE(CG)
+#include "MIMETypeRegistry.h"
+#endif
+
 namespace WebCore {
+
+bool isJPEGMIMETypeForEncoding(const String& mimeType)
+{
+#if USE(CG)
+    return MIMETypeRegistry::isJPEGMIMEType(mimeType);
+#else
+    // The same exact, case-sensitive list as MIMETypeRegistry::isJPEGMIMEType(); keep the two in step.
+    return mimeType == "image/jpeg"_s || mimeType == "image/jpg"_s;
+#endif
+}
 
 Vector<uint8_t> encodeData(const NativeImage& source, const String& mimeType, std::optional<double> quality)
 {
     RefPtr<const NativeImage> image;
-    if (source.hasAlpha() && MIMETypeRegistry::isJPEGMIMEType(mimeType)) {
+    if (source.hasAlpha() && isJPEGMIMETypeForEncoding(mimeType)) {
         // FIXME(https://bugs.webkit.org/show_bug.cgi?id=308704): The encoding should take in background color and not use drawing.
         auto colorSpace = source.colorSpace();
         if (!colorSpace.supportsOutput())

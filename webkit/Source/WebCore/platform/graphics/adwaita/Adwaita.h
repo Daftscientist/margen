@@ -31,11 +31,10 @@
 #include "Color.h"
 #include <wtf/Forward.h>
 
-namespace WebCore {
-class GraphicsContext;
-class FloatRect;
-class Path;
+// Adwaita theme metrics and colors only. Style, rendering and theme code read these values, so this header must not
+// declare anything that paints: the painting helpers live in AdwaitaPainting.h, which only the graphics code includes.
 
+namespace WebCore {
 namespace Adwaita {
 
 constexpr unsigned focusLineWidth = 2;
@@ -117,22 +116,10 @@ constexpr auto spinButtonBackgroundColorDark = SRGBA<uint8_t> { 45, 45, 45 };
 constexpr auto spinButtonBackgroundHoveredColorDark = SRGBA<uint8_t> { 255, 255, 255, 50 };
 constexpr auto spinButtonBackgroundPressedColorDark = SRGBA<uint8_t> { 255, 255, 255, 70 };
 
-
-enum class PaintRounded : bool { No, Yes };
-void paintFocus(GraphicsContext&, const FloatRect&, int offset, const Color&, PaintRounded = PaintRounded::No);
-void paintFocus(GraphicsContext&, const Path&, const Color&);
-void paintFocus(GraphicsContext&, const Vector<FloatRect>&, const Color&, PaintRounded = PaintRounded::No);
-
-enum class ArrowDirection { Up, Down };
-void paintArrow(GraphicsContext&, const FloatRect&, ArrowDirection, bool useDarkAppearance);
-
 inline Color focusColor(const Color& accentColor)
 {
     return accentColor.colorWithAlphaMultipliedBy(focusRingOpacity);
 }
-
-Color systemAccentColor();
-Color systemFocusRingColor();
 
 } // namespace Adwaita
 } // namespace WebCore

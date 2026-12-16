@@ -93,6 +93,10 @@ CFStringRef NODELETE jpegUTI();
 
 // For the implementations, not to be called directly.
 Vector<uint8_t> platformEncodeData(const NativeImage&, const String& mimeType, std::optional<double> quality);
+// Whether encodeData() treats mimeType as JPEG (which has no alpha channel). Gives the same answer as
+// MIMETypeRegistry::isJPEGMIMEType(), but outside Core Graphics it does not need MIMETypeRegistry, so the
+// encoders do not pull in the whole MIME type registry.
+bool isJPEGMIMETypeForEncoding(const String& mimeType);
 
 } // namespace WebCore
 

@@ -30,6 +30,7 @@
 
 #if USE(THEME_ADWAITA)
 
+#include "AdwaitaPainting.h"
 #include "ColorBlending.h"
 #include "GraphicsContextStateSaver.h"
 
