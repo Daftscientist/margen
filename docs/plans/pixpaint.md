@@ -46,6 +46,30 @@ Not done (checked in the tree at d03ba494):
 
 None of crates/pixpaint, gfxtypes, paintlist, textshape, imgcodec or margen-skia exists. The workspace Cargo.toml has no member for them, and scripts/vendor-crates.sh only knows margen-wtf, cssparse, htmlparse, domtree, markdom and svgdom. The orchestrator's list of stubs does not include pixpaint either: there is nothing to extend, so the crate has to be created.
 
+## Status notes
+
+### 2026-12-16: package pixpaint-prep (branch agent/pixpaint-prep)
+
+The crate is not created yet: margen-skia, gfxtypes and paintlist do not exist, so there is nothing for a `crates/pixpaint` build to depend on. This package did the cuts that need no other crate. Each changed file and each includer of Adwaita.h passed the remote syntax checker (`scripts/margen-vendor --syntax-check`, 20 of 20 files OK, among them StyleThemeAdwaita.cpp, RenderThemeAdwaita.cpp, ThemeAdwaita.cpp and Source/Margen/g4_p7_theme.cpp). No crate vendors any of these files, so `margen-build` results are unchanged (margen-wtf, cssparse and htmlparse green; domtree, markdom and svgdom build and fail their test links exactly as on main).
+
+Done (all paths under webkit/Source/WebCore/platform/graphics/):
+- First task step 1, and the `Font` half of "pixpaint -> textshape (Font)" (a): skia/GraphicsContextSkia.cpp forwards the PaintFont to GraphicsContext::drawGlyphs without the `downcast<Font>`, and no longer includes Font.h or the unused ProcessCapabilities.h.
+- First task step 2: ShadowBlur.cpp no longer includes WebCore's Timer.h (its purge timer is WTF's RunLoop::Timer).
+- First task step 3: skia/ImageUtilitiesSkia.cpp no longer uses MIMETypeRegistry. The JPEG check became `isJPEGMIMETypeForEncoding()` in ImageUtilities.h, with the exact case-sensitive list of MIMETypeRegistry.cpp:883 (Core Graphics still asks the registry). It lives in ImageUtilities rather than as a static in the Skia file because ImageUtilities.cpp's encodeData() made the same call; paintlist's plan moves ImageUtilities to pixpaint, so both callers end up in this crate and the registry edge is gone from both.
+- First task step 4: Adwaita.h holds only metrics and colors. paintFocus, paintArrow, systemAccentColor and systemFocusRingColor moved to the new adwaita/AdwaitaPainting.h, which only Adwaita.cpp, the adwaita/*Adwaita.cpp control painters that call them and GraphicsContextSkia.cpp include. Nothing under style/, rendering/ or platform/adwaita changed.
+- "Small platform-support edges": PixelBufferConversion.cpp includes Logging.h only under `USE(ACCELERATE) && USE(CG)`, the guard of its only uses.
+
+Remains, and why:
+- First task steps 5 and 6 (classify FilterEffectApplierFactory.{h,cpp}, Adwaita.h and AdwaitaPainting.h in docs/cut/G6-paint-sources.txt; write scripts/native/pixpaint.sources and a vendor-crates.sh case): those files are outside this package. Since the source-flip decision a new crate is made by moving its files into crates/pixpaint/native/, so the .sources list may no longer be the right vehicle; the hub decides.
+- "pixpaint -> textshape (Font)" (b) and "(FontRenderOptions surface props)": SkiaPaintBackend.cpp still builds the glyph run from a `Font`, and GraphicsContextSkia.cpp, ImageBufferSkiaUnacceleratedBackend.cpp and ShareableBitmapSkia.cpp still call FontRenderOptions::createSurfaceProps(). The planned SkiaGlyphRun and skiaSurfaceProps() contract goes in margen-skia's glue headers, which do not exist, and the lead has not yet decided to cut this edge. SkiaPaintBackend.{h,cpp} is also being changed by paintlist-prep and imgcodec-prep, so it was left alone here.
+- "pixpaint -> imgcodec": ShareableBitmapSkia.cpp still calls BitmapImage::create. ShareableBitmap cannot simply leave pixpaint: Image.cpp (Image::create(RefPtr<ShareableBitmap>&&), Image::toShareableBitmap) uses it. The move waits for imgcodec or the Image factory (G6 S17).
+- Link-time-selected members (ColorSkia, FloatRectSkia, IntRectSkia, GradientSkia, PatternSkia, NativeImageSkia, ShareableBitmapSkia): these need P1, P2, P4 and P6 in the gfxtypes and paintlist headers, owned by gfxtypes-skia-cut and paintlist-prep. `platformEncodeData` no longer needs the planned `PaintBackend::encodeImage`: with ImageUtilities moved to pixpaint (paintlist plan), the caller and the definition are in the same crate. PaintBackend.h was therefore not changed.
+- paintlist -> pixpaint include edges (P5, P7, the PixelBufferConversion split): ImageBufferPlatformBackend.h, DisplayListItems.cpp and the PaintBackend::convertImagePixels operation belong to paintlist-prep, whose plan lists them.
+- GPU and compositing: nothing to do for the CPU crate (USE_MARGEN_GPU is never defined). SkiaPaintBackend::createGraphicsLayer still calls the link-time GraphicsLayer::create; the GraphicsLayer registry is in paintlist's plan. P11 (ControlFactory::create defined twice) is also done in paintlist-prep (controls/ControlFactory.cpp is not pixpaint's).
+- New edge found: Adwaita.cpp's systemAccentColor() reads platform/adwaita/AdwaitaThemeState.{h,cpp}, a plain value holder with no platform code. It should go to the same crate as Adwaita.h (gfxtypes) or to pixpaint; it is not classified in G6-paint-sources.txt.
+- Latent break, not built in Margen: cairo/GraphicsContextCairo.cpp and cairo/CairoOperationRecorder.cpp call Adwaita::paintFocus through Adwaita.h. USE_CAIRO is 0 in every Margen configuration, so nothing breaks today; if Cairo is ever built they need `#include "AdwaitaPainting.h"`.
+- Duplicate native code with cssparse: waits for gfxtypes (G6-O2).
+
 ## Dependencies to cut
 
 ### pixpaint -> textshape (Font)
