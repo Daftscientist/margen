@@ -12,3 +12,11 @@ Append-only until removed. One row per stub: symbol or file, why it exists, the 
 | Promise-returning members removed (WebAnimation ready/finished, FontFace load, FontFaceSet ready, ImageLoader decode, CSSStyleSheet replace) | DOM promises need a JS engine | Phase 2 restores (future/callback-shaped API in the generated bindings) |
 
 Rows for permanent simplifications (pixel buffers, the Margen network layer, ResourceHandle, unread Settings for dropped features) moved to docs/DECISIONS.md, 2026-11-21 "Permanent simplifications": they are designed behaviour, not stubs awaiting removal.
+
+## Language bindings (2026-12-16)
+
+| What | Status |
+|---|---|
+| Go, C# and Swift packages in `bindings/` | Written but not yet run: no toolchain on the machine that built them. Run `go/test/run.sh`, `csharp/test/run.sh` and `swift/test/run.sh` on a machine that has them. |
+| Template coverage | Parameters: string, nullable string, string list, bool, u32, interface handle (nullable too), dictionary, union. Returns: string, nullable string, bool, u32, interface handle. Dictionary fields: bool only. Union members: bool or dictionary. Callback parameters: handles only. `render.py` refuses anything else with a clear message; adding a kind means extending all five languages' templates. |
+| All languages | Tested only against a C test double, not yet against the real engine (that needs the generated bindings wired into a linking crate). |
