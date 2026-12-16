@@ -1,0 +1,18 @@
+{{#kind==string}}
+var out C.margen_string
+{{/kind==string}}
+{{#kind==nullable_string}}
+var out C.margen_string
+{{/kind==nullable_string}}
+{{#kind==bool}}
+var out C.bool
+{{/kind==bool}}
+{{#kind==u32}}
+var out C.uint32_t
+{{/kind==u32}}
+{{#kind==handle}}
+var out *C.{{c}}
+{{/kind==handle}}
+{{#kind==nullable_handle}}
+var out *C.{{c}}
+{{/kind==nullable_handle}}

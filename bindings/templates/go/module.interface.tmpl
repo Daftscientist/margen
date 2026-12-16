@@ -1,0 +1,162 @@
+
+// {{name.idl}}Like is what the API takes where the web platform takes {{name.idl}}: a *{{name.idl}}, or a pointer
+// to any interface that extends it.
+type {{name.idl}}Like interface {
+	As{{name.idl}}() *{{name.idl}}
+}
+
+// {{name.idl}} is the `{{name.idl}}` interface (`{{c}}`).
+{{#parent}}
+//
+// It extends {{name.idl}}: everything {{name.idl}} has is available on it directly.
+{{/parent}}
+type {{name.idl}} struct {
+{{#is_root}}
+	obj *object
+{{/is_root}}
+{{^is_root}}
+	{{#parent}}{{name.idl}}{{/parent}}
+{{/is_root}}
+}
+
+// As{{name.idl}} returns the receiver as *{{name.idl}}; it is what makes a pointer to any interface that extends
+// {{name.idl}} usable as a {{name.idl}}Like.
+func (self *{{name.idl}}) As{{name.idl}}() *{{name.idl}} {
+	return self
+}
+{{#is_root}}
+
+// release{{name.idl}} is the C function that drops a reference, for every interface that extends {{name.idl}}.
+var release{{name.idl}} = unsafe.Pointer(C.{{release_fn}})
+
+// Equals reports whether other is the same engine object as the receiver. Two wrappers of one object are different Go
+// values, so == on the pointers does not tell.
+func (self *{{name.idl}}) Equals(other {{name.idl}}Like) bool {
+	return other != nil && self.obj.ptr == handleOf{{name.idl}}(other)
+}
+{{/is_root}}
+
+// handleOf{{name.idl}} is the engine handle behind a {{name.idl}}Like, or nil.
+func handleOf{{name.idl}}(value {{name.idl}}Like) unsafe.Pointer {
+	if value == nil {
+		return nil
+	}
+	target := value.As{{name.idl}}()
+	if target == nil {
+		return nil
+	}
+	return target.obj.ptr
+}
+
+// wrap{{name.idl}} takes over one reference to an engine object. A NULL handle becomes nil.
+func wrap{{name.idl}}(handle *C.{{c}}) *{{name.idl}} {
+	if handle == nil {
+		return nil
+	}
+	wrapper := &{{name.idl}}{}
+	wrapper.obj = newObject(unsafe.Pointer(handle), release{{root.name.idl}})
+	return wrapper
+}
+{{#downcast_fn}}
+
+// {{name.idl}}From returns the same object seen through the {{name.idl}} interface, or nil if it does not have it.
+func {{name.idl}}From(other {{root.name.idl}}Like) *{{name.idl}} {
+	target := handleOf{{root.name.idl}}(other)
+	if target == nil {
+		return nil
+	}
+	cast := C.{{downcast_fn}}((*C.{{root.c}})(target))
+	runtime.KeepAlive(other)
+	if cast == nil {
+		return nil
+	}
+	return wrap{{name.idl}}(C.{{own_retain_fn}}(cast))
+}
+{{/downcast_fn}}
+{{#constructor}}
+
+// New{{name.idl}} is `{{idl}}`.
+func New{{name.idl}}({{>goparams}}) (*{{name.idl}}, error) {
+	var a arena
+	defer a.free()
+	var out *C.{{c}}
+	status := C.{{c_name}}({{#params}}{{>gocallarg}}, {{/params}}&out)
+{{#params}}
+	{{>gokeep}}
+{{/params}}
+	if err := check(status); err != nil {
+		return nil, err
+	}
+	return wrap{{name.idl}}(out), nil
+}
+{{/constructor}}
+{{#callback}}
+
+// New{{name.idl}} makes the {{name.idl}} that calls a Go function (`{{idl}}`).
+//
+// The function is called on the document thread each time the engine calls the listener. A panic in it is reported
+// (SetCallbackPanicHandler) and does not stop the engine. The listener stays alive while it is attached to a target;
+// do not let the function hold a reference to that target, or the pair is never freed (docs/BINDINGS.md, section 2).
+func New{{name.idl}}(callback func({{#params}}{{name.local}} *{{type.interface}}{{^@last}}, {{/@last}}{{/params}})) *{{name.idl}} {
+	return wrap{{name.idl}}(C.margen_go_{{name.snake}}_new(registerCallback(callback)))
+}
+
+// Called by the engine through dom_bridge.c. The argument handles are borrowed, so the wrappers take a reference of
+// their own and may be kept after the callback returns.
+//
+//export go{{name.idl}}{{operation.pascal}}
+func go{{name.idl}}{{operation.pascal}}(userData C.uintptr_t{{#params}}, {{name.local}} *C.{{type.c}}{{/params}}) {
+	callback := callbackOf[func({{#params}}*{{type.interface}}{{^@last}}, {{/@last}}{{/params}})](userData)
+{{#params}}
+	wrapped_{{name.snake}} := wrap{{type.interface}}(C.{{type.c}}_retain({{name.local}}))
+{{/params}}
+	callGuarded(func() { callback({{#params}}wrapped_{{name.snake}}{{^@last}}, {{/@last}}{{/params}}) })
+}
+{{/callback}}
+{{#members}}
+{{#kind==getter}}
+
+// {{name.pascal}} is `{{idl}}`.
+func (self *{{name.idl}}) {{name.pascal}}() {{#returns}}{{>goret}}{{/returns}} {
+	out := C.{{c_name}}((*C.{{c}})(self.obj.ptr))
+	runtime.KeepAlive(self)
+	return {{#returns}}{{>goresult}}{{/returns}}
+}
+{{/kind==getter}}
+{{#kind==setter}}
+
+// Set{{name.pascal}} is `{{idl}}`.
+func (self *{{name.idl}}) Set{{name.pascal}}({{>goparams}}) error {
+	var a arena
+	defer a.free()
+	status := C.{{c_name}}((*C.{{c}})(self.obj.ptr), {{#params}}{{>gocallarg}}{{/params}})
+	runtime.KeepAlive(self)
+	return check(status)
+}
+{{/kind==setter}}
+{{#kind==operation}}
+
+// {{name.pascal}} is `{{idl}}`.
+func (self *{{name.idl}}) {{name.pascal}}({{>goparams}}) {{#returns}}({{>goret}}, error){{/returns}}{{^returns}}error{{/returns}} {
+	var a arena
+	defer a.free()
+{{#returns}}
+	{{>goout}}
+{{/returns}}
+	status := C.{{c_name}}((*C.{{c}})(self.obj.ptr){{#params}}, {{>gocallarg}}{{/params}}{{#returns}}, &out{{/returns}})
+	runtime.KeepAlive(self)
+{{#params}}
+	{{>gokeep}}
+{{/params}}
+{{#returns}}
+	if err := check(status); err != nil {
+		return {{#kind==bool}}false{{/kind==bool}}{{#kind==u32}}0{{/kind==u32}}{{#kind==string}}""{{/kind==string}}{{#kind==nullable_string}}nil{{/kind==nullable_string}}{{#kind==handle}}nil{{/kind==handle}}{{#kind==nullable_handle}}nil{{/kind==nullable_handle}}, err
+	}
+	return {{>goresult}}, nil
+{{/returns}}
+{{^returns}}
+	return check(status)
+{{/returns}}
+}
+{{/kind==operation}}
+{{/members}}

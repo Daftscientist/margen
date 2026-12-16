@@ -1,0 +1,60 @@
+
+// {{name.idl}} is `{{idl}}`.
+//
+// The zero value has every member false and every optional member unset; Default{{name.idl}} returns the defaults
+// the IDL gives. Pass nil where a *{{name.idl}} is wanted to get the defaults.
+type {{name.idl}} struct {
+{{#fields}}
+{{#has_flag}}
+	// {{name.pascal}} has no default: nil leaves it out, and the engine behaves as if the member were absent.
+	{{name.pascal}} *bool
+{{/has_flag}}
+{{^has_flag}}
+	// {{name.pascal}} defaults to {{#default}}true{{/default}}{{^default}}false{{/default}} in the IDL.
+	{{name.pascal}} bool
+{{/has_flag}}
+{{/fields}}
+}
+
+// Default{{name.idl}} returns the {{name.idl}} that has the defaults the IDL gives its members.
+func Default{{name.idl}}() {{name.idl}} {
+	var a arena
+	defer a.free()
+	defaults := (*C.{{c}})(a.alloc(C.sizeof_{{c}}))
+	C.{{c_default}}(defaults)
+	result := {{name.idl}}{}
+{{#fields}}
+{{#has_flag}}
+	if defaults.{{has_flag}} {
+		value := bool(defaults.{{c_field}})
+		result.{{name.pascal}} = &value
+	}
+{{/has_flag}}
+{{^has_flag}}
+	result.{{name.pascal}} = bool(defaults.{{c_field}})
+{{/has_flag}}
+{{/fields}}
+	return result
+}
+
+// toC fills the C struct: first with the defaults, by the library, then with this value's members. A nil dictionary is
+// a NULL pointer, which the engine reads as all defaults.
+func (d *{{name.idl}}) toC(a *arena) *C.{{c}} {
+	if d == nil {
+		return nil
+	}
+	out := (*C.{{c}})(a.alloc(C.sizeof_{{c}}))
+	C.{{c_default}}(out)
+{{#fields}}
+{{#has_flag}}
+	if d.{{name.pascal}} != nil {
+		out.{{has_flag}} = true
+		out.{{c_field}} = C.bool(*d.{{name.pascal}})
+	}
+{{/has_flag}}
+{{^has_flag}}
+	out.{{c_field}} = C.bool(d.{{name.pascal}})
+{{/has_flag}}
+{{/fields}}
+	return out
+}

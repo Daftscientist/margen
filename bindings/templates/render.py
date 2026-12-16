@@ -43,6 +43,8 @@ OUTPUTS = [
     ("node", "module", "node/lib/dom.js"),
     ("node", "addon", "node/addon/dom_addon.c"),
     ("go", "module", "go/margen/dom.go"),
+    ("go", "bridge", "go/margen/dom_bridge.c"),
+    ("go", "bridgeh", "go/margen/dom_bridge.h"),
     ("csharp", "module", "csharp/src/Margen/Dom.cs"),
     ("swift", "module", "swift/Sources/Margen/Dom.swift"),
 ]
@@ -125,21 +127,23 @@ _MISSING = object()
 
 
 def lookup(path, stack):
+    """Finds a dotted path. The innermost object that can answer the whole path wins, so inside a list of members
+    `name.idl` still reaches the name of the interface around them when the member's own `name` has no `idl`."""
     if path == ".":
         return stack[-1]
     head, *rest = path.split(".")
     for ctx in reversed(stack):
-        if isinstance(ctx, dict) and head in ctx:
-            value = ctx[head]
-            break
-    else:
-        return _MISSING
-    for part in rest:
-        if isinstance(value, dict) and part in value:
-            value = value[part]
+        if not (isinstance(ctx, dict) and head in ctx):
+            continue
+        value = ctx[head]
+        for part in rest:
+            if isinstance(value, dict) and part in value:
+                value = value[part]
+            else:
+                break
         else:
-            return _MISSING
-    return value
+            return value
+    return _MISSING
 
 
 def truthy(value):

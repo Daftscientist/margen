@@ -1,0 +1,18 @@
+{{#members}}
+{{#type.kind==dict}}
+
+void {{c}}_go_set_{{c_field}}({{c}}* value, const {{type.c}}* member)
+{
+    value->tag = {{tag_const}};
+    value->value.{{c_field}} = member;
+}
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+
+void {{c}}_go_set_{{c_field}}({{c}}* value, bool member)
+{
+    value->tag = {{tag_const}};
+    value->value.{{c_field}} = member;
+}
+{{/type.kind==bool}}
+{{/members}}

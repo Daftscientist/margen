@@ -1,0 +1,43 @@
+
+// {{name.idl}} is `{{idl}}`: pass any one of the types below, or nil for none.
+type {{name.idl}} interface {
+	is{{name.idl}}()
+}
+{{#members}}
+{{#type.kind==dict}}
+
+func ({{type.interface}}) is{{name.idl}}() {}
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+
+// {{name.idl}}{{name.pascal}} is the boolean member of {{name.idl}}.
+type {{name.idl}}{{name.pascal}} bool
+
+func ({{name.idl}}{{name.pascal}}) is{{name.idl}}() {}
+{{/type.kind==bool}}
+{{/members}}
+
+// toC{{name.idl}} makes the C struct for a value of the union, in memory that lives until the call is over.
+func toC{{name.idl}}(value {{name.idl}}, a *arena) *C.{{c}} {
+	if value == nil {
+		return nil
+	}
+	out := (*C.{{c}})(a.alloc(C.sizeof_{{c}}))
+	switch member := value.(type) {
+{{#members}}
+{{#type.kind==dict}}
+	case {{type.interface}}:
+		C.{{c}}_go_set_{{c_field}}(out, member.toC(a))
+	case *{{type.interface}}:
+		C.{{c}}_go_set_{{c_field}}(out, member.toC(a))
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+	case {{name.idl}}{{name.pascal}}:
+		C.{{c}}_go_set_{{c_field}}(out, C.bool(member))
+{{/type.kind==bool}}
+{{/members}}
+	default:
+		unexpectedUnionMember(value, "{{name.idl}}")
+	}
+	return out
+}

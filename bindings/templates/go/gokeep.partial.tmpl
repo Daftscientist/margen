@@ -1,0 +1,6 @@
+{{#type.kind==handle}}
+runtime.KeepAlive({{name.local}})
+{{/type.kind==handle}}
+{{#type.kind==nullable_handle}}
+runtime.KeepAlive({{name.local}})
+{{/type.kind==nullable_handle}}

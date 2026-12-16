@@ -1,0 +1,12 @@
+{{#callback}}
+
+static void trampoline_{{name.snake}}(void* user_data{{#params}}, {{type.c}}* {{name.snake}}{{/params}})
+{
+    go{{name.idl}}{{operation.pascal}}((uintptr_t)user_data{{#params}}, {{name.snake}}{{/params}});
+}
+
+{{c}}* margen_go_{{name.snake}}_new(uintptr_t user_data)
+{
+    return {{c_new}}(trampoline_{{name.snake}}, (void*)user_data, margen_go_free_user_data);
+}
+{{/callback}}

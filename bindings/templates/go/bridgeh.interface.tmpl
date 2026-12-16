@@ -1,0 +1,5 @@
+{{#callback}}
+
+/* Makes the {{name.idl}} whose callback calls the Go function that user_data names. */
+{{c}}* margen_go_{{name.snake}}_new(uintptr_t user_data);
+{{/callback}}
