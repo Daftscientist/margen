@@ -358,6 +358,7 @@ WebCore/StylePrimitiveData.h	Source/WebCore/style/values/primitives/StylePrimiti
 WebCore/StylePrimitiveNumeric+Forward.h	Source/WebCore/style/values/primitives/StylePrimitiveNumeric+Forward.h
 WebCore/StylePrimitiveNumeric.h	Source/WebCore/style/values/primitives/StylePrimitiveNumeric.h
 WebCore/StylePrimitiveNumericConcepts.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericConcepts.h
+WebCore/StylePrimitiveNumericTypes+Rounding.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+Rounding.h
 WebCore/StyleRuleType.h	Source/WebCore/css/StyleRuleType.h
 WebCore/StyleSheet.h	Source/WebCore/dom/cssom/StyleSheet.h
 WebCore/StyleSheetContentsClient.h	Source/WebCore/css/StyleSheetContentsClient.h
