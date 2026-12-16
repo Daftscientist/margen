@@ -178,7 +178,6 @@ native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	identical	-	-
 native/Source/WebCore/rendering/svg/legacy/SVGResourcesCache.h	webkit/Source/WebCore/rendering/svg/legacy/SVGResourcesCache.h	identical	-	-
 native/Source/WebCore/style/ElementRuleCollector.h	webkit/Source/WebCore/style/ElementRuleCollector.h	modified	webkit/Source/WebCore/style/ElementRuleCollector.h	f8fa4eb4 D3 caller handoff (mechanical): ElementRuleCollector.h includes StyleRelations.h itself
-native/Source/WebCore/style/InspectorCSSOMWrappers.h	webkit/Source/WebCore/style/InspectorCSSOMWrappers.h	identical	-	-
 native/Source/WebCore/style/MatchResult.h	webkit/Source/WebCore/style/MatchResult.h	identical	-	-
 native/Source/WebCore/style/MatchedDeclarationsCache.h	webkit/Source/WebCore/style/MatchedDeclarationsCache.h	identical	-	-
 native/Source/WebCore/style/PropertyAllowlist.h	webkit/Source/WebCore/style/PropertyAllowlist.h	identical	-	-

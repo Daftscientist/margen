@@ -214,7 +214,7 @@ void Resolver::addCurrentSVGFontFaceRules()
 
 void Resolver::appendAuthorStyleSheets(std::span<const Ref<CSSStyleSheet>> styleSheets)
 {
-    m_ruleSets.appendAuthorStyleSheets(styleSheets, &m_mediaQueryEvaluator, m_inspectorCSSOMWrappers);
+    m_ruleSets.appendAuthorStyleSheets(styleSheets, &m_mediaQueryEvaluator);
 
     documentStyleServices(document()).updateRenderViewFontCascade();
 }

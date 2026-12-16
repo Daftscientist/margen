@@ -1931,7 +1931,6 @@ dom/selectors/HasSelectorFilter.cpp
 style/IdChangeInvalidation.cpp @cost:3
 style/IfConditionEvaluator.cpp
 style/InlineTextBoxStyle.cpp @header:RenderStyleGetters @cost:6
-style/InspectorCSSOMWrappers.cpp
 style/MatchResultCache.cpp @header:RenderStyleGetters @cost:5
 style/MatchedDeclarationsCache.cpp @header:RenderStyleGetters @cost:6
 style/MediaQueryFeatureEvaluation.cpp
