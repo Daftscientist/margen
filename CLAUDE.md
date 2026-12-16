@@ -1,19 +1,14 @@
-# Margen
+# Margen: notes for coding agents
 
-Fork of WebKit's WebCore (pinned WebKitGTK 2.54.3) reduced to an HTML+CSS-only native renderer. Phase 1 strips it; Phase 2 regenerates the DOM API as a C ABI plus py/node/rust/go bindings with no JS engine.
+Humans: see [CONTRIBUTING.md](CONTRIBUTING.md). Everything here applies on top of it.
 
-Orient from these, in this order:
+Orient from, in order: [README.md](README.md) (what Margen is), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (crates and rules), [docs/ROADMAP.md](docs/ROADMAP.md) (current work), then the plan for your crate in [docs/plans/](docs/plans/).
 
-- `docs/PROJECT.md` is the single source of truth for scope, decisions, design notes and verified facts about the tree. Read the section you are about to act on before changing scope or design.
-- `docs/PHASE1-GOAL.md` holds the Phase 1 steps with completion criteria. Work from it, milestone by milestone.
-- `docs/PHASE1-PROGRESS.md` is the milestone log. Read it first when resuming; update it after every milestone, with evidence.
-- `docs/DECISIONS.md` (implementation-time decisions) and `docs/STUBS.md` (every stub, with its removal plan) are append-only.
-- `docs/transcript/` holds the planning conversation (`TRANSCRIPT.md` readable, `*.jsonl` raw). Search it when the reasoning behind a decision is unclear. It is local only and kept out of git.
+Rules:
 
-Layout and conventions:
-
-- `webkit/` is the fork. Tag `webkitgtk-2.54.3-pristine` is the untouched upstream import; `git diff --stat webkitgtk-2.54.3-pristine -- webkit` measures the fork.
-- `build/`, `upstream/` and `third_party/` are untracked and disposable (recreate them with the scripts).
-- `scripts/preflight.sh` verifies the machine; `. scripts/env.sh` sets compiler, linker, ccache and job count.
-- Decisions marked Decided in `docs/PROJECT.md` stay settled. Record new implementation-time decisions in `docs/DECISIONS.md` and continue.
-- This machine is a shared workstation: everything outside this directory belongs to the user.
+- Edit engine code only in `webkit/`; `crates/*/native/` is generated. Commit regenerated `native/` and `Cargo.lock` as a separate final commit.
+- Every C++ file has exactly one owning crate (`scripts/check-one-owner.py`). Never vendor a lower crate's code into your crate to make it link.
+- Never add placeholder definitions to satisfy the linker, and never weaken, skip or delete tests. Cut wrong-direction dependencies properly; record deliberate scope removals in `docs/STUBS.md` and decisions in `docs/DECISIONS.md` (both append only).
+- Build and test with `scripts/margen-build <crate...>` (remote). Do not run the whole-engine CMake build or compile WebKit C++ locally unless asked.
+- Work on your own branch, edit only the paths your task owns, commit after each green step, push, and open a pull request into `main`. Do not merge.
+- Machine-specific details (hosts, accounts, tokens) never go into tracked files.

@@ -190,3 +190,23 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **Problem:** G2 P1 put `CanMakeCheckedPtr` on `Style::LengthResolutionContext`, the base of `BuilderResolutionContext`, which lives by value as `BuilderState::m_resolutionContext`. The `CanMakeCheckedPtrBase` destructor asserts (`ASSERT_WITH_SECURITY_IMPLICATION`) that the object went through the checked `operator delete`, so assertion and ASan builds aborted on the first style resolution (check-phase1 D8, D9). Release builds compile the check out.
 - **Decided:** the count moves from `LengthResolutionContext` to its concrete subclasses. `StyleResolutionContext` (base of the heap-allocated, ref-counted `ElementResolutionContext` and `OwnedStyleResolutionContext`) carries `CanMakeCheckedPtr<StyleResolutionContext>` and its own checked delete. `BuilderResolutionContext` implements the `AbstractCanMakeCheckedPtr` interface by forwarding to its owning `BuilderState`, which `BuilderState::create` heap-allocates with `WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR`. A `CheckedPtr<const CSSResolutionContext>` (the only kind: `CSSToLengthConversionData::m_context`) that outlives the builder therefore keeps the whole `BuilderState`, this context included, as a zeroed zombie and crashes on use. That is the same protection the pre-G2 `CheckedPtr<BuilderState>` in the conversion data gave. `BuilderResolutionContext` is non-copyable, non-movable and constructible only by `BuilderState`; its `setDidBeginCheckedPtrDeletion` is unreachable (it is never deleted on its own).
 - **Rejected:** `CheckedPtrDeleteCheckException::Yes` (WTF marks it "do not use in new code", and it drops the lifetime check for the embedded context) and heap-allocating the builder context (an extra allocation per element style build).
+
+## 2026-12-16: the crates are the API
+
+- **Decided (user):** Margen is a set of composable crates, not one engine with an API on top. Dropped: the `margen` facade crate, `margen-tools`, `pageview` and `hostbridge`. The five empty placeholder crates (`docshot`, `axtree`, `pagerun`, `stylecompose`, `paintcompose`) were removed until their work starts.
+- **Instead of one host interface:** each crate declares the callbacks it needs (`resload` asks for bytes, `textshape` for fonts, `pagerun` for cursor and clipboard) and nothing else.
+- **What happens to the removed pieces:** the viewer becomes an example program; the reference-test tools become a test harness once the crates render pages. The C++ embedding layer in `webkit/Source/Margen` stays for the reference CMake build until then.
+- **Web APIs:** generated from WebIDL into a C ABI, per crate, with the same names and behaviour as in JavaScript (see `ARCHITECTURE.md`).
+
+## 2026-12-16: animation, scrolling and the shared base
+
+- **Animation:** the running part (timelines, play state, events, Web Animations API) is the optional crate `animtimeline` between `cssstyle` and `rendertree`. Alternative: fold into `cssstyle`; rejected because 12 of its files need the box tree.
+- **Scrolling:** offsets and limits in `rendertree`, scrollbar drawing in `paintcompose`, input handling in `pagerun`. No crate claimed `ScrollView`/`ScrollableArea` before.
+- **Shared base:** WebCore's per-thread state, timers, common strings, logging and text encoders move into `margen-wtf` instead of a separate `platsupport` crate.
+
+## 2026-12-16: builds and branches
+
+- **Builds:** crates build and test remotely on Depot (`scripts/margen-build`); generating `native/` moves to Depot too (vendor-stage). The dedicated build container is retired.
+- **Branches:** `main` is the only long-lived branch. Old per-package branches were deleted; unmerged work is kept as tags `wip/g4-r`, `wip/g5-b3`, `wip/g5-b4`, `archive/g2-p1`, `archive/g2-p5`, `archive/agent-dom-links`.
+- **Linker:** `.cargo/config.toml` passes `--error-limit=0` so a crate's missing symbols are always listed in full.
+

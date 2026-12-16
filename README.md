@@ -56,7 +56,7 @@ The IDL for all of these except Canvas is still in the tree. Canvas was removed 
 
 ## The crates
 
-Every crate compiles its own slice of WebKit's C++ and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
+Every crate compiles its own slice of WebKit's C++ (how this works: [architecture](docs/ARCHITECTURE.md)) and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
 
 Listed bottom to top. Each crate uses only crates above it in this list.
 
@@ -64,9 +64,10 @@ Listed bottom to top. Each crate uses only crates above it in this list.
 
 | Crate | What it is | Use it on its own for |
 |---|---|---|
-| `margen-wtf` | WebKit's standard library: strings, containers, smart pointers, threads. Shared by every crate, the way Rust's `std` is. | Nothing; it is the shared base |
+| `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads) plus per-thread state, timers and text encoders. Shared by every crate, the way Rust's `std` is. | Nothing; it is the shared base |
 | `gfxtypes` | Geometry, colours, colour spaces, transforms | Colour parsing and conversion, transform maths |
 | `webdata` | URLs, MIME types, origins, text decoding | Web-correct URL parsing and charset decoding |
+| `webnames` | Tables of HTML, SVG and XML element and attribute names | Shared by the parsers and the DOM |
 
 ### Graphics and text (no HTML needed)
 
@@ -76,6 +77,7 @@ Listed bottom to top. Each crate uses only crates above it in this list.
 | `pixpaint` | A display list | Pixels (Skia, CPU) |
 | `textshape` | Text and a font description | Matched fonts, shaped glyphs, measurements (HarfBuzz, fontconfig) |
 | `imgcodec` | PNG, JPEG, GIF or WebP bytes | Image info and decoded pixels |
+| `margen-skia` | Nothing; build-time | The Skia graphics library, built once for the crates that draw |
 
 ### Document
 
@@ -137,12 +139,12 @@ Listed bottom to top. Each crate uses only crates above it in this list.
 |---|---|
 | Works standalone, tests pass | `margen-wtf`, `cssparse`, `htmlparse` |
 | Builds, tests do not link yet (they need the lower crates below) | `domtree`, `markdom`, `svgdom` |
-| Planned, implementation plan written | every other crate ([`docs/cut/plans/`](docs/cut/plans/)) |
+| Planned, implementation plan written | every other crate ([`docs/plans/`](docs/plans/)) |
 | Planned | IDL to C ABI generator and language bindings, Canvas |
 
 The whole engine still builds and passes its reference tests as one CMake build (`scripts/configure.sh`, `scripts/build.sh`). That build stays as the correctness reference until the crates can render the same pages.
 
-Crates are being built from the bottom up; the current order and work packages are in [`docs/cut/plans/_wave1.json`](docs/cut/plans/_wave1.json).
+Crates are being built from the bottom up. What is being worked on now, and the milestones ahead, are in the [roadmap](docs/ROADMAP.md).
 
 ---
 
@@ -154,7 +156,7 @@ Crates are being built from the bottom up; the current order and work packages a
 | `webkit/` | The WebKit fork, the source of truth. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
 | `scripts/` | Build, vendoring and check tooling |
 | `tests/` | Reference tests, golden images, samples, fuzzing |
-| `docs/` | Design and decisions; start at [`docs/README.md`](docs/README.md) |
+| `docs/` | [Architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), plans and decisions; [index](docs/README.md) |
 
 ## Building
 
@@ -164,7 +166,7 @@ Each crate builds and tests on its own:
 cargo test -p cssparse
 ```
 
-Crates need clang 20 and the system libraries listed in `docs/PROJECT.md`. Contributors with Depot access can build remotely with `margen-build <crate…>` (see `.depot/`).
+You need clang 20 and a few system libraries. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, remote builds, and how to change engine code.
 
 ## License
 

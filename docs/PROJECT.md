@@ -1,5 +1,7 @@
 # Margen: project reference
 
+> **Historical reference.** This was the project's single source of truth during planning and Phase 1. The current design is in [ARCHITECTURE.md](ARCHITECTURE.md) and current work in [ROADMAP.md](ROADMAP.md); where they differ (for example, the one-library-in-four-layers design below was replaced by separate crates), they win. The decision log in section 11 is still appended to.
+
 Single source of truth for scope, decisions, design notes and verified facts. `PHASE1-GOAL.md` holds the steps; this file holds the what and the why. When a decision changes, edit it here and add a line to section 11.
 
 Labels used throughout:
@@ -358,3 +360,11 @@ The Margen library (layers in section 1) plus tools: `Source/Margen/` (API), a h
 18. Repository: private GitHub repository `margen` under the user's account, to be flipped public at the first release (allowed; see `docs/LICENSING.md`). The planning transcript stays out of the repository; machine-specific details stay out of tracked docs.
 19. Licensing: "make sure it's all done appropriately in terms of licencing". Done as `docs/LICENSING.md`, `LICENSE.md`, `NOTICE.md`; Margen-authored code under LGPL-2.1-or-later (assumed, section 10).
 20. Snapshot format: user is familiar with Chromium and deferred ("is snapshot the best format in JSON and binary? ... can we think of a better method"). Chosen: columnar tables with interning, modelled on Chromium's `DOMSnapshot`, FlatBuffers plus JSON debug view (4.16).
+
+2026-12-16:
+
+21. User: the point is "composeable primitives from a browser engine", so that a later project (for example "an electron competitor") can use only the crates it needs. Decided: the crates are the API. The `margen` facade, `margen-tools`, `pageview` and `hostbridge` crates are dropped; each crate defines its own small callback interface.
+22. User: no JavaScript engine, but "a system that exposes bindings able to be used for any language of choice", with the web APIs "the exact same as they would be in js". Restates the second goal (section 1) with an API list: CSSOM, CSSOM View, HTML DOM, UI Events, Pointer Events, Selection and Accessibility (essential); Web Animations, Resize, Intersection and Mutation Observers, Drag and Drop (recommended); Canvas (optional). See `README.md`.
+23. Animation becomes the optional crate `animtimeline`; scrolling is split across `rendertree`, `paintcompose` and `pagerun`; per-thread state, timers and text encoders join `margen-wtf`. (User: yes to the proposals.)
+24. Builds move to Depot; the dedicated build container is no longer used. Work happens on `main`; old branches were removed, with unmerged work kept as `wip/*` and `archive/*` tags.
+

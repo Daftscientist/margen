@@ -9,3 +9,4 @@ third_party/
 upstream/
 .margen-build/
 .margen-build.lock.d/
+depot.json

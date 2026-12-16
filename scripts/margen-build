@@ -1,0 +1,60 @@
+#!/bin/bash
+# margen-build <crate...>
+#
+# Build and test each named crate on its own, on a remote Depot builder, and
+# print one result line per crate:
+#
+#   cssparse build=OK 10s test=OK 0s tests_passed=18
+#
+# Why remote: compiling a crate's WebKit C++ needs more CPU and memory than a
+# laptop comfortably has. The builder (16 vCPU) shares a compiler cache
+# (sccache on Depot Cache), so unchanged C++ is not recompiled.
+#
+# What is sent: only Cargo.toml, Cargo.lock, .cargo/ and crates/ (see
+# .depot/cargo.Dockerfile.dockerignore), so the upload is small.
+#
+# Setup (once):
+#   1. Install the Depot CLI and run `depot login`.
+#   2. In the repo root run `depot init` to pick your Depot project
+#      (writes depot.json, which is git-ignored), or export DEPOT_PROJECT.
+#
+# Output: full logs in ./.margen-build/<crate>.{build,test}.log; on failure
+# the end of the failing log is printed. Exit status 0 only if every crate
+# built and passed its tests. One run at a time per checkout (it waits).
+set -uo pipefail
+[ $# -ge 1 ] || { echo "usage: margen-build <crate...>" >&2; exit 2; }
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "margen-build: run inside a Margen checkout" >&2; exit 2; }
+cd "$root"
+mkdir -p .margen-build.lock.d && exec 9>.margen-build.lock.d/lock && flock 9
+
+DEPOT=${DEPOT_BIN:-$(command -v depot || echo "$HOME/.depot/bin/depot")}
+[ -x "$DEPOT" ] || { echo "margen-build: Depot CLI not found (https://depot.dev/docs/cli/installation)" >&2; exit 2; }
+project=${DEPOT_PROJECT:-$(python3 -c 'import json;print(json.load(open("depot.json"))["id"])' 2>/dev/null)}
+[ -n "$project" ] || { echo "margen-build: no Depot project; run 'depot init' here or export DEPOT_PROJECT" >&2; exit 2; }
+cfg=${DEPOT_CONFIG:-$HOME/.config/depot/depot.yaml}
+export DEPOT_TOKEN=${DEPOT_TOKEN:-$(awk '/^api_token:/{print $2}' "$cfg" 2>/dev/null)}
+org=${DEPOT_ORG:-$(awk '/^org_id:/{print $2}' "$cfg" 2>/dev/null)}
+[ -n "$DEPOT_TOKEN" ] && [ -n "$org" ] || { echo "margen-build: not logged in to Depot; run 'depot login'" >&2; exit 2; }
+
+out="$root/.margen-build"; rm -rf "$out"; mkdir -p "$out"
+"$DEPOT" build --project "$project" -f .depot/cargo.Dockerfile \
+  --secret id=DEPOT_TOKEN,env=DEPOT_TOKEN \
+  --build-arg CRATES="$*" --build-arg DEPOT_ORG="$org" --build-arg CACHEBUST="$(date +%s%N)" \
+  --progress plain --output type=local,dest="$out" . > "$out/depot.log" 2>&1
+rc=$?
+if [ ! -f "$out/results.txt" ]; then
+  echo "margen-build: the remote build did not finish (exit $rc). End of $out/depot.log:"
+  tail -20 "$out/depot.log"; exit 1
+fi
+cat "$out/results.txt"
+status=0
+while read -r crate build _ test _ _; do
+  if [ "$build" != build=OK ]; then
+    status=1; echo "--- $crate: build failed (end of log)"
+    grep -E "error:|undefined symbol" "$out/$crate.build.log" | head -30; tail -5 "$out/$crate.build.log"
+  elif [ "$test" != test=OK ]; then
+    status=1; echo "--- $crate: tests failed (end of log)"
+    grep -E "error|FAILED|panicked|undefined symbol" "$out/$crate.test.log" | head -30
+  fi
+done < "$out/results.txt"
+exit $status

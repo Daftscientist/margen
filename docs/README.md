@@ -1,29 +1,38 @@
-# Margen docs
+# Documentation
 
-Start with the [top-level README](../README.md) for what Margen is and what each crate does.
+Start with the [README](../README.md) for what Margen is.
 
-## Current
+## Read these first
 
-| Doc | What it is |
+| Doc | What it covers |
 |---|---|
-| [PROJECT.md](PROJECT.md) | Scope, goals and decisions; the long-form reference |
-| [CUT-PLAN.md](CUT-PLAN.md) | How WebCore is being split into separate components |
-| [cut/plans/](cut/plans/) | One implementation plan per crate still to build, plus the build order (`_wave1.json`) |
-| [cut/](cut/) | Per-gate design and work-package docs (G1 to G7) and the source lists that say which crate owns which file |
-| [DECISIONS.md](DECISIONS.md) | Decisions made during implementation |
-| [STUBS.md](STUBS.md) | Features deliberately removed or stubbed, and why |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How Margen is built: the fork, the crates, the rules that keep them independent, the language bindings |
+| [ROADMAP.md](ROADMAP.md) | What works today, what is being worked on, milestones, open questions |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Setup, building, testing, changing engine code, branches and reviews |
+
+## Reference
+
+| Doc | What it covers |
+|---|---|
+| [plans/](plans/) | One implementation plan per crate still to be built |
+| [cut/](cut/) | The split of WebCore into layers: design notes per stage (G1 to G7) and the lists of which crate owns which file |
+| [DECISIONS.md](DECISIONS.md) | Every implementation decision, with the reasons (append only) |
+| [STUBS.md](STUBS.md) | Features removed or stubbed on purpose, and why |
 | [KNOWN-ISSUES.md](KNOWN-ISSUES.md), [ki/](ki/) | Known issues |
-| [SNAPSHOT-SCHEMA.md](SNAPSHOT-SCHEMA.md) | Format of the layout snapshot (`docshot`) |
-| [FUZZING.md](FUZZING.md) | Fuzzing setup |
-| [LICENSING.md](LICENSING.md) | Licence obligations and release checklist |
+| [SNAPSHOT-SCHEMA.md](SNAPSHOT-SCHEMA.md) | Format of the layout snapshot |
+| [FUZZING.md](FUZZING.md) | Fuzzing |
+| [LICENSING.md](LICENSING.md) | Licence obligations and the release checklist |
+| [layers.txt](layers.txt) | Machine-readable layer order used by the dependency checks |
 
 ## History
 
-Kept for reference; they describe the earlier single-library design, which the crate split replaces.
+These describe earlier stages. They are kept because the reasoning behind many decisions is in them, but they are not instructions for current work.
 
 | Doc | What it was |
 |---|---|
-| [PHASE1-GOAL.md](PHASE1-GOAL.md), [PHASE1-PROGRESS.md](PHASE1-PROGRESS.md), [PHASE1-REPORT.md](PHASE1-REPORT.md) | Phase 1: stripping WebCore down to HTML and CSS |
+| [PROJECT.md](PROJECT.md) | The original project reference: scope, the first design (one library in four layers), and the decision log from planning |
+| [PHASE1-GOAL.md](PHASE1-GOAL.md), [PHASE1-PROGRESS.md](PHASE1-PROGRESS.md), [PHASE1-REPORT.md](PHASE1-REPORT.md) | Phase 1: stripping WebCore down to HTML and CSS, and its results |
 | [M7-PLAN.md](M7-PLAN.md), [M7-SPEC.md](M7-SPEC.md) | The strip itself (milestone 7) |
-| [API-PHASE1.md](API-PHASE1.md) | The Phase 1 C++ embedding API (`margen.h`) |
-| [ARCHITECTURE-PHASE2.md](ARCHITECTURE-PHASE2.md) | First design for separate components composed by Rust |
+| [API-PHASE1.md](API-PHASE1.md) | The C++ embedding API of the single-library design (`margen.h`), still used by the reference build |
+| [ARCHITECTURE-PHASE2.md](ARCHITECTURE-PHASE2.md) | The first design for separate components |
+| [CUT-PLAN.md](CUT-PLAN.md) | The original plan for splitting WebCore into layers |

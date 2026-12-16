@@ -1,0 +1,219 @@
+# Plan: `boxlayout`
+
+> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+
+## Purpose
+
+Owns every layout algorithm: the modern LFC (Layout:: formatting contexts, layout tree, floats, inline display geometry), the render-to-layout integration (LayoutIntegration::*, InlineIterator), and the legacy Render* layout bodies (block/inline/flex/grid/table/multicol/positioned/SVG). It also owns layout scheduling within one tree and publishing results through the P0 C ABI (margen_box_layout_attach/run/read_result/read_fragments/detach). It sits on top of rendertree, one way only, and needs no Page, painter or compositor.
+
+## Depends on
+
+- margen-wtf
+- cssparse
+- domtree
+- svgdom (only for RenderSVG* layout; see risks: split to svglayout)
+- resload (not yet a crate; CachedImage handles in LayoutElementBox)
+- cssstyle (not yet a crate; G4 P12)
+- gfxtypes (not yet a crate; G6 Z3)
+- textshape (not yet a crate; G6 Z4)
+- imgcodec (not yet a crate; G6 Z4; intrinsic image size per lead decision)
+- rendertree (not yet a crate; G5 N1)
+- dev: markdom, htmlparse (fixtures)
+
+## Where its code comes from
+
+- webkit/Source/WebCore/layout/** (91 .cpp/128 .h, ~56k lines) except layout/integration/inline/LayoutIntegrationInlineContentPainter.{h,cpp} (reserved to G6)
+- webkit/Source/WebCore/layout/algorithms/g5/** (existing: a1/RenderObjectLayout.cpp, a2/RenderElementLayout.cpp, b1/RenderBoxLayout.cpp 3015 lines, b2/RenderBoxModelLayout.cpp, v/FrameViewLayout.cpp; future: one dir per remaining family package)
+- webkit/Source/WebCore/rendering/shapes/** (L1)
+- webkit/Source/WebCore/rendering/{LayoutScope,RelayoutScopeForScrollbarChange}.{h,cpp}
+- webkit/Source/WebCore/rendering/stage/BoxLayoutNativeAPI.h (ABI header, P0)
+- Whole files that hold only algorithms (body refs to paint/page: 0) but are labelled 'mixed' in docs/cut/g5/p0-stages.tsv: rendering/{AutoTableLayout,FixedTableLayout,TableLayout,GridTrackSizingAlgorithm,GridMasonryLayout,GridBaselineAlignment,Grid,GridLayoutFunctions,PositionedLayoutConstraints,BaselineAlignment,BlockStepSizing,OrderIterator}.{h,cpp}, rendering/svg/{SVGTextLayoutEngine,SVGTextMetricsBuilder}.cpp
+- The boxlayout halves of mixed renderer files, moved into layout/algorithms/g5/<pkg>/ by their family packages: RenderBlockFlow.cpp (layoutBlock*, 5431 lines), RenderBlock.cpp, FloatingObjects.cpp, LegacyLineLayout.cpp, RenderFlexibleBox.cpp, RenderDeprecatedFlexibleBox.cpp, RenderGrid.cpp, RenderTable*.cpp, RenderMultiColumn*.cpp, RenderFragmentedFlow.cpp, RenderLayoutState.cpp, LocalFrameViewLayoutContext.cpp, rendering/svg/RenderSVG*::layout
+
+## Status before this plan
+
+G5 covers this crate (docs/cut/G5-design.md, G5-packages.md, package N2). crates/boxlayout does not exist, and Cargo.toml workspace members do not list it. rendertree (N1), its required lower crate, does not exist either.
+
+Merged so far:
+- G5 P0 (#22, 8b42fd14): typed stage contracts in rendering/stage/, the ABI header BoxLayoutNativeAPI.h, gate tooling (scripts/g5-gate.sh, g5-native-includes.py, g5-audit-isolation.py) and the candidate manifest docs/cut/G5-native-boxlayout.sources. The manifest has 87 .cpp, all from layout/ plus LayoutScope and RelayoutScopeForScrollbarChange, and is headed "NOT extraction-ready while stages contain mixed".
+- Source packages A1 (#49), V (#57), A2 (#53), B1 (#60) and B2 (#65). They moved about 4.5k lines into layout/algorithms/g5/{a1,a2,b1,b2,v}.
+- B3 is in flight on origin/g5-b3. B4 has only its wiring commit (origin/g5-b4).
+
+Not started: I1, I2, F, G, T, M, C1, C2, E, S1A, S1B, S1C, S2A, S2B, L1, L2, L3, H, Q, D, U, then R, N1, N2 and Z. p0-stages.tsv still has 514 files marked mixed.
+
+Latest gate numbers (docs/cut/g5/b2-results.md): boxlayout stage at 6,453,526 plain bytes with 78 init-aware seams (B 69, compose 8, P 1). The rendertree stage is at 12,655,793 bytes with 979 seams.
+
+The integrated registrar paint/g5/p0/G5IntegratedStageRegistration.cpp:19 still runs layout as renderer.layout() through the rendertree vtable.
+
+Binding lead decision (G5-design.md section 7): N2 waits for G6 Z (gfxtypes, textshape, imgcodec), and only G6 P0 has merged. G4's cssstyle crate (P12) is not merged; origin/g4-r is in flight. The domtree link is blocked (203 undefined symbols).
+
+## Dependencies to cut
+
+### RenderBlockFlow owns layout state by value/unique_ptr (rendertree -> boxlayout RAII edge)
+
+**Evidence.** rendering/RenderBlockFlow.h:560 std::unique_ptr<FloatingObjects>, :566 std::unique_ptr<Layout::InlineContentCache>, :569-570 variant<unique_ptr<LayoutIntegration::LineLayout>, unique_ptr<LegacyLineLayout>>; G5-couplings.tsv: 6x LineLayout::~LineLayout, 14x LineLayout::containing
+
+**Cut.** Move all three into a RenderBlockFlow LayoutAttachment subclass created by RenderLayoutClient::createAttachment (P0 contract, rendering/stage/LayoutAttachment.h). rendertree keeps only RefPtr<LayoutAttachment> in RenderObjectStageState, and lookups go through boxlayout. Owner: B4 for the header, L3 for LineLayout.
+
+### RenderFlexibleBox/RenderGrid/RenderTable hold algorithm objects by value
+
+**Evidence.** rendering/RenderFlexibleBox.h:205 LayoutIntegration::FlexLayout m_flexLayout { *this }; rendering/RenderGrid.h:294 Grid m_layoutGrid, :303 GridTrackSizingAlgorithm m_trackSizingAlgorithm; rendering/RenderTable.h:280 std::unique_ptr<TableLayout> m_tableLayout
+
+**Cut.** Per-family LayoutAttachment that owns FlexLayout, Grid+GridTrackSizingAlgorithm and TableLayout. Renderer headers forward-declare only and stop including GridTrackSizingAlgorithm.h or GridMasonryLayout.h (RenderGrid.h:30-31). Owners: F, G, T.
+
+### LFC core reaches back into renderers
+
+**Evidence.** layout/LayoutState.cpp:134 downcast<RenderBlockFlow>(*formattingContextRoot.rendererForIntegration())->ensureInlineContentCache(); layout/layouttree/LayoutBox.h:29,207-264 CheckedPtr<RenderObject> m_renderer; includes of RenderBlockFlow.h (FormattingContext.cpp:41, LayoutState.cpp:37), RenderBox.h (TextUtil.cpp:39), RenderView.h (LayoutContext.cpp:38), RenderElement.h (LayoutElementBox.cpp:29), RenderObjectDocument.h (InlineFormattingUtils.cpp:39)
+
+**Cut.** LayoutState owns the InlineContentCache map, keyed by the ElementBox. Layout::Box stores an opaque integration handle; only layout/integration/** downcasts it. Remove the stray Render* includes. After this the core (formattingContexts minus flex, floats, layouttree minus LayoutTreeBuilder) has no rendertree edges and can be tested on its own.
+
+### Page Settings read during layout (generated Settings.h; same Settings::create(Page*) leftover that breaks the domtree link)
+
+**Evidence.** layout/LayoutState.cpp:39,50 document.settings().textShapingAcrossInlineBoxes(); layout/integration/LayoutIntegrationCoverage.cpp:40,50 useIFCForSVGText; layout/integration/grid/LayoutIntegrationGridCoverage.cpp:36,303 gridFormattingContextIntegrationEnabled; layout/integration/inline/LayoutIntegrationLineLayout.cpp:68,306; layout/algorithms/g5/v/FrameViewLayout.cpp:64,378 (text autosizing settings). Settings.h is generated from page/Settings.yaml by Scripts/GenerateSettings.rb
+
+**Cut.** A BoxLayoutSettings POD with about 13 fields, captured once per attach. Add it to MargenBoxLayoutInputs as a versioned struct_size extension and let the integrated registrar fill it from Settings. boxlayout never includes Settings.h.
+
+### Paint reached from layout destructors and members
+
+**Evidence.** layout/formattingContexts/inline/display/InlineDisplayBox.h:28,221,311-314: ~Box -> removeBoxFromGlyphDisplayListCache -> GlyphDisplayListCache::singleton().remove (rendering/GlyphDisplayListCacheRemoval.cpp), a process-global paint cache; LayoutIntegrationLineLayout.cpp:53,1218 LineLayout::paint(PaintInfo&); LayoutIntegrationInlineContent.cpp:33 #include TextPainter.h
+
+**Cut.** Replace the destructor call with a per-tree cache-invalidation observer injected through RenderInvalidationClient, using stable keys (design S7). Move LineLayout::paint into paint/g5/l3/ behind RenderPaintClient. Drop the TextPainter/PaintInfo includes. G6 keeps InlineContentPainter.
+
+### Upward call into stylecompose for used image sizing
+
+**Evidence.** layout/algorithms/g5/b2/RenderBoxModelLayout.cpp:36,272 StyleCompose::StyleImageRenderer(*image).computeIntrinsicDimensions(...) (stylecompose sits above boxlayout per G7-design.md:188)
+
+**Cut.** Lower the renderer-dependent used-sizing body into boxlayout, taking intrinsic size and metadata from imgcodec header parsing (lead decision). The G5-design B2 deviations list this as outstanding for G4 P8 / G5 R.
+
+### Control theme queried during layout
+
+**Evidence.** layout/integration/LayoutIntegrationBoxGeometryUpdater.cpp:66 #include RenderTheme.h; :410 theme().attachmentBaseline, :483-484 isControlContainer/baselinePosition, :593
+
+**Cut.** Use the P0 RenderControlMetrics contract (rendering/stage/RenderControlMetrics.h) filled from G4 P7's renderer-free StyleTheme. Do not include RenderTheme.h.
+
+### Published line geometry vs. consumers in rendertree
+
+**Evidence.** p0-stages.tsv puts InlineIterator*.cpp, InlineDisplayContent and LayoutIntegrationInlineContent in boxlayout (l3/l2). Rendertree-side users include rendering/editing/{VisibleUnits,VisiblePosition,PositionLayout}.cpp, RenderText.cpp, RenderInline.cpp, RenderLineBreak.cpp, CaretRectComputation.cpp, RenderTreeAsText.cpp and 14 rendering/svg files. G5-couplings.tsv: 16x InlineDisplay::Box::writingMode, 12x InlineContent::formattingContextRoot
+
+**Cut.** Make InlineDisplay::{Box,Line,Content} plus read-only InlineIterator the rendertree-owned published geometry (G5-design D2: published line/fragment geometry is low). boxlayout only writes it, and InlineIterator's legacy path is dropped once I2 lands. Otherwise every caret, selection and hit-test query in rendertree needs a layout-client hop.
+
+### Text measurement class also draws
+
+**Evidence.** platform/graphics/FontCascade.h:119-210 drawText/drawGlyphs/displayListForTextRun live in the same class as width measurement; layout includes FontCascade.h 10x, FontCascadeFonts.h 2x
+
+**Cut.** G6 P7/Z4 split: textshape keeps shaping and metrics, and drawing plus the display-list cache move above. boxlayout links only textshape.
+
+### Frame/document runtime in the layout driver
+
+**Evidence.** layout/algorithms/g5/v/FrameViewLayout.cpp:37-54 includes Document.h, DocumentHost.h, DocumentQuirks.h, FrameViewHost.h, Quirks.h, Settings.h, LocalFrameViewLayoutContext.h
+
+**Cut.** The driver gets quirks, settings and scheduling facts from FrameViewHost/DocumentHost abstract contracts (G1) and the settings POD. Its concrete callers stay in pagerun/stylecompose.
+
+### Image resource handle in layout tree
+
+**Evidence.** layout/layouttree/LayoutElementBox.h:28,59,123 WeakPtr<CachedImage>
+
+**Cut.** Replace with an image-metadata handle (natural size, orientation, aspect ratio) from resload/imgcodec, so no CachedImage or loader dependency comes along.
+
+### Misc wrong-direction includes in LFC
+
+**Evidence.** layout/formattingContexts/inline/text/TextBreakingPositionCache.h:28 Document.h (0 uses in .cpp); InlineItemsBuilder.cpp:36 StyleResolver.h; InlineDisplayContentBuilder.cpp:32 rendering/line/G4InlineTextBoxStyle.h (G4-owned)
+
+**Cut.** Delete the unused includes. Pass the text-box style facts in as data; G4 already owns that adapter.
+
+### Legacy algorithms still dispatched via rendertree vtables
+
+**Evidence.** paint/g5/p0/G5IntegratedStageRegistration.cpp:19 IntegratedLegacyLayout::layout calls renderer.layout() (virtual); 514 files still 'mixed' in docs/cut/g5/p0-stages.tsv
+
+**Cut.** Every remaining family package applies the B1 pattern: lower forwarder plus a typed family client in rendering/stage/<pkg>/, and the ...Implementation body moves to layout/algorithms/g5/<pkg>/. Z removes the IntegratedLegacyLayout fallback.
+
+### boxlayout headers vendored into svgdom (header ownership inverted)
+
+**Evidence.** crates/svgdom/native/Source/WebCore/layout/layouttree/LayoutBox.h, layout/formattingContexts/inline/display/InlineDisplayBox.h, layout/integration/inline/InlineIterator*.h, rendering/RenderBlockFlow.h, rendering/PaintInfo.h; docs/cut/G3-svgdom-upper-headers.tsv lists 125 upper headers (cut owner G3 SV)
+
+**Cut.** G3 SV cuts the transitive include path from svg/ DOM into renderer and layout headers. Until it does, any edit to a boxlayout header means re-vendoring svgdom, and the copies will collide once boxlayout vendors the same files.
+
+## Ready to start
+
+No.
+
+### Waits for
+
+- rendertree crate (G5 N1). It needs R plus the remaining rendertree/boxlayout family splits (B3 in flight, B4 started, 21 not started).
+- cssstyle crate (G4 P12; origin/g4-r in flight)
+- gfxtypes, textshape, imgcodec crates (G6 Z3/Z4; only G6 P0 merged). This is a binding lead dependency of N2.
+- resload as a crate (G2; CachedImage handles)
+- domtree link fix (Settings::create(Page*), URLKeepingBlobAlive, ThreadableBlobRegistry::getCachedOrigin, FormData::~FormData, cryptographicDigestForBytes); another team is on it
+- G3 SV cut of the svgdom -> layout/render header leak (docs/cut/G3-svgdom-upper-headers.tsv)
+- Access to the configured whole-engine build dir (build/htmlcss or build/g1, old build container) for extract-native.py, the G5 per-TU scans and parity comparison
+
+## First task
+
+Task BL-1: detach the modern layout core (LFC) from renderers, page Settings and paint. No crate is needed for this, so it can start today. It takes the LFC-core slice of G5 packages L1, L2 and L3. Do not edit files owned by B3, B4, F, G or T. Their header changes go into handoff notes.
+
+Goal: layout/{LayoutState,LayoutContext,FormattingState,LayoutUnits}.*, layout/floats/**, layout/layouttree/** except LayoutTreeBuilder.*, and layout/formattingContexts/** except flex/ include no rendering/Render*.h, Settings.h, Document.h, PaintInfo.h, TextPainter.h, StyleResolver.h, RenderTheme.h or GlyphDisplayListCache*.h. They must also reach none of those through their own bodies. The integration layer (layout/integration/**) stays the only place that touches renderers.
+
+Steps (paths under webkit/Source/WebCore):
+1. layout/LayoutState.cpp:134. Stop calling downcast<RenderBlockFlow>(...)->ensureInlineContentCache(). LayoutState owns a HashMap<const ElementBox*, std::unique_ptr<InlineContentCache>>, released when the box is destroyed. Leave RenderBlockFlow.h:566 in place and record its removal as a B4 handoff.
+2. Settings. Add struct BoxLayoutSettings { textShapingAcrossInlineBoxes, useIFCForSVGText, gridFormattingContextIntegrationEnabled, anonymousBlockGenerationDisabled, legacyLineLayoutVisualCoverageEnabled, the text-autosizing fields used in FrameViewLayout.cpp:378... } in a new rendering/stage/l1/ header. LayoutState takes it in its constructor, replacing LayoutState.cpp:50. Integration reads it through the layout client. The integrated registrar paint/g5/p0/G5IntegratedStageRegistration.cpp fills it from Document::settings(). Extend MargenBoxLayoutInputs (BoxLayoutNativeAPI.h) with a struct_size-versioned settings block as a P0b change.
+3. Glyph cache. InlineDisplay::Box (InlineDisplayBox.h:221,311-314) no longer calls removeBoxFromGlyphDisplayListCache. It notifies an injected per-tree observer (a new RenderInvalidationClient family operation, P0b) with a stable key. The paint side registers the observer that calls GlyphDisplayListCache. Coordinate the GlyphDisplayListCacheRemoval.* row with G6.
+4. Layout::Box::m_renderer (LayoutBox.h:207-264). Change it to an opaque forward-declared integration handle that keeps CheckedPtr semantics. Only layout/integration/** converts it back to RenderObject.
+5. Remove unused or wrong-direction includes: TextBreakingPositionCache.h:28 (Document.h), InlineItemsBuilder.cpp:36 (StyleResolver.h), TextUtil.cpp:39 (RenderBox.h), FormattingContext.cpp:41 (RenderBlockFlow.h), LayoutContext.cpp:38 (RenderView.h), InlineFormattingUtils.cpp:39 (RenderObjectDocument.h). Move anything really used behind the integration layer.
+6. Move LineLayout::paint (LayoutIntegrationLineLayout.cpp:1218) and the PaintInfo/TextPainter includes (LayoutIntegrationLineLayout.cpp:53, LayoutIntegrationInlineContent.cpp:33) into paint/g5/l3/ behind a RenderPaintClient family operation, following the B1 pattern in rendering/stage/b1/RenderBoxStageClients.h.
+7. Write docs/cut/g5/l1-stages.tsv (whole-file boxlayout rows) and owned/l1.txt. Reclassify the pure-algorithm files that have 0 paint/page body references (AutoTableLayout, FixedTableLayout, GridTrackSizingAlgorithm, GridMasonryLayout, PositionedLayoutConstraints, BaselineAlignment, GridBaselineAlignment, Grid, GridLayoutFunctions, OrderIterator, BlockStepSizing, svg/SVGTextLayoutEngine, svg/SVGTextMetricsBuilder) as boxlayout. Do this only after their owners (T/G/B3/B4/F/S1C) agree; otherwise list them as handoffs. Add a P0b wiring commit for the new TUs.
+
+Done when:
+(a) The monolithic comparison build gives the six Margen targets plus margen_g5_plumbing, with quick and full GREEN, 0 lost, F01-F28 passing and goldens unchanged.
+(b) python3 scripts/g5-native-includes.py --package l1 (and l2, l3) reports 0 forbidden pairs (P, B, compose, Render*) for the LFC-core file set. scripts/g5-gate.sh --report-only shows boxlayout seams at or below 78 and the removed edges listed.
+(c) The plumbing test covers the settings POD fill, observer invocation on display-box destruction and LayoutState-owned cache teardown.
+(d) svgdom, which vendors LayoutBox.h and InlineDisplayBox.h, is re-vendored with scripts/vendor-crates.sh svgdom, and `margen-build margen-wtf cssparse htmlparse svgdom` passes with the same test counts as before (cssparse 18, htmlparse 8, svgdom unchanged).
+(e) No test, golden or tolerance is weakened. Handoff notes go to B4 (RenderBlockFlow.h:566), G6 (glyph cache) and G3 SV (svgdom header leak).
+
+## Tests to add
+
+- abi.rs: MargenBoxLayoutInputs/Result/Fragment sizes and struct_size match Rust #[repr(C)]; attach with abi_version != 1 -> UNSUPPORTED_ABI; a second attach on the same tree -> BUSY; run inside a callback -> BUSY
+- lifecycle.rs: NEEDS_LAYOUT before the first run; geometry_version increases monotonically; read_fragments with a short capacity -> BUFFER_TOO_SMALL with 'required' set and no partial write; a stale version -> NEEDS_LAYOUT; detach destroys attachments while renderers are alive, then releases the tree (run under the debug/ASan profile)
+- missing_capability.rs: margen_render_tree_layout without boxlayout attached -> MISSING_LAYOUT; after detach, family handles are revoked and topology inspection still works
+- block.rs: nested blocks, margin collapsing, percentage/auto heights, min/max, aspect-ratio; raw LayoutUnit border boxes equal goldens recorded from the monolithic engine
+- inline.rs: line breaking, baselines, bidi, white-space, ellipsis, ruby (needs textshape)
+- floats_positioned.rs: floats and clearance, shape-outside, absolute/fixed/relative/sticky offsets
+- flex.rs, grid.rs (auto-fill, fit-content, subgrid, masonry), table.rs (auto and fixed layout, collapsed borders geometry), multicol.rs (fragmentation, spanners)
+- svg.rs: RenderSVG* container/shape/text geometry (only if SVG layout stays in this crate)
+- relayout.rs: update_style through rendertree, remove a renderer, subtree relayout; only dirty subtrees change version
+- isolation.rs: nm on the test binary finds 0 symbols matching the P∪B∪compose regex (Page, LocalFrame, GraphicsContext, ImageBuffer, RenderLayerBacking, RenderLayerCompositor, StyleCompose::, Sk[A-Z]); the rendertree archive defines no boxlayout-stage symbol (one-way dependency)
+- regression fixture: docs/cut/evidence/g3z-fuzz-slow-layout.html under a time bound (G5 owns the 16 s layout slowness)
+
+## Files outside the crate that change
+
+- webkit/Source/WebCore/layout/LayoutState.{h,cpp}, LayoutContext.cpp, formattingContexts/FormattingContext.cpp, formattingContexts/inline/{InlineItemsBuilder.cpp,InlineFormattingUtils.cpp,text/TextUtil.cpp,text/TextBreakingPositionCache.h,display/InlineDisplayBox.h,display/InlineDisplayContentBuilder.cpp}, layouttree/{LayoutBox.h,LayoutBox.cpp,LayoutElementBox.h,LayoutElementBox.cpp}
+- webkit/Source/WebCore/layout/integration/{LayoutIntegrationBoxGeometryUpdater.cpp,LayoutIntegrationCoverage.cpp,grid/LayoutIntegrationGridCoverage.cpp,inline/LayoutIntegrationLineLayout.{h,cpp},inline/LayoutIntegrationInlineContent.cpp}
+- webkit/Source/WebCore/layout/algorithms/g5/{b2/RenderBoxModelLayout.cpp,v/FrameViewLayout.cpp} plus a new layout/algorithms/g5/<pkg>/ per family
+- webkit/Source/WebCore/rendering/{RenderBlockFlow.h,RenderFlexibleBox.h,RenderGrid.h,RenderTable.h} (attachment conversion, coordinated with B4/F/G/T)
+- webkit/Source/WebCore/rendering/GlyphDisplayListCacheRemoval.{h,cpp} (G6-reserved row: observer handoff)
+- webkit/Source/WebCore/rendering/stage/BoxLayoutNativeAPI.h (settings POD extension), rendering/stage/RenderInvalidationClient.h (glyph-cache observer op, P0b)
+- webkit/Source/WebCore/paint/g5/l3/** (LineLayout::paint adapter), paint/g5/p0/G5IntegratedStageRegistration.cpp (fill settings POD, install observer)
+- webkit/Source/Margen/g5_plumbing.cpp
+- webkit/Source/WebCore/Sources.txt, Headers.cmake (P0b wiring commit)
+- Cargo.toml (workspace members += crates/boxlayout)
+- scripts/vendor-crates.sh (boxlayout case with --skip-vendored for margen-wtf, cssparse, domtree, svgdom, cssstyle, gfxtypes, textshape, imgcodec, rendertree); scripts/native/boxlayout.{sources,flags}
+- docs/cut/G5-native-boxlayout.sources, docs/cut/g5/<pkg>-stages.tsv, docs/cut/g5/owned/<pkg>.txt
+- crates/svgdom/native/** (re-vendor whenever a vendored boxlayout header changes)
+
+## Risks
+
+- Overlap with rendertree. The two crates are split by stage inside the same files, and the G5 packages are cut per renderer family, not per crate. A boxlayout agent and a rendertree agent would edit the same RenderBlockFlow, RenderGrid and RenderTable files unless the work is scheduled per family. Assign the families, not the crates.
+- Published-geometry ownership is unresolved. InlineIterator and InlineDisplay content are classified boxlayout (p0-stages.tsv, l3), but rendertree hit testing, caret and editing (rendering/editing/*.cpp, RenderText.cpp, CaretRectComputation.cpp) consume them. Get a lead decision before L2/L3 start, or rendertree keeps its about 450 L seams.
+- Overlap with stylecompose. Used image sizing (RenderBoxModelLayout.cpp:272 calls StyleCompose::StyleImageRenderer) and the style/layout interleaving in RenderTreeUpdater both sit above boxlayout. Moving sizing down must not duplicate StyleImageRenderer.
+- Overlap with paintcompose/paintlist. Every family produces paint/g5/<pkg> adapters, and LayoutIntegrationInlineContentPainter and the GlyphDisplayListCache are G6-owned, so paint-side ops cannot be finished from boxlayout alone.
+- Overlap with docshot. RenderTreeAsText.cpp and SVGRenderTreeAsText.cpp walk InlineIterator and layout state, so dumps belong in docshot and must only read published geometry.
+- svgdom vendors 125 renderer and layout headers (G3-svgdom-upper-headers.tsv). Every boxlayout header edit forces a svgdom re-vendor (B2 needed four regenerations), and the headers collide once boxlayout vendors the same files.
+- Size and scope. Keeping RenderSVG* layout here makes boxlayout depend on svgdom, so HTML-only users pay for it. Proposal: a separate svglayout crate above boxlayout and svgdom (S1A, S1C, S2A layout halves). Also consider splitting a renderer-free 'layoutcore' crate (LFC core after BL-1) below boxlayout.
+- The LFC block and table formatting contexts are experimental in WebKit 2.54. Production block, table and most flex layout is the legacy Render* code (RenderBlockFlow::layoutBlock at RenderBlockFlow.cpp:538). So renderer-free LFC tests cannot replace parity tests through rendertree. Only IFC (and grid, behind a setting) is on the production path.
+- Every vendoring step and every G5 gate or per-TU scan needs the configured whole-engine build dir (extract-native.py -MM scans; Settings.h is generated from page/Settings.yaml), which exists only on the old build container.
+- The schedule depends on four other gates (G4 cssstyle, G6 Z3/Z4, the G2 resload crate, G5 N1). The '0.5 day per package' estimates have slipped: B1 and B2 each needed fix rounds and merges.
+- The known 16 s layout slowness (docs/cut/evidence/g3z-fuzz-slow-layout.html: columns plus auto-fill grid plus floats) is assigned to G5 and will surface in boxlayout's tests and fuzzing.
+- Family-key COMDAT attribution can create false wrong-stage edges (v-results.md and B2 deviations). Each family must explicitly instantiate its keys in its lower TU.
+
+## Size
+
+About 90 agent-hours; about 130 C++ files.

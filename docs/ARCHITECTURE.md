@@ -1,0 +1,88 @@
+# Architecture
+
+How Margen is put together: where the code comes from, how it is split into crates, the rules that keep the crates independent, and how the web APIs will reach other languages. For what Margen is and why, see the [README](../README.md). For what is being worked on, see the [roadmap](ROADMAP.md).
+
+## Where the code comes from
+
+Margen is a fork of WebKit's WebCore, taken from WebKitGTK 2.54.3. The fork lives in [`webkit/`](../webkit/) and is the only place engine code is edited. The git tag `webkitgtk-2.54.3-pristine` marks the untouched import, so `git diff webkitgtk-2.54.3-pristine -- webkit` shows every change Margen has made.
+
+Two things have been done to it so far:
+
+1. **The strip** (finished). Everything that is not HTML and CSS was removed: JavaScript, networking, media, WebGL, workers, storage and so on. What is left still renders pages the way Safari does, and a reference-test suite checks that (see [`tests/`](../tests/)).
+2. **The split** (in progress). WebCore was written as one library in which almost everything can reach everything else: the DOM calls into the page, style calls into the render tree, and so on. The split removes those back-references so that each layer can be compiled and used without the layers above it. Each layer then becomes a crate.
+
+## Crates
+
+A crate is a normal Rust package that compiles its own slice of WebKit's C++ and exposes it.
+
+```
+crates/<name>/
+  Cargo.toml       # depends on the lower crates it uses
+  build.rs         # compiles native/ with clang, using margen-build
+  native/          # the C++ this crate compiles: generated, never edited by hand
+  src/             # the Rust side
+  tests/           # tests that run against this crate alone
+```
+
+`native/` is a copy of exactly the WebKit files the crate needs, produced by [`scripts/vendor-crates.sh`](../scripts/vendor-crates.sh) (which drives `scripts/extract-native.py`). The copy carries its provenance: `MANIFEST.tsv` maps each file back to its place in `webkit/`, `MODIFIED.tsv` lists the Margen commits that changed it, and [`scripts/check-vendored-snapshots.py`](../scripts/check-vendored-snapshots.py) fails if a copy has drifted from `webkit/`. To change engine code you edit `webkit/` and regenerate.
+
+### Rules that keep crates independent
+
+- **Dependencies point down only.** A crate may use crates below it in the layer table and nothing above it. When old WebCore code reaches upward, the reach is removed rather than accepted: the lower layer declares a small interface and the upper layer implements it, or the code moves to the layer it belongs to.
+- **Every C++ file has exactly one owning crate.** A crate that needs code from below depends on the crate that owns it; it never compiles its own copy. Two copies of the same code cannot be linked into one program. [`scripts/check-one-owner.py`](../scripts/check-one-owner.py) enforces this.
+- **No crate does I/O.** When a crate needs bytes (a stylesheet, an image, a font) or something only the application knows (the cursor, a file picker, the clipboard), it asks through a small callback interface that the application implements. Each crate defines its own interface, limited to what it needs.
+- **No fake code to make things link.** If a crate cannot link because it reaches code it should not need, that reach is cut properly. Scope that is removed on purpose is listed in [`STUBS.md`](STUBS.md).
+
+### Layers
+
+Bottom to top. "Exists" means the crate is in `crates/` today; the rest have written plans in [`plans/`](plans/).
+
+| Layer | Crate | Contents | Exists |
+|---|---|---|---|
+| Build | `margen-build` | Helper used by every crate's `build.rs` to compile its C++. Build time only. | yes |
+| Base | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads), plus the few WebCore globals every layer needs (per-thread state, timers, text encoders). Shared by everything, like Rust's `std`. | yes |
+| Values | `gfxtypes` | Geometry, colours, colour spaces, transforms | |
+| | `webdata` | URLs, MIME types, origins, text decoding | |
+| | `webnames` | The tables of HTML, SVG and XML element and attribute names | |
+| Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw | |
+| | `paintlist` | A drawing vocabulary and display list, with no backend | |
+| | `textshape` | Fonts, font matching, text shaping | |
+| | `imgcodec` | Image decoding | |
+| | `pixpaint` | Turns a display list into pixels with Skia | |
+| Parsing | `htmlparse` | HTML tokenizer | yes |
+| | `cssparse` | CSS parser and stylesheet model | yes |
+| Resources | `resload` | Cache of images, fonts and stylesheets, filled through the application's fetch callback | |
+| Document | `domtree` | The DOM | yes |
+| | `markdom` | HTML and XML tree building into a `domtree` document | yes |
+| | `svgdom` | SVG elements | yes |
+| Style | `cssstyle` | Selector matching, the cascade, computed style | |
+| | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional) | |
+| Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions | |
+| | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines | |
+| | `stylecompose` | Keeps style and the box tree in step as the document changes | |
+| | `paintcompose` | Paints a laid-out document into a display list, including scrollbars | |
+| Extras | `axtree` | Accessibility tree and platform bridge | |
+| | `docshot` | Structured snapshot of a laid-out document | |
+| | `pagerun` | Live interaction: events, focus, selection, editing, forms, scrolling, drag and drop, observers | |
+
+Two areas cross layers and are split along them:
+
+- **Animation.** Parsing `@keyframes` and `transition` is in `cssparse`; the maths of blending one value into another is in `cssstyle`. The running part (clocks, timelines, play and pause, events, the Web Animations API) needs the box tree, so it is its own optional crate, `animtimeline`. A program that renders still pages can leave it out.
+- **Scrolling.** Scroll offsets and limits are state of the box tree (`rendertree`), drawing scrollbars is painting (`paintcompose`), and responding to wheel and keyboard input is interaction (`pagerun`).
+
+## Web APIs in other languages
+
+Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CSSOM, events, observers and the rest; the list is in the [README](../README.md#web-apis-in-any-language)) will be generated from WebKit's WebIDL files into a C ABI, and from there into language packages.
+
+- **Source.** The `.idl` files under `webkit/Source/WebCore` define each interface exactly as browsers expose it. WebKit's IDL parser (`webkit/Source/WebCore/bindings/scripts/`) is kept; a new generator writes C instead of JavaScript bindings.
+- **Shape.** Objects are opaque handles with explicit reference counting; attributes become getter and setter functions; callbacks (event listeners, observer callbacks) are function pointers with a user-data pointer; errors are returned, not thrown.
+- **Per crate.** Each crate exports the interfaces it implements, so a program gets exactly the APIs of the crates it links.
+- **Languages.** Rust wrappers come first, generated on top of the C ABI. Other languages bind the same C ABI.
+
+The detailed design is not written yet; it is on the [roadmap](ROADMAP.md).
+
+## Building
+
+Each crate builds with Cargo on its own (`cargo test -p cssparse`). Compiling WebKit C++ is heavy, so day-to-day builds run remotely on [Depot](https://depot.dev) with a shared compiler cache: [`scripts/margen-build`](../scripts/margen-build) sends only `Cargo.*`, `.cargo/` and `crates/` and returns one result line per crate.
+
+The original single CMake build of the whole stripped engine still exists ([`scripts/configure.sh`](../scripts/configure.sh), [`scripts/build.sh`](../scripts/build.sh)). It is the reference: the reference tests run against it, and the crates must reproduce its output before it can be retired.
