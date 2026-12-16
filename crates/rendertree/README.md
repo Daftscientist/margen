@@ -85,7 +85,7 @@ One `.cpp` file, listed in [native/sources.txt](native/sources.txt): `Source/Web
 
 Plus the bridge between Rust and C++, [shim/rendertree_ffi.cpp](shim/rendertree_ffi.cpp).
 
-Everything under `native/` is generated from the `webkit/` tree by `scripts/extract-native.py`, from the recipe in [scripts/native/](../../scripts/native/) (`rendertree.sources`, `rendertree.flags`, `rendertree.args`). Do not edit it by hand. Unlike the larger crates, this slice needs no configured engine build to regenerate: every header it reaches is either in `webkit/` or already vendored by `margen-wtf` and `cssparse`, so an empty build directory works. The exact command is in [docs/cut/g5/n1-results.md](../../docs/cut/g5/n1-results.md).
+The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
 ## Dependencies
 

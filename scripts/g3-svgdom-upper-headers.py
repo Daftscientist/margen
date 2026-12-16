@@ -8,7 +8,7 @@ SVGTextContentElement, SVGSVGElement and others), so the crate vendors them. Tha
 work (D15, docs/cut/G3-design.md "Transitional paths left"), and each header has the package that owns it (docs/cut/G5-ownership.tsv; the three
 headers that table does not list are recorded below), so the crate is not left depending on an unowned header.
 
-  g3-svgdom-upper-headers.py --write   regenerate docs/cut/G3-svgdom-upper-headers.tsv from the vendored manifest
+  g3-svgdom-upper-headers.py --write   regenerate docs/cut/G3-svgdom-upper-headers.tsv from the files in crates/svgdom/native
   g3-svgdom-upper-headers.py --check   fail (exit 1) unless the table is exactly what --write would produce: every vendored rendering/, layout/ and stylecompose/ header has a row
                                        with an owner, and no row is stale. A header that enters (or leaves) the crate changes the table, so it cannot happen unrecorded.
 """
@@ -18,12 +18,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MANIFEST = ROOT / 'crates/svgdom/native/MANIFEST.tsv'
+CRATE = ROOT / 'crates/svgdom'
+NATIVE_CORE = CRATE / 'native/Source/WebCore'
 OWNERSHIP = ROOT / 'docs/cut/G5-ownership.tsv'
 G4_OWNERSHIP = ROOT / 'docs/cut/G4-ownership.tsv'
 TABLE = ROOT / 'docs/cut/G3-svgdom-upper-headers.tsv'
-SVG_SOURCES = ROOT / 'scripts/native/svgdom.sources'
-CORE = ROOT / 'webkit/Source/WebCore'
+SVG_SOURCES = CRATE / 'native/sources.txt'
 
 # Headers that G5-ownership.tsv does not list (they were added after it): their owner, with the reason.
 EXTRA_OWNERS = {
@@ -34,28 +34,27 @@ EXTRA_OWNERS = {
 
 
 def vendored_upper_headers():
-    rows = list(csv.reader(MANIFEST.open(), delimiter='\t'))[1:]
+    """The crate's rendering/, layout/ and stylecompose/ headers, relative to Source/WebCore."""
     out = []
-    for row in rows:
-        m = re.match(r'Source/WebCore/((?:rendering|layout|stylecompose)/.*\.h)$', row[1])
-        if m:
-            out.append(m.group(1))
+    for top in ('rendering', 'layout', 'stylecompose'):
+        out += [str(p.relative_to(NATIVE_CORE)) for p in (NATIVE_CORE / top).rglob('*.h')]
     return sorted(set(out))
 
 
 def includers():
     """The svgdom sources that name each header in an #include directly (by path or basename)."""
+    # sources.txt lines are crate-relative (native/Source/WebCore/svg/X.cpp); generated sources (native/generated/...) are not scanned.
     sources = [line.strip() for line in SVG_SOURCES.read_text().splitlines() if line.strip() and not line.startswith('#')]
     result = {}
     texts = {}
     for source in sources:
-        path = ROOT / 'webkit' / source
-        if not path.exists():
+        path = CRATE / source
+        if not path.is_relative_to(NATIVE_CORE) or not path.exists():
             continue
-        texts[source.replace('Source/WebCore/', '')] = path.read_text(errors='replace')
+        texts[str(path.relative_to(NATIVE_CORE))] = path.read_text(errors='replace')
         header = path.with_suffix('.h')
         if header.exists():
-            texts[str(header.relative_to(CORE))] = header.read_text(errors='replace')
+            texts[str(header.relative_to(NATIVE_CORE))] = header.read_text(errors='replace')
     return texts, result
 
 

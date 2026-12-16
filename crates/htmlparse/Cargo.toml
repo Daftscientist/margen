@@ -10,6 +10,8 @@ build = "build.rs"
 
 [dependencies]
 margen-wtf = { path = "../margen-wtf" }
+# Headers only: WebCore's config.h and export macros, QualifiedName and the HTML name table are cssparse's files. Nothing of cssparse is linked.
+cssparse = { path = "../cssparse" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }

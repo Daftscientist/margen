@@ -26,7 +26,7 @@ Its only purpose is to give the crate something to link. Crates above it write `
 
 186 `.cpp` files, all from `Source/WTF/wtf/` (general code, `text/`, `glib/`, `dtoa/`, `posix/`, `unicode/` and a few others), plus the allocator shim. The full list is [native/sources.txt](native/sources.txt).
 
-Everything under `native/` is generated from the `webkit/` tree by [scripts/vendor-crates.sh](../../scripts/vendor-crates.sh). Do not edit it by hand; change `webkit/` and re-run the script. [native/UPSTREAM.md](native/UPSTREAM.md) explains the provenance files that sit next to the sources.
+The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
 ## Dependencies
 

@@ -1,0 +1,108 @@
+file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
+native/Source/WebCore/html/parser/AtomHTMLToken.h	webkit/Source/WebCore/html/parser/AtomHTMLToken.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLConstructionSite.cpp	webkit/Source/WebCore/html/parser/HTMLConstructionSite.cpp	modified	webkit/Source/WebCore/html/parser/HTMLConstructionSite.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); 35c07929 P3: migrate HTML navigation, forms, frame owners and view geometry
+native/Source/WebCore/html/parser/HTMLConstructionSite.h	webkit/Source/WebCore/html/parser/HTMLConstructionSite.h	modified	webkit/Source/WebCore/html/parser/HTMLConstructionSite.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
+native/Source/WebCore/html/parser/HTMLDocumentParser.cpp	webkit/Source/WebCore/html/parser/HTMLDocumentParser.cpp	modified	webkit/Source/WebCore/html/parser/HTMLDocumentParser.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 7788a64b M7 WIP: JavaScriptCore out of the build graph; agents editing dom, page, html, css, loader, platform; 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 35c07929 P3: migrate HTML navigation, forms, frame owners and view geometry; +3 more commits
+native/Source/WebCore/html/parser/HTMLDocumentParser.h	webkit/Source/WebCore/html/parser/HTMLDocumentParser.h	modified	webkit/Source/WebCore/html/parser/HTMLDocumentParser.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
+native/Source/WebCore/html/parser/HTMLDocumentParserFastPath.cpp	webkit/Source/WebCore/html/parser/HTMLDocumentParserFastPath.cpp	identical	-	-
+native/Source/WebCore/html/parser/HTMLDocumentParserFastPath.h	webkit/Source/WebCore/html/parser/HTMLDocumentParserFastPath.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLElementStack.cpp	webkit/Source/WebCore/html/parser/HTMLElementStack.cpp	identical	-	-
+native/Source/WebCore/html/parser/HTMLElementStack.h	webkit/Source/WebCore/html/parser/HTMLElementStack.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLFormattingElementList.cpp	webkit/Source/WebCore/html/parser/HTMLFormattingElementList.cpp	identical	-	-
+native/Source/WebCore/html/parser/HTMLFormattingElementList.h	webkit/Source/WebCore/html/parser/HTMLFormattingElementList.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLInputStream.h	webkit/Source/WebCore/html/parser/HTMLInputStream.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLNameCache.cpp	webkit/Source/WebCore/html/parser/HTMLNameCache.cpp	identical	-	-
+native/Source/WebCore/html/parser/HTMLNameCache.h	webkit/Source/WebCore/html/parser/HTMLNameCache.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLParserOptions.cpp	webkit/Source/WebCore/html/parser/HTMLParserOptions.cpp	modified	webkit/Source/WebCore/html/parser/HTMLParserOptions.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
+native/Source/WebCore/html/parser/HTMLParserScheduler.cpp	webkit/Source/WebCore/html/parser/HTMLParserScheduler.cpp	modified	webkit/Source/WebCore/html/parser/HTMLParserScheduler.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; d9e782a9 P3: route HTML accessibility, window and parser services through interfaces
+native/Source/WebCore/html/parser/HTMLParserScheduler.h	webkit/Source/WebCore/html/parser/HTMLParserScheduler.h	modified	webkit/Source/WebCore/html/parser/HTMLParserScheduler.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
+native/Source/WebCore/html/parser/HTMLStackItem.h	webkit/Source/WebCore/html/parser/HTMLStackItem.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLTreeBuilder.cpp	webkit/Source/WebCore/html/parser/HTMLTreeBuilder.cpp	modified	webkit/Source/WebCore/html/parser/HTMLTreeBuilder.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
+native/Source/WebCore/html/parser/HTMLTreeBuilder.h	webkit/Source/WebCore/html/parser/HTMLTreeBuilder.h	modified	webkit/Source/WebCore/html/parser/HTMLTreeBuilder.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
+native/Source/WebCore/html/parser/MarkupLayer.cpp	webkit/Source/WebCore/html/parser/MarkupLayer.cpp	added	-	c410523f P0b: MD wiring; 98ef9183 P0b: define registerMarkupLayer in the markup layer; dce83287 P0b: D1 remaining layout, parser and style fact operations; 3f89501e P0b: DOMMarkupLayer::parseProcessingInstructionAttributes
+native/Source/WebCore/html/parser/MarkupLayer.h	webkit/Source/WebCore/html/parser/MarkupLayer.h	added	-	c410523f P0b: MD wiring; dce83287 P0b: D1 remaining layout, parser and style fact operations; 3f89501e P0b: DOMMarkupLayer::parseProcessingInstructionAttributes
+native/Source/WebCore/html/parser/TextDocumentParser.cpp	webkit/Source/WebCore/html/parser/TextDocumentParser.cpp	modified	webkit/Source/WebCore/html/parser/TextDocumentParser.cpp	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
+native/Source/WebCore/html/parser/TextDocumentParser.h	webkit/Source/WebCore/html/parser/TextDocumentParser.h	identical	-	-
+native/Source/WebCore/platform/NotImplemented.h	webkit/Source/WebCore/platform/NotImplemented.h	identical	-	-
+native/Source/WebCore/svg/SVGAngle.h	webkit/Source/WebCore/svg/SVGAngle.h	identical	-	-
+native/Source/WebCore/svg/SVGAngleValue.h	webkit/Source/WebCore/svg/SVGAngleValue.h	identical	-	-
+native/Source/WebCore/svg/SVGElement.h	webkit/Source/WebCore/svg/SVGElement.h	modified	webkit/Source/WebCore/svg/SVGElement.h	bd45a811 G3 SV: SVGElement overrides the D11 Element hooks; f319291b SV: preserve guarded three-state SVG layout bounds and check parity; 8ccc0788 SV: SVGElement overrides svgLayoutBoundingBox(SVGLayoutBoxQuery); check both guards, LBSE on and off; f760b51d P0b: StyledElement::invalidateInstances hook; +3 more commits
+native/Source/WebCore/svg/SVGElementInlines.h	webkit/Source/WebCore/svg/SVGElementInlines.h	identical	-	-
+native/Source/WebCore/svg/SVGForeignObjectElement.h	webkit/Source/WebCore/svg/SVGForeignObjectElement.h	modified	webkit/Source/WebCore/svg/SVGForeignObjectElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGGraphicsElement.h	webkit/Source/WebCore/svg/SVGGraphicsElement.h	modified	webkit/Source/WebCore/svg/SVGGraphicsElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGLength.h	webkit/Source/WebCore/svg/SVGLength.h	identical	-	-
+native/Source/WebCore/svg/SVGLengthContext.h	webkit/Source/WebCore/svg/SVGLengthContext.h	identical	-	-
+native/Source/WebCore/svg/SVGLengthList.h	webkit/Source/WebCore/svg/SVGLengthList.h	identical	-	-
+native/Source/WebCore/svg/SVGLengthValue.h	webkit/Source/WebCore/svg/SVGLengthValue.h	identical	-	-
+native/Source/WebCore/svg/SVGMarkerTypes.h	webkit/Source/WebCore/svg/SVGMarkerTypes.h	identical	-	-
+native/Source/WebCore/svg/SVGMatrix.h	webkit/Source/WebCore/svg/SVGMatrix.h	identical	-	-
+native/Source/WebCore/svg/SVGNumber.h	webkit/Source/WebCore/svg/SVGNumber.h	identical	-	-
+native/Source/WebCore/svg/SVGNumberList.h	webkit/Source/WebCore/svg/SVGNumberList.h	identical	-	-
+native/Source/WebCore/svg/SVGParsingError.h	webkit/Source/WebCore/svg/SVGParsingError.h	identical	-	-
+native/Source/WebCore/svg/SVGPathSeg.h	webkit/Source/WebCore/svg/SVGPathSeg.h	modified	webkit/Source/WebCore/svg/SVGPathSeg.h	be6ec138 R2b: path data include fixes and the split of SVGPathUtilities.cpp (G2 R step 2, S10)
+native/Source/WebCore/svg/SVGPathSegList.h	webkit/Source/WebCore/svg/SVGPathSegList.h	identical	-	-
+native/Source/WebCore/svg/SVGPoint.h	webkit/Source/WebCore/svg/SVGPoint.h	identical	-	-
+native/Source/WebCore/svg/SVGPointList.h	webkit/Source/WebCore/svg/SVGPointList.h	identical	-	-
+native/Source/WebCore/svg/SVGPreserveAspectRatio.h	webkit/Source/WebCore/svg/SVGPreserveAspectRatio.h	identical	-	-
+native/Source/WebCore/svg/SVGPreserveAspectRatioValue.h	webkit/Source/WebCore/svg/SVGPreserveAspectRatioValue.h	identical	-	-
+native/Source/WebCore/svg/SVGRect.h	webkit/Source/WebCore/svg/SVGRect.h	identical	-	-
+native/Source/WebCore/svg/SVGStringList.h	webkit/Source/WebCore/svg/SVGStringList.h	identical	-	-
+native/Source/WebCore/svg/SVGStyleElement.h	webkit/Source/WebCore/svg/SVGStyleElement.h	identical	-	-
+native/Source/WebCore/svg/SVGTests.h	webkit/Source/WebCore/svg/SVGTests.h	identical	-	-
+native/Source/WebCore/svg/SVGTransform.h	webkit/Source/WebCore/svg/SVGTransform.h	identical	-	-
+native/Source/WebCore/svg/SVGTransformDistance.h	webkit/Source/WebCore/svg/SVGTransformDistance.h	identical	-	-
+native/Source/WebCore/svg/SVGTransformList.h	webkit/Source/WebCore/svg/SVGTransformList.h	identical	-	-
+native/Source/WebCore/svg/SVGTransformValue.h	webkit/Source/WebCore/svg/SVGTransformValue.h	identical	-	-
+native/Source/WebCore/svg/SVGURIReference.h	webkit/Source/WebCore/svg/SVGURIReference.h	identical	-	-
+native/Source/WebCore/svg/SVGUnitTypes.h	webkit/Source/WebCore/svg/SVGUnitTypes.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedDecoratedProperty.h	webkit/Source/WebCore/svg/properties/SVGAnimatedDecoratedProperty.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPrimitiveProperty.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPrimitiveProperty.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedProperty.h	webkit/Source/WebCore/svg/properties/SVGAnimatedProperty.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyAccessor.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyAccessor.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyAccessorImpl.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyAccessorImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyAnimator.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyAnimator.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyAnimatorImpl.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyAnimatorImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyBase.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyBase.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyImpl.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyList.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyList.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyPairAccessor.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyPairAccessor.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyPairAccessorImpl.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyPairAccessorImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyPairAnimator.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyPairAnimator.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyPairAnimatorImpl.h	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyPairAnimatorImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedString.h	webkit/Source/WebCore/svg/properties/SVGAnimatedString.h	modified	webkit/Source/WebCore/svg/properties/SVGAnimatedString.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
+native/Source/WebCore/svg/properties/SVGAnimatedValueProperty.h	webkit/Source/WebCore/svg/properties/SVGAnimatedValueProperty.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimationAdditiveFunction.h	webkit/Source/WebCore/svg/properties/SVGAnimationAdditiveFunction.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimationAdditiveListFunction.h	webkit/Source/WebCore/svg/properties/SVGAnimationAdditiveListFunction.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimationAdditiveListFunctionImpl.h	webkit/Source/WebCore/svg/properties/SVGAnimationAdditiveListFunctionImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimationAdditiveValueFunction.h	webkit/Source/WebCore/svg/properties/SVGAnimationAdditiveValueFunction.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimationAdditiveValueFunctionImpl.h	webkit/Source/WebCore/svg/properties/SVGAnimationAdditiveValueFunctionImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimationDiscreteFunction.h	webkit/Source/WebCore/svg/properties/SVGAnimationDiscreteFunction.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimationDiscreteFunctionImpl.h	webkit/Source/WebCore/svg/properties/SVGAnimationDiscreteFunctionImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimationFunction.h	webkit/Source/WebCore/svg/properties/SVGAnimationFunction.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAttributeAnimator.h	webkit/Source/WebCore/svg/properties/SVGAttributeAnimator.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGDecoratedEnumeration.h	webkit/Source/WebCore/svg/properties/SVGDecoratedEnumeration.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGDecoratedPrimitive.h	webkit/Source/WebCore/svg/properties/SVGDecoratedPrimitive.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGDecoratedProperty.h	webkit/Source/WebCore/svg/properties/SVGDecoratedProperty.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGList.h	webkit/Source/WebCore/svg/properties/SVGList.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGMemberAccessor.h	webkit/Source/WebCore/svg/properties/SVGMemberAccessor.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPointerMemberAccessor.h	webkit/Source/WebCore/svg/properties/SVGPointerMemberAccessor.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPrimitiveList.h	webkit/Source/WebCore/svg/properties/SVGPrimitiveList.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGProperty.h	webkit/Source/WebCore/svg/properties/SVGProperty.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPropertyAccessor.h	webkit/Source/WebCore/svg/properties/SVGPropertyAccessor.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPropertyAccessorImpl.h	webkit/Source/WebCore/svg/properties/SVGPropertyAccessorImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPropertyList.h	webkit/Source/WebCore/svg/properties/SVGPropertyList.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPropertyOwner.h	webkit/Source/WebCore/svg/properties/SVGPropertyOwner.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPropertyOwnerRegistry.h	webkit/Source/WebCore/svg/properties/SVGPropertyOwnerRegistry.h	modified	webkit/Source/WebCore/svg/properties/SVGPropertyOwnerRegistry.h	7726def5 G3 Z2 (svgdom 3.96 -> 2.97 MB, 0 seams): the SVG property registry is not one instantiation per owner and caller; the gate boundary names the lower crates in full
+native/Source/WebCore/svg/properties/SVGPropertyRegistry.h	webkit/Source/WebCore/svg/properties/SVGPropertyRegistry.h	modified	webkit/Source/WebCore/svg/properties/SVGPropertyRegistry.h	7726def5 G3 Z2 (svgdom 3.96 -> 2.97 MB, 0 seams): the SVG property registry is not one instantiation per owner and caller; the gate boundary names the lower crates in full
+native/Source/WebCore/svg/properties/SVGPropertyTraits.h	webkit/Source/WebCore/svg/properties/SVGPropertyTraits.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGSharedPrimitiveProperty.h	webkit/Source/WebCore/svg/properties/SVGSharedPrimitiveProperty.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGValueProperty.h	webkit/Source/WebCore/svg/properties/SVGValueProperty.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGValuePropertyList.h	webkit/Source/WebCore/svg/properties/SVGValuePropertyList.h	identical	-	-
+native/Source/WebCore/xml/XMLErrors.cpp	webkit/Source/WebCore/xml/XMLErrors.cpp	modified	webkit/Source/WebCore/xml/XMLErrors.cpp	397fe1b7 P2: add host-based XML factories and invert XML parser resource access
+native/Source/WebCore/xml/XMLErrors.h	webkit/Source/WebCore/xml/XMLErrors.h	identical	-	-
+native/Source/WebCore/xml/parser/XMLDocumentParser.cpp	webkit/Source/WebCore/xml/parser/XMLDocumentParser.cpp	modified	webkit/Source/WebCore/xml/parser/XMLDocumentParser.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); 397fe1b7 P2: add host-based XML factories and invert XML parser resource access; 831e6736 G3 Z: CSSStyleSheet, StyleSheetList and the XML parser use the stylesheet-collection interface (Z06, Z40)
+native/Source/WebCore/xml/parser/XMLDocumentParser.h	webkit/Source/WebCore/xml/parser/XMLDocumentParser.h	modified	webkit/Source/WebCore/xml/parser/XMLDocumentParser.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); 397fe1b7 P2: add host-based XML factories and invert XML parser resource access
+native/Source/WebCore/xml/parser/XMLDocumentParserLibxml2.cpp	webkit/Source/WebCore/xml/parser/XMLDocumentParserLibxml2.cpp	modified	webkit/Source/WebCore/xml/parser/XMLDocumentParserLibxml2.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 7788a64b M7 WIP: JavaScriptCore out of the build graph; agents editing dom, page, html, css, loader, platform; 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); +2 more commits
+native/Source/WebCore/xml/parser/XMLDocumentParserScope.cpp	webkit/Source/WebCore/xml/parser/XMLDocumentParserScope.cpp	modified	webkit/Source/WebCore/xml/parser/XMLDocumentParserScope.cpp	397fe1b7 P2: add host-based XML factories and invert XML parser resource access
+native/Source/WebCore/xml/parser/XMLDocumentParserScope.h	webkit/Source/WebCore/xml/parser/XMLDocumentParserScope.h	modified	webkit/Source/WebCore/xml/parser/XMLDocumentParserScope.h	397fe1b7 P2: add host-based XML factories and invert XML parser resource access
+native/generated/WebCore/DerivedSources/SVGElementTypeHelpers.h	build:WebCore/DerivedSources/SVGElementTypeHelpers.h	generated	-	-

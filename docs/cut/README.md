@@ -95,6 +95,20 @@ The gate packages are no longer the plan for what is left. On 2026-12-16 the rem
 
 The documents in this folder stay as the record of how the code got its current shape. They are not instructions for current work.
 
+## Paths in these records after the source flip
+
+On 2026-12-16 the crates became the source of their code (see [ARCHITECTURE.md](../ARCHITECTURE.md#how-code-reaches-a-crate)). Every file a crate held was removed from `webkit/`, and each file now exists in one crate only. So a `webkit/Source/...` path named in these records is often now at `crates/<crate>/native/Source/...` (same relative path); `crates/<crate>/native/PROVENANCE.tsv` lists every file a crate took over. No `webkit/` file was kept for the reference build: the CMake build and the gate scripts need the tree as it was before the flip (commit `dc60d8a6` or earlier).
+
+The ownership tables here decided which crate holds a file when they named one. Where two existing crates held copies of the same file, it went to the lower crate in the order `margen-wtf` < `cssparse` < `htmlparse` < `domtree` < `markdom` < `svgdom` < `rendertree`, and the higher crate now depends on it for its headers (Cargo dependency and include roots; nothing extra is linked). PAL headers, like WTF, belong to the base crate `margen-wtf`. The cases where these rules, not a table, decided:
+
+| Files | Now in | Previously in (as well) | Why |
+|---|---|---|---|
+| PAL headers (`pal/ExportMacros.h`, `pal/SessionID.h`, `pal/crypto/*`, `pal/system/SleepDisabler.h`, `pal/text/*`) | `margen-wtf` | `cssparse`, `htmlparse`, `domtree` | PAL is part of the base library. These were not duplicates (except `ExportMacros.h`), but sat in the first crate that needed them |
+| `config.h`, the export macros, `QualifiedName.h`, `CommonAtomStrings.h`, `CSSTokenizerInputStream.h`, the generated `HTMLNames.h` | `cssparse` | `htmlparse` | `htmlparse` now depends on `cssparse` for these headers (until `webnames` takes the name tables) |
+| `dom/Attribute.h`, `platform/text/SegmentedString.h` | `htmlparse` | `domtree` | `domtree` now depends on `htmlparse` for them |
+| 74 SVG element, value and property headers under `svg/`, and the generated `SVGElementTypeHelpers.h` | `markdom` | `svgdom` | The HTML and XML tree builders name SVG elements; `svgdom` now depends on `markdom` for these headers. When the tree builders reach SVG elements through an interface, the headers can move to `svgdom` |
+| `rendering/stage/LayoutAttachment.h`, `rendering/stage/RenderStageServices.h` | `svgdom` | `rendertree` | Owned by `rendertree` in [G5-ownership.tsv](G5-ownership.tsv), but `svgdom` still carries render-object headers that include them ([G3-svgdom-upper-headers.tsv](G3-svgdom-upper-headers.tsv)). `rendertree` depends on `svgdom` for them until those headers leave `svgdom` |
+
 ## Unfinished work kept as tags
 
 Three packages were in progress when the old branches were cleaned up on 2026-12-16. They never merged. Each is kept as a git tag so the crate that needs it can pick it up.

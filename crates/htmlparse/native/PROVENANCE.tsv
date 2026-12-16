@@ -1,0 +1,16 @@
+file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
+native/Source/WebCore/dom/Attribute.h	webkit/Source/WebCore/dom/Attribute.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLEntityParser.cpp	webkit/Source/WebCore/html/parser/HTMLEntityParser.cpp	identical	-	-
+native/Source/WebCore/html/parser/HTMLEntityParser.h	webkit/Source/WebCore/html/parser/HTMLEntityParser.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLEntitySearch.cpp	webkit/Source/WebCore/html/parser/HTMLEntitySearch.cpp	identical	-	-
+native/Source/WebCore/html/parser/HTMLEntitySearch.h	webkit/Source/WebCore/html/parser/HTMLEntitySearch.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLEntityTable.h	webkit/Source/WebCore/html/parser/HTMLEntityTable.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLParserOptions.h	webkit/Source/WebCore/html/parser/HTMLParserOptions.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLToken.h	webkit/Source/WebCore/html/parser/HTMLToken.h	identical	-	-
+native/Source/WebCore/html/parser/HTMLTokenizer.cpp	webkit/Source/WebCore/html/parser/HTMLTokenizer.cpp	identical	-	-
+native/Source/WebCore/html/parser/HTMLTokenizer.h	webkit/Source/WebCore/html/parser/HTMLTokenizer.h	identical	-	-
+native/Source/WebCore/html/parser/InputStreamPreprocessor.h	webkit/Source/WebCore/html/parser/InputStreamPreprocessor.h	identical	-	-
+native/Source/WebCore/html/parser/MarkupTokenizerInlines.h	webkit/Source/WebCore/html/parser/MarkupTokenizerInlines.h	identical	-	-
+native/Source/WebCore/platform/text/SegmentedString.cpp	webkit/Source/WebCore/platform/text/SegmentedString.cpp	identical	-	-
+native/Source/WebCore/platform/text/SegmentedString.h	webkit/Source/WebCore/platform/text/SegmentedString.h	identical	-	-
+native/generated/WebCore/DerivedSources/HTMLEntityTable.cpp	build:WebCore/DerivedSources/HTMLEntityTable.cpp	generated	-	-
