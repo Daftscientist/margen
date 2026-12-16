@@ -1,0 +1,128 @@
+/*
+ * THIS FILE WAS AUTOMATICALLY GENERATED, DO NOT EDIT.
+ *
+ * Copyright (C) 2017-2020 Apple Inc. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
+ * THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "config.h"
+#include "Settings.h"
+
+// The page-runtime half of Settings: attaching a page, and the setters whose change must update that page (each calls
+// an onChange handler of SettingsBase, defined in page/SettingsBasePageRuntime.cpp). The values, the getters and
+// construction without a page are in Settings.cpp, which the DOM uses on its own.
+
+#include "DeprecatedGlobalSettings.h"
+#include "Page.h"
+
+namespace WebCore {
+
+Ref<Settings> Settings::create(Page* page)
+{
+    Ref settings = create();
+    settings->m_page = page;
+    return settings;
+}
+
+void Settings::disableUnstableFeaturesForModernWebKit()
+{
+<%- for @setting in @unstableFeatures do -%>
+<%-   if @setting.condition -%>
+#if <%= @setting.condition %>
+<%-   end -%>
+    <%= @setting.setterFunctionName %>(false);
+<%-   if @setting.condition -%>
+#endif
+<%-   end -%>
+<%- end -%>
+}
+
+void Settings::disableGlobalUnstableFeaturesForModernWebKit()
+{
+<%- for @setting in @unstableGlobalFeatures do -%>
+<%-   if @setting.condition -%>
+#if <%= @setting.condition %>
+<%-   end -%>
+    <%= @setting.options["webcoreBinding"] %>::<%= @setting.setterFunctionName %>(false);
+<%-   if @setting.condition -%>
+#endif
+<%-   end -%>
+<%- end -%>
+}
+
+void Settings::disableFeaturesForLockdownMode()
+{
+<%- for @setting in @allSettingsSet.settings do -%>
+<%-   if @setting.disableInLockdownMode -%>
+<%-     if @setting.condition -%>
+#if <%= @setting.condition %>
+<%-     end -%>
+    <%= @setting.setterFunctionName %>(false);
+<%-     if @setting.condition -%>
+#endif
+<%-     end -%>
+<%-   end -%>
+<%- end -%>
+}
+
+<%- for @condition in @allSettingsSet.conditions do -%>
+<%- if @condition.settingsWithComplexSettersNeedingImplementation.length != 0 -%>
+<%- if @condition.condition -%>
+#if <%= @condition.condition %>
+<%- end -%>
+<%- for @setting in @condition.settingsWithComplexSettersNeedingImplementation -%>
+void Settings::<%= @setting.setterFunctionName %>(<%= @setting.parameterType %> <%= @setting.name %>)
+{
+    if (m_values.<%= @setting.name %> == <%= @setting.name %>)
+        return;
+    m_values.<%= @setting.name %> = <%= @setting.name %>;
+    <%= @setting.onChange %>();
+}
+<%- end -%>
+<%- if @condition.condition -%>
+#endif
+<%- end -%>
+<%- end -%>
+<%- end -%>
+
+<%- for @setting in @allSettingsSet.inspectorOverrideSettings do -%>
+<%- if @setting.hasComplexSetter? -%>
+void Settings::<%= @setting.setterFunctionName %>InspectorOverride(std::optional<<%= @setting.parameterType %>> <%= @setting.name %>InspectorOverride)
+{
+    if (m_values.<%= @setting.name %>InspectorOverride == <%= @setting.name %>InspectorOverride)
+        return;
+    m_values.<%= @setting.name %>InspectorOverride = <%= @setting.name %>InspectorOverride;
+<%- if @setting.condition -%>
+#if <%= @setting.condition %>
+<%- end -%>
+    <%= @setting.onChange %>();
+<%- if @setting.condition -%>
+<%- if @condition.condition -%>
+#endif
+<%- end -%>
+<%- end -%>
+}
+
+<%- end -%>
+<%- end -%>
+}

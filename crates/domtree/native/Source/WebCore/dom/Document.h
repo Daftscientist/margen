@@ -420,6 +420,8 @@ public:
         ScriptExecutionContext::setDidBeginCheckedPtrDeletion();
     }
 
+    // The settings come from whoever creates the document: the page runtime passes its page's Settings, and a host
+    // without a page passes Settings::create(), the default values. The document keeps them and only reads them.
     inline static Ref<Document> create(const Settings&, const URL&);
     static Ref<Document> createNonRenderedPlaceholder(DocumentHost&, const Settings&, const URL&);
     static Ref<Document> create(Document&);
