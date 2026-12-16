@@ -1,0 +1,7 @@
+# cssparse: extract-native.py arguments after --dest, one per line (see scripts/vendor-crates.sh).
+# cssparse leaves WTF out with the exclude below rather than with --skip-vendored crates/margen-wtf (the same files either way).
+%no-skip-vendored margen-wtf
+--exclude
+(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)
+--extra
+Source/WebCore/css/parser/CSSTokenizer.h
