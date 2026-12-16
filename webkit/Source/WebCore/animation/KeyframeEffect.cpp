@@ -311,6 +311,17 @@ void KeyframeEffect::copyPropertiesFromSource(Ref<KeyframeEffect>&& source)
     setBlendingKeyframes(WTF::move(blendingKeyframes));
 }
 
+// Describes the animation of `effect` for BlendingKeyframes::fillImplicitKeyframes, which belongs to style and does
+// not know animation types: whether it is a CSS animation and, if so, its default keyframe timing function.
+static BlendingKeyframes::ImplicitKeyframesOwner implicitKeyframesOwner(const KeyframeEffect& effect)
+{
+    RefPtr cssAnimation = dynamicDowncast<CSSAnimation>(effect.animation());
+    if (!cssAnimation)
+        return { };
+    auto& defaultTimingFunction = cssAnimation->backingStyleAnimation().defaultTimingFunctionForKeyframes();
+    return { true, defaultTimingFunction ? RefPtr<TimingFunction> { defaultTimingFunction->value.ptr() } : nullptr };
+}
+
 static TimelineRangeOffset timelineRangeOffsetFromSpecifiedOffset(const BlendingKeyframe::Offset& specifiedOffset)
 {
     auto name = Style::convertSingleAnimationRangeNameToRangeString(specifiedOffset.name);
@@ -354,7 +365,7 @@ auto KeyframeEffect::getKeyframes() -> Vector<ComputedKeyframe>
     computedBlendingKeyframes.copyKeyframes(m_blendingKeyframes);
 
     if (computedBlendingKeyframes.hasKeyframeNotUsingRangeOffset() || activeScrollTimeline())
-        computedBlendingKeyframes.fillImplicitKeyframes(*this, elementStyle);
+        computedBlendingKeyframes.fillImplicitKeyframes(*target, elementStyle, *this, implicitKeyframesOwner(*this));
 
     auto keyframeRules = [&]() -> const Vector<Ref<StyleRuleKeyframe>> {
         RefPtr cssAnimation = dynamicDowncast<CSSAnimation>(animation());
@@ -1810,7 +1821,7 @@ void KeyframeEffect::applyPendingAcceleratedActions()
 
         BlendingKeyframes explicitKeyframes(m_blendingKeyframes.identifier());
         explicitKeyframes.copyKeyframes(m_blendingKeyframes);
-        explicitKeyframes.fillImplicitKeyframes(*this, *underlyingStyle);
+        explicitKeyframes.fillImplicitKeyframes(*m_target, *underlyingStyle, *this, implicitKeyframesOwner(*this));
         return renderer->startAnimation(timeOffset(), backingAnimationForCompositedRenderer(), explicitKeyframes) ? RunningAccelerated::Yes : RunningAccelerated::Failed;
     };
 

@@ -37,12 +37,15 @@
 
 namespace WebCore {
 
-class KeyframeEffect;
+class Element;
 class StyleProperties;
 class TimingFunction;
 
 namespace Style {
 class Resolver;
+namespace Interpolation {
+class Client;
+}
 }
 
 class BlendingKeyframe final : public KeyframeInterpolation::Keyframe {
@@ -156,7 +159,20 @@ public:
     void copyKeyframes(const BlendingKeyframes&);
     bool hasImplicitKeyframes() const;
     bool hasImplicitKeyframeForProperty(AnimatableCSSProperty) const;
-    void fillImplicitKeyframes(const KeyframeEffect&, const Style::ComputedStyle& elementStyle);
+
+    // What fillImplicitKeyframes() needs to know about the animation these keyframes belong to. The animation
+    // runtime fills it in, so this container (style data) does not depend on animation types.
+    struct ImplicitKeyframesOwner {
+        // The keyframes come from a CSS @keyframes rule (a CSS animation) rather than from script.
+        bool isCSSAnimation { false };
+        // For a CSS animation: the timing function it gives keyframes that set none (animation-timing-function),
+        // or null when it uses the default, ease.
+        RefPtr<TimingFunction> cssAnimationDefaultKeyframeTimingFunction;
+    };
+    // Adds the implicit 0% and 100% keyframes: every property that some keyframe sets but the 0% (or 100%)
+    // keyframe does not gets its value from `underlyingStyle`. `target` is the animated element (nothing happens
+    // if it is not connected) and `client` gives the context for interpolating values.
+    void fillImplicitKeyframes(Element& target, const Style::ComputedStyle& underlyingStyle, const Style::Interpolation::Client&, const ImplicitKeyframesOwner&);
 
     auto begin() const LIFETIME_BOUND { return m_keyframes.begin(); }
     auto end() const LIFETIME_BOUND { return m_keyframes.end(); }

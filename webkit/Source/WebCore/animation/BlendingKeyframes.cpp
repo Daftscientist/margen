@@ -22,7 +22,6 @@
 #include "config.h"
 #include "BlendingKeyframes.h"
 
-#include "CSSAnimation.h"
 #include "AnchorPositionEvaluator.h"
 #include "CSSCustomPropertyValue.h"
 #include "CSSKeyframeRule.h"
@@ -32,8 +31,6 @@
 #include "CompositeOperation.h"
 #include "ComputedStyleDependencies.h"
 #include "Element.h"
-#include "KeyframeEffect.h"
-#include "RenderObject.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleInterpolation.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -158,15 +155,14 @@ static const StyleRuleKeyframe& hundredPercentKeyframe()
     return rule.get().get();
 }
 
-void BlendingKeyframes::fillImplicitKeyframes(const KeyframeEffect& effect, const Style::ComputedStyle& underlyingStyle)
+void BlendingKeyframes::fillImplicitKeyframes(Element& target, const Style::ComputedStyle& underlyingStyle, const Style::Interpolation::Client& client, const ImplicitKeyframesOwner& owner)
 {
     using namespace CSS::Literals;
 
     if (isEmpty())
         return;
 
-    ASSERT(effect.target());
-    Ref element = *effect.target();
+    Ref element = target;
     if (!element->isConnected())
         return;
 
@@ -191,13 +187,12 @@ void BlendingKeyframes::fillImplicitKeyframes(const KeyframeEffect& effect, cons
         if (!timingFunction)
             return true;
 
-        if (RefPtr cssAnimation = dynamicDowncast<CSSAnimation>(effect.animation())) {
-            auto animationWideTimingFunction = cssAnimation->backingStyleAnimation().defaultTimingFunctionForKeyframes();
+        if (owner.isCSSAnimation) {
             // If we're dealing with a CSS Animation and if that CSS Animation's backing animation
             // has a default timing function set, then if that keyframe's timing function matches,
             // that keyframe is suitable.
-            if (animationWideTimingFunction)
-                return timingFunction == animationWideTimingFunction->value.ptr();
+            if (owner.cssAnimationDefaultKeyframeTimingFunction)
+                return timingFunction == owner.cssAnimationDefaultKeyframeTimingFunction;
             // Otherwise, the keyframe will be suitable if its timing function matches the default.
             return timingFunction == &CubicBezierTimingFunction::defaultTimingFunction();
         }
@@ -222,7 +217,7 @@ void BlendingKeyframes::fillImplicitKeyframes(const KeyframeEffect& effect, cons
             ASSERT(existingImplicitBlendingKeyframe->style());
             auto keyframeStyle = Style::ComputedStyle::clonePtr(*existingImplicitBlendingKeyframe->style());
             for (auto property : implicitProperties) {
-                Style::Interpolation::interpolate(property, *keyframeStyle, underlyingStyle, underlyingStyle, 1, CompositeOperation::Replace, effect);
+                Style::Interpolation::interpolate(property, *keyframeStyle, underlyingStyle, underlyingStyle, 1, CompositeOperation::Replace, client);
                 existingImplicitBlendingKeyframe->addProperty(property);
             }
             existingImplicitBlendingKeyframe->setStyle(WTF::move(keyframeStyle));
@@ -236,7 +231,7 @@ void BlendingKeyframes::fillImplicitKeyframes(const KeyframeEffect& effect, cons
             blendingKeyframe.addProperty(property);
         // Step 2 of https://drafts.csswg.org/css-animations-2/#keyframes defines the
         // default composite property as "replace" for CSS Animations.
-        if (is<CSSAnimation>(effect.animation()))
+        if (owner.isCSSAnimation)
             blendingKeyframe.setCompositeOperation(CompositeOperation::Replace);
         insert(WTF::move(blendingKeyframe));
     };
