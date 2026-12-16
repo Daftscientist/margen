@@ -1,0 +1,16 @@
+[package]
+name = "margen-abi"
+description = "The C ABI runtime shared by Margen's generated web API bindings: handles and reference counting, UTF-8 strings, status codes and the last error, callbacks, the document thread and the ABI version, with Rust safe wrappers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_abi"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }
