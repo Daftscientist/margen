@@ -26,17 +26,21 @@
 #include "config.h"
 #include "SharedBuffer.h"
 
-namespace WebCore {
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
+#include <skia/core/SkData.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
-SharedBuffer::SharedBuffer(sk_sp<SkData>&& data)
-    : FragmentedSharedBuffer(DataSegment::create(WTF::move(data)))
-{
-}
+#include "SkiaSpanExtras.h"
+
+namespace WebCore {
 
 Ref<SharedBuffer> SharedBuffer::create(sk_sp<SkData>&& data)
 {
     ASSERT(data);
-    return adoptRef(*new SharedBuffer(WTF::move(data)));
+    // The buffer reads the SkData's bytes in place and keeps the SkData alive; SharedBuffer itself knows nothing about Skia.
+    return SharedBuffer::create(DataSegment::Provider { [data = WTF::move(data)]() -> std::span<const uint8_t> {
+        return WebCore::span(data);
+    } });
 }
 
 sk_sp<SkData> SharedBuffer::createSkData() const

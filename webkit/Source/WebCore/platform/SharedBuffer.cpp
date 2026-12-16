@@ -28,11 +28,9 @@
 #include "config.h"
 #include "SharedBuffer.h"
 
-#include "SharedMemory.h"
 #include <algorithm>
 #include <wtf/HexNumber.h>
 #include <wtf/TZoneMallocInlines.h>
-#include <wtf/persistence/PersistentCoders.h>
 #include <wtf/text/ParsingUtilities.h>
 #include <wtf/text/StringBuilder.h>
 #include <wtf/unicode/UTF8Conversion.h>
@@ -45,49 +43,9 @@
 #include <wtf/glib/GSpanExtras.h>
 #endif
 
-#if USE(SKIA)
-#include "SkiaSpanExtras.h"
-#endif
-
-static constexpr size_t minimumPageSize = 4096;
-#if USE(UNIX_DOMAIN_SOCKETS)
-static constexpr bool useUnixDomainSockets = true;
-#else
-static constexpr bool useUnixDomainSockets = false;
-#endif
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SharedBufferBuilder);
-
-std::optional<Ref<FragmentedSharedBuffer>> FragmentedSharedBuffer::fromIPCData(IPCData&& ipcData)
-{
-    return WTF::switchOn(WTF::move(ipcData), [](Vector<std::span<const uint8_t>>&& data) -> std::optional<Ref<FragmentedSharedBuffer>> {
-        if (!data.size())
-            return SharedBuffer::create();
-
-        CheckedSize size = 0;
-        for (auto span : data)
-            size += span.size();
-        if (size.hasOverflowed())
-            return std::nullopt;
-
-        if (useUnixDomainSockets || size < minimumPageSize) {
-            SharedBufferBuilder builder;
-            builder.appendSpans(data);
-            return builder.takeBuffer();
-        }
-        return std::nullopt;
-    }, [](std::optional<WebCore::SharedMemoryHandle>&& handle) -> std::optional<Ref<FragmentedSharedBuffer>> {
-        if (useUnixDomainSockets || !handle.has_value() || handle->size() < minimumPageSize)
-            return std::nullopt;
-
-        RefPtr sharedMemoryBuffer = SharedMemory::map(WTF::move(handle.value()), SharedMemory::Protection::ReadOnly);
-        if (!sharedMemoryBuffer)
-            return std::nullopt;
-        return SharedBuffer::create(sharedMemoryBuffer->span());
-    });
-}
 
 FragmentedSharedBuffer::FragmentedSharedBuffer(Ref<const DataSegment>&& segment)
     : m_size(segment->size())
@@ -125,29 +83,6 @@ Ref<SharedBuffer> FragmentedSharedBuffer::makeContiguous() const
         return SharedBuffer::create(m_segments[0].segment.copyRef());
     auto combinedData = combineSegmentsData(m_segments, m_size);
     return SharedBuffer::create(WTF::move(combinedData));
-}
-
-auto FragmentedSharedBuffer::toIPCData() const -> IPCData
-{
-    auto segmentSpans = [&] {
-        return WTF::map(m_segments, [](auto& segment) {
-            return segment.segment->span();
-        });
-    };
-
-    if (useUnixDomainSockets || size() < minimumPageSize)
-        return segmentSpans();
-
-#if PLATFORM(COCOA)
-    if (m_segments.size() == 1) {
-        Ref segment = m_segments[0].segment;
-        if (segment->containsMappedFileData())
-            return SharedMemoryHandle::createVMShare(segment->span(), SharedMemory::Protection::ReadOnly);
-    }
-#endif
-    if (RefPtr<SharedMemory> sharedMemoryBuffer = SharedMemory::copyBuffer(*this))
-        return sharedMemoryBuffer->createHandle(SharedMemory::Protection::ReadOnly);
-    return segmentSpans();
 }
 
 Vector<uint8_t> FragmentedSharedBuffer::copyData() const
@@ -505,11 +440,6 @@ uint8_t SharedBuffer::operator[](size_t i) const
     return segments()[0].segment->span()[i];
 }
 
-WTF::Persistence::Decoder SharedBuffer::decoder() const
-{
-    return { span() };
-}
-
 Ref<DataSegment> DataSegment::create(Vector<uint8_t>&& data)
 {
     data.shrinkToFit();
@@ -537,13 +467,6 @@ Ref<DataSegment> DataSegment::create(RefPtr<GstMappedOwnedBuffer>&& data)
 }
 #endif
 
-#if USE(SKIA)
-Ref<DataSegment> DataSegment::create(sk_sp<SkData>&& data)
-{
-    return adoptRef(*new DataSegment(WTF::move(data)));
-}
-#endif
-
 Ref<DataSegment> DataSegment::create(FileSystem::MappedFileData&& data)
 {
     return adoptRef(*new DataSegment(WTF::move(data)));
@@ -566,9 +489,6 @@ std::span<const uint8_t> DataSegment::span() const LIFETIME_BOUND
 #endif
 #if USE(GSTREAMER)
         [](const RefPtr<GstMappedOwnedBuffer>& data) -> std::span<const uint8_t> { return data->span<uint8_t>(); },
-#endif
-#if USE(SKIA)
-        [](const sk_sp<SkData>& data) -> std::span<const uint8_t> { return WebCore::span(data); },
 #endif
         [](const FileSystem::MappedFileData& data) { return data.span(); },
         [](const Provider& provider) { return provider.span(); }
