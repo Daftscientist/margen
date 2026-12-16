@@ -1,0 +1,14 @@
+{
+  "name": "margen",
+  "version": "0.0.0",
+  "description": "Node bindings for Margen's web APIs (DOM, CSSOM, events, ...) over its C ABI",
+  "main": "lib/index.js",
+  "license": "LGPL-2.1-or-later",
+  "engines": { "node": ">=18" },
+  "files": ["lib", "addon", "binding.gyp", "build.sh"],
+  "gypfile": true,
+  "scripts": {
+    "install": "node-gyp rebuild",
+    "test": "sh test/run.sh"
+  }
+}

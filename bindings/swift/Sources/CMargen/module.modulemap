@@ -1,0 +1,5 @@
+module CMargen [system] {
+    header "shim.h"
+    link "margen"
+    export *
+}

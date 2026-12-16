@@ -1,0 +1,177 @@
+
+internal static unsafe class {{name.idl}}Native
+{
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr {{own_retain_fn}}(IntPtr self);
+{{#downcast_fn}}
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr {{downcast_fn}}(IntPtr other);
+{{/downcast_fn}}
+{{#constructor}}
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int {{c_name}}({{#params}}{{#type}}{{>nativetype}}{{/type}} {{name.local}}, {{/params}}out IntPtr result);
+{{/constructor}}
+{{#callback}}
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr {{c_new}}(delegate* unmanaged[Cdecl]<IntPtr{{#params}}, IntPtr{{/params}}, void> {{operation.camel}}, IntPtr userData, delegate* unmanaged[Cdecl]<IntPtr, void> freeUserData);
+{{/callback}}
+{{#members}}
+{{#kind==getter}}
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern {{#returns}}{{>nativeret}}{{/returns}} {{c_name}}(IntPtr self);
+{{/kind==getter}}
+{{^kind==getter}}
+
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int {{c_name}}(IntPtr self{{#params}}, {{#type}}{{>nativetype}}{{/type}} {{name.local}}{{/params}}{{#returns}}, {{>nativeout}}{{/returns}});
+{{/kind==getter}}
+{{/members}}
+}
+
+/// <summary>
+/// The <c>{{name.idl}}</c> interface (<c>{{c}}</c>).
+/// </summary>
+public unsafe class {{name.idl}} : {{#parent}}{{name.idl}}{{/parent}}{{^parent}}MargenObject{{/parent}}
+{
+{{#is_root}}
+    internal static readonly IntPtr ReleaseFunction = Native.Export("{{release_fn}}");
+
+    internal {{name.idl}}(IntPtr handle) : base(handle, ReleaseFunction)
+    {
+    }
+{{/is_root}}
+{{^is_root}}
+    internal {{name.idl}}(IntPtr handle) : base(handle)
+    {
+    }
+{{/is_root}}
+
+    /// <summary>Takes over one reference to an engine object. A NULL handle becomes null.</summary>
+    internal {{^is_root}}new {{/is_root}}static {{name.idl}}? Wrap(IntPtr handle) => handle == IntPtr.Zero ? null : new {{name.idl}}(handle);
+{{#downcast_fn}}
+
+    /// <summary>The same object seen as a <see cref="{{name.idl}}"/>, or null if it is not one.</summary>
+    public new static {{name.idl}}? Downcast({{root.name.idl}} other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        var cast = {{name.idl}}Native.{{downcast_fn}}(other.Handle);
+        return cast == IntPtr.Zero ? null : Wrap({{name.idl}}Native.{{own_retain_fn}}(cast));
+    }
+{{/downcast_fn}}
+{{#constructor}}
+
+    /// <summary><c>{{idl}}</c></summary>
+    public {{name.idl}}({{>csparams}}) : this(Construct({{#params}}{{name.local}}{{^@last}}, {{/@last}}{{/params}}))
+    {
+    }
+
+    private static IntPtr Construct({{>csparams}})
+    {
+        using var arena = new Arena();
+{{#params}}
+        {{>argcheck}}
+{{/params}}
+        Runtime.Check({{name.idl}}Native.{{c_name}}({{#params}}{{>callarg}}, {{/params}}out var result));
+        return result;
+    }
+{{/constructor}}
+{{#callback}}
+
+    /// <summary>
+    /// <c>{{idl}}</c>
+    /// </summary>
+    /// <param name="callback">
+    /// Called on the document thread each time the engine calls this listener. An exception it throws is reported
+    /// (<see cref="Library.CallbackExceptionHandler"/>) and does not stop the engine. The listener stays alive while it
+    /// is attached to a target; do not let the callback hold that target, or the pair is never freed
+    /// (docs/BINDINGS.md, section 2).
+    /// </param>
+    public {{name.idl}}(Action<{{#params}}{{type.interface}}{{^@last}}, {{/@last}}{{/params}}> callback) : this(Construct(callback))
+    {
+    }
+
+    private static IntPtr Construct(Action<{{#params}}{{type.interface}}{{^@last}}, {{/@last}}{{/params}}> callback)
+    {
+        ArgumentNullException.ThrowIfNull(callback);
+        Runtime.EnsureInitialized();
+        var userData = GCHandle.ToIntPtr(GCHandle.Alloc(callback));
+        return {{name.idl}}Native.{{c_new}}(&Trampoline, userData, &Runtime.FreeUserData);
+    }
+
+    // Called by the engine. The argument handles are borrowed, so the wrappers take a reference of their own and may be
+    // kept after the callback returns. An exception must not unwind into the engine.
+    [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+    private static void Trampoline(IntPtr userData{{#params}}, IntPtr {{name.local}}{{/params}})
+    {
+        try
+        {
+            var callback = (Action<{{#params}}{{type.interface}}{{^@last}}, {{/@last}}{{/params}}>)GCHandle.FromIntPtr(userData).Target!;
+            callback({{#params}}{{type.interface}}.Wrap({{type.interface}}Native.{{type.c}}_retain({{name.local}}))!{{^@last}}, {{/@last}}{{/params}});
+        }
+        catch (Exception exception)
+        {
+            Library.ReportCallbackException(exception);
+        }
+    }
+{{/callback}}
+{{#members}}
+{{#kind==getter}}
+
+    /// <summary><c>{{idl}}</c></summary>
+    public {{#returns}}{{>csret}}{{/returns}} {{name.pascal}}
+    {
+        get
+        {
+            var result = {{name.idl}}Native.{{c_name}}(Handle);
+            return {{#returns}}{{>result}}{{/returns}};
+        }
+{{#setter}}
+        set
+        {
+            using var arena = new Arena();
+{{#params}}
+            {{>argcheck}}
+            Runtime.Check({{name.idl}}Native.{{c_name}}(Handle, {{>callarg}}));
+{{/params}}
+        }
+{{/setter}}
+    }
+{{/kind==getter}}
+{{#kind==setter}}
+{{^paired}}
+
+    /// <summary><c>{{idl}}</c></summary>
+    public {{#params}}{{#type}}{{>cstype}}{{/type}}{{/params}} {{name.pascal}}
+    {
+        set
+        {
+            using var arena = new Arena();
+{{#params}}
+            {{>argcheck}}
+            Runtime.Check({{name.idl}}Native.{{c_name}}(Handle, {{>callarg}}));
+{{/params}}
+        }
+    }
+{{/paired}}
+{{/kind==setter}}
+{{#kind==operation}}
+
+    /// <summary><c>{{idl}}</c></summary>
+    public {{#returns}}{{>csret}}{{/returns}}{{^returns}}void{{/returns}} {{name.pascal}}({{>csparams}})
+    {
+        using var arena = new Arena();
+{{#params}}
+        {{>argcheck}}
+{{/params}}
+        Runtime.Check({{name.idl}}Native.{{c_name}}(Handle{{#params}}, {{>callarg}}{{/params}}{{#returns}}, out var result{{/returns}}));
+{{#returns}}
+        return {{>result}};
+{{/returns}}
+    }
+{{/kind==operation}}
+{{/members}}
+}

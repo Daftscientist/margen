@@ -1,0 +1,15 @@
+{{#type.kind==string}}
+{{name.py}}_c = str_arg({{name.py}})
+{{/type.kind==string}}
+{{#type.kind==nullable_string}}
+{{name.py}}_c = str_arg({{name.py}})
+{{/type.kind==nullable_string}}
+{{#type.kind==str_slice}}
+{{name.py}}_c = str_slice_arg({{name.py}})
+{{/type.kind==str_slice}}
+{{#type.kind==dict}}
+{{name.py}}_c = {{name.py}}._to_c() if {{name.py}} is not None else None
+{{/type.kind==dict}}
+{{#type.kind==union}}
+{{name.py}}_c = _union_to_c_{{type.snake}}({{name.py}})
+{{/type.kind==union}}

@@ -1,0 +1,1 @@
+{{#params}}{{#variadic}}params string[] {{name.local}}{{/variadic}}{{^variadic}}{{#type}}{{>cstype}}{{/type}} {{name.local}}{{#optional}} = null{{/optional}}{{/variadic}}{{^@last}}, {{/@last}}{{/params}}

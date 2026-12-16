@@ -1,0 +1,127 @@
+
+/// The `{{name.idl}}` interface (`{{c}}`).
+{{#parent}}
+///
+/// It extends `{{name.idl}}`: everything `{{name.idl}}` has is available on it directly.
+{{/parent}}
+public class {{name.idl}}{{#parent}}: {{name.idl}}{{/parent}}{{^parent}}: Hashable{{/parent}} {
+{{#is_root}}
+    internal let handle: OpaquePointer
+
+    /// The C function that drops a reference, for every interface that extends `{{name.idl}}`.
+    internal static let releaseFunction: Runtime.ReleaseFunction = {
+        let release: @convention(c) (OpaquePointer?) -> Void = {{release_fn}}
+        return unsafeBitCast(release, to: Runtime.ReleaseFunction.self)
+    }()
+
+    /// Takes over one reference to an engine object.
+    internal required init(adopting handle: OpaquePointer) {
+        self.handle = handle
+    }
+
+    deinit {
+        Runtime.release(handle, {{name.idl}}.releaseFunction)
+    }
+
+    /// Two wrappers are equal when they name the same engine object.
+    public static func == (left: {{name.idl}}, right: {{name.idl}}) -> Bool {
+        return left.handle == right.handle
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(handle)
+    }
+
+    /// The same object seen as a `T` (an interface that extends this one), or nil if it is not one.
+    public func downcast<T: {{name.idl}}>(to type: T.Type) -> T? {
+        guard let cast = type.downcastHandle(handle) else { return nil }
+        return T(adopting: cast)
+    }
+
+    /// A new reference to the same object as the interface of this class, or nil if it is not one. Each class overrides it.
+    internal class func downcastHandle(_ handle: OpaquePointer) -> OpaquePointer? {
+        return {{own_retain_fn}}(handle)
+    }
+{{/is_root}}
+{{^is_root}}
+{{#downcast_fn}}
+    internal override class func downcastHandle(_ handle: OpaquePointer) -> OpaquePointer? {
+        guard let cast = {{downcast_fn}}(handle) else { return nil }
+        return {{own_retain_fn}}(cast)
+    }
+{{/downcast_fn}}
+{{/is_root}}
+{{#constructor}}
+
+    /// `{{idl}}`
+    public convenience init({{>swparams}}) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        var result: OpaquePointer? = nil
+        try Runtime.check({{c_name}}({{#params}}{{>swcallarg}}, {{/params}}&result))
+        self.init(adopting: result!)
+    }
+{{/constructor}}
+{{#callback}}
+
+    /// `{{idl}}`
+    ///
+    /// `callback` is called on the document thread each time the engine calls this listener. It cannot throw. The
+    /// listener stays alive while it is attached to a target; do not let the closure hold that target, or the pair is
+    /// never freed (docs/BINDINGS.md, section 2).
+    public convenience init(_ callback: @escaping ({{#params}}{{type.interface}}{{^@last}}, {{/@last}}{{/params}}) -> Void) {
+        let box = Unmanaged.passRetained(Runtime.Box(callback)).toOpaque()
+        let handle = {{c_new}}({ userData, {{#params}}`{{name.camel}}`{{/params}} in
+            let box = Unmanaged<Runtime.Box<({{#params}}{{type.interface}}{{^@last}}, {{/@last}}{{/params}}) -> Void>>.fromOpaque(userData!).takeUnretainedValue()
+            // The argument handles are borrowed, so the wrappers take a reference of their own and may be kept.
+            box.value({{#params}}wrap{{type.interface}}({{type.c}}_retain(`{{name.camel}}`))!{{^@last}}, {{/@last}}{{/params}})
+        }, box, { userData in
+            Unmanaged<Runtime.Box<({{#params}}{{type.interface}}{{^@last}}, {{/@last}}{{/params}}) -> Void>>.fromOpaque(userData!).release()
+        })
+        self.init(adopting: handle!)
+    }
+{{/callback}}
+{{#members}}
+{{#kind==getter}}
+
+    /// `{{idl}}`
+    public var `{{name.camel}}`: {{#returns}}{{>swret}}{{/returns}} {
+        let native = {{c_name}}(handle)
+        return {{#returns}}{{>swgetresult}}{{/returns}}
+    }
+{{/kind==getter}}
+{{#kind==setter}}
+
+    /// `{{idl}}`
+    public func set{{name.pascal}}({{>swparams}}) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        try Runtime.check({{c_name}}(handle, {{#params}}{{>swcallarg}}{{/params}}))
+    }
+{{/kind==setter}}
+{{#kind==operation}}
+
+    /// `{{idl}}`
+{{#returns}}
+    @discardableResult
+{{/returns}}
+    public func `{{name.camel}}`({{>swparams}}) throws{{#returns}} -> {{>swret}}{{/returns}} {
+        let arena = Arena()
+        defer { arena.free() }
+{{#returns}}
+        {{>swout}}
+{{/returns}}
+        try Runtime.check({{c_name}}(handle{{#params}}, {{>swcallarg}}{{/params}}{{#returns}}, &result{{/returns}}))
+{{#returns}}
+        return {{>swresult}}
+{{/returns}}
+    }
+{{/kind==operation}}
+{{/members}}
+}
+
+/// Takes over one reference to an engine object. A NULL handle becomes nil.
+internal func wrap{{name.idl}}(_ handle: OpaquePointer?) -> {{name.idl}}? {
+    guard let handle = handle else { return nil }
+    return {{name.idl}}(adopting: handle)
+}

@@ -1,0 +1,20 @@
+{{#returns}}
+{{#kind==string}}
+return take_string(_{{c_name}}(self._ptr))
+{{/kind==string}}
+{{#kind==nullable_string}}
+return take_string(_{{c_name}}(self._ptr), nullable=True)
+{{/kind==nullable_string}}
+{{#kind==bool}}
+return bool(_{{c_name}}(self._ptr))
+{{/kind==bool}}
+{{#kind==u32}}
+return int(_{{c_name}}(self._ptr))
+{{/kind==u32}}
+{{#kind==handle}}
+return {{interface}}._wrap(_{{c_name}}(self._ptr))
+{{/kind==handle}}
+{{#kind==nullable_handle}}
+return {{interface}}._wrap(_{{c_name}}(self._ptr))
+{{/kind==nullable_handle}}
+{{/returns}}

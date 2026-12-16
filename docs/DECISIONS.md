@@ -236,3 +236,11 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 - **Decided:** the snapshot file format stays FlatBuffers (schema `snapshot.fbs`, identifier `MSNP`), but `docshot` has its own small, bounds-checked reader and writer in pure Rust instead of depending on the `flatbuffers` crate or `flatc`. Its writer produces the same bytes as the engine's C++ encoder (checked byte for byte in `crates/docshot/tests/cpp_parity.rs`).
 - **Why:** the schema uses only vectors of scalars, small structs and strings, so the codec stays small; damaged input gives an error, never a panic; nothing has to be downloaded and vetted; the crate has no dependencies. Moving to the `flatbuffers` crate later would not change the file format.
 - **Versions:** format 0.2 adds an images table (section bit 16). Readers accept the same major version with a minor version no newer than their own; 0.1 files from the C++ engine still read.
+
+## 2026-12-16: language packages over the C ABI
+
+- **Decided:** each language (Python, Node, Go, C#, Swift) has a small hand-written runtime layer in `bindings/<lang>/`; the per-interface code is generated from shared templates in `bindings/templates/`.
+- Releasing a handle from a thread other than the document's thread is queued (`margen_release_later`) and runs when the document thread drains the queue.
+- An exception or panic inside a callback is reported and never unwinds into the engine.
+- Attributes map to each language's idiomatic properties (getters and setters).
+- Bindings never hold an event listener's target strongly; the READMEs explain the reference-cycle problem this avoids.

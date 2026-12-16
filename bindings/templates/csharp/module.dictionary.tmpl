@@ -1,0 +1,58 @@
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct {{name.idl}}Struct
+{
+    public nuint StructSize;
+{{#fields}}
+{{#has_flag}}
+    public byte {{name.pascal}}Set;
+{{/has_flag}}
+    public byte {{name.pascal}};
+{{/fields}}
+}
+
+internal static unsafe class {{name.idl}}Native
+{
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void {{c_default}}({{name.idl}}Struct* result);
+}
+
+/// <summary>
+/// <c>{{idl}}</c>
+/// </summary>
+/// <remarks>A member that is not set takes the IDL default. A nullable member that is null was left out: the engine then behaves as if it were absent.</remarks>
+public sealed unsafe class {{name.idl}}
+{
+{{#fields}}
+{{#has_flag}}
+    /// <summary>No default: null leaves the member out.</summary>
+    public bool? {{name.pascal}} { get; set; }
+{{/has_flag}}
+{{^has_flag}}
+    /// <summary>Defaults to {{#default}}true{{/default}}{{^default}}false{{/default}}.</summary>
+    public bool {{name.pascal}} { get; set; }{{#default}} = true;{{/default}}
+{{/has_flag}}
+{{/fields}}
+
+    /// <summary>The C struct: first filled with the IDL defaults by the library, then with this object's members. A null dictionary is a NULL pointer, which the engine reads as all defaults.</summary>
+    internal static {{name.idl}}Struct* ToNative({{name.idl}}? value, Arena arena)
+    {
+        if (value is null)
+            return null;
+        var native = arena.Alloc<{{name.idl}}Struct>();
+        {{name.idl}}Native.{{c_default}}(native);
+{{#fields}}
+{{#has_flag}}
+        if (value.{{name.pascal}} is bool {{name.local}})
+        {
+            native->{{name.pascal}}Set = 1;
+            native->{{name.pascal}} = (byte)({{name.local}} ? 1 : 0);
+        }
+{{/has_flag}}
+{{^has_flag}}
+        native->{{name.pascal}} = (byte)(value.{{name.pascal}} ? 1 : 0);
+{{/has_flag}}
+{{/fields}}
+        return native;
+    }
+}

@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "margen"
+version = "0.0.0"
+description = "Python bindings for Margen's web APIs (DOM, CSSOM, events, ...) over its C ABI"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "LGPL-2.1-or-later" }
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]

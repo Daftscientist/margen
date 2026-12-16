@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Tests of the binding templates and their renderer. Run: python3 -m unittest test_templates   (in this directory)
+
+They check that
+  - the checked-in generated files are exactly what the templates produce (nobody edited them by hand);
+  - sample-dom.json is exactly what sample_spec.py writes;
+  - every C function the templates and the hand-written runtime layers call is declared by the C headers, so a template
+    cannot name a function that does not exist;
+  - the renderer refuses a spec that uses something the templates cannot handle, instead of writing broken code.
+"""
+
+import copy
+import json
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BINDINGS = HERE.parent
+sys.path.insert(0, str(HERE))
+import render  # noqa: E402
+
+HEADERS = sorted((BINDINGS / "testdouble" / "include" / "margen").glob("*.h"))
+NAME = re.compile(r"\bmargen_[a-z0-9_]+\b")
+# Names the runtime layers define themselves (margen_js_check, margen_arena_free, ...): not part of the C ABI.
+# The Go bridge also defines <c>_go_set_<field> helpers for union members.
+OWN = re.compile(r"^margen_(js|go|py|arena|thread)(_|$)|.*_go_set_")
+
+# Hand-written runtime sources that call the C ABI (the generated files are found through render.OUTPUTS).
+RUNTIME_SOURCES = [
+    "python/src/margen/_runtime.py",
+    "node/addon/node_runtime.c",
+    "node/addon/addon.c",
+    "go/margen/runtime.go",
+    "go/margen/runtime_bridge.c",
+    "csharp/src/Margen/Native.cs",
+    "csharp/src/Margen/Runtime.cs",
+    "swift/Sources/Margen/Runtime.swift",
+]
+
+
+def declared_names():
+    names = set()
+    for header in HEADERS:
+        names.update(NAME.findall(header.read_text()))
+    return names
+
+
+def literal_names(text):
+    """C names written out in full: a name next to a template tag is only a prefix and is skipped."""
+    found = set()
+    for m in NAME.finditer(text):
+        before = text[max(0, m.start() - 2):m.start()]
+        after = text[m.end():m.end() + 2]
+        if before == "}}" or after == "{{" or (m.group(0).endswith("_") and after.startswith("{")):
+            continue
+        found.add(m.group(0))
+    return found
+
+
+class RenderedFiles(unittest.TestCase):
+    def test_generated_files_match_the_templates(self):
+        result = subprocess.run([sys.executable, str(HERE / "render.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_sample_spec_matches_its_script(self):
+        result = subprocess.run([sys.executable, str(HERE / "sample_spec.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class CNames(unittest.TestCase):
+    def test_generated_code_calls_only_declared_functions(self):
+        declared = declared_names()
+        for language, key, path in render.OUTPUTS:
+            text = (BINDINGS / path).read_text()
+            unknown = {n for n in literal_names(text) - declared if not OWN.match(n)}
+            self.assertFalse(unknown, f"{path} uses C names the headers do not declare: {sorted(unknown)}")
+
+    def test_runtime_layers_call_only_declared_functions(self):
+        declared = declared_names()
+        for path in RUNTIME_SOURCES:
+            text = (BINDINGS / path).read_text()
+            unknown = {n for n in literal_names(text) - declared if not OWN.match(n)}
+            self.assertFalse(unknown, f"{path} uses C names the headers do not declare: {sorted(unknown)}")
+
+    def test_templates_call_only_declared_functions(self):
+        declared = declared_names()
+        for template in sorted(HERE.glob("*/*.tmpl")):
+            unknown = {n for n in literal_names(template.read_text()) - declared if not OWN.match(n)}
+            self.assertFalse(unknown, f"{template.relative_to(HERE)} uses C names the headers do not declare: {sorted(unknown)}")
+
+
+class SpecChecks(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((HERE / "sample-dom.json").read_text())
+
+    def test_the_sample_spec_is_accepted(self):
+        self.assertEqual(render.validate(self.spec), [])
+
+    def test_an_unsupported_parameter_type_is_refused(self):
+        spec = copy.deepcopy(self.spec)
+        for interface in spec["interfaces"]:
+            for member in interface["members"]:
+                if member["params"]:
+                    member["params"][0]["type"] = {"kind": "f64_sequence"}
+                    problems = render.validate(spec)
+                    self.assertTrue(any("f64_sequence" in p for p in problems), problems)
+                    return
+        self.fail("the sample spec has no member with a parameter")
+
+    def test_a_missing_key_is_refused(self):
+        spec = copy.deepcopy(self.spec)
+        del spec["unions"]
+        self.assertTrue(any("unions" in p for p in render.validate(spec)))
+
+    def test_every_output_has_its_file_and_interface_templates(self):
+        for language, key, path in render.OUTPUTS:
+            for part in ("file", "interface"):
+                self.assertTrue((HERE / language / f"{key}.{part}.tmpl").exists(), f"{language}/{key}.{part}.tmpl is missing")
+
+
+if __name__ == "__main__":
+    unittest.main()

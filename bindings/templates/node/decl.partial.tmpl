@@ -1,0 +1,29 @@
+{{#type.kind==string}}
+margen_str arg_{{name.snake}};
+{{/type.kind==string}}
+{{#type.kind==nullable_string}}
+margen_str arg_{{name.snake}};
+{{/type.kind==nullable_string}}
+{{#type.kind==str_slice}}
+margen_str_slice arg_{{name.snake}};
+{{/type.kind==str_slice}}
+{{#type.kind==bool}}
+bool arg_{{name.snake}};
+{{/type.kind==bool}}
+{{#type.kind==u32}}
+uint32_t arg_{{name.snake}};
+{{/type.kind==u32}}
+{{#type.kind==handle}}
+void* arg_{{name.snake}};
+{{/type.kind==handle}}
+{{#type.kind==nullable_handle}}
+void* arg_{{name.snake}};
+{{/type.kind==nullable_handle}}
+{{#type.kind==dict}}
+{{type.c}} arg_{{name.snake}}_value;
+const {{type.c}}* arg_{{name.snake}} = NULL;
+{{/type.kind==dict}}
+{{#type.kind==union}}
+{{type.c}} arg_{{name.snake}}_value;
+const {{type.c}}* arg_{{name.snake}} = NULL;
+{{/type.kind==union}}

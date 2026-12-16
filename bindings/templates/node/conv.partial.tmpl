@@ -1,0 +1,27 @@
+{{#type.kind==string}}
+TRY(margen_js_str(env, &arena, args[next++], &arg_{{name.snake}}));
+{{/type.kind==string}}
+{{#type.kind==nullable_string}}
+TRY(margen_js_nullable_str(env, &arena, args[next++], &arg_{{name.snake}}));
+{{/type.kind==nullable_string}}
+{{#type.kind==str_slice}}
+TRY(margen_js_str_slice(env, &arena, args[next++], &arg_{{name.snake}}));
+{{/type.kind==str_slice}}
+{{#type.kind==bool}}
+TRY(margen_js_to_bool(env, args[next++], &arg_{{name.snake}}));
+{{/type.kind==bool}}
+{{#type.kind==u32}}
+TRY(margen_js_to_u32(env, args[next++], &arg_{{name.snake}}));
+{{/type.kind==u32}}
+{{#type.kind==handle}}
+TRY(margen_js_handle(env, args[next++], &arg_{{name.snake}}));
+{{/type.kind==handle}}
+{{#type.kind==nullable_handle}}
+TRY(margen_js_nullable_handle(env, args[next++], &arg_{{name.snake}}));
+{{/type.kind==nullable_handle}}
+{{#type.kind==dict}}
+TRY(read_{{type.c}}(env, args[next++], &arg_{{name.snake}}_value, &arg_{{name.snake}}));
+{{/type.kind==dict}}
+{{#type.kind==union}}
+TRY(read_{{type.c}}(env, &arena, args[next++], &arg_{{name.snake}}_value, &arg_{{name.snake}}));
+{{/type.kind==union}}

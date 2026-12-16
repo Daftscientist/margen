@@ -1,0 +1,90 @@
+
+/**
+ * The `{{name.idl}}` interface (`{{c}}`).
+ */
+class {{name.idl}} extends {{#parent}}{{name.idl}}{{/parent}}{{^parent}}Handle{{/parent}} {
+{{#downcast_fn}}
+  /**
+   * The same object seen as a `{{name.idl}}`, or null if it is not one.
+   *
+   * @param {{(}}{{root.name.idl}}{{)}} other
+   * @returns {{(}}{{name.idl}}|null{{)}}
+   */
+  static downcast(other) {
+    return {{name.idl}}._wrap(native.{{downcast_fn}}(handleOf(other, {{root.name.idl}}, 'other')));
+  }
+
+{{/downcast_fn}}
+{{#constructor}}
+  /**
+   * `{{idl}}`
+   */
+  constructor({{>jsparams}}) {
+    super(TOKEN, native.{{c_name}}({{#params}}{{>jscallarg}}{{^@last}}, {{/@last}}{{/params}}));
+  }
+
+{{/constructor}}
+{{#callback}}
+  /**
+   * `{{idl}}`
+   *
+   * `callback` is called on the document thread each time the engine calls this listener. An exception it throws is
+   * reported (to `console.error`) and does not stop the engine. The listener stays alive while it is attached to a
+   * target; do not let the callback hold a reference to that target, or the pair is never freed
+   * (docs/BINDINGS.md, section 2).
+   *
+   * @param {{(}}function({{#params}}{{type.interface}}{{^@last}}, {{/@last}}{{/params}}): void{{)}} callback
+   */
+  constructor(callback) {
+    if (typeof callback !== 'function') throw new TypeError('callback must be a function');
+    super(TOKEN, native.{{c_new}}(guardCallback(({{#params}}{{name.local}}{{^@last}}, {{/@last}}{{/params}}) => callback({{#params}}{{type.interface}}._wrap({{name.local}}){{^@last}}, {{/@last}}{{/params}}))));
+  }
+
+  /** A function given where the web platform takes this interface is wrapped with this. */
+  static fromCallback(callback) {
+    return new {{name.idl}}(callback);
+  }
+
+{{/callback}}
+{{#members}}
+{{#kind==getter}}
+  /**
+   * `{{idl}}`
+   *
+   * @type {{(}}{{#returns}}{{>jsdoc}}{{/returns}}{{)}}
+   */
+  get {{name.camel}}() {
+    const result = native.{{c_name}}(this[kHandle]);
+    return {{#returns}}{{>jsresult}}{{/returns}};
+  }
+
+{{/kind==getter}}
+{{#kind==setter}}
+  set {{name.camel}}({{>jsparams}}) {
+    native.{{c_name}}(this[kHandle], {{#params}}{{>jscallarg}}{{/params}});
+  }
+
+{{/kind==setter}}
+{{#kind==operation}}
+  /**
+   * `{{idl}}`
+{{#params}}
+   * @param {{(}}{{#variadic}}...{{/variadic}}{{#type}}{{>jsdoc}}{{/type}}{{)}} {{#optional}}[{{name.local}}]{{/optional}}{{^optional}}{{name.local}}{{/optional}}
+{{/params}}
+{{#returns}}
+   * @returns {{(}}{{>jsdoc}}{{)}}
+{{/returns}}
+   */
+  {{name.camel}}({{>jsparams}}) {
+{{#returns}}
+    const result = native.{{c_name}}(this[kHandle]{{#params}}, {{>jscallarg}}{{/params}});
+    return {{>jsresult}};
+{{/returns}}
+{{^returns}}
+    native.{{c_name}}(this[kHandle]{{#params}}, {{>jscallarg}}{{/params}});
+{{/returns}}
+  }
+
+{{/kind==operation}}
+{{/members}}
+}

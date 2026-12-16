@@ -1,0 +1,743 @@
+/*
+ * TEST DOUBLE. Not shipped.
+ *
+ * A tiny, fake implementation of a subset of the Margen C ABI (see include/margen/dom.h), written only so that the
+ * language packages in bindings/ can be tested before, and without, the real library. It follows the rules of
+ * docs/BINDINGS.md that the language layers depend on:
+ *
+ *   - every handle you are given is a new reference, handles you pass in are borrowed (section 2);
+ *   - strings are UTF-8 with a length, owned strings end in NUL and are freed with margen_string_free (section 3);
+ *   - failing calls return a status and set the per-thread last error (section 9);
+ *   - callbacks run synchronously on the calling thread, and user data is freed once (section 8);
+ *   - margen_release_later queues a release from any thread, margen_drain_release_queue runs it (section 18).
+ *
+ * It is not a DOM: there is no parser, no style, no tree invariants beyond "a node has one parent".
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ */
+
+#define _POSIX_C_SOURCE 200809L
+#define MARGEN_BUILDING 1
+
+#include <margen/dom.h>
+#include <margen/testdouble.h>
+
+#include <pthread.h>
+#include <stdarg.h>
+#include <stdatomic.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Bookkeeping that the tests look at
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+static atomic_int g_live_objects;
+static atomic_int g_live_strings;
+static atomic_int g_wrong_thread_calls;
+static pthread_t g_document_thread;
+static atomic_int g_document_thread_set;
+
+static int on_document_thread(void)
+{
+    int expected = 0;
+    if (atomic_compare_exchange_strong(&g_document_thread_set, &expected, 1))
+        g_document_thread = pthread_self();
+    return pthread_equal(g_document_thread, pthread_self());
+}
+
+/* Called first thing in every API function except release_later. */
+static void check_thread(void)
+{
+    if (!on_document_thread())
+        atomic_fetch_add(&g_wrong_thread_calls, 1);
+}
+
+int32_t margen_testdouble_live_objects(void) { return atomic_load(&g_live_objects); }
+int32_t margen_testdouble_live_strings(void) { return atomic_load(&g_live_strings); }
+int32_t margen_testdouble_wrong_thread_calls(void) { return atomic_load(&g_wrong_thread_calls); }
+int32_t margen_testdouble_on_document_thread(void) { return on_document_thread(); }
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Strings and errors
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+int32_t margen_abi_version(void) { return MARGEN_ABI_VERSION; }
+
+static margen_string make_string(const char* data, size_t len)
+{
+    margen_string s = { NULL, 0 };
+    if (!data)
+        return s;
+    s.data = malloc(len + 1);
+    memcpy(s.data, data, len);
+    s.data[len] = 0;
+    s.len = len;
+    atomic_fetch_add(&g_live_strings, 1);
+    return s;
+}
+
+static margen_string make_cstring(const char* data) { return make_string(data, data ? strlen(data) : 0); }
+
+void margen_string_free(margen_string s)
+{
+    if (!s.data)
+        return;
+    free(s.data);
+    atomic_fetch_sub(&g_live_strings, 1);
+}
+
+void margen_string_array_free(margen_string_array a)
+{
+    for (size_t i = 0; i < a.len; i++)
+        margen_string_free(a.items[i]);
+    free(a.items);
+}
+
+static char* dup_str(margen_str s)
+{
+    char* copy = malloc(s.len + 1);
+    if (s.len)
+        memcpy(copy, s.data, s.len);
+    copy[s.len] = 0;
+    return copy;
+}
+
+static __thread margen_status t_error_code;
+static __thread char t_error_message[160];
+
+static const struct { margen_status code; const char* name; } k_error_names[] = {
+    { MARGEN_INDEX_SIZE_ERR, "IndexSizeError" },
+    { MARGEN_HIERARCHY_REQUEST_ERR, "HierarchyRequestError" },
+    { MARGEN_WRONG_DOCUMENT_ERR, "WrongDocumentError" },
+    { MARGEN_INVALID_CHARACTER_ERR, "InvalidCharacterError" },
+    { MARGEN_NO_MODIFICATION_ALLOWED_ERR, "NoModificationAllowedError" },
+    { MARGEN_NOT_FOUND_ERR, "NotFoundError" },
+    { MARGEN_NOT_SUPPORTED_ERR, "NotSupportedError" },
+    { MARGEN_INUSE_ATTRIBUTE_ERR, "InUseAttributeError" },
+    { MARGEN_INVALID_STATE_ERR, "InvalidStateError" },
+    { MARGEN_SYNTAX_ERR, "SyntaxError" },
+    { MARGEN_INVALID_MODIFICATION_ERR, "InvalidModificationError" },
+    { MARGEN_NAMESPACE_ERR, "NamespaceError" },
+    { MARGEN_INVALID_ACCESS_ERR, "InvalidAccessError" },
+    { MARGEN_TYPE_MISMATCH_ERR, "TypeMismatchError" },
+    { MARGEN_SECURITY_ERR, "SecurityError" },
+    { MARGEN_NETWORK_ERR, "NetworkError" },
+    { MARGEN_ABORT_ERR, "AbortError" },
+    { MARGEN_URL_MISMATCH_ERR, "URLMismatchError" },
+    { MARGEN_QUOTA_EXCEEDED_ERR, "QuotaExceededError" },
+    { MARGEN_TIMEOUT_ERR, "TimeoutError" },
+    { MARGEN_INVALID_NODE_TYPE_ERR, "InvalidNodeTypeError" },
+    { MARGEN_DATA_CLONE_ERR, "DataCloneError" },
+    { MARGEN_ENCODING_ERROR, "EncodingError" },
+    { MARGEN_NOT_ALLOWED_ERROR, "NotAllowedError" },
+    { MARGEN_TYPE_ERROR, "TypeError" },
+    { MARGEN_RANGE_ERROR, "RangeError" },
+    { MARGEN_OUT_OF_MEMORY_ERROR, "OutOfMemoryError" },
+};
+
+static margen_status fail(margen_status code, const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    vsnprintf(t_error_message, sizeof t_error_message, format, args);
+    va_end(args);
+    t_error_code = code;
+    return code;
+}
+
+margen_status margen_last_error_code(void) { return t_error_code; }
+
+margen_string margen_last_error_name(void)
+{
+    for (size_t i = 0; i < sizeof k_error_names / sizeof k_error_names[0]; i++) {
+        if (k_error_names[i].code == t_error_code)
+            return make_cstring(k_error_names[i].name);
+    }
+    return make_cstring("");
+}
+
+margen_string margen_last_error_message(void) { return make_cstring(t_error_message); }
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Objects
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+typedef enum { KIND_DOCUMENT, KIND_ELEMENT, KIND_EVENT, KIND_LISTENER, KIND_TOKEN_LIST } kind_t;
+
+typedef struct obj obj;
+
+typedef struct listener_entry {
+    char* type;
+    obj* listener;     /* owns one reference */
+    bool capture;
+    bool once;
+} listener_entry;
+
+typedef struct attribute {
+    char* name;
+    char* value;
+} attribute;
+
+struct obj {
+    int refcount;
+    kind_t kind;
+
+    /* EventTarget (documents and elements) */
+    listener_entry* listeners;
+    size_t listener_count;
+
+    /* Node: the parent owns one reference to each child; the child's pointer to the parent is weak. */
+    obj* parent;
+    obj** children;
+    size_t child_count;
+
+    /* Element */
+    char* local_name;
+    attribute* attributes;
+    size_t attribute_count;
+
+    /* Event */
+    char* event_type;
+    bool bubbles;
+    obj* current_target;   /* weak, set only while dispatching */
+
+    /* EventListener */
+    margen_event_listener_handle_event_fn handle_event;
+    void* user_data;
+    void (*free_user_data)(void*);
+
+    /* DOMTokenList: a live view of the owner's class attribute */
+    obj* owner;            /* owns one reference */
+};
+
+static obj* new_obj(kind_t kind)
+{
+    obj* o = calloc(1, sizeof(obj));
+    o->refcount = 1;
+    o->kind = kind;
+    atomic_fetch_add(&g_live_objects, 1);
+    return o;
+}
+
+static void release_obj(obj* o);
+
+static obj* retain_obj(obj* o)
+{
+    check_thread();
+    o->refcount++;
+    return o;
+}
+
+static void destroy_obj(obj* o)
+{
+    for (size_t i = 0; i < o->listener_count; i++) {
+        free(o->listeners[i].type);
+        release_obj(o->listeners[i].listener);
+    }
+    free(o->listeners);
+    for (size_t i = 0; i < o->child_count; i++) {
+        o->children[i]->parent = NULL;
+        release_obj(o->children[i]);
+    }
+    free(o->children);
+    free(o->local_name);
+    for (size_t i = 0; i < o->attribute_count; i++) {
+        free(o->attributes[i].name);
+        free(o->attributes[i].value);
+    }
+    free(o->attributes);
+    free(o->event_type);
+    if (o->kind == KIND_LISTENER && o->free_user_data)
+        o->free_user_data(o->user_data);
+    if (o->owner)
+        release_obj(o->owner);
+    free(o);
+    atomic_fetch_sub(&g_live_objects, 1);
+}
+
+static void release_obj(obj* o)
+{
+    if (--o->refcount == 0)
+        destroy_obj(o);
+}
+
+#define DEFINE_RETAIN_RELEASE(name, type) \
+    type* margen_##name##_retain(type* self) { return (type*)retain_obj((obj*)self); } \
+    void margen_##name##_release(type* self) { check_thread(); release_obj((obj*)self); }
+DEFINE_RETAIN_RELEASE(event_target, margen_event_target)
+DEFINE_RETAIN_RELEASE(node, margen_node)
+DEFINE_RETAIN_RELEASE(element, margen_element)
+DEFINE_RETAIN_RELEASE(document, margen_document)
+DEFINE_RETAIN_RELEASE(event, margen_event)
+DEFINE_RETAIN_RELEASE(event_listener, margen_event_listener)
+DEFINE_RETAIN_RELEASE(dom_token_list, margen_dom_token_list)
+
+static bool is_node(const obj* o) { return o->kind == KIND_DOCUMENT || o->kind == KIND_ELEMENT; }
+
+margen_node* margen_node_downcast(margen_event_target* object)
+{
+    check_thread();
+    return is_node((obj*)object) ? (margen_node*)object : NULL;
+}
+
+margen_element* margen_element_downcast(margen_event_target* object)
+{
+    check_thread();
+    return ((obj*)object)->kind == KIND_ELEMENT ? (margen_element*)object : NULL;
+}
+
+margen_document* margen_document_downcast(margen_event_target* object)
+{
+    check_thread();
+    return ((obj*)object)->kind == KIND_DOCUMENT ? (margen_document*)object : NULL;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Release queue (section 18)
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+typedef struct pending_release {
+    void* handle;
+    void (*release)(void*);
+} pending_release;
+
+static pthread_mutex_t g_queue_lock = PTHREAD_MUTEX_INITIALIZER;
+static pending_release* g_queue;
+static size_t g_queue_count, g_queue_capacity;
+
+void margen_release_later(void* handle, void (*release)(void* handle))
+{
+    pthread_mutex_lock(&g_queue_lock);
+    if (g_queue_count == g_queue_capacity) {
+        g_queue_capacity = g_queue_capacity ? g_queue_capacity * 2 : 16;
+        g_queue = realloc(g_queue, g_queue_capacity * sizeof *g_queue);
+    }
+    g_queue[g_queue_count++] = (pending_release) { handle, release };
+    pthread_mutex_unlock(&g_queue_lock);
+}
+
+void margen_drain_release_queue(void)
+{
+    check_thread();
+    pthread_mutex_lock(&g_queue_lock);
+    pending_release* batch = g_queue;
+    size_t count = g_queue_count;
+    g_queue = NULL;
+    g_queue_count = g_queue_capacity = 0;
+    pthread_mutex_unlock(&g_queue_lock);
+    for (size_t i = 0; i < count; i++)
+        batch[i].release(batch[i].handle);
+    free(batch);
+}
+
+int32_t margen_testdouble_pending_releases(void)
+{
+    pthread_mutex_lock(&g_queue_lock);
+    int32_t count = (int32_t)g_queue_count;
+    pthread_mutex_unlock(&g_queue_lock);
+    return count;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Dictionaries
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+void margen_event_init_default(margen_event_init* out)
+{
+    memset(out, 0, sizeof *out);
+    out->struct_size = sizeof *out;
+}
+
+void margen_add_event_listener_options_default(margen_add_event_listener_options* out)
+{
+    memset(out, 0, sizeof *out);
+    out->struct_size = sizeof *out;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Event listeners and dispatch
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+margen_event_listener* margen_event_listener_new(margen_event_listener_handle_event_fn handle_event, void* user_data,
+                                                 void (*free_user_data)(void* user_data))
+{
+    check_thread();
+    obj* o = new_obj(KIND_LISTENER);
+    o->handle_event = handle_event;
+    o->user_data = user_data;
+    o->free_user_data = free_user_data;
+    return (margen_event_listener*)o;
+}
+
+margen_status margen_event_target_add_event_listener(margen_event_target* self, margen_str type,
+                                                     margen_event_listener* listener,
+                                                     const margen_add_event_listener_options_or_bool* options)
+{
+    check_thread();
+    obj* target = (obj*)self;
+    bool capture = false, once = false;
+    if (options) {
+        switch (options->tag) {
+        case MARGEN_ADD_EVENT_LISTENER_OPTIONS_OR_BOOL_BOOL:
+            capture = options->value.bool_value;
+            break;
+        case MARGEN_ADD_EVENT_LISTENER_OPTIONS_OR_BOOL_ADD_EVENT_LISTENER_OPTIONS:
+            if (!options->value.add_event_listener_options)
+                return fail(MARGEN_TYPE_ERROR, "The options dictionary is missing.");
+            capture = options->value.add_event_listener_options->capture;
+            once = options->value.add_event_listener_options->once;
+            break;
+        default:
+            return fail(MARGEN_TYPE_ERROR, "Unknown union tag %d.", (int)options->tag);
+        }
+    }
+    if (!listener)
+        return MARGEN_OK;   /* a null listener is ignored, as in the web platform */
+    for (size_t i = 0; i < target->listener_count; i++) {
+        listener_entry* e = &target->listeners[i];
+        if (e->listener == (obj*)listener && e->capture == capture && strlen(e->type) == type.len
+            && !memcmp(e->type, type.data, type.len))
+            return MARGEN_OK;   /* adding twice has no effect */
+    }
+    target->listeners = realloc(target->listeners, (target->listener_count + 1) * sizeof(listener_entry));
+    target->listeners[target->listener_count++] = (listener_entry) { dup_str(type), retain_obj((obj*)listener), capture, once };
+    return MARGEN_OK;
+}
+
+margen_status margen_event_target_dispatch_event(margen_event_target* self, margen_event* event, bool* result)
+{
+    check_thread();
+    obj* target = (obj*)self;
+    obj* ev = (obj*)event;
+
+    /* Work on a snapshot: a listener may add or remove listeners. */
+    size_t count = target->listener_count;
+    listener_entry* snapshot = malloc((count ? count : 1) * sizeof(listener_entry));
+    size_t used = 0;
+    for (size_t i = 0; i < count; i++) {
+        listener_entry* e = &target->listeners[i];
+        if (strcmp(e->type, ev->event_type) != 0)
+            continue;
+        snapshot[used] = *e;
+        snapshot[used].type = NULL;
+        retain_obj(e->listener);
+        used++;
+        if (e->once) {
+            /* Remove before calling, so a re-entrant dispatch does not call it again. */
+            free(e->type);
+            release_obj(e->listener);
+            memmove(e, e + 1, (target->listener_count - i - 1) * sizeof(listener_entry));
+            target->listener_count--;
+            count--;
+            i--;
+        }
+    }
+
+    ev->current_target = target;
+    for (size_t i = 0; i < used; i++) {
+        obj* l = snapshot[i].listener;
+        if (l->handle_event)
+            l->handle_event(l->user_data, (margen_event*)ev);
+        release_obj(l);
+    }
+    ev->current_target = NULL;
+    free(snapshot);
+    *result = true;
+    return MARGEN_OK;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Event
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+margen_status margen_event_new(margen_document* document, margen_str type, const margen_event_init* init,
+                               margen_event** result)
+{
+    check_thread();
+    if (!document)
+        return fail(MARGEN_TYPE_ERROR, "An Event needs a document.");
+    obj* o = new_obj(KIND_EVENT);
+    o->event_type = dup_str(type);
+    /* Only read members inside the caller's struct_size (section 19). */
+    if (init && init->struct_size >= offsetof(margen_event_init, bubbles) + sizeof(bool))
+        o->bubbles = init->bubbles;
+    *result = (margen_event*)o;
+    return MARGEN_OK;
+}
+
+margen_string margen_event_type(margen_event* self)
+{
+    check_thread();
+    return make_cstring(((obj*)self)->event_type);
+}
+
+bool margen_event_bubbles(margen_event* self)
+{
+    check_thread();
+    return ((obj*)self)->bubbles;
+}
+
+margen_event_target* margen_event_current_target(margen_event* self)
+{
+    check_thread();
+    obj* target = ((obj*)self)->current_target;
+    return target ? (margen_event_target*)retain_obj(target) : NULL;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Document, Node, Element
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+margen_status margen_document_new(margen_document** result)
+{
+    check_thread();
+    *result = (margen_document*)new_obj(KIND_DOCUMENT);
+    return MARGEN_OK;
+}
+
+static bool valid_name(margen_str name)
+{
+    if (name.len == 0)
+        return false;
+    for (size_t i = 0; i < name.len; i++) {
+        unsigned char c = (unsigned char)name.data[i];
+        bool letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == ':' || c >= 0x80;
+        bool other = (c >= '0' && c <= '9') || c == '-' || c == '.';
+        if (!(letter || (i > 0 && other)))
+            return false;
+    }
+    return true;
+}
+
+static char* lowercase_copy(margen_str s)
+{
+    char* copy = dup_str(s);
+    for (char* p = copy; *p; p++)
+        if (*p >= 'A' && *p <= 'Z')
+            *p += 'a' - 'A';
+    return copy;
+}
+
+margen_status margen_document_create_element(margen_document* self, margen_str local_name, margen_element** result)
+{
+    check_thread();
+    (void)self;
+    if (!valid_name(local_name))
+        return fail(MARGEN_INVALID_CHARACTER_ERR, "The string contains invalid characters.");
+    obj* o = new_obj(KIND_ELEMENT);
+    o->local_name = lowercase_copy(local_name);
+    *result = (margen_element*)o;
+    return MARGEN_OK;
+}
+
+margen_string margen_node_node_name(margen_node* self)
+{
+    check_thread();
+    obj* o = (obj*)self;
+    if (o->kind == KIND_DOCUMENT)
+        return make_cstring("#document");
+    margen_string name = make_cstring(o->local_name);
+    for (size_t i = 0; i < name.len; i++)
+        if (name.data[i] >= 'a' && name.data[i] <= 'z')
+            name.data[i] -= 'a' - 'A';
+    return name;
+}
+
+margen_node* margen_node_first_child(margen_node* self)
+{
+    check_thread();
+    obj* o = (obj*)self;
+    return o->child_count ? (margen_node*)retain_obj(o->children[0]) : NULL;
+}
+
+margen_status margen_node_has_child_nodes(margen_node* self, bool* result)
+{
+    check_thread();
+    *result = ((obj*)self)->child_count > 0;
+    return MARGEN_OK;
+}
+
+static void detach(obj* child)
+{
+    obj* parent = child->parent;
+    if (!parent)
+        return;
+    for (size_t i = 0; i < parent->child_count; i++) {
+        if (parent->children[i] == child) {
+            memmove(&parent->children[i], &parent->children[i + 1], (parent->child_count - i - 1) * sizeof(obj*));
+            parent->child_count--;
+            break;
+        }
+    }
+    child->parent = NULL;
+    release_obj(child);   /* the reference the parent held */
+}
+
+margen_status margen_node_append_child(margen_node* self, margen_node* node, margen_node** result)
+{
+    check_thread();
+    obj* parent = (obj*)self;
+    obj* child = (obj*)node;
+    if (parent->kind != KIND_DOCUMENT && parent->kind != KIND_ELEMENT)
+        return fail(MARGEN_HIERARCHY_REQUEST_ERR, "This node type cannot have children.");
+    if (child->kind == KIND_DOCUMENT)
+        return fail(MARGEN_HIERARCHY_REQUEST_ERR, "A document cannot be inserted into a node.");
+    for (obj* ancestor = parent; ancestor; ancestor = ancestor->parent) {
+        if (ancestor == child)
+            return fail(MARGEN_HIERARCHY_REQUEST_ERR, "The new child element contains the parent.");
+    }
+    retain_obj(child);   /* the parent's reference; taken first so detaching cannot free the child */
+    detach(child);
+    parent->children = realloc(parent->children, (parent->child_count + 1) * sizeof(obj*));
+    parent->children[parent->child_count++] = child;
+    child->parent = parent;
+    *result = (margen_node*)retain_obj(child);   /* the caller's new reference */
+    return MARGEN_OK;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Attributes and DOMTokenList
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+static attribute* find_attribute(obj* element, const char* name)
+{
+    for (size_t i = 0; i < element->attribute_count; i++)
+        if (!strcmp(element->attributes[i].name, name))
+            return &element->attributes[i];
+    return NULL;
+}
+
+static void put_attribute(obj* element, const char* name, const char* value)
+{
+    attribute* a = find_attribute(element, name);
+    if (a) {
+        free(a->value);
+        a->value = strdup(value);
+        return;
+    }
+    element->attributes = realloc(element->attributes, (element->attribute_count + 1) * sizeof(attribute));
+    element->attributes[element->attribute_count++] = (attribute) { strdup(name), strdup(value) };
+}
+
+margen_string margen_element_tag_name(margen_element* self)
+{
+    return margen_node_node_name((margen_node*)self);
+}
+
+margen_string margen_element_id(margen_element* self)
+{
+    check_thread();
+    attribute* a = find_attribute((obj*)self, "id");
+    return make_cstring(a ? a->value : "");
+}
+
+margen_status margen_element_set_id(margen_element* self, margen_str value)
+{
+    check_thread();
+    char* copy = dup_str(value);
+    put_attribute((obj*)self, "id", copy);
+    free(copy);
+    return MARGEN_OK;
+}
+
+margen_status margen_element_get_attribute(margen_element* self, margen_str name, margen_string* result)
+{
+    check_thread();
+    char* lower = lowercase_copy(name);
+    attribute* a = find_attribute((obj*)self, lower);
+    free(lower);
+    *result = a ? make_cstring(a->value) : (margen_string) { NULL, 0 };
+    return MARGEN_OK;
+}
+
+margen_status margen_element_set_attribute(margen_element* self, margen_str name, margen_str value)
+{
+    check_thread();
+    if (!valid_name(name))
+        return fail(MARGEN_INVALID_CHARACTER_ERR, "The string contains invalid characters.");
+    char* lower = lowercase_copy(name);
+    char* copy = dup_str(value);
+    put_attribute((obj*)self, lower, copy);
+    free(lower);
+    free(copy);
+    return MARGEN_OK;
+}
+
+margen_dom_token_list* margen_element_class_list(margen_element* self)
+{
+    check_thread();
+    obj* list = new_obj(KIND_TOKEN_LIST);
+    list->owner = retain_obj((obj*)self);
+    return (margen_dom_token_list*)list;
+}
+
+static const char* class_value(obj* list)
+{
+    attribute* a = find_attribute(list->owner, "class");
+    return a ? a->value : "";
+}
+
+uint32_t margen_dom_token_list_length(margen_dom_token_list* self)
+{
+    check_thread();
+    uint32_t count = 0;
+    bool in_token = false;
+    for (const char* p = class_value((obj*)self); *p; p++) {
+        bool space = *p == ' ';
+        if (!space && !in_token)
+            count++;
+        in_token = !space;
+    }
+    return count;
+}
+
+margen_string margen_dom_token_list_value(margen_dom_token_list* self)
+{
+    check_thread();
+    return make_cstring(class_value((obj*)self));
+}
+
+static bool has_token(const char* list, const char* token, size_t len)
+{
+    const char* p = list;
+    while (*p) {
+        while (*p == ' ')
+            p++;
+        const char* start = p;
+        while (*p && *p != ' ')
+            p++;
+        if ((size_t)(p - start) == len && !memcmp(start, token, len))
+            return true;
+    }
+    return false;
+}
+
+margen_status margen_dom_token_list_add(margen_dom_token_list* self, margen_str_slice tokens)
+{
+    check_thread();
+    obj* list = (obj*)self;
+    /* Validate every token first: the call changes nothing when it fails, as in the DOM Standard. */
+    for (size_t i = 0; i < tokens.len; i++) {
+        if (tokens.items[i].len == 0)
+            return fail(MARGEN_SYNTAX_ERR, "The token provided must not be empty.");
+        for (size_t j = 0; j < tokens.items[i].len; j++)
+            if (tokens.items[i].data[j] == ' ' || tokens.items[i].data[j] == '\t' || tokens.items[i].data[j] == '\n')
+                return fail(MARGEN_INVALID_CHARACTER_ERR, "The token provided contains HTML space characters.");
+    }
+    char* value = strdup(class_value(list));
+    for (size_t i = 0; i < tokens.len; i++) {
+        margen_str t = tokens.items[i];
+        if (has_token(value, t.data, t.len))
+            continue;
+        size_t old = strlen(value);
+        value = realloc(value, old + t.len + 2);
+        if (old)
+            value[old++] = ' ';
+        memcpy(value + old, t.data, t.len);
+        value[old + t.len] = 0;
+    }
+    put_attribute(list->owner, "class", value);
+    free(value);
+    return MARGEN_OK;
+}

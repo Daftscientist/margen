@@ -1,0 +1,18 @@
+{{#kind==string}}
+var result = margen_string()
+{{/kind==string}}
+{{#kind==nullable_string}}
+var result = margen_string()
+{{/kind==nullable_string}}
+{{#kind==bool}}
+var result = false
+{{/kind==bool}}
+{{#kind==u32}}
+var result: UInt32 = 0
+{{/kind==u32}}
+{{#kind==handle}}
+var result: OpaquePointer? = nil
+{{/kind==handle}}
+{{#kind==nullable_handle}}
+var result: OpaquePointer? = nil
+{{/kind==nullable_handle}}

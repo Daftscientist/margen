@@ -1,0 +1,41 @@
+
+/// `{{idl}}`
+///
+/// A member that is left out takes the IDL default. An optional member that is nil was left out: the engine then
+/// behaves as if it were absent.
+public struct {{name.idl}} {
+{{#fields}}
+{{#has_flag}}
+    /// No default: nil leaves the member out.
+    public var `{{name.camel}}`: Bool?
+{{/has_flag}}
+{{^has_flag}}
+    /// Defaults to {{#default}}true{{/default}}{{^default}}false{{/default}}.
+    public var `{{name.camel}}`: Bool
+{{/has_flag}}
+{{/fields}}
+
+    public init({{#fields}}`{{name.camel}}`: {{#has_flag}}Bool? = nil{{/has_flag}}{{^has_flag}}Bool = {{#default}}true{{/default}}{{^default}}false{{/default}}{{/has_flag}}{{^@last}}, {{/@last}}{{/fields}}) {
+{{#fields}}
+        self.`{{name.camel}}` = `{{name.camel}}`
+{{/fields}}
+    }
+
+    /// The C struct: first filled with the IDL defaults by the library, then with this value's members.
+    fileprivate func makeC(_ arena: Arena) -> UnsafePointer<{{c}}> {
+        let native = arena.allocate({{c}}.self)
+        {{c_default}}(native)
+{{#fields}}
+{{#has_flag}}
+        if let `{{name.camel}}` = `{{name.camel}}` {
+            native.pointee.{{has_flag}} = true
+            native.pointee.{{c_field}} = `{{name.camel}}`
+        }
+{{/has_flag}}
+{{^has_flag}}
+        native.pointee.{{c_field}} = `{{name.camel}}`
+{{/has_flag}}
+{{/fields}}
+        return UnsafePointer(native)
+    }
+}

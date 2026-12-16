@@ -1,0 +1,36 @@
+
+/* `{{idl}}`: reads a JavaScript value that is one of the union's types. */
+static bool read_{{c}}(napi_env env, margen_arena* arena, napi_value value, {{c}}* out, const {{c}}** pointer)
+{
+    napi_valuetype type;
+    if (margen_js_is_nullish(env, value)) {
+        *pointer = NULL;
+        return true;
+    }
+    if (napi_typeof(env, value, &type) != napi_ok)
+        return false;
+{{#members}}
+{{#type.kind==bool}}
+    if (type == napi_boolean) {
+        out->tag = {{tag_const}};
+        if (!margen_js_to_bool(env, value, &out->value.{{c_field}}))
+            return false;
+        *pointer = out;
+        return true;
+    }
+{{/type.kind==bool}}
+{{#type.kind==dict}}
+    if (type == napi_object) {
+        {{type.c}}* member = margen_arena_alloc(env, arena, sizeof *member);
+        const {{type.c}}* member_pointer;
+        if (!member || !read_{{type.c}}(env, value, member, &member_pointer))
+            return false;
+        out->tag = {{tag_const}};
+        out->value.{{c_field}} = member_pointer;
+        *pointer = out;
+        return true;
+    }
+{{/type.kind==dict}}
+{{/members}}
+    return margen_js_throw_type_error(env, "expected one of {{#members}}{{#type.kind==dict}}{{type.interface}}{{/type.kind==dict}}{{#type.kind==bool}}boolean{{/type.kind==bool}}{{^@last}}, {{/@last}}{{/members}} for {{name.idl}}");
+}

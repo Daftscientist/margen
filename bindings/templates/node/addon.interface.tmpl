@@ -1,0 +1,133 @@
+{{#downcast_fn}}
+
+/* `{{name.idl}}` from any object of the same hierarchy: a new reference to the same object, or null. */
+static napi_value js_{{downcast_fn}}(napi_env env, napi_callback_info info)
+{
+    napi_value args[MARGEN_JS_MAX_ARGS];
+    napi_value result = NULL;
+    void* other;
+    {{c}}* cast;
+    TRY(margen_js_args(env, info, args));
+    TRY(margen_js_handle(env, args[0], &other));
+    cast = {{downcast_fn}}(({{root.c}}*)other);
+    result = margen_js_wrap_handle(env, cast ? {{own_retain_fn}}(cast) : NULL, (void (*)(void*)){{c}}_release);
+done:
+    return result;
+}
+{{/downcast_fn}}
+{{#constructor}}
+
+/* `{{idl}}` */
+static napi_value js_{{c_name}}(napi_env env, napi_callback_info info)
+{
+    napi_value args[MARGEN_JS_MAX_ARGS];
+    napi_value result = NULL;
+    margen_arena arena = { 0 };
+    size_t next = 0;
+    margen_status status;
+    {{c}}* out = NULL;
+{{#params}}
+    {{>decl}}
+{{/params}}
+    TRY(margen_js_args(env, info, args));
+{{#params}}
+    {{>conv}}
+{{/params}}
+    (void)next;
+    status = {{c_name}}({{#params}}{{>callarg}}, {{/params}}&out);
+    TRY(margen_js_check(env, status));
+    result = margen_js_wrap_handle(env, out, (void (*)(void*)){{c}}_release);
+done:
+    margen_arena_free(&arena);
+    return result;
+}
+{{/constructor}}
+{{#callback}}
+
+/* Called by the engine: the argument handles are borrowed, so the JavaScript objects take a reference of their own. */
+static void trampoline_{{c_new}}(void* user_data{{#params}}, {{type.c}}* arg_{{name.snake}}{{/params}})
+{
+    margen_js_callback* callback = user_data;
+    napi_env env = margen_js_callback_env(callback);
+    napi_value args[MARGEN_JS_MAX_ARGS];
+    size_t count = 0;
+    napi_handle_scope scope;
+    if (!margen_js_callback_begin(callback, &scope))
+        return;
+{{#params}}
+    args[count++] = margen_js_wrap_handle(env, {{type.c}}_retain(arg_{{name.snake}}), (void (*)(void*)){{type.c}}_release);
+{{/params}}
+    margen_js_callback_call(callback, count, args);
+    margen_js_callback_end(callback, scope);
+}
+
+/* `{{idl}}`: makes the listener from a JavaScript function. */
+static napi_value js_{{c_new}}(napi_env env, napi_callback_info info)
+{
+    napi_value args[MARGEN_JS_MAX_ARGS];
+    napi_value result = NULL;
+    margen_js_callback* callback;
+    TRY(margen_js_args(env, info, args));
+    TRY(margen_js_callback_create(env, args[0], &callback));
+    result = margen_js_wrap_handle(env, {{c_new}}(trampoline_{{c_new}}, callback, margen_js_callback_free), (void (*)(void*)){{c}}_release);
+done:
+    return result;
+}
+{{/callback}}
+{{#members}}
+{{#kind==getter}}
+
+/* `{{idl}}` */
+static napi_value js_{{c_name}}(napi_env env, napi_callback_info info)
+{
+    napi_value args[MARGEN_JS_MAX_ARGS];
+    napi_value result = NULL;
+    void* self;
+{{#returns}}
+    {{>outdecl}}
+{{/returns}}
+    TRY(margen_js_args(env, info, args));
+    TRY(margen_js_handle(env, args[0], &self));
+    out = {{c_name}}(({{c}}*)self);
+    result = {{#returns}}{{>outconv}}{{/returns}};
+done:
+    return result;
+}
+{{/kind==getter}}
+{{^kind==getter}}
+
+/* `{{idl}}` */
+static napi_value js_{{c_name}}(napi_env env, napi_callback_info info)
+{
+    napi_value args[MARGEN_JS_MAX_ARGS];
+    napi_value result = NULL;
+    margen_arena arena = { 0 };
+    size_t next = 1;
+    void* self;
+    margen_status status;
+{{#params}}
+    {{>decl}}
+{{/params}}
+{{#returns}}
+    {{>outdecl}}
+{{/returns}}
+    TRY(margen_js_args(env, info, args));
+    TRY(margen_js_handle(env, args[0], &self));
+{{#params}}
+    {{>conv}}
+{{/params}}
+    (void)next;
+    status = {{c_name}}(({{c}}*)self{{#params}}, {{>callarg}}{{/params}}{{#returns}}, &out{{/returns}});
+    TRY(margen_js_check(env, status));
+{{#returns}}
+    result = {{>outconv}};
+{{/returns}}
+{{^returns}}
+    result = margen_js_undefined(env);
+{{/returns}}
+done:
+    margen_arena_free(&arena);
+    return result;
+}
+{{/kind==getter}}
+{{/members}}

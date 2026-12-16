@@ -1,0 +1,24 @@
+
+/* Registers every function above on the addon's exports. */
+bool margen_js_register_{{group}}(napi_env env, napi_value exports)
+{
+{{#interfaces}}
+{{#downcast_fn}}
+    if (!margen_js_export(env, exports, "{{downcast_fn}}", js_{{downcast_fn}}))
+        return false;
+{{/downcast_fn}}
+{{#constructor}}
+    if (!margen_js_export(env, exports, "{{c_name}}", js_{{c_name}}))
+        return false;
+{{/constructor}}
+{{#callback}}
+    if (!margen_js_export(env, exports, "{{c_new}}", js_{{c_new}}))
+        return false;
+{{/callback}}
+{{#members}}
+    if (!margen_js_export(env, exports, "{{c_name}}", js_{{c_name}}))
+        return false;
+{{/members}}
+{{/interfaces}}
+    return true;
+}
