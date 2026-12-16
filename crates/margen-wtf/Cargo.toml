@@ -1,6 +1,6 @@
 [package]
 name = "margen-wtf"
-description = "WebKit's WTF support library (strings, containers, threading) built standalone on the system allocator; shared native base of the Margen crates"
+description = "WebKit's WTF base library (strings, containers, smart pointers, threading), built standalone on the system allocator; the shared native base of every Margen crate"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

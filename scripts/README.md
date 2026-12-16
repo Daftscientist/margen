@@ -1,0 +1,154 @@
+# scripts/
+
+The tools used to build, check and split Margen. There are a lot of them (about 75 files) because the project has gone through three stages, and each stage left its tools behind:
+
+1. **Phase 1 (finished):** WebKit's WebCore was stripped down to HTML and CSS and built as one library with CMake. Milestone 7 ("M7") was the strip itself. The CMake build and its test suites still exist and are the **reference build**: the thing the crates must eventually match.
+2. **The cut (in progress):** the engine is being split into separate components. Seven "gates" (G1 to G7) measure how far each split has got. See [docs/CUT-PLAN.md](../docs/CUT-PLAN.md).
+3. **The crates (current work):** each component becomes a Rust crate under [`crates/`](../crates/) that compiles its own copy ("vendored" copy) of the WebKit C++ it needs.
+
+If you are new, you probably need only the first two sections below.
+
+All commands are run from the repository root.
+
+## Words used on this page
+
+| Word | Meaning |
+|---|---|
+| Vendor, vendored | Copy WebKit source files from `webkit/` into a crate's `native/` directory, so the crate builds without the `webkit/` tree. |
+| TU | Translation unit: one `.cpp` file and everything it includes, compiled to one object file. |
+| Reference build | The whole engine built as one CMake project (`build/htmlcss`). Its test results are the standard the crates are held to. |
+| Reftest | A web-platform-tests reference test: a test page and a reference page that must render to identical pixels. |
+| Golden list, ratchet | A committed list of tests that pass (in [`tests/golden/`](../tests/golden/)). The ratchet check fails if a test on that list stops passing. The list may only grow. |
+| Gate | A check for one step of the cut (G1 to G7). It measures whether a component still reaches code it must not depend on. `--report-only` prints the measurement without failing. |
+| Closure | Everything that gets linked in when you start from a given function: the set of code a component really drags along. Measured in bytes. |
+| Seam | One call or reference from a component into code it is not allowed to reach. A component is cleanly separated when it has zero seams. |
+| Parity build | A full engine build tree used by the gates (`build/cut` or `build/g1`), kept separate from the everyday `build/htmlcss` tree. |
+| Isolation check | Build and test a crate from a copy of the workspace that contains only that crate and its dependencies, with no `webkit/` tree. |
+
+## Everyday crate work
+
+What you use when working on the crates in [`crates/`](../crates/).
+
+| Script | What it does | When to run it |
+|---|---|---|
+| [rust-env.sh](rust-env.sh) | Puts the project's Rust toolchain on `PATH` (`third_party/rust`, or your own rustup install as a fallback). Source it: `. scripts/rust-env.sh`. | Before running `cargo` by hand in a fresh shell. |
+| [vendor-crates.sh](vendor-crates.sh) | Regenerates `crates/<crate>/native/` for one or all crates from the `webkit/` tree, by calling `extract-native.py` with the file lists in [`native/`](native/). Needs a configured reference build. | After changing a WebKit file that a crate vendors, or adding a file to a crate. |
+| [extract-native.py](extract-native.py) | Does the vendoring for one crate: asks the compiler which headers each `.cpp` includes, copies them all, and writes `MANIFEST.tsv` (source path and sha256 of every copied file). | Normally only through `vendor-crates.sh`. |
+| [native/](native/) | Input for `vendor-crates.sh`: per crate, the `.cpp` files it owns (`*.sources`) and the compiler flags to scan them with (`*.flags`); plus `config/cmakeconfig.h`, the build configuration header that `margen-wtf` vendors. | Edit `*.sources` to change which files a crate compiles. |
+| [check-one-owner.py](check-one-owner.py) | Checks that every WebKit `.cpp` is compiled by exactly one crate. Two crates compiling the same file would define the same symbols twice and could not be linked together. `--selftest` proves the check catches each kind of error. | After changing any crate's source list. |
+| [check-vendored-snapshots.py](check-vendored-snapshots.py) | Checks that every vendored file still matches the hash in its crate's `MANIFEST.tsv`, and that the `webkit/` original has not changed since. Catches hand edits to vendored copies and forgotten re-vendoring. | After editing anything under `webkit/`; it also runs in `check-quick.sh`. |
+| [check-isolation.sh](check-isolation.sh) | Isolation check for one crate: builds and tests it from a stripped copy of the workspace, then scans the test binary for symbols from subsystems the crate must not contain. | Before claiming a crate stands on its own. |
+| [check-assertion-state.sh](check-assertion-state.sh) | Compiles and runs a tiny probe with assertions on, to show that one DOM-level header works without any rendering code linked. | Runs in `check-quick.sh`; rarely by hand. |
+
+Building a crate itself needs no script: `cargo test -p cssparse`. Contributors with Depot access can build remotely with `margen-build` (see [`.depot/`](../.depot/)).
+
+> **Work in progress:** branch `agent/vendor-stage` reworks this section. It adds a `scripts/margen-vendor` tool, makes `vendor-crates.sh` read per-crate argument files instead of a hard-coded list, and moves syntax checks to Depot. The table above describes `main`.
+
+## The reference build (whole engine, CMake)
+
+The full engine built as one project. It is slow (tens of minutes, several GB of memory) but it is what the reftests run against.
+
+| Script | What it does | When to run it |
+|---|---|---|
+| [preflight.sh](preflight.sh) | Checks that the machine has enough memory and disk, and all required tools (clang 20, cmake, ninja, ruby, gperf...). | Once, on a new machine. |
+| [env.sh](env.sh) | Sets compiler, linker, ccache and a job count that fits in memory. Source it: `. scripts/env.sh`. The other build scripts do this themselves. | When running cmake or ninja by hand. |
+| [configure.sh](configure.sh) | Configures the CMake build in `build/htmlcss`. `--profile core` for the smaller profile without GPU code (`build/profile-core`); `--sanitize` for an ASan/UBSan build (`build/asan`); `--fuzz` adds the fuzzers. | Once per build tree; `build.sh` calls it if needed. |
+| [build.sh](build.sh) | Builds the given targets under a memory cap, one build per tree at a time, logging memory use. | Whenever you need the engine binaries. |
+| [syntax-check.sh](syntax-check.sh) | Compiles single WebCore files with `-fsyntax-only` using the real flags. Much faster than a build for checking an edit. | While editing WebCore files. |
+| [fetch-wpt.sh](fetch-wpt.sh) | Downloads the pinned subset of web-platform-tests into `third_party/wpt` (about 285 MB). | Once; `run-reftests.sh` calls it if missing. |
+| [reftest-manifest.py](reftest-manifest.py) | Finds every reftest in the WPT checkout, applies the exclusion rules, and writes the manifest and the quick sample list. | Automatically from `run-reftests.sh`; by hand after changing the rules. |
+| [run-reftests.sh](run-reftests.sh) | Runs the reftests (`--tier quick` for a 600-test sample, `--tier full` for all), preparing WPT and the manifest first. | To check rendering correctness. |
+| [run-reftests.py](run-reftests.py) | The reftest driver behind `run-reftests.sh`. Writes pass lists and per-test results to `build/reftests/runs/<name>/`. | Through `run-reftests.sh`. |
+| [run-features.sh](run-features.sh) | Runs the feature tests (`margen_features`) and checks them against the golden list. `--grow` adds new passes. | To check non-rendering behaviour (events, forms, images...). |
+| [ratchet.py](ratchet.py) | Compares a pass list with a golden list (`check`), or adds new passes to the golden list (`grow`). | Used by the check scripts; `grow` by hand when tests start passing. |
+| [run-fuzz.sh](run-fuzz.sh) | Runs the HTML and CSS fuzzers for a fixed time (default 20 minutes each). Needs a `--sanitize --fuzz` build. See [docs/FUZZING.md](../docs/FUZZING.md). | Before a release or after risky parser changes. |
+| [check-fuzz-regressions.sh](check-fuzz-regressions.sh) | Renders every saved fuzz crash reproducer in [`tests/fuzz/regressions/`](../tests/fuzz/regressions/) and fails on any crash or timeout. | After fixing a fuzz crash. |
+| [fetch-clang-rt.sh](fetch-clang-rt.sh) | Downloads clang's sanitizer runtimes into `third_party/clang-rt` without installing system packages. | Only if a sanitizer build fails for lack of them. |
+
+### Generators
+
+These write committed files. Run them only when the input changes.
+
+| Script | What it generates | When to run it |
+|---|---|---|
+| [gen-webkit-defaults.py](gen-webkit-defaults.py) | `webkit/Source/Margen/WebKitDefaults.cpp`: WebKit's shipping default settings, from WebKit's preferences YAML. Skips the names in [webkit-defaults-skip.txt](webkit-defaults-skip.txt). | After updating WebKit. |
+| [webkit-defaults-skip.txt](webkit-defaults-skip.txt) | (Data) settings the generator must leave out, each with a reason. | Edit when a default turns out to be wrong for Margen. |
+| [bisect-defaults.py](bisect-defaults.py) | Finds which of those default settings make given reftests fail, by bisection. | When changing defaults costs reftests. |
+| [gen-snapshot-schema.sh](gen-snapshot-schema.sh) | The C++ header for the snapshot format (needs `flatc`). `--check` fails if it is out of date. | After changing `snapshot.fbs`. |
+| [check-snapshot-doc.py](check-snapshot-doc.py) | Checks that [docs/SNAPSHOT-SCHEMA.md](../docs/SNAPSHOT-SCHEMA.md) mentions every name in the schema. | After changing `snapshot.fbs`. |
+| [gen-feature-images.py](gen-feature-images.py) | `webkit/Source/Margen/feature_images.h`: tiny test images in four formats (needs Pillow). | Only to change those test images. |
+
+## Checks before you commit
+
+| Script | What it checks | When to run it |
+|---|---|---|
+| [check-quick.sh](check-quick.sh) | The standard pre-commit check: conflict markers, reference build, the G1 to G3 gates, vendored-snapshot freshness, the quick reftest sample and the feature tests, all against the golden lists. | Before every commit that touches the engine or the vendored crates. |
+| [check-full.sh](check-full.sh) | Build, every reftest (about 15,000) and the feature tests against the golden lists. Much slower than the quick check. | Before merging large changes. |
+| [check-profiles.sh](check-profiles.sh) | Builds the `full` and `core` profiles, runs each one's tests, checks that `core` has no GPU code, and records binary sizes. | After changing build options or what a profile contains. |
+| [check-network.sh](check-network.sh) | Runs the tests under `strace` and fails if anything opens a socket. Margen must never touch the network. | After changes near loading or platform code. |
+| [check-removed.sh](check-removed.sh) | Checks that JavaScript and the dropped subsystems (workers, WebGPU, storage...) are gone from the tree, the build and the binaries. | After updating WebKit, or if something dropped may have come back. |
+| [check-viewer.sh](check-viewer.sh) | Checks the demo viewer `margen-view`: screenshots and scripted window sessions must give identical frames on every run. Needs SDL2. | After changing the viewer or input handling. |
+
+## Measuring the cut (gates G1 to G7)
+
+These measure how cleanly each component is separated from the rest of the engine. They need a full parity build (`build/cut` or `build/g1`) and write reports under `build/closure/`. The design behind each gate is in [docs/cut/](../docs/cut/) (`G1-design.md` to `G7-design.md`). Most people never run these by hand; `check-quick.sh` runs G1 to G3.
+
+### General measurement tools
+
+| Script | What it does |
+|---|---|
+| [symbol-closure.py](symbol-closure.py) | The core tool. Builds a graph of every function and data item in the built engine and what it references, then reports what is reachable from given entry points (the closure) and, with `--seams`, which references cross into forbidden code. Most gates use it. |
+| [seams.sh](seams.sh) | Shortcut: list the seams of one component given its entry points and its forbidden code. |
+| [closure-ladder.sh](closure-ladder.sh) | Measures the closure size of a fixed list of candidate entry points (CSS tokenizer, HTML parser, style resolution...). Useful for deciding where crate boundaries should go. |
+| [dir-deps.py](dir-deps.py) | Directory-to-directory dependency weights from the closure graph, and every edge that points up the intended layering ([docs/layers.txt](../docs/layers.txt)). |
+| [link-closure.py](link-closure.py) | An older, coarser version of the closure: which whole object files a linker would pull in. |
+
+### Gates, one per cut step
+
+Each gate script is run as `scripts/gN-gate.sh [--report-only]`. The other files are helpers or one-off reports for that gate.
+
+| Gate | What it separates | Scripts |
+|---|---|---|
+| G1 | DOM, style and rendering no longer reach the page runtime (Page, Frame, loader, editor). | [g1-gate.sh](g1-gate.sh); [check-layer-includes.py](check-layer-includes.py) (include check, in `check-quick.sh`) with its allowlist [layer-includes-allow.txt](layer-includes-allow.txt); [g1-include-entries.py](g1-include-entries.py) (report: which `#include` lines cause each violation) |
+| G2 | The CSS model as its own crate (`cssparse`), and the resource cache (`resload`). | [g2-gate.sh](g2-gate.sh); [g2-model-includes.py](g2-model-includes.py) (per-file include scan) |
+| G3 | The DOM crates (`domtree`, `markdom`, `svgdom`) without style, rendering or the page runtime. | [g3-gate.sh](g3-gate.sh); [g3-dom-includes.py](g3-dom-includes.py) (include scan); [g3-isolation.sh](g3-isolation.sh) (isolation check of the three crates); [g3-classify.py](g3-classify.py) (sorts seams into kinds); [g3-svgdom-upper-headers.py](g3-svgdom-upper-headers.py) (keeps the table of upper-layer headers `svgdom` still vendors up to date); [g3-rewrite-calls.py](g3-rewrite-calls.py) (one-off refactoring aid: turns member calls into free-function calls from compiler errors) |
+| G4 | Style (`cssstyle`) separated from rendering. | [g4-gate.sh](g4-gate.sh); [g4-style-includes.py](g4-style-includes.py) (include scan); [g4-p5-roots.py](g4-p5-roots.py), [g4-p8-report.py](g4-p8-report.py) (one-off diagnostic reports for two work packages, not part of the gate) |
+| G5 | Render tree and layout (`rendertree`, `boxlayout`) separated from the page runtime and painting. | [g5-gate.sh](g5-gate.sh); [g5-native-includes.py](g5-native-includes.py) (include and ownership scan); [g5-audit-isolation.py](g5-audit-isolation.py) (isolation check of the two crates); [g5-list-deps.sh](g5-list-deps.sh) (lists the native dependencies of a built binary) |
+| G6 | Painting split into display lists (`paintlist`), Skia raster (`pixpaint`), text and images. | [g6-gate.sh](g6-gate.sh); [g6-paint-includes.py](g6-paint-includes.py) (include scan) |
+| G7 | The top layers: page runtime, accessibility, snapshot, compositing. | [g7-gate.sh](g7-gate.sh); [g7-closure.py](g7-closure.py) (link check); [g7-includes.py](g7-includes.py) (include scan); [g7-partition.py](g7-partition.py) (every file owned by exactly one component); [g7_build.py](g7_build.py) (shared helper module); [g7-selftest.py](g7-selftest.py) (tests for the G7 scripts, no build needed) |
+
+## History: Phase 1 and the M7 strip
+
+These did their job and are kept for the record. They describe the single-library design that the crates replace. You should not need them.
+
+| Script | What it did |
+|---|---|
+| [check-phase1.sh](check-phase1.sh) | The Phase 1 acceptance check: one PASS/FAIL line per criterion in [docs/PHASE1-GOAL.md](../docs/PHASE1-GOAL.md). |
+| [gen-report.py](gen-report.py) | Generated [docs/PHASE1-REPORT.md](../docs/PHASE1-REPORT.md) from test results. |
+| [strip-lists.py](strip-lists.py) | M7 step 1: removed the dropped directories from WebCore's CMake source lists. Also the shared list of what was dropped, read by the next three. |
+| [m7-mechanical.py](m7-mechanical.py) | M7: the mechanical edits (removed JavaScript wrapper base classes and includes of dropped headers). |
+| [m7-lint.sh](m7-lint.sh) | M7 progress meter: counted the JavaScript-layer names left in the kept WebCore files. |
+| [find-dropped-includes.py](find-dropped-includes.py) | M7: listed includes of headers that existed only in dropped directories. |
+| [m7lib.py](m7lib.py), [m7/](m7/) | M7: a small text-editing library, and the one hand-written edit script that used it (`01-event-target.py`). |
+| [build-errors.py](build-errors.py) | M7: summarises compiler errors from a build log by file and kind. Still handy for any large broken build. |
+
+## Other
+
+| Script | What it does |
+|---|---|
+| [render-transcript.sh](render-transcript.sh) | Turns a Claude Code session log (`.jsonl`) into readable Markdown. Used to publish planning sessions. Not part of the build. |
+
+## Candidates to retire
+
+These look obsolete now that the engine is being split into crates. Nothing has been deleted; each needs a maintainer's decision.
+
+| Script | Why it may no longer be needed |
+|---|---|
+| [check-phase1.sh](check-phase1.sh), [gen-report.py](gen-report.py) | Phase 1 is finished and its report is written. |
+| [strip-lists.py](strip-lists.py), [m7-mechanical.py](m7-mechanical.py), [m7-lint.sh](m7-lint.sh), [find-dropped-includes.py](find-dropped-includes.py), [m7lib.py](m7lib.py), [m7/](m7/) | The M7 strip is done; these edit or measure a tree state that no longer exists. Only the other M7 scripts import `strip-lists.py`, so they can go together. |
+| [g3-rewrite-calls.py](g3-rewrite-calls.py) | A one-off refactoring aid for a finished G3 work package. |
+| [g4-p5-roots.py](g4-p5-roots.py), [g4-p8-report.py](g4-p8-report.py) | One-off diagnostic reports for finished work packages; their own headers say they are not part of any gate. |
+| [link-closure.py](link-closure.py) | Superseded by the finer-grained [symbol-closure.py](symbol-closure.py). |
+| [render-transcript.sh](render-transcript.sh) | Not project tooling; it belongs with personal or agent tooling rather than in the repository. |
+| [syntax-check.sh](syntax-check.sh) | Checks WebCore files in the reference build; the Depot-based per-crate syntax checks on `agent/vendor-stage` are meant to replace it for crate work. |
+| The gate scripts (G1 to G7) as a whole | They measure the split inside the monolithic build. Once every component is a crate that passes its isolation check and [check-one-owner.py](check-one-owner.py), the gates repeat what those checks prove. Keep them until then. |

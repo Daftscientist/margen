@@ -1,6 +1,6 @@
 [package]
 name = "svgdom"
-description = "WebKit's SVG DOM (element classes, attribute parsing and reflection, length resolution) on top of domtree, usable on its own: no SVG renderer, no filters, no rasteriser, no style resolution"
+description = "WebKit's SVG element classes on top of domtree (attribute parsing, viewBox, transforms, length resolution), usable on its own: no SVG rendering, filters or style computation"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

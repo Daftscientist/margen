@@ -1,6 +1,6 @@
 [package]
 name = "markdom"
-description = "WebKit's HTML tree builder and XML parser populating a domtree Document, usable on its own: no style, no render tree, no layout, no painting, no page runtime, no loader"
+description = "WebKit's HTML tree builder and XML parser, building a domtree document from markup, usable on its own: no style, layout, painting or loading"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

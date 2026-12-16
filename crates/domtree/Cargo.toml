@@ -1,6 +1,6 @@
 [package]
 name = "domtree"
-description = "WebKit's DOM tree (Document, nodes, attributes, mutation, selectors, markup serialisation) usable on its own: no style, no render tree, no layout, no painting, no page runtime, no loader"
+description = "WebKit's DOM tree (documents, nodes, attributes, mutation, selectors, serialization to markup), usable on its own: no style, layout, painting or loading"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
