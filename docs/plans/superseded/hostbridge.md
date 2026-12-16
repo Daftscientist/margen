@@ -3,7 +3,7 @@
 > **Dropped 2026-12-16: no engine-wide host interface; each crate defines its own small callback interface.** Kept for reference: parts of this plan (moving code out of the old C++ embedding layer) still apply to the crates that take that code.
 
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../../ROADMAP.md) and [DECISIONS.md](../../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
 
 ## Purpose
 
