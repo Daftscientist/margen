@@ -10,6 +10,8 @@ build = "build.rs"
 
 [dependencies]
 margen-wtf = { path = "../margen-wtf" }
+# QualifiedName and the HTML, SVG, MathML and XML name tables.
+webnames = { path = "../webnames" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }
