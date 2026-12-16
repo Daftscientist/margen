@@ -15,7 +15,7 @@ WORKDIR /src
 COPY . .
 ARG CRATES
 ARG DEPOT_ORG
-ARG JOBS=16
+ARG JOBS=
 ARG CACHEBUST
 RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
     --mount=type=cache,target=/root/.cargo/registry \
@@ -23,8 +23,8 @@ RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
     mkdir -p /out; sccache --start-server >/dev/null; \
     for c in $CRATES; do \
       s=$(date +%s); \
-      if cargo build --release -j $JOBS -p $c > /out/$c.build.log 2>&1; then b=OK; else b=FAIL; fi; bt=$(( $(date +%s)-s )); \
-      t=SKIP; tt=0; if [ $b = OK ]; then s=$(date +%s); if cargo test --release -j $JOBS -p $c > /out/$c.test.log 2>&1; then t=OK; else t=FAIL; fi; tt=$(( $(date +%s)-s )); fi; \
+      if cargo build --release -j ${JOBS:-$(nproc)} -p $c > /out/$c.build.log 2>&1; then b=OK; else b=FAIL; fi; bt=$(( $(date +%s)-s )); \
+      t=SKIP; tt=0; if [ $b = OK ]; then s=$(date +%s); if cargo test --release -j ${JOBS:-$(nproc)} -p $c > /out/$c.test.log 2>&1; then t=OK; else t=FAIL; fi; tt=$(( $(date +%s)-s )); fi; \
       n=$(grep -h "^test result" /out/$c.test.log 2>/dev/null | awk '{p+=$4} END{print p+0}'); \
       echo "$c build=$b ${bt}s test=$t ${tt}s tests_passed=$n" | tee -a /out/results.txt; \
     done; \

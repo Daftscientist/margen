@@ -1,0 +1,23 @@
+RenderView (anonymous) at (0,0) size 800x600
+  RenderBlock {HTML} at (0,0) size 800x233.50
+    RenderBody {BODY} at (8,8) size 784x217.50
+      RenderBlock {P} at (0,16) size 784x37.25
+        RenderInline (anonymous) at (0,0) size 10x18
+        RenderText {#text} at (10,0) size 160.33x37.25
+          text run at (0,0) width 58.50: "Hello, "
+          text run at (-10,18.62) width 170.33: "wörld — “quoted”"
+        RenderInline (anonymous) at (170.33,18.62) size 10x18
+      RenderImage {IMG} at (0,69.25) size 66x50
+      RenderBlock {DIV} at (0,123.25) size 784x40
+        RenderText {#text} at (692.50,2) size 87.50x18
+          text run at (0,0) width 87.50: "שלום עולם"
+        RenderBlock (anonymous) at (4,20) size 776x18
+          RenderInline (anonymous) at (0,0) size 0x18
+      RenderBlock {UL} at (0,179.25) size 784x18
+        RenderListItem {LI} at (40,0) size 744x18
+          RenderListMarker (anonymous) at (-18,0) size 18x18
+          RenderText {#text} at (0,0) size 28x18
+            text run at (0,0) width 28: "item"
+            text run at (28,0) width 0: ""
+          RenderInline (anonymous) at (0,0) size 7x18
+      RenderBlock (anonymous) at (0,201.25) size 784x0

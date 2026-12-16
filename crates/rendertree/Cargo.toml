@@ -1,0 +1,17 @@
+[package]
+name = "rendertree"
+description = "WebKit's render tree stage contracts (and, later, the renderer tree itself), usable on its own: no layout, no painting, no page"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_rendertree"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+cssparse = { path = "../cssparse" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }

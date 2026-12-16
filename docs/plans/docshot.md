@@ -2,6 +2,8 @@
 
 > Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
+> **Update 2026-12-16:** the snapshot model and codec are now done in pure Rust (`crates/docshot`, PR #69); the C++ codec, shim and vendored FlatBuffers headers below are no longer needed for them. The C++ copies in `webkit/Source/Margen/snapshot/` stay until page capture moves into `docshot`.
+
 ## Purpose
 
 Document snapshots. It has two parts. (1) A codec with no engine code: the plain columnar Model (SnapshotModel.h), FlatBuffers encode and decode, the JSON debug view and the layout text. (2) The capture walker, which copies a laid-out WebCore::Document (DOM, render boxes, computed or used styles, line boxes and text fragments) into that Model. docshot sits above render and beside axtree. It never reaches pagerun, axtree or any paint backend.
