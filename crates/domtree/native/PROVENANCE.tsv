@@ -1417,3 +1417,4 @@ native/generated/WebCore/DerivedSources/HTMLElementFactory.cpp	build:WebCore/Der
 native/generated/WebCore/DerivedSources/HTMLElementFactory.h	build:WebCore/DerivedSources/HTMLElementFactory.h	generated	-	-
 native/generated/WebCore/DerivedSources/HTMLElementTypeHelpers.h	build:WebCore/DerivedSources/HTMLElementTypeHelpers.h	generated	-	-
 native/generated/WebCore/DerivedSources/UserAgentStyleSheets.h	build:WebCore/DerivedSources/UserAgentStyleSheets.h	generated	-	-
+native/Source/WebCore/dom/PostResolutionCallbackScope.h	webkit/Source/WebCore/dom/PostResolutionCallbackScope.h	new	-	-

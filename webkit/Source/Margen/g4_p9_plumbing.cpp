@@ -54,7 +54,6 @@
 
 using namespace WebCore;
 using StyleCompose::StyleAnimationCoordinator;
-using StyleCompose::StyleableRenderAdapter;
 
 static Document* documentForURL(const char* url)
 {

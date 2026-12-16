@@ -16,7 +16,7 @@
 #include "ResolvedStyle.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleUsedValueExtractor.h"
+#include "StyleDOMServices.h"
 #include "StyleKeywordColor.h"
 #include "StyleLengthResolution.h"
 #include "StylePathComputation.h"
@@ -102,7 +102,11 @@ const SVGPathByteStream* StyleSVGDOMServices::pathByteStreamFromCSSD(const Style
 
 String StyleSVGDOMServices::propertyValueSerialization(Element& element, CSSPropertyID id)
 {
-    return StyleCompose::StyleUsedValueExtractor(&element).propertyValueSerialization(id, CSS::defaultSerializationContext());
+    // The resolved value, after a layout update, as getComputedStyle() serializes it: the style composer's used-value
+    // extractor answers through the style layer's computed-value provider.
+    static const std::optional<Style::PseudoElementIdentifier> noPseudoElement;
+    DOMStyleLayer::ComputedStyleTarget target { element, false, noPseudoElement };
+    return StyleDOMServices::singleton().computedPropertyValueSerialization(target, id, CSS::defaultSerializationContext(), DOMStyleLayer::ComputedStyleLayout::Yes, DOMStyleLayer::ComputedStyleValueType::Resolved);
 }
 
 Color StyleSVGDOMServices::systemColorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)

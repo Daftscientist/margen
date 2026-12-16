@@ -74,6 +74,7 @@
 #include "PlatformRenderTheme.h"
 #include "PositionInlines.h"
 #include "PositionLayout.h"
+#include "PostResolutionCallbackScope.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "Range.h"
 #include "RenderLayer.h"
@@ -92,7 +93,6 @@
 #include "SimpleRange.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleProperties.h"
-#include "StyleTreeResolver.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "TypingCommand.h"
 #include "VisibleSelectionLayout.h"
@@ -1533,7 +1533,7 @@ bool FrameSelection::modify(Alteration alter, SelectionDirection direction, Text
     if (!selectionDocument)
         return false;
     selectionDocument->updateLayoutIgnorePendingStylesheets();
-    Style::PostResolutionCallbackDisabler disabler(*selectionDocument);
+    PostResolutionCallbackScope postResolutionCallbacks(*selectionDocument);
 
     bool reachedBoundary = false;
     bool wasRange = m_selection.isRange();

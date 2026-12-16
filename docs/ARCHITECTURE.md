@@ -130,7 +130,7 @@ Examples of hosts, none of which are part of `pagerun`:
 
 The same applies to accessibility: `axtree` builds the tree, and a platform bridge such as AT-SPI on Linux is a separate adapter that the host chooses.
 
-One consequence for the base: WebKit's event loop and timers currently run on GLib's main loop (`margen-wtf` compiles the GLib backend). For host-driven timing they need a backend in which the host runs pending work and is told when to call again. That is planned work (see the [roadmap](ROADMAP.md)).
+One consequence for the base: WebKit's event loop and timers no longer need GLib's main loop. `margen-wtf` builds WTF's generic run loop and the host drives it: it calls `margen_run_pending_work(now)` (in Rust, `margen_wtf::HostLoop::run_pending`) and is told when to call again; see the 2026-12-16 run-loop entry in [DECISIONS.md](DECISIONS.md). `margen-wtf` still links GLib for file-system, URL and time-zone helpers; removing that is tracked in [STUBS.md](STUBS.md).
 
 ## Web APIs in other languages
 

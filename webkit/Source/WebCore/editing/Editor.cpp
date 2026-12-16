@@ -107,6 +107,7 @@
 #include "Pasteboard.h"
 #include "PositionInlines.h"
 #include "PositionLayout.h"
+#include "PostResolutionCallbackScope.h"
 #include "Range.h"
 #include "RemoveFormatCommand.h"
 #include "RenderEditingNotifications.h"
@@ -134,7 +135,6 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePropertiesInlines.h"
 #include "StyleTextShadow.h"
-#include "StyleTreeResolver.h"
 #include "StyleVerticalAlign.h"
 #include "SystemSoundManager.h"
 #include "TelephoneNumberDetector.h"
@@ -4054,7 +4054,7 @@ std::optional<SimpleRange> Editor::findString(const String& target, FindOptions 
     Ref document = this->document();
     std::optional<SimpleRange> resultRange;
     {
-        Style::PostResolutionCallbackDisabler disabler(document);
+        PostResolutionCallbackScope postResolutionCallbacks(document);
         VisibleSelection selection = document->selection().selection();
         auto referenceRange = selection.firstRange();
         if (!referenceRange || referenceRange->collapsed())

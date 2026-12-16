@@ -250,7 +250,7 @@ CheckedPtr<RenderBoxModelObject> G4AnchorGeometry::defaultAnchorForBox(const Ren
     if (!box.element())
         return nullptr;
 
-    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(box);
+    auto styleable = StyleableRenderAdapter::fromRenderer(box);
     if (!styleable)
         return nullptr;
 

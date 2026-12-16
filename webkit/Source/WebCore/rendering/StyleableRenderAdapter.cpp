@@ -42,7 +42,6 @@
 #include "WebAnimation.h"
 
 namespace WebCore {
-namespace StyleCompose {
 
 std::optional<const Styleable> StyleableRenderAdapter::fromRenderer(const RenderElement& renderer)
 {
@@ -200,5 +199,4 @@ void StyleableRenderAdapter::setCapturedInViewTransition(const Styleable& stylea
     }
 }
 
-} // namespace StyleCompose
 } // namespace WebCore

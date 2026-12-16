@@ -32,11 +32,10 @@ namespace WebCore {
 
 class RenderElement;
 
-namespace StyleCompose {
-
 // G4 P9: the renderer half of Styleable. Styleable (cssstyle) is the stable element/pseudo-element identity; this
 // adapter maps it to and from the live render tree, notifies animations of renderer changes and records
-// view-transition capture on the renderer. Bodies moved unchanged from Styleable.cpp.
+// view-transition capture on the renderer. Bodies moved unchanged from Styleable.cpp. It is render-tree knowledge, so
+// it lives in rendering/ (it was in the style composer, which made animation, rendering and paint code depend upward).
 class StyleableRenderAdapter {
 public:
     // The styleable a renderer belongs to (originating element, or the host of a pseudo-element renderer).
@@ -50,5 +49,4 @@ public:
     static void setCapturedInViewTransition(const Styleable&, AtomString);
 };
 
-} // namespace StyleCompose
 } // namespace WebCore

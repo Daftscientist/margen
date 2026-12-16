@@ -2,6 +2,29 @@
 
 > Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
+## Status 2026-12-16: first cut set (branch agent/stylecompose-prep)
+
+The crate itself is not created: it needs `cssstyle` and a full `rendertree`, which do not exist yet. Only the cuts were made. All edits are in `webkit/` (no crate owns these files yet). Each touched C++ file passed the remote syntax checker (`margen-vendor --syntax-check`, 51 files) against the tree as it was before the source flip, the last tree the checker can configure; the crates themselves are unchanged and build as on `main`.
+
+Measured with the same grep as "Remaining upward includes" (files outside `stylecompose/`, `page/`, `editing/`, `loader/`, `history/` and `accessibility/` that include a `stylecompose/` header, counting `StyleUsedValueExtractor.h`): 42 before, 23 after. None remain in `style/`, `rendering/updating/`, `rendering/svg/`, `rendering/RenderDOMServices.cpp`, `rendering/RenderListBox.cpp` or `WebCoreStylePrefix.h`.
+
+**Done**
+
+- Dead includes removed (`StyleResolutionContexts.cpp`, `RenderTreeBuilderTable.h`, `RenderTreeBuilderRuby.h`, `RenderSVGDOMUpdates.cpp`, the prefix header).
+- `dom/PostResolutionCallbackScope.h` replaces `Style::PostResolutionCallbackDisabler` in `Editor`, `FrameSelection`, `CachedFrame`, `FrameLoader` and `RenderListBox`.
+- getComputedStyle() goes through `StyleComputedValueProvider` (declared in `style/StyleDOMServices.h`, implemented in `stylecompose/StyleComputedStyleServices.cpp`, which replaces `style/StyleDOMServices+ComputedStyle.cpp`). `StyleSVGDOMServices` and `RenderViewTransition` use it. `style/StyleExtractor.{h,cpp}` are deleted.
+- `StyleCompose::registerUpdateDriver()` and `registerComputedStyleServices()` are called from `Margen::composeEngine()`; `registerRenderLayer()` no longer registers the driver.
+- Teardown moved to `rendering/updating/RenderTreeTeardown.{h,cpp}`, generated-content renderer creation to `rendering/updating/RenderTreeBuilderGeneratedContent.{h,cpp}`, and `StyleableRenderAdapter` to `rendering/` (namespace `WebCore`). The decisions behind these are in [DECISIONS.md](../DECISIONS.md) (2026-12-16, "how the style composer's lower layers reach it").
+
+**Remaining, and why**
+
+- `svg/SVGElement.cpp` (now in the `svgdom` crate) still calls `StyleUsedValueExtractor`, so `svgdom` still holds `stylecompose/StyleUsedValueExtractor.h`. The fix (`DOMLayerRegistry::style().computedPropertyValue(target, CSSPropertyColorInterpolationFilters, ComputedStyleLayout::No, ComputedStyleValueType::Resolved)`) is in a file this work item does not own; after it, the header can move back to the composer.
+- `StyleImageRenderer` (12 lower files): moving it into the render tree needs the friend declarations in `style/values/images/kinds/*.h` (style layer) changed in the same step. Left for the render tree work, together with `StyleImageEffects.cpp`.
+- `StyleAnimationCoordinator` (5 animation files, 4 rendering files, 1 paint file): waits for the owner of `animation/` (a parallel work item is making it a crate). The read-only queries (`hasRunningAcceleratedAnimations`, `isRunningAcceleratedTransformRelatedAnimation`, `computeAnimationExtent`, `computeAnimatedStyle`) should then be answered by that crate's interface.
+- `StyleUsedValueExtractor` in `rendering/editing/EditingStyle.cpp` (11 uses), `animation/KeyframeEffect.cpp` and `animation/WebAnimation.cpp`: these should use the `DOMStyleLayer` computed-value operations; `EditingStyle` passes the extractor between functions and needs a careful rewrite.
+- Set 3 (split `DocumentUpdateDriver` into update and view drivers, `RenderDocumentExtension`'s definitions into the render tree, `DocumentExtensionSlot::Compose`): needs `dom/` edits in the `domtree` crate and a `pagerun` home for the view half.
+- The include boundary check (`scripts/g7-includes.py`) and the manifests in `docs/cut/` were not updated: both are outside this work item.
+
 ## Purpose
 
 Owns style composition: Style::TreeResolver, Style::Update, the StyleCompose::StylePipeline that interleaves style resolution with render-tree updates, the RenderTreeUpdater family, the live per-document style-service adapters, and the G3 D8 DocumentUpdateDriver implementation (RenderDocumentUpdateDriver). It is the only crate allowed to see both the style engine (cssstyle) and the render tree (rendertree). Its job is to turn a domtree Document plus stylesheets into computed styles and a built or updated render tree.

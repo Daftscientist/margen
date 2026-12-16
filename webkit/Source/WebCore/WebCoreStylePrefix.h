@@ -77,12 +77,10 @@
 #include "StyleRelations.h"
 #include "StyleRule.h"
 #include "StyleScrollbarState.h"
-#include "StyleUpdate.h"
 #include "Styleable.h"
 #include "SubtreeScrollbarChangesState.h"
 #include "TagName.h"
 #include "ThemeTypes.h"
-#include "TreeResolutionState.h"
 
 #define new ("if you use new/delete make sure to include config.h at the top of the file"())
 #define delete ("if you use new/delete make sure to include config.h at the top of the file"())
