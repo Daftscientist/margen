@@ -250,3 +250,8 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 
 - **Decided:** the runtime every generated binding shares (handles and reference counting, UTF-8 strings, error codes and messages, callbacks with user data) is the crate `margen-abi`, with the C header `margen/abi.h` and `abi_glue.h` for the C++ side. It contains no DOM types, so any crate can export bindings through it. This replaces the design's `margen/runtime.h` exported by `domtree`.
 - It adds `margen_last_error_code`, `margen_status_name`, `margen_status_from_name`, `margen_set_last_error`, and a typed `margen_<interface>_release_later` for each handle type. The full list of choices is in `crates/margen-abi/README.md` under "Decisions".
+
+## 2026-12-16: image encoding checks JPEG types without MIMETypeRegistry
+
+- **Decided:** `isJPEGMIMETypeForEncoding()` in `platform/graphics/ImageUtilities.h` does the exact JPEG check that image encoding needs, so the encoders no longer depend on `MIMETypeRegistry` (which belongs to a higher layer). Its MIME list repeats the non-Core-Graphics branch of `MIMETypeRegistry::isJPEGMIMEType`; a comment in both places says to keep them the same. Core Graphics builds still ask the registry.
+- Adwaita's painting helpers (`paintFocus`, `paintArrow`, the accent and focus-ring colours) moved from `Adwaita.h` to `adwaita/AdwaitaPainting.h`, so code that only needs theme metrics no longer pulls in painting. The two Cairo files that call them would need the new include if Cairo were ever built; it is off in every Margen configuration.
