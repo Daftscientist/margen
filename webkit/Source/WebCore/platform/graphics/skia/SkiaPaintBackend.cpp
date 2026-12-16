@@ -4,13 +4,13 @@
 #include "config.h"
 #include "SkiaPaintBackend.h"
 #include "SkiaGPUBridge.h"
-#include "ControlFactory.h"
+#include "ControlFactoryAdwaita.h"
+#include "EmptyControlFactory.h"
 #include "FilterEffect.h"
 #include "FilterRenderingMode.h"
 #include "Font.h"
 #include "Gradient.h"
 #include "GraphicsContextSkia.h"
-#include "GraphicsLayer.h"
 #include "ImageBuffer.h"
 #include "ImageBufferDisplayListBackend.h"
 #include "ImageBufferSkiaUnacceleratedBackend.h"
@@ -18,6 +18,7 @@
 #include "PathSkia.h"
 #include "PathStream.h"
 #include "PreparedGlyphRun.h"
+#include "SkiaConversions.h"
 #if USE(MARGEN_GPU)
 #include "ImageBufferSkiaAcceleratedBackend.h"
 #include "SkiaSerializedImageBuffer.h"
@@ -100,7 +101,14 @@ std::unique_ptr<SerializedImageBuffer> SkiaPaintBackend::serialize(ImageBuffer& 
 }
 Ref<PathImpl> SkiaPaintBackend::createPlatformPathImpl() { return PathSkia::create(); }
 Ref<PathImpl> SkiaPaintBackend::createPlatformPathImpl(const PathStream& stream) { return PathSkia::create(stream.segments()); }
-void SkiaPaintBackend::fillGradient(Gradient& gradient, GraphicsContext& context, const FloatRect& rect) { gradient.fill(context, rect); }
+// Was Gradient::fill in GradientSkia.cpp. The 2-argument GraphicsContext::fillRect(const FloatRect&, Gradient&), the only caller of
+// Gradient::fill, is overridden by every context except GraphicsContextSkia, so the context here is a Skia one.
+void SkiaPaintBackend::fillGradient(Gradient& gradient, GraphicsContext& context, const FloatRect& rect)
+{
+    auto paint = static_cast<GraphicsContextSkia*>(&context)->createFillPaint();
+    paint.setShader(skiaShader(gradient, context.alpha(), context.fillGradientSpaceTransform()));
+    context.platformContext()->drawRect(rect, paint);
+}
 std::unique_ptr<FilterEffectApplier> SkiaPaintBackend::createFilterEffectApplier(const FilterEffect& effect, FilterRenderingMode mode)
 {
     return WebCore::createFilterEffectApplier(effect, mode);
@@ -109,8 +117,14 @@ Ref<PreparedGlyphRun> SkiaPaintBackend::prepareGlyphRun(const PaintFont& font, s
 {
     return adoptRef(*new SkiaPreparedGlyphRun(downcast<Font>(font), glyphs, advances, smoothing));
 }
-Ref<GraphicsLayer> SkiaPaintBackend::createGraphicsLayer(GraphicsLayerType type, GraphicsLayerClient& client) { return GraphicsLayer::create(nullptr, client, type); }
-Ref<ControlFactory> SkiaPaintBackend::createControlFactory() { return ControlFactory::create(); }
+Ref<ControlFactory> SkiaPaintBackend::createControlFactory()
+{
+#if USE(THEME_ADWAITA)
+    return ControlFactoryAdwaita::create();
+#else
+    return adoptRef(*new EmptyControlFactory());
+#endif
+}
 static std::unique_ptr<SkiaGPUBridge>& installedGPUBridge()
 {
     static NeverDestroyed<std::unique_ptr<SkiaGPUBridge>> bridge;

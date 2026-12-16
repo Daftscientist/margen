@@ -17,8 +17,6 @@ class FloatRect;
 class FloatSize;
 class Gradient;
 class GraphicsContext;
-class GraphicsLayer;
-class GraphicsLayerClient;
 class ImageBuffer;
 class PaintFont;
 class PathImpl;
@@ -29,9 +27,10 @@ struct ImageBufferCreationContext;
 struct ImageBufferFormat;
 enum class FilterRenderingMode : uint8_t;
 enum class FontSmoothingMode : uint8_t;
-enum class GraphicsLayerType : uint8_t;
 enum class RenderingMode : uint8_t;
 enum class RenderingPurpose : uint8_t;
+// The painting backend (G6): the operations whose implementation depends on the rasteriser. Compositing layers are not painting and have no
+// operation here: GraphicsLayer::create and GraphicsLayerFactory, on the compositing side, create them (see docs/plans/paintlist.md).
 class PaintBackend {
 public:
     virtual ~PaintBackend() = default;
@@ -44,7 +43,6 @@ public:
     virtual void fillGradient(Gradient&, GraphicsContext&, const FloatRect&) = 0;
     virtual std::unique_ptr<FilterEffectApplier> createFilterEffectApplier(const FilterEffect&, FilterRenderingMode) = 0;
     virtual Ref<PreparedGlyphRun> prepareGlyphRun(const PaintFont&, std::span<const GlyphBufferGlyph>, std::span<const GlyphBufferAdvance>, FontSmoothingMode) = 0;
-    virtual Ref<GraphicsLayer> createGraphicsLayer(GraphicsLayerType, GraphicsLayerClient&) = 0;
     virtual Ref<ControlFactory> createControlFactory() = 0;
 };
 // G3 Z2 (L2): paths and filter effect appliers for a consumer that has no rasteriser (the isolated crates' tests, a tool that builds paths). With a backend installed they are

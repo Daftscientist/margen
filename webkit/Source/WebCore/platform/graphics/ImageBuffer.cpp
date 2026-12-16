@@ -28,17 +28,11 @@
 #include "config.h"
 #include "ImageBuffer.h"
 
-#include "BitmapImage.h"
 #include "Filter.h"
 #include "FilterImage.h"
 #include "FilterResults.h"
 #include "GraphicsContext.h"
-#include "HostWindow.h"
 #include "ImageBufferDisplayListBackend.h"
-#include "ImageBufferPlatformBackend.h"
-#include "ImageUtilities.h"
-#include "MIMETypeRegistry.h"
-#include "ProcessCapabilities.h"
 #include "TransparencyLayerContextSwitcher.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/Base64.h>
@@ -48,20 +42,17 @@
 #include "ImageBufferCGPDFDocumentBackend.h"
 #endif
 
-#if USE(SKIA) && USE(MARGEN_GPU)
-#include "GLContext.h"
-#include "ImageBufferSkiaAcceleratedBackend.h"
-#include "PlatformDisplay.h"
-#include "SkiaSerializedImageBuffer.h"
-
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
-#include <skia/gpu/ganesh/GrBackendSurface.h>
-#include <skia/gpu/ganesh/SkSurfaceGanesh.h>
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
+// With Skia, the installed paint backend chooses the pixel backend and the serialization (SkiaPaintBackend::createImageBuffer and
+// ::serialize), so this file names no Skia or GPU type and links without them.
+#if USE(SKIA)
+#include "PaintBackend.h"
+#else
+#include "ImageBufferPlatformBackend.h"
 #endif
 
 #if HAVE(IOSURFACE)
 #include "ImageBufferIOSurfaceBackend.h"
+#include "ProcessCapabilities.h"
 #endif
 
 #if ENABLE(RE_DYNAMIC_CONTENT_SCALING)
@@ -85,6 +76,9 @@ RefPtr<ImageBuffer> ImageBuffer::create(const FloatSize& size, RenderingMode ren
             return imageBuffer;
     }
 
+#if USE(SKIA)
+    return paintBackend().createImageBuffer(size, renderingMode, purpose, resolutionScale, colorSpace, pixelFormat, { });
+#else
     switch (renderingMode) {
     case RenderingMode::Accelerated:
 #if HAVE(IOSURFACE)
@@ -95,9 +89,6 @@ RefPtr<ImageBuffer> ImageBuffer::create(const FloatSize& size, RenderingMode ren
             if (auto imageBuffer = ImageBuffer::create<ImageBufferIOSurfaceBackend>(size, resolutionScale, colorSpace, pixelFormat, purpose, creationContext))
                 return imageBuffer;
         }
-#elif USE(SKIA) && USE(MARGEN_GPU)
-        if (auto imageBuffer = ImageBuffer::create<ImageBufferSkiaAcceleratedBackend>(size, resolutionScale, colorSpace, pixelFormat, purpose, { }))
-            return imageBuffer;
 #endif
         [[fallthrough]];
 
@@ -117,6 +108,7 @@ RefPtr<ImageBuffer> ImageBuffer::create(const FloatSize& size, RenderingMode ren
 
     ASSERT_NOT_REACHED();
     return nullptr;
+#endif
 }
 
 ImageBuffer::ImageBuffer(Parameters parameters, const ImageBufferBackend::Info& backendInfo, const WebCore::ImageBufferCreationContext&, std::unique_ptr<ImageBufferBackend>&& backend, RenderingResourceIdentifier renderingResourceIdentifier)
@@ -157,7 +149,7 @@ RefPtr<ImageBuffer> SerializedImageBuffer::sinkIntoImageBuffer(std::unique_ptr<S
     return buffer->sinkIntoImageBuffer();
 }
 
-#if !USE(SKIA) || !USE(MARGEN_GPU)
+#if !USE(SKIA)
 // The default serialization of an ImageBuffer just assumes that we can
 // pass it as-is, as long as this is the only reference.
 class DefaultSerializedImageBuffer : public SerializedImageBuffer {
@@ -192,8 +184,8 @@ std::unique_ptr<SerializedImageBuffer> ImageBuffer::sinkIntoSerializedImageBuffe
 {
     ASSERT(hasOneRef());
     ASSERT(!controlBlock().weakRefCount());
-#if USE(SKIA) && USE(MARGEN_GPU)
-    return makeUnique<SkiaSerializedImageBuffer>(*this);
+#if USE(SKIA)
+    return paintBackend().serialize(*this);
 #else
     return makeUnique<DefaultSerializedImageBuffer>(this);
 #endif

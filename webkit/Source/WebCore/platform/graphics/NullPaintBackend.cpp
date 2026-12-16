@@ -8,7 +8,6 @@
 #include "FilterEffectApplier.h"
 #include "Gradient.h"
 #include "GraphicsContext.h"
-#include "GraphicsLayer.h"
 #include "ImageBuffer.h"
 #include "ImageBufferDisplayListBackend.h"
 #include "PaintFont.h"
@@ -58,13 +57,6 @@ private:
     Vector<GlyphBufferAdvance> m_advances;
     FontSmoothingMode m_smoothing;
 };
-class NullGraphicsLayer final : public GraphicsLayer {
-public:
-    NullGraphicsLayer(Type type, GraphicsLayerClient& client) : GraphicsLayer(type, client) { }
-private:
-    void setNeedsDisplay() final { }
-    void setNeedsDisplayInRect(const FloatRect&, ShouldClipToLayer) final { }
-};
 }
 std::unique_ptr<SerializedImageBuffer> serializeImageBufferWithoutCopy(ImageBuffer& buffer)
 {
@@ -90,10 +82,6 @@ std::unique_ptr<FilterEffectApplier> NullPaintBackend::createFilterEffectApplier
 Ref<PreparedGlyphRun> NullPaintBackend::prepareGlyphRun(const PaintFont& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, FontSmoothingMode smoothing)
 {
     return adoptRef(*new RecordedGlyphRun(font, glyphs, advances, smoothing));
-}
-Ref<GraphicsLayer> NullPaintBackend::createGraphicsLayer(GraphicsLayerType type, GraphicsLayerClient& client)
-{
-    return adoptRef(*new NullGraphicsLayer(type, client));
 }
 Ref<ControlFactory> NullPaintBackend::createControlFactory()
 {
