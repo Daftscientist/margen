@@ -9,7 +9,6 @@
 #include "FilterEffectApplier.h"
 #include "Gradient.h"
 #include "GraphicsContext.h"
-#include "GraphicsLayer.h"
 #include "ImageBuffer.h"
 #include "ImageBufferDisplayListBackend.h"
 #include "NativeImage.h"
@@ -60,13 +59,6 @@ private:
     Vector<GlyphBufferAdvance> m_advances;
     FontSmoothingMode m_smoothing;
 };
-class NullGraphicsLayer final : public GraphicsLayer {
-public:
-    NullGraphicsLayer(Type type, GraphicsLayerClient& client) : GraphicsLayer(type, client) { }
-private:
-    void setNeedsDisplay() final { }
-    void setNeedsDisplayInRect(const FloatRect&, ShouldClipToLayer) final { }
-};
 }
 std::unique_ptr<SerializedImageBuffer> serializeImageBufferWithoutCopy(ImageBuffer& buffer)
 {
@@ -93,10 +85,6 @@ Ref<PreparedGlyphRun> NullPaintBackend::prepareGlyphRun(const PaintFont& font, s
 {
     return adoptRef(*new RecordedGlyphRun(font, glyphs, advances, smoothing));
 }
-Ref<GraphicsLayer> NullPaintBackend::createGraphicsLayer(GraphicsLayerType type, GraphicsLayerClient& client)
-{
-    return adoptRef(*new NullGraphicsLayer(type, client));
-}
 Ref<ControlFactory> NullPaintBackend::createControlFactory()
 {
     return adoptRef(*new EmptyControlFactory());
@@ -107,6 +95,10 @@ RefPtr<NativeImage> NullPaintBackend::createNativeImage(DecodedFrame&&, std::opt
     // and the null backend has no platform image type. Callers already treat a null image as a frame that could not be decoded.
     // Code that wants the decoded pixels with no backend takes them from ImageDecoder::decodeFrameAtIndex instead.
     return nullptr;
+}
+bool NullPaintBackend::convertImagePixels(const ConstPixelBufferConversionView&, const PixelBufferConversionView&, const IntSize&)
+{
+    return false; // No fast path: convertImagePixels() uses its portable loops.
 }
 void installNullPaintBackend()
 {

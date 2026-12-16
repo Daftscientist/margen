@@ -29,6 +29,7 @@
 
 #include "FloatRect.h"
 #include "NativeImage.h"
+#include "PaintBackend.h"
 #include <wtf/HashFunctions.h>
 #include <wtf/Hasher.h>
 #include <wtf/StdLibExtras.h>
@@ -38,6 +39,19 @@
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Gradient);
+
+#if USE(SKIA)
+// With Skia, filling is the installed paint backend's job (SkiaPaintBackend::fillGradient builds the shader), so the gradient model
+// links no rasteriser. Skia keeps no per-gradient renderer state, so a change of stops has nothing to invalidate.
+void Gradient::fill(GraphicsContext& context, const FloatRect& rect)
+{
+    paintBackend().fillGradient(*this, context, rect);
+}
+
+void Gradient::stopsChanged()
+{
+}
+#endif
 
 Ref<Gradient> Gradient::create(Data&& data, ColorInterpolationMethod colorInterpolationMethod, GradientSpreadMethod spreadMethod, GradientColorStops&& stops, bool isTransient)
 {

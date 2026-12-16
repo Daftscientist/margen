@@ -26,7 +26,7 @@
 #include "config.h"
 #include "ControlFactory.h"
 
-#include "EmptyControlFactory.h"
+#include "PaintBackend.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -34,10 +34,12 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ControlFactory);
 
-#if !PLATFORM(COCOA) && !USE(THEME_ADWAITA)
+#if !PLATFORM(COCOA)
+// The installed paint backend chooses the platform controls (the Skia backend: Adwaita; the null backend: EmptyControlFactory), so the
+// choice is made at run time and this crate does not link any platform's control painting.
 Ref<ControlFactory> ControlFactory::create()
 {
-    return adoptRef(*new EmptyControlFactory());
+    return paintBackend().createControlFactory();
 }
 #endif
 

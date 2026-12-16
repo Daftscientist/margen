@@ -30,7 +30,6 @@
 #include <WebCore/ImageBufferAllocator.h>
 #include <WebCore/ImageBufferBackend.h>
 #include <WebCore/ImageBufferFormat.h>
-#include <WebCore/PlatformScreen.h>
 #include <WebCore/ProcessIdentity.h>
 #include <WebCore/RenderingMode.h>
 #include <WebCore/RenderingResourceIdentifier.h>
@@ -58,6 +57,10 @@ class TextStream;
 }
 
 namespace WebCore {
+
+// The display a buffer is created for (as in ScreenProperties.h); declared here so that the paint vocabulary does not include the
+// platform screen API.
+using PlatformDisplayID = uint32_t;
 
 class BifurcatedGraphicsContext;
 class DynamicContentScalingDisplayList;
