@@ -19,4 +19,14 @@ namespace WebCore::StyleCompose {
 WEBCORE_EXPORT void initializeG4StyleServices();
 WEBCORE_EXPORT bool g4StyleServicesInitialized();
 
+// The style composer's registrations with the style layer, made by the composition root (Margen::composeEngine) before
+// the DOM layers are registered and before the first document gets render state. Explicit, idempotent, no static
+// initializers. A program that drives the style composer itself (a crate test) calls them the same way.
+//  - registerUpdateDriver(): each document's update driver (style resolution, render tree update, layout) is the one
+//    held by the document's render state. Until it is registered, asking the style layer for a driver is a fatal error.
+//  - registerComputedStyleServices(): getComputedStyle() and computedStyleMap() answer with the used-value extractor.
+//    Until it is registered, they answer as for an element without computed style.
+WEBCORE_EXPORT void registerUpdateDriver();
+WEBCORE_EXPORT void registerComputedStyleServices();
+
 } // namespace WebCore::StyleCompose

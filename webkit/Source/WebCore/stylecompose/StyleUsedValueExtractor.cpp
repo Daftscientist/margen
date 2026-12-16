@@ -25,7 +25,6 @@
 
 #include "config.h"
 #include "StyleUsedValueExtractor.h"
-#include "StyleExtractor.h"
 #include "ComputedStyleSerializer.h"
 #include "StyleUsedValueExtractorCustom.h"
 

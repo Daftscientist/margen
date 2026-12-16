@@ -7,13 +7,7 @@
 #include <WebCore/AXAccessibilityLayer.h>
 #include <WebCore/AccessibilityRuntimeHostImpl.h>
 #include <WebCore/EngineDOMLayers.h>
-
-// G4 P0 (PR #23) adds this header. Until that merges the G4 bootstrap does not exist and there is nothing to
-// call; the guard keeps this file building in either merge order. Drop it once G4 P0 is on rust-workspace.
-#if __has_include(<WebCore/G4StyleServices.h>)
 #include <WebCore/G4StyleServices.h>
-#define MARGEN_HAS_G4_STYLE_SERVICES 1
-#endif
 
 namespace Margen {
 
@@ -24,9 +18,11 @@ void composeEngine()
     // registrations elsewhere (Page::Page, static initializers, the tool-compiled G5 registrar).
 
     // G4   compose bootstrap (lead decision 2026-12-01: first, right after ensurePlatformStrategiesInstalled()).
-#if defined(MARGEN_HAS_G4_STYLE_SERVICES)
     WebCore::StyleCompose::initializeG4StyleServices();
-#endif
+    // The style composer's registrations with the style layer: the document update driver and the computed-value
+    // operations. Before registerEngineDOMLayers(), so no document gets render state without a driver.
+    WebCore::StyleCompose::registerUpdateDriver();
+    WebCore::StyleCompose::registerComputedStyleServices();
     // G6   paint backend: WebCore::installSkiaPaintBackend(); the GPU module when USE(MARGEN_GPU)
     // G3   DOM layers: documents created before the first Page (the standalone-document entry of the embedding host) see the
     //      real style, render, animation, markup and SVG layers, not the null ones (Page::Page keeps its call; idempotent).

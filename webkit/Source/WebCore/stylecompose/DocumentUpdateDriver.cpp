@@ -129,6 +129,7 @@
 #include "FontCascadeInlines.h"
 #include "FontFaceSet.h"
 #include "FormController.h"
+#include "G4StyleServices.h"
 #include "GCReachableRef.h"
 #include "GenericCachedHTMLCollection.h"
 #include "GraphicsTypes.h"
@@ -1794,7 +1795,9 @@ void Document::updateRenderTree(std::unique_ptr<Style::Update> update)
     DOMLayerRegistry::style().updateDriver(*this).updateRenderTree(WTF::move(update));
 }
 
-void registerDocumentUpdateDriver()
+// Declared in G4StyleServices.h; called by the composition root (Margen::composeEngine) before the DOM layers are
+// registered, so the first document that gets render state already finds its driver.
+void StyleCompose::registerUpdateDriver()
 {
     StyleDOMServices::singleton().setUpdateDriverProvider([](Document& document) -> DocumentUpdateDriver& {
         return *RenderDocumentExtension::ensure(document).driver;

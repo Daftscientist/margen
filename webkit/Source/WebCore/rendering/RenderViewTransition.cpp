@@ -27,6 +27,7 @@
 #include "RenderViewTransition.h"
 #include "RenderDOMServices.h"
 #include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "DOMAnimationLayer.h"
 
 #include "CSSCustomIdentValue.h"
@@ -44,6 +45,7 @@
 #include "HostWindow.h"
 #include "LayoutRect.h"
 #include "Logging.h"
+#include "MutableStyleProperties.h"
 #include "PlatformScreen.h"
 #include "PseudoElementRequest.h"
 #include "RenderBoxInlines.h"
@@ -58,7 +60,6 @@
 #include "SecurityOrigin.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
-#include "StyleUsedValueExtractor.h"
 #include "StyleResolver.h"
 #include "StyleTransformFunction.h"
 #include "StyleRenderValueOverloads.h"
@@ -618,7 +619,7 @@ void RenderViewTransition::copyElementBaseProperties(RenderLayerModelObject& ren
 {
     std::optional<const Styleable> styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
     ASSERT(styleable);
-    StyleCompose::StyleUsedValueExtractor styleExtractor { &styleable->element, false, styleable->pseudoElementIdentifier };
+    DOMStyleLayer::ComputedStyleTarget computedStyleTarget { styleable->element, false, styleable->pseudoElementIdentifier };
 
     static constexpr auto transitionProperties = WTF::toArray<CSSPropertyID>({
         CSSPropertyWritingMode,
@@ -632,7 +633,12 @@ void RenderViewTransition::copyElementBaseProperties(RenderLayerModelObject& ren
     });
 
     output.overflowRect = captureOverflowRect(renderer);
-    output.properties = styleExtractor.copyProperties(transitionProperties);
+    // The resolved values (after a layout update) as getComputedStyle() reports them, through the style layer.
+    output.properties = MutableStyleProperties::create(WTF::compactMap(transitionProperties, [&](auto property) -> std::optional<CSSProperty> {
+        if (auto value = DOMLayerRegistry::style().computedPropertyValue(computedStyleTarget, property, DOMStyleLayer::ComputedStyleLayout::Yes, DOMStyleLayer::ComputedStyleValueType::Resolved))
+            return CSSProperty(property, value.releaseNonNull());
+        return std::nullopt;
+    }));
 
     CheckedRef frameView = renderer.view().frameView();
 

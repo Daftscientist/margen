@@ -1283,10 +1283,10 @@ FloatPoint RenderDOMServices::localToAbsolute(const Node& node, const FloatPoint
     return renderer->localToAbsolute(localPoint);
 }
 
-// G3 D1/O6: explicit registration (no static initialiser), called from registerEngineDOMLayers().
+// G3 D1/O6: explicit registration (no static initialiser), called from registerEngineDOMLayers(). The document update
+// driver is the style composer's: it registers it itself (StyleCompose::registerUpdateDriver(), from the composition root).
 void registerRenderLayer()
 {
-    registerDocumentUpdateDriver();
     DOMLayerRegistry::registerRenderLayer(RenderDOMServices::singleton());
 }
 

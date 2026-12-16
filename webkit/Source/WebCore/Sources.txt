@@ -1959,9 +1959,7 @@ style/StyleCustomStyleResolvers+TextControls.cpp @no-unify
 style/StyleCustomStyleResolvers.cpp @no-unify
 style/StyleDOMInvalidationClient.cpp @no-unify
 style/StyleDOMServices.cpp @no-unify
-style/StyleDOMServices+ComputedStyle.cpp @no-unify
 style/StyleDifference.cpp @header:RenderStyleGetters @cost:5
-style/StyleExtractor.cpp @header:RenderStyleGetters @cost:6
 style/StyleFontSizeFunctions.cpp @header:RenderStyleGetters @cost:5
 style/StyleImageCreation.cpp
 style/StyleInterpolation.cpp @header:RenderStyleGetters @cost:6
@@ -2382,6 +2380,7 @@ stylecompose/RenderTreeUpdaterGeneratedContent.cpp @no-unify
 stylecompose/RenderTreeUpdaterViewTransition.cpp @no-unify
 stylecompose/StyleAnchorSessionAdapter.cpp
 stylecompose/StyleAnimationCoordinator.cpp @no-unify
+stylecompose/StyleComputedStyleServices.cpp @no-unify
 stylecompose/StyleImageEffects.cpp @no-unify
 stylecompose/StyleImageRenderer.cpp @no-unify
 stylecompose/StylePipeline.cpp @no-unify
