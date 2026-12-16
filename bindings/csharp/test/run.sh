@@ -5,7 +5,6 @@ set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 td=$here/../testdouble
 lib=$("$td/build.sh")
-lib_dir=$(dirname "$lib")
 # P/Invoke looks up "margen" (libmargen.so); the test double stands in for it.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

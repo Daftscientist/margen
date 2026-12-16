@@ -1,0 +1,32 @@
+
+/// `{{idl}}`: one of the types below.
+public enum {{name.idl}} {
+{{#members}}
+{{#type.kind==dict}}
+    case `{{name.camel}}`({{type.interface}})
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+    case `{{name.camel}}`(Bool)
+{{/type.kind==bool}}
+{{/members}}
+
+    /// The C struct for a value of the union, in memory that lives until the call is over.
+    fileprivate func makeC(_ arena: Arena) -> UnsafePointer<{{c}}> {
+        let native = arena.allocate({{c}}.self)
+        switch self {
+{{#members}}
+{{#type.kind==dict}}
+        case .`{{name.camel}}`(let member):
+            native.pointee.tag = {{tag_const}}
+            native.pointee.value.{{c_field}} = member.makeC(arena)
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+        case .`{{name.camel}}`(let member):
+            native.pointee.tag = {{tag_const}}
+            native.pointee.value.{{c_field}} = member
+{{/type.kind==bool}}
+{{/members}}
+        }
+        return UnsafePointer(native)
+    }
+}
