@@ -8,6 +8,8 @@ fn main() {
     // This crate's sources, then the native roots of the crates below it (WTF, and the css model with the name tables).
     margen_build::Native::new().root(&native).dep("margen_cssparse").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
+    // The engine's GTK options (OptionsGTK.cmake): the gettext domain of the localized strings (platform/gtk/LocalizedStringsGtk.cpp).
+    build.define("GETTEXT_PACKAGE", Some("\"WebKitGTK-6.0\""));
     // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`); the crate vendors those headers only and links no Skia.
     for (name, value) in [
         ("SK_ASSUME_GL", Some("0")),

@@ -276,8 +276,12 @@ native/Source/WebCore/platform/MainThreadSharedTimer.cpp
 native/Source/WebCore/platform/ThreadGlobalData.cpp
 native/Source/WebCore/platform/ThreadTimers.cpp
 native/Source/WebCore/platform/Timer.cpp
+native/Source/WebCore/platform/graphics/Color.cpp
+native/Source/WebCore/platform/graphics/ColorBlending.cpp
 native/Source/WebCore/platform/graphics/ColorConversion.cpp
+native/Source/WebCore/platform/graphics/ColorInterpolation.cpp
 native/Source/WebCore/platform/graphics/ColorInterpolationMethod.cpp
+native/Source/WebCore/platform/graphics/ColorLuminance.cpp
 native/Source/WebCore/platform/graphics/ColorSerialization.cpp
 native/Source/WebCore/platform/graphics/FloatPoint.cpp
 native/Source/WebCore/platform/graphics/FontFeatureValues.cpp
