@@ -1,0 +1,57 @@
+# base-support source manifest (paths relative to webkit/Source/WebCore). Owner decision 2026-12-16: the WebCore
+# globals every layer needs (per-thread data, timers, the common atom strings) and PAL's per-thread data, log
+# channels and text codecs live in the margen-wtf crate, next to WTF, as its WebCore and PAL groups; there is no
+# separate support crate. They moved there from cssparse, which compiled the six per-thread and timer files before.
+# The text codecs belong here because PAL/pal/ThreadGlobalData.cpp constructs ICUConverterWrapper from TextCodecICU.
+# None of these files reaches a dom/, css/, style/, html/, loader/, page/, rendering/ or svg/ header.
+# The authoritative list of compiled files is scripts/native/margen-wtf.sources; crates/margen-wtf/native/MANIFEST.tsv
+# lists every vendored file.
+#
+# Translation units (compiled by crates/margen-wtf).
+PAL/pal/Logging.cpp
+PAL/pal/ThreadGlobalData.cpp
+PAL/pal/text/EncodingTables.cpp
+PAL/pal/text/TextCodec.cpp
+PAL/pal/text/TextCodecCJK.cpp
+PAL/pal/text/TextCodecICU.cpp
+PAL/pal/text/TextCodecLatin1.cpp
+PAL/pal/text/TextCodecReplacement.cpp
+PAL/pal/text/TextCodecSingleByte.cpp
+PAL/pal/text/TextCodecUTF16.cpp
+PAL/pal/text/TextCodecUTF8.cpp
+PAL/pal/text/TextCodecUserDefined.cpp
+PAL/pal/text/TextEncoding.cpp
+PAL/pal/text/TextEncodingRegistry.cpp
+platform/CommonAtomStrings.cpp
+platform/MainThreadSharedTimer.cpp
+platform/ThreadGlobalData.cpp
+platform/ThreadTimers.cpp
+platform/Timer.cpp
+#
+# Public headers: the interface the crates above include (reached through margen-wtf's native root).
+PAL/pal/ExportMacros.h
+PAL/pal/Logging.h
+PAL/pal/ThreadGlobalData.h
+PAL/pal/text/DecodeEscapeSequences.h
+PAL/pal/text/EncodingTables.h
+PAL/pal/text/TextCodec.h
+PAL/pal/text/TextCodecASCIIFastPath.h
+PAL/pal/text/TextCodecCJK.h
+PAL/pal/text/TextCodecICU.h
+PAL/pal/text/TextCodecLatin1.h
+PAL/pal/text/TextCodecReplacement.h
+PAL/pal/text/TextCodecSingleByte.h
+PAL/pal/text/TextCodecUTF16.h
+PAL/pal/text/TextCodecUTF8.h
+PAL/pal/text/TextCodecUserDefined.h
+PAL/pal/text/TextEncoding.h
+PAL/pal/text/TextEncodingRegistry.h
+PAL/pal/text/UnencodableHandling.h
+config.h
+platform/CommonAtomStrings.h
+platform/MainThreadSharedTimer.h
+platform/PlatformExportMacros.h
+platform/SharedTimer.h
+platform/ThreadGlobalData.h
+platform/ThreadTimers.h
+platform/Timer.h

@@ -64,7 +64,7 @@ SVG_DIRS='WebCore/svg'
 # class-name list of the G1 gate, stays as well (it also names resource-loading runtime classes that are resload seams by decision O2).
 RESLOAD=$(grep -m1 "^STOP=" scripts/g1-gate.sh | sed "s/^STOP='//; s/'$//")
 STOP="$RESLOAD"
-LOWER_CSSPARSE=(--stop-units scripts/native/cssparse.sources --stop-units docs/cut/G3-resload-boundary.txt)
+LOWER_CSSPARSE=(--stop-units scripts/native/margen-wtf.sources --stop-units scripts/native/cssparse.sources --stop-units docs/cut/G3-resload-boundary.txt)
 LOWER_DOMTREE=("${LOWER_CSSPARSE[@]}" --stop-units scripts/native/domtree.sources)
 # Definition above the component's layer (H1): a symbol whose own definition is in an object of one of these source directories is forbidden whatever its class is, so
 # a member of a dom class that the engine defines above dom (Document::window in page/, FormSubmissionAttributes::parseAction in loader/) is a seam, where the class's header

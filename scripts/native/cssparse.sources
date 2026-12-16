@@ -1,4 +1,3 @@
-Source/WebCore/PAL/pal/ThreadGlobalData.cpp
 Source/WebCore/css/CSSAppleColorFilterValue.cpp
 Source/WebCore/css/CSSAttrValue.cpp
 Source/WebCore/css/CSSBackgroundRepeatValue.cpp
@@ -253,11 +252,6 @@ Source/WebCore/css/values/shapes/path-data/SVGPathParser.cpp
 Source/WebCore/css/values/shapes/path-data/SVGPathStringBuilder.cpp
 Source/WebCore/css/values/shapes/path-data/SVGPathStringViewSource.cpp
 Source/WebCore/css/values/shapes/path-data/SVGPathUtilities.cpp
-Source/WebCore/platform/CommonAtomStrings.cpp
-Source/WebCore/platform/MainThreadSharedTimer.cpp
-Source/WebCore/platform/ThreadGlobalData.cpp
-Source/WebCore/platform/ThreadTimers.cpp
-Source/WebCore/platform/Timer.cpp
 Source/WebCore/platform/graphics/ColorConversion.cpp
 Source/WebCore/platform/graphics/ColorInterpolationMethod.cpp
 Source/WebCore/platform/graphics/ColorSerialization.cpp
