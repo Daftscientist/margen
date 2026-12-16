@@ -1,0 +1,27 @@
+
+/* `{{idl}}`: reads a JavaScript object. Missing members keep the IDL defaults, which the library sets. */
+static bool read_{{c}}(napi_env env, napi_value value, {{c}}* out, const {{c}}** pointer)
+{
+    if (margen_js_is_nullish(env, value)) {
+        *pointer = NULL;
+        return true;
+    }
+    {{c_default}}(out);
+{{#fields}}
+    {
+        napi_value field;
+        bool present;
+        if (!margen_js_field(env, value, "{{name.camel}}", &field, &present))
+            return false;
+        if (present) {
+{{#has_flag}}
+            out->{{has_flag}} = true;
+{{/has_flag}}
+            if (!margen_js_to_bool(env, field, &out->{{c_field}}))
+                return false;
+        }
+    }
+{{/fields}}
+    *pointer = out;
+    return true;
+}

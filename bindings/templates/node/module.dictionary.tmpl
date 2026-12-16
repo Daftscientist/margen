@@ -1,0 +1,11 @@
+
+/**
+ * `{{idl}}`
+ *
+ * A dictionary is a plain object; members left out take the IDL default.
+ *
+ * @typedef {{(}}object{{)}} {{name.idl}}
+{{#fields}}
+ * @property {{(}}boolean{{#has_flag}}|undefined{{/has_flag}}{{)}} [{{name.camel}}] {{#has_flag}}no default: left out, the engine behaves as if the member were absent{{/has_flag}}{{^has_flag}}default {{#default}}true{{/default}}{{^default}}false{{/default}}{{/has_flag}}
+{{/fields}}
+ */

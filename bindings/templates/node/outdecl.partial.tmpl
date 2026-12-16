@@ -1,0 +1,18 @@
+{{#kind==string}}
+margen_string out = { 0 };
+{{/kind==string}}
+{{#kind==nullable_string}}
+margen_string out = { 0 };
+{{/kind==nullable_string}}
+{{#kind==bool}}
+bool out = false;
+{{/kind==bool}}
+{{#kind==u32}}
+uint32_t out = 0;
+{{/kind==u32}}
+{{#kind==handle}}
+{{c}}* out = NULL;
+{{/kind==handle}}
+{{#kind==nullable_handle}}
+{{c}}* out = NULL;
+{{/kind==nullable_handle}}

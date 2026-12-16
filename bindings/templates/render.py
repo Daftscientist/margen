@@ -21,6 +21,7 @@ Template syntax, a small subset of Mustache:
                               on a line of its own, every line of it is indented like the tag
     {{! comment }}       nothing
     {{.}}                the current item of a list of plain values
+    {{(}} and {{)}}       a literal { and }, for output languages where a brace sits next to a tag
 
 Inside a list, {{#@first}} and {{#@last}} are true for the first and last item (use {{^@last}}, {{/@last}} for commas).
 A line that holds only a section tag or a comment is removed with its line break, so templates stay readable.
@@ -97,6 +98,8 @@ def parse(text, name):
                 children.append(("text", value))
         elif value[0] == "!":
             continue
+        elif value in ("(", ")"):
+            children.append(("text", "{" if value == "(" else "}"))   # a literal brace next to a tag
         elif value[0] == ">":
             children.append(("partial", value[1:].strip(), extra[0] if extra else "", bool(extra)))
         elif value[0] in "#^":
@@ -219,6 +222,56 @@ def render_output(language, key, spec):
     return "".join(out)
 
 
+# What the templates can express. The generator must stay inside these sets; anything else is reported with the place
+# it was found, instead of silently producing code that does not call the C function correctly.
+PARAMETER_KINDS = {"string", "nullable_string", "str_slice", "bool", "u32", "handle", "nullable_handle", "dict", "union"}
+RETURN_KINDS = {"string", "nullable_string", "bool", "u32", "handle", "nullable_handle"}
+DICTIONARY_FIELD_KINDS = {"bool"}
+UNION_MEMBER_KINDS = {"bool", "dict"}
+CALLBACK_PARAMETER_KINDS = {"handle"}
+
+
+def validate(spec):
+    """Returns a list of problems with a binding spec: kinds the templates do not know, missing fields."""
+    problems = []
+
+    def kinds(where, type_, allowed):
+        if type_ is None:
+            return
+        kind = type_.get("kind")
+        if kind not in allowed:
+            problems.append(f"{where}: type kind {kind!r} is not supported here (supported: {', '.join(sorted(allowed))})")
+
+    for key in ("group", "header", "abi_version", "dictionaries", "unions", "interfaces"):
+        if key not in spec:
+            problems.append(f"the spec has no {key!r}")
+    for dictionary in spec.get("dictionaries", []):
+        for field in dictionary["fields"]:
+            kinds(f"dictionary {dictionary['name']['idl']}.{field['name']['camel']}", field["type"], DICTIONARY_FIELD_KINDS)
+    for union in spec.get("unions", []):
+        for member in union["members"]:
+            kinds(f"union {union['name']['idl']}.{member['name']['camel']}", member["type"], UNION_MEMBER_KINDS)
+    for interface in spec.get("interfaces", []):
+        name = interface["name"]["idl"]
+        if interface.get("constructor"):
+            for param in interface["constructor"]["params"]:
+                kinds(f"{name} constructor, parameter {param['name']['camel']}", param["type"], PARAMETER_KINDS)
+        if interface.get("callback"):
+            for param in interface["callback"]["params"]:
+                kinds(f"{name} callback, parameter {param['name']['camel']}", param["type"], CALLBACK_PARAMETER_KINDS)
+        for member in interface["members"]:
+            where = f"{name}.{member['name']['camel']}"
+            for param in member["params"]:
+                kinds(f"{where}, parameter {param['name']['camel']}", param["type"], PARAMETER_KINDS)
+            kinds(f"{where}, return value", member["returns"], RETURN_KINDS)
+    return problems
+
+
+def tidy(text):
+    """Removes the blank line a template leaves before a closing brace line (the end of a class or a function)."""
+    return re.sub(r"\n\n([ \t]*)\}", r"\n\1}", text)
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--spec", default=str(HERE / "sample-dom.json"), help="the binding spec (default: the sample)")
@@ -228,13 +281,17 @@ def main(argv):
     args = parser.parse_args(argv)
 
     spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    problems = validate(spec)
+    if problems:
+        print("the binding spec cannot be rendered:\n  " + "\n  ".join(problems), file=sys.stderr)
+        return 2
     wanted = set(args.languages) or {lang for lang, _, _ in OUTPUTS}
     root = Path(args.out) if args.out else BINDINGS
     stale = []
     for language, key, relative in OUTPUTS:
         if language not in wanted:
             continue
-        text = render_output(language, key, spec)
+        text = tidy(render_output(language, key, spec))
         target = root / relative
         if args.check:
             if not target.exists() or target.read_text(encoding="utf-8") != text:
