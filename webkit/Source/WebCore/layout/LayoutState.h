@@ -33,8 +33,6 @@
 
 namespace WebCore {
 
-class Document;
-
 namespace LayoutIntegration {
 enum class LogicalWidthType : uint8_t;
 enum class LogicalHeightType : uint8_t;
@@ -50,6 +48,15 @@ class InlineContentCache;
 class InlineLayoutState;
 class TableFormattingState;
 
+// The page settings that layout reads, as plain data. Layout never reads page Settings itself: the integration layer
+// (LayoutIntegration::boxLayoutSettings) fills this from the document's settings, and a host can fill it directly.
+struct BoxLayoutSettings {
+    bool textShapingAcrossInlineBoxes { false };
+    bool useIFCForSVGText { false };
+    bool gridFormattingContextIntegrationEnabled { false };
+    bool anonymousBlockGenerationDisabled { false };
+};
+
 class LayoutState : public CanMakeWeakPtr<LayoutState>, public CanMakeThreadSafeCheckedPtr<LayoutState> {
     WTF_MAKE_NONCOPYABLE(LayoutState);
     WTF_MAKE_TZONE_ALLOCATED(LayoutState);
@@ -63,14 +70,22 @@ public:
     using FormattingContextLogicalHeightFunction = Function<LayoutUnit(const ElementBox&, LayoutIntegration::LogicalHeightType)>;
     using FormattingContextLayoutForBlockInInlineFunction = Function<void(const ElementBox&, LayoutPoint, InlineLayoutState&, LayoutState&)>;
 
-    LayoutState(const Document&, const ElementBox& rootContainer, Type, FormattingContextLayoutFunction&&, FormattingContextLogicalWidthFunction&&, FormattingContextLogicalHeightFunction&&, FormattingContextLayoutForBlockInInlineFunction&&);
+    enum class QuirksMode { No, Limited, Yes };
+
+    // The document facts layout needs (its security origin, quirks mode and settings) are passed in as data, so that the
+    // layout core does not depend on Document or Settings. LayoutIntegration::layoutQuirksMode and
+    // LayoutIntegration::boxLayoutSettings compute them from a Document.
+    LayoutState(const SecurityOrigin&, QuirksMode, const BoxLayoutSettings&, const ElementBox& rootContainer, Type, FormattingContextLayoutFunction&&, FormattingContextLogicalWidthFunction&&, FormattingContextLogicalHeightFunction&&, FormattingContextLayoutForBlockInInlineFunction&&);
     ~LayoutState();
 
     Type type() const { return m_type; }
 
-    void updateQuirksMode(const Document&);
+    void setQuirksMode(QuirksMode quirksMode) { m_quirksMode = quirksMode; }
 
+    // The inline content cache of an inline formatting context root, created on first use. It lives until
+    // destroyInlineContentCache is called for that root (LayoutIntegration::LineLayout does so when it is destroyed).
     InlineContentCache& inlineContentCache(const ElementBox& formattingContextRoot);
+    void destroyInlineContentCache(const ElementBox& formattingContextRoot);
 
     BlockFormattingState& ensureBlockFormattingState(const ElementBox& formattingContextRoot) LIFETIME_BOUND;
     TableFormattingState& ensureTableFormattingState(const ElementBox& formattingContextRoot) LIFETIME_BOUND;
@@ -95,12 +110,12 @@ public:
 
     bool hasBoxGeometry(const Box&) const;
 
-    enum class QuirksMode { No, Limited, Yes };
     bool inQuirksMode() const { return m_quirksMode == QuirksMode::Yes; }
     bool inLimitedQuirksMode() const { return m_quirksMode == QuirksMode::Limited; }
     bool inStandardsMode() const { return m_quirksMode == QuirksMode::No; }
     const SecurityOrigin& securityOrigin() const { return m_securityOrigin.get(); }
-    bool isTextShapingAcrossInlineBoxesEnabled() const { return m_isTextShapingAcrossInlineBoxesEnabled; }
+    const BoxLayoutSettings& settings() const LIFETIME_BOUND { return m_settings; }
+    bool isTextShapingAcrossInlineBoxesEnabled() const { return m_settings.textShapingAcrossInlineBoxes; }
 
     const ElementBox& root() const { return m_rootContainer; }
 
@@ -112,20 +127,20 @@ public:
     void layoutWithFormattingContextForBlockInInline(const Layout::ElementBox& block, LayoutPoint blockLineLogicalTopLeft, const InlineLayoutState&) const;
 
 private:
-    void setQuirksMode(QuirksMode quirksMode) { m_quirksMode = quirksMode; }
     BoxGeometry& ensureGeometryForBoxSlow(const Box&) LIFETIME_BOUND;
 
     const Type m_type;
 
     HashMap<CheckedRef<const ElementBox>, std::unique_ptr<BlockFormattingState>> m_blockFormattingStates;
     HashMap<CheckedRef<const ElementBox>, std::unique_ptr<TableFormattingState>> m_tableFormattingStates;
+    HashMap<CheckedRef<const ElementBox>, std::unique_ptr<InlineContentCache>> m_inlineContentCaches;
 
 #ifndef NDEBUG
     HashSet<const FormattingContext*> m_formattingContextList;
 #endif
     HashMap<const Box*, std::unique_ptr<BoxGeometry>> m_layoutBoxToBoxGeometry;
     QuirksMode m_quirksMode { QuirksMode::No };
-    bool m_isTextShapingAcrossInlineBoxesEnabled { false };
+    const BoxLayoutSettings m_settings;
 
     const CheckedRef<const ElementBox> m_rootContainer;
     const Ref<SecurityOrigin> m_securityOrigin;

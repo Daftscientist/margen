@@ -27,7 +27,6 @@
 #include "FormattingState.h"
 
 #include "LayoutBoxGeometry.h"
-#include "RenderObject.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

@@ -42,6 +42,7 @@
 #include "LayoutBoxGeometry.h"
 #include "LayoutDisallowedScope.h"
 #include "LayoutInitialContainingBlock.h"
+#include "LayoutIntegrationCoverage.h"
 #include "LayoutIntegrationFormattingContextLayout.h"
 // LayoutIntegrationInlineContent.h destroys Vector<SVGTextFragment> and expects the complete type first.
 #include "SVGTextFragment.h"
@@ -86,12 +87,12 @@ class IntegratedRenderViewLayoutState final : public RenderViewLayoutState {
 public:
     IntegratedRenderViewLayoutState(RenderView& view, Document& document)
         : m_initialContainingBlock(makeUniqueRef<Layout::InitialContainingBlock>(Style::ComputedStyle::clone(view.style())))
-        , m_layoutState(makeUniqueRef<Layout::LayoutState>(document, m_initialContainingBlock, Layout::LayoutState::Type::Primary, LayoutIntegration::layoutWithFormattingContextForBox, LayoutIntegration::formattingContextRootLogicalWidthForType, LayoutIntegration::formattingContextRootLogicalHeightForType, LayoutIntegration::layoutWithFormattingContextForBlockInInline))
+        , m_layoutState(makeUniqueRef<Layout::LayoutState>(document.securityOrigin(), LayoutIntegration::layoutQuirksMode(document), LayoutIntegration::boxLayoutSettings(document), m_initialContainingBlock, Layout::LayoutState::Type::Primary, LayoutIntegration::layoutWithFormattingContextForBox, LayoutIntegration::formattingContextRootLogicalWidthForType, LayoutIntegration::formattingContextRootLogicalHeightForType, LayoutIntegration::layoutWithFormattingContextForBlockInInline))
     {
     }
     Layout::InitialContainingBlock& initialContainingBlock() final { return m_initialContainingBlock.get(); }
     Layout::LayoutState& layoutState() final { return m_layoutState.get(); }
-    void updateQuirksMode(Document& document) final { m_layoutState->updateQuirksMode(document); }
+    void updateQuirksMode(Document& document) final { m_layoutState->setQuirksMode(LayoutIntegration::layoutQuirksMode(document)); }
 
 private:
     const UniqueRef<Layout::InitialContainingBlock> m_initialContainingBlock;

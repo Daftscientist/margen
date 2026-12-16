@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/GlyphDisplayListCacheRemoval.h>
 #include <WebCore/InlineRect.h>
 #include <WebCore/LayoutBox.h>
 #include <WebCore/TextFlags.h>
@@ -34,6 +33,15 @@
 
 namespace WebCore {
 namespace InlineDisplay {
+
+struct Box;
+
+// The paint side's glyph display-list cache keeps entries keyed by display box. Layout must not call into it, so the cache
+// installs, once per process and before it marks any box with setIsInGlyphDisplayListCache(), the function that drops a
+// box's entries. A marked box calls it when it is destroyed or told to leave the cache.
+using GlyphDisplayListCacheRemovalFunction = void (*)(const Box&);
+WEBCORE_EXPORT void setGlyphDisplayListCacheRemovalFunction(GlyphDisplayListCacheRemovalFunction);
+void notifyGlyphDisplayListCacheRemoval(const Box&);
 
 struct Box {
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(Box);
@@ -219,7 +227,7 @@ inline Box::Box(size_t lineIndex, Type type, const Layout::Box& layoutBox, UBiDi
 inline Box::~Box()
 {
     if (m_isInGlyphDisplayListCache)
-        removeBoxFromGlyphDisplayListCache(*this);
+        notifyGlyphDisplayListCacheRemoval(*this);
 }
 
 inline Box::Text::Text(size_t start, size_t length, const String& originalContent, String adjustedContentToRender, bool hasHyphen, ShapingBoundary shapingBoundary)
@@ -311,7 +319,7 @@ inline void Box::setRect(const FloatRect& rect, const FloatRect& inkOverflow)
 inline void Box::removeFromGlyphDisplayListCache()
 {
     if (m_isInGlyphDisplayListCache) {
-        removeBoxFromGlyphDisplayListCache(*this);
+        notifyGlyphDisplayListCacheRemoval(*this);
         m_isInGlyphDisplayListCache = false;
     }
 }

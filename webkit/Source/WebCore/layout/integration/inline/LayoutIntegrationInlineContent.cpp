@@ -30,7 +30,6 @@
 #include "LayoutIntegrationLineLayout.h"
 #include "SVGTextFragment.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "TextPainter.h"
 
 namespace WebCore {
 namespace LayoutIntegration {

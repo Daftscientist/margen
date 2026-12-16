@@ -27,7 +27,6 @@
 #include "config.h"
 #include "TableGrid.h"
 
-#include "RenderObject.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

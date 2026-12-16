@@ -42,6 +42,7 @@
 #include "LayoutElementBox.h"
 #include "LayoutInitialContainingBlock.h"
 #include "LayoutInlineTextBox.h"
+#include "LayoutIntegrationCoverage.h"
 #include "LayoutPhase.h"
 #include "LayoutSize.h"
 #include "LayoutState.h"
@@ -560,7 +561,7 @@ void printLayoutTreeForLiveDocuments()
         // FIXME: Need to find a way to output geometry without layout context.
         auto& renderView = *document->renderView();
         auto layoutTree = TreeBuilder::buildLayoutTree(renderView);
-        auto layoutState = LayoutState { document, layoutTree->root(), Layout::LayoutState::Type::Secondary, { }, { }, { }, { } };
+        auto layoutState = LayoutState { document->securityOrigin(), LayoutIntegration::layoutQuirksMode(document.get()), LayoutIntegration::boxLayoutSettings(document.get()), layoutTree->root(), Layout::LayoutState::Type::Secondary, { }, { }, { }, { } };
 
         LayoutContext(layoutState).layout(renderView.borderBoxSize());
         showLayoutTree(downcast<InitialContainingBlock>(layoutState.root()), &layoutState);

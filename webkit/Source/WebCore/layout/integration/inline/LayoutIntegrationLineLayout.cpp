@@ -44,13 +44,13 @@
 #include "LayoutBoxGeometry.h"
 #include "LayoutIntegrationCoverage.h"
 #include "LayoutIntegrationInlineContentBuilder.h"
+// LayerPaintScope (used by hit testing) is declared next to the G6-owned InlineContentPainter.
 #include "LayoutIntegrationInlineContentPainter.h"
 #include "LayoutIntegrationPagination.h"
 #include "LayoutIntegrationUtils.h"
 #include "LayoutTreeBuilder.h"
 #include "LocalFrameViewBase.h"
 #include "LocalFrameViewLayoutContext.h"
-#include "PaintInfo.h"
 #include "PlacedFloats.h"
 #include "RenderBlockFlow.h"
 #include "RenderBlockFlowInlines.h"
@@ -65,7 +65,6 @@
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "SVGTextFragment.h"
-#include "Settings.h"
 #include "ShapeOutsideInfo.h"
 #include "StyleComputedValueAdapter.h"
 #include <ranges>
@@ -218,7 +217,7 @@ LineLayout::~LineLayout()
         return !m_inlineContentCache.inlineItems().isPopulatedFromCache();
     };
     if (shouldPopulateBreakingPositionCache())
-        Layout::InlineItemsBuilder::populateBreakingPositionCache(m_inlineContentCache.inlineItems().content(), protect(rootRenderer->document()));
+        Layout::InlineItemsBuilder::populateBreakingPositionCache(m_inlineContentCache.inlineItems().content(), protect(rootRenderer->document())->securityOrigin());
 
     auto prepareAndDetachInlineContent = [&] {
         if (!m_inlineContent)
@@ -230,7 +229,7 @@ LineLayout::~LineLayout()
         rootRenderer->view().frameView().layoutContext().detachInlineContent(WTF::move(m_inlineContent));
     };
     prepareAndDetachInlineContent();
-    rootRenderer->resetInlineContentCache();
+    layoutState().destroyInlineContentCache(rootLayoutBox());
     layoutState().destroyBlockFormattingState(rootLayoutBox());
     m_boxGeometryUpdater.clear();
     m_lineDamage = { };
@@ -303,7 +302,7 @@ LineLayout* LineLayout::containing(RenderObject& renderer)
             }
             if (auto* parentBlock = dynamicDowncast<RenderBlockFlow>(renderer.parent())) {
                 if (parentBlock->childrenInline()) {
-                    ASSERT(parentBlock->settings().anonymousBlockGenerationDisabled());
+                    ASSERT(boxLayoutSettings(parentBlock->document()).anonymousBlockGenerationDisabled);
                     return parentBlock;
                 }
             }
@@ -1213,53 +1212,6 @@ bool LineLayout::isContentConsideredStale() const
     if (m_lineDamage && m_lineDamage->hasDetachedContent())
         return true;
     return false;
-}
-
-void LineLayout::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset, const RenderInline* layerRenderer)
-{
-    if (!m_inlineContent)
-        return;
-
-    if (isContentConsideredStale()) {
-        ASSERT_NOT_REACHED();
-        return;
-    }
-
-    auto shouldPaintForPhase = [&] {
-        switch (paintInfo.phase) {
-        case PaintPhase::Accessibility:
-        case PaintPhase::Foreground:
-        case PaintPhase::EventRegion:
-        case PaintPhase::TextClip:
-        case PaintPhase::Mask:
-        case PaintPhase::Selection:
-        case PaintPhase::Outline:
-        case PaintPhase::ChildOutlines:
-        case PaintPhase::SelfOutline:
-            return true;
-        case PaintPhase::ChildBlockBackground:
-        case PaintPhase::ChildBlockBackgrounds:
-        case PaintPhase::Float:
-            // These phases are only needed in blocks-in-inline case.
-            return m_inlineContent->hasBlockLevelBoxes();
-        default:
-            return false;
-        }
-    };
-    if (!shouldPaintForPhase())
-        return;
-
-    if (!m_inlineContent->hasPaintedInlineLevelBoxes()) {
-        if (!m_inlineContent->hasBlockLevelBoxes())
-            return;
-        if (!layerRenderer) {
-            // Shortcut block-only painting.
-            flow().paintBlockLevelContentInInline(paintInfo, paintOffset);
-            return;
-        }
-    }
-
-    InlineContentPainter { paintInfo, paintOffset, layerRenderer, *m_inlineContent, flow() }.paint();
 }
 
 static FloatRect visibleLineRectIncludingEllipsis(const InlineDisplay::Content& displayContent, size_t lineIndex)

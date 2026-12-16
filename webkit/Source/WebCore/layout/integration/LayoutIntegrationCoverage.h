@@ -25,12 +25,20 @@
 
 #pragma once
 
+#include <WebCore/LayoutState.h>
+
 namespace WebCore {
 
+class Document;
 class RenderBlockFlow;
 class RenderGrid;
 
 namespace LayoutIntegration {
+
+// The document facts the layout core takes as data instead of reading Document and Settings itself. Within layout, only
+// these read the page Settings.
+Layout::BoxLayoutSettings boxLayoutSettings(const Document&);
+Layout::LayoutState::QuirksMode layoutQuirksMode(const Document&);
 
 bool NODELETE canUseForLineLayout(const RenderBlockFlow&);
 bool canUseForGridLayout(const RenderGrid&);
