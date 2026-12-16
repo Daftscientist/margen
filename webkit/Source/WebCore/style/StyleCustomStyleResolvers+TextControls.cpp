@@ -5,20 +5,18 @@
 
 #include "CSSPrimitiveValue.h"
 #include "CSSToLengthConversionData.h"
-#include "CaretRectComputation.h"
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "DataListButtonElement.h"
 #include "DateTimeFieldElement.h"
 #include "ElementInlines.h"
 #include "FontCascade.h"
+#include "FormControlTheme.h"
 #include "HTMLInputElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HTMLTextFormControlElement.h"
 #include "MutableStyleProperties.h"
-#include "PlatformRenderTheme.h"
-#include "RenderBlock.h"
-#include "RenderTheme.h"
 #include "ResolvedStyle.h"
 #include "ShadowRoot.h"
 #include "SliderThumbElement.h"
@@ -30,6 +28,8 @@
 #include "StyleKeyword+Mappings.h"
 #include "StyleLengthResolution.h"
 #include "StyleResolver.h"
+#include "StyleTheme.h"
+#include "TextRun.h"
 #include "TextControlInnerElements.h"
 
 namespace WebCore {
@@ -42,6 +42,10 @@ using namespace CSS::Literals;
 // (createInnerTextStyle, adjustInnerTextStyle). The element classes keep only their customStyleKind().
 
 // MARK: Shared helpers
+
+// The width of the text caret, as rendering/CaretRectComputation.cpp's caretWidth() gives it on the platforms Margen builds
+// for (it is 2 on Apple platforms only). Style needs it only for the minimum width of a 'field-sizing: content' control.
+static constexpr int textCaretWidth = 1;
 
 static bool isStrongPasswordTextField(const WebCore::Element* element)
 {
@@ -69,7 +73,7 @@ std::optional<UnadjustedStyle> resolveTextControlInnerContainerStyle(Element& el
     }
 
     if (shadowHostStyle)
-        RenderTheme::singleton().adjustTextControlInnerContainerStyle(elementStyleStyle.get(), *shadowHostStyle, shadowHost.get());
+        defaultStyleTheme().adjustTextControlInnerContainerStyle(elementStyleStyle.get(), *shadowHostStyle, shadowHost.get());
 
     return elementStyle;
 }
@@ -105,7 +109,7 @@ std::optional<UnadjustedStyle> resolveTextControlInnerTextElementStyle(Element& 
     auto style = createTextControlInnerTextStyle(downcast<HTMLTextFormControlElement>(shadowHost.get()), *shadowHostStyle);
 
     if (shadowHostStyle)
-        RenderTheme::singleton().adjustTextControlInnerTextStyle(style, *shadowHostStyle, shadowHost.ptr());
+        defaultStyleTheme().adjustTextControlInnerTextStyle(style, *shadowHostStyle, shadowHost.ptr());
 
     return UnadjustedStyle { makeUnique<ComputedStyle>(WTF::move(style)) };
 }
@@ -125,7 +129,7 @@ std::optional<UnadjustedStyle> resolveTextControlPlaceholderElementStyle(Element
     }
 
     if (shadowHostStyle)
-        RenderTheme::singleton().adjustTextControlInnerPlaceholderStyle(styleStyle.get(), *shadowHostStyle, protect(element.shadowHost()).get());
+        defaultStyleTheme().adjustTextControlInnerPlaceholderStyle(styleStyle.get(), *shadowHostStyle, protect(element.shadowHost()).get());
 
     return style;
 }
@@ -220,7 +224,9 @@ static void adjustMinInlineSize(const DateTimeFieldElement& field, ComputedStyle
 
     float inlineSize = 0;
     for (auto& sample : field.minInlineSizeSamples()) {
-        auto textRun = RenderBlock::constructTextRun(sample, style);
+        // The run RenderBlock::constructTextRun(sample, style) builds with its default flags: left to right, with a directional
+        // override only for 'rtl-ordering: visual'. (RenderBlock also swaps password discs, but only on Apple platforms.)
+        TextRun textRun(sample, 0, 0, ExpansionBehavior::defaultBehavior(), TextDirection::LTR, style.rtlOrdering() == WebCore::Order::Visual);
         inlineSize = std::max(inlineSize, font->width(protect(textRun)));
     }
 
@@ -238,7 +244,7 @@ std::optional<UnadjustedStyle> resolveDateTimeFieldElementStyle(Element& element
     if (!field.hasValue() && shadowHostStyle) {
         auto textColor = shadowHostStyle->visitedDependentColorApplyingColorFilter();
         auto backgroundColor = shadowHostStyle->visitedDependentBackgroundColorApplyingColorFilter();
-        elementStyleStyle->setColor(RenderTheme::singleton().datePlaceholderTextColor(textColor, backgroundColor));
+        elementStyleStyle->setColor(DOMLayerRegistry::render().formControlTheme().datePlaceholderTextColor(textColor, backgroundColor));
     }
 
     return elementStyle;
@@ -261,7 +267,7 @@ static void adjustInnerTextStyle(const HTMLTextFormControlElement& element, cons
     }
 
     if (parentStyle.fieldSizing() == FieldSizing::Content)
-        textBlockStyle.setLogicalMinWidth(MinimumSize::Fixed { static_cast<float>(caretWidth()) });
+        textBlockStyle.setLogicalMinWidth(MinimumSize::Fixed { static_cast<float>(textCaretWidth) });
 
 #if PLATFORM(IOS_FAMILY)
     if (textBlockStyle.textSecurity() != TextSecurity::None && textBlockStyle.writingMode().isBidiRTL()) {
