@@ -220,6 +220,14 @@ void Path::addRoundedRect(const LayoutRoundedRect& rect)
     addRoundedRect(FloatRoundedRect(rect));
 }
 
+// Declared in FloatRoundedRect.h but defined here, so that the rounded-rect value type does not depend on Path.
+Path FloatRoundedRect::path() const
+{
+    Path path;
+    path.addRoundedRect(*this);
+    return path;
+}
+
 void Path::addContinuousRoundedRect(const FloatRect& rect, const float cornerRadius)
 {
     if (rect.isEmpty())

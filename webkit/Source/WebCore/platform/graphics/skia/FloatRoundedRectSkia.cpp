@@ -24,9 +24,10 @@
  */
 
 #include "config.h"
-#include "FloatRoundedRect.h"
+#include "SkiaConversions.h"
 
 #if USE(SKIA)
+#include "FloatRoundedRect.h"
 
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkRRect.h>
@@ -34,35 +35,40 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
 namespace WebCore {
 
-FloatRoundedRect::FloatRoundedRect(const SkRRect& skRect)
-    : m_rect(skRect.rect())
+// Conversions between FloatRoundedRect and SkRRect, declared in SkiaConversions.h. FloatRoundedRect itself has no
+// Skia members.
+
+FloatRoundedRect floatRoundedRect(const SkRRect& skRect)
 {
+    CornerRadii radii;
     SkVector corner = skRect.radii(SkRRect::kUpperLeft_Corner);
-    m_radii.setTopLeft({ corner.x(), corner.y() });
+    radii.setTopLeft({ corner.x(), corner.y() });
     corner = skRect.radii(SkRRect::kUpperRight_Corner);
-    m_radii.setTopRight({ corner.x(), corner.y() });
+    radii.setTopRight({ corner.x(), corner.y() });
     corner = skRect.radii(SkRRect::kLowerRight_Corner);
-    m_radii.setBottomRight({ corner.x(), corner.y() });
+    radii.setBottomRight({ corner.x(), corner.y() });
     corner = skRect.radii(SkRRect::kLowerLeft_Corner);
-    m_radii.setBottomLeft({ corner.x(), corner.y() });
+    radii.setBottomLeft({ corner.x(), corner.y() });
+    return FloatRoundedRect(floatRect(skRect.rect()), radii);
 }
 
-FloatRoundedRect::operator SkRRect() const
+SkRRect skRRect(const FloatRoundedRect& roundedRect)
 {
-    if (!hasNonZeroRadii())
-        return SkRRect::MakeRect(rect());
+    if (!roundedRect.hasNonZeroRadii())
+        return SkRRect::MakeRect(skRect(roundedRect.rect()));
 
+    auto& cornerRadii = roundedRect.radii();
     WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN // GLib/Win port
     SkVector radii[4];
-    radii[SkRRect::kUpperLeft_Corner].set(m_radii.topLeft().width(), m_radii.topLeft().height());
-    radii[SkRRect::kUpperRight_Corner].set(m_radii.topRight().width(), m_radii.topRight().height());
-    radii[SkRRect::kLowerRight_Corner].set(m_radii.bottomRight().width(), m_radii.bottomRight().height());
-    radii[SkRRect::kLowerLeft_Corner].set(m_radii.bottomLeft().width(), m_radii.bottomLeft().height());
+    radii[SkRRect::kUpperLeft_Corner].set(cornerRadii.topLeft().width(), cornerRadii.topLeft().height());
+    radii[SkRRect::kUpperRight_Corner].set(cornerRadii.topRight().width(), cornerRadii.topRight().height());
+    radii[SkRRect::kLowerRight_Corner].set(cornerRadii.bottomRight().width(), cornerRadii.bottomRight().height());
+    radii[SkRRect::kLowerLeft_Corner].set(cornerRadii.bottomLeft().width(), cornerRadii.bottomLeft().height());
     WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
 
-    SkRRect skRect;
-    skRect.setRectRadii(rect(), radii);
-    return skRect;
+    SkRRect result;
+    result.setRectRadii(skRect(roundedRect.rect()), radii);
+    return result;
 }
 
 } // namespace WebCore

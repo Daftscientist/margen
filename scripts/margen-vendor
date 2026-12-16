@@ -1,0 +1,227 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
+# margen-vendor: re-vendor crates and syntax-check engine sources on Depot, against a configured (never compiled) engine tree.
+# Run it from inside a Margen checkout or worktree. Nothing is compiled or configured locally.
+#
+# Forms (a stable interface: other packages call these):
+#   margen-vendor [crate...]                   regenerate crates/<c>/native for the named crates (default: every crate with a
+#                                              scripts/native/<c>.sources) with scripts/vendor-crates.sh, and copy them into the
+#                                              worktree. Name every crate whose output can change: a crate reaches the crates
+#                                              below it through their native/MANIFEST.tsv as it is in the worktree, unless they
+#                                              are regenerated in the same run (vendor-crates.sh orders them).
+#   margen-vendor --check                      regenerate every crate into the worktree and fail on any difference from the
+#                                              committed crates/*/native (refuses to start if crates/*/native has local changes;
+#                                              afterwards `git checkout -- crates` drops the regenerated files).
+#   margen-vendor --syntax-check FILE...       scripts/syntax-check.sh FILE... : each file with its own target's compile command.
+#   margen-vendor --syntax-check-built [--bundles] DIR|FILE...
+#                                              scripts/syntax-check.sh --built: every TU the tree builds below DIR (bundle members,
+#                                              WebCore's non-unified sources, Source/Margen, PAL), in parallel; prints
+#                                              "checked N, failed F", exit 1 if N = 0 or F > 0. --bundles also compiles the bundles
+#                                              that contain them and the bundles whose member list differs from the base commit
+#                                              (git merge-base HEAD $MARGEN_VENDOR_BASE, default rust-workspace).
+#   margen-vendor --exec 'COMMAND'             debugging aid: run COMMAND (bash) in /margen in the prepared container.
+# Files and directories are paths inside this worktree (repo-relative or absolute); paths containing spaces are not supported.
+# The worktree is sent as it is on disk, so uncommitted and untracked files are seen. Environment passed through:
+# SYNTAX_FLAGS, SYNTAX_GREP, SYNTAX_LINES, SYNTAX_JOBS, SYNTAX_INJECT_ERROR, SYNTAX_VERBOSE (see scripts/syntax-check.sh), MARGEN_VENDOR_BASE.
+# Exit status: 0 success, 1 a check or a job failed, 2 usage or infrastructure error. Logs: build/.margen-vendor/ (depot.log, and
+# result/: summary.txt, configure.log, generate.log, vendor.log, syntax.log).
+#
+# How it runs: `depot build` of .depot/vendor.Dockerfile (Depot project 9hg5cwzwcc, the one margen-build uses; token from
+# ~/.config/depot/depot.yaml) with the worktree as context and the repository's object store as the named context `gitobjects`.
+# One run at a time per worktree (flock on build/.margen-vendor.lock). In the container this script runs again as
+# `margen-vendor --stage`:
+#   1. The worktree is synced into the cache mount /margen with rsync --checksum and without keeping times: a file whose content
+#      is unchanged keeps its old mtime, a changed file gets a new one. So ninja's mtime checks see exactly the content changes
+#      since the previous run, whichever worktree made that run.
+#   2. History: a git dir whose alternates point at `gitobjects`, with HEAD and the tag webkitgtk-2.54.3-pristine set to this
+#      worktree's commits (GIT_DIR, GIT_WORK_TREE=/margen), so MODIFIED.tsv and UPSTREAM.md come out as they do locally.
+#   3. The configured tree is /cache/htmlcss, a second cache mount. Both mounts are sharing=locked: a run owns the repo copy and
+#      the tree for its whole duration, and concurrent runs (from any worktree) wait for it. Nothing is compiled: only the header
+#      copies and the generated sources (the GENERATE targets below) are built.
+#   When the tree re-configures: scripts/configure.sh runs when /cache/htmlcss has no build.ninja or when scripts/configure.sh or
+#   scripts/env.sh differ from the last configure. Otherwise ninja re-runs CMake by itself whenever a CMake input differs in
+#   content from the previous run (any CMakeLists.txt or *.cmake, Sources*.txt, Headers.cmake, ...), and regenerates exactly
+#   the generated files whose inputs changed. Runs from worktrees whose CMake inputs differ therefore re-configure in turn,
+#   never under one another. The base tree for --bundles (/cache/base) is configured once per base commit.
+set -uo pipefail
+
+TAG=webkitgtk-2.54.3-pristine
+PROJECT=9hg5cwzwcc
+# Generated files the extract and syntax jobs need, built without compiling anything: header copies and forwarding headers of
+# WTF, bmalloc, PAL and WebCore, WebCore's derived sources and the WTF scripts the generators use.
+GENERATE=(WTF_CopyHeaders WTF_CopyPreferences bmalloc_CopyHeaders bmalloc_CopyPrivateHeaders PAL_CopyHeaders WebCore_CopyPrivateHeaders WebCoreGeneratedSources)
+
+stage() {
+  mkdir -p /out
+  local B=/cache/htmlcss t
+  say() { echo "$*" | tee -a /out/summary.txt; }
+  fin() { say "status: $1"; echo "$1" > /out/status; exit 0; }
+  export CCACHE_DISABLE=1 JOBS="$(nproc)"
+  t=$SECONDS
+  mkdir -p /margen
+  local n
+  n=$(rsync -rlpc --delete --exclude=/build/ --itemize-changes /ctx/ /margen/ | wc -l) || fin "fail: sync"
+  say "sync: $n paths differ from the previous run's copy ($((SECONDS - t)) s)"
+
+  export GIT_DIR=/tmp/margen.git GIT_WORK_TREE=/margen
+  { git init -q && echo /gitobjects > "$GIT_DIR/objects/info/alternates" \
+    && git update-ref "refs/tags/$TAG" "$TAG_SHA" && git update-ref --no-deref HEAD "$HEAD_SHA"; } || fin "fail: git history"
+  say "history: HEAD $(git log -1 --format='%h %s' HEAD), $(git rev-list --count "$TAG..HEAD") commits since $TAG"
+
+  cd /margen && mkdir -p build
+  local stamp
+  stamp=$(cat scripts/configure.sh scripts/env.sh | sha256sum | cut -c1-64)
+  if [ -f "$B/build.ninja" ] && [ "$(cat "$B/.margen-vendor-configure" 2>/dev/null)" = "$stamp" ]; then
+    say "configure: reused $B"
+  else
+    t=$SECONDS
+    BUILD_DIR=$B scripts/configure.sh > /out/configure.log 2>&1 || { tail -30 /out/configure.log; fin "fail: configure (see configure.log)"; }
+    echo "$stamp" > "$B/.margen-vendor-configure"
+    say "configure: ran scripts/configure.sh ($((SECONDS - t)) s)"
+  fi
+  t=$SECONDS
+  # Never compile: refuse if building the generator targets would run a compiler (for example a generator tool built from source).
+  local compiles
+  compiles=$(ninja -C "$B" -t commands "${GENERATE[@]}" | grep -c -- ' -c ')
+  [ "$compiles" = 0 ] || fin "fail: the generator targets would compile $compiles files"
+  ninja -C "$B" "${GENERATE[@]}" > /out/generate.log 2>&1 || { tail -40 /out/generate.log; fin "fail: generate (see generate.log)"; }
+  # Everything the WebCore, PAL and Margen objects wait for before compiling must now exist (else a syntax check could miss a header).
+  local pending
+  pending=$(ninja -C "$B" -n $(ninja -C "$B" -t targets all | grep -oE '^cmake_object_order_depends_target_(WebCore|PAL|WTF|bmalloc|margen_[A-Za-z0-9_]+)' | sort -u) | grep -c '^\[')
+  [ "$pending" = 0 ] || say "generate: WARNING: $pending steps the WebCore, PAL or Margen objects order-depend on were not built"
+  if grep -q "Re-running CMake" /out/generate.log; then say "generate: CMake re-configured the tree (a CMake input changed)"; fi
+  if grep -q "ninja: no work to do" /out/generate.log; then say "generate: ninja had no work ($((SECONDS - t)) s)"
+  else say "generate: ninja ran $(grep -c '^\[[0-9]*/[0-9]*\]' /out/generate.log) steps ($((SECONDS - t)) s)"; fi
+
+  local rc=0 c
+  t=$SECONDS
+  case "$MODE" in
+    vendor)
+      local list
+      list=$(scripts/vendor-crates.sh --list $CRATES) || fin "fail: unknown crate in '$CRATES'"
+      BUILD_DIR=$B scripts/vendor-crates.sh $CRATES > /out/vendor.log 2>&1 || rc=1
+      for c in $list; do
+        [ -d "crates/$c/native" ] || continue
+        mkdir -p "/out/crates/$c" && cp -a "crates/$c/native" "/out/crates/$c/" && echo "$c" >> /out/crates.txt
+      done ;;
+    syntax)
+      BUILD_DIR=$B SYNTAX_JOBS=${SYNTAX_JOBS:-$(nproc)} scripts/syntax-check.sh $FILES > /out/syntax.log 2>&1 || rc=1 ;;
+    syntax-built)
+      local opt=()
+      if [ "$BUNDLES" = 1 ]; then
+        opt=(--bundles)
+        if base_tree; then export SYNTAX_BASE_BUILD=/cache/base/htmlcss; else say "base tree: unavailable (see base-configure.log)"; rc=1; fi
+      fi
+      [ "$rc" = 0 ] && { BUILD_DIR=$B SYNTAX_JOBS=${SYNTAX_JOBS:-$(nproc)} scripts/syntax-check.sh --built "${opt[@]}" $FILES > /out/syntax.log 2>&1 || rc=1; } ;;
+    exec)
+      bash -c "$FILES" > /out/exec.log 2>&1 || rc=1 ;;
+    *) fin "fail: unknown MODE $MODE" ;;
+  esac
+  echo "$rc" > /out/rc
+  say "job: $MODE exit $rc ($((SECONDS - t)) s)"
+  fin ok
+}
+
+# Configured tree of the base commit (only its unified bundles are used): /cache/base, re-created when BASE_SHA changes.
+base_tree() {
+  [ -n "${BASE_SHA:-}" ] || return 1
+  if [ "$(cat /cache/base/sha 2>/dev/null)" != "$BASE_SHA" ] || [ ! -f /cache/base/htmlcss/build.ninja ]; then
+    local t=$SECONDS
+    rm -rf /cache/base && mkdir -p /cache/base/src || return 1
+    git archive "$BASE_SHA" webkit scripts | tar -x -C /cache/base/src || return 1
+    BUILD_DIR=/cache/base/htmlcss /cache/base/src/scripts/configure.sh > /out/base-configure.log 2>&1 || return 1
+    echo "$BASE_SHA" > /cache/base/sha
+    say "base tree: configured $(git log -1 --format='%h %s' "$BASE_SHA") ($((SECONDS - t)) s)"
+  else
+    say "base tree: reused $(git log -1 --format='%h' "$BASE_SHA")"
+  fi
+}
+
+if [ "${1:-}" = --stage ]; then stage; fi
+
+usage() { sed -n '4,28p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "run inside a Margen checkout or worktree" >&2; exit 2; }
+cd "$root" || exit 2
+[ -f .depot/vendor.Dockerfile ] || { echo "missing .depot/vendor.Dockerfile" >&2; exit 2; }
+
+MODE=vendor CRATES="" FILES="" BUNDLES=0 CHECK=0
+case "${1:-}" in
+  -h|--help) usage ;;
+  --check) [ $# -eq 1 ] || usage; CHECK=1 ;;
+  --syntax-check) shift; MODE=syntax ;;
+  --syntax-check-built) shift; MODE=syntax-built; [ "${1:-}" = --bundles ] && { BUNDLES=1; shift; } ;;
+  --exec) shift; MODE=exec; [ $# -eq 1 ] || usage; FILES=$1; shift ;;
+  -*) usage ;;
+  *) CRATES="$*" ;;
+esac
+if [ "$MODE" = syntax ] || [ "$MODE" = syntax-built ]; then
+  [ $# -ge 1 ] || usage
+  for f in "$@"; do
+    case "$f" in /*) rel=${f#"$root"/}; [ "$rel" != "$f" ] || { echo "not inside this worktree: $f" >&2; exit 2; } ;; *) rel=$f ;; esac
+    [ -e "$rel" ] || { echo "no such file or directory: $f" >&2; exit 2; }
+    case "$rel" in *" "*) echo "paths with spaces are not supported: $f" >&2; exit 2 ;; esac
+    FILES="$FILES $rel"
+  done
+  FILES=${FILES# }
+fi
+if [ "$MODE" = vendor ]; then
+  scripts/vendor-crates.sh --list $CRATES > /dev/null || exit 2
+fi
+
+# One margen-vendor at a time per worktree: wait for the lock.
+mkdir -p build && exec 9> build/.margen-vendor.lock && flock 9
+if [ "$CHECK" = 1 ] && [ -n "$(git status --porcelain -- ':(glob)crates/*/native/**')" ]; then
+  echo "crates/*/native has local changes; commit or drop them before --check:" >&2
+  git status --short -- ':(glob)crates/*/native/**' | head -20 >&2
+  exit 2
+fi
+
+cfg=${DEPOT_CONFIG:-$HOME/.config/depot/depot.yaml}
+DEPOT_TOKEN=$(awk '/^api_token:/{print $2}' "$cfg" 2>/dev/null)
+export DEPOT_TOKEN
+DEPOT=${DEPOT_BIN:-$(command -v depot || echo "$HOME/.depot/bin/depot")}
+objects="$(git rev-parse --path-format=absolute --git-common-dir)/objects"
+[ ! -s "$objects/info/alternates" ] || { echo "the repository uses alternates ($objects/info/alternates); not supported" >&2; exit 2; }
+head_sha=$(git rev-parse HEAD) && tag_sha=$(git rev-parse "refs/tags/$TAG") || { echo "cannot resolve HEAD or the tag $TAG" >&2; exit 2; }
+base_sha=$(git merge-base HEAD "${MARGEN_VENDOR_BASE:-rust-workspace}" 2>/dev/null || true)
+
+out="$root/build/.margen-vendor"
+rm -rf "$out" && mkdir -p "$out"
+start=$SECONDS
+"$DEPOT" build --project "$PROJECT" -f .depot/vendor.Dockerfile \
+  --build-context gitobjects="$objects" \
+  --build-arg MODE="$MODE" --build-arg CRATES="$CRATES" --build-arg FILES="$FILES" --build-arg BUNDLES="$BUNDLES" \
+  --build-arg HEAD_SHA="$head_sha" --build-arg TAG_SHA="$tag_sha" --build-arg BASE_SHA="$base_sha" \
+  --build-arg SYNTAX_FLAGS="${SYNTAX_FLAGS:-}" --build-arg SYNTAX_GREP="${SYNTAX_GREP:-}" --build-arg SYNTAX_LINES="${SYNTAX_LINES:-}" \
+  --build-arg SYNTAX_JOBS="${SYNTAX_JOBS:-}" --build-arg SYNTAX_INJECT_ERROR="${SYNTAX_INJECT_ERROR:-}" --build-arg SYNTAX_VERBOSE="${SYNTAX_VERBOSE:-}" \
+  --build-arg CACHEBUST="$(date +%s%N)" \
+  --progress plain --output type=local,dest="$out/result" . > "$out/depot.log" 2>&1
+drc=$?
+r="$out/result"
+if [ ! -f "$r/status" ]; then echo "depot build failed (exit $drc); see $out/depot.log:"; tail -20 "$out/depot.log"; exit 2; fi
+cat "$r/summary.txt"
+echo "wall: $((SECONDS - start)) s"
+[ "$(cat "$r/status")" = ok ] || exit 2
+rc=$(cat "$r/rc")
+
+case "$MODE" in
+  vendor)
+    grep -E "^(vendored|scan failed|PROBLEM)|Error|error" "$r/vendor.log"
+    while read -r c; do
+      rm -rf "crates/$c/native" && cp -a "$r/crates/$c/native" "crates/$c/" || exit 2
+    done < <(cat "$r/crates.txt" 2>/dev/null)
+    [ "$rc" = 0 ] || { echo "vendor-crates.sh failed; see $r/vendor.log"; tail -20 "$r/vendor.log"; exit 1; }
+    if [ "$CHECK" = 1 ]; then
+      diff=$(git status --porcelain -- ':(glob)crates/*/native/**')
+      if [ -n "$diff" ]; then
+        echo "check FAILED: the regenerated crates/*/native differ from the committed ones ($(printf '%s\n' "$diff" | wc -l) paths):"
+        printf '%s\n' "$diff" | head -50
+        exit 1
+      fi
+      echo "check OK: every crates/*/native is byte-identical to its regeneration"
+    fi ;;
+  syntax|syntax-built) cat "$r/syntax.log" ;;
+  exec) cat "$r/exec.log" ;;
+esac
+exit "$rc"

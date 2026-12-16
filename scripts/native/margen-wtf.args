@@ -1,0 +1,9 @@
+# margen-wtf: extract-native.py arguments after --dest, one per line (see scripts/vendor-crates.sh).
+# The Margen-maintained cmakeconfig.h, vendored as config/cmakeconfig.h.
+--map
+@REPO@/scripts/native/config/cmakeconfig.h=config/cmakeconfig.h
+# The whole public WTF header set: the crates above include WTF through this crate's native root.
+--extra-glob
+Source/WTF/wtf/**/*.h
+--extra-glob
+Source/WTF/wtf/**/*.inc

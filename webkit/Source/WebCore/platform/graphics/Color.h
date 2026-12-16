@@ -41,12 +41,6 @@
 #include <wtf/cf/CFTypeTraits.h>
 #endif
 
-#if USE(SKIA)
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
-#include <skia/core/SkColor.h>
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
-#endif
-
 namespace WebCore {
 
 class DestinationColorSpace;
@@ -159,14 +153,6 @@ public:
     // Returns the underlying color if its type is inline.
     std::optional<PackedColor::RGBA> tryGetAsPackedInline() const;
     std::optional<SRGBA<uint8_t>> tryGetAsSRGBABytes() const;
-
-#if USE(SKIA)
-    [[deprecated("S10/S11")]] Color(const SkColor&);
-    [[deprecated("S10/S11")]] WEBCORE_EXPORT operator SkColor() const;
-
-    [[deprecated("S10/S11")]] Color(const SkColor4f&);
-    [[deprecated("S10/S11")]] operator SkColor4f() const;
-#endif
 
 #if USE(CG)
     WEBCORE_EXPORT static Color createAndPreserveColorSpace(CGColorRef, OptionSet<Flags> = { });

@@ -37,10 +37,6 @@
 #include <WebCore/Region.h>
 #include <wtf/TZoneMalloc.h>
 
-#if USE(SKIA)
-class SkRRect;
-#endif
-
 namespace WebCore {
 
 class Path;
@@ -94,11 +90,6 @@ public:
     Path path() const;
 
     friend bool operator==(const FloatRoundedRect&, const FloatRoundedRect&) = default;
-
-#if USE(SKIA)
-    [[deprecated("S10/S11")]] FloatRoundedRect(const SkRRect&);
-    [[deprecated("S10/S11")]] operator SkRRect() const;
-#endif
 
 private:
     FloatRect m_rect;

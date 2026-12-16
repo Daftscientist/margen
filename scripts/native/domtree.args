@@ -1,0 +1,7 @@
+# domtree: extract-native.py arguments after --dest, one per line (see scripts/vendor-crates.sh).
+--exclude
+(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)
+# Included only when assertions are on (ISOLATION_PROFILE=debug): the release flags never see it. Given by its forwarding path so
+# the crate also gets the WebCore/ spelling.
+--extra
+@BUILD@/WebCore/PrivateHeaders/WebCore/ElementIteratorAssertions.h
