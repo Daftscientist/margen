@@ -6,7 +6,7 @@ Status: **tested** against the C test double in `../testdouble` (Python 3.12). N
 
 ## How it works
 
-The bindings use `ctypes` only, so there is nothing to compile and no package to install. They load Margen's shared library and call its C functions (the ABI is described in [docs/BINDINGS.md](../../docs/BINDINGS.md)).
+The bindings use `ctypes` only, so there is nothing to compile and no package to install. They load Margen's shared library and call its C functions (the ABI is described in `docs/BINDINGS.md`).
 
 | File | What it is |
 |---|---|

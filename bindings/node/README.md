@@ -6,7 +6,7 @@ Status: **tested** against the C test double in `../testdouble` (Node 18). Not y
 
 ## How it works
 
-A small C addon (Node-API, so one build works with every Node version from 18) calls Margen's C functions (the ABI is described in [docs/BINDINGS.md](../../docs/BINDINGS.md)); JavaScript classes sit on top of it.
+A small C addon (Node-API, so one build works with every Node version from 18) calls Margen's C functions (the ABI is described in `docs/BINDINGS.md`); JavaScript classes sit on top of it.
 
 | File | What it is |
 |---|---|

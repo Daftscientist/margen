@@ -6,7 +6,7 @@ Status: **untested**. The code is written and checked by reading, but there is n
 
 ## How it works
 
-A small SwiftPM package. The C headers (see [docs/BINDINGS.md](../../docs/BINDINGS.md)) are imported as the module `CMargen`, and Swift calls the C functions directly; there is nothing to compile besides Swift.
+A small SwiftPM package. The C headers (see `docs/BINDINGS.md`) are imported as the module `CMargen`, and Swift calls the C functions directly; there is nothing to compile besides Swift.
 
 | File | What it is |
 |---|---|

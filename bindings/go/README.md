@@ -6,7 +6,7 @@ Status: **untested**. The code is written and checked by reading, and the C part
 
 ## How it works
 
-The package uses cgo. It links Margen's shared library and calls its C functions (the ABI is described in [docs/BINDINGS.md](../../docs/BINDINGS.md)).
+The package uses cgo. It links Margen's shared library and calls its C functions (the ABI is described in `docs/BINDINGS.md`).
 
 | File | What it is |
 |---|---|

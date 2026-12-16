@@ -1,6 +1,6 @@
 # Language bindings
 
-Margen's web APIs (DOM, CSSOM, events and the rest) for five languages, over one C ABI described in [docs/BINDINGS.md](../docs/BINDINGS.md). In each language the classes have the names and behaviour of the web platform: a `Document`, an `Element`, `element.appendChild(node)`.
+Margen's web APIs (DOM, CSSOM, events and the rest) for five languages, over one C ABI described in `docs/BINDINGS.md`. In each language the classes have the names and behaviour of the web platform: a `Document`, an `Element`, `element.appendChild(node)`.
 
 | Language | Folder | How it calls the library | Tested here |
 |---|---|---|---|

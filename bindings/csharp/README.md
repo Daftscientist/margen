@@ -6,7 +6,7 @@ Status: **untested**. The code is written and checked by reading, but there is n
 
 ## How it works
 
-The package uses P/Invoke, with unmanaged function pointers for callbacks. It loads Margen's shared library and calls its C functions (the ABI is described in [docs/BINDINGS.md](../../docs/BINDINGS.md)). There is nothing to compile besides the C# itself.
+The package uses P/Invoke, with unmanaged function pointers for callbacks. It loads Margen's shared library and calls its C functions (the ABI is described in `docs/BINDINGS.md`). There is nothing to compile besides the C# itself.
 
 | File | What it is |
 |---|---|
