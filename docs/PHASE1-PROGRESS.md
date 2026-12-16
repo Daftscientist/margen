@@ -1,12 +1,14 @@
 # Phase 1 progress
 
+> **Historical reference.** This was the running log of Phase 1, which is finished; there is nothing to resume here. Phase 1's milestones M1 to M9 are not the roadmap's stages. Current work: [ROADMAP.md](ROADMAP.md).
+
 Resume here. Update after every milestone (status, evidence, next action). `PHASE1-GOAL.md` defines the milestones.
 
 **Next action:** see the first row below that is not `done`.
 
 | Milestone | Status | Evidence |
 |---|---|---|
-| M0 Repo and preflight | done | 2026-11-19: `scripts/preflight.sh` prints PREFLIGHT OK on desk; pristine import tagged `webkitgtk-2.54.3-pristine` (history was later rebuilt clean for the repository); `git status` clean; `.git` 203 MB |
+| M0 Repo and preflight | done | 2026-11-19: `scripts/preflight.sh` prints PREFLIGHT OK on the development workstation; pristine import tagged `webkitgtk-2.54.3-pristine` (history was later rebuilt clean for the repository); `git status` clean; `.git` 203 MB |
 | M1 Port skeleton builds | done | 2026-11-19: `scripts/build.sh margen_smoke` builds from an empty tree and `build/htmlcss/bin/margen_smoke` exits 0 (image/png and image/jpeg supported=1). Graph has zero targets from WebKit, WebKitLegacy, WebInspectorUI, WebDriver, MiniBrowser, ANGLE, pdfjs. See the log. |
 | M2 Tracer bullet | done | 2026-11-19: `build/htmlcss/bin/margen_render --size 800x600 tests/samples/hello.html out.png` renders the sample through the real pipeline (empty clients, scripting off). Output viewed and correct; three runs give byte-identical PNGs (36,191 bytes, fnv1a `67a767f6c4baa3fd`). See the log. |
 | M3 Reftest rig and golden | done | 2026-11-19: `scripts/run-reftests.sh --tier full` runs 18,120 WPT reftests in about 2.5 min; three consecutive full runs are identical (12,263 pass, 5,856 fail, 1 timeout; 0 tests differ). Golden `tests/golden/reftest-pass.txt` = 12,082 tests. `scripts/check-quick.sh` (36 s) is green. See the log. |
@@ -121,10 +123,10 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 - A fresh configure did not work: stale JS binding headers in Headers.cmake, `JSWindowEventHandlers+Gamepad.cpp` in Sources.txt, and SVGElementFactory.cpp merged into the HTMLElementFactory bundle (duplicate static constructors) once bundles are regenerated. All fixed; a fresh-clone build is the M9 gate.
 - Known issues: KI-7 fixed (week fields, month/week pickers, F29); KI-3 12 fixes plus analysis; KI-5 21 fixes plus analysis; KI-8 upstream; KI-4 no longer reproduces (guard in F01). New: transient overlay scrollbars made headless renders depend on load time (fixed with `Page::setOverlayScrollbarsHidden`); web-font loading order dependence (open).
 - Fuzzing: libFuzzer harnesses `margen_fuzz_html`/`margen_fuzz_css` (`scripts/run-fuzz.sh`); first 20-minute HTML run found a timeout (nested multicol with `column-width: 0`, 7.8 s in Release), triage in progress (docs/FUZZING.md). A coverage-instrumented fuzz tree (`-fsanitize=fuzzer-no-link` throughout) is being built so coverage guidance reaches WebCore.
-- Build capacity: a build container on the de1 host (12 threads, 28 GB) now does most builds; Desk keeps the reference trees.
+- Build capacity: a build container on a second host (12 threads, 28 GB) now does most builds; the development workstation keeps the reference trees.
 - `scripts/check-phase1.sh` now implements D8, D9, D11 (`scripts/gen-report.py`) and D12; D13 profiles in progress on branch `profiles`.
 
-### 2026-11-19: M0 setup on desk
+### 2026-11-19: M0 setup on the development workstation
 
 - Machine at the end of setup: 6 cores; 11.7 GB RAM with about 3.9 GB available; 6.3 GB swap free (4 GB zram full, 6 GB `/swapfile` added); 15 GB disk free.
 - Installed clang-20, lld-20, cmake, ninja, ruby, gperf, ccache and the dev libraries listed in `PROJECT.md` 2.2.

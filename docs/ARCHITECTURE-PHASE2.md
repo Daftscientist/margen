@@ -1,5 +1,7 @@
 # Phase 2 architecture: independent native components, composed by Rust
 
+> **Historical reference.** The first design for separate components. The `rust-workspace` branch is now `main`, and the `margen` facade, `hostbridge` and `pageview` crates it describes were dropped. Current design: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 Status: in progress on branch `rust-workspace`. Supersedes the first version of this document ("typed views over one engine"), which the project owner rejected: a crate that is only another entry point into the whole of WebCore is not independent.
 
 ## Principle

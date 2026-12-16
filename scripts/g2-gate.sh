@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Copyright (c) 2026 Margen contributors
+# G2 gate (docs/cut/G2-design.md): measures, on the parity build in BUILD_DIR (default build/cut), whether the
+# CSS model (cssparse) and the resource cache (resload) still reach code they must not depend on. Writes seam and
+# closure reports and build/closure/g2-counts.json. Usage: scripts/g2-gate.sh [--report-only]
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"

@@ -1,6 +1,6 @@
 # Plan: `cssstyle`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
@@ -145,7 +145,7 @@ Yes.
 
 GOAL: make the lower style closure free of upper-layer dependencies at source level and create a crates/cssstyle that compiles from its vendored closure. Integrated parity must hold throughout.
 
-Repo: rust-workspace branch. Engine paths below are relative to webkit/Source/WebCore.
+Branch: main. Engine paths below are relative to webkit/Source/WebCore.
 
 STEP 1: engine cuts. One logical commit each. After each, rebuild the six Margen targets and run scripts/check-quick.sh: ratchet GREEN, 0 lost golden tests, all plumbing targets pass. Run scripts/g4-style-includes.py --report-only before and after; counts must not go up.
 (a) Delete dead includes:
@@ -256,4 +256,4 @@ The crate is complete (the final P12 Done) only when `margen-build cssstyle` pas
 
 ## Size
 
-About 18 agent-hours; about 320 C++ files.
+About 18 hours; about 320 C++ files.

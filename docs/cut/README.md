@@ -1,6 +1,8 @@
 # The cut
 
-This folder records how WebCore was taken apart into layers that can each be built on their own. That work is called **the cut**. If you want to know why a crate owns the files it owns, or why a piece of engine code calls an interface instead of a concrete class, the answer is usually somewhere in here.
+> **Historical record.** The files in this folder were written during the work and describe the tree as it was then: they name build-machine paths, the old branch `rust-workspace` (now `main`), and crates that were later dropped (`margen`, `pageview`, `hostbridge`, `margen-tools`). None of it is an instruction for current work; see [Where the remaining work is](#where-the-remaining-work-is).
+
+This folder records how WebCore was taken apart into layers that can each be built on their own. That work is called **the cut** (newer documents, such as the [architecture](../ARCHITECTURE.md), call it *the split*). If you want to know why a crate owns the files it owns, or why a piece of engine code calls an interface instead of a concrete class, the answer is usually somewhere in here.
 
 Most readers do not need this folder. For what Margen is, read the [README](../../README.md). For what is being built now, read the [roadmap](../ROADMAP.md) and the [crate plans](../plans/).
 
@@ -16,7 +18,7 @@ support < graphics types < paint vocabulary < text, images < raster
         < style and paint compose < accessibility, snapshot < page runtime
 ```
 
-A layer may use the layers below it, never the ones above. The full order is in [CUT-PLAN.md](../CUT-PLAN.md) and, in machine-readable form, in [layers.txt](../layers.txt).
+A layer may use the layers below it, never the ones above. The full order is in [CUT-PLAN.md](../CUT-PLAN.md). [layers.txt](../layers.txt) is a related but different list: the directory layering that `scripts/dir-deps.py` uses to find wrong-way edges in the whole-engine build. It is not the crate order; that is the layer table in [ARCHITECTURE.md](../ARCHITECTURE.md#layers).
 
 When lower code needs something from above (the DOM needs a renderer for an element, say), the dependency is turned around: the lower layer declares a small interface, and the upper layer implements it and registers itself. Sometimes the fix is simpler: a function moves to the layer that owns it.
 
@@ -48,7 +50,7 @@ Each gate separates one layer from the layers above it. Status below is taken fr
 | Gate | What it separates | Crates it produces | Status |
 |---|---|---|---|
 | G1 | The page runtime (`Page`, frames, the loader, editor, event handling, accessibility cache) from everything below it. DOM, CSS, style and rendering reach the page only through small interfaces | none directly | **Done.** Closing packages Z-A to Z-D merged (last: #30). Its gate measured zero wrong-way calls into the page from dom, style, render and css. A few leftover value headers were handed to G2 |
-| G2 | The CSS model (stylesheet, rule, selector and value parsing) from the DOM, the loader and everything above. Also the resource cache (`resload`) from the loading runtime | `cssparse`, `webnames`; `resload` planned | **Done.** Z (#55) and L (#58) merged: zero seams for both the CSS model and the resource cache. `cssparse` builds and passes its tests on its own |
+| G2 | The CSS model (stylesheet, rule, selector and value parsing) from the DOM, the loader and everything above. Also the resource cache (`resload`) from the loading runtime | `cssparse`; `webnames` and `resload` planned | **Done.** Z (#55) and L (#58) merged: zero seams for both the CSS model and the resource cache. `cssparse` builds and passes its tests on its own |
 | G3 | The DOM from style, rendering, SVG, animation and accessibility | `domtree`, `markdom`, `svgdom` | **Done as far as it can go.** Z2 merged (#61); its gate passes with zero seams. The three crates compile but their tests do not link yet, because some code they call belongs to crates that do not exist yet |
 | G4 | Style resolution from the render tree. The glue that runs style and builds renderers moves to a compose layer above both | `cssstyle`, `stylecompose` | **Partly done.** P0 to P11b merged, except P12 (the crate). R (relocation) is unfinished and kept as tag `wip/g4-r`. Z not started |
 | G5 | The render tree and layout from the page runtime and from paint backends | `rendertree`, `boxlayout` | **Partly done.** P0, A1, A2, V, B1, B2 merged (last: #65). B3 and B4 unfinished (tags). The inline, line layout, flex and later packages not started |

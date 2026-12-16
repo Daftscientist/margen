@@ -2,6 +2,8 @@
 
 Append-only until removed. One row per stub: symbol or file, why it exists, the milestone step that removes it. At the end of Phase 1 only rows marked "Phase 2 restores" remain.
 
+"Phase 2" means the work after Phase 1: splitting the engine into crates and generating the language bindings (see [ROADMAP.md](ROADMAP.md)). A "Phase 2 restores" row is scope that comes back through the generated bindings or a crate's callback interface.
+
 | Stub | Reason | Removed by / Phase 2 restores |
 |---|---|---|
 | Custom element registry is parse-only (no define, no reactions; form-associated custom elements and ElementInternals removed) | JS is gone; undefined custom elements parse and render (F21) | Phase 2 restores (callback-based define from host languages) |

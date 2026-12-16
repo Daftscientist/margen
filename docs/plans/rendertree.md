@@ -1,6 +1,6 @@
 # Plan: `rendertree`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
@@ -129,7 +129,7 @@ Steps:
 5. src/lib.rs: a safe Rust API with a StageServices handle (Drop calls release), a #[repr(u8)] Status enum that mirrors RenderStageStatus exactly, and a StageKind enum. Add `extern crate margen_wtf; extern crate cssparse;` so their archives link.
 6. tests/stage.rs: port the bare, document-free assertions of webkit/Source/Margen/g5_plumbing.cpp main() (lines ~826-900): Missing* statuses; Busy on reinstall after use; late slot fill; capability revocation on detach; Busy detach while executing; nested-execution Busy; attachment willDetach exactly once with the weak pointer cleared; shutdown idempotent; scope and binding lookup removal; a lifecycle family notified when its base kind was never installed. Do not weaken or drop any of those checks; each becomes its own #[test].
 7. Run scripts/check-isolation.sh rendertree with forbidden regex 'Layout::|LayoutIntegration::|GraphicsContext|ImageBuffer|GraphicsLayer|RenderLayerBacking|RenderLayerCompositor|WebCore::(Page|LocalFrame)\b|Sk[A-Z]' and deps margen-wtf cssparse, using a private target dir. Record the output and the archive and test-binary sizes in docs/cut/g5/n1-results.md (section 'v0 stage slice').
-Done when: `margen-build rendertree` passes, meaning cargo build -p rendertree and cargo test -p rendertree run green with at least 10 tests that call the real native RenderStageServices code; `margen-build margen-wtf cssparse` still pass; isolation prints ISOLATION OK; no file under webkit/ is modified; no existing test, golden list or check script is weakened. Work on branch g5-n1-v0 and open a PR to rust-workspace following docs/cut/WORKFLOW.md, listing the shared-file lines (Cargo.toml member, vendor-crates.sh case) as P0b requests.
+Done when: `margen-build rendertree` passes, meaning cargo build -p rendertree and cargo test -p rendertree run green with at least 10 tests that call the real native RenderStageServices code; `margen-build margen-wtf cssparse` still pass; isolation prints ISOLATION OK; no file under webkit/ is modified; no existing test, golden list or check script is weakened. Work on branch g5-n1-v0 and open a PR to main following [CONTRIBUTING.md](../../CONTRIBUTING.md#branches-and-pull-requests), listing the shared-file lines (Cargo.toml member, vendor-crates.sh case) as P0b requests.
 
 ## Tests to add
 
@@ -177,4 +177,4 @@ Done when: `margen-build rendertree` passes, meaning cargo build -p rendertree a
 
 ## Size
 
-About 32 agent-hours; about 215 C++ files.
+About 32 hours; about 215 C++ files.

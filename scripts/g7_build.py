@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
 """Configured G7 tool selection, shared by link and include measurements."""
 from pathlib import Path
 import subprocess

@@ -71,7 +71,7 @@ cargo build -p svgdom   # compiles
 cargo test -p svgdom    # does not link yet, see Status
 ```
 
-You need clang 20 (see the workspace's [.cargo/config.toml](../../.cargo/config.toml)) and the development packages for GLib, ICU, HarfBuzz and libxml2. On Ubuntu 24.04: `clang-20 pkg-config libglib2.0-dev libicu-dev libharfbuzz-dev libxml2-dev`.
+Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 Tests: [tests/svg.rs](tests/svg.rs) (4 tests: element classes and serialization, `viewBox`, `transform`, length resolution).
 

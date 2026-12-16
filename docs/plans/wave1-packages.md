@@ -1,14 +1,16 @@
 # Wave 1 work packages
 
-> Generated from [`data/wave1-packages.json`](data/wave1-packages.json), the cross-checked package list of 2026-12-16. `hostbridge-hb` was dropped and `platsupport-crate` became `base-support` (into `margen-wtf`) after that date; see [ROADMAP.md](../ROADMAP.md) for current state.
+> Generated from [`data/wave1-packages.json`](data/wave1-packages.json), the cross-checked package list of 2026-12-16. `hostbridge-hb` was dropped and `platsupport-crate` became `base-support` (into `margen-wtf`) after that date; see [ROADMAP.md](../ROADMAP.md) for current state. Since generation, absolute paths on the planning machine were replaced by repository-relative ones, the old branch name `rust-workspace` by `main` (the commits named here are on `main`), and the sections below were marked where a work item merged, was dropped or was replaced. "Package" here means a work item, not a Cargo package.
 
 ## workspace-plumbing: Workspace glob, order-preserving transitive native roots, one-TU-one-owner check
 
-Crate: `margen-build`. About 3.5 agent-hours.
+> **Merged (#66).** Kept as a record of what was asked for.
+
+Crate: `margen-build`. About 3.5 hours.
 
 ### Brief
 
-Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/workspace-plumbing. Edit only the owned paths. Do not touch any other crate's build.rs or Cargo.toml. This package merges first; platsupport-crate and rendertree-v0 rebase onto it. Record the baseline described in the first done criterion before editing.
+Base main @ 24b09269, branch agent/workspace-plumbing. Edit only the owned paths. Do not touch any other crate's build.rs or Cargo.toml. This package merges first; platsupport-crate and rendertree-v0 rebase onto it. Record the baseline described in the first done criterion before editing.
 
 1. Cargo.toml: replace the 16 explicit members with members = ["crates/*"]. Every directory under crates/ has a Cargo.toml today. Keep exclude unchanged. Do not hand-edit Cargo.lock.
 
@@ -25,17 +27,17 @@ Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/workspa
 - --selftest builds a temporary tree for each failure class and asserts a non-zero exit.
 - It must pass on today's tree (1314 TUs, 0 duplicates).
 
-cargo is at ~/.cargo/bin/cargo; it is not on PATH.
+cargo must be on PATH (for example through `. scripts/rust-env.sh`).
 
 ### Done when
 
 - Before editing, at 24b09269: run 'margen-build margen-build margen-wtf cssparse htmlparse domtree markdom svgdom hostbridge docshot axtree pagerun stylecompose paintcompose margen margen-tools pageview' and save, for domtree, markdom and svgdom, grep -o 'undefined symbol: .*' .margen-build/<c>.test.log | sort -u. Paste both into the PR.
-- Cargo.toml [workspace] has members = ["crates/*"], and the exclude list is unchanged. ~/.cargo/bin/cargo metadata --no-deps --format-version 1 lists exactly the 16 package names it lists at 24b09269.
+- Cargo.toml [workspace] has members = ["crates/*"], and the exclude list is unchanged. cargo metadata --no-deps --format-version 1 lists exactly the 16 package names it lists at 24b09269.
 - The same 16-crate margen-build run: every crate build=OK. margen-wtf, cssparse and htmlparse are test=OK with baseline tests_passed. Every other test status equals the baseline. comm -3 between the baseline and new sorted undefined-symbol lists of domtree, markdom and svgdom is empty.
 - margen-build margen-build gives test=OK, and .margen-build/margen-build.test.log lists these as ok: a test that feeds the markdom graph (domtree ROOTS=[domtree,cssparse,wtf], cssparse ROOTS=[cssparse,wtf], htmlparse ROOTS=[htmlparse,wtf], wtf ROOT) and asserts the final order [markdom, domtree, cssparse, htmlparse, wtf]; one that asserts svgdom gives [svgdom, domtree, cssparse, wtf]; one for the DEP_<X>_ROOT fallback; and one for empty and duplicate entries.
 - grep -c 'cargo:roots=' crates/margen-build/src/lib.rs >= 1, and grep -c '_ROOTS' crates/margen-build/src/lib.rs >= 1.
 - python3 scripts/check-one-owner.py exits 0 and reports 1314 TUs in 6 crates, which equals g7-partition.py's crate_sources() count. python3 scripts/check-one-owner.py --selftest exits 0 and asserts a non-zero exit for both failure classes: a TU in two crates, and a sources.txt line without a MANIFEST row.
-- git diff --name-only rust-workspace lists only Cargo.toml, files under crates/margen-build/ and scripts/check-one-owner.py, plus Cargo.lock only if cargo rewrote it.
+- git diff --name-only main lists only Cargo.toml, files under crates/margen-build/ and scripts/check-one-owner.py, plus Cargo.lock only if cargo rewrote it.
 
 ### May edit
 
@@ -45,11 +47,11 @@ cargo is at ~/.cargo/bin/cargo; it is not on PATH.
 
 ## vendor-stage: Depot vendor stage: configure-only engine tree, data-driven vendor-crates.sh, remote syntax checks with Margen/PAL/bundle coverage and a base failure list
 
-Crate: `tooling (margen-vendor)`. About 8 agent-hours.
+Crate: `tooling (margen-vendor)`. About 8 hours.
 
 ### Brief
 
-Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/vendor-stage, worktree /home/leo/margen/wt/vendor-stage. Edit only the owned paths. This requires owner decision #3 (a Depot vendor stage instead of a local engine tree). Other packages depend on the interface: margen-vendor [crate...], --check, --syntax-check, --syntax-check-built [--bundles], and the files scripts/native/<c>.{sources,flags,args} and syntax-baseline.txt. Keep it stable and document it in the script header.
+Base main @ 24b09269, branch agent/vendor-stage. Edit only the owned paths. This requires owner decision #3 (a Depot vendor stage instead of a local engine tree). Other packages depend on the interface: margen-vendor [crate...], --check, --syntax-check, --syntax-check-built [--bundles], and the files scripts/native/<c>.{sources,flags,args} and syntax-baseline.txt. Keep it stable and document it in the script header.
 
 1. .depot/vendor.Dockerfile, based on ubuntu:24.04:
 - apt-install the docs/PROJECT.md:58 list (cmake ninja-build clang-20 lld-20 llvm-20 ruby gperf ccache pkg-config unifdef rsync and the -dev libraries) plus python3 and git.
@@ -70,7 +72,7 @@ Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/vendor-
 - syntax: scripts/syntax-check.sh on $FILES.
 - syntax-built: expand directories to every TU that a UnifiedSource-*.cpp includes, plus WebCore's non-unified sources, plus Source/Margen/*.cpp and PAL sources, and check them in parallel. Print 'checked N, failed F', exit 1 on N = 0 or F > 0, and list failures. With --bundles, also compile the bundles containing the given files, and the bundles whose member list differs from the base.
 
-5. scripts/margen-vendor, modeled on /home/leo/bin/margen-build (same depot project, token handling, flock per worktree, --output type=local):
+5. scripts/margen-vendor, modeled on scripts/margen-build (same depot project, token handling, flock per worktree, --output type=local):
 - 'margen-vendor [crate...]' regenerates the named crates (default: every crate with a scripts/native/<c>.sources) and copies native/ into the worktree.
 - '--check' regenerates everything and fails on any diff in crates/*/native.
 - '--syntax-check FILE...' and '--syntax-check-built [--bundles] DIR|FILE...'.
@@ -92,8 +94,8 @@ Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/vendor-
 
 ### Done when
 
-- Run from a git worktree (for example /home/leo/margen/wt/vendor-stage, whose .git is a gitfile), scripts/margen-vendor --check exits 0 after regenerating margen-wtf, cssparse, htmlparse, domtree, markdom and svgdom. Every MODIFIED.tsv and UPSTREAM.md is unchanged, which proves the container saw full git history.
-- Byte identity: after --check, git status --porcelain crates/*/native is empty, except files whose only differences are absolute repo or build paths (today exactly cssparse's generated ColorData.cpp and its MANIFEST.tsv row). Those are committed once in a separate commit titled 'regen: path-only rebaseline'. The PR shows that diff is empty after the old prefixes (/home/leo/projects/g4-p10/build/g1, /home/leo/projects/g4-p10) and the new container prefixes are replaced with @BUILD@ and @REPO@. A second --check after that commit is clean with no exception.
+- Run from a git worktree (whose .git is a file, not a directory), scripts/margen-vendor --check exits 0 after regenerating margen-wtf, cssparse, htmlparse, domtree, markdom and svgdom. Every MODIFIED.tsv and UPSTREAM.md is unchanged, which proves the container saw full git history.
+- Byte identity: after --check, git status --porcelain crates/*/native is empty, except files whose only differences are absolute repo or build paths (today exactly cssparse's generated ColorData.cpp and its MANIFEST.tsv row). Those are committed once in a separate commit titled 'regen: path-only rebaseline'. The PR shows that diff is empty after the old build-machine prefixes (the build tree and the repository root recorded in those files) and the new container prefixes are replaced with @BUILD@ and @REPO@. A second --check after that commit is clean with no exception.
 - Commit 1 adds only --print-plan to the unchanged case-statement vendor-crates.sh. For the six crates, the final data-driven script's --print-plan output is byte-identical to commit 1's output (reviewer reruns the diff).
 - scripts/margen-vendor --syntax-check webkit/Source/WebCore/dom/Node.cpp webkit/Source/WebCore/platform/graphics/Color.cpp webkit/Source/Margen/g1_plumbing.cpp webkit/Source/WebCore/PAL/pal/text/TextCodecUTF8.cpp prints OK for each file. The Margen and PAL TUs use their own target's compile command. A broken scratch copy that is not committed exits 1.
 - scripts/margen-vendor --syntax-check-built webkit/Source/WebCore/platform/graphics/skia prints 'checked N, failed 0' with N >= 20 and exits 0. A built-mode negative test (an env switch that injects #error into one TU copy) exits 1. An empty expansion (N = 0) exits 1.
@@ -102,7 +104,7 @@ Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/vendor-
 - The Dockerfile mounts the cache with sharing=locked, or copies a locked base tree per run, so a run whose Sources.txt or Headers.cmake differ cannot re-configure the tree under another run. The header of scripts/margen-vendor documents the invalidation rule.
 - python3 scripts/check-vendored-snapshots.py exits 0.
 - margen-build margen-wtf cssparse htmlparse domtree markdom svgdom matches the baseline: margen-wtf, cssparse and htmlparse test=OK with the same tests_passed; domtree, markdom and svgdom build=OK with identical sorted undefined-symbol lists.
-- git diff --name-only rust-workspace lists only owned paths, plus the one path-only rebaseline commit.
+- git diff --name-only main lists only owned paths, plus the one path-only rebaseline commit.
 
 ### May edit
 
@@ -122,11 +124,13 @@ Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/vendor-
 
 ## hostbridge-hb: hostbridge host-contract crate (G7 HB): repr(C) mirrors of host.h for both profiles in one run, C-ABI picker/bitmap forms, drift check
 
-Crate: `hostbridge`. About 5.5 agent-hours.
+> **Dropped 2026-12-16.** There is no `hostbridge` crate: each crate defines its own small host interface (see [DECISIONS.md](../DECISIONS.md)). Kept as a record; do not implement.
+
+Crate: `hostbridge`. About 5.5 hours.
 
 ### Brief
 
-Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/hostbridge-hb. Edit only the owned paths. The crate contains no engine code and compiles no native sources. Follow docs/cut/plans/hostbridge.json.
+Base main @ 24b09269, branch agent/hostbridge-hb. Edit only the owned paths. The crate contains no engine code and compiles no native sources. Follow [data/hostbridge.json](data/hostbridge.json).
 
 1. Copy webkit/Source/Margen/include/margen/host.h (139 lines) byte-identically to crates/hostbridge/include/margen/host.h. Add scripts/check-hostbridge-header.sh, which runs cmp on the two copies, exits 1 on drift, and accepts override paths for its own negative test.
 
@@ -158,12 +162,12 @@ Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/hostbri
 ### Done when
 
 - margen-build hostbridge: build=OK and test=OK. The test log shows ok for one layout test per profile (MARGEN_INTERACTION=1 and MARGEN_INTERACTION=0). Each compares size_of, align_of and the offset of every field of every host.h struct and enum-like type, except PickerResult and Bitmap, against a C++ probe compiled from crates/hostbridge/include/margen/host.h with $CXX. Both Rust layouts compile in the same default-feature run: one macro emits two modules, and the 'interaction' feature only selects which one is re-exported.
-- A probe compile failure fails the tests, with no skip path: CXX=false ~/.cargo/bin/cargo test -p hostbridge exits non-zero (run locally; the crate compiles no native code).
-- CXX=clang++ ~/.cargo/bin/cargo test -p hostbridge --no-default-features passes locally.
+- A probe compile failure fails the tests, with no skip path: CXX=false cargo test -p hostbridge exits non-zero (run locally; the crate compiles no native code).
+- CXX=clang++ cargo test -p hostbridge --no-default-features passes locally.
 - crates/hostbridge/include/hostbridge.h (plain C) declares the C-ABI forms of PickerResult and Bitmap (pointer plus length, with ownership documented). A C probe compiled with $CC -std=c11 checks their size and offsets against the Rust structs.
 - scripts/check-hostbridge-header.sh exits 0. Given a modified scratch copy (through an argument or env override), it exits 1.
 - grep -c 'enum class CursorType' webkit/Source/Margen/include/margen/host.h = 1. CursorType is added in its own commit, and the probe sizes are the same before and after that commit.
-- git diff --name-only rust-workspace -- webkit lists only webkit/Source/Margen/include/margen/host.h. Every non-comment line in git diff -U0 of that file lies inside the CursorType block.
+- git diff --name-only main -- webkit lists only webkit/Source/Margen/include/margen/host.h. Every non-comment line in git diff -U0 of that file lies inside the CursorType block.
 - grep -rn 'std::vector' crates/hostbridge/src | grep -v '//' returns 0 lines.
 - grep -c 'cc::Build' crates/hostbridge/build.rs = 0.
 - scripts/g7-partition.py no longer requires a native archive for a 'links' package that compiles nothing (for example, one whose Cargo.toml declares package.metadata.margen.header-only = true). The diff is limited to the required_native rule, and python3 -m py_compile scripts/g7-partition.py passes.
@@ -179,11 +183,11 @@ Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/hostbri
 
 ## rendertree-v0: Create crates/rendertree v0 from the rendering/stage contract slice (tier-L vendoring, >=10 native-backed tests, isolation)
 
-Crate: `rendertree`. About 5.5 agent-hours.
+Crate: `rendertree`. About 5.5 hours.
 
 ### Brief
 
-Repo /home/leo/margen/repo, base rust-workspace @ 24b09269, branch agent/rendertree-v0. Start now; rebase onto workspace-plumbing (about 3h) before running margen-build, because without the crates/* glob rendertree is not a workspace member. Edit only the owned paths. Do not edit any webkit/ file, Cargo.toml or vendor-crates.sh. Follow docs/cut/plans/rendertree.json first_task_brief, with the changes below.
+Base main @ 24b09269, branch agent/rendertree-v0. Start now; rebase onto workspace-plumbing (about 3h) before running margen-build, because without the crates/* glob rendertree is not a workspace member. Edit only the owned paths. Do not edit any webkit/ file, Cargo.toml or vendor-crates.sh. Follow docs/cut/plans/rendertree.json first_task_brief, with the changes below.
 
 Goal: a real, independently buildable crate for the already-split stage contract, proving tier-L vendoring (no engine build dir). The slice is rendering/stage/RenderStageServices.cpp plus RenderStageServices.h, LayoutAttachment.h, RenderLayoutClient.h, RenderPaintClient.h, RenderCompositingClient.h, RenderInvalidationClient.h, RenderControlMetrics.h and RenderTreeNativeAPI.h. Verified: a local clang++-18 -MM -MG scan resolves the TU's whole closure (config.h, scripts/native/config/cmakeconfig.h, PlatformExportMacros.h, pal/ExportMacros.h, platform/LayoutUnit.h, the stage headers, WTF and bmalloc), with no missing header and no glib.
 
@@ -223,7 +227,7 @@ The SVGSVGElement cycle and LocalFrameViewBase are not part of v0. Cargo.lock is
 - margen-build margen-wtf cssparse: test=OK with unchanged tests_passed.
 - Run locally with CC=clang CXX=clang++: scripts/check-isolation.sh rendertree 'Layout::|LayoutIntegration::|GraphicsContext|ImageBuffer|GraphicsLayer|RenderLayerBacking|RenderLayerCompositor|WebCore::(Page|LocalFrame)|Sk[A-Z]' margen-wtf cssparse prints ISOLATION OK. Its output and the archive and test-binary sizes are recorded in docs/cut/g5/n1-results.md, section 'v0 stage slice'.
 - If vendor-stage has merged before this branch merges: scripts/margen-vendor rendertree reproduces the committed crates/rendertree/native byte-identically.
-- git diff --name-only rust-workspace lists only owned paths, plus Cargo.lock if cargo rewrote it. No file under webkit/ changes.
+- git diff --name-only main lists only owned paths, plus Cargo.lock if cargo rewrote it. No file under webkit/ changes.
 
 ### May edit
 
@@ -236,11 +240,11 @@ The SVGSVGElement cycle and LocalFrameViewBase are not part of v0. Cargo.lock is
 
 ## gfxtypes-skia-cut: Remove Skia from Color and the geometry/transform headers (S10, S11) through the existing SkiaConversions API, relocate FloatRoundedRect::path, fix G6 manifest rows
 
-Crate: `gfxtypes`. About 7 agent-hours.
+Crate: `gfxtypes`. About 7 hours.
 
 ### Brief
 
-Repo /home/leo/margen/repo, branch agent/gfxtypes-skia-cut. Start editing on rust-workspace @ 24b09269 now; rebase onto vendor-stage before verifying, because every check uses scripts/margen-vendor.
+Branch agent/gfxtypes-skia-cut. Start editing on main @ 24b09269 now; rebase onto vendor-stage before verifying, because every check uses scripts/margen-vendor.
 
 Rules:
 (R1) crates/*/native is generated. Regenerate it with scripts/margen-vendor and commit it as the last separate commit 'regen native'; the hub drops and regenerates it in merge order.
@@ -277,7 +281,7 @@ Goal: gfxtypes' value headers carry no Skia. This is behavior-identical refactor
 - grep -c 'return value;' webkit/Source/WebCore/platform/graphics/skia/SkiaConversions.cpp = 0, and grep -c 'return Color(value);' webkit/Source/WebCore/platform/graphics/skia/SkiaConversions.cpp = 0. grep -c 'operator Sk' webkit/Source/WebCore/platform/graphics/skia/{ColorSkia,FloatRectSkia,IntRectSkia,FloatRoundedRectSkia,TransformationMatrixSkia}.cpp = 0 for each file. git diff --color-moved=zebra shows the old member bodies as moved, not rewritten (reviewer checks).
 - No new conversion API: the names declared in skia/SkiaConversions.h are a superset of those at the base commit, and no toSk*/fromSk* function is added.
 - grep -n 'PathImpl.h' webkit/Source/WebCore/platform/graphics/PathSegment.cpp returns 0 lines. grep -n 'Path.h' webkit/Source/WebCore/platform/graphics/FloatRoundedRect.cpp returns 0 lines. grep -c 'FloatRoundedRect::path' webkit/Source/WebCore/platform/graphics/Path.cpp = 1.
-- git diff --name-only rust-workspace -- webkit/Source/WebCore/rendering webkit/Source/WebCore/platform/graphics/PlatformColorSpace.h webkit/Source/WebCore/platform/graphics/DestinationColorSpace.h webkit/Source/WebCore/platform/graphics/DestinationColorSpace.cpp is empty. Outside crates/*/native, every changed file is in owned_paths.
+- git diff --name-only main -- webkit/Source/WebCore/rendering webkit/Source/WebCore/platform/graphics/PlatformColorSpace.h webkit/Source/WebCore/platform/graphics/DestinationColorSpace.h webkit/Source/WebCore/platform/graphics/DestinationColorSpace.cpp is empty. Outside crates/*/native, every changed file is in owned_paths.
 - scripts/margen-vendor --syntax-check-built webkit/Source/WebCore webkit/Source/Margen reports no failing TU that is absent from scripts/native/syntax-baseline.txt. --syntax-check on every edited .cpp passes. --syntax-check-built --bundles on the edited .cpp files passes.
 - margen-build cssparse htmlparse domtree markdom svgdom: cssparse and htmlparse are test=OK with baseline tests_passed. domtree, markdom and svgdom are build=OK, and comm -13 of the baseline vs new sorted undefined-symbol lists is empty. The PR lists the build:Skia rows of cssparse's and domtree's MANIFEST.tsv before and after.
 - docs/cut/G6-paint-sources.txt: the CornerShapeUtilities.{h,cpp} rows say paintlist, and the platform/image-decoders/skia/ImageBackingStoreSkia.cpp row says pixpaint. For each gap path listed in docs/cut/plans/gfxtypes.json, awk -v p=<path> '$2==p' prints exactly one line, whose first field is gfxtypes. cut -f2 of the non-comment lines has no duplicates (sort | uniq -d is empty).
@@ -316,11 +320,11 @@ Goal: gfxtypes' value headers carry no Skia. This is behavior-identical refactor
 
 ## textshape-dead-edges: Cut textshape's upward edges: Font::create(SharedBuffer), CachedFont/CSS/Style/Render includes, FontPaletteValues->Gradient
 
-Crate: `textshape`. About 3 agent-hours.
+Crate: `textshape`. About 3 hours.
 
 ### Brief
 
-Repo /home/leo/margen/repo, branch agent/textshape-dead-edges. Edit now on rust-workspace @ 24b09269; rebase onto vendor-stage before verifying.
+Branch agent/textshape-dead-edges. Edit now on main @ 24b09269; rebase onto vendor-stage before verifying.
 
 Rules:
 (R1) crates/*/native is generated. Regenerate it with scripts/margen-vendor and commit it as the last separate commit 'regen native'; the hub regenerates it on merge.
@@ -347,7 +351,7 @@ Goal: textshape TUs stop reaching resload, css, style and rendering.
 - Each grep returns 0 lines: grep -n 'CSSFontSelector.h' webkit/Source/WebCore/platform/graphics/FontCascadeCache.cpp; grep -n 'StyleFontSizeFunctions.h' webkit/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp; grep -n 'RenderStyleConstants.h' webkit/Source/WebCore/platform/graphics/FontPlatformData.cpp; grep -n 'Gradient.h' webkit/Source/WebCore/platform/graphics/FontPaletteValues.h. The only allowed exception is an include restored under rule R2, which the PR lists together with the TU that needs it.
 - scripts/margen-vendor --syntax-check-built webkit/Source/WebCore webkit/Source/Margen reports no failing TU that is absent from scripts/native/syntax-baseline.txt, and --syntax-check on every edited .cpp passes.
 - margen-build cssparse htmlparse domtree markdom svgdom: cssparse and htmlparse are test=OK with baseline tests_passed. domtree, markdom and svgdom are build=OK, and comm -13 of the baseline vs new sorted undefined-symbol lists is empty.
-- Outside crates/*/native, git diff --name-only rust-workspace lists only owned paths and files that R2 allows, each named in the PR.
+- Outside crates/*/native, git diff --name-only main lists only owned paths and files that R2 allows, each named in the PR.
 - scripts/margen-vendor --check exits 0 with native/ committed as the last separate commit, and python3 scripts/check-vendored-snapshots.py exits 0.
 
 ### May edit
@@ -361,11 +365,13 @@ Goal: textshape TUs stop reaching resload, css, style and rendering.
 
 ## platsupport-crate: Create platsupport (thread globals, timers, PAL logging and text codecs), move its 6 TUs out of cssparse, keep cssparse linking
 
-Crate: `platsupport`. About 7 agent-hours.
+> **Replaced by `base-support`.** The same files move from `cssparse` into `margen-wtf` instead of a new `platsupport` crate (see [ROADMAP.md](../ROADMAP.md#current-work)). Read `platsupport` below as `margen-wtf`.
+
+Crate: `platsupport`. About 7 hours.
 
 ### Brief
 
-Repo /home/leo/margen/repo, branch agent/platsupport-crate. Rebase onto workspace-plumbing and vendor-stage once they merge; verification needs both. The name follows owner decision #4, and a rename is mechanical.
+Branch agent/platsupport-crate. Rebase onto workspace-plumbing and vendor-stage once they merge; verification needs both. The name follows owner decision #4, and a rename is mechanical.
 
 Rules:
 (R1) Never hand-edit any native/ directory. Produce it with scripts/margen-vendor and commit it as the last separate commit 'regen native'.
@@ -415,7 +421,7 @@ Goal: the bottom support crate of the layer rule ('support < gfxtypes'). csspars
 - grep -cE 'undefined symbol: .*(PAL::TextEncoding|PAL::TextCodec|WebCore::TimerBase)' .margen-build/domtree.test.log = 0. comm -13 of domtree's, markdom's and svgdom's baseline vs new sorted undefined-symbol lists is empty, and domtree's total is below its baseline.
 - grep -c '^extern crate platsupport;' crates/cssparse/src/lib.rs = 1, and grep -c 'scripts/native/platsupport.sources' scripts/g3-gate.sh = 1.
 - python3 scripts/check-one-owner.py exits 0. scripts/margen-vendor --check exits 0 with native/ committed as the last separate commit. python3 scripts/check-vendored-snapshots.py exits 0.
-- git diff --name-only rust-workspace lists only owned paths, crates/*/native and Cargo.lock.
+- git diff --name-only main lists only owned paths, crates/*/native and Cargo.lock.
 
 ### May edit
 
@@ -432,11 +438,11 @@ Goal: the bottom support crate of the layer rule ('support < gfxtypes'). csspars
 
 ## webdata-origin-cuts: Cut the upward edges of the SecurityOrigin family, BlobURL and MIMETypeRegistry (webdata prerequisites)
 
-Crate: `webdata`. About 5.5 agent-hours.
+Crate: `webdata`. About 5.5 hours.
 
 ### Brief
 
-Repo /home/leo/margen/repo, branch agent/webdata-origin-cuts. Edit now on rust-workspace @ 24b09269; rebase onto vendor-stage before verifying. This presupposes owner decision #5. Move no file between crates; the wave-2 webdata crate PR does the move.
+Branch agent/webdata-origin-cuts. Edit now on main @ 24b09269; rebase onto vendor-stage before verifying. This presupposes owner decision #5. Move no file between crates; the wave-2 webdata crate PR does the move.
 
 Rules:
 (R1) Regenerate crates/*/native with scripts/margen-vendor and commit it as the last separate commit.
@@ -496,11 +502,11 @@ Goal: the SecurityOrigin family, BlobURL and MIMETypeRegistry have no upward edg
 
 ## resload-phase-a: resload Phase A (merged cache-cuts + request-cuts): loader/cache dead includes, requestCSSImport without Document, MemoryCache without CachedImage, CachedResourceRequest without Element/CSP/SecurityOrigin, runtime half to pagerun
 
-Crate: `resload`. About 10 agent-hours.
+Crate: `resload`. About 10 hours.
 
 ### Brief
 
-Repo /home/leo/margen/repo, branch agent/resload-phase-a. Edit now on rust-workspace @ 24b09269; rebase onto vendor-stage before verifying. This package merges the proposed resload-cache-cuts and resload-request-cuts. They would conflict semantically: removing Element.h, ContentSecurityPolicy.h and SecurityOrigin.h from CachedResourceRequest.h breaks or changes includers such as CachedImage.cpp, CachedResource.cpp, CachedResourceSlot.cpp and MemoryCache.cpp (which uses SecurityOrigin::create at :532-633 with no direct include), and Part A edits those files.
+Branch agent/resload-phase-a. Edit now on main @ 24b09269; rebase onto vendor-stage before verifying. This package merges the proposed resload-cache-cuts and resload-request-cuts. They would conflict semantically: removing Element.h, ContentSecurityPolicy.h and SecurityOrigin.h from CachedResourceRequest.h breaks or changes includers such as CachedImage.cpp, CachedResource.cpp, CachedResourceSlot.cpp and MemoryCache.cpp (which uses SecurityOrigin::create at :532-633 with no direct include), and Part A edits those files.
 
 Commit order: Part A, then Part B. If the budget runs short, Part A alone is a mergeable result.
 
@@ -549,14 +555,14 @@ Finally, run 'scripts/margen-vendor' for all crates, commit native/ per R1, and 
 
 - Part A dead includes: each grep returns 0 lines. grep -nE 'CachedResourceLoader.h|SubresourceLoader.h' loader/cache/CachedRawResource.cpp; grep -nE 'LocalFrame.h|LocalFrameInlines.h|SubresourceLoader.h' loader/cache/SubresourceIntegrity.cpp; grep -n 'DiagnosticLogging' loader/cache/CachedResource.cpp; grep -nE 'BitmapImage.h|"Document.h"|"FrameLoader.h"|"CachedImage.h"|"CachedImageClient.h"|"Image.h"|dynamicDowncast<CachedImage>' loader/cache/MemoryCache.cpp; grep -n 'TypedElementDescendantIteratorInlines' loader/cache/CachedFont.cpp. All paths are under webkit/Source/WebCore/. An include that turns out to be used stays and is reported.
 - Part A requestCSSImport: grep -n 'Document&' webkit/Source/WebCore/loader/cache/CachedResourceSlot.h returns 0 lines, and the document.host() null check now sits in dom/cssom/CSSStyleSheet.cpp's requestImport.
-- Part A MemoryCache virtual: grep -c 'destroyDecodedDataForMemoryPressure' is 1 in CachedResource.h, 1 in CachedImage.h and 1 in MemoryCache.cpp. The CachedImage override body is exactly 'if (RefPtr image = this->image()) image->destroyDecodedData();'. git diff rust-workspace -- webkit/Source/WebCore/loader/cache/CachedImage.cpp shows no change to CachedImage::destroyDecodedData().
+- Part A MemoryCache virtual: grep -c 'destroyDecodedDataForMemoryPressure' is 1 in CachedResource.h, 1 in CachedImage.h and 1 in MemoryCache.cpp. The CachedImage override body is exactly 'if (RefPtr image = this->image()) image->destroyDecodedData();'. git diff main -- webkit/Source/WebCore/loader/cache/CachedImage.cpp shows no change to CachedImage::destroyDecodedData().
 - Part B header: grep -nE 'ContentSecurityPolicy.h|Element.h|SecurityOrigin.h|RefPtr<Element>|m_initiatorElement|FrameLoader|updateReferrerAndOriginHeaders|updateUserAgentHeader|upgradeInsecureResourceRequestIfNeeded|updateForAccessControl\(Document' webkit/Source/WebCore/loader/cache/CachedResourceRequest.h returns 0 lines, and grep -c 'm_initiatorElement' webkit/Source/WebCore/loader/cache/CachedResourceRequest.cpp = 0.
 - Part B callers: grep -rnF -e 'setInitiator(*this)' -e 'setInitiator(element)' -e 'setInitiator(*imageElement)' webkit/Source returns 0 lines. All five moved-function call sites in CachedResourceLoader.cpp (old lines 299, 816, 1034, 1043, 1156) call the CachedResourceRequestRuntime free functions.
 - Part B other: grep -n 'FrameLoader' webkit/Source/WebCore/loader/cache/CachedCSSStyleSheet.h returns 0 lines. grep -n 'updateForAccessControl' webkit/Source/WebCore/loader/CachedResourceRequestRuntime.h returns 0 lines. grep -n 'CachedResourceRequestRuntime' webkit/Source/WebCore/Sources.txt docs/cut/G7-pagerun-sources.txt returns at least one line per file.
 - scripts/margen-vendor --syntax-check on every edited .cpp passes, including webkit/Source/Margen/g1_plumbing.cpp and webkit/Source/Margen/Engine.cpp. A full sweep of webkit/Source/WebCore and webkit/Source/Margen shows no failing TU that is absent from scripts/native/syntax-baseline.txt. --syntax-check-built --bundles passes for the edited TUs and for every unified bundle whose membership changed because of the Sources.txt edit.
 - margen-build domtree markdom svgdom: build=OK. They compile ImageLoader.cpp, HTMLLinkElement.cpp, CSSStyleSheet.cpp, SVGUseElement.cpp, SVGFontFaceUriElement.cpp and SVGFEImageElement.cpp, and vendor CachedResource.h, CachedImage.h, CachedResourceSlot.h and CachedResourceRequest.h. comm -13 of the baseline vs new sorted undefined-symbol lists is empty for all three.
 - scripts/margen-vendor --check exits 0 with native/ committed as the last separate commit, and python3 scripts/check-vendored-snapshots.py exits 0.
-- Outside crates/*/native, git diff --name-only rust-workspace lists only owned paths. Files marked include-only change only #include lines.
+- Outside crates/*/native, git diff --name-only main lists only owned paths. Files marked include-only change only #include lines.
 
 ### May edit
 

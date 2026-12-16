@@ -66,9 +66,9 @@ Everything under `native/` is generated from the `webkit/` tree by [scripts/vend
 cargo test -p htmlparse
 ```
 
-You need clang 20 (see the workspace's [.cargo/config.toml](../../.cargo/config.toml)) and the development packages for GLib, ICU, HarfBuzz and libxml2. On Ubuntu 24.04: `clang-20 pkg-config libglib2.0-dev libicu-dev libharfbuzz-dev libxml2-dev`.
+Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/tokenize.rs](tests/tokenize.rs) (7 tests: doctypes and tags, attributes, character references, comments, raw text in `<script>` and `<style>`, `<title>`, empty input).
+Tests: [tests/tokenize.rs](tests/tokenize.rs) (7 tests: doctypes and tags, attributes, character references, comments, raw text in `<script>` and `<style>`, `<title>`, empty input). `cargo test` also runs one documentation example from `src/lib.rs`, so it reports 8.
 
 ## Status
 

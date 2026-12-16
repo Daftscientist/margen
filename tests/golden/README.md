@@ -18,7 +18,7 @@ The files here list the tests that are known to pass. A check run fails if any l
 - `ratchet.py check GOLDEN CURRENT` fails when a listed test is missing from the run's passes.
 - `ratchet.py grow GOLDEN CURRENT` adds newly passing tests. It never removes any.
 
-The lists may only grow. They grow when a capability lands that makes more tests pass (for example the resource loader at M4, interaction and the animation clock at M5), and each growth is recorded in [`docs/PHASE1-PROGRESS.md`](../../docs/PHASE1-PROGRESS.md). Tests are never removed to make a run green. The few times a test was removed, the reason is written up below and the removed tests are kept in `dropped-*.txt` or `superseded/`.
+The lists may only grow. They grow when a capability lands that makes more tests pass (for example the resource loader at Phase 1 M4, interaction and the animation clock at M5), and each growth is recorded in [`docs/PHASE1-PROGRESS.md`](../../docs/PHASE1-PROGRESS.md). Tests are never removed to make a run green. The few times a test was removed, the reason is written up below and the removed tests are kept in `dropped-*.txt` or `superseded/`.
 
 **Blank pages do not count.** A pass where both the test and the reference rendered as a plain white page is left out of the list. Some of those are genuine (the test expects nothing to be visible), but some pass only because a missing resource left both sides blank. Leaving them all out keeps the list strict.
 
@@ -26,18 +26,20 @@ The lists may only grow. They grow when a capability lands that makes more tests
 
 ## History
 
-Milestones (M3, M4, M8) are the Phase 1 milestones in [`docs/PHASE1-GOAL.md`](../../docs/PHASE1-GOAL.md). Known issues (KI-n) are in [`docs/KNOWN-ISSUES.md`](../../docs/KNOWN-ISSUES.md).
+Milestones (M3, M4, M8) are the Phase 1 milestones in [`docs/PHASE1-GOAL.md`](../../docs/PHASE1-GOAL.md), not the stages of the current [roadmap](../../docs/ROADMAP.md). Known issues (KI-n) are in [`docs/KNOWN-ISSUES.md`](../../docs/KNOWN-ISSUES.md).
 
 | Date | Event | Change to `reftest-pass.txt` |
 |---|---|---|
 | 2026-11-19 | [First capture](#first-capture-m3-2026-11-19) (M3) | 12,082 tests |
 | 2026-11-19 | [Resource loader](#rebase-at-m4-resource-loader-2026-11-19) (M4) | 64 dropped; 14,827 tests |
 | 2026-11-19 | [Real default fonts](#second-rebase-at-m4-real-default-fonts-2026-11-19) (M4) | 288 left, 207 joined; 14,746 tests |
-| 2026-11-21 | [Platform images](#rebase-at-m8-platform-images-and-selection-painting-2026-11-21) (M8) | 1 dropped, 1 joined |
-| 2026-11-21 | [Overlay scrollbars hidden at rest](#rebase-at-m8-overlay-scrollbars-at-rest-2026-11-21) (M8) | 1 dropped |
-| 2026-11-21 | [Web fonts laid out with the font present](#rebase-at-m8-web-fonts-laid-out-with-the-font-present-2026-11-21) (M8) | 1 dropped, 101 joined |
+| 2026-11-20 | [Platform images](#rebase-at-m8-platform-images-and-selection-painting-2026-11-20) (M8) | 1 dropped, 2 joined (plus 112 blank-versus-blank passes by mistake) |
+| 2026-11-20 | [Blank-versus-blank passes taken out again](#blank-versus-blank-passes-taken-out-again-2026-11-20) (M8) | 112 removed; 14,747 tests |
+| 2026-11-21 | [Growth after the KI-3 and KI-5 fixes](#growth-after-the-ki-3-and-ki-5-fixes-2026-11-21) (M8) | 30 joined; 14,777 tests |
+| 2026-11-21 | [Overlay scrollbars hidden at rest](#rebase-at-m8-overlay-scrollbars-at-rest-2026-11-21) (M8) | 1 dropped; 14,776 tests |
+| 2026-11-21 | [Web fonts laid out with the font present](#rebase-at-m8-web-fonts-laid-out-with-the-font-present-2026-11-21) (M8) | 1 dropped, 101 joined; 14,876 tests |
 
-The current size is the line count of the file.
+14,876 is the current size, the line count of the file. (The counts were checked against the file's history in git.)
 
 ### First capture (M3, 2026-11-19)
 
@@ -51,7 +53,7 @@ The current size is the line count of the file.
 
 The first capture was taken while the loader was a stub, so every stylesheet, image and web font was missing. Some tests passed only because test and reference were equally wrong. When the resource provider landed, 64 listed tests stopped passing. In every case that was inspected, the cause is a resource that now loads. This is the one deliberate exception to "the list only grows".
 
-- [`dropped-m4.txt`](dropped-m4.txt) lists the 64 tests. They are tracked as KI-3; each must be explained or fixed before Phase 1 closes (some may be behaviour of WebKit 2.54 itself).
+- [`dropped-m4.txt`](dropped-m4.txt) lists the 64 tests. They were tracked as KI-3, which was resolved in Phase 1 M8: each one was fixed or shown to be behaviour of WebKit 2.54 itself (see [`docs/ki/KI-3.md`](../../docs/ki/KI-3.md)).
 - **How they were found:** [`scripts/bisect-defaults.py`](../../scripts/bisect-defaults.py) isolated six WebKit default settings that changed results: four font-family defaults, a minimum font size, and image loading. The five font-related ones were excluded ([`scripts/webkit-defaults-skip.txt`](../../scripts/webkit-defaults-skip.txt)), which recovered 249 of the 313 initial regressions.
 - **Of the 64 that remain:** 55 load images, fonts or stylesheets through the provider. `css/css-flexbox/auto-margins-003.html` was checked by eye (a vertical-writing-mode flex column lays out differently once its support stylesheet applies). Eight load nothing through the provider and need follow-up; some may use inline `data:` URLs.
 - **New list:** the stable non-blank passes of three identical full runs (14,938 pass, 111 of them blank-versus-blank and left out): 14,827 tests, 2,993 more than before.
@@ -64,13 +66,23 @@ The reftest runner had installed WPT's whole `fonts/` directory. That directory 
 - 288 tests of the previous list do not pass with real fonts; 207 tests that failed with Ahem blocks now pass. The old lists are in [`superseded/`](superseded/): `reftest-pass-ahem-default-fonts.txt` and `left-golden-when-fonts-became-real.txt`. The 288 are tracked as KI-5.
 - From this point on, results depend on the system fonts (see "Results depend on the machine's fonts" above).
 
-### Rebase at M8: platform images and selection painting (2026-11-21)
+### Rebase at M8: platform images and selection painting (2026-11-20)
 
 Embedding the platform images (the missing-image icon and the resize corner, KI-2) made one listed test stop passing: `css/css-ui/resize-child-will-change-transform.html` (in [`dropped-m8.txt`](dropped-m8.txt)).
 
 Before, the resize corner was never painted, so the test and its reference matched by accident: both were missing the same pixels. Now the reference paints the corner (correct WebKit behaviour) and the test does not, because its child with `will-change: transform` is painted over the corner in raster output. This is a real difference from WebKit (overflow controls versus a composited child, with CPU painting) and is recorded as KI-8.
 
-The list lost this one test and gained one new pass; no other test moved. Painting selection highlights (the KI-6 fix) changed no reftest.
+The list lost this one test and gained two new passes, `css/css-images/image-set/image-set-resolution-001.html` and `svg/linking/reftests/href-image-element.html`. (The first version of this note said one; the file's history shows two.) Painting selection highlights (the KI-6 fix) changed no reftest.
+
+The same commit (`2461c654`) also added, by mistake, 112 blank-versus-blank passes, which the policy above leaves out; the next section removes them.
+
+### Blank-versus-blank passes taken out again (2026-11-20)
+
+Commit `4af1183d` removed the 112 blank-versus-blank passes added in the previous step, keeping the policy that blank pages do not count. Net effect of the two commits: one test dropped and two joined. The list is 14,747 tests.
+
+### Growth after the KI-3 and KI-5 fixes (2026-11-21)
+
+Commit `9d51d115` grew the list with `ratchet.py grow` after the fixes for KI-3 and KI-5 (see [`docs/ki/`](../../docs/ki/)) and the new feature test F29: 30 reftests joined (14,777 tests), and F29 joined `features-pass.txt`. Nothing was removed.
 
 ### Rebase at M8: overlay scrollbars at rest (2026-11-21)
 

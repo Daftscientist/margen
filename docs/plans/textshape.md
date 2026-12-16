@@ -1,6 +1,6 @@
 # Plan: `textshape`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
@@ -118,7 +118,7 @@ Yes.
 
 ## First task
 
-GOAL: textshape phase 1. Make the font VALUE layer a real, independently buildable and testable crate (no Skia link, no paintlist), and remove the upward includes of the textshape sources that need no other crate. Repo: branch rust-workspace. Read CLAUDE.md, docs/cut/G6-design.md (D3, S9, S19) and G6-packages.md (Z4), and docs/cut/G5-design.md S7.
+GOAL: textshape phase 1. Make the font VALUE layer a real, independently buildable and testable crate (no Skia link, no paintlist), and remove the upward includes of the textshape sources that need no other crate. Branch: main. Read CLAUDE.md, docs/cut/G6-design.md (D3, S9, S19) and G6-packages.md (Z4), and docs/cut/G5-design.md S7.
 
 STEPS
 1. Engine-side cuts in webkit/Source/WebCore. Keep behaviour identical and change one concern per commit.
@@ -180,4 +180,4 @@ DONE WHEN: `margen-build textshape` passes (build plus the new tests, release). 
 
 ## Size
 
-About 40 agent-hours; about 46 C++ files.
+About 40 hours; about 46 C++ files.

@@ -1,6 +1,6 @@
 # Plan: `pixpaint`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
@@ -64,7 +64,7 @@ None of crates/pixpaint, gfxtypes, paintlist, textshape, imgcodec or margen-skia
 
 **Evidence.** skia/ShareableBitmapSkia.cpp:29,106 calls BitmapImage::create(createPlatformImage(...)).
 
-**Cut.** Move ShareableBitmap::createImage to imgcodec, or route it through the Image factory that G1 Z-C and G6 S17 introduce. ShareableBitmap is an IPC shared-memory bitmap. If Margen has no caller outside the GPU or pageview paths, take ShareableBitmapSkia.cpp out of pixpaint altogether.
+**Cut.** Move ShareableBitmap::createImage to imgcodec, or route it through the Image factory that G1 Z-C and G6 S17 introduce. ShareableBitmap is an IPC shared-memory bitmap. If Margen has no caller outside the GPU or window-presentation paths, take ShareableBitmapSkia.cpp out of pixpaint altogether.
 
 ### Link-time-selected members of paintlist/gfxtypes classes defined in pixpaint TUs (ODR: the paintlist crate cannot link alone, and pixpaint would define another crate's symbols)
 
@@ -100,7 +100,7 @@ None of crates/pixpaint, gfxtypes, paintlist, textshape, imgcodec or margen-skia
 
 **Evidence.** crates/cssparse/native/sources.txt compiles AffineTransform.cpp, FloatPoint.cpp, ColorConversion.cpp, ColorSerialization.cpp, Timer.cpp, ThreadGlobalData.cpp, MainThreadSharedTimer.cpp and PAL ThreadGlobalData.cpp, and vendors 57 Skia headers.
 
-**Cut.** G6-O2: create gfxtypes and make cssparse depend on it (with --skip-vendored). Until then, any pixpaint closure that vendors gfxtypes TUs gives duplicate symbols when the margen facade links it with cssparse.
+**Cut.** G6-O2: create gfxtypes and make cssparse depend on it (with --skip-vendored). Until then, any pixpaint closure that vendors gfxtypes TUs gives duplicate symbols when a program links it with cssparse.
 
 ## Ready to start
 
@@ -180,7 +180,7 @@ Done criteria:
 - Overlap with textshape: Skia's font subsystem, FontRenderOptions, Font::buildTextBlob and SkiaPreparedGlyphRun sit on the boundary. The G6 design makes pixpaint depend on textshape; this plan proposes a margen-skia-hosted contract instead, which needs a lead decision and coordination with the P7 owner.
 - Overlap with paintlist: filters/software (42 files), cpu/arm/filters (8) and adwaita (22) contain no Skia. They are backend-neutral GraphicsContext/PixelBuffer code that the manifest gives to pixpaint. Leaving them in pixpaint makes a 'Skia raster' crate about twice its real size. Options are features (`software-filters`, `adwaita-controls`) or a separate backend-neutral crate. FilterEffectApplierFactory.cpp hard-links all of them.
 - Overlap with paintcompose, G4 P7 and G5: Adwaita metrics are consumed by StyleThemeAdwaita, RenderThemeAdwaita and ThemeAdwaita, so the theme metrics vs. control painting split must match G4 P7's control-theme result. Compositing (GraphicsLayer, GraphicsContextSkia use in page/scrolling/coordinated/ScrollerCoordinated.cpp:37) belongs to paintcompose's `compositing` feature or the GPU module, not to the CPU pixpaint.
-- Overlap with imgcodec and pageview: image encoders (ImageUtilitiesSkia) and ShareableBitmap::createImage -> BitmapImage straddle imgcodec; drag images (platform/skia/DragImageSkia.cpp) and window presentation are pageview concerns that call pixpaint downward.
+- Overlap with imgcodec and the host: image encoders (ImageUtilitiesSkia) and ShareableBitmap::createImage -> BitmapImage straddle imgcodec; drag images (platform/skia/DragImageSkia.cpp) and window presentation belong to host adapters (the dropped `pageview` crate's job), which call pixpaint downward.
 - Duplicate-symbol hazard: cssparse already compiles gfxtypes-level TUs (AffineTransform.cpp, FloatPoint.cpp, ColorConversion.cpp, ColorSerialization.cpp) and WebCore Timer.cpp/ThreadGlobalData.cpp, and vendors 57 Skia headers. Unless gfxtypes and a shared platform-support crate take these over, pixpaint (via paintlist) and cssparse cannot be linked together in margen.
 - Vendoring needs a configured whole-engine build dir (flags reference build/htmlcss/WebCore/PrivateHeaders and DerivedSources), and that dir exists only on the old build container. Remote margen-build cannot verify webkit/ source edits until the crate is vendored, so step 1 still depends on the engine build for verification.
 - Config skew: the crates' cmakeconfig.h has USE_SKIA_ENCODERS 1 and no USE_MARGEN_GPU, while the engine's core profile has no encoders and the full profile has GPU. Pixel goldens for the crate tests must come from an engine configuration that matches, or parity comparisons will drift.
@@ -190,4 +190,4 @@ Done criteria:
 
 ## Size
 
-About 20 agent-hours; about 60 C++ files.
+About 20 hours; about 60 C++ files.

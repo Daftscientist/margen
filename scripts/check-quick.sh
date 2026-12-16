@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Copyright (c) 2026 Margen contributors
-# Quick tier (run before every commit): build, then the quick reftest sample checked against the golden.
-# Feature tests join here as they appear (M4 onward).
+# Quick tier of the reference-build check, for changes to webkit/ that affect rendering: build the whole engine,
+# then run the quick reftest sample and the feature tests against the golden lists. Needs a large machine.
+# The normal checks before review are listed in CONTRIBUTING.md ("Changing engine code").
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"

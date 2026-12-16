@@ -1,6 +1,6 @@
 # Plan: `paintlist`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
@@ -156,7 +156,7 @@ Yes.
 
 ## First task
 
-GOAL: make paintlist a real crate. Stage 1 is the Path family on top of a new gfxtypes geometry crate. The result must build and pass its tests alone with `margen-build gfxtypes paintlist`, with no Skia, font, image or upper-layer symbol linked. Repo: /home/leo/margen (branch rust-workspace). Work on a new branch pkg-paintlist-s1.
+GOAL: make paintlist a real crate. Stage 1 is the Path family on top of a new gfxtypes geometry crate. The result must build and pass its tests alone with `margen-build gfxtypes paintlist`, with no Skia, font, image or upper-layer symbol linked. Work from the repository root, on main. Work on a new branch pkg-paintlist-s1.
 
 CONTEXT TO READ: docs/cut/G6-design.md (sections 0, 2 D2, 3 S3, 4, 5.3, P0 deviations), docs/cut/G6-paint-sources.txt, webkit/Source/WebCore/platform/graphics/PaintBackend.{h,cpp} (createBackendPathImpl answers with no backend), scripts/vendor-crates.sh, scripts/extract-native.py, crates/svgdom/{Cargo.toml,build.rs,shim,src,tests} (the crate template).
 
@@ -227,4 +227,4 @@ DONE WHEN:
 
 ## Size
 
-About 56 agent-hours; about 83 C++ files.
+About 56 hours; about 83 C++ files.

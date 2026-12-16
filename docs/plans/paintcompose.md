@@ -1,6 +1,6 @@
 # Plan: `paintcompose`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
@@ -69,7 +69,7 @@ G7 owns the crate. G7 P0 has merged: the stub crate is crates/paintcompose (doc 
 
 **Evidence.** paint/g5/a2/RenderElementStyle.cpp and paint/g5/v/FrameViewStyle.cpp are compose-stage style adapters (their header says the compose stage is G4). paint/g5/b2/RenderBoxModelPlumbing.cpp includes margen/margen.h, LocalFrame.h and Page.h, and docs/cut/g5/b2-wiring.txt:14 builds it into margen_g5_plumbing
 
-**Cut.** Replace the pattern with an explicit `paint/g5/*/*Paint.cpp` plus named files. Assign *Style.cpp to stylecompose, *StageRegistration.cpp and p0/ to margen, and *Plumbing.cpp to the integration test target (margen-tools or tests). g7-partition.py must then report 0 multiply owned TUs.
+**Cut.** Replace the pattern with an explicit `paint/g5/*/*Paint.cpp` plus named files. Assign *Style.cpp to stylecompose, *StageRegistration.cpp and p0/ to the crate that installs the stages (the G7 design gave them to the dropped `margen` facade; with no facade, the top crate that composes the layers, today `pagerun`), and *Plumbing.cpp to the integration tests. g7-partition.py must then report 0 multiply owned TUs.
 
 ### The InteractionRegion debug overlay in backing paint reaches the page runtime
 
@@ -177,4 +177,4 @@ Done criteria:
 
 ## Size
 
-About 30 agent-hours; about 90 C++ files.
+About 30 hours; about 90 C++ files.

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Copyright (c) 2026 Margen contributors
 # G7 gate (docs/cut/G7-design.md section 5): link (5.1), include (5.2) and partition (5.4) on the build in
-# BUILD_DIR (default build/cut), which must hold the engine archives and the Margen tool objects. Parity (5.5)
-# is scripts/g7-parity.sh (package PH) and runs only at Z.
+# BUILD_DIR (default build/cut), which must hold the engine archives and the Margen tool objects. The parity
+# check (5.5) was planned as a separate script, scripts/g7-parity.sh, which was never written.
 # Usage: scripts/g7-gate.sh [--report-only]
 # Writes build/closure/g7/ (per-component reports) and build/closure/g7/g7-counts.json. Missing inputs fail
 # even in report mode; --report-only only stops red measurements from failing.

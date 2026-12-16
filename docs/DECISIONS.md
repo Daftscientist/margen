@@ -2,6 +2,8 @@
 
 Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry per decision: date, milestone, what was decided, the alternatives, why, and what keeps Phase 2 open.
 
+Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not the roadmap's stages. G1 to G7 are the steps of the split (records in [cut/README.md](cut/README.md)). "Phase 2" means the work after Phase 1: splitting the engine into crates and generating the language bindings. The branch `rust-workspace` named in older entries is now `main`. Entries are never edited; a later entry supersedes an earlier one.
+
 ## 2026-11-19, M1: the "port" is PORT=GTK plus an `HTMLCSS` mode switch
 
 - **Decided:** build with `-DPORT=GTK -DHTMLCSS=ON` instead of adding a new `HtmlCss` port. `HTMLCSS` is a CMake option declared at the top of `Source/cmake/OptionsGTK.cmake`; it skips requirements that exist only for the GTK UI process (the GTK package lookup, translations and dist targets in `Source/PlatformGTK.cmake`) and builds bmalloc, WTF, WebCore and JavaScriptCore as static libraries so our own executables can link them.

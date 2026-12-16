@@ -47,7 +47,7 @@ The API in a binding comes from the crates you link, so a program that links onl
 | UI Events | Keyboard, mouse and focus events | Essential | `pagerun` |
 | Pointer Events | Mouse, touch and pen input | Essential | `pagerun` |
 | Selection API | Text selection and carets | Essential | `pagerun` |
-| Accessibility | Native accessibility integration (AT-SPI on Linux) | Essential | `axtree` |
+| Accessibility | The accessibility tree, for a host's platform bridge (AT-SPI, UI Automation, NSAccessibility) | Essential | `axtree` |
 | Mutation Observer | Detecting document changes | Recommended | `domtree` |
 | Resize Observer | Detecting element size changes | Recommended | `pagerun` |
 | Intersection Observer | Detecting element visibility | Recommended | `pagerun` |
@@ -55,7 +55,7 @@ The API in a binding comes from the crates you link, so a program that links onl
 | Drag and Drop | Dragging elements and data | Recommended | `pagerun` |
 | Canvas | Drawing from code | Optional | planned, on `paintlist` / `pixpaint` |
 
-The IDL for all of these except Canvas is still in the tree. Canvas was removed in the cut and comes back later.
+The IDL for all of these except Canvas is still in the tree. Canvas was removed in the strip (see [architecture](docs/ARCHITECTURE.md#where-the-code-comes-from)) and comes back later.
 
 ---
 
@@ -63,12 +63,13 @@ The IDL for all of these except Canvas is still in the tree. Canvas was removed 
 
 Every crate compiles its own slice of WebKit's C++ (how this works: [architecture](docs/ARCHITECTURE.md)) and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
 
-Listed bottom to top. Each crate uses only crates above it in this list.
+Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.md#layers). Each crate uses only crates listed before it.
 
 ### Base
 
 | Crate | What it is | Use it on its own for |
 |---|---|---|
+| `margen-build` | The build helper every crate's `build.rs` uses to compile its C++. Build time only. | Nothing; it is build tooling |
 | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads) plus per-thread state, timers and text encoders. Shared by every crate, the way Rust's `std` is. | Nothing; it is the shared base |
 | `gfxtypes` | Geometry, colours, colour spaces, transforms | Colour parsing and conversion, transform maths |
 | `webdata` | URLs, MIME types, origins, text decoding | Web-correct URL parsing and charset decoding |
@@ -78,11 +79,11 @@ Listed bottom to top. Each crate uses only crates above it in this list.
 
 | Crate | Takes | Gives |
 |---|---|---|
+| `margen-skia` | Nothing; build-time | The Skia graphics library, built once for the crates that draw |
 | `paintlist` | Drawing calls (shapes, paths, text runs, images) | A recorded display list |
-| `pixpaint` | A display list | Pixels (Skia, CPU) |
 | `textshape` | Text and a font description | Matched fonts, shaped glyphs, measurements (HarfBuzz, fontconfig) |
 | `imgcodec` | PNG, JPEG, GIF or WebP bytes | Image info and decoded pixels |
-| `margen-skia` | Nothing; build-time | The Skia graphics library, built once for the crates that draw |
+| `pixpaint` | A display list | Pixels (Skia, CPU) |
 
 ### Document
 
@@ -90,10 +91,10 @@ Listed bottom to top. Each crate uses only crates above it in this list.
 |---|---|---|
 | `htmlparse` | HTML text | HTML tokens (spec tokenizer) |
 | `cssparse` | CSS text | A parsed stylesheet; serialization back to CSS |
+| `resload` | Resource requests and your fetch callback | A cache of images, fonts and stylesheets |
 | `domtree` | API calls | The DOM: nodes, attributes, selectors, mutation, serialization, CSSOM objects |
 | `markdom` | HTML or XML text | A `domtree` document, built exactly as a browser builds it |
 | `svgdom` | SVG markup | SVG elements with parsed attributes |
-| `resload` | Resource requests and your fetch callback | A cache of images, fonts and stylesheets |
 
 ### Style, layout and paint
 
@@ -110,9 +111,9 @@ Listed bottom to top. Each crate uses only crates above it in this list.
 
 | Crate | Takes | Gives |
 |---|---|---|
-| `pagerun` | A laid-out document, a viewport and your input events | A live page: events, focus, selection, editing, forms, scrolling, drag and drop, observers. No windows: it runs the same in a native window, embedded in another app, on a remote surface or headless |
 | `axtree` | A laid-out document | The accessibility tree, ready for a platform bridge (AT-SPI, UI Automation, NSAccessibility) |
 | `docshot` | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers |
+| `pagerun` | A laid-out document, a viewport and your input events | A live page: events, focus, selection, editing, forms, scrolling, drag and drop, observers. No windows: it runs the same in a native window, embedded in another app, on a remote surface or headless |
 
 ### Combining them
 
@@ -143,12 +144,13 @@ Listed bottom to top. Each crate uses only crates above it in this list.
 
 | | |
 |---|---|
-| Works standalone, tests pass | `margen-wtf`, `cssparse`, `htmlparse` |
-| Builds, tests do not link yet (they need the lower crates below) | `domtree`, `markdom`, `svgdom` |
-| Planned, implementation plan written | every other crate ([`docs/plans/`](docs/plans/)) |
+| Builds and passes its tests | `margen-build`, `cssparse`, `htmlparse` |
+| Builds; has no tests of its own (exercised by the `cssparse` and `htmlparse` tests) | `margen-wtf` |
+| Builds; tests do not link yet (they need crates that are still planned) | `domtree`, `markdom`, `svgdom` |
+| Planned | every other crate; plans in [`docs/plans/`](docs/plans/) for most (not yet for `webdata`, `webnames`, `margen-skia`, `animtimeline`) |
 | Planned | IDL to C ABI generator and language bindings, Canvas |
 
-The whole engine still builds and passes its reference tests as one CMake build (`scripts/configure.sh`, `scripts/build.sh`). That build stays as the correctness reference until the crates can render the same pages.
+The whole engine still builds and passes its reference tests as one CMake build (`scripts/configure.sh`, `scripts/build.sh`; last fully verified at the end of Phase 1, 2026-11-25, commit `a4f3408a`). That build stays as the correctness reference until the crates can render the same pages.
 
 Crates are being built from the bottom up. What is being worked on now, and the milestones ahead, are in the [roadmap](docs/ROADMAP.md).
 
@@ -158,7 +160,7 @@ Crates are being built from the bottom up. What is being worked on now, and the 
 
 | Path | What |
 |---|---|
-| `crates/` | The crates. Each has `native/`, the C++ it compiles, generated from `webkit/` (do not edit by hand) |
+| `crates/` | The crates. Each C++ crate has `native/`, the C++ it compiles, generated from `webkit/` (do not edit by hand) |
 | `webkit/` | The WebKit fork, the source of truth. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
 | `scripts/` | Build, vendoring and check tooling |
 | `tests/` | Reference tests, golden images, samples, fuzzing |
@@ -176,4 +178,4 @@ You need clang 20 and a few system libraries. See [CONTRIBUTING.md](CONTRIBUTING
 
 ## License
 
-LGPL-2.1-or-later for Margen's own code; WebKit-derived files keep their own licences. See `LICENSE.md`, `NOTICE.md` and `docs/LICENSING.md`. WebKit is a trademark of Apple Inc.; Margen is not affiliated with or endorsed by Apple or the WebKit project.
+LGPL-2.1-or-later for Margen's own code; WebKit-derived files keep their own licences. See [LICENSE.md](LICENSE.md), [NOTICE.md](NOTICE.md) and [docs/LICENSING.md](docs/LICENSING.md). WebKit is a trademark of Apple Inc.; Margen is not affiliated with or endorsed by Apple or the WebKit project.

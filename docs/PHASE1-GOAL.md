@@ -1,5 +1,7 @@
 # Phase 1 goal: an HTML+CSS renderer carved out of WebCore
 
+> **Historical reference.** This was the goal and checklist for Phase 1 (stripping WebCore to HTML and CSS), which is finished; the instructions below are not for current work. Phase 1's milestones M1 to M9 are not the roadmap's stages. Current design: [ARCHITECTURE.md](ARCHITECTURE.md); current work: [ROADMAP.md](ROADMAP.md).
+
 Goal line for `/goal` (paste as is):
 
 > Complete Phase 1 of Margen. Read CLAUDE.md, then follow docs/PHASE1-GOAL.md milestone by milestone, resuming from docs/PHASE1-PROGRESS.md. Done when scripts/check-phase1.sh exits 0 on a clean rebuild from a fresh clone and docs/PHASE1-REPORT.md lists zero known issues.
