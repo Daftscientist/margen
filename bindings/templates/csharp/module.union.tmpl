@@ -1,0 +1,83 @@
+
+[StructLayout(LayoutKind.Explicit)]
+internal unsafe struct {{name.idl}}ValueStruct
+{
+{{#members}}
+{{#type.kind==dict}}
+    [FieldOffset(0)] public void* Member{{name.pascal}};
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+    [FieldOffset(0)] public byte Member{{name.pascal}};
+{{/type.kind==bool}}
+{{/members}}
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct {{name.idl}}Struct
+{
+    public int Tag;
+    public {{name.idl}}ValueStruct Value;
+}
+
+/// <summary>
+/// <c>{{idl}}</c>: holds any one of the types. Pass a value of one of them where this is taken; a conversion makes it.
+/// </summary>
+public readonly unsafe struct {{name.idl}}
+{
+    private readonly int _tag;
+{{#members}}
+{{#type.kind==dict}}
+    private readonly {{type.interface}}? _{{name.camel}};
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+    private readonly bool _{{name.local}};
+{{/type.kind==bool}}
+{{/members}}
+
+{{#members}}
+{{#type.kind==dict}}
+    private {{name.idl}}({{type.interface}} value)
+    {
+        _tag = {{tag_value}};
+        _{{name.camel}} = value;
+    }
+
+    public static implicit operator {{name.idl}}({{type.interface}} value) => new(value);
+
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+    private {{name.idl}}(bool value)
+    {
+        _tag = {{tag_value}};
+        _{{name.local}} = value;
+    }
+
+    public static implicit operator {{name.idl}}(bool value) => new(value);
+
+{{/type.kind==bool}}
+{{/members}}
+    /// <summary>The C struct for a value of the union, in memory that lives until the call is over. Null is a NULL pointer, which the engine reads as the default.</summary>
+    internal static {{name.idl}}Struct* ToNative({{name.idl}}? union, Arena arena)
+    {
+        if (union is not {{name.idl}} value)
+            return null;
+        var native = arena.Alloc<{{name.idl}}Struct>();
+        native->Tag = value._tag;
+        switch (value._tag)
+        {
+{{#members}}
+{{#type.kind==dict}}
+            case {{tag_value}}:
+                native->Value.Member{{name.pascal}} = {{type.interface}}.ToNative(value._{{name.camel}}, arena);
+                break;
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+            case {{tag_value}}:
+                native->Value.Member{{name.pascal}} = (byte)(value._{{name.local}} ? 1 : 0);
+                break;
+{{/type.kind==bool}}
+{{/members}}
+        }
+        return native;
+    }
+}

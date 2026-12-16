@@ -1,0 +1,1 @@
+{{#kind==string}}Runtime.TakeString(result){{/kind==string}}{{#kind==nullable_string}}Runtime.TakeNullableString(result){{/kind==nullable_string}}{{#kind==bool}}result != 0{{/kind==bool}}{{#kind==u32}}result{{/kind==u32}}{{#kind==handle}}{{interface}}.Wrap(result)!{{/kind==handle}}{{#kind==nullable_handle}}{{interface}}.Wrap(result){{/kind==nullable_handle}}

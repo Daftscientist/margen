@@ -271,6 +271,20 @@ def validate(spec):
     return problems
 
 
+def pair_accessors(spec):
+    """Adds what languages with properties need: a getter gets `setter` (the setter member with the same name, or
+    absent), and that setter gets `paired: true`. Templates for languages that have no properties ignore both."""
+    for interface in spec.get("interfaces", []):
+        setters = {m["name"]["snake"]: m for m in interface["members"] if m["kind"] == "setter"}
+        for member in interface["members"]:
+            member.setdefault("setter", None)
+            member.setdefault("paired", False)
+        for member in interface["members"]:
+            if member["kind"] == "getter" and member["name"]["snake"] in setters:
+                member["setter"] = setters[member["name"]["snake"]]
+                setters[member["name"]["snake"]]["paired"] = True
+
+
 def tidy(text):
     """Removes the blank line a template leaves before a closing brace line (the end of a class or a function)."""
     return re.sub(r"\n\n([ \t]*)\}", r"\n\1}", text)
@@ -285,6 +299,7 @@ def main(argv):
     args = parser.parse_args(argv)
 
     spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    pair_accessors(spec)
     problems = validate(spec)
     if problems:
         print("the binding spec cannot be rendered:\n  " + "\n  ".join(problems), file=sys.stderr)
