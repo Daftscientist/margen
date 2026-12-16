@@ -5,7 +5,7 @@ passes its tests and links nothing it should not.
 
 ## v0 stage slice
 
-Branch `agent/rendertree-v0`, based on `main` at `d29d8a2a`.
+Branch `agent/rendertree-v0`, based on `main` at `35182959`.
 
 ### What the crate contains
 
