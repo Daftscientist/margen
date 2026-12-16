@@ -5,6 +5,7 @@
 #include "SkiaPaintBackend.h"
 #include "SkiaGPUBridge.h"
 #include "ControlFactory.h"
+#include "DecodedFrame.h"
 #include "FilterEffect.h"
 #include "FilterRenderingMode.h"
 #include "Font.h"
@@ -14,6 +15,7 @@
 #include "ImageBuffer.h"
 #include "ImageBufferDisplayListBackend.h"
 #include "ImageBufferSkiaUnacceleratedBackend.h"
+#include "NativeImage.h"
 #include "FilterEffectApplierFactory.h"
 #include "PathSkia.h"
 #include "PathStream.h"
@@ -26,6 +28,11 @@
 #include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
+#include <skia/core/SkColorSpace.h>
+#include <skia/core/SkImage.h>
+#include <skia/core/SkPixmap.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 namespace WebCore {
 namespace {
 class SkiaPreparedGlyphRun final : public PreparedGlyphRun, public ThreadSafeRefCounted<SkiaPreparedGlyphRun> {
@@ -111,6 +118,24 @@ Ref<PreparedGlyphRun> SkiaPaintBackend::prepareGlyphRun(const PaintFont& font, s
 }
 Ref<GraphicsLayer> SkiaPaintBackend::createGraphicsLayer(GraphicsLayerType type, GraphicsLayerClient& client) { return GraphicsLayer::create(nullptr, client, type); }
 Ref<ControlFactory> SkiaPaintBackend::createControlFactory() { return ControlFactory::create(); }
+RefPtr<NativeImage> SkiaPaintBackend::createNativeImage(DecodedFrame&& frame, std::optional<GainMap>&& gainMap)
+{
+    // Zero-copy: the SkImage reads the decoder's pixel storage in place and holds a reference to it, which the release callback
+    // drops when Skia is done with the pixels. The pixels are sRGB, as the decoders produce them.
+    auto info = SkImageInfo::MakeN32(frame.size.width(), frame.size.height(), frame.premultiplied ? kPremul_SkAlphaType : kUnpremul_SkAlphaType, SkColorSpace::MakeSRGB());
+    Ref<DataSegment> pixels = WTF::move(frame.pixels);
+    SkPixmap pixmap(info, pixels->span().data(), info.minRowBytes64());
+    auto* storage = &pixels.leakRef();
+    auto image = SkImages::RasterFromPixmap(pixmap, [](const void*, void* context) {
+        static_cast<DataSegment*>(context)->deref();
+    }, storage);
+    if (!image) {
+        // Skia rejected the pixmap without taking ownership, so the release callback will never run.
+        storage->deref();
+        return nullptr;
+    }
+    return NativeImage::create(WTF::move(image), WTF::move(gainMap));
+}
 static std::unique_ptr<SkiaGPUBridge>& installedGPUBridge()
 {
     static NeverDestroyed<std::unique_ptr<SkiaGPUBridge>> bridge;
