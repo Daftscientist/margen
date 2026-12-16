@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+node_modules/
+bin/
+obj/
+.build/
+*.egg-info/

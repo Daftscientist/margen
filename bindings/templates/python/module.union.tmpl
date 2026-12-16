@@ -1,0 +1,42 @@
+
+{{name.idl}} = Union[{{#members}}{{#type.kind==dict}}{{type.interface}}{{/type.kind==dict}}{{#type.kind==bool}}bool{{/type.kind==bool}}{{^@last}}, {{/@last}}{{/members}}]
+"""`{{idl}}`: pass any one of the types."""
+
+
+class _{{name.idl}}Value(ctypes.Union):
+    _fields_ = [
+{{#members}}
+        ("{{c_field}}", {{#type.kind==dict}}c_void_p{{/type.kind==dict}}{{#type.kind==bool}}c_bool{{/type.kind==bool}}),
+{{/members}}
+    ]
+
+
+class _{{name.idl}}C(ctypes.Structure):
+    """`{{c}}`: a tag and the value it names."""
+
+    _fields_ = [("tag", c_int32), ("value", _{{name.idl}}Value)]
+
+
+def _union_to_c_{{name.snake}}(value) -> Optional[_{{name.idl}}C]:
+    """The C struct for a value of the union, or None for None (the C side then uses the default)."""
+    if value is None:
+        return None
+    result = _{{name.idl}}C()
+{{#members}}
+{{#type.kind==dict}}
+    if isinstance(value, {{type.interface}}):
+        owned = value._to_c()
+        result.tag = {{tag_value}}   # {{tag_const}}
+        result.value.{{c_field}} = ctypes.cast(ctypes.pointer(owned), c_void_p).value
+        result._keepalive = owned   # the struct is borrowed for the call: keep it alive until then
+        return result
+{{/type.kind==dict}}
+{{#type.kind==bool}}
+    if isinstance(value, bool):
+        result.tag = {{tag_value}}   # {{tag_const}}
+        result.value.{{c_field}} = value
+        return result
+{{/type.kind==bool}}
+{{/members}}
+    raise TypeError(f"expected one of {{#members}}{{#type.kind==dict}}{{type.interface}}{{/type.kind==dict}}{{#type.kind==bool}}bool{{/type.kind==bool}}{{^@last}}, {{/@last}}{{/members}} for {{name.idl}}, got {type(value).__name__}")
+

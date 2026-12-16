@@ -1,0 +1,45 @@
+
+class _{{name.idl}}C(ctypes.Structure):
+    """`{{c}}`, laid out as the C header declares it."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+{{#fields}}
+{{#has_flag}}
+        ("{{has_flag}}", c_bool),
+{{/has_flag}}
+        ("{{c_field}}", c_bool),
+{{/fields}}
+    ]
+
+
+_{{c_default}} = Function("{{c_default}}", [T_POINTER], None)
+
+
+@dataclass
+class {{name.idl}}:
+    """`{{idl}}`
+
+    A field typed Optional that is None was left out: the engine then behaves as if the member were absent.
+    """
+
+{{#fields}}
+    {{name.py}}: {{#has_flag}}Optional[bool] = None{{/has_flag}}{{^has_flag}}bool = {{#default}}True{{/default}}{{^default}}False{{/default}}{{/has_flag}}
+{{/fields}}
+
+    def _to_c(self) -> _{{name.idl}}C:
+        """The C struct: first filled with the IDL defaults by the library, then with this object's fields."""
+        result = _{{name.idl}}C()
+        _{{c_default}}(byref(result))
+{{#fields}}
+{{#has_flag}}
+        if self.{{name.py}} is not None:
+            result.{{has_flag}} = True
+            result.{{c_field}} = self.{{name.py}}
+{{/has_flag}}
+{{^has_flag}}
+        result.{{c_field}} = self.{{name.py}}
+{{/has_flag}}
+{{/fields}}
+        return result
+
