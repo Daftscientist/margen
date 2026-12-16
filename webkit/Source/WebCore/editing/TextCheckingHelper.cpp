@@ -27,7 +27,7 @@
 #include "config.h"
 #include "TextCheckingHelper.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BoundaryPointInlines.h"
 #include "Document.h"
 #include "DocumentMarkerController.h"
@@ -617,7 +617,7 @@ bool platformDrivenTextCheckerEnabled()
 bool platformOrClientDrivenTextCheckerEnabled()
 {
 #if PLATFORM(MAC)
-    if (!AXObjectCache::shouldSpellCheck())
+    if (!AXNotificationSink::shouldSpellCheck())
         return true;
 #endif
     return platformDrivenTextCheckerEnabled();

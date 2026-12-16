@@ -51,7 +51,9 @@
 #include "PageRuntimeServicesProvider.h"
 #include "SVGImage.h"
 #include "DocumentEditingController.h"
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
+#include "AccessibilityLayer.h"
+#include "AccessibilityRuntimeHostImpl.h"
 #include "Document.h"
 #include "DocumentHost.h"
 #include "LocalFrame.h"
@@ -94,11 +96,22 @@ std::unique_ptr<DocumentEditing> PageRuntimeServicesProvider::createEditing(Docu
 {
     return makeUnique<DocumentEditingController>(document);
 }
+// The one runtime host every accessibility sink of the page runtime uses. It is process-lifetime (never destroyed), so the
+// pointer each sink keeps to it can never dangle (see AccessibilityRuntimeHost in dom/AccessibilityLayer.h).
+static AccessibilityRuntimeHost& runtimeHost()
+{
+    static NeverDestroyed<AccessibilityRuntimeHostImpl> host;
+    return host.get();
+}
+
 std::unique_ptr<AXNotificationSink> PageRuntimeServicesProvider::createAXSink(Document& document)
 {
-    if (!AXObjectCache::accessibilityEnabled() || !document.frame())
+    if (!AXNotificationSink::accessibilityEnabled() || !document.frame())
         return nullptr;
-    return makeUnique<AXObjectCache>(*document.frame(), &document);
+    // The accessibility layer (axtree) builds the sink; the page runtime never names its implementation.
+    // No layer registered means accessibility was not composed into this program, so there is no sink.
+    auto* layer = accessibilityLayer();
+    return layer ? layer->createSink(document, runtimeHost()) : nullptr;
 }
 Ref<ResourceRequester> PageRuntimeServicesProvider::createResourceRequester(Document& document, DocumentHost* host)
 {

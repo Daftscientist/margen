@@ -28,6 +28,7 @@
 #include "StyleCustomProperty.h"
 #include "margen/margen.h"
 #include <WebCore/AXObjectCache.h>
+#include <WebCore/AXObjectCacheDocument.h>
 #include <WebCore/BrowsingContext.h>
 #include <WebCore/CachedImageClient.h>
 #include <WebCore/CachedResourceLoader.h>
@@ -4852,8 +4853,8 @@ int main()
     CHECK(document);
     CHECK(!page->accessibilityTree().empty());
     CHECK(WebCore::AXNotificationSink::accessibilityEnabled() == WebCore::AXObjectCache::accessibilityEnabled());
-    CHECK(document->axSink() == static_cast<WebCore::AXNotificationSink*>(document->existingAXObjectCache()));
-    CHECK(document->ensureAXSink() == static_cast<WebCore::AXNotificationSink*>(document->axObjectCache()));
+    CHECK(document->axSink() == static_cast<WebCore::AXNotificationSink*>(WebCore::existingAXObjectCache(*document)));
+    CHECK(document->ensureAXSink() == static_cast<WebCore::AXNotificationSink*>(WebCore::ensureAXObjectCache(*document)));
     CHECK(WebCore::DocumentServicesProvider::nullStyleEnvironment().pageZoomFactor() == 1);
     CHECK(WebCore::DocumentServicesProvider::nullStyleEnvironment().deviceScaleFactor() == 1);
     RefPtr<WebCore::Document> previousDocument = document;

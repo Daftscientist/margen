@@ -22,9 +22,11 @@
 #include "PageRuntimeServicesProvider.h"
 #include "DocumentServicesProvider.h"
 
+#include "AXNotificationSink.h"
+#include "AXTreeData.h"
+#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 #include "AXIsolatedTree.h"
-#include "AXLogger.h"
-#include "AXObjectCacheInlines.h"
+#endif
 #include "ActivityStateChangeObserver.h"
 #include "AdvancedPrivacyProtections.h"
 #include "AlternativeTextClient.h"
@@ -708,15 +710,15 @@ std::optional<AXTreeData> Page::accessibilityTreeData(IncludeDOMInfo includeDOMI
     if (!localTopDocument)
         return std::nullopt;
 
-    if (CheckedPtr cache = localTopDocument->existingAXObjectCache())
-        return { includeDOMInfo == IncludeDOMInfo::Yes ? cache->treeData({ { AXStreamOptions::IdentifierAttribute, AXStreamOptions::OuterHTML, AXStreamOptions::RendererOrNode } }) : cache->treeData() };
+    if (CheckedPtr sink = localTopDocument->axSink())
+        return { includeDOMInfo == IncludeDOMInfo::Yes ? sink->treeData({ { AXStreamOptions::IdentifierAttribute, AXStreamOptions::OuterHTML, AXStreamOptions::RendererOrNode } }) : sink->treeData() };
     return std::nullopt;
 }
 
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 void Page::clearAccessibilityIsolatedTree()
 {
-    if (CheckedPtr cache = axObjectCache()) {
+    if (CheckedPtr sink = ensureAXSink()) {
         forEachLocalFrame([] (LocalFrame& frame) {
             AXIsolatedTree::removeTreeForFrameID(frame.frameID());
         });
@@ -727,16 +729,16 @@ void Page::clearAccessibilityIsolatedTree()
 void Page::progressEstimateChanged(LocalFrame& frameWithProgressUpdate) const
 {
     if (RefPtr document = frameWithProgressUpdate.document()) {
-        if (CheckedPtr axObjectCache = document->existingAXObjectCache())
-            axObjectCache->updateLoadingProgress(progress().estimatedProgress());
+        if (CheckedPtr sink = document->axSink())
+            sink->onPageLoadProgress(progress().estimatedProgress());
     }
 }
 
 void Page::progressFinished(LocalFrame& frameWithCompletedProgress) const
 {
     if (RefPtr document = frameWithCompletedProgress.document()) {
-        if (CheckedPtr axObjectCache = document->existingAXObjectCache())
-            axObjectCache->loadingFinished();
+        if (CheckedPtr sink = document->axSink())
+            sink->onPageLoadComplete();
     }
 }
 
@@ -2311,23 +2313,23 @@ void Page::doAfterUpdateRendering()
     if (shouldUpdateAccessibilityRegions()) {
         m_lastAccessibilityObjectRegionsUpdate = m_lastRenderingUpdateTimestamp;
 
-        if (CheckedPtr axObjectCache = existingAXObjectCache())
-            axObjectCache->onAccessibilityPaintStarted();
+        if (CheckedPtr sink = existingAXSink())
+            sink->onAccessibilityPaintStarted();
 
         forEachRenderableDocument([] (Document& document) {
             document.updateAccessibilityObjectRegions();
         });
 
-        if (CheckedPtr axObjectCache = existingAXObjectCache())
-            axObjectCache->onAccessibilityPaintFinished();
+        if (CheckedPtr sink = existingAXSink())
+            sink->onAccessibilityPaintFinished();
     }
 #endif
 
     // Check if focus is still inside an aria-hidden region after rAF callbacks
     // have had a chance to run. This must happen after AnimationFrameCallbacks
     // to give web developers a chance to move focus in a focus event handler.
-    if (CheckedPtr axObjectCache = existingAXObjectCache())
-        axObjectCache->onPostRenderingUpdate();
+    if (CheckedPtr sink = existingAXSink())
+        sink->onPostRenderingUpdate();
 
     DebugPageOverlays::doAfterUpdateRendering(*this);
 
@@ -2493,7 +2495,7 @@ void Page::setLoadSchedulingMode(LoadSchedulingMode mode)
 bool Page::shouldUpdateAccessibilityRegions() const
 {
     static constexpr Seconds updateInterval { 750_ms };
-    if (!AXObjectCache::accessibilityEnabled() || !AXObjectCache::isIsolatedTreeEnabled())
+    if (!AXNotificationSink::accessibilityEnabled() || !AXNotificationSink::isIsolatedTreeEnabled())
         return false;
 
     ASSERT(m_lastRenderingUpdateTimestamp >= m_lastAccessibilityObjectRegionsUpdate);
@@ -2509,9 +2511,9 @@ bool Page::shouldUpdateAccessibilityRegions() const
         }
 
         // If accessibility is enabled and we have a main document, that document should have an AX object cache.
-        ASSERT(!protectedMainDocument || protectedMainDocument->existingAXObjectCache());
-        if (CheckedPtr topAxObjectCache = protectedMainDocument ? protectedMainDocument->existingAXObjectCache() : nullptr)
-            topAxObjectCache->scheduleObjectRegionsUpdate();
+        ASSERT(!protectedMainDocument || protectedMainDocument->axSink());
+        if (CheckedPtr topSink = protectedMainDocument ? protectedMainDocument->axSink() : nullptr)
+            topSink->scheduleObjectRegionsUpdate();
         return false;
     }
     return true;
@@ -2778,9 +2780,9 @@ void Page::setEditable(bool isEditable)
 {
     m_isEditable = isEditable;
 
-    if (CheckedPtr cache = axObjectCache()) {
+    if (CheckedPtr sink = ensureAXSink()) {
         forEachDocument([&] (Document& document) {
-            cache->handlePageEditibilityChanged(document);
+            sink->handlePageEditibilityChanged(document);
         });
     }
 }
@@ -3093,8 +3095,8 @@ void Page::setActivityState(OptionSet<ActivityState> activityState)
         stopKeyboardScrollAnimation();
 
     if (RefPtr document = localMainFrame ? localMainFrame->document() : nullptr) {
-        if (CheckedPtr cache = document->existingAXObjectCache())
-            cache->onPageActivityStateChange(m_activityState);
+        if (CheckedPtr sink = document->axSink())
+            sink->onPageActivityStateChange(m_activityState);
     }
 
     if (RefPtr performanceMonitor = m_performanceMonitor.get())
@@ -3912,22 +3914,22 @@ void Page::clearAXObjectCache()
         mainFrameDocument->clearAXObjectCache();
 }
 
-AXObjectCache* Page::existingAXObjectCache()
+AXNotificationSink* Page::existingAXSink()
 {
     RefPtr localMainFrame = dynamicDowncast<LocalFrame>(m_mainFrame.get());
     RefPtr mainFrameDocument = localMainFrame ? localMainFrame->document() : nullptr;
-    return mainFrameDocument ? mainFrameDocument->existingAXObjectCache() : nullptr;
+    return mainFrameDocument ? mainFrameDocument->axSink() : nullptr;
 }
 
-AXObjectCache* Page::axObjectCache()
+AXNotificationSink* Page::ensureAXSink()
 {
     RefPtr localMainFrame = dynamicDowncast<LocalFrame>(m_mainFrame.get());
     RefPtr mainFrameDocument = localMainFrame ? localMainFrame->document() : nullptr;
     if (!mainFrameDocument)
         return nullptr;
 
-    // Always try to get or create the cache from the main frame document
-    return mainFrameDocument->axObjectCache();
+    // Always try to get or create the sink from the main frame document
+    return mainFrameDocument->ensureAXSink();
 }
 
 void Page::setUnobscuredSafeAreaInsets(const FloatBoxExtent& insets)
@@ -5364,8 +5366,8 @@ bool Page::requiresUserGestureForVideoPlayback() const
 #if PLATFORM(IOS_FAMILY)
 void Page::clearIsShowingInputView()
 {
-    if (CheckedPtr cache = existingAXObjectCache())
-        cache->setWillPresentDatePopover(false);
+    if (CheckedPtr sink = existingAXSink())
+        sink->setWillPresentDatePopover(false);
 }
 #endif
 

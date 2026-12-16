@@ -27,7 +27,7 @@
 #include "config.h"
 #include "FocusController.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
@@ -503,8 +503,8 @@ void FocusController::setFocusedFrame(Frame* frame, BroadcastFocusedFrame broadc
         protect(newFrame->document())->dispatchWindowEvent(Event::create(eventNames().focusEvent, Event::CanBubble::No, Event::IsCancelable::No));
     } else if (RefPtr remoteFrame = dynamicDowncast<RemoteFrame>(frame)) {
         RefPtr focusedOrMainFrame = this->focusedOrMainFrame();
-        if (CheckedPtr cache = focusedOrMainFrame ? protect(focusedOrMainFrame->document())->existingAXObjectCache() : nullptr)
-            cache->onRemoteFrameGainedFocus(*remoteFrame);
+        if (CheckedPtr sink = focusedOrMainFrame ? protect(focusedOrMainFrame->document())->axSink() : nullptr)
+            sink->onRemoteFrameGainedFocus(*remoteFrame);
     }
 
     if (shouldBroadcast)
@@ -655,8 +655,8 @@ bool FocusController::setInitialFocus(FocusDirection direction, KeyboardEvent* p
     // into the web area again, even if focus did not change within WebCore. PostNotification is called instead
     // of handleFocusedUIElementChanged, because this will send the notification even if the element is the same.
     RefPtr focusedOrMainFrame = this->focusedOrMainFrame();
-    if (CheckedPtr cache = focusedOrMainFrame ? protect(focusedOrMainFrame->document())->existingAXObjectCache() : nullptr)
-        cache->onDocumentInitialFocus(protect(*focusedOrMainFrame->document()));
+    if (CheckedPtr sink = focusedOrMainFrame ? protect(focusedOrMainFrame->document())->axSink() : nullptr)
+        sink->onDocumentInitialFocus(protect(*focusedOrMainFrame->document()));
 
     return didAdvanceFocus;
 }

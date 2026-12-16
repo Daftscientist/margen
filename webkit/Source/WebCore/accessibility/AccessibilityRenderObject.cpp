@@ -29,6 +29,8 @@
 #include "config.h"
 #include "AccessibilityRenderObject.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXImageMapHelpers.h"
 #include "AXListHelpers.h"
 #include "AXLogger.h"
@@ -1911,7 +1913,7 @@ AXCoreObject::AccessibilityChildrenVector AccessibilityRenderObject::documentLin
     AccessibilityChildrenVector result;
     Ref document = m_renderer->document();
     Ref<HTMLCollection> links = document->links();
-    CheckedPtr cache = document->existingAXObjectCache();
+    CheckedPtr cache = existingAXObjectCache(*document);
     if (!cache)
         return { };
 
@@ -2327,7 +2329,7 @@ RefPtr<AXCoreObject> AccessibilityRenderObject::accessibilityHitTest(const IntPo
     if (RefPtr option = dynamicDowncast<HTMLOptionElement>(*node))
         node = option->ownerSelectElement();
 
-    CheckedPtr cache = node ? protect(node->document())->axObjectCache() : nullptr;
+    CheckedPtr cache = node ? ensureAXObjectCache(protect(node->document())) : nullptr;
     RefPtr result = cache ? cache->getOrCreate(*node) : nullptr;
     if (!result)
         return nullptr;
@@ -2598,7 +2600,7 @@ std::optional<AXCoreObject::AccessibilityChildrenVector> AccessibilityRenderObje
         if (!imageOverlayHost)
             return;
 
-        if (CheckedPtr cache = protect(imageOverlayHost->document())->existingAXObjectCache())
+        if (CheckedPtr cache = existingAXObjectCache(protect(imageOverlayHost->document())))
             cache->postNotification(imageOverlayHost.get(), AXNotification::ImageOverlayChanged);
     });
 #endif

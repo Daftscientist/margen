@@ -25,6 +25,8 @@
 #include "config.h"
 #include "AXTextMarker.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXIsolatedObject.h"
 #include "AXLogger.h"
 #include "AXLoggerBase.h"
@@ -121,7 +123,7 @@ AXTextMarker::AXTextMarker(const VisiblePosition& visiblePosition, TextMarkerOri
     if (!node)
         return;
 
-    CheckedPtr cache = protect(node->document())->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(node->document()));
     if (!cache)
         return;
 
@@ -136,7 +138,7 @@ AXTextMarker::AXTextMarker(const CharacterOffset& characterOffset, TextMarkerOri
     if (characterOffset.isNull())
         return;
 
-    if (CheckedPtr cache = protect(characterOffset.node->document())->axObjectCache())
+    if (CheckedPtr cache = ensureAXObjectCache(protect(characterOffset.node->document())))
         m_data = cache->textMarkerDataForCharacterOffset(characterOffset, origin);
 }
 
@@ -294,7 +296,7 @@ AXTextMarkerRange::AXTextMarkerRange(const std::optional<SimpleRange>& range)
     }
 #endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
-    if (CheckedPtr cache = protect(range->start.document())->axObjectCache()) {
+    if (CheckedPtr cache = ensureAXObjectCache(protect(range->start.document()))) {
         m_start = AXTextMarker(cache->startOrEndCharacterOffsetForRange(*range, true));
         m_end = AXTextMarker(cache->startOrEndCharacterOffsetForRange(*range, false));
     }

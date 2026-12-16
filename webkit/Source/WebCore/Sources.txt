@@ -41,7 +41,7 @@ accessibility/AXStitchUtilities.cpp @header:RenderStyleGetters
 accessibility/AXTableHelpers.cpp @header:RenderStyleGetters
 accessibility/AXTextMarker.cpp
 accessibility/AXTextRun.cpp
-accessibility/AXTextStateChangeIntent.cpp
+accessibility/AXTreeDump.cpp
 accessibility/AXTreeStore.cpp
 accessibility/AXUtilities.cpp
 accessibility/AXImageMapHelpers.cpp
@@ -500,6 +500,7 @@ css/values/shapes/CSSRectFunction.cpp
 css/values/shapes/CSSShapeFunction.cpp
 css/values/shapes/CSSXywhFunction.cpp
 dom/ARIARoles.cpp
+dom/AXTextStateChangeIntent.cpp
 dom/AbortController.cpp
 dom/AbortSignal.cpp
 dom/AbstractRange.cpp

@@ -29,6 +29,8 @@
 #include "config.h"
 #include "AccessibilityObject.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AccessibilityNodeObjectInlines.h"
 #include "ARIARoles.h"
 #include "AXAttributeCacheScope.h"
@@ -699,7 +701,7 @@ AccessibilityObject* firstAccessibleObjectFromNode(const Node* node, NOESCAPE co
     if (!axNode)
         return nullptr;
 
-    CheckedPtr cache = protect(axNode->document())->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(axNode->document()));
     if (!cache)
         return nullptr;
 
@@ -2099,7 +2101,7 @@ bool AccessibilityObject::replacedNodeNeedsCharacter(Node& replacedNode)
         return false;
 
     // create an AX object, but skip it if it is not supposed to be seen
-    if (CheckedPtr cache = protect(replacedNode.renderer()->document())->axObjectCache()) {
+    if (CheckedPtr cache = ensureAXObjectCache(protect(replacedNode.renderer()->document()))) {
         if (RefPtr axObject = cache->getOrCreate(replacedNode))
             return !axObject->isIgnored();
     }
@@ -2590,7 +2592,7 @@ AccessibilityObject* AccessibilityObject::anchorElementForNode(Node& node)
     if (!renderer)
         return nullptr;
 
-    WeakPtr cache = protect(renderer->document())->axObjectCache();
+    WeakPtr cache = ensureAXObjectCache(protect(renderer->document()));
     RefPtr axObject = cache ? cache->getOrCreate(node) : nullptr;
     RefPtr anchor = axObject ? axObject->anchorElement() : nullptr;
     return anchor ? cache->getOrCreate(*anchor) : nullptr;
@@ -2605,7 +2607,7 @@ AccessibilityObject* AccessibilityObject::headingElementForNode(Node* node)
     if (!renderObject)
         return nullptr;
 
-    RefPtr axObject = protect(renderObject->document())->axObjectCache()->getOrCreate(*node);
+    RefPtr axObject = ensureAXObjectCache(protect(renderObject->document()))->getOrCreate(*node);
 
     return Accessibility::findAncestor<AccessibilityObject>(*axObject, true, [] (const AccessibilityObject& object) {
         return object.role() == AccessibilityRole::Heading;
@@ -3294,7 +3296,7 @@ AccessibilityObject* AccessibilityObject::focusedUIElementInAnyLocalFrame() cons
     if (!focusedDocument)
         return nullptr;
 
-    CheckedPtr axObjectCache = focusedDocument->axObjectCache();
+    CheckedPtr axObjectCache = ensureAXObjectCache(*focusedDocument);
     if (!axObjectCache)
         return nullptr;
     return axObjectCache->focusedObjectForPage(page.get());

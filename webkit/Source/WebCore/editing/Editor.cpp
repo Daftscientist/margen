@@ -28,7 +28,7 @@
 #include "config.h"
 #include "Editor.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "AlternativeTextController.h"
 #include "ApplyStyleCommand.h"
 #include "BoundaryPointInlines.h"
@@ -745,9 +745,9 @@ void Editor::replaceSelectionWithFragment(DocumentFragment& fragment, SelectRepl
     if (selection.isNone() || !selection.isContentEditable())
         return;
 
-    AccessibilityReplacedText replacedText;
-    if (AXObjectCache::accessibilityEnabled() && (editingAction == EditAction::Paste || editingAction == EditAction::Insert || editingAction == EditAction::RemoveBackground))
-        replacedText = AccessibilityReplacedText(selection);
+    ReplacedTextForAccessibility replacedText;
+    if (AXNotificationSink::accessibilityEnabled() && (editingAction == EditAction::Paste || editingAction == EditAction::Insert || editingAction == EditAction::RemoveBackground))
+        replacedText = ReplacedTextForAccessibility(selection);
 
     OptionSet<ReplaceSelectionCommand::CommandOption> options { ReplaceSelectionCommand::PreventNesting, ReplaceSelectionCommand::SanitizeFragment };
     if (selectReplacement == SelectReplacement::Yes)
@@ -773,15 +773,15 @@ void Editor::replaceSelectionWithFragment(DocumentFragment& fragment, SelectRepl
     if (selection.isInPasswordField())
         return;
 
-    if (AXObjectCache::accessibilityEnabled() && editingAction == EditAction::Paste) {
-        String text = AccessibilityObject::stringForVisiblePositionRange(WebCore::visiblePositionRange(command->visibleSelectionForInsertedText()));
-        replacedText.postTextStateChangeNotification(document->existingAXObjectCache(), AXTextEditType::Paste, text, document->selection().selection());
+    if (AXNotificationSink::accessibilityEnabled() && editingAction == EditAction::Paste) {
+        String text = accessibilityTextForRange(WebCore::visiblePositionRange(command->visibleSelectionForInsertedText()));
+        replacedText.postTextStateChangeNotification(document, AXTextEditType::Paste, text, document->selection().selection());
         protect(command->composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
     }
 
-    if (AXObjectCache::accessibilityEnabled() && editingAction == EditAction::Insert) {
+    if (AXNotificationSink::accessibilityEnabled() && editingAction == EditAction::Insert) {
         String text = command->documentFragmentPlainText();
-        replacedText.postTextStateChangeNotification(document->existingAXObjectCache(), AXTextEditType::Insert, text, document->selection().selection());
+        replacedText.postTextStateChangeNotification(document, AXTextEditType::Insert, text, document->selection().selection());
         protect(command->composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
     }
 
@@ -844,10 +844,10 @@ bool Editor::shouldInsertText(const String& text, const std::optional<SimpleRang
 
 void Editor::respondToChangedContents(const VisibleSelection& endingSelection)
 {
-    if (AXObjectCache::accessibilityEnabled()) {
+    if (AXNotificationSink::accessibilityEnabled()) {
         if (RefPtr node = endingSelection.start().deprecatedNode()) {
-            if (CheckedPtr cache = protect(document())->existingAXObjectCache())
-                cache->onEditableTextValueChanged(*node.get());
+            if (CheckedPtr sink = protect(document())->axSink())
+                sink->onEditableTextValueChanged(*node.get());
         }
     }
 
@@ -1598,14 +1598,14 @@ bool Editor::canCopyFont() const
 
 void Editor::postTextStateChangeNotificationForCut(const String& text, const VisibleSelection& selection)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
     if (!text.length())
         return;
-    CheckedPtr cache = protect(document())->existingAXObjectCache();
-    if (!cache)
+    CheckedPtr sink = protect(document())->axSink();
+    if (!sink)
         return;
-    cache->postTextStateChangeNotification(protect(selection.start().anchorNode()), AXTextEditType::Cut, text, selection.start());
+    sink->postTextStateChange(protect(selection.start().anchorNode()).get(), AXTextEditType::Cut, text, selection.start());
 }
 
 void Editor::performCutOrCopy(EditorActionSpecifier action)
@@ -1648,10 +1648,10 @@ void Editor::performCutOrCopy(EditorActionSpecifier action)
     didWriteSelectionToPasteboard();
     if (action == CutAction) {
         String text;
-        if (AXObjectCache::accessibilityEnabled())
-            text = AccessibilityObject::stringForVisiblePositionRange(visiblePositionRange(document->selection().selection()));
+        if (AXNotificationSink::accessibilityEnabled())
+            text = accessibilityTextForRange(visiblePositionRange(document->selection().selection()));
         deleteSelectionWithSmartDelete(canSmartCopyOrDelete(), EditAction::Cut);
-        if (AXObjectCache::accessibilityEnabled())
+        if (AXNotificationSink::accessibilityEnabled())
             postTextStateChangeNotificationForCut(text, document->selection().selection());
     }
 }
@@ -2463,8 +2463,8 @@ void Editor::setComposition(const String& passedText, SetCompositionMode mode)
     m_customCompositionHighlights.clear();
     m_customCompositionAnnotations.clear();
 
-    if (CheckedPtr cache = document->existingAXObjectCache(); cache && previousCompositionNode)
-        cache->onTextCompositionChange(*previousCompositionNode, CompositionState::Ended, false, text, m_compositionStart, m_isHandlingAcceptedCandidate);
+    if (CheckedPtr sink = document->axSink(); sink && previousCompositionNode)
+        sink->onTextCompositionChange(*previousCompositionNode, CompositionState::Ended, false, text, m_compositionStart, m_isHandlingAcceptedCandidate);
 
     if (document->selection().isNone())
         return;
@@ -2688,14 +2688,14 @@ void Editor::setComposition(const String& text, const Vector<CompositionUnderlin
         }
     }
 
-    if (CheckedPtr cache = document->existingAXObjectCache()) {
+    if (CheckedPtr sink = document->axSink()) {
         if (previousCompositionNode && previousCompositionNode != m_compositionNode) {
             auto state = m_compositionNode ? CompositionState::InProgress : CompositionState::Ended;
-            cache->onTextCompositionChange(*previousCompositionNode, state, true, text, m_compositionStart, m_isHandlingAcceptedCandidate);
+            sink->onTextCompositionChange(*previousCompositionNode, state, true, text, m_compositionStart, m_isHandlingAcceptedCandidate);
         }
         if (RefPtr compositionNode = this->compositionNode()) {
             auto state = previousCompositionNode ? CompositionState::InProgress : CompositionState::Started;
-            cache->onTextCompositionChange(*compositionNode, state, true, text, m_compositionStart, m_isHandlingAcceptedCandidate);
+            sink->onTextCompositionChange(*compositionNode, state, true, text, m_compositionStart, m_isHandlingAcceptedCandidate);
         }
     }
 
@@ -3469,9 +3469,9 @@ void Editor::markAndReplaceFor(const SpellCheckRequest& request, const Vector<Te
             } else if (canEdit() && shouldInsertText(replacement, rangeToReplace, EditorInsertAction::Typed)) {
                 correctSpellcheckingPreservingTextCheckingParagraph(paragraph, rangeToReplace, replacement, { resultLocation, resultLength });
 
-                if (CheckedPtr cache = document->existingAXObjectCache()) {
+                if (CheckedPtr sink = document->axSink()) {
                     if (RefPtr root = document->selection().selection().rootEditableElement())
-                        cache->onAutocorrectionOccured(*root.get());
+                        sink->onAutocorrectionOccured(*root.get());
                 }
 
                 // Skip all other results for the replaced text.

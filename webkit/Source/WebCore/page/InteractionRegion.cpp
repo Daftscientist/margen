@@ -27,8 +27,8 @@
 #include "config.h"
 #include "InteractionRegion.h"
 
-#include "AXObjectCache.h"
-#include "AccessibilityObject.h"
+#include "ARIARoles.h"
+#include "AccessibilityRole.h"
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
@@ -167,7 +167,7 @@ static bool NODELETE shouldAllowElement(const Element& element)
 
 static bool shouldAllowAccessibilityRoleAsPointerCursorReplacement(const Element& element)
 {
-    switch (AccessibilityObject::ariaRoleToWebCoreRole(element.attributeWithoutSynchronization(HTMLNames::roleAttr))) {
+    switch (ARIARoles::ariaRoleToWebCoreRole(element.attributeWithoutSynchronization(HTMLNames::roleAttr))) {
     case AccessibilityRole::Button:
     case AccessibilityRole::Checkbox:
     case AccessibilityRole::Link:

@@ -28,7 +28,7 @@
 
 #include "LocalFrameView.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "AccessibilityRegionContext.h"
 #include "AnchorPositionEvaluator.h"
 #include "BackForwardCache.h"
@@ -278,11 +278,11 @@ void LocalFrameView::resetLayoutMilestones()
 
 void LocalFrameView::removeFromAXObjectCache()
 {
-    if (CheckedPtr cache = axObjectCache()) {
+    if (CheckedPtr sink = axSink()) {
         RefPtr owner = m_frame->ownerElement();
         if (CheckedPtr renderer = owner ? owner->renderer() : nullptr)
-            cache->childrenChanged(*renderer);
-        cache->remove(*this);
+            sink->childrenChanged(*renderer);
+        sink->remove(*this);
     }
 }
 
@@ -406,7 +406,7 @@ void LocalFrameView::setFrameRect(const IntRect& newRect)
     // When an iframe's position changes in its parent (e.g. containing div moved),
     // schedule a debounced update of all frame geometries so accessibility screen
     // coordinates stay current for the moved frame and any descendants.
-    if (!m_frame->isMainFrame() && AXObjectCache::accessibilityEnabled()) {
+    if (!m_frame->isMainFrame() && AXNotificationSink::accessibilityEnabled()) {
         if (RefPtr page = m_frame->page())
             page->chrome().client().scheduleAccessibilityFrameGeometryUpdate();
     }
@@ -1032,8 +1032,8 @@ void LocalFrameView::didLayout(SingleThreadWeakPtr<RenderElement> layoutRoot, bo
     Ref document = *m_frame->document();
 
 #if PLATFORM(COCOA) || PLATFORM(WIN) || PLATFORM(GTK)
-    if (CheckedPtr cache = document->existingAXObjectCache())
-        cache->onLayoutComplete(*layoutRoot.get());
+    if (CheckedPtr sink = document->axSink())
+        sink->onLayoutComplete(*layoutRoot.get());
 #else
     UNUSED_PARAM(layoutRoot);
 #endif
@@ -3500,8 +3500,8 @@ void LocalFrameView::scrollToAnchor()
 
     scrollRectToVisible(rect, renderer, insideFixed, { SelectionRevealMode::Reveal, alignX, alignY, ShouldAllowCrossOriginScrolling::No });
 
-    if (AXObjectCache* cache = protect(m_frame->document())->existingAXObjectCache())
-        cache->handleScrolledToAnchor(*anchorNode);
+    if (CheckedPtr sink = protect(m_frame->document())->axSink())
+        sink->handleScrolledToAnchor(*anchorNode);
 
     // scrollRectToVisible can call into setScrollPosition(), which resets m_maintainScrollPositionAnchor.
     LOG_WITH_STREAM(Scrolling, stream << " restoring anchor node to " << anchorNode.get());
@@ -4234,7 +4234,7 @@ void LocalFrameView::invalidateControlTints()
 void LocalFrameView::updateAccessibilityObjectRegions()
 {
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    if (!AXObjectCache::accessibilityEnabled() || !AXObjectCache::isIsolatedTreeEnabled())
+    if (!AXNotificationSink::accessibilityEnabled() || !AXNotificationSink::isIsolatedTreeEnabled())
         return;
 
     NullGraphicsContext graphicsContext;
@@ -4796,22 +4796,22 @@ void LocalFrameView::notifyWidgetsInAllFrames(WidgetNotification notification)
     }
 }
     
-AXObjectCache* LocalFrameView::axObjectCache() const
+AXNotificationSink* LocalFrameView::axSink() const
 {
-    SUPPRESS_UNCHECKED_LOCAL AXObjectCache* cache = nullptr;
+    SUPPRESS_UNCHECKED_LOCAL AXNotificationSink* sink = nullptr;
     if (m_frame->document())
-        cache = protect(m_frame->document())->existingAXObjectCache();
+        sink = protect(m_frame->document())->axSink();
 
-    // FIXME: We should generally always be using the main-frame cache rather than
+    // FIXME: We should generally always be using the main-frame sink rather than
     // using it as a fallback as we do here.
-    if (!cache && !m_frame->isMainFrame()) {
+    if (!sink && !m_frame->isMainFrame()) {
         RefPtr localMainFrame = dynamicDowncast<LocalFrame>(m_frame->mainFrame());
         if (localMainFrame) {
             if (RefPtr mainFrameDocument = localMainFrame->document())
-                cache = mainFrameDocument->existingAXObjectCache();
+                sink = mainFrameDocument->axSink();
         }
     }
-    return cache;
+    return sink;
 }
 
 #if PLATFORM(IOS_FAMILY)
@@ -4887,23 +4887,23 @@ void LocalFrameView::didAddScrollbar(Scrollbar* scrollbar, ScrollbarOrientation 
 
     if (page && page->isMonitoringWheelEvents())
         scrollAnimator().setWheelEventTestMonitor(page->wheelEventTestMonitor());
-    if (AXObjectCache* cache = axObjectCache())
-        cache->onScrollbarUpdate(*this);
+    if (CheckedPtr sink = axSink())
+        sink->onScrollbarUpdate(*this);
 }
 
 void LocalFrameView::willRemoveScrollbar(Scrollbar& scrollbar, ScrollbarOrientation orientation)
 {
     ScrollableArea::willRemoveScrollbar(scrollbar, orientation);
-    if (AXObjectCache* cache = axObjectCache()) {
-        cache->remove(scrollbar);
-        cache->onScrollbarUpdate(*this);
+    if (CheckedPtr sink = axSink()) {
+        sink->remove(scrollbar);
+        sink->onScrollbarUpdate(*this);
     }
 }
 
 void LocalFrameView::scrollbarFrameRectChanged(const Scrollbar& scrollbar) const
 {
-    if (auto* cache = axObjectCache())
-        cache->onScrollbarFrameRectChange(scrollbar);
+    if (CheckedPtr sink = axSink())
+        sink->onScrollbarFrameRectChange(scrollbar);
 }
 
 void LocalFrameView::addPaintPendingMilestones(OptionSet<LayoutMilestone> milestones)

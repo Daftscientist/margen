@@ -29,6 +29,8 @@
 #include "config.h"
 #include "AccessibilityListBoxOption.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXLoggerBase.h"
 #include "AXObjectCacheInlines.h"
 #include "AccessibilityNodeObjectInlines.h"
@@ -113,7 +115,7 @@ LayoutRect AccessibilityListBoxOption::elementRect() const
     if (!listBoxRenderer)
         return AccessibilityRenderObject::elementRect();
 
-    WeakPtr cache = protect(listBoxRenderer->document())->axObjectCache();
+    WeakPtr cache = ensureAXObjectCache(protect(listBoxRenderer->document()));
     RefPtr listbox = cache ? cache->getOrCreate(*listBoxRenderer) : nullptr;
     if (!listbox)
         return { };
@@ -177,7 +179,7 @@ AccessibilityObject* AccessibilityListBoxOption::parentObject() const
     if (!parentNode)
         return nullptr;
 
-    CheckedPtr cache = protect(m_node)->document().axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(m_node)->document());
     return cache ? cache->getOrCreate(*parentNode) : nullptr;
 }
 

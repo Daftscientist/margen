@@ -27,7 +27,7 @@
 #include "config.h"
 #include "FrameSelection.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BoundaryPointInlines.h"
 #include "CaretAnimator.h"
 #include "CharacterData.h"
@@ -358,7 +358,7 @@ void FrameSelection::setSelectionByMouseIfDifferent(const VisibleSelection& pass
         return;
     
     AXTextStateChangeIntent intent;
-    if (AXObjectCache::accessibilityEnabled() && newSelection.isCaret())
+    if (AXNotificationSink::accessibilityEnabled() && newSelection.isCaret())
         intent = AXTextStateChangeIntent(AXTextStateChangeType::SelectionMove, AXTextSelection { AXTextSelectionDirection::Discontiguous, AXTextSelectionGranularity::Unknown, false });
     else
         intent = AXTextStateChangeIntent();
@@ -1566,7 +1566,7 @@ bool FrameSelection::modify(Alteration alter, SelectionDirection direction, Text
         break;
     }
 
-    if (reachedBoundary && !isRange() && userTriggered == UserTriggered::Yes && m_document && AXObjectCache::accessibilityEnabled()) {
+    if (reachedBoundary && !isRange() && userTriggered == UserTriggered::Yes && m_document && AXNotificationSink::accessibilityEnabled()) {
         notifyAccessibilityForSelectionChange({ AXTextStateChangeType::SelectionBoundary, textSelectionWithDirectionAndGranularity(direction, granularity) });
         return true;
     }
@@ -1579,9 +1579,9 @@ bool FrameSelection::modify(Alteration alter, SelectionDirection direction, Text
             return false;
     }
 
-    if (m_document && AXObjectCache::accessibilityEnabled()) {
-        if (CheckedPtr cache = protect(m_document)->existingAXObjectCache())
-            cache->setTextSelectionIntent(textSelectionIntent(alter, direction, granularity));
+    if (m_document && AXNotificationSink::accessibilityEnabled()) {
+        if (CheckedPtr sink = protect(m_document)->axSink())
+            sink->setTextSelectionIntent(textSelectionIntent(alter, direction, granularity));
     }
 
     // Some of the above operations set an xPosForVerticalArrowNavigation.
@@ -2337,8 +2337,8 @@ void FrameSelection::focusedOrActiveStateChanged()
         addCaretVisibilitySuppressionReason(CaretVisibilitySuppressionReason::IsNotFocusedOrActive);
 #endif
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
-        cache->onFrameSelectionFocusedOrActiveStateChanged(*document);
+    if (CheckedPtr sink = document->axSink())
+        sink->onFrameSelectionFocusedOrActiveStateChanged(*document);
 }
 
 static Vector<Style::PseudoClassChangeInvalidation> invalidateFocusedElementAndShadowIncludingAncestors(Element* focusedElement, bool activeAndFocused)

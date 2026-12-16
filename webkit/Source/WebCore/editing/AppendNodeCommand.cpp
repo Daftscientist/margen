@@ -26,7 +26,6 @@
 #include "config.h"
 #include "AppendNodeCommand.h"
 
-#include "AXObjectCache.h"
 #include "CompositeEditCommand.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"

@@ -37,6 +37,7 @@ class TextCheckerClient;
 class VisiblePosition;
 class VisibleSelection;
 class Widget;
+struct VisiblePositionRange;
 struct ScrollRectToVisibleOptions;
 struct SimpleRange;
 struct TextCheckingResult;
@@ -181,6 +182,11 @@ public:
     // Called once per top document by PageRuntimeServicesProvider::createAXSink after its accessibilityEnabled() test.
     // Returns null when the document has no frame. The host outlives the returned sink.
     virtual std::unique_ptr<AXNotificationSink> createSink(Document& topDocument, AccessibilityRuntimeHost&) = 0;
+    // The text accessibility reports for a range (AccessibilityObject::stringForVisiblePositionRange: list markers and
+    // a replacement character for attachments included). G7 AXN2: the editing runtime captures it before an edit removes
+    // the text, for the text-change notification it posts through the document's sink afterwards
+    // (Editor::replaceSelectionWithFragment and performCutOrCopy, TypingCommand, CompositeEditCommand undo and redo).
+    virtual String textForRange(const VisiblePositionRange&) const = 0;
 };
 
 WEBCORE_EXPORT void registerAccessibilityLayer(AccessibilityLayer&);   // idempotent for the same layer

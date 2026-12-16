@@ -149,15 +149,17 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/AXNotifications.h
     accessibility/AXObjectCache.h
     accessibility/AXObjectCacheInlines.h
-    accessibility/AXObjectTypes.h
+    dom/AXObjectTypes.h
     accessibility/AXObjectRareData.h
     accessibility/AXRemoteFrame.h
     accessibility/AXSearchManager.h
     accessibility/AXStitchGroup.h
     dom/AXTextChange.h
+    dom/AXTreeData.h
     accessibility/AXTextMarker.h
     accessibility/AXTextRun.h
-    accessibility/AXTextStateChangeIntent.h
+    dom/AXTextStateChangeIntent.h
+    accessibility/AXTreeDump.h
     accessibility/AXTreeStore.h
     accessibility/AXTreeStoreInlines.h
     accessibility/AXUtilities.h
@@ -166,7 +168,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AccessibilityNodeObject.h
     accessibility/AccessibilityObject.h
     accessibility/AccessibilityObjectInlines.h
-    accessibility/AccessibilityRemoteToken.h
+    dom/AccessibilityRemoteToken.h
     accessibility/AccessibilityRenderObject.h
     dom/AccessibilityRole.h
     accessibility/AccessibilityScrollView.h

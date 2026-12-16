@@ -26,8 +26,7 @@
 #include "config.h"
 #include "ChromeClient.h"
 
-#include "AXObjectCache.h"
-#include "AXSearchManager.h"
+#include "AccessibilityRemoteToken.h"
 #include "ImageUtilities.h"
 #include "PointerLockController.h"
 #include "ScrollableArea.h"

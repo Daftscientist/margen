@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "AXObjectTypes.h"
+#include "AXTextChange.h"
 #include "EditCommand.h"
 #include "CSSPropertyNames.h"
 #include "UndoStep.h"
@@ -36,13 +36,32 @@
 
 namespace WebCore {
 
-class AXObjectCache;
 class EditingStyle;
 class DataTransfer;
 class HTMLElement;
 class StaticRange;
 class StyledElement;
 class Text;
+
+// The text accessibility reports for a range (empty when no accessibility layer is composed). Editing captures it before
+// an edit removes the text; it comes from the registered AccessibilityLayer, so editing never names accessibility classes.
+String accessibilityTextForRange(const VisiblePositionRange&);
+
+// What an edit replaced, captured before the edit for the text-change notification posted after it. The editing
+// runtime's side of accessibility's former AccessibilityReplacedText (G7 AXN2): it holds AXTextReplacement data and posts
+// through the document's AXNotificationSink, with the same text, index range and notification as before.
+class ReplacedTextForAccessibility {
+public:
+    ReplacedTextForAccessibility() = default;
+    // Records the text and index range of selectionBeforeEdit when accessibility is enabled.
+    explicit ReplacedTextForAccessibility(const VisibleSelection& selectionBeforeEdit);
+    // Posts "replaced" (or "inserted" when nothing was replaced) to the document's sink, if it has one.
+    void postTextStateChangeNotification(Document&, AXTextEditType, const String& insertedText, const VisibleSelection& selectionAfterEdit);
+    const VisiblePositionIndexRange& replacedRange() const LIFETIME_BOUND { return m_replacement.replacedRange; }
+
+private:
+    AXTextReplacement m_replacement;
+};
 
 class AccessibilityUndoReplacedText {
     WTF_MAKE_TZONE_ALLOCATED(AccessibilityUndoReplacedText);
@@ -55,8 +74,8 @@ public:
     void captureTextForUnapply();
     void captureTextForReapply();
 
-    void postTextStateChangeNotificationForUnapply(AXObjectCache*);
-    void postTextStateChangeNotificationForReapply(AXObjectCache*);
+    void postTextStateChangeNotificationForUnapply(Document&);
+    void postTextStateChangeNotificationForReapply(Document&);
 
 private:
     int indexForVisiblePosition(const VisiblePosition&, RefPtr<ContainerNode>&) const;

@@ -29,6 +29,8 @@
 #include "config.h"
 #include "AXObjectCache.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AccessibilityNodeObjectInlines.h"
 #include "AXAttributeCacheScope.h"
 #include "AXComputedObjectAttributeCache.h"
@@ -772,7 +774,7 @@ AccessibilityObject* AXObjectCache::focusedImageMapUIElement(HTMLAreaElement& ar
     if (!imageElement)
         return nullptr;
 
-    RefPtr axRenderImage = protect(areaElement.document())->axObjectCache()->getOrCreate(*imageElement);
+    RefPtr axRenderImage = ensureAXObjectCache(protect(areaElement.document()))->getOrCreate(*imageElement);
     if (!axRenderImage)
         return nullptr;
 
@@ -898,7 +900,7 @@ void AXObjectCache::updateAncestorFramesFocusedObject()
         RefPtr ancestorDocument = localAncestorFrame ? localAncestorFrame->document() : nullptr;
         // focusedObjectForLocalFrame() returns the AXLocalFrame leading toward the focused subframe
         // for an ancestor cache, so this points each ancestor tree's focus at the correct child frame.
-        if (CheckedPtr ancestorCache = ancestorDocument ? ancestorDocument->existingAXObjectCache() : nullptr) {
+        if (CheckedPtr ancestorCache = ancestorDocument ? existingAXObjectCache(*ancestorDocument) : nullptr) {
             RefPtr ancestorFocus = ancestorCache->focusedObjectForLocalFrame();
             ancestorCache->setIsolatedTreeFocusedObject(ancestorFocus.get());
         }
@@ -4079,7 +4081,7 @@ VisiblePosition AXObjectCache::visiblePositionForTextMarkerData(const TextMarker
     if (!renderer)
         return { };
 
-    CheckedPtr cache = protect(renderer->document())->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(renderer->document()));
     // Return an empty position if the object associated with the text marker has been destroyed.
     if (!cache || !cache->objectForID(*textMarkerData.axObjectID()))
         return { };
@@ -4670,7 +4672,7 @@ std::optional<TextMarkerData> AXObjectCache::textMarkerDataForVisiblePosition(co
         unsigned domOffset = position.deprecatedEditingOffset();
 
         auto createFromRendererAndOffset = [&] (RenderObject& renderer, unsigned offset) -> std::optional<TextMarkerData> {
-            CheckedPtr cache = renderer.document().axObjectCache();
+            CheckedPtr cache = ensureAXObjectCache(renderer.document());
             RefPtr object = cache ? cache->getOrCreate(renderer) : nullptr;
             if (!object)
                 return std::nullopt;
@@ -4739,7 +4741,7 @@ std::optional<TextMarkerData> AXObjectCache::textMarkerDataForVisiblePosition(co
     if (position.anchorType() == Position::PositionIsAfterAnchor || position.anchorType() == Position::PositionIsAfterChildren)
         return textMarkerDataForCharacterOffset(characterOffset);
 
-    CheckedPtr cache = protect(node->document())->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(node->document()));
     if (!cache)
         return std::nullopt;
     return { { *cache, visiblePosition,

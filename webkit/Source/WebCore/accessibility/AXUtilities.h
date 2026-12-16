@@ -85,6 +85,12 @@ WTF::TextStream& operator<<(WTF::TextStream&, AXNotification);
 WTF::TextStream& operator<<(WTF::TextStream&, const AXNotificationWithData&);
 
 void dumpAccessibilityTreeToStderr(Document&);
+#if ENABLE(TREE_DEBUGGING)
+// Debugger helpers: dump the accessibility tree of every live document with a render tree (the second after a random
+// delay of up to 20 seconds, so that several processes do not interleave their output).
+void printAccessibilityTreeForLiveDocuments();
+void printAccessibilityTreeForLiveDocumentsAfterDelay();
+#endif
 
 String roleToString(AccessibilityRole);
 

@@ -26,7 +26,7 @@
 #include "config.h"
 #include "EditCommand.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "CompositeEditCommand.h"
 #include "DocumentView.h"
 #include "Editing.h"
@@ -200,22 +200,22 @@ void EditCommand::setParent(RefPtr<CompositeEditCommand>&& parent)
 
 void EditCommand::postTextStateChangeNotification(AXTextEditType type, const String& text)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
     postTextStateChangeNotification(type, text, m_document->selection().selection().start());
 }
 
 void EditCommand::postTextStateChangeNotification(AXTextEditType type, const String& text, const VisiblePosition& position)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
     if (!text.length())
         return;
-    CheckedPtr cache = document().existingAXObjectCache();
-    if (!cache)
+    CheckedPtr sink = document().axSink();
+    if (!sink)
         return;
     RefPtr node { highestEditableRoot(position.deepEquivalent(), HasEditableAXRole) };
-    cache->postTextStateChangeNotification(node.get(), type, text, position);
+    sink->postTextStateChange(node.get(), type, text, position);
 }
 
 SimpleEditCommand::SimpleEditCommand(Ref<Document>&& document, EditAction editingAction)

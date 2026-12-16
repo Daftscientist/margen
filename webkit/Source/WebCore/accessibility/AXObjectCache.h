@@ -31,6 +31,7 @@
 #include <WebCore/AXAnnouncementTypes.h>
 #include <WebCore/AXObjectTypes.h>
 #include <WebCore/AXTextStateChangeIntent.h>
+#include <WebCore/AXTreeData.h>
 #include <WebCore/AXTreeStore.h>
 #include <WebCore/AccessibilityObject.h>
 #include <WebCore/AccessibilityRemoteToken.h>
@@ -108,22 +109,6 @@ enum class AXStreamOptions : uint16_t;
 enum class AXProperty : uint16_t;
 enum class LiveRegionStatus: uint8_t;
 
-
-struct AXTreeData {
-    String liveTree;
-    String isolatedTree;
-    // Captures warnings about the tree state that could result in poor user-facing
-    // behavior. These are gathered while capturing the structural tree data stored
-    // in the other member variables.
-    Vector<String> warnings;
-
-    void dumpToStderr() const
-    {
-        for (const String& warning : warnings)
-            SAFE_FPRINTF(stderr, "WARNING: %s\n", warning.utf8());
-        SAFE_FPRINTF(stderr, "==AX Trees (PID %d)==\n%s\n%s\n", getpid(), liveTree.utf8(), isolatedTree.utf8());
-    }
-};
 
 // When this is updated, WebCoreArgumentCoders.serialization.in must be updated as well.
 struct AXDebugInfo {
@@ -257,12 +242,7 @@ protected:
     VisiblePositionIndexRange m_replacedRange;
 };
 
-enum class AXLoadingEvent : uint8_t {
-    Started,
-    Reloaded,
-    Failed,
-    Finished
-};
+// AXLoadingEvent moved to dom/AXNotificationSink.h.
 
 #if !PLATFORM(COCOA)
 enum class AXTextChange : uint8_t { Inserted, Deleted, Replaced, AttributesChanged };
@@ -491,13 +471,12 @@ public:
     void onAccessibilityPaintFinished() final { }
     void scheduleObjectRegionsUpdate(bool = false) final { }
 #endif
-    // The interaction runtime this cache reaches (G7 S3). Set by AXAccessibilityLayer::createSink; null for a cache built directly.
+    // The interaction runtime this cache reaches (G7 S3). Set by AXObjectCache::create, which AXAccessibilityLayer::createSink calls.
     // The host is process-lifetime (installed once by AXN1, never torn down). The two page-free operations
     // (selectionExtendedToLineBoundary, scrollRectToVisible) are NOT reached through here: use accessibilityPageFreeOperations().
-    // TODO(G7 AXN1): until AXN1 switches PageRuntimeServicesProvider::createAXSink to accessibilityLayer(), every cache is built
-    // directly and has no host, so the assertion cannot be enabled. AXN1 flips runtimeHostIsAlwaysSet to true in the same commit
-    // (AXN1 merges before AXR1/AXR2), after which a null host is a bug in every AXR-facing use.
-    static constexpr bool runtimeHostIsAlwaysSet { false };
+    // Every cache is created through AXObjectCache::create (AXAccessibilityLayer::createSink), which always passes a host
+    // (G7 AXN1), so a null host is a bug.
+    static constexpr bool runtimeHostIsAlwaysSet { true };
     AccessibilityRuntimeHost* runtimeHost() const
     {
         ASSERT(!runtimeHostIsAlwaysSet || m_runtimeHost);

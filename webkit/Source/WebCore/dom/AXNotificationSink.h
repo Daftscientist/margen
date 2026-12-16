@@ -29,13 +29,21 @@ class TextControlClassifier;
 class LocalFrame; class Position; class RemoteFrame; class Scrollbar; class ScrollView; class VisiblePosition; class VisibleSelection;
 struct AXTextReplacement; struct AXTextStateChangeIntent; struct AXTreeData;
 enum class ActivityState : uint16_t;
-enum class AXLoadingEvent : uint8_t;
 enum class AXStreamOptions : uint16_t;
 enum class AXTextEditType : uint8_t;
 enum class CompositionState : uint8_t;
 namespace Style { class ComputedStyle; enum class Change : uint8_t; struct Difference; }
 
 enum class PostTarget { Element, ObservableParent };
+
+// The frame-load stage passed to frameLoadingEventNotification (moved from accessibility/AXObjectCache.h so the
+// loader can name it without including accessibility headers).
+enum class AXLoadingEvent : uint8_t {
+    Started,
+    Reloaded,
+    Failed,
+    Finished
+};
 
 class AXNotificationSink : public CanMakeWeakPtr<AXNotificationSink>, public AbstractCanMakeCheckedPtr {
 public:

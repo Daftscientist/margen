@@ -367,7 +367,6 @@
 #include <wtf/text/SymbolRegistry.h>
 
 #if !PLATFORM(WIN)
-#include "AXTextStateChangeIntent.h"
 #include "AcceleratedTimeline.h"
 #include "ActiveDOMObject.h"
 #include "AffineTransform.h"

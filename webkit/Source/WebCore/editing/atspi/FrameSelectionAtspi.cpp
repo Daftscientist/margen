@@ -22,21 +22,21 @@
 
 #if USE(ATSPI)
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "DocumentInlines.h"
 
 namespace WebCore {
 
 void FrameSelection::notifyAccessibilityForSelectionChange(const AXTextStateChangeIntent& intent)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
 
     if (!m_selection.start().isNotNull() || !m_selection.end().isNotNull())
         return;
 
-    if (AXObjectCache* cache = m_document->existingAXObjectCache())
-        cache->postTextStateChangeNotification(m_selection.start(), intent, m_selection);
+    if (CheckedPtr sink = m_document->axSink())
+        sink->postTextStateChange(m_selection.start(), intent, m_selection);
 }
 
 } // namespace WebCore

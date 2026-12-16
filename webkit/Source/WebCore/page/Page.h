@@ -94,7 +94,7 @@ using SchedulePairHashSet = HashSet<Ref<SchedulePair>, SchedulePairHash>;
 
 namespace WebCore {
 
-class AXObjectCache;
+class AXNotificationSink;
 class AccessibilityRootAtspi;
 class ApplePayAMSUIPaymentHandler;
 class ActivityStateChangeObserver;
@@ -612,8 +612,10 @@ public:
     WEBCORE_EXPORT void appearanceDidChange();
 
     void clearAXObjectCache();
-    AXObjectCache* existingAXObjectCache();
-    WEBCORE_EXPORT AXObjectCache* axObjectCache();
+    // The accessibility notification sink of the main frame's document (null when accessibility is off or the main
+    // frame is remote). ensureAXSink creates it if accessibility is on.
+    AXNotificationSink* existingAXSink();
+    WEBCORE_EXPORT AXNotificationSink* ensureAXSink();
 
     // Page and FrameView both store a Pagination value. Page::pagination() is set only by API,
     // and FrameView::pagination() is set only by CSS. Page::pagination() will affect all

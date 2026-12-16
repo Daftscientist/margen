@@ -39,19 +39,7 @@ enum class AXLoggingOptions : uint8_t {
     OffMainThread = 1 << 1, // Logs messages off the main thread.
 };
 
-enum class AXStreamOptions : uint16_t {
-    ObjectID = 1 << 0,
-    Role = 1 << 1,
-    ParentID = 1 << 2,
-    IdentifierAttribute = 1 << 3,
-    OuterHTML = 1 << 4,
-    DisplayContents = 1 << 5,
-    Address = 1 << 6,
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    TextRuns = 1 << 7,
-#endif
-    RendererOrNode = 1 << 8,
-};
+// AXStreamOptions is in dom/AXTreeData.h (included through AXObjectCache.h).
 
 #if !LOG_DISABLED
 

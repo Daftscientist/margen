@@ -26,7 +26,7 @@
 #include "config.h"
 #include "TypingCommand.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BreakBlockquoteCommand.h"
 #include "ContainerNodeInlines.h"
 #include "DataTransfer.h"
@@ -346,9 +346,9 @@ void TypingCommand::ensureLastEditCommandHasCurrentSelectionIfOpenForMoreTyping(
 
 void TypingCommand::postTextStateChangeNotificationForDeletion(const VisibleSelection& selection)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
-    postTextStateChangeNotification(AXTextEditType::Delete, AccessibilityObject::stringForVisiblePositionRange(WebCore::visiblePositionRange(selection)), selection.start());
+    postTextStateChangeNotification(AXTextEditType::Delete, accessibilityTextForRange(WebCore::visiblePositionRange(selection)), selection.start());
     VisiblePositionIndexRange range;
     range.startIndex.value = indexForVisiblePosition(visibleStartOf(selection), range.startIndex.scope);
     range.endIndex.value = indexForVisiblePosition(visibleEndOf(selection), range.endIndex.scope);
@@ -549,9 +549,9 @@ void TypingCommand::insertTextAndNotifyAccessibility(const String& text, bool se
 {
     LOG(Editing, "TypingCommand %p insertTextAndNotifyAccessibility (text %s, selectInsertedText %d)", this, text.utf8().data(), selectInsertedText);
 
-    AccessibilityReplacedText replacedText(document().selection().selection());
+    ReplacedTextForAccessibility replacedText(document().selection().selection());
     insertText(text, selectInsertedText);
-    replacedText.postTextStateChangeNotification(document().existingAXObjectCache(), AXTextEditType::Typing, text, document().selection().selection());
+    replacedText.postTextStateChangeNotification(document(), AXTextEditType::Typing, text, document().selection().selection());
     protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
 }
 
@@ -588,9 +588,9 @@ void TypingCommand::insertLineBreak()
 
 void TypingCommand::insertLineBreakAndNotifyAccessibility()
 {
-    AccessibilityReplacedText replacedText(document().selection().selection());
+    ReplacedTextForAccessibility replacedText(document().selection().selection());
     insertLineBreak();
-    replacedText.postTextStateChangeNotification(document().existingAXObjectCache(), AXTextEditType::Typing, "\n"_s, document().selection().selection());
+    replacedText.postTextStateChangeNotification(document(), AXTextEditType::Typing, "\n"_s, document().selection().selection());
     protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
 }
 
@@ -608,9 +608,9 @@ void TypingCommand::insertParagraphSeparator()
 
 void TypingCommand::insertParagraphSeparatorAndNotifyAccessibility()
 {
-    AccessibilityReplacedText replacedText(document().selection().selection());
+    ReplacedTextForAccessibility replacedText(document().selection().selection());
     insertParagraphSeparator();
-    replacedText.postTextStateChangeNotification(document().existingAXObjectCache(), AXTextEditType::Typing, "\n"_s, document().selection().selection());
+    replacedText.postTextStateChangeNotification(document(), AXTextEditType::Typing, "\n"_s, document().selection().selection());
     protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
 }
 
@@ -632,9 +632,9 @@ void TypingCommand::insertParagraphSeparatorInQuotedContent()
 
 void TypingCommand::insertParagraphSeparatorInQuotedContentAndNotifyAccessibility()
 {
-    AccessibilityReplacedText replacedText(document().selection().selection());
+    ReplacedTextForAccessibility replacedText(document().selection().selection());
     insertParagraphSeparatorInQuotedContent();
-    replacedText.postTextStateChangeNotification(document().existingAXObjectCache(), AXTextEditType::Typing, "\n"_s, document().selection().selection());
+    replacedText.postTextStateChangeNotification(document(), AXTextEditType::Typing, "\n"_s, document().selection().selection());
     protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
 }
 
