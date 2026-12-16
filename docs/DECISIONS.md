@@ -245,3 +245,8 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 - Attributes map to each language's idiomatic properties (getters and setters).
 - Bindings never hold an event listener's target strongly; the READMEs explain the reference-cycle problem this avoids.
 - **Done (source flip, 2026-12-16):** every file under `crates/*/native` now exists in exactly one crate, the lowest that needs it (4,336 files in 7 crates; `scripts/check-one-owner.py` enforces it, including that no `webkit/` original remains). 4,271 `webkit/` originals were removed. Shared headers that both `markdom` and `svgdom` use live in `markdom`; `svgdom` and `rendertree` reach lower crates' headers through their include roots, with header-only Cargo dependencies. Each crate keeps a one-time `native/PROVENANCE.tsv`. The vendoring tools are retired (see `scripts/README.md`), and the whole-engine CMake build is no longer maintained.
+
+## 2026-12-16: the bindings runtime is its own crate
+
+- **Decided:** the runtime every generated binding shares (handles and reference counting, UTF-8 strings, error codes and messages, callbacks with user data) is the crate `margen-abi`, with the C header `margen/abi.h` and `abi_glue.h` for the C++ side. It contains no DOM types, so any crate can export bindings through it. This replaces the design's `margen/runtime.h` exported by `domtree`.
+- It adds `margen_last_error_code`, `margen_status_name`, `margen_status_from_name`, `margen_set_last_error`, and a typed `margen_<interface>_release_later` for each handle type. The full list of choices is in `crates/margen-abi/README.md` under "Decisions".
