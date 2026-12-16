@@ -1,7 +1,0 @@
-[package]
-name = "hostbridge"
-description = "Margen host contract: resource provider, host callbacks, pickers, media features and bitmaps as plain #[repr(C)] types, Rust traits and a C header; no engine code"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-repository.workspace = true

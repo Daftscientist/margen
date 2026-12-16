@@ -1,7 +1,0 @@
-[package]
-name = "pagerun"
-description = "Page runtime: page, frames, loader, editing runtime, history, events, scrolling, page overlays and the embedding layer"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-repository.workspace = true
