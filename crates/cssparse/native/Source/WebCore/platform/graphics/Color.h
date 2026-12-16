@@ -161,11 +161,11 @@ public:
     std::optional<SRGBA<uint8_t>> tryGetAsSRGBABytes() const;
 
 #if USE(SKIA)
-    Color(const SkColor&);
-    WEBCORE_EXPORT operator SkColor() const;
+    [[deprecated("S10/S11")]] Color(const SkColor&);
+    [[deprecated("S10/S11")]] WEBCORE_EXPORT operator SkColor() const;
 
-    Color(const SkColor4f&);
-    operator SkColor4f() const;
+    [[deprecated("S10/S11")]] Color(const SkColor4f&);
+    [[deprecated("S10/S11")]] operator SkColor4f() const;
 #endif
 
 #if USE(CG)

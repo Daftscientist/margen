@@ -96,8 +96,8 @@ public:
     friend bool operator==(const FloatRoundedRect&, const FloatRoundedRect&) = default;
 
 #if USE(SKIA)
-    FloatRoundedRect(const SkRRect&);
-    operator SkRRect() const;
+    [[deprecated("S10/S11")]] FloatRoundedRect(const SkRRect&);
+    [[deprecated("S10/S11")]] operator SkRRect() const;
 #endif
 
 private:
