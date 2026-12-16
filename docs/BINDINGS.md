@@ -39,8 +39,8 @@ webkit/Source/WebCore/**/*.idl          WebKit's WebIDL, unchanged
         │  margen-bindgen (host tool, Rust, no WebKit C++)
         ▼
   margen/<group>.h      C header: the ABI (one per interface group)
-  <group>_glue.cpp      C++ that implements the header by calling WebCore
-  <group>.rs            Rust safe wrappers over the header
+  glue/<group>.cpp      C++ that implements the header by calling WebCore
+  rust/<group>.rs       Rust safe wrappers over the header
   COVERAGE.md           what was generated, what was skipped and why
 ```
 
@@ -48,6 +48,7 @@ webkit/Source/WebCore/**/*.idl          WebKit's WebIDL, unchanged
 - **The ABI is decided by the IDL alone.** The C header for an interface depends only on its IDL, never on the C++ that implements it. A change in WebCore's C++ can break the glue (and the glue is checked against WebCore's headers) but cannot silently change the ABI.
 - **The glue absorbs C++ differences.** The C++ implementation classes do not follow one shape: a getter may return `Element*`, `RefPtr<Element>` or `Ref<Element>`, an operation may return `T` or `ExceptionOr<T>`, a string may be `String` or `AtomString`. The glue calls them through a small set of C++ templates (shipped with the generator as `MargenGlue.h`) that accept all of these, the same way WebKit's JavaScript bindings do.
 - **Output is deterministic.** The same input gives byte-identical output: files, declarations and members are always emitted in a fixed order (files sorted by path, members in IDL declaration order), and nothing depends on hash order, time or the machine.
+- **The runtime group is hand-written.** Strings, status codes, the last error, the release queue and the shared C++ templates are the same for every group; they live in `crates/margen-bindgen/runtime/` and are copied into the output unchanged (`margen/runtime.h`, `glue/runtime.cpp`, `glue/MargenGlue.h`, `rust/runtime.rs`).
 - **Crates do not run the generator.** The generated files are committed. A crate compiles the glue for the interfaces it exports, like any other source file; the generator is never a build or runtime dependency.
 
 ## 2. Objects: handles and reference counting
@@ -244,12 +245,15 @@ margen_event_listener* margen_event_listener_new(margen_event_listener_handle_ev
 void margen_event_listener_release(margen_event_listener* listener);
 ```
 
+`NodeFilter`'s constants come with it (`MARGEN_NODE_FILTER_SHOW_ELEMENT`, `MARGEN_NODE_FILTER_FILTER_ACCEPT`).
+
 You add and remove the same handle; adding it twice to the same target and type has no effect (as in JavaScript). `free_user_data` runs when the last reference goes, which is after it has been removed from every target and you have released your handle.
 
 ### Rules for every callback
 
 - **Thread.** A callback runs on the document's thread ([section 18](#18-threading)), synchronously, from inside an engine call: `dispatchEvent`, an input event the host delivered, or the host's "run pending work" call that delivers mutation records, resize and intersection observations and animation frames.
 - **Arguments are borrowed** for the duration of the call. Retain a handle to keep it.
+- **The engine owns the user data from the call on.** `free_user_data` is called exactly once: when the engine drops the callback, or before the call that was given it returns if that call fails (for example on a `NULL` document).
 - **Re-entrancy is allowed.** A callback may call any DOM function, including ones that dispatch further events or mutate the tree; this is exactly what scripts do.
 - **Callbacks cannot throw.** A callback has no way to report an error to the engine, as in the web platform where an exception in a listener is reported and does not stop dispatch. Return values (only `NodeFilter.acceptNode` returns one) are returned directly.
 - **Panics and exceptions must not cross the boundary.** Each language's binding catches them in its trampoline.
@@ -280,7 +284,7 @@ The legacy codes are the numbers `DOMException.code` has in every browser, so ex
 - **Getters** return their value directly. They cannot throw, except those marked `[GetterMayThrowException]` in the IDL, which use the status form. If WebCore ever reports an exception from an unmarked getter, the getter returns the null or zero value and records the error as the last error.
 - **Release, retain, casts and `_default`** never fail.
 
-**Precondition violations are not errors.** Passing `NULL` where a non-nullable handle is required, or a dangling pointer, is a programming error like passing `NULL` to `strlen`: it is undefined behaviour, checked by an assertion in debug builds. The language bindings make it impossible.
+**Precondition violations.** A function that returns a status checks its handle and pointer arguments: `NULL` where a non-nullable handle, out parameter or callback is required gives `MARGEN_TYPE_ERROR` with a message naming the argument, and changes nothing. Functions that return their value directly (plain getters) do not check: passing `NULL` to them, or a dangling pointer to any function, is a programming error like passing `NULL` to `strlen`, and is undefined behaviour. The language bindings make both impossible.
 
 ## 10. Attributes, operations, constants
 
@@ -292,7 +296,7 @@ The legacy codes are the numbers `DOMException.code` has in every browser, so ex
 | `undefined normalize();` | `margen_status margen_node_normalize(margen_node* self);` |
 | `const unsigned short ELEMENT_NODE = 1;` | `#define MARGEN_NODE_ELEMENT_NODE ((uint16_t)1)` |
 | `static boolean supports(...)` | `margen_status margen_css_supports(..., bool* result);` (no `self`) |
-| `constructor(MutationCallback callback);` | `margen_status margen_mutation_observer_new(margen_mutation_callback callback, margen_mutation_observer** result);` |
+| `constructor(MutationCallback callback);` | `margen_status margen_mutation_observer_new(margen_document* document, margen_mutation_callback callback, margen_mutation_observer** result);` (the document the callback belongs to; [section 13](#13-static-members-and-constructors)) |
 
 - `self` is always the first parameter and is the handle of the interface that declares the member.
 - An attribute's getter is named after the attribute; its setter adds `set_`. If that name collides with an operation of the same interface (an attribute `foo` and an operation `setFoo`), the getter becomes `get_<attribute>` and the setter `set_<attribute>_attribute`; the header notes the rename.
@@ -315,7 +319,8 @@ Interfaces inherit (`HTMLInputElement : HTMLElement : Element : Node : EventTarg
 Consequences:
 
 - **Upcasts are free**: all handles of one object have the same pointer value. The header has one inline function per ancestor, `margen_html_input_element_as_element(e)`, which is a pointer cast. Any of the object's handles can be passed to any of its ancestors' functions after that cast, and released by any ancestor's release function.
-- **Downcasts are checked**: `margen_element* margen_element_downcast(margen_event_target* object)` returns the same object as an `Element`, or `NULL` if it is not one. It takes the root interface, so `margen_element_downcast(margen_node_as_event_target(node))` works from any interface in the tree. The glue uses WebCore's `dynamicDowncast`.
+- **Downcasts are checked**: `margen_element* margen_element_downcast(margen_event_target* object)` returns the same object as an `Element`, or `NULL` if it is not one. It takes the root interface, so `margen_element_downcast(margen_node_as_event_target(node))` works from any interface in the tree. The glue checks every step from the root down with WebCore's own type checks (`is<Element>(...)`). A few classes have no such check and get a hand-written one: `ClipboardEvent`, `CustomEvent` and `FormDataEvent` compare the event's interface type; `HTMLModElement` (`del`, `ins`), `HTMLPreElement` (`pre`, `listing`, `xmp`) and `HTMLQuoteElement` (`q`, `blockquote`) compare the tag name; `HTMLUnknownElement` asks the element.
+- **No downcast for `DOMRect`, `DOMPoint` and `DOMMatrix`.** WebCore keeps no runtime type for these geometry classes, so a `DOMRectReadOnly` cannot be told apart from a `DOMRect`; their headers have no `_downcast` function. A function that returns the mutable type returns it with that type.
 - **Casts do not change reference counts.** The cast result is the same reference, not a new one; release it once, through any of its types.
 - The glue turns a handle back into the C++ type with a `static_cast` from the root class, which is exact because the header's types guarantee what the object is.
 
@@ -379,7 +384,8 @@ WebKit's IDL carries about 130 extended attributes. Most exist for the JavaScrip
 
 - Interface `HTMLInputElement` becomes `margen_html_input_element`. Names are split into words at case changes, keeping acronyms together (`HTMLInputElement` is `html` `input` `element`, `getBoundingClientRect` is `get` `bounding` `client` `rect`, `innerHTML` is `inner` `html`, `baseURI` is `base` `uri`), then joined with `_` in lower case.
 - Members: `margen_<interface>_<member>`: `margen_element_get_bounding_client_rect`, `margen_dom_token_list_add`, `margen_node_first_child`.
-- Constants: `MARGEN_<INTERFACE>_<CONSTANT>`: `MARGEN_NODE_ELEMENT_NODE`.
+- Constants: `MARGEN_<INTERFACE>_<CONSTANT>`: `MARGEN_NODE_ELEMENT_NODE`, including the constants of callback interfaces (`MARGEN_NODE_FILTER_SHOW_ELEMENT`).
+- The name is the one the web sees: WebKit's `[InterfaceName=...]` wins over the IDL name, so WebKit's `WebAnimation` is `margen_animation` (`Animation` in Rust), `DOMSelection` is `margen_selection` and the `DOMCSSNamespace` namespace is `margen_css`.
 - Dictionaries, enumerations, callbacks: `margen_<name>`; enumeration values `MARGEN_<ENUM>_<VALUE>`.
 
 **Rust.** Types keep the IDL name in Rust's camel case with acronyms as words (`HtmlInputElement`, `DomTokenList`, `CssStyleDeclaration`); methods use the same snake case as C without the prefix (`element.get_bounding_client_rect()`, `class_list.add(&["a"])`, `node.first_child()`); setters are `set_<attribute>`. Rust keywords get a trailing underscore (`type_()`, `r#loop` is never used). Rust types are idiomatic: `&str` in, `String` out, `Option<T>` for nullable values, `Vec<T>` for sequences, slices for sequence arguments, `Result<T, DomException>` for every status-returning function, Rust enums for WebIDL enumerations and unions, structs with `Default` for dictionaries, and closures for callbacks.
@@ -431,10 +437,13 @@ The DOM is single-threaded. Each document belongs to the thread that created it 
 Rust is the first language on top of the ABI and is generated by the same tool, one module per group:
 
 - A handle type is a struct holding a non-null pointer. `Drop` releases, `Clone` retains, `PartialEq` compares identity.
-- Inheritance uses `Deref`: `HtmlInputElement` derefs to `HtmlElement`, which derefs to `Element`, then `Node`, then `EventTarget`, so every inherited method is available with `.`, as in JavaScript. Upcasts are `.into()` or a reference through `Deref`; downcasts are `node.dyn_into::<Element>()` (returns `Result<Element, Node>`) and `node.dyn_ref::<Element>()`.
+- Inheritance uses `Deref`: `HtmlInputElement` derefs to `HtmlElement`, which derefs to `Element`, then `Node`, then `EventTarget`, so every inherited method is available with `.`, as in JavaScript. An upcast is a reference through `Deref` (`let node: &Node = &element;`), or an owned handle with `Node::clone(&element)`. A downcast takes the root interface: `Element::downcast(&target)` returns `Option<Element>` (`Element::downcast(&node)` works through `Deref`).
+- Equality is identity, like `===` in JavaScript: two handles are equal when they are the same engine object.
+- **Members a higher group adds are in an extension trait.** Rust does not allow a crate to add inherent methods to another crate's type, and the groups are exported by different crates ([section 17](#17-which-crate-exports-what)). So the members that, for example, the `cssom_view` group adds to `Element` are methods of the trait `ElementCssomView`, implemented for `Element` in that group's module; `use margen::cssom_view::*` brings them into scope, and then `element.get_bounding_client_rect()` reads as usual. The trait is named `<Interface><Group>` (`DocumentHtml`, `ElementCssomView`, `DocumentSelection`).
+- A namespace (`CSS`) is a unit struct with associated functions: `Css::supports(&document, "display", "grid")`.
 - Failing calls return `Result<T, DomException>`; `DomException` carries the code, name and message.
 - Strings are `&str` in and `String` out; nullable values are `Option`; sequences are slices in and `Vec` out; dictionaries are plain structs with `Default`; enumerations and unions are Rust enums.
-- Callbacks are closures: `MutationObserver::new(|records, observer| { ... })`, `EventListener::new(|event| { ... })`. A panic inside a closure is caught at the boundary and aborts the process with a message, because unwinding into C++ is undefined behaviour.
+- Callbacks are closures: `MutationObserver::new(&document, |records, observer| { ... })`, `EventListener::new(|event| { ... })`. The closure is called through an `extern "C"` function, so a panic inside it aborts the process with a message instead of unwinding into C++ (which would be undefined behaviour).
 - The wrappers are `!Send` and `!Sync`, which encodes the threading rule in the type system.
 
 ## 21. Other languages
@@ -545,7 +554,7 @@ margen_event_listener_release(listener);   /* the target keeps it alive while at
 ```rust
 let listener = EventListener::new(|event: &Event| println!("{} on button", event.type_()));
 button.add_event_listener("click", Some(&listener),
-    Some(AddEventListenerOptionsOrBool::AddEventListenerOptions(
+    Some(&AddEventListenerOptionsOrBool::AddEventListenerOptions(
         AddEventListenerOptions { once: true, ..Default::default() })))?;
 ```
 
@@ -573,7 +582,7 @@ static void on_mutations(void* user_data, margen_mutation_record_slice records,
 
 margen_mutation_observer* observer = NULL;
 margen_mutation_callback callback = { .invoke = on_mutations, .user_data = NULL, .free_user_data = NULL };
-margen_mutation_observer_new(callback, &observer);
+margen_mutation_observer_new(document, callback, &observer);
 
 margen_mutation_observer_init init;
 margen_mutation_observer_init_default(&init);
@@ -588,7 +597,7 @@ margen_mutation_observer_release(observer);
 The callback is called when the engine performs its microtask checkpoint, which in Margen is part of the host's "run pending work" call: records are delivered in batches, after the mutations, never in the middle of a DOM call, exactly as in a browser.
 
 ```rust
-let observer = MutationObserver::new(|records: &[MutationRecord], _observer: &MutationObserver| {
+let observer = MutationObserver::new(&document, |records: &[MutationRecord], _observer: &MutationObserver| {
     for r in records { println!("mutation: {}", r.type_()); }
 })?;
 observer.observe(&root, Some(&MutationObserverInit {
