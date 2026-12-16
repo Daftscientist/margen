@@ -20,3 +20,11 @@ Rows for permanent simplifications (pixel buffers, the Margen network layer, Res
 | Go, C# and Swift packages in `bindings/` | Written but not yet run: no toolchain on the machine that built them. Run `go/test/run.sh`, `csharp/test/run.sh` and `swift/test/run.sh` on a machine that has them. |
 | Template coverage | Parameters: string, nullable string, string list, bool, u32, interface handle (nullable too), dictionary, union. Returns: string, nullable string, bool, u32, interface handle. Dictionary fields: bool only. Union members: bool or dictionary. Callback parameters: handles only. `render.py` refuses anything else with a clear message; adding a kind means extending all five languages' templates. |
 | All languages | Tested only against a C test double, not yet against the real engine (that needs the generated bindings wired into a linking crate). |
+
+## Run loop (2026-12-16)
+
+| What | Status |
+|---|---|
+| WebCore `RunLoopObserver` (schedules rendering updates around run-loop activity) | Has only a GLib implementation (`platform/glib/RunLoopObserverGLib.cpp`), which needs GLib's main loop. Not in any crate yet; the crate that takes it needs a version built on `HostLoop::run_pending`. |
+| `RunLoop` event and activity observers, `RunLoop::mainContext()` | GLib-backend only; not available on the host-driven loop. Nothing in the crates uses them. |
+| GLib still linked by margen-wtf | For WTF's file-system, URL and time-zone helpers and `GRefPtr`, not for the run loop. Removing it is separate work. |
