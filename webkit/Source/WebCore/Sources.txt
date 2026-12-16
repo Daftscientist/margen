@@ -1771,6 +1771,7 @@ rendering/RenderWidget.cpp @header:RenderStyleGetters
 rendering/RenderedPosition.cpp @header:RenderStyleGetters
 rendering/SubtreeScrollbarChangesState.cpp
 rendering/StyledMarkedText.cpp @header:RenderStyleGetters
+rendering/StyleableRenderAdapter.cpp @no-unify
 rendering/TableLayout.cpp @header:RenderStyleGetters
 rendering/TextBoxPainter.cpp @header:RenderStyleGetters
 rendering/TextBoxTrimmer.cpp @header:RenderStyleGetters
@@ -2392,7 +2393,6 @@ stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 stylecompose/StyleTreeResolver.cpp @no-unify
 stylecompose/StyleUpdate.cpp @no-unify
 stylecompose/StyleUsedValueExtractor.cpp @no-unify
-stylecompose/StyleableRenderAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp
 svg/SVGAElement.cpp @header:RenderStyleGetters

@@ -70,7 +70,7 @@ void AcceleratedEffectStackUpdater::update()
         if (!page)
             page = target->element.document().page();
 
-        CheckedPtr renderer = dynamicDowncast<RenderLayerModelObject>(StyleCompose::StyleableRenderAdapter::renderer(*target));
+        CheckedPtr renderer = dynamicDowncast<RenderLayerModelObject>(StyleableRenderAdapter::renderer(*target));
         if (!renderer || !renderer->isComposited())
             continue;
 

@@ -1934,6 +1934,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderWidget.h
     rendering/RepaintRectCalculation.h
     rendering/SubtreeScrollbarChangesState.h
+    rendering/StyleableRenderAdapter.h
 
     rendering/TextBoxSelectableRange.h
     style/values/motion/TransformOperationData.h
@@ -2460,7 +2461,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/StyleTreeResolver.h
     stylecompose/StyleUsedValueExtractor.h
     stylecompose/StyleUsedValueExtractorCustom.h
-    stylecompose/StyleableRenderAdapter.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h

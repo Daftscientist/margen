@@ -874,7 +874,7 @@ void RenderTreeUpdater::tearDownRenderersInternal(Element& root, TeardownType te
             case TeardownType::FullAfterShadowRootInsertion:
                 if (element.ptr() == &root) {
                     // Keep animations going on the host.
-                    StyleCompose::StyleableRenderAdapter::willChangeRenderer(styleable);
+                    StyleableRenderAdapter::willChangeRenderer(styleable);
                     break;
                 }
                 element->clearHoverAndActiveStatusBeforeDetachingRenderer();
@@ -887,7 +887,7 @@ void RenderTreeUpdater::tearDownRenderersInternal(Element& root, TeardownType te
                 StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
                 break;
             case TeardownType::RendererUpdate:
-                StyleCompose::StyleableRenderAdapter::willChangeRenderer(styleable);
+                StyleableRenderAdapter::willChangeRenderer(styleable);
                 break;
             }
 
@@ -1010,12 +1010,12 @@ RenderView& RenderTreeUpdater::renderView()
 
 void RenderTreeUpdater::destroyAndCancelAnimationsForSubtree(RenderElement& renderer)
 {
-    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
+    auto styleable = StyleableRenderAdapter::fromRenderer(renderer);
     if (styleable)
         StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
 
     for (auto& descendant : descendantsOfType<RenderElement>(renderer)) {
-        auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(descendant);
+        auto styleable = StyleableRenderAdapter::fromRenderer(descendant);
         if (styleable)
             StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
     }

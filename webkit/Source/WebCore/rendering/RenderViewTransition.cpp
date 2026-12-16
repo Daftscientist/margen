@@ -265,7 +265,7 @@ ExceptionOr<void> RenderViewTransition::captureOldState()
         m_transition.m_initialPageZoom = view->frameView().documentToAbsoluteScaleFactor();
 
         auto result = forEachRendererInPaintOrder([&](RenderLayerModelObject& renderer) -> ExceptionOr<void> {
-            auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
+            auto styleable = StyleableRenderAdapter::fromRenderer(renderer);
             if (!styleable)
                 return { };
 
@@ -295,7 +295,7 @@ ExceptionOr<void> RenderViewTransition::captureOldState()
         if (RefPtr host = m_transition.document()->host())
             capture.oldImage = host->snapshotElementForViewTransition(renderer.get(), capture.oldState.overflowRect, capture.oldState.subpixelOffset);
 
-        auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
+        auto styleable = StyleableRenderAdapter::fromRenderer(renderer);
         ASSERT(styleable);
         Ref element = styleable->element;
         capture.classList = effectiveViewTransitionClassList(renderer, element, Style::documentScope(*(m_transition.document())));
@@ -340,7 +340,7 @@ ExceptionOr<void> RenderViewTransition::captureNewState()
     OrderedHashSet<AtomString> usedTransitionNames;
     if (CheckedPtr view = renderViewOf(*(m_transition.document()))) {
         auto result = forEachRendererInPaintOrder([&](RenderLayerModelObject& renderer) -> ExceptionOr<void> {
-            auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
+            auto styleable = StyleableRenderAdapter::fromRenderer(renderer);
             if (!styleable)
                 return { };
 
@@ -492,7 +492,7 @@ void RenderViewTransition::activateViewTransition()
 
     for (auto& [name, capturedElement] : m_namedElements.map()) {
         if (auto newStyleable = capturedElement->newElement.styleable())
-            StyleCompose::StyleableRenderAdapter::setCapturedInViewTransition(*newStyleable, name);
+            StyleableRenderAdapter::setCapturedInViewTransition(*newStyleable, name);
     }
 
     if (RefPtr documentElement = m_transition.document()->documentElement())
@@ -576,7 +576,7 @@ void RenderViewTransition::clearViewTransition()
 
     for (auto& [name, capturedElement] : m_namedElements.map()) {
         if (auto newStyleable = capturedElement->newElement.styleable())
-            StyleCompose::StyleableRenderAdapter::setCapturedInViewTransition(*newStyleable, nullAtom());
+            StyleableRenderAdapter::setCapturedInViewTransition(*newStyleable, nullAtom());
     }
 
     document->setHasViewTransitionPseudoElementTree(false);
@@ -617,7 +617,7 @@ static LayoutSize snapTransformationTranslationToDevicePixels(TransformationMatr
 
 void RenderViewTransition::copyElementBaseProperties(RenderLayerModelObject& renderer, CapturedElement::State& output)
 {
-    std::optional<const Styleable> styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
+    std::optional<const Styleable> styleable = StyleableRenderAdapter::fromRenderer(renderer);
     ASSERT(styleable);
     DOMStyleLayer::ComputedStyleTarget computedStyleTarget { styleable->element, false, styleable->pseudoElementIdentifier };
 
@@ -710,7 +710,7 @@ ExceptionOr<void> RenderViewTransition::updatePseudoElementStylesRead()
 
     for (auto& [name, capturedElement] : m_namedElements.map()) {
         if (auto newStyleable = capturedElement->newElement.styleable()) {
-            CheckedPtr renderer = dynamicDowncast<RenderBoxModelObject>(StyleCompose::StyleableRenderAdapter::renderer(*newStyleable));
+            CheckedPtr renderer = dynamicDowncast<RenderBoxModelObject>(StyleableRenderAdapter::renderer(*newStyleable));
             if (!renderer || rendererIsFragmented(*renderer))
                 return Exception { ExceptionCode::InvalidStateError, "One of the transitioned elements is longer renderer or is fragmented."_s };
 
@@ -753,12 +753,12 @@ ExceptionOr<void> RenderViewTransition::updatePseudoElementRenderers()
     for (auto& [name, capturedElement] : m_namedElements.map()) {
         if (auto newStyleable = capturedElement->newElement.styleable()) {
             // FIXME: Also check fragmented content here.
-            CheckedPtr renderer = dynamicDowncast<RenderBoxModelObject>(StyleCompose::StyleableRenderAdapter::renderer(*newStyleable));
+            CheckedPtr renderer = dynamicDowncast<RenderBoxModelObject>(StyleableRenderAdapter::renderer(*newStyleable));
             if (!renderer || renderer->isSkippedContent())
                 return Exception { ExceptionCode::InvalidStateError, "One of the transitioned elements has become hidden."_s };
 
             Styleable styleable(*documentElement, Style::PseudoElementIdentifier { PseudoElementType::ViewTransitionNew, name });
-            if (CheckedPtr viewTransitionCapture = dynamicDowncast<RenderViewTransitionCapture>(StyleCompose::StyleableRenderAdapter::renderer(styleable))) {
+            if (CheckedPtr viewTransitionCapture = dynamicDowncast<RenderViewTransitionCapture>(StyleableRenderAdapter::renderer(styleable))) {
                 if (viewTransitionCapture->setCapturedSize(capturedElement->newState.size, capturedElement->newState.overflowRect, capturedElement->newState.layerToLayoutOffset))
                     viewTransitionCapture->setNeedsLayout();
 
@@ -779,7 +779,7 @@ ExceptionOr<void> RenderViewTransition::updatePseudoElementRenderers()
 
 RenderViewTransitionCapture* ViewTransition::viewTransitionNewPseudoForCapturedElement(RenderLayerModelObject& renderer)
 {
-    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
+    auto styleable = StyleableRenderAdapter::fromRenderer(renderer);
     if (!styleable)
         return nullptr;
     auto capturedName = styleable->element.viewTransitionCapturedName(styleable->pseudoElementIdentifier);
@@ -787,7 +787,7 @@ RenderViewTransitionCapture* ViewTransition::viewTransitionNewPseudoForCapturedE
         return nullptr;
 
     Styleable pseudoStyleable(*renderer.document().documentElement(), Style::PseudoElementIdentifier { PseudoElementType::ViewTransitionNew, capturedName });
-    return dynamicDowncast<RenderViewTransitionCapture>(StyleCompose::StyleableRenderAdapter::renderer(pseudoStyleable));
+    return dynamicDowncast<RenderViewTransitionCapture>(StyleableRenderAdapter::renderer(pseudoStyleable));
 }
 
 bool RenderViewTransition::documentElementIsCaptured() const
