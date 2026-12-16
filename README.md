@@ -1,25 +1,171 @@
 # Margen
 
-An HTML/CSS engine based on WebKit, for native UI and server-side use. It takes HTML, CSS and bundled assets and produces a structured snapshot of the laid-out document, raster images, and (later) display lists, SVG and PDF. No JavaScript engine, no networking.
+**A real browser engine's HTML and CSS, as a set of building blocks you can use from any language.**
 
-**Status:** early. Phase 1 (stripping WebCore down and building the embedding API, snapshot and viewer) is in progress. Nothing here is released.
+Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no JavaScript engine, no networking, no media), then split into small crates you can use on their own or combine. You get exactly how a browser parses, styles, lays out and paints a page, without shipping a browser.
 
-**Layers** (one native library with build profiles): Core (DOM, CSS, layout, snapshots), Graphics (painting, raster, export), Runtime (events, state, editing, host bridge), View (viewport, input adapter, presentation; optional shell).
+On top of the crates, Margen will expose the **standard web APIs** (DOM, CSSOM, events, selection, observers and so on) with the same names and behaviour they have in JavaScript, generated as a C ABI, so you can call them from Rust, Python, Go, C#, Swift, Node or anything else that can call C.
 
-**Layout:** `webkit/` is the fork (tag `webkitgtk-2.54.3-pristine` marks the untouched WebKitGTK 2.54.3 import); `docs/` holds the design (`docs/PROJECT.md`) and the current goal (`docs/PHASE1-GOAL.md`); `scripts/` has the build and test tooling.
+> **Status: early, not released.** The engine works as one monolithic build today. It is being split into the crates below, and the language bindings are not built yet. See [Status](#status).
 
-**Build** (Linux): `scripts/preflight.sh`, then `scripts/configure.sh` and `scripts/build.sh`.
+---
 
-**License:** LGPL-2.1-or-later for Margen's own code; WebKit-derived files keep their own licences. See `LICENSE.md`, `NOTICE.md` and `docs/LICENSING.md`. WebKit is a trademark of Apple Inc.; Margen is not affiliated with or endorsed by Apple or the WebKit project.
+## What you can build with it
 
-## Demo viewer
+- **Native app UI in HTML and CSS, with your own language.** Something like Electron, but with no Chromium and no JavaScript: your app logic is in Rust, Go, Python or whatever you like, and drives the page through `document.querySelector(...)`, `element.addEventListener(...)`, `element.style.setProperty(...)`.
+- **Server-side rendering.** HTML and CSS in; PNG, layout data or (later) PDF out. Rendering that matches a browser, without running a headless browser.
+- **A layout engine for your own renderer.** Use just the parsing, style and layout crates and read back box positions and sizes; draw them yourself (games, terminals, GPU UIs).
+- **Parsers and tooling.** Spec-correct HTML and CSS parsers, computed styles for linters and scrapers, an accessibility tree for audits.
 
-`margen-view` (built when SDL2 is installed) is a small host over the public API:
+Each of these uses only the crates it needs.
+
+---
+
+## Web APIs in any language
+
+The API surface is generated from WebKit's own WebIDL files, the same files that define these APIs for JavaScript in Safari. So `getBoundingClientRect`, `classList.add` or `new MutationObserver(callback)` have the same meaning, arguments and behaviour; only the spelling follows each language's conventions.
 
 ```
-build/htmlcss/bin/margen-view tests/samples/interactive.html
-build/htmlcss/bin/margen-view --screenshot out.png --size 800x600 tests/samples/hello.html   # headless, no display
+WebIDL (webkit/Source/WebCore/**/*.idl)
+   │  generator
+   ▼
+C ABI (stable, handle-based)  ──►  Rust · Python · Go · C# · Swift · Node · …
 ```
 
-See `docs/API-PHASE1.md` for the API it is built on.
+The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API.
 
+| API | What it gives you | Priority | Comes from |
+|---|---|---|---|
+| CSSOM | Reading and changing styles and stylesheets | Essential | `domtree`, `cssstyle` |
+| CSSOM View | Layout measurements, coordinates, scrolling | Essential | `boxlayout`, `pagerun` |
+| HTML DOM | Input values, buttons, forms, element-specific behaviour | Essential | `markdom` |
+| UI Events | Keyboard, mouse and focus events | Essential | `pagerun` |
+| Pointer Events | Mouse, touch and pen input | Essential | `pagerun` |
+| Selection API | Text selection and carets | Essential | `pagerun` |
+| Accessibility | Native accessibility integration (AT-SPI on Linux) | Essential | `axtree` |
+| Mutation Observer | Detecting document changes | Recommended | `domtree` |
+| Resize Observer | Detecting element size changes | Recommended | `pagerun` |
+| Intersection Observer | Detecting element visibility | Recommended | `pagerun` |
+| Web Animations | Controlling animations from code | Recommended | `animtimeline` |
+| Drag and Drop | Dragging elements and data | Recommended | `pagerun` |
+| Canvas | Drawing from code | Optional | planned, on `paintlist` / `pixpaint` |
+
+The IDL for all of these except Canvas is still in the tree. Canvas was removed in the cut and comes back later.
+
+---
+
+## The crates
+
+Every crate compiles its own slice of WebKit's C++ and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
+
+Listed bottom to top. Each crate uses only crates above it in this list.
+
+### Base
+
+| Crate | What it is | Use it on its own for |
+|---|---|---|
+| `margen-wtf` | WebKit's standard library: strings, containers, smart pointers, threads. Shared by every crate, the way Rust's `std` is. | Nothing; it is the shared base |
+| `gfxtypes` | Geometry, colours, colour spaces, transforms | Colour parsing and conversion, transform maths |
+| `webdata` | URLs, MIME types, origins, text decoding | Web-correct URL parsing and charset decoding |
+
+### Graphics and text (no HTML needed)
+
+| Crate | Takes | Gives |
+|---|---|---|
+| `paintlist` | Drawing calls (shapes, paths, text runs, images) | A recorded display list |
+| `pixpaint` | A display list | Pixels (Skia, CPU) |
+| `textshape` | Text and a font description | Matched fonts, shaped glyphs, measurements (HarfBuzz, fontconfig) |
+| `imgcodec` | PNG, JPEG, GIF or WebP bytes | Image info and decoded pixels |
+
+### Document
+
+| Crate | Takes | Gives |
+|---|---|---|
+| `htmlparse` | HTML text | HTML tokens (spec tokenizer) |
+| `cssparse` | CSS text | A parsed stylesheet; serialization back to CSS |
+| `domtree` | API calls | The DOM: nodes, attributes, selectors, mutation, serialization, CSSOM objects |
+| `markdom` | HTML or XML text | A `domtree` document, built exactly as a browser builds it |
+| `svgdom` | SVG markup | SVG elements with parsed attributes |
+| `resload` | Resource requests and your fetch callback | A cache of images, fonts and stylesheets |
+
+### Style, layout and paint
+
+| Crate | Takes | Gives |
+|---|---|---|
+| `cssstyle` | A document, stylesheets, viewport and media settings | The computed style of every element |
+| `animtimeline` | Computed styles and a time | Animated values (optional) |
+| `rendertree` | DOM and computed styles | The tree of boxes to lay out |
+| `boxlayout` | A box tree and a viewport size | Positions and sizes: block, inline, flex, grid, tables, text lines |
+| `stylecompose` | A document | Style and the box tree kept up to date together as the document changes |
+| `paintcompose` | A laid-out document | A `paintlist` display list of the page |
+
+### Optional extras
+
+| Crate | Takes | Gives |
+|---|---|---|
+| `pagerun` | A laid-out document and your input events | A live page: events, focus, selection, editing, forms, scrolling, drag and drop, observers |
+| `axtree` | A laid-out document | The accessibility tree and the platform bridge |
+| `docshot` | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers |
+
+### Combining them
+
+| Goal | Crates |
+|---|---|
+| Parse HTML into a DOM | `markdom` (pulls in `domtree`, `htmlparse`, `cssparse`) |
+| Parse CSS | `cssparse` |
+| Computed styles, no layout | `markdom` + `cssstyle` |
+| Box geometry for your own renderer | + `rendertree`, `boxlayout`, `stylecompose` |
+| HTML to PNG | + `paintcompose`, `pixpaint` |
+| An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings |
+| 2D drawing library | `paintlist` + `pixpaint` (+ `textshape`) |
+
+`examples/` (planned) will show each of these.
+
+---
+
+## What is not included
+
+- **No JavaScript engine.** Your program is the script; it uses the same APIs through the bindings.
+- **No networking.** You supply bytes when a crate asks for them.
+- No video, audio, WebGL, WebRTC, service workers or storage APIs.
+
+---
+
+## Status
+
+| | |
+|---|---|
+| Works standalone, tests pass | `margen-wtf`, `cssparse`, `htmlparse` |
+| Builds, tests do not link yet (they need the lower crates below) | `domtree`, `markdom`, `svgdom` |
+| Planned, implementation plan written | every other crate ([`docs/cut/plans/`](docs/cut/plans/)) |
+| Planned | IDL to C ABI generator and language bindings, Canvas |
+
+The whole engine still builds and passes its reference tests as one CMake build (`scripts/configure.sh`, `scripts/build.sh`). That build stays as the correctness reference until the crates can render the same pages.
+
+Crates are being built from the bottom up; the current order and work packages are in [`docs/cut/plans/_wave1.json`](docs/cut/plans/_wave1.json).
+
+---
+
+## Repository layout
+
+| Path | What |
+|---|---|
+| `crates/` | The crates. Each has `native/`, the C++ it compiles, generated from `webkit/` (do not edit by hand) |
+| `webkit/` | The WebKit fork, the source of truth. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
+| `scripts/` | Build, vendoring and check tooling |
+| `tests/` | Reference tests, golden images, samples, fuzzing |
+| `docs/` | Design and decisions; start at [`docs/README.md`](docs/README.md) |
+
+## Building
+
+Each crate builds and tests on its own:
+
+```bash
+cargo test -p cssparse
+```
+
+Crates need clang 20 and the system libraries listed in `docs/PROJECT.md`. Contributors with Depot access can build remotely with `margen-build <crate…>` (see `.depot/`).
+
+## License
+
+LGPL-2.1-or-later for Margen's own code; WebKit-derived files keep their own licences. See `LICENSE.md`, `NOTICE.md` and `docs/LICENSING.md`. WebKit is a trademark of Apple Inc.; Margen is not affiliated with or endorsed by Apple or the WebKit project.
