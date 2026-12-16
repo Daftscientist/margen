@@ -1302,6 +1302,7 @@ platform/ScrollingMomentumCalculator.cpp
 platform/ShareableResource.cpp
 platform/SharedBuffer.cpp
 platform/SharedBufferChunkReader.cpp
+platform/SharedBufferIPC.cpp
 platform/SharedMemory.cpp
 platform/SharedStringHash.cpp
 platform/SimpleCaretAnimator.cpp @header:RenderStyleGetters
