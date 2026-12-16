@@ -1907,6 +1907,7 @@ rendering/updating/RenderTreeBuilderBlock.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlockFlow.cpp
 rendering/updating/RenderTreeBuilderFirstLetter.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderFormControls.cpp @header:RenderStyleGetters
+rendering/updating/RenderTreeBuilderGeneratedContent.cpp @no-unify
 rendering/updating/RenderTreeBuilderInline.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderList.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderMultiColumn.cpp @header:RenderStyleGetters

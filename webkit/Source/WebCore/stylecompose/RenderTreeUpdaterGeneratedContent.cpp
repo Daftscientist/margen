@@ -40,6 +40,7 @@
 #include "RenderImage.h"
 #include "RenderQuote.h"
 #include "RenderTextFragment.h"
+#include "RenderTreeBuilderGeneratedContent.h"
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
 #include "StyleAnimationCoordinator.h"
@@ -145,81 +146,6 @@ static bool needsPseudoElementForAnimation(const Element& element, PseudoElement
     return stack->requiresPseudoElement() || stack->containsProperty(CSSPropertyDisplay);
 }
 
-static RenderPtr<RenderObject> createContentRenderer(const Style::Content::Text& value, const String& altText, Document& document, const Style::ComputedStyle&)
-{
-    if (value.text.value.isEmpty() && altText.isEmpty())
-        return { };
-
-    auto contentRenderer = createRenderer<RenderTextFragment>(document, value.text.value);
-    contentRenderer->setAltText(altText);
-    return contentRenderer;
-}
-
-static RenderPtr<RenderObject> createContentRenderer(const Style::Content::Image& value, const String& altText, Document& document, const Style::ComputedStyle& pseudoStyle)
-{
-    auto contentRenderer = createRenderer<RenderImage>(RenderObject::Type::Image, document, Style::ComputedStyle::createStyleInheritingFromPseudoStyle(pseudoStyle), value.image.value.ptr());
-    contentRenderer->initializeStyle();
-    contentRenderer->setAltText(altText);
-    return contentRenderer;
-}
-
-static RenderPtr<RenderObject> createContentRenderer(const Style::Content::Counter& value, const String&, Document& document, const Style::ComputedStyle&)
-{
-    return createRenderer<RenderCounter>(document, value);
-}
-
-static RenderPtr<RenderObject> createContentRenderer(const Style::Content::Quote& value, const String&, Document& document, const Style::ComputedStyle& pseudoStyle)
-{
-    auto contentRenderer = createRenderer<RenderQuote>(document, Style::ComputedStyle::createStyleInheritingFromPseudoStyle(pseudoStyle), value.quote);
-    contentRenderer->initializeStyle();
-    return contentRenderer;
-}
-
-void RenderTreeUpdater::GeneratedContent::createContentRenderers(RenderTreeBuilder& builder, RenderElement& pseudoRenderer, const Style::ComputedStyle& style, PseudoElementType pseudoElementType)
-{
-    if (auto* contentData = style.content().tryData()) {
-        auto altText = contentData->alt.value_or(String { nullString() });
-        for (auto& contentItem : contentData->visible) {
-            WTF::switchOn(contentItem,
-                [&](const auto& item) {
-                    if (auto child = createContentRenderer(item, altText.value, pseudoRenderer.document(), style); child && pseudoRenderer.isChildAllowed(*child, style))
-                        builder.attach(pseudoRenderer, WTF::move(child));
-                }
-            );
-        }
-    }
-#if ASSERT_ENABLED
-    else {
-        auto elementIsTargetedByKeyframeEffectRequiringPseudoElement = [](const Element& element, PseudoElementType pseudoElementType) {
-            if (auto* stack = keyframeEffectStackForPseudoElement(element, pseudoElementType))
-                return stack->requiresPseudoElement();
-
-            return false;
-        };
-
-        // The only valid scenario where this method is called without the "content" property being set
-        // is the case where a pseudo-element has animations set on it via the Web Animations API.
-        if (RefPtr pseudoElement = dynamicDowncast<PseudoElement>(pseudoRenderer.element())) {
-            RefPtr hostElement = pseudoElement->hostElement();
-            ASSERT(!is<PseudoElement>(hostElement));
-            ASSERT(elementIsTargetedByKeyframeEffectRequiringPseudoElement(*hostElement, pseudoElementType));
-        }
-    }
-#else
-    UNUSED_PARAM(pseudoElementType);
-#endif
-}
-
-void RenderTreeUpdater::GeneratedContent::updateStyleForContentRenderers(RenderElement& pseudoRenderer, const Style::ComputedStyle& style)
-{
-    for (auto& contentRenderer : descendantsOfType<RenderElement>(pseudoRenderer)) {
-        // We only manage the style for the generated content which must be images or text.
-        if (!is<RenderImage>(contentRenderer) && !is<RenderQuote>(contentRenderer))
-            continue;
-        contentRenderer.setStyle(Style::ComputedStyle::createStyleInheritingFromPseudoStyle(style));
-    }
-}
-
 void RenderTreeUpdater::GeneratedContent::updateBeforeOrAfterPseudoElement(Element& current, const Style::ElementUpdate& elementUpdate, PseudoElementType pseudoElementType)
 {
     ASSERT(pseudoElementType == PseudoElementType::Before || pseudoElementType == PseudoElementType::After);
@@ -284,9 +210,9 @@ void RenderTreeUpdater::GeneratedContent::updateBeforeOrAfterPseudoElement(Eleme
         return;
 
     if (styleChanges.contains(Style::Change::Renderer))
-        createContentRenderers(m_updater.m_builder, *pseudoElementRenderer, *updateStyle, pseudoElementType);
+        RenderTreeBuilderGeneratedContent::createContentRenderers(m_updater.m_builder, *pseudoElementRenderer, *updateStyle, pseudoElementType);
     else
-        updateStyleForContentRenderers(*pseudoElementRenderer, *updateStyle);
+        RenderTreeBuilderGeneratedContent::updateStyleForContentRenderers(*pseudoElementRenderer, *updateStyle);
 
     if (m_updater.renderView().hasQuotesNeedingUpdate()) {
         for (auto& child : descendantsOfType<RenderQuote>(*pseudoElementRenderer))

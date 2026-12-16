@@ -34,7 +34,7 @@
 #include "RenderObjectStyle.h"
 #include "RenderTable.h"
 #include "RenderText.h"
-#include "RenderTreeUpdaterGeneratedContent.h"
+#include "RenderTreeBuilderGeneratedContent.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle.h"
@@ -187,7 +187,7 @@ void RenderTreeBuilder::List::updateItemMarker(RenderListItem& listItemRenderer)
         } else if (auto* container = markerRenderer->contentContainer()) {
             // Content unchanged but other style changed: refresh the generated image/quote children
             // (RenderText/RenderCounter are handled by propagateStyleToAnonymousChildren on setStyle).
-            RenderTreeUpdater::GeneratedContent::updateStyleForContentRenderers(*container, markerRenderer->style());
+            RenderTreeBuilderGeneratedContent::updateStyleForContentRenderers(*container, markerRenderer->style());
         }
         auto* currentParent = markerRenderer->parent();
         if (!currentParent) {
@@ -257,7 +257,7 @@ void RenderTreeBuilder::List::buildMarkerContentRenderers(RenderListMarker& mark
     CheckedRef container = *newContainer;
     m_builder.attach(marker, WTF::move(newContainer));
 
-    RenderTreeUpdater::GeneratedContent::createContentRenderers(m_builder, container.get(), marker.style(), PseudoElementType::Marker);
+    RenderTreeBuilderGeneratedContent::createContentRenderers(m_builder, container.get(), marker.style(), PseudoElementType::Marker);
 }
 
 }
