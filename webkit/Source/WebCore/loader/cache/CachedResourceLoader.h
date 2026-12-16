@@ -67,6 +67,7 @@ class CachedTextTrack;
 class CachedXSLStyleSheet;
 class Document;
 class DocumentLoader;
+class FrameLoader;
 class ImageLoader;
 class LocalFrame;
 class Page;

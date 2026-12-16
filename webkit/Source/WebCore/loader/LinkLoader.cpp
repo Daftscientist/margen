@@ -53,6 +53,7 @@
 #include "NodeRenderStyle.h"
 #include "RenderElement.h"
 #include "ResourceError.h"
+#include "SecurityOrigin.h"
 #include "Settings.h"
 #include "StyleResolver.h"
 #include <wtf/text/MakeString.h>

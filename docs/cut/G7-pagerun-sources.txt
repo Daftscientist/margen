@@ -300,6 +300,8 @@ page/writing-tools/WritingToolsController.h
 page/writing-tools/WritingToolsTypes.h
 loader/ApplicationManifestLoader.cpp
 loader/ApplicationManifestLoader.h
+loader/CachedResourceRequestRuntime.cpp
+loader/CachedResourceRequestRuntime.h
 loader/ContentFilter.cpp
 loader/ContentFilter.h
 loader/ContentFilterClient.h

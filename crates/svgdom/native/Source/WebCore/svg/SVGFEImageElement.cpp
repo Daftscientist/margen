@@ -94,7 +94,7 @@ void SVGFEImageElement::requestImageResource()
     options.contentSecurityPolicyImposition = isInUserAgentShadowTree() ? ContentSecurityPolicyImposition::SkipPolicyCheck : ContentSecurityPolicyImposition::DoPolicyCheck;
 
     CachedResourceRequest request(ResourceRequest(protect(document())->encodingParseURL(href())), options);
-    request.setInitiator(*this);
+    request.setInitiator(localName());
     m_cachedImage = protect(protect(document())->resourceRequester())->requestImage(WTF::move(request)).value_or(nullptr);
 
     if (RefPtr cachedImage = m_cachedImage)
