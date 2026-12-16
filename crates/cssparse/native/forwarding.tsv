@@ -118,7 +118,6 @@ WebCore/ColorSpace.h	Source/WebCore/platform/graphics/ColorSpace.h
 WebCore/ColorTransferFunctions.h	Source/WebCore/platform/graphics/ColorTransferFunctions.h
 WebCore/ColorTypes.h	Source/WebCore/platform/graphics/ColorTypes.h
 WebCore/ColorUtilities.h	Source/WebCore/platform/graphics/ColorUtilities.h
-WebCore/CommonAtomStrings.h	Source/WebCore/platform/CommonAtomStrings.h
 WebCore/CompositeOperation.h	Source/WebCore/platform/graphics/CompositeOperation.h
 WebCore/ComputedStyleDependencies.h	Source/WebCore/css/ComputedStyleDependencies.h
 WebCore/ContainerQuery.h	Source/WebCore/css/query/ContainerQuery.h
@@ -235,7 +234,6 @@ WebCore/PixelBufferFormat.h	Source/WebCore/platform/graphics/PixelBufferFormat.h
 WebCore/PixelFormat.h	Source/WebCore/platform/graphics/PixelFormat.h
 WebCore/PlatformColorSpace.h	Source/WebCore/platform/graphics/PlatformColorSpace.h
 WebCore/PlatformDynamicRangeLimit.h	Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.h
-WebCore/PlatformExportMacros.h	Source/WebCore/platform/PlatformExportMacros.h
 WebCore/PlatformLayer.h	Source/WebCore/platform/graphics/PlatformLayer.h
 WebCore/PlatformScreen.h	Source/WebCore/platform/PlatformScreen.h
 WebCore/PositionTryOrder.h	Source/WebCore/style/values/anchor-position/PositionTryOrder.h
@@ -272,7 +270,6 @@ WebCore/ScrollbarMode.h	Source/WebCore/platform/ScrollbarMode.h
 WebCore/ScrollingNodeID.h	Source/WebCore/platform/ScrollingNodeID.h
 WebCore/Settings.h	generated/WebCore/DerivedSources/Settings.h
 WebCore/SettingsBase.h	Source/WebCore/dom/SettingsBase.h
-WebCore/SharedTimer.h	Source/WebCore/platform/SharedTimer.h
 WebCore/SkiaGPUTypes.h	Source/WebCore/platform/graphics/skia/SkiaGPUTypes.h
 WebCore/StorageBlockingPolicy.h	Source/WebCore/dom/StorageBlockingPolicy.h
 WebCore/StoredCredentialsPolicy.h	Source/WebCore/platform/network/StoredCredentialsPolicy.h
@@ -502,9 +499,6 @@ WebCore/TextDirectionSubmenuInclusionBehavior.h	Source/WebCore/dom/TextDirection
 WebCore/TextFlags.h	Source/WebCore/platform/text/TextFlags.h
 WebCore/TextSpacing.h	Source/WebCore/platform/text/TextSpacing.h
 WebCore/ThemeTypes.h	Source/WebCore/platform/ThemeTypes.h
-WebCore/ThreadGlobalData.h	Source/WebCore/platform/ThreadGlobalData.h
-WebCore/ThreadTimers.h	Source/WebCore/platform/ThreadTimers.h
-WebCore/Timer.h	Source/WebCore/platform/Timer.h
 WebCore/TimingFunction.h	Source/WebCore/platform/animation/TimingFunction.h
 WebCore/TouchAction.h	Source/WebCore/platform/TouchAction.h
 WebCore/TransformOperation.h	Source/WebCore/platform/graphics/transforms/TransformOperation.h
@@ -518,4 +512,3 @@ WebCore/WebKitFontFamilyNames.h	generated/WebCore/DerivedSources/WebKitFontFamil
 WebCore/WindRule.h	Source/WebCore/platform/graphics/WindRule.h
 WebCore/WrappedImagePtr.h	Source/WebCore/platform/graphics/WrappedImagePtr.h
 WebCore/WritingMode.h	Source/WebCore/platform/text/WritingMode.h
-pal/ThreadGlobalData.h	Source/WebCore/PAL/pal/ThreadGlobalData.h

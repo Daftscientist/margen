@@ -50,9 +50,6 @@ native/Source/ThirdParty/skia/include/private/SkTypeTraits.h	webkit/Source/Third
 native/Source/ThirdParty/skia/include/private/gpu/ganesh/GrTypesPriv.h	webkit/Source/ThirdParty/skia/include/private/gpu/ganesh/GrTypesPriv.h	identical	-	-
 native/Source/ThirdParty/skia/modules/skcms/skcms.h	webkit/Source/ThirdParty/skia/modules/skcms/skcms.h	identical	-	-
 native/Source/ThirdParty/skia/modules/skcms/src/skcms_public.h	webkit/Source/ThirdParty/skia/modules/skcms/src/skcms_public.h	identical	-	-
-native/Source/WebCore/PAL/pal/ThreadGlobalData.cpp	webkit/Source/WebCore/PAL/pal/ThreadGlobalData.cpp	identical	-	-
-native/Source/WebCore/PAL/pal/ThreadGlobalData.h	webkit/Source/WebCore/PAL/pal/ThreadGlobalData.h	identical	-	-
-native/Source/WebCore/config.h	webkit/Source/WebCore/config.h	modified	webkit/Source/WebCore/config.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes)
 native/Source/WebCore/css/CSSAppleColorFilterValue.cpp	webkit/Source/WebCore/css/CSSAppleColorFilterValue.cpp	modified	webkit/Source/WebCore/css/CSSAppleColorFilterValue.cpp	375ff279 WIP: g2 z: CSSOM creation, StyleRule classes and path operations leave the model (unverified)
 native/Source/WebCore/css/CSSAppleColorFilterValue.h	webkit/Source/WebCore/css/CSSAppleColorFilterValue.h	identical	-	-
 native/Source/WebCore/css/CSSAttrValue.cpp	webkit/Source/WebCore/css/CSSAttrValue.cpp	identical	-	-
@@ -687,18 +684,13 @@ native/Source/WebCore/dom/UserInterfaceDirectionPolicy.h	webkit/Source/WebCore/d
 native/Source/WebCore/dom/editing/EditingBehaviorType.h	webkit/Source/WebCore/dom/editing/EditingBehaviorType.h	moved	webkit/Source/WebCore/editing/EditingBehaviorType.h	86ee0a39 Z-D-manifest: editing models to dom/editing/ (Z9 group a)
 native/Source/WebCore/platform/BoxExtents.h	webkit/Source/WebCore/platform/BoxExtents.h	identical	-	-
 native/Source/WebCore/platform/BoxSides.h	webkit/Source/WebCore/platform/BoxSides.h	identical	-	-
-native/Source/WebCore/platform/CommonAtomStrings.cpp	webkit/Source/WebCore/platform/CommonAtomStrings.cpp	identical	-	-
-native/Source/WebCore/platform/CommonAtomStrings.h	webkit/Source/WebCore/platform/CommonAtomStrings.h	identical	-	-
 native/Source/WebCore/platform/ContentType.h	webkit/Source/WebCore/platform/ContentType.h	identical	-	-
 native/Source/WebCore/platform/DeprecatedGlobalSettings.h	webkit/Source/WebCore/platform/DeprecatedGlobalSettings.h	moved	webkit/Source/WebCore/page/DeprecatedGlobalSettings.h	e8de54da R6: the 19 page/ value entries of the layer include allowlist move to dom/, platform/ and rendering/ (lead assignment 2026-12-02); 2806e394 WIP: g2 z split BuilderState conversions out of the model, relocate data headers
 native/Source/WebCore/platform/FloatConversion.h	webkit/Source/WebCore/platform/FloatConversion.h	identical	-	-
 native/Source/WebCore/platform/HashTools.h	webkit/Source/WebCore/platform/HashTools.h	identical	-	-
 native/Source/WebCore/platform/LayoutUnit.h	webkit/Source/WebCore/platform/LayoutUnit.h	identical	-	-
 native/Source/WebCore/platform/Logging.h	webkit/Source/WebCore/platform/Logging.h	modified	webkit/Source/WebCore/platform/Logging.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
-native/Source/WebCore/platform/MainThreadSharedTimer.cpp	webkit/Source/WebCore/platform/MainThreadSharedTimer.cpp	identical	-	-
-native/Source/WebCore/platform/MainThreadSharedTimer.h	webkit/Source/WebCore/platform/MainThreadSharedTimer.h	identical	-	-
 native/Source/WebCore/platform/NestingLevelIncrementer.h	webkit/Source/WebCore/platform/NestingLevelIncrementer.h	moved	webkit/Source/WebCore/html/parser/NestingLevelIncrementer.h	416b297a R1b-manifest: ResourceLoaderOptions and fetch options to platform/network/, NestingLevelIncrementer to platform/ (G2 R step 1)
-native/Source/WebCore/platform/PlatformExportMacros.h	webkit/Source/WebCore/platform/PlatformExportMacros.h	identical	-	-
 native/Source/WebCore/platform/PlatformScreen.h	webkit/Source/WebCore/platform/PlatformScreen.h	identical	-	-
 native/Source/WebCore/platform/ProcessIdentifier.h	webkit/Source/WebCore/platform/ProcessIdentifier.h	identical	-	-
 native/Source/WebCore/platform/ProcessIdentity.h	webkit/Source/WebCore/platform/ProcessIdentity.h	identical	-	-
@@ -711,15 +703,8 @@ native/Source/WebCore/platform/ScriptExecutionContextIdentifier.h	webkit/Source/
 native/Source/WebCore/platform/ScrollTypes.h	webkit/Source/WebCore/platform/ScrollTypes.h	identical	-	-
 native/Source/WebCore/platform/ScrollbarMode.h	webkit/Source/WebCore/platform/ScrollbarMode.h	identical	-	-
 native/Source/WebCore/platform/ScrollingNodeID.h	webkit/Source/WebCore/platform/ScrollingNodeID.h	moved	webkit/Source/WebCore/page/scrolling/ScrollingNodeID.h	e8de54da R6: the 19 page/ value entries of the layer include allowlist move to dom/, platform/ and rendering/ (lead assignment 2026-12-02)
-native/Source/WebCore/platform/SharedTimer.h	webkit/Source/WebCore/platform/SharedTimer.h	identical	-	-
 native/Source/WebCore/platform/StyleAppearance.h	webkit/Source/WebCore/platform/StyleAppearance.h	identical	-	-
 native/Source/WebCore/platform/ThemeTypes.h	webkit/Source/WebCore/platform/ThemeTypes.h	identical	-	-
-native/Source/WebCore/platform/ThreadGlobalData.cpp	webkit/Source/WebCore/platform/ThreadGlobalData.cpp	modified	webkit/Source/WebCore/platform/ThreadGlobalData.cpp	548ce86f G2 P6: per-thread singletons as ThreadGlobalData slots (S13)
-native/Source/WebCore/platform/ThreadGlobalData.h	webkit/Source/WebCore/platform/ThreadGlobalData.h	modified	webkit/Source/WebCore/platform/ThreadGlobalData.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 548ce86f G2 P6: per-thread singletons as ThreadGlobalData slots (S13)
-native/Source/WebCore/platform/ThreadTimers.cpp	webkit/Source/WebCore/platform/ThreadTimers.cpp	identical	-	-
-native/Source/WebCore/platform/ThreadTimers.h	webkit/Source/WebCore/platform/ThreadTimers.h	identical	-	-
-native/Source/WebCore/platform/Timer.cpp	webkit/Source/WebCore/platform/Timer.cpp	identical	-	-
-native/Source/WebCore/platform/Timer.h	webkit/Source/WebCore/platform/Timer.h	identical	-	-
 native/Source/WebCore/platform/TouchAction.h	webkit/Source/WebCore/platform/TouchAction.h	identical	-	-
 native/Source/WebCore/platform/TrustedFonts.h	webkit/Source/WebCore/platform/TrustedFonts.h	moved	webkit/Source/WebCore/loader/cache/TrustedFonts.h	f03cf4d0 R5-manifest: resload family, ResourceRequester, StyleEnvironment and TrustedFonts (G2 R steps 5 and 6)
 native/Source/WebCore/platform/animation/AnimationUtilities.h	webkit/Source/WebCore/platform/animation/AnimationUtilities.h	identical	-	-

@@ -16,7 +16,6 @@ native/generated/WebCore/DerivedSources/WebKitFontFamilyNames.cpp
 native/generated/WebCore/DerivedSources/XLinkNames.cpp
 native/generated/WebCore/DerivedSources/XMLNSNames.cpp
 native/generated/WebCore/DerivedSources/XMLNames.cpp
-native/Source/WebCore/PAL/pal/ThreadGlobalData.cpp
 native/Source/WebCore/css/CSSAppleColorFilterValue.cpp
 native/Source/WebCore/css/CSSAttrValue.cpp
 native/Source/WebCore/css/CSSBackgroundRepeatValue.cpp
@@ -271,11 +270,6 @@ native/Source/WebCore/css/values/shapes/path-data/SVGPathParser.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathStringBuilder.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathStringViewSource.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathUtilities.cpp
-native/Source/WebCore/platform/CommonAtomStrings.cpp
-native/Source/WebCore/platform/MainThreadSharedTimer.cpp
-native/Source/WebCore/platform/ThreadGlobalData.cpp
-native/Source/WebCore/platform/ThreadTimers.cpp
-native/Source/WebCore/platform/Timer.cpp
 native/Source/WebCore/platform/graphics/ColorConversion.cpp
 native/Source/WebCore/platform/graphics/ColorInterpolationMethod.cpp
 native/Source/WebCore/platform/graphics/ColorSerialization.cpp
