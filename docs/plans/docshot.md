@@ -1,10 +1,10 @@
 # Plan: `docshot`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
-Document snapshots. It has two parts. (1) A codec with no engine code: the plain columnar Model (SnapshotModel.h), FlatBuffers encode and decode, the JSON debug view and the layout text. (2) The capture walker, which copies a laid-out WebCore::Document (DOM, render boxes, computed or used styles, line boxes and text fragments) into that Model. docshot sits above render and beside axtree. It never reaches pagerun, axtree, the margen facade or any paint backend.
+Document snapshots. It has two parts. (1) A codec with no engine code: the plain columnar Model (SnapshotModel.h), FlatBuffers encode and decode, the JSON debug view and the layout text. (2) The capture walker, which copies a laid-out WebCore::Document (DOM, render boxes, computed or used styles, line boxes and text fragments) into that Model. docshot sits above render and beside axtree. It never reaches pagerun, axtree or any paint backend.
 
 ## Depends on
 
@@ -21,7 +21,7 @@ Document snapshots. It has two parts. (1) A codec with no engine code: the plain
 - webkit/Source/Margen/snapshot/SnapshotCapture.h (api)
 - webkit/Source/Margen/snapshot/SnapshotCapture.cpp
 - webkit/Source/ThirdParty/flatbuffers/include/flatbuffers/*.h (new, pinned v2.0.8; today this comes from undeclared system headers)
-- NOT owned: Source/Margen/snapshot/SnapshotCaptureFrame.cpp (the transitional LocalFrame forwarder is facade, margen manifest), Engine.cpp (EMB1), snapshot_tool.cpp (margen-tools)
+- NOT owned: Source/Margen/snapshot/SnapshotCaptureFrame.cpp (the transitional LocalFrame forwarder; it goes with the page runtime now that the facade is dropped), Engine.cpp (EMB1), snapshot_tool.cpp (a reference-build tool)
 
 ## Status before this plan
 
@@ -33,7 +33,7 @@ G7 is the only gate that covers docshot. P0 is merged: the stub crate (crates/do
 
 **Evidence.** SnapshotCapture.h:8-16 `capture(WebCore::LocalFrame&, ...)`; SnapshotCapture.cpp:22-23 include LocalFrame.h and LocalFrameInlines.h; :100,146 `LocalFrame& m_frame`; the only uses are `m_frame.document()` at :162 and :266. Caller: Source/Margen/Engine.cpp:379.
 
-**Cut.** S10/DS: `Model capture(WebCore::Document&, const SnapshotViewport&, uint32_t sections)`, with LocalFrame removed from SnapshotCapture.{h,cpp}. The transitional `capture(LocalFrame&, ...)` forwarder goes in Source/Margen/snapshot/SnapshotCaptureFrame.cpp, classified facade (margen manifest, not docshot). EMB1 or X-M switches Engine.cpp:379 and Z deletes the forwarder.
+**Cut.** S10/DS: `Model capture(WebCore::Document&, const SnapshotViewport&, uint32_t sections)`, with LocalFrame removed from SnapshotCapture.{h,cpp}. The transitional `capture(LocalFrame&, ...)` forwarder goes in Source/Margen/snapshot/SnapshotCaptureFrame.cpp, kept out of docshot (the G7 design gave it to the dropped `margen` facade; it now goes with the page runtime, `pagerun`). EMB1 or X-M switches Engine.cpp:379 and Z deletes the forwarder.
 
 ### DocumentView.h pulls in LocalFrame and LocalFrameView
 
@@ -51,7 +51,7 @@ G7 is the only gate that covers docshot. P0 is merged: the stub crate (crates/do
 
 **Evidence.** SnapshotModel.h:5-7 says the model is 'plain data only: no WebCore types'. SnapshotSerialize.cpp:4-8 includes only SnapshotModel.h, snapshot_generated.h and the C++ std headers. Today both are linked into the same component, so any reader of snapshot bytes would pull in the render stack.
 
-**Cut.** Build the codec with no WebCore or WTF link at all. Put the capture behind cargo feature `capture` with optional deps (domtree, cssstyle, rendertree, boxlayout, textshape). Decoders such as margen-tools and language bindings depend on docshot with default-features=false.
+**Cut.** Build the codec with no WebCore or WTF link at all. Put the capture behind cargo feature `capture` with optional deps (domtree, cssstyle, rendertree, boxlayout, textshape). Decoders such as command-line tools and language bindings depend on docshot with default-features=false.
 
 ### The styles section needs the style layer registered at runtime
 
@@ -92,7 +92,7 @@ Yes.
 
 GOAL: make crates/docshot a real crate that builds and tests on its own today. It holds the snapshot codec: the plain Model, FlatBuffers encode and decode, JSON and layout text. It links no WebCore or WTF. The capture walker comes later behind a `capture` feature and is not part of this task.
 
-CONTEXT: repo branch rust-workspace. Sources are in webkit/Source/Margen/snapshot/. SnapshotModel.h is plain data with std-only includes. SnapshotSerialize.cpp (521 lines) defines toFlatBuffer, fromFlatBuffer, toJSON and toLayoutText and includes only SnapshotModel.h, snapshot_generated.h and <cmath>/<cstdio>/<cstring>. snapshot_generated.h is produced by flatc from snapshot.fbs, includes "flatbuffers/flatbuffers.h" and static_asserts FlatBuffers 2.0.8. The repository does not vendor FlatBuffers: the monolithic build uses system headers. The crate template is crates/domtree (Cargo.toml with `links`, build.rs using margen_build::Native, shim/*_ffi.cpp, src/lib.rs FFI, tests/*.rs). margen_build::Native::sources reads native/sources.txt. scripts/check-vendored-snapshots.py requires every crates/*/native/MANIFEST.tsv row (vendored, upstream, sha256) to match a file under webkit/.
+CONTEXT: branch main. Sources are in webkit/Source/Margen/snapshot/. SnapshotModel.h is plain data with std-only includes. SnapshotSerialize.cpp (521 lines) defines toFlatBuffer, fromFlatBuffer, toJSON and toLayoutText and includes only SnapshotModel.h, snapshot_generated.h and <cmath>/<cstdio>/<cstring>. snapshot_generated.h is produced by flatc from snapshot.fbs, includes "flatbuffers/flatbuffers.h" and static_asserts FlatBuffers 2.0.8. The repository does not vendor FlatBuffers: the monolithic build uses system headers. The crate template is crates/domtree (Cargo.toml with `links`, build.rs using margen_build::Native, shim/*_ffi.cpp, src/lib.rs FFI, tests/*.rs). margen_build::Native::sources reads native/sources.txt. scripts/check-vendored-snapshots.py requires every crates/*/native/MANIFEST.tsv row (vendored, upstream, sha256) to match a file under webkit/.
 
 STEPS:
 1. Pin FlatBuffers. Add the v2.0.8 headers (Apache-2.0, with its LICENSE) at webkit/Source/ThirdParty/flatbuffers/include/flatbuffers/. Take them from the release tag v2.0.8, or from the old build container's /usr/include/flatbuffers, which the static_assert proves is 2.0.8; record which source you used. Add that include directory to webkit/Source/Margen/CMakeLists.txt (margen_PRIVATE_INCLUDE_DIRECTORIES) so the engine and the crate share one copy. Do not change snapshot_generated.h. `scripts/gen-snapshot-schema.sh --check` must stay green.
@@ -136,8 +136,8 @@ DONE WHEN: `margen-build docshot` passes (cargo build -p docshot && cargo test -
 
 ## Risks
 
-- Overlap with the margen facade: Engine.cpp (capturePage, dumpLayout, snapshotToJSON at 373-453) and the S8 list also mention RenderTreeAsText. Two layout-text paths could survive. dumpLayout must come only from docshot's toLayoutText, and RenderTreeAsText should be dropped or owned by margen-tools.
-- Overlap with margen-tools: snapshot_tool.cpp is a docshot client and must use only the codec or capture API, not snapshot internals.
+- Overlap with Engine.cpp (the embedding code the dropped facade would have held): capturePage, dumpLayout and snapshotToJSON at 373-453, and the S8 list, also mention RenderTreeAsText. Two layout-text paths could survive. dumpLayout must come only from docshot's toLayoutText, and RenderTreeAsText should be dropped or kept only in the reference-build tools.
+- Overlap with the reference-build tools: snapshot_tool.cpp is a docshot client and must use only the codec or capture API, not snapshot internals.
 - Overlap with stylecompose: correct styles-section output depends on stylecompose's StyleUsedValueExtractor being registered. cssstyle also includes upward: style/StyleDOMServices+ComputedStyle.cpp:15 includes stylecompose/StyleUsedValueExtractor.h, and G4 must fix that before cssstyle can be a clean dep.
 - Overlap with G5: render geometry API changes (InlineIterator, RenderLayer, localToAbsolute) edit SnapshotCapture.cpp call sites. Under the shared-file rule G5 sends patches to DS. A late DS creates merge churn.
 - Parity: the capture has to stay byte-identical to the integrated engine (lead decision L5). Phase B tests depend on fixtures generated once by the monolithic margen_snapshot, and only the old build container has that build.
@@ -149,4 +149,4 @@ DONE WHEN: `margen-build docshot` passes (cargo build -p docshot && cargo test -
 
 ## Size
 
-About 13 agent-hours; about 3 C++ files.
+About 13 hours; about 3 C++ files.

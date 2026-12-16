@@ -1,6 +1,6 @@
 # Plan: `imgcodec`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
@@ -63,7 +63,7 @@ G6 owns the crate. docs/cut/G6-design.md (O3, the table at line 193) and G6-pack
 
 **Evidence.** platform/graphics/glib/ImageAdapterGLib.cpp:31 #include "PlatformResourcesData.h" (DerivedSources) and :35-45 BitmapImage::create + platformResourceTable; called from loader/cache/CachedImage.cpp:225-234, platform/ScrollView.cpp:1475, rendering/RenderTheme.cpp:1803-1808
 
-**Cut.** Keep this TU out of imgcodec. loadPlatformResource asks a registered PlatformResourceProvider (bytes by name), and the facade or resload installs the generated table. imgcodec then decodes the bytes like any other image.
+**Cut.** Keep this TU out of imgcodec. loadPlatformResource asks a registered PlatformResourceProvider (bytes by name), and whoever composes the crates (resload, or the program) installs the generated table. imgcodec then decodes the bytes like any other image.
 
 ### The bitmap layer needs paint and timers (stage 2)
 
@@ -144,4 +144,4 @@ Done when: `margen-build imgcodec` passes (cargo build -p imgcodec && cargo test
 
 ## Size
 
-About 22 agent-hours; about 18 C++ files.
+About 22 hours; about 18 C++ files.

@@ -14,7 +14,7 @@ Tests for a single crate do not live here. They sit next to the crate, in `crate
 | [`fuzz/`](fuzz/) | Inputs found by fuzzing that once crashed or hung the engine | [`scripts/check-fuzz-regressions.sh`](../scripts/check-fuzz-regressions.sh) |
 | [`standalone/`](standalone/) | Tiny C++ programs that compile one header on its own | [`scripts/check-assertion-state.sh`](../scripts/check-assertion-state.sh) |
 
-Everything in this directory runs against the **whole-engine build**: the single CMake build of the trimmed WebKit tree (`scripts/configure.sh`, then `scripts/build.sh`). Its programs land in `build/htmlcss/bin/` by default; set `BUILD_DIR` to use another build tree. That build is the correctness reference while the crates are being split out (see the [README](../README.md#status)).
+Everything in this directory runs against the **whole-engine build**: the single CMake build of the trimmed WebKit tree (`scripts/configure.sh`, then `scripts/build.sh`). Its programs land in `build/htmlcss/bin/` by default; set `BUILD_DIR` to use another build tree. That build is the correctness reference while the crates are being split out (see the [README](../README.md#status)). It needs a large machine and no shared machine runs it any more, so for most changes the checks in [CONTRIBUTING.md](../CONTRIBUTING.md#changing-engine-code) are the ones to run; the scripts here are for changes to `webkit/` that affect rendering.
 
 ## Reference tests (`reftests/`)
 
@@ -28,7 +28,7 @@ The tests come from [web-platform-tests](https://github.com/web-platform-tests/w
 |---|---|
 | [`WPT_REV`](reftests/WPT_REV) | The WPT commit the suite is pinned to. Every pass list in `golden/` was captured at this revision. |
 | [`excluded.tsv`](reftests/excluded.tsv) | Tests that are skipped, one per line, with the reason. About 3,900 tests. |
-| [`quick.txt`](reftests/quick.txt) | A fixed sample of 585 tests for the fast check that runs before every commit. |
+| [`quick.txt`](reftests/quick.txt) | A fixed sample of 585 tests for the quick reference-build check. |
 
 ### Why tests are excluded
 
@@ -51,8 +51,8 @@ Counts are from the current `excluded.tsv` and will move if WPT is re-pinned.
 
 | Tier | Tests | Used by |
 |---|---|---|
-| Quick | The 585 in `quick.txt`: every Nth test of the selected list, so every directory is represented | [`scripts/check-quick.sh`](../scripts/check-quick.sh), before every commit |
-| Full | Every selected test, about 18,000 | [`scripts/check-full.sh`](../scripts/check-full.sh) and [`scripts/check-phase1.sh`](../scripts/check-phase1.sh) |
+| Quick | The 585 in `quick.txt`: every Nth test of the selected list, so every directory is represented | [`scripts/check-quick.sh`](../scripts/check-quick.sh), the reference-build check for changes to `webkit/` that affect rendering |
+| Full | Every selected test, about 18,000 (about 14,900 of them are on the golden list) | [`scripts/check-full.sh`](../scripts/check-full.sh) and [`scripts/check-phase1.sh`](../scripts/check-phase1.sh) |
 
 ### Running them
 
@@ -125,7 +125,7 @@ Single-file C++ programs that compile one engine header with nothing else linked
 
 | Script | Reftests | Feature tests | Other |
 |---|---|---|---|
-| [`check-quick.sh`](../scripts/check-quick.sh), before every commit | Quick tier, checked against the golden tests that are in the quick sample | Yes | Build, the standalone probe, and several build-structure checks |
+| [`check-quick.sh`](../scripts/check-quick.sh), for changes to `webkit/` that affect rendering | Quick tier, checked against the golden tests that are in the quick sample | Yes | Build, the standalone probe, and several build-structure checks |
 | [`check-full.sh`](../scripts/check-full.sh) | Full tier, checked against the whole golden list | Yes | Build |
 | [`check-phase1.sh`](../scripts/check-phase1.sh) | Full tier three times; results must be identical | Yes | The rest of the Phase 1 acceptance checks, including fuzzing and the viewer |
 | [`check-viewer.sh`](../scripts/check-viewer.sh) | | | Samples |
@@ -141,7 +141,7 @@ Each crate under `crates/` has its own tests in `crates/<name>/tests/`, written 
 cargo test -p cssparse
 ```
 
-These test one crate on its own, without the rest of the engine. Today `margen-wtf`, `cssparse` and `htmlparse` pass their tests; `domtree`, `markdom` and `svgdom` have tests that do not link yet, because the crates below them are not built yet (see the [README](../README.md#status)).
+These test one crate on its own, without the rest of the engine. Today `margen-build`, `cssparse` and `htmlparse` pass their tests; `margen-wtf` has no tests of its own and is exercised by the `cssparse` and `htmlparse` tests; `domtree`, `markdom` and `svgdom` have tests that do not link yet, because the crates below them are not built yet (see the [README](../README.md#status)).
 
 ## What changes as the crates take over
 

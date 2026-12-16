@@ -1,7 +1,10 @@
-//! CSS Syntax Level 3 tokenizer, from WebKit's `CSSTokenizer`.
+//! WebKit's CSS parser, usable on its own: the CSS Syntax Level 3 tokenizer, parsers for property
+//! values, declaration lists, selector lists and whole style sheets, and serialization back to
+//! canonical CSS text.
 //!
-//! The crate compiles only the tokenizer and the WTF support library: no DOM, no style system, no layout.
-//! Results are plain Rust values.
+//! To parse values correctly the crate compiles WebKit's CSS object model and value types too, but
+//! nothing that needs a document: no DOM, no selector matching, no style resolution, no layout, and no
+//! loading (`@import` is reported as a rule, never fetched). Results are plain Rust values.
 //!
 //! ```
 //! use cssparse::{tokenize, TokenKind};

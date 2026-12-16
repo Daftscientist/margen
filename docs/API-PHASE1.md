@@ -1,5 +1,7 @@
 # Margen embedding API (Phase 1)
 
+> **Historical reference.** The C++ embedding API of the single-library design. The reference build still uses it, but the crates replace it: each crate is its own API. Current design: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 Public header: `webkit/Source/Margen/include/margen/margen.h`. C++ in form, shaped for a later C ABI: opaque ownership, plain structs, callbacks as function pointer plus user-data pointer, no exceptions across the boundary, no WebCore or WTF types in the header. Phase 2 wraps it in `extern "C"`.
 
 ## Model

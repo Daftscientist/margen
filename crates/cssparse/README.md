@@ -81,9 +81,9 @@ Everything under `native/` is generated from the `webkit/` tree by [scripts/vend
 cargo test -p cssparse
 ```
 
-You need clang 20 (see the workspace's [.cargo/config.toml](../../.cargo/config.toml)) and the development packages for GLib, ICU, HarfBuzz and libxml2. On Ubuntu 24.04: `clang-20 pkg-config libglib2.0-dev libicu-dev libharfbuzz-dev libxml2-dev`. The first build compiles several hundred WebKit files and takes a while.
+Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build). The first build compiles several hundred WebKit files and takes a while.
 
-Tests: [tests/tokenize.rs](tests/tokenize.rs) (5 tests) and [tests/parse.rs](tests/parse.rs) (12 tests: value and declaration serialization, selectors, rule order, `@import`, `@namespace` and `@layer` handling).
+Tests: [tests/tokenize.rs](tests/tokenize.rs) (5 tests) and [tests/parse.rs](tests/parse.rs) (12 tests: value and declaration serialization, selectors, rule order, `@import`, `@namespace` and `@layer` handling). `cargo test` also runs one documentation example from `src/lib.rs`, so it reports 18.
 
 ## Status
 

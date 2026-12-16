@@ -17,14 +17,14 @@ Listed bottom to top.
 | [`boxlayout`](boxlayout.md) | Layout: block, inline, flex, grid, tables, text lines |
 | [`stylecompose`](stylecompose.md) | Keeps style and the box tree in step as the document changes |
 | [`paintcompose`](paintcompose.md) | Paints a laid-out document into a display list |
-| [`axtree`](axtree.md) | Accessibility tree and platform bridge |
+| [`axtree`](axtree.md) | The accessibility tree, for a host's platform bridge (AT-SPI and so on; the bridges themselves are host adapters, not part of the crate) |
 | [`docshot`](docshot.md) | Structured snapshot of a laid-out document |
 | [`pagerun`](pagerun.md) | Live interaction: events, focus, selection, editing, scrolling, observers |
 
-`webdata`, `webnames`, `margen-skia` and `animtimeline` came out of cross-checking these plans and do not have a plan of their own yet; their scope is described in the [wave 1 packages](wave1-packages.md) and the plans that use them.
+`webdata`, `webnames`, `margen-skia` and `animtimeline` came out of cross-checking these plans and do not have a plan of their own yet; their scope is described in the [wave 1 work list](wave1-packages.md) and the plans that use them.
 
 Also here:
 
-- [wave1-packages.md](wave1-packages.md): the first batch of work packages, with acceptance criteria.
+- [wave1-packages.md](wave1-packages.md): the first batch of work items, with acceptance criteria. (The plans call a work item a "package"; it is not a Cargo package.)
 - [superseded/](superseded/): plans for crates that were dropped (`margen`, `margen-tools`, `pageview`, `hostbridge`).
-- [data/](data/): the raw planner output these pages were generated from.
+- [data/](data/): the raw planner output these pages were generated from. It still includes the output for the dropped crates (`hostbridge.json`, `margen.json`, `margen-tools.json`, `pageview.json`), which is superseded like their plans.

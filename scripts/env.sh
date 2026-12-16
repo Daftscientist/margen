@@ -1,10 +1,12 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
 # Source me:  . scripts/env.sh
 # Sets compiler, linker, ccache and a RAM-aware job count for this project.
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)"
 export PROJECT_ROOT
 
-# Compiler: clang-20 where installed (Desk), plain clang otherwise.
+# Compiler: clang-20 where installed, plain clang otherwise.
 if command -v clang-20 >/dev/null 2>&1; then
   export CC="${CC:-clang-20}" CXX="${CXX:-clang++-20}" LLVM_BIN="${LLVM_BIN:-/usr/lib/llvm-20/bin}"
 else

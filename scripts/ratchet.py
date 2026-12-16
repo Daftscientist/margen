@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
 """Ratchet check: a golden pass list may only grow.
 
   ratchet.py check GOLDEN CURRENT     exit 1 if any test in GOLDEN is missing from CURRENT

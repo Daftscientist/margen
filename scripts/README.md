@@ -2,8 +2,8 @@
 
 The tools used to build, check and split Margen. There are a lot of them (about 75 files) because the project has gone through three stages, and each stage left its tools behind:
 
-1. **Phase 1 (finished):** WebKit's WebCore was stripped down to HTML and CSS and built as one library with CMake. Milestone 7 ("M7") was the strip itself. The CMake build and its test suites still exist and are the **reference build**: the thing the crates must eventually match.
-2. **The cut (in progress):** the engine is being split into separate components. Seven "gates" (G1 to G7) measure how far each split has got. See [docs/CUT-PLAN.md](../docs/CUT-PLAN.md).
+1. **Phase 1 (finished):** WebKit's WebCore was stripped down to HTML and CSS and built as one library with CMake. Phase 1 had its own milestones, M1 to M9; Phase 1 milestone 7 ("M7") was the strip itself. The CMake build and its test suites still exist and are the **reference build**: the thing the crates must eventually match.
+2. **The cut (in progress):** the engine is being split into separate components (the [architecture](../docs/ARCHITECTURE.md) calls this *the split*). Seven "gates" (G1 to G7) measure how far each split has got. See [docs/cut/README.md](../docs/cut/README.md).
 3. **The crates (current work):** each component becomes a Rust crate under [`crates/`](../crates/) that compiles its own copy ("vendored" copy) of the WebKit C++ it needs.
 
 If you are new, you probably need only the first two sections below.
@@ -16,7 +16,7 @@ All commands are run from the repository root.
 |---|---|
 | Vendor, vendored | Copy WebKit source files from `webkit/` into a crate's `native/` directory, so the crate builds without the `webkit/` tree. |
 | TU | Translation unit: one `.cpp` file and everything it includes, compiled to one object file. |
-| Reference build | The whole engine built as one CMake project (`build/htmlcss`). Its test results are the standard the crates are held to. |
+| Reference build | The whole engine built as one CMake project (`build/htmlcss`). Its test results are the standard the crates are held to. It needs a large local machine; no shared machine runs it any more. |
 | Reftest | A web-platform-tests reference test: a test page and a reference page that must render to identical pixels. |
 | Golden list, ratchet | A committed list of tests that pass (in [`tests/golden/`](../tests/golden/)). The ratchet check fails if a test on that list stops passing. The list may only grow. |
 | Gate | A check for one step of the cut (G1 to G7). It measures whether a component still reaches code it must not depend on. `--report-only` prints the measurement without failing. |
@@ -31,8 +31,9 @@ What you use when working on the crates in [`crates/`](../crates/).
 
 | Script | What it does | When to run it |
 |---|---|---|
+| [margen-build](margen-build) | Builds and tests the named crates remotely on Depot and prints one result line per crate (`scripts/margen-build cssparse htmlparse`). Setup is in [CONTRIBUTING.md](../CONTRIBUTING.md#building-and-testing-a-crate). | For every crate change; it is the normal way to build. |
 | [rust-env.sh](rust-env.sh) | Puts the project's Rust toolchain on `PATH` (`third_party/rust`, or your own rustup install as a fallback). Source it: `. scripts/rust-env.sh`. | Before running `cargo` by hand in a fresh shell. |
-| [vendor-crates.sh](vendor-crates.sh) | Regenerates `crates/<crate>/native/` for one or all crates from the `webkit/` tree, by calling `extract-native.py` with the file lists in [`native/`](native/). Needs a configured reference build. | After changing a WebKit file that a crate vendors, or adding a file to a crate. |
+| [vendor-crates.sh](vendor-crates.sh) | Regenerates `crates/<crate>/native/` for one or all crates from the `webkit/` tree, by calling `extract-native.py` with the file lists in [`native/`](native/). Needs a configured reference build first (`scripts/configure.sh`); vendor-stage will remove this requirement. | After changing a WebKit file that a crate vendors, or adding a file to a crate. |
 | [extract-native.py](extract-native.py) | Does the vendoring for one crate: asks the compiler which headers each `.cpp` includes, copies them all, and writes `MANIFEST.tsv` (source path and sha256 of every copied file). | Normally only through `vendor-crates.sh`. |
 | [native/](native/) | Input for `vendor-crates.sh`: per crate, the `.cpp` files it owns (`*.sources`) and the compiler flags to scan them with (`*.flags`); plus `config/cmakeconfig.h`, the build configuration header that `margen-wtf` vendors. | Edit `*.sources` to change which files a crate compiles. |
 | [check-one-owner.py](check-one-owner.py) | Checks that every WebKit `.cpp` is compiled by exactly one crate. Two crates compiling the same file would define the same symbols twice and could not be linked together. `--selftest` proves the check catches each kind of error. | After changing any crate's source list. |
@@ -40,9 +41,9 @@ What you use when working on the crates in [`crates/`](../crates/).
 | [check-isolation.sh](check-isolation.sh) | Isolation check for one crate: builds and tests it from a stripped copy of the workspace, then scans the test binary for symbols from subsystems the crate must not contain. | Before claiming a crate stands on its own. |
 | [check-assertion-state.sh](check-assertion-state.sh) | Compiles and runs a tiny probe with assertions on, to show that one DOM-level header works without any rendering code linked. | Runs in `check-quick.sh`; rarely by hand. |
 
-Building a crate itself needs no script: `cargo test -p cssparse`. Contributors with Depot access can build remotely with `margen-build` (see [`.depot/`](../.depot/)).
+Building a crate locally needs no script: `cargo test -p cssparse`. `margen-build` runs the same build remotely; its build image is in [`.depot/`](../.depot/).
 
-> **Work in progress:** branch `agent/vendor-stage` reworks this section. It adds a `scripts/margen-vendor` tool, makes `vendor-crates.sh` read per-crate argument files instead of a hard-coded list, and moves syntax checks to Depot. The table above describes `main`.
+> **Work in progress:** branch `agent/vendor-stage` reworks this section. It adds a `scripts/margen-vendor` tool, makes `vendor-crates.sh` read per-crate argument files instead of a hard-coded list, and moves syntax checks to Depot. The table above describes `main`; this note goes when that branch merges.
 
 ## The reference build (whole engine, CMake)
 
@@ -57,7 +58,7 @@ The full engine built as one project. It is slow (tens of minutes, several GB of
 | [syntax-check.sh](syntax-check.sh) | Compiles single WebCore files with `-fsyntax-only` using the real flags. Much faster than a build for checking an edit. | While editing WebCore files. |
 | [fetch-wpt.sh](fetch-wpt.sh) | Downloads the pinned subset of web-platform-tests into `third_party/wpt` (about 285 MB). | Once; `run-reftests.sh` calls it if missing. |
 | [reftest-manifest.py](reftest-manifest.py) | Finds every reftest in the WPT checkout, applies the exclusion rules, and writes the manifest and the quick sample list. | Automatically from `run-reftests.sh`; by hand after changing the rules. |
-| [run-reftests.sh](run-reftests.sh) | Runs the reftests (`--tier quick` for a 600-test sample, `--tier full` for all), preparing WPT and the manifest first. | To check rendering correctness. |
+| [run-reftests.sh](run-reftests.sh) | Runs the reftests (`--tier quick` for a 585-test sample, `--tier full` for all), preparing WPT and the manifest first. | To check rendering correctness. |
 | [run-reftests.py](run-reftests.py) | The reftest driver behind `run-reftests.sh`. Writes pass lists and per-test results to `build/reftests/runs/<name>/`. | Through `run-reftests.sh`. |
 | [run-features.sh](run-features.sh) | Runs the feature tests (`margen_features`) and checks them against the golden list. `--grow` adds new passes. | To check non-rendering behaviour (events, forms, images...). |
 | [ratchet.py](ratchet.py) | Compares a pass list with a golden list (`check`), or adds new passes to the golden list (`grow`). | Used by the check scripts; `grow` by hand when tests start passing. |
@@ -78,12 +79,14 @@ These write committed files. Run them only when the input changes.
 | [check-snapshot-doc.py](check-snapshot-doc.py) | Checks that [docs/SNAPSHOT-SCHEMA.md](../docs/SNAPSHOT-SCHEMA.md) mentions every name in the schema. | After changing `snapshot.fbs`. |
 | [gen-feature-images.py](gen-feature-images.py) | `webkit/Source/Margen/feature_images.h`: tiny test images in four formats (needs Pillow). | Only to change those test images. |
 
-## Checks before you commit
+## Whole-engine checks
+
+These all need the reference build. The normal checks before asking for review are the short list in [CONTRIBUTING.md](../CONTRIBUTING.md#changing-engine-code); the scripts here are for changes to `webkit/` that affect rendering.
 
 | Script | What it checks | When to run it |
 |---|---|---|
-| [check-quick.sh](check-quick.sh) | The standard pre-commit check: conflict markers, reference build, the G1 to G3 gates, vendored-snapshot freshness, the quick reftest sample and the feature tests, all against the golden lists. | Before every commit that touches the engine or the vendored crates. |
-| [check-full.sh](check-full.sh) | Build, every reftest (about 15,000) and the feature tests against the golden lists. Much slower than the quick check. | Before merging large changes. |
+| [check-quick.sh](check-quick.sh) | The reference-build check: conflict markers, the reference build itself, the G1 to G3 gates, vendored-snapshot freshness, the quick reftest sample and the feature tests, all against the golden lists. | For changes to `webkit/` that affect rendering. |
+| [check-full.sh](check-full.sh) | Build, every reftest (about 18,000 selected, checked against the ~14,900 golden passes) and the feature tests against the golden lists. Much slower than the quick check. | Before merging large changes to `webkit/`. |
 | [check-profiles.sh](check-profiles.sh) | Builds the `full` and `core` profiles, runs each one's tests, checks that `core` has no GPU code, and records binary sizes. | After changing build options or what a profile contains. |
 | [check-network.sh](check-network.sh) | Runs the tests under `strace` and fails if anything opens a socket. Margen must never touch the network. | After changes near loading or platform code. |
 | [check-removed.sh](check-removed.sh) | Checks that JavaScript and the dropped subsystems (workers, WebGPU, storage...) are gone from the tree, the build and the binaries. | After updating WebKit, or if something dropped may have come back. |
@@ -117,7 +120,7 @@ Each gate script is run as `scripts/gN-gate.sh [--report-only]`. The other files
 | G6 | Painting split into display lists (`paintlist`), Skia raster (`pixpaint`), text and images. | [g6-gate.sh](g6-gate.sh); [g6-paint-includes.py](g6-paint-includes.py) (include scan) |
 | G7 | The top layers: page runtime, accessibility, snapshot, compositing. | [g7-gate.sh](g7-gate.sh); [g7-closure.py](g7-closure.py) (link check); [g7-includes.py](g7-includes.py) (include scan); [g7-partition.py](g7-partition.py) (every file owned by exactly one component); [g7_build.py](g7_build.py) (shared helper module); [g7-selftest.py](g7-selftest.py) (tests for the G7 scripts, no build needed) |
 
-## History: Phase 1 and the M7 strip
+## History: Phase 1 and its M7 strip
 
 These did their job and are kept for the record. They describe the single-library design that the crates replace. You should not need them.
 
@@ -130,7 +133,7 @@ These did their job and are kept for the record. They describe the single-librar
 | [m7-lint.sh](m7-lint.sh) | M7 progress meter: counted the JavaScript-layer names left in the kept WebCore files. |
 | [find-dropped-includes.py](find-dropped-includes.py) | M7: listed includes of headers that existed only in dropped directories. |
 | [m7lib.py](m7lib.py), [m7/](m7/) | M7: a small text-editing library, and the one hand-written edit script that used it (`01-event-target.py`). |
-| [build-errors.py](build-errors.py) | M7: summarises compiler errors from a build log by file and kind. Still handy for any large broken build. |
+| [build-errors.py](build-errors.py) | M7: summarizes compiler errors from a build log by file and kind. Still handy for any large broken build. |
 
 ## Other
 

@@ -42,10 +42,10 @@ Everything under `native/` is generated from the `webkit/` tree by [scripts/vend
 cargo build -p margen-wtf
 ```
 
-You need clang 20 (the workspace's [.cargo/config.toml](../../.cargo/config.toml) sets `CC=clang-20` and `CXX=clang++-20`; override them in the environment if yours is named differently) and the development packages for GLib and ICU. On Ubuntu 24.04: `clang-20 pkg-config libglib2.0-dev libicu-dev`.
+Setup (clang 20 and the system development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup); this crate itself needs only the GLib and ICU ones. To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 The crate has no tests of its own. It is exercised by the tests of the crates above it, `cssparse` and `htmlparse` first.
 
 ## Status
 
-Builds on its own and is linked by the `cssparse` and `htmlparse` test binaries, which pass (as recorded in the [top-level README](../../README.md#status)).
+Builds on its own. It has no tests of its own; it is linked by the `cssparse` and `htmlparse` test binaries, which pass (see the [top-level README](../../README.md#status)).

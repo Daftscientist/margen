@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
 """Regression cases for the six PR #24 gate review findings. No engine build required."""
 import importlib.util
 import os

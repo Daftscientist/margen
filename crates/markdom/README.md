@@ -66,13 +66,13 @@ cargo build -p markdom   # compiles
 cargo test -p markdom    # does not link yet, see Status
 ```
 
-You need clang 20 (see the workspace's [.cargo/config.toml](../../.cargo/config.toml)) and the development packages for GLib, ICU, HarfBuzz and libxml2. On Ubuntu 24.04: `clang-20 pkg-config libglib2.0-dev libicu-dev libharfbuzz-dev libxml2-dev`.
+Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 Tests: [tests/parse.rs](tests/parse.rs) (6 tests: implied document structure, error recovery, `innerHTML` in different contexts, character references and raw text, XML case and namespaces, XHTML).
 
 ## Status
 
-**Compiles, but the test binary does not link yet.** The last recorded count is 205 undefined symbols:
+**Compiles, but the test binary does not link yet.** The count is 205 undefined symbols (`margen-build markdom`, 2026-12-16):
 
 - the same 203 that block [`domtree`](../domtree/README.md#status): resource loading, URLs/MIME types/origins and text decoding, geometry, colour and fonts, and the page `Settings` object, all belonging to crates that do not exist yet;
 - two more, `Document::open` and `Document::implicitClose`, which are still defined in WebKit's page-level code and need to be split so the DOM part can live in `domtree`.

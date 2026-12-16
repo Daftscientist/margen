@@ -11,7 +11,7 @@ Margen is a fork of WebKit's WebCore, taken from WebKitGTK 2.54.3. The fork live
 Two things have been done to it so far:
 
 1. **The strip** (finished). Everything that is not HTML and CSS was removed: JavaScript, networking, media, WebGL, workers, storage and so on. What is left still renders pages the way Safari does, and a reference-test suite checks that (see [`tests/`](../tests/)).
-2. **The split** (in progress). WebCore was written as one library in which almost everything can reach everything else: the DOM calls into the page, style calls into the render tree, and so on. The split removes those back-references so that each layer can be compiled and used without the layers above it. Each layer then becomes a crate.
+2. **The split** (in progress; called *the cut* in older documents, whose records are in [docs/cut/](cut/README.md)). WebCore was written as one library in which almost everything can reach everything else: the DOM calls into the page, style calls into the render tree, and so on. The split removes those back-references so that each layer can be compiled and used without the layers above it. Each layer then becomes a crate.
 
 ## Crates
 
@@ -26,7 +26,7 @@ crates/<name>/
   tests/           # tests that run against this crate alone
 ```
 
-`native/` is a copy of exactly the WebKit files the crate needs, produced by [`scripts/vendor-crates.sh`](../scripts/vendor-crates.sh) (which drives `scripts/extract-native.py`). The copy carries its provenance: `MANIFEST.tsv` maps each file back to its place in `webkit/`, `MODIFIED.tsv` lists the Margen commits that changed it, and [`scripts/check-vendored-snapshots.py`](../scripts/check-vendored-snapshots.py) fails if a copy has drifted from `webkit/`. To change engine code you edit `webkit/` and regenerate.
+`native/` is a copy of exactly the WebKit files the crate needs, produced by [`scripts/vendor-crates.sh`](../scripts/vendor-crates.sh) (which drives `scripts/extract-native.py`). The copy carries its provenance: `MANIFEST.tsv` maps each file back to its place in `webkit/`, `MODIFIED.tsv` lists the Margen commits that changed it, and [`scripts/check-vendored-snapshots.py`](../scripts/check-vendored-snapshots.py) fails if a copy has drifted from `webkit/`. To change engine code you edit `webkit/` and regenerate. Regenerating needs a configured reference build first (`scripts/configure.sh`); the vendor-stage work item will remove this requirement.
 
 ### Rules that keep crates independent
 
@@ -37,7 +37,7 @@ crates/<name>/
 
 ### Layers
 
-Bottom to top. "Exists" means the crate is in `crates/` today; the rest have written plans in [`plans/`](plans/).
+Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today. The rest are planned, most with a written plan in [`plans/`](plans/) (not yet `webdata`, `webnames`, `margen-skia` and `animtimeline`).
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|

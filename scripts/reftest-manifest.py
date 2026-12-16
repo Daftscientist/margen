@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
 """Build the reftest manifest from the pinned WPT checkout.
 
 Finds every reftest (a file with <link rel=match|mismatch>), resolves its reference graph, and applies

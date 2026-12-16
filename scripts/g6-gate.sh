@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Copyright (c) 2026 Margen contributors
+# G6 gate (docs/cut/G6-design.md): measures, on the parity build in BUILD_DIR (default build/g1), whether the
+# paint vocabulary (paintlist), the Skia raster (pixpaint), text and images still link code they must not, then
+# runs the include scan (g6-paint-includes.py). Writes reports under build/closure/.
+# Usage: scripts/g6-gate.sh [--report-only]
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"

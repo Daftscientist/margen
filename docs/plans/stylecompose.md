@@ -1,6 +1,6 @@
 # Plan: `stylecompose`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
@@ -119,7 +119,7 @@ No.
 
 GOAL (Phase A, cut set 1; unblocked today): make stylecompose a strict upper layer. After this task no lower-layer source (dom, html, svg, style, rendering, layout, paint/g5, animation) includes a stylecompose/ header or calls into StyleCompose::. This is a precondition for building stylecompose AND rendertree as separate crates. Do this set first; StyleImageRenderer, StyleableRenderAdapter and StyleAnimationCoordinator are set 2, coordinated with G5 and G3 AN.
 
-REPO: branch from rust-workspace (d03ba494) as agent/stylecompose-a1, on the build container that has build/htmlcss.
+REPO: branch from main (planned against d03ba494) as agent/stylecompose-a1, on a machine with a configured reference build (build/htmlcss).
 
 STEPS
 1. Dead includes. Delete #include <WebCore/StyleAnchorSessionAdapter.h> at style/StyleResolutionContexts.cpp:55. Delete #include "RenderTreeUpdater.h" from rendering/updating/RenderTreeBuilderTable.h:28 and RenderTreeBuilderRuby.h:28. Delete #include "StyleUpdate.h" at rendering/svg/RenderSVGDOMUpdates.cpp:59; keep SVGRendererUpdateType.h. Remove StyleUpdate.h and TreeResolutionState.h from WebCoreStylePrefix.h. Fix any TU that relied on them transitively by including what it uses.
@@ -186,4 +186,4 @@ FOLLOW-ON TASKS (do not do here)
 
 ## Size
 
-About 26 agent-hours; about 16 C++ files.
+About 26 hours; about 16 C++ files.

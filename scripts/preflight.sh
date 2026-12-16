@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Verifies the machine can build and test Phase 1. Exit 0 only when every REQUIRED check passes.
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
+# Verifies the machine can build and test the whole-engine reference build (the CMake build from Phase 1).
+# Exit 0 only when every REQUIRED check passes.
 # Usage: scripts/preflight.sh
 set -u
 fail=0

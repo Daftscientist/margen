@@ -1,5 +1,7 @@
 # Known issues
 
+> **Historical reference.** The known-issues list of Phase 1. Every entry is closed; "Found" names the Phase 1 milestone (M3 to M8), not a roadmap stage. Current problems are tracked in [ROADMAP.md](ROADMAP.md).
+
 Running list; every entry needs an owner milestone. The Phase 1 report's "Known issues" section must be empty, so each item is either fixed at its root cause, or shown with evidence to be upstream WebKit 2.54.3 behaviour (recorded in the report's "Upstream behaviour" section, not as a Margen defect). Detailed analyses: `docs/ki/`.
 
 | ID | Found | Issue | Status |

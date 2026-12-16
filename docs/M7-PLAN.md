@@ -1,10 +1,12 @@
 # M7 plan: stripping WebCore (written 2026-11-20, after 7a)
 
+> **Historical reference.** The plan for Phase 1 milestone 7, the strip, which is finished. The branch and steps below are not for current work. Current work: [ROADMAP.md](ROADMAP.md).
+
 `PHASE1-GOAL.md` lists 7a to 7f in an order. Measured facts changed the order; the choice and its reasons are here so a cold session can continue.
 
 ## Facts (measured on the 2.54.3 tree)
 
-- 1,737 generated `JS*.cpp` binding files plus `bindings/js` are about half of WebCore's compile time. Everything that touches a shared header rebuilds all of WebCore (about 70 minutes at 2 jobs on desk).
+- 1,737 generated `JS*.cpp` binding files plus `bindings/js` are about half of WebCore's compile time. Everything that touches a shared header rebuilds all of WebCore (about 70 minutes at 2 jobs on the development workstation).
 - About 1,000 non-generated WebCore files mention JavaScriptCore: Modules 257, bindings 244, dom 120, inspector 114, page 75, html 58, workers 47, platform 40, crypto 24, fileapi 14, testing 14, css 12, domjit 11, bridge 10, loader 9, worklets 6, xml 5, animation 5 and a few more. Outside the directories that are dropped anyway, about 330 files remain; they hold about 1,400 `JSC::` mentions (JSValue 242, JSGlobalObject 218, VM 59, GC visiting 56, Strong 55, JSObject 46, JSLockHolder 42, typed arrays and ArrayBuffer about 90, Yarr 17, microtask queue types 30, console types).
 - `Sources.txt` lists 5,397 unified-source entries; dropped directories account for about 980 of them (Modules 571, bindings 158, inspector 83, workers 74, crypto 32, mathml 17, fileapi 13, others).
 

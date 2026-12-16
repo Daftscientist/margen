@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Copyright (c) 2026 Margen contributors
-# G1 link and include gate. --report-only measures P0-P8 without claiming the gate passes.
+# G1 gate (docs/cut/G1-design.md): measures, by link closure and include scan, whether DOM, style and rendering
+# still reach the page runtime (Page, frames, loader, editor). --report-only prints the measurements without
+# failing (it was used while work packages P0 to P8 were still landing).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"

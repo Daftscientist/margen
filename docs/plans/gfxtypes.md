@@ -1,6 +1,6 @@
 # Plan: `gfxtypes`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 ## Purpose
 
@@ -91,7 +91,7 @@ Yes.
 
 ## First task
 
-GOAL: Create crates/gfxtypes, a real crate that builds and tests on its own. It holds WebCore's graphics value types with no Skia, no paint vocabulary and nothing above the platform layer. In the same PR, switch cssparse (and the DOM crates' include roots) to depend on it, so no crate vendors or compiles a duplicate gfxtypes file. Repo: branch rust-workspace (base d03ba494). Read docs/cut/G6-design.md (D2, rows S6/S10/S11, section 5.3) and docs/cut/G6-packages.md (P1, P2, Z3) first.
+GOAL: Create crates/gfxtypes, a real crate that builds and tests on its own. It holds WebCore's graphics value types with no Skia, no paint vocabulary and nothing above the platform layer. In the same PR, switch cssparse (and the DOM crates' include roots) to depend on it, so no crate vendors or compiles a duplicate gfxtypes file. Branch: main (planned against d03ba494). Read docs/cut/G6-design.md (D2, rows S6/S10/S11, section 5.3) and docs/cut/G6-packages.md (P1, P2, Z3) first.
 
 STEP 1, cut the engine couplings, one compiling commit each:
 (a) S10: in webkit/Source/WebCore/platform/graphics/Color.h, delete the `#if USE(SKIA) #include <skia/core/SkColor.h>` block (lines ~44-46) and the four SkColor/SkColor4f members (lines ~163-168). Make skia/ColorSkia.cpp define the free functions skColor/skColor4f/colorFromSkColor/colorFromSkColor4f that skia/SkiaConversions.h already declares (or move the bodies into SkiaConversions.cpp). Rewrite every implicit-conversion caller under platform/graphics/skia/** and platform/graphics/** to the free functions.
@@ -151,4 +151,4 @@ DONE WHEN: (1) `margen-build gfxtypes` passes, which runs cargo build -p gfxtype
 
 ## Size
 
-About 18 agent-hours; about 69 C++ files.
+About 18 hours; about 69 C++ files.

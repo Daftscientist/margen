@@ -1,6 +1,6 @@
 # Plan: `axtree`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 > **Update 2026-12-16 (supersedes parts of this plan):** `axtree` builds the accessibility tree only. The AT-SPI bridge (`accessibility/atspi/**`) is platform integration and becomes a separate host adapter, not a feature of this crate. See [ARCHITECTURE.md](../ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside).
 
@@ -68,13 +68,13 @@ Lower prerequisites named by X-AX in G7-packages.md:
 
 **Evidence.** AXObjectCache.h:299 `explicit AXObjectCache(LocalFrame&, Document*)`. AXObjectCache.cpp:7026-7033 `create(Document&, host)` returns nullptr when !document.frame(). The root comes from rootObjectForFrame(LocalFrame&) (AXObjectCache.cpp:1287-1309), i.e. getOrCreate(frame.view()), an AccessibilityScrollView over LocalFrameView. rootWebArea() (6214) needs m_document->view(). m_frameID comes from localFrame.frameID(). The design's claim that 'axtree can be used on a document without an interaction runtime' (D1) does not hold in the code today.
 
-**Cut.** New package AXF (axtree-owned, after AXN1). The constructor becomes AXObjectCache(Document&) with an optional FrameIdentifier supplied by the host (`std::optional<FrameIdentifier> frameIdentifier(const Document&)` on AccessibilityRuntimeHost; the detached host returns nullopt). Add `AXCoreObject* rootObjectForDocument(Document&)`: with a view, the scroll-view root as today; without one, the web-area object of document.renderView(). rootObjectForFrame becomes a facade-side forwarder. AXObjectCache::create drops the frame() test.
+**Cut.** New package AXF (axtree-owned, after AXN1). The constructor becomes AXObjectCache(Document&) with an optional FrameIdentifier supplied by the host (`std::optional<FrameIdentifier> frameIdentifier(const Document&)` on AccessibilityRuntimeHost; the detached host returns nullopt). Add `AXCoreObject* rootObjectForDocument(Document&)`: with a view, the scroll-view root as today; without one, the web-area object of document.renderView(). rootObjectForFrame becomes a forwarder on the caller's side (the page runtime or a host adapter; not in axtree). AXObjectCache::create drops the frame() test.
 
 ### No sink for a frameless document; AccessibilityLayer::createSink requires a host
 
 **Evidence.** dom/DocumentServicesProvider.cpp:175 the null provider's createAXSink returns nullptr. dom/Document.cpp:2625 ensureAXSink goes through DocumentServicesProvider::current(). AccessibilityLayer::createSink(Document&, AccessibilityRuntimeHost&) takes a non-null reference (AccessibilityLayer.h:183).
 
-**Cut.** Add AXDetachedRuntimeHost in axtree (every operation returns today's detached-document answer: no focus, empty selection, actions fail, loadingProgress 0). The C ABI's axtree_attach(document) installs it with a domtree-level `Document::setAXSink(std::unique_ptr<AXNotificationSink>)` (a P0b addition to domtree, used only when no provider sink exists). With that, the facade's sink and a test's sink take the same code path.
+**Cut.** Add AXDetachedRuntimeHost in axtree (every operation returns today's detached-document answer: no focus, empty selection, actions fail, loadingProgress 0). The C ABI's axtree_attach(document) installs it with a domtree-level `Document::setAXSink(std::unique_ptr<AXNotificationSink>)` (a P0b addition to domtree, used only when no provider sink exists). With that, the sink a program installs and a test's sink take the same code path.
 
 ### axtree -> pagerun runtime calls (S3, 71 own seams)
 
@@ -200,4 +200,4 @@ Parallel follow-up that can be briefed now (separate agent): SK for axtree. Writ
 
 ## Size
 
-About 58 agent-hours; about 55 C++ files.
+About 58 hours; about 55 C++ files.

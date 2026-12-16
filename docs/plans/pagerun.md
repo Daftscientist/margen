@@ -1,12 +1,12 @@
 # Plan: `pagerun`
 
-> Written by a planning agent on 2026-12-16 from the state of the tree at that time. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence (in particular: there is no `margen` facade or `hostbridge` crate, and `platsupport` content goes into `margen-wtf`). Line numbers refer to that tree.
+> Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
 > **Update 2026-12-16 (supersedes parts of this plan):** `pagerun` must know nothing about windows, event loops or the operating system, so the same document runs in a native window, embedded in another application, on a remote surface or headless. Its embedding layer takes plain data (viewport, scale, input in document coordinates, time, fetched bytes) and returns plain data and callback requests (repaint areas, next wake-up, cursor, pickers, clipboard, drag, navigation). The platform-specific parts of `webkit/Source/Margen` (pasteboard and clipboard strategy, desktop defaults, the SDL viewer) go to host adapters, not into this crate. There is no `hostbridge` crate; `pagerun` declares its own host callbacks. See [ARCHITECTURE.md](../ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside).
 
 ## Purpose
 
-The interaction runtime above render and compose. It covers page/** (minus the DOM and render models that G1 Z-D moved out), loader/** except loader/cache, the editing runtime (Editor, FrameSelection, edit commands), history/**, events, focus, drag, scrolling and page overlays. It also owns the embedding layer: PageEmbedding with plain-data operations, plus the WebCore client and strategy adapters that speak the hostbridge contract. It must not reach axtree, docshot, the margen facade, pageview, pixpaint/Skia or the GPU module.
+The interaction runtime above render and compose. It covers page/** (minus the DOM and render models that G1 Z-D moved out), loader/** except loader/cache, the editing runtime (Editor, FrameSelection, edit commands), history/**, events, focus, drag, scrolling and page overlays. It also owns the embedding layer: PageEmbedding with plain-data operations, plus the WebCore client and strategy adapters that speak pagerun's own host interface. It must not reach axtree, docshot, pixpaint/Skia or the GPU module, or any window or platform code.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ The interaction runtime above render and compose. It covers page/** (minus the D
 - domtree
 - markdom
 - svgdom
-- hostbridge
+- (not `hostbridge`, which was dropped: pagerun declares its own host interface)
 - stylecompose
 - paintcompose (without the compositing feature)
 - resload (not yet a workspace crate)
@@ -83,17 +83,17 @@ The gate is G7 (docs/cut/G7-design.md, docs/cut/G7-packages.md). Only the prepar
 
 **Cut.** G7 S7/OVL (startable now; G6 P0 #25 has merged). New page/PageOverlayLayers.h (abstract) with a factory installed by the composition root. The GraphicsLayer implementation moves to paint/compose/PageOverlayCompositing.cpp (paintcompose, compositing feature). Add PaintBackend::releaseMemory(Critical, Synchronous) in platform/graphics/PaintBackend.h; the Skia body moves to SkiaPaintBackend. Coordinated scrolling registers through the GPU module and leaves the pagerun manifest.
 
-### No callable embedding API; the facade drives runtime internals
+### No callable embedding API; Engine.cpp (the old C++ embedding layer) drives runtime internals
 
 **Evidence.** webkit/Source/Margen/Engine.cpp (644 lines, 78 includes) includes AXObjectCache.h:22, FrameLoader.h:50 and RenderTreeAsText.h:63. It calls ImageBuffer::create at :354, view->paint at :357, Snapshot::capture(*frame, ...) at :379 and AXObjectCache::enableAccessibility() at :415. EngineInteraction.cpp includes EventHandler.h. page/embedding has only EmbeddingHost.h.
 
-**Cut.** G7 S8: page/embedding/PageEmbedding.{h,cpp} with plain-data operations (create(EmbeddingHost&, w, h, dpr), loadHTML, setViewport, setMediaFeatures, layout, paint(GraphicsContext&) through paintcompose, document(), scroll, focus, input, IME, editing commands, clipboard, pickers, visitedLinksChanged, seekAnimations). Bodies move unchanged out of Engine.cpp. EMB1 takes lifecycle, load, layout, viewport and settings; EMB2 takes input, IME, focus, editing and clipboard. The snapshot and AX calls stay in the facade.
+**Cut.** G7 S8: page/embedding/PageEmbedding.{h,cpp} with plain-data operations (create(EmbeddingHost&, w, h, dpr), loadHTML, setViewport, setMediaFeatures, layout, paint(GraphicsContext&) through paintcompose, document(), scroll, focus, input, IME, editing commands, clipboard, pickers, visitedLinksChanged, seekAnimations). Bodies move unchanged out of Engine.cpp. EMB1 takes lifecycle, load, layout, viewport and settings; EMB2 takes input, IME, focus, editing and clipboard. The snapshot and accessibility calls stay with whoever composes the crates (the program or a host adapter), not in pagerun; the G7 design put them in a facade crate, which was dropped.
 
-### Embedding adapters live in Source/Margen and depend on the facade's types
+### Embedding adapters live in Source/Margen and depend on the old embedding layer's types
 
 **Evidence.** 13 pagerun manifest entries under Source/Margen (MargenClients.cpp 442 lines, WebKitDefaults.cpp 2136, MargenLoaderStrategy.cpp 178, MargenPlatformStrategies.cpp 105, MargenPasteboardStrategy.cpp 91, MargenEditing.cpp 139). EmbeddingHost.h includes <margen/host.h> from webkit/Source/Margen/include/margen/host.h, which hostbridge does not ship yet (crates/hostbridge is a stub). G7-design P0 measured 3 'margen' violations from the embedding including margen.h where host.h is enough.
 
-**Cut.** G7 S9 and R7: git mv into page/embedding/; include only <margen/host.h>; hostbridge (package HB) exports host.h as its links-metadata include root. Pagerun's build.rs reads DEP_MARGEN_HOSTBRIDGE_INCLUDE.
+**Cut.** G7 S9 and R7: git mv into page/embedding/; include only pagerun's own host interface header. (The original plan had a `hostbridge` crate export margen/host.h; that crate was dropped, so pagerun declares the host interface itself.)
 
 ### Paint driver inside LocalFrameView
 
@@ -120,7 +120,7 @@ Yes.
 ### Waits for
 
 - Ready now: the pagerun-side cut packages AXN1, AXN2, LFV, EMB1, EMB2 and OVL (G6 P0 #25 has merged). Their file sets do not overlap, so they can run as six parallel agents. None of them touches a file vendored by an existing crate, except the Document/AccessibilityLayer edits noted above.
-- hostbridge HB (about a quarter day): ships margen/host.h. Pagerun's EmbeddingHost.h includes it.
+- (Dropped: the `hostbridge` crate. Pagerun's EmbeddingHost.h declares the host interface itself.)
 - AXD and R7: G1 Z-D has merged (#30); they wait only for AXN1/AXN2 and EMB1/EMB2 respectively.
 - domtree, markdom and svgdom test links fixed: the other team's current work. Settings::create(Page*) and the DocumentPageRuntime split must be agreed with them.
 - resload crate (G2 Z #55 and G2 L #58 merged, but there is no crate in the workspace)
@@ -135,7 +135,7 @@ Yes.
 
 Package AXN1 plus the AX-host cleanup: cut pagerun's page/ and loader/ code off the accessibility implementation, so a later pagerun crate links without axtree.
 
-Context: Margen repo, branch rust-workspace. Read CLAUDE.md, docs/cut/WORKFLOW.md, docs/cut/G7-design.md sections 0-3 (S1, S2, S3) and 'P0 deviations', and docs/cut/G7-packages.md (the AXN1 section, the 'Merge order' note and the table 'P0A operations that no caller uses yet'). G7 P0A (#28) already declared the sink operations in webkit/Source/WebCore/dom/AXNotificationSink.h: onPageLoadProgress, onPageLoadComplete, onDragEvent, handleScrolledToAnchor, onScrollbarUpdate, onTopDocumentLoaded, onNonTopDocumentLoaded, accessibilityEnhancedUserInterfaceEnabled, isIsolatedTreeEnabled and others. It also added the forwarding overrides in accessibility/AXObjectCache.cpp, plus dom/AccessibilityLayer.h with registerAccessibilityLayer/accessibilityLayer(). Nothing calls them yet.
+Context: Margen repository, branch main. Read CLAUDE.md, docs/cut/WORKFLOW.md, docs/cut/G7-design.md sections 0-3 (S1, S2, S3) and 'P0 deviations', and docs/cut/G7-packages.md (the AXN1 section, the 'Merge order' note and the table 'P0A operations that no caller uses yet'). G7 P0A (#28) already declared the sink operations in webkit/Source/WebCore/dom/AXNotificationSink.h: onPageLoadProgress, onPageLoadComplete, onDragEvent, handleScrolledToAnchor, onScrollbarUpdate, onTopDocumentLoaded, onNonTopDocumentLoaded, accessibilityEnhancedUserInterfaceEnabled, isIsolatedTreeEnabled and others. It also added the forwarding overrides in accessibility/AXObjectCache.cpp, plus dom/AccessibilityLayer.h with registerAccessibilityLayer/accessibilityLayer(). Nothing calls them yet.
 
 Files, all pagerun-owned and none vendored by an existing crate. Do not edit LocalFrameView.cpp (package LFV) or editing/** (package AXN2).
 1. page/PageRuntimeServicesProvider.cpp:99-101. createAXSink keeps the AXObjectCache::accessibilityEnabled() and document.frame() tests but returns accessibilityLayer() ? accessibilityLayer()->createSink(document, runtimeHost) : nullptr, and drops the AXObjectCache.h include. Check that MargenComposition.cpp:36 already registers axtreeLayer() before the first Page, so integrated behaviour is unchanged.
@@ -153,8 +153,8 @@ Parallelism: AXN2 (editing/**), LFV (page/LocalFrameView.cpp + paint/compose/Doc
 
 ## Tests to add
 
-- tests/lifecycle.rs: PageEmbedding::create(800x600, dpr 1) with a Rust hostbridge mock, then load_html('<title>t</title><p>x') and settle. Check document() is a domtree::Document, title == 't', and that dropping the page runs host callbacks in order (deferHostCall semantics)
-- tests/load.rs: a subresource (<link rel=stylesheet>, <img>) requests go through the hostbridge ResourceProvider mock in document order with the resolved base URL. Covers the MargenLoaderStrategy path
+- tests/lifecycle.rs: PageEmbedding::create(800x600, dpr 1) with a mock host implementing pagerun's host interface, then load_html('<title>t</title><p>x') and settle. Check document() is a domtree::Document, title == 't', and that dropping the page runs host callbacks in order (deferHostCall semantics)
+- tests/load.rs: a subresource (<link rel=stylesheet>, <img>) requests go through the mock host's resource callback in document order with the resolved base URL. Covers the MargenLoaderStrategy path
 - tests/layout.rs: after layout(), an element's bounding box from the domtree handle equals expected integer geometry; setViewport and setMediaFeatures re-layout
 - tests/scroll.rs: loading '#frag' scrolls to the anchor; programmatic scroll clamps to the content size
 - tests/history.rs: two loads followed by back and forward give the right BackForwardList state; visitedLinksChanged re-evaluates :visited
@@ -185,19 +185,18 @@ Parallelism: AXN2 (editing/**), LFV (page/LocalFrameView.cpp + paint/compose/Doc
 - docs/cut/G7-pagerun-sources.txt (manifest: drop scrolling/coordinated and skia, add page/embedding, decide CachedResourceLoader)
 - scripts/vendor-crates.sh (new pagerun case with --skip-vendored for every lower crate and --exclude for accessibility/, Source/Margen/snapshot, platform/graphics/skia, texmap/), new scripts/native/pagerun.flags and scripts/native/pagerun.sources
 - Cargo.toml (workspace: the lower crates must become members first)
-- crates/hostbridge (HB: ship include/margen/host.h with links metadata)
-- crates/margen (facade depends on pagerun instead of compiling Engine.cpp's WebCore bodies)
-- crates/margen-build/src/lib.rs (possibly a helper for non-native include roots such as hostbridge's C header)
+- (Dropped: crates/hostbridge.)
+- crates/margen-build/src/lib.rs (possibly a helper for non-native include roots such as pagerun's C host header)
 
 ## Risks
 
-- The crate cannot be built or tested alone on its real native code until seven lower crates exist (resload, cssstyle, rendertree, boxlayout, paintlist, textshape, imgcodec), and stylecompose/paintcompose stop being stubs. The only honest interim slice is the embedding-host adapter (EmbeddingHost.h needs only <margen/host.h> and std headers), after hostbridge HB. Vendoring the missing layers into pagerun would break the one-owner-per-TU partition and the 'smallest size' goal.
+- The crate cannot be built or tested alone on its real native code until seven lower crates exist (resload, cssstyle, rendertree, boxlayout, paintlist, textshape, imgcodec), and stylecompose/paintcompose stop being stubs. The only honest interim slice is the embedding-host adapter (EmbeddingHost.h needs only the host interface header, which pagerun now declares itself, and std headers). Vendoring the missing layers into pagerun would break the one-owner-per-TU partition and the 'smallest size' goal.
 - Overlap with paintcompose: LocalFrameView::paint, the DocumentPainter split, PageOverlayController compositing, and RenderLayerCompositor/RenderLayerBacking (included by 6 and 3 pagerun files). Who owns 'frame-level' versus 'render-tree' paint must be decided per function in LFV. G5 V already moved rendering/LocalFrameViewBase.* and LocalFrameViewLayoutContext.* to rendering (G5-ownership.tsv:322-325).
 - Overlap with stylecompose: LocalFrameView::updateLayoutAndStyleIfNeededRecursive and 4 pagerun files including stylecompose/StyleTreeResolver.h. Pagerun must call DocumentUpdateDriver, not the TreeResolver.
 - Overlap with axtree: AccessibilityRuntimeHostImpl lives in pagerun but returns AccessibilityRootAtspi*. editing/atspi/FrameSelectionAtspi.cpp is AT-SPI code sitting in the editing runtime.
 - Overlap with domtree: page/DocumentPageRuntime.cpp defines Document members (implicitClose, open, cookie, axObjectCache, prepareMouseEvent), and domtree's Document.cpp:2931 calls implicitClose(). The generated Settings::create(Page*) (Settings.cpp.erb:68, caller Page.cpp:348) is one of domtree's current link failures. The other team's fix could put these in the wrong crate unless pagerun's ownership is agreed first.
 - Overlap with resload: CachedResourceLoader.cpp and CachedResourceRequest.cpp are assigned to pagerun by G2-resload-handoff.md:35 but are still in loader/cache and not in the pagerun manifest.
-- Overlap with the margen facade: Engine.cpp still holds the embedding bodies. Until EMB1/EMB2 land, the crate has no API, and the facade would be a second page runtime (G7-design issue 3).
+- Overlap with Engine.cpp: it still holds the embedding bodies. Until EMB1/EMB2 land, the crate has no API. (G7-design issue 3 warned that a facade would become a second page runtime; the facade has since been dropped.)
 - The manifest contains port files that are not built for GTK (page/haiku/*, CaptionUserPreferencesMediaAF.*, page/glib, loader/soup). The vendoring step must use the configured GTK flags, or these will either fail to compile or bloat the crate.
 - Vendoring needs the whole-engine configured build dir (extract-native.py -MM scans, generated Settings.cpp and other DerivedSources). It exists only on the old build container, which makes that container a serial bottleneck for X-PR and for every re-vendor of domtree triggered by AXNotificationSink.h or Document.h edits.
 - Size: G7-design measured 22.51 MB transitive closure and 3.35 MB own code for pagerun. The interaction and editing runtime (EMB2, editing/** with 126 entries) should go behind a cargo feature (MARGEN_INTERACTION already gates EmbeddingHost.h pickers), so that a core profile build is smaller.
@@ -205,4 +204,4 @@ Parallelism: AXN2 (editing/**), LFV (page/LocalFrameView.cpp + paint/compose/Doc
 
 ## Size
 
-About 60 agent-hours; about 250 C++ files.
+About 60 hours; about 250 C++ files.

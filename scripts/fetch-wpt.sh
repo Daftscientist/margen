@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
 # Recreate the sparse web-platform-tests checkout at the pinned revision (third_party/wpt, untracked).
 # Directories: support dirs, CSS modules from PHASE1-GOAL.md, html/rendering, svg. About 285 MB.
 # images/ is the top-level support directory behind /images/... URLs (about 270 KB; KI-3: the list-style-image

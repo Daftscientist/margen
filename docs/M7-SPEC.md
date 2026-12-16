@@ -1,5 +1,7 @@
 # M7 end-state specification (for whoever edits WebCore during the strip)
 
+> **Historical reference.** The target state for Phase 1 milestone 7, the strip, which is finished; the `m7-strip` branch is gone. Current work: [ROADMAP.md](ROADMAP.md).
+
 Read `docs/M7-PLAN.md` first. This file says what the kept WebCore must look like and how to decide the cases the compiler shows you. Branch: `m7-strip`.
 
 ## The target
