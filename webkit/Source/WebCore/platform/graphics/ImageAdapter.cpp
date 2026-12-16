@@ -50,10 +50,15 @@ void ImageAdapter::setPlatformResourceProvider(PlatformResourceProvider&& provid
 Ref<Image> ImageAdapter::loadPlatformResource(const char* name)
 {
     auto image = BitmapImage::create();
-    if (auto& provider = platformResourceProvider()) {
-        if (RefPtr data = provider(name))
-            image->setData(WTF::move(data), true);
+    auto& provider = platformResourceProvider();
+    if (!provider) {
+        // Not silent: a missing provider usually means the program forgot installEmbeddedPlatformResources() (or the
+        // linker dropped the file whose static initialiser installs it), and every built-in image would be blank.
+        WTFLogAlways("WARNING: no platform resource provider installed; built-in image '%s' is empty", name);
+        return image;
     }
+    if (RefPtr data = provider(name))
+        image->setData(WTF::move(data), true);
     return image;
 }
 
