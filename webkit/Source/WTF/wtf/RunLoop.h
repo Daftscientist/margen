@@ -49,20 +49,47 @@
 #include <CoreFoundation/CFRunLoop.h>
 #endif
 
-#if USE(GLIB_EVENT_LOOP)
+// Margen: which backend RunLoop uses.
+//
+// PlatformUse.h picks GLib's main loop for GLib ports (USE(GLIB_EVENT_LOOP)). In Margen no library owns
+// the event loop: the application embedding it (the "host": a native window, a game engine, a test)
+// drives time by calling RunLoop::runPendingWork(now) and waiting until the deadline it returns. The
+// generic backend (generic/RunLoopGeneric.cpp) can be driven that way, so GLib ports of this fork compile
+// it instead of glib/RunLoopGLib.cpp. Only the run loop changes; WTF's other GLib helpers stay as they are.
+// A build that still wants GLib's main loop (the reference CMake build of the whole engine) defines
+// USE_MARGEN_HOST_EVENT_LOOP to 0.
+#if USE(GLIB_EVENT_LOOP) && !defined(USE_MARGEN_HOST_EVENT_LOOP)
+#define USE_MARGEN_HOST_EVENT_LOOP 1
+#endif
+
+#if USE(GLIB_EVENT_LOOP) && !USE(MARGEN_HOST_EVENT_LOOP)
+#define WTF_RUN_LOOP_USES_GLIB 1
+#else
+#define WTF_RUN_LOOP_USES_GLIB 0
+#endif
+
+#if USE(GENERIC_EVENT_LOOP) || USE(MARGEN_HOST_EVENT_LOOP)
+#define WTF_RUN_LOOP_USES_GENERIC 1
+#else
+#define WTF_RUN_LOOP_USES_GENERIC 0
+#endif
+
+#if WTF_RUN_LOOP_USES_GLIB
 #include <wtf/OptionCountedSet.h>
 #include <wtf/glib/GRefPtr.h>
 #endif
 
-#if USE(GENERIC_EVENT_LOOP)
+#if WTF_RUN_LOOP_USES_GENERIC
+#include <wtf/MonotonicTime.h>
 #include <wtf/RedBlackTree.h>
+#include <wtf/SharedTask.h>
 #endif
 
 namespace WTF {
 
 template<typename, CanBeGCThread> class ThreadSpecific;
 
-#if USE(GLIB_EVENT_LOOP)
+#if WTF_RUN_LOOP_USES_GLIB
 class ActivityObserver;
 #endif
 
@@ -129,7 +156,7 @@ public:
         AfterWaiting    = 1 << 3
     };
 
-#if USE(GLIB_EVENT_LOOP)
+#if WTF_RUN_LOOP_USES_GLIB
     WTF_EXPORT_PRIVATE GMainContext* mainContext() const { return m_mainContext.get(); }
 
     // Event observers (only used for PageTimelineAgent)
@@ -142,8 +169,38 @@ public:
     WTF_EXPORT_PRIVATE void observeEvent(const EventObserver&);
 #endif
 
-#if USE(GENERIC_EVENT_LOOP) || USE(WINDOWS_EVENT_LOOP)
+#if WTF_RUN_LOOP_USES_GENERIC || USE(WINDOWS_EVENT_LOOP)
+    // Sets the function the current thread's run loop calls when it has new work: a function was
+    // dispatched to it, or a timer was started whose deadline is earlier than every other one. With the
+    // generic backend the function may be called from any thread, with no lock held, and must be
+    // thread-safe; it must not run the loop itself, only tell the thread that does (see runPendingWork()).
     WTF_EXPORT_PRIVATE static void setWakeUpCallback(WTF::Function<void()>&&);
+#endif
+
+#if WTF_RUN_LOOP_USES_GENERIC
+    // Host-driven running (Margen).
+    //
+    // A host that owns the thread's event loop drives the run loop without letting it block or spin:
+    // it calls runPendingWork(now) on the run loop's thread, then waits (in its own way) until the
+    // deadline returned, or until the wake-up callback above is called, and calls it again. Nothing
+    // dispatched to this run loop and no timer on it runs between calls.
+    //
+    // runPendingWork() fires every timer whose deadline is at or before `now`, then runs the functions
+    // dispatched before it was called. Due timers fire by priority as GLib would order them (see
+    // TimerBase::setPriority(); all timers have the same priority unless one is set), then earliest
+    // deadline first, then in the order they were started. It returns the
+    // time the host should call it next: `now` when work is already waiting (a function dispatched while
+    // it ran, or a timer already due again), the earliest timer deadline otherwise, or
+    // MonotonicTime::infinity() when nothing is scheduled. It runs one pass and never waits.
+    WTF_EXPORT_PRIVATE MonotonicTime runPendingWork(MonotonicTime now);
+
+    // The clock timers on this run loop are scheduled against: a timer started with interval `i` gets
+    // the deadline currentTime() + i. It is MonotonicTime::now() unless the host installs its own clock,
+    // for example a fake clock in tests or a replayed clock in a recording; the host then passes times
+    // from that same clock to runPendingWork(). The clock may be called from any thread that starts a
+    // timer and must not call back into the run loop.
+    WTF_EXPORT_PRIVATE void setClock(Function<MonotonicTime()>&&);
+    WTF_EXPORT_PRIVATE MonotonicTime currentTime() const;
 #endif
 
 #if USE(WINDOWS_EVENT_LOOP)
@@ -178,7 +235,10 @@ public:
 
         virtual void fired() = 0;
 
-#if USE(GLIB_EVENT_LOOP)
+#if WTF_RUN_LOOP_USES_GLIB || WTF_RUN_LOOP_USES_GENERIC
+        // GLib-style priority (see glib/RunLoopSourcePriority.h): lower values run first. With GLib it
+        // is the GSource priority. With the generic backend, among the timers due in one
+        // runPendingWork() call, those with lower values fire first; the default is 0.
         WTF_EXPORT_PRIVATE void setPriority(int);
 #endif
 
@@ -199,12 +259,12 @@ public:
         bool m_isActive { false };
 #elif USE(COCOA_EVENT_LOOP)
         RetainPtr<CFRunLoopTimerRef> m_timer;
-#elif USE(GLIB_EVENT_LOOP)
+#elif WTF_RUN_LOOP_USES_GLIB
         void updateReadyTime();
         GRefPtr<GSource> m_source;
         bool m_isRepeating { false };
         Seconds m_interval { 0 };
-#elif USE(GENERIC_EVENT_LOOP)
+#elif WTF_RUN_LOOP_USES_GENERIC
         bool isActiveWithLock() const WTF_REQUIRES_LOCK(m_runLoop->m_loopLock);
         void stopWithLock() WTF_REQUIRES_LOCK(m_runLoop->m_loopLock);
 
@@ -345,7 +405,7 @@ private:
     static void performWork(void*);
     const RetainPtr<CFRunLoopRef> m_runLoop;
     const RetainPtr<CFRunLoopSourceRef> m_runLoopSource;
-#elif USE(GLIB_EVENT_LOOP)
+#elif WTF_RUN_LOOP_USES_GLIB
     void notifyEvent(Event, const char*);
     void notifyActivity(Activity);
 
@@ -375,10 +435,14 @@ private:
 
     int m_nestedLoopLevel { 0 };
     std::atomic<bool> m_shouldStop { false };
-#elif USE(GENERIC_EVENT_LOOP)
+#elif WTF_RUN_LOOP_USES_GENERIC
     void scheduleWithLock(TimerBase::ScheduledTask&) WTF_REQUIRES_LOCK(m_loopLock);
     void unscheduleWithLock(TimerBase::ScheduledTask&) WTF_REQUIRES_LOCK(m_loopLock);
     void wakeUpWithLock() WTF_REQUIRES_LOCK(m_loopLock);
+    // The wake-up callback to call once m_loopLock is released, or null when none is needed: there is
+    // none, or the run loop's own thread is inside runPendingWork(), whose result already covers it.
+    RefPtr<SharedTask<void()>> wakeUpCallbackToCallWithLock() WTF_REQUIRES_LOCK(m_loopLock);
+    bool hasPendingFunctions();
 
     enum class RunMode {
         Iterate,
@@ -390,7 +454,10 @@ private:
         Stopping,
     };
     void runImpl(RunMode);
-    bool populateTasks(RunMode, Status&, Deque<Ref<TimerBase::ScheduledTask>>&);
+    bool populateTasks(RunMode, Status&, Vector<Ref<TimerBase::ScheduledTask>>&);
+    // Removes the timers due at `now` from m_schedules, in the order they fire.
+    Vector<Ref<TimerBase::ScheduledTask>> takeDueTimersWithLock(MonotonicTime now) WTF_REQUIRES_LOCK(m_loopLock);
+    void fireTimers(Vector<Ref<TimerBase::ScheduledTask>>&&);
 
     friend class TimerBase;
 
@@ -401,9 +468,17 @@ private:
     Vector<Status*> m_mainLoops;
     bool m_shutdown { false };
     bool m_pendingTasks { false };
+
+    // Shared so that it can be called after m_loopLock is released while the host replaces it.
+    RefPtr<SharedTask<void()>> m_wakeUpCallback WTF_GUARDED_BY_LOCK(m_loopLock);
+    // How deep the run loop's own thread is in runPendingWork(); only read and written on that thread.
+    unsigned m_runPendingWorkDepth { 0 };
+
+    mutable Lock m_clockLock;
+    Function<MonotonicTime()> m_clock WTF_GUARDED_BY_LOCK(m_clockLock);
 #endif
 
-#if USE(GENERIC_EVENT_LOOP) || USE(WINDOWS_EVENT_LOOP)
+#if USE(WINDOWS_EVENT_LOOP)
     Function<void()> m_wakeUpCallback;
 #endif
 };

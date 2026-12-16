@@ -29,6 +29,10 @@
 #include "Compiler.h"
 #include <wtf/RunLoop.h>
 
+// Margen compiles the generic, host-driven backend instead unless a build opts back in (see
+// WTF_RUN_LOOP_USES_GLIB in RunLoop.h).
+#if WTF_RUN_LOOP_USES_GLIB
+
 #include <glib.h>
 #include <wtf/BubbleSort.h>
 #include <wtf/MainThread.h>
@@ -406,3 +410,5 @@ Seconds RunLoop::TimerBase::secondsUntilFire() const
 }
 
 } // namespace WTF
+
+#endif // WTF_RUN_LOOP_USES_GLIB
