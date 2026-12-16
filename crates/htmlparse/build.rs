@@ -5,7 +5,9 @@ fn main() {
     let native = manifest.join("native");
 
     let mut build = cc::Build::new();
-    margen_build::Native::new().root(&native).dep("margen_wtf").configure(&mut build);
+    // This crate's sources, then the native roots of the crates below it: cssparse for WebCore's config.h, the export macros and the name tables
+    // (headers only), and WTF.
+    margen_build::Native::new().root(&native).dep("margen_cssparse").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
     for source in margen_build::Native::sources(&manifest) {
         build.file(source);

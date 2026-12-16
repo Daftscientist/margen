@@ -12,6 +12,9 @@ build = "build.rs"
 margen-wtf = { path = "../margen-wtf" }
 cssparse = { path = "../cssparse" }
 domtree = { path = "../domtree" }
+# Headers only: the SVG element, value and property headers that the HTML and XML tree builders also use live in markdom, the lower of the
+# two crates (one copy per file). Nothing of markdom is linked.
+markdom = { path = "../markdom" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }

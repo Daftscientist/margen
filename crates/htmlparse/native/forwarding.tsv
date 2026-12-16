@@ -1,3 +1,1 @@
-WebCore/CommonAtomStrings.h	Source/WebCore/platform/CommonAtomStrings.h
-WebCore/QualifiedName.h	Source/WebCore/platform/names/QualifiedName.h
-pal/ExportMacros.h	Source/WebCore/PAL/pal/ExportMacros.h
+WebCore/Attribute.h	Source/WebCore/dom/Attribute.h

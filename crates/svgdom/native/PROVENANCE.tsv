@@ -1,0 +1,600 @@
+file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
+native/Source/WebCore/animation/WebAnimationTime.h	webkit/Source/WebCore/animation/WebAnimationTime.h	identical	-	-
+native/Source/WebCore/animation/WebAnimationTypes.h	webkit/Source/WebCore/animation/WebAnimationTypes.h	identical	-	-
+native/Source/WebCore/dom/SVGReferencePathProvider.h	webkit/Source/WebCore/dom/SVGReferencePathProvider.h	added	-	90d98af9 P0b: specialize the SVG document path contract; ac933a10 P0b: keep SVG URL identity below optional geometry resolution
+native/Source/WebCore/layout/LayoutUnits.h	webkit/Source/WebCore/layout/LayoutUnits.h	identical	-	-
+native/Source/WebCore/layout/MarginTypes.h	webkit/Source/WebCore/layout/MarginTypes.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/InlineItem.h	webkit/Source/WebCore/layout/formattingContexts/inline/InlineItem.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/InlineLine.h	webkit/Source/WebCore/layout/formattingContexts/inline/InlineLine.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/InlineLineTypes.h	webkit/Source/WebCore/layout/formattingContexts/inline/InlineLineTypes.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/InlineRect.h	webkit/Source/WebCore/layout/formattingContexts/inline/InlineRect.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/InlineTextItem.h	webkit/Source/WebCore/layout/formattingContexts/inline/InlineTextItem.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBox.h	webkit/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayBox.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayContent.h	webkit/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayContent.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayLine.h	webkit/Source/WebCore/layout/formattingContexts/inline/display/InlineDisplayLine.h	identical	-	-
+native/Source/WebCore/layout/formattingContexts/inline/text/TextUtil.h	webkit/Source/WebCore/layout/formattingContexts/inline/text/TextUtil.h	identical	-	-
+native/Source/WebCore/layout/integration/inline/InlineIteratorBox.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorBox.h	identical	-	-
+native/Source/WebCore/layout/integration/inline/InlineIteratorBoxLegacyPath.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorBoxLegacyPath.h	identical	-	-
+native/Source/WebCore/layout/integration/inline/InlineIteratorBoxModernPath.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorBoxModernPath.h	identical	-	-
+native/Source/WebCore/layout/integration/inline/InlineIteratorInlineBox.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorInlineBox.h	identical	-	-
+native/Source/WebCore/layout/integration/inline/InlineIteratorSVGTextBox.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorSVGTextBox.h	identical	-	-
+native/Source/WebCore/layout/integration/inline/InlineIteratorTextBox.h	webkit/Source/WebCore/layout/integration/inline/InlineIteratorTextBox.h	identical	-	-
+native/Source/WebCore/layout/integration/inline/LayoutIntegrationInlineContent.h	webkit/Source/WebCore/layout/integration/inline/LayoutIntegrationInlineContent.h	identical	-	-
+native/Source/WebCore/layout/layouttree/LayoutBox.h	webkit/Source/WebCore/layout/layouttree/LayoutBox.h	identical	-	-
+native/Source/WebCore/layout/layouttree/LayoutElementBox.h	webkit/Source/WebCore/layout/layouttree/LayoutElementBox.h	identical	-	-
+native/Source/WebCore/layout/layouttree/LayoutInlineTextBox.h	webkit/Source/WebCore/layout/layouttree/LayoutInlineTextBox.h	identical	-	-
+native/Source/WebCore/loader/cache/CachedSVGDocumentClient.h	webkit/Source/WebCore/loader/cache/CachedSVGDocumentClient.h	identical	-	-
+native/Source/WebCore/platform/EventTrackingRegions.h	webkit/Source/WebCore/platform/EventTrackingRegions.h	identical	-	-
+native/Source/WebCore/platform/FlowMode.h	webkit/Source/WebCore/platform/FlowMode.h	identical	-	-
+native/Source/WebCore/platform/InsetType.h	webkit/Source/WebCore/platform/InsetType.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
+native/Source/WebCore/platform/KeyboardScroll.h	webkit/Source/WebCore/platform/KeyboardScroll.h	identical	-	-
+native/Source/WebCore/platform/ScrollView.h	webkit/Source/WebCore/platform/ScrollView.h	modified	webkit/Source/WebCore/platform/ScrollView.h	2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers
+native/Source/WebCore/platform/ScrollableArea.h	webkit/Source/WebCore/platform/ScrollableArea.h	modified	webkit/Source/WebCore/platform/ScrollableArea.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); bab56f13 Overlay scrollbars rest hidden from page creation; golden rebase; fontconfig rules in preflight; 78272618 G3 Z: include-gate leaves: markup tests SVG tags, image map answers the hit area, ScrollableArea forward-declares the snap offsets (Z34, Z43)
+native/Source/WebCore/platform/Scrollbar.h	webkit/Source/WebCore/platform/Scrollbar.h	identical	-	-
+native/Source/WebCore/platform/ScrollbarTheme.h	webkit/Source/WebCore/platform/ScrollbarTheme.h	identical	-	-
+native/Source/WebCore/platform/graphics/DashArray.h	webkit/Source/WebCore/platform/graphics/DashArray.h	identical	-	-
+native/Source/WebCore/platform/graphics/FloatSegment.h	webkit/Source/WebCore/platform/graphics/FloatSegment.h	identical	-	-
+native/Source/WebCore/platform/graphics/GraphicsContext.h	webkit/Source/WebCore/platform/graphics/GraphicsContext.h	modified	webkit/Source/WebCore/platform/graphics/GraphicsContext.h	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures; 6b67d058 G6 P0: install the paint backend from process init outside Engine.cpp; tidy includes; 101a9208 Fix prepared glyph replay dispatch for recording contexts
+native/Source/WebCore/platform/graphics/GraphicsContextState.h	webkit/Source/WebCore/platform/graphics/GraphicsContextState.h	identical	-	-
+native/Source/WebCore/platform/graphics/GraphicsContextStateSaver.h	webkit/Source/WebCore/platform/graphics/GraphicsContextStateSaver.h	identical	-	-
+native/Source/WebCore/platform/graphics/IntPointHash.h	webkit/Source/WebCore/platform/graphics/IntPointHash.h	identical	-	-
+native/Source/WebCore/platform/graphics/IntRectHash.h	webkit/Source/WebCore/platform/graphics/IntRectHash.h	identical	-	-
+native/Source/WebCore/platform/graphics/IntSizeHash.h	webkit/Source/WebCore/platform/graphics/IntSizeHash.h	identical	-	-
+native/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	webkit/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	identical	-	-
+native/Source/WebCore/platform/graphics/PathTraversalState.h	webkit/Source/WebCore/platform/graphics/PathTraversalState.h	identical	-	-
+native/Source/WebCore/platform/graphics/Pattern.h	webkit/Source/WebCore/platform/graphics/Pattern.h	modified	webkit/Source/WebCore/platform/graphics/Pattern.h	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
+native/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	webkit/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	identical	-	-
+native/Source/WebCore/platform/graphics/SourceBrush.h	webkit/Source/WebCore/platform/graphics/SourceBrush.h	identical	-	-
+native/Source/WebCore/platform/graphics/SourceBrushLogicalGradient.h	webkit/Source/WebCore/platform/graphics/SourceBrushLogicalGradient.h	identical	-	-
+native/Source/WebCore/platform/graphics/SourceImage.h	webkit/Source/WebCore/platform/graphics/SourceImage.h	identical	-	-
+native/Source/WebCore/platform/graphics/UnitBezier.h	webkit/Source/WebCore/platform/graphics/UnitBezier.h	identical	-	-
+native/Source/WebCore/platform/graphics/controls/ControlFactory.h	webkit/Source/WebCore/platform/graphics/controls/ControlFactory.h	identical	-	-
+native/Source/WebCore/platform/graphics/controls/ControlPart.h	webkit/Source/WebCore/platform/graphics/controls/ControlPart.h	identical	-	-
+native/Source/WebCore/platform/graphics/controls/ControlStyle.h	webkit/Source/WebCore/platform/graphics/controls/ControlStyle.h	identical	-	-
+native/Source/WebCore/platform/graphics/controls/PlatformControl.h	webkit/Source/WebCore/platform/graphics/controls/PlatformControl.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/DistantLightSource.h	webkit/Source/WebCore/platform/graphics/filters/DistantLightSource.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FEBlend.h	webkit/Source/WebCore/platform/graphics/filters/FEBlend.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEBlend.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FEComponentTransfer.h	webkit/Source/WebCore/platform/graphics/filters/FEComponentTransfer.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEComponentTransfer.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FEComposite.h	webkit/Source/WebCore/platform/graphics/filters/FEComposite.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEComposite.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FEDiffuseLighting.h	webkit/Source/WebCore/platform/graphics/filters/FEDiffuseLighting.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FEDisplacementMap.h	webkit/Source/WebCore/platform/graphics/filters/FEDisplacementMap.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEDisplacementMap.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FEFlood.h	webkit/Source/WebCore/platform/graphics/filters/FEFlood.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEFlood.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FEImage.h	webkit/Source/WebCore/platform/graphics/filters/FEImage.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEImage.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FELighting.h	webkit/Source/WebCore/platform/graphics/filters/FELighting.h	modified	webkit/Source/WebCore/platform/graphics/filters/FELighting.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FEMerge.h	webkit/Source/WebCore/platform/graphics/filters/FEMerge.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEMerge.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FEMorphology.h	webkit/Source/WebCore/platform/graphics/filters/FEMorphology.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEMorphology.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FEOffset.h	webkit/Source/WebCore/platform/graphics/filters/FEOffset.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEOffset.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FESpecularLighting.h	webkit/Source/WebCore/platform/graphics/filters/FESpecularLighting.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FETile.h	webkit/Source/WebCore/platform/graphics/filters/FETile.h	modified	webkit/Source/WebCore/platform/graphics/filters/FETile.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/FETurbulence.h	webkit/Source/WebCore/platform/graphics/filters/FETurbulence.h	modified	webkit/Source/WebCore/platform/graphics/filters/FETurbulence.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
+native/Source/WebCore/platform/graphics/filters/Filter.h	webkit/Source/WebCore/platform/graphics/filters/Filter.h	modified	webkit/Source/WebCore/platform/graphics/filters/Filter.h	1032ac71 P0b: expose checked renderer handles and supplied filter paint operations
+native/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	webkit/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FilterResults.h	webkit/Source/WebCore/platform/graphics/filters/FilterResults.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/LightSource.h	webkit/Source/WebCore/platform/graphics/filters/LightSource.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/PointLightSource.h	webkit/Source/WebCore/platform/graphics/filters/PointLightSource.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/SpotLightSource.h	webkit/Source/WebCore/platform/graphics/filters/SpotLightSource.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformState.h	webkit/Source/WebCore/platform/graphics/transforms/TransformState.h	identical	-	-
+native/Source/WebCore/platform/text/BidiContext.h	webkit/Source/WebCore/platform/text/BidiContext.h	identical	-	-
+native/Source/WebCore/rendering/CompositingPolicy.h	webkit/Source/WebCore/rendering/CompositingPolicy.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
+native/Source/WebCore/rendering/CompositingTriggerFlags.h	webkit/Source/WebCore/rendering/CompositingTriggerFlags.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
+native/Source/WebCore/rendering/EventRegion.h	webkit/Source/WebCore/rendering/EventRegion.h	modified	webkit/Source/WebCore/rendering/EventRegion.h	b8168fec P5: finish hit-test, image quality and inline geometry service access
+native/Source/WebCore/rendering/FrameView.h	webkit/Source/WebCore/rendering/FrameView.h	moved-modified	webkit/Source/WebCore/page/FrameView.h	2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers
+native/Source/WebCore/rendering/FrameViewHost.h	webkit/Source/WebCore/rendering/FrameViewHost.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider; a90bb957 P0b: expose view document, scale and nullable page settings; 4f6abc58 P0b: forward layout runtime callbacks through the view host; cbd37be2 P0b: expose remote frame layer inspection through the view host; +21 more commits
+native/Source/WebCore/rendering/GapRects.h	webkit/Source/WebCore/rendering/GapRects.h	identical	-	-
+native/Source/WebCore/rendering/GlyphDisplayListCacheRemoval.h	webkit/Source/WebCore/rendering/GlyphDisplayListCacheRemoval.h	identical	-	-
+native/Source/WebCore/rendering/LayoutRepainter.h	webkit/Source/WebCore/rendering/LayoutRepainter.h	identical	-	-
+native/Source/WebCore/rendering/LegacyInlineBox.h	webkit/Source/WebCore/rendering/LegacyInlineBox.h	identical	-	-
+native/Source/WebCore/rendering/LegacyInlineFlowBox.h	webkit/Source/WebCore/rendering/LegacyInlineFlowBox.h	identical	-	-
+native/Source/WebCore/rendering/LegacyInlineTextBox.h	webkit/Source/WebCore/rendering/LegacyInlineTextBox.h	identical	-	-
+native/Source/WebCore/rendering/LegacyRootInlineBox.h	webkit/Source/WebCore/rendering/LegacyRootInlineBox.h	identical	-	-
+native/Source/WebCore/rendering/LocalFrameViewBase.h	webkit/Source/WebCore/rendering/LocalFrameViewBase.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider; dad95dce P6: extract layout ownership and viewport geometry into the rendering view; 51c9d34e P0b: preserve frame and widget runtime operations behind view contracts; f2056239 P6: extract viewport units, media type and pagination; +11 more commits
+native/Source/WebCore/rendering/LocalFrameViewLayoutContext.h	webkit/Source/WebCore/rendering/LocalFrameViewLayoutContext.h	moved-modified	webkit/Source/WebCore/page/LocalFrameViewLayoutContext.h	2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers; dad95dce P6: extract layout ownership and viewport geometry into the rendering view; 72acecbe P6: restore primary header include order and prune declarations; bc9c571a P4 caller handoff: StyleResolutionContexts.cpp, StyleScope.h, StyleDocumentScope.cpp, StyleTreeResolver.cpp, StyleExtractorCustom.h, PositionedLayoutConstraints.cpp, LocalFrameViewLayoutContext.h, RenderLayerScrollableArea.cpp, RenderBlock.cpp, RenderElement.cpp, LocalFrameView.cpp, DocumentPageRuntime.cpp, Page.cpp; +1 more commits
+native/Source/WebCore/rendering/OverlapTestRequestClient.h	webkit/Source/WebCore/rendering/OverlapTestRequestClient.h	identical	-	-
+native/Source/WebCore/rendering/Pagination.h	webkit/Source/WebCore/rendering/Pagination.h	modified	webkit/Source/WebCore/rendering/Pagination.h	2f2f6524 P4: share pagination mode selection in the computed style layer; ee783026 P0b: Z wiring: value headers split out of rendering/ and style/ headers, unused upper includes dropped, resload headers forward-declare svg types (Z43)
+native/Source/WebCore/rendering/PaintInfo.h	webkit/Source/WebCore/rendering/PaintInfo.h	identical	-	-
+native/Source/WebCore/rendering/PaintPhase.h	webkit/Source/WebCore/rendering/PaintPhase.h	identical	-	-
+native/Source/WebCore/rendering/RegionContext.h	webkit/Source/WebCore/rendering/RegionContext.h	identical	-	-
+native/Source/WebCore/rendering/RenderAncestorIterator.h	webkit/Source/WebCore/rendering/RenderAncestorIterator.h	identical	-	-
+native/Source/WebCore/rendering/RenderBlock.h	webkit/Source/WebCore/rendering/RenderBlock.h	identical	-	-
+native/Source/WebCore/rendering/RenderBlockFlow.h	webkit/Source/WebCore/rendering/RenderBlockFlow.h	modified	webkit/Source/WebCore/rendering/RenderBlockFlow.h	6ffe0ae5 P0b: release block-flow line layout before stage detach
+native/Source/WebCore/rendering/RenderBox.h	webkit/Source/WebCore/rendering/RenderBox.h	modified	webkit/Source/WebCore/rendering/RenderBox.h	ad48563d P5: preserve wheel-monitor setup and route listbox interaction through services; 9c4ed3ed Mechanically hand off the PaintPhase include to the headers that use it; 284bf75a G5 B1: RenderBox layout and paint execution move behind typed families; 45e60836 G5 B1: drop the paint phase include from RenderBox.h, route the clip-path hit test through the paint client, stage map, plumbing; +3 more commits
+native/Source/WebCore/rendering/RenderBoxInlines.h	webkit/Source/WebCore/rendering/RenderBoxInlines.h	modified	webkit/Source/WebCore/rendering/RenderBoxInlines.h	80945c7a P5: finish core rendering view-base and service conversions; 284bf75a G5 B1: RenderBox layout and paint execution move behind typed families
+native/Source/WebCore/rendering/RenderBoxModelObject.h	webkit/Source/WebCore/rendering/RenderBoxModelObject.h	modified	webkit/Source/WebCore/rendering/RenderBoxModelObject.h	d9417085 G5 B2: separate box-model algorithms and border painting
+native/Source/WebCore/rendering/RenderBoxModelObjectInlines.h	webkit/Source/WebCore/rendering/RenderBoxModelObjectInlines.h	identical	-	-
+native/Source/WebCore/rendering/RenderChildIterator.h	webkit/Source/WebCore/rendering/RenderChildIterator.h	identical	-	-
+native/Source/WebCore/rendering/RenderElement.h	webkit/Source/WebCore/rendering/RenderElement.h	modified	webkit/Source/WebCore/rendering/RenderElement.h	891caed1 G3 N1: Element and its rare data behind the dom layer interfaces; aba8fba6 G5 A2: split RenderElement and RenderLayerModelObject execution into typed stage families; f7bb580f G5 A2: families drop the cached stage handles when a renderer detaches; f4264c91 G5 A2: keep the cached stage handles beside the renderers, not in them; +2 more commits
+native/Source/WebCore/rendering/RenderElementInlines.h	webkit/Source/WebCore/rendering/RenderElementInlines.h	identical	-	-
+native/Source/WebCore/rendering/RenderHighlight.h	webkit/Source/WebCore/rendering/RenderHighlight.h	identical	-	-
+native/Source/WebCore/rendering/RenderInline.h	webkit/Source/WebCore/rendering/RenderInline.h	identical	-	-
+native/Source/WebCore/rendering/RenderIterator.h	webkit/Source/WebCore/rendering/RenderIterator.h	identical	-	-
+native/Source/WebCore/rendering/RenderLayerModelObject.h	webkit/Source/WebCore/rendering/RenderLayerModelObject.h	modified	webkit/Source/WebCore/rendering/RenderLayerModelObject.h	aba8fba6 G5 A2: split RenderElement and RenderLayerModelObject execution into typed stage families
+native/Source/WebCore/rendering/RenderLineBoxList.h	webkit/Source/WebCore/rendering/RenderLineBoxList.h	identical	-	-
+native/Source/WebCore/rendering/RenderObject.h	webkit/Source/WebCore/rendering/RenderObject.h	modified	webkit/Source/WebCore/rendering/RenderObject.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers; 26ffd195 P5: move transitional page accessors to page/RenderObjectPage.h (D10); 33084e0f Z5: delete RenderObject::frame()/page() and RenderLayer::page(); +14 more commits
+native/Source/WebCore/rendering/RenderObjectDocument.h	webkit/Source/WebCore/rendering/RenderObjectDocument.h	modified	webkit/Source/WebCore/rendering/RenderObjectDocument.h	2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers; 26ffd195 P5: move transitional page accessors to page/RenderObjectPage.h (D10); 5eee5476 G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h
+native/Source/WebCore/rendering/RenderObjectEnums.h	webkit/Source/WebCore/rendering/RenderObjectEnums.h	identical	-	-
+native/Source/WebCore/rendering/RenderObjectInlines.h	webkit/Source/WebCore/rendering/RenderObjectInlines.h	modified	webkit/Source/WebCore/rendering/RenderObjectInlines.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers; 80945c7a P5: finish core rendering view-base and service conversions; +4 more commits
+native/Source/WebCore/rendering/RenderObjectNode.h	webkit/Source/WebCore/rendering/RenderObjectNode.h	identical	-	-
+native/Source/WebCore/rendering/RenderObjectStyle.h	webkit/Source/WebCore/rendering/RenderObjectStyle.h	identical	-	-
+native/Source/WebCore/rendering/RenderOverflow.h	webkit/Source/WebCore/rendering/RenderOverflow.h	identical	-	-
+native/Source/WebCore/rendering/RenderReplaced.h	webkit/Source/WebCore/rendering/RenderReplaced.h	identical	-	-
+native/Source/WebCore/rendering/RenderSelection.h	webkit/Source/WebCore/rendering/RenderSelection.h	identical	-	-
+native/Source/WebCore/rendering/RenderSelectionGeometry.h	webkit/Source/WebCore/rendering/RenderSelectionGeometry.h	identical	-	-
+native/Source/WebCore/rendering/RenderText.h	webkit/Source/WebCore/rendering/RenderText.h	identical	-	-
+native/Source/WebCore/rendering/RenderTextLineBoxes.h	webkit/Source/WebCore/rendering/RenderTextLineBoxes.h	identical	-	-
+native/Source/WebCore/rendering/RenderView.h	webkit/Source/WebCore/rendering/RenderView.h	modified	webkit/Source/WebCore/rendering/RenderView.h	6c6341e8 P6: retain rendering base views through compositing and scrolling; 755db126 G5 V: RenderView, LocalFrameViewBase and the layout context forward through the typed clients; 5eee5476 G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h
+native/Source/WebCore/rendering/RenderViewOf.h	webkit/Source/WebCore/rendering/RenderViewOf.h	added	-	5eee5476 G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h
+native/Source/WebCore/rendering/RenderWidget.h	webkit/Source/WebCore/rendering/RenderWidget.h	modified	webkit/Source/WebCore/rendering/RenderWidget.h	f4740c11 P5: use rendering view bases for widgets and contentful paint checks; 9c77ce5d P6-callers: retain base views in deferred widget parenting; c2bdcdfd P0b: widget hierarchy updates scope and the visibility-adjustment host fact
+native/Source/WebCore/rendering/RepaintRectCalculation.h	webkit/Source/WebCore/rendering/RepaintRectCalculation.h	identical	-	-
+native/Source/WebCore/rendering/ScrollSnapOffsetsInfo.h	webkit/Source/WebCore/rendering/ScrollSnapOffsetsInfo.h	moved	webkit/Source/WebCore/page/scrolling/ScrollSnapOffsetsInfo.h	e8de54da R6: the 19 page/ value entries of the layer include allowlist move to dom/, platform/ and rendering/ (lead assignment 2026-12-02)
+native/Source/WebCore/rendering/SubtreeScrollbarChangesState.h	webkit/Source/WebCore/rendering/SubtreeScrollbarChangesState.h	identical	-	-
+native/Source/WebCore/rendering/TextBoxSelectableRange.h	webkit/Source/WebCore/rendering/TextBoxSelectableRange.h	identical	-	-
+native/Source/WebCore/rendering/VisibleRectContext.h	webkit/Source/WebCore/rendering/VisibleRectContext.h	identical	-	-
+native/Source/WebCore/rendering/anchors/G4AnchorScrollSnapshots.h	webkit/Source/WebCore/rendering/anchors/G4AnchorScrollSnapshots.h	added	-	ec85809e P0b: P4 wiring; 7a7c0868 P4: separate anchor semantics from live render geometry and scroll snapshots
+native/Source/WebCore/rendering/line/LineWidth.h	webkit/Source/WebCore/rendering/line/LineWidth.h	identical	-	-
+native/Source/WebCore/rendering/shapes/LayoutShape.h	webkit/Source/WebCore/rendering/shapes/LayoutShape.h	identical	-	-
+native/Source/WebCore/rendering/shapes/ShapeOutsideInfo.h	webkit/Source/WebCore/rendering/shapes/ShapeOutsideInfo.h	identical	-	-
+native/Source/WebCore/rendering/stage/LayoutAttachment.h	webkit/Source/WebCore/rendering/stage/LayoutAttachment.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar
+native/Source/WebCore/rendering/stage/RenderStageServices.h	webkit/Source/WebCore/rendering/stage/RenderStageServices.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar; 695294ab P0b: G5 integrated renderer bootstrap (review 1); 2a396997 G5: attach capabilities after binding with stable typed handles (review 2); 5c7d55b9 P0b: deliver typed family lifecycle callbacks on stage detach; +1 more commits
+native/Source/WebCore/rendering/stage/a1/RenderObjectStageState.h	webkit/Source/WebCore/rendering/stage/a1/RenderObjectStageState.h	added	-	94c2c5e8 G5 A1: introduce typed renderer stage families and owned outputs; 309ca587 G5 A1: separate renderer identity from layout and paint execution; 78d4a9b0 G5 A1: read layoutBox() inline from the renderer's stage state
+native/Source/WebCore/rendering/svg/RenderSVGBlock.h	webkit/Source/WebCore/rendering/svg/RenderSVGBlock.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGContainer.h	webkit/Source/WebCore/rendering/svg/RenderSVGContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGHiddenContainer.h	webkit/Source/WebCore/rendering/svg/RenderSVGHiddenContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGInline.h	webkit/Source/WebCore/rendering/svg/RenderSVGInline.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGInlineText.h	webkit/Source/WebCore/rendering/svg/RenderSVGInlineText.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGModelObject.h	webkit/Source/WebCore/rendering/svg/RenderSVGModelObject.h	modified	webkit/Source/WebCore/rendering/svg/RenderSVGModelObject.h	9c4ed3ed Mechanically hand off the PaintPhase include to the headers that use it
+native/Source/WebCore/rendering/svg/RenderSVGPath.h	webkit/Source/WebCore/rendering/svg/RenderSVGPath.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGResourceContainer.h	webkit/Source/WebCore/rendering/svg/RenderSVGResourceContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGResourceGradient.h	webkit/Source/WebCore/rendering/svg/RenderSVGResourceGradient.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGResourcePaintServer.h	webkit/Source/WebCore/rendering/svg/RenderSVGResourcePaintServer.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGRoot.h	webkit/Source/WebCore/rendering/svg/RenderSVGRoot.h	modified	webkit/Source/WebCore/rendering/svg/RenderSVGRoot.h	9c4ed3ed Mechanically hand off the PaintPhase include to the headers that use it
+native/Source/WebCore/rendering/svg/RenderSVGShape.h	webkit/Source/WebCore/rendering/svg/RenderSVGShape.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGText.h	webkit/Source/WebCore/rendering/svg/RenderSVGText.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGTransformableContainer.h	webkit/Source/WebCore/rendering/svg/RenderSVGTransformableContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/RenderSVGViewportContainer.h	webkit/Source/WebCore/rendering/svg/RenderSVGViewportContainer.h	modified	webkit/Source/WebCore/rendering/svg/RenderSVGViewportContainer.h	9c4ed3ed Mechanically hand off the PaintPhase include to the headers that use it
+native/Source/WebCore/rendering/svg/SVGBoundingBoxComputation.h	webkit/Source/WebCore/rendering/svg/SVGBoundingBoxComputation.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGInlineTextBox.h	webkit/Source/WebCore/rendering/svg/SVGInlineTextBox.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGMarkerData.h	webkit/Source/WebCore/rendering/svg/SVGMarkerData.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGRenderSupport.h	webkit/Source/WebCore/rendering/svg/SVGRenderSupport.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGRenderingContext.h	webkit/Source/WebCore/rendering/svg/SVGRenderingContext.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGTextChunk.h	webkit/Source/WebCore/rendering/svg/SVGTextChunk.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGTextFragment.h	webkit/Source/WebCore/rendering/svg/SVGTextFragment.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGTextLayoutAttributes.h	webkit/Source/WebCore/rendering/svg/SVGTextLayoutAttributes.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGTextLayoutAttributesBuilder.h	webkit/Source/WebCore/rendering/svg/SVGTextLayoutAttributesBuilder.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGTextMetrics.h	webkit/Source/WebCore/rendering/svg/SVGTextMetrics.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGTextMetricsBuilder.h	webkit/Source/WebCore/rendering/svg/SVGTextMetricsBuilder.h	identical	-	-
+native/Source/WebCore/rendering/svg/SVGTextQuery.h	webkit/Source/WebCore/rendering/svg/SVGTextQuery.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGHiddenContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGHiddenContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGModelObject.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGModelObject.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGPath.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGPath.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResource.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResource.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceGradient.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceGradient.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGRoot.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGRoot.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGShape.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGShape.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	identical	-	-
+native/Source/WebCore/rendering/svg/legacy/SVGResourcesCache.h	webkit/Source/WebCore/rendering/svg/legacy/SVGResourcesCache.h	identical	-	-
+native/Source/WebCore/style/ElementRuleCollector.h	webkit/Source/WebCore/style/ElementRuleCollector.h	modified	webkit/Source/WebCore/style/ElementRuleCollector.h	f8fa4eb4 D3 caller handoff (mechanical): ElementRuleCollector.h includes StyleRelations.h itself
+native/Source/WebCore/style/InspectorCSSOMWrappers.h	webkit/Source/WebCore/style/InspectorCSSOMWrappers.h	identical	-	-
+native/Source/WebCore/style/MatchResult.h	webkit/Source/WebCore/style/MatchResult.h	identical	-	-
+native/Source/WebCore/style/MatchedDeclarationsCache.h	webkit/Source/WebCore/style/MatchedDeclarationsCache.h	identical	-	-
+native/Source/WebCore/style/PropertyAllowlist.h	webkit/Source/WebCore/style/PropertyAllowlist.h	identical	-	-
+native/Source/WebCore/style/PropertyCascade.h	webkit/Source/WebCore/style/PropertyCascade.h	modified	webkit/Source/WebCore/style/PropertyCascade.h	d5ca5295 WIP: g2 z include cuts (conversion split, path operation, filter reference, image size)
+native/Source/WebCore/style/PseudoElementRequest.h	webkit/Source/WebCore/style/PseudoElementRequest.h	identical	-	-
+native/Source/WebCore/style/ResolvedScopedName.h	webkit/Source/WebCore/style/ResolvedScopedName.h	identical	-	-
+native/Source/WebCore/style/ResolvedStyle.h	webkit/Source/WebCore/style/ResolvedStyle.h	identical	-	-
+native/Source/WebCore/style/RuleData.h	webkit/Source/WebCore/style/RuleData.h	modified	webkit/Source/WebCore/style/RuleData.h	375ff279 WIP: g2 z: CSSOM creation, StyleRule classes and path operations leave the model (unverified)
+native/Source/WebCore/style/RuleFeature.h	webkit/Source/WebCore/style/RuleFeature.h	modified	webkit/Source/WebCore/style/RuleFeature.h	c550d1e7 D3 caller handoff (mechanical, non-owned style files): use the dom/selectors types; 585fcc15 D3 caller handoff (mechanical): finish selector and stylesheet cache spellings
+native/Source/WebCore/style/RuleSet.h	webkit/Source/WebCore/style/RuleSet.h	modified	webkit/Source/WebCore/style/RuleSet.h	a0a93454 M7 WIP: delete WebKit, WebDriver, WebGPU, WebInspectorUI, ANGLE, pdfjs, gtest from the tree; Margen startup without JSC
+native/Source/WebCore/style/StyleActionClient.h	webkit/Source/WebCore/style/StyleActionClient.h	moved-modified	webkit/Source/WebCore/style/StyleInvalidationClient.h	f9dcfc4a G4 P0: frozen lower style contracts (D1-D8, S11); 95fbc4de P0b: style/StyleInvalidationClient.h becomes style/StyleActionClient.h; b8cf3c72 P0b: render facts provider carries view, 3D and anchor-context facts; client the font action; scope services are provider plus client; b6785439 G4 P11b: StyleActionClient.h forward-declares StyleRootStyleChanges
+native/Source/WebCore/style/StyleAnchorInputs.h	webkit/Source/WebCore/style/StyleAnchorInputs.h	added	-	f9dcfc4a G4 P0: frozen lower style contracts (D1-D8, S11); a57c5192 P0b: StyleAnchorInputs stage enum definition; TZone allocation for StyleAnchorPositionedState; a44220e9 P0b: replace frozen anchorFacts with synchronous anchor evaluation
+native/Source/WebCore/style/StyleColorResolver.h	webkit/Source/WebCore/style/StyleColorResolver.h	identical	-	-
+native/Source/WebCore/style/StyleContainmentChecker.h	webkit/Source/WebCore/style/StyleContainmentChecker.h	identical	-	-
+native/Source/WebCore/style/StyleContainmentCheckerInlines.h	webkit/Source/WebCore/style/StyleContainmentCheckerInlines.h	identical	-	-
+native/Source/WebCore/style/StyleCustomProperty.h	webkit/Source/WebCore/style/StyleCustomProperty.h	modified	webkit/Source/WebCore/style/StyleCustomProperty.h	ddc2c673 G2 P5: parser entry points, conversions, colours and serialization off Document (#19)
+native/Source/WebCore/style/StyleDifference.h	webkit/Source/WebCore/style/StyleDifference.h	identical	-	-
+native/Source/WebCore/style/StyleExtractorState.h	webkit/Source/WebCore/style/StyleExtractorState.h	modified	webkit/Source/WebCore/style/StyleExtractorState.h	ce0da601 G4 P5: split computed serialization from renderer-aware used values
+native/Source/WebCore/style/StyleNameScope.h	webkit/Source/WebCore/style/StyleNameScope.h	identical	-	-
+native/Source/WebCore/style/StyleRelations.h	webkit/Source/WebCore/style/StyleRelations.h	modified	webkit/Source/WebCore/style/StyleRelations.h	8220cdb5 G4 P3: compute scope invalidation from neutral dependency facts; a121353d G4 P3: make the relation contract self-contained; 322de56d G4 P3: remove the completed relation compatibility entry; c550d1e7 D3 caller handoff (mechanical, non-owned style files): use the dom/selectors types
+native/Source/WebCore/style/StyleRenderFactsProvider.h	webkit/Source/WebCore/style/StyleRenderFactsProvider.h	added	-	f9dcfc4a G4 P0: frozen lower style contracts (D1-D8, S11); 28ae9a07 G4 P0: preserve dependency invalidation snapshots; cea27352 G4 P0: container dependency snapshots carry the box container type; d65b31f6 P0b: expose dependency invalidation sessions through the G3 style layer; +3 more commits
+native/Source/WebCore/style/StyleRenderInputs.h	webkit/Source/WebCore/style/StyleRenderInputs.h	added	-	f9dcfc4a G4 P0: frozen lower style contracts (D1-D8, S11); d709d49b G4 P0: retain resolution targets and application parents; d455eac5 P0b: StyleViewportInputs::renderViewStyle for the initial containing block propagation
+native/Source/WebCore/style/StyleResolutionContexts.h	webkit/Source/WebCore/style/StyleResolutionContexts.h	added	-	b4955338 G2 P0: add resolution, resource and stylesheet owner interfaces; 224faa97 G2 P1: resolution context, calc and length resolution off the style builder (#18); 9f16ec54 G2 fix: CheckedPtr-safe resolution contexts; baa3028c P0b: CSSResolutionContext follow-ups from the PR #18 review (rename, checked downcast, one random-base copy, local data); +6 more commits
+native/Source/WebCore/style/StyleResolutionSession.h	webkit/Source/WebCore/style/StyleResolutionSession.h	added	-	f9dcfc4a G4 P0: frozen lower style contracts (D1-D8, S11); a57c5192 P0b: StyleAnchorInputs stage enum definition; TZone allocation for StyleAnchorPositionedState; bcceb011 G4 P11: mechanical caller handoff (lower style files, G3 document update driver, animation include); 5fb2ef33 G4 P11: TreeResolutionState includes the identity header itself; the lower session header keeps its forward declaration; +1 more commits
+native/Source/WebCore/style/StyleResolver.h	webkit/Source/WebCore/style/StyleResolver.h	modified	webkit/Source/WebCore/style/StyleResolver.h	4d5d9275 G4 P1: resolver, adjuster and document style read renderer facts through ResolverRenderServices; bcceb011 G4 P11: mechanical caller handoff (lower style files, G3 document update driver, animation include); da99cece G4 P11b: mechanical caller handoff: the document owns its style services; resolver, adjuster, builder, length and query contexts read the session
+native/Source/WebCore/style/StyleScopeIdentifier.h	webkit/Source/WebCore/style/StyleScopeIdentifier.h	identical	-	-
+native/Source/WebCore/style/StyleScopeRuleSets.h	webkit/Source/WebCore/style/StyleScopeRuleSets.h	modified	webkit/Source/WebCore/style/StyleScopeRuleSets.h	b2f912be P0b: TreeScopeStyleSheets::selectorsForStyleAttribute
+native/Source/WebCore/style/UserAgentStyle.h	webkit/Source/WebCore/style/UserAgentStyle.h	identical	-	-
+native/Source/WebCore/style/computed/StyleComputedStyle+GettersInlines.h	webkit/Source/WebCore/style/computed/StyleComputedStyle+GettersInlines.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyle+GettersInlines.h	891caed1 G3 N1: Element and its rare data behind the dom layer interfaces
+native/Source/WebCore/style/computed/StyleComputedStyle.h	webkit/Source/WebCore/style/computed/StyleComputedStyle.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyle.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
+native/Source/WebCore/style/computed/StyleComputedStyleBase+GettersInlines.h	webkit/Source/WebCore/style/computed/StyleComputedStyleBase+GettersInlines.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyleBase+GettersInlines.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
+native/Source/WebCore/style/computed/StyleComputedStyleBase.h	webkit/Source/WebCore/style/computed/StyleComputedStyleBase.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyleBase.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
+native/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h	webkit/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
+native/Source/WebCore/style/computed/data/StyleAppleColorFilterData.h	webkit/Source/WebCore/style/computed/data/StyleAppleColorFilterData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleBackdropFilterData.h	webkit/Source/WebCore/style/computed/data/StyleBackdropFilterData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleBackgroundData.h	webkit/Source/WebCore/style/computed/data/StyleBackgroundData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleBorderImageData.h	webkit/Source/WebCore/style/computed/data/StyleBorderImageData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleBoxData.h	webkit/Source/WebCore/style/computed/data/StyleBoxData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleCustomPropertyData.h	webkit/Source/WebCore/style/computed/data/StyleCustomPropertyData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleDeprecatedFlexibleBoxData.h	webkit/Source/WebCore/style/computed/data/StyleDeprecatedFlexibleBoxData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleFilterData.h	webkit/Source/WebCore/style/computed/data/StyleFilterData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleFlexibleBoxData.h	webkit/Source/WebCore/style/computed/data/StyleFlexibleBoxData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleFontData.h	webkit/Source/WebCore/style/computed/data/StyleFontData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleGridData.h	webkit/Source/WebCore/style/computed/data/StyleGridData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleGridItemData.h	webkit/Source/WebCore/style/computed/data/StyleGridItemData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleInheritedData.h	webkit/Source/WebCore/style/computed/data/StyleInheritedData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleInheritedRareData.h	webkit/Source/WebCore/style/computed/data/StyleInheritedRareData.h	modified	webkit/Source/WebCore/style/computed/data/StyleInheritedRareData.h	8986609d P0b: declare inherited style graphics enum dependency
+native/Source/WebCore/style/computed/data/StyleMarqueeData.h	webkit/Source/WebCore/style/computed/data/StyleMarqueeData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleMaskBorderData.h	webkit/Source/WebCore/style/computed/data/StyleMaskBorderData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleMultiColumnData.h	webkit/Source/WebCore/style/computed/data/StyleMultiColumnData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleNonInheritedData.h	webkit/Source/WebCore/style/computed/data/StyleNonInheritedData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleNonInheritedMiscData.h	webkit/Source/WebCore/style/computed/data/StyleNonInheritedMiscData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleNonInheritedRareData.h	webkit/Source/WebCore/style/computed/data/StyleNonInheritedRareData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleSVGData.h	webkit/Source/WebCore/style/computed/data/StyleSVGData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleSVGFillData.h	webkit/Source/WebCore/style/computed/data/StyleSVGFillData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleSVGLayoutData.h	webkit/Source/WebCore/style/computed/data/StyleSVGLayoutData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleSVGMarkerResourceData.h	webkit/Source/WebCore/style/computed/data/StyleSVGMarkerResourceData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleSVGNonInheritedMiscData.h	webkit/Source/WebCore/style/computed/data/StyleSVGNonInheritedMiscData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleSVGStopData.h	webkit/Source/WebCore/style/computed/data/StyleSVGStopData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleSVGStrokeData.h	webkit/Source/WebCore/style/computed/data/StyleSVGStrokeData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleSurroundData.h	webkit/Source/WebCore/style/computed/data/StyleSurroundData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleTransformData.h	webkit/Source/WebCore/style/computed/data/StyleTransformData.h	identical	-	-
+native/Source/WebCore/style/computed/data/StyleVisitedLinkColorData.h	webkit/Source/WebCore/style/computed/data/StyleVisitedLinkColorData.h	identical	-	-
+native/Source/WebCore/style/query/GenericMediaQueryEvaluator.h	webkit/Source/WebCore/style/query/GenericMediaQueryEvaluator.h	moved-modified	webkit/Source/WebCore/css/query/GenericMediaQueryEvaluator.h	42b9ee69 G2 P2: query feature schemas are model data; evaluation moves to style; 5688bc64 G2 P2: review fixes for feature evaluator registration; 72c2af0f R4c-manifest: query evaluation to style/query/ (G2 R step 4, D1); abdce73b P0b: MQ::FeatureEvaluationContext carries the container as ContainerQueryFacts (additive); +1 more commits
+native/Source/WebCore/style/query/MediaQueryEvaluator.h	webkit/Source/WebCore/style/query/MediaQueryEvaluator.h	moved-modified	webkit/Source/WebCore/css/query/MediaQueryEvaluator.h	224faa97 G2 P1: resolution context, calc and length resolution off the style builder (#18); 72c2af0f R4c-manifest: query evaluation to style/query/ (G2 R step 4, D1)
+native/Source/WebCore/style/values/align/StyleAlignSelf.h	webkit/Source/WebCore/style/values/align/StyleAlignSelf.h	identical	-	-
+native/Source/WebCore/style/values/align/StyleGapGutter.h	webkit/Source/WebCore/style/values/align/StyleGapGutter.h	identical	-	-
+native/Source/WebCore/style/values/align/StyleJustifySelf.h	webkit/Source/WebCore/style/values/align/StyleJustifySelf.h	identical	-	-
+native/Source/WebCore/style/values/anchor-position/StyleAnchorName.h	webkit/Source/WebCore/style/values/anchor-position/StyleAnchorName.h	identical	-	-
+native/Source/WebCore/style/values/anchor-position/StylePositionAnchor.h	webkit/Source/WebCore/style/values/anchor-position/StylePositionAnchor.h	identical	-	-
+native/Source/WebCore/style/values/anchor-position/StylePositionTryFallbacks.h	webkit/Source/WebCore/style/values/anchor-position/StylePositionTryFallbacks.h	identical	-	-
+native/Source/WebCore/style/values/animation-triggers/StyleTimelineTriggers.h	webkit/Source/WebCore/style/values/animation-triggers/StyleTimelineTriggers.h	identical	-	-
+native/Source/WebCore/style/values/animations/StyleAnimations.h	webkit/Source/WebCore/style/values/animations/StyleAnimations.h	identical	-	-
+native/Source/WebCore/style/values/backgrounds/StyleBackgroundLayers.h	webkit/Source/WebCore/style/values/backgrounds/StyleBackgroundLayers.h	identical	-	-
+native/Source/WebCore/style/values/backgrounds/StyleFillLayers.h	webkit/Source/WebCore/style/values/backgrounds/StyleFillLayers.h	modified	webkit/Source/WebCore/style/values/backgrounds/StyleFillLayers.h	27d40164 G4 P8: mechanical image caller handoff
+native/Source/WebCore/style/values/borders/BorderData.h	webkit/Source/WebCore/style/values/borders/BorderData.h	moved	webkit/Source/WebCore/rendering/style/BorderData.h	16c123d8 R1a-manifest: rendering/style value headers to style/values/ (G2 R step 1)
+native/Source/WebCore/style/values/box/StyleMargin.h	webkit/Source/WebCore/style/values/box/StyleMargin.h	identical	-	-
+native/Source/WebCore/style/values/contain/StyleContainerName.h	webkit/Source/WebCore/style/values/contain/StyleContainerName.h	identical	-	-
+native/Source/WebCore/style/values/display/StyleOrder.h	webkit/Source/WebCore/style/values/display/StyleOrder.h	identical	-	-
+native/Source/WebCore/style/values/fill-stroke/StyleStrokeMiterlimit.h	webkit/Source/WebCore/style/values/fill-stroke/StyleStrokeMiterlimit.h	identical	-	-
+native/Source/WebCore/style/values/fill-stroke/StyleStrokeWidth.h	webkit/Source/WebCore/style/values/fill-stroke/StyleStrokeWidth.h	identical	-	-
+native/Source/WebCore/style/values/flexbox/StyleFlexGrow.h	webkit/Source/WebCore/style/values/flexbox/StyleFlexGrow.h	identical	-	-
+native/Source/WebCore/style/values/flexbox/StyleFlexShrink.h	webkit/Source/WebCore/style/values/flexbox/StyleFlexShrink.h	identical	-	-
+native/Source/WebCore/style/values/flexbox/StyleWebKitBoxFlex.h	webkit/Source/WebCore/style/values/flexbox/StyleWebKitBoxFlex.h	identical	-	-
+native/Source/WebCore/style/values/flexbox/StyleWebKitBoxFlexGroup.h	webkit/Source/WebCore/style/values/flexbox/StyleWebKitBoxFlexGroup.h	identical	-	-
+native/Source/WebCore/style/values/flexbox/StyleWebKitBoxOrdinalGroup.h	webkit/Source/WebCore/style/values/flexbox/StyleWebKitBoxOrdinalGroup.h	identical	-	-
+native/Source/WebCore/style/values/fonts/StyleFontPalette.h	webkit/Source/WebCore/style/values/fonts/StyleFontPalette.h	identical	-	-
+native/Source/WebCore/style/values/fonts/StyleFontVariantEastAsian.h	webkit/Source/WebCore/style/values/fonts/StyleFontVariantEastAsian.h	identical	-	-
+native/Source/WebCore/style/values/fonts/StyleFontVariantLigatures.h	webkit/Source/WebCore/style/values/fonts/StyleFontVariantLigatures.h	identical	-	-
+native/Source/WebCore/style/values/fonts/StyleFontVariantNumeric.h	webkit/Source/WebCore/style/values/fonts/StyleFontVariantNumeric.h	identical	-	-
+native/Source/WebCore/style/values/fonts/StyleFontWeight.h	webkit/Source/WebCore/style/values/fonts/StyleFontWeight.h	identical	-	-
+native/Source/WebCore/style/values/fonts/StyleFontWidth.h	webkit/Source/WebCore/style/values/fonts/StyleFontWidth.h	identical	-	-
+native/Source/WebCore/style/values/grid/StyleFlowTolerance.h	webkit/Source/WebCore/style/values/grid/StyleFlowTolerance.h	identical	-	-
+native/Source/WebCore/style/values/grid/StyleGridAutoFlow.h	webkit/Source/WebCore/style/values/grid/StyleGridAutoFlow.h	identical	-	-
+native/Source/WebCore/style/values/grid/StyleGridNamedAreaMap.h	webkit/Source/WebCore/style/values/grid/StyleGridNamedAreaMap.h	identical	-	-
+native/Source/WebCore/style/values/grid/StyleGridTemplateAreas.h	webkit/Source/WebCore/style/values/grid/StyleGridTemplateAreas.h	identical	-	-
+native/Source/WebCore/style/values/images/StyleObjectPosition.h	webkit/Source/WebCore/style/values/images/StyleObjectPosition.h	identical	-	-
+native/Source/WebCore/style/values/inline/StyleLineFitEdge.h	webkit/Source/WebCore/style/values/inline/StyleLineFitEdge.h	identical	-	-
+native/Source/WebCore/style/values/inline/StyleTextBoxEdge.h	webkit/Source/WebCore/style/values/inline/StyleTextBoxEdge.h	identical	-	-
+native/Source/WebCore/style/values/inline/StyleTextEdge.h	webkit/Source/WebCore/style/values/inline/StyleTextEdge.h	identical	-	-
+native/Source/WebCore/style/values/inline/StyleWebKitInitialLetter.h	webkit/Source/WebCore/style/values/inline/StyleWebKitInitialLetter.h	identical	-	-
+native/Source/WebCore/style/values/line-grid/StyleWebKitLineGrid.h	webkit/Source/WebCore/style/values/line-grid/StyleWebKitLineGrid.h	identical	-	-
+native/Source/WebCore/style/values/lists/CounterDirectives.h	webkit/Source/WebCore/style/values/lists/CounterDirectives.h	moved	webkit/Source/WebCore/rendering/style/CounterDirectives.h	16c123d8 R1a-manifest: rendering/style value headers to style/values/ (G2 R step 1)
+native/Source/WebCore/style/values/lists/StyleCounterIncrement.h	webkit/Source/WebCore/style/values/lists/StyleCounterIncrement.h	identical	-	-
+native/Source/WebCore/style/values/lists/StyleCounterReset.h	webkit/Source/WebCore/style/values/lists/StyleCounterReset.h	identical	-	-
+native/Source/WebCore/style/values/lists/StyleCounterSet.h	webkit/Source/WebCore/style/values/lists/StyleCounterSet.h	identical	-	-
+native/Source/WebCore/style/values/masking/StyleMaskLayers.h	webkit/Source/WebCore/style/values/masking/StyleMaskLayers.h	identical	-	-
+native/Source/WebCore/style/values/math/StyleMathDepth.h	webkit/Source/WebCore/style/values/math/StyleMathDepth.h	identical	-	-
+native/Source/WebCore/style/values/multicol/StyleColumnCount.h	webkit/Source/WebCore/style/values/multicol/StyleColumnCount.h	identical	-	-
+native/Source/WebCore/style/values/multicol/StyleColumnWidth.h	webkit/Source/WebCore/style/values/multicol/StyleColumnWidth.h	identical	-	-
+native/Source/WebCore/style/values/non-standard/StyleWebKitBorderSpacing.h	webkit/Source/WebCore/style/values/non-standard/StyleWebKitBorderSpacing.h	identical	-	-
+native/Source/WebCore/style/values/non-standard/StyleWebKitBoxReflect.h	webkit/Source/WebCore/style/values/non-standard/StyleWebKitBoxReflect.h	identical	-	-
+native/Source/WebCore/style/values/non-standard/StyleWebKitLineClamp.h	webkit/Source/WebCore/style/values/non-standard/StyleWebKitLineClamp.h	identical	-	-
+native/Source/WebCore/style/values/non-standard/StyleWebKitLocale.h	webkit/Source/WebCore/style/values/non-standard/StyleWebKitLocale.h	identical	-	-
+native/Source/WebCore/style/values/non-standard/StyleWebKitMarqueeIncrement.h	webkit/Source/WebCore/style/values/non-standard/StyleWebKitMarqueeIncrement.h	identical	-	-
+native/Source/WebCore/style/values/non-standard/StyleWebKitMarqueeRepetition.h	webkit/Source/WebCore/style/values/non-standard/StyleWebKitMarqueeRepetition.h	identical	-	-
+native/Source/WebCore/style/values/non-standard/StyleWebKitMarqueeSpeed.h	webkit/Source/WebCore/style/values/non-standard/StyleWebKitMarqueeSpeed.h	identical	-	-
+native/Source/WebCore/style/values/non-standard/StyleWebKitTextStrokeWidth.h	webkit/Source/WebCore/style/values/non-standard/StyleWebKitTextStrokeWidth.h	identical	-	-
+native/Source/WebCore/style/values/overflow/StyleBlockEllipsis.h	webkit/Source/WebCore/style/values/overflow/StyleBlockEllipsis.h	identical	-	-
+native/Source/WebCore/style/values/overflow/StyleMaximumLines.h	webkit/Source/WebCore/style/values/overflow/StyleMaximumLines.h	identical	-	-
+native/Source/WebCore/style/values/overflow/StyleOverflowClipMargin.h	webkit/Source/WebCore/style/values/overflow/StyleOverflowClipMargin.h	identical	-	-
+native/Source/WebCore/style/values/overflow/StyleScrollbarGutter.h	webkit/Source/WebCore/style/values/overflow/StyleScrollbarGutter.h	identical	-	-
+native/Source/WebCore/style/values/page/StylePageSize.h	webkit/Source/WebCore/style/values/page/StylePageSize.h	identical	-	-
+native/Source/WebCore/style/values/position/StyleInset.h	webkit/Source/WebCore/style/values/position/StyleInset.h	identical	-	-
+native/Source/WebCore/style/values/primitives/StyleCoordinatedValueList.h	webkit/Source/WebCore/style/values/primitives/StyleCoordinatedValueList.h	identical	-	-
+native/Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+EvaluationMinimum.h	webkit/Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+EvaluationMinimum.h	identical	-	-
+native/Source/WebCore/style/values/scroll-animations/StyleScrollTimelines.h	webkit/Source/WebCore/style/values/scroll-animations/StyleScrollTimelines.h	identical	-	-
+native/Source/WebCore/style/values/scroll-animations/StyleViewTimelines.h	webkit/Source/WebCore/style/values/scroll-animations/StyleViewTimelines.h	identical	-	-
+native/Source/WebCore/style/values/scroll-snap/StyleScrollSnapAlign.h	webkit/Source/WebCore/style/values/scroll-snap/StyleScrollSnapAlign.h	identical	-	-
+native/Source/WebCore/style/values/scroll-snap/StyleScrollSnapType.h	webkit/Source/WebCore/style/values/scroll-snap/StyleScrollSnapType.h	identical	-	-
+native/Source/WebCore/style/values/shapes/StyleShapeForward.h	webkit/Source/WebCore/style/values/shapes/StyleShapeForward.h	identical	-	-
+native/Source/WebCore/style/values/shapes/StyleShapeImageThreshold.h	webkit/Source/WebCore/style/values/shapes/StyleShapeImageThreshold.h	identical	-	-
+native/Source/WebCore/style/values/shapes/StyleShapeMargin.h	webkit/Source/WebCore/style/values/shapes/StyleShapeMargin.h	identical	-	-
+native/Source/WebCore/style/values/size-adjust/AutosizeStatus.h	webkit/Source/WebCore/style/values/size-adjust/AutosizeStatus.h	moved	webkit/Source/WebCore/rendering/style/AutosizeStatus.h	16c123d8 R1a-manifest: rendering/style value headers to style/values/ (G2 R step 1)
+native/Source/WebCore/style/values/sizing/StyleMaximumSize.h	webkit/Source/WebCore/style/values/sizing/StyleMaximumSize.h	identical	-	-
+native/Source/WebCore/style/values/svg/StyleSVGCenterCoordinateComponent.h	webkit/Source/WebCore/style/values/svg/StyleSVGCenterCoordinateComponent.h	identical	-	-
+native/Source/WebCore/style/values/svg/StyleSVGCoordinateComponent.h	webkit/Source/WebCore/style/values/svg/StyleSVGCoordinateComponent.h	identical	-	-
+native/Source/WebCore/style/values/svg/StyleSVGGlyphOrientationVertical.h	webkit/Source/WebCore/style/values/svg/StyleSVGGlyphOrientationVertical.h	identical	-	-
+native/Source/WebCore/style/values/svg/StyleSVGMarkerResource.h	webkit/Source/WebCore/style/values/svg/StyleSVGMarkerResource.h	identical	-	-
+native/Source/WebCore/style/values/svg/StyleSVGRadius.h	webkit/Source/WebCore/style/values/svg/StyleSVGRadius.h	identical	-	-
+native/Source/WebCore/style/values/svg/StyleSVGRadiusComponent.h	webkit/Source/WebCore/style/values/svg/StyleSVGRadiusComponent.h	identical	-	-
+native/Source/WebCore/style/values/svg/StyleSVGStrokeDashoffset.h	webkit/Source/WebCore/style/values/svg/StyleSVGStrokeDashoffset.h	identical	-	-
+native/Source/WebCore/style/values/text-decoration/StyleTextDecorationInset.h	webkit/Source/WebCore/style/values/text-decoration/StyleTextDecorationInset.h	identical	-	-
+native/Source/WebCore/style/values/text-decoration/StyleTextDecorationThickness.h	webkit/Source/WebCore/style/values/text-decoration/StyleTextDecorationThickness.h	identical	-	-
+native/Source/WebCore/style/values/text-decoration/StyleTextUnderlineOffset.h	webkit/Source/WebCore/style/values/text-decoration/StyleTextUnderlineOffset.h	identical	-	-
+native/Source/WebCore/style/values/text/StyleHyphenateCharacter.h	webkit/Source/WebCore/style/values/text/StyleHyphenateCharacter.h	identical	-	-
+native/Source/WebCore/style/values/text/StyleHyphenateLimitEdge.h	webkit/Source/WebCore/style/values/text/StyleHyphenateLimitEdge.h	identical	-	-
+native/Source/WebCore/style/values/text/StyleHyphenateLimitLines.h	webkit/Source/WebCore/style/values/text/StyleHyphenateLimitLines.h	identical	-	-
+native/Source/WebCore/style/values/text/StyleLetterSpacing.h	webkit/Source/WebCore/style/values/text/StyleLetterSpacing.h	identical	-	-
+native/Source/WebCore/style/values/text/StyleTextAutospace.h	webkit/Source/WebCore/style/values/text/StyleTextAutospace.h	identical	-	-
+native/Source/WebCore/style/values/text/StyleTextSpacingTrim.h	webkit/Source/WebCore/style/values/text/StyleTextSpacingTrim.h	identical	-	-
+native/Source/WebCore/style/values/text/StyleWordSpacing.h	webkit/Source/WebCore/style/values/text/StyleWordSpacing.h	identical	-	-
+native/Source/WebCore/style/values/transforms/StylePerspectiveOrigin.h	webkit/Source/WebCore/style/values/transforms/StylePerspectiveOrigin.h	identical	-	-
+native/Source/WebCore/style/values/transforms/StyleTransformOrigin.h	webkit/Source/WebCore/style/values/transforms/StyleTransformOrigin.h	identical	-	-
+native/Source/WebCore/style/values/transitions/StyleTransitions.h	webkit/Source/WebCore/style/values/transitions/StyleTransitions.h	identical	-	-
+native/Source/WebCore/style/values/view-transitions/StyleViewTransitionClass.h	webkit/Source/WebCore/style/values/view-transitions/StyleViewTransitionClass.h	identical	-	-
+native/Source/WebCore/style/values/view-transitions/StyleViewTransitionName.h	webkit/Source/WebCore/style/values/view-transitions/StyleViewTransitionName.h	identical	-	-
+native/Source/WebCore/style/values/viewport/StyleZoom.h	webkit/Source/WebCore/style/values/viewport/StyleZoom.h	identical	-	-
+native/Source/WebCore/stylecompose/StyleUsedValueExtractor.h	webkit/Source/WebCore/stylecompose/StyleUsedValueExtractor.h	added	-	7de09d49 P0b: P5 upper used-value extractor wiring
+native/Source/WebCore/svg/DocumentSVG.cpp	webkit/Source/WebCore/svg/DocumentSVG.cpp	identical	-	-
+native/Source/WebCore/svg/DocumentSVG.h	webkit/Source/WebCore/svg/DocumentSVG.h	identical	-	-
+native/Source/WebCore/svg/GradientAttributes.h	webkit/Source/WebCore/svg/GradientAttributes.h	identical	-	-
+native/Source/WebCore/svg/IsolatedSVGDocumentContext.cpp	webkit/Source/WebCore/svg/IsolatedSVGDocumentContext.cpp	modified	webkit/Source/WebCore/svg/IsolatedSVGDocumentContext.cpp	405fe997 P7: isolate SVG sizing, selection and image consumers from page classes
+native/Source/WebCore/svg/IsolatedSVGDocumentContext.h	webkit/Source/WebCore/svg/IsolatedSVGDocumentContext.h	identical	-	-
+native/Source/WebCore/svg/LinearGradientAttributes.h	webkit/Source/WebCore/svg/LinearGradientAttributes.h	identical	-	-
+native/Source/WebCore/svg/PatternAttributes.h	webkit/Source/WebCore/svg/PatternAttributes.h	identical	-	-
+native/Source/WebCore/svg/RadialGradientAttributes.h	webkit/Source/WebCore/svg/RadialGradientAttributes.h	identical	-	-
+native/Source/WebCore/svg/SVGAElement.cpp	webkit/Source/WebCore/svg/SVGAElement.cpp	modified	webkit/Source/WebCore/svg/SVGAElement.cpp	b8b0b0eb P7: invert SVG navigation, resources and animation page facts; 4024d06c P7: preserve frame-binding guards through page detachment; 26ffd195 P5: move transitional page accessors to page/RenderObjectPage.h (D10); 96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); +2 more commits
+native/Source/WebCore/svg/SVGAElement.h	webkit/Source/WebCore/svg/SVGAElement.h	modified	webkit/Source/WebCore/svg/SVGAElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGAltGlyphDefElement.cpp	webkit/Source/WebCore/svg/SVGAltGlyphDefElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGAltGlyphDefElement.h	webkit/Source/WebCore/svg/SVGAltGlyphDefElement.h	identical	-	-
+native/Source/WebCore/svg/SVGAltGlyphElement.cpp	webkit/Source/WebCore/svg/SVGAltGlyphElement.cpp	modified	webkit/Source/WebCore/svg/SVGAltGlyphElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGAltGlyphElement.h	webkit/Source/WebCore/svg/SVGAltGlyphElement.h	modified	webkit/Source/WebCore/svg/SVGAltGlyphElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGAltGlyphItemElement.cpp	webkit/Source/WebCore/svg/SVGAltGlyphItemElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGAltGlyphItemElement.h	webkit/Source/WebCore/svg/SVGAltGlyphItemElement.h	identical	-	-
+native/Source/WebCore/svg/SVGAngleValue.cpp	webkit/Source/WebCore/svg/SVGAngleValue.cpp	identical	-	-
+native/Source/WebCore/svg/SVGAnimateElement.cpp	webkit/Source/WebCore/svg/SVGAnimateElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGAnimateElement.h	webkit/Source/WebCore/svg/SVGAnimateElement.h	identical	-	-
+native/Source/WebCore/svg/SVGAnimateElementBase.cpp	webkit/Source/WebCore/svg/SVGAnimateElementBase.cpp	identical	-	-
+native/Source/WebCore/svg/SVGAnimateElementBase.h	webkit/Source/WebCore/svg/SVGAnimateElementBase.h	identical	-	-
+native/Source/WebCore/svg/SVGAnimateMotionElement.cpp	webkit/Source/WebCore/svg/SVGAnimateMotionElement.cpp	modified	webkit/Source/WebCore/svg/SVGAnimateMotionElement.cpp	99d1ee94 P0b: DocumentUpdateDriver::updateSVGRenderer takes an Element and a dom SVGRendererUpdateType; dedc1561 P0b: DocumentEditing::selectVisibleSteps; svg/ no longer includes the editing layer's VisiblePosition (svgdom: no upper include for it); 127f99f4 P0b: G3 Z2 (PR #61 H1, found by the new gate): svg/ no longer calls pathFromGraphicsElement in rendering/
+native/Source/WebCore/svg/SVGAnimateMotionElement.h	webkit/Source/WebCore/svg/SVGAnimateMotionElement.h	identical	-	-
+native/Source/WebCore/svg/SVGAnimateTransformElement.cpp	webkit/Source/WebCore/svg/SVGAnimateTransformElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGAnimateTransformElement.h	webkit/Source/WebCore/svg/SVGAnimateTransformElement.h	identical	-	-
+native/Source/WebCore/svg/SVGAnimationElement.cpp	webkit/Source/WebCore/svg/SVGAnimationElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGAnimationElement.h	webkit/Source/WebCore/svg/SVGAnimationElement.h	identical	-	-
+native/Source/WebCore/svg/SVGCircleElement.cpp	webkit/Source/WebCore/svg/SVGCircleElement.cpp	modified	webkit/Source/WebCore/svg/SVGCircleElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGCircleElement.h	webkit/Source/WebCore/svg/SVGCircleElement.h	modified	webkit/Source/WebCore/svg/SVGCircleElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGClipPathElement.cpp	webkit/Source/WebCore/svg/SVGClipPathElement.cpp	modified	webkit/Source/WebCore/svg/SVGClipPathElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; d83551a6 G3 SV2: move renderer-only clip and mask algorithms into render; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGClipPathElement.h	webkit/Source/WebCore/svg/SVGClipPathElement.h	modified	webkit/Source/WebCore/svg/SVGClipPathElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); 53fb9ad3 G3 Z: the four transitional SVG render helpers are render-layer free functions (Z33)
+native/Source/WebCore/svg/SVGComponentTransferFunctionElement.cpp	webkit/Source/WebCore/svg/SVGComponentTransferFunctionElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGComponentTransferFunctionElement.h	webkit/Source/WebCore/svg/SVGComponentTransferFunctionElement.h	identical	-	-
+native/Source/WebCore/svg/SVGComponentTransferFunctionElementInlines.h	webkit/Source/WebCore/svg/SVGComponentTransferFunctionElementInlines.h	identical	-	-
+native/Source/WebCore/svg/SVGDOMNamespace.h	webkit/Source/WebCore/svg/SVGDOMNamespace.h	added	-	c589bfd2 G3 SV: SVG namespace provider, SVG tree-scope extension, style TU for the custom style body; 13da8af1 SV: forward declare legacy SVG resource containers; 2e875de3 G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events through the layer interfaces
+native/Source/WebCore/svg/SVGDefsElement.cpp	webkit/Source/WebCore/svg/SVGDefsElement.cpp	modified	webkit/Source/WebCore/svg/SVGDefsElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGDefsElement.h	webkit/Source/WebCore/svg/SVGDefsElement.h	modified	webkit/Source/WebCore/svg/SVGDefsElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGDescElement.cpp	webkit/Source/WebCore/svg/SVGDescElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGDescElement.h	webkit/Source/WebCore/svg/SVGDescElement.h	identical	-	-
+native/Source/WebCore/svg/SVGDocument.cpp	webkit/Source/WebCore/svg/SVGDocument.cpp	modified	webkit/Source/WebCore/svg/SVGDocument.cpp	f8f46583 P7: construct SVGDocument through HostConstruction factories
+native/Source/WebCore/svg/SVGDocument.h	webkit/Source/WebCore/svg/SVGDocument.h	modified	webkit/Source/WebCore/svg/SVGDocument.h	f8f46583 P7: construct SVGDocument through HostConstruction factories; 46ee630d Z-B: lower headers keep only host-tagged document factories (U6)
+native/Source/WebCore/svg/SVGDocumentExtensions.cpp	webkit/Source/WebCore/svg/SVGDocumentExtensions.cpp	modified	webkit/Source/WebCore/svg/SVGDocumentExtensions.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); b8b0b0eb P7: invert SVG navigation, resources and animation page facts; 4024d06c P7: preserve frame-binding guards through page detachment; 7929b9bd D1: store animation and SVG document extensions in provider slots; +3 more commits
+native/Source/WebCore/svg/SVGDocumentExtensions.h	webkit/Source/WebCore/svg/SVGDocumentExtensions.h	modified	webkit/Source/WebCore/svg/SVGDocumentExtensions.h	29de4694 G3 SV: SVGDocumentExtensions is the SVG DocumentExtension; abfc255e P0b: expose copied SVG reference paths and pure value construction; 90d98af9 P0b: specialize the SVG document path contract; ac933a10 P0b: keep SVG URL identity below optional geometry resolution
+native/Source/WebCore/svg/SVGElement.cpp	webkit/Source/WebCore/svg/SVGElement.cpp	modified	webkit/Source/WebCore/svg/SVGElement.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; b8b0b0eb P7: invert SVG navigation, resources and animation page facts; 4024d06c P7: preserve frame-binding guards through page detachment; +9 more commits
+native/Source/WebCore/svg/SVGElementRareData.h	webkit/Source/WebCore/svg/SVGElementRareData.h	modified	webkit/Source/WebCore/svg/SVGElementRareData.h	ca1b4b76 G3 Z: SVGElement, SVGSVGElement, SVGUseElement and SVGElementRareData reach renderers and style through the layers (Z30-Z32); 1d1e189c G3 Z2: dom/LinkLoader.cpp moves to loader/ (the strict include gate: domtree 0 of 517 files)
+native/Source/WebCore/svg/SVGEllipseElement.cpp	webkit/Source/WebCore/svg/SVGEllipseElement.cpp	modified	webkit/Source/WebCore/svg/SVGEllipseElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGEllipseElement.h	webkit/Source/WebCore/svg/SVGEllipseElement.h	modified	webkit/Source/WebCore/svg/SVGEllipseElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGFEBlendElement.cpp	webkit/Source/WebCore/svg/SVGFEBlendElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEBlendElement.h	webkit/Source/WebCore/svg/SVGFEBlendElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEColorMatrixElement.cpp	webkit/Source/WebCore/svg/SVGFEColorMatrixElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEColorMatrixElement.h	webkit/Source/WebCore/svg/SVGFEColorMatrixElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEComponentTransferElement.cpp	webkit/Source/WebCore/svg/SVGFEComponentTransferElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEComponentTransferElement.h	webkit/Source/WebCore/svg/SVGFEComponentTransferElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFECompositeElement.cpp	webkit/Source/WebCore/svg/SVGFECompositeElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFECompositeElement.h	webkit/Source/WebCore/svg/SVGFECompositeElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEConvolveMatrixElement.cpp	webkit/Source/WebCore/svg/SVGFEConvolveMatrixElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEConvolveMatrixElement.h	webkit/Source/WebCore/svg/SVGFEConvolveMatrixElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEDiffuseLightingElement.cpp	webkit/Source/WebCore/svg/SVGFEDiffuseLightingElement.cpp	modified	webkit/Source/WebCore/svg/SVGFEDiffuseLightingElement.cpp	c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGFEDiffuseLightingElement.h	webkit/Source/WebCore/svg/SVGFEDiffuseLightingElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEDisplacementMapElement.cpp	webkit/Source/WebCore/svg/SVGFEDisplacementMapElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEDisplacementMapElement.h	webkit/Source/WebCore/svg/SVGFEDisplacementMapElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEDistantLightElement.cpp	webkit/Source/WebCore/svg/SVGFEDistantLightElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEDistantLightElement.h	webkit/Source/WebCore/svg/SVGFEDistantLightElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEDropShadowElement.cpp	webkit/Source/WebCore/svg/SVGFEDropShadowElement.cpp	modified	webkit/Source/WebCore/svg/SVGFEDropShadowElement.cpp	c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGFEDropShadowElement.h	webkit/Source/WebCore/svg/SVGFEDropShadowElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEFloodElement.cpp	webkit/Source/WebCore/svg/SVGFEFloodElement.cpp	modified	webkit/Source/WebCore/svg/SVGFEFloodElement.cpp	c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGFEFloodElement.h	webkit/Source/WebCore/svg/SVGFEFloodElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEFuncAElement.cpp	webkit/Source/WebCore/svg/SVGFEFuncAElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEFuncAElement.h	webkit/Source/WebCore/svg/SVGFEFuncAElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEFuncBElement.cpp	webkit/Source/WebCore/svg/SVGFEFuncBElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEFuncBElement.h	webkit/Source/WebCore/svg/SVGFEFuncBElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEFuncGElement.cpp	webkit/Source/WebCore/svg/SVGFEFuncGElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEFuncGElement.h	webkit/Source/WebCore/svg/SVGFEFuncGElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEFuncRElement.cpp	webkit/Source/WebCore/svg/SVGFEFuncRElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEFuncRElement.h	webkit/Source/WebCore/svg/SVGFEFuncRElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEGaussianBlurElement.cpp	webkit/Source/WebCore/svg/SVGFEGaussianBlurElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEGaussianBlurElement.h	webkit/Source/WebCore/svg/SVGFEGaussianBlurElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEImageElement.cpp	webkit/Source/WebCore/svg/SVGFEImageElement.cpp	modified	webkit/Source/WebCore/svg/SVGFEImageElement.cpp	b8b0b0eb P7: invert SVG navigation, resources and animation page facts; 2e875de3 G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events through the layer interfaces; c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; +3 more commits
+native/Source/WebCore/svg/SVGFEImageElement.h	webkit/Source/WebCore/svg/SVGFEImageElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFELightElement.cpp	webkit/Source/WebCore/svg/SVGFELightElement.cpp	modified	webkit/Source/WebCore/svg/SVGFELightElement.cpp	4c6c32e6 G3 Z: Node renderBox/renderBoxModelObject/setRenderer and ContainerNode::renderer leave dom (Z03); closing plumbing check (Z13)
+native/Source/WebCore/svg/SVGFELightElement.h	webkit/Source/WebCore/svg/SVGFELightElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEMergeElement.cpp	webkit/Source/WebCore/svg/SVGFEMergeElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEMergeElement.h	webkit/Source/WebCore/svg/SVGFEMergeElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEMergeNodeElement.cpp	webkit/Source/WebCore/svg/SVGFEMergeNodeElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEMergeNodeElement.h	webkit/Source/WebCore/svg/SVGFEMergeNodeElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEMorphologyElement.cpp	webkit/Source/WebCore/svg/SVGFEMorphologyElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEMorphologyElement.h	webkit/Source/WebCore/svg/SVGFEMorphologyElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEOffsetElement.cpp	webkit/Source/WebCore/svg/SVGFEOffsetElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEOffsetElement.h	webkit/Source/WebCore/svg/SVGFEOffsetElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFEPointLightElement.cpp	webkit/Source/WebCore/svg/SVGFEPointLightElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFEPointLightElement.h	webkit/Source/WebCore/svg/SVGFEPointLightElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFESpecularLightingElement.cpp	webkit/Source/WebCore/svg/SVGFESpecularLightingElement.cpp	modified	webkit/Source/WebCore/svg/SVGFESpecularLightingElement.cpp	c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGFESpecularLightingElement.h	webkit/Source/WebCore/svg/SVGFESpecularLightingElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFESpotLightElement.cpp	webkit/Source/WebCore/svg/SVGFESpotLightElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFESpotLightElement.h	webkit/Source/WebCore/svg/SVGFESpotLightElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFETileElement.cpp	webkit/Source/WebCore/svg/SVGFETileElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFETileElement.h	webkit/Source/WebCore/svg/SVGFETileElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFETurbulenceElement.cpp	webkit/Source/WebCore/svg/SVGFETurbulenceElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFETurbulenceElement.h	webkit/Source/WebCore/svg/SVGFETurbulenceElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFilterElement.cpp	webkit/Source/WebCore/svg/SVGFilterElement.cpp	modified	webkit/Source/WebCore/svg/SVGFilterElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGFilterElement.h	webkit/Source/WebCore/svg/SVGFilterElement.h	modified	webkit/Source/WebCore/svg/SVGFilterElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGFilterPrimitiveStandardAttributes.cpp	webkit/Source/WebCore/svg/SVGFilterPrimitiveStandardAttributes.cpp	modified	webkit/Source/WebCore/svg/SVGFilterPrimitiveStandardAttributes.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; c7bda289 G3 SV2: route remaining DOM geometry and renderer guards through SVG services; +2 more commits
+native/Source/WebCore/svg/SVGFilterPrimitiveStandardAttributes.h	webkit/Source/WebCore/svg/SVGFilterPrimitiveStandardAttributes.h	modified	webkit/Source/WebCore/svg/SVGFilterPrimitiveStandardAttributes.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGFitToViewBox.cpp	webkit/Source/WebCore/svg/SVGFitToViewBox.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFitToViewBox.h	webkit/Source/WebCore/svg/SVGFitToViewBox.h	identical	-	-
+native/Source/WebCore/svg/SVGFontElement.cpp	webkit/Source/WebCore/svg/SVGFontElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFontElement.h	webkit/Source/WebCore/svg/SVGFontElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFontFaceElement.cpp	webkit/Source/WebCore/svg/SVGFontFaceElement.cpp	modified	webkit/Source/WebCore/svg/SVGFontFaceElement.cpp	3ff7fa25 G2 P3: CSSFontFaceElementReference replaces the SVG font-face back-reference; 940b20b0 D1: mechanical caller handoff for font selector and animation storage; c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; d5773cf4 G3 SV2: drop obsolete style and render headers from migrated callers; +2 more commits
+native/Source/WebCore/svg/SVGFontFaceElement.h	webkit/Source/WebCore/svg/SVGFontFaceElement.h	modified	webkit/Source/WebCore/svg/SVGFontFaceElement.h	3ff7fa25 G2 P3: CSSFontFaceElementReference replaces the SVG font-face back-reference
+native/Source/WebCore/svg/SVGFontFaceFormatElement.cpp	webkit/Source/WebCore/svg/SVGFontFaceFormatElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFontFaceFormatElement.h	webkit/Source/WebCore/svg/SVGFontFaceFormatElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFontFaceNameElement.cpp	webkit/Source/WebCore/svg/SVGFontFaceNameElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFontFaceNameElement.h	webkit/Source/WebCore/svg/SVGFontFaceNameElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFontFaceSrcElement.cpp	webkit/Source/WebCore/svg/SVGFontFaceSrcElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGFontFaceSrcElement.h	webkit/Source/WebCore/svg/SVGFontFaceSrcElement.h	identical	-	-
+native/Source/WebCore/svg/SVGFontFaceUriElement.cpp	webkit/Source/WebCore/svg/SVGFontFaceUriElement.cpp	modified	webkit/Source/WebCore/svg/SVGFontFaceUriElement.cpp	b8b0b0eb P7: invert SVG navigation, resources and animation page facts; ddc2c673 G2 P5: parser entry points, conversions, colours and serialization off Document (#19)
+native/Source/WebCore/svg/SVGFontFaceUriElement.h	webkit/Source/WebCore/svg/SVGFontFaceUriElement.h	identical	-	-
+native/Source/WebCore/svg/SVGForeignObjectElement.cpp	webkit/Source/WebCore/svg/SVGForeignObjectElement.cpp	modified	webkit/Source/WebCore/svg/SVGForeignObjectElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c7bda289 G3 SV2: route remaining DOM geometry and renderer guards through SVG services; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGGElement.cpp	webkit/Source/WebCore/svg/SVGGElement.cpp	modified	webkit/Source/WebCore/svg/SVGGElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); d5773cf4 G3 SV2: drop obsolete style and render headers from migrated callers
+native/Source/WebCore/svg/SVGGElement.h	webkit/Source/WebCore/svg/SVGGElement.h	modified	webkit/Source/WebCore/svg/SVGGElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGGeometryElement.cpp	webkit/Source/WebCore/svg/SVGGeometryElement.cpp	modified	webkit/Source/WebCore/svg/SVGGeometryElement.cpp	c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGGeometryElement.h	webkit/Source/WebCore/svg/SVGGeometryElement.h	identical	-	-
+native/Source/WebCore/svg/SVGGlyphElement.cpp	webkit/Source/WebCore/svg/SVGGlyphElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGGlyphElement.h	webkit/Source/WebCore/svg/SVGGlyphElement.h	identical	-	-
+native/Source/WebCore/svg/SVGGlyphRefElement.cpp	webkit/Source/WebCore/svg/SVGGlyphRefElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGGlyphRefElement.h	webkit/Source/WebCore/svg/SVGGlyphRefElement.h	identical	-	-
+native/Source/WebCore/svg/SVGGradientElement.cpp	webkit/Source/WebCore/svg/SVGGradientElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGGradientElement.h	webkit/Source/WebCore/svg/SVGGradientElement.h	identical	-	-
+native/Source/WebCore/svg/SVGGraphicsElement.cpp	webkit/Source/WebCore/svg/SVGGraphicsElement.cpp	modified	webkit/Source/WebCore/svg/SVGGraphicsElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; c7bda289 G3 SV2: route remaining DOM geometry and renderer guards through SVG services; +5 more commits
+native/Source/WebCore/svg/SVGHKernElement.cpp	webkit/Source/WebCore/svg/SVGHKernElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGHKernElement.h	webkit/Source/WebCore/svg/SVGHKernElement.h	identical	-	-
+native/Source/WebCore/svg/SVGImageElement.cpp	webkit/Source/WebCore/svg/SVGImageElement.cpp	modified	webkit/Source/WebCore/svg/SVGImageElement.cpp	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; 3e12c3d8 G3 SV2: retain image-loader guards and verify lazy seam dispatch; +2 more commits
+native/Source/WebCore/svg/SVGImageElement.h	webkit/Source/WebCore/svg/SVGImageElement.h	modified	webkit/Source/WebCore/svg/SVGImageElement.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGImageLoader.cpp	webkit/Source/WebCore/svg/SVGImageLoader.cpp	identical	-	-
+native/Source/WebCore/svg/SVGImageLoader.h	webkit/Source/WebCore/svg/SVGImageLoader.h	identical	-	-
+native/Source/WebCore/svg/SVGLength.cpp	webkit/Source/WebCore/svg/SVGLength.cpp	identical	-	-
+native/Source/WebCore/svg/SVGLengthContext.cpp	webkit/Source/WebCore/svg/SVGLengthContext.cpp	modified	webkit/Source/WebCore/svg/SVGLengthContext.cpp	b8b0b0eb P7: invert SVG navigation, resources and animation page facts; 594300c2 P7: harden container variants and finish review cleanup; 224faa97 G2 P1: resolution context, calc and length resolution off the style builder (#18); b117ce00 G2 Z: PR #18 follow-ups in the style layer (checked downcasts, *this, release assert, local data, housekeeping); +2 more commits
+native/Source/WebCore/svg/SVGLengthList.cpp	webkit/Source/WebCore/svg/SVGLengthList.cpp	identical	-	-
+native/Source/WebCore/svg/SVGLengthValue.cpp	webkit/Source/WebCore/svg/SVGLengthValue.cpp	identical	-	-
+native/Source/WebCore/svg/SVGLineElement.cpp	webkit/Source/WebCore/svg/SVGLineElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGLineElement.h	webkit/Source/WebCore/svg/SVGLineElement.h	identical	-	-
+native/Source/WebCore/svg/SVGLinearGradientElement.cpp	webkit/Source/WebCore/svg/SVGLinearGradientElement.cpp	modified	webkit/Source/WebCore/svg/SVGLinearGradientElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGLinearGradientElement.h	webkit/Source/WebCore/svg/SVGLinearGradientElement.h	modified	webkit/Source/WebCore/svg/SVGLinearGradientElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGMPathElement.cpp	webkit/Source/WebCore/svg/SVGMPathElement.cpp	modified	webkit/Source/WebCore/svg/SVGMPathElement.cpp	2e875de3 G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events through the layer interfaces
+native/Source/WebCore/svg/SVGMPathElement.h	webkit/Source/WebCore/svg/SVGMPathElement.h	identical	-	-
+native/Source/WebCore/svg/SVGMarkerElement.cpp	webkit/Source/WebCore/svg/SVGMarkerElement.cpp	modified	webkit/Source/WebCore/svg/SVGMarkerElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; d5773cf4 G3 SV2: drop obsolete style and render headers from migrated callers; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGMarkerElement.h	webkit/Source/WebCore/svg/SVGMarkerElement.h	modified	webkit/Source/WebCore/svg/SVGMarkerElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGMaskElement.cpp	webkit/Source/WebCore/svg/SVGMaskElement.cpp	modified	webkit/Source/WebCore/svg/SVGMaskElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; d83551a6 G3 SV2: move renderer-only clip and mask algorithms into render; +2 more commits
+native/Source/WebCore/svg/SVGMaskElement.h	webkit/Source/WebCore/svg/SVGMaskElement.h	modified	webkit/Source/WebCore/svg/SVGMaskElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); 53fb9ad3 G3 Z: the four transitional SVG render helpers are render-layer free functions (Z33)
+native/Source/WebCore/svg/SVGMetadataElement.cpp	webkit/Source/WebCore/svg/SVGMetadataElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGMetadataElement.h	webkit/Source/WebCore/svg/SVGMetadataElement.h	identical	-	-
+native/Source/WebCore/svg/SVGMissingGlyphElement.cpp	webkit/Source/WebCore/svg/SVGMissingGlyphElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGMissingGlyphElement.h	webkit/Source/WebCore/svg/SVGMissingGlyphElement.h	identical	-	-
+native/Source/WebCore/svg/SVGNumberList.cpp	webkit/Source/WebCore/svg/SVGNumberList.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPathAbsoluteConverter.cpp	webkit/Source/WebCore/svg/SVGPathAbsoluteConverter.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPathAbsoluteConverter.h	webkit/Source/WebCore/svg/SVGPathAbsoluteConverter.h	identical	-	-
+native/Source/WebCore/svg/SVGPathBlender.cpp	webkit/Source/WebCore/svg/SVGPathBlender.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPathBlender.h	webkit/Source/WebCore/svg/SVGPathBlender.h	identical	-	-
+native/Source/WebCore/svg/SVGPathByteStreamOperations.cpp	webkit/Source/WebCore/svg/SVGPathByteStreamOperations.cpp	added	-	be6ec138 R2b: path data include fixes and the split of SVGPathUtilities.cpp (G2 R step 2, S10)
+native/Source/WebCore/svg/SVGPathElement.cpp	webkit/Source/WebCore/svg/SVGPathElement.cpp	modified	webkit/Source/WebCore/svg/SVGPathElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; c7bda289 G3 SV2: route remaining DOM geometry and renderer guards through SVG services; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGPathElement.h	webkit/Source/WebCore/svg/SVGPathElement.h	modified	webkit/Source/WebCore/svg/SVGPathElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGPathSegImpl.h	webkit/Source/WebCore/svg/SVGPathSegImpl.h	identical	-	-
+native/Source/WebCore/svg/SVGPathSegListBuilder.cpp	webkit/Source/WebCore/svg/SVGPathSegListBuilder.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPathSegListBuilder.h	webkit/Source/WebCore/svg/SVGPathSegListBuilder.h	identical	-	-
+native/Source/WebCore/svg/SVGPathSegListSource.cpp	webkit/Source/WebCore/svg/SVGPathSegListSource.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPathSegListSource.h	webkit/Source/WebCore/svg/SVGPathSegListSource.h	identical	-	-
+native/Source/WebCore/svg/SVGPathSegValue.h	webkit/Source/WebCore/svg/SVGPathSegValue.h	identical	-	-
+native/Source/WebCore/svg/SVGPathTraversalStateBuilder.cpp	webkit/Source/WebCore/svg/SVGPathTraversalStateBuilder.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPathTraversalStateBuilder.h	webkit/Source/WebCore/svg/SVGPathTraversalStateBuilder.h	identical	-	-
+native/Source/WebCore/svg/SVGPatternElement.cpp	webkit/Source/WebCore/svg/SVGPatternElement.cpp	modified	webkit/Source/WebCore/svg/SVGPatternElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGPatternElement.h	webkit/Source/WebCore/svg/SVGPatternElement.h	modified	webkit/Source/WebCore/svg/SVGPatternElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGPointList.cpp	webkit/Source/WebCore/svg/SVGPointList.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPolyElement.cpp	webkit/Source/WebCore/svg/SVGPolyElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPolyElement.h	webkit/Source/WebCore/svg/SVGPolyElement.h	identical	-	-
+native/Source/WebCore/svg/SVGPolygonElement.cpp	webkit/Source/WebCore/svg/SVGPolygonElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPolygonElement.h	webkit/Source/WebCore/svg/SVGPolygonElement.h	identical	-	-
+native/Source/WebCore/svg/SVGPolylineElement.cpp	webkit/Source/WebCore/svg/SVGPolylineElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGPolylineElement.h	webkit/Source/WebCore/svg/SVGPolylineElement.h	identical	-	-
+native/Source/WebCore/svg/SVGPreserveAspectRatioValue.cpp	webkit/Source/WebCore/svg/SVGPreserveAspectRatioValue.cpp	identical	-	-
+native/Source/WebCore/svg/SVGRadialGradientElement.cpp	webkit/Source/WebCore/svg/SVGRadialGradientElement.cpp	modified	webkit/Source/WebCore/svg/SVGRadialGradientElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGRadialGradientElement.h	webkit/Source/WebCore/svg/SVGRadialGradientElement.h	modified	webkit/Source/WebCore/svg/SVGRadialGradientElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGRectElement.cpp	webkit/Source/WebCore/svg/SVGRectElement.cpp	modified	webkit/Source/WebCore/svg/SVGRectElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGRectElement.h	webkit/Source/WebCore/svg/SVGRectElement.h	modified	webkit/Source/WebCore/svg/SVGRectElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGResourceElementClient.h	webkit/Source/WebCore/svg/SVGResourceElementClient.h	identical	-	-
+native/Source/WebCore/svg/SVGSVGElement.cpp	webkit/Source/WebCore/svg/SVGSVGElement.cpp	modified	webkit/Source/WebCore/svg/SVGSVGElement.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); 5bc730f2 G1-includes: declare temporary SVG frame and view dependencies; 405fe997 P7: isolate SVG sizing, selection and image consumers from page classes; +5 more commits
+native/Source/WebCore/svg/SVGSVGElement.h	webkit/Source/WebCore/svg/SVGSVGElement.h	modified	webkit/Source/WebCore/svg/SVGSVGElement.h	405fe997 P7: isolate SVG sizing, selection and image consumers from page classes; 7c95caae G3 SV2 handoff (SV files): SVGSVGElement and SVGUseElement renderer creation moves into the render layer
+native/Source/WebCore/svg/SVGScriptElement.cpp	webkit/Source/WebCore/svg/SVGScriptElement.cpp	modified	webkit/Source/WebCore/svg/SVGScriptElement.cpp	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
+native/Source/WebCore/svg/SVGScriptElement.h	webkit/Source/WebCore/svg/SVGScriptElement.h	modified	webkit/Source/WebCore/svg/SVGScriptElement.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
+native/Source/WebCore/svg/SVGSetElement.cpp	webkit/Source/WebCore/svg/SVGSetElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGSetElement.h	webkit/Source/WebCore/svg/SVGSetElement.h	identical	-	-
+native/Source/WebCore/svg/SVGShapePath.cpp	webkit/Source/WebCore/svg/SVGShapePath.cpp	added	-	127f99f4 P0b: G3 Z2 (PR #61 H1, found by the new gate): svg/ no longer calls pathFromGraphicsElement in rendering/
+native/Source/WebCore/svg/SVGShapePath.h	webkit/Source/WebCore/svg/SVGShapePath.h	added	-	127f99f4 P0b: G3 Z2 (PR #61 H1, found by the new gate): svg/ no longer calls pathFromGraphicsElement in rendering/
+native/Source/WebCore/svg/SVGStopElement.cpp	webkit/Source/WebCore/svg/SVGStopElement.cpp	modified	webkit/Source/WebCore/svg/SVGStopElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; d5773cf4 G3 SV2: drop obsolete style and render headers from migrated callers; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGStopElement.h	webkit/Source/WebCore/svg/SVGStopElement.h	modified	webkit/Source/WebCore/svg/SVGStopElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGStringList.cpp	webkit/Source/WebCore/svg/SVGStringList.cpp	identical	-	-
+native/Source/WebCore/svg/SVGStyleElement.cpp	webkit/Source/WebCore/svg/SVGStyleElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGSwitchElement.cpp	webkit/Source/WebCore/svg/SVGSwitchElement.cpp	modified	webkit/Source/WebCore/svg/SVGSwitchElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGSwitchElement.h	webkit/Source/WebCore/svg/SVGSwitchElement.h	modified	webkit/Source/WebCore/svg/SVGSwitchElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGSymbolElement.cpp	webkit/Source/WebCore/svg/SVGSymbolElement.cpp	modified	webkit/Source/WebCore/svg/SVGSymbolElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGSymbolElement.h	webkit/Source/WebCore/svg/SVGSymbolElement.h	modified	webkit/Source/WebCore/svg/SVGSymbolElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGTRefElement.cpp	webkit/Source/WebCore/svg/SVGTRefElement.cpp	modified	webkit/Source/WebCore/svg/SVGTRefElement.cpp	2e875de3 G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events through the layer interfaces; 96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGTRefElement.h	webkit/Source/WebCore/svg/SVGTRefElement.h	modified	webkit/Source/WebCore/svg/SVGTRefElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGTSpanElement.cpp	webkit/Source/WebCore/svg/SVGTSpanElement.cpp	modified	webkit/Source/WebCore/svg/SVGTSpanElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGTSpanElement.h	webkit/Source/WebCore/svg/SVGTSpanElement.h	modified	webkit/Source/WebCore/svg/SVGTSpanElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGTZoneImpls.cpp	webkit/Source/WebCore/svg/SVGTZoneImpls.cpp	modified	webkit/Source/WebCore/svg/SVGTZoneImpls.cpp	bf92d604 P7: instantiate the SVG image chrome allocator in the page layer
+native/Source/WebCore/svg/SVGTests.cpp	webkit/Source/WebCore/svg/SVGTests.cpp	identical	-	-
+native/Source/WebCore/svg/SVGTextContentElement.cpp	webkit/Source/WebCore/svg/SVGTextContentElement.cpp	modified	webkit/Source/WebCore/svg/SVGTextContentElement.cpp	5bc730f2 G1-includes: declare temporary SVG frame and view dependencies; 405fe997 P7: isolate SVG sizing, selection and image consumers from page classes; 4024d06c P7: preserve frame-binding guards through page detachment; 26ffd195 P5: move transitional page accessors to page/RenderObjectPage.h (D10); +2 more commits
+native/Source/WebCore/svg/SVGTextContentElement.h	webkit/Source/WebCore/svg/SVGTextContentElement.h	identical	-	-
+native/Source/WebCore/svg/SVGTextElement.cpp	webkit/Source/WebCore/svg/SVGTextElement.cpp	modified	webkit/Source/WebCore/svg/SVGTextElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGTextElement.h	webkit/Source/WebCore/svg/SVGTextElement.h	modified	webkit/Source/WebCore/svg/SVGTextElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGTextPathElement.cpp	webkit/Source/WebCore/svg/SVGTextPathElement.cpp	modified	webkit/Source/WebCore/svg/SVGTextPathElement.cpp	2e875de3 G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events through the layer interfaces; 96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; +1 more commits
+native/Source/WebCore/svg/SVGTextPathElement.h	webkit/Source/WebCore/svg/SVGTextPathElement.h	modified	webkit/Source/WebCore/svg/SVGTextPathElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
+native/Source/WebCore/svg/SVGTextPositioningElement.cpp	webkit/Source/WebCore/svg/SVGTextPositioningElement.cpp	modified	webkit/Source/WebCore/svg/SVGTextPositioningElement.cpp	c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; ced0c83d G3 SV2: remove renderer includes left behind by extracted operations; d83551a6 G3 SV2: move renderer-only clip and mask algorithms into render; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/SVGTextPositioningElement.h	webkit/Source/WebCore/svg/SVGTextPositioningElement.h	modified	webkit/Source/WebCore/svg/SVGTextPositioningElement.h	53fb9ad3 G3 Z: the four transitional SVG render helpers are render-layer free functions (Z33)
+native/Source/WebCore/svg/SVGTitleElement.cpp	webkit/Source/WebCore/svg/SVGTitleElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGTitleElement.h	webkit/Source/WebCore/svg/SVGTitleElement.h	identical	-	-
+native/Source/WebCore/svg/SVGToOTFFontConversion.cpp	webkit/Source/WebCore/svg/SVGToOTFFontConversion.cpp	identical	-	-
+native/Source/WebCore/svg/SVGToOTFFontConversion.h	webkit/Source/WebCore/svg/SVGToOTFFontConversion.h	identical	-	-
+native/Source/WebCore/svg/SVGTransformDistance.cpp	webkit/Source/WebCore/svg/SVGTransformDistance.cpp	identical	-	-
+native/Source/WebCore/svg/SVGTransformList.cpp	webkit/Source/WebCore/svg/SVGTransformList.cpp	identical	-	-
+native/Source/WebCore/svg/SVGTransformListInlines.h	webkit/Source/WebCore/svg/SVGTransformListInlines.h	identical	-	-
+native/Source/WebCore/svg/SVGURIReference.cpp	webkit/Source/WebCore/svg/SVGURIReference.cpp	modified	webkit/Source/WebCore/svg/SVGURIReference.cpp	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
+native/Source/WebCore/svg/SVGUnknownElement.cpp	webkit/Source/WebCore/svg/SVGUnknownElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGUnknownElement.h	webkit/Source/WebCore/svg/SVGUnknownElement.h	identical	-	-
+native/Source/WebCore/svg/SVGUseElement.cpp	webkit/Source/WebCore/svg/SVGUseElement.cpp	modified	webkit/Source/WebCore/svg/SVGUseElement.cpp	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); b8b0b0eb P7: invert SVG navigation, resources and animation page facts; 2e875de3 G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events through the layer interfaces; 7c95caae G3 SV2 handoff (SV files): SVGSVGElement and SVGUseElement renderer creation moves into the render layer; +3 more commits
+native/Source/WebCore/svg/SVGUseElement.h	webkit/Source/WebCore/svg/SVGUseElement.h	modified	webkit/Source/WebCore/svg/SVGUseElement.h	7c95caae G3 SV2 handoff (SV files): SVGSVGElement and SVGUseElement renderer creation moves into the render layer
+native/Source/WebCore/svg/SVGVKernElement.cpp	webkit/Source/WebCore/svg/SVGVKernElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGVKernElement.h	webkit/Source/WebCore/svg/SVGVKernElement.h	identical	-	-
+native/Source/WebCore/svg/SVGViewElement.cpp	webkit/Source/WebCore/svg/SVGViewElement.cpp	identical	-	-
+native/Source/WebCore/svg/SVGViewElement.h	webkit/Source/WebCore/svg/SVGViewElement.h	identical	-	-
+native/Source/WebCore/svg/SVGViewSpec.cpp	webkit/Source/WebCore/svg/SVGViewSpec.cpp	identical	-	-
+native/Source/WebCore/svg/SVGViewSpec.h	webkit/Source/WebCore/svg/SVGViewSpec.h	identical	-	-
+native/Source/WebCore/svg/SVGVisitedElementTracking.h	webkit/Source/WebCore/svg/SVGVisitedElementTracking.h	identical	-	-
+native/Source/WebCore/svg/SVGZoomAndPan.cpp	webkit/Source/WebCore/svg/SVGZoomAndPan.cpp	identical	-	-
+native/Source/WebCore/svg/SVGZoomAndPan.h	webkit/Source/WebCore/svg/SVGZoomAndPan.h	identical	-	-
+native/Source/WebCore/svg/SVGZoomAndPanType.h	webkit/Source/WebCore/svg/SVGZoomAndPanType.h	identical	-	-
+native/Source/WebCore/svg/animation/SMILTime.cpp	webkit/Source/WebCore/svg/animation/SMILTime.cpp	identical	-	-
+native/Source/WebCore/svg/animation/SMILTime.h	webkit/Source/WebCore/svg/animation/SMILTime.h	identical	-	-
+native/Source/WebCore/svg/animation/SMILTimeContainer.cpp	webkit/Source/WebCore/svg/animation/SMILTimeContainer.cpp	modified	webkit/Source/WebCore/svg/animation/SMILTimeContainer.cpp	b8b0b0eb P7: invert SVG navigation, resources and animation page facts
+native/Source/WebCore/svg/animation/SMILTimeContainer.h	webkit/Source/WebCore/svg/animation/SMILTimeContainer.h	identical	-	-
+native/Source/WebCore/svg/animation/SVGSMILElement.cpp	webkit/Source/WebCore/svg/animation/SVGSMILElement.cpp	modified	webkit/Source/WebCore/svg/animation/SVGSMILElement.cpp	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 032674cd P7: remove SMIL concrete page includes after event-sender inversion; 2e875de3 G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events through the layer interfaces
+native/Source/WebCore/svg/animation/SVGSMILElement.h	webkit/Source/WebCore/svg/animation/SVGSMILElement.h	identical	-	-
+native/Source/WebCore/svg/graphics/filters/SVGFilterExpression.h	webkit/Source/WebCore/svg/graphics/filters/SVGFilterExpression.h	identical	-	-
+native/Source/WebCore/svg/graphics/filters/SVGFilterRenderer.h	webkit/Source/WebCore/svg/graphics/filters/SVGFilterRenderer.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGAnimatedPropertyBase.cpp	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyBase.cpp	modified	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyBase.cpp	7726def5 G3 Z2 (svgdom 3.96 -> 2.97 MB, 0 seams): the SVG property registry is not one instantiation per owner and caller; the gate boundary names the lower crates in full
+native/Source/WebCore/svg/properties/SVGAnimationAdditiveValueFunctionImpl.cpp	webkit/Source/WebCore/svg/properties/SVGAnimationAdditiveValueFunctionImpl.cpp	identical	-	-
+native/Source/WebCore/svg/properties/SVGAttributeAnimator.cpp	webkit/Source/WebCore/svg/properties/SVGAttributeAnimator.cpp	identical	-	-
+native/Source/WebCore/svg/properties/SVGPrimitivePropertyAnimator.h	webkit/Source/WebCore/svg/properties/SVGPrimitivePropertyAnimator.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPrimitivePropertyAnimatorImpl.h	webkit/Source/WebCore/svg/properties/SVGPrimitivePropertyAnimatorImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPropertyAnimator.h	webkit/Source/WebCore/svg/properties/SVGPropertyAnimator.h	modified	webkit/Source/WebCore/svg/properties/SVGPropertyAnimator.h	c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces
+native/Source/WebCore/svg/properties/SVGPropertyAnimatorFactory.h	webkit/Source/WebCore/svg/properties/SVGPropertyAnimatorFactory.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGPropertyTraits.cpp	webkit/Source/WebCore/svg/properties/SVGPropertyTraits.cpp	modified	webkit/Source/WebCore/svg/properties/SVGPropertyTraits.cpp	ddc2c673 G2 P5: parser entry points, conversions, colours and serialization off Document (#19); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
+native/Source/WebCore/svg/properties/SVGValuePropertyAnimator.h	webkit/Source/WebCore/svg/properties/SVGValuePropertyAnimator.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGValuePropertyAnimatorImpl.h	webkit/Source/WebCore/svg/properties/SVGValuePropertyAnimatorImpl.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGValuePropertyListAnimator.h	webkit/Source/WebCore/svg/properties/SVGValuePropertyListAnimator.h	identical	-	-
+native/Source/WebCore/svg/properties/SVGValuePropertyListAnimatorImpl.h	webkit/Source/WebCore/svg/properties/SVGValuePropertyListAnimatorImpl.h	identical	-	-
+native/generated/WebCore/DerivedSources/SVGElementFactory.cpp	build:WebCore/DerivedSources/SVGElementFactory.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/SVGElementFactory.h	build:WebCore/DerivedSources/SVGElementFactory.h	generated	-	-
+native/generated/WebCore/DerivedSources/StyleComputedStyleProperties+GettersInlines.h	build:WebCore/DerivedSources/StyleComputedStyleProperties+GettersInlines.h	generated	-	-
+native/generated/WebCore/DerivedSources/StyleComputedStyleProperties.h	build:WebCore/DerivedSources/StyleComputedStyleProperties.h	generated	-	-

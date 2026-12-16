@@ -5,9 +5,9 @@ fn main() {
     let native = manifest.join("native");
 
     let mut build = cc::Build::new();
-    // This crate's sources, then the native roots of the crates below it: WTF (margen-wtf), and config.h, LayoutUnit.h and the
-    // export macros (cssparse).
-    margen_build::Native::new().root(&native).dep("margen_cssparse").dep("margen_wtf").configure(&mut build);
+    // This crate's sources, then the native roots of the crates below it: svgdom (LayoutAttachment.h and RenderStageServices.h, see
+    // Cargo.toml), WTF (margen-wtf), and config.h, LayoutUnit.h and the export macros (cssparse).
+    margen_build::Native::new().root(&native).dep("margen_svgdom").dep("margen_cssparse").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
     // WTF and PAL are linked statically, which selects the plain (non-import) form of their export macros.
     build.define("STATICALLY_LINKED_WITH_PAL", None);
