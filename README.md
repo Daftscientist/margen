@@ -160,9 +160,9 @@ Crates are being built from the bottom up. What is being worked on now, and the 
 
 | Path | What |
 |---|---|
-| `crates/` | The crates. Each C++ crate has `native/`, the C++ it compiles, generated from `webkit/` (do not edit by hand) |
-| `webkit/` | The WebKit fork, the source of truth. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
-| `scripts/` | Build, vendoring and check tooling |
+| `crates/` | The crates. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there |
+| `webkit/` | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
+| `scripts/` | Build and check tooling |
 | `tests/` | Reference tests, golden images, samples, fuzzing |
 | `docs/` | [Architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), plans and decisions; [index](docs/README.md) |
 
