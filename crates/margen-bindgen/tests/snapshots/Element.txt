@@ -1,0 +1,4474 @@
+==== Element: coverage ====
+
+- **`Element`** (`dom/Element.idl`): 182 generated (148 here, 8 in `html` (`markdom`), 1 in `web_animations` (`animtimeline`), 22 in `cssom_view` (`boxlayout`), 3 in `pointer_events` (`pagerun`)); 33 skipped:
+  - `readonly attribute customElementRegistry`: uses a type outside the bound API set (CustomElementRegistry (dom/CustomElementRegistry.idl))
+  - `attribute onfocusin`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onfocusin`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onfocusout`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onfocusout`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute ongesturechange`: feature compiled out of the engine (needs ENABLE(IOS_GESTURE_EVENTS))
+  - `attribute ongestureend`: feature compiled out of the engine (needs ENABLE(IOS_GESTURE_EVENTS))
+  - `attribute ongesturestart`: feature compiled out of the engine (needs ENABLE(IOS_GESTURE_EVENTS))
+  - `attribute onbeforeload`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onbeforeload`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+  - `attribute onwebkitneedkey`: feature compiled out of the engine (needs ENABLE(LEGACY_ENCRYPTED_MEDIA))
+  - `attribute onwebkitpresentationmodechanged`: feature compiled out of the engine (needs ENABLE(VIDEO_PRESENTATION_MODE))
+  - `attribute onwebkitcurrentplaybacktargetiswirelesschanged`: feature compiled out of the engine (needs ENABLE(WIRELESS_PLAYBACK_TARGET))
+  - `attribute onwebkitplaybacktargetavailabilitychanged`: feature compiled out of the engine (needs ENABLE(WIRELESS_PLAYBACK_TARGET))
+  - `setUserInfo(userInfo)`: JavaScript-only type (argument userInfo: any)
+  - `requestFullscreen(options)`: declared in a file outside the bound API set (dom/Element+Fullscreen.idl)
+  - `attribute onfullscreenchange`: declared in a file outside the bound API set (dom/Element+Fullscreen.idl)
+  - `attribute onfullscreenerror`: declared in a file outside the bound API set (dom/Element+Fullscreen.idl)
+  - `webkitRequestFullScreen()`: declared in a file outside the bound API set (dom/Element+Fullscreen.idl)
+  - `webkitRequestFullscreen()`: declared in a file outside the bound API set (dom/Element+Fullscreen.idl)
+  - `attribute onwebkitfullscreenchange`: declared in a file outside the bound API set (dom/Element+Fullscreen.idl)
+  - `attribute onwebkitfullscreenerror`: declared in a file outside the bound API set (dom/Element+Fullscreen.idl)
+  - `requestPointerLock(options)`: declared in a file outside the bound API set (dom/Element+PointerLock.idl)
+  - `computedStyleMap()`: declared in a file outside the bound API set (dom/Element+Typedom.idl)
+  - `attribute ariaActionsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
+  - `attribute ariaControlsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
+  - `attribute ariaDescribedByElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
+  - `attribute ariaDetailsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
+  - `attribute ariaErrorMessageElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
+  - `attribute ariaFlowToElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
+  - `attribute ariaLabelledByElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
+  - `attribute ariaOwnsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
+  - `animate(keyframes, options)`: JavaScript-only type (argument keyframes: object?)
+
+==== Element: C ====
+
+/* Element: reference counting and casts (sections 2 and 12). */
+MARGEN_API void margen_element_release(margen_element* self);
+MARGEN_API margen_element* margen_element_retain(margen_element* self);
+/* Returns object as a Element, or NULL if it is not one. Does not change the reference count. */
+MARGEN_API margen_element* margen_element_downcast(margen_event_target* object);
+static inline margen_node* margen_element_as_node(margen_element* self) { return (margen_node*)self; }
+static inline margen_event_target* margen_element_as_event_target(margen_element* self) { return (margen_event_target*)self; }
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? namespaceURI; (getter)
+ */
+MARGEN_API margen_string margen_element_namespace_uri(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? prefix; (getter)
+ */
+MARGEN_API margen_string margen_element_prefix(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString localName; (getter)
+ */
+MARGEN_API margen_string margen_element_local_name(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString tagName; (getter)
+ */
+MARGEN_API margen_string margen_element_tag_name(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString id; (getter)
+ */
+MARGEN_API margen_string margen_element_id(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString id; (setter)
+ */
+MARGEN_API margen_status margen_element_set_id(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString className; (getter)
+ */
+MARGEN_API margen_string margen_element_class_name(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString className; (setter)
+ */
+MARGEN_API margen_status margen_element_set_class_name(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMTokenList classList; (getter)
+ */
+MARGEN_API margen_dom_token_list* margen_element_class_list(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString slot; (getter)
+ */
+MARGEN_API margen_string margen_element_slot(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString slot; (setter)
+ */
+MARGEN_API margen_status margen_element_set_slot(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMTokenList part; (getter)
+ */
+MARGEN_API margen_dom_token_list* margen_element_part(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.boolean hasAttributes();
+ */
+MARGEN_API margen_status margen_element_has_attributes(margen_element* self, bool* result);
+
+/* in margen/dom.h */
+/* Element.attribute NamedNodeMap attributes; (getter)
+ */
+MARGEN_API margen_named_node_map* margen_element_attributes(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.sequence<DOMString> getAttributeNames();
+ */
+MARGEN_API margen_status margen_element_get_attribute_names(margen_element* self, margen_string_array* result);
+
+/* in margen/dom.h */
+/* Element.DOMString? getAttribute(DOMString qualifiedName);
+ */
+MARGEN_API margen_status margen_element_get_attribute(margen_element* self, margen_str qualified_name, margen_string* result);
+
+/* in margen/dom.h */
+/* Element.DOMString? getAttributeNS(DOMString? namespaceURI, DOMString localName);
+ */
+MARGEN_API margen_status margen_element_get_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, margen_string* result);
+
+/* in margen/dom.h */
+/* Element.undefined setAttribute(DOMString qualifiedName, (TrustedType or DOMString) value);
+ */
+MARGEN_API margen_status margen_element_set_attribute(margen_element* self, margen_str qualified_name, margen_str value);
+
+/* in margen/dom.h */
+/* Element.undefined setAttributeNS(DOMString? namespaceURI, DOMString qualifiedName, (TrustedType or DOMString) value);
+ */
+MARGEN_API margen_status margen_element_set_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str qualified_name, margen_str value);
+
+/* in margen/dom.h */
+/* Element.undefined removeAttribute(DOMString qualifiedName);
+ */
+MARGEN_API margen_status margen_element_remove_attribute(margen_element* self, margen_str qualified_name);
+
+/* in margen/dom.h */
+/* Element.undefined removeAttributeNS(DOMString? namespaceURI, DOMString localName);
+ */
+MARGEN_API margen_status margen_element_remove_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str local_name);
+
+/* in margen/dom.h */
+/* Element.boolean toggleAttribute(DOMString qualifiedName, optional boolean force);
+ */
+MARGEN_API margen_status margen_element_toggle_attribute(margen_element* self, margen_str qualified_name, margen_optional_bool force /* optional */, bool* result);
+
+/* in margen/dom.h */
+/* Element.boolean hasAttribute(DOMString qualifiedName);
+ */
+MARGEN_API margen_status margen_element_has_attribute(margen_element* self, margen_str qualified_name, bool* result);
+
+/* in margen/dom.h */
+/* Element.boolean hasAttributeNS(DOMString? namespaceURI, DOMString localName);
+ */
+MARGEN_API margen_status margen_element_has_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, bool* result);
+
+/* in margen/dom.h */
+/* Element.Attr? getAttributeNode(DOMString qualifiedName);
+ */
+MARGEN_API margen_status margen_element_get_attribute_node(margen_element* self, margen_str qualified_name, margen_attr** result);
+
+/* in margen/dom.h */
+/* Element.Attr? getAttributeNodeNS(DOMString? namespaceURI, DOMString localName);
+ */
+MARGEN_API margen_status margen_element_get_attribute_node_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, margen_attr** result);
+
+/* in margen/dom.h */
+/* Element.Attr? setAttributeNode(Attr attr);
+ */
+MARGEN_API margen_status margen_element_set_attribute_node(margen_element* self, margen_attr* attr, margen_attr** result);
+
+/* in margen/dom.h */
+/* Element.Attr? setAttributeNodeNS(Attr attr);
+ */
+MARGEN_API margen_status margen_element_set_attribute_node_ns(margen_element* self, margen_attr* attr, margen_attr** result);
+
+/* in margen/dom.h */
+/* Element.Attr removeAttributeNode(Attr attr);
+ */
+MARGEN_API margen_status margen_element_remove_attribute_node(margen_element* self, margen_attr* attr, margen_attr** result);
+
+/* in margen/dom.h */
+/* Element.ShadowRoot attachShadow(ShadowRootInit init);
+ */
+MARGEN_API margen_status margen_element_attach_shadow(margen_element* self, const margen_shadow_root_init* init, margen_shadow_root** result);
+
+/* in margen/dom.h */
+/* Element.attribute ShadowRoot? shadowRoot; (getter)
+ */
+MARGEN_API margen_shadow_root* margen_element_shadow_root(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute ShadowRoot? openOrClosedShadowRoot; (getter)
+ */
+MARGEN_API margen_shadow_root* margen_element_open_or_closed_shadow_root(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.Element? closest(DOMString selectors);
+ */
+MARGEN_API margen_status margen_element_closest(margen_element* self, margen_str selectors, margen_element** result);
+
+/* in margen/dom.h */
+/* Element.boolean matches(DOMString selectors);
+ */
+MARGEN_API margen_status margen_element_matches(margen_element* self, margen_str selectors, bool* result);
+
+/* in margen/dom.h */
+/* Element.boolean webkitMatchesSelector(DOMString selectors);
+ */
+MARGEN_API margen_status margen_element_webkit_matches_selector(margen_element* self, margen_str selectors, bool* result);
+
+/* in margen/dom.h */
+/* Element.HTMLCollection getElementsByTagName(DOMString qualifiedName);
+ */
+MARGEN_API margen_status margen_element_get_elements_by_tag_name(margen_element* self, margen_str qualified_name, margen_html_collection** result);
+
+/* in margen/dom.h */
+/* Element.HTMLCollection getElementsByTagNameNS(DOMString? namespaceURI, DOMString localName);
+ */
+MARGEN_API margen_status margen_element_get_elements_by_tag_name_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, margen_html_collection** result);
+
+/* in margen/dom.h */
+/* Element.HTMLCollection getElementsByClassName(DOMString name);
+ */
+MARGEN_API margen_status margen_element_get_elements_by_class_name(margen_element* self, margen_str name, margen_html_collection** result);
+
+/* in margen/dom.h */
+/* Element.Element? insertAdjacentElement(DOMString where, Element element);
+ */
+MARGEN_API margen_status margen_element_insert_adjacent_element(margen_element* self, margen_str where, margen_element* element, margen_element** result);
+
+/* in margen/dom.h */
+/* Element.undefined insertAdjacentText(DOMString where, DOMString data);
+ */
+MARGEN_API margen_status margen_element_insert_adjacent_text(margen_element* self, margen_str where, margen_str data);
+
+/* in margen/dom.h */
+/* Element.undefined ariaNotify(DOMString announcement);
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_element_aria_notify(margen_element* self, margen_str announcement);
+
+/* in margen/dom.h */
+/* Element.undefined ariaNotify(DOMString announcement, AriaNotifyOptions options);
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_element_aria_notify_announcement_options(margen_element* self, margen_str announcement, const margen_aria_notify_options* options);
+
+/* in margen/cssom_view.h */
+/* Element.DOMRectList getClientRects();
+ */
+MARGEN_API margen_status margen_element_get_client_rects(margen_element* self, margen_dom_rect_list** result);
+
+/* in margen/cssom_view.h */
+/* Element.DOMRect getBoundingClientRect();
+ */
+MARGEN_API margen_status margen_element_get_bounding_client_rect(margen_element* self, margen_dom_rect** result);
+
+/* in margen/cssom_view.h */
+/* Element.boolean checkVisibility(optional CheckVisibilityOptions options = {});
+ */
+MARGEN_API margen_status margen_element_check_visibility(margen_element* self, const margen_check_visibility_options* options /* optional */, bool* result);
+
+/* in margen/cssom_view.h */
+/* Element.undefined scrollIntoView(optional (boolean or ScrollIntoViewOptions) arg = {});
+ */
+MARGEN_API margen_status margen_element_scroll_into_view(margen_element* self, const margen_bool_or_scroll_into_view_options* arg /* optional */);
+
+/* in margen/cssom_view.h */
+/* Element.undefined scroll(optional ScrollToOptions options = {});
+ */
+MARGEN_API margen_status margen_element_scroll(margen_element* self, const margen_scroll_to_options* options /* optional */);
+
+/* in margen/cssom_view.h */
+/* Element.undefined scroll(unrestricted double x, unrestricted double y);
+ */
+MARGEN_API margen_status margen_element_scroll_x_y(margen_element* self, double x, double y);
+
+/* in margen/cssom_view.h */
+/* Element.undefined scrollTo(optional ScrollToOptions options = {});
+ */
+MARGEN_API margen_status margen_element_scroll_to(margen_element* self, const margen_scroll_to_options* options /* optional */);
+
+/* in margen/cssom_view.h */
+/* Element.undefined scrollTo(unrestricted double x, unrestricted double y);
+ */
+MARGEN_API margen_status margen_element_scroll_to_x_y(margen_element* self, double x, double y);
+
+/* in margen/cssom_view.h */
+/* Element.undefined scrollBy(optional ScrollToOptions options = {});
+ */
+MARGEN_API margen_status margen_element_scroll_by(margen_element* self, const margen_scroll_to_options* options /* optional */);
+
+/* in margen/cssom_view.h */
+/* Element.undefined scrollBy(unrestricted double x, unrestricted double y);
+ */
+MARGEN_API margen_status margen_element_scroll_by_x_y(margen_element* self, double x, double y);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long scrollTop; (getter)
+ */
+MARGEN_API int32_t margen_element_scroll_top(margen_element* self);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long scrollTop; (setter)
+ */
+MARGEN_API margen_status margen_element_set_scroll_top(margen_element* self, int32_t value);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long scrollLeft; (getter)
+ */
+MARGEN_API int32_t margen_element_scroll_left(margen_element* self);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long scrollLeft; (setter)
+ */
+MARGEN_API margen_status margen_element_set_scroll_left(margen_element* self, int32_t value);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long scrollWidth; (getter)
+ */
+MARGEN_API int32_t margen_element_scroll_width(margen_element* self);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long scrollHeight; (getter)
+ */
+MARGEN_API int32_t margen_element_scroll_height(margen_element* self);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long clientTop; (getter)
+ */
+MARGEN_API int32_t margen_element_client_top(margen_element* self);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long clientLeft; (getter)
+ */
+MARGEN_API int32_t margen_element_client_left(margen_element* self);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long clientWidth; (getter)
+ */
+MARGEN_API int32_t margen_element_client_width(margen_element* self);
+
+/* in margen/cssom_view.h */
+/* Element.attribute long clientHeight; (getter)
+ */
+MARGEN_API int32_t margen_element_client_height(margen_element* self);
+
+/* in margen/cssom_view.h */
+/* Element.attribute double currentCSSZoom; (getter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_element_current_css_zoom(margen_element* self, double* result);
+
+/* in margen/cssom_view.h */
+/* Element.undefined scrollIntoViewIfNeeded(optional boolean centerIfNeeded = true);
+ */
+MARGEN_API margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bool center_if_needed /* optional, default: true */);
+
+/* in margen/html.h */
+/* Element.attribute (TrustedHTML or DOMString) outerHTML; (getter)
+ */
+MARGEN_API margen_string margen_element_outer_html(margen_element* self);
+
+/* in margen/html.h */
+/* Element.attribute (TrustedHTML or DOMString) outerHTML; (setter)
+ */
+MARGEN_API margen_status margen_element_set_outer_html(margen_element* self, margen_str value);
+
+/* in margen/html.h */
+/* Element.undefined insertAdjacentHTML(DOMString position, (TrustedHTML or DOMString) text);
+ */
+MARGEN_API margen_status margen_element_insert_adjacent_html(margen_element* self, margen_str position, margen_str text);
+
+/* in margen/pointer_events.h */
+/* Element.undefined setPointerCapture(long pointerId);
+ */
+MARGEN_API margen_status margen_element_set_pointer_capture(margen_element* self, int32_t pointer_id);
+
+/* in margen/pointer_events.h */
+/* Element.undefined releasePointerCapture(long pointerId);
+ */
+MARGEN_API margen_status margen_element_release_pointer_capture(margen_element* self, int32_t pointer_id);
+
+/* in margen/pointer_events.h */
+/* Element.boolean hasPointerCapture(long pointerId);
+ */
+MARGEN_API margen_status margen_element_has_pointer_capture(margen_element* self, int32_t pointer_id, bool* result);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? role; (getter)
+ */
+MARGEN_API margen_string margen_element_role(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? role; (setter)
+ */
+MARGEN_API margen_status margen_element_set_role(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute Element? ariaActiveDescendantElement; (getter)
+ */
+MARGEN_API margen_element* margen_element_aria_active_descendant_element(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute Element? ariaActiveDescendantElement; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_active_descendant_element(margen_element* self, margen_element* value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaAtomic; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_atomic(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaAtomic; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_atomic(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaAutoComplete; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_auto_complete(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaAutoComplete; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_auto_complete(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaBrailleLabel; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_braille_label(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaBrailleLabel; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_braille_label(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaBrailleRoleDescription; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_braille_role_description(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaBrailleRoleDescription; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_braille_role_description(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaBusy; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_busy(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaBusy; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_busy(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaChecked; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_checked(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaChecked; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_checked(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaColCount; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_col_count(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaColCount; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_col_count(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaColIndex; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_col_index(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaColIndex; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_col_index(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaColIndexText; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_col_index_text(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaColIndexText; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_col_index_text(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaColSpan; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_col_span(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaColSpan; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_col_span(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaCurrent; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_current(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaCurrent; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_current(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaDescription; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_description(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaDescription; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_description(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaDisabled; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_disabled(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaDisabled; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_disabled(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaExpanded; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_expanded(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaExpanded; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_expanded(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaHasPopup; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_has_popup(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaHasPopup; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_has_popup(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaHidden; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_hidden(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaHidden; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_hidden(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaInvalid; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_invalid(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaInvalid; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_invalid(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaKeyShortcuts; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_key_shortcuts(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaKeyShortcuts; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_key_shortcuts(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaLabel; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_label(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaLabel; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_label(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaLevel; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_level(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaLevel; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_level(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaLive; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_live(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaLive; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_live(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaModal; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_modal(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaModal; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_modal(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaMultiLine; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_multi_line(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaMultiLine; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_multi_line(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaMultiSelectable; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_multi_selectable(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaMultiSelectable; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_multi_selectable(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaOrientation; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_orientation(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaOrientation; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_orientation(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaPlaceholder; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_placeholder(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaPlaceholder; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_placeholder(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaPosInSet; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_pos_in_set(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaPosInSet; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_pos_in_set(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaPressed; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_pressed(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaPressed; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_pressed(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaReadOnly; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_read_only(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaReadOnly; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_read_only(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRelevant; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_relevant(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRelevant; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_relevant(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRequired; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_required(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRequired; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_required(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRoleDescription; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_role_description(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRoleDescription; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_role_description(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRowCount; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_row_count(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRowCount; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_row_count(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRowIndex; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_row_index(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRowIndex; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_row_index(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRowIndexText; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_row_index_text(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRowIndexText; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_row_index_text(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRowSpan; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_row_span(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaRowSpan; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_row_span(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaSelected; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_selected(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaSelected; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_selected(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaSetSize; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_set_size(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaSetSize; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_set_size(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaSort; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_sort(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaSort; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_sort(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaValueMax; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_value_max(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaValueMax; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_value_max(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaValueMin; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_value_min(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaValueMin; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_value_min(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaValueNow; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_value_now(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaValueNow; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_value_now(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaValueText; (getter)
+ */
+MARGEN_API margen_string margen_element_aria_value_text(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute DOMString? ariaValueText; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_value_text(margen_element* self, margen_str value);
+
+/* in margen/web_animations.h */
+/* Element.sequence<WebAnimation> getAnimations(optional GetAnimationsOptions options = {});
+ */
+MARGEN_API margen_status margen_element_get_animations(margen_element* self, const margen_get_animations_options* options /* optional */, margen_animation_array* result);
+
+/* in margen/dom.h */
+/* Element.undefined before((Node or DOMString)... nodes);
+ */
+MARGEN_API margen_status margen_element_before(margen_element* self, margen_node_or_string_slice nodes);
+
+/* in margen/dom.h */
+/* Element.undefined after((Node or DOMString)... nodes);
+ */
+MARGEN_API margen_status margen_element_after(margen_element* self, margen_node_or_string_slice nodes);
+
+/* in margen/dom.h */
+/* Element.undefined replaceWith((Node or DOMString)... nodes);
+ */
+MARGEN_API margen_status margen_element_replace_with(margen_element* self, margen_node_or_string_slice nodes);
+
+/* in margen/dom.h */
+/* Element.undefined remove();
+ */
+MARGEN_API margen_status margen_element_remove(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute Element? previousElementSibling; (getter)
+ */
+MARGEN_API margen_element* margen_element_previous_element_sibling(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute Element? nextElementSibling; (getter)
+ */
+MARGEN_API margen_element* margen_element_next_element_sibling(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute HTMLCollection children; (getter)
+ */
+MARGEN_API margen_html_collection* margen_element_children(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute Element? firstElementChild; (getter)
+ */
+MARGEN_API margen_element* margen_element_first_element_child(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute Element? lastElementChild; (getter)
+ */
+MARGEN_API margen_element* margen_element_last_element_child(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute unsigned long childElementCount; (getter)
+ */
+MARGEN_API uint32_t margen_element_child_element_count(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.undefined prepend((Node or DOMString)... nodes);
+ */
+MARGEN_API margen_status margen_element_prepend(margen_element* self, margen_node_or_string_slice nodes);
+
+/* in margen/dom.h */
+/* Element.undefined append((Node or DOMString)... nodes);
+ */
+MARGEN_API margen_status margen_element_append(margen_element* self, margen_node_or_string_slice nodes);
+
+/* in margen/dom.h */
+/* Element.undefined replaceChildren((Node or DOMString)... nodes);
+ */
+MARGEN_API margen_status margen_element_replace_children(margen_element* self, margen_node_or_string_slice nodes);
+
+/* in margen/dom.h */
+/* Element.undefined moveBefore(Node node, Node? child);
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_element_move_before(margen_element* self, margen_node* node, margen_node* child);
+
+/* in margen/dom.h */
+/* Element.Element? querySelector(DOMString selectors);
+ */
+MARGEN_API margen_status margen_element_query_selector(margen_element* self, margen_str selectors, margen_element** result);
+
+/* in margen/dom.h */
+/* Element.NodeList querySelectorAll(DOMString selectors);
+ */
+MARGEN_API margen_status margen_element_query_selector_all(margen_element* self, margen_str selectors, margen_node_list** result);
+
+/* in margen/html.h */
+/* Element.attribute HTMLSlotElement? assignedSlot; (getter)
+ */
+MARGEN_API margen_html_slot_element* margen_element_assigned_slot(margen_element* self);
+
+/* in margen/html.h */
+/* Element.undefined setHTMLUnsafe((TrustedHTML or DOMString) html);
+ */
+MARGEN_API margen_status margen_element_set_html_unsafe(margen_element* self, margen_str html);
+
+/* in margen/html.h */
+/* Element.DOMString getHTML(optional GetHTMLOptions options = {});
+ */
+MARGEN_API margen_status margen_element_get_html(margen_element* self, const margen_get_html_options* options /* optional */, margen_string* result);
+
+/* in margen/html.h */
+/* Element.attribute (TrustedHTML or DOMString) innerHTML; (getter)
+ */
+MARGEN_API margen_string margen_element_inner_html(margen_element* self);
+
+/* in margen/html.h */
+/* Element.attribute (TrustedHTML or DOMString) innerHTML; (setter)
+ */
+MARGEN_API margen_status margen_element_set_inner_html(margen_element* self, margen_str value);
+
+==== Element: C++ glue ====
+
+MARGEN_API margen_string margen_element_namespace_uri(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.namespaceURI(); });
+}
+
+MARGEN_API margen_string margen_element_prefix(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.prefix(); });
+}
+
+MARGEN_API margen_string margen_element_local_name(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.localName(); });
+}
+
+MARGEN_API margen_string margen_element_tag_name(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.tagName(); });
+}
+
+MARGEN_API margen_string margen_element_id(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.getIdAttribute(); });
+}
+
+MARGEN_API margen_status margen_element_set_id(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::idAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_element_class_name(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::classAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_class_name(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::classAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_dom_token_list* margen_element_class_list(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_dom_token_list*>([&]() -> decltype(auto) { return impl.classList(); });
+}
+
+MARGEN_API margen_string margen_element_slot(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::slotAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_slot(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::slotAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_dom_token_list* margen_element_part(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_dom_token_list*>([&]() -> decltype(auto) { return impl.part(); });
+}
+
+MARGEN_API margen_status margen_element_has_attributes(margen_element* self, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.hasAttributes(); }, result);
+}
+
+MARGEN_API margen_named_node_map* margen_element_attributes(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_named_node_map*>([&]() -> decltype(auto) { return impl.attributesMap(); });
+}
+
+MARGEN_API margen_status margen_element_get_attribute_names(margen_element* self, margen_string_array* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string_array>([&]() -> decltype(auto) { return impl.getAttributeNames(); }, result);
+}
+
+MARGEN_API margen_status margen_element_get_attribute(margen_element* self, margen_str qualified_name, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = WTF::AtomString { fromC(qualified_name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.getAttributeForBindings(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_get_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(namespace_uri) };
+    auto v_3 = WTF::AtomString { fromC(local_name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.getAttributeNSForBindings(WTF::move(v_2), WTF::move(v_3)); }, result);
+}
+
+MARGEN_API margen_status margen_element_set_attribute(margen_element* self, margen_str qualified_name, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = WTF::AtomString { fromC(qualified_name) };
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttribute(WTF::move(v_1), WTF::move(v_2)); });
+}
+
+MARGEN_API margen_status margen_element_set_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str qualified_name, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(namespace_uri) };
+    auto v_3 = WTF::AtomString { fromC(qualified_name) };
+    auto v_4 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeNS(WTF::move(v_2), WTF::move(v_3), WTF::move(v_4)); });
+}
+
+MARGEN_API margen_status margen_element_remove_attribute(margen_element* self, margen_str qualified_name)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = WTF::AtomString { fromC(qualified_name) };
+    return call([&]() -> decltype(auto) { return impl.removeAttributeForBindings(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_element_remove_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str local_name)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(namespace_uri) };
+    auto v_3 = WTF::AtomString { fromC(local_name) };
+    return call([&]() -> decltype(auto) { return impl.removeAttributeNSForBindings(WTF::move(v_2), WTF::move(v_3)); });
+}
+
+MARGEN_API margen_status margen_element_toggle_attribute(margen_element* self, margen_str qualified_name, margen_optional_bool force, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = WTF::AtomString { fromC(qualified_name) };
+    auto v_2 = optionalFromC(force);
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.toggleAttribute(WTF::move(v_1), v_2); }, result);
+}
+
+MARGEN_API margen_status margen_element_has_attribute(margen_element* self, margen_str qualified_name, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = WTF::AtomString { fromC(qualified_name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.hasAttribute(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_has_attribute_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(namespace_uri) };
+    auto v_3 = WTF::AtomString { fromC(local_name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.hasAttributeNS(WTF::move(v_2), WTF::move(v_3)); }, result);
+}
+
+MARGEN_API margen_status margen_element_get_attribute_node(margen_element* self, margen_str qualified_name, margen_attr** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = WTF::AtomString { fromC(qualified_name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_attr*>([&]() -> decltype(auto) { return impl.getAttributeNode(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_get_attribute_node_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, margen_attr** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(namespace_uri) };
+    auto v_3 = WTF::AtomString { fromC(local_name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_attr*>([&]() -> decltype(auto) { return impl.getAttributeNodeNS(WTF::move(v_2), WTF::move(v_3)); }, result);
+}
+
+MARGEN_API margen_status margen_element_set_attribute_node(margen_element* self, margen_attr* attr, margen_attr** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!attr) return nullArgument("attr");
+    auto& v_1 = fromHandle<margen_attr>(attr);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_attr*>([&]() -> decltype(auto) { return impl.setAttributeNode(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_element_set_attribute_node_ns(margen_element* self, margen_attr* attr, margen_attr** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!attr) return nullArgument("attr");
+    auto& v_1 = fromHandle<margen_attr>(attr);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_attr*>([&]() -> decltype(auto) { return impl.setAttributeNodeNS(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_element_remove_attribute_node(margen_element* self, margen_attr* attr, margen_attr** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!attr) return nullArgument("attr");
+    auto& v_1 = fromHandle<margen_attr>(attr);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_attr*>([&]() -> decltype(auto) { return impl.removeAttributeNode(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_element_attach_shadow(margen_element* self, const margen_shadow_root_init* init, margen_shadow_root** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WebCore::ShadowRootInit v_1;
+    if (auto s = dictFromC(init, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_shadow_root*>([&]() -> decltype(auto) { return impl.attachShadow(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_shadow_root* margen_element_shadow_root(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_shadow_root*>([&]() -> decltype(auto) { return margen::glue::openShadowRoot(impl); });
+}
+
+MARGEN_API margen_shadow_root* margen_element_open_or_closed_shadow_root(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_shadow_root*>([&]() -> decltype(auto) { return impl.openOrClosedShadowRoot(); });
+}
+
+MARGEN_API margen_status margen_element_closest(margen_element* self, margen_str selectors, margen_element** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(selectors);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_element*>([&]() -> decltype(auto) { return impl.closest(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_matches(margen_element* self, margen_str selectors, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(selectors);
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.matches(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_webkit_matches_selector(margen_element* self, margen_str selectors, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(selectors);
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.matches(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_get_elements_by_tag_name(margen_element* self, margen_str qualified_name, margen_html_collection** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = WTF::AtomString { fromC(qualified_name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_html_collection*>([&]() -> decltype(auto) { return impl.getElementsByTagName(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_get_elements_by_tag_name_ns(margen_element* self, margen_str namespace_uri, margen_str local_name, margen_html_collection** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(namespace_uri) };
+    auto v_3 = WTF::AtomString { fromC(local_name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_html_collection*>([&]() -> decltype(auto) { return impl.getElementsByTagNameNS(WTF::move(v_2), WTF::move(v_3)); }, result);
+}
+
+MARGEN_API margen_status margen_element_get_elements_by_class_name(margen_element* self, margen_str name, margen_html_collection** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = WTF::AtomString { fromC(name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_html_collection*>([&]() -> decltype(auto) { return impl.getElementsByClassName(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_insert_adjacent_element(margen_element* self, margen_str where, margen_element* element, margen_element** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(where);
+    if (!element) return nullArgument("element");
+    auto& v_2 = fromHandle<margen_element>(element);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_element*>([&]() -> decltype(auto) { return impl.insertAdjacentElement(WTF::move(v_1), v_2); }, result);
+}
+
+MARGEN_API margen_status margen_element_insert_adjacent_text(margen_element* self, margen_str where, margen_str data)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(where);
+    auto v_2 = fromC(data);
+    return call([&]() -> decltype(auto) { return impl.insertAdjacentText(WTF::move(v_1), WTF::move(v_2)); });
+}
+
+MARGEN_API margen_status margen_element_aria_notify(margen_element* self, margen_str announcement)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!(impl.document().settingsValues().isARIANotifyEnabled))
+        return settingOff("Element.ariaNotify");
+    auto v_1 = fromC(announcement);
+    return call([&]() -> decltype(auto) { return impl.ariaNotify(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_element_aria_notify_announcement_options(margen_element* self, margen_str announcement, const margen_aria_notify_options* options)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!(impl.document().settingsValues().isARIANotifyEnabled))
+        return settingOff("Element.ariaNotify");
+    auto v_1 = fromC(announcement);
+    WebCore::AriaNotifyOptions v_2;
+    if (auto s = dictFromC(options, v_2)) return s;
+    return call([&]() -> decltype(auto) { return impl.ariaNotify(WTF::move(v_1), WTF::move(v_2)); });
+}
+
+MARGEN_API margen_status margen_element_get_client_rects(margen_element* self, margen_dom_rect_list** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_dom_rect_list*>([&]() -> decltype(auto) { return impl.getClientRects(); }, result);
+}
+
+MARGEN_API margen_status margen_element_get_bounding_client_rect(margen_element* self, margen_dom_rect** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_dom_rect*>([&]() -> decltype(auto) { return impl.getBoundingClientRect(); }, result);
+}
+
+MARGEN_API margen_status margen_element_check_visibility(margen_element* self, const margen_check_visibility_options* options, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WebCore::CheckVisibilityOptions v_1;
+    if (auto s = dictFromC(options, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.checkVisibility(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_scroll_into_view(margen_element* self, const margen_bool_or_scroll_into_view_options* arg)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    std::optional<WTF::Variant<bool, WebCore::ScrollIntoViewOptions>> v_1;
+    if (arg) { if (auto s = unionFromC(*arg, v_1)) return s; }
+    return call([&]() -> decltype(auto) { return impl.scrollIntoView(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_element_scroll(margen_element* self, const margen_scroll_to_options* options)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WebCore::ScrollToOptions v_1;
+    if (auto s = dictFromC(options, v_1)) return s;
+    return call([&]() -> decltype(auto) { return impl.scrollTo(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_element_scroll_x_y(margen_element* self, double x, double y)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = x;
+    auto v_2 = y;
+    return call([&]() -> decltype(auto) { return impl.scrollTo(v_1, v_2); });
+}
+
+MARGEN_API margen_status margen_element_scroll_to(margen_element* self, const margen_scroll_to_options* options)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WebCore::ScrollToOptions v_1;
+    if (auto s = dictFromC(options, v_1)) return s;
+    return call([&]() -> decltype(auto) { return impl.scrollTo(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_element_scroll_to_x_y(margen_element* self, double x, double y)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = x;
+    auto v_2 = y;
+    return call([&]() -> decltype(auto) { return impl.scrollTo(v_1, v_2); });
+}
+
+MARGEN_API margen_status margen_element_scroll_by(margen_element* self, const margen_scroll_to_options* options)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WebCore::ScrollToOptions v_1;
+    if (auto s = dictFromC(options, v_1)) return s;
+    return call([&]() -> decltype(auto) { return impl.scrollBy(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_element_scroll_by_x_y(margen_element* self, double x, double y)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = x;
+    auto v_2 = y;
+    return call([&]() -> decltype(auto) { return impl.scrollBy(v_1, v_2); });
+}
+
+MARGEN_API int32_t margen_element_scroll_top(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollTop(); });
+}
+
+MARGEN_API margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setScrollTop(v_1); });
+}
+
+MARGEN_API int32_t margen_element_scroll_left(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollLeft(); });
+}
+
+MARGEN_API margen_status margen_element_set_scroll_left(margen_element* self, int32_t value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setScrollLeft(v_1); });
+}
+
+MARGEN_API int32_t margen_element_scroll_width(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollWidth(); });
+}
+
+MARGEN_API int32_t margen_element_scroll_height(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.scrollHeight(); });
+}
+
+MARGEN_API int32_t margen_element_client_top(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientTop(); });
+}
+
+MARGEN_API int32_t margen_element_client_left(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientLeft(); });
+}
+
+MARGEN_API int32_t margen_element_client_width(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientWidth(); });
+}
+
+MARGEN_API int32_t margen_element_client_height(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.clientHeight(); });
+}
+
+MARGEN_API margen_status margen_element_current_css_zoom(margen_element* self, double* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!(impl.document().settingsValues().enableElementCurrentCSSZoom))
+        return settingOff("Element.currentCSSZoom");
+    if (!result)
+        return nullArgument("result");
+    return callResult<double>([&]() -> decltype(auto) { return impl.currentCSSZoom(); }, result);
+}
+
+MARGEN_API margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bool center_if_needed)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = center_if_needed;
+    return call([&]() -> decltype(auto) { return impl.scrollIntoViewIfNeeded(v_1); });
+}
+
+MARGEN_API margen_string margen_element_outer_html(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.outerHTML(); });
+}
+
+MARGEN_API margen_status margen_element_set_outer_html(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromCNullToEmpty(value);
+    return call([&]() -> decltype(auto) { return impl.setOuterHTML(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_element_insert_adjacent_html(margen_element* self, margen_str position, margen_str text)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(position);
+    auto v_2 = fromC(text);
+    return call([&]() -> decltype(auto) { return impl.insertAdjacentHTML(WTF::move(v_1), WTF::move(v_2)); });
+}
+
+MARGEN_API margen_status margen_element_set_pointer_capture(margen_element* self, int32_t pointer_id)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = pointer_id;
+    return call([&]() -> decltype(auto) { return impl.setPointerCapture(v_1); });
+}
+
+MARGEN_API margen_status margen_element_release_pointer_capture(margen_element* self, int32_t pointer_id)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = pointer_id;
+    return call([&]() -> decltype(auto) { return impl.releasePointerCapture(v_1); });
+}
+
+MARGEN_API margen_status margen_element_has_pointer_capture(margen_element* self, int32_t pointer_id, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = pointer_id;
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.hasPointerCapture(v_1); }, result);
+}
+
+MARGEN_API margen_string margen_element_role(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::roleAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_role(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::roleAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_element* margen_element_aria_active_descendant_element(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.getElementAttributeForBindings(WebCore::HTMLNames::aria_activedescendantAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_active_descendant_element(margen_element* self, margen_element* value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto* v_1 = fromNullableHandle<margen_element>(value);
+    return call([&]() -> decltype(auto) { return impl.setElementAttribute(WebCore::HTMLNames::aria_activedescendantAttr, v_1); });
+}
+
+MARGEN_API margen_string margen_element_aria_atomic(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaAtomic(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_atomic(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_atomicAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_auto_complete(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaAutoComplete(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_auto_complete(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_autocompleteAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_braille_label(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_braillelabelAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_braille_label(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_braillelabelAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_braille_role_description(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_brailleroledescriptionAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_braille_role_description(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_brailleroledescriptionAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_busy(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaBusy(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_busy(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_busyAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_checked(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaChecked(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_checked(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_checkedAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_col_count(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_colcountAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_col_count(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_colcountAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_col_index(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_colindexAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_col_index(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_colindexAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_col_index_text(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_colindextextAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_col_index_text(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_colindextextAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_col_span(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_colspanAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_col_span(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_colspanAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_current(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaCurrent(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_current(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_currentAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_description(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_descriptionAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_description(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_descriptionAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_disabled(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaDisabled(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_disabled(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_disabledAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_expanded(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaExpanded(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_expanded(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_expandedAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_has_popup(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaHasPopup(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_has_popup(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_haspopupAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_hidden(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaHidden(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_hidden(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_hiddenAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_invalid(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaInvalid(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_invalid(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_invalidAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_key_shortcuts(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_keyshortcutsAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_key_shortcuts(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_keyshortcutsAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_label(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_labelAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_label(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_labelAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_level(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_levelAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_level(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_levelAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_live(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaLive(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_live(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_liveAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_modal(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaModal(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_modal(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_modalAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_multi_line(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaMultiLine(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_multi_line(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_multilineAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_multi_selectable(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaMultiSelectable(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_multi_selectable(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_multiselectableAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_orientation(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaOrientation(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_orientation(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_orientationAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_placeholder(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_placeholderAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_placeholder(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_placeholderAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_pos_in_set(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_posinsetAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_pos_in_set(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_posinsetAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_pressed(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaPressed(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_pressed(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_pressedAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_read_only(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaReadOnly(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_read_only(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_readonlyAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_relevant(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_relevantAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_relevant(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_relevantAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_required(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaRequired(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_required(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_requiredAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_role_description(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_roledescriptionAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_role_description(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_roledescriptionAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_row_count(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_rowcountAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_row_count(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_rowcountAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_row_index(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_rowindexAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_row_index(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_rowindexAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_row_index_text(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_rowindextextAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_row_index_text(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_rowindextextAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_row_span(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_rowspanAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_row_span(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_rowspanAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_selected(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaSelected(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_selected(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_selectedAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_set_size(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_setsizeAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_set_size(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_setsizeAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_sort(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.ariaSort(); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_sort(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_sortAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_value_max(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_valuemaxAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_value_max(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_valuemaxAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_value_min(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_valueminAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_value_min(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_valueminAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_value_now(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_valuenowAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_value_now(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_valuenowAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_element_aria_value_text(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::aria_valuetextAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_value_text(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_valuetextAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_status margen_element_get_animations(margen_element* self, const margen_get_animations_options* options, margen_animation_array* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WebCore::GetAnimationsOptions v_1;
+    if (auto s = dictFromC(options, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_animation_array>([&]() -> decltype(auto) { return impl.getAnimations(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_before(margen_element* self, margen_node_or_string_slice nodes)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WTF::Vector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_1;
+    if (!nodes.items && nodes.len) return nullArgument("nodes");
+    v_1.reserveInitialCapacity(nodes.len);
+    for (size_t i = 0; i < nodes.len; ++i) {
+        std::optional<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_2;
+        if (auto s = unionFromC(nodes.items[i], v_2)) return s;
+        v_1.append(WTF::move(*v_2));
+    }
+    WTF::FixedVector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> variadic_3 { WTF::move(v_1) };
+    return call([&]() -> decltype(auto) { return impl.before(WTF::move(variadic_3)); });
+}
+
+MARGEN_API margen_status margen_element_after(margen_element* self, margen_node_or_string_slice nodes)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WTF::Vector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_1;
+    if (!nodes.items && nodes.len) return nullArgument("nodes");
+    v_1.reserveInitialCapacity(nodes.len);
+    for (size_t i = 0; i < nodes.len; ++i) {
+        std::optional<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_2;
+        if (auto s = unionFromC(nodes.items[i], v_2)) return s;
+        v_1.append(WTF::move(*v_2));
+    }
+    WTF::FixedVector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> variadic_3 { WTF::move(v_1) };
+    return call([&]() -> decltype(auto) { return impl.after(WTF::move(variadic_3)); });
+}
+
+MARGEN_API margen_status margen_element_replace_with(margen_element* self, margen_node_or_string_slice nodes)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WTF::Vector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_1;
+    if (!nodes.items && nodes.len) return nullArgument("nodes");
+    v_1.reserveInitialCapacity(nodes.len);
+    for (size_t i = 0; i < nodes.len; ++i) {
+        std::optional<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_2;
+        if (auto s = unionFromC(nodes.items[i], v_2)) return s;
+        v_1.append(WTF::move(*v_2));
+    }
+    WTF::FixedVector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> variadic_3 { WTF::move(v_1) };
+    return call([&]() -> decltype(auto) { return impl.replaceWith(WTF::move(variadic_3)); });
+}
+
+MARGEN_API margen_status margen_element_remove(margen_element* self)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    return call([&]() -> decltype(auto) { return impl.remove(); });
+}
+
+MARGEN_API margen_element* margen_element_previous_element_sibling(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.previousElementSibling(); });
+}
+
+MARGEN_API margen_element* margen_element_next_element_sibling(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.nextElementSibling(); });
+}
+
+MARGEN_API margen_html_collection* margen_element_children(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_html_collection*>([&]() -> decltype(auto) { return impl.children(); });
+}
+
+MARGEN_API margen_element* margen_element_first_element_child(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.firstElementChild(); });
+}
+
+MARGEN_API margen_element* margen_element_last_element_child(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.lastElementChild(); });
+}
+
+MARGEN_API uint32_t margen_element_child_element_count(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.childElementCount(); });
+}
+
+MARGEN_API margen_status margen_element_prepend(margen_element* self, margen_node_or_string_slice nodes)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WTF::Vector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_1;
+    if (!nodes.items && nodes.len) return nullArgument("nodes");
+    v_1.reserveInitialCapacity(nodes.len);
+    for (size_t i = 0; i < nodes.len; ++i) {
+        std::optional<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_2;
+        if (auto s = unionFromC(nodes.items[i], v_2)) return s;
+        v_1.append(WTF::move(*v_2));
+    }
+    WTF::FixedVector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> variadic_3 { WTF::move(v_1) };
+    return call([&]() -> decltype(auto) { return impl.prepend(WTF::move(variadic_3)); });
+}
+
+MARGEN_API margen_status margen_element_append(margen_element* self, margen_node_or_string_slice nodes)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WTF::Vector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_1;
+    if (!nodes.items && nodes.len) return nullArgument("nodes");
+    v_1.reserveInitialCapacity(nodes.len);
+    for (size_t i = 0; i < nodes.len; ++i) {
+        std::optional<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_2;
+        if (auto s = unionFromC(nodes.items[i], v_2)) return s;
+        v_1.append(WTF::move(*v_2));
+    }
+    WTF::FixedVector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> variadic_3 { WTF::move(v_1) };
+    return call([&]() -> decltype(auto) { return impl.append(WTF::move(variadic_3)); });
+}
+
+MARGEN_API margen_status margen_element_replace_children(margen_element* self, margen_node_or_string_slice nodes)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WTF::Vector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_1;
+    if (!nodes.items && nodes.len) return nullArgument("nodes");
+    v_1.reserveInitialCapacity(nodes.len);
+    for (size_t i = 0; i < nodes.len; ++i) {
+        std::optional<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> v_2;
+        if (auto s = unionFromC(nodes.items[i], v_2)) return s;
+        v_1.append(WTF::move(*v_2));
+    }
+    WTF::FixedVector<WTF::Variant<WTF::Ref<WebCore::Node>, WTF::String>> variadic_3 { WTF::move(v_1) };
+    return call([&]() -> decltype(auto) { return impl.replaceChildren(WTF::move(variadic_3)); });
+}
+
+MARGEN_API margen_status margen_element_move_before(margen_element* self, margen_node* node, margen_node* child)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!(impl.document().settingsValues().moveBeforeEnabled))
+        return settingOff("Element.moveBefore");
+    if (!node) return nullArgument("node");
+    auto& v_1 = fromHandle<margen_node>(node);
+    auto* v_2 = fromNullableHandle<margen_node>(child);
+    return call([&]() -> decltype(auto) { return impl.moveBefore(v_1, v_2); });
+}
+
+MARGEN_API margen_status margen_element_query_selector(margen_element* self, margen_str selectors, margen_element** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(selectors);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_element*>([&]() -> decltype(auto) { return impl.querySelector(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_element_query_selector_all(margen_element* self, margen_str selectors, margen_node_list** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(selectors);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_node_list*>([&]() -> decltype(auto) { return impl.querySelectorAll(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_html_slot_element* margen_element_assigned_slot(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_html_slot_element*>([&]() -> decltype(auto) { return impl.assignedSlotForBindings(); });
+}
+
+MARGEN_API margen_status margen_element_set_html_unsafe(margen_element* self, margen_str html)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromC(html);
+    return call([&]() -> decltype(auto) { return impl.setHTMLUnsafe(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_element_get_html(margen_element* self, const margen_get_html_options* options, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    WebCore::GetHTMLOptions v_1;
+    if (auto s = dictFromC(options, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.getHTML(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_string margen_element_inner_html(margen_element* self)
+{
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.innerHTML(); });
+}
+
+MARGEN_API margen_status margen_element_set_inner_html(margen_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    auto v_1 = fromCNullToEmpty(value);
+    return call([&]() -> decltype(auto) { return impl.setInnerHTML(WTF::move(v_1)); });
+}
+
+==== Element: Rust ====
+
+impl Element {
+    /// `Element.attribute DOMString? namespaceURI; (getter)`
+    pub fn namespace_uri(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_namespace_uri(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? prefix; (getter)`
+    pub fn prefix(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_prefix(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString localName; (getter)`
+    pub fn local_name(&self) -> String {
+        unsafe {
+            let result = ffi::margen_element_local_name(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString tagName; (getter)`
+    pub fn tag_name(&self) -> String {
+        unsafe {
+            let result = ffi::margen_element_tag_name(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString id; (getter)`
+    pub fn id(&self) -> String {
+        unsafe {
+            let result = ffi::margen_element_id(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString id; (setter)`
+    pub fn set_id(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_id(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString className; (getter)`
+    pub fn class_name(&self) -> String {
+        unsafe {
+            let result = ffi::margen_element_class_name(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString className; (setter)`
+    pub fn set_class_name(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_class_name(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMTokenList classList; (getter)`
+    pub fn class_list(&self) -> DomTokenList {
+        unsafe {
+            let result = ffi::margen_element_class_list(self.as_raw());
+            DomTokenList::from_owned(result).expect("the engine returned null for a non-nullable object")
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString slot; (getter)`
+    pub fn slot(&self) -> String {
+        unsafe {
+            let result = ffi::margen_element_slot(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString slot; (setter)`
+    pub fn set_slot(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_slot(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMTokenList part; (getter)`
+    pub fn part(&self) -> DomTokenList {
+        unsafe {
+            let result = ffi::margen_element_part(self.as_raw());
+            DomTokenList::from_owned(result).expect("the engine returned null for a non-nullable object")
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.boolean hasAttributes()`
+    pub fn has_attributes(&self) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_has_attributes(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute NamedNodeMap attributes; (getter)`
+    pub fn attributes(&self) -> NamedNodeMap {
+        unsafe {
+            let result = ffi::margen_element_attributes(self.as_raw());
+            NamedNodeMap::from_owned(result).expect("the engine returned null for a non-nullable object")
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.sequence<DOMString> getAttributeNames()`
+    pub fn get_attribute_names(&self) -> Result<Vec<String>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
+            check(ffi::margen_element_get_attribute_names(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string_array(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.DOMString? getAttribute(DOMString qualifiedName)`
+    pub fn get_attribute(&self, qualified_name: &str) -> Result<Option<String>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_element_get_attribute(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.DOMString? getAttributeNS(DOMString? namespaceURI, DOMString localName)`
+    pub fn get_attribute_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<Option<String>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_element_get_attribute_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined setAttribute(DOMString qualifiedName, (TrustedType or DOMString) value)`
+    pub fn set_attribute(&self, qualified_name: &str, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_attribute(self.as_raw(), str_arg(qualified_name), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined setAttributeNS(DOMString? namespaceURI, DOMString qualifiedName, (TrustedType or DOMString) value)`
+    pub fn set_attribute_ns(&self, namespace_uri: Option<&str>, qualified_name: &str, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_attribute_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(qualified_name), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined removeAttribute(DOMString qualifiedName)`
+    pub fn remove_attribute(&self, qualified_name: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_remove_attribute(self.as_raw(), str_arg(qualified_name)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined removeAttributeNS(DOMString? namespaceURI, DOMString localName)`
+    pub fn remove_attribute_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_remove_attribute_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.boolean toggleAttribute(DOMString qualifiedName, optional boolean force)`
+    pub fn toggle_attribute(&self, qualified_name: &str, force: Option<bool>) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_toggle_attribute(self.as_raw(), str_arg(qualified_name), match force { Some(x) => ffi::margen_optional_bool { has_value: true, value: x }, None => ffi::margen_optional_bool { has_value: false, value: false } }, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.boolean hasAttribute(DOMString qualifiedName)`
+    pub fn has_attribute(&self, qualified_name: &str) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_has_attribute(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.boolean hasAttributeNS(DOMString? namespaceURI, DOMString localName)`
+    pub fn has_attribute_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_has_attribute_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.Attr? getAttributeNode(DOMString qualifiedName)`
+    pub fn get_attribute_node(&self, qualified_name: &str) -> Result<Option<Attr>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            check(ffi::margen_element_get_attribute_node(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Attr::from_owned(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.Attr? getAttributeNodeNS(DOMString? namespaceURI, DOMString localName)`
+    pub fn get_attribute_node_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<Option<Attr>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            check(ffi::margen_element_get_attribute_node_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Attr::from_owned(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.Attr? setAttributeNode(Attr attr)`
+    pub fn set_attribute_node(&self, attr: &Attr) -> Result<Option<Attr>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            check(ffi::margen_element_set_attribute_node(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Attr::from_owned(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.Attr? setAttributeNodeNS(Attr attr)`
+    pub fn set_attribute_node_ns(&self, attr: &Attr) -> Result<Option<Attr>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            check(ffi::margen_element_set_attribute_node_ns(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Attr::from_owned(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.Attr removeAttributeNode(Attr attr)`
+    pub fn remove_attribute_node(&self, attr: &Attr) -> Result<Attr, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            check(ffi::margen_element_remove_attribute_node(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Attr::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.ShadowRoot attachShadow(ShadowRootInit init)`
+    pub fn attach_shadow(&self, init: &ShadowRootInit) -> Result<ShadowRoot, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = init.to_c(&mut arena);
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_shadow_root>::uninit();
+            check(ffi::margen_element_attach_shadow(self.as_raw(), &d1 as *const _, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(ShadowRoot::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute ShadowRoot? shadowRoot; (getter)`
+    pub fn shadow_root(&self) -> Option<ShadowRoot> {
+        unsafe {
+            let result = ffi::margen_element_shadow_root(self.as_raw());
+            ShadowRoot::from_owned(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute ShadowRoot? openOrClosedShadowRoot; (getter)`
+    pub fn open_or_closed_shadow_root(&self) -> Option<ShadowRoot> {
+        unsafe {
+            let result = ffi::margen_element_open_or_closed_shadow_root(self.as_raw());
+            ShadowRoot::from_owned(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.Element? closest(DOMString selectors)`
+    pub fn closest(&self, selectors: &str) -> Result<Option<Element>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            check(ffi::margen_element_closest(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Element::from_owned(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.boolean matches(DOMString selectors)`
+    pub fn matches(&self, selectors: &str) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_matches(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.boolean webkitMatchesSelector(DOMString selectors)`
+    pub fn webkit_matches_selector(&self, selectors: &str) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_webkit_matches_selector(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.HTMLCollection getElementsByTagName(DOMString qualifiedName)`
+    pub fn get_elements_by_tag_name(&self, qualified_name: &str) -> Result<HtmlCollection, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            check(ffi::margen_element_get_elements_by_tag_name(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.HTMLCollection getElementsByTagNameNS(DOMString? namespaceURI, DOMString localName)`
+    pub fn get_elements_by_tag_name_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<HtmlCollection, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            check(ffi::margen_element_get_elements_by_tag_name_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.HTMLCollection getElementsByClassName(DOMString name)`
+    pub fn get_elements_by_class_name(&self, name: &str) -> Result<HtmlCollection, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            check(ffi::margen_element_get_elements_by_class_name(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.Element? insertAdjacentElement(DOMString where, Element element)`
+    pub fn insert_adjacent_element(&self, where_: &str, element: &Element) -> Result<Option<Element>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            check(ffi::margen_element_insert_adjacent_element(self.as_raw(), str_arg(where_), element.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Element::from_owned(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined insertAdjacentText(DOMString where, DOMString data)`
+    pub fn insert_adjacent_text(&self, where_: &str, data: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_insert_adjacent_text(self.as_raw(), str_arg(where_), str_arg(data)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined ariaNotify(DOMString announcement)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn aria_notify(&self, announcement: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_aria_notify(self.as_raw(), str_arg(announcement)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined ariaNotify(DOMString announcement, AriaNotifyOptions options)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn aria_notify_announcement_options(&self, announcement: &str, options: &AriaNotifyOptions) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d2 = options.to_c(&mut arena);
+            check(ffi::margen_element_aria_notify_announcement_options(self.as_raw(), str_arg(announcement), &d2 as *const _))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn get_client_rects(&self) -> Result<DomRectList, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect_list>::uninit();
+            check(ffi::margen_element_get_client_rects(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(DomRectList::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn get_bounding_client_rect(&self) -> Result<DomRect, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
+            check(ffi::margen_element_get_bounding_client_rect(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(DomRect::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn check_visibility(&self, options: Option<&CheckVisibilityOptions>) -> Result<bool, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = options.map(|d| d.to_c(&mut arena));
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_check_visibility(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_into_view(&self, arg: Option<&BoolOrScrollIntoViewOptions>) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let u1 = arg.map(|u| u.to_c(&mut arena));
+            check(ffi::margen_element_scroll_into_view(self.as_raw(), u1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll(&self, options: Option<&ScrollToOptions>) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = options.map(|d| d.to_c(&mut arena));
+            check(ffi::margen_element_scroll(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_x_y(&self, x: f64, y: f64) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_scroll_x_y(self.as_raw(), x, y))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_to(&self, options: Option<&ScrollToOptions>) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = options.map(|d| d.to_c(&mut arena));
+            check(ffi::margen_element_scroll_to(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_to_x_y(&self, x: f64, y: f64) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_scroll_to_x_y(self.as_raw(), x, y))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_by(&self, options: Option<&ScrollToOptions>) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = options.map(|d| d.to_c(&mut arena));
+            check(ffi::margen_element_scroll_by(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_by_x_y(&self, x: f64, y: f64) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_scroll_by_x_y(self.as_raw(), x, y))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_top(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_element_scroll_top(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn set_scroll_top(&self, value: i32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_scroll_top(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_left(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_element_scroll_left(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn set_scroll_left(&self, value: i32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_scroll_left(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_width(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_element_scroll_width(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_height(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_element_scroll_height(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn client_top(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_element_client_top(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn client_left(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_element_client_left(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn client_width(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_element_client_width(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn client_height(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_element_client_height(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn current_css_zoom(&self) -> Result<f64, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<f64>::uninit();
+            check(ffi::margen_element_current_css_zoom(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl ElementCssomView for Element {
+    fn scroll_into_view_if_needed(&self, center_if_needed: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_scroll_into_view_if_needed(self.as_raw(), center_if_needed))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementHtml for Element {
+    fn outer_html(&self) -> String {
+        unsafe {
+            let result = ffi::margen_element_outer_html(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl ElementHtml for Element {
+    fn set_outer_html(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_outer_html(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementHtml for Element {
+    fn insert_adjacent_html(&self, position: &str, text: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_insert_adjacent_html(self.as_raw(), str_arg(position), str_arg(text)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementPointerEvents for Element {
+    fn set_pointer_capture(&self, pointer_id: i32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_pointer_capture(self.as_raw(), pointer_id))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementPointerEvents for Element {
+    fn release_pointer_capture(&self, pointer_id: i32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_release_pointer_capture(self.as_raw(), pointer_id))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementPointerEvents for Element {
+    fn has_pointer_capture(&self, pointer_id: i32) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_has_pointer_capture(self.as_raw(), pointer_id, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? role; (getter)`
+    pub fn role(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_role(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? role; (setter)`
+    pub fn set_role(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_role(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute Element? ariaActiveDescendantElement; (getter)`
+    pub fn aria_active_descendant_element(&self) -> Option<Element> {
+        unsafe {
+            let result = ffi::margen_element_aria_active_descendant_element(self.as_raw());
+            Element::from_owned(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute Element? ariaActiveDescendantElement; (setter)`
+    pub fn set_aria_active_descendant_element(&self, value: Option<&Element>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_active_descendant_element(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaAtomic; (getter)`
+    pub fn aria_atomic(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_atomic(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaAtomic; (setter)`
+    pub fn set_aria_atomic(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_atomic(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaAutoComplete; (getter)`
+    pub fn aria_auto_complete(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_auto_complete(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaAutoComplete; (setter)`
+    pub fn set_aria_auto_complete(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_auto_complete(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaBrailleLabel; (getter)`
+    pub fn aria_braille_label(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_braille_label(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaBrailleLabel; (setter)`
+    pub fn set_aria_braille_label(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_braille_label(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaBrailleRoleDescription; (getter)`
+    pub fn aria_braille_role_description(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_braille_role_description(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaBrailleRoleDescription; (setter)`
+    pub fn set_aria_braille_role_description(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_braille_role_description(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaBusy; (getter)`
+    pub fn aria_busy(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_busy(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaBusy; (setter)`
+    pub fn set_aria_busy(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_busy(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaChecked; (getter)`
+    pub fn aria_checked(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_checked(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaChecked; (setter)`
+    pub fn set_aria_checked(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_checked(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaColCount; (getter)`
+    pub fn aria_col_count(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_col_count(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaColCount; (setter)`
+    pub fn set_aria_col_count(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_col_count(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaColIndex; (getter)`
+    pub fn aria_col_index(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_col_index(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaColIndex; (setter)`
+    pub fn set_aria_col_index(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_col_index(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaColIndexText; (getter)`
+    pub fn aria_col_index_text(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_col_index_text(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaColIndexText; (setter)`
+    pub fn set_aria_col_index_text(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_col_index_text(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaColSpan; (getter)`
+    pub fn aria_col_span(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_col_span(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaColSpan; (setter)`
+    pub fn set_aria_col_span(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_col_span(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaCurrent; (getter)`
+    pub fn aria_current(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_current(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaCurrent; (setter)`
+    pub fn set_aria_current(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_current(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaDescription; (getter)`
+    pub fn aria_description(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_description(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaDescription; (setter)`
+    pub fn set_aria_description(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_description(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaDisabled; (getter)`
+    pub fn aria_disabled(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_disabled(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaDisabled; (setter)`
+    pub fn set_aria_disabled(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_disabled(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaExpanded; (getter)`
+    pub fn aria_expanded(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_expanded(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaExpanded; (setter)`
+    pub fn set_aria_expanded(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_expanded(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaHasPopup; (getter)`
+    pub fn aria_has_popup(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_has_popup(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaHasPopup; (setter)`
+    pub fn set_aria_has_popup(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_has_popup(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaHidden; (getter)`
+    pub fn aria_hidden(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_hidden(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaHidden; (setter)`
+    pub fn set_aria_hidden(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_hidden(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaInvalid; (getter)`
+    pub fn aria_invalid(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_invalid(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaInvalid; (setter)`
+    pub fn set_aria_invalid(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_invalid(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaKeyShortcuts; (getter)`
+    pub fn aria_key_shortcuts(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_key_shortcuts(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaKeyShortcuts; (setter)`
+    pub fn set_aria_key_shortcuts(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_key_shortcuts(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaLabel; (getter)`
+    pub fn aria_label(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_label(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaLabel; (setter)`
+    pub fn set_aria_label(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_label(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaLevel; (getter)`
+    pub fn aria_level(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_level(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaLevel; (setter)`
+    pub fn set_aria_level(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_level(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaLive; (getter)`
+    pub fn aria_live(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_live(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaLive; (setter)`
+    pub fn set_aria_live(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_live(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaModal; (getter)`
+    pub fn aria_modal(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_modal(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaModal; (setter)`
+    pub fn set_aria_modal(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_modal(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaMultiLine; (getter)`
+    pub fn aria_multi_line(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_multi_line(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaMultiLine; (setter)`
+    pub fn set_aria_multi_line(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_multi_line(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaMultiSelectable; (getter)`
+    pub fn aria_multi_selectable(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_multi_selectable(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaMultiSelectable; (setter)`
+    pub fn set_aria_multi_selectable(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_multi_selectable(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaOrientation; (getter)`
+    pub fn aria_orientation(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_orientation(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaOrientation; (setter)`
+    pub fn set_aria_orientation(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_orientation(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaPlaceholder; (getter)`
+    pub fn aria_placeholder(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_placeholder(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaPlaceholder; (setter)`
+    pub fn set_aria_placeholder(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_placeholder(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaPosInSet; (getter)`
+    pub fn aria_pos_in_set(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_pos_in_set(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaPosInSet; (setter)`
+    pub fn set_aria_pos_in_set(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_pos_in_set(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaPressed; (getter)`
+    pub fn aria_pressed(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_pressed(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaPressed; (setter)`
+    pub fn set_aria_pressed(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_pressed(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaReadOnly; (getter)`
+    pub fn aria_read_only(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_read_only(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaReadOnly; (setter)`
+    pub fn set_aria_read_only(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_read_only(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRelevant; (getter)`
+    pub fn aria_relevant(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_relevant(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRelevant; (setter)`
+    pub fn set_aria_relevant(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_relevant(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRequired; (getter)`
+    pub fn aria_required(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_required(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRequired; (setter)`
+    pub fn set_aria_required(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_required(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRoleDescription; (getter)`
+    pub fn aria_role_description(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_role_description(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRoleDescription; (setter)`
+    pub fn set_aria_role_description(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_role_description(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRowCount; (getter)`
+    pub fn aria_row_count(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_row_count(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRowCount; (setter)`
+    pub fn set_aria_row_count(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_row_count(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRowIndex; (getter)`
+    pub fn aria_row_index(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_row_index(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRowIndex; (setter)`
+    pub fn set_aria_row_index(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_row_index(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRowIndexText; (getter)`
+    pub fn aria_row_index_text(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_row_index_text(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRowIndexText; (setter)`
+    pub fn set_aria_row_index_text(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_row_index_text(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRowSpan; (getter)`
+    pub fn aria_row_span(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_row_span(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaRowSpan; (setter)`
+    pub fn set_aria_row_span(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_row_span(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaSelected; (getter)`
+    pub fn aria_selected(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_selected(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaSelected; (setter)`
+    pub fn set_aria_selected(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_selected(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaSetSize; (getter)`
+    pub fn aria_set_size(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_set_size(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaSetSize; (setter)`
+    pub fn set_aria_set_size(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_set_size(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaSort; (getter)`
+    pub fn aria_sort(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_sort(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaSort; (setter)`
+    pub fn set_aria_sort(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_sort(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaValueMax; (getter)`
+    pub fn aria_value_max(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_value_max(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaValueMax; (setter)`
+    pub fn set_aria_value_max(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_value_max(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaValueMin; (getter)`
+    pub fn aria_value_min(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_value_min(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaValueMin; (setter)`
+    pub fn set_aria_value_min(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_value_min(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaValueNow; (getter)`
+    pub fn aria_value_now(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_value_now(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaValueNow; (setter)`
+    pub fn set_aria_value_now(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_value_now(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaValueText; (getter)`
+    pub fn aria_value_text(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_element_aria_value_text(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute DOMString? ariaValueText; (setter)`
+    pub fn set_aria_value_text(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_aria_value_text(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementWebAnimations for Element {
+    fn get_animations(&self, options: Option<&GetAnimationsOptions>) -> Result<Vec<Animation>, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = options.map(|d| d.to_c(&mut arena));
+            let mut result = std::mem::MaybeUninit::<ffi::margen_animation_array>::uninit();
+            check(ffi::margen_element_get_animations(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok({ let v: Vec<_> = (0..result.len).map(|i| Animation::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_animation_array_free(result); v })
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined before((Node or DOMString)... nodes)`
+    pub fn before(&self, nodes: &[NodeOrString]) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s1: Vec<_> = nodes.iter().map(|x| x.to_c(&mut arena)).collect();
+            check(ffi::margen_element_before(self.as_raw(), ffi::margen_node_or_string_slice { items: s1.as_ptr(), len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined after((Node or DOMString)... nodes)`
+    pub fn after(&self, nodes: &[NodeOrString]) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s1: Vec<_> = nodes.iter().map(|x| x.to_c(&mut arena)).collect();
+            check(ffi::margen_element_after(self.as_raw(), ffi::margen_node_or_string_slice { items: s1.as_ptr(), len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined replaceWith((Node or DOMString)... nodes)`
+    pub fn replace_with(&self, nodes: &[NodeOrString]) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s1: Vec<_> = nodes.iter().map(|x| x.to_c(&mut arena)).collect();
+            check(ffi::margen_element_replace_with(self.as_raw(), ffi::margen_node_or_string_slice { items: s1.as_ptr(), len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined remove()`
+    pub fn remove(&self) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_remove(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute Element? previousElementSibling; (getter)`
+    pub fn previous_element_sibling(&self) -> Option<Element> {
+        unsafe {
+            let result = ffi::margen_element_previous_element_sibling(self.as_raw());
+            Element::from_owned(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute Element? nextElementSibling; (getter)`
+    pub fn next_element_sibling(&self) -> Option<Element> {
+        unsafe {
+            let result = ffi::margen_element_next_element_sibling(self.as_raw());
+            Element::from_owned(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute HTMLCollection children; (getter)`
+    pub fn children(&self) -> HtmlCollection {
+        unsafe {
+            let result = ffi::margen_element_children(self.as_raw());
+            HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object")
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute Element? firstElementChild; (getter)`
+    pub fn first_element_child(&self) -> Option<Element> {
+        unsafe {
+            let result = ffi::margen_element_first_element_child(self.as_raw());
+            Element::from_owned(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute Element? lastElementChild; (getter)`
+    pub fn last_element_child(&self) -> Option<Element> {
+        unsafe {
+            let result = ffi::margen_element_last_element_child(self.as_raw());
+            Element::from_owned(result)
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute unsigned long childElementCount; (getter)`
+    pub fn child_element_count(&self) -> u32 {
+        unsafe {
+            let result = ffi::margen_element_child_element_count(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined prepend((Node or DOMString)... nodes)`
+    pub fn prepend(&self, nodes: &[NodeOrString]) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s1: Vec<_> = nodes.iter().map(|x| x.to_c(&mut arena)).collect();
+            check(ffi::margen_element_prepend(self.as_raw(), ffi::margen_node_or_string_slice { items: s1.as_ptr(), len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined append((Node or DOMString)... nodes)`
+    pub fn append(&self, nodes: &[NodeOrString]) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s1: Vec<_> = nodes.iter().map(|x| x.to_c(&mut arena)).collect();
+            check(ffi::margen_element_append(self.as_raw(), ffi::margen_node_or_string_slice { items: s1.as_ptr(), len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined replaceChildren((Node or DOMString)... nodes)`
+    pub fn replace_children(&self, nodes: &[NodeOrString]) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s1: Vec<_> = nodes.iter().map(|x| x.to_c(&mut arena)).collect();
+            check(ffi::margen_element_replace_children(self.as_raw(), ffi::margen_node_or_string_slice { items: s1.as_ptr(), len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.undefined moveBefore(Node node, Node? child)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn move_before(&self, node: &Node, child: Option<&Node>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_move_before(self.as_raw(), node.as_raw(), child.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.Element? querySelector(DOMString selectors)`
+    pub fn query_selector(&self, selectors: &str) -> Result<Option<Element>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            check(ffi::margen_element_query_selector(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Element::from_owned(result))
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.NodeList querySelectorAll(DOMString selectors)`
+    pub fn query_selector_all(&self, selectors: &str) -> Result<NodeList, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
+            check(ffi::margen_element_query_selector_all(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(NodeList::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl ElementHtml for Element {
+    fn assigned_slot(&self) -> Option<HtmlSlotElement> {
+        unsafe {
+            let result = ffi::margen_element_assigned_slot(self.as_raw());
+            HtmlSlotElement::from_owned(result)
+        }
+    }
+
+}
+
+impl ElementHtml for Element {
+    fn set_html_unsafe(&self, html: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_html_unsafe(self.as_raw(), str_arg(html)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl ElementHtml for Element {
+    fn get_html(&self, options: Option<&GetHtmlOptions>) -> Result<String, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = options.map(|d| d.to_c(&mut arena));
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_element_get_html(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result).unwrap_or_default())
+        }
+    }
+
+}
+
+impl ElementHtml for Element {
+    fn inner_html(&self) -> String {
+        unsafe {
+            let result = ffi::margen_element_inner_html(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl ElementHtml for Element {
+    fn set_inner_html(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_element_set_inner_html(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+

@@ -1,0 +1,2766 @@
+==== HTMLInputElement: coverage ====
+
+- **`HTMLInputElement`** (`html/HTMLInputElement.idl`): 115 generated; 5 skipped:
+  - `attribute files`: uses a type outside the bound API set (FileList (fileapi/FileList.idl))
+  - `attribute files`: uses a type outside the bound API set (setter: argument value: FileList (fileapi/FileList.idl))
+  - `attribute valueAsDate`: JavaScript-only type (Date?)
+  - `attribute valueAsDate`: JavaScript-only type (setter: argument value: Date?)
+  - `attribute capture`: feature compiled out of the engine (needs ENABLE(MEDIA_CAPTURE))
+
+==== HTMLInputElement: C ====
+
+/* HTMLInputElement: reference counting and casts (sections 2 and 12). */
+MARGEN_API void margen_html_input_element_release(margen_html_input_element* self);
+MARGEN_API margen_html_input_element* margen_html_input_element_retain(margen_html_input_element* self);
+/* Returns object as a HTMLInputElement, or NULL if it is not one. Does not change the reference count. */
+MARGEN_API margen_html_input_element* margen_html_input_element_downcast(margen_event_target* object);
+static inline margen_html_element* margen_html_input_element_as_html_element(margen_html_input_element* self) { return (margen_html_element*)self; }
+static inline margen_element* margen_html_input_element_as_element(margen_html_input_element* self) { return (margen_element*)self; }
+static inline margen_node* margen_html_input_element_as_node(margen_html_input_element* self) { return (margen_node*)self; }
+static inline margen_event_target* margen_html_input_element_as_event_target(margen_html_input_element* self) { return (margen_event_target*)self; }
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString accept; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_accept(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString accept; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_accept(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean alpha; (getter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_alpha(margen_html_input_element* self, bool* result);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean alpha; (setter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_set_alpha(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString alt; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_alt(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString alt; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_alt(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString autocomplete; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_autocomplete(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString autocomplete; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_autocomplete(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean defaultChecked; (getter)
+ */
+MARGEN_API bool margen_html_input_element_default_checked(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean defaultChecked; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_default_checked(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean checked; (getter)
+ */
+MARGEN_API bool margen_html_input_element_checked(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean checked; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_checked(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString colorSpace; (getter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_color_space(margen_html_input_element* self, margen_string* result);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString colorSpace; (setter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_set_color_space(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString dirName; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_dir_name(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString dirName; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_dir_name(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean disabled; (getter)
+ */
+MARGEN_API bool margen_html_input_element_disabled(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean disabled; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_disabled(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute HTMLFormElement? form; (getter)
+ */
+MARGEN_API margen_html_form_element* margen_html_input_element_form(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute USVString formAction; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_form_action(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute USVString formAction; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_form_action(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString formEnctype; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_form_enctype(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString formEnctype; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_form_enctype(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString formMethod; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_form_method(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString formMethod; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_form_method(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean formNoValidate; (getter)
+ */
+MARGEN_API bool margen_html_input_element_form_no_validate(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean formNoValidate; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_form_no_validate(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString formTarget; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_form_target(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString formTarget; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_form_target(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long height; (getter)
+ */
+MARGEN_API uint32_t margen_html_input_element_height(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long height; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_height(margen_html_input_element* self, uint32_t value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean indeterminate; (getter)
+ */
+MARGEN_API bool margen_html_input_element_indeterminate(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean indeterminate; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_indeterminate(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute HTMLElement? list; (getter)
+ */
+MARGEN_API margen_html_element* margen_html_input_element_list(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString max; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_max(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString max; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_max(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute long minLength; (getter)
+ */
+MARGEN_API int32_t margen_html_input_element_min_length(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute long minLength; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_min_length(margen_html_input_element* self, int32_t value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute long maxLength; (getter)
+ */
+MARGEN_API int32_t margen_html_input_element_max_length(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute long maxLength; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_max_length(margen_html_input_element* self, int32_t value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString min; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_min(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString min; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_min(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean multiple; (getter)
+ */
+MARGEN_API bool margen_html_input_element_multiple(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean multiple; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_multiple(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString name; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_name(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString name; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_name(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString pattern; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_pattern(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString pattern; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_pattern(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString placeholder; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_placeholder(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString placeholder; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_placeholder(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean readOnly; (getter)
+ */
+MARGEN_API bool margen_html_input_element_read_only(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean readOnly; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_read_only(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean required; (getter)
+ */
+MARGEN_API bool margen_html_input_element_required(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean required; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_required(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long size; (getter)
+ */
+MARGEN_API uint32_t margen_html_input_element_size(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long size; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_size(margen_html_input_element* self, uint32_t value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute USVString src; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_src(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute USVString src; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_src(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString step; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_step(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString step; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_step(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean switch; (getter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_switch(margen_html_input_element* self, bool* result);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean switch; (setter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_set_switch(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString type; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_type(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString type; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_type(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString defaultValue; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_default_value(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString defaultValue; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_default_value(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString value; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_value(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString value; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_value(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unrestricted double valueAsNumber; (getter)
+ */
+MARGEN_API double margen_html_input_element_value_as_number(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unrestricted double valueAsNumber; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_value_as_number(margen_html_input_element* self, double value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long width; (getter)
+ */
+MARGEN_API uint32_t margen_html_input_element_width(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long width; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_width(margen_html_input_element* self, uint32_t value);
+
+/* in margen/html.h */
+/* HTMLInputElement.undefined stepUp(optional long n = 1);
+ */
+MARGEN_API margen_status margen_html_input_element_step_up(margen_html_input_element* self, int32_t n /* optional, default: 1 */);
+
+/* in margen/html.h */
+/* HTMLInputElement.undefined stepDown(optional long n = 1);
+ */
+MARGEN_API margen_status margen_html_input_element_step_down(margen_html_input_element* self, int32_t n /* optional, default: 1 */);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean willValidate; (getter)
+ */
+MARGEN_API bool margen_html_input_element_will_validate(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute ValidityState validity; (getter)
+ */
+MARGEN_API margen_validity_state* margen_html_input_element_validity(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString validationMessage; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_validation_message(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.boolean checkValidity();
+ */
+MARGEN_API margen_status margen_html_input_element_check_validity(margen_html_input_element* self, bool* result);
+
+/* in margen/html.h */
+/* HTMLInputElement.boolean reportValidity();
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_report_validity(margen_html_input_element* self, bool* result);
+
+/* in margen/html.h */
+/* HTMLInputElement.undefined setCustomValidity(DOMString error);
+ */
+MARGEN_API margen_status margen_html_input_element_set_custom_validity(margen_html_input_element* self, margen_str error);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute NodeList? labels; (getter)
+ */
+MARGEN_API margen_node_list* margen_html_input_element_labels(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.undefined select();
+ */
+MARGEN_API margen_status margen_html_input_element_select(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long? selectionStart; (getter)
+ */
+MARGEN_API margen_optional_u32 margen_html_input_element_selection_start(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long? selectionStart; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_selection_start(margen_html_input_element* self, margen_optional_u32 value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long? selectionEnd; (getter)
+ */
+MARGEN_API margen_optional_u32 margen_html_input_element_selection_end(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute unsigned long? selectionEnd; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_selection_end(margen_html_input_element* self, margen_optional_u32 value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString? selectionDirection; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_selection_direction(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString? selectionDirection; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_selection_direction(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.undefined setRangeText(DOMString replacement);
+ */
+MARGEN_API margen_status margen_html_input_element_set_range_text(margen_html_input_element* self, margen_str replacement);
+
+/* in margen/html.h */
+/* HTMLInputElement.undefined setRangeText(DOMString replacement, unsigned long start, unsigned long end, optional DOMString selectionMode);
+ */
+MARGEN_API margen_status margen_html_input_element_set_range_text_replacement_start_end_selection_mode(margen_html_input_element* self, margen_str replacement, uint32_t start, uint32_t end, margen_str selection_mode /* optional */);
+
+/* in margen/html.h */
+/* HTMLInputElement.undefined setSelectionRange(unsigned long start, unsigned long end, optional DOMString direction);
+ */
+MARGEN_API margen_status margen_html_input_element_set_selection_range(margen_html_input_element* self, uint32_t start, uint32_t end, margen_str direction /* optional */);
+
+/* in margen/html.h */
+/* HTMLInputElement.undefined showPicker();
+ */
+MARGEN_API margen_status margen_html_input_element_show_picker(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString align; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_align(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString align; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_align(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString useMap; (getter)
+ */
+MARGEN_API margen_string margen_html_input_element_use_map(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString useMap; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_use_map(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofillAvailable; (getter)
+ */
+MARGEN_API bool margen_html_input_element_autofill_available(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofillAvailable; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_autofill_available(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofilled; (getter)
+ */
+MARGEN_API bool margen_html_input_element_autofilled(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofilled; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_autofilled(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean lastChangeWasUserEdit; (getter)
+ */
+MARGEN_API bool margen_html_input_element_last_change_was_user_edit(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute AutofillVisibility autofillVisibility; (getter)
+ */
+MARGEN_API margen_autofill_visibility margen_html_input_element_autofill_visibility(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute AutofillVisibility autofillVisibility; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_autofill_visibility(margen_html_input_element* self, margen_autofill_visibility value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute AutofillButtonType autofillButtonType; (getter)
+ */
+MARGEN_API margen_autofill_button_type margen_html_input_element_autofill_button_type(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute AutofillButtonType autofillButtonType; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_autofill_button_type(margen_html_input_element* self, margen_autofill_button_type value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofillSpellcheck; (getter)
+ */
+MARGEN_API bool margen_html_input_element_autofill_spellcheck(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofillSpellcheck; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_autofill_spellcheck(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofilledAndObscured; (getter)
+ */
+MARGEN_API bool margen_html_input_element_autofilled_and_obscured(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofilledAndObscured; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_autofilled_and_obscured(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofilledAndViewable; (getter)
+ */
+MARGEN_API bool margen_html_input_element_autofilled_and_viewable(margen_html_input_element* self);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute boolean autofilledAndViewable; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_autofilled_and_viewable(margen_html_input_element* self, bool value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute Element? popoverTargetElement; (getter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_popover_target_element(margen_html_input_element* self, margen_element** result);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute Element? popoverTargetElement; (setter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_set_popover_target_element(margen_html_input_element* self, margen_element* value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString popoverTargetAction; (getter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_popover_target_action(margen_html_input_element* self, margen_string* result);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute DOMString popoverTargetAction; (setter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_html_input_element_set_popover_target_action(margen_html_input_element* self, margen_str value);
+
+==== HTMLInputElement: C++ glue ====
+
+MARGEN_API margen_string margen_html_input_element_accept(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::acceptAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_accept(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::acceptAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_html_input_element_alpha(margen_html_input_element* self, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().inputTypeColorEnhancementsEnabled))
+        return settingOff("HTMLInputElement.alpha");
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::alphaAttr); }, result);
+}
+
+MARGEN_API margen_status margen_html_input_element_set_alpha(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().inputTypeColorEnhancementsEnabled))
+        return settingOff("HTMLInputElement.alpha");
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setBooleanAttribute(WebCore::HTMLNames::alphaAttr, v_1); });
+}
+
+MARGEN_API margen_string margen_html_input_element_alt(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::altAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_alt(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::altAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_autocomplete(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.autocomplete(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_autocomplete(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::autocompleteAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API bool margen_html_input_element_default_checked(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::checkedAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_default_checked(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setBooleanAttribute(WebCore::HTMLNames::checkedAttr, v_1); });
+}
+
+MARGEN_API bool margen_html_input_element_checked(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.checked(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_checked(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setChecked(v_1); });
+}
+
+MARGEN_API margen_status margen_html_input_element_color_space(margen_html_input_element* self, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().inputTypeColorEnhancementsEnabled))
+        return settingOff("HTMLInputElement.colorSpace");
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.colorSpace(); }, result);
+}
+
+MARGEN_API margen_status margen_html_input_element_set_color_space(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().inputTypeColorEnhancementsEnabled))
+        return settingOff("HTMLInputElement.colorSpace");
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setColorSpace(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_dir_name(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::dirnameAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_dir_name(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::dirnameAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API bool margen_html_input_element_disabled(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::disabledAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_disabled(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setBooleanAttribute(WebCore::HTMLNames::disabledAttr, v_1); });
+}
+
+MARGEN_API margen_html_form_element* margen_html_input_element_form(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_html_form_element*>([&]() -> decltype(auto) { return impl.formForBindings(); });
+}
+
+MARGEN_API margen_string margen_html_input_element_form_action(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.formAction(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_form_action(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::formactionAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_form_enctype(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.formEnctype(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_form_enctype(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::formenctypeAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_form_method(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.formMethod(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_form_method(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::formmethodAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API bool margen_html_input_element_form_no_validate(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::formnovalidateAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_form_no_validate(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setBooleanAttribute(WebCore::HTMLNames::formnovalidateAttr, v_1); });
+}
+
+MARGEN_API margen_string margen_html_input_element_form_target(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::formtargetAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_form_target(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::formtargetAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API uint32_t margen_html_input_element_height(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.height(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_height(margen_html_input_element* self, uint32_t value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setUnsignedIntegralAttribute(WebCore::HTMLNames::heightAttr, v_1); });
+}
+
+MARGEN_API bool margen_html_input_element_indeterminate(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.indeterminate(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_indeterminate(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setIndeterminate(v_1); });
+}
+
+MARGEN_API margen_html_element* margen_html_input_element_list(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_html_element*>([&]() -> decltype(auto) { return impl.list(); });
+}
+
+MARGEN_API margen_string margen_html_input_element_max(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::maxAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_max(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::maxAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API int32_t margen_html_input_element_min_length(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.minLength(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_min_length(margen_html_input_element* self, int32_t value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setMinLength(v_1); });
+}
+
+MARGEN_API int32_t margen_html_input_element_max_length(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<int32_t>([&]() -> decltype(auto) { return impl.maxLength(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_max_length(margen_html_input_element* self, int32_t value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setMaxLength(v_1); });
+}
+
+MARGEN_API margen_string margen_html_input_element_min(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::minAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_min(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::minAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API bool margen_html_input_element_multiple(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::multipleAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_multiple(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setBooleanAttribute(WebCore::HTMLNames::multipleAttr, v_1); });
+}
+
+MARGEN_API margen_string margen_html_input_element_name(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.getNameAttribute(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_name(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::nameAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_pattern(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::patternAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_pattern(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::patternAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_placeholder(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::placeholderAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_placeholder(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::placeholderAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API bool margen_html_input_element_read_only(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::readonlyAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_read_only(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setBooleanAttribute(WebCore::HTMLNames::readonlyAttr, v_1); });
+}
+
+MARGEN_API bool margen_html_input_element_required(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::requiredAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_required(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setBooleanAttribute(WebCore::HTMLNames::requiredAttr, v_1); });
+}
+
+MARGEN_API uint32_t margen_html_input_element_size(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.size(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_size(margen_html_input_element* self, uint32_t value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setSize(v_1); });
+}
+
+MARGEN_API margen_string margen_html_input_element_src(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.getURLAttributeForBindings(WebCore::HTMLNames::srcAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_src(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::srcAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_step(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::stepAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_step(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::stepAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_html_input_element_switch(margen_html_input_element* self, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().switchControlEnabled))
+        return settingOff("HTMLInputElement.switch");
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.hasAttributeWithoutSynchronization(WebCore::HTMLNames::switchAttr); }, result);
+}
+
+MARGEN_API margen_status margen_html_input_element_set_switch(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().switchControlEnabled))
+        return settingOff("HTMLInputElement.switch");
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setBooleanAttribute(WebCore::HTMLNames::switchAttr, v_1); });
+}
+
+MARGEN_API margen_string margen_html_input_element_type(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_type(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::typeAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_default_value(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::valueAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_default_value(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::valueAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_value(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.value(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_value(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromCNullToEmpty(value);
+    return call([&]() -> decltype(auto) { return impl.setValue(WTF::move(v_1)); });
+}
+
+MARGEN_API double margen_html_input_element_value_as_number(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<double>([&]() -> decltype(auto) { return impl.valueAsNumber(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_value_as_number(margen_html_input_element* self, double value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setValueAsNumber(v_1); });
+}
+
+MARGEN_API uint32_t margen_html_input_element_width(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.width(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_width(margen_html_input_element* self, uint32_t value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setUnsignedIntegralAttribute(WebCore::HTMLNames::widthAttr, v_1); });
+}
+
+MARGEN_API margen_status margen_html_input_element_step_up(margen_html_input_element* self, int32_t n)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = n;
+    return call([&]() -> decltype(auto) { return impl.stepUp(v_1); });
+}
+
+MARGEN_API margen_status margen_html_input_element_step_down(margen_html_input_element* self, int32_t n)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = n;
+    return call([&]() -> decltype(auto) { return impl.stepDown(v_1); });
+}
+
+MARGEN_API bool margen_html_input_element_will_validate(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.willValidate(); });
+}
+
+MARGEN_API margen_validity_state* margen_html_input_element_validity(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_validity_state*>([&]() -> decltype(auto) { return impl.validity(); });
+}
+
+MARGEN_API margen_string margen_html_input_element_validation_message(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.validationMessage(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_check_validity(margen_html_input_element* self, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.checkValidity(); }, result);
+}
+
+MARGEN_API margen_status margen_html_input_element_report_validity(margen_html_input_element* self, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().interactiveFormValidationEnabled))
+        return settingOff("HTMLInputElement.reportValidity");
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.reportValidity(); }, result);
+}
+
+MARGEN_API margen_status margen_html_input_element_set_custom_validity(margen_html_input_element* self, margen_str error)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(error);
+    return call([&]() -> decltype(auto) { return impl.setCustomValidity(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_node_list* margen_html_input_element_labels(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_node_list*>([&]() -> decltype(auto) { return impl.labels(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_select(margen_html_input_element* self)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return call([&]() -> decltype(auto) { return impl.select(); });
+}
+
+MARGEN_API margen_optional_u32 margen_html_input_element_selection_start(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_optional_u32>([&]() -> decltype(auto) { return impl.selectionStartForBindings(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_selection_start(margen_html_input_element* self, margen_optional_u32 value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_2 = optionalFromC(value);
+    return call([&]() -> decltype(auto) { return impl.setSelectionStartForBindings(v_2); });
+}
+
+MARGEN_API margen_optional_u32 margen_html_input_element_selection_end(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_optional_u32>([&]() -> decltype(auto) { return impl.selectionEndForBindings(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_selection_end(margen_html_input_element* self, margen_optional_u32 value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_2 = optionalFromC(value);
+    return call([&]() -> decltype(auto) { return impl.setSelectionEndForBindings(v_2); });
+}
+
+MARGEN_API margen_string margen_html_input_element_selection_direction(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.selectionDirectionForBindings(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_selection_direction(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setSelectionDirectionForBindings(WTF::move(v_2)); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_range_text(margen_html_input_element* self, margen_str replacement)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(replacement);
+    return call([&]() -> decltype(auto) { return impl.setRangeText(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_range_text_replacement_start_end_selection_mode(margen_html_input_element* self, margen_str replacement, uint32_t start, uint32_t end, margen_str selection_mode)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(replacement);
+    auto v_2 = start;
+    auto v_3 = end;
+    auto v_4 = fromC(selection_mode);
+    return call([&]() -> decltype(auto) { return impl.setRangeText(WTF::move(v_1), v_2, v_3, WTF::move(v_4)); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_selection_range(margen_html_input_element* self, uint32_t start, uint32_t end, margen_str direction)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = start;
+    auto v_2 = end;
+    auto v_3 = fromC(direction);
+    return call([&]() -> decltype(auto) { return impl.setSelectionRangeForBindings(v_1, v_2, WTF::move(v_3)); });
+}
+
+MARGEN_API margen_status margen_html_input_element_show_picker(margen_html_input_element* self)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return call([&]() -> decltype(auto) { return impl.showPicker(); });
+}
+
+MARGEN_API margen_string margen_html_input_element_align(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::alignAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_align(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::alignAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_html_input_element_use_map(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::usemapAttr); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_use_map(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::usemapAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API bool margen_html_input_element_autofill_available(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.autofillAvailable(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_autofill_available(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setAutofillAvailable(v_1); });
+}
+
+MARGEN_API bool margen_html_input_element_autofilled(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.autofilled(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_autofilled(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setAutofilled(v_1); });
+}
+
+MARGEN_API bool margen_html_input_element_last_change_was_user_edit(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.lastChangeWasUserEdit(); });
+}
+
+MARGEN_API margen_autofill_visibility margen_html_input_element_autofill_visibility(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_autofill_visibility>([&]() -> decltype(auto) { return impl.autofillVisibility(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_autofill_visibility(margen_html_input_element* self, margen_autofill_visibility value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1_c = enumFromC(value);
+    if (!v_1_c) return typeError("value is not a valid AutofillVisibility value");
+    auto v_1 = *v_1_c;
+    return call([&]() -> decltype(auto) { return impl.setAutofillVisibility(v_1); });
+}
+
+MARGEN_API margen_autofill_button_type margen_html_input_element_autofill_button_type(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<margen_autofill_button_type>([&]() -> decltype(auto) { return impl.autofillButtonType(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_autofill_button_type(margen_html_input_element* self, margen_autofill_button_type value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1_c = enumFromC(value);
+    if (!v_1_c) return typeError("value is not a valid AutofillButtonType value");
+    auto v_1 = *v_1_c;
+    return call([&]() -> decltype(auto) { return impl.setAutofillButtonType(v_1); });
+}
+
+MARGEN_API bool margen_html_input_element_autofill_spellcheck(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.autofillSpellcheck(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_autofill_spellcheck(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setAutofillSpellcheck(v_1); });
+}
+
+MARGEN_API bool margen_html_input_element_autofilled_and_obscured(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.autofilledAndObscured(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_autofilled_and_obscured(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setAutofilledAndObscured(v_1); });
+}
+
+MARGEN_API bool margen_html_input_element_autofilled_and_viewable(margen_html_input_element* self)
+{
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.autofilledAndViewable(); });
+}
+
+MARGEN_API margen_status margen_html_input_element_set_autofilled_and_viewable(margen_html_input_element* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setAutofilledAndViewable(v_1); });
+}
+
+MARGEN_API margen_status margen_html_input_element_popover_target_element(margen_html_input_element* self, margen_element** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().popoverAttributeEnabled))
+        return settingOff("HTMLInputElement.popoverTargetElement");
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_element*>([&]() -> decltype(auto) { return impl.getElementAttributeForBindings(WebCore::HTMLNames::popovertargetAttr); }, result);
+}
+
+MARGEN_API margen_status margen_html_input_element_set_popover_target_element(margen_html_input_element* self, margen_element* value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().popoverAttributeEnabled))
+        return settingOff("HTMLInputElement.popoverTargetElement");
+    auto* v_1 = fromNullableHandle<margen_element>(value);
+    return call([&]() -> decltype(auto) { return impl.setElementAttribute(WebCore::HTMLNames::popovertargetAttr, v_1); });
+}
+
+MARGEN_API margen_status margen_html_input_element_popover_target_action(margen_html_input_element* self, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().popoverAttributeEnabled))
+        return settingOff("HTMLInputElement.popoverTargetAction");
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.popoverTargetAction(); }, result);
+}
+
+MARGEN_API margen_status margen_html_input_element_set_popover_target_action(margen_html_input_element* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!(impl.document().settingsValues().popoverAttributeEnabled))
+        return settingOff("HTMLInputElement.popoverTargetAction");
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::popovertargetactionAttr, WTF::move(v_1)); });
+}
+
+==== HTMLInputElement: Rust ====
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString accept; (getter)`
+    pub fn accept(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_accept(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString accept; (setter)`
+    pub fn set_accept(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_accept(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean alpha; (getter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn alpha(&self) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_html_input_element_alpha(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean alpha; (setter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn set_alpha(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_alpha(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString alt; (getter)`
+    pub fn alt(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_alt(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString alt; (setter)`
+    pub fn set_alt(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_alt(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString autocomplete; (getter)`
+    pub fn autocomplete(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_autocomplete(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString autocomplete; (setter)`
+    pub fn set_autocomplete(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_autocomplete(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean defaultChecked; (getter)`
+    pub fn default_checked(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_default_checked(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean defaultChecked; (setter)`
+    pub fn set_default_checked(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_default_checked(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean checked; (getter)`
+    pub fn checked(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_checked(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean checked; (setter)`
+    pub fn set_checked(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_checked(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString colorSpace; (getter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn color_space(&self) -> Result<String, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_html_input_element_color_space(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result).unwrap_or_default())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString colorSpace; (setter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn set_color_space(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_color_space(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString dirName; (getter)`
+    pub fn dir_name(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_dir_name(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString dirName; (setter)`
+    pub fn set_dir_name(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_dir_name(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean disabled; (getter)`
+    pub fn disabled(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_disabled(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean disabled; (setter)`
+    pub fn set_disabled(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_disabled(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute HTMLFormElement? form; (getter)`
+    pub fn form(&self) -> Option<HtmlFormElement> {
+        unsafe {
+            let result = ffi::margen_html_input_element_form(self.as_raw());
+            HtmlFormElement::from_owned(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute USVString formAction; (getter)`
+    pub fn form_action(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_form_action(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute USVString formAction; (setter)`
+    pub fn set_form_action(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_form_action(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString formEnctype; (getter)`
+    pub fn form_enctype(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_form_enctype(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString formEnctype; (setter)`
+    pub fn set_form_enctype(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_form_enctype(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString formMethod; (getter)`
+    pub fn form_method(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_form_method(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString formMethod; (setter)`
+    pub fn set_form_method(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_form_method(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean formNoValidate; (getter)`
+    pub fn form_no_validate(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_form_no_validate(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean formNoValidate; (setter)`
+    pub fn set_form_no_validate(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_form_no_validate(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString formTarget; (getter)`
+    pub fn form_target(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_form_target(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString formTarget; (setter)`
+    pub fn set_form_target(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_form_target(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long height; (getter)`
+    pub fn height(&self) -> u32 {
+        unsafe {
+            let result = ffi::margen_html_input_element_height(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long height; (setter)`
+    pub fn set_height(&self, value: u32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_height(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean indeterminate; (getter)`
+    pub fn indeterminate(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_indeterminate(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean indeterminate; (setter)`
+    pub fn set_indeterminate(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_indeterminate(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute HTMLElement? list; (getter)`
+    pub fn list(&self) -> Option<HtmlElement> {
+        unsafe {
+            let result = ffi::margen_html_input_element_list(self.as_raw());
+            HtmlElement::from_owned(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString max; (getter)`
+    pub fn max(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_max(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString max; (setter)`
+    pub fn set_max(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_max(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute long minLength; (getter)`
+    pub fn min_length(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_html_input_element_min_length(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute long minLength; (setter)`
+    pub fn set_min_length(&self, value: i32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_min_length(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute long maxLength; (getter)`
+    pub fn max_length(&self) -> i32 {
+        unsafe {
+            let result = ffi::margen_html_input_element_max_length(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute long maxLength; (setter)`
+    pub fn set_max_length(&self, value: i32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_max_length(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString min; (getter)`
+    pub fn min(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_min(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString min; (setter)`
+    pub fn set_min(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_min(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean multiple; (getter)`
+    pub fn multiple(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_multiple(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean multiple; (setter)`
+    pub fn set_multiple(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_multiple(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString name; (getter)`
+    pub fn name(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_name(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString name; (setter)`
+    pub fn set_name(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_name(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString pattern; (getter)`
+    pub fn pattern(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_pattern(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString pattern; (setter)`
+    pub fn set_pattern(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_pattern(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString placeholder; (getter)`
+    pub fn placeholder(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_placeholder(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString placeholder; (setter)`
+    pub fn set_placeholder(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_placeholder(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean readOnly; (getter)`
+    pub fn read_only(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_read_only(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean readOnly; (setter)`
+    pub fn set_read_only(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_read_only(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean required; (getter)`
+    pub fn required(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_required(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean required; (setter)`
+    pub fn set_required(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_required(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long size; (getter)`
+    pub fn size(&self) -> u32 {
+        unsafe {
+            let result = ffi::margen_html_input_element_size(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long size; (setter)`
+    pub fn set_size(&self, value: u32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_size(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute USVString src; (getter)`
+    pub fn src(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_src(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute USVString src; (setter)`
+    pub fn set_src(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_src(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString step; (getter)`
+    pub fn step(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_step(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString step; (setter)`
+    pub fn set_step(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_step(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean switch; (getter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn switch(&self) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_html_input_element_switch(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean switch; (setter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn set_switch(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_switch(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString type; (getter)`
+    pub fn type_(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_type(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString type; (setter)`
+    pub fn set_type(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_type(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString defaultValue; (getter)`
+    pub fn default_value(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_default_value(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString defaultValue; (setter)`
+    pub fn set_default_value(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_default_value(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString value; (getter)`
+    pub fn value(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_value(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString value; (setter)`
+    pub fn set_value(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_value(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unrestricted double valueAsNumber; (getter)`
+    pub fn value_as_number(&self) -> f64 {
+        unsafe {
+            let result = ffi::margen_html_input_element_value_as_number(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unrestricted double valueAsNumber; (setter)`
+    pub fn set_value_as_number(&self, value: f64) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_value_as_number(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long width; (getter)`
+    pub fn width(&self) -> u32 {
+        unsafe {
+            let result = ffi::margen_html_input_element_width(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long width; (setter)`
+    pub fn set_width(&self, value: u32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_width(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.undefined stepUp(optional long n = 1)`
+    pub fn step_up(&self, n: i32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_step_up(self.as_raw(), n))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.undefined stepDown(optional long n = 1)`
+    pub fn step_down(&self, n: i32) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_step_down(self.as_raw(), n))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean willValidate; (getter)`
+    pub fn will_validate(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_will_validate(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute ValidityState validity; (getter)`
+    pub fn validity(&self) -> ValidityState {
+        unsafe {
+            let result = ffi::margen_html_input_element_validity(self.as_raw());
+            ValidityState::from_owned(result).expect("the engine returned null for a non-nullable object")
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString validationMessage; (getter)`
+    pub fn validation_message(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_validation_message(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.boolean checkValidity()`
+    pub fn check_validity(&self) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_html_input_element_check_validity(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.boolean reportValidity()`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn report_validity(&self) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_html_input_element_report_validity(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.undefined setCustomValidity(DOMString error)`
+    pub fn set_custom_validity(&self, error: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_custom_validity(self.as_raw(), str_arg(error)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute NodeList? labels; (getter)`
+    pub fn labels(&self) -> Option<NodeList> {
+        unsafe {
+            let result = ffi::margen_html_input_element_labels(self.as_raw());
+            NodeList::from_owned(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.undefined select()`
+    pub fn select(&self) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_select(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long? selectionStart; (getter)`
+    pub fn selection_start(&self) -> Option<u32> {
+        unsafe {
+            let result = ffi::margen_html_input_element_selection_start(self.as_raw());
+            if result.has_value { Some(result.value) } else { None }
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long? selectionStart; (setter)`
+    pub fn set_selection_start(&self, value: Option<u32>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_selection_start(self.as_raw(), match value { Some(x) => ffi::margen_optional_u32 { has_value: true, value: x }, None => ffi::margen_optional_u32 { has_value: false, value: Default::default() } }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long? selectionEnd; (getter)`
+    pub fn selection_end(&self) -> Option<u32> {
+        unsafe {
+            let result = ffi::margen_html_input_element_selection_end(self.as_raw());
+            if result.has_value { Some(result.value) } else { None }
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute unsigned long? selectionEnd; (setter)`
+    pub fn set_selection_end(&self, value: Option<u32>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_selection_end(self.as_raw(), match value { Some(x) => ffi::margen_optional_u32 { has_value: true, value: x }, None => ffi::margen_optional_u32 { has_value: false, value: Default::default() } }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString? selectionDirection; (getter)`
+    pub fn selection_direction(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_html_input_element_selection_direction(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString? selectionDirection; (setter)`
+    pub fn set_selection_direction(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_selection_direction(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.undefined setRangeText(DOMString replacement)`
+    pub fn set_range_text(&self, replacement: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_range_text(self.as_raw(), str_arg(replacement)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.undefined setRangeText(DOMString replacement, unsigned long start, unsigned long end, optional DOMString selectionMode)`
+    pub fn set_range_text_replacement_start_end_selection_mode(&self, replacement: &str, start: u32, end: u32, selection_mode: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_range_text_replacement_start_end_selection_mode(self.as_raw(), str_arg(replacement), start, end, opt_str_arg(selection_mode)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.undefined setSelectionRange(unsigned long start, unsigned long end, optional DOMString direction)`
+    pub fn set_selection_range(&self, start: u32, end: u32, direction: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_selection_range(self.as_raw(), start, end, opt_str_arg(direction)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.undefined showPicker()`
+    pub fn show_picker(&self) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_show_picker(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString align; (getter)`
+    pub fn align(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_align(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString align; (setter)`
+    pub fn set_align(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_align(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString useMap; (getter)`
+    pub fn use_map(&self) -> String {
+        unsafe {
+            let result = ffi::margen_html_input_element_use_map(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString useMap; (setter)`
+    pub fn set_use_map(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_use_map(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofillAvailable; (getter)`
+    pub fn autofill_available(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_autofill_available(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofillAvailable; (setter)`
+    pub fn set_autofill_available(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_autofill_available(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofilled; (getter)`
+    pub fn autofilled(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_autofilled(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofilled; (setter)`
+    pub fn set_autofilled(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_autofilled(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean lastChangeWasUserEdit; (getter)`
+    pub fn last_change_was_user_edit(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_last_change_was_user_edit(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute AutofillVisibility autofillVisibility; (getter)`
+    pub fn autofill_visibility(&self) -> AutofillVisibility {
+        unsafe {
+            let result = ffi::margen_html_input_element_autofill_visibility(self.as_raw());
+            AutofillVisibility::from_c(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute AutofillVisibility autofillVisibility; (setter)`
+    pub fn set_autofill_visibility(&self, value: AutofillVisibility) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_autofill_visibility(self.as_raw(), value.to_c()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute AutofillButtonType autofillButtonType; (getter)`
+    pub fn autofill_button_type(&self) -> AutofillButtonType {
+        unsafe {
+            let result = ffi::margen_html_input_element_autofill_button_type(self.as_raw());
+            AutofillButtonType::from_c(result)
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute AutofillButtonType autofillButtonType; (setter)`
+    pub fn set_autofill_button_type(&self, value: AutofillButtonType) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_autofill_button_type(self.as_raw(), value.to_c()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofillSpellcheck; (getter)`
+    pub fn autofill_spellcheck(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_autofill_spellcheck(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofillSpellcheck; (setter)`
+    pub fn set_autofill_spellcheck(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_autofill_spellcheck(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofilledAndObscured; (getter)`
+    pub fn autofilled_and_obscured(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_autofilled_and_obscured(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofilledAndObscured; (setter)`
+    pub fn set_autofilled_and_obscured(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_autofilled_and_obscured(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofilledAndViewable; (getter)`
+    pub fn autofilled_and_viewable(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_html_input_element_autofilled_and_viewable(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute boolean autofilledAndViewable; (setter)`
+    pub fn set_autofilled_and_viewable(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_autofilled_and_viewable(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute Element? popoverTargetElement; (getter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn popover_target_element(&self) -> Result<Option<Element>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            check(ffi::margen_html_input_element_popover_target_element(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Element::from_owned(result))
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute Element? popoverTargetElement; (setter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn set_popover_target_element(&self, value: Option<&Element>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_popover_target_element(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString popoverTargetAction; (getter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn popover_target_action(&self) -> Result<String, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_html_input_element_popover_target_action(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result).unwrap_or_default())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute DOMString popoverTargetAction; (setter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn set_popover_target_action(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_popover_target_action(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
