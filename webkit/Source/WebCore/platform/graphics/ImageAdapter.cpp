@@ -27,23 +27,40 @@
 #include "ImageAdapter.h"
 
 #include "BitmapImage.h"
+#include "SharedBuffer.h"
+#include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ImageAdapter);
 
-#if !PLATFORM(COCOA) && !PLATFORM(GTK) && !PLATFORM(WIN) && !PLATFORM(WPE)
-Ref<Image> ImageAdapter::loadPlatformResource(const char* resource)
+static ImageAdapter::PlatformResourceProvider& platformResourceProvider()
 {
-    WTFLogAlways("WARNING: trying to load platform resource '%s'", resource);
-    return BitmapImage::create();
+    static NeverDestroyed<ImageAdapter::PlatformResourceProvider> provider;
+    return provider.get();
+}
+
+void ImageAdapter::setPlatformResourceProvider(PlatformResourceProvider&& provider)
+{
+    platformResourceProvider() = WTF::move(provider);
+}
+
+#if !PLATFORM(COCOA) && !PLATFORM(WIN)
+Ref<Image> ImageAdapter::loadPlatformResource(const char* name)
+{
+    auto image = BitmapImage::create();
+    if (auto& provider = platformResourceProvider()) {
+        if (RefPtr data = provider(name))
+            image->setData(WTF::move(data), true);
+    }
+    return image;
 }
 
 void ImageAdapter::invalidate()
 {
 }
-#endif // !PLATFORM(COCOA) && !PLATFORM(GTK) && !PLATFORM(WIN)
+#endif // !PLATFORM(COCOA) && !PLATFORM(WIN)
 
 RefPtr<NativeImage> ImageAdapter::nativeImageOfSize(const IntSize& size)
 {
