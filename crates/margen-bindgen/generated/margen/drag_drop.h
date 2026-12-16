@@ -83,9 +83,9 @@ MARGEN_API void margen_drag_event_release(margen_drag_event* self);
 MARGEN_API margen_drag_event* margen_drag_event_retain(margen_drag_event* self);
 /* Returns object as a DragEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_drag_event* margen_drag_event_downcast(margen_event* object);
-static inline margen_mouse_event* margen_drag_event_as_mouse_event(margen_drag_event* self) { return (margen_mouse_event*)self; }
-static inline margen_ui_event* margen_drag_event_as_ui_event(margen_drag_event* self) { return (margen_ui_event*)self; }
-static inline margen_event* margen_drag_event_as_event(margen_drag_event* self) { return (margen_event*)self; }
+MARGEN_INLINE margen_mouse_event* margen_drag_event_as_mouse_event(margen_drag_event* self) { return (margen_mouse_event*)self; }
+MARGEN_INLINE margen_ui_event* margen_drag_event_as_ui_event(margen_drag_event* self) { return (margen_ui_event*)self; }
+MARGEN_INLINE margen_event* margen_drag_event_as_event(margen_drag_event* self) { return (margen_event*)self; }
 
 /* ---- ClipboardEvent ---- */
 

@@ -10,7 +10,7 @@ How the committed output was checked. The first five checks run in `cargo test -
 
 | Check | Result |
 |---|---|
-| Every C header compiles on its own: `cc -std=c11 -Wall -Wextra -Werror -pedantic -fsyntax-only` | passes for all 12 headers (test `c_headers_compile`); all headers together also compile as C++20 with `-Wall -Werror` |
+| Every C header compiles on its own: `cc -std=c11 -Wall -Wextra -Werror -pedantic -fsyntax-only` | passes for all 12 headers with GCC and Clang (test `c_headers_compile`); all headers together also compile as C++20 with `-Wall -Wextra -Werror` |
 | Rust wrappers compile: `cargo check` of a crate made of every generated module (the DOM core group among them) and the Rust worked examples of docs/BINDINGS.md | passes with `#![deny(warnings)]` (test `rust_wrappers_compile`) |
 | Snapshots of `Node`, `Element`, `CSSStyleDeclaration`, `MutationObserver`, `HTMLInputElement`, `Event` | match `tests/snapshots/` (test `interface_snapshots`) |
 | The committed `generated/` and this file are what the tool produces | test `committed_output_is_current` |

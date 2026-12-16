@@ -99,175 +99,175 @@ MARGEN_API void margen_css_condition_rule_release(margen_css_condition_rule* sel
 MARGEN_API margen_css_condition_rule* margen_css_condition_rule_retain(margen_css_condition_rule* self);
 /* Returns object as a CSSConditionRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_condition_rule* margen_css_condition_rule_downcast(margen_css_rule* object);
-static inline margen_css_grouping_rule* margen_css_condition_rule_as_css_grouping_rule(margen_css_condition_rule* self) { return (margen_css_grouping_rule*)self; }
-static inline margen_css_rule* margen_css_condition_rule_as_css_rule(margen_css_condition_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_grouping_rule* margen_css_condition_rule_as_css_grouping_rule(margen_css_condition_rule* self) { return (margen_css_grouping_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_condition_rule_as_css_rule(margen_css_condition_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSContainerRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_container_rule_release(margen_css_container_rule* self);
 MARGEN_API margen_css_container_rule* margen_css_container_rule_retain(margen_css_container_rule* self);
 /* Returns object as a CSSContainerRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_container_rule* margen_css_container_rule_downcast(margen_css_rule* object);
-static inline margen_css_condition_rule* margen_css_container_rule_as_css_condition_rule(margen_css_container_rule* self) { return (margen_css_condition_rule*)self; }
-static inline margen_css_grouping_rule* margen_css_container_rule_as_css_grouping_rule(margen_css_container_rule* self) { return (margen_css_grouping_rule*)self; }
-static inline margen_css_rule* margen_css_container_rule_as_css_rule(margen_css_container_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_condition_rule* margen_css_container_rule_as_css_condition_rule(margen_css_container_rule* self) { return (margen_css_condition_rule*)self; }
+MARGEN_INLINE margen_css_grouping_rule* margen_css_container_rule_as_css_grouping_rule(margen_css_container_rule* self) { return (margen_css_grouping_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_container_rule_as_css_rule(margen_css_container_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSCounterStyleRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_counter_style_rule_release(margen_css_counter_style_rule* self);
 MARGEN_API margen_css_counter_style_rule* margen_css_counter_style_rule_retain(margen_css_counter_style_rule* self);
 /* Returns object as a CSSCounterStyleRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_counter_style_rule* margen_css_counter_style_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_counter_style_rule_as_css_rule(margen_css_counter_style_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_counter_style_rule_as_css_rule(margen_css_counter_style_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSFontFaceDescriptors: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_font_face_descriptors_release(margen_css_font_face_descriptors* self);
 MARGEN_API margen_css_font_face_descriptors* margen_css_font_face_descriptors_retain(margen_css_font_face_descriptors* self);
 /* Returns object as a CSSFontFaceDescriptors, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_font_face_descriptors* margen_css_font_face_descriptors_downcast(margen_css_style_declaration* object);
-static inline margen_css_style_declaration* margen_css_font_face_descriptors_as_css_style_declaration(margen_css_font_face_descriptors* self) { return (margen_css_style_declaration*)self; }
+MARGEN_INLINE margen_css_style_declaration* margen_css_font_face_descriptors_as_css_style_declaration(margen_css_font_face_descriptors* self) { return (margen_css_style_declaration*)self; }
 
 /* CSSFontFaceRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_font_face_rule_release(margen_css_font_face_rule* self);
 MARGEN_API margen_css_font_face_rule* margen_css_font_face_rule_retain(margen_css_font_face_rule* self);
 /* Returns object as a CSSFontFaceRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_font_face_rule* margen_css_font_face_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_font_face_rule_as_css_rule(margen_css_font_face_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_font_face_rule_as_css_rule(margen_css_font_face_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSFontFeatureValuesRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_font_feature_values_rule_release(margen_css_font_feature_values_rule* self);
 MARGEN_API margen_css_font_feature_values_rule* margen_css_font_feature_values_rule_retain(margen_css_font_feature_values_rule* self);
 /* Returns object as a CSSFontFeatureValuesRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_font_feature_values_rule* margen_css_font_feature_values_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_font_feature_values_rule_as_css_rule(margen_css_font_feature_values_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_font_feature_values_rule_as_css_rule(margen_css_font_feature_values_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSFontPaletteValuesRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_font_palette_values_rule_release(margen_css_font_palette_values_rule* self);
 MARGEN_API margen_css_font_palette_values_rule* margen_css_font_palette_values_rule_retain(margen_css_font_palette_values_rule* self);
 /* Returns object as a CSSFontPaletteValuesRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_font_palette_values_rule* margen_css_font_palette_values_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_font_palette_values_rule_as_css_rule(margen_css_font_palette_values_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_font_palette_values_rule_as_css_rule(margen_css_font_palette_values_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSFunctionDeclarations: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_function_declarations_release(margen_css_function_declarations* self);
 MARGEN_API margen_css_function_declarations* margen_css_function_declarations_retain(margen_css_function_declarations* self);
 /* Returns object as a CSSFunctionDeclarations, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_function_declarations* margen_css_function_declarations_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_function_declarations_as_css_rule(margen_css_function_declarations* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_function_declarations_as_css_rule(margen_css_function_declarations* self) { return (margen_css_rule*)self; }
 
 /* CSSFunctionDescriptors: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_function_descriptors_release(margen_css_function_descriptors* self);
 MARGEN_API margen_css_function_descriptors* margen_css_function_descriptors_retain(margen_css_function_descriptors* self);
 /* Returns object as a CSSFunctionDescriptors, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_function_descriptors* margen_css_function_descriptors_downcast(margen_css_style_declaration* object);
-static inline margen_css_style_declaration* margen_css_function_descriptors_as_css_style_declaration(margen_css_function_descriptors* self) { return (margen_css_style_declaration*)self; }
+MARGEN_INLINE margen_css_style_declaration* margen_css_function_descriptors_as_css_style_declaration(margen_css_function_descriptors* self) { return (margen_css_style_declaration*)self; }
 
 /* CSSFunctionRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_function_rule_release(margen_css_function_rule* self);
 MARGEN_API margen_css_function_rule* margen_css_function_rule_retain(margen_css_function_rule* self);
 /* Returns object as a CSSFunctionRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_function_rule* margen_css_function_rule_downcast(margen_css_rule* object);
-static inline margen_css_grouping_rule* margen_css_function_rule_as_css_grouping_rule(margen_css_function_rule* self) { return (margen_css_grouping_rule*)self; }
-static inline margen_css_rule* margen_css_function_rule_as_css_rule(margen_css_function_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_grouping_rule* margen_css_function_rule_as_css_grouping_rule(margen_css_function_rule* self) { return (margen_css_grouping_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_function_rule_as_css_rule(margen_css_function_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSGroupingRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_grouping_rule_release(margen_css_grouping_rule* self);
 MARGEN_API margen_css_grouping_rule* margen_css_grouping_rule_retain(margen_css_grouping_rule* self);
 /* Returns object as a CSSGroupingRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_grouping_rule* margen_css_grouping_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_grouping_rule_as_css_rule(margen_css_grouping_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_grouping_rule_as_css_rule(margen_css_grouping_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSImportRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_import_rule_release(margen_css_import_rule* self);
 MARGEN_API margen_css_import_rule* margen_css_import_rule_retain(margen_css_import_rule* self);
 /* Returns object as a CSSImportRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_import_rule* margen_css_import_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_import_rule_as_css_rule(margen_css_import_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_import_rule_as_css_rule(margen_css_import_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSKeyframeRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_keyframe_rule_release(margen_css_keyframe_rule* self);
 MARGEN_API margen_css_keyframe_rule* margen_css_keyframe_rule_retain(margen_css_keyframe_rule* self);
 /* Returns object as a CSSKeyframeRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_keyframe_rule* margen_css_keyframe_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_keyframe_rule_as_css_rule(margen_css_keyframe_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_keyframe_rule_as_css_rule(margen_css_keyframe_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSKeyframesRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_keyframes_rule_release(margen_css_keyframes_rule* self);
 MARGEN_API margen_css_keyframes_rule* margen_css_keyframes_rule_retain(margen_css_keyframes_rule* self);
 /* Returns object as a CSSKeyframesRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_keyframes_rule* margen_css_keyframes_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_keyframes_rule_as_css_rule(margen_css_keyframes_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_keyframes_rule_as_css_rule(margen_css_keyframes_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSLayerBlockRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_layer_block_rule_release(margen_css_layer_block_rule* self);
 MARGEN_API margen_css_layer_block_rule* margen_css_layer_block_rule_retain(margen_css_layer_block_rule* self);
 /* Returns object as a CSSLayerBlockRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_layer_block_rule* margen_css_layer_block_rule_downcast(margen_css_rule* object);
-static inline margen_css_grouping_rule* margen_css_layer_block_rule_as_css_grouping_rule(margen_css_layer_block_rule* self) { return (margen_css_grouping_rule*)self; }
-static inline margen_css_rule* margen_css_layer_block_rule_as_css_rule(margen_css_layer_block_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_grouping_rule* margen_css_layer_block_rule_as_css_grouping_rule(margen_css_layer_block_rule* self) { return (margen_css_grouping_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_layer_block_rule_as_css_rule(margen_css_layer_block_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSLayerStatementRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_layer_statement_rule_release(margen_css_layer_statement_rule* self);
 MARGEN_API margen_css_layer_statement_rule* margen_css_layer_statement_rule_retain(margen_css_layer_statement_rule* self);
 /* Returns object as a CSSLayerStatementRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_layer_statement_rule* margen_css_layer_statement_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_layer_statement_rule_as_css_rule(margen_css_layer_statement_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_layer_statement_rule_as_css_rule(margen_css_layer_statement_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSMediaRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_media_rule_release(margen_css_media_rule* self);
 MARGEN_API margen_css_media_rule* margen_css_media_rule_retain(margen_css_media_rule* self);
 /* Returns object as a CSSMediaRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_media_rule* margen_css_media_rule_downcast(margen_css_rule* object);
-static inline margen_css_condition_rule* margen_css_media_rule_as_css_condition_rule(margen_css_media_rule* self) { return (margen_css_condition_rule*)self; }
-static inline margen_css_grouping_rule* margen_css_media_rule_as_css_grouping_rule(margen_css_media_rule* self) { return (margen_css_grouping_rule*)self; }
-static inline margen_css_rule* margen_css_media_rule_as_css_rule(margen_css_media_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_condition_rule* margen_css_media_rule_as_css_condition_rule(margen_css_media_rule* self) { return (margen_css_condition_rule*)self; }
+MARGEN_INLINE margen_css_grouping_rule* margen_css_media_rule_as_css_grouping_rule(margen_css_media_rule* self) { return (margen_css_grouping_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_media_rule_as_css_rule(margen_css_media_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSNamespaceRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_namespace_rule_release(margen_css_namespace_rule* self);
 MARGEN_API margen_css_namespace_rule* margen_css_namespace_rule_retain(margen_css_namespace_rule* self);
 /* Returns object as a CSSNamespaceRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_namespace_rule* margen_css_namespace_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_namespace_rule_as_css_rule(margen_css_namespace_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_namespace_rule_as_css_rule(margen_css_namespace_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSNestedDeclarations: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_nested_declarations_release(margen_css_nested_declarations* self);
 MARGEN_API margen_css_nested_declarations* margen_css_nested_declarations_retain(margen_css_nested_declarations* self);
 /* Returns object as a CSSNestedDeclarations, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_nested_declarations* margen_css_nested_declarations_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_nested_declarations_as_css_rule(margen_css_nested_declarations* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_nested_declarations_as_css_rule(margen_css_nested_declarations* self) { return (margen_css_rule*)self; }
 
 /* CSSPageDescriptors: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_page_descriptors_release(margen_css_page_descriptors* self);
 MARGEN_API margen_css_page_descriptors* margen_css_page_descriptors_retain(margen_css_page_descriptors* self);
 /* Returns object as a CSSPageDescriptors, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_page_descriptors* margen_css_page_descriptors_downcast(margen_css_style_declaration* object);
-static inline margen_css_style_declaration* margen_css_page_descriptors_as_css_style_declaration(margen_css_page_descriptors* self) { return (margen_css_style_declaration*)self; }
+MARGEN_INLINE margen_css_style_declaration* margen_css_page_descriptors_as_css_style_declaration(margen_css_page_descriptors* self) { return (margen_css_style_declaration*)self; }
 
 /* CSSPageRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_page_rule_release(margen_css_page_rule* self);
 MARGEN_API margen_css_page_rule* margen_css_page_rule_retain(margen_css_page_rule* self);
 /* Returns object as a CSSPageRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_page_rule* margen_css_page_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_page_rule_as_css_rule(margen_css_page_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_page_rule_as_css_rule(margen_css_page_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSPositionTryDescriptors: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_position_try_descriptors_release(margen_css_position_try_descriptors* self);
 MARGEN_API margen_css_position_try_descriptors* margen_css_position_try_descriptors_retain(margen_css_position_try_descriptors* self);
 /* Returns object as a CSSPositionTryDescriptors, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_position_try_descriptors* margen_css_position_try_descriptors_downcast(margen_css_style_declaration* object);
-static inline margen_css_style_declaration* margen_css_position_try_descriptors_as_css_style_declaration(margen_css_position_try_descriptors* self) { return (margen_css_style_declaration*)self; }
+MARGEN_INLINE margen_css_style_declaration* margen_css_position_try_descriptors_as_css_style_declaration(margen_css_position_try_descriptors* self) { return (margen_css_style_declaration*)self; }
 
 /* CSSPositionTryRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_position_try_rule_release(margen_css_position_try_rule* self);
 MARGEN_API margen_css_position_try_rule* margen_css_position_try_rule_retain(margen_css_position_try_rule* self);
 /* Returns object as a CSSPositionTryRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_position_try_rule* margen_css_position_try_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_position_try_rule_as_css_rule(margen_css_position_try_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_position_try_rule_as_css_rule(margen_css_position_try_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSPropertyRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_property_rule_release(margen_css_property_rule* self);
 MARGEN_API margen_css_property_rule* margen_css_property_rule_retain(margen_css_property_rule* self);
 /* Returns object as a CSSPropertyRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_property_rule* margen_css_property_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_property_rule_as_css_rule(margen_css_property_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_property_rule_as_css_rule(margen_css_property_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_rule_release(margen_css_rule* self);
@@ -282,16 +282,16 @@ MARGEN_API void margen_css_scope_rule_release(margen_css_scope_rule* self);
 MARGEN_API margen_css_scope_rule* margen_css_scope_rule_retain(margen_css_scope_rule* self);
 /* Returns object as a CSSScopeRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_scope_rule* margen_css_scope_rule_downcast(margen_css_rule* object);
-static inline margen_css_grouping_rule* margen_css_scope_rule_as_css_grouping_rule(margen_css_scope_rule* self) { return (margen_css_grouping_rule*)self; }
-static inline margen_css_rule* margen_css_scope_rule_as_css_rule(margen_css_scope_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_grouping_rule* margen_css_scope_rule_as_css_grouping_rule(margen_css_scope_rule* self) { return (margen_css_grouping_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_scope_rule_as_css_rule(margen_css_scope_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSStartingStyleRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_starting_style_rule_release(margen_css_starting_style_rule* self);
 MARGEN_API margen_css_starting_style_rule* margen_css_starting_style_rule_retain(margen_css_starting_style_rule* self);
 /* Returns object as a CSSStartingStyleRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_starting_style_rule* margen_css_starting_style_rule_downcast(margen_css_rule* object);
-static inline margen_css_grouping_rule* margen_css_starting_style_rule_as_css_grouping_rule(margen_css_starting_style_rule* self) { return (margen_css_grouping_rule*)self; }
-static inline margen_css_rule* margen_css_starting_style_rule_as_css_rule(margen_css_starting_style_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_grouping_rule* margen_css_starting_style_rule_as_css_grouping_rule(margen_css_starting_style_rule* self) { return (margen_css_grouping_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_starting_style_rule_as_css_rule(margen_css_starting_style_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSStyleDeclaration: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_style_declaration_release(margen_css_style_declaration* self);
@@ -302,37 +302,37 @@ MARGEN_API void margen_css_style_properties_release(margen_css_style_properties*
 MARGEN_API margen_css_style_properties* margen_css_style_properties_retain(margen_css_style_properties* self);
 /* Returns object as a CSSStyleProperties, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_style_properties* margen_css_style_properties_downcast(margen_css_style_declaration* object);
-static inline margen_css_style_declaration* margen_css_style_properties_as_css_style_declaration(margen_css_style_properties* self) { return (margen_css_style_declaration*)self; }
+MARGEN_INLINE margen_css_style_declaration* margen_css_style_properties_as_css_style_declaration(margen_css_style_properties* self) { return (margen_css_style_declaration*)self; }
 
 /* CSSStyleRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_style_rule_release(margen_css_style_rule* self);
 MARGEN_API margen_css_style_rule* margen_css_style_rule_retain(margen_css_style_rule* self);
 /* Returns object as a CSSStyleRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_style_rule* margen_css_style_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_style_rule_as_css_rule(margen_css_style_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_style_rule_as_css_rule(margen_css_style_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSStyleSheet: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_style_sheet_release(margen_css_style_sheet* self);
 MARGEN_API margen_css_style_sheet* margen_css_style_sheet_retain(margen_css_style_sheet* self);
 /* Returns object as a CSSStyleSheet, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_style_sheet* margen_css_style_sheet_downcast(margen_style_sheet* object);
-static inline margen_style_sheet* margen_css_style_sheet_as_style_sheet(margen_css_style_sheet* self) { return (margen_style_sheet*)self; }
+MARGEN_INLINE margen_style_sheet* margen_css_style_sheet_as_style_sheet(margen_css_style_sheet* self) { return (margen_style_sheet*)self; }
 
 /* CSSSupportsRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_supports_rule_release(margen_css_supports_rule* self);
 MARGEN_API margen_css_supports_rule* margen_css_supports_rule_retain(margen_css_supports_rule* self);
 /* Returns object as a CSSSupportsRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_supports_rule* margen_css_supports_rule_downcast(margen_css_rule* object);
-static inline margen_css_condition_rule* margen_css_supports_rule_as_css_condition_rule(margen_css_supports_rule* self) { return (margen_css_condition_rule*)self; }
-static inline margen_css_grouping_rule* margen_css_supports_rule_as_css_grouping_rule(margen_css_supports_rule* self) { return (margen_css_grouping_rule*)self; }
-static inline margen_css_rule* margen_css_supports_rule_as_css_rule(margen_css_supports_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_condition_rule* margen_css_supports_rule_as_css_condition_rule(margen_css_supports_rule* self) { return (margen_css_condition_rule*)self; }
+MARGEN_INLINE margen_css_grouping_rule* margen_css_supports_rule_as_css_grouping_rule(margen_css_supports_rule* self) { return (margen_css_grouping_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_supports_rule_as_css_rule(margen_css_supports_rule* self) { return (margen_css_rule*)self; }
 
 /* CSSViewTransitionRule: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_view_transition_rule_release(margen_css_view_transition_rule* self);
 MARGEN_API margen_css_view_transition_rule* margen_css_view_transition_rule_retain(margen_css_view_transition_rule* self);
 /* Returns object as a CSSViewTransitionRule, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_view_transition_rule* margen_css_view_transition_rule_downcast(margen_css_rule* object);
-static inline margen_css_rule* margen_css_view_transition_rule_as_css_rule(margen_css_view_transition_rule* self) { return (margen_css_rule*)self; }
+MARGEN_INLINE margen_css_rule* margen_css_view_transition_rule_as_css_rule(margen_css_view_transition_rule* self) { return (margen_css_rule*)self; }
 
 /* MediaList: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_media_list_release(margen_media_list* self);

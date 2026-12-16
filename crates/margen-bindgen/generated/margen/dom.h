@@ -442,7 +442,7 @@ MARGEN_API void margen_abort_signal_release(margen_abort_signal* self);
 MARGEN_API margen_abort_signal* margen_abort_signal_retain(margen_abort_signal* self);
 /* Returns object as a AbortSignal, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_abort_signal* margen_abort_signal_downcast(margen_event_target* object);
-static inline margen_event_target* margen_abort_signal_as_event_target(margen_abort_signal* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_event_target* margen_abort_signal_as_event_target(margen_abort_signal* self) { return (margen_event_target*)self; }
 
 /* AbstractRange: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_abstract_range_release(margen_abstract_range* self);
@@ -453,42 +453,42 @@ MARGEN_API void margen_attr_release(margen_attr* self);
 MARGEN_API margen_attr* margen_attr_retain(margen_attr* self);
 /* Returns object as a Attr, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_attr* margen_attr_downcast(margen_event_target* object);
-static inline margen_node* margen_attr_as_node(margen_attr* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_attr_as_event_target(margen_attr* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_node* margen_attr_as_node(margen_attr* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_attr_as_event_target(margen_attr* self) { return (margen_event_target*)self; }
 
 /* CDATASection: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_cdata_section_release(margen_cdata_section* self);
 MARGEN_API margen_cdata_section* margen_cdata_section_retain(margen_cdata_section* self);
 /* Returns object as a CDATASection, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_cdata_section* margen_cdata_section_downcast(margen_event_target* object);
-static inline margen_text* margen_cdata_section_as_text(margen_cdata_section* self) { return (margen_text*)self; }
-static inline margen_character_data* margen_cdata_section_as_character_data(margen_cdata_section* self) { return (margen_character_data*)self; }
-static inline margen_node* margen_cdata_section_as_node(margen_cdata_section* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_cdata_section_as_event_target(margen_cdata_section* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_text* margen_cdata_section_as_text(margen_cdata_section* self) { return (margen_text*)self; }
+MARGEN_INLINE margen_character_data* margen_cdata_section_as_character_data(margen_cdata_section* self) { return (margen_character_data*)self; }
+MARGEN_INLINE margen_node* margen_cdata_section_as_node(margen_cdata_section* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_cdata_section_as_event_target(margen_cdata_section* self) { return (margen_event_target*)self; }
 
 /* CharacterData: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_character_data_release(margen_character_data* self);
 MARGEN_API margen_character_data* margen_character_data_retain(margen_character_data* self);
 /* Returns object as a CharacterData, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_character_data* margen_character_data_downcast(margen_event_target* object);
-static inline margen_node* margen_character_data_as_node(margen_character_data* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_character_data_as_event_target(margen_character_data* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_node* margen_character_data_as_node(margen_character_data* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_character_data_as_event_target(margen_character_data* self) { return (margen_event_target*)self; }
 
 /* Comment: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_comment_release(margen_comment* self);
 MARGEN_API margen_comment* margen_comment_retain(margen_comment* self);
 /* Returns object as a Comment, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_comment* margen_comment_downcast(margen_event_target* object);
-static inline margen_character_data* margen_comment_as_character_data(margen_comment* self) { return (margen_character_data*)self; }
-static inline margen_node* margen_comment_as_node(margen_comment* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_comment_as_event_target(margen_comment* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_character_data* margen_comment_as_character_data(margen_comment* self) { return (margen_character_data*)self; }
+MARGEN_INLINE margen_node* margen_comment_as_node(margen_comment* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_comment_as_event_target(margen_comment* self) { return (margen_event_target*)self; }
 
 /* CustomEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_custom_event_release(margen_custom_event* self);
 MARGEN_API margen_custom_event* margen_custom_event_retain(margen_custom_event* self);
 /* Returns object as a CustomEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_custom_event* margen_custom_event_downcast(margen_event* object);
-static inline margen_event* margen_custom_event_as_event(margen_custom_event* self) { return (margen_event*)self; }
+MARGEN_INLINE margen_event* margen_custom_event_as_event(margen_custom_event* self) { return (margen_event*)self; }
 
 /* DOMImplementation: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_implementation_release(margen_dom_implementation* self);
@@ -503,32 +503,32 @@ MARGEN_API void margen_document_release(margen_document* self);
 MARGEN_API margen_document* margen_document_retain(margen_document* self);
 /* Returns object as a Document, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_document* margen_document_downcast(margen_event_target* object);
-static inline margen_node* margen_document_as_node(margen_document* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_document_as_event_target(margen_document* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_node* margen_document_as_node(margen_document* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_document_as_event_target(margen_document* self) { return (margen_event_target*)self; }
 
 /* DocumentFragment: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_document_fragment_release(margen_document_fragment* self);
 MARGEN_API margen_document_fragment* margen_document_fragment_retain(margen_document_fragment* self);
 /* Returns object as a DocumentFragment, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_document_fragment* margen_document_fragment_downcast(margen_event_target* object);
-static inline margen_node* margen_document_fragment_as_node(margen_document_fragment* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_document_fragment_as_event_target(margen_document_fragment* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_node* margen_document_fragment_as_node(margen_document_fragment* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_document_fragment_as_event_target(margen_document_fragment* self) { return (margen_event_target*)self; }
 
 /* DocumentType: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_document_type_release(margen_document_type* self);
 MARGEN_API margen_document_type* margen_document_type_retain(margen_document_type* self);
 /* Returns object as a DocumentType, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_document_type* margen_document_type_downcast(margen_event_target* object);
-static inline margen_node* margen_document_type_as_node(margen_document_type* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_document_type_as_event_target(margen_document_type* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_node* margen_document_type_as_node(margen_document_type* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_document_type_as_event_target(margen_document_type* self) { return (margen_event_target*)self; }
 
 /* Element: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_element_release(margen_element* self);
 MARGEN_API margen_element* margen_element_retain(margen_element* self);
 /* Returns object as a Element, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_element* margen_element_downcast(margen_event_target* object);
-static inline margen_node* margen_element_as_node(margen_element* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_element_as_event_target(margen_element* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_node* margen_element_as_node(margen_element* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_element_as_event_target(margen_element* self) { return (margen_event_target*)self; }
 
 /* Event: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_event_release(margen_event* self);
@@ -563,7 +563,7 @@ MARGEN_API void margen_node_release(margen_node* self);
 MARGEN_API margen_node* margen_node_retain(margen_node* self);
 /* Returns object as a Node, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_node* margen_node_downcast(margen_event_target* object);
-static inline margen_event_target* margen_node_as_event_target(margen_node* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_event_target* margen_node_as_event_target(margen_node* self) { return (margen_event_target*)self; }
 
 /* NodeFilter: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_node_filter_release(margen_node_filter* self);
@@ -582,41 +582,41 @@ MARGEN_API void margen_processing_instruction_release(margen_processing_instruct
 MARGEN_API margen_processing_instruction* margen_processing_instruction_retain(margen_processing_instruction* self);
 /* Returns object as a ProcessingInstruction, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_processing_instruction* margen_processing_instruction_downcast(margen_event_target* object);
-static inline margen_character_data* margen_processing_instruction_as_character_data(margen_processing_instruction* self) { return (margen_character_data*)self; }
-static inline margen_node* margen_processing_instruction_as_node(margen_processing_instruction* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_processing_instruction_as_event_target(margen_processing_instruction* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_character_data* margen_processing_instruction_as_character_data(margen_processing_instruction* self) { return (margen_character_data*)self; }
+MARGEN_INLINE margen_node* margen_processing_instruction_as_node(margen_processing_instruction* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_processing_instruction_as_event_target(margen_processing_instruction* self) { return (margen_event_target*)self; }
 
 /* Range: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_range_release(margen_range* self);
 MARGEN_API margen_range* margen_range_retain(margen_range* self);
 /* Returns object as a Range, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_range* margen_range_downcast(margen_abstract_range* object);
-static inline margen_abstract_range* margen_range_as_abstract_range(margen_range* self) { return (margen_abstract_range*)self; }
+MARGEN_INLINE margen_abstract_range* margen_range_as_abstract_range(margen_range* self) { return (margen_abstract_range*)self; }
 
 /* ShadowRoot: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_shadow_root_release(margen_shadow_root* self);
 MARGEN_API margen_shadow_root* margen_shadow_root_retain(margen_shadow_root* self);
 /* Returns object as a ShadowRoot, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_shadow_root* margen_shadow_root_downcast(margen_event_target* object);
-static inline margen_document_fragment* margen_shadow_root_as_document_fragment(margen_shadow_root* self) { return (margen_document_fragment*)self; }
-static inline margen_node* margen_shadow_root_as_node(margen_shadow_root* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_shadow_root_as_event_target(margen_shadow_root* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_document_fragment* margen_shadow_root_as_document_fragment(margen_shadow_root* self) { return (margen_document_fragment*)self; }
+MARGEN_INLINE margen_node* margen_shadow_root_as_node(margen_shadow_root* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_shadow_root_as_event_target(margen_shadow_root* self) { return (margen_event_target*)self; }
 
 /* StaticRange: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_static_range_release(margen_static_range* self);
 MARGEN_API margen_static_range* margen_static_range_retain(margen_static_range* self);
 /* Returns object as a StaticRange, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_static_range* margen_static_range_downcast(margen_abstract_range* object);
-static inline margen_abstract_range* margen_static_range_as_abstract_range(margen_static_range* self) { return (margen_abstract_range*)self; }
+MARGEN_INLINE margen_abstract_range* margen_static_range_as_abstract_range(margen_static_range* self) { return (margen_abstract_range*)self; }
 
 /* Text: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_text_release(margen_text* self);
 MARGEN_API margen_text* margen_text_retain(margen_text* self);
 /* Returns object as a Text, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_text* margen_text_downcast(margen_event_target* object);
-static inline margen_character_data* margen_text_as_character_data(margen_text* self) { return (margen_character_data*)self; }
-static inline margen_node* margen_text_as_node(margen_text* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_text_as_event_target(margen_text* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_character_data* margen_text_as_character_data(margen_text* self) { return (margen_character_data*)self; }
+MARGEN_INLINE margen_node* margen_text_as_node(margen_text* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_text_as_event_target(margen_text* self) { return (margen_event_target*)self; }
 
 /* TreeWalker: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_tree_walker_release(margen_tree_walker* self);
@@ -627,9 +627,9 @@ MARGEN_API void margen_xml_document_release(margen_xml_document* self);
 MARGEN_API margen_xml_document* margen_xml_document_retain(margen_xml_document* self);
 /* Returns object as a XMLDocument, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_xml_document* margen_xml_document_downcast(margen_event_target* object);
-static inline margen_document* margen_xml_document_as_document(margen_xml_document* self) { return (margen_document*)self; }
-static inline margen_node* margen_xml_document_as_node(margen_xml_document* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_xml_document_as_event_target(margen_xml_document* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_document* margen_xml_document_as_document(margen_xml_document* self) { return (margen_document*)self; }
+MARGEN_INLINE margen_node* margen_xml_document_as_node(margen_xml_document* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_xml_document_as_event_target(margen_xml_document* self) { return (margen_event_target*)self; }
 
 /* Constants. */
 #define MARGEN_EVENT_NONE ((uint16_t)0) /* Event.NONE */

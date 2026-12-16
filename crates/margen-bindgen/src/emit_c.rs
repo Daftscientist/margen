@@ -412,7 +412,7 @@ pub(crate) fn emit_handle_functions(o: &mut String, m: &Model, h: &str) {
         }
         for a in m.ancestors(h) {
             let ac = abi::handle(&a);
-            let _ = writeln!(o, "static inline {ac}* {c}_as_{}({c}* self) {{ return ({ac}*)self; }}", naming::snake(&a));
+            let _ = writeln!(o, "MARGEN_INLINE {ac}* {c}_as_{}({c}* self) {{ return ({ac}*)self; }}", naming::snake(&a));
         }
     }
     let _ = writeln!(o);

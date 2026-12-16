@@ -9,7 +9,7 @@ MARGEN_API void margen_node_release(margen_node* self);
 MARGEN_API margen_node* margen_node_retain(margen_node* self);
 /* Returns object as a Node, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_node* margen_node_downcast(margen_event_target* object);
-static inline margen_event_target* margen_node_as_event_target(margen_node* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_event_target* margen_node_as_event_target(margen_node* self) { return (margen_event_target*)self; }
 
 /* in margen/dom.h */
 /* Node.attribute unsigned short nodeType; (getter)

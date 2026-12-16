@@ -14,10 +14,10 @@ MARGEN_API void margen_html_input_element_release(margen_html_input_element* sel
 MARGEN_API margen_html_input_element* margen_html_input_element_retain(margen_html_input_element* self);
 /* Returns object as a HTMLInputElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_input_element* margen_html_input_element_downcast(margen_event_target* object);
-static inline margen_html_element* margen_html_input_element_as_html_element(margen_html_input_element* self) { return (margen_html_element*)self; }
-static inline margen_element* margen_html_input_element_as_element(margen_html_input_element* self) { return (margen_element*)self; }
-static inline margen_node* margen_html_input_element_as_node(margen_html_input_element* self) { return (margen_node*)self; }
-static inline margen_event_target* margen_html_input_element_as_event_target(margen_html_input_element* self) { return (margen_event_target*)self; }
+MARGEN_INLINE margen_html_element* margen_html_input_element_as_html_element(margen_html_input_element* self) { return (margen_html_element*)self; }
+MARGEN_INLINE margen_element* margen_html_input_element_as_element(margen_html_input_element* self) { return (margen_element*)self; }
+MARGEN_INLINE margen_node* margen_html_input_element_as_node(margen_html_input_element* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_html_input_element_as_event_target(margen_html_input_element* self) { return (margen_event_target*)self; }
 
 /* in margen/html.h */
 /* HTMLInputElement.attribute DOMString accept; (getter)

@@ -24,6 +24,14 @@
 #  define MARGEN_API
 #endif
 
+/* Inline helpers in the headers (the upcasts). Marked unused so that a header compiled on its own, or a program that
+   uses none of them, gets no warning. */
+#if defined(__GNUC__)
+#  define MARGEN_INLINE static inline __attribute__((unused))
+#else
+#  define MARGEN_INLINE static inline
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif

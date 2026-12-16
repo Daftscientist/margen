@@ -141,7 +141,7 @@ fn interfaces_and_inheritance() {
         "MARGEN_API void margen_button_release(margen_button* self);",
         "MARGEN_API margen_button* margen_button_retain(margen_button* self);",
         "MARGEN_API margen_button* margen_button_downcast(margen_widget* object);",
-        "static inline margen_widget* margen_button_as_widget(margen_button* self) { return (margen_widget*)self; }",
+        "MARGEN_INLINE margen_widget* margen_button_as_widget(margen_button* self) { return (margen_widget*)self; }",
     ] {
         assert!(h.contains(line), "missing {line}\n{h}");
     }

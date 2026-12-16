@@ -196,7 +196,7 @@ MARGEN_API margen_caret_position* margen_caret_position_retain(margen_caret_posi
 MARGEN_API void margen_dom_matrix_release(margen_dom_matrix* self);
 MARGEN_API margen_dom_matrix* margen_dom_matrix_retain(margen_dom_matrix* self);
 /* No downcast to DOMMatrix: the engine does not record whether an object is one (docs/BINDINGS.md, section 12). */
-static inline margen_dom_matrix_read_only* margen_dom_matrix_as_dom_matrix_read_only(margen_dom_matrix* self) { return (margen_dom_matrix_read_only*)self; }
+MARGEN_INLINE margen_dom_matrix_read_only* margen_dom_matrix_as_dom_matrix_read_only(margen_dom_matrix* self) { return (margen_dom_matrix_read_only*)self; }
 
 /* DOMMatrixReadOnly: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_matrix_read_only_release(margen_dom_matrix_read_only* self);
@@ -206,7 +206,7 @@ MARGEN_API margen_dom_matrix_read_only* margen_dom_matrix_read_only_retain(marge
 MARGEN_API void margen_dom_point_release(margen_dom_point* self);
 MARGEN_API margen_dom_point* margen_dom_point_retain(margen_dom_point* self);
 /* No downcast to DOMPoint: the engine does not record whether an object is one (docs/BINDINGS.md, section 12). */
-static inline margen_dom_point_read_only* margen_dom_point_as_dom_point_read_only(margen_dom_point* self) { return (margen_dom_point_read_only*)self; }
+MARGEN_INLINE margen_dom_point_read_only* margen_dom_point_as_dom_point_read_only(margen_dom_point* self) { return (margen_dom_point_read_only*)self; }
 
 /* DOMPointReadOnly: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_point_read_only_release(margen_dom_point_read_only* self);
@@ -220,7 +220,7 @@ MARGEN_API margen_dom_quad* margen_dom_quad_retain(margen_dom_quad* self);
 MARGEN_API void margen_dom_rect_release(margen_dom_rect* self);
 MARGEN_API margen_dom_rect* margen_dom_rect_retain(margen_dom_rect* self);
 /* No downcast to DOMRect: the engine does not record whether an object is one (docs/BINDINGS.md, section 12). */
-static inline margen_dom_rect_read_only* margen_dom_rect_as_dom_rect_read_only(margen_dom_rect* self) { return (margen_dom_rect_read_only*)self; }
+MARGEN_INLINE margen_dom_rect_read_only* margen_dom_rect_as_dom_rect_read_only(margen_dom_rect* self) { return (margen_dom_rect_read_only*)self; }
 
 /* DOMRectList: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_rect_list_release(margen_dom_rect_list* self);
