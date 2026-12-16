@@ -51,7 +51,7 @@
 #include "RenderSVGInline.h"
 #include "RenderSVGModelObject.h"
 #include "RenderTheme.h"
-#include "RenderTreeUpdater.h"
+#include "RenderTreeTeardown.h"
 #include "RenderView.h"
 #include "RenderWidget.h"
 #include "Settings.h"
@@ -340,22 +340,22 @@ DOMSVGRenderLayer& RenderDOMServices::svg()
 
 void RenderDOMServices::tearDownRenderers(Element& element)
 {
-    RenderTreeUpdater::tearDownRenderers(element);
+    RenderTreeTeardown::tearDownRenderers(element);
 }
 
 void RenderDOMServices::tearDownRenderersForShadowRootInsertion(Element& element)
 {
-    RenderTreeUpdater::tearDownRenderersForShadowRootInsertion(element);
+    RenderTreeTeardown::tearDownRenderersForShadowRootInsertion(element);
 }
 
 void RenderDOMServices::tearDownRenderersAfterSlotChange(Element& host)
 {
-    RenderTreeUpdater::tearDownRenderersAfterSlotChange(host);
+    RenderTreeTeardown::tearDownRenderersAfterSlotChange(host);
 }
 
 void RenderDOMServices::tearDownRenderer(Text& text)
 {
-    RenderTreeUpdater::tearDownRenderer(text);
+    RenderTreeTeardown::tearDownRenderer(text);
 }
 
 // MARK: Element (CSSOM View): the bodies of Element::offsetLeft() ... Element::scrollHeight() after their layout updates.

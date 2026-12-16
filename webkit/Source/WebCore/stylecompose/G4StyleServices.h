@@ -24,6 +24,7 @@ WEBCORE_EXPORT bool g4StyleServicesInitialized();
 // initializers. A program that drives the style composer itself (a crate test) calls them the same way.
 //  - registerUpdateDriver(): each document's update driver (style resolution, render tree update, layout) is the one
 //    held by the document's render state. Until it is registered, asking the style layer for a driver is a fatal error.
+//    It also lets the render tree's teardown cancel the CSS animations and transitions the composer creates.
 //  - registerComputedStyleServices(): getComputedStyle() and computedStyleMap() answer with the used-value extractor.
 //    Until it is registered, they answer as for an element without computed style.
 WEBCORE_EXPORT void registerUpdateDriver();

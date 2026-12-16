@@ -1916,6 +1916,7 @@ rendering/updating/RenderTreeBuilderRuby.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderSVG.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderTable.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreePosition.cpp @header:RenderStyleGetters
+rendering/updating/RenderTreeTeardown.cpp @no-unify
 style/AnchorPositionEvaluator.cpp @header:RenderStyleGetters @cost:8
 style/AttributeChangeInvalidation.cpp @cost:4
 style/ChildChangeInvalidation.cpp @header:RenderStyleGetters @cost:5

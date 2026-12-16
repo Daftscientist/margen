@@ -41,6 +41,7 @@
 #include "RenderQuote.h"
 #include "RenderTextFragment.h"
 #include "RenderTreeBuilderGeneratedContent.h"
+#include "RenderTreeTeardown.h"
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
 #include "StyleAnimationCoordinator.h"
@@ -262,22 +263,15 @@ bool RenderTreeUpdater::GeneratedContent::needsPseudoElement(const Style::Comput
     return true;
 }
 
+// Removing a pseudo-element tears its renderers down, which is render-tree work (rendering/updating/RenderTreeTeardown).
 void RenderTreeUpdater::GeneratedContent::removeBeforePseudoElement(Element& element, RenderTreeBuilder& builder)
 {
-    RefPtr pseudoElement = element.beforePseudoElement();
-    if (!pseudoElement)
-        return;
-    tearDownRenderers(*pseudoElement, TeardownType::Full, builder);
-    element.clearBeforePseudoElement();
+    RenderTreeTeardown::removeBeforePseudoElement(element, builder);
 }
 
 void RenderTreeUpdater::GeneratedContent::removeAfterPseudoElement(Element& element, RenderTreeBuilder& builder)
 {
-    RefPtr pseudoElement = element.afterPseudoElement();
-    if (!pseudoElement)
-        return;
-    tearDownRenderers(*pseudoElement, TeardownType::Full, builder);
-    element.clearAfterPseudoElement();
+    RenderTreeTeardown::removeAfterPseudoElement(element, builder);
 }
 
 void RenderTreeUpdater::GeneratedContent::updateWritingSuggestionsRenderer(RenderElement& renderer, Style::DifferenceResult minimalStyleDifference)

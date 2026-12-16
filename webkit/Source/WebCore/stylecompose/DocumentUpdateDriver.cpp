@@ -28,6 +28,7 @@
 #include "config.h"
 #include "Document.h"
 #include "NodeRendererInlines.h"
+#include "StyleAnimationCoordinator.h"
 #include "StylePipeline.h"
 #include "StyleScopeInvalidationAdapter.h"
 #include "StyleScopeInvalidationServices.h"
@@ -211,6 +212,7 @@
 #include "RenderLayoutState.h"
 #include "RenderLineBreak.h"
 #include "RenderObjectInlines.h"
+#include "RenderTreeTeardown.h"
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
 #include "RenderWidgetInlines.h"
@@ -1801,6 +1803,10 @@ void StyleCompose::registerUpdateDriver()
 {
     StyleDOMServices::singleton().setUpdateDriverProvider([](Document& document) -> DocumentUpdateDriver& {
         return *RenderDocumentExtension::ensure(document).driver;
+    });
+    // The CSS animations and transitions this composer creates are cancelled when the render tree tears their renderers down.
+    RenderTreeTeardown::setStyleOriginatedAnimationCanceller([](const Styleable& styleable) {
+        StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
     });
 }
 } // namespace WebCore
