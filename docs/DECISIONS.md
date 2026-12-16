@@ -230,3 +230,9 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 - `webkit/` becomes the pool of code no crate has claimed yet and shrinks as crates take their files. Creating a crate means moving its files in, not copying them. Lower layers' headers are reached through include roots that lower crates export.
 - The regenerate-from-webkit machinery (vendor-crates.sh, extract-native.py, check-vendored-snapshots.py) is being retired by the source-flip work item; provenance is kept as a one-time record per crate.
 - Parallel work items run in their own worktrees and may touch the same files; the maintainer reconciles merges rather than serializing the work.
+
+## 2026-12-16: docshot writes FlatBuffers without a FlatBuffers library
+
+- **Decided:** the snapshot file format stays FlatBuffers (schema `snapshot.fbs`, identifier `MSNP`), but `docshot` has its own small, bounds-checked reader and writer in pure Rust instead of depending on the `flatbuffers` crate or `flatc`. Its writer produces the same bytes as the engine's C++ encoder (checked byte for byte in `crates/docshot/tests/cpp_parity.rs`).
+- **Why:** the schema uses only vectors of scalars, small structs and strings, so the codec stays small; damaged input gives an error, never a panic; nothing has to be downloaded and vetted; the crate has no dependencies. Moving to the `flatbuffers` crate later would not change the file format.
+- **Versions:** format 0.2 adds an images table (section bit 16). Readers accept the same major version with a minor version no newer than their own; 0.1 files from the C++ engine still read.
