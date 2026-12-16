@@ -1,8 +1,0 @@
-# rendertree: extract-native.py arguments after --dest, one per line (see scripts/vendor-crates.sh).
-# WTF, bmalloc and cmakeconfig.h come from margen-wtf; config.h, LayoutUnit.h and the export macros from cssparse
-# (both reached through --skip-vendored, which vendor-crates.sh derives from Cargo.toml).
---exclude
-(/Source/(WTF|bmalloc)/|cmakeconfig)
-# The render tree's C ABI. RenderStageServices.cpp does not include it, so the dependency scan alone would miss it.
---extra
-Source/WebCore/rendering/stage/RenderTreeNativeAPI.h
