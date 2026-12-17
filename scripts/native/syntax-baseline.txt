@@ -7,15 +7,9 @@
 # own (missing LocalFrame or RenderElement definitions, inline functions defined in a *Inlines.h header they do not include).
 # SnapshotSerialize.cpp needs the FlatBuffers 2.0.8 headers, which the vendor stage's toolchain does not install.
 webkit/Source/Margen/snapshot/SnapshotSerialize.cpp
-webkit/Source/WebCore/accessibility/AXObjectCache.cpp
-webkit/Source/WebCore/editing/DictationCommand.cpp
 webkit/Source/WebCore/editing/InsertListCommand.cpp
-webkit/Source/WebCore/editing/TextInsertionBaseCommand.cpp
-webkit/Source/WebCore/editing/TypingCommand.cpp
 webkit/Source/WebCore/page/FrameDestructionObserver.cpp
 webkit/Source/WebCore/page/LocalFrame.cpp
-webkit/Source/WebCore/page/LocalFrameView.cpp
-webkit/Source/WebCore/page/MemoryRelease.cpp
 webkit/Source/WebCore/rendering/MarkedText.cpp
 webkit/Source/WebCore/rendering/RenderLayerFilters.cpp
 webkit/Source/WebCore/rendering/RenderView.cpp
