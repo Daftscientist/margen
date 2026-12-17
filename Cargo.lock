@@ -44,6 +44,7 @@ dependencies = [
  "cc",
  "cssparse",
  "htmlparse",
+ "margen-abi",
  "margen-build",
  "margen-wtf",
  "resload",

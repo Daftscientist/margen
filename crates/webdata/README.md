@@ -1,6 +1,6 @@
 # webdata
 
-WebKit's web value types: URLs and their origins, the rules for URL schemes, registrable domains, MIME types and `Content-Type` values, HTTP header names and tokens, referrer policies, and the decoding of text resources. Every answer comes from the engine's own C++, so it is the answer WebKit gives when it loads a page.
+WebKit's web value types: URLs and their origins, the rules for URL schemes, registrable domains, MIME types and `Content-Type` values, HTTP header names and tokens, referrer policies, the decoding of text resources, and the numbers and dates of form controls. Every answer comes from the engine's own C++, so it is the answer WebKit gives when it loads a page.
 
 ## What it is
 
@@ -14,6 +14,7 @@ Before WebKit loads anything it asks questions about values: is this URL same-or
 | MIME and content types | `MIMETypeRegistry`, `ContentType`, `ParsedContentType` |
 | HTTP values | `HTTPHeaderNames` (generated), `HTTPHeaderMap`, `HTTPParsers`, `HTTPHeaderField`, `RFC7230`, `ReferrerPolicy` |
 | Text decoding | `TextResourceDecoder` and PAL's `TextEncodingDetector`, over the codecs in `margen-wtf` |
+| Numbers and dates | `Decimal` (the exact decimal arithmetic of `<input type=number>` and `step`), `DateComponents` (the values of date, time, month, week and datetime-local inputs), `DateTimeFormat` (the reader of LDML date patterns such as `yyyy-MM-dd`). No Rust API yet: `domtree` uses them, and how a locale writes them is `domtree`'s (`domtree::localization`) |
 | WebCore base | `ProcessIdentifier`, `ProcessQualified`, WebCore's log channels (`Logging`) |
 
 URL parsing itself is WTF's and lives in [`margen-wtf`](../margen-wtf/README.md); this crate's API exposes it because the rest of the API takes URLs.
@@ -70,7 +71,7 @@ HTML is not decoded here: finding an HTML document's `<meta charset>` needs the 
 
 ## What C++ it compiles
 
-26 `.cpp` files, listed in [native/sources.txt](native/sources.txt), plus the bridge between Rust and C++, [shim/webdata_ffi.cpp](shim/webdata_ffi.cpp).
+29 `.cpp` files, listed in [native/sources.txt](native/sources.txt), plus the bridge between Rust and C++, [shim/webdata_ffi.cpp](shim/webdata_ffi.cpp).
 
 These files live here and nowhere else, and are edited here. They were moved from the crates that held them before this one existed (the origin family and most headers from `domtree`, some headers from `cssparse`) and from `webkit/`. The crates above reach the headers through this crate's include root. [native/forwarding.tsv](native/forwarding.tsv) lists the `<WebCore/X.h>` names that other code uses for the headers, and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKit. The plan, with the full list and what stays out, is [docs/plans/webdata.md](../../docs/plans/webdata.md).
 
@@ -94,7 +95,7 @@ cargo test -p webdata
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/values.rs](tests/values.rs) (13 tests: URL parts, invalid URLs, relative references, origin serialization, same-origin, same-site, registrable domains and trustworthy origins, requests, display and scheme rules, MIME classification, `Content-Type` values and HTTP tokens, referrer policies, text decoding, calls from many threads). `cargo test` also runs the documentation example in `src/lib.rs`.
+Tests: [tests/numbers_dates.rs](tests/numbers_dates.rs) (4 tests: `Decimal` arithmetic, rounding and comparison, parsing and serialising each date and time input type, converting their values to and from numbers, reading LDML patterns; through a test-only library in [tests/fixture](tests/fixture)); [tests/values.rs](tests/values.rs) (13 tests: URL parts, invalid URLs, relative references, origin serialization, same-origin, same-site, registrable domains and trustworthy origins, requests, display and scheme rules, MIME classification, `Content-Type` values and HTTP tokens, referrer policies, text decoding, calls from many threads). `cargo test` also runs the documentation example in `src/lib.rs`.
 
 ## Status
 

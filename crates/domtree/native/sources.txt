@@ -1,5 +1,6 @@
 native/generated/WebCore/DerivedSources/HTMLElementFactory.cpp
 native/generated/WebCore/DerivedSources/Settings.cpp
+native/generated/WebCore/DerivedSources/UserAgentStyleSheetsData.cpp
 native/Source/WebCore/dom/ARIARoles.cpp
 native/Source/WebCore/dom/AXNotificationSink.cpp
 native/Source/WebCore/dom/AbortController.cpp
@@ -512,3 +513,7 @@ native/Source/WebCore/html/shadow/SpinButtonElement.cpp
 native/Source/WebCore/html/shadow/TextControlInnerElements.cpp
 native/Source/WebCore/html/shadow/TextPlaceholderElement.cpp
 native/Source/WebCore/platform/DeprecatedGlobalSettings.cpp
+native/Source/WebCore/platform/LocalizedStrings.cpp
+native/Source/WebCore/platform/text/LocaleNone.cpp
+native/Source/WebCore/platform/text/PlatformLocale.cpp
+native/Source/WebCore/platform/margen/HostLocalization.cpp

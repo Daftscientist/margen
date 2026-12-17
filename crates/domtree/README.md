@@ -15,6 +15,7 @@ Some DOM operations normally ask a higher part of the engine a question: does th
 | Takes | Gives |
 |---|---|
 | API calls (create, append, set attribute, query, ...) | A DOM tree you can build, change, query and serialize |
+| Optionally, a user-strings provider and a locale provider from the application | The text the engine shows (button labels, validation messages) in the user's language, and numbers and dates written the way the user's locale writes them |
 
 It does not parse HTML. To turn markup into a tree, use [`markdom`](../markdom/README.md), which fills a `domtree::Document`.
 
@@ -51,11 +52,39 @@ assert_eq!(div.serialize_node(), "<div class=\"a b\">hi</div>");
 assert!(div.matches("div.a").unwrap());
 ```
 
+### Strings and locales: `domtree::localization`
+
+The labels and messages the engine shows ("Submit", "Choose File", "Use at least 5 characters") and the way it writes numbers and dates in form controls depend on the user's language, which only the application knows. The application can install two providers, in [src/localization.rs](src/localization.rs), or through the C functions in [include/margen/localization.h](include/margen/localization.h). With neither installed the engine shows WebKit's English and writes numbers and dates the plain way (`1234.5`, `2026-12-17`, `09:05`).
+
+| Item | What it does |
+|---|---|
+| `trait UserStrings` | `translate(english, context)` returns the text to show for an English string, or `None` to keep the English. `context` tells apart strings with the same English (the "Submit" of an image input's alt text has `Some("Submit (input element)")`). `translate_plural(singular, plural, count)` does the same for a message with a count. |
+| `trait LocaleProvider`, `LocaleData` | `locale(identifier)` describes a locale (`"fr-FR"`): digits, separators, signs, LDML date and time patterns, month names, AM/PM labels, writing direction. Every field is optional; what is left out keeps the plain value. `LocaleData::with_ascii_digits()` is a starting point. |
+| `set_user_strings`, `clear_user_strings`, `set_locale_provider`, `clear_locale_provider` | Install, replace or remove a provider for the whole process. A replaced provider is dropped once. |
+| `localization::sys` | The raw C declarations, for hosts that bind the C header themselves. |
+
+```rust
+use domtree::localization::{self, UserStrings};
+
+struct French;
+impl UserStrings for French {
+    fn translate(&self, english: &str, _context: Option<&str>) -> Option<String> {
+        match english {
+            "Submit" => Some("Envoyer".into()),
+            _ => None,
+        }
+    }
+}
+localization::set_user_strings(French);
+```
+
+A translated message that is a `printf` format (`"Value must be less than or equal to %s"`) must use the same conversions as the English; otherwise the engine keeps the English for that message. Providers may be called from the thread that drives the document, so they must be `Send + Sync`.
+
 `Document` and `Node` hold a reference to the native object and release it on drop. A node stays alive as long as you hold a handle to it, even after its `Document` handle is dropped. Neither type is `Send` or `Sync`: use them from the thread that created them.
 
 ## What C++ it compiles
 
-515 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+520 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
@@ -63,10 +92,10 @@ assert!(div.matches("div.a").unwrap());
 | `html/` (with `shadow/`, `forms/`, `closewatcher/`) | 157 | The HTML element classes |
 | `dom/cssom/` | 135 | CSS object model objects attached to the document |
 | `dom/csp/`, `dom/editing/`, `dom/selectors/`, `dom/glib/` | 20 | Content Security Policy, the editing pieces the DOM needs, selector matching, GLib pointer events |
-| `platform/` | 1 | `DeprecatedGlobalSettings.cpp` |
-| generated | 2 | `HTMLElementFactory.cpp`, `Settings.cpp` (the page-less settings the DOM reads) |
+| `platform/` | 5 | `DeprecatedGlobalSettings.cpp`; the user-visible strings (`LocalizedStrings.cpp`), the `Locale` base class and WebKit's plain locale (`text/PlatformLocale.cpp`, `text/LocaleNone.cpp`), and the bridge to the application's providers (`margen/HostLocalization.cpp`) |
+| generated | 3 | `HTMLElementFactory.cpp`, `Settings.cpp` (the page-less settings the DOM reads), `UserAgentStyleSheetsData.cpp` (the built-in style sheets, from `css/make-css-file-arrays.pl`) |
 
-Plus [shim/domtree_ffi.cpp](shim/domtree_ffi.cpp), the bridge between Rust and C++.
+Plus [shim/domtree_ffi.cpp](shim/domtree_ffi.cpp), the bridge between Rust and C++, and [shim/localization.cpp](shim/localization.cpp), the C functions of `include/margen/localization.h`.
 
 The URL, origin and security-policy files that used to be here are now in [`webdata`](../webdata/README.md), and the name tables (including `EventNames`) in [`webnames`](../webnames/README.md); `domtree` uses them through those crates.
 
@@ -78,7 +107,7 @@ To check that a few files compile without building all 515, set `MARGEN_NATIVE_O
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`webdata`](../webdata/README.md), [`htmlparse`](../htmlparse/README.md) |
+| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`webdata`](../webdata/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../margen-abi/README.md) (the C conventions of `include/margen/localization.h`) |
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
@@ -86,23 +115,22 @@ To check that a few files compile without building all 515, set `MARGEN_NATIVE_O
 
 ```bash
 cargo build -p domtree   # compiles
-cargo test -p domtree    # does not link yet, see Status
+cargo test -p domtree --test localization   # links and passes
+cargo test -p domtree    # the tree test does not link yet, see Status
 ```
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/tree.rs](tests/tree.rs) (5 tests: building and serializing, mutation and its errors, attributes and clones, selectors, the text-control path).
+Tests: [tests/tree.rs](tests/tree.rs) (5 tests: building and serializing, mutation and its errors, attributes and clones, selectors, the text-control path); [tests/localization.rs](tests/localization.rs) (8 tests: the English and plain-locale defaults, a user-strings provider and a locale provider used by the engine, translated formats with the wrong conversions refused, providers released once, the `<details>` shadow style sheet, and [tests/c/localization_test.c](tests/c/localization_test.c), the same through the C header). The localization tests call the engine through a test-only library ([tests/fixture](tests/fixture)), so they link and pass today.
 
 ## Status
 
-**Compiles, but the test binary does not link yet.** The C++ in this crate calls 153 functions and data items that no crate provides yet. The count is 153 unique undefined symbols (release profile, `margen-build domtree`, 2026-12-17; the linker lists them all). It was 203 on 2026-12-16: the URL, origin, MIME type, text decoding, geometry and colour symbols are gone since `webdata`, `gfxtypes` and `webnames` took over those files, and the page `Settings` object no longer blocks the link (the DOM reads a page-less settings value that `pagerun` will fill in). What is left, in five groups:
+**Compiles; the localization tests pass, but the `tree` test binary does not link yet.** The C++ in this crate calls 70 functions and data items that no crate provides yet. The count is 70 unique undefined symbols (release profile, `margen-build domtree`, 2026-12-17; the linker lists them all). It was 203 on 2026-12-16 and 153 earlier on 2026-12-17: the URL, origin, MIME type, text decoding, geometry and colour symbols are gone since `webdata`, `gfxtypes` and `webnames` took over those files, the page `Settings` object no longer blocks the link (the DOM reads a page-less settings value that `pagerun` will fill in), and the user-visible strings (46) and the number, date and locale helpers (37) are now in this crate and in `webdata`. What is left, in three groups:
 
 | Missing piece | Symbols | Future crate |
 |---|---|---|
 | Resource loading and files: the resource cache (`CachedResource`, `CachedImage`, `MemoryCache`), requests and responses, `FormData`, blob URLs, `File`, `FileList` and `FileChooser`, integrity digests, the `@import` fetch, private click measurement | 63 | `resload` |
-| User-visible strings: form-control labels, validation messages, accessibility labels, the built-in style sheets of `<details>` and `<meter>` | 46 | none yet (platform text) |
-| Number, date and locale helpers behind `<input type=number>`, `date` and `time`: `Decimal`, `DateComponents`, `Locale`, `DateTimeFormat` | 37 | none yet (platform helpers) |
 | Fonts and scrolling: `FontCascade`, `FontGenericFamilies`, `ScrollAlignment` | 3 | `textshape`; `rendertree` |
-| Small platform pieces: `DragData`, `Icon`, `PlatformKeyboardEvent`, `SleepDisabler` | 4 | none yet |
+| Small platform pieces: `DragData`, `Icon`, `PlatformKeyboardEvent`, `SleepDisabler` | 4 | none yet (see [STUBS.md](../../docs/STUBS.md)) |
 
-None of them is DOM code. Until those crates exist, the tests are written but cannot run on their own. The earlier analysis, which was written when the count was 203 and the groups were different, is in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The DOM code itself was tested as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).
+None of them is DOM code. Until those crates exist, the `tree` tests are written but cannot run on their own. The earlier analysis, which was written when the count was 203 and the groups were different, is in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The DOM code itself was tested as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).

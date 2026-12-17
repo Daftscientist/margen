@@ -17,6 +17,8 @@ resload = { path = "../resload" }
 webdata = { path = "../webdata" }
 # Headers only: the DOM uses htmlparse's SegmentedString and Attribute types.
 htmlparse = { path = "../htmlparse" }
+# The C ABI conventions of margen/localization.h (strings, callbacks, status codes) and their Rust side.
+margen-abi = { path = "../margen-abi" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }

@@ -417,9 +417,9 @@ native/Source/WebCore/dom/Position.h	webkit/Source/WebCore/dom/Position.h	modifi
 native/Source/WebCore/dom/PositionInlines.h	webkit/Source/WebCore/dom/PositionInlines.h	identical	-	-
 native/Source/WebCore/dom/PositionIterator.cpp	webkit/Source/WebCore/dom/PositionIterator.cpp	modified	webkit/Source/WebCore/dom/PositionIterator.cpp	185e9bd9 G3 ED: split the editing model into a DOM half and a line-box half (decision O3 (b)); 52822e4f G3 ED: markup.cpp drops two line-box includes; plain renderer() null tests use the handle
 native/Source/WebCore/dom/PositionIterator.h	webkit/Source/WebCore/dom/PositionIterator.h	modified	webkit/Source/WebCore/dom/PositionIterator.h	5eee5476 G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h
+native/Source/WebCore/dom/PostResolutionCallbackScope.h	webkit/Source/WebCore/dom/PostResolutionCallbackScope.h	new	-	-
 native/Source/WebCore/dom/PotentialAccessControlRequest.cpp	webkit/Source/WebCore/dom/PotentialAccessControlRequest.cpp	added	-	-
 native/Source/WebCore/dom/PotentialAccessControlRequest.h	webkit/Source/WebCore/dom/PotentialAccessControlRequest.h	added	-	-
-native/Source/WebCore/dom/PostResolutionCallbackScope.h	webkit/Source/WebCore/dom/PostResolutionCallbackScope.h	new	-	-
 native/Source/WebCore/dom/PreferredRenderingUpdateOption.h	webkit/Source/WebCore/dom/PreferredRenderingUpdateOption.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
 native/Source/WebCore/dom/ProcessingInstruction.cpp	webkit/Source/WebCore/dom/ProcessingInstruction.cpp	modified	webkit/Source/WebCore/dom/ProcessingInstruction.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 397fe1b7 P2: add host-based XML factories and invert XML parser resource access; ddc2c673 G2 P5: parser entry points, conversions, colours and serialization off Document (#19); 3732432c D3: stylesheet owners, StyledElement and ColorInputType call the layers
 native/Source/WebCore/dom/ProcessingInstruction.h	webkit/Source/WebCore/dom/ProcessingInstruction.h	identical	-	-
@@ -1243,11 +1243,9 @@ native/Source/WebCore/platform/ColorChooser.h	webkit/Source/WebCore/platform/Col
 native/Source/WebCore/platform/ColorChooserClient.h	webkit/Source/WebCore/platform/ColorChooserClient.h	identical	-	-
 native/Source/WebCore/platform/DataListSuggestionPicker.h	webkit/Source/WebCore/platform/DataListSuggestionPicker.h	identical	-	-
 native/Source/WebCore/platform/DataListSuggestionsClient.h	webkit/Source/WebCore/platform/DataListSuggestionsClient.h	identical	-	-
-native/Source/WebCore/platform/DateComponents.h	webkit/Source/WebCore/platform/DateComponents.h	identical	-	-
 native/Source/WebCore/platform/DateTimeChooser.h	webkit/Source/WebCore/platform/DateTimeChooser.h	identical	-	-
 native/Source/WebCore/platform/DateTimeChooserClient.h	webkit/Source/WebCore/platform/DateTimeChooserClient.h	identical	-	-
 native/Source/WebCore/platform/DateTimeChooserParameters.h	webkit/Source/WebCore/platform/DateTimeChooserParameters.h	identical	-	-
-native/Source/WebCore/platform/Decimal.h	webkit/Source/WebCore/platform/Decimal.h	identical	-	-
 native/Source/WebCore/platform/DeprecatedGlobalSettings.cpp	webkit/Source/WebCore/platform/DeprecatedGlobalSettings.cpp	moved-modified	webkit/Source/WebCore/page/DeprecatedGlobalSettings.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; e8de54da R6: the 19 page/ value entries of the layer include allowlist move to dom/, platform/ and rendering/ (lead assignment 2026-12-02); 2806e394 WIP: g2 z split BuilderState conversions out of the model, relocate data headers
 native/Source/WebCore/platform/DragActions.h	webkit/Source/WebCore/platform/DragActions.h	moved	webkit/Source/WebCore/page/DragActions.h	449b40ca Z2-manifest: move TextIndicator.h, DragActions.h and WheelEventTestMonitor.h into platform
 native/Source/WebCore/platform/DragData.h	webkit/Source/WebCore/platform/DragData.h	identical	-	-
@@ -1257,8 +1255,10 @@ native/Source/WebCore/platform/GraphicsClient.h	webkit/Source/WebCore/platform/G
 native/Source/WebCore/platform/HostWindow.h	webkit/Source/WebCore/platform/HostWindow.h	identical	-	-
 native/Source/WebCore/platform/KeypressCommand.h	webkit/Source/WebCore/platform/KeypressCommand.h	identical	-	-
 native/Source/WebCore/platform/LinkIcon.h	webkit/Source/WebCore/platform/LinkIcon.h	identical	-	-
+native/Source/WebCore/platform/LocalizedStrings.cpp	webkit/Source/WebCore/platform/LocalizedStrings.cpp	modified	webkit/Source/WebCore/platform/LocalizedStrings.cpp	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis; 946e7a46 domtree: user-visible strings and locales behind host providers
 native/Source/WebCore/platform/LocalizedStrings.h	webkit/Source/WebCore/platform/LocalizedStrings.h	modified	webkit/Source/WebCore/platform/LocalizedStrings.h	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis
 native/Source/WebCore/platform/NoiseInjectionPolicy.h	webkit/Source/WebCore/platform/NoiseInjectionPolicy.h	identical	-	-
+native/Source/WebCore/platform/NotImplemented.h	webkit/Source/WebCore/platform/NotImplemented.h	identical	-	-
 native/Source/WebCore/platform/OrientationNotifier.h	webkit/Source/WebCore/platform/OrientationNotifier.h	identical	-	-
 native/Source/WebCore/platform/Pasteboard.h	webkit/Source/WebCore/platform/Pasteboard.h	identical	-	-
 native/Source/WebCore/platform/PasteboardContext.h	webkit/Source/WebCore/platform/PasteboardContext.h	identical	-	-
@@ -1314,6 +1314,8 @@ native/Source/WebCore/platform/graphics/TextIndicator.h	webkit/Source/WebCore/pl
 native/Source/WebCore/platform/graphics/TextMeasurementCache.h	webkit/Source/WebCore/platform/graphics/TextMeasurementCache.h	identical	-	-
 native/Source/WebCore/platform/graphics/TextRun.h	webkit/Source/WebCore/platform/graphics/TextRun.h	identical	-	-
 native/Source/WebCore/platform/graphics/skia/FontCascadeSkiaInlines.h	webkit/Source/WebCore/platform/graphics/skia/FontCascadeSkiaInlines.h	identical	-	-
+native/Source/WebCore/platform/margen/HostLocalization.cpp	-	added	-	-
+native/Source/WebCore/platform/margen/HostLocalization.h	-	added	-	-
 native/Source/WebCore/platform/network/AdvancedPrivacyProtections.h	webkit/Source/WebCore/platform/network/AdvancedPrivacyProtections.h	identical	-	-
 native/Source/WebCore/platform/network/AttributionSecondsUntilSendData.h	webkit/Source/WebCore/platform/network/AttributionSecondsUntilSendData.h	moved	webkit/Source/WebCore/loader/AttributionSecondsUntilSendData.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/AttributionTimeToSendData.h	webkit/Source/WebCore/platform/network/AttributionTimeToSendData.h	moved	webkit/Source/WebCore/loader/AttributionTimeToSendData.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
@@ -1327,7 +1329,8 @@ native/Source/WebCore/platform/network/PCMTokens.h	webkit/Source/WebCore/platfor
 native/Source/WebCore/platform/network/PrivateClickMeasurement.h	webkit/Source/WebCore/platform/network/PrivateClickMeasurement.h	moved	webkit/Source/WebCore/loader/PrivateClickMeasurement.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/RFC8941.h	webkit/Source/WebCore/platform/network/RFC8941.h	identical	-	-
 native/Source/WebCore/platform/network/ResourceLoadStatistics.h	webkit/Source/WebCore/platform/network/ResourceLoadStatistics.h	moved	webkit/Source/WebCore/loader/ResourceLoadStatistics.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
-native/Source/WebCore/platform/text/DateTimeFormat.h	webkit/Source/WebCore/platform/text/DateTimeFormat.h	identical	-	-
+native/Source/WebCore/platform/text/LocaleNone.cpp	webkit/Source/WebCore/platform/text/LocaleNone.cpp	modified	webkit/Source/WebCore/platform/text/LocaleNone.cpp	946e7a46 domtree: user-visible strings and locales behind host providers
+native/Source/WebCore/platform/text/PlatformLocale.cpp	webkit/Source/WebCore/platform/text/PlatformLocale.cpp	modified	webkit/Source/WebCore/platform/text/PlatformLocale.cpp	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis
 native/Source/WebCore/platform/text/PlatformLocale.h	webkit/Source/WebCore/platform/text/PlatformLocale.h	identical	-	-
 native/Source/WebCore/platform/text/StringWithDirection.h	webkit/Source/WebCore/platform/text/StringWithDirection.h	identical	-	-
 native/Source/WebCore/platform/text/TextBoundaries.h	webkit/Source/WebCore/platform/text/TextBoundaries.h	identical	-	-
@@ -1344,3 +1347,4 @@ native/generated/WebCore/DerivedSources/HTMLElementFactory.h	build:WebCore/Deriv
 native/generated/WebCore/DerivedSources/HTMLElementTypeHelpers.h	build:WebCore/DerivedSources/HTMLElementTypeHelpers.h	generated	-	-
 native/generated/WebCore/DerivedSources/Settings.cpp	build:WebCore/DerivedSources/Settings.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/UserAgentStyleSheets.h	build:WebCore/DerivedSources/UserAgentStyleSheets.h	generated	-	-
+native/generated/WebCore/DerivedSources/UserAgentStyleSheetsData.cpp	build:WebCore/DerivedSources/UserAgentStyleSheetsData.cpp	generated	-	-
