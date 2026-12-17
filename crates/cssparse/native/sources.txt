@@ -1,3 +1,4 @@
+native/Source/WebCore/platform/animation/TimingFunction.cpp
 native/generated/WebCore/DerivedSources/CSSPropertyNames.cpp
 native/generated/WebCore/DerivedSources/CSSPropertyParsing.cpp
 native/generated/WebCore/DerivedSources/CSSValueKeywords.cpp

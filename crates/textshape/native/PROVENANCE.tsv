@@ -98,8 +98,10 @@ native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.cpp	webkit/Source/
 native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.h	webkit/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.h	identical	-	-
 native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.cpp	webkit/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.h	webkit/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.h	identical	-	-
+native/Source/WebCore/platform/graphics/skia/SkiaSpanExtras.h	webkit/Source/WebCore/platform/graphics/skia/SkiaSpanExtras.h	identical	webkit/Source/WebCore/platform/graphics/skia/SkiaSpanExtras.h	-
 native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.cpp	webkit/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.h	webkit/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.h	identical	-	-
+native/Source/WebCore/platform/skia/SharedBufferSkia.cpp	webkit/Source/WebCore/platform/skia/SharedBufferSkia.cpp	modified	webkit/Source/WebCore/platform/skia/SharedBufferSkia.cpp	8a06a0e2 imgcodec prep: decoders hand out plain pixels; SharedBuffer drops Skia (#81)
 native/Source/WebCore/platform/text/LocaleToScriptMapping.cpp	webkit/Source/WebCore/platform/text/LocaleToScriptMapping.cpp	identical	-	-
 native/Source/WebCore/platform/text/LocaleToScriptMapping.h	webkit/Source/WebCore/platform/text/LocaleToScriptMapping.h	identical	-	-
 native/Source/WebCore/platform/text/TextFlags.cpp	webkit/Source/WebCore/platform/text/TextFlags.cpp	identical	-	-

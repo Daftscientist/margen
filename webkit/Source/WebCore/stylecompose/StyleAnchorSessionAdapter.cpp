@@ -325,7 +325,7 @@ void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfter
     // FIXME: Make the code below oeprate on renderers (boxes) rather than elements.
     auto anchorsForAnchorName = collectAnchorsForAnchorName(document);
 
-    auto& anchorPositionedToAnchorMap = Style::documentScope(document).anchorPositionedToAnchorMap();
+    auto& anchorPositionedToAnchorMap = Style::anchorPositionedToAnchorMap(document);
 
     for (auto& [weakAnchorPositioned, state] : anchorPositionedStates) {
         auto anchorPositioned = weakAnchorPositioned.styleable();

@@ -35,6 +35,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "cssstyle"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "cssparse",
+ "domtree",
+ "margen-build",
+ "margen-wtf",
+ "markdom",
+ "resload",
+ "svgdom",
+ "textshape",
+]
+
+[[package]]
 name = "docshot"
 version = "0.0.1"
 
@@ -59,6 +74,7 @@ version = "0.0.1"
 dependencies = [
  "cssparse",
  "domtree",
+ "htmlparse",
  "imgcodec",
  "margen-wtf",
  "markdom",

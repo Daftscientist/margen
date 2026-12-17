@@ -155,6 +155,36 @@ LayoutRect G4AnchorGeometry::computeAnchorRectRelativeToContainingBlock(CheckedR
     return anchorBox;
 }
 
+namespace Style {
+
+namespace {
+
+class AnchorPositionedToAnchorMapState final : public AnchorPositioningState {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(AnchorPositionedToAnchorMapState);
+public:
+    void removeElementsWithoutAnchors() final
+    {
+        map.removeIf([](auto& elementAndState) {
+            return elementAndState.value.anchors.isEmpty();
+        });
+    }
+
+    AnchorPositionedToAnchorMap map;
+};
+
+} // namespace
+
+AnchorPositionedToAnchorMap& anchorPositionedToAnchorMap(Document& document)
+{
+    auto& scope = documentScope(document);
+    if (!scope.anchorPositioningState())
+        scope.setAnchorPositioningState(makeUnique<AnchorPositionedToAnchorMapState>());
+    // Only this file stores an anchor positioning state.
+    return static_cast<AnchorPositionedToAnchorMapState&>(*scope.anchorPositioningState()).map;
+}
+
+} // namespace Style
+
 auto G4AnchorGeometry::makeAnchorPositionedForAnchorMap(Style::AnchorPositionedToAnchorMap& toAnchorMap) -> Style::AnchorToAnchorPositionedMap
 {
     Style::AnchorToAnchorPositionedMap map;
@@ -254,7 +284,7 @@ CheckedPtr<RenderBoxModelObject> G4AnchorGeometry::defaultAnchorForBox(const Ren
     if (!styleable)
         return nullptr;
 
-    auto& anchorPositionedMap = Style::documentScope(box.document()).anchorPositionedToAnchorMap();
+    auto& anchorPositionedMap = Style::anchorPositionedToAnchorMap(box.document());
     auto it = anchorPositionedMap.find(*styleable);
     if (it == anchorPositionedMap.end())
         return nullptr;

@@ -1,0 +1,32 @@
+[package]
+name = "cssstyle"
+description = "WebKit's style resolution: selector matching, the cascade, the style builder, computed style with its values, media query evaluation and the style layer of the DOM, usable without a render tree, layout or page"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_cssstyle"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+# The DOM: documents, elements, shadow trees and the layer registry the style layer registers with.
+domtree = { path = "../domtree" }
+# The SVG element classes (presentation attributes, the SVG style reads of the DOM's style layer) and the style, render-input
+# and animation data headers that svgdom, the lowest crate that includes them, holds. markdom comes with it.
+svgdom = { path = "../svgdom" }
+# The CSS model: parsed style sheets, rules, selectors, CSS values and the style value types.
+cssparse = { path = "../cssparse" }
+# Fonts: font descriptions, the font cache and font cascades that computed font styles resolve to. Skia's headers, which
+# the font headers include, come through it.
+textshape = { path = "../textshape" }
+# Cached images and fonts that style images and @font-face sources hold.
+resload = { path = "../resload" }
+
+[dev-dependencies]
+# The tests parse HTML documents into the DOM.
+markdom = { path = "../markdom" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }

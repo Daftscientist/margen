@@ -1,0 +1,301 @@
+//! Stage 2: computed style of parsed HTML documents with style sheets, read by property name.
+
+use cssstyle::{computed_value, set_viewport, StyleError};
+use domtree::{Document, Node};
+
+/// A document parsed from `markup`, with a viewport of `width` x `height` CSS pixels.
+fn document(markup: &str, width: u32, height: u32) -> Document {
+    let doc = Document::new("http://example.test/");
+    // Gives the viewport first, which also registers the style layer before the parser inserts the style sheets.
+    set_viewport(&doc, width, height);
+    markdom::parse_html_document(&doc, markup).unwrap();
+    doc
+}
+
+fn element(doc: &Document, selector: &str) -> Node {
+    doc.node().query_selector(selector).unwrap().unwrap_or_else(|| panic!("no element matches {selector}"))
+}
+
+fn value(doc: &Document, selector: &str, property: &str) -> String {
+    computed_value(&element(doc, selector), property).unwrap()
+}
+
+#[test]
+fn display_of_elements_comes_from_the_user_agent_style_sheet() {
+    let doc = document(
+        "<!DOCTYPE html><title>t</title><div id=d></div><span id=s></span><ul><li id=l></li></ul>\
+         <table id=t><tr id=r><td id=c></td></tr></table><p id=hidden hidden></p>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "#d", "display"), "block");
+    assert_eq!(value(&doc, "#s", "display"), "inline");
+    assert_eq!(value(&doc, "#l", "display"), "list-item");
+    assert_eq!(value(&doc, "#t", "display"), "table");
+    assert_eq!(value(&doc, "#r", "display"), "table-row");
+    assert_eq!(value(&doc, "#c", "display"), "table-cell");
+    assert_eq!(value(&doc, "head", "display"), "none");
+    assert_eq!(value(&doc, "#hidden", "display"), "none");
+}
+
+#[test]
+fn author_style_sheets_set_display_and_colour() {
+    let doc = document(
+        "<!DOCTYPE html><style>.flex { display: flex } p { color: #336699; background-color: hsl(120, 100%, 25%) } \
+         .none { display: none }</style><div class=flex id=f><p id=p>text</p></div><span class=none id=n></span>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "#f", "display"), "flex");
+    assert_eq!(value(&doc, "#n", "display"), "none");
+    assert_eq!(value(&doc, "#p", "color"), "rgb(51, 102, 153)");
+    assert_eq!(value(&doc, "#p", "background-color"), "rgb(0, 128, 0)");
+    // An element with no author colour has the initial one.
+    assert_eq!(value(&doc, "#f", "color"), "rgb(0, 0, 0)");
+}
+
+#[test]
+fn font_sizes_and_families_resolve_through_the_font_settings() {
+    let doc = document(
+        "<!DOCTYPE html><style>html { font-size: 20px } .em { font-size: 1.5em } .rem { font-size: 2rem } \
+         .small { font-size: small } .pct { font-size: 50% } .family { font-family: \"DejaVu Sans\", serif } \
+         </style><body><h1 id=h>h</h1><div class=em id=em><span id=inherited>i</span><span class=em id=nested>n</span></div>\
+         <div class=rem id=rem></div><div class=small id=small></div><div class=pct id=pct></div>\
+         <div class=family id=family><code id=code>c</code></div><pre id=pre>p</pre></body>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "html", "font-size"), "20px");
+    // h1 is 2em in the user agent style sheet.
+    assert_eq!(value(&doc, "#h", "font-size"), "40px");
+    assert_eq!(value(&doc, "#em", "font-size"), "30px");
+    assert_eq!(value(&doc, "#inherited", "font-size"), "30px");
+    assert_eq!(value(&doc, "#nested", "font-size"), "45px");
+    assert_eq!(value(&doc, "#rem", "font-size"), "40px");
+    assert_eq!(value(&doc, "#pct", "font-size"), "10px");
+    // Keyword sizes come from the font size table for the default size of 16px.
+    assert_eq!(value(&doc, "#small", "font-size"), "13px");
+    // Family names made of identifiers serialize without quotes.
+    assert_eq!(value(&doc, "#family", "font-family"), "DejaVu Sans, serif");
+    assert_eq!(value(&doc, "#code", "font-family"), "monospace");
+    // An author size on an ancestor applies to monospace text too.
+    assert_eq!(value(&doc, "#pre", "font-size"), "20px");
+
+    // With the default sizes, monospace text takes the default fixed font size (13px); `larger` scales by 1.2.
+    let doc = document(
+        "<!DOCTYPE html><style>.mono { font-family: monospace } .larger { font-size: larger }</style>\
+         <pre id=pre>p</pre><div class=mono id=mono><span class=larger id=larger>l</span></div><div id=plain></div>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "#plain", "font-size"), "16px");
+    assert_eq!(value(&doc, "#pre", "font-family"), "monospace");
+    assert_eq!(value(&doc, "#pre", "font-size"), "13px");
+    assert_eq!(value(&doc, "#mono", "font-size"), "13px");
+    assert_eq!(value(&doc, "#larger", "font-size"), "15.6px");
+}
+
+#[test]
+fn lengths_in_relative_units_compute_to_pixels() {
+    let doc = document(
+        "<!DOCTYPE html><style>html { font-size: 10px } #a { font-size: 20px; margin-left: 2em; margin-top: 1.5rem; \
+         padding-left: 10%; padding-top: 10vw; padding-bottom: 5vh; margin-bottom: 10vmin; margin-right: 10vmax; \
+         width: 50%; border-left: 3px solid; border-right-width: 0.5em }</style><div id=a></div>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "#a", "margin-left"), "40px");
+    assert_eq!(value(&doc, "#a", "margin-top"), "15px");
+    // Percentages stay percentages: they resolve against a containing block only at layout.
+    assert_eq!(value(&doc, "#a", "padding-left"), "10%");
+    assert_eq!(value(&doc, "#a", "width"), "50%");
+    assert_eq!(value(&doc, "#a", "padding-top"), "80px");
+    assert_eq!(value(&doc, "#a", "padding-bottom"), "30px");
+    assert_eq!(value(&doc, "#a", "margin-bottom"), "60px");
+    assert_eq!(value(&doc, "#a", "margin-right"), "80px");
+    assert_eq!(value(&doc, "#a", "border-left-width"), "3px");
+    assert_eq!(value(&doc, "#a", "border-right-width"), "0px");
+    // A shorthand serializes from its longhands.
+    assert_eq!(value(&doc, "#a", "margin"), "15px 80px 60px 40px");
+}
+
+#[test]
+fn viewport_units_follow_the_viewport() {
+    let doc = document("<!DOCTYPE html><style>#a { margin-left: 50vw; margin-top: 25vh }</style><div id=a></div>", 1000, 400);
+    assert_eq!(value(&doc, "#a", "margin-left"), "500px");
+    assert_eq!(value(&doc, "#a", "margin-top"), "100px");
+    set_viewport(&doc, 200, 800);
+    assert_eq!(value(&doc, "#a", "margin-left"), "100px");
+    assert_eq!(value(&doc, "#a", "margin-top"), "200px");
+}
+
+#[test]
+fn inheritance_follows_the_property_definitions() {
+    let doc = document(
+        "<!DOCTYPE html><style>#parent { color: rgb(10, 20, 30); margin-left: 7px; font-style: italic; \
+         text-align: center; border-top: 2px solid } #explicit { margin-left: inherit; color: initial }</style>\
+         <div id=parent><p id=child>c</p><p id=explicit>e</p></div>",
+        800,
+        600,
+    );
+    // Inherited properties.
+    assert_eq!(value(&doc, "#child", "color"), "rgb(10, 20, 30)");
+    assert_eq!(value(&doc, "#child", "font-style"), "italic");
+    assert_eq!(value(&doc, "#child", "text-align"), "center");
+    // Not inherited.
+    assert_eq!(value(&doc, "#child", "margin-left"), "0px");
+    assert_eq!(value(&doc, "#child", "border-top-width"), "0px");
+    // The explicit keywords.
+    assert_eq!(value(&doc, "#explicit", "margin-left"), "7px");
+    assert_eq!(value(&doc, "#explicit", "color"), "rgb(0, 0, 0)");
+}
+
+#[test]
+fn the_cascade_orders_by_importance_specificity_and_order() {
+    let doc = document(
+        "<!DOCTYPE html><style>\
+         #id { color: rgb(1, 0, 0) } .cls { color: rgb(2, 0, 0) } p { color: rgb(3, 0, 0) } \
+         p.cls { margin-left: 1px } .cls { margin-left: 2px } \
+         .late { margin-top: 1px } .late { margin-top: 2px } \
+         .important { color: rgb(4, 0, 0) !important } #imp { color: rgb(5, 0, 0) } \
+         .beats-inline { margin-bottom: 9px !important }\
+         </style>\
+         <p id=id class=cls>a</p><p id=cls class=cls>b</p><p id=late class=late>c</p>\
+         <p id=imp class=important style=\"color: rgb(6, 0, 0)\">d</p>\
+         <p id=inline class=cls style=\"color: rgb(7, 0, 0)\">e</p>\
+         <p id=both class=beats-inline style=\"margin-bottom: 1px\">f</p>",
+        800,
+        600,
+    );
+    // An id selector beats a class, a class beats a type.
+    assert_eq!(value(&doc, "#id", "color"), "rgb(1, 0, 0)");
+    assert_eq!(value(&doc, "#cls", "color"), "rgb(2, 0, 0)");
+    // A more specific selector wins over a later, less specific one.
+    assert_eq!(value(&doc, "#cls", "margin-left"), "1px");
+    // With equal specificity, the later declaration wins.
+    assert_eq!(value(&doc, "#late", "margin-top"), "2px");
+    // !important beats specificity and the style attribute.
+    assert_eq!(value(&doc, "#imp", "color"), "rgb(4, 0, 0)");
+    assert_eq!(value(&doc, "#both", "margin-bottom"), "9px");
+    // The style attribute beats any selector of normal importance.
+    assert_eq!(value(&doc, "#inline", "color"), "rgb(7, 0, 0)");
+}
+
+#[test]
+fn structural_and_attribute_pseudo_classes_match() {
+    let doc = document(
+        "<!DOCTYPE html><style>\
+         li:first-child { margin-left: 1px } li:last-child { margin-left: 2px } li:nth-child(2n+3) { margin-top: 3px } \
+         li:not(.skip) { color: rgb(0, 0, 255) } div:empty { margin-left: 4px } :root { margin-top: 5px } \
+         a[href$=\".pdf\"] { margin-left: 6px } input:disabled { margin-left: 7px } input:checked { margin-top: 8px } \
+         p:nth-of-type(2) { margin-left: 9px } li:only-child { margin-bottom: 10px } section > p + p { margin-right: 11px }\
+         </style>\
+         <ul><li id=one>1</li><li id=two class=skip>2</li><li id=three>3</li><li id=four>4</li></ul>\
+         <ol><li id=only>o</li></ol><div id=empty></div><div id=full>x</div>\
+         <a id=pdf href=\"file.pdf\">p</a><a id=html href=\"file.html\">h</a>\
+         <input id=off disabled><input id=box type=checkbox checked>\
+         <section><p id=p1>a</p><p id=p2>b</p></section>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "#one", "margin-left"), "1px");
+    assert_eq!(value(&doc, "#four", "margin-left"), "2px");
+    assert_eq!(value(&doc, "#two", "margin-left"), "0px");
+    assert_eq!(value(&doc, "#three", "margin-top"), "3px");
+    assert_eq!(value(&doc, "#two", "margin-top"), "0px");
+    assert_eq!(value(&doc, "#one", "color"), "rgb(0, 0, 255)");
+    assert_eq!(value(&doc, "#two", "color"), "rgb(0, 0, 0)");
+    assert_eq!(value(&doc, "#only", "margin-bottom"), "10px");
+    assert_eq!(value(&doc, "#empty", "margin-left"), "4px");
+    assert_eq!(value(&doc, "#full", "margin-left"), "0px");
+    assert_eq!(value(&doc, "html", "margin-top"), "5px");
+    assert_eq!(value(&doc, "#pdf", "margin-left"), "6px");
+    assert_eq!(value(&doc, "#html", "margin-left"), "0px");
+    assert_eq!(value(&doc, "#off", "margin-left"), "7px");
+    assert_eq!(value(&doc, "#box", "margin-top"), "8px");
+    assert_eq!(value(&doc, "#p2", "margin-left"), "9px");
+    assert_eq!(value(&doc, "#p2", "margin-right"), "11px");
+    assert_eq!(value(&doc, "#p1", "margin-right"), "0px");
+}
+
+#[test]
+fn media_queries_evaluate_against_the_viewport_width() {
+    let doc = document(
+        "<!DOCTYPE html><style>\
+         #a { color: rgb(0, 0, 0) } \
+         @media (min-width: 700px) { #a { color: rgb(1, 0, 0) } } \
+         @media (max-width: 699px) { #a { color: rgb(2, 0, 0) } } \
+         @media (orientation: portrait) { #a { margin-left: 1px } } \
+         @media screen and (width > 300px) and (width <= 900px) { #a { margin-top: 3px } } \
+         @media print { #a { margin-bottom: 4px } }\
+         </style><div id=a></div>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "#a", "color"), "rgb(1, 0, 0)");
+    assert_eq!(value(&doc, "#a", "margin-left"), "0px");
+    assert_eq!(value(&doc, "#a", "margin-top"), "3px");
+    assert_eq!(value(&doc, "#a", "margin-bottom"), "0px");
+    // A narrower, portrait viewport.
+    set_viewport(&doc, 500, 900);
+    assert_eq!(value(&doc, "#a", "color"), "rgb(2, 0, 0)");
+    assert_eq!(value(&doc, "#a", "margin-left"), "1px");
+    assert_eq!(value(&doc, "#a", "margin-top"), "3px");
+    set_viewport(&doc, 1000, 900);
+    assert_eq!(value(&doc, "#a", "margin-top"), "0px");
+}
+
+#[test]
+fn custom_properties_and_var_substitute() {
+    let doc = document(
+        "<!DOCTYPE html><style>\
+         :root { --accent: rgb(1, 2, 3); --gap: 4px } \
+         #a { color: var(--accent); margin-left: calc(var(--gap) * 2); margin-top: var(--missing, 7px) } \
+         #b { --accent: rgb(9, 9, 9); color: var(--accent) } \
+         #c { margin-left: var(--missing) }\
+         </style><div id=a><div id=b><span id=inner>i</span></div></div><div id=c></div>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "#a", "color"), "rgb(1, 2, 3)");
+    assert_eq!(value(&doc, "#a", "margin-left"), "8px");
+    assert_eq!(value(&doc, "#a", "margin-top"), "7px");
+    assert_eq!(value(&doc, "#a", "--accent"), "rgb(1, 2, 3)");
+    // Custom properties inherit, and an element can redefine one for its subtree.
+    assert_eq!(value(&doc, "#b", "color"), "rgb(9, 9, 9)");
+    assert_eq!(value(&doc, "#inner", "--accent"), "rgb(9, 9, 9)");
+    assert_eq!(value(&doc, "#inner", "--gap"), "4px");
+    // An undefined custom property without a fallback makes the declaration invalid at computed-value time.
+    assert_eq!(value(&doc, "#c", "margin-left"), "0px");
+    assert_eq!(value(&doc, "#c", "--missing"), "");
+}
+
+#[test]
+fn changes_to_the_tree_are_seen_by_the_next_read() {
+    let doc = document(
+        "<!DOCTYPE html><style>.on { color: rgb(0, 128, 0) } .on > span { margin-left: 3px }</style>\
+         <div id=a><span id=s>s</span></div>",
+        800,
+        600,
+    );
+    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
+    assert_eq!(value(&doc, "#s", "margin-left"), "0px");
+    element(&doc, "#a").set_attribute("class", "on").unwrap();
+    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 128, 0)");
+    assert_eq!(value(&doc, "#s", "color"), "rgb(0, 128, 0)");
+    assert_eq!(value(&doc, "#s", "margin-left"), "3px");
+    element(&doc, "style").set_text_content(".on { color: rgb(0, 0, 128) }").unwrap();
+    assert_eq!(value(&doc, "#s", "color"), "rgb(0, 0, 128)");
+    assert_eq!(value(&doc, "#s", "margin-left"), "0px");
+}
+
+#[test]
+fn unknown_properties_and_unstyled_nodes_are_errors() {
+    let doc = document("<!DOCTYPE html><p id=p>text</p>", 800, 600);
+    let p = element(&doc, "#p");
+    assert_eq!(computed_value(&p, "no-such-property"), Err(StyleError::UnknownProperty));
+    let text = p.first_child().unwrap();
+    assert_eq!(computed_value(&text, "color"), Err(StyleError::NotStyled));
+    let detached = doc.create_element("div").unwrap();
+    assert_eq!(computed_value(&detached, "display"), Err(StyleError::NotStyled));
+}

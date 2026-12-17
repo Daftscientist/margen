@@ -1978,6 +1978,7 @@ private:
 
     void clearInboundViewTransitionParams();
     friend class RenderDocumentUpdateDriver;
+    friend class RendererFreeDocumentUpdateDriver; // Resolves style ignoring pending style sheets, as the composer's driver does.
     friend class DocumentParserYieldToken;
     friend class DocumentSyncData;
     friend class IgnoreDestructiveWriteCountIncrementer;

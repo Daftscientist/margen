@@ -149,7 +149,7 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 
 ## Status
 
-19 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
+20 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
 
 | State | Crates |
 |---|---|

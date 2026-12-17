@@ -1,3 +1,4 @@
+native/Source/WebCore/animation/WebAnimationTime.cpp
 native/generated/WebCore/DerivedSources/SVGElementFactory.cpp
 native/Source/WebCore/svg/DocumentSVG.cpp
 native/Source/WebCore/svg/IsolatedSVGDocumentContext.cpp

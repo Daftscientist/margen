@@ -1794,6 +1794,26 @@ unsigned LocalFrameServices::screenColorDepth() const
     return static_cast<unsigned>(screenDepth(m_frame.view()));
 }
 
+int LocalFrameServices::screenDepthPerComponent(Widget* widget) const
+{
+    return WebCore::screenDepthPerComponent(widget);
+}
+
+bool LocalFrameServices::screenIsMonochrome(Widget* widget) const
+{
+    return WebCore::screenIsMonochrome(widget);
+}
+
+bool LocalFrameServices::screenSupportsExtendedColor(Widget* widget) const
+{
+    return WebCore::screenSupportsExtendedColor(widget);
+}
+
+bool LocalFrameServices::screenHasInvertedColors() const
+{
+    return WebCore::screenHasInvertedColors();
+}
+
 FloatRect LocalFrameServices::visualViewportRect() const
 {
     RefPtr view = m_frame.view();

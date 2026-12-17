@@ -1,5 +1,7 @@
 file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
+native/Source/WebCore/animation/WebAnimationTime.cpp	webkit/Source/WebCore/animation/WebAnimationTime.cpp	modified	webkit/Source/WebCore/animation/WebAnimationTime.cpp	cdccb4e1 animtimeline prep: plan, and the time type stops including the animation runtime (#90)
 native/Source/WebCore/animation/WebAnimationTime.h	webkit/Source/WebCore/animation/WebAnimationTime.h	identical	-	-
+native/Source/WebCore/animation/WebAnimationTimePrecision.h	webkit/Source/WebCore/animation/WebAnimationTimePrecision.h	added	-	cdccb4e1 animtimeline prep: plan, and the time type stops including the animation runtime (#90)
 native/Source/WebCore/animation/WebAnimationTypes.h	webkit/Source/WebCore/animation/WebAnimationTypes.h	identical	-	-
 native/Source/WebCore/dom/SVGReferencePathProvider.h	webkit/Source/WebCore/dom/SVGReferencePathProvider.h	added	-	90d98af9 P0b: specialize the SVG document path contract; ac933a10 P0b: keep SVG URL identity below optional geometry resolution
 native/Source/WebCore/layout/LayoutUnits.h	webkit/Source/WebCore/layout/LayoutUnits.h	identical	-	-

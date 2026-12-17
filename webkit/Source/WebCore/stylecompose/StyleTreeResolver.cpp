@@ -1568,7 +1568,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
 
     if (!m_changedAnchorNames.isEmpty() || m_allAnchorNamesInvalid) {
         // If there are changes to the anchor names then loop through the existing anchors and see if any of them references those names.
-        for (auto [weakAnchorPositioned, anchors] : Style::documentScope(m_document.get()).anchorPositionedToAnchorMap()) {
+        for (auto [weakAnchorPositioned, anchors] : Style::anchorPositionedToAnchorMap(m_document.get())) {
             auto anchorPositioned = weakAnchorPositioned.styleable();
             if (!anchorPositioned)
                 continue;
@@ -1608,7 +1608,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
         return { };
 
     // Ensure we do at least one interleaved layout as any style change may affect existing anchor positions.
-    if (!m_didFirstInterleavedLayout && !Style::documentScope(m_document.get()).anchorPositionedToAnchorMap().isEmptyIgnoringNullReferences())
+    if (!m_didFirstInterleavedLayout && !Style::anchorPositionedToAnchorMap(m_document.get()).isEmptyIgnoringNullReferences())
         m_needsInterleavedLayout = true;
 
     StyleCompose::StylePipeline::propagateRootToUpdate(*m_update, m_document, m_session.lower().inputs.viewport);

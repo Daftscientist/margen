@@ -58,7 +58,7 @@ So:
 
 ### Layers
 
-Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 19 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
+Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 20 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -78,7 +78,7 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 | Document | `domtree` | The DOM | yes |
 | | `markdom` | HTML and XML tree building into a `domtree` document | yes |
 | | `svgdom` | SVG elements | yes |
-| Style | `cssstyle` | Selector matching, the cascade, computed style | |
+| Style | `cssstyle` | Selector matching, the cascade, computed style, media query evaluation and the DOM's style layer. Without the style composer above it, it drives documents itself and resolves style on demand, measuring a viewport the program gives | yes |
 | | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional) | |
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. So far only the contract between the render stages (v0) | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines | |

@@ -140,6 +140,11 @@ public:
     Widget* screenQueryWidget() const final { return { }; }
     FloatRect screenAvailableRect() const final { return { }; }
     unsigned screenColorDepth() const final { return 24; }
+    // An ordinary 8 bits per component sRGB screen, as the platform answers when it knows no screen.
+    int screenDepthPerComponent(Widget*) const final { return 8; }
+    bool screenIsMonochrome(Widget*) const final { return false; }
+    bool screenSupportsExtendedColor(Widget*) const final { return false; }
+    bool screenHasInvertedColors() const final { return false; }
     FloatRect visualViewportRect() const final { return { }; }
     FloatRect layoutViewportRect() const final { return { }; }
     double visualViewportScale() const final { return 1; }

@@ -26,6 +26,8 @@
 #pragma once
 
 #include <WebCore/CounterDirectives.h>
+#include <WebCore/GraphicsTypes.h>
+#include <WebCore/PositionTryOrder.h>
 #include <WebCore/ScrollTypes.h>
 #include <WebCore/StyleAnchorName.h>
 #include <WebCore/StyleBlockStepSize.h>

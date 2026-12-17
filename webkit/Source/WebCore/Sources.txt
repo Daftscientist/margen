@@ -1956,6 +1956,7 @@ style/PropertyAllowlist.cpp
 style/PropertyCascade.cpp @cost:3
 style/PseudoClassChangeInvalidation.cpp @cost:3
 style/PseudoElementUtilities.cpp
+style/RendererFreeDocumentUpdateDriver.cpp
 style/ResolvedScopedName.cpp
 style/RuleData.cpp
 style/RuleFeature.cpp
@@ -1998,6 +1999,7 @@ style/StyleScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScopeRuleSets.cpp
 dom/cssom/StyleSheetContentsCache.cpp
 style/StyleShorthandSerialization.cpp
+style/StyleStandaloneViewport.cpp
 style/StyleSubstitutionResolver.cpp @header:RenderStyleGetters @cost:6
 style/StyleTransformResolver.cpp @cost:4
 style/StyleTheme.cpp @no-unify

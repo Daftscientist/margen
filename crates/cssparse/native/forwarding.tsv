@@ -19,6 +19,7 @@ WebCore/CSSColorDescriptors.h	Source/WebCore/css/values/color/CSSColorDescriptor
 WebCore/CSSColorScheme.h	Source/WebCore/css/values/color-adjust/CSSColorScheme.h
 WebCore/CSSColorType.h	Source/WebCore/css/values/color/CSSColorType.h
 WebCore/CSSColorValue.h	Source/WebCore/css/CSSColorValue.h
+WebCore/CSSCounterStyleDescriptors.h	Source/WebCore/css/CSSCounterStyleDescriptors.h
 WebCore/CSSCustomIdent.h	Source/WebCore/css/values/primitives/CSSCustomIdent.h
 WebCore/CSSCustomPropertyValue.h	Source/WebCore/css/CSSCustomPropertyValue.h
 WebCore/CSSEllipseFunction.h	Source/WebCore/css/values/shapes/CSSEllipseFunction.h
