@@ -36,7 +36,7 @@
 #include "OriginAccessPatterns.h"
 #include "PublicSuffixStore.h"
 #include "SecurityPolicy.h"
-#include "ThreadableBlobRegistry.h"
+#include <atomic>
 #include <wtf/FileSystem.h>
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
@@ -60,11 +60,29 @@ bool SecurityOrigin::shouldIgnoreHost(const URL& url)
     return url.protocolIsData() || url.protocolIsAbout() || url.protocolIsJavaScript() || url.protocolIsFile();
 }
 
+// Installed by the blob registry when it first records the origin of a blob URL
+// that contains a null origin. Atomic because origins are computed on worker threads too.
+static std::atomic<SecurityOrigin::BlobOriginResolver> s_blobOriginResolver { nullptr };
+
+void SecurityOrigin::setBlobOriginResolver(BlobOriginResolver resolver)
+{
+    s_blobOriginResolver.store(resolver, std::memory_order_release);
+}
+
+// Returns the origin recorded for a blob URL that contains a null origin, a fresh opaque origin when
+// none is recorded, and null for every other URL (whose origin is read from the URL itself).
 static RefPtr<SecurityOrigin> getCachedOrigin(const URL& url)
 {
-    if (url.protocolIsBlob())
-        return ThreadableBlobRegistry::getCachedOrigin(url);
-    return nullptr;
+    if (!url.protocolIsBlob() || !BlobURL::isBlobURLContainingNullOrigin(url))
+        return nullptr;
+
+    if (auto resolver = s_blobOriginResolver.load(std::memory_order_acquire)) {
+        if (RefPtr origin = resolver(url))
+            return origin;
+    }
+
+    // If we do not have a cached origin for null blob URLs, we use an opaque origin.
+    return SecurityOrigin::createOpaque();
 }
 
 static bool isLoopbackIPAddress(StringView host)

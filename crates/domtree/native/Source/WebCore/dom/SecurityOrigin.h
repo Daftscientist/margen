@@ -80,6 +80,14 @@ public:
 
     static bool shouldIgnoreHost(const URL&);
 
+    // A blob: URL created in a context whose origin is opaque (or a file: URL) carries "null" in place of
+    // its origin, so the real origin can only come from the blob registry that recorded it.
+    // The registry installs a resolver the first time it records such an origin; it is called (from any
+    // thread) for blob URLs that contain a null origin and returns the recorded origin, or null when
+    // there is none. Without a resolver, or when it returns null, such URLs get a fresh opaque origin.
+    using BlobOriginResolver = RefPtr<SecurityOrigin> (*)(const URL&);
+    WEBCORE_EXPORT static void setBlobOriginResolver(BlobOriginResolver);
+
     // Returns true if a given URL is secure, based either directly on its
     // own protocol, or, for blob:, on the protocol of its "inner URL"
     WEBCORE_EXPORT static bool isSecure(const URL&);
