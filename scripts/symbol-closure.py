@@ -25,6 +25,10 @@ import sys
 
 import numpy as np
 
+import engine_tree
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 SEC_DT = np.dtype([('name', '<u4'), ('type', '<u4'), ('flags', '<u8'), ('addr', '<u8'), ('offset', '<u8'),
                    ('size', '<u8'), ('link', '<u4'), ('info', '<u4'), ('align', '<u8'), ('entsize', '<u8')])
 SYM_DT = np.dtype([('name', '<u4'), ('info', 'u1'), ('other', 'u1'), ('shndx', '<u2'), ('value', '<u8'), ('size', '<u8')])
@@ -147,20 +151,24 @@ def demangle(names):
 
 
 def build_dir_index(src):
+    """Map a class or file name to the source directory (relative to Source/) that holds it. The directories are those of
+    --src and, because each engine file lives once in the crate that owns it, those of every crate in this checkout."""
     impl, headers = {}, {}
-    for root_rel in ('Source/WebCore', 'Source/WTF/wtf', 'Source/PAL/pal', 'Source/Margen', 'Source/ThirdParty/skia'):
-        base = os.path.join(src, root_rel)
-        # Deterministic: walk directories and files in sorted order, so the result never depends on the
-        # filesystem's enumeration order.
-        for root, dirs, files in os.walk(base):
-            dirs.sort()
-            rel = os.path.relpath(root, os.path.join(src, 'Source'))
-            for f in sorted(files):
-                stem, ext = os.path.splitext(f)
-                if ext in ('.cpp', '.mm'):
-                    impl.setdefault(stem, rel)
-                elif ext == '.h':
-                    headers.setdefault(stem, rel)
+    source_dirs = [os.path.join(src, 'Source')] + [str(d) for d in engine_tree.source_dirs(REPO)]
+    for root_rel in ('WebCore', 'WTF/wtf', 'PAL/pal', 'Margen', 'ThirdParty/skia'):
+        for source_dir in source_dirs:
+            base = os.path.join(source_dir, root_rel)
+            # Deterministic: walk directories and files in sorted order, so the result never depends on the
+            # filesystem's enumeration order.
+            for root, dirs, files in os.walk(base):
+                dirs.sort()
+                rel = os.path.relpath(root, source_dir)
+                for f in sorted(files):
+                    stem, ext = os.path.splitext(f)
+                    if ext in ('.cpp', '.mm'):
+                        impl.setdefault(stem, rel)
+                    elif ext == '.h':
+                        headers.setdefault(stem, rel)
     # A symbol's code lives where its implementation file is, so when a basename exists in two directories
     # (e.g. dom/HitTestRequest.h and rendering/HitTestRequest.cpp) the implementation directory wins.
     idx = dict(headers)
@@ -299,7 +307,8 @@ class Provenance:
     """
 
     def __init__(self, src, build, manifests):
-        self.core = os.path.join(src, 'Source/WebCore')
+        # WebCore's files are in --src and in the crates that own them (engine_tree.py).
+        self.cores = list(dict.fromkeys([os.path.realpath(os.path.join(src, 'Source/WebCore'))] + [str(d.resolve()) for d in engine_tree.upstream_dirs(REPO, 'Source/WebCore')]))
         self.build = build
         self.lower = set()
         for manifest in manifests:
@@ -318,11 +327,12 @@ class Provenance:
     def _file_index(self):
         if self._files is None:
             self._files = collections.defaultdict(list)
-            for root, dirs, files in os.walk(self.core):
-                dirs.sort()
-                for f in sorted(files):
-                    if f.endswith('.cpp'):
-                        self._files[f].append(os.path.relpath(os.path.join(root, f), self.core))
+            for core in self.cores:
+                for root, dirs, files in os.walk(core):
+                    dirs.sort()
+                    for f in sorted(files):
+                        if f.endswith('.cpp'):
+                            self._files[f].append(os.path.relpath(os.path.join(root, f), core))
         return self._files
 
     def unit(self, path):
@@ -378,11 +388,17 @@ class Provenance:
         r = self._scans.get(key)
         if r is None:
             owners, frees = set(), set()
-            path = os.path.join(self.build, 'WebCore', key) if key.startswith('DerivedSources/') else os.path.join(self.core, key)
-            try:
-                text = open(path, errors='replace').read()
-            except OSError:
-                text = ''
+            if key.startswith('DerivedSources/'):
+                candidates = [os.path.join(self.build, 'WebCore', key)]
+            else:
+                candidates = [os.path.join(core, key) for core in self.cores]
+            text = ''
+            for path in candidates:
+                try:
+                    text = open(path, errors='replace').read()
+                    break
+                except OSError:
+                    pass
             for line in text.splitlines():
                 if not line or line[0] in ' \t#/}{)*':
                     continue
