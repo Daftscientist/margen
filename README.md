@@ -149,7 +149,7 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 
 ## Status
 
-18 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
+19 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
 
 | State | Crates |
 |---|---|
@@ -167,7 +167,7 @@ What the crates are, in the order of the tables above:
 
 ### Stage 1: the DOM on its own
 
-Done on 2026-12-17: `domtree`, `markdom` and `svgdom` link and pass their tests, with no style, layout or painting code linked. The DOM runs on one engine thread that the crates start on first use. Details are in [docs/plans/stage1-link.md](docs/plans/stage1-link.md), each crate's README and the [roadmap](docs/ROADMAP.md).
+Done on 2026-12-17: `domtree`, `markdom` and `svgdom` link and pass their tests, with no style, layout or painting code linked. Every crate runs its native calls on one engine thread, owned by `margen-wtf` and started on first use, so crates share one program (`engine-tests` checks ten of them together). Details are in [docs/plans/stage1-link.md](docs/plans/stage1-link.md), each crate's README and the [roadmap](docs/ROADMAP.md).
 
 ### Before the split
 
