@@ -122,7 +122,6 @@
 #include "RenderTextControl.h"
 #include "RenderTextControlSingleLine.h"
 #include "RenderTextFragment.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "RenderWidget.h"
 #include "RenderedPosition.h"
@@ -1908,7 +1907,7 @@ AXCoreObject::AccessibilityChildrenVector AccessibilityRenderObject::documentLin
     AccessibilityChildrenVector result;
     Ref document = m_renderer->document();
     Ref<HTMLCollection> links = document->links();
-    CheckedPtr cache = existingAXObjectCache(*document);
+    CheckedPtr cache = existingAXObjectCache(document.get());
     if (!cache)
         return { };
 
