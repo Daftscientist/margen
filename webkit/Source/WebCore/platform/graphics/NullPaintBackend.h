@@ -16,6 +16,7 @@ public:
     Ref<PreparedGlyphRun> prepareGlyphRun(const PaintFont&, std::span<const GlyphBufferGlyph>, std::span<const GlyphBufferAdvance>, FontSmoothingMode) final;
     Ref<GraphicsLayer> createGraphicsLayer(GraphicsLayerType, GraphicsLayerClient&) final;
     Ref<ControlFactory> createControlFactory() final;
+    RefPtr<NativeImage> createNativeImage(DecodedFrame&&, std::optional<GainMap>&&) final;
 };
 // Installs the null backend, for a consumer that needs a complete backend (image buffers, layers, controls) and has no rasteriser. paintBackend() has no fallback. Paths and filter
 // effects need no install (createBackendPathImpl, createBackendFilterEffectApplier), so the isolated crates, which link neither the null backend nor GraphicsContext, install nothing.

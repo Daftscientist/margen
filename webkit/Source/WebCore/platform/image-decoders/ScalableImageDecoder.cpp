@@ -219,20 +219,20 @@ Seconds ScalableImageDecoder::frameDurationAtIndex(size_t index) const
     return duration;
 }
 
-PlatformImagePtr ScalableImageDecoder::createFrameImageAtIndex(size_t index, SubsamplingLevel, const DecodingOptions&)
+std::optional<DecodedFrame> ScalableImageDecoder::decodeFrameAtIndex(size_t index, SubsamplingLevel, const DecodingOptions&)
 {
     Locker locker { m_lock };
     // Zero-height images can cause problems for some ports. If we have an empty image dimension, just bail.
     if (size().isEmpty())
-        return nullptr;
+        return std::nullopt;
 
     auto* buffer = frameBufferAtIndex(index);
     if (!buffer || buffer->isInvalid() || !buffer->hasBackingStore())
-        return nullptr;
+        return std::nullopt;
 
-    // Return the buffer contents as a native image. For some ports, the data
-    // is already in a native container, and this just increments its refcount.
-    return buffer->backingStore()->image();
+    // Hand out the frame's own pixel storage; nothing is copied. The caller's reference keeps it alive.
+    auto& backingStore = *buffer->backingStore();
+    return DecodedFrame { backingStore.pixelStorage(), backingStore.size(), backingStore.premultiplyAlpha() };
 }
 
 size_t ScalableImageDecoder::frameCount() const

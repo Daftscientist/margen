@@ -1,0 +1,812 @@
+==== Node: coverage ====
+
+- **`Node`** (`dom/Node.idl`): 31 generated, 18 constants; nothing skipped.
+
+==== Node: C ====
+
+/* Node: reference counting and casts (sections 2 and 12). */
+MARGEN_API void margen_node_release(margen_node* self);
+MARGEN_API margen_node* margen_node_retain(margen_node* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_node_release_later(margen_node* self);
+/* Returns object as a Node, or NULL if it is not one. Does not change the reference count. */
+MARGEN_API margen_node* margen_node_downcast(margen_event_target* object);
+MARGEN_INLINE margen_event_target* margen_node_as_event_target(margen_node* self) { return (margen_event_target*)self; }
+
+/* in margen/dom.h */
+/* Node.attribute unsigned short nodeType; (getter)
+ */
+MARGEN_API uint16_t margen_node_node_type(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute DOMString nodeName; (getter)
+ */
+MARGEN_API margen_string margen_node_node_name(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute USVString baseURI; (getter)
+ */
+MARGEN_API margen_string margen_node_base_uri(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute boolean isConnected; (getter)
+ */
+MARGEN_API bool margen_node_is_connected(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute Document? ownerDocument; (getter)
+ */
+MARGEN_API margen_document* margen_node_owner_document(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.Node getRootNode(optional GetRootNodeOptions options = {});
+ */
+MARGEN_API margen_status margen_node_get_root_node(margen_node* self, const margen_get_root_node_options* options /* optional */, margen_node** result);
+
+/* in margen/dom.h */
+/* Node.attribute Node? parentNode; (getter)
+ */
+MARGEN_API margen_node* margen_node_parent_node(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute Element? parentElement; (getter)
+ */
+MARGEN_API margen_element* margen_node_parent_element(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.boolean hasChildNodes();
+ */
+MARGEN_API margen_status margen_node_has_child_nodes(margen_node* self, bool* result);
+
+/* in margen/dom.h */
+/* Node.attribute NodeList childNodes; (getter)
+ */
+MARGEN_API margen_node_list* margen_node_child_nodes(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute Node? firstChild; (getter)
+ */
+MARGEN_API margen_node* margen_node_first_child(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute Node? lastChild; (getter)
+ */
+MARGEN_API margen_node* margen_node_last_child(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute Node? previousSibling; (getter)
+ */
+MARGEN_API margen_node* margen_node_previous_sibling(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute Node? nextSibling; (getter)
+ */
+MARGEN_API margen_node* margen_node_next_sibling(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute DOMString? nodeValue; (getter)
+ */
+MARGEN_API margen_string margen_node_node_value(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute DOMString? nodeValue; (setter)
+ */
+MARGEN_API margen_status margen_node_set_node_value(margen_node* self, margen_str value);
+
+/* in margen/dom.h */
+/* Node.attribute DOMString? textContent; (getter)
+ */
+MARGEN_API margen_string margen_node_text_content(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.attribute DOMString? textContent; (setter)
+ */
+MARGEN_API margen_status margen_node_set_text_content(margen_node* self, margen_str value);
+
+/* in margen/dom.h */
+/* Node.undefined normalize();
+ */
+MARGEN_API margen_status margen_node_normalize(margen_node* self);
+
+/* in margen/dom.h */
+/* Node.Node cloneNode(optional boolean deep = false);
+ */
+MARGEN_API margen_status margen_node_clone_node(margen_node* self, bool deep /* optional, default: false */, margen_node** result);
+
+/* in margen/dom.h */
+/* Node.boolean isEqualNode(Node? other);
+ */
+MARGEN_API margen_status margen_node_is_equal_node(margen_node* self, margen_node* other, bool* result);
+
+/* in margen/dom.h */
+/* Node.boolean isSameNode(Node? other);
+ */
+MARGEN_API margen_status margen_node_is_same_node(margen_node* self, margen_node* other, bool* result);
+
+/* in margen/dom.h */
+/* Node.unsigned short compareDocumentPosition(Node other);
+ */
+MARGEN_API margen_status margen_node_compare_document_position(margen_node* self, margen_node* other, uint16_t* result);
+
+/* in margen/dom.h */
+/* Node.boolean contains(Node? other);
+ */
+MARGEN_API margen_status margen_node_contains(margen_node* self, margen_node* other, bool* result);
+
+/* in margen/dom.h */
+/* Node.DOMString? lookupPrefix(DOMString? namespaceURI);
+ */
+MARGEN_API margen_status margen_node_lookup_prefix(margen_node* self, margen_str namespace_uri, margen_string* result);
+
+/* in margen/dom.h */
+/* Node.DOMString? lookupNamespaceURI(DOMString? prefix);
+ */
+MARGEN_API margen_status margen_node_lookup_namespace_uri(margen_node* self, margen_str prefix, margen_string* result);
+
+/* in margen/dom.h */
+/* Node.boolean isDefaultNamespace(DOMString? namespaceURI);
+ */
+MARGEN_API margen_status margen_node_is_default_namespace(margen_node* self, margen_str namespace_uri, bool* result);
+
+/* in margen/dom.h */
+/* Node.Node insertBefore(Node node, Node? child);
+ */
+MARGEN_API margen_status margen_node_insert_before(margen_node* self, margen_node* node, margen_node* child, margen_node** result);
+
+/* in margen/dom.h */
+/* Node.Node appendChild(Node node);
+ */
+MARGEN_API margen_status margen_node_append_child(margen_node* self, margen_node* node, margen_node** result);
+
+/* in margen/dom.h */
+/* Node.Node replaceChild(Node node, Node child);
+ */
+MARGEN_API margen_status margen_node_replace_child(margen_node* self, margen_node* node, margen_node* child, margen_node** result);
+
+/* in margen/dom.h */
+/* Node.Node removeChild(Node child);
+ */
+MARGEN_API margen_status margen_node_remove_child(margen_node* self, margen_node* child, margen_node** result);
+
+==== Node: C++ glue ====
+
+MARGEN_API uint16_t margen_node_node_type(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<uint16_t>([&]() -> decltype(auto) { return impl.nodeType(); });
+}
+
+MARGEN_API margen_string margen_node_node_name(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.nodeName(); });
+}
+
+MARGEN_API margen_string margen_node_base_uri(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.baseURI(); });
+}
+
+MARGEN_API bool margen_node_is_connected(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.isConnected(); });
+}
+
+MARGEN_API margen_document* margen_node_owner_document(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_document*>([&]() -> decltype(auto) { return impl.ownerDocument(); });
+}
+
+MARGEN_API margen_status margen_node_get_root_node(margen_node* self, const margen_get_root_node_options* options, margen_node** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    WebCore::Node::GetRootNodeOptions v_1;
+    if (auto s = dictFromC(options, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_node*>([&]() -> decltype(auto) { return impl.getRootNode(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_node* margen_node_parent_node(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.parentNode(); });
+}
+
+MARGEN_API margen_element* margen_node_parent_element(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.parentElement(); });
+}
+
+MARGEN_API margen_status margen_node_has_child_nodes(margen_node* self, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.hasChildNodes(); }, result);
+}
+
+MARGEN_API margen_node_list* margen_node_child_nodes(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_node_list*>([&]() -> decltype(auto) { return impl.childNodes(); });
+}
+
+MARGEN_API margen_node* margen_node_first_child(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.firstChild(); });
+}
+
+MARGEN_API margen_node* margen_node_last_child(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.lastChild(); });
+}
+
+MARGEN_API margen_node* margen_node_previous_sibling(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.previousSibling(); });
+}
+
+MARGEN_API margen_node* margen_node_next_sibling(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_node*>([&]() -> decltype(auto) { return impl.nextSibling(); });
+}
+
+MARGEN_API margen_string margen_node_node_value(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.nodeValue(); });
+}
+
+MARGEN_API margen_status margen_node_set_node_value(margen_node* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setNodeValue(WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_node_text_content(margen_node* self)
+{
+    auto& impl = fromHandle<margen_node>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.textContent(); });
+}
+
+MARGEN_API margen_status margen_node_set_text_content(margen_node* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    auto v_2 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setTextContent(WTF::move(v_2)); });
+}
+
+MARGEN_API margen_status margen_node_normalize(margen_node* self)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    return call([&]() -> decltype(auto) { return impl.normalize(); });
+}
+
+MARGEN_API margen_status margen_node_clone_node(margen_node* self, bool deep, margen_node** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    auto v_1 = deep;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_node*>([&]() -> decltype(auto) { return impl.cloneNodeForBindings(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_node_is_equal_node(margen_node* self, margen_node* other, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    auto* v_1 = fromNullableHandle<margen_node>(other);
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.isEqualNode(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_node_is_same_node(margen_node* self, margen_node* other, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    auto* v_1 = fromNullableHandle<margen_node>(other);
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.isSameNode(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_node_compare_document_position(margen_node* self, margen_node* other, uint16_t* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    if (!other) return nullArgument("other");
+    auto& v_1 = fromHandle<margen_node>(other);
+    if (!result)
+        return nullArgument("result");
+    return callResult<uint16_t>([&]() -> decltype(auto) { return impl.compareDocumentPosition(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_node_contains(margen_node* self, margen_node* other, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    auto* v_1 = fromNullableHandle<margen_node>(other);
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.contains(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_node_lookup_prefix(margen_node* self, margen_str namespace_uri, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    auto v_2 = WTF::AtomString { fromC(namespace_uri) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.lookupPrefix(WTF::move(v_2)); }, result);
+}
+
+MARGEN_API margen_status margen_node_lookup_namespace_uri(margen_node* self, margen_str prefix, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    auto v_2 = WTF::AtomString { fromC(prefix) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.lookupNamespaceURI(WTF::move(v_2)); }, result);
+}
+
+MARGEN_API margen_status margen_node_is_default_namespace(margen_node* self, margen_str namespace_uri, bool* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    auto v_2 = WTF::AtomString { fromC(namespace_uri) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.isDefaultNamespace(WTF::move(v_2)); }, result);
+}
+
+MARGEN_API margen_status margen_node_insert_before(margen_node* self, margen_node* node, margen_node* child, margen_node** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    if (!node) return nullArgument("node");
+    auto& v_1 = fromHandle<margen_node>(node);
+    auto* v_2 = fromNullableHandle<margen_node>(child);
+    if (!result)
+        return nullArgument("result");
+    if (auto s = call([&]() -> decltype(auto) { return impl.insertBefore(v_1, v_2); }))
+        return s;
+    *result = Out<margen_node*>::from(v_1);
+    return MARGEN_OK;
+}
+
+MARGEN_API margen_status margen_node_append_child(margen_node* self, margen_node* node, margen_node** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    if (!node) return nullArgument("node");
+    auto& v_1 = fromHandle<margen_node>(node);
+    if (!result)
+        return nullArgument("result");
+    if (auto s = call([&]() -> decltype(auto) { return impl.appendChild(v_1); }))
+        return s;
+    *result = Out<margen_node*>::from(v_1);
+    return MARGEN_OK;
+}
+
+MARGEN_API margen_status margen_node_replace_child(margen_node* self, margen_node* node, margen_node* child, margen_node** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    if (!node) return nullArgument("node");
+    auto& v_1 = fromHandle<margen_node>(node);
+    if (!child) return nullArgument("child");
+    auto& v_2 = fromHandle<margen_node>(child);
+    if (!result)
+        return nullArgument("result");
+    if (auto s = call([&]() -> decltype(auto) { return impl.replaceChild(v_1, v_2); }))
+        return s;
+    *result = Out<margen_node*>::from(v_2);
+    return MARGEN_OK;
+}
+
+MARGEN_API margen_status margen_node_remove_child(margen_node* self, margen_node* child, margen_node** result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_node>(self);
+    if (!child) return nullArgument("child");
+    auto& v_1 = fromHandle<margen_node>(child);
+    if (!result)
+        return nullArgument("result");
+    if (auto s = call([&]() -> decltype(auto) { return impl.removeChild(v_1); }))
+        return s;
+    *result = Out<margen_node*>::from(v_1);
+    return MARGEN_OK;
+}
+
+==== Node: Rust ====
+
+impl Node {
+    /// `Node.attribute unsigned short nodeType; (getter)`
+    pub fn node_type(&self) -> u16 {
+        unsafe {
+            let result = ffi::margen_node_node_type(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute DOMString nodeName; (getter)`
+    pub fn node_name(&self) -> String {
+        unsafe {
+            let result = ffi::margen_node_node_name(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute USVString baseURI; (getter)`
+    pub fn base_uri(&self) -> String {
+        unsafe {
+            let result = ffi::margen_node_base_uri(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute boolean isConnected; (getter)`
+    pub fn is_connected(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_node_is_connected(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute Document? ownerDocument; (getter)`
+    pub fn owner_document(&self) -> Option<Document> {
+        unsafe {
+            let result = ffi::margen_node_owner_document(self.as_raw());
+            Document::from_owned(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.Node getRootNode(optional GetRootNodeOptions options = {})`
+    pub fn get_root_node(&self, options: Option<&GetRootNodeOptions>) -> Result<Node, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = options.map(|d| d.to_c(&mut arena));
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_get_root_node(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute Node? parentNode; (getter)`
+    pub fn parent_node(&self) -> Option<Node> {
+        unsafe {
+            let result = ffi::margen_node_parent_node(self.as_raw());
+            Node::from_owned(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute Element? parentElement; (getter)`
+    pub fn parent_element(&self) -> Option<Element> {
+        unsafe {
+            let result = ffi::margen_node_parent_element(self.as_raw());
+            Element::from_owned(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.boolean hasChildNodes()`
+    pub fn has_child_nodes(&self) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_has_child_nodes(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute NodeList childNodes; (getter)`
+    pub fn child_nodes(&self) -> NodeList {
+        unsafe {
+            let result = ffi::margen_node_child_nodes(self.as_raw());
+            NodeList::from_owned(result).expect("the engine returned null for a non-nullable object")
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute Node? firstChild; (getter)`
+    pub fn first_child(&self) -> Option<Node> {
+        unsafe {
+            let result = ffi::margen_node_first_child(self.as_raw());
+            Node::from_owned(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute Node? lastChild; (getter)`
+    pub fn last_child(&self) -> Option<Node> {
+        unsafe {
+            let result = ffi::margen_node_last_child(self.as_raw());
+            Node::from_owned(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute Node? previousSibling; (getter)`
+    pub fn previous_sibling(&self) -> Option<Node> {
+        unsafe {
+            let result = ffi::margen_node_previous_sibling(self.as_raw());
+            Node::from_owned(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute Node? nextSibling; (getter)`
+    pub fn next_sibling(&self) -> Option<Node> {
+        unsafe {
+            let result = ffi::margen_node_next_sibling(self.as_raw());
+            Node::from_owned(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute DOMString? nodeValue; (getter)`
+    pub fn node_value(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_node_node_value(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute DOMString? nodeValue; (setter)`
+    pub fn set_node_value(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_node_set_node_value(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute DOMString? textContent; (getter)`
+    pub fn text_content(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_node_text_content(self.as_raw());
+            take_string(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.attribute DOMString? textContent; (setter)`
+    pub fn set_text_content(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_node_set_text_content(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.undefined normalize()`
+    pub fn normalize(&self) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_node_normalize(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.Node cloneNode(optional boolean deep = false)`
+    pub fn clone_node(&self, deep: bool) -> Result<Node, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_clone_node(self.as_raw(), deep, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.boolean isEqualNode(Node? other)`
+    pub fn is_equal_node(&self, other: Option<&Node>) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_is_equal_node(self.as_raw(), other.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.boolean isSameNode(Node? other)`
+    pub fn is_same_node(&self, other: Option<&Node>) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_is_same_node(self.as_raw(), other.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.unsigned short compareDocumentPosition(Node other)`
+    pub fn compare_document_position(&self, other: &Node) -> Result<u16, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<u16>::uninit();
+            check(ffi::margen_node_compare_document_position(self.as_raw(), other.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.boolean contains(Node? other)`
+    pub fn contains(&self, other: Option<&Node>) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_contains(self.as_raw(), other.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.DOMString? lookupPrefix(DOMString? namespaceURI)`
+    pub fn lookup_prefix(&self, namespace_uri: Option<&str>) -> Result<Option<String>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_node_lookup_prefix(self.as_raw(), opt_str_arg(namespace_uri), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result))
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.DOMString? lookupNamespaceURI(DOMString? prefix)`
+    pub fn lookup_namespace_uri(&self, prefix: Option<&str>) -> Result<Option<String>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_node_lookup_namespace_uri(self.as_raw(), opt_str_arg(prefix), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result))
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.boolean isDefaultNamespace(DOMString? namespaceURI)`
+    pub fn is_default_namespace(&self, namespace_uri: Option<&str>) -> Result<bool, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_node_is_default_namespace(self.as_raw(), opt_str_arg(namespace_uri), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.Node insertBefore(Node node, Node? child)`
+    pub fn insert_before(&self, node: &Node, child: Option<&Node>) -> Result<Node, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_insert_before(self.as_raw(), node.as_raw(), child.map_or(std::ptr::null_mut(), |x| x.as_raw()), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.Node appendChild(Node node)`
+    pub fn append_child(&self, node: &Node) -> Result<Node, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_append_child(self.as_raw(), node.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.Node replaceChild(Node node, Node child)`
+    pub fn replace_child(&self, node: &Node, child: &Node) -> Result<Node, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_replace_child(self.as_raw(), node.as_raw(), child.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Node {
+    /// `Node.Node removeChild(Node child)`
+    pub fn remove_child(&self, child: &Node) -> Result<Node, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node>::uninit();
+            check(ffi::margen_node_remove_child(self.as_raw(), child.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Node::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+

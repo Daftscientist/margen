@@ -1,0 +1,485 @@
+==== Event: coverage ====
+
+- **`Event`** (`dom/Event.idl`): 20 generated, 4 constants; 1 skipped:
+  - `composedPath()`: needs the JavaScript global object or window ([CallWith=CurrentGlobalObject])
+
+==== Event: C ====
+
+/* Event: reference counting and casts (sections 2 and 12). */
+MARGEN_API void margen_event_release(margen_event* self);
+MARGEN_API margen_event* margen_event_retain(margen_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_event_release_later(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.constructor(DOMString type, optional EventInit eventInitDict = {});
+ */
+MARGEN_API margen_status margen_event_new(margen_str type, const margen_event_init* event_init_dict /* optional */, margen_event** result);
+
+/* in margen/dom.h */
+/* Event.attribute DOMString type; (getter)
+ */
+MARGEN_API margen_string margen_event_type(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute EventTarget? target; (getter)
+ * Named margen_event_get_target instead of margen_event_target to avoid a name collision.
+ */
+MARGEN_API margen_event_target* margen_event_get_target(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute EventTarget? currentTarget; (getter)
+ */
+MARGEN_API margen_event_target* margen_event_current_target(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute unsigned short eventPhase; (getter)
+ */
+MARGEN_API uint16_t margen_event_event_phase(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.undefined stopPropagation();
+ */
+MARGEN_API margen_status margen_event_stop_propagation(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute boolean cancelBubble; (getter)
+ */
+MARGEN_API bool margen_event_cancel_bubble(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute boolean cancelBubble; (setter)
+ */
+MARGEN_API margen_status margen_event_set_cancel_bubble(margen_event* self, bool value);
+
+/* in margen/dom.h */
+/* Event.undefined stopImmediatePropagation();
+ */
+MARGEN_API margen_status margen_event_stop_immediate_propagation(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute boolean bubbles; (getter)
+ */
+MARGEN_API bool margen_event_bubbles(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute boolean cancelable; (getter)
+ */
+MARGEN_API bool margen_event_cancelable(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.undefined preventDefault();
+ */
+MARGEN_API margen_status margen_event_prevent_default(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute boolean defaultPrevented; (getter)
+ */
+MARGEN_API bool margen_event_default_prevented(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute boolean composed; (getter)
+ */
+MARGEN_API bool margen_event_composed(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute boolean isTrusted; (getter)
+ */
+MARGEN_API bool margen_event_is_trusted(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute DOMHighResTimeStamp timeStamp; (getter)
+ * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
+ */
+MARGEN_API margen_status margen_event_time_stamp(margen_document* document, margen_event* self, double* result);
+
+/* in margen/dom.h */
+/* Event.undefined initEvent(DOMString type, optional boolean bubbles = false, optional boolean cancelable = false);
+ */
+MARGEN_API margen_status margen_event_init_event(margen_event* self, margen_str type, bool bubbles /* optional, default: false */, bool cancelable /* optional, default: false */);
+
+/* in margen/dom.h */
+/* Event.attribute EventTarget? srcElement; (getter)
+ */
+MARGEN_API margen_event_target* margen_event_src_element(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute boolean returnValue; (getter)
+ */
+MARGEN_API bool margen_event_return_value(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.attribute boolean returnValue; (setter)
+ */
+MARGEN_API margen_status margen_event_set_return_value(margen_event* self, bool value);
+
+==== Event: C++ glue ====
+
+MARGEN_API margen_status margen_event_new(margen_str type, const margen_event_init* event_init_dict, margen_event** result)
+{
+    auto v_1 = WTF::AtomString { fromC(type) };
+    WebCore::EventInit v_2;
+    if (auto s = dictFromC(event_init_dict, v_2)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_event*>([&]() -> decltype(auto) { return WebCore::Event::create(WTF::move(v_1), WTF::move(v_2)); }, result);
+}
+
+MARGEN_API margen_string margen_event_type(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); });
+}
+
+MARGEN_API margen_event_target* margen_event_get_target(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<margen_event_target*>([&]() -> decltype(auto) { return impl.target(); });
+}
+
+MARGEN_API margen_event_target* margen_event_current_target(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<margen_event_target*>([&]() -> decltype(auto) { return impl.currentTarget(); });
+}
+
+MARGEN_API uint16_t margen_event_event_phase(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<uint16_t>([&]() -> decltype(auto) { return impl.eventPhase(); });
+}
+
+MARGEN_API margen_status margen_event_stop_propagation(margen_event* self)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_event>(self);
+    return call([&]() -> decltype(auto) { return impl.stopPropagation(); });
+}
+
+MARGEN_API bool margen_event_cancel_bubble(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.cancelBubble(); });
+}
+
+MARGEN_API margen_status margen_event_set_cancel_bubble(margen_event* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_event>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setCancelBubble(v_1); });
+}
+
+MARGEN_API margen_status margen_event_stop_immediate_propagation(margen_event* self)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_event>(self);
+    return call([&]() -> decltype(auto) { return impl.stopImmediatePropagation(); });
+}
+
+MARGEN_API bool margen_event_bubbles(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.bubbles(); });
+}
+
+MARGEN_API bool margen_event_cancelable(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.cancelable(); });
+}
+
+MARGEN_API margen_status margen_event_prevent_default(margen_event* self)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_event>(self);
+    return call([&]() -> decltype(auto) { return impl.preventDefault(); });
+}
+
+MARGEN_API bool margen_event_default_prevented(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.defaultPrevented(); });
+}
+
+MARGEN_API bool margen_event_composed(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.composed(); });
+}
+
+MARGEN_API bool margen_event_is_trusted(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.isTrustedForBindings(); });
+}
+
+MARGEN_API margen_status margen_event_time_stamp(margen_document* document, margen_event* self, double* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_event>(self);
+    if (!document) return nullArgument("document");
+    auto& documentImpl = fromHandle<margen_document>(document);
+    if (!result)
+        return nullArgument("result");
+    return callResult<double>([&]() -> decltype(auto) { return impl.timeStampForBindings(documentImpl); }, result);
+}
+
+MARGEN_API margen_status margen_event_init_event(margen_event* self, margen_str type, bool bubbles, bool cancelable)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_event>(self);
+    auto v_1 = WTF::AtomString { fromC(type) };
+    auto v_2 = bubbles;
+    auto v_3 = cancelable;
+    return call([&]() -> decltype(auto) { return impl.initEvent(WTF::move(v_1), v_2, v_3); });
+}
+
+MARGEN_API margen_event_target* margen_event_src_element(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<margen_event_target*>([&]() -> decltype(auto) { return impl.target(); });
+}
+
+MARGEN_API bool margen_event_return_value(margen_event* self)
+{
+    auto& impl = fromHandle<margen_event>(self);
+    return callDirect<bool>([&]() -> decltype(auto) { return impl.legacyReturnValue(); });
+}
+
+MARGEN_API margen_status margen_event_set_return_value(margen_event* self, bool value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_event>(self);
+    auto v_1 = value;
+    return call([&]() -> decltype(auto) { return impl.setLegacyReturnValue(v_1); });
+}
+
+==== Event: Rust ====
+
+impl Event {
+    /// `Event.constructor(DOMString type, optional EventInit eventInitDict = {})`
+    pub fn new(type_: &str, event_init_dict: Option<&EventInit>) -> Result<Event, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_event>::uninit();
+            check(ffi::margen_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(Event::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute DOMString type; (getter)`
+    pub fn type_(&self) -> String {
+        unsafe {
+            let result = ffi::margen_event_type(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute EventTarget? target; (getter)`
+    pub fn get_target(&self) -> Option<EventTarget> {
+        unsafe {
+            let result = ffi::margen_event_get_target(self.as_raw());
+            EventTarget::from_owned(result)
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute EventTarget? currentTarget; (getter)`
+    pub fn current_target(&self) -> Option<EventTarget> {
+        unsafe {
+            let result = ffi::margen_event_current_target(self.as_raw());
+            EventTarget::from_owned(result)
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute unsigned short eventPhase; (getter)`
+    pub fn event_phase(&self) -> u16 {
+        unsafe {
+            let result = ffi::margen_event_event_phase(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.undefined stopPropagation()`
+    pub fn stop_propagation(&self) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_event_stop_propagation(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute boolean cancelBubble; (getter)`
+    pub fn cancel_bubble(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_event_cancel_bubble(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute boolean cancelBubble; (setter)`
+    pub fn set_cancel_bubble(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_event_set_cancel_bubble(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.undefined stopImmediatePropagation()`
+    pub fn stop_immediate_propagation(&self) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_event_stop_immediate_propagation(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute boolean bubbles; (getter)`
+    pub fn bubbles(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_event_bubbles(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute boolean cancelable; (getter)`
+    pub fn cancelable(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_event_cancelable(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.undefined preventDefault()`
+    pub fn prevent_default(&self) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_event_prevent_default(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute boolean defaultPrevented; (getter)`
+    pub fn default_prevented(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_event_default_prevented(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute boolean composed; (getter)`
+    pub fn composed(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_event_composed(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute boolean isTrusted; (getter)`
+    pub fn is_trusted(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_event_is_trusted(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute DOMHighResTimeStamp timeStamp; (getter)`
+    pub fn time_stamp(&self, document: &Document) -> Result<f64, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<f64>::uninit();
+            check(ffi::margen_event_time_stamp(document.as_raw(), self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.undefined initEvent(DOMString type, optional boolean bubbles = false, optional boolean cancelable = false)`
+    pub fn init_event(&self, type_: &str, bubbles: bool, cancelable: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_event_init_event(self.as_raw(), str_arg(type_), bubbles, cancelable))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute EventTarget? srcElement; (getter)`
+    pub fn src_element(&self) -> Option<EventTarget> {
+        unsafe {
+            let result = ffi::margen_event_src_element(self.as_raw());
+            EventTarget::from_owned(result)
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute boolean returnValue; (getter)`
+    pub fn return_value(&self) -> bool {
+        unsafe {
+            let result = ffi::margen_event_return_value(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.attribute boolean returnValue; (setter)`
+    pub fn set_return_value(&self, value: bool) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_event_set_return_value(self.as_raw(), value))?;
+            Ok(())
+        }
+    }
+
+}
+

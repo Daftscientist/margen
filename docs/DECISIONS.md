@@ -223,7 +223,6 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 - **Decided (user):** "HTML and CSS as a native software primitive. Any language. Any renderer. No browser required." This is the test for scope: a change that ties a crate to one language, one renderer or a browser-like environment is out of line with it.
 - **Any renderer** means the backend-neutral display list (`paintlist`) is a first-class output alongside layout geometry and pixels, and nothing below `pixpaint` depends on Skia.
 
-
 ## 2026-12-16: the crates are the source of truth
 
 - **Decided (user):** the code lives inside its crate. WebKit's tree is no longer the source of truth; each C++ file lives once, in the crate that owns it, and is edited there.
@@ -308,6 +307,14 @@ Decisions from [plans/cssstyle.md](plans/cssstyle.md) (branch `agent/cssstyle-pr
 - **Custom property registration** tells running animations through a new `DOMAnimationLayer::customPropertyRegistrationDidChange()` operation; without an animation layer it does nothing.
 - **getComputedStyle without the composer** is #75's `StyleComputedValueProvider`, not this branch's earlier `UsedValueServices` interface, which was dropped when the branch was rebased onto #75: both cut the same include, and one mechanism is enough.
 - **Removed as dead code:** `Style::InspectorCSSOMWrappers` (filled by every author style sheet append, never read: its only reader had no caller) and the `ENABLE(APP_BOUND_DOMAINS)` branch of `ScopeRuleSets::initializeUserStyle()` (Apple-only; it asked the page's frame loader client whether user style sheets may apply, and Margen never enables the flag).
+
+## 2026-12-16: image decoders hand out pixels, the paint backend makes images (imgcodec-prep)
+
+- **Decided:** `ImageDecoder::decodeFrameAtIndex` returns a `DecodedFrame` (shared pixel storage, size, premultiplied flag) instead of a Skia image, and `PaintBackend::createNativeImage(DecodedFrame&&, std::optional<GainMap>&&)` turns it into a `NativeImage`. The Skia version keeps today's zero-copy wrap and sRGB tag; the null backend makes no image (docs/STUBS.md). The bitmap-image layer calls the free function `createNativeImageAtIndex` in `ImageDecoderNativeImage.h`.
+- **Alternative:** keep a per-port `ImageBackingStore::image()` and move only its file to pixpaint. Rejected: the decoder classes would still name the platform image type, and imgcodec could not build without a paint backend.
+- **Built-in images:** `ImageAdapter::loadPlatformResource` decodes bytes from a provider the program installs (`ImageAdapter::setPlatformResourceProvider`). The GLib file that embeds the generated resource table installs it at startup with a static initialiser, so the integrated engine behaves as before; because a linker may drop that file from a static library, the program's start-up should also call `installEmbeddedPlatformResources()` explicitly (the static initialiser stays as a fallback, and a missing provider logs a warning). A host that composes crates installs its own. Alternative: keep the generated table inside the decoders' crate; rejected because it is a build-tree artefact.
+- **SharedBuffer:** its IPC and persistence code is a separate file (`SharedBufferIPC.cpp`) so byte-holding code does not pull in shared memory, and its header no longer includes Skia. Its two Skia members stay members for now (only forward declarations in the header) because turning them into free functions means editing font and conversion files that other packages own.
+- **Phase 2:** unaffected.
 
 ## 2026-12-17: the vendor stage is a syntax checker, not a regenerator
 

@@ -97,6 +97,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "margen-bindgen"
+version = "0.0.1"
+
+[[package]]
 name = "margen-build"
 version = "0.0.1"
 dependencies = [

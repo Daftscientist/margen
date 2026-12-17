@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 Igalia S.L.
+ * Copyright (C) 2016-2020 Apple, Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,24 +23,18 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "ImageBackingStore.h"
+[
+    ExportMacro=WEBCORE_EXPORT,
+    Exposed=Window,
+    JSGenerateToNativeObject,
+    JSCustomMarkFunction,
+] interface StaticRange : AbstractRange {
+    constructor(StaticRangeInit init);
+};
 
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
-#include <skia/core/SkColorSpace.h>
-#include <skia/core/SkPixmap.h>
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
-
-namespace WebCore {
-
-PlatformImagePtr ImageBackingStore::image() const
-{
-    m_pixels->ref();
-    auto info = SkImageInfo::MakeN32(size().width(), size().height(), m_premultiplyAlpha ? kPremul_SkAlphaType : kUnpremul_SkAlphaType, SkColorSpace::MakeSRGB());
-    SkPixmap pixmap(info, m_pixelsSpan.data(), info.minRowBytes64());
-    return SkImages::RasterFromPixmap(pixmap, [](const void*, void* context) {
-        static_cast<DataSegment*>(context)->deref();
-    }, m_pixels.get());
-}
-
-} // namespace WebCore
+dictionary StaticRangeInit {
+    required Node startContainer;
+    required unsigned long startOffset;
+    required Node endContainer;
+    required unsigned long endOffset;
+};

@@ -31,9 +31,8 @@
 #include "config.h"
 #include "BlobURL.h"
 
-#include "DocumentSecurityOrigin.h"
 #include "SecurityOrigin.h"
-#include "ThreadableBlobRegistry.h"
+#include <atomic>
 #include <wtf/URL.h>
 #include <wtf/UUID.h>
 #include <wtf/text/MakeString.h>
@@ -52,16 +51,11 @@ URL BlobURL::createInternalURL()
     return createBlobURL("blobinternal://"_s);
 }
 
-static const Document* blobOwner(const SecurityOrigin& blobOrigin)
-{
-    if (!isMainThread())
-        return nullptr;
+static std::atomic<BlobURL::SecureContextResolver> s_secureContextResolver { nullptr };
 
-    for (auto& document : Document::allDocuments()) {
-        if (protect(document->securityOrigin())->isSameOriginAs(blobOrigin))
-            return document.ptr();
-    }
-    return nullptr;
+void BlobURL::setSecureContextResolver(SecureContextResolver resolver)
+{
+    s_secureContextResolver.store(resolver, std::memory_order_release);
 }
 
 URL BlobURL::getOriginURL(const URL& url)
@@ -76,9 +70,9 @@ bool BlobURL::isSecureBlobURL(const URL& url)
     ASSERT(url.protocolIsBlob());
 
     // As per https://github.com/w3c/webappsec-mixed-content/issues/41, Blob URL is secure if the document that created it is secure.
-    if (auto origin = ThreadableBlobRegistry::getCachedOrigin(url)) {
-        if (RefPtr document = blobOwner(*origin))
-            return document->isSecureContext();
+    if (auto resolver = s_secureContextResolver.load(std::memory_order_acquire)) {
+        if (auto creatorIsSecureContext = resolver(url))
+            return *creatorIsSecureContext;
     }
     return SecurityOrigin::isSecure(getOriginURL(url));
 }

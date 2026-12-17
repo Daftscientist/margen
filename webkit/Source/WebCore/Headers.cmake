@@ -1429,6 +1429,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/CornerRadii.h
     platform/graphics/Damage.h
     platform/graphics/DashArray.h
+    platform/graphics/DecodedFrame.h
     platform/graphics/DecodingOptions.h
     platform/graphics/DestinationColorSpace.h
     platform/graphics/DisplayRefreshMonitor.h
