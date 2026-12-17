@@ -37,7 +37,6 @@
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
-class Document;
 
 namespace Layout {
 class InlineTextBox;
@@ -47,7 +46,7 @@ public:
     InlineItemsBuilder(InlineContentCache&, const ElementBox& root, const SecurityOrigin&);
     void build(InlineItemPosition startPosition);
 
-    static void populateBreakingPositionCache(const InlineItemList&, const Document&);
+    static void populateBreakingPositionCache(const InlineItemList&, const SecurityOrigin&);
 
 private:
     void collectInlineItems(InlineItemList&, InlineItemPosition startPosition);

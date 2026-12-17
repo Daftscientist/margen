@@ -26,7 +26,7 @@
 #pragma once
 
 #include <WebCore/LayoutUnits.h>
-#include <WebCore/RenderObject.h>
+#include <WebCore/RendererHandle.h>
 #include <WebCore/RenderStyleConstants.h>
 #include <WebCore/StyleComputedStyle.h>
 #include <wtf/CheckedPtr.h>
@@ -204,8 +204,17 @@ public:
 
     const ElementBox* NODELETE associatedRubyAnnotationBox() const;
 
-    RenderObject* rendererForIntegration() const { return m_renderer.get(); }
-    void setRendererForIntegration(RenderObject* renderer) { m_renderer = renderer; }
+    // The renderer this box was built from. The layout core never looks at it: it holds it only as the DOM-facing
+    // RendererHandle (which keeps the CheckedPtr protocol), and only the integration layer turns it back into a
+    // RenderObject. rendererForIntegration() is therefore defined there, next to the attachment that links renderers to
+    // boxes (layout/algorithms/g5/a1/RenderObjectLayout.cpp).
+    RenderObject* rendererForIntegration() const;
+    void setRendererForIntegration(RendererHandle* renderer) { m_renderer = renderer; }
+
+    // A box that is destroyed while it still has a renderer must tell the renderer to drop its link to the box. The
+    // integration layer that links renderers to boxes installs the function that does so, before it links the first box.
+    using RendererUnlinkFunction = void (*)(RendererHandle&);
+    static void setRendererUnlinkFunction(RendererUnlinkFunction);
 
     UniqueRef<Box> removeFromParent();
 
@@ -261,7 +270,7 @@ private:
 #endif
     mutable std::unique_ptr<BoxGeometry> m_cachedGeometryForPrimaryLayoutState;
 
-    CheckedPtr<RenderObject> m_renderer;
+    CheckedPtr<RendererHandle> m_renderer;
 };
 
 inline bool Box::isContainingBlockForInFlow() const

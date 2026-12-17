@@ -27,6 +27,7 @@
 #include "GlyphDisplayListCacheRemoval.h"
 
 #include "GlyphDisplayListCache.h"
+#include "InlineDisplayBox.h"
 
 namespace WebCore {
 
@@ -35,9 +36,11 @@ void removeBoxFromGlyphDisplayListCache(const LegacyInlineTextBox& run)
     GlyphDisplayListCache::singleton().remove(run);
 }
 
-void removeBoxFromGlyphDisplayListCache(const InlineDisplay::Box& run)
+void installGlyphDisplayListCacheRemovalForInlineDisplayBoxes()
 {
-    GlyphDisplayListCache::singleton().remove(run);
+    InlineDisplay::setGlyphDisplayListCacheRemovalFunction([](const InlineDisplay::Box& run) {
+        GlyphDisplayListCache::singleton().remove(run);
+    });
 }
 
 } // namespace WebCore

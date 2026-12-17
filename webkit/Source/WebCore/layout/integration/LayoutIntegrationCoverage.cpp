@@ -44,10 +44,30 @@
 namespace WebCore {
 namespace LayoutIntegration {
 
+Layout::BoxLayoutSettings boxLayoutSettings(const Document& document)
+{
+    auto& settings = document.settings();
+    return {
+        .textShapingAcrossInlineBoxes = settings.textShapingAcrossInlineBoxes(),
+        .useIFCForSVGText = settings.useIFCForSVGText(),
+        .gridFormattingContextIntegrationEnabled = settings.gridFormattingContextIntegrationEnabled(),
+        .anonymousBlockGenerationDisabled = settings.anonymousBlockGenerationDisabled(),
+    };
+}
+
+Layout::LayoutState::QuirksMode layoutQuirksMode(const Document& document)
+{
+    if (document.inLimitedQuirksMode())
+        return Layout::LayoutState::QuirksMode::Limited;
+    if (document.inQuirksMode())
+        return Layout::LayoutState::QuirksMode::Yes;
+    return Layout::LayoutState::QuirksMode::No;
+}
+
 bool canUseForLineLayout(const RenderBlockFlow& rootContainer)
 {
     if (is<RenderSVGBlock>(rootContainer) && !rootContainer.isRenderOrLegacyRenderSVGForeignObject())
-        return rootContainer.document().settings().useIFCForSVGText();
+        return boxLayoutSettings(rootContainer.document()).useIFCForSVGText;
     return true;
 }
 

@@ -35,10 +35,8 @@
 #include "LayoutDescendantIterator.h"
 #include "LayoutElementBox.h"
 #include "LayoutInitialContainingBlock.h"
-#include "LayoutIntegrationBoxGeometryUpdater.h"
 #include "LayoutState.h"
 #include "Logging.h"
-#include "RenderBlockFlow.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>

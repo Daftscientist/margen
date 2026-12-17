@@ -28,12 +28,12 @@
 
 #include "BaselineAlignmentInlines.h"
 #include "Document.h"
+#include "LayoutIntegrationCoverage.h"
 #include "RenderChildIterator.h"
 #include "RenderDescendantIterator.h"
 #include "RenderGrid.h"
 #include "RenderText.h"
 #include "RenderView.h"
-#include "Settings.h"
 #include <pal/Logging.h>
 #include <wtf/text/TextStream.h>
 
@@ -300,7 +300,7 @@ static EnumSet<GridAvoidanceReason> gridLayoutAvoidanceReason(const RenderGrid& 
 {
     auto reasons = EnumSet<GridAvoidanceReason> { };
 
-    if (!renderGrid.document().settings().gridFormattingContextIntegrationEnabled())
+    if (!boxLayoutSettings(renderGrid.document()).gridFormattingContextIntegrationEnabled)
         ADD_REASON_AND_RETURN_IF_NEEDED(GridAvoidanceReason::GridFormattingContextIntegrationDisabled, reasons, reasonCollectionMode);
 
     CheckedRef renderGridStyle = renderGrid.style();

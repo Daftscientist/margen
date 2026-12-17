@@ -29,11 +29,10 @@ namespace WebCore {
 
 class LegacyInlineTextBox;
 
-namespace InlineDisplay {
-struct Box;
-}
-
 void removeBoxFromGlyphDisplayListCache(const LegacyInlineTextBox&);
-void removeBoxFromGlyphDisplayListCache(const InlineDisplay::Box&);
+
+// Layout's display boxes (InlineDisplay::Box) do not call the cache directly: they call the removal function this installs
+// (InlineDisplay::setGlyphDisplayListCacheRemovalFunction). Call it before anything paints; installing it again is harmless.
+WEBCORE_EXPORT void installGlyphDisplayListCacheRemovalForInlineDisplayBoxes();
 
 } // namespace WebCore

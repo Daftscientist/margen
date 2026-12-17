@@ -26,7 +26,6 @@
 #include "config.h"
 #include "LayoutElementBox.h"
 
-#include "RenderElement.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -236,11 +235,6 @@ LayoutUnit ElementBox::intrinsicRatio() const
 bool ElementBox::hasAspectRatio() const
 {
     return isImage();
-}
-
-RenderElement* ElementBox::rendererForIntegration() const
-{
-    return downcast<RenderElement>(Box::rendererForIntegration());
 }
 
 }

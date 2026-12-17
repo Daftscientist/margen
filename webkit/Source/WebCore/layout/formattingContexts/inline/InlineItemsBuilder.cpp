@@ -31,9 +31,7 @@
 #include "InlineFormattingUtils.h"
 #include "FontCascadeInlines.h"
 #include "InlineSoftLineBreakItem.h"
-#include "RenderObjectInlines.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleResolver.h"
 #include "TextBreakingPositionCache.h"
 #include "TextUtil.h"
 #include "UnicodeBidi.h"
@@ -1193,7 +1191,7 @@ void InlineItemsBuilder::handleInlineLevelBox(const Box& layoutBox, InlineItemLi
     ASSERT_NOT_REACHED();
 }
 
-void InlineItemsBuilder::populateBreakingPositionCache(const InlineItemList& inlineItemList, const Document& document)
+void InlineItemsBuilder::populateBreakingPositionCache(const InlineItemList& inlineItemList, const SecurityOrigin& securityOrigin)
 {
     if (inlineItemList.size() < TextBreakingPositionCache::minimumRequiredContentBreaks)
         return;
@@ -1209,7 +1207,6 @@ void InlineItemsBuilder::populateBreakingPositionCache(const InlineItemList& inl
     };
 
     // Preserve breaking positions across content mutation.
-    Ref securityOrigin = document.securityOrigin();
     auto& breakingPositionCache = TextBreakingPositionCache::singleton();
     size_t index = 0;
     while (index < inlineItemList.size()) {
@@ -1234,7 +1231,7 @@ void InlineItemsBuilder::populateBreakingPositionCache(const InlineItemList& inl
         }
 
         TextBreakingPositionContext context { inlineTextBox->style() };
-        if (breakingPositionCache.get({ inlineTextBox->content(), context, securityOrigin->data() })) {
+        if (breakingPositionCache.get({ inlineTextBox->content(), context, securityOrigin.data() })) {
             // Cache is already populated.
             index += span.size();
             continue;
@@ -1256,7 +1253,7 @@ void InlineItemsBuilder::populateBreakingPositionCache(const InlineItemList& inl
 
         ASSERT(!breakingPositionList.isEmpty());
         if (breakingPositionList.size() >= TextBreakingPositionCache::minimumRequiredContentBreaks)
-            breakingPositionCache.set({ inlineTextBox->content(), context, securityOrigin->data() }, WTF::move(breakingPositionList));
+            breakingPositionCache.set({ inlineTextBox->content(), context, securityOrigin.data() }, WTF::move(breakingPositionList));
         index += span.size();
     }
 }

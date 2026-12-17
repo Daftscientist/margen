@@ -29,8 +29,11 @@
 #include "BlockLayoutState.h"
 #include "FloatingObjects.h"
 #include "InlineLayoutState.h"
+#include "LayoutBoxGeometry.h"
 #include "LayoutIntegrationBoxGeometryUpdater.h"
+#include "LayoutIntegrationMarginInfo.h"
 #include "LayoutIntegrationUtils.h"
+#include "LayoutState.h"
 #include "RenderBlock.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBoxInlines.h"
@@ -180,10 +183,10 @@ void layoutWithFormattingContextForBlockInInline(const Layout::ElementBox& block
     auto layoutBlockRenderer = [&] {
         if (inlineLayoutState.lineCount()) {
             auto textBoxTrimStartDisabler = TextBoxTrimStartDisabler { blockRenderer.get() };
-            positionAndMargin = rootBlockContainer->layoutBlockChildFromInlineLayout(blockRenderer.get(), blockLineLogicalTopLeft.y(), Layout::IntegrationUtils::toMarginInfo(parentBlockLayoutState.marginState()));
+            positionAndMargin = rootBlockContainer->layoutBlockChildFromInlineLayout(blockRenderer.get(), blockLineLogicalTopLeft.y(), toMarginInfo(parentBlockLayoutState.marginState()));
             return;
         }
-        positionAndMargin = rootBlockContainer->layoutBlockChildFromInlineLayout(blockRenderer.get(), blockLineLogicalTopLeft.y(), Layout::IntegrationUtils::toMarginInfo(parentBlockLayoutState.marginState()));
+        positionAndMargin = rootBlockContainer->layoutBlockChildFromInlineLayout(blockRenderer.get(), blockLineLogicalTopLeft.y(), toMarginInfo(parentBlockLayoutState.marginState()));
     };
     layoutBlockRenderer();
     ASSERT(!blockRenderer->needsLayout());
@@ -211,7 +214,7 @@ void layoutWithFormattingContextForBlockInInline(const Layout::ElementBox& block
 
         updateIFCLineClamp(inlineLayoutState, renderTreeLayoutState);
         populateIFCWithNewlyPlacedFloats(blockRenderer.get(), placedFloats, blockLineLogicalTopLeft);
-        parentBlockLayoutState.marginState() = Layout::IntegrationUtils::toMarginState(positionAndMargin.marginInfo);
+        parentBlockLayoutState.marginState() = toMarginState(positionAndMargin.marginInfo);
     };
     updateIFCAfterLayout();
 }
@@ -237,9 +240,39 @@ LayoutUnit formattingContextRootLogicalWidthForType(const Layout::ElementBox& bo
     }
 }
 
-LayoutUnit formattingContextRootLogicalHeightForType(const Layout::ElementBox& box, LogicalHeightType logicalHeightType)
+// The block size of a grid item laid out at the width of its grid area (moved here from Layout::IntegrationUtils, which the
+// grid formatting context calls, so that the layout core does not reach the renderer itself).
+static LayoutUnit blockSizeForGridItem(const Layout::ElementBox& box, LayoutUnit inlineAxisConstraint, LogicalHeightType logicalHeightType, Layout::LayoutState& layoutState)
+{
+    ASSERT(box.isGridItem());
+    CheckedRef renderer = downcast<RenderBox>(*box.rendererForIntegration());
+
+    switch (logicalHeightType) {
+    case LogicalHeightType::MinContent:
+    case LogicalHeightType::MaxContent:
+    case LogicalHeightType::MinContentContribution:
+    case LogicalHeightType::MaxContentContribution: {
+        renderer->setGridAreaContentLogicalWidth(inlineAxisConstraint);
+        renderer->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
+
+        layoutState.layoutWithFormattingContextForBox(box, { }, { });
+
+        renderer->clearGridAreaContentSize();
+
+        return layoutState.geometryForBox(box).borderBoxHeight();
+    }
+    }
+
+    ASSERT_NOT_REACHED();
+    return { };
+}
+
+LayoutUnit formattingContextRootLogicalHeightForType(const Layout::ElementBox& box, LogicalHeightType logicalHeightType, std::optional<LayoutUnit> inlineAxisConstraint, Layout::LayoutState& layoutState)
 {
     ASSERT(box.establishesFormattingContext());
+
+    if (inlineAxisConstraint)
+        return blockSizeForGridItem(box, *inlineAxisConstraint, logicalHeightType, layoutState);
 
     CheckedRef renderer = downcast<RenderBox>(*box.rendererForIntegration());
     switch (logicalHeightType) {

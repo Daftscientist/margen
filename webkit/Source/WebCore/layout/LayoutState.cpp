@@ -27,16 +27,12 @@
 #include "LayoutState.h"
 
 #include "BlockFormattingState.h"
-#include "Document.h"
 #include "InlineContentCache.h"
 #include "LayoutBox.h"
 #include "LayoutBoxGeometry.h"
 #include "LayoutContainingBlockChainIterator.h"
 #include "LayoutElementBox.h"
 #include "LayoutInitialContainingBlock.h"
-#include "RenderBlockFlow.h"
-#include "RenderBox.h"
-#include "Settings.h"
 #include "TableFormattingState.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -45,11 +41,12 @@ namespace Layout {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(LayoutState);
 
-LayoutState::LayoutState(const Document& document, const ElementBox& rootContainer, Type type, FormattingContextLayoutFunction&& formattingContextLayoutFunction, FormattingContextLogicalWidthFunction&& formattingContextLogicalWidthFunction , FormattingContextLogicalHeightFunction&& formattingContextLogicalHeightFunction, FormattingContextLayoutForBlockInInlineFunction&& formattingContextLayoutForBlockInInlineFunction)
+LayoutState::LayoutState(SecurityOrigin& securityOrigin, QuirksMode quirksMode, const BoxLayoutSettings& settings, const ElementBox& rootContainer, Type type, FormattingContextLayoutFunction&& formattingContextLayoutFunction, FormattingContextLogicalWidthFunction&& formattingContextLogicalWidthFunction , FormattingContextLogicalHeightFunction&& formattingContextLogicalHeightFunction, FormattingContextLayoutForBlockInInlineFunction&& formattingContextLayoutForBlockInInlineFunction)
     : m_type(type)
-    , m_isTextShapingAcrossInlineBoxesEnabled(document.settings().textShapingAcrossInlineBoxes())
+    , m_quirksMode(quirksMode)
+    , m_settings(settings)
     , m_rootContainer(rootContainer)
-    , m_securityOrigin(document.securityOrigin())
+    , m_securityOrigin(securityOrigin)
     , m_formattingContextLayoutFunction(WTF::move(formattingContextLayoutFunction))
     , m_formattingContextLogicalWidthFunction(WTF::move(formattingContextLogicalWidthFunction))
     , m_formattingContextLogicalHeightFunction(WTF::move(formattingContextLogicalHeightFunction))
@@ -57,23 +54,9 @@ LayoutState::LayoutState(const Document& document, const ElementBox& rootContain
 {
     // It makes absolutely no sense to construct a dedicated layout state for a non-formatting context root (layout would be a no-op).
     ASSERT(root().establishesFormattingContext());
-
-    updateQuirksMode(document);
 }
 
 LayoutState::~LayoutState() = default;
-
-void LayoutState::updateQuirksMode(const Document& document)
-{
-    auto quirksMode = [&] {
-        if (document.inLimitedQuirksMode())
-            return LayoutState::QuirksMode::Limited;
-        if (document.inQuirksMode())
-            return LayoutState::QuirksMode::Yes;
-        return LayoutState::QuirksMode::No;
-    };
-    setQuirksMode(quirksMode());
-}
 
 BoxGeometry& LayoutState::geometryForRootBox()
 {
@@ -131,7 +114,13 @@ TableFormattingState& LayoutState::formattingStateForTableFormattingContext(cons
 InlineContentCache& LayoutState::inlineContentCache(const ElementBox& formattingContextRoot)
 {
     ASSERT(formattingContextRoot.establishesInlineFormattingContext());
-    return protect(downcast<RenderBlockFlow>(*formattingContextRoot.rendererForIntegration()))->ensureInlineContentCache();
+    return *m_inlineContentCaches.ensure(formattingContextRoot, [] { return makeUnique<InlineContentCache>(); }).iterator->value;
+}
+
+void LayoutState::destroyInlineContentCache(const ElementBox& formattingContextRoot)
+{
+    bool removed = m_inlineContentCaches.remove(formattingContextRoot);
+    ASSERT_UNUSED(removed, removed);
 }
 
 BlockFormattingState& LayoutState::ensureBlockFormattingState(const ElementBox& formattingContextRoot)
@@ -162,9 +151,9 @@ LayoutUnit LayoutState::logicalWidthWithFormattingContextForBox(const ElementBox
     return const_cast<LayoutState&>(*this).m_formattingContextLogicalWidthFunction(box, logicalWidthType);
 }
 
-LayoutUnit LayoutState::logicalHeightWithFormattingContextForBox(const ElementBox& box, LayoutIntegration::LogicalHeightType logicalHeightType) const
+LayoutUnit LayoutState::logicalHeightWithFormattingContextForBox(const ElementBox& box, LayoutIntegration::LogicalHeightType logicalHeightType, std::optional<LayoutUnit> inlineAxisConstraint) const
 {
-    return const_cast<LayoutState&>(*this).m_formattingContextLogicalHeightFunction(box, logicalHeightType);
+    return const_cast<LayoutState&>(*this).m_formattingContextLogicalHeightFunction(box, logicalHeightType, inlineAxisConstraint, const_cast<LayoutState&>(*this));
 }
 
 void LayoutState::layoutWithFormattingContextForBlockInInline(const Layout::ElementBox& block, LayoutPoint blockLineLogicalTopLeft, const InlineLayoutState& inlineLayoutState) const

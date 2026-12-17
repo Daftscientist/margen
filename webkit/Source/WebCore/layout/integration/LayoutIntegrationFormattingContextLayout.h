@@ -56,7 +56,9 @@ enum class LogicalHeightType : uint8_t  {
     MinContentContribution,
     MaxContentContribution
 };
-LayoutUnit formattingContextRootLogicalHeightForType(const Layout::ElementBox&, LogicalHeightType);
+// For a grid item, inlineAxisConstraint is the width of its grid area: the item is laid out at that width to measure its
+// block size. Without it, only the min-content height of a flex item is supported.
+LayoutUnit formattingContextRootLogicalHeightForType(const Layout::ElementBox&, LogicalHeightType, std::optional<LayoutUnit> inlineAxisConstraint, Layout::LayoutState&);
 
 void layoutWithFormattingContextForBlockInInline(const Layout::ElementBox& block, LayoutPoint blockLineLogicalTopLeft, Layout::InlineLayoutState&, Layout::LayoutState&);
 

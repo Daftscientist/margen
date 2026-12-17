@@ -29,7 +29,7 @@
 #include "FontCascade.h"
 #include "InlineContentAligner.h"
 #include "InlineFormattingUtils.h"
-#include "G4InlineTextBoxStyle.h"
+#include "InlineTextBoxStyle.h"
 #include "LayoutBoxGeometry.h"
 #include "LayoutBoxInlines.h"
 #include "LayoutInitialContainingBlock.h"
