@@ -25,6 +25,10 @@
 
 #include "config.h"
 #include "DestinationColorSpace.h"
+
+#include "Color.h"
+#include "ColorConversion.h"
+#include "ContentsFormat.h"
 #include "NotImplemented.h"
 
 #include <wtf/NeverDestroyed.h>
@@ -264,6 +268,66 @@ TextStream& operator<<(TextStream& ts, const DestinationColorSpace& colorSpace)
 #endif
 
     return ts;
+}
+
+// These three functions are declared with the colour value types (Color.h, ColorConversion.h, ContentsFormat.h) but defined
+// here, next to the colour space they produce or compare with: DestinationColorSpace still wraps the paint backend's colour
+// space object (an SkColorSpace with Skia), and the value types must compile without it.
+
+ColorComponents<float, 4> Color::toResolvedColorComponentsInColorSpace(const DestinationColorSpace& outputColorSpace) const
+{
+    auto [inputColorSpace, components] = colorSpaceAndResolvedColorComponents();
+    return convertAndResolveColorComponents(inputColorSpace, components, outputColorSpace);
+}
+
+ColorComponents<float, 4> convertAndResolveColorComponents(ColorSpace inputColorSpace, ColorComponents<float, 4> inputColorComponents, const DestinationColorSpace& outputColorSpace)
+{
+#if USE(CG)
+    return platformConvertColorComponents(inputColorSpace, inputColorComponents, outputColorSpace);
+#else
+    return callWithColorType(inputColorComponents, inputColorSpace, [outputColorSpace] (const auto& inputColor) {
+        if (outputColorSpace == DestinationColorSpace::SRGB())
+            return asColorComponents(convertColor<SRGBA<float>>(inputColor).resolved());
+        if (outputColorSpace == DestinationColorSpace::LinearSRGB())
+            return asColorComponents(convertColor<LinearSRGBA<float>>(inputColor).resolved());
+#if ENABLE(DESTINATION_COLOR_SPACE_DISPLAY_P3)
+        if (outputColorSpace == DestinationColorSpace::DisplayP3())
+            return asColorComponents(convertColor<DisplayP3<float>>(inputColor).resolved());
+        if (outputColorSpace == DestinationColorSpace::LinearDisplayP3())
+            return asColorComponents(convertColor<LinearDisplayP3<float>>(inputColor).resolved());
+#endif
+
+        ASSERT_NOT_REACHED();
+        return asColorComponents(convertColor<SRGBA<float>>(inputColor).resolved());
+    });
+#endif
+}
+
+std::optional<DestinationColorSpace> contentsFormatExtendedColorSpace(ContentsFormat contentsFormat)
+{
+    switch (contentsFormat) {
+    case ContentsFormat::RGBA8:
+        return std::nullopt;
+
+#if ENABLE(PIXEL_FORMAT_RGB10)
+    case ContentsFormat::RGBA10:
+#if ENABLE(DESTINATION_COLOR_SPACE_EXTENDED_SRGB)
+        return DestinationColorSpace::ExtendedSRGB();
+#endif
+        break;
+#endif
+
+#if ENABLE(PIXEL_FORMAT_RGBA16F)
+    case ContentsFormat::RGBA16F:
+#if ENABLE(DESTINATION_COLOR_SPACE_EXTENDED_SRGB)
+        return DestinationColorSpace::ExtendedSRGB();
+#endif
+        break;
+#endif
+    }
+
+    ASSERT_NOT_REACHED();
+    return std::nullopt;
 }
 
 }

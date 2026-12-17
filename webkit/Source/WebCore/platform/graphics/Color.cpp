@@ -180,11 +180,7 @@ ColorComponents<float, 4> Color::toResolvedColorComponentsInColorSpace(ColorSpac
     return convertAndResolveColorComponents(inputColorSpace, components, outputColorSpace);
 }
 
-ColorComponents<float, 4> Color::toResolvedColorComponentsInColorSpace(const DestinationColorSpace& outputColorSpace) const
-{
-    auto [inputColorSpace, components] = colorSpaceAndResolvedColorComponents();
-    return convertAndResolveColorComponents(inputColorSpace, components, outputColorSpace);
-}
+// toResolvedColorComponentsInColorSpace(const DestinationColorSpace&) is defined in DestinationColorSpace.cpp.
 
 std::pair<ColorSpace, ColorComponents<float, 4>> Color::colorSpaceAndResolvedColorComponents() const
 {

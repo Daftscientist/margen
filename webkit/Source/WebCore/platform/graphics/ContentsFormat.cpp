@@ -26,37 +26,11 @@
 #include "config.h"
 #include "ContentsFormat.h"
 
-#include "DestinationColorSpace.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
 
-std::optional<DestinationColorSpace> contentsFormatExtendedColorSpace(ContentsFormat contentsFormat)
-{
-    switch (contentsFormat) {
-    case ContentsFormat::RGBA8:
-        return std::nullopt;
-
-#if ENABLE(PIXEL_FORMAT_RGB10)
-    case ContentsFormat::RGBA10:
-#if ENABLE(DESTINATION_COLOR_SPACE_EXTENDED_SRGB)
-        return DestinationColorSpace::ExtendedSRGB();
-#endif
-        break;
-#endif
-
-#if ENABLE(PIXEL_FORMAT_RGBA16F)
-    case ContentsFormat::RGBA16F:
-#if ENABLE(DESTINATION_COLOR_SPACE_EXTENDED_SRGB)
-        return DestinationColorSpace::ExtendedSRGB();
-#endif
-        break;
-#endif
-    }
-
-    ASSERT_NOT_REACHED();
-    return std::nullopt;
-}
+// contentsFormatExtendedColorSpace() is defined in DestinationColorSpace.cpp.
 
 TextStream& operator<<(TextStream& ts, ContentsFormat contentsFormat)
 {
