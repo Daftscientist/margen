@@ -26,7 +26,9 @@
 #include "config.h"
 #include "Icon.h"
 
-#if !USE(GLIB) && !PLATFORM(IOS_FAMILY) && !PLATFORM(MAC) && !PLATFORM(WIN)
+// Margen: this is also the GTK implementation; see Icon.h.
+
+#if !PLATFORM(IOS_FAMILY) && !PLATFORM(MAC) && !PLATFORM(WIN)
 
 namespace WebCore {
 
@@ -43,4 +45,4 @@ RefPtr<Icon> Icon::createIconForFiles(const Vector<String>&)
 
 } // namespace WebCore
 
-#endif // !USE(GLIB) && !PLATFORM(IOS_FAMILY) && !PLATFORM(MAC) && !PLATFORM(WIN)
+#endif // !PLATFORM(IOS_FAMILY) && !PLATFORM(MAC) && !PLATFORM(WIN)

@@ -615,7 +615,7 @@ bool DragController::concludeEditDrag(const DragData& dragData)
         if (fileInput->isDisabledFormControl())
             return false;
 
-        return fileInput->receiveDroppedFiles(dragData);
+        return fileInput->receiveDroppedFiles(dragData.asFilenames());
     }
 
     if (!m_page->dragController().canProcessDrag(dragData))

@@ -521,3 +521,9 @@ native/Source/WebCore/platform/ScrollAlignment.cpp
 native/Source/WebCore/platform/PlatformKeyboardEvent.cpp
 native/Source/WebCore/platform/SleepDisabler.cpp
 native/Source/WebCore/platform/SleepDisablerClient.cpp
+native/Source/WebCore/fileapi/Blob.cpp
+native/Source/WebCore/fileapi/BlobBuilder.cpp
+native/Source/WebCore/fileapi/File.cpp
+native/Source/WebCore/fileapi/FileList.cpp
+native/Source/WebCore/platform/FileChooser.cpp
+native/Source/WebCore/platform/graphics/Icon.cpp

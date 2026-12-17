@@ -32,7 +32,6 @@ namespace WebCore {
 
 class Color;
 class Decimal;
-class DragData;
 class FileList;
 class HTMLDataListElement;
 class HTMLImageLoader;
@@ -270,8 +269,8 @@ public:
     void setAutofillSpellcheck(bool value) { m_isSpellcheckDisabledExceptTextReplacement = !value; }
 
 #if ENABLE(DRAG_SUPPORT)
-    // Returns true if the given DragData has more than one dropped file.
-    bool receiveDroppedFiles(const DragData&);
+    // The paths of the files dropped on the element. Returns true if it took them.
+    bool receiveDroppedFiles(const Vector<String>& paths);
 #endif
 
     Icon* NODELETE icon() const;

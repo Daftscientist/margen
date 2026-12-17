@@ -298,3 +298,5 @@ WebCore/Widget.h	Source/WebCore/platform/Widget.h
 WebCore/WindowServices.h	Source/WebCore/dom/WindowServices.h
 WebCore/XMLDocument.h	Source/WebCore/dom/XMLDocument.h
 WebCore/SleepDisablerClient.h	Source/WebCore/platform/SleepDisablerClient.h
+WebCore/BlobBuilder.h	Source/WebCore/fileapi/BlobBuilder.h
+WebCore/EndingType.h	Source/WebCore/fileapi/EndingType.h

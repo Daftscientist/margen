@@ -843,7 +843,7 @@ ValueOrReference<String> InputType::sanitizeValue(const String& proposedValue LI
 
 #if ENABLE(DRAG_SUPPORT)
 
-bool InputType::receiveDroppedFiles(const DragData&)
+bool InputType::receiveDroppedFiles(const Vector<String>&)
 {
     ASSERT_NOT_REACHED();
     return false;

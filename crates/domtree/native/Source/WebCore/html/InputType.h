@@ -49,7 +49,6 @@ class DocumentUIClient;
 class DOMFormData;
 class DateComponents;
 class Decimal;
-class DragData;
 class Event;
 class FileList;
 class HTMLElement;
@@ -396,7 +395,8 @@ public:
     virtual std::optional<Decimal> findClosestTickMarkValue(const Decimal&);
 
 #if ENABLE(DRAG_SUPPORT)
-    virtual bool receiveDroppedFiles(const DragData&);
+    // The paths of the files dropped on the element (the drag controller reads them from the platform drag).
+    virtual bool receiveDroppedFiles(const Vector<String>& paths);
 #endif
 
     virtual DateComponentsType NODELETE dateType() const;

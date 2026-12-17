@@ -25,7 +25,6 @@
 #include "ContainerNodeInlines.h"
 #include "DOMFormData.h"
 #include "DirectoryFileListCreator.h"
-#include "DragData.h"
 #include "ElementInlines.h"
 #include "ElementRareData.h"
 #include "Event.h"
@@ -488,9 +487,8 @@ bool FileInputType::receiveDroppedFilesWithImageTranscoding(const Vector<String>
 #endif
 }
 
-bool FileInputType::receiveDroppedFiles(const DragData& dragData)
+bool FileInputType::receiveDroppedFiles(const Vector<String>& paths)
 {
-    auto paths = dragData.asFilenames();
     if (paths.isEmpty())
         return false;
 
