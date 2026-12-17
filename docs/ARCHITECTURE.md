@@ -58,7 +58,7 @@ So:
 
 ### Layers
 
-Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 14 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`webdata` and `animtimeline` have plans too; `webnames` and `margen-skia` do not). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
+Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 15 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`webdata` and `animtimeline` have plans too; `webnames` and `margen-skia` do not). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
