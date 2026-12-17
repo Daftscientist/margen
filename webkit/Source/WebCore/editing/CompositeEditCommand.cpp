@@ -27,7 +27,7 @@
 #include "config.h"
 #include "CompositeEditCommand.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "AppendNodeCommand.h"
 #include "ApplyStyleCommand.h"
 #include "BreakBlockquoteCommand.h"
@@ -109,7 +109,7 @@ int AccessibilityUndoReplacedText::indexForVisiblePosition(const VisiblePosition
 
 void AccessibilityUndoReplacedText::configureRangeDeletedByReapplyWithEndingSelection(const VisibleSelection& selection)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
     if (selection.isNone())
         return;
@@ -118,7 +118,7 @@ void AccessibilityUndoReplacedText::configureRangeDeletedByReapplyWithEndingSele
 
 void AccessibilityUndoReplacedText::configureRangeDeletedByReapplyWithStartingSelection(const VisibleSelection& selection)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
     if (selection.isNone())
         return;
@@ -132,85 +132,113 @@ void AccessibilityUndoReplacedText::setRangeDeletedByUnapply(const VisiblePositi
         m_rangeDeletedByUnapply = range;
 }
 
-void AccessibilityUndoReplacedText::captureTextForUnapply()
+void AccessibilityUndoReplacedText::captureTextForUnapply(Document& document)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
-    m_replacedText = textDeletedByReapply();
+    m_replacedText = textDeletedByReapply(document.axSink());
 }
 
-void AccessibilityUndoReplacedText::captureTextForReapply()
+void AccessibilityUndoReplacedText::captureTextForReapply(Document& document)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
-    m_replacedText = textDeletedByUnapply();
+    m_replacedText = textDeletedByUnapply(document.axSink());
 }
 
-static String stringForVisiblePositionIndexRange(const VisiblePositionIndexRange& range)
+static String stringForVisiblePositionIndexRange(AXNotificationSink* sink, const VisiblePositionIndexRange& range)
 {
-    if (range.isNull())
+    if (range.isNull() || !sink)
         return String();
     VisiblePosition start = visiblePositionForIndex(range.startIndex.value, range.startIndex.scope.get());
     VisiblePosition end = visiblePositionForIndex(range.endIndex.value, range.endIndex.scope.get());
-    return AccessibilityObject::stringForVisiblePositionRange({ WTF::move(start), WTF::move(end) });
+    return sink->accessibilityText({ WTF::move(start), WTF::move(end) });
 }
 
-String AccessibilityUndoReplacedText::textDeletedByUnapply()
+String AccessibilityUndoReplacedText::textDeletedByUnapply(AXNotificationSink* sink)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return String();
-    return stringForVisiblePositionIndexRange(m_rangeDeletedByUnapply);
+    return stringForVisiblePositionIndexRange(sink, m_rangeDeletedByUnapply);
 }
 
-String AccessibilityUndoReplacedText::textDeletedByReapply()
+String AccessibilityUndoReplacedText::textDeletedByReapply(AXNotificationSink* sink)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return String();
-    return stringForVisiblePositionIndexRange(m_rangeDeletedByReapply);
+    return stringForVisiblePositionIndexRange(sink, m_rangeDeletedByReapply);
 }
 
-static void postTextStateChangeNotification(AXObjectCache* cache, const VisiblePosition& position, const String& deletedText, const String& insertedText)
+static void postTextStateChangeNotification(AXNotificationSink* cache, const VisiblePosition& position, const String& deletedText, const String& insertedText)
 {
     ASSERT(cache);
     RefPtr node { highestEditableRoot(position.deepEquivalent(), HasEditableAXRole) };
     if (!node)
         return;
     if (insertedText.length() && deletedText.length())
-        cache->postTextReplacementNotification(node.get(), AXTextEditType::Delete, insertedText, AXTextEditType::Insert, deletedText, position);
+        cache->postTextReplacement(node.get(), AXTextEditType::Delete, insertedText, AXTextEditType::Insert, deletedText, position);
     else if (deletedText.length())
-        cache->postTextStateChangeNotification(node.get(), AXTextEditType::Insert, deletedText, position);
+        cache->postTextStateChange(node.get(), AXTextEditType::Insert, deletedText, position);
     else if (insertedText.length())
-        cache->postTextStateChangeNotification(node.get(), AXTextEditType::Delete, insertedText, position);
+        cache->postTextStateChange(node.get(), AXTextEditType::Delete, insertedText, position);
 }
 
-void AccessibilityUndoReplacedText::postTextStateChangeNotificationForUnapply(AXObjectCache* cache)
+void AccessibilityUndoReplacedText::postTextStateChangeNotificationForUnapply(AXNotificationSink* cache)
 {
     if (!cache)
         return;
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
     if (m_rangeDeletedByUnapply.isNull())
         return;
     VisiblePosition position = visiblePositionForIndex(m_rangeDeletedByUnapply.endIndex.value, m_rangeDeletedByUnapply.endIndex.scope.get());
     if (position.isNull())
         return;
-    postTextStateChangeNotification(cache, position, textDeletedByUnapply(), m_replacedText);
+    postTextStateChangeNotification(cache, position, textDeletedByUnapply(cache), m_replacedText);
     m_replacedText = String();
 }
 
-void AccessibilityUndoReplacedText::postTextStateChangeNotificationForReapply(AXObjectCache* cache)
+void AccessibilityUndoReplacedText::postTextStateChangeNotificationForReapply(AXNotificationSink* cache)
 {
     if (!cache)
         return;
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
     if (m_rangeDeletedByReapply.isNull())
         return;
     VisiblePosition position = visiblePositionForIndex(m_rangeDeletedByReapply.startIndex.value, m_rangeDeletedByReapply.startIndex.scope.get());
     if (position.isNull())
         return;
-    postTextStateChangeNotification(cache, position, textDeletedByReapply(), m_replacedText);
+    postTextStateChangeNotification(cache, position, textDeletedByReapply(cache), m_replacedText);
     m_replacedText = String();
+}
+
+AXTextReplacement captureTextReplacedByEdit(Document& document, const VisibleSelection& selection)
+{
+    // The body of AccessibilityReplacedText's constructor (accessibility/AXObjectCache.cpp), with the text from the sink.
+    AXTextReplacement replacement;
+    if (!AXNotificationSink::accessibilityEnabled())
+        return replacement;
+    auto& range = replacement.replacedRange;
+    range.startIndex.value = indexForVisiblePosition(visibleStartOf(selection), range.startIndex.scope);
+    if (selection.isRange()) {
+        if (CheckedPtr sink = document.axSink())
+            replacement.replacedText = sink->accessibilityText(visiblePositionRange(selection));
+        range.endIndex.value = indexForVisiblePosition(visibleEndOf(selection), range.endIndex.scope);
+    } else
+        range.endIndex = range.startIndex;
+    return replacement;
+}
+
+void postTextReplacementForAccessibility(Document& document, AXTextReplacement& replacement, AXTextEditType type, const String& insertedText, const VisibleSelection& selectionAfterEdit)
+{
+    // AccessibilityReplacedText::postTextStateChangeNotification: nothing without a sink. The sink checks accessibilityEnabled().
+    CheckedPtr sink = document.axSink();
+    if (!sink)
+        return;
+    replacement.type = type;
+    replacement.selection = selectionAfterEdit;
+    sink->postTextReplacement(replacement, insertedText);
 }
 
 Ref<EditCommandComposition> EditCommandComposition::create(Document& document,
@@ -250,7 +278,7 @@ void EditCommandComposition::unapply(AddToUndoStack addToUndoStack)
     if (!areRootEditabledElementsConnected())
         return;
 
-    m_replacedText.captureTextForUnapply();
+    m_replacedText.captureTextForUnapply(m_document.get());
 
     // Changes to the document may have been made since the last editing operation that require a layout, as in <rdar://problem/5658603>.
     // Low level operations, like RemoveNodeCommand, don't require a layout because the high level operations that use them perform one
@@ -279,8 +307,8 @@ void EditCommandComposition::unapply(AddToUndoStack addToUndoStack)
 
     document->editor().unappliedEditing(*this);
 
-    if (AXObjectCache::accessibilityEnabled())
-        m_replacedText.postTextStateChangeNotificationForUnapply(m_document->existingAXObjectCache());
+    if (AXNotificationSink::accessibilityEnabled())
+        m_replacedText.postTextStateChangeNotificationForUnapply(m_document->axSink());
 
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(m_document->selection().isNone() || m_document->selection().isConnectedToDocument());
 }
@@ -299,7 +327,7 @@ void EditCommandComposition::reapply()
     if (!areRootEditabledElementsConnected())
         return;
 
-    m_replacedText.captureTextForReapply();
+    m_replacedText.captureTextForReapply(m_document.get());
 
     // Changes to the document may have been made since the last editing operation that require a layout, as in <rdar://problem/5658603>.
     // Low level operations, like RemoveNodeCommand, don't require a layout because the high level operations that use them perform one
@@ -316,8 +344,8 @@ void EditCommandComposition::reapply()
 
     document->editor().reappliedEditing(*this);
 
-    if (AXObjectCache::accessibilityEnabled())
-        m_replacedText.postTextStateChangeNotificationForReapply(m_document->existingAXObjectCache());
+    if (AXNotificationSink::accessibilityEnabled())
+        m_replacedText.postTextStateChangeNotificationForReapply(m_document->axSink());
 
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(m_document->selection().isNone() || m_document->selection().isConnectedToDocument());
 }

@@ -50,8 +50,11 @@
 #include "PagePasteboardContext.h"
 #include "PageRuntimeServicesProvider.h"
 #include "SVGImage.h"
+#include "SVGImageCacheHandle.h"
 #include "DocumentEditingController.h"
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
+#include "AccessibilityLayer.h"
+#include "AccessibilityRuntimeHostImpl.h"
 #include "Document.h"
 #include "DocumentHost.h"
 #include "LocalFrame.h"
@@ -96,9 +99,12 @@ std::unique_ptr<DocumentEditing> PageRuntimeServicesProvider::createEditing(Docu
 }
 std::unique_ptr<AXNotificationSink> PageRuntimeServicesProvider::createAXSink(Document& document)
 {
-    if (!AXObjectCache::accessibilityEnabled() || !document.frame())
+    if (!AXNotificationSink::accessibilityEnabled() || !document.frame())
         return nullptr;
-    return makeUnique<AXObjectCache>(*document.frame(), &document);
+    // G7 S1 (AXN1): the page runtime never constructs the accessibility implementation. The composition root registers
+    // it (MargenComposition.cpp registers axtreeLayer() before the first Page); without a layer there is no sink.
+    auto* layer = accessibilityLayer();
+    return layer ? layer->createSink(document, pagerunAccessibilityRuntimeHost()) : nullptr;
 }
 Ref<ResourceRequester> PageRuntimeServicesProvider::createResourceRequester(Document& document, DocumentHost* host)
 {

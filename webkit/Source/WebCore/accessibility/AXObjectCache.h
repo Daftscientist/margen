@@ -257,13 +257,6 @@ protected:
     VisiblePositionIndexRange m_replacedRange;
 };
 
-enum class AXLoadingEvent : uint8_t {
-    Started,
-    Reloaded,
-    Failed,
-    Finished
-};
-
 #if !PLATFORM(COCOA)
 enum class AXTextChange : uint8_t { Inserted, Deleted, Replaced, AttributesChanged };
 #endif
@@ -449,7 +442,8 @@ public:
     void onTextSecurityChanged(HTMLInputElement&) final;
     void onTitleChange(Document&) final;
     void onValidityChange(Element&) final;
-    void onTextCompositionChange(Node&, CompositionState, bool, const String&, size_t, bool) final;
+    void onTextCompositionChange(Node&, CompositionState, bool, const String&, size_t, bool);
+    void onTextCompositionChange(Node&, TextCompositionState, bool, const String&, size_t, bool) final;
     void onWidgetVisibilityChanged(RenderWidget&) final;
     void onPostRenderingUpdate() final;
     void valueChanged(Element&) final;
@@ -486,18 +480,17 @@ public:
     void postTextStateChange(Node*, AXTextEditType, const String&, const VisiblePosition&) final;
     void postTextReplacement(Node*, AXTextEditType deletionType, const String& deletedText, AXTextEditType insertionType, const String& insertedText, const VisiblePosition&) final;
     void postTextReplacement(const AXTextReplacement&, const String& insertedText) final;
+    String accessibilityText(const VisiblePositionRange&) final;
 #if !ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     void onAccessibilityPaintStarted() final { }
     void onAccessibilityPaintFinished() final { }
     void scheduleObjectRegionsUpdate(bool = false) final { }
 #endif
-    // The interaction runtime this cache reaches (G7 S3). Set by AXAccessibilityLayer::createSink; null for a cache built directly.
-    // The host is process-lifetime (installed once by AXN1, never torn down). The two page-free operations
+    // The interaction runtime this cache reaches (G7 S3). Set by AXAccessibilityLayer::createSink, which is the only way a cache
+    // is built since AXN1 (PageRuntimeServicesProvider::createAXSink goes through accessibilityLayer()), so a null host is a bug.
+    // The host is process-lifetime (installed once, never torn down). The two page-free operations
     // (selectionExtendedToLineBoundary, scrollRectToVisible) are NOT reached through here: use accessibilityPageFreeOperations().
-    // TODO(G7 AXN1): until AXN1 switches PageRuntimeServicesProvider::createAXSink to accessibilityLayer(), every cache is built
-    // directly and has no host, so the assertion cannot be enabled. AXN1 flips runtimeHostIsAlwaysSet to true in the same commit
-    // (AXN1 merges before AXR1/AXR2), after which a null host is a bug in every AXR-facing use.
-    static constexpr bool runtimeHostIsAlwaysSet { false };
+    static constexpr bool runtimeHostIsAlwaysSet { true };
     AccessibilityRuntimeHost* runtimeHost() const
     {
         ASSERT(!runtimeHostIsAlwaysSet || m_runtimeHost);
