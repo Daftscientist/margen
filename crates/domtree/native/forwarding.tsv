@@ -137,7 +137,6 @@ WebCore/FormAssociatedElement.h	Source/WebCore/html/FormAssociatedElement.h
 WebCore/FormController.h	Source/WebCore/html/FormController.h
 WebCore/FormListedElement.h	Source/WebCore/html/FormListedElement.h
 WebCore/FragmentDirectiveParser.h	Source/WebCore/dom/FragmentDirectiveParser.h
-WebCore/GainMap.h	Source/WebCore/platform/graphics/GainMap.h
 WebCore/GCReachableRef.h	Source/WebCore/dom/GCReachableRef.h
 WebCore/GlyphMetricsMap.h	Source/WebCore/platform/graphics/GlyphMetricsMap.h
 WebCore/GlyphPage.h	Source/WebCore/platform/graphics/GlyphPage.h

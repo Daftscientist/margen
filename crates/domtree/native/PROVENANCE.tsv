@@ -1294,7 +1294,6 @@ native/Source/WebCore/platform/graphics/FontPlatformData.h	webkit/Source/WebCore
 native/Source/WebCore/platform/graphics/FontRanges.h	webkit/Source/WebCore/platform/graphics/FontRanges.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontSelector.h	webkit/Source/WebCore/platform/graphics/FontSelector.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontSelectorClient.h	webkit/Source/WebCore/platform/graphics/FontSelectorClient.h	identical	-	-
-native/Source/WebCore/platform/graphics/GainMap.h	webkit/Source/WebCore/platform/graphics/GainMap.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphMetricsMap.h	webkit/Source/WebCore/platform/graphics/GlyphMetricsMap.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphPage.h	webkit/Source/WebCore/platform/graphics/GlyphPage.h	identical	-	-
 native/Source/WebCore/platform/graphics/Icon.h	webkit/Source/WebCore/platform/graphics/Icon.h	identical	-	-

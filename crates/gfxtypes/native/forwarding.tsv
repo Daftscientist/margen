@@ -36,6 +36,7 @@ WebCore/FloatSegment.h	Source/WebCore/platform/graphics/FloatSegment.h
 WebCore/FloatSize.h	Source/WebCore/platform/graphics/FloatSize.h
 WebCore/FloatSizeHash.h	Source/WebCore/platform/graphics/FloatSizeHash.h
 WebCore/FourCC.h	Source/WebCore/platform/graphics/FourCC.h
+WebCore/GainMap.h	Source/WebCore/platform/graphics/GainMap.h
 WebCore/Glyph.h	Source/WebCore/platform/graphics/Glyph.h
 WebCore/GlyphBufferMembers.h	Source/WebCore/platform/graphics/GlyphBufferMembers.h
 WebCore/GraphicsLayerEnums.h	Source/WebCore/platform/graphics/GraphicsLayerEnums.h
