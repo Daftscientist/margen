@@ -28,7 +28,6 @@
 #include "Color.h"
 #include "IntRect.h"
 #include "IntSize.h"
-#include "NativeImage.h"
 #include "SharedBuffer.h"
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -60,8 +59,6 @@ public:
         return std::unique_ptr<ImageBackingStore>(new ImageBackingStore(other));
     }
 
-    PlatformImagePtr image() const;
-
     bool setSize(const IntSize& size)
     {
         if (size.isEmpty())
@@ -91,6 +88,11 @@ public:
 
     const IntSize& size() const LIFETIME_BOUND { return m_size; }
     const IntRect& frameRect() const LIFETIME_BOUND { return m_frameRect; }
+    bool premultiplyAlpha() const { return m_premultiplyAlpha; }
+
+    // The pixel storage itself (size().area() native-endian ARGB words, no row padding), shared rather than copied, so a
+    // DecodedFrame or a paint backend's image can keep using it after this backing store is gone.
+    Ref<DataSegment> pixelStorage() const { return *m_pixels; }
 
     void clear()
     {

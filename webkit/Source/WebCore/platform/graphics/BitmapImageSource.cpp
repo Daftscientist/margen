@@ -31,6 +31,7 @@
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
 #include "ImageDecoder.h"
+#include "ImageDecoderNativeImage.h"
 #include "ImageFrameAnimator.h"
 #include "ImageObserver.h"
 #include "Logging.h"
@@ -486,7 +487,19 @@ void BitmapImageSource::cacheMetadataAtIndex(unsigned index, SubsamplingLevel su
 
     auto& frame = m_frames[index];
 
-    protect(m_decoder)->fetchFrameMetaDataAtIndex(index, subsamplingLevel, options, frame);
+    // Copy the frame's metadata from the decoder (this was ImageDecoder::fetchFrameMetaDataAtIndex).
+    Ref decoder = *m_decoder;
+    if (options.hasSizeForDrawing()) {
+        ASSERT(frame.hasNativeImage(options.decodingDestination()));
+        frame.m_size = frame.nativeImage(options.decodingDestination())->size();
+    } else
+        frame.m_size = decoder->frameSizeAtIndex(index, subsamplingLevel);
+
+    frame.m_densityCorrectedSize = decoder->frameDensityCorrectedSizeAtIndex(index);
+    frame.m_subsamplingLevel = subsamplingLevel;
+    frame.m_hasAlpha = decoder->frameHasAlphaAtIndex(index);
+    frame.m_orientation = decoder->frameOrientationAtIndex(index);
+    frame.m_decodingStatus = decoder->frameIsCompleteAtIndex(index) ? DecodingStatus::Complete : DecodingStatus::Partial;
 
     if (repetitionCount())
         frame.m_duration = protect(m_decoder)->frameDurationAtIndex(index);
@@ -602,7 +615,7 @@ Expected<Ref<NativeImage>, DecodingStatus> BitmapImageSource::nativeImageAtIndex
     else {
         auto decodingOptions = DecodingOptions { DecodingMode::Synchronous, decodingDestination };
 
-        auto result = protect(m_decoder)->createNativeImageAtIndex(index, subsamplingLevel, decodingOptions);
+        auto result = createNativeImageAtIndex(*protect(m_decoder), index, subsamplingLevel, decodingOptions);
         if (!result)
             return makeUnexpected(DecodingStatus::Invalid);
 
