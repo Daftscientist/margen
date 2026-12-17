@@ -20,6 +20,10 @@ native/Source/WebCore/fileapi/BlobURL.h	webkit/Source/WebCore/fileapi/BlobURL.h	
 native/Source/WebCore/loader/cache/RequestOrigin.h	webkit/Source/WebCore/loader/cache/RequestOrigin.h	added	-	51f09b33 P0b: ResourceLoadDriver, ResourceLoadHandle, RequestOrigin and SVGImageCacheHandle (resload-owned interfaces for the load driver, G2 L); 11e93102 G2 L fix L1-L4, L6: frame protected and null-checked in the three driver methods, checked SubresourceLoader downcast, RequestOrigin note, load token on the loader that binds the document, owners and notes, stray blank lines
 native/Source/WebCore/platform/ContentType.cpp	webkit/Source/WebCore/platform/ContentType.cpp	modified	webkit/Source/WebCore/platform/ContentType.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt
 native/Source/WebCore/platform/ContentType.h	webkit/Source/WebCore/platform/ContentType.h	identical	-	-
+native/Source/WebCore/platform/DateComponents.cpp	webkit/Source/WebCore/platform/DateComponents.cpp	identical	-	-
+native/Source/WebCore/platform/DateComponents.h	webkit/Source/WebCore/platform/DateComponents.h	identical	-	-
+native/Source/WebCore/platform/Decimal.cpp	webkit/Source/WebCore/platform/Decimal.cpp	identical	-	-
+native/Source/WebCore/platform/Decimal.h	webkit/Source/WebCore/platform/Decimal.h	identical	-	-
 native/Source/WebCore/platform/LegacySchemeRegistry.cpp	webkit/Source/WebCore/platform/LegacySchemeRegistry.cpp	identical	-	-
 native/Source/WebCore/platform/LegacySchemeRegistry.h	webkit/Source/WebCore/platform/LegacySchemeRegistry.h	identical	-	-
 native/Source/WebCore/platform/Logging.cpp	webkit/Source/WebCore/platform/Logging.cpp	identical	-	-
@@ -50,6 +54,8 @@ native/Source/WebCore/platform/network/RFC7230.cpp	webkit/Source/WebCore/platfor
 native/Source/WebCore/platform/network/RFC7230.h	webkit/Source/WebCore/platform/network/RFC7230.h	identical	-	-
 native/Source/WebCore/platform/network/SecurityOriginData.h	webkit/Source/WebCore/platform/network/SecurityOriginData.h	moved-modified	webkit/Source/WebCore/page/SecurityOriginData.h	60971b27 P0b: expose context and observer geometry without concrete frames; fa6bd67d Z-D-manifest: DOM models, Settings enums, security-policy models and DOM interfaces to dom/ (Z9 group b); 1ccc63de G2 Z: data headers below the model (git mv, same basenames) and header trims
 native/Source/WebCore/platform/network/StoredCredentialsPolicy.h	webkit/Source/WebCore/platform/network/StoredCredentialsPolicy.h	identical	-	-
+native/Source/WebCore/platform/text/DateTimeFormat.cpp	webkit/Source/WebCore/platform/text/DateTimeFormat.cpp	identical	-	-
+native/Source/WebCore/platform/text/DateTimeFormat.h	webkit/Source/WebCore/platform/text/DateTimeFormat.h	identical	-	-
 native/Source/WebCore/platform/text/MetaCharsetParser.cpp	webkit/Source/WebCore/platform/text/MetaCharsetParser.cpp	added	-	e5fd9217 G2 Z: resload row 1 (TextResourceDecoder in platform/text behind MetaCharsetParser); gate ceiling 33; Z results updated (SV2 seams closed)
 native/Source/WebCore/platform/text/MetaCharsetParser.h	webkit/Source/WebCore/platform/text/MetaCharsetParser.h	added	-	e5fd9217 G2 Z: resload row 1 (TextResourceDecoder in platform/text behind MetaCharsetParser); gate ceiling 33; Z results updated (SV2 seams closed)
 native/Source/WebCore/platform/text/TextResourceDecoder.cpp	webkit/Source/WebCore/platform/text/TextResourceDecoder.cpp	moved-modified	webkit/Source/WebCore/loader/TextResourceDecoder.cpp	e5fd9217 G2 Z: resload row 1 (TextResourceDecoder in platform/text behind MetaCharsetParser); gate ceiling 33; Z results updated (SV2 seams closed)

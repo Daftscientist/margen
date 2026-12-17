@@ -42,3 +42,12 @@ Rows for permanent simplifications (pixel buffers, the Margen network layer, Res
 | `TextResourceDecoder` for HTML | Needs a `<meta charset>` parser registered with `MetaCharsetParser::setFactory` (`HTMLMetaCharsetParser`, still in `webkit/`); without one, creating the decoder's charset parser stops the program. `webdata`'s Rust API decodes plain text, CSS and XML only. Removed when the HTML parser crate registers it. |
 | `SecurityOrigin::passesAccessControlCheckForResponse` on its own | Fails for every response until `registerCrossOriginAccessControl()` (`domtree`) installs the CORS check; the engine does that in `registerEngineDOMLayers()`. Designed: the check needs the loading code above `webdata`. |
 | `SecurityOrigin::canDisplay` from a `file:` document to a `file:` URL | Asks the file system whether both files are on the same volume (`FileSystem::filesHaveSameVolume`), as in WebKit: I/O inside a crate. Removed when a host interface answers it, or the check is dropped for embedders. |
+
+## Strings and locales (2026-12-17)
+
+| What | Status |
+|---|---|
+| GTK-only context-menu and media labels with mnemonics (`contextMenuItemTagPasteAsPlainText`, `contextMenuItemTagSelectAll` and the others that only `platform/gtk/LocalizedStringsGtk.cpp` defines) | Declared, not defined in any crate build: that file is gettext and stays in `webkit/` for the whole-engine build. Nothing in the crates reaches them yet. Removed when the crate that builds context menus needs them; they then get generic definitions that go through the user-strings provider, as the validation messages did. |
+| `platform/text/LocaleICU.cpp` | Stays in `webkit/` (the whole-engine build's locale). It loads ICU's locale data, which a crate may not do. A host that wants ICU's formats can build a `LocaleData` from them. |
+| Per-document locale data | A `Locale` asks the locale provider once and keeps the answer, as `LocaleICU` keeps ICU's. Installing a new locale provider changes the result for locales the engine has not asked about yet; a `Locale` that a form control already holds keeps its data. |
+| `DragData::asFilenames`, `Icon::~Icon`, `PlatformKeyboardEvent::currentCapsLockState`, `SleepDisabler::~SleepDisabler` | Still undefined in `domtree`, `markdom` and `svgdom`. WebKitGTK's implementations call GTK or GDK (the drag's selection data, file icons, the keyboard's caps-lock state); `SleepDisabler` needs a host that can prevent sleep. Each needs its own host question, in the crates that own input, drag and drop and media; they are outside this change. |

@@ -39,8 +39,15 @@
 #include <wtf/RetainPtr.h>
 #endif
 
-#if USE(GLIB)
-#include <wtf/glib/GUniquePtr.h>
+// Margen: WebKitGTK's own build (the whole-engine host) translates with gettext: the WEB_UI_STRING macros call _(), and
+// platform/gtk/LocalizedStringsGtk.cpp defines the strings that need GTK mnemonics or ngettext plurals. Every other
+// build, including every crate, uses the generic definitions in this file and asks the host's user-strings provider
+// for translations (platform/margen/HostLocalization.h); without a provider they are WebKit's English.
+#if USE(GLIB) && defined(GETTEXT_PACKAGE)
+#define MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT 1
+#else
+#define MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT 0
+#include "HostLocalization.h"
 #endif
 
 namespace WebCore {
@@ -76,16 +83,31 @@ String formatLocalizedString(const wchar_t* format, ...)
 // type according to section 18.7/3 of the C++ N1905 standard.
 String formatLocalizedString(const char* format, ...)
 {
-#if USE(GLIB)
+#if MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
+    // The macro has already translated the format with gettext.
+    CString localizedFormat { format };
+#else
+    // The host's translation, used only when it reads the same arguments as the English format.
+    CString localizedFormat = HostLocalization::userFormat(format);
+#endif
     va_list arguments;
     va_start(arguments, format);
-    GUniquePtr<gchar> result(g_strdup_vprintf(format, arguments));
+    va_list argumentsForLength;
+    va_copy(argumentsForLength, arguments);
+ALLOW_NONLITERAL_FORMAT_BEGIN
+    // The format's conversions were checked against the arguments: by the compiler for the English, and by
+    // HostLocalization::userFormat for a translation.
+    int length = vsnprintf(nullptr, 0, localizedFormat.data(), argumentsForLength);
+    va_end(argumentsForLength);
+    if (length < 0) {
+        va_end(arguments);
+        return String::fromUTF8(format);
+    }
+    Vector<char> buffer(static_cast<size_t>(length) + 1);
+    vsnprintf(buffer.mutableSpan().data(), buffer.size(), localizedFormat.data(), arguments);
+ALLOW_NONLITERAL_FORMAT_END
     va_end(arguments);
-    return String::fromUTF8(result.get());
-#else
-    notImplemented();
-    return String::fromUTF8(format);
-#endif
+    return String::fromUTF8(buffer.span().data());
 }
 #endif
 
@@ -128,7 +150,22 @@ String localizedString(const wchar_t* key)
 #else
 String localizedString(const char* key)
 {
+#if MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
+    // The macro has already translated the string with gettext.
     return String::fromUTF8(key);
+#else
+    return HostLocalization::userString(key, nullptr);
+#endif
+}
+
+String localizedString(const char* english, const char* context)
+{
+#if MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
+    UNUSED_PARAM(context);
+    return String::fromUTF8(english);
+#else
+    return HostLocalization::userString(english, context);
+#endif
 }
 #endif
 
@@ -204,7 +241,7 @@ String contextMenuItemTagDownloadLinkToDisk()
     return WEB_UI_STRING_WITH_MNEMONIC("Download Linked File", "_Download Linked File", "Download Linked File context menu item");
 }
 
-#if !PLATFORM(GTK)
+#if !PLATFORM(GTK) || !MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
 String contextMenuItemTagCopyLinkToClipboard()
 {
     return WEB_UI_STRING("Copy Link", "Copy Link context menu item");
@@ -216,7 +253,7 @@ String contextMenuItemTagOpenImageInNewWindow()
     return WEB_UI_STRING_WITH_MNEMONIC("Open Image in New Window", "Open _Image in New Window", "Open Image in New Window context menu item");
 }
 
-#if !PLATFORM(GTK)
+#if !PLATFORM(GTK) || !MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
 String contextMenuItemTagDownloadImageToDisk()
 {
     return WEB_UI_STRING("Download Image", "Download Image context menu item");
@@ -360,7 +397,7 @@ String contextMenuItemTagOutline()
     return WEB_UI_STRING_WITH_MNEMONIC("Outline", "_Outline", "Outline context menu item");
 }
 
-#if !PLATFORM(GTK)
+#if !PLATFORM(GTK) || !MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
 String contextMenuItemTagWritingDirectionMenu()
 {
     return WEB_UI_STRING("Paragraph Direction", "Paragraph direction context sub-menu item");
@@ -407,7 +444,7 @@ String contextMenuItemTagDownloadAudioToDisk()
     return WEB_UI_STRING_WITH_MNEMONIC("Download Audio", "Download _Audio", "Download Audio To Disk context menu item");
 }
 
-#if !PLATFORM(GTK)
+#if !PLATFORM(GTK) || !MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
 String contextMenuItemTagCopyVideoLinkToClipboard()
 {
     return WEB_UI_STRING("Copy Video Address", "Copy Video Address Location context menu item");
@@ -1299,6 +1336,18 @@ String validationMessageTooLongText(int, int maxLength)
     return WEB_UI_FORMAT_STRING("Use no more than %d characters", "Validation message for form control elements with a value shorter than maximum allowed length", maxLength);
 }
 #endif
+#elif !MARGEN_LOCALIZED_STRINGS_FROM_GETTEXT
+// Margen: the GTK port's English, which has a singular form (LocalizedStringsGtk.cpp asks ngettext); the host's
+// provider gives the forms of other languages.
+String validationMessageTooShortText(int, int minLength)
+{
+    return HostLocalization::userPluralString("Use at least one character", "Use at least %d characters", std::max(minLength, 0));
+}
+
+String validationMessageTooLongText(int, int maxLength)
+{
+    return HostLocalization::userPluralString("Use no more than one character", "Use no more than %d characters", std::max(maxLength, 0));
+}
 #endif
 
 String validationMessageRangeUnderflowText(const String& minimum)

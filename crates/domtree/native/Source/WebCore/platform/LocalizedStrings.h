@@ -470,8 +470,11 @@ namespace WebCore {
 #define WEB_UI_STRING_KEY(string, key, description) WebCore::localizedString(C_(key, string))
 #define WEB_UI_STRING_WITH_MNEMONIC(string, mnemonic, description) WebCore::localizedString(_(mnemonic))
 #else
+// Margen: builds without gettext, which include every crate. The English text is passed as it is and the host's
+// user-strings provider translates it at run time (platform/margen/HostLocalization.h). A keyed string passes its
+// key as the context that tells it apart from another string with the same English, as gettext's C_() does.
 #define WEB_UI_STRING(string, description) WebCore::localizedString(string)
-#define WEB_UI_STRING_KEY(string, key, description) WebCore::localizedString(key)
+#define WEB_UI_STRING_KEY(string, key, description) WebCore::localizedString(string, key)
 #define WEB_UI_STRING_WITH_MNEMONIC(string, mnemonic, description) WebCore::localizedString(string)
 #endif
 
@@ -489,6 +492,8 @@ namespace WebCore {
     WEBCORE_EXPORT String localizedString(const wchar_t* key);
 #else
     WEBCORE_EXPORT String localizedString(const char* key);
+    // Margen: the text for `english`, told apart from other strings with the same English by `context`.
+    WEBCORE_EXPORT String localizedString(const char* english, const char* context);
 #endif
 
 #if PLATFORM(COCOA)
