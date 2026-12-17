@@ -12,6 +12,7 @@
 //! assert_eq!(body.serialize_children(), "<p class=\"a\">Hi</p><p>there</p>");
 //! ```
 
+use domtree::engine::{self, NativePtr};
 use domtree::{DomError, Document, Node};
 use std::os::raw::{c_char, c_int};
 
@@ -40,38 +41,52 @@ fn check(code: c_int) -> Result<(), DomError> {
 /// Parse a complete HTML document into `document`, replacing its content (the document-level insertion mode machine: doctype, quirks,
 /// implied html/head/body).
 pub fn parse_html_document(document: &Document, markup: &str) -> Result<(), DomError> {
-    check(unsafe { margen_mark_parse_html_document(document.node().as_ptr(), markup.as_ptr() as *const c_char, markup.len()) })
+    let node = document.node();
+    let target = NativePtr::new(node.as_ptr());
+    check(engine::run(move || unsafe { margen_mark_parse_html_document(target.get(), markup.as_ptr() as *const c_char, markup.len()) }))
 }
 
 /// The HTML fragment parsing algorithm: replace the children of `element` with the nodes `markup` parses to in its context
 /// (`innerHTML`).
 pub fn set_inner_html(element: &Node, markup: &str) -> Result<(), DomError> {
-    check(unsafe { margen_mark_set_inner_html(element.as_ptr(), markup.as_ptr() as *const c_char, markup.len()) })
+    let target = NativePtr::new(element.as_ptr());
+    check(engine::run(move || unsafe { margen_mark_set_inner_html(target.get(), markup.as_ptr() as *const c_char, markup.len()) }))
 }
 
 /// An XML (or XHTML, `xhtml` true) document with the settings the parser needs.
+///
+/// Like domtree's documents it can be used from any thread: every operation runs on domtree's [engine thread](engine).
 pub struct XmlDocument {
-    raw: *mut std::ffi::c_void,
+    raw: NativePtr,
 }
+
+// SAFETY: the native document is only touched on the engine thread; the handle itself is a plain pointer.
+unsafe impl Sync for XmlDocument {}
 
 impl XmlDocument {
     pub fn new(url: &str, xhtml: bool) -> XmlDocument {
-        XmlDocument { raw: unsafe { margen_mark_new_xml_document(url.as_ptr() as *const c_char, url.len(), xhtml as c_int) } }
+        let raw = engine::run(move || NativePtr::new(unsafe { margen_mark_new_xml_document(url.as_ptr() as *const c_char, url.len(), xhtml as c_int) }));
+        XmlDocument { raw }
     }
 
     /// The document as a node.
     pub fn node(&self) -> Node {
-        unsafe { Node::from_raw(margen_mark_xml_document_node(self.raw)) }
+        let document = self.raw;
+        let node = engine::run(move || NativePtr::new(unsafe { margen_mark_xml_document_node(document.get()) }));
+        // SAFETY: the shim returns the document node with one reference for the handle.
+        unsafe { Node::from_raw(node.get()) }
     }
 
     /// Parse an XML document (well-formedness errors yield an error document, as in a browser).
     pub fn parse(&self, markup: &str) -> Result<(), DomError> {
-        check(unsafe { margen_mark_parse_xml_document(self.raw, markup.as_ptr() as *const c_char, markup.len()) })
+        let document = self.raw;
+        check(engine::run(move || unsafe { margen_mark_parse_xml_document(document.get(), markup.as_ptr() as *const c_char, markup.len()) }))
     }
 }
 
 impl Drop for XmlDocument {
     fn drop(&mut self) {
-        unsafe { margen_mark_release_xml_document(self.raw) };
+        let document = self.raw;
+        engine::run(move || unsafe { margen_mark_release_xml_document(document.get()) });
     }
 }

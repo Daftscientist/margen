@@ -65,5 +65,7 @@ fn xhtml_documents_are_namespaced_html() {
     let xml = XmlDocument::new("http://example.test/a.xhtml", true);
     xml.parse("<html xmlns=\"http://www.w3.org/1999/xhtml\"><body><p>a<br/>b</p></body></html>").unwrap();
     let p = xml.node().query_selector("p").unwrap().unwrap();
-    assert_eq!(p.serialize_children(), "a<br />b");
+    // An XML document serializes the children of an element with no namespace in scope (the XML serialization of the DOM Parsing
+    // standard starts from a null context namespace, and WebKit's innerHTML does the same), so the XHTML child declares its namespace.
+    assert_eq!(p.serialize_children(), "a<br xmlns=\"http://www.w3.org/1999/xhtml\" />b");
 }

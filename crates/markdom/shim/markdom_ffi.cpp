@@ -2,8 +2,9 @@
 // Copyright (c) 2026 Margen contributors
 //
 // C ABI over WebKit's HTML tree builder and XML parser, populating a DOM tree created by the domtree crate. Nodes are the raw
-// `WebCore::Node*` handles of domtree's C ABI.
+// `WebCore::Node*` handles of domtree's C ABI, and every function runs on domtree's engine thread.
 #include "config.h"
+#include "DOMLayerRegistry.h"
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "Element.h"
@@ -14,6 +15,7 @@
 #include "XMLDocument.h"
 #include "XMLDocumentParser.h"
 #include <cstdint>
+#include <mutex>
 #include <wtf/RefPtr.h>
 #include <wtf/text/WTFString.h>
 
@@ -26,7 +28,26 @@ String fromUTF8(const char* data, size_t length)
     return String::fromUTF8(std::span<const char8_t> { reinterpret_cast<const char8_t*>(data), length });
 }
 
-template<typename T> int code(const ExceptionOr<T>& result) { return result.hasException() ? static_cast<int>(result.exception().code()) : 0; }
+} // namespace
+
+// domtree: the C ABI number of a WebKit ExceptionCode (the legacy DOMException code, never 0).
+extern "C" int margen_dom_error_code(uint8_t exceptionCode);
+
+namespace {
+
+// The error code of a failed ExceptionOr, as domtree's C ABI reports it; 0 when it succeeded.
+template<typename T> int code(const ExceptionOr<T>& result) { return result.hasException() ? margen_dom_error_code(static_cast<uint8_t>(result.exception().code())) : 0; }
+
+// The tree builders reach the DOM as its markup layer: Document::setMarkupUnsafe, Element::setInnerHTML and the document parsers ask
+// DOMLayerRegistry::markup(), whose null layer parses nothing. Every entry point registers this crate's layer first, once (the integrated
+// engine registers the same layer in registerEngineDOMLayers()).
+void registerLayer()
+{
+    static std::once_flag once;
+    std::call_once(once, [] {
+        registerMarkupLayer();
+    });
+}
 
 struct XMLDocumentOwner {
     Ref<Settings> settings;
@@ -40,6 +61,7 @@ extern "C" {
 // Parses a complete HTML document into `node` (a Document): the tree builder runs the insertion modes from "initial" on.
 int margen_mark_parse_html_document(Node* node, const char* markup, size_t length)
 {
+    registerLayer();
     auto* document = dynamicDowncast<Document>(*node);
     if (!document)
         return -1;
@@ -49,6 +71,7 @@ int margen_mark_parse_html_document(Node* node, const char* markup, size_t lengt
 
 int margen_mark_set_inner_html(Node* node, const char* markup, size_t length)
 {
+    registerLayer();
     auto* element = dynamicDowncast<Element>(*node);
     if (!element)
         return -1;
@@ -57,6 +80,7 @@ int margen_mark_set_inner_html(Node* node, const char* markup, size_t length)
 
 void* margen_mark_new_xml_document(const char* url, size_t length, int xhtml)
 {
+    registerLayer();
     Ref settings = Settings::create();
     URL documentURL { fromUTF8(url, length) };
     Ref<Document> document = xhtml ? Ref<Document> { XMLDocument::createXHTML(XMLDocument::HostConstruction { }, nullptr, settings.get(), documentURL) }
@@ -76,6 +100,7 @@ Node* margen_mark_xml_document_node(void* owner)
 
 int margen_mark_parse_xml_document(void* owner, const char* markup, size_t length)
 {
+    registerLayer();
     auto& document = static_cast<XMLDocumentOwner*>(owner)->document.get();
     document.setMarkupUnsafe(fromUTF8(markup, length), { ParserContentPolicy::AllowScriptingContent });
     return 0;

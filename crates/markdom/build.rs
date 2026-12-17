@@ -40,6 +40,9 @@ fn main() {
     println!("cargo:rerun-if-env-changed=MARGEN_NATIVE_ONLY");
     build.file(manifest.join("shim/markdom_ffi.cpp"));
     build.compile("margen_markdom");
+    // The XML parser is libxml2's (XMLDocumentParserLibxml2.cpp; margen-build already puts its headers on the include path). It links after
+    // this crate's static library, which calls it.
+    pkg_config::Config::new().probe("libxml-2.0").unwrap_or_else(|e| panic!("markdom needs the development files of libxml-2.0 (found with pkg-config): {e}"));
 
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");
