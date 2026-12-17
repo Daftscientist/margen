@@ -52,7 +52,7 @@
 namespace WebCore {
 using namespace WebCore::Adwaita;
 
-Ref<ControlFactory> ControlFactory::create()
+Ref<ControlFactoryAdwaita> ControlFactoryAdwaita::create()
 {
     return adoptRef(*new ControlFactoryAdwaita());
 }

@@ -46,6 +46,7 @@ native/Source/WebCore/platform/graphics/PaintBehavior.h	webkit/Source/WebCore/pl
 native/Source/WebCore/platform/graphics/PathTraversalState.h	webkit/Source/WebCore/platform/graphics/PathTraversalState.h	identical	-	-
 native/Source/WebCore/platform/graphics/Pattern.h	webkit/Source/WebCore/platform/graphics/Pattern.h	modified	webkit/Source/WebCore/platform/graphics/Pattern.h	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
 native/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	webkit/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	identical	-	-
+native/Source/WebCore/platform/graphics/PreserveAspectRatio.cpp	webkit/Source/WebCore/platform/graphics/PreserveAspectRatio.cpp	added	-	-
 native/Source/WebCore/platform/graphics/SourceBrush.h	webkit/Source/WebCore/platform/graphics/SourceBrush.h	identical	-	-
 native/Source/WebCore/platform/graphics/SourceBrushLogicalGradient.h	webkit/Source/WebCore/platform/graphics/SourceBrushLogicalGradient.h	identical	-	-
 native/Source/WebCore/platform/graphics/SourceImage.h	webkit/Source/WebCore/platform/graphics/SourceImage.h	identical	-	-
