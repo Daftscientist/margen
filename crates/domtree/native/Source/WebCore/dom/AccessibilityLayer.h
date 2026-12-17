@@ -19,7 +19,6 @@
 namespace WebCore {
 
 class AXNotificationSink;
-class AccessibilityRootAtspi;
 class Document;
 class EditorClient;
 class Element;
@@ -99,10 +98,7 @@ public:
     virtual IntRect rootViewToAccessibilityScreen(const Document&, const IntRect&) const = 0;
     // AXObjectCache.cpp: mapScreenPointToPagePoint (the body, with the document of the cache).
     virtual IntPoint mapScreenPointToPagePoint(const Document&, const IntPoint& screenRelativePoint) const = 0;
-#if USE(ATSPI)
-    // AXObjectCacheAtspi.cpp: attachWrapper (document()->page()->accessibilityRootObject()).
-    virtual AccessibilityRootAtspi* accessibilityRootObject(const Document&) const = 0;
-#endif
+    // (No AT-SPI root here: the AT-SPI bridge stores and reads its per-page root object itself, through Page.)
 
     // ---- selection ----
     // AccessibilityObject.cpp: misspellingRanges, misspellingRange (frame->selection().selection(); an empty selection without a frame);
