@@ -8,15 +8,18 @@
 //! ```
 //! use domtree::Document;
 //! let doc = Document::new("http://example.test/");
-//! let html = doc.create_element("html").unwrap();
-//! doc.node().append_child(&html).unwrap();
-//! let div = doc.create_element("div").unwrap();
-//! div.set_attribute("style", "color: rgb(0, 128, 0); margin-left: 2em").unwrap();
-//! html.append_child(&div).unwrap();
-//! assert_eq!(cssstyle::computed_value(&div, "display").unwrap(), "block");
-//! assert_eq!(cssstyle::computed_value(&div, "color").unwrap(), "rgb(0, 128, 0)");
-//! assert_eq!(cssstyle::computed_value(&div, "margin-left").unwrap(), "32px");
+//! cssstyle::set_viewport(&doc, 800, 600);
+//! markdom::parse_html_document(&doc, "<style>p { margin-left: 2em; width: 10vw } \
+//!     @media (min-width: 700px) { p { color: green } }</style><p>hi</p>").unwrap();
+//! let p = doc.node().query_selector("p").unwrap().unwrap();
+//! assert_eq!(cssstyle::computed_value(&p, "display").unwrap(), "block");
+//! assert_eq!(cssstyle::computed_value(&p, "margin-left").unwrap(), "32px");
+//! assert_eq!(cssstyle::computed_value(&p, "width").unwrap(), "80px");
+//! assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 128, 0)");
 //! ```
+//!
+//! Every function runs after [`STYLE_LAYER`]. Ensure it (or call [`set_viewport`]) before inserting style sheets into a
+//! document: a style sheet inserted while no style layer is registered is not seen later.
 
 use domtree::{Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};

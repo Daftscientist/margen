@@ -118,6 +118,43 @@ results): margen-wtf 16 tests pass, cssparse 18, htmlparse 8, rendertree 16, doc
 on this branch with the same 197, 199 and 197 undefined symbols (resource, settings and
 layout code that no crate has yet).
 
+## Status, 2026-12-17 (the crate, first part, branch agent/cssstyle-crate)
+
+`crates/cssstyle` exists, builds and passes its tests on its own (`margen-build`, all 20 crates green with the same
+counts as before for the others). The decisions are in [DECISIONS.md](../DECISIONS.md) ("The cssstyle crate resolves
+style without a renderer"), the limits in [STUBS.md](../STUBS.md) ("cssstyle"), the crate's description in its
+[README](../../crates/cssstyle/README.md). In short:
+
+- All of `webkit/Source/WebCore/style` (426 files, 311 translation units) is in the crate, with the 5 generated
+  translation units, the Adwaita theme, the animation helpers and the cached font and resource slot code. No
+  `scripts/native/*.sources` or vendoring step: since #71 the crates are the source, so the files were git-moved and
+  `native/sources.txt`, `forwarding.tsv` and `PROVENANCE.tsv` written. `check-one-owner.py` passes.
+- The DOM style layer registers from the crate (`STYLE_LAYER`). Without the composer the layer drives documents itself
+  (`RendererFreeDocumentUpdateDriver`), a document without a host can be given a viewport (`StyleStandaloneViewport`),
+  and the colour media features read the screen through `StyleEnvironment`.
+- Upward edges cut on the way: the anchor maps of `Style::DocumentScope` (T-P4-anchor), the platform screen functions,
+  `Document::styleForElementIgnoringPendingStylesheets`, `supportsFirstLineAndLetterPseudoElement`, `CachedSVGFont`, and
+  `WebAnimationTime.cpp` (the `KeyframeInterpolation` include noted above), plus four files that sat above their
+  header's crate.
+- Tests: `tests/style.rs` (12) and a doctest, through `computed_value(element, property)` and `set_viewport`.
+
+What is left, in the order it is likely to be wanted:
+
+1. `getComputedStyle` through the DOM. `StyleDOMServices`' `computed*` operations still forward to the composer's
+   `StyleComputedValueProvider` and answer empty without it; step 1(c) of the first task (a lower default built on
+   `ComputedStyleSerializer`, the composer keeping used values) is not done. The Rust API calls the serializer directly.
+2. More environment facts in `set_viewport`: colour scheme (`prefers-color-scheme`), print media, page zoom and device
+   pixel ratio. They go into `Style::StandaloneViewport` and `StandaloneStyleEnvironment`.
+3. The tests of "Tests to add" not written yet: pseudo-elements, `@layer`, `@property`, container query absence, the
+   Adwaita system colours, computed style equality and difference, interpolation, image descriptors, several
+   documents, selector invalidation records, and an isolation check. `engine-tests` does not link `cssstyle` yet.
+4. The conversions from style values to paint objects (`ToPlatform` for `blur()` and `drop-shadow()`,
+   `createPlatformGradient`, and the other filter functions in `cssparse`) call the paint layer in `webkit/`. They are
+   unreachable from the crate's API (STUBS.md) and move with the paint layer's crate.
+5. Precise style invalidation for documents without a render tree, instead of dropping the cached styles on a tree
+   version change; CSSOM-only rule edits are not seen until then.
+6. Style sheets inserted before the style layer is registered are lost; `domtree` could keep the candidates.
+
 ## Dependencies to cut
 
 ### DOM style layer implementation reaches stylecompose
