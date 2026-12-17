@@ -19,7 +19,9 @@
  */
 
 #include "config.h"
-#include "LocalFrameView.h"
+#include "ScrollView.h"
+
+#include "AXObjectCacheDocument.h"
 #include "AccessibilityObjectAtspi.h"
 #include "PositionLayout.h"
 
@@ -868,7 +870,7 @@ AccessibilityObjectAtspi::TextAttributes AccessibilityObjectAtspi::textAttribute
     if (!childRenderer)
         return { WTF::move(defaultAttributes), -1, -1 };
 
-    auto* childAxObject = childRenderer->document().axObjectCache()->get(childRenderer);
+    auto* childAxObject = ensureAXObjectCache(childRenderer->document())->get(childRenderer);
     if (!childAxObject || childAxObject == m_coreObject)
         return { WTF::move(defaultAttributes), -1, -1 };
 
@@ -882,7 +884,7 @@ AccessibilityObjectAtspi::TextAttributes AccessibilityObjectAtspi::textAttribute
         if (r->firstChildSlow())
             continue;
 
-        auto* axObject = r->document().axObjectCache()->get(r);
+        auto* axObject = ensureAXObjectCache(r->document())->get(r);
         if (!axObject)
             continue;
 
@@ -900,7 +902,7 @@ AccessibilityObjectAtspi::TextAttributes AccessibilityObjectAtspi::textAttribute
         if (r->firstChildSlow())
             continue;
 
-        auto* axObject = r->document().axObjectCache()->get(r);
+        auto* axObject = ensureAXObjectCache(r->document())->get(r);
         if (!axObject)
             continue;
 
@@ -1014,7 +1016,7 @@ bool AccessibilityObjectAtspi::scrollToMakeVisible(int startOffset, int endOffse
         break;
     }
 
-    LocalFrameView::scrollRectToVisible(rect, *m_coreObject->renderer(), false, { SelectionRevealMode::Reveal, alignX, alignY, ShouldAllowCrossOriginScrolling::Yes });
+    accessibilityPageFreeOperations().scrollRectToVisible(rect, *m_coreObject->renderer(), false, { SelectionRevealMode::Reveal, alignX, alignY, ShouldAllowCrossOriginScrolling::Yes });
     return true;
 }
 

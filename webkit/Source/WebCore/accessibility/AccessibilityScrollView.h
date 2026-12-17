@@ -27,6 +27,7 @@
 
 #include <WebCore/AXObjectCache.h>
 #include <WebCore/AXRemoteFrame.h>
+#include <WebCore/HTMLFrameOwnerElement.h>
 #include <WebCore/AccessibilityObject.h>
 #include <WebCore/ScrollView.h>
 
@@ -117,7 +118,7 @@ private:
     const AccessibilityScrollView* frameRootScrollView() const;
 
     Document* document() const final;
-    LocalFrameView* documentFrameView() const final;
+    ScrollView* documentFrameView() const final;
     LayoutRect elementRect() const final;
     LayoutRect boundingBoxRect() const final { return elementRect(); }
     AccessibilityObject* horizontalScrollbar() const { return m_horizontalScrollbar.get(); }

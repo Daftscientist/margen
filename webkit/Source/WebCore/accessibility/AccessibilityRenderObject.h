@@ -46,7 +46,6 @@ class HTMLMapElement;
 class HTMLMediaElement;
 class IntPoint;
 class IntSize;
-class LocalFrameView;
 class Node;
 class RenderTextControl;
 class RenderView;
@@ -127,7 +126,7 @@ public:
     Widget* widget() const final;
     Widget* widgetForAttachmentView() const final;
     AccessibilityChildrenVector documentLinks() final;
-    LocalFrameView* documentFrameView() const final;
+    ScrollView* documentFrameView() const final;
 
 #if PLATFORM(IOS_FAMILY)
     void enterFullscreen() const;

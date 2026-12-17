@@ -158,6 +158,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AXTextMarker.h
     accessibility/AXTextRun.h
     accessibility/AXTextStateChangeIntent.h
+    accessibility/AXTreeDump.h
     accessibility/AXTreeStore.h
     accessibility/AXTreeStoreInlines.h
     accessibility/AXUtilities.h

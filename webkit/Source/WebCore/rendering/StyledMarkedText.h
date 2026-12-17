@@ -27,7 +27,7 @@
 
 #include "MarkedText.h"
 #include "StyleTextShadow.h"
-#include "TextDecorationPainter.h"
+#include "TextDecorationStyles.h"
 #include "TextPaintStyle.h"
 
 namespace WebCore {
@@ -46,7 +46,7 @@ struct StyledMarkedText final : MarkedText {
     struct Style {
         Color backgroundColor;
         TextPaintStyle textStyles;
-        TextDecorationPainter::Styles textDecorationStyles;
+        TextDecorationStyles textDecorationStyles;
         WebCore::Style::TextShadows textShadow { CSS::Keyword::None { } };
         float alpha { 1 };
     };

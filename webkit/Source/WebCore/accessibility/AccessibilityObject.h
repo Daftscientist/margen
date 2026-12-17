@@ -545,11 +545,12 @@ public:
 #endif
     bool hasRemoteFrameChild() const override { return false; }
 
-    Page* page() const final;
     Document* document() const override;
-    LocalFrameView* documentFrameView() const override;
-    inline LocalFrame* frame() const;
-    RefPtr<LocalFrame> localMainFrame() const;
+    ScrollView* documentFrameView() const override;
+    // The document of this object's node; null for an object without one (unlike document(), which also asks the ancestors).
+    inline Document* nodeDocument() const;
+    // What the page runtime answers for this object's document (null for an object without a cache, which gets the detached-document answers).
+    AccessibilityRuntimeHost* runtimeHost() const;
     Document* topDocument() const;
     RenderView* topRenderer() const;
     virtual ScrollView* scrollView() const { return nullptr; }

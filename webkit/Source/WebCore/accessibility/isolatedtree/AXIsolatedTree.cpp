@@ -212,7 +212,7 @@ RefPtr<AXIsolatedTree> AXIsolatedTree::create(AXObjectCache& axObjectCache)
     if (axRoot)
         tree->generateSubtree(*axRoot);
 
-    if (RefPtr axFocus = axObjectCache.focusedObjectForPage(document->page()))
+    if (RefPtr axFocus = axObjectCache.focusedObjectForPage(*document))
         tree->setFocusedNodeID(axFocus->objectID());
     tree->setSelectedTextMarkerRange(document->selection().selection());
     tree->setInitialSortedLiveRegions(axIDs(axObjectCache.sortedLiveRegions()));

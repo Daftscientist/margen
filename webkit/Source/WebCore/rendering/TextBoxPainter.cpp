@@ -785,10 +785,10 @@ static inline float computedLinethroughCenter(const Style::ComputedStyle& styleT
     return center - textDecorationThickness / 2;
 }
 
-static inline Style::TextDecorationLine computedTextDecorationType(const Style::ComputedStyle& style, const TextDecorationPainter::Styles& textDecorationStyles)
+static inline Style::TextDecorationLine computedTextDecorationType(const Style::ComputedStyle& style, const TextDecorationStyles& textDecorationStyles)
 {
     auto textDecorations = style.textDecorationLineInEffect();
-    textDecorations.addOrReplaceIfNotNone(TextDecorationPainter::textDecorationsInEffectForStyle(textDecorationStyles));
+    textDecorations.addOrReplaceIfNotNone(TextDecorationStyles::decorationsInEffect(textDecorationStyles));
     return textDecorations;
 }
 
@@ -832,7 +832,7 @@ static inline bool isDecoratingBoxForForeground(const InlineIterator::InlineBox&
         || (inlineBox.isRootInlineBox() && styleToUse.textDecorationLineInEffect().containsAny({ Style::TextDecorationLine::Flag::LineThrough }));
 }
 
-void TextBoxPainter::collectDecoratingBoxesForBackgroundPainting(DecoratingBoxList& decoratingBoxList, const InlineIterator::TextBoxIterator& textBox, const FloatRect& textBoxRect, const TextDecorationPainter::Styles& overrideDecorationStyle)
+void TextBoxPainter::collectDecoratingBoxesForBackgroundPainting(DecoratingBoxList& decoratingBoxList, const InlineIterator::TextBoxIterator& textBox, const FloatRect& textBoxRect, const TextDecorationStyles& overrideDecorationStyle)
 {
     auto parentInlineBox = textBox->parentInlineBox();
     if (!parentInlineBox) {
@@ -846,7 +846,7 @@ void TextBoxPainter::collectDecoratingBoxesForBackgroundPainting(DecoratingBoxLi
         CheckedRef rootStyle = decoratingBoxStyleForInlineBox(*parentInlineBox, m_isFirstLine);
         decoratingBoxList.append({ parentInlineBox, rootStyle, overrideDecorationStyle, textBoxLocation, decorationWidth });
         // The highlight overlay's decoration layers over the originating box's own decoration rather than replacing it.
-        auto rootDecorationStyle = TextDecorationPainter::stylesForRenderer(parentInlineBox->renderer(), rootStyle->textDecorationLineInEffect(), m_isFirstLine);
+        auto rootDecorationStyle = TextDecorationStyles::forRenderer(parentInlineBox->renderer(), rootStyle->textDecorationLineInEffect(), m_isFirstLine);
         if (!rootStyle->textDecorationLineInEffect().isNone() && overrideDecorationStyle != rootDecorationStyle)
             decoratingBoxList.append({ parentInlineBox, rootStyle, rootDecorationStyle, textBoxLocation, decorationWidth });
         return;
@@ -860,7 +860,7 @@ void TextBoxPainter::collectDecoratingBoxesForBackgroundPainting(DecoratingBoxLi
 
     auto appendIfIsDecoratingBoxForBackground = [&] (auto& inlineBox) {
         CheckedRef style = decoratingBoxStyleForInlineBox(*inlineBox, m_isFirstLine);
-        auto computedDecorationStyle = TextDecorationPainter::stylesForRenderer(inlineBox->renderer(), style->textDecorationLineInEffect(), m_isFirstLine);
+        auto computedDecorationStyle = TextDecorationStyles::forRenderer(inlineBox->renderer(), style->textDecorationLineInEffect(), m_isFirstLine);
         auto isParentInlineBox = &inlineBox == &parentInlineBox;
 
         if (inlineBox->isRubyBase()) {
@@ -1058,7 +1058,7 @@ void TextBoxPainter::paintBackgroundDecorations(TextDecorationPainter& decoratio
         m_paintInfo.context().concatCTM(rotation(m_paintRect, RotationDirection::Counterclockwise));
 }
 
-void TextBoxPainter::collectDecoratingBoxesForForegroundPainting(DecoratingBoxList& decoratingBoxList, const InlineIterator::TextBoxIterator& textBox, const FloatRect& textBoxRect, const TextDecorationPainter::Styles& overrideDecorationStyle)
+void TextBoxPainter::collectDecoratingBoxesForForegroundPainting(DecoratingBoxList& decoratingBoxList, const InlineIterator::TextBoxIterator& textBox, const FloatRect& textBoxRect, const TextDecorationStyles& overrideDecorationStyle)
 {
     auto parentInlineBox = textBox->parentInlineBox();
     if (!parentInlineBox) {
@@ -1072,7 +1072,7 @@ void TextBoxPainter::collectDecoratingBoxesForForegroundPainting(DecoratingBoxLi
         CheckedRef rootStyle = decoratingBoxStyleForInlineBox(*parentInlineBox, m_isFirstLine);
         decoratingBoxList.append({ parentInlineBox, rootStyle, overrideDecorationStyle, textBoxLocation, decorationWidth });
         // The highlight overlay's decoration layers over the originating box's own decoration rather than replacing it.
-        auto rootDecorationStyle = TextDecorationPainter::stylesForRenderer(parentInlineBox->renderer(), rootStyle->textDecorationLineInEffect(), m_isFirstLine);
+        auto rootDecorationStyle = TextDecorationStyles::forRenderer(parentInlineBox->renderer(), rootStyle->textDecorationLineInEffect(), m_isFirstLine);
         if (!rootStyle->textDecorationLineInEffect().isNone() && overrideDecorationStyle != rootDecorationStyle)
             decoratingBoxList.append({ parentInlineBox, rootStyle, rootDecorationStyle, textBoxLocation, decorationWidth });
         return;
@@ -1080,7 +1080,7 @@ void TextBoxPainter::collectDecoratingBoxesForForegroundPainting(DecoratingBoxLi
 
     auto appendIfIsDecoratingBoxForForeground = [&] (auto& inlineBox) {
         CheckedRef style = decoratingBoxStyleForInlineBox(*inlineBox, m_isFirstLine);
-        auto computedDecorationStyle = TextDecorationPainter::stylesForRenderer(inlineBox->renderer(), style->textDecorationLineInEffect(), m_isFirstLine);
+        auto computedDecorationStyle = TextDecorationStyles::forRenderer(inlineBox->renderer(), style->textDecorationLineInEffect(), m_isFirstLine);
         auto isParentInlineBox = &inlineBox == &parentInlineBox;
 
         if (!isDecoratingBoxForForeground(*inlineBox, style) && (!isParentInlineBox || overrideDecorationStyle == computedDecorationStyle))

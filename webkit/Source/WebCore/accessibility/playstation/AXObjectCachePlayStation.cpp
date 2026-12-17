@@ -148,11 +148,12 @@ void AXObjectCache::platformHandleFocusedUIElementChanged(AccessibilityObject*, 
     if (!newFocus)
         return;
 
-    Page* page = newFocus->page();
+    RefPtr newFocusDocument = newFocus->document();
+    Page* page = newFocusDocument ? newFocusDocument->page() : nullptr;
     if (!page || !page->chrome().platformPageClient())
         return;
 
-    if (RefPtr focusedObject = focusedObjectForPage(page))
+    if (RefPtr focusedObject = focusedObjectForPage(*document()))
         postPlatformNotification(*focusedObject, AXNotification::FocusedUIElementChanged);
 }
 

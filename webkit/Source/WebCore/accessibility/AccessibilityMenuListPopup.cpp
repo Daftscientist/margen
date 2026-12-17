@@ -26,13 +26,14 @@
 #include "config.h"
 #include "AccessibilityMenuListPopup.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AccessibilityNodeObjectInlines.h"
 #include "AXNotifications.h"
 #include "AXObjectCacheInlines.h"
 #include "AccessibilityMenuList.h"
 #include "AccessibilityMenuListOption.h"
 #include "AccessibilityObjectInlines.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLNames.h"
 #include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
@@ -77,7 +78,8 @@ AccessibilityMenuListOption* AccessibilityMenuListPopup::menuListOptionAccessibi
     if (!element || !element->inRenderedDocument())
         return nullptr;
 
-    CheckedPtr cache = protect(document())->axObjectCache();
+    RefPtr document = this->document();
+    CheckedPtr cache = document ? ensureAXObjectCache(*document) : nullptr;
     if (!cache)
         return nullptr;
 

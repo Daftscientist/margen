@@ -496,7 +496,8 @@ public:
         ASSERT(!runtimeHostIsAlwaysSet || m_runtimeHost);
         return m_runtimeHost.get();
     }
-    void setRuntimeHost(AccessibilityRuntimeHost& host) { m_runtimeHost = &host; }
+    // Also takes the loading progress and the activity state that the page has when the cache is created, which the host knows.
+    void setRuntimeHost(AccessibilityRuntimeHost&);
     // The construction PageRuntimeServicesProvider::createAXSink performed, plus the runtime host (G7 S1). Null when accessibility is off or the document has no frame.
     static std::unique_ptr<AXObjectCache> create(Document&, AccessibilityRuntimeHost&);
 
@@ -583,7 +584,8 @@ public:
     static bool shouldSpellCheck() { return true; }
 #endif
 
-    WEBCORE_EXPORT AccessibilityObject* focusedObjectForPage(const Page*);
+    // The object that has focus on the page of the given document, wherever on the page the focus is.
+    WEBCORE_EXPORT AccessibilityObject* focusedObjectForPage(const Document&);
     WEBCORE_EXPORT AccessibilityObject* focusedObjectForLocalFrame();
 
     // Enhanced user interface accessibility can be toggled by the assistive technology.
@@ -727,7 +729,6 @@ public:
     Document* document() const;
     FrameIdentifier frameID() const { return m_frameID; }
 
-    RefPtr<Page> NODELETE page() const;
     IntPoint mapScreenPointToPagePoint(const IntPoint&) const;
 
     void objectBecameIgnored(const AccessibilityObject&);

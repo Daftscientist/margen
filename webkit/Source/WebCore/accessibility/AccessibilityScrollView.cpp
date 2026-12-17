@@ -26,28 +26,32 @@
 #include "config.h"
 #include "AccessibilityScrollView.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXLocalFrame.h"
 #include "AXLoggerBase.h"
 #include "AXObjectCacheInlines.h"
 #include "AXRemoteFrame.h"
 #include "AccessibilityObjectInlines.h"
 #include "AccessibilityScrollbar.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentPage.h"
-#include "DocumentView.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameInlines.h"
 #include "HTMLFrameOwnerElement.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameView.h"
-#include "LocalFrameViewInlines.h"
-#include "Page.h"
-#include "RemoteFrameView.h"
 #include "RenderElement.h"
 #include "RenderObjectStyle.h"
 #include "Widget.h"
+
+// The page runtime's own frame, view and chrome types, which only the remote and local frame parts that this port
+// does not compile (ENABLE(ACCESSIBILITY_LOCAL_FRAME), and Cocoa's remote-process binding) still talk to directly.
+#if ENABLE(ACCESSIBILITY_LOCAL_FRAME) || PLATFORM(COCOA)
+#include "Chrome.h"
+#include "ChromeClient.h"
+#include "DocumentPage.h"
+#include "FrameInlines.h"
+#include "LocalFrameInlines.h"
+#include "LocalFrameView.h"
+#include "Page.h"
+#include "RemoteFrameView.h"
+#endif
 
 namespace WebCore {
 
@@ -56,10 +60,8 @@ AccessibilityScrollView::AccessibilityScrollView(AXID axID, ScrollView& view, AX
     , m_childrenDirty(false)
     , m_scrollView(view)
 {
-    if (RefPtr localFrameView = dynamicDowncast<LocalFrameView>(view))
-        m_frameOwnerElement = localFrameView->frame().ownerElement();
-    else if (RefPtr remoteFrameView = dynamicDowncast<RemoteFrameView>(view))
-        m_frameOwnerElement = remoteFrameView->frame().ownerElement();
+    if (CheckedPtr host = cache.runtimeHost())
+        m_frameOwnerElement = dynamicDowncast<HTMLFrameOwnerElement>(host->frameViewOwnerElement(view).get());
 }
 
 AccessibilityScrollView::~AccessibilityScrollView()
@@ -72,15 +74,17 @@ bool AccessibilityScrollView::isRoot() const
     if (m_isRoot)
         return *m_isRoot;
 
-    RefPtr frameView = dynamicDowncast<FrameView>(m_scrollView.get());
-    if (!frameView) {
+    RefPtr scrollView = m_scrollView.get();
+    CheckedPtr host = runtimeHost();
+    std::optional<bool> isMainFrame = scrollView && host ? host->frameViewIsMainFrame(*scrollView) : std::nullopt;
+    if (!isMainFrame) {
         // m_scrollView may be transiently unavailable (e.g. during teardown), so don't memoize a result
         // we couldn't determine. Once we have a valid frame view, root-ness is invariant for our lifetime.
         return false;
     }
 
 #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
-    if (frameView->isRemoteFrameView()) {
+    if (scrollView->isRemoteFrameView()) {
         // A remote frame is not a root.
         m_isRoot = false;
         return *m_isRoot;
@@ -96,7 +100,7 @@ bool AccessibilityScrollView::isRoot() const
 #else
     // Interpret this as "is this the root of the whole page".
     // A frame's main-frame-ness never changes.
-    m_isRoot = frameView->frame().isMainFrame();
+    m_isRoot = *isMainFrame;
 #endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     return *m_isRoot;
 }
@@ -125,10 +129,10 @@ void AccessibilityScrollView::detachRemoteParts(AccessibilityDetachmentType deta
 {
     AccessibilityObject::detachRemoteParts(detachmentType);
 
-    RefPtr remoteFrameView = dynamicDowncast<RemoteFrameView>(m_scrollView.get());
-    if (remoteFrameView && m_remoteFrame && (detachmentType == AccessibilityDetachmentType::ElementDestroyed || detachmentType == AccessibilityDetachmentType::CacheDestroyed)) {
+    RefPtr scrollView = m_scrollView.get();
+    if (scrollView && scrollView->isRemoteFrameView() && m_remoteFrame && (detachmentType == AccessibilityDetachmentType::ElementDestroyed || detachmentType == AccessibilityDetachmentType::CacheDestroyed)) {
 #if PLATFORM(MAC)
-        Ref remoteFrame = remoteFrameView->frame();
+        Ref remoteFrame = downcast<RemoteFrameView>(*scrollView).frame();
         remoteFrame->unbindRemoteAccessibilityFrames(protect(m_remoteFrame)->remoteFramePID());
 #endif
         m_remoteFrame = nullptr;
@@ -335,7 +339,7 @@ void AccessibilityScrollView::addLocalFrameChild()
         RefPtr localFrameView = dynamicDowncast<LocalFrameView>(m_scrollView.get());
         RefPtr localFrame = localFrameView ? &localFrameView->frame() : nullptr;
         RefPtr document = localFrame ? localFrame->document() : nullptr;
-        WeakPtr frameAXObjectCache = document ? document->axObjectCache() : nullptr;
+        WeakPtr frameAXObjectCache = document ? ensureAXObjectCache(*document) : nullptr;
         if (!frameAXObjectCache)
             return;
 
@@ -368,8 +372,8 @@ void AccessibilityScrollView::addLocalFrameChild()
 
 void AccessibilityScrollView::addRemoteFrameChild()
 {
-    RefPtr scrollFrameView = dynamicDowncast<RemoteFrameView>(m_scrollView.get());
-    if (!scrollFrameView)
+    RefPtr scrollView = m_scrollView.get();
+    if (!scrollView || !scrollView->isRemoteFrameView())
         return;
 
     WeakPtr cache = axObjectCache();
@@ -385,7 +389,7 @@ void AccessibilityScrollView::addRemoteFrameChild()
 
 #if PLATFORM(COCOA)
         // Generate a new token and pass it back to the other remote frame so it can bind these objects together.
-        Ref scrollFrame = scrollFrameView->frame();
+        Ref scrollFrame = downcast<RemoteFrameView>(*scrollView).frame();
         remoteFrame->setFrameID(scrollFrame->frameID());
         scrollFrame->bindRemoteAccessibilityFrames(getpid(), remoteFrame->generateRemoteToken(), [this, protectedThis = Ref { *this }, weakScrollFrame = WeakPtr { scrollFrame.get() }, protectedRemoteFrame = Ref { *remoteFrame }] (AccessibilityRemoteToken token, int processIdentifier) mutable {
             protectedRemoteFrame->initializePlatformElementWithRemoteToken(token, processIdentifier);
@@ -497,26 +501,31 @@ LayoutRect AccessibilityScrollView::elementRect() const
 
 Document* AccessibilityScrollView::document() const
 {
-    if (auto* frameView = dynamicDowncast<LocalFrameView>(m_scrollView.get()))
-        return frameView->frame().document();
+    RefPtr scrollView = m_scrollView.get();
+    CheckedPtr host = runtimeHost();
+    if (scrollView && host) {
+        if (scrollView->isLocalFrameView())
+            return host->frameViewDocument(*scrollView).get();
 
-    // For the RemoteFrameView case, we need to return the document of our hosting parent so axObjectCache() resolves correctly.
-    if (RefPtr remoteFrameView = dynamicDowncast<RemoteFrameView>(m_scrollView.get())) {
-        if (auto* owner = remoteFrameView->frame().ownerElement())
-            return &(owner->document());
+        // For the remote frame view case, we need to return the document of our hosting parent so axObjectCache() resolves correctly.
+        if (scrollView->isRemoteFrameView()) {
+            if (RefPtr owner = host->frameViewOwnerElement(*scrollView))
+                return &(owner->document());
+        }
     }
 
     return AccessibilityObject::document();
 }
 
-LocalFrameView* AccessibilityScrollView::documentFrameView() const
+ScrollView* AccessibilityScrollView::documentFrameView() const
 {
-    if (auto* localFrameView = dynamicDowncast<LocalFrameView>(m_scrollView.get()))
-        return localFrameView;
+    if (RefPtr scrollView = m_scrollView.get(); scrollView && scrollView->isLocalFrameView())
+        return scrollView.get();
 
     auto* element = m_frameOwnerElement.get();
-    if (element && element->contentDocument())
-        return element->contentDocument()->view();
+    CheckedPtr host = runtimeHost();
+    if (element && element->contentDocument() && host)
+        return host->frameViewOfDocument(*element->contentDocument());
     return nullptr;
 }
 
@@ -531,14 +540,12 @@ AccessibilityObject* AccessibilityScrollView::parentObject() const
         return nullptr;
 #endif
 
-    RefPtr<Element> ancestorElement;
-    ancestorElement = m_frameOwnerElement.get();
-    if (RefPtr localFrameView = dynamicDowncast<LocalFrameView>(m_scrollView.get()))
-        ancestorElement = localFrameView->frame().ownerElement();
-
-    if (!ancestorElement) {
-        if (RefPtr remoteFrameView = dynamicDowncast<RemoteFrameView>(m_scrollView.get()))
-            ancestorElement = remoteFrameView->frame().ownerElement();
+    // The owner that the view has now wins for a local frame view; a remote one only fills in for a missing owner.
+    RefPtr<Element> ancestorElement = m_frameOwnerElement.get();
+    if (RefPtr scrollView = m_scrollView.get(); scrollView && cache->runtimeHost()) {
+        RefPtr liveOwner = cache->runtimeHost()->frameViewOwnerElement(*scrollView);
+        if (scrollView->isLocalFrameView() || !ancestorElement)
+            ancestorElement = WTF::move(liveOwner);
     }
 
     RefPtr<AccessibilityObject> ancestorAccessibilityObject;
@@ -581,7 +588,7 @@ AccessibilityObject* AccessibilityScrollView::crossFrameParentObject() const
     if (!ancestorDocument || ancestorDocument.get() == cache->document())
         return nullptr;
 
-    WeakPtr ancestorCache = ancestorDocument->axObjectCache();
+    WeakPtr ancestorCache = ensureAXObjectCache(*ancestorDocument);
     if (!ancestorCache)
         return nullptr;
 
@@ -688,7 +695,7 @@ void AccessibilityScrollView::updateHostedFrameInheritedState()
     if (m_localFrame) {
         RefPtr localFrameView = m_localFrame->localFrameView();
         RefPtr document = localFrameView ? localFrameView->frame().document() : nullptr;
-        WeakPtr hostedFrameCache = document ? document->axObjectCache() : nullptr;
+        WeakPtr hostedFrameCache = document ? ensureAXObjectCache(*document) : nullptr;
         if (!hostedFrameCache)
             return;
 

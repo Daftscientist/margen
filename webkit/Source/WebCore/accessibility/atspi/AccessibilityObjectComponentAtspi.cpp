@@ -27,7 +27,7 @@
 #include "AccessibilityObject.h"
 #include "AXCoreObject.h"
 #include "Document.h"
-#include "LocalFrameView.h"
+#include "ScrollView.h"
 #include "RenderLayer.h"
 #include "RenderObjectStyle.h"
 #include "StyleComputedStyle+GettersInlines.h"

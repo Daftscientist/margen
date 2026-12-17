@@ -20,7 +20,8 @@
 #include <WebCore/CachedResourceLoader.h>
 #include <WebCore/AXCoreObject.h>
 #include <WebCore/AXObjectCache.h>
-#include <WebCore/AXUtilities.h>
+#include <WebCore/AXObjectCacheDocument.h>
+#include <WebCore/AXTreeDump.h>
 #include <WebCore/AccessibilityObject.h>
 #include <WebCore/Color.h>
 #include <WebCore/DestinationColorSpace.h>
@@ -382,22 +383,6 @@ Snapshot::Model capturePage(Page::Impl& impl, unsigned sections)
 } // namespace
 
 namespace {
-void dumpAccessibility(AXCoreObject& object, int depth, StringBuilder& out)
-{
-    for (int i = 0; i < depth; ++i)
-        out.append("  "_s);
-    out.append(roleToString(object.role()));
-    String name = object.title();
-    if (name.isEmpty())
-        name = object.stringValue();
-    if (name.isEmpty())
-        name = object.description();
-    if (!name.isEmpty())
-        out.append(" \""_s, name, '"');
-    out.append('\n');
-    for (auto& child : object.unignoredChildren())
-        dumpAccessibility(child.get(), depth + 1, out);
-}
 
 std::string toStdString(const String& string)
 {
@@ -413,15 +398,13 @@ std::string Page::accessibilityTree()
         return { };
     m_impl->settleAndLayout();
     AXObjectCache::enableAccessibility();
-    CheckedPtr cache = frame->document()->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(*frame->document());
     if (!cache)
         return { };
     auto* root = cache->rootObjectForFrame(*frame);
     if (!root)
         return { };
-    StringBuilder out;
-    dumpAccessibility(*root, 0, out);
-    return toStdString(out.toString());
+    return toStdString(accessibilityTreeDump(*root));
 }
 
 std::string Page::dumpLayout()

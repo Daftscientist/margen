@@ -29,6 +29,8 @@
 #include "config.h"
 #include "AccessibilityRenderObject.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXImageMapHelpers.h"
 #include "AXListHelpers.h"
 #include "AXLogger.h"
@@ -42,25 +44,16 @@
 #include "AccessibilitySpinButton.h"
 #include "BorderShape.h"
 #include "CachedImage.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ComplexTextController.h"
 #include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentPage.h"
 #include "DocumentSVG.h"
-#include "DocumentView.h"
 #include "Editing.h"
 #include "EditingLayout.h"
-#include "Editor.h"
-#include "EditorClient.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "FloatRect.h"
 #include "FocusOptions.h"
 #include "FontCascade.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
-#include "FrameSelection.h"
 #include "HTMLAreaElement.h"
 #include "HTMLBRElement.h"
 #include "HTMLDetailsElement.h"
@@ -90,15 +83,11 @@
 #include "LegacyRenderSVGRoot.h"
 #include "LegacyRenderSVGShape.h"
 #include "LineSelection.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
 #include "LocalizedStrings.h"
 #include "Logging.h"
 #include "NodeList.h"
-#include "Page.h"
 #include "PathUtilities.h"
 #include "PositionInlines.h"
-#include "ProgressTracker.h"
 #include "Range.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBox.h"
@@ -124,13 +113,11 @@
 #include "RenderTextControl.h"
 #include "RenderTextControlSingleLine.h"
 #include "RenderTextFragment.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "RenderWidget.h"
 #include "RenderedPosition.h"
 #include "SVGDocument.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGSVGElement.h"
 #include "SelectPopoverElement.h"
 #include "ShadowRootMode.h"
@@ -474,9 +461,9 @@ String AccessibilityRenderObject::textUnderElement(TextUnderElementMode mode) co
 #endif // USE(ATSPI)
 
         if (nodeDocument && textRange) {
-            if (RefPtr frame = nodeDocument->frame()) {
+            if (CheckedPtr host = runtimeHost(); host && host->hasFrame(*nodeDocument)) {
                 // catch stale WebCoreAXObject (see <rdar://problem/3960196>)
-                if (frame->document() != nodeDocument.get())
+                if (!host->isCurrentDocumentOfItsFrame(*nodeDocument))
                     return { };
 
                 return plainText(*textRange, textIteratorBehaviorForTextRange());
@@ -1750,11 +1737,12 @@ int AccessibilityRenderObject::insertionPointLineNumber() const
         return lineForPosition(textControlVisiblePositionForIndex(textControl, start));
     }
 
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = nodeDocument();
+    CheckedPtr host = runtimeHost();
+    if (!document || !host)
         return -1;
 
-    auto selectedTextRange = frame->selection().selection().firstRange();
+    auto selectedTextRange = host->selection(*document).firstRange();
     // If the selection range is not a collapsed range, we don't know whether the insertion point is the start or the end, thus return -1.
     if (!selectedTextRange || !selectedTextRange->collapsed())
         return -1;
@@ -1783,9 +1771,10 @@ void AccessibilityRenderObject::setSelectedTextRange(CharacterRange&& range)
 {
     setTextSelectionIntent(axObjectCache(), range.length ? AXTextStateChangeType::SelectionExtend : AXTextStateChangeType::SelectionMove);
 
-    CheckedPtr client = m_renderer ? protect(m_renderer->document())->editor().client() : nullptr;
-    if (client)
-        client->willChangeSelectionForAccessibility();
+    RefPtr selectionDocument = m_renderer ? &m_renderer->document() : nullptr;
+    CheckedPtr host = runtimeHost();
+    if (selectionDocument && host)
+        host->willChangeSelectionForAccessibility(*selectionDocument);
 
     if (isNativeTextControl() && m_renderer) {
         Ref textControl = downcast<RenderTextControl>(*m_renderer).textFormControlElement();
@@ -1802,13 +1791,14 @@ void AccessibilityRenderObject::setSelectedTextRange(CharacterRange&& range)
         auto end = visiblePositionForIndexUsingCharacterIterator(node.get(), range.location + range.length);
         if (!contains<ComposedTree>(*elementRange, makeBoundaryPoint(end)))
             end = makeContainerOffsetPosition(elementRange->start);
-        m_renderer->document().frame()->selection().setSelection(VisibleSelection(start, end), FrameSelection::defaultSetSelectionOptions(UserTriggered::Yes));
+        if (host)
+            host->setSelection(*selectionDocument, VisibleSelection(start, end));
     }
 
     clearTextSelectionIntent(axObjectCache());
 
-    if (client)
-        client->didChangeSelectionForAccessibility();
+    if (selectionDocument && host)
+        host->didChangeSelectionForAccessibility(*selectionDocument);
 }
 
 URL AccessibilityRenderObject::url() const
@@ -1831,13 +1821,10 @@ bool AccessibilityRenderObject::setValue(const String& string)
 
     // We should use the editor's insertText to mimic typing into the field.
     // Also only do this when the field is in editing mode.
-    if (RefPtr frame = renderer->document().frame()) {
-        Ref editor = frame->editor();
-        if (element->shouldUseInputMethod()) {
-            editor->clearText();
-            editor->insertText(string, nullptr);
+    if (element->shouldUseInputMethod()) {
+        CheckedPtr host = runtimeHost();
+        if (host && host->replaceTextControlValue(renderer->document(), string))
             return true;
-        }
     }
     // FIXME: Do we want to do anything here for ARIA textboxes?
     if (RefPtr input = dynamicDowncast<HTMLInputElement>(*element); input && renderer->isRenderTextControlSingleLine()) {
@@ -1911,7 +1898,7 @@ AXCoreObject::AccessibilityChildrenVector AccessibilityRenderObject::documentLin
     AccessibilityChildrenVector result;
     Ref document = m_renderer->document();
     Ref<HTMLCollection> links = document->links();
-    CheckedPtr cache = document->existingAXObjectCache();
+    CheckedPtr cache = existingAXObjectCache(document.get());
     if (!cache)
         return { };
 
@@ -1938,12 +1925,13 @@ AXCoreObject::AccessibilityChildrenVector AccessibilityRenderObject::documentLin
     return result;
 }
 
-LocalFrameView* AccessibilityRenderObject::documentFrameView() const
+ScrollView* AccessibilityRenderObject::documentFrameView() const
 {
     if (!m_renderer)
         return AccessibilityNodeObject::documentFrameView();
 
-    return dynamicDowncast<LocalFrameView>(m_renderer->view().frameView());
+    CheckedPtr host = runtimeHost();
+    return host ? host->frameViewOfRenderView(m_renderer->view()) : nullptr;
 }
 
 Widget* AccessibilityRenderObject::widgetForAttachmentView() const
@@ -2009,9 +1997,11 @@ bool AccessibilityRenderObject::isVisiblePositionRangeInDifferentDocument(const 
 
     VisibleSelection newSelection = VisibleSelection(range.start, range.end);
     if (auto* newSelectionDocument = newSelection.base().document()) {
-        if (auto* newSelectionFrame = newSelectionDocument->frame()) {
-            auto* frame = this->frame();
-            if (!frame || (newSelectionFrame != frame && newSelectionDocument != frame->document()))
+        CheckedPtr host = runtimeHost();
+        if (host && host->hasFrame(*newSelectionDocument)) {
+            // A selection in a frame other than this object's own.
+            auto* ownDocument = nodeDocument();
+            if (!ownDocument || !host->hasFrame(*ownDocument) || newSelectionDocument != ownDocument)
                 return true;
         }
     }
@@ -2030,9 +2020,10 @@ void AccessibilityRenderObject::setSelectedVisiblePositionRange(const VisiblePos
         && isVisiblePositionRangeInDifferentDocument(range))
         return;
 
-    CheckedPtr client = m_renderer ? protect(m_renderer->document())->editor().client() : nullptr;
-    if (client)
-        client->willChangeSelectionForAccessibility();
+    RefPtr selectionDocument = m_renderer ? &m_renderer->document() : nullptr;
+    CheckedPtr host = runtimeHost();
+    if (selectionDocument && host)
+        host->willChangeSelectionForAccessibility(*selectionDocument);
 
     // Resolve the target text control: either this object itself is a native
     // text control, or the target position is inside one (e.g. a textarea in
@@ -2091,19 +2082,21 @@ void AccessibilityRenderObject::setSelectedVisiblePositionRange(const VisiblePos
                     start = makeContainerOffsetPosition(elementRange->start);
             }
 
-            m_renderer->document().frame()->selection().moveTo(start, UserTriggered::Yes);
+            if (host)
+                host->moveSelectionTo(*selectionDocument, start);
         } else {
             setTextSelectionIntent(axObjectCache(), AXTextStateChangeType::SelectionExtend);
 
             VisibleSelection newSelection = VisibleSelection(range.start, range.end);
-            m_renderer->document().frame()->selection().setSelection(newSelection, FrameSelection::defaultSetSelectionOptions(UserTriggered::Yes));
+            if (host)
+                host->setSelection(*selectionDocument, newSelection);
         }
     }
 
     clearTextSelectionIntent(axObjectCache());
 
-    if (client)
-        client->didChangeSelectionForAccessibility();
+    if (selectionDocument && host)
+        host->didChangeSelectionForAccessibility(*selectionDocument);
 }
 
 // NOTE: Consider providing this utility method as AX API
@@ -2327,7 +2320,7 @@ RefPtr<AXCoreObject> AccessibilityRenderObject::accessibilityHitTest(const IntPo
     if (RefPtr option = dynamicDowncast<HTMLOptionElement>(*node))
         node = option->ownerSelectElement();
 
-    CheckedPtr cache = node ? protect(node->document())->axObjectCache() : nullptr;
+    CheckedPtr cache = node ? ensureAXObjectCache(protect(node->document())) : nullptr;
     RefPtr result = cache ? cache->getOrCreate(*node) : nullptr;
     if (!result)
         return nullptr;
@@ -2585,24 +2578,8 @@ std::optional<AXCoreObject::AccessibilityChildrenVector> AccessibilityRenderObje
     if (children.size())
         return children;
 
-#if ENABLE(IMAGE_ANALYSIS)
-    RefPtr page = this->page();
-    if (!page)
-        return std::nullopt;
-
-    RefPtr element = this->element();
-    if (!element)
-        return std::nullopt;
-
-    page->chrome().client().requestTextRecognition(*element, { }, [](RefPtr<Element>&& imageOverlayHost) {
-        if (!imageOverlayHost)
-            return;
-
-        if (CheckedPtr cache = protect(imageOverlayHost->document())->existingAXObjectCache())
-            cache->postNotification(imageOverlayHost.get(), AXNotification::ImageOverlayChanged);
-    });
-#endif
-
+    // Text recognition for image overlays (Cocoa's ENABLE(IMAGE_ANALYSIS), off in Margen) asked the page's chrome to
+    // recognize text; accessibility does not reach the chrome, so there is nothing to request here (docs/STUBS.md).
     return std::nullopt;
 }
 
@@ -2711,15 +2688,18 @@ AccessibilitySVGObject* AccessibilityRenderObject::remoteSVGRootElement(CreateIf
     if (!cachedImage)
         return nullptr;
 
-    RefPtr svgImage = dynamicDowncast<SVGImage>(cachedImage->image());
-    if (!svgImage)
+    RefPtr image = cachedImage->image();
+    if (!image)
         return nullptr;
 
-    RefPtr frameView = svgImage->frameView();
-    if (!frameView)
+    // Use the AXObjectCache from this object, not the one from the SVG document below.
+    // The SVG document is not connected to the top document of this object, thus it would result in the AX SVG objects to be created in a separate instance of AXObjectCache.
+    CheckedPtr cache = axObjectCache();
+    if (!cache)
         return nullptr;
 
-    RefPtr document = frameView->frame().document();
+    // The SVG image's document is reached through the runtime host: its frame and view belong to the page runtime.
+    RefPtr document = cache->runtimeHost()->svgImageDocument(*image);
     if (!is<SVGDocument>(document))
         return nullptr;
 
@@ -2729,12 +2709,6 @@ AccessibilitySVGObject* AccessibilityRenderObject::remoteSVGRootElement(CreateIf
 
     CheckedPtr rendererRoot = rootElement->renderer();
     if (!rendererRoot)
-        return nullptr;
-
-    // Use the AXObjectCache from this object, not the one from the SVG document above.
-    // The SVG document is not connected to the top document of this object, thus it would result in the AX SVG objects to be created in a separate instance of AXObjectCache.
-    CheckedPtr cache = axObjectCache();
-    if (!cache)
         return nullptr;
 
     RefPtr rootSVGObject = createIfNecessary == CreateIfNecessary::Yes ? cache->getOrCreate(*rendererRoot) : cache->get(rendererRoot.get());

@@ -594,9 +594,8 @@ private:
     RetainPtr<RemoteAXObjectRef> remoteParent() const final;
     FloatRect convertRectToPlatformSpace(const FloatRect&, AccessibilityConversionSpace) const final;
 #endif
-    Page* page() const final;
     Document* document() const final;
-    LocalFrameView* documentFrameView() const final;
+    ScrollView* documentFrameView() const final;
     void detachFromParent() final;
 
     bool isInDescriptionListTerm() const final;

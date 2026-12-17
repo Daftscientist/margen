@@ -33,9 +33,7 @@
 #include "Color.h"
 #include "Document.h"
 #include "Element.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLParserIdioms.h"
-#include "LocalFrame.h"
 #include "NodeDocument.h"
 #include "RenderInline.h"
 #include "RenderLayer.h"
@@ -90,10 +88,10 @@ inline AXTextMarkerRange AccessibilityObject::textMarkerRange() const
     return simpleRange();
 }
 
-inline LocalFrame* AccessibilityObject::frame() const
+inline Document* AccessibilityObject::nodeDocument() const
 {
     Node* node = this->node();
-    return node ? node->document().frame() : nullptr;
+    return node ? &node->document() : nullptr;
 }
 
 inline bool AccessibilityObject::hasRowGroupTag() const

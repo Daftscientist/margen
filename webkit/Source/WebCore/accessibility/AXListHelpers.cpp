@@ -29,13 +29,14 @@
 #include "config.h"
 #include "AXListHelpers.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AccessibilityNodeObjectInlines.h"
 #include "AXObjectCacheInlines.h"
 #include "AXUtilities.h"
 #include "AccessibilityObjectInlines.h"
 #include "AccessibilityRenderObject.h"
 #include "ContainerNodeInlines.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLElement.h"
 #include "HTMLNames.h"
 #include "PseudoElement.h"
@@ -62,7 +63,7 @@ bool AXListHelpers::childHasPseudoVisibleListItemMarkers(const Node& node)
     if (!beforePseudo)
         return false;
 
-    CheckedPtr cache = protect(element->document())->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(element->document()));
     RefPtr axBeforePseudo = cache ? cache->getOrCreate(*beforePseudo) : nullptr;
     if (!axBeforePseudo)
         return false;

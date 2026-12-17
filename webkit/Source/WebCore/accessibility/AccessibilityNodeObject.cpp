@@ -29,6 +29,8 @@
 #include "config.h"
 #include "AccessibilityNodeObject.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXImageMapHelpers.h"
 #include "AXListHelpers.h"
 #include "AXLogger.h"
@@ -54,13 +56,9 @@
 #include "ElementChildIteratorInlines.h"
 #include "ElementRuleCollector.h"
 #include "Event.h"
-#include "EventHandler.h"
 #include "EventNames.h"
 #include "FindRevealAlgorithms.h"
 #include "FloatRect.h"
-#include "DocumentView.h"
-#include "FrameLoader.h"
-#include "FrameSelection.h"
 #include "HTMLAreaElement.h"
 #include "HTMLButtonElement.h"
 #include "HTMLDetailsElement.h"
@@ -92,14 +90,10 @@
 #include "KeyboardEvent.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameView.h"
 #include "LocalizedStrings.h"
 #include "MathMLNames.h"
 #include "NodeList.h"
 #include "NodeTraversal.h"
-#include "ProgressTracker.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBlockFlowInlines.h"
@@ -124,6 +118,7 @@
 #include "TextIterator.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserGestureIndicator.h"
+#include "UserInterfaceLayoutDirection.h"
 #include "VisibleSelectionLayout.h"
 #include "VisibleUnits.h"
 #include "XLinkNames.h"
@@ -408,10 +403,12 @@ Document* AccessibilityNodeObject::document() const
     return &node()->document();
 }
 
-LocalFrameView* AccessibilityNodeObject::documentFrameView() const
+ScrollView* AccessibilityNodeObject::documentFrameView() const
 {
-    if (auto* node = this->node())
-        return node->document().view();
+    if (auto* node = this->node()) {
+        CheckedPtr host = runtimeHost();
+        return host ? host->frameViewOfDocument(node->document()) : nullptr;
+    }
     return AccessibilityObject::documentFrameView();
 }
 
@@ -1302,10 +1299,10 @@ bool AccessibilityNodeObject::supportsDragging() const
 bool AccessibilityNodeObject::isGrabbed()
 {
 #if ENABLE(DRAG_SUPPORT)
-    if (RefPtr localMainFrame = this->localMainFrame()) {
-        if (localMainFrame->eventHandler().draggingElement() == element())
-            return true;
-    }
+    RefPtr document = this->document();
+    CheckedPtr host = runtimeHost();
+    if (document && host && host->draggingElement(*document) == element())
+        return true;
 #endif
 
     return elementAttributeValue(aria_grabbedAttr);
@@ -1884,7 +1881,9 @@ bool AccessibilityNodeObject::performDismissAction()
 bool AccessibilityNodeObject::postKeyboardKeysForValueChange(StepAction stepAction)
 {
     auto keyInit = KeyboardEvent::Init();
-    bool isLTR = page()->userInterfaceLayoutDirection() == UserInterfaceLayoutDirection::LTR;
+    RefPtr document = this->document();
+    CheckedPtr host = runtimeHost();
+    bool isLTR = !document || !host || host->userInterfaceLayoutDirection(*document) == UserInterfaceLayoutDirection::LTR;
     // https://w3c.github.io/aria/#spinbutton
     // `spinbutton` elements don't have an implicit orientation, but the spec does say:
     //     > Authors SHOULD also ensure the up and down arrows on a keyboard perform the increment and decrement functions
@@ -1989,8 +1988,9 @@ VisiblePositionRange AccessibilityNodeObject::visiblePositionRange() const
 VisiblePositionRange AccessibilityNodeObject::selectedVisiblePositionRange() const
 {
     RefPtr document = this->document();
-    if (RefPtr localFrame = document ? document->frame() : nullptr) {
-        if (auto selection = localFrame->selection().selection(); !selection.isNone())
+    CheckedPtr host = runtimeHost();
+    if (document && host) {
+        if (auto selection = host->selection(*document); !selection.isNone())
             return WebCore::visiblePositionRange(selection);
     }
     return { };
@@ -2043,13 +2043,9 @@ VisiblePositionRange AccessibilityNodeObject::visiblePositionRangeForLine(unsign
             return VisiblePositionRange();
     }
 
-    // make a caret selection for the marker position, then extend it to the line
-    // NOTE: Ignores results of sel.modify because it returns false when starting at an empty line.
-    // The resulting selection in that case will be a caret at position.
-    auto selection = makeUniqueRef<FrameSelection>();
-    selection->setSelection(position);
-    selection->modify(FrameSelection::Alteration::Extend, SelectionDirection::Right, TextGranularity::LineBoundary);
-    return WebCore::visiblePositionRange(selection->selection());
+    // Make a caret selection for the marker position, then extend it to the line. The page runtime does that on a
+    // standalone selection, which needs no page.
+    return WebCore::visiblePositionRange(accessibilityPageFreeOperations().selectionExtendedToLineBoundary(position));
 }
 
 bool AccessibilityNodeObject::isGenericFocusableElement() const
@@ -4397,7 +4393,7 @@ static String accessibleNameForNode(Node& node, Node* labelledbyNode)
 
     // If the node can be turned into an AX object, we can use standard name computation rules.
     // If however, the node cannot (because there's no renderer e.g.) fallback to using the basic text underneath.
-    CheckedPtr cache = protect(node.document())->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(node.document()));
     RefPtr axObject = cache ? cache->getOrCreate(node) : nullptr;
     if (axObject) {
         String valueDescription = axObject->valueDescription();
@@ -4638,8 +4634,8 @@ bool AccessibilityNodeObject::isFocused() const
     if (role() != AccessibilityRole::WebArea)
         return false;
 
-    RefPtr frame = document->frame();
-    return frame ? frame->selection().isFocusedAndActive() : false;
+    CheckedPtr host = runtimeHost();
+    return host && host->isFocusedAndActive(document);
 }
 
 void AccessibilityNodeObject::setFocused(bool on)

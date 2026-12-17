@@ -2492,17 +2492,6 @@ Widget* AXIsolatedObject::widgetForAttachmentView() const
     return nullptr;
 }
 
-Page* AXIsolatedObject::page() const
-{
-    AX_ASSERT(isMainThread());
-
-    if (RefPtr axObject = associatedAXObject())
-        return axObject->page();
-
-    AX_ASSERT_NOT_REACHED();
-    return nullptr;
-}
-
 Document* AXIsolatedObject::document() const
 {
     AX_ASSERT(isMainThread());
@@ -2514,7 +2503,7 @@ Document* AXIsolatedObject::document() const
     return nullptr;
 }
 
-LocalFrameView* AXIsolatedObject::documentFrameView() const
+ScrollView* AXIsolatedObject::documentFrameView() const
 {
     AX_ASSERT(isMainThread());
 

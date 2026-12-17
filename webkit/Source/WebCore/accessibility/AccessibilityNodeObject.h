@@ -85,7 +85,7 @@ public:
 
     Node* NODELETE node() const final { return m_node.get(); }
     Document* document() const override;
-    LocalFrameView* documentFrameView() const override;
+    ScrollView* documentFrameView() const override;
 
     // Start table-related methods.
     bool isTable() const final;

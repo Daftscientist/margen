@@ -34,9 +34,6 @@
 #include "AXUtilities.h"
 #include "AccessibilityObject.h"
 #include "AccessibilityScrollView.h"
-#include "FrameDestructionObserverInlines.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "TextIterator.h"
 #include <ranges>
@@ -219,15 +216,14 @@ static void appendAccessibilityObject(Ref<AXCoreObject> object, AccessibilityObj
         }
 #endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
 
-        RefPtr frameView = dynamicDowncast<LocalFrameView>(widget);
-        if (!frameView)
-            return;
-        RefPtr document = frameView->frame().document();
+        // Only a local frame view has a document here: the host answers for it, and for nothing else.
+        CheckedPtr cache = axObject->axObjectCache();
+        CheckedPtr host = cache ? cache->runtimeHost() : nullptr;
+        RefPtr document = widget && host ? host->frameViewDocument(*widget) : nullptr;
         if (!document || !document->hasLivingRenderTree())
             return;
 
-        CheckedPtr cache = axObject->axObjectCache();
-        if (RefPtr axDocument = cache ? cache->getOrCreate(*document) : nullptr)
+        if (RefPtr axDocument = cache->getOrCreate(*document))
             results.append(axDocument.releaseNonNull());
     }
 }

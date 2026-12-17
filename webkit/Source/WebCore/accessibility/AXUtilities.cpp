@@ -25,12 +25,14 @@
 #include "config.h"
 #include "AXUtilities.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXLoggerBase.h"
 #include "AXObjectCache.h"
 #include "CSSProperty.h"
 #include "CSSValueList.h"
 #include "Document.h"
-#include "DocumentPage.h"
+#include "DocumentHost.h"
 #include "DocumentView.h"
 #include "ElementInlines.h"
 #include "HTMLImageElement.h"
@@ -39,12 +41,17 @@
 #include "Node.h"
 #include "RenderImage.h"
 #include "RenderStyleConstants.h"
-#include "RenderTreeBuilder.h"
+#include "RenderTreeMutationScope.h"
 #include "SpaceSplitString.h"
 #include "StyleKeyword+Mappings.h"
 #include "StylePropertiesInlines.h"
 #include <wtf/CheckedPtr.h>
 #include <wtf/RefPtr.h>
+#if ENABLE(TREE_DEBUGGING)
+#include <unistd.h>
+#include <wtf/Seconds.h>
+#include <wtf/WeakRandomNumber.h>
+#endif
 
 namespace WebCore {
 
@@ -79,7 +86,7 @@ const Style::ComputedStyle* safeStyleFrom(Element& element)
 {
     // We cannot resolve style (as computedStyle() does) if we are downstream of an existing render tree
     // update. Otherwise, a RELEASE_ASSERT preventing re-entrancy will be hit inside RenderTreeBuilder.
-    return RenderTreeBuilder::current() ? element.existingComputedStyle() : element.computedStyle();
+    return RenderTreeMutationScope::isActive() ? element.existingComputedStyle() : element.computedStyle();
 }
 
 bool hasARIAAccNameAttribute(Element& element)
@@ -235,9 +242,39 @@ bool isRowGroup(Node* node)
 
 void dumpAccessibilityTreeToStderr(Document& document)
 {
-    if (CheckedPtr cache = document.existingAXObjectCache())
+    if (CheckedPtr cache = existingAXObjectCache(document))
         cache->treeData().dumpToStderr();
 }
+
+#if ENABLE(TREE_DEBUGGING)
+// Debugger entry points (call them from lldb or gdb). They lived in the render tree's paint code, which sits below
+// accessibility and must not include accessibility headers, so they moved here next to dumpAccessibilityTreeToStderr.
+void printAccessibilityTreeForLiveDocumentsAfterDelay()
+{
+    // This is useful when debugging pages with frames and site isolation enabled. If all processes
+    // dump their tree at once, they will interleave in stderr, making it hard to understand.
+    // It's still possible for this to happen with this random delay, but is much less likely.
+    auto randomSeconds = Seconds { static_cast<double>(weakRandomNumber<unsigned>() % 21) };
+    sleep(randomSeconds);
+
+    printAccessibilityTreeForLiveDocuments();
+}
+
+void printAccessibilityTreeForLiveDocuments()
+{
+    for (auto& document : Document::allDocuments()) {
+        if (!document->renderView())
+            continue;
+        if (document->host()) {
+            if (document->host()->isRootFrame())
+                WTFLogAlways("\nPID %d: Accessibility tree for root document %p %s", getpid(), document.ptr(), document->url().string().utf8().data());
+            else
+                WTFLogAlways("\nPID %d: Accessibility tree for non-root document %p %s", getpid(), document.ptr(), document->url().string().utf8().data());
+            dumpAccessibilityTreeToStderr(document.get());
+        }
+    }
+}
+#endif // ENABLE(TREE_DEBUGGING)
 
 String roleToString(AccessibilityRole role)
 {
