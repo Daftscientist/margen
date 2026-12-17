@@ -213,6 +213,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/WebAnimation.h
     animation/WebAnimationTime.h
     animation/WebAnimationTypes.h
+    animation/WebAnimationTimePrecision.h
     animation/WebAnimationUtilities.h
 
 
