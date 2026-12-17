@@ -79,6 +79,10 @@ private:
 };
 
 WEBCORE_EXPORT Expected<void, String> passesAccessControlCheck(const ResourceResponse&, StoredCredentialsPolicy, const SecurityOrigin&, const CrossOriginAccessControlCheckDisabler*);
+// Installs passesAccessControlCheck() as SecurityOrigin's response check (SecurityOrigin::setAccessControlResponseCheck), with the
+// process-wide CrossOriginAccessControlCheckDisabler. SecurityOrigin lives in the lower webdata crate and cannot call this file itself.
+// Called once by registerEngineDOMLayers().
+WEBCORE_EXPORT void registerCrossOriginAccessControl();
 WEBCORE_EXPORT Expected<void, String> validatePreflightResponse(PAL::SessionID, const ResourceRequest&, const ResourceResponse&, StoredCredentialsPolicy, const SecurityOrigin& topOrigin, const SecurityOrigin& securityOrigin, const CrossOriginAccessControlCheckDisabler*);
 
 enum class ForNavigation : bool { No, Yes };

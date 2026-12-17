@@ -27,6 +27,7 @@ dependencies = [
  "cc",
  "margen-build",
  "margen-wtf",
+ "webdata",
  "webnames",
 ]
 
@@ -43,6 +44,7 @@ dependencies = [
  "htmlparse",
  "margen-build",
  "margen-wtf",
+ "webdata",
 ]
 
 [[package]]
@@ -169,6 +171,15 @@ dependencies = [
  "margen-build",
  "margen-wtf",
  "markdom",
+]
+
+[[package]]
+name = "webdata"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "margen-build",
+ "margen-wtf",
 ]
 
 [[package]]

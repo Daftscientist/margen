@@ -534,7 +534,7 @@ void SubresourceLoader::didReceiveResponse(ResourceResponse&& response, Completi
 
     // https://wicg.github.io/nav-speculation/prefetch.html#clear-prefetch-cache
     if (frame && frame->settings().clearSiteDataHTTPHeaderEnabled()) {
-        auto clearSiteDataValues = parseClearSiteDataHeader(response);
+        auto clearSiteDataValues = parseClearSiteDataHeader(response.httpHeaderField(HTTPHeaderName::ClearSiteData), response.url());
         if (clearSiteDataValues.containsAny({ ClearSiteDataValue::Cache, ClearSiteDataValue::PrefetchCache })) {
             Ref origin = SecurityOrigin::create(response.url());
             frame->loader().documentPrefetcher().clearPrefetchedResourcesForOrigin(origin);

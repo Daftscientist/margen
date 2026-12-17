@@ -88,6 +88,13 @@ public:
     using BlobOriginResolver = RefPtr<SecurityOrigin> (*)(const URL&);
     WEBCORE_EXPORT static void setBlobOriginResolver(BlobOriginResolver);
 
+    // The CORS check of a response (Access-Control-Allow-Origin and Access-Control-Allow-Credentials against this origin).
+    // It reads the response, which belongs to the loading code above this layer, so that code installs the check
+    // (registerCrossOriginAccessControl() in dom/CrossOriginAccessControl.cpp, called once by the engine at startup).
+    // Until it is installed, passesAccessControlCheckForResponse() fails for every response.
+    using AccessControlResponseCheck = Expected<void, String> (*)(const ResourceResponse&, StoredCredentialsPolicy, const SecurityOrigin&);
+    WEBCORE_EXPORT static void setAccessControlResponseCheck(AccessControlResponseCheck);
+
     // Returns true if a given URL is secure, based either directly on its
     // own protocol, or, for blob:, on the protocol of its "inner URL"
     WEBCORE_EXPORT static bool isSecure(const URL&);

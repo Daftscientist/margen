@@ -30,3 +30,13 @@ Rows for permanent simplifications (pixel buffers, the Margen network layer, Res
 | WebCore `RunLoopObserver` (schedules rendering updates around run-loop activity) | Has only a GLib implementation (`platform/glib/RunLoopObserverGLib.cpp`), which needs GLib's main loop. Not in any crate yet; the crate that takes it needs a version built on `HostLoop::run_pending`. |
 | `RunLoop` event and activity observers, `RunLoop::mainContext()` | GLib-backend only; not available on the host-driven loop. Nothing in the crates uses them. |
 | GLib still linked by margen-wtf | For WTF's file-system, URL and time-zone helpers and `GRefPtr`, not for the run loop. Removing it is separate work. |
+
+## webdata (2026-12-17)
+
+| What | Status |
+|---|---|
+| `MIMETypeRegistry::mimeTypeForExtension`, `preferredExtensionForMIMEType`, `extensionsForMIMEType`, `isApplicationPluginMIMEType` | Declared, not built. WebKitGTK's implementation (`platform/xdg/MIMETypeRegistryXdg.cpp`, in `webkit/`) reads the system's shared-mime-info database, which a crate may not do. Code that reaches them does not link. Removed when a host interface (or a fixed table, as `platform/playstation/MIMETypeRegistryPlayStation.cpp` has) answers them. |
+| `cryptographicDigestForBytes`, `parseCryptographicDigest` (`platform/network/ResourceCryptographicDigest.cpp`, Subresource Integrity) | Not in any crate: hashing needs PAL's `CryptoDigest`, whose implementations need libgcrypt, OpenSSL or CommonCrypto, and none is in the build. Removed when a crate takes a crypto backend. |
+| `TextResourceDecoder` for HTML | Needs a `<meta charset>` parser registered with `MetaCharsetParser::setFactory` (`HTMLMetaCharsetParser`, still in `webkit/`); without one, creating the decoder's charset parser stops the program. `webdata`'s Rust API decodes plain text, CSS and XML only. Removed when the HTML parser crate registers it. |
+| `SecurityOrigin::passesAccessControlCheckForResponse` on its own | Fails for every response until `registerCrossOriginAccessControl()` (`domtree`) installs the CORS check; the engine does that in `registerEngineDOMLayers()`. Designed: the check needs the loading code above `webdata`. |
+| `SecurityOrigin::canDisplay` from a `file:` document to a `file:` URL | Asks the file system whether both files are on the same volume (`FileSystem::filesHaveSameVolume`), as in WebKit: I/O inside a crate. Removed when a host interface answers it, or the check is dropped for embedders. |

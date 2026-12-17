@@ -874,7 +874,7 @@ void DocumentLoader::responseReceived(const CachedResource& resource, const Reso
     m_integrityPolicyReportOnly = processIntegrityPolicy(response, HTTPHeaderName::IntegrityPolicyReportOnly);
 
     if (frame && frame->settings().clearSiteDataHTTPHeaderEnabled()) {
-        m_responseClearSiteDataValues = parseClearSiteDataHeader(response);
+        m_responseClearSiteDataValues = parseClearSiteDataHeader(response.httpHeaderField(HTTPHeaderName::ClearSiteData), response.url());
         // https://wicg.github.io/nav-speculation/prefetch.html#clear-prefetch-cache
         if (m_responseClearSiteDataValues.containsAny({ ClearSiteDataValue::Cache, ClearSiteDataValue::PrefetchCache })) {
             Ref origin = SecurityOrigin::create(response.url());

@@ -12,6 +12,8 @@ build = "build.rs"
 margen-wtf = { path = "../margen-wtf" }
 # QualifiedName and the HTML, SVG, MathML, XML and event name tables.
 webnames = { path = "../webnames" }
+# URLs, origins, MIME and content types, HTTP header names, referrer policies and the WebCore log channels.
+webdata = { path = "../webdata" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }

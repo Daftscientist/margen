@@ -28,7 +28,8 @@
 
 #pragma once
 
-#include <WebCore/FetchOptions.h>
+#include <WebCore/ReferrerPolicy.h>
+#include <wtf/Forward.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {

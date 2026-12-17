@@ -38,7 +38,6 @@ namespace WebCore {
 
 using HTTPHeaderSet = HashSet<String, ASCIICaseInsensitiveHash>;
 
-class ResourceResponse;
 enum class HTTPHeaderName : uint16_t;
 
 enum class XSSProtectionDisposition {
@@ -96,7 +95,8 @@ WEBCORE_EXPORT StringView extractCharsetFromMediaType(StringView mediaType LIFET
 XSSProtectionDisposition parseXSSProtectionHeader(const String& header, String& failureReason, unsigned& failurePosition, String& reportURL);
 AtomString extractReasonPhraseFromHTTPStatusLine(const String&);
 WEBCORE_EXPORT XFrameOptionsDisposition parseXFrameOptionsHeader(StringView);
-WEBCORE_EXPORT OptionSet<ClearSiteDataValue> parseClearSiteDataHeader(const ResourceResponse&);
+// The value of a response's Clear-Site-Data header, and the response's URL (the header only counts for potentially trustworthy URLs).
+WEBCORE_EXPORT OptionSet<ClearSiteDataValue> parseClearSiteDataHeader(const String& headerValue, const URL& responseURL);
 
 // One of the HTTPRange bounds could be set to std::nullopt but not both of them.
 struct HTTPRange {

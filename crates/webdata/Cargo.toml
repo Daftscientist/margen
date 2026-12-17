@@ -1,0 +1,16 @@
+[package]
+name = "webdata"
+description = "WebKit's web value types: URL parsing, security origins and same-origin checks, URL scheme rules, registrable domains, MIME types and Content-Type parsing, HTTP header names and token rules, referrer policies, and text decoding of resources"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_webdata"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }

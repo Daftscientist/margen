@@ -684,20 +684,15 @@ native/Source/WebCore/dom/UserInterfaceDirectionPolicy.h	webkit/Source/WebCore/d
 native/Source/WebCore/dom/editing/EditingBehaviorType.h	webkit/Source/WebCore/dom/editing/EditingBehaviorType.h	moved	webkit/Source/WebCore/editing/EditingBehaviorType.h	86ee0a39 Z-D-manifest: editing models to dom/editing/ (Z9 group a)
 native/Source/WebCore/platform/BoxExtents.h	webkit/Source/WebCore/platform/BoxExtents.h	identical	-	-
 native/Source/WebCore/platform/BoxSides.h	webkit/Source/WebCore/platform/BoxSides.h	identical	-	-
-native/Source/WebCore/platform/ContentType.h	webkit/Source/WebCore/platform/ContentType.h	identical	-	-
 native/Source/WebCore/platform/DeprecatedGlobalSettings.h	webkit/Source/WebCore/platform/DeprecatedGlobalSettings.h	moved	webkit/Source/WebCore/page/DeprecatedGlobalSettings.h	e8de54da R6: the 19 page/ value entries of the layer include allowlist move to dom/, platform/ and rendering/ (lead assignment 2026-12-02); 2806e394 WIP: g2 z split BuilderState conversions out of the model, relocate data headers
 native/Source/WebCore/platform/FloatConversion.h	webkit/Source/WebCore/platform/FloatConversion.h	identical	-	-
 native/Source/WebCore/platform/HashTools.h	webkit/Source/WebCore/platform/HashTools.h	identical	-	-
 native/Source/WebCore/platform/LayoutUnit.h	webkit/Source/WebCore/platform/LayoutUnit.h	identical	-	-
-native/Source/WebCore/platform/Logging.h	webkit/Source/WebCore/platform/Logging.h	modified	webkit/Source/WebCore/platform/Logging.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
 native/Source/WebCore/platform/NestingLevelIncrementer.h	webkit/Source/WebCore/platform/NestingLevelIncrementer.h	moved	webkit/Source/WebCore/html/parser/NestingLevelIncrementer.h	416b297a R1b-manifest: ResourceLoaderOptions and fetch options to platform/network/, NestingLevelIncrementer to platform/ (G2 R step 1)
 native/Source/WebCore/platform/PlatformScreen.h	webkit/Source/WebCore/platform/PlatformScreen.h	identical	-	-
-native/Source/WebCore/platform/ProcessIdentifier.h	webkit/Source/WebCore/platform/ProcessIdentifier.h	identical	-	-
 native/Source/WebCore/platform/ProcessIdentity.h	webkit/Source/WebCore/platform/ProcessIdentity.h	identical	-	-
-native/Source/WebCore/platform/ProcessQualified.h	webkit/Source/WebCore/platform/ProcessQualified.h	identical	-	-
 native/Source/WebCore/platform/RectCorners.h	webkit/Source/WebCore/platform/RectCorners.h	identical	-	-
 native/Source/WebCore/platform/RectEdges.h	webkit/Source/WebCore/platform/RectEdges.h	identical	-	-
-native/Source/WebCore/platform/ReferrerPolicy.h	webkit/Source/WebCore/platform/ReferrerPolicy.h	identical	-	-
 native/Source/WebCore/platform/ScreenProperties.h	webkit/Source/WebCore/platform/ScreenProperties.h	identical	-	-
 native/Source/WebCore/platform/ScriptExecutionContextIdentifier.h	webkit/Source/WebCore/platform/ScriptExecutionContextIdentifier.h	identical	-	-
 native/Source/WebCore/platform/ScrollTypes.h	webkit/Source/WebCore/platform/ScrollTypes.h	identical	-	-
@@ -864,7 +859,6 @@ native/Source/WebCore/platform/network/FetchOptionsCredentials.h	webkit/Source/W
 native/Source/WebCore/platform/network/FetchOptionsDestination.h	webkit/Source/WebCore/platform/network/FetchOptionsDestination.h	moved	webkit/Source/WebCore/loader/FetchOptionsDestination.h	416b297a R1b-manifest: ResourceLoaderOptions and fetch options to platform/network/, NestingLevelIncrementer to platform/ (G2 R step 1)
 native/Source/WebCore/platform/network/FetchOptionsMode.h	webkit/Source/WebCore/platform/network/FetchOptionsMode.h	moved	webkit/Source/WebCore/loader/FetchOptionsMode.h	416b297a R1b-manifest: ResourceLoaderOptions and fetch options to platform/network/, NestingLevelIncrementer to platform/ (G2 R step 1)
 native/Source/WebCore/platform/network/FetchOptionsRedirect.h	webkit/Source/WebCore/platform/network/FetchOptionsRedirect.h	moved	webkit/Source/WebCore/loader/FetchOptionsRedirect.h	416b297a R1b-manifest: ResourceLoaderOptions and fetch options to platform/network/, NestingLevelIncrementer to platform/ (G2 R step 1)
-native/Source/WebCore/platform/network/HTTPHeaderMap.h	webkit/Source/WebCore/platform/network/HTTPHeaderMap.h	identical	-	-
 native/Source/WebCore/platform/network/HTTPHeadersToKeepFromCleaning.h	webkit/Source/WebCore/platform/network/HTTPHeadersToKeepFromCleaning.h	added	-	1ccc63de G2 Z: data headers below the model (git mv, same basenames) and header trims
 native/Source/WebCore/platform/network/IPAddressSpace.h	webkit/Source/WebCore/platform/network/IPAddressSpace.h	moved	webkit/Source/WebCore/Modules/fetch/IPAddressSpace.h	2465c54d M7 WIP: event target edit, spec, lint and edit helpers; 922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/LoadedFromOpaqueSource.h	webkit/Source/WebCore/platform/network/LoadedFromOpaqueSource.h	moved	webkit/Source/WebCore/loader/LoadedFromOpaqueSource.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
@@ -873,7 +867,6 @@ native/Source/WebCore/platform/network/ParsedContentRange.h	webkit/Source/WebCor
 native/Source/WebCore/platform/network/RequestPriority.h	webkit/Source/WebCore/platform/network/RequestPriority.h	moved-modified	webkit/Source/WebCore/Modules/fetch/RequestPriority.h	2465c54d M7 WIP: event target edit, spec, lint and edit helpers; 041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); 922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/ResourceLoaderOptions.h	webkit/Source/WebCore/platform/network/ResourceLoaderOptions.h	moved-modified	webkit/Source/WebCore/loader/ResourceLoaderOptions.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 416b297a R1b-manifest: ResourceLoaderOptions and fetch options to platform/network/, NestingLevelIncrementer to platform/ (G2 R step 1); 1ccc63de G2 Z: data headers below the model (git mv, same basenames) and header trims
 native/Source/WebCore/platform/network/ResourceResponseBase.h	webkit/Source/WebCore/platform/network/ResourceResponseBase.h	modified	webkit/Source/WebCore/platform/network/ResourceResponseBase.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
-native/Source/WebCore/platform/network/StoredCredentialsPolicy.h	webkit/Source/WebCore/platform/network/StoredCredentialsPolicy.h	identical	-	-
 native/Source/WebCore/platform/network/margen/CertificateInfo.h	webkit/Source/WebCore/platform/network/margen/CertificateInfo.h	added	-	1044bbfb M7a: remove libsoup; Margen platform network layer (no network, no cookies)
 native/Source/WebCore/platform/network/margen/ResourceResponse.h	webkit/Source/WebCore/platform/network/margen/ResourceResponse.h	added	-	1044bbfb M7a: remove libsoup; Margen platform network layer (no network, no cookies)
 native/Source/WebCore/platform/text/TextFlags.h	webkit/Source/WebCore/platform/text/TextFlags.h	identical	-	-
@@ -1343,7 +1336,6 @@ native/generated/WebCore/DerivedSources/CSSSelectorInlines.h	build:WebCore/Deriv
 native/generated/WebCore/DerivedSources/CSSValueKeywords.cpp	build:WebCore/DerivedSources/CSSValueKeywords.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/CSSValueKeywords.h	build:WebCore/DerivedSources/CSSValueKeywords.h	generated	-	-
 native/generated/WebCore/DerivedSources/ColorData.cpp	build:WebCore/DerivedSources/ColorData.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/HTTPHeaderNames.h	build:WebCore/DerivedSources/HTTPHeaderNames.h	generated	-	-
 native/generated/WebCore/DerivedSources/SelectorPseudoClassAndCompatibilityElementMap.cpp	build:WebCore/DerivedSources/SelectorPseudoClassAndCompatibilityElementMap.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/SelectorPseudoElementMap.cpp	build:WebCore/DerivedSources/SelectorPseudoElementMap.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/Settings.h	build:WebCore/DerivedSources/Settings.h	generated	-	-
@@ -1351,4 +1343,3 @@ native/generated/WebCore/DerivedSources/StylePropertyShorthandFunctions.cpp	buil
 native/generated/WebCore/DerivedSources/StylePropertyShorthandFunctions.h	build:WebCore/DerivedSources/StylePropertyShorthandFunctions.h	generated	-	-
 native/generated/WebCore/DerivedSources/UserAgentParts.cpp	build:WebCore/DerivedSources/UserAgentParts.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/UserAgentParts.h	build:WebCore/DerivedSources/UserAgentParts.h	generated	-	-
-native/generated/WebCore/DerivedSources/WebCoreLogDefinitions.h	build:WebCore/DerivedSources/WebCoreLogDefinitions.h	generated	-	-

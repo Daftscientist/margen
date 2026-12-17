@@ -11,6 +11,8 @@ build = "build.rs"
 [dependencies]
 margen-wtf = { path = "../margen-wtf" }
 cssparse = { path = "../cssparse" }
+# Origins and the security policy, URL scheme rules, MIME and content types, text decoding.
+webdata = { path = "../webdata" }
 # Headers only: the DOM uses htmlparse's SegmentedString and Attribute types.
 htmlparse = { path = "../htmlparse" }
 
