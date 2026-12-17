@@ -24,24 +24,26 @@
  */
 
 #include "config.h"
-#include "IntRect.h"
+#include "SkiaConversions.h"
 
 #if USE(SKIA)
+#include "IntRect.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN // GLib/Win ports
 #include <skia/core/SkRect.h>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
 namespace WebCore {
 
-IntRect::IntRect(const SkIRect& r)
-    : m_location(r.left(), r.top())
-    , m_size(r.width(), r.height())
+// Conversions between IntRect and SkIRect, declared in SkiaConversions.h. IntRect itself has no Skia members.
+
+IntRect intRect(const SkIRect& r)
 {
+    return IntRect(IntPoint(r.left(), r.top()), IntSize(r.width(), r.height()));
 }
 
-IntRect::operator SkIRect() const
+SkIRect skIRect(const IntRect& rect)
 {
-    return { x(), y(), maxX(), maxY() };
+    return { rect.x(), rect.y(), rect.maxX(), rect.maxY() };
 }
 
 } // namespace WebCore

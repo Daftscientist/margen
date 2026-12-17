@@ -45,9 +45,6 @@ typedef struct CGAffineTransform CGAffineTransform;
 #if PLATFORM(COCOA)
 #include <simd/simd.h>
 #endif
-#if USE(SKIA)
-class SkM44;
-#endif
 
 #if PLATFORM(WIN) || (PLATFORM(GTK) && OS(WINDOWS))
 #if COMPILER(MINGW) && !COMPILER(MINGW64)
@@ -410,10 +407,6 @@ public:
     WEBCORE_EXPORT operator simd_float4x4() const;
 
     WEBCORE_EXPORT static TransformationMatrix makeLookAt(simd_float3, simd_float3);
-#endif
-#if USE(SKIA)
-    [[deprecated("S10/S11")]] WEBCORE_EXPORT TransformationMatrix(const SkM44&);
-    [[deprecated("S10/S11")]] WEBCORE_EXPORT operator SkM44() const;
 #endif
 
 #if PLATFORM(WIN) || (PLATFORM(GTK) && OS(WINDOWS))

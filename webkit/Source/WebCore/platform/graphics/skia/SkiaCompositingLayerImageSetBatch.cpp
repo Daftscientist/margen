@@ -31,6 +31,7 @@
 #include "CoordinatedTileBuffer.h"
 #include "FloatRect.h"
 #include "SkiaBackingStore.h"
+#include "SkiaConversions.h"
 #include "SkiaDamageRegion.h"
 #include "SkiaUtilities.h"
 
@@ -59,7 +60,7 @@ SkSamplingOptions SkiaCompositingLayerImageSetBatch::samplingOptionsForImage(con
         return m_samplingOptions;
 
     const auto matrix = canvas.getLocalToDeviceAs3x3() * ctm;
-    return SkiaUtilities::samplingOptionsForImageDraw(matrix, SkRect::MakeWH(image->width(), image->height()), SkRect(rect));
+    return SkiaUtilities::samplingOptionsForImageDraw(matrix, SkRect::MakeWH(image->width(), image->height()), skRect(rect));
 }
 
 SkSamplingOptions SkiaCompositingLayerImageSetBatch::samplingOptionsForBackingStore(const SkCanvas& canvas, const SkiaBackingStore& backingStore, const SkMatrix& ctm) const
@@ -100,7 +101,7 @@ void SkiaCompositingLayerImageSetBatch::addImageSet(SkCanvas& canvas, SkiaBackin
     }
 
     // Planned once for the whole layer. appendImageSetEntries() then splits each tile by the rects that touch it.
-    const auto layerDeviceRect = ctm.mapRect(SkRect(FloatRect { { }, backingStore.size() }));
+    const auto layerDeviceRect = ctm.mapRect(skRect(FloatRect { { }, backingStore.size() }));
 
     SkMatrix inverse;
     const auto plan = planRestrictedDraw(canvas, transform, ctm, layerDeviceRect, *damageRegion, inverse, [&](SkCanvas& canvas) {
@@ -119,7 +120,7 @@ void SkiaCompositingLayerImageSetBatch::addImage(SkCanvas& canvas, const sk_sp<S
 {
     const auto ctm = transform.asM33();
     const SkRect srcRectFull = SkRect::MakeWH(image->width(), image->height());
-    const SkRect dstRectFull = SkRect(rect);
+    const SkRect dstRectFull = skRect(rect);
     const auto sampling = samplingOptionsForImage(canvas, image, rect, ctm);
 
     if (!damageRegion) {

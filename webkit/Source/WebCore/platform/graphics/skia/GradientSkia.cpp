@@ -32,6 +32,7 @@
 #include "GradientColorStops.h"
 #include "GraphicsContextSkia.h"
 #include "NotImplemented.h"
+#include "SkiaConversions.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkColor.h>
 #include <skia/core/SkScalar.h>
@@ -147,12 +148,12 @@ sk_sp<SkShader> Gradient::shader(float globalAlpha, const AffineTransform& gradi
             colors.append(SkColors::kTransparent);
         } else if (stops.begin()->offset > 0 && interpolation.fHueMethod != SkGradient::Interpolation::HueMethod::kLonger) {
             positions.append(webCoreDoubleToSkScalar(0));
-            colors.append(stops.begin()->color.colorWithAlphaMultipliedBy(globalAlpha));
+            colors.append(skColor4f(stops.begin()->color.colorWithAlphaMultipliedBy(globalAlpha)));
         }
 
         for (size_t i = 0; i < stops.size(); i++) {
             positions.append(webCoreDoubleToSkScalar(stops[i].offset));
-            colors.append(stops[i].color.colorWithAlphaMultipliedBy(globalAlpha));
+            colors.append(skColor4f(stops[i].color.colorWithAlphaMultipliedBy(globalAlpha)));
         }
 
         if (positions.last() < 1 && interpolation.fHueMethod != SkGradient::Interpolation::HueMethod::kLonger) {
@@ -175,7 +176,7 @@ sk_sp<SkShader> Gradient::shader(float globalAlpha, const AffineTransform& gradi
         break;
     }
 
-    SkMatrix matrix = gradientSpaceTransform;
+    SkMatrix matrix = skMatrix(gradientSpaceTransform);
 
     auto shader = WTF::switchOn(
         m_data,
@@ -209,7 +210,7 @@ void Gradient::fill(GraphicsContext& context, const FloatRect& rect)
 {
     auto paint = static_cast<GraphicsContextSkia*>(&context)->createFillPaint();
     paint.setShader(shader(context.alpha(), context.fillGradientSpaceTransform()));
-    context.platformContext()->drawRect(rect, paint);
+    context.platformContext()->drawRect(skRect(rect), paint);
 }
 
 } // namespace WebCore

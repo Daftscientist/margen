@@ -29,6 +29,7 @@
 #if USE(COORDINATED_GRAPHICS) && USE(SKIA)
 #include "ColorMatrix.h"
 #include "FilterOperations.h"
+#include "SkiaConversions.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkColorFilter.h>
 #include <skia/effects/SkImageFilters.h>
@@ -80,7 +81,7 @@ sk_sp<SkImageFilter> create(const FilterOperation& filterOperation, sk_sp<SkImag
     }
     case FilterOperation::Type::DropShadow: {
         auto& dropShadow = downcast<DropShadowFilterOperation>(filterOperation);
-        return SkImageFilters::DropShadow(dropShadow.x(), dropShadow.y(), dropShadow.stdDeviation(), dropShadow.stdDeviation(), dropShadow.color(), input);
+        return SkImageFilters::DropShadow(dropShadow.x(), dropShadow.y(), dropShadow.stdDeviation(), dropShadow.stdDeviation(), skColor(dropShadow.color()), input);
     }
     case FilterOperation::Type::Passthrough:
     case FilterOperation::Type::Default:

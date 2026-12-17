@@ -28,6 +28,7 @@
 
 #if USE(SKIA)
 #include "GraphicsContextSkia.h"
+#include "SkiaConversions.h"
 #if USE(MARGEN_GPU)
 #include "GLContext.h"
 #include "PlatformDisplay.h"
@@ -108,7 +109,7 @@ std::optional<Color> NativeImage::singlePixelSolidColor() const
         if (!platformImage->readPixels(m_grContext, pixmap, 0, 0))
             return std::nullopt;
 
-        return pixmap.getColor(0, 0);
+        return colorFromSkColor(pixmap.getColor(0, 0));
     }
 #endif
 
@@ -116,7 +117,7 @@ std::optional<Color> NativeImage::singlePixelSolidColor() const
     if (!platformImage->peekPixels(&pixmap))
         return std::nullopt;
 
-    return pixmap.getColor(0, 0);
+    return colorFromSkColor(pixmap.getColor(0, 0));
 }
 
 void NativeImage::clearSubimages()

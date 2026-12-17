@@ -42,10 +42,6 @@ typedef struct CGRect NSRect;
 typedef struct _cairo_rectangle cairo_rectangle_t;
 #endif
 
-#if USE(SKIA)
-struct SkRect;
-#endif
-
 #if PLATFORM(WIN)
 typedef struct tagRECT RECT;
 #endif
@@ -224,11 +220,6 @@ public:
 #if USE(CG)
     WEBCORE_EXPORT FloatRect(const CGRect&);
     WEBCORE_EXPORT operator CGRect() const;
-#endif
-
-#if USE(SKIA)
-    [[deprecated("S10/S11")]] FloatRect(const SkRect&);
-    [[deprecated("S10/S11")]] operator SkRect() const;
 #endif
 
 #if USE(CAIRO)

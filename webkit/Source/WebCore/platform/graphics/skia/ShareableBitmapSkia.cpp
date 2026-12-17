@@ -30,6 +30,7 @@
 #include "FontRenderOptions.h"
 #include "GraphicsContextSkia.h"
 #include "NotImplemented.h"
+#include "SkiaConversions.h"
 
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN // GLib/Win ports
 #include <skia/core/SkSurface.h>
@@ -98,7 +99,7 @@ void ShareableBitmap::paint(GraphicsContext& context, float scaleFactor, const I
     SkPaint paint;
     if (context.compositeMode().operation == CompositeOperator::Copy)
         paint.setBlendMode(SkBlendMode::kSrc);
-    context.platformContext()->drawImageRect(image.get(), scaledSrcRect, scaledDestRect, { }, &paint, { });
+    context.platformContext()->drawImageRect(image.get(), skRect(scaledSrcRect), skRect(scaledDestRect), { }, &paint, { });
 }
 
 RefPtr<Image> ShareableBitmap::createImage()

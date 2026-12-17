@@ -37,6 +37,7 @@
 #include "PixelBufferConversion.h"
 #include "PlatformDisplay.h"
 #include "ProcessCapabilities.h"
+#include "SkiaConversions.h"
 #include "SkiaRecordingResult.h"
 #include "SkiaUtilities.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
@@ -348,7 +349,7 @@ void ImageBufferSkiaAcceleratedBackend::getPixelBuffer(const IntRect& srcRect, P
     SkPixmap pixmap(destinationInfo, destination.bytes().data(), destination.size().width() * 4);
 
     SkPixmap dstPixmap;
-    if (!pixmap.extractSubset(&dstPixmap, destinationRect)) [[unlikely]]
+    if (!pixmap.extractSubset(&dstPixmap, skIRect(destinationRect))) [[unlikely]]
         return;
 
     m_surface->readPixels(dstPixmap, sourceRectClipped.x(), sourceRectClipped.y());
@@ -397,7 +398,7 @@ void ImageBufferSkiaAcceleratedBackend::putPixelBuffer(const PixelBufferSourceVi
     SkPixmap pixmap(pixelBufferInfo, pixelBuffer.bytes().data(), pixelBuffer.size().width() * 4);
 
     SkPixmap srcPixmap;
-    if (!pixmap.extractSubset(&srcPixmap, sourceRectClipped)) [[unlikely]]
+    if (!pixmap.extractSubset(&srcPixmap, skIRect(sourceRectClipped))) [[unlikely]]
         return;
 
     const auto destAlphaType = (destFormat == AlphaPremultiplication::Premultiplied)
