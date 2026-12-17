@@ -1,6 +1,7 @@
-//! Builds Skia from the engine's own copy, with the configuration the engine's CMake build gives it
-//! (`Source/ThirdParty/skia/CMakeLists.txt`) in Margen's core profile: CPU raster only, fonts through fontconfig and
-//! FreeType, the PNG and JPEG decoders, no image encoders. docs/plans/margen-skia.md explains each choice.
+//! Builds Skia from the crate's own copy of the engine's Skia (`native/Source/ThirdParty/skia`), with the configuration
+//! the engine's CMake build gives it (`CMakeLists.txt` in that directory) in Margen's core profile: CPU raster only,
+//! fonts through fontconfig and FreeType, the PNG and JPEG decoders, no image encoders. docs/plans/margen-skia.md
+//! explains each choice.
 //!
 //! Every translation unit is compiled through the C++ compiler cache the build environment provides (cc uses sccache
 //! when it is Cargo's RUSTC_WRAPPER, as on the Depot builders), so a rebuild with unchanged sources compiles nothing.
@@ -134,12 +135,8 @@ const SYSTEM_LIBRARIES: &[&str] = &["fontconfig", "freetype2", "harfbuzz", "expa
 fn main() {
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
-    let roots = skia_roots(&manifest);
-    let tree = roots
-        .iter()
-        .find(|root| root.join("CMakeLists.txt").is_file())
-        .unwrap_or_else(|| panic!("no Skia source tree (with its CMakeLists.txt) in {roots:?}"))
-        .clone();
+    let tree = manifest.join("native/Source/ThirdParty/skia");
+    assert!(tree.join("CMakeLists.txt").is_file(), "no Skia source tree (with its CMakeLists.txt) in {}", tree.display());
     let cmake = fs::read_to_string(tree.join("CMakeLists.txt")).expect("read Skia's CMakeLists.txt");
 
     // The engine's source list, then the core profile's filter (no `src/gpu/`: Ganesh and the shared GPU code; the CPU
@@ -156,9 +153,9 @@ fn main() {
     }
 
     // Header forwarders for the `<skia/...>` names the engine's own code includes (the engine's CMake makes them with a
-    // symbolic link from Skia/Headers/top/skia to include/, which cannot span the several roots).
+    // symbolic link from Skia/Headers/top/skia to include/; small files that include the real ones do the same here).
     let headers = out.join("headers");
-    write_forwarding_headers(&roots, &headers);
+    write_forwarding_headers(&tree, &headers);
 
     let mut base = cc::Build::new();
     base.cpp(true)
@@ -176,9 +173,7 @@ fn main() {
     if std::env::var("PROFILE").map(|p| p == "release").unwrap_or(false) {
         base.define("NDEBUG", None);
     }
-    for root in &roots {
-        base.include(root);
-    }
+    base.include(&tree);
     for (name, value) in PUBLIC_DEFINES {
         base.define(name, *value);
     }
@@ -189,14 +184,6 @@ fn main() {
     let mut skia = base;
     for (name, value) in PRIVATE_DEFINES {
         skia.define(name, *value);
-    }
-    // A few of Skia's files include a header of their own directory by its bare name ("skcms_public.h" from
-    // modules/skcms/src). When that header is held in another root, the compiler's search next to the including file
-    // misses it, so the directories of those roots are added to the quoted-include path.
-    for root in roots.iter().filter(|root| **root != tree) {
-        for dir in header_dirs(root) {
-            skia.flag(format!("-iquote{}", dir.display()));
-        }
     }
     if x86 {
         skia.define("SK_ENABLE_AVX512_OPTS", None);
@@ -212,14 +199,14 @@ fn main() {
     let mut objects = Vec::new();
     for (source, flags) in &per_file_flags {
         let mut build = skia.clone();
-        build.file(resolve(&roots, source));
+        build.file(tree.join(source));
         for flag in *flags {
             build.flag(flag);
         }
         objects.extend(build.compile_intermediates());
     }
     for source in &sources {
-        skia.file(resolve(&roots, source));
+        skia.file(tree.join(source));
     }
     objects.extend(skia.compile_intermediates());
 
@@ -237,56 +224,20 @@ fn main() {
 
     // For dependents (Cargo hands these to crates that list this one as a dependency):
     //   DEP_MARGEN_SKIA_INCLUDE  the include directories for Skia's headers, as `<skia/core/SkCanvas.h>` (the
-    //                            forwarders) and as `"include/core/SkCanvas.h"` (the source roots, which Skia's headers
+    //                            forwarders) and as `"include/core/SkCanvas.h"` (the source tree, which Skia's headers
     //                            use among themselves);
     //   DEP_MARGEN_SKIA_DEFINES  the definitions code that includes them must be compiled with;
     //   DEP_MARGEN_SKIA_LIB_DIR  the directory of libmargen_skia.a, for crates whose C++ calls Skia but whose Rust
     //                            code does not name this crate.
-    // margen_build::use_published_headers applies the first two to a cc::Build.
-    let mut include = vec![headers];
-    include.extend(roots.iter().cloned());
+    // margen_build::Native::headers takes the first two (and forwards them to the crates above).
+    let include = vec![headers, tree.clone()];
     println!("cargo:include={}", std::env::join_paths(&include).expect("include path list").to_string_lossy());
     println!("cargo:defines={}", margen_build::defines_value(PUBLIC_DEFINES));
     println!("cargo:lib_dir={}", out.display());
 
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
-    for root in &roots {
-        println!("cargo:rerun-if-changed={}", root.display());
-    }
-}
-
-/// The directories that together hold the engine's copy of Skia, each laid out like Skia's own tree (`include/`,
-/// `src/`, `modules/`). The bulk is in `webkit/Source/ThirdParty/skia`, which no crate owns yet; this crate's own
-/// `native/Source/ThirdParty/skia` comes first once the files move here. Some of Skia's headers were claimed by
-/// crates that include them before this crate existed (`cssparse` and `domtree` hold 65 of them); they are found in
-/// those crates' `native/` until they move here (docs/DECISIONS.md, 2026-12-17 "margen-skia").
-fn skia_roots(manifest: &Path) -> Vec<PathBuf> {
-    const IN_TREE: &str = "Source/ThirdParty/skia";
-    let workspace = manifest.parent().and_then(Path::parent).expect("crate inside the workspace's crates/");
-    let mut roots = Vec::new();
-    let own = manifest.join("native").join(IN_TREE);
-    if own.is_dir() {
-        roots.push(own);
-    }
-    let engine = workspace.join("webkit").join(IN_TREE);
-    if engine.is_dir() {
-        roots.push(engine);
-    }
-    let mut crates: Vec<PathBuf> = fs::read_dir(workspace.join("crates"))
-        .expect("read crates/")
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.as_path() != manifest)
-        .collect();
-    crates.sort();
-    for dir in crates {
-        let claimed = dir.join("native").join(IN_TREE);
-        if claimed.is_dir() {
-            roots.push(claimed);
-        }
-    }
-    roots
+    println!("cargo:rerun-if-changed={}", tree.display());
 }
 
 /// The `.cpp`/`.cc` files of `add_library(Skia STATIC ...)` in the engine's CMakeLists.txt: the sources it always
@@ -306,44 +257,23 @@ fn main_source_list(cmake: &str) -> BTreeSet<String> {
     panic!("add_library(Skia STATIC ...) is not closed in Skia's CMakeLists.txt");
 }
 
-/// The file a source path names, in the first root that has it.
-fn resolve(roots: &[PathBuf], rel: &str) -> PathBuf {
-    roots.iter().map(|root| root.join(rel)).find(|path| path.is_file()).unwrap_or_else(|| panic!("{rel} is in none of {roots:?}"))
-}
-
-/// Write `<headers>/skia/<path>` for every header under a root's `include/` (the engine's `skia/` framework headers)
+/// Write `<headers>/skia/<path>` for every header under the tree's `include/` (the engine's `skia/` framework headers)
 /// and `<headers>/skia/modules/svg/<path>` for the SVG module's, each including the real file. Unchanged files are
 /// left alone so their timestamps do not trigger rebuilds.
-fn write_forwarding_headers(roots: &[PathBuf], headers: &Path) {
-    let mut seen = BTreeSet::new();
-    for root in roots {
-        for (from, to) in [("include", "skia"), ("modules/svg/include", "skia/modules/svg")] {
-            let base = root.join(from);
-            let mut files = Vec::new();
-            collect_headers(&base, &mut files);
-            for file in files {
-                let rel = file.strip_prefix(&base).unwrap();
-                let forwarder = headers.join(to).join(rel);
-                // A root earlier in the list wins, like on the include path.
-                if !seen.insert(forwarder.clone()) {
-                    continue;
-                }
-                fs::create_dir_all(forwarder.parent().unwrap()).expect("create forwarding header directory");
-                let body = format!("#include \"{}\"\n", file.display());
-                if fs::read_to_string(&forwarder).map(|old| old != body).unwrap_or(true) {
-                    fs::write(&forwarder, body).expect("write forwarding header");
-                }
+fn write_forwarding_headers(tree: &Path, headers: &Path) {
+    for (from, to) in [("include", "skia"), ("modules/svg/include", "skia/modules/svg")] {
+        let base = tree.join(from);
+        let mut files = Vec::new();
+        collect_headers(&base, &mut files);
+        for file in files {
+            let forwarder = headers.join(to).join(file.strip_prefix(&base).unwrap());
+            fs::create_dir_all(forwarder.parent().unwrap()).expect("create forwarding header directory");
+            let body = format!("#include \"{}\"\n", file.display());
+            if fs::read_to_string(&forwarder).map(|old| old != body).unwrap_or(true) {
+                fs::write(&forwarder, body).expect("write forwarding header");
             }
         }
     }
-}
-
-/// The directories under `root` that hold headers, sorted.
-fn header_dirs(root: &Path) -> Vec<PathBuf> {
-    let mut files = Vec::new();
-    collect_headers(root, &mut files);
-    let dirs: BTreeSet<PathBuf> = files.iter().filter_map(|file| file.parent().map(Path::to_path_buf)).collect();
-    dirs.into_iter().collect()
 }
 
 fn collect_headers(dir: &Path, out: &mut Vec<PathBuf>) {

@@ -1,6 +1,6 @@
 # margen-skia
 
-The Skia graphics library, built once for every Margen crate that draws or measures text. Skia is the rasteriser behind the engine's paint backend and the font backend behind its text: it turns drawing commands into pixels on the CPU, and it loads fonts through fontconfig and FreeType. This crate compiles it from the engine's own copy, with the engine's configuration, and hands its headers and library to the crates above.
+The Skia graphics library, built once for every Margen crate that draws or measures text. Skia is the rasteriser behind the engine's paint backend and the font backend behind its text: it turns drawing commands into pixels on the CPU, and it loads fonts through fontconfig and FreeType. This crate holds the engine's copy of Skia, compiles it with the engine's configuration, and hands its headers and library to the crates above.
 
 It holds no WebCore code. The engine's Skia glue (`SkiaPaintBackend`, `GraphicsContextSkia`, the Skia font files) stays with the crates that own it: the painting crate (`pixpaint`) and the font backend (`textshape`) depend on this one.
 
@@ -25,22 +25,30 @@ The configuration the engine's CMake gives Skia (`Source/ThirdParty/skia/CMakeLi
 
 ## Where the sources are
 
-The engine's copy of Skia is not in this crate yet. Most of it is in [`webkit/Source/ThirdParty/skia`](../../webkit/Source/ThirdParty/skia), which no crate owns; 65 of its headers are held by `cssparse` and `domtree`, which included them before this crate existed. The build script reads them where they are, as one tree. When the files move here (`native/Source/ThirdParty/skia`), the build script finds them there first and nothing else changes.
+Skia's files are in [`native/Source/ThirdParty/skia`](native/Source/ThirdParty/skia), in Skia's own directory layout (`include/`, `src/`, `modules/`), so Skia's headers find each other by the names they use among themselves (`"include/core/SkTypes.h"`). Nothing else holds a copy and the build script reads nothing outside this crate.
+
+The directory is WebKitGTK 2.54.3's copy of Skia, third-party code under its own licence (`LICENSE` in the directory), and is unchanged except for `CMakeLists.txt`, which has the core profile's source filter. It is the whole copy, including the parts this build does not use (the GPU backends, Android, Windows and Apple ports, Skia's own build files): it stays one tree so that updating Skia is replacing one directory. `native/PROVENANCE.tsv` lists every file with how it differs from WebKitGTK 2.54.3, as the other crates' do. There is no `native/sources.txt`: the translation units are read from `CMakeLists.txt` at build time, so a Skia update picks up its own source list.
 
 ## What it gives dependents
 
 | Variable | What it holds |
 |---|---|
-| `DEP_MARGEN_SKIA_INCLUDE` | Include directories: forwarders for the `<skia/core/SkCanvas.h>` names the engine's code uses, and the source roots for `"include/core/SkCanvas.h"`, which Skia's headers use among themselves |
+| `DEP_MARGEN_SKIA_INCLUDE` | Include directories: forwarders for the `<skia/core/SkCanvas.h>` names the engine's code uses, and the source tree for `"include/core/SkCanvas.h"`, which Skia's headers use among themselves |
 | `DEP_MARGEN_SKIA_DEFINES` | The definitions code that includes Skia's headers must be compiled with (`SK_R32_SHIFT=16`, `SK_TRIVIAL_ABI`, `SK_RELEASE`, ...); some change the ABI |
 | `DEP_MARGEN_SKIA_LIB_DIR` | The directory of `libmargen_skia.a` |
 
-A crate whose C++ uses Skia lists `margen-skia` as a dependency and, in its `build.rs`:
+A crate whose C++ includes Skia's headers needs the include directories and definitions, and gets them in one of two ways:
 
-```rust
-let mut build = cc::Build::new();
-margen_build::use_published_headers(&mut build, "margen_skia");
-```
+- A crate whose own headers include Skia's and that others build on (`textshape`, whose font headers name Skia's types) lists `margen-skia` as a dependency and names it in its `build.rs`:
+
+  ```rust
+  margen_build::Native::new().root(&native).headers("margen_skia").dep("margen_wtf").configure(&mut build);
+  ```
+
+  `configure` adds the directories and definitions to the build and passes them on to the crates above.
+- A crate above it (`cssparse`, `domtree` and the rest) lists nothing: `.dep("margen_textshape")` already brings the directories and definitions, as it brings the native roots.
+
+A build that does not go through `Native::configure` applies them with `margen_build::use_published_headers(&mut build, "margen_skia")`.
 
 Naming the crate from Rust (`extern crate margen_skia;`) links the library and its system libraries into that crate's tests and programs.
 

@@ -8,27 +8,10 @@ fn main() {
     // This crate's sources, then the native roots of the crates below it (the DOM, the css model with the name tables, the HTML tokenizer, WTF).
     margen_build::Native::new().root(&native).dep("margen_domtree").dep("margen_cssparse").dep("margen_htmlparse").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
-    // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`); the crate vendors those headers only and links no Skia.
-    for (name, value) in [
-        ("SK_ASSUME_GL", Some("0")),
-        ("SK_ASSUME_GL_ES", Some("1")),
-        ("SK_ASSUME_WEBGL", Some("0")),
-        ("SK_DISABLE_LEGACY_GL_MAKE_NATIVE_INTERFACE", None),
-        ("SK_DISABLE_LEGACY_IMAGE_READBUFFER", None),
-        ("SK_DISABLE_LEGACY_INIT_DECODERS", None),
-        ("SK_DISABLE_LEGACY_PNG_WRITEBUFFER", None),
-        ("SK_DISABLE_TRACING", None),
-        ("SK_DISABLE_WEBGL_INTERFACE", None),
-        ("SK_ENABLE_PRECOMPILE", None),
-        ("SK_R32_SHIFT", Some("16")),
-        ("SK_RELEASE", None),
-        // As margen-skia compiles Skia: sk_sp is passed in registers, so calls between this code and Skia agree.
-        ("SK_TRIVIAL_ABI", Some("[[clang::trivial_abi]]")),
-        ("STATICALLY_LINKED_WITH_PAL", None),
-        ("STATICALLY_LINKED_WITH_WTF", None),
-    ] {
-        build.define(name, value);
-    }
+    // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`). Skia's headers and the definitions
+    // they need come from margen-skia, through textshape (see `Native::headers`); this crate links no Skia itself.
+    build.define("STATICALLY_LINKED_WITH_PAL", None);
+    build.define("STATICALLY_LINKED_WITH_WTF", None);
     // MARGEN_NATIVE_ONLY=<substring> compiles only the matching translation units (a quick compile check while working on the sources;
     // linking a test needs them all).
     let only = std::env::var("MARGEN_NATIVE_ONLY").ok();

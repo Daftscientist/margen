@@ -13,7 +13,8 @@ fn main() {
 
     // The font layer is WebCore code that needs only what is below it: WTF and WebCore's config.h (margen-wtf), the
     // graphics value types (gfxtypes), the generic family names (webnames), SharedBuffer for font bytes (resload, which
-    // brings webdata's roots) and Skia's headers (margen-skia, published outside the native-root scheme). No CSS, DOM,
+    // brings webdata's roots) and Skia's headers (margen-skia, published outside the native-root scheme and forwarded by
+    // this crate to the ones above, which see Skia's types through its font headers). No CSS, DOM,
     // style, rendering or painting header is on the include path, so a source that reaches one of them fails here.
     let mut build = cc::Build::new();
     margen_build::Native::new()
@@ -22,8 +23,8 @@ fn main() {
         .dep("margen_webnames")
         .dep("margen_gfxtypes")
         .dep("margen_wtf")
+        .headers("margen_skia")
         .configure(&mut build);
-    margen_build::use_published_headers(&mut build, "margen_skia");
     build.define("BUILDING_WebCore", None);
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
