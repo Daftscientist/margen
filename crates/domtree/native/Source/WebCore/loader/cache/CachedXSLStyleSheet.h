@@ -35,7 +35,7 @@ class TextResourceDecoder;
 
 class CachedXSLStyleSheet final : public CachedResource {
 public:
-    CachedXSLStyleSheet(CachedResourceRequest&&, PAL::SessionID, const CookieJar*);
+    CachedXSLStyleSheet(CachedResourceRequest&&, PAL::SessionID, const CookieRequestHeaderProvider*);
     virtual ~CachedXSLStyleSheet();
 
     const String& sheet() const LIFETIME_BOUND { return m_sheet; }

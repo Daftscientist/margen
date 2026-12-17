@@ -1053,6 +1053,7 @@ loader/ResourceLoadNotifier.cpp
 loader/ResourceLoader.cpp
 loader/SinkDocument.cpp
 loader/cache/SubresourceIntegrity.cpp
+loader/cache/SubresourceIntegrityMatching.cpp
 loader/SubresourceLoader.cpp
 loader/archive/Archive.cpp
 loader/archive/ArchiveFactory.cpp
@@ -1617,7 +1618,9 @@ platform/network/ProtectionSpaceBase.cpp
 platform/network/RFC7230.cpp
 platform/network/RFC8941.cpp
 platform/network/ResourceCryptographicDigest.cpp
+platform/network/ResourceCryptographicDigestHashing.cpp
 platform/network/ResourceErrorBase.cpp
+platform/network/ResourceErrorInternal.cpp
 platform/network/ResourceHandle.cpp
 platform/network/ResourceHandleClient.cpp
 platform/network/ResourceLoadStatistics.cpp

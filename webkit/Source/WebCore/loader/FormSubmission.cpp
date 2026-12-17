@@ -39,6 +39,7 @@
 #include "DocumentView.h"
 #include "ElementInlines.h"
 #include "Event.h"
+#include "File.h"
 #include "FormData.h"
 #include "FormDataBuilder.h"
 #include "FormState.h"
@@ -112,6 +113,31 @@ inline FormSubmission::FormSubmission(Method method, const URL& action, const At
 {
 }
 
+// The form data set as the encoder (FormData, in resload) takes it; it cannot see the DOM's File objects. For a
+// multipart body a file entry carries everything the body needs; the other encodings send only the file's name,
+// so only the name is read then.
+enum class FileEntryContents : bool { NameOnly, Full };
+static Vector<FormDataEntry> formDataEntries(const DOMFormData& formData, FileEntryContents contents)
+{
+    return formData.items().map([&](auto& item) {
+        return FormDataEntry { item.name, WTF::switchOn(item.data,
+            [](const String& string) -> Variant<String, FormDataFileEntry> {
+                return string;
+            },
+            [&](const Ref<File>& file) -> Variant<String, FormDataFileEntry> {
+                if (contents == FileEntryContents::NameOnly)
+                    return FormDataFileEntry { file->name(), { }, { }, { } };
+                auto type = file->type();
+                ASSERT(type.isEmpty() || Blob::isNormalizedContentType(type));
+                auto path = file->path();
+                URL blobURL;
+                if (path.isEmpty() && file->size())
+                    blobURL = file->url();
+                return FormDataFileEntry { file->name(), WTF::move(type), WTF::move(path), WTF::move(blobURL) };
+            }) };
+    });
+}
+
 static PAL::TextEncoding encodingFromAcceptCharset(const String& acceptCharset, Document& document)
 {
     String normalizedAcceptCharset = makeStringByReplacingAll(acceptCharset, ',', ' ');
@@ -181,10 +207,10 @@ RefPtr<FormSubmission> FormSubmission::create(HTMLFormElement& form, HTMLFormCon
     String boundary;
 
     if (isMultiPartForm) {
-        formData = FormData::createMultiPart(domFormData);
+        formData = FormData::createMultiPart(formDataEntries(domFormData, FileEntryContents::Full), domFormData->encoding());
         boundary = String(byteCast<Latin1Character>(formData->boundary().span()));
     } else {
-        formData = FormData::create(domFormData, copiedAttributes.method() == Method::Get ? FormData::EncodingType::FormURLEncoded : FormData::parseEncodingType(encodingType));
+        formData = FormData::create(formDataEntries(domFormData, FileEntryContents::NameOnly), domFormData->encoding(), copiedAttributes.method() == Method::Get ? FormData::EncodingType::FormURLEncoded : FormData::parseEncodingType(encodingType));
         if (copiedAttributes.method() == Method::Post && isMailtoForm) {
             // Convert the form data into a string that we put into the URL.
             appendMailtoPostFormDataToURL(actionURL, *formData, encodingType);

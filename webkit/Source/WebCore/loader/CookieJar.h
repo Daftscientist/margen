@@ -60,7 +60,9 @@ public:
 
     virtual bool cookiesEnabled(Document&);
     virtual void remoteCookiesEnabled(const Document&, CompletionHandler<void(bool)>&&) const;
-    // CookieRequestHeaderProvider. shouldIncludeSecureCookies(const URL&) is inherited from it.
+    // CookieRequestHeaderProvider. shouldIncludeSecureCookies(const URL&) is inherited from it; the reference count is the jar's own.
+    void ref() const final { RefCountedAndCanMakeWeakPtr::ref(); }
+    void deref() const final { RefCountedAndCanMakeWeakPtr::deref(); }
     virtual std::pair<String, SecureCookiesAccessed> cookieRequestHeaderFieldValue(const URL& firstParty, const SameSiteInfo&, const URL&, std::optional<FrameIdentifier>, std::optional<PageIdentifier>, IncludeSecureCookies) const;
     virtual bool getRawCookies(Document&, const URL&, Vector<Cookie>&) const;
     virtual void setRawCookie(const Document&, const Cookie&, ShouldPartitionCookie);

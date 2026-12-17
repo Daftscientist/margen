@@ -49,7 +49,7 @@ typedef FontTaggedSettings<int> FontFeatureSettings;
 
 class CachedFont : public CachedResource {
 public:
-    CachedFont(CachedResourceRequest&&, PAL::SessionID, const CookieJar*, Type = Type::FontResource);
+    CachedFont(CachedResourceRequest&&, PAL::SessionID, const CookieRequestHeaderProvider*, Type = Type::FontResource);
     virtual ~CachedFont();
 
     void beginLoadIfNeeded(ResourceLoadDriver&);

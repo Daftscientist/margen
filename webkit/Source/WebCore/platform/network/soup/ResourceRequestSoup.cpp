@@ -110,7 +110,7 @@ void ResourceRequest::updateSoupMessageBody(SoupMessage* soupMessage, BlobRegist
     }
 
     // Precompute the content length.
-    auto resolvedFormData = formData->resolveBlobReferences();
+    auto resolvedFormData = resolveBlobReferences(*formData);
     uint64_t length = 0;
     for (auto& element : resolvedFormData->elements()) {
         length += element.lengthInBytes([&](auto& url) {
@@ -131,7 +131,7 @@ GRefPtr<GInputStream> ResourceRequest::createBodyStream() const
     if (!formData || formData->isEmpty())
         return nullptr;
 
-    auto resolvedFormData = formData->resolveBlobReferences();
+    auto resolvedFormData = resolveBlobReferences(*formData);
     for (auto& element : resolvedFormData->elements()) {
         if (element.lengthInBytes() > 0)
             return webkitFormDataInputStreamNew(WTF::move(resolvedFormData));

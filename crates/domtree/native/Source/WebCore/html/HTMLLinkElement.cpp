@@ -33,6 +33,7 @@
 #include "CachedResourceSlot.h"
 #include "ContentSecurityPolicy.h"
 #include "CrossOriginAccessControl.h"
+#include "PotentialAccessControlRequest.h"
 #include "DOMLayerRegistry.h"
 #include "DOMMarkupLayer.h"
 #include "DOMStyleLayer.h"

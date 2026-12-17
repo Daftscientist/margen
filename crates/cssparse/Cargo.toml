@@ -16,6 +16,8 @@ webnames = { path = "../webnames" }
 webdata = { path = "../webdata" }
 # The graphics value types: geometry, colours, transforms (Color, FloatRect, TransformOperations, ...).
 gfxtypes = { path = "../gfxtypes" }
+# Resource loading values: loader options and cache policies that style sheets and CSS URL values carry.
+resload = { path = "../resload" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }

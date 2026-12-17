@@ -49,8 +49,8 @@ class CachedImage final : public CachedResource {
     friend class MemoryCache;
 
 public:
-    CachedImage(CachedResourceRequest&&, PAL::SessionID, const CookieJar*);
-    CachedImage(Image*, PAL::SessionID, const CookieJar*);
+    CachedImage(CachedResourceRequest&&, PAL::SessionID, const CookieRequestHeaderProvider*);
+    CachedImage(Image*, PAL::SessionID, const CookieRequestHeaderProvider*);
     virtual ~CachedImage();
 
     WEBCORE_EXPORT Image* image() const; // Returns the nullImage() if the image is not available yet.
