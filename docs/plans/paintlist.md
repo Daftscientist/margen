@@ -72,6 +72,7 @@ Verification (2026-12-17, on main at 33e42555; margen-build repeated after rebas
 - `scripts/check-one-owner.py` passes.
 
 What remains, and why:
+- `ImageBuffer.cpp` still includes `GraphicsLayerContentsDisplayDelegate.h` (FIXME in the code) until `layerContentsDisplayDelegate()` is defined with the compositing code.
 - **No gfxtypes crate; cssparse still compiles gfxtypes TUs.** Needs the gfxtypes crate (docs/plans/gfxtypes.md). Until then paintlist cannot be built as a crate, and the crate, its shim and its tests (First task steps 2 to 6) wait.
 - **FloatRoundedRect::path().** Being moved into Path.cpp by the gfxtypes-skia-cut package, which owns FloatRoundedRect.cpp and Path.cpp in this wave.
 - **Color and DestinationColorSpace reach Skia (P1).** Color is gfxtypes-skia-cut's (S10). DestinationColorSpace and PlatformColorSpace are a later package (S6): turning them into plain values would drop the ICC color spaces built from Skia images.
