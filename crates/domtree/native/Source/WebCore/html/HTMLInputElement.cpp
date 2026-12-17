@@ -1628,9 +1628,9 @@ void HTMLInputElement::setFiles(RefPtr<FileList>&& files, WasSetByJavaScript was
 }
 
 #if ENABLE(DRAG_SUPPORT)
-bool HTMLInputElement::receiveDroppedFiles(const DragData& dragData)
+bool HTMLInputElement::receiveDroppedFiles(const Vector<String>& paths)
 {
-    return m_inputType->receiveDroppedFiles(dragData);
+    return m_inputType->receiveDroppedFiles(paths);
 }
 #endif
 

@@ -32,7 +32,7 @@
 
 
 namespace WebCore {
-class Page; class PrivateClickMeasurement; class HTMLFormElement; class HTMLFormControlElement; class FormSubmissionAttributes; class CachedCSSStyleSheet; class StyleSheetContents; struct CSSParserContext;
+class Page; class HTMLFormElement; class HTMLFormControlElement; class FormSubmissionAttributes; class CachedCSSStyleSheet; class StyleSheetContents; struct CSSParserContext;
 enum FormSubmissionTrigger : unsigned;
 enum class ContentSecurityPolicyModeForExtension : uint8_t;
 class SecurityOriginData;
@@ -85,7 +85,8 @@ public:
     // nullopt preserves Document::loader()'s missing/current-document guard.
     virtual std::optional<bool> lastNavigationWasAppInitiated(const Document&) const = 0;
     virtual void sendPing(URL&&, const URL&) = 0;
-    virtual void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) = 0;
+    // The anchor is the <a> or <area> element followed; the host reads its private click measurement attributes.
+    virtual void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, Element& anchor) = 0;
     virtual void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) = 0;
     virtual void cancelFormSubmission(WeakPtr<FormSubmission>&) = 0;
     virtual bool prepareAndSubmitForm(HTMLFormElement&, HTMLFormControlElement*, const FormSubmissionAttributes&, Event*, bool processingUserGesture, FormSubmissionTrigger, WeakPtr<FormSubmission>&) = 0;
@@ -146,6 +147,15 @@ public:
     virtual bool isLoadingMultipartContent(const Document&) const = 0;
     virtual RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const = 0;
     virtual bool isInitialAboutBlank() const = 0;
+    // document.open() (Document::open): stops a navigation in progress before the document is replaced, and tells
+    // the loader afterwards that the document was opened by script.
+    virtual void stopNavigationForDocumentOpen(Document&) = 0;
+    virtual void didExplicitOpen() = 0;                             // advanceStatePastInitialEmptyDocument(), didExplicitOpen()
+    // The load event (Document::implicitClose), in this order. The document's own steps run between them.
+    virtual void willDispatchLoadEvent(Document&) = 0;              // XSLT, icon loading, pending load events of the page
+    virtual void dispatchOnloadEvents() = 0;                        // the loader's, after the window's load and pageshow
+    virtual void didDispatchLoadEvent(Document&) = 0;               // checkCallImplicitClose(), style and layout after load
+    virtual void didFinishLoadEvent(Document&) = 0;                 // font faces, accessibility, SVG animations
 
     // --- loader facts ---
     virtual String referrer() const = 0;

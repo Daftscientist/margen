@@ -30,7 +30,7 @@
 #include "CachedCSSStyleSheet.h"
 #include "CachedResource.h"
 #include "CachedResourceRequest.h"
-#include "CachedResourceSlot.h"
+#include "CachedStyleSheetImport.h"
 #include "ContentSecurityPolicy.h"
 #include "CrossOriginAccessControl.h"
 #include "PotentialAccessControlRequest.h"

@@ -25,7 +25,7 @@ Each stage is something a person can use. (They are numbered Stage 1 to 5 so the
 
 | Stage | Name | What it means | Needs |
 |---|---|---|---|
-| Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | `gfxtypes`, `webdata` and `webnames` (done); `resload` and `textshape` (fonts), both starting next; then `domtree`, `markdom`, `svgdom` link. The page `Settings` object no longer blocks the link (#79) |
+| Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | `gfxtypes`, `webdata`, `webnames`, `resload`, `imgcodec` and the font values of `textshape` (done). The `domtree`, `markdom` and `svgdom` test programs fail to link on 4 symbols, the same in each: image loading (`CachedImage`, three) and `FontCascade`'s copy constructor (the font backend). Everything else they reached was resolved in [plans/stage1-link.md](plans/stage1-link.md) |
 | Stage 2 | **Computed styles** | Get the computed style of every element for given stylesheets and viewport | `cssstyle` |
 | Stage 3 | **Layout** | Get the position and size of every box and text line | `rendertree`, `boxlayout`, `stylecompose` |
 | Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | `paintlist`, `imgcodec`, `pixpaint`, `paintcompose`, `margen-skia` |

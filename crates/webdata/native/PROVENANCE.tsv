@@ -41,6 +41,7 @@ native/Source/WebCore/platform/ReferrerPolicy.h	webkit/Source/WebCore/platform/R
 native/Source/WebCore/platform/RegistrableDomain.h	webkit/Source/WebCore/platform/RegistrableDomain.h	identical	-	-
 native/Source/WebCore/platform/Site.cpp	webkit/Source/WebCore/platform/Site.cpp	identical	-	-
 native/Source/WebCore/platform/Site.h	webkit/Source/WebCore/platform/Site.h	identical	-	-
+native/Source/WebCore/platform/margen/MIMETypeRegistryMargen.cpp	-	added	-	-
 native/Source/WebCore/platform/margen/PublicSuffixStoreMargen.cpp	webkit/Source/WebCore/platform/margen/PublicSuffixStoreMargen.cpp	added	-	1044bbfb M7a: remove libsoup; Margen platform network layer (no network, no cookies)
 native/Source/WebCore/platform/network/HTTPHeaderField.cpp	webkit/Source/WebCore/platform/network/HTTPHeaderField.cpp	moved	webkit/Source/WebCore/loader/HTTPHeaderField.cpp	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/HTTPHeaderField.h	webkit/Source/WebCore/platform/network/HTTPHeaderField.h	moved	webkit/Source/WebCore/loader/HTTPHeaderField.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)

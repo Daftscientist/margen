@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 //
 // C ABI over WebKit's resource loading values: requests and responses with their header maps and cache rules, form
-// data encoding, integrity metadata, data: URLs, Content-Range values, and the memory cache with the cached resources
+// data encoding, integrity metadata and digests, data: URLs, Content-Range values, and the memory cache with the cached resources
 // it holds. Text crosses the boundary as UTF-8; strings and byte buffers come back allocated with malloc and the
 // caller frees them with margen_resload_free().
 //
@@ -20,12 +20,14 @@
 #include "MemoryCache.h"
 #include "NetworkLoadMetrics.h"
 #include "ParsedContentRange.h"
+#include "ResourceCryptographicDigest.h"
 #include "ResourceLoaderOptions.h"
 #include "ResourceRequest.h"
 #include "ResourceResponse.h"
 #include "SecurityOrigin.h"
 #include "SharedBuffer.h"
 #include "SubresourceIntegrity.h"
+#include <array>
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
@@ -532,6 +534,16 @@ char* margen_resload_parse_integrity(const char* metadata, size_t metadataLength
     return static_cast<char*>(copyBytes(bytes.span(), length));
 }
 
+// The digest of `bytes` with an integrity hash function (0: SHA-256, 1: SHA-384, 2: SHA-512), as Subresource
+// Integrity and Content Security Policy hash sources compute it.
+uint8_t* margen_resload_digest(uint32_t algorithm, const uint8_t* bytes, size_t byteLength, size_t* length)
+{
+    static constexpr std::array algorithms { ResourceCryptographicDigest::Algorithm::SHA256, ResourceCryptographicDigest::Algorithm::SHA384, ResourceCryptographicDigest::Algorithm::SHA512 };
+    RELEASE_ASSERT(algorithm < algorithms.size());
+    auto digest = cryptographicDigestForBytes(algorithms[algorithm], std::span { bytes, byteLength });
+    return static_cast<uint8_t*>(copyBytes(digest.value.span(), length));
+}
+
 // data: URLs (DataURLDecoder).
 
 // Decodes a data: URL. Returns the body, or null when the URL is not a valid data: URL; `mediaType` gets
@@ -663,6 +675,13 @@ bool margen_resload_resource_flag(const CachedResource* resource, uint32_t flag)
     default:
         return false;
     }
+}
+
+// Whether the resource's body matches an integrity attribute (Subresource Integrity, "does response match
+// metadataList").
+bool margen_resload_resource_matches_integrity(const CachedResource* resource, const char* metadata, size_t metadataLength)
+{
+    return matchIntegrityMetadata(*resource, fromUTF8(metadata, metadataLength));
 }
 
 // Clients: while a resource has one it is live (a page uses it) and the cache does not evict it.

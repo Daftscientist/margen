@@ -894,8 +894,14 @@ native/Source/WebCore/dom/selectors/SelectorMatchSupport.cpp	webkit/Source/WebCo
 native/Source/WebCore/dom/selectors/SelectorMatchSupport.h	webkit/Source/WebCore/dom/selectors/SelectorMatchSupport.h	added	-	17dcaa7d D3: dom/selectors support types for selector matching (O4)
 native/Source/WebCore/dom/selectors/SelectorRelations.h	webkit/Source/WebCore/dom/selectors/SelectorRelations.h	added	-	17dcaa7d D3: dom/selectors support types for selector matching (O4)
 native/Source/WebCore/dom/selectors/StyleScrollbarState.h	webkit/Source/WebCore/dom/selectors/StyleScrollbarState.h	moved	webkit/Source/WebCore/style/StyleScrollbarState.h	17dcaa7d D3: dom/selectors support types for selector matching (O4)
+native/Source/WebCore/fileapi/Blob.cpp	webkit/Source/WebCore/fileapi/Blob.cpp	modified	webkit/Source/WebCore/fileapi/Blob.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); af388cb1 docs: decision, viewer ships full default interaction layer; 041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); e168d340 resload: the resource loading crate, below cssparse (#98)
 native/Source/WebCore/fileapi/Blob.h	webkit/Source/WebCore/fileapi/Blob.h	modified	webkit/Source/WebCore/fileapi/Blob.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); af388cb1 docs: decision, viewer ships full default interaction layer
+native/Source/WebCore/fileapi/BlobBuilder.cpp	webkit/Source/WebCore/fileapi/BlobBuilder.cpp	modified	webkit/Source/WebCore/fileapi/BlobBuilder.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); af388cb1 docs: decision, viewer ships full default interaction layer
+native/Source/WebCore/fileapi/BlobBuilder.h	webkit/Source/WebCore/fileapi/BlobBuilder.h	modified	webkit/Source/WebCore/fileapi/BlobBuilder.h	af388cb1 docs: decision, viewer ships full default interaction layer
+native/Source/WebCore/fileapi/EndingType.h	webkit/Source/WebCore/fileapi/EndingType.h	identical	-	-
+native/Source/WebCore/fileapi/File.cpp	webkit/Source/WebCore/fileapi/File.cpp	modified	webkit/Source/WebCore/fileapi/File.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); af388cb1 docs: decision, viewer ships full default interaction layer
 native/Source/WebCore/fileapi/File.h	webkit/Source/WebCore/fileapi/File.h	modified	webkit/Source/WebCore/fileapi/File.h	af388cb1 docs: decision, viewer ships full default interaction layer
+native/Source/WebCore/fileapi/FileList.cpp	webkit/Source/WebCore/fileapi/FileList.cpp	modified	webkit/Source/WebCore/fileapi/FileList.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes)
 native/Source/WebCore/fileapi/FileList.h	webkit/Source/WebCore/fileapi/FileList.h	modified	webkit/Source/WebCore/fileapi/FileList.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes)
 native/Source/WebCore/html/Allowlist.h	webkit/Source/WebCore/html/Allowlist.h	identical	-	-
 native/Source/WebCore/html/Autocapitalize.cpp	webkit/Source/WebCore/html/Autocapitalize.cpp	identical	-	-
@@ -1229,14 +1235,12 @@ native/Source/WebCore/html/shadow/TextControlInnerElements.cpp	webkit/Source/Web
 native/Source/WebCore/html/shadow/TextControlInnerElements.h	webkit/Source/WebCore/html/shadow/TextControlInnerElements.h	modified	webkit/Source/WebCore/html/shadow/TextControlInnerElements.h	fbd5ddd0 G3 H1: input elements, input types, text controls and their shadow parts through the layer interfaces
 native/Source/WebCore/html/shadow/TextPlaceholderElement.cpp	webkit/Source/WebCore/html/shadow/TextPlaceholderElement.cpp	identical	-	-
 native/Source/WebCore/html/shadow/TextPlaceholderElement.h	webkit/Source/WebCore/html/shadow/TextPlaceholderElement.h	identical	-	-
-native/Source/WebCore/loader/cache/CachedCSSStyleSheet.h	webkit/Source/WebCore/loader/cache/CachedCSSStyleSheet.h	identical	-	-
 native/Source/WebCore/loader/cache/CachedFont.h	webkit/Source/WebCore/loader/cache/CachedFont.h	modified	webkit/Source/WebCore/loader/cache/CachedFont.h	bd67da52 G2 L: the CachedResource family reaches the loading runtime only through ResourceLoadDriver, ResourceLoadHandle, RequestOrigin and SVGImageCacheHandle
 native/Source/WebCore/loader/cache/CachedFontClient.h	webkit/Source/WebCore/loader/cache/CachedFontClient.h	identical	-	-
 native/Source/WebCore/loader/cache/CachedFontLoadRequest.h	webkit/Source/WebCore/loader/cache/CachedFontLoadRequest.h	modified	webkit/Source/WebCore/loader/cache/CachedFontLoadRequest.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes)
 native/Source/WebCore/loader/cache/CachedImage.h	webkit/Source/WebCore/loader/cache/CachedImage.h	modified	webkit/Source/WebCore/loader/cache/CachedImage.h	d5ca5295 WIP: g2 z include cuts (conversion split, path operation, filter reference, image size); ee783026 P0b: Z wiring: value headers split out of rendering/ and style/ headers, unused upper includes dropped, resload headers forward-declare svg types (Z43); bd67da52 G2 L: the CachedResource family reaches the loading runtime only through ResourceLoadDriver, ResourceLoadHandle, RequestOrigin and SVGImageCacheHandle
 native/Source/WebCore/loader/cache/CachedResourceSlot.h	webkit/Source/WebCore/loader/cache/CachedResourceSlot.h	added	-	b4955338 G2 P0: add resolution, resource and stylesheet owner interfaces; aa4fe49a P0b: check resource slot kinds before image and font casts; 57f59a15 P0b: CSSResourceSlot reports resource facts; traversal visits slots (G2 Z step 1); d5ca5295 WIP: g2 z include cuts (conversion split, path operation, filter reference, image size)
 native/Source/WebCore/loader/cache/CachedSVGDocument.h	webkit/Source/WebCore/loader/cache/CachedSVGDocument.h	modified	webkit/Source/WebCore/loader/cache/CachedSVGDocument.h	ee783026 P0b: Z wiring: value headers split out of rendering/ and style/ headers, unused upper includes dropped, resload headers forward-declare svg types (Z43)
-native/Source/WebCore/loader/cache/CachedStyleSheetClient.h	webkit/Source/WebCore/loader/cache/CachedStyleSheetClient.h	identical	-	-
 native/Source/WebCore/loader/cache/CachedXSLStyleSheet.h	webkit/Source/WebCore/loader/cache/CachedXSLStyleSheet.h	identical	-	-
 native/Source/WebCore/loader/cache/FontLoadRequest.h	webkit/Source/WebCore/loader/cache/FontLoadRequest.h	moved	webkit/Source/WebCore/loader/FontLoadRequest.h	1ec2f1ae Z-D-manifest: render values to rendering/, TextResourceDecoder to html/parser/, FontLoadRequest to css/ (Z9 group d); b1a15436 R4a-manifest: font runtime to style/fonts/ (G2 R step 4, D1)
 native/Source/WebCore/platform/ColorChooser.h	webkit/Source/WebCore/platform/ColorChooser.h	identical	-	-
@@ -1250,6 +1254,7 @@ native/Source/WebCore/platform/DeprecatedGlobalSettings.cpp	webkit/Source/WebCor
 native/Source/WebCore/platform/DragActions.h	webkit/Source/WebCore/platform/DragActions.h	moved	webkit/Source/WebCore/page/DragActions.h	449b40ca Z2-manifest: move TextIndicator.h, DragActions.h and WheelEventTestMonitor.h into platform
 native/Source/WebCore/platform/DragData.h	webkit/Source/WebCore/platform/DragData.h	identical	-	-
 native/Source/WebCore/platform/DragImage.h	webkit/Source/WebCore/platform/DragImage.h	modified	webkit/Source/WebCore/platform/DragImage.h	da3107b9 Z2: move the frame-dependent drag image factories into page/DragController.cpp; 24937877 Z-B: declare the LocalFrame drag-image factories in page/DragController.h (Z2 leftover)
+native/Source/WebCore/platform/FileChooser.cpp	webkit/Source/WebCore/platform/FileChooser.cpp	identical	-	-
 native/Source/WebCore/platform/FileChooser.h	webkit/Source/WebCore/platform/FileChooser.h	identical	-	-
 native/Source/WebCore/platform/GraphicsClient.h	webkit/Source/WebCore/platform/GraphicsClient.h	identical	-	-
 native/Source/WebCore/platform/HostWindow.h	webkit/Source/WebCore/platform/HostWindow.h	identical	-	-
@@ -1265,6 +1270,7 @@ native/Source/WebCore/platform/PasteboardContext.h	webkit/Source/WebCore/platfor
 native/Source/WebCore/platform/PasteboardCustomData.h	webkit/Source/WebCore/platform/PasteboardCustomData.h	identical	-	-
 native/Source/WebCore/platform/PasteboardItemInfo.h	webkit/Source/WebCore/platform/PasteboardItemInfo.h	identical	-	-
 native/Source/WebCore/platform/PlatformEvent.h	webkit/Source/WebCore/platform/PlatformEvent.h	identical	-	-
+native/Source/WebCore/platform/PlatformKeyboardEvent.cpp	webkit/Source/WebCore/platform/PlatformKeyboardEvent.cpp	identical	-	-
 native/Source/WebCore/platform/PlatformKeyboardEvent.h	webkit/Source/WebCore/platform/PlatformKeyboardEvent.h	identical	-	-
 native/Source/WebCore/platform/PlatformMouseEvent.h	webkit/Source/WebCore/platform/PlatformMouseEvent.h	identical	-	-
 native/Source/WebCore/platform/PlatformWheelEvent.h	webkit/Source/WebCore/platform/PlatformWheelEvent.h	identical	-	-
@@ -1272,11 +1278,15 @@ native/Source/WebCore/platform/PointerID.h	webkit/Source/WebCore/platform/Pointe
 native/Source/WebCore/platform/PopupMenu.h	webkit/Source/WebCore/platform/PopupMenu.h	modified	webkit/Source/WebCore/platform/PopupMenu.h	f496276a P0b: supply HTML navigation, form and popup service boundaries
 native/Source/WebCore/platform/PopupMenuClient.h	webkit/Source/WebCore/platform/PopupMenuClient.h	identical	-	-
 native/Source/WebCore/platform/PopupMenuStyle.h	webkit/Source/WebCore/platform/PopupMenuStyle.h	identical	-	-
+native/Source/WebCore/platform/ScrollAlignment.cpp	webkit/Source/WebCore/platform/ScrollAlignment.cpp	identical	-	-
 native/Source/WebCore/platform/ScrollAlignment.h	webkit/Source/WebCore/platform/ScrollAlignment.h	identical	-	-
 native/Source/WebCore/platform/SearchPopupMenu.h	webkit/Source/WebCore/platform/SearchPopupMenu.h	identical	-	-
 native/Source/WebCore/platform/SelectionGeometry.h	webkit/Source/WebCore/platform/SelectionGeometry.h	identical	-	-
 native/Source/WebCore/platform/SharedStringHash.h	webkit/Source/WebCore/platform/SharedStringHash.h	identical	-	-
+native/Source/WebCore/platform/SleepDisabler.cpp	webkit/Source/WebCore/platform/SleepDisabler.cpp	identical	-	-
 native/Source/WebCore/platform/SleepDisabler.h	webkit/Source/WebCore/platform/SleepDisabler.h	identical	-	-
+native/Source/WebCore/platform/SleepDisablerClient.cpp	webkit/Source/WebCore/platform/SleepDisablerClient.cpp	identical	-	-
+native/Source/WebCore/platform/SleepDisablerClient.h	webkit/Source/WebCore/platform/SleepDisablerClient.h	identical	-	-
 native/Source/WebCore/platform/SleepDisablerIdentifier.h	webkit/Source/WebCore/platform/SleepDisablerIdentifier.h	identical	-	-
 native/Source/WebCore/platform/StaticPasteboard.h	webkit/Source/WebCore/platform/StaticPasteboard.h	identical	-	-
 native/Source/WebCore/platform/Supplementable.h	webkit/Source/WebCore/platform/Supplementable.h	modified	webkit/Source/WebCore/platform/Supplementable.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
@@ -1296,6 +1306,7 @@ native/Source/WebCore/platform/graphics/FontSelector.h	webkit/Source/WebCore/pla
 native/Source/WebCore/platform/graphics/FontSelectorClient.h	webkit/Source/WebCore/platform/graphics/FontSelectorClient.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphMetricsMap.h	webkit/Source/WebCore/platform/graphics/GlyphMetricsMap.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphPage.h	webkit/Source/WebCore/platform/graphics/GlyphPage.h	identical	-	-
+native/Source/WebCore/platform/graphics/Icon.cpp	webkit/Source/WebCore/platform/graphics/Icon.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/Icon.h	webkit/Source/WebCore/platform/graphics/Icon.h	identical	-	-
 native/Source/WebCore/platform/graphics/Image.h	webkit/Source/WebCore/platform/graphics/Image.h	modified	webkit/Source/WebCore/platform/graphics/Image.h	a32f73ff P0b: expose image animation resumption and embedded SVG queries; fbeec834 P0b: expose isolated SVG documents and container images through Image; 4766addf Z-C interface: SVG image factory registered by the page runtime; 08e0d021 Z-C: RenderView pauses SVG image animations through Image virtuals
 native/Source/WebCore/platform/graphics/ImageAdapter.h	webkit/Source/WebCore/platform/graphics/ImageAdapter.h	identical	-	-
@@ -1312,16 +1323,9 @@ native/Source/WebCore/platform/graphics/skia/FontCascadeSkiaInlines.h	webkit/Sou
 native/Source/WebCore/platform/margen/HostLocalization.cpp	-	added	-	-
 native/Source/WebCore/platform/margen/HostLocalization.h	-	added	-	-
 native/Source/WebCore/platform/network/AdvancedPrivacyProtections.h	webkit/Source/WebCore/platform/network/AdvancedPrivacyProtections.h	identical	-	-
-native/Source/WebCore/platform/network/AttributionSecondsUntilSendData.h	webkit/Source/WebCore/platform/network/AttributionSecondsUntilSendData.h	moved	webkit/Source/WebCore/loader/AttributionSecondsUntilSendData.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
-native/Source/WebCore/platform/network/AttributionTimeToSendData.h	webkit/Source/WebCore/platform/network/AttributionTimeToSendData.h	moved	webkit/Source/WebCore/loader/AttributionTimeToSendData.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
-native/Source/WebCore/platform/network/AttributionTriggerData.h	webkit/Source/WebCore/platform/network/AttributionTriggerData.h	moved-modified	webkit/Source/WebCore/loader/AttributionTriggerData.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt; 922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/CanvasActivityRecord.h	webkit/Source/WebCore/platform/network/CanvasActivityRecord.h	moved	webkit/Source/WebCore/loader/CanvasActivityRecord.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/DNS.h	webkit/Source/WebCore/platform/network/DNS.h	identical	-	-
-native/Source/WebCore/platform/network/EphemeralNonce.h	webkit/Source/WebCore/platform/network/EphemeralNonce.h	moved	webkit/Source/WebCore/loader/EphemeralNonce.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/OrganizationStorageAccessPromptQuirk.h	webkit/Source/WebCore/platform/network/OrganizationStorageAccessPromptQuirk.h	identical	-	-
-native/Source/WebCore/platform/network/PCMSites.h	webkit/Source/WebCore/platform/network/PCMSites.h	moved	webkit/Source/WebCore/loader/PCMSites.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
-native/Source/WebCore/platform/network/PCMTokens.h	webkit/Source/WebCore/platform/network/PCMTokens.h	moved	webkit/Source/WebCore/loader/PCMTokens.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
-native/Source/WebCore/platform/network/PrivateClickMeasurement.h	webkit/Source/WebCore/platform/network/PrivateClickMeasurement.h	moved	webkit/Source/WebCore/loader/PrivateClickMeasurement.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/RFC8941.h	webkit/Source/WebCore/platform/network/RFC8941.h	identical	-	-
 native/Source/WebCore/platform/network/ResourceLoadStatistics.h	webkit/Source/WebCore/platform/network/ResourceLoadStatistics.h	moved	webkit/Source/WebCore/loader/ResourceLoadStatistics.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/text/LocaleNone.cpp	webkit/Source/WebCore/platform/text/LocaleNone.cpp	modified	webkit/Source/WebCore/platform/text/LocaleNone.cpp	946e7a46 domtree: user-visible strings and locales behind host providers

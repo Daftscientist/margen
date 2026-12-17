@@ -24,7 +24,6 @@
 #include "config.h"
 #include "CachedCSSStyleSheet.h"
 
-#include "CSSStyleSheet.h"
 #include "CachedResourceClientWalker.h"
 #include "CachedResourceRequest.h"
 #include "CachedStyleSheetClient.h"

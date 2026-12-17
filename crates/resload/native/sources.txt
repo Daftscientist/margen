@@ -42,3 +42,5 @@ native/Source/WebCore/platform/network/SameSiteInfo.cpp
 native/Source/WebCore/platform/network/margen/ResourceErrorMargen.cpp
 native/Source/WebCore/platform/network/margen/ResourceRequestMargen.cpp
 native/Source/WebCore/platform/network/margen/ResourceResponseMargen.cpp
+native/Source/WebCore/platform/network/ResourceCryptographicDigestHashing.cpp
+native/Source/WebCore/loader/cache/SubresourceIntegrityMatching.cpp

@@ -766,6 +766,7 @@ native/Source/WebCore/PAL/pal/ThreadGlobalData.cpp	webkit/Source/WebCore/PAL/pal
 native/Source/WebCore/PAL/pal/ThreadGlobalData.h	webkit/Source/WebCore/PAL/pal/ThreadGlobalData.h	identical	-	-
 native/Source/WebCore/PAL/pal/crypto/CryptoDigest.h	webkit/Source/WebCore/PAL/pal/crypto/CryptoDigest.h	identical	-	-
 native/Source/WebCore/PAL/pal/crypto/CryptoTypes.h	webkit/Source/WebCore/PAL/pal/crypto/CryptoTypes.h	identical	-	-
+native/Source/WebCore/PAL/pal/crypto/margen/CryptoDigestMargen.cpp	-	added	-	-
 native/Source/WebCore/PAL/pal/system/SleepDisabler.h	webkit/Source/WebCore/PAL/pal/system/SleepDisabler.h	identical	-	-
 native/Source/WebCore/PAL/pal/text/DecodeEscapeSequences.h	webkit/Source/WebCore/PAL/pal/text/DecodeEscapeSequences.h	identical	-	-
 native/Source/WebCore/PAL/pal/text/EncodingTables.cpp	webkit/Source/WebCore/PAL/pal/text/EncodingTables.cpp	identical	-	-

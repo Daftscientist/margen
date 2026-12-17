@@ -45,8 +45,6 @@
 #include "KeyboardEvent.h"
 #include "MouseEvent.h"
 #include "OriginAccessPatterns.h"
-#include "PrivateClickMeasurement.h"
-#include "RegistrableDomain.h"
 #include "RendererHandle.h"
 #include "ResourceRequest.h"
 #include "ResourceResponse.h"
@@ -55,9 +53,7 @@
 #include "StoredCredentialsPolicy.h"
 #include "SystemPreviewInfo.h"
 #include "URLKeepingBlobAlive.h"
-#include "UserGestureIndicator.h"
 #include "VisibleSelection.h"
-#include <wtf/RuntimeApplicationChecks.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/WeakHashMap.h>
 #include <wtf/text/MakeString.h>
@@ -379,163 +375,6 @@ bool HTMLAnchorElement::isSystemPreviewLink()
 }
 #endif
 
-std::optional<URL> HTMLAnchorElement::attributionDestinationURLForPCM() const
-{
-    URL destinationURL { attributeWithoutSynchronization(attributiondestinationAttr) };
-    if (destinationURL.isValid() && destinationURL.protocolIsInHTTPFamily())
-        return destinationURL;
-
-    protect(document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, "attributiondestination could not be converted to a valid HTTP-family URL."_s);
-    return std::nullopt;
-}
-
-std::optional<RegistrableDomain> HTMLAnchorElement::mainDocumentRegistrableDomainForPCM() const
-{
-    Ref document = this->document();
-    if (RefPtr host = document->pageHost()) {
-        if (auto mainFrameURL = host->mainFrameURL(); !mainFrameURL.isEmpty())
-            return RegistrableDomain(mainFrameURL);
-    }
-
-    document->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, "Could not find a main document to use as source site for Private Click Measurement."_s);
-    return std::nullopt;
-}
-
-std::optional<PCM::EphemeralNonce> HTMLAnchorElement::attributionSourceNonceForPCM() const
-{
-    auto attributionSourceNonceAttr = attributeWithoutSynchronization(attributionsourcenonceAttr);
-    if (attributionSourceNonceAttr.isEmpty())
-        return std::nullopt;
-
-    auto ephemeralNonce = PCM::EphemeralNonce { attributionSourceNonceAttr };
-    if (!ephemeralNonce.isValid()) {
-        protect(document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, "attributionsourcenonce was not valid."_s);
-        return std::nullopt;
-    }
-
-    return ephemeralNonce;
-}
-
-std::optional<PrivateClickMeasurement> HTMLAnchorElement::parsePrivateClickMeasurementForSKAdNetwork(const URL& hrefURL) const
-{
-    if (!document().settings().sKAttributionEnabled())
-        return std::nullopt;
-
-    using SourceID = PrivateClickMeasurement::SourceID;
-    using SourceSite = PCM::SourceSite;
-    using AttributionDestinationSite = PCM::AttributionDestinationSite;
-
-    auto adamID = PrivateClickMeasurement::appStoreURLAdamID(hrefURL);
-    if (!adamID)
-        return std::nullopt;
-
-    auto attributionDestinationDomain = attributionDestinationURLForPCM();
-    if (!attributionDestinationDomain)
-        return std::nullopt;
-
-    auto mainDocumentRegistrableDomain = mainDocumentRegistrableDomainForPCM();
-    if (!mainDocumentRegistrableDomain)
-        return std::nullopt;
-
-    auto attributionSourceNonce = attributionSourceNonceForPCM();
-    if (!attributionSourceNonce)
-        return std::nullopt;
-
-#if PLATFORM(COCOA)
-    auto bundleID = applicationBundleIdentifier();
-#else
-    String bundleID;
-#endif
-
-    auto privateClickMeasurement = PrivateClickMeasurement {
-        SourceID(0),
-        SourceSite(WTF::move(*mainDocumentRegistrableDomain)),
-        AttributionDestinationSite(*attributionDestinationDomain),
-        bundleID,
-        WallTime::now(),
-        PCM::AttributionEphemeral::No
-    };
-    privateClickMeasurement.setEphemeralSourceNonce(WTF::move(*attributionSourceNonce));
-    privateClickMeasurement.setAdamID(*adamID);
-    return privateClickMeasurement;
-}
-
-std::optional<PrivateClickMeasurement> HTMLAnchorElement::parsePrivateClickMeasurement(const URL& hrefURL) const
-{
-    using SourceID = PrivateClickMeasurement::SourceID;
-    using SourceSite = PCM::SourceSite;
-    using AttributionDestinationSite = PCM::AttributionDestinationSite;
-
-    RefPtr host = document().pageHost();
-    if (!host || !document().settings().privateClickMeasurementEnabled() || !UserGestureIndicator::processingUserGesture())
-        return std::nullopt;
-
-    if (auto pcm = parsePrivateClickMeasurementForSKAdNetwork(hrefURL))
-        return pcm;
-
-    auto hasAttributionSourceIDAttr = hasAttributeWithoutSynchronization(attributionsourceidAttr);
-    auto hasAttributionDestinationAttr = hasAttributeWithoutSynchronization(attributiondestinationAttr);
-    if (!hasAttributionSourceIDAttr && !hasAttributionDestinationAttr)
-        return std::nullopt;
-
-    auto attributionSourceIDAttr = attributeWithoutSynchronization(attributionsourceidAttr);
-    auto attributionDestinationAttr = attributeWithoutSynchronization(attributiondestinationAttr);
-
-    if (!hasAttributionSourceIDAttr || !hasAttributionDestinationAttr || attributionSourceIDAttr.isEmpty() || attributionDestinationAttr.isEmpty()) {
-        protect(document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, "Both attributionsourceid and attributiondestination need to be set for Private Click Measurement to work."_s);
-        return std::nullopt;
-    }
-
-    auto attributionSourceID = parseHTMLNonNegativeInteger(attributionSourceIDAttr);
-    if (!attributionSourceID) {
-        protect(document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, "attributionsourceid is not a non-negative integer which is required for Private Click Measurement."_s);
-        return std::nullopt;
-    }
-    
-    if (attributionSourceID.value() > std::numeric_limits<uint8_t>::max()) {
-        protect(document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, makeString("attributionsourceid must have a non-negative value less than or equal to "_s, std::numeric_limits<uint8_t>::max(), " for Private Click Measurement."_s));
-        return std::nullopt;
-    }
-
-    URL destinationURL { attributionDestinationAttr };
-    if (!destinationURL.isValid() || !destinationURL.protocolIsInHTTPFamily()) {
-        protect(document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, "attributiondestination could not be converted to a valid HTTP-family URL."_s);
-        return std::nullopt;
-    }
-
-    auto& mainURL = host->mainFrameURL();
-    if (mainURL.isEmpty()) {
-        protect(document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, "Could not find a main document to use as source site for Private Click Measurement."_s);
-        return std::nullopt;
-    }
-
-    RegistrableDomain mainDocumentRegistrableDomain = RegistrableDomain { mainURL };
-    if (mainDocumentRegistrableDomain.matches(destinationURL)) {
-        protect(document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, "attributiondestination can not be the same site as the current website."_s);
-        return std::nullopt;
-    }
-
-#if PLATFORM(COCOA)
-    auto bundleID = applicationBundleIdentifier();
-#else
-    String bundleID;
-#endif
-
-    PrivateClickMeasurement privateClickMeasurement {
-        SourceID(attributionSourceID.value()),
-        SourceSite(WTF::move(mainDocumentRegistrableDomain)),
-        AttributionDestinationSite(destinationURL),
-        bundleID,
-        WallTime::now(),
-        host->sessionID().isEphemeral() ? PCM::AttributionEphemeral::Yes : PCM::AttributionEphemeral::No
-    };
-
-    if (auto ephemeralNonce = attributionSourceNonceForPCM())
-        privateClickMeasurement.setEphemeralSourceNonce(WTF::move(*ephemeralNonce));
-
-    return privateClickMeasurement;
-}
-
 void HTMLAnchorElement::handleClick(Event& event)
 {
     event.setDefaultHandled();
@@ -596,12 +435,8 @@ void HTMLAnchorElement::handleClick(Event& event)
     if (hasRel(Relation::NoOpener) || hasRel(Relation::NoReferrer) || (!hasRel(Relation::Opener) && isBlankTargetFrameName(effectiveTarget) && !completedURL.protocolIsJavaScript()))
         newFrameOpenerPolicy = NewFrameOpenerPolicy::Suppress;
 
-    auto privateClickMeasurement = parsePrivateClickMeasurement(completedURL);
-    // A matching triggering event needs to happen before an attribution report can be sent.
-    // Thus, URLs should be empty for now.
-    ASSERT(!privateClickMeasurement || (privateClickMeasurement->attributionReportClickSourceURL().isNull() && privateClickMeasurement->attributionReportClickDestinationURL().isNull()));
-    
-    host->changeLocationForAnchor(completedURL, effectiveTarget, &event, referrerPolicy, document->shouldOpenExternalURLsPolicyToPropagate(), newFrameOpenerPolicy, downloadAttribute, WTF::move(privateClickMeasurement), *this);
+    // The host reads the anchor's private click measurement attributes (loader/AnchorPrivateClickMeasurement.h).
+    host->changeLocationForAnchor(completedURL, effectiveTarget, &event, referrerPolicy, document->shouldOpenExternalURLsPolicyToPropagate(), newFrameOpenerPolicy, downloadAttribute, *this);
 
     sendPings(completedURL);
 

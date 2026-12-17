@@ -31,10 +31,6 @@ class CachedImage;
 class CachedCSSStyleSheet;
 class CachedFont;
 class CachedSVGDocumentReference;
-class CSSImportFetch;
-class CSSImportFetchClient;
-class ResourceRequester;
-struct CSSImportRequest;
 
 template<typename T> class CachedResourceSlot final : public CSSResourceSlot, public RefCounted<CachedResourceSlot<T>> {
 public:
@@ -76,10 +72,6 @@ private:
 CachedImage* cachedImage(const CSSResourceSlot&);
 CachedFont* cachedFont(const CSSResourceSlot&);
 CachedSVGDocumentReference* cachedSVGDocumentReference(const CSSResourceSlot&);
-// The import-fetch view of a style sheet resource that its owner loaded itself (HTMLLinkElement): the sheet is parsed
-// and reported through the same StyleSheetContents entry points as an @import. It is never started or stopped.
-Ref<CSSImportFetch> makeStyleSheetImportFetch(const CachedCSSStyleSheet&);
-// Requests an @import style sheet through the given requester. The caller checks that the document has a host first.
-RefPtr<CSSImportFetch> requestCSSImport(ResourceRequester&, URL&&, const CSSImportRequest&, CSSImportFetchClient&, CSSImportFetch* previousFetch = nullptr);
+// The import fetches of style sheets are in CachedStyleSheetImport.h (cssparse).
 
 } // namespace WebCore

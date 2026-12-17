@@ -41,7 +41,6 @@
 namespace WebCore {
 
 class DirectoryFileListCreator;
-class DragData;
 class FileList;
 class Icon;
 
@@ -81,7 +80,7 @@ private:
 
 #if ENABLE(DRAG_SUPPORT)
     bool receiveDroppedFilesWithImageTranscoding(const Vector<String>& paths);
-    bool receiveDroppedFiles(const DragData&) final;
+    bool receiveDroppedFiles(const Vector<String>& paths) final;
 #endif
 
     Icon* NODELETE icon() const final;

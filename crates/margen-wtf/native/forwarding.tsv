@@ -42,3 +42,4 @@ pal/system/SleepDisabler.h	Source/WebCore/PAL/pal/system/SleepDisabler.h
 pal/text/DecodeEscapeSequences.h	Source/WebCore/PAL/pal/text/DecodeEscapeSequences.h
 pal/text/TextEncoding.h	Source/WebCore/PAL/pal/text/TextEncoding.h
 pal/text/UnencodableHandling.h	Source/WebCore/PAL/pal/text/UnencodableHandling.h
+pal/text/TextCodecUTF8.h	Source/WebCore/PAL/pal/text/TextCodecUTF8.h

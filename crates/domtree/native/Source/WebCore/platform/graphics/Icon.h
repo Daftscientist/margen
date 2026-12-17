@@ -42,12 +42,10 @@ using CocoaImage = UIImage;
 
 #elif PLATFORM(WIN)
 typedef struct HICON__* HICON;
-
-#elif USE(GLIB)
-#include <wtf/glib/GRefPtr.h>
-
-typedef struct _GIcon GIcon;
 #endif
+
+// Margen: WebKitGTK's Icon wraps a GIO GIcon (glib/IconGLib.cpp), which is platform code; in the crates an Icon is
+// WebKit's icon for ports without platform icons (Icon.cpp), which holds no image.
 
 namespace WebCore {
 
@@ -65,12 +63,6 @@ public:
 
 #if PLATFORM(WIN)
     static Ref<Icon> create(HICON hIcon) { return adoptRef(*new Icon(hIcon)); }
-#endif
-
-#if USE(GLIB)
-    WEBCORE_EXPORT static RefPtr<Icon> create(GRefPtr<GIcon>&&);
-
-    GIcon* icon() const { return m_icon.get(); };
 #endif
 
 #if PLATFORM(COCOA)
@@ -92,9 +84,6 @@ private:
 #elif PLATFORM(WIN)
     Icon(HICON);
     HICON m_hIcon;
-#elif USE(GLIB)
-    explicit Icon(GRefPtr<GIcon>&&);
-    GRefPtr<GIcon> m_icon;
 #endif
 };
 

@@ -1,5 +1,5 @@
 //! WebKit's resource loading values: requests and responses with their header maps and HTTP cache rules, form data
-//! encoding, Subresource Integrity metadata, `data:` URLs, `Content-Range` values, and the memory cache with the
+//! encoding, Subresource Integrity metadata and digests, `data:` URLs, `Content-Range` values, and the memory cache with the
 //! cached resources it holds.
 //!
 //! Every answer comes from the engine's own C++ (`ResourceRequest`, `ResourceResponse`, `FormData`, `CacheValidation`,
@@ -94,6 +94,8 @@ extern "C" {
     fn margen_resload_form_data_length(form_data: usize) -> u64;
 
     fn margen_resload_parse_integrity(metadata: *const c_char, len: usize, none: *mut bool, out_len: *mut usize) -> *mut c_char;
+    fn margen_resload_digest(algorithm: u32, bytes: *const u8, len: usize, out_len: *mut usize) -> *mut u8;
+    fn margen_resload_resource_matches_integrity(resource: usize, metadata: *const c_char, len: usize) -> bool;
     fn margen_resload_decode_data_url(url: *const c_char, len: usize, media_type: *mut *mut c_char, media_type_len: *mut usize, out_len: *mut usize) -> *mut u8;
     fn margen_resload_parse_content_range(value: *const c_char, len: usize, first: *mut i64, last: *mut i64, instance_length: *mut i64) -> bool;
 
@@ -801,6 +803,23 @@ pub fn parse_integrity(metadata: &str) -> Option<Vec<IntegrityHash>> {
     })
 }
 
+/// The digest of `bytes` with an integrity hash function, as an `integrity` attribute or a Content Security Policy
+/// hash source states it (before base64): 32, 48 or 64 bytes. The engine computes it itself (FIPS 180-4), with no
+/// crypto library.
+pub fn digest(algorithm: HashAlgorithm, bytes: &[u8]) -> Vec<u8> {
+    let bytes = bytes.to_vec();
+    let algorithm = match algorithm {
+        HashAlgorithm::Sha256 => 0,
+        HashAlgorithm::Sha384 => 1,
+        HashAlgorithm::Sha512 => 2,
+    };
+    on_engine_thread(move || {
+        let mut len = 0;
+        // SAFETY: the shim reads `bytes` during the call and returns a malloc'ed copy of the digest.
+        unsafe { take_bytes(margen_resload_digest(algorithm, bytes.as_ptr(), bytes.len(), &mut len), len) }
+    })
+}
+
 /// A decoded `data:` URL.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DataUrl {
@@ -925,6 +944,18 @@ impl CachedResource {
     /// Whether the response it holds is stale by the HTTP cache rules.
     pub fn is_expired(&self) -> bool {
         self.flag(5)
+    }
+
+    /// Whether the body it holds matches an `integrity` attribute (Subresource Integrity, "does response match
+    /// metadataList"): metadata with no usable hash matches anything; otherwise the response must be eligible (CORS
+    /// same-origin) and one of the strongest hashes must equal the body's digest.
+    pub fn matches_integrity(&self, metadata: &str) -> bool {
+        let (handle, metadata) = (self.handle, metadata.to_owned());
+        on_engine_thread(move || {
+            let (ptr, len) = text(&metadata);
+            // SAFETY: `handle` is this live resource; the shim reads `metadata` during the call.
+            unsafe { margen_resload_resource_matches_integrity(handle, ptr, len) }
+        })
     }
 
     /// Adds a client: the resource becomes live (in use by a page) and the cache keeps it when pruning dead ones.

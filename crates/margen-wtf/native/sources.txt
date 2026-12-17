@@ -202,3 +202,4 @@ native/Source/WebCore/platform/MainThreadSharedTimer.cpp
 native/Source/WebCore/platform/ThreadGlobalData.cpp
 native/Source/WebCore/platform/ThreadTimers.cpp
 native/Source/WebCore/platform/Timer.cpp
+native/Source/WebCore/PAL/pal/crypto/margen/CryptoDigestMargen.cpp

@@ -31,8 +31,8 @@
 
 namespace WebCore {
 
-// Split from ResourceCryptographicDigest.cpp (resload): hashing needs PAL's CryptoDigest, whose implementations need a
-// crypto library (libgcrypt, OpenSSL or CommonCrypto). It joins a crate when one of them does.
+// Split from ResourceCryptographicDigest.cpp. PAL's CryptoDigest is margen-wtf's built-in SHA-1 and SHA-2
+// (pal/crypto/margen/CryptoDigestMargen.cpp), so hashing needs no crypto library.
 
 static PAL::Crypto::CryptoDigest::Algorithm NODELETE toCryptoDigestAlgorithm(ResourceCryptographicDigest::Algorithm algorithm)
 {

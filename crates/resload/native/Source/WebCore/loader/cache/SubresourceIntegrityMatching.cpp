@@ -31,8 +31,8 @@
 
 namespace WebCore {
 
-// Split from SubresourceIntegrity.cpp (resload): matching hashes the resource (CachedResource::cryptographicDigest),
-// and hashing needs a crypto library that no crate has yet. It joins resload when one does.
+// Split from SubresourceIntegrity.cpp: matching hashes the resource (CachedResource::cryptographicDigest, through
+// ResourceCryptographicDigestHashing.cpp), so it was kept apart while no crate could hash.
 
 static bool NODELETE isResponseEligible(const CachedResource& resource)
 {
