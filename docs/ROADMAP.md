@@ -14,7 +14,7 @@ The stripped engine (HTML and CSS only) is finished and passes its reference tes
 | `rendertree` | v0: the contract between the render stages, with tests. The renderer classes are not in it yet |
 | `docshot` | The snapshot format and codec, in pure Rust, with tests |
 | `margen-abi`, `margen-bindgen` | The C ABI runtime and the WebIDL-to-C/C++/Rust generator, with tests. Not yet connected to the engine crates |
-| `domtree`, `markdom`, `svgdom` | Build; their test programs do not link yet: 153, 155 and 153 undefined symbols (203 on 2026-12-16). What is left is resource loading (`resload`), fonts (`textshape`), and some locale and platform helpers |
+| `domtree`, `markdom`, `svgdom` | Build and pass their tests on their own (Stage 1, done 2026-12-17): the DOM runs on one engine thread, the crates register the DOM layers they own, and the SVG filter effects are built by the render layer ([plans/stage1-link.md](plans/stage1-link.md)) |
 | Everything else | Planned; plans in [`plans/`](plans/) for all but `webnames` (exists) and `margen-skia` |
 
 Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
@@ -25,7 +25,7 @@ Each stage is something a person can use. (They are numbered Stage 1 to 5 so the
 
 | Stage | Name | What it means | Needs |
 |---|---|---|---|
-| Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | `gfxtypes`, `webdata`, `webnames`, `resload`, `imgcodec` and the font values of `textshape` (done). The `domtree`, `markdom` and `svgdom` test programs fail to link on 4 symbols, the same in each: image loading (`CachedImage`, three) and `FontCascade`'s copy constructor (the font backend). Everything else they reached was resolved in [plans/stage1-link.md](plans/stage1-link.md) |
+| Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | Done (2026-12-17). `gfxtypes`, `webdata`, `webnames`, `resload`, `imgcodec` and `textshape`; the `domtree`, `markdom` and `svgdom` test programs link and pass ([plans/stage1-link.md](plans/stage1-link.md)) |
 | Stage 2 | **Computed styles** | Get the computed style of every element for given stylesheets and viewport | `cssstyle` |
 | Stage 3 | **Layout** | Get the position and size of every box and text line | `rendertree`, `boxlayout`, `stylecompose` |
 | Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | `paintlist`, `imgcodec`, `pixpaint`, `paintcompose`, `margen-skia` |

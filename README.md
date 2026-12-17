@@ -11,7 +11,7 @@ Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no
 
 On top of the crates, Margen will expose the **standard web APIs** (DOM, CSSOM, events, selection, observers and so on) with the same names and behaviour they have in JavaScript, generated as a C ABI, so you can call them from Rust, Python, Go, C#, Swift, Node or anything else that can call C.
 
-> **Status: early, not released.** The engine is being split into the crates below, from the bottom up. 18 crates exist; the DOM crates build but their tests do not link yet, and everything from style upwards is still planned. The binding generator and the language packages in [`bindings/`](bindings/README.md) exist, but they have only run against a test double, not against the engine crates. See [Status](#status).
+> **Status: early, not released.** The engine is being split into the crates below, from the bottom up. 18 crates exist and pass their tests, the DOM crates included (Stage 1: parse, query, change and serialize HTML with no style or layout code); everything from style upwards is still planned. The binding generator and the language packages in [`bindings/`](bindings/README.md) exist, but they have only run against a test double, not against the engine crates. See [Status](#status).
 
 ---
 
@@ -148,9 +148,8 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 
 | State | Crates |
 |---|---|
-| Build and pass their tests on their own | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `cssparse`, `htmlparse`, `rendertree` (the render-stage contract only: v0), `docshot`, `margen-abi`, `margen-bindgen`, `margen-build` |
-| Build; the test programs do not link yet | `domtree`, `markdom`, `svgdom` |
-| Planned | `margen-skia`, `paintlist`, `textshape`, `imgcodec`, `pixpaint`, `resload`, `cssstyle`, `animtimeline`, `boxlayout`, `stylecompose`, `paintcompose`, `axtree`, `pagerun` |
+| Build and pass their tests on their own | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `textshape`, `imgcodec`, `margen-skia`, `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `rendertree` (the render-stage contract only: v0), `docshot`, `margen-abi`, `margen-bindgen`, `margen-build` |
+| Planned | `paintlist`, `pixpaint`, `cssstyle`, `animtimeline`, `boxlayout`, `stylecompose`, `paintcompose`, `axtree`, `pagerun` |
 
 What the crates are, in the order of the tables above:
 
@@ -161,7 +160,7 @@ What the crates are, in the order of the tables above:
 
 ### Stage 1: the DOM on its own
 
-`domtree`, `markdom` and `svgdom` compile, but their tests cannot link yet: measured on 2026-12-17, 153, 155 and 153 undefined symbols (it was 203 on 2026-12-16). The URL, origin, geometry and colour symbols are gone since `webdata`, `gfxtypes` and `webnames` were created, and the page `Settings` object no longer blocks them. The rest belongs to crates that do not exist yet: resource loading (`resload`), fonts (`textshape`), and some locale and platform helpers. `resload` and `textshape` are the next two crates; Stage 1 is done when the three test programs link and pass. Details are in each crate's README and in the [roadmap](docs/ROADMAP.md).
+Done on 2026-12-17: `domtree`, `markdom` and `svgdom` link and pass their tests, with no style, layout or painting code linked. The DOM runs on one engine thread that the crates start on first use. Details are in [docs/plans/stage1-link.md](docs/plans/stage1-link.md), each crate's README and the [roadmap](docs/ROADMAP.md).
 
 ### Before the split
 

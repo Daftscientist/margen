@@ -63,7 +63,7 @@ As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only 
 
 ```bash
 cargo build -p markdom   # compiles
-cargo test -p markdom    # does not link yet, see Status
+cargo test -p markdom    # links and passes
 ```
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
@@ -72,9 +72,4 @@ Tests: [tests/parse.rs](tests/parse.rs) (6 tests: implied document structure, er
 
 ## Status
 
-**Compiles, but the test binary does not link yet.** The count is 155 unique undefined symbols (release profile, `margen-build markdom`, 2026-12-17; it was 205 on 2026-12-16):
-
-- the same 153 that block [`domtree`](../domtree/README.md#status): resource loading and files, user-visible strings, number, date and locale helpers, a few font and platform pieces, all belonging to crates that do not exist yet;
-- two more, `Document::open` and `Document::implicitClose`, which are still defined in WebKit's page-level code and need to be split so the DOM part can live in `domtree`.
-
-The analysis from when the count was 203 is in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The parsers were tested as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).
+**Builds and passes its tests on its own** (`margen-build markdom`, 2026-12-17: 7 tests, `parse.rs` 6 and a doctest). The crate's C functions register its markup layer with `domtree`'s layer registry before their first use, and run on `domtree`'s engine thread. The XML parser links libxml2. How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").
