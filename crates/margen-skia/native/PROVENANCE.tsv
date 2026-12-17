@@ -2545,6 +2545,7 @@ native/Source/ThirdParty/skia/src/ports/SkTypeface_proxy.h	webkit/Source/ThirdPa
 native/Source/ThirdParty/skia/src/ports/SkTypeface_win_dw.cpp	webkit/Source/ThirdParty/skia/src/ports/SkTypeface_win_dw.cpp	identical	-	-
 native/Source/ThirdParty/skia/src/ports/SkTypeface_win_dw.h	webkit/Source/ThirdParty/skia/src/ports/SkTypeface_win_dw.h	identical	-	-
 native/Source/ThirdParty/skia/src/ports/fontations/BUILD.bazel	webkit/Source/ThirdParty/skia/src/ports/fontations/BUILD.bazel	identical	-	-
+native/Source/ThirdParty/skia/src/ports/fontations/Cargo.toml	webkit/Source/ThirdParty/skia/src/ports/fontations/Cargo.toml	identical	-	-
 native/Source/ThirdParty/skia/src/ports/fontations/src/base.rs	webkit/Source/ThirdParty/skia/src/ports/fontations/src/base.rs	identical	-	-
 native/Source/ThirdParty/skia/src/ports/fontations/src/bitmap.rs	webkit/Source/ThirdParty/skia/src/ports/fontations/src/bitmap.rs	identical	-	-
 native/Source/ThirdParty/skia/src/ports/fontations/src/colr.rs	webkit/Source/ThirdParty/skia/src/ports/fontations/src/colr.rs	identical	-	-
