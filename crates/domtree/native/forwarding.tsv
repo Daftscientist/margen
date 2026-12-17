@@ -155,8 +155,6 @@ WebCore/FrameLoadState.h	Source/WebCore/platform/network/FrameLoadState.h
 WebCore/GainMap.h	Source/WebCore/platform/graphics/GainMap.h
 WebCore/GCReachableRef.h	Source/WebCore/dom/GCReachableRef.h
 WebCore/GlyphBuffer.h	Source/WebCore/platform/graphics/GlyphBuffer.h
-WebCore/GlyphBufferMembers.h	Source/WebCore/platform/graphics/GlyphBufferMembers.h
-WebCore/Glyph.h	Source/WebCore/platform/graphics/Glyph.h
 WebCore/GlyphMetricsMap.h	Source/WebCore/platform/graphics/GlyphMetricsMap.h
 WebCore/GlyphPage.h	Source/WebCore/platform/graphics/GlyphPage.h
 WebCore/GraphicsClient.h	Source/WebCore/platform/GraphicsClient.h
@@ -189,11 +187,9 @@ WebCore/ImageFrame.h	Source/WebCore/platform/graphics/ImageFrame.h
 WebCore/Image.h	Source/WebCore/platform/graphics/Image.h
 WebCore/ImageLoadingTypes.h	Source/WebCore/css/ImageLoadingTypes.h
 WebCore/ImageObserver.h	Source/WebCore/platform/graphics/ImageObserver.h
-WebCore/ImageResolution.h	Source/WebCore/platform/graphics/ImageResolution.h
 WebCore/ImageSource.h	Source/WebCore/platform/graphics/ImageSource.h
 WebCore/InlineStyleSheetOwner.h	Source/WebCore/dom/InlineStyleSheetOwner.h
 WebCore/InputMode.h	Source/WebCore/html/InputMode.h
-WebCore/IntDegrees.h	Source/WebCore/platform/graphics/IntDegrees.h
 WebCore/IntersectionObserverMarginBox.h	Source/WebCore/dom/IntersectionObserverMarginBox.h
 WebCore/InvalidateContentEventRegionsReason.h	Source/WebCore/dom/InvalidateContentEventRegionsReason.h
 WebCore/KeypressCommand.h	Source/WebCore/platform/KeypressCommand.h

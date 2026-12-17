@@ -1320,9 +1320,7 @@ native/Source/WebCore/platform/graphics/FontRanges.h	webkit/Source/WebCore/platf
 native/Source/WebCore/platform/graphics/FontSelector.h	webkit/Source/WebCore/platform/graphics/FontSelector.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontSelectorClient.h	webkit/Source/WebCore/platform/graphics/FontSelectorClient.h	identical	-	-
 native/Source/WebCore/platform/graphics/GainMap.h	webkit/Source/WebCore/platform/graphics/GainMap.h	identical	-	-
-native/Source/WebCore/platform/graphics/Glyph.h	webkit/Source/WebCore/platform/graphics/Glyph.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphBuffer.h	webkit/Source/WebCore/platform/graphics/GlyphBuffer.h	identical	-	-
-native/Source/WebCore/platform/graphics/GlyphBufferMembers.h	webkit/Source/WebCore/platform/graphics/GlyphBufferMembers.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphMetricsMap.h	webkit/Source/WebCore/platform/graphics/GlyphMetricsMap.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphPage.h	webkit/Source/WebCore/platform/graphics/GlyphPage.h	identical	-	-
 native/Source/WebCore/platform/graphics/Icon.h	webkit/Source/WebCore/platform/graphics/Icon.h	identical	-	-
@@ -1330,9 +1328,7 @@ native/Source/WebCore/platform/graphics/Image.h	webkit/Source/WebCore/platform/g
 native/Source/WebCore/platform/graphics/ImageAdapter.h	webkit/Source/WebCore/platform/graphics/ImageAdapter.h	identical	-	-
 native/Source/WebCore/platform/graphics/ImageFrame.h	webkit/Source/WebCore/platform/graphics/ImageFrame.h	identical	-	-
 native/Source/WebCore/platform/graphics/ImageObserver.h	webkit/Source/WebCore/platform/graphics/ImageObserver.h	identical	-	-
-native/Source/WebCore/platform/graphics/ImageResolution.h	webkit/Source/WebCore/platform/graphics/ImageResolution.h	identical	-	-
 native/Source/WebCore/platform/graphics/ImageSource.h	webkit/Source/WebCore/platform/graphics/ImageSource.h	identical	-	-
-native/Source/WebCore/platform/graphics/IntDegrees.h	webkit/Source/WebCore/platform/graphics/IntDegrees.h	identical	-	-
 native/Source/WebCore/platform/graphics/NativeImage.h	webkit/Source/WebCore/platform/graphics/NativeImage.h	identical	-	-
 native/Source/WebCore/platform/graphics/PaintFont.h	webkit/Source/WebCore/platform/graphics/PaintFont.h	added	-	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures
 native/Source/WebCore/platform/graphics/PlatformImage.h	webkit/Source/WebCore/platform/graphics/PlatformImage.h	identical	-	-

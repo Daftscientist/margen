@@ -14,6 +14,8 @@ margen-wtf = { path = "../margen-wtf" }
 webnames = { path = "../webnames" }
 # URLs, origins, MIME and content types, HTTP header names, referrer policies and the WebCore log channels.
 webdata = { path = "../webdata" }
+# The graphics value types: geometry, colours, transforms (Color, FloatRect, TransformOperations, ...).
+gfxtypes = { path = "../gfxtypes" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }

@@ -682,17 +682,11 @@ native/Source/WebCore/dom/TaskSource.h	webkit/Source/WebCore/dom/TaskSource.h	id
 native/Source/WebCore/dom/TextDirectionSubmenuInclusionBehavior.h	webkit/Source/WebCore/dom/TextDirectionSubmenuInclusionBehavior.h	moved	webkit/Source/WebCore/page/TextDirectionSubmenuInclusionBehavior.h	fa6bd67d Z-D-manifest: DOM models, Settings enums, security-policy models and DOM interfaces to dom/ (Z9 group b)
 native/Source/WebCore/dom/UserInterfaceDirectionPolicy.h	webkit/Source/WebCore/dom/UserInterfaceDirectionPolicy.h	moved	webkit/Source/WebCore/page/UserInterfaceDirectionPolicy.h	fa6bd67d Z-D-manifest: DOM models, Settings enums, security-policy models and DOM interfaces to dom/ (Z9 group b)
 native/Source/WebCore/dom/editing/EditingBehaviorType.h	webkit/Source/WebCore/dom/editing/EditingBehaviorType.h	moved	webkit/Source/WebCore/editing/EditingBehaviorType.h	86ee0a39 Z-D-manifest: editing models to dom/editing/ (Z9 group a)
-native/Source/WebCore/platform/BoxExtents.h	webkit/Source/WebCore/platform/BoxExtents.h	identical	-	-
-native/Source/WebCore/platform/BoxSides.h	webkit/Source/WebCore/platform/BoxSides.h	identical	-	-
 native/Source/WebCore/platform/DeprecatedGlobalSettings.h	webkit/Source/WebCore/platform/DeprecatedGlobalSettings.h	moved	webkit/Source/WebCore/page/DeprecatedGlobalSettings.h	e8de54da R6: the 19 page/ value entries of the layer include allowlist move to dom/, platform/ and rendering/ (lead assignment 2026-12-02); 2806e394 WIP: g2 z split BuilderState conversions out of the model, relocate data headers
-native/Source/WebCore/platform/FloatConversion.h	webkit/Source/WebCore/platform/FloatConversion.h	identical	-	-
 native/Source/WebCore/platform/HashTools.h	webkit/Source/WebCore/platform/HashTools.h	identical	-	-
-native/Source/WebCore/platform/LayoutUnit.h	webkit/Source/WebCore/platform/LayoutUnit.h	identical	-	-
 native/Source/WebCore/platform/NestingLevelIncrementer.h	webkit/Source/WebCore/platform/NestingLevelIncrementer.h	moved	webkit/Source/WebCore/html/parser/NestingLevelIncrementer.h	416b297a R1b-manifest: ResourceLoaderOptions and fetch options to platform/network/, NestingLevelIncrementer to platform/ (G2 R step 1)
 native/Source/WebCore/platform/PlatformScreen.h	webkit/Source/WebCore/platform/PlatformScreen.h	identical	-	-
 native/Source/WebCore/platform/ProcessIdentity.h	webkit/Source/WebCore/platform/ProcessIdentity.h	identical	-	-
-native/Source/WebCore/platform/RectCorners.h	webkit/Source/WebCore/platform/RectCorners.h	identical	-	-
-native/Source/WebCore/platform/RectEdges.h	webkit/Source/WebCore/platform/RectEdges.h	identical	-	-
 native/Source/WebCore/platform/ScreenProperties.h	webkit/Source/WebCore/platform/ScreenProperties.h	identical	-	-
 native/Source/WebCore/platform/ScriptExecutionContextIdentifier.h	webkit/Source/WebCore/platform/ScriptExecutionContextIdentifier.h	identical	-	-
 native/Source/WebCore/platform/ScrollTypes.h	webkit/Source/WebCore/platform/ScrollTypes.h	identical	-	-
@@ -702,8 +696,6 @@ native/Source/WebCore/platform/StyleAppearance.h	webkit/Source/WebCore/platform/
 native/Source/WebCore/platform/ThemeTypes.h	webkit/Source/WebCore/platform/ThemeTypes.h	identical	-	-
 native/Source/WebCore/platform/TouchAction.h	webkit/Source/WebCore/platform/TouchAction.h	identical	-	-
 native/Source/WebCore/platform/TrustedFonts.h	webkit/Source/WebCore/platform/TrustedFonts.h	moved	webkit/Source/WebCore/loader/cache/TrustedFonts.h	f03cf4d0 R5-manifest: resload family, ResourceRequester, StyleEnvironment and TrustedFonts (G2 R steps 5 and 6)
-native/Source/WebCore/platform/animation/AnimationUtilities.h	webkit/Source/WebCore/platform/animation/AnimationUtilities.h	identical	-	-
-native/Source/WebCore/platform/animation/IterationCompositeOperation.h	webkit/Source/WebCore/platform/animation/IterationCompositeOperation.h	moved	webkit/Source/WebCore/animation/IterationCompositeOperation.h	1ccc63de G2 Z: data headers below the model (git mv, same basenames) and header trims
 native/Source/WebCore/platform/animation/ScrollAxis.h	webkit/Source/WebCore/platform/animation/ScrollAxis.h	moved	webkit/Source/WebCore/animation/ScrollAxis.h	1ccc63de G2 Z: data headers below the model (git mv, same basenames) and header trims
 native/Source/WebCore/platform/animation/TimingFunction.h	webkit/Source/WebCore/platform/animation/TimingFunction.h	identical	-	-
 native/Source/WebCore/platform/animation/values/AcceleratedEffectClipPath.h	webkit/Source/WebCore/platform/animation/values/AcceleratedEffectClipPath.h	identical	-	-
@@ -721,42 +713,7 @@ native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectPathFunc
 native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectPolygonFunction.h	webkit/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectPolygonFunction.h	identical	-	-
 native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectRayFunction.h	webkit/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectRayFunction.h	identical	-	-
 native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectShapeFunction.h	webkit/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectShapeFunction.h	identical	-	-
-native/Source/WebCore/platform/graphics/AlphaPremultiplication.h	webkit/Source/WebCore/platform/graphics/AlphaPremultiplication.h	identical	-	-
-native/Source/WebCore/platform/graphics/Color.h	webkit/Source/WebCore/platform/graphics/Color.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorBlending.h	webkit/Source/WebCore/platform/graphics/ColorBlending.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorComponents.h	webkit/Source/WebCore/platform/graphics/ColorComponents.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorConversion.cpp	webkit/Source/WebCore/platform/graphics/ColorConversion.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/ColorConversion.h	webkit/Source/WebCore/platform/graphics/ColorConversion.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorHash.h	webkit/Source/WebCore/platform/graphics/ColorHash.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorInterpolation.h	webkit/Source/WebCore/platform/graphics/ColorInterpolation.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorInterpolationMethod.cpp	webkit/Source/WebCore/platform/graphics/ColorInterpolationMethod.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/ColorInterpolationMethod.h	webkit/Source/WebCore/platform/graphics/ColorInterpolationMethod.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorLuminance.h	webkit/Source/WebCore/platform/graphics/ColorLuminance.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorMatrix.h	webkit/Source/WebCore/platform/graphics/ColorMatrix.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorModels.h	webkit/Source/WebCore/platform/graphics/ColorModels.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorNormalization.h	webkit/Source/WebCore/platform/graphics/ColorNormalization.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorSerialization.cpp	webkit/Source/WebCore/platform/graphics/ColorSerialization.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/ColorSerialization.h	webkit/Source/WebCore/platform/graphics/ColorSerialization.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorSpace.h	webkit/Source/WebCore/platform/graphics/ColorSpace.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorTransferFunctions.h	webkit/Source/WebCore/platform/graphics/ColorTransferFunctions.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorTypes.h	webkit/Source/WebCore/platform/graphics/ColorTypes.h	identical	-	-
-native/Source/WebCore/platform/graphics/ColorUtilities.h	webkit/Source/WebCore/platform/graphics/ColorUtilities.h	identical	-	-
-native/Source/WebCore/platform/graphics/CompositeOperation.h	webkit/Source/WebCore/platform/graphics/CompositeOperation.h	moved-modified	webkit/Source/WebCore/animation/CompositeOperation.h	3282fbfd G3 Z: animation/CompositeOperation.h moves to platform/graphics (G6 S11, Z43); CompositeOperationParsing.h keeps the CSS keyword mapping in animation
-native/Source/WebCore/platform/graphics/ContentsFormat.h	webkit/Source/WebCore/platform/graphics/ContentsFormat.h	identical	-	-
-native/Source/WebCore/platform/graphics/CopyImageOptions.h	webkit/Source/WebCore/platform/graphics/CopyImageOptions.h	identical	-	-
-native/Source/WebCore/platform/graphics/CornerRadii.h	webkit/Source/WebCore/platform/graphics/CornerRadii.h	identical	-	-
-native/Source/WebCore/platform/graphics/DecodingOptions.h	webkit/Source/WebCore/platform/graphics/DecodingOptions.h	identical	-	-
 native/Source/WebCore/platform/graphics/DestinationColorSpace.h	webkit/Source/WebCore/platform/graphics/DestinationColorSpace.h	identical	-	-
-native/Source/WebCore/platform/graphics/DoublePoint.h	webkit/Source/WebCore/platform/graphics/DoublePoint.h	identical	-	-
-native/Source/WebCore/platform/graphics/DoubleSize.h	webkit/Source/WebCore/platform/graphics/DoubleSize.h	identical	-	-
-native/Source/WebCore/platform/graphics/FloatPoint.cpp	webkit/Source/WebCore/platform/graphics/FloatPoint.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/FloatPoint.h	webkit/Source/WebCore/platform/graphics/FloatPoint.h	identical	-	-
-native/Source/WebCore/platform/graphics/FloatPoint3D.h	webkit/Source/WebCore/platform/graphics/FloatPoint3D.h	identical	-	-
-native/Source/WebCore/platform/graphics/FloatQuad.h	webkit/Source/WebCore/platform/graphics/FloatQuad.h	identical	-	-
-native/Source/WebCore/platform/graphics/FloatRect.h	webkit/Source/WebCore/platform/graphics/FloatRect.h	identical	-	-
-native/Source/WebCore/platform/graphics/FloatRoundedRect.h	webkit/Source/WebCore/platform/graphics/FloatRoundedRect.h	identical	-	-
-native/Source/WebCore/platform/graphics/FloatSize.h	webkit/Source/WebCore/platform/graphics/FloatSize.h	modified	webkit/Source/WebCore/platform/graphics/FloatSize.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt
-native/Source/WebCore/platform/graphics/FloatSizeHash.h	webkit/Source/WebCore/platform/graphics/FloatSizeHash.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontBaseline.h	webkit/Source/WebCore/platform/graphics/FontBaseline.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontCascadeDescription.h	webkit/Source/WebCore/platform/graphics/FontCascadeDescription.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontDescription.h	webkit/Source/WebCore/platform/graphics/FontDescription.h	identical	-	-
@@ -771,52 +728,26 @@ native/Source/WebCore/platform/graphics/FontPaletteValues.h	webkit/Source/WebCor
 native/Source/WebCore/platform/graphics/FontSelectionAlgorithm.h	webkit/Source/WebCore/platform/graphics/FontSelectionAlgorithm.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontSizeAdjust.h	webkit/Source/WebCore/platform/graphics/FontSizeAdjust.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontTaggedSettings.h	webkit/Source/WebCore/platform/graphics/FontTaggedSettings.h	identical	-	-
-native/Source/WebCore/platform/graphics/FourCC.h	webkit/Source/WebCore/platform/graphics/FourCC.h	identical	-	-
-native/Source/WebCore/platform/graphics/GeometryUtilities.h	webkit/Source/WebCore/platform/graphics/GeometryUtilities.h	identical	-	-
 native/Source/WebCore/platform/graphics/Gradient.h	webkit/Source/WebCore/platform/graphics/Gradient.h	identical	-	-
 native/Source/WebCore/platform/graphics/GradientColorStop.h	webkit/Source/WebCore/platform/graphics/GradientColorStop.h	identical	-	-
 native/Source/WebCore/platform/graphics/GradientColorStops.h	webkit/Source/WebCore/platform/graphics/GradientColorStops.h	identical	-	-
 native/Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h	webkit/Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h	modified	webkit/Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
 native/Source/WebCore/platform/graphics/GraphicsStyle.h	webkit/Source/WebCore/platform/graphics/GraphicsStyle.h	identical	-	-
-native/Source/WebCore/platform/graphics/GraphicsTypes.h	webkit/Source/WebCore/platform/graphics/GraphicsTypes.h	identical	-	-
 native/Source/WebCore/platform/graphics/GraphicsTypesGL.h	webkit/Source/WebCore/platform/graphics/GraphicsTypesGL.h	identical	-	-
 native/Source/WebCore/platform/graphics/ImageBuffer.h	webkit/Source/WebCore/platform/graphics/ImageBuffer.h	identical	-	-
 native/Source/WebCore/platform/graphics/ImageBufferAllocator.h	webkit/Source/WebCore/platform/graphics/ImageBufferAllocator.h	modified	webkit/Source/WebCore/platform/graphics/ImageBufferAllocator.h	1032ac71 P0b: expose checked renderer handles and supplied filter paint operations
 native/Source/WebCore/platform/graphics/ImageBufferBackend.h	webkit/Source/WebCore/platform/graphics/ImageBufferBackend.h	identical	-	-
 native/Source/WebCore/platform/graphics/ImageBufferBackendParameters.h	webkit/Source/WebCore/platform/graphics/ImageBufferBackendParameters.h	identical	-	-
-native/Source/WebCore/platform/graphics/ImageBufferFormat.h	webkit/Source/WebCore/platform/graphics/ImageBufferFormat.h	identical	-	-
-native/Source/WebCore/platform/graphics/ImageOrientation.h	webkit/Source/WebCore/platform/graphics/ImageOrientation.h	identical	-	-
-native/Source/WebCore/platform/graphics/ImagePaintingOptions.h	webkit/Source/WebCore/platform/graphics/ImagePaintingOptions.h	identical	-	-
 native/Source/WebCore/platform/graphics/ImageSizeType.h	webkit/Source/WebCore/platform/graphics/ImageSizeType.h	added	-	d5ca5295 WIP: g2 z include cuts (conversion split, path operation, filter reference, image size)
-native/Source/WebCore/platform/graphics/ImageTypes.h	webkit/Source/WebCore/platform/graphics/ImageTypes.h	identical	-	-
-native/Source/WebCore/platform/graphics/IntPoint.h	webkit/Source/WebCore/platform/graphics/IntPoint.h	identical	-	-
-native/Source/WebCore/platform/graphics/IntRect.h	webkit/Source/WebCore/platform/graphics/IntRect.h	identical	-	-
-native/Source/WebCore/platform/graphics/IntSize.h	webkit/Source/WebCore/platform/graphics/IntSize.h	modified	webkit/Source/WebCore/platform/graphics/IntSize.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt
-native/Source/WebCore/platform/graphics/LayoutPoint.h	webkit/Source/WebCore/platform/graphics/LayoutPoint.h	identical	-	-
-native/Source/WebCore/platform/graphics/LayoutRange.h	webkit/Source/WebCore/platform/graphics/LayoutRange.h	identical	-	-
-native/Source/WebCore/platform/graphics/LayoutRect.h	webkit/Source/WebCore/platform/graphics/LayoutRect.h	identical	-	-
-native/Source/WebCore/platform/graphics/LayoutRoundedRect.h	webkit/Source/WebCore/platform/graphics/LayoutRoundedRect.h	identical	-	-
-native/Source/WebCore/platform/graphics/LayoutSize.h	webkit/Source/WebCore/platform/graphics/LayoutSize.h	identical	-	-
 native/Source/WebCore/platform/graphics/MediaPlayerEnums.h	webkit/Source/WebCore/platform/graphics/MediaPlayerEnums.h	identical	-	-
 native/Source/WebCore/platform/graphics/Path.h	webkit/Source/WebCore/platform/graphics/Path.h	modified	webkit/Source/WebCore/platform/graphics/Path.h	8fc7d73d G3 Z2 (G6 P3, S3): Path takes its platform implementation from the paint backend
-native/Source/WebCore/platform/graphics/PathElement.h	webkit/Source/WebCore/platform/graphics/PathElement.h	identical	-	-
 native/Source/WebCore/platform/graphics/PathImpl.h	webkit/Source/WebCore/platform/graphics/PathImpl.h	modified	webkit/Source/WebCore/platform/graphics/PathImpl.h	8fc7d73d G3 Z2 (G6 P3, S3): Path takes its platform implementation from the paint backend
-native/Source/WebCore/platform/graphics/PathSegment.h	webkit/Source/WebCore/platform/graphics/PathSegment.h	identical	-	-
-native/Source/WebCore/platform/graphics/PathSegmentData.h	webkit/Source/WebCore/platform/graphics/PathSegmentData.h	identical	-	-
 native/Source/WebCore/platform/graphics/PixelBuffer.h	webkit/Source/WebCore/platform/graphics/PixelBuffer.h	modified	webkit/Source/WebCore/platform/graphics/PixelBuffer.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit
 native/Source/WebCore/platform/graphics/PixelBufferFormat.h	webkit/Source/WebCore/platform/graphics/PixelBufferFormat.h	identical	-	-
-native/Source/WebCore/platform/graphics/PixelFormat.h	webkit/Source/WebCore/platform/graphics/PixelFormat.h	identical	-	-
 native/Source/WebCore/platform/graphics/PlatformColorSpace.h	webkit/Source/WebCore/platform/graphics/PlatformColorSpace.h	identical	-	-
-native/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.h	webkit/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.h	identical	-	-
 native/Source/WebCore/platform/graphics/PlatformLayer.h	webkit/Source/WebCore/platform/graphics/PlatformLayer.h	identical	-	-
-native/Source/WebCore/platform/graphics/Region.h	webkit/Source/WebCore/platform/graphics/Region.h	identical	-	-
-native/Source/WebCore/platform/graphics/RenderingMode.h	webkit/Source/WebCore/platform/graphics/RenderingMode.h	identical	-	-
 native/Source/WebCore/platform/graphics/RenderingResource.h	webkit/Source/WebCore/platform/graphics/RenderingResource.h	identical	-	-
-native/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	webkit/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	modified	webkit/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	36a8eb13 G4 P0: name the graphics resource identifier marker GraphicsResourceIdentifierType
-native/Source/WebCore/platform/graphics/RotationDirection.h	webkit/Source/WebCore/platform/graphics/RotationDirection.h	identical	-	-
 native/Source/WebCore/platform/graphics/SystemFontDatabase.h	webkit/Source/WebCore/platform/graphics/SystemFontDatabase.h	identical	-	-
-native/Source/WebCore/platform/graphics/TabSize.h	webkit/Source/WebCore/platform/graphics/TabSize.h	identical	-	-
-native/Source/WebCore/platform/graphics/WindRule.h	webkit/Source/WebCore/platform/graphics/WindRule.h	identical	-	-
 native/Source/WebCore/platform/graphics/WrappedImagePtr.h	webkit/Source/WebCore/platform/graphics/WrappedImagePtr.h	added	-	d5ca5295 WIP: g2 z include cuts (conversion split, path operation, filter reference, image size)
 native/Source/WebCore/platform/graphics/filters/FEColorMatrix.h	webkit/Source/WebCore/platform/graphics/filters/FEColorMatrix.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEColorMatrix.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
 native/Source/WebCore/platform/graphics/filters/FEConvolveMatrix.h	webkit/Source/WebCore/platform/graphics/filters/FEConvolveMatrix.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEConvolveMatrix.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
@@ -833,19 +764,6 @@ native/Source/WebCore/platform/graphics/filters/FilterOperations.h	webkit/Source
 native/Source/WebCore/platform/graphics/filters/FilterRenderingMode.h	webkit/Source/WebCore/platform/graphics/filters/FilterRenderingMode.h	identical	-	-
 native/Source/WebCore/platform/graphics/filters/FilterStyle.h	webkit/Source/WebCore/platform/graphics/filters/FilterStyle.h	identical	-	-
 native/Source/WebCore/platform/graphics/skia/SkiaGPUTypes.h	webkit/Source/WebCore/platform/graphics/skia/SkiaGPUTypes.h	added	-	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
-native/Source/WebCore/platform/graphics/transforms/AffineTransform.cpp	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/AffineTransform.h	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/Matrix3DTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/Matrix3DTransformOperation.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/MatrixTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/MatrixTransformOperation.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/PerspectiveTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/PerspectiveTransformOperation.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/Quaternion.h	webkit/Source/WebCore/platform/graphics/transforms/Quaternion.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/RotateTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/RotateTransformOperation.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/ScaleTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/ScaleTransformOperation.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/SkewTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/SkewTransformOperation.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/TransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/TransformOperation.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/TransformOperations.h	webkit/Source/WebCore/platform/graphics/transforms/TransformOperations.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/TransformationMatrix.h	webkit/Source/WebCore/platform/graphics/transforms/TransformationMatrix.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	identical	-	-
 native/Source/WebCore/platform/network/CachePolicy.h	webkit/Source/WebCore/platform/network/CachePolicy.h	moved	webkit/Source/WebCore/loader/cache/CachePolicy.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/CacheValidation.h	webkit/Source/WebCore/platform/network/CacheValidation.h	modified	webkit/Source/WebCore/platform/network/CacheValidation.h	07566e85 Z2: platform/network asks a CookieRequestHeaderProvider instead of CookieJar
 native/Source/WebCore/platform/network/CertificateSummary.h	webkit/Source/WebCore/platform/network/CertificateSummary.h	identical	-	-
@@ -872,7 +790,6 @@ native/Source/WebCore/platform/network/margen/ResourceResponse.h	webkit/Source/W
 native/Source/WebCore/platform/text/TextFlags.h	webkit/Source/WebCore/platform/text/TextFlags.h	identical	-	-
 native/Source/WebCore/platform/text/TextSpacing.h	webkit/Source/WebCore/platform/text/TextSpacing.h	identical	-	-
 native/Source/WebCore/platform/text/UnicodeBidi.h	webkit/Source/WebCore/platform/text/UnicodeBidi.h	identical	-	-
-native/Source/WebCore/platform/text/WritingMode.h	webkit/Source/WebCore/platform/text/WritingMode.h	identical	-	-
 native/Source/WebCore/style/calc/StyleCalculationTree+Copy.cpp	webkit/Source/WebCore/style/calc/StyleCalculationTree+Copy.cpp	identical	-	-
 native/Source/WebCore/style/calc/StyleCalculationTree+Copy.h	webkit/Source/WebCore/style/calc/StyleCalculationTree+Copy.h	identical	-	-
 native/Source/WebCore/style/calc/StyleCalculationTree+Evaluation.cpp	webkit/Source/WebCore/style/calc/StyleCalculationTree+Evaluation.cpp	identical	-	-

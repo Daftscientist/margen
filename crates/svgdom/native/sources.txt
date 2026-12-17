@@ -89,7 +89,6 @@ native/Source/WebCore/svg/SVGPointList.cpp
 native/Source/WebCore/svg/SVGPolyElement.cpp
 native/Source/WebCore/svg/SVGPolygonElement.cpp
 native/Source/WebCore/svg/SVGPolylineElement.cpp
-native/Source/WebCore/platform/graphics/PreserveAspectRatio.cpp
 native/Source/WebCore/svg/SVGPreserveAspectRatioValue.cpp
 native/Source/WebCore/svg/SVGRadialGradientElement.cpp
 native/Source/WebCore/svg/SVGRectElement.cpp
