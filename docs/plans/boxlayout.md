@@ -217,3 +217,45 @@ Done when:
 ## Size
 
 About 90 hours; about 130 C++ files.
+
+## Status, 2026-12-17 (package boxlayout-prep, task BL-1)
+
+`crates/boxlayout` is not created yet: `cssstyle`, `gfxtypes`, `textshape`, `imgcodec` and `resload` are still not crates, so the layout code cannot be linked on its own yet (the `rendertree` crate exists, but holds only the stage contract). This step does the cuts that need no new crate. Most of the code is still in `webkit/Source/WebCore` (paths below are relative to it); three of the changed headers live in the `svgdom` crate since the source flip (see the last row of the table). The decisions behind the changes are in [DECISIONS.md](../DECISIONS.md), entry "boxlayout preparation (BL-1)".
+
+"Layout core" below means layout/{LayoutState,LayoutContext,FormattingState,LayoutUnits}.*, layout/floats/**, layout/layouttree/** except LayoutTreeBuilder.* and layout/formattingContexts/** except flex/: the part of layout that should not know about renderers.
+
+### Dependencies to cut: where each one stands
+
+| Dependency (section above) | State | What remains, and why |
+|---|---|---|
+| RenderBlockFlow owns layout state | Partly cut | The inline content caches moved to `LayoutState` (`inlineContentCache(root)` creates one, `destroyInlineContentCache(root)` releases it from `LineLayout`'s destructor); LayoutState.cpp no longer downcasts to RenderBlockFlow. The FloatingObjects and LineLayout members, and removing the now unused `RenderBlockFlow::m_inlineContentCache`, `ensureInlineContentCache` and `resetInlineContentCache`, belong to the block-flow family package (B4): the header is its file, and the first task says not to edit it. |
+| RenderFlexibleBox, RenderGrid, RenderTable hold algorithm objects | Not started | Family packages F, G and T own those renderer headers. |
+| Layout core reaches back into renderers | Cut | `Layout::Box` holds its renderer as `CheckedPtr<RendererHandle>` (dom/RendererHandle.h, owned by `domtree`); LayoutBox.h no longer includes RenderObject.h. `rendererForIntegration()` is defined in layout/algorithms/g5/a1/RenderObjectLayout.cpp, the attachment that links renderers to boxes, which also installs the function a destroyed box calls to unlink its renderer. `Layout::IntegrationUtils` (called by the inline and grid formatting contexts) no longer touches renderers: grid item block sizing goes through the `LayoutState`'s height function, and the `RenderBlockFlow::MarginInfo` conversions moved to the integration-only layout/integration/LayoutIntegrationMarginInfo.h, so LayoutIntegrationUtils.h no longer includes RenderBlockFlow.h. Stray includes removed: RenderObject.h, RenderBox.h, RenderView.h, RenderBlockFlow.h, RenderElement.h, RenderObjectDocument.h, RenderObjectInlines.h, Document.h and Settings.h from the files the section names, plus the same leftovers in FormattingState.cpp, FloatAvoider.cpp, BlockFormattingState.cpp, TableWrapperBlockFormatting{Context,Quirks}.cpp, InlineItem.cpp, TableFormattingState.cpp, TableGrid.cpp, LayoutInitialContainingBlock.cpp, LayoutInlineTextBox.cpp, and an unused LayoutIntegrationBoxGeometryUpdater.h in FormattingContext.cpp. |
+| Page Settings read during layout | Cut | `Layout::BoxLayoutSettings` (layout/LayoutState.h) and `LayoutState::QuirksMode` are constructor arguments, with the security origin, instead of a `Document`. Within layout only `LayoutIntegration::boxLayoutSettings` and `layoutQuirksMode` (layout/integration/LayoutIntegrationCoverage.cpp) read `Settings` and `Document`; the coverage, grid coverage and line layout code read the settings through them. The layout driver (layout/algorithms/g5/v/FrameViewLayout.cpp) includes Settings.h and Quirks.h only for text autosizing, which this port does not build. The C ABI header (rendering/stage/BoxLayoutNativeAPI.h) has the same block, `MargenBoxLayoutSettings`, at the end of `MargenBoxLayoutInputs`, versioned by `struct_size`. |
+| Paint reached from layout destructors and members | Cut | `InlineDisplay::Box` calls a removal function the paint side installs (`InlineDisplay::setGlyphDisplayListCacheRemovalFunction`, installed by `installGlyphDisplayListCacheRemovalForInlineDisplayBoxes` in rendering/GlyphDisplayListCacheRemoval.cpp from paint/g5/p0/G5IntegratedStageRegistration.cpp); InlineDisplayBox.h no longer includes GlyphDisplayListCacheRemoval.h. `LineLayout::paint` moved unchanged to paint/g5/l3/LayoutIntegrationLineLayoutPaint.cpp (a new translation unit in Sources.txt); LayoutIntegrationLineLayout.cpp and LayoutIntegrationInlineContent.cpp no longer include PaintInfo.h or TextPainter.h. Its callers still call it directly: routing them through `RenderPaintClient` is for the block-flow and inline family packages (B4, I1). |
+| Upward call into stylecompose for used image sizing | Needs a lower crate | Intrinsic image sizes must come from `imgcodec`, which is not a crate yet. |
+| Control theme queried during layout | Needs a lower crate and a contract change | LayoutIntegrationBoxGeometryUpdater.cpp still includes RenderTheme.h for `attachmentBaseline`, `isControlContainer` and `baselinePosition`. The `RenderControlMetrics` contract (in the `rendertree` crate) has only `baselinePosition`, and nothing renderer-free fills it until the style-level theme exists (`cssstyle`). |
+| Published line geometry vs. consumers in rendertree | Needs a decision | Who owns InlineIterator and InlineDisplay content (see Risks). |
+| Text measurement class also draws | Needs a lower crate | `textshape`. |
+| Frame/document runtime in the layout driver | Not started | Needs the host contracts that the frame view and document will offer; FrameViewLayout.cpp lost only Quirks.h and Settings.h (outside text autosizing). |
+| Image resource handle in layout tree | Needs a lower crate | `LayoutElementBox` keeps `WeakPtr<CachedImage>` until `resload` or `imgcodec` can hand out an image metadata handle. |
+| Misc wrong-direction includes in LFC | Cut | TextBreakingPositionCache.h no longer includes Document.h, InlineItemsBuilder.cpp no longer includes StyleResolver.h, and InlineDisplayContentBuilder.cpp includes the style-level InlineTextBoxStyle.h instead of rendering/line/G4InlineTextBoxStyle.h. `InlineItemsBuilder::populateBreakingPositionCache` takes a `SecurityOrigin` instead of a `Document`. |
+| Legacy algorithms dispatched via rendertree vtables | Not started | One family package per renderer family. The unmerged B3 and B4 work (tags `wip/g5-b3`, `wip/g5-b4`) is such family work on RenderBlock and RenderBlockFlow and was not taken into this step. |
+| boxlayout headers in svgdom | Unchanged | Since the source flip, layout/layouttree/LayoutBox.h, layout/formattingContexts/inline/display/InlineDisplayBox.h, rendering/GlyphDisplayListCacheRemoval.h and the other layout and render headers that svg/ DOM code reaches live in `crates/svgdom/native`, so this step edited them there. When `boxlayout` becomes a crate those headers stay in `svgdom` (below it) until the svgdom-to-layout include path is cut (G3 SV); then they move up into `boxlayout`. |
+
+The layout core now includes no rendering/Render*.h (other than the style enum header RenderStyleConstants.h), Settings.h, Document.h, PaintInfo.h, TextPainter.h, StyleResolver.h, RenderTheme.h or GlyphDisplayListCache*.h; the one remaining wrong-direction include is CachedImage.h in LayoutElementBox.h (see the table).
+
+**Tests.** webkit/Source/Margen/g5_plumbing.cpp checks the settings fill, the quirks mode and the `LayoutState`-owned cache lifetime (`checkLayoutCoreInputs`); the existing attachment-teardown checks exercise the new unlink function. The plumbing test belongs to the whole-engine build, which is no longer maintained, so it is syntax-checked, not run.
+
+**Not done from "First task":** docs/cut/g5/l1-stages.tsv and owned/l1.txt (docs/cut is read-only for this package), and the monolithic comparison build and G5 gate numbers (they need the whole-engine build).
+
+### How to check
+
+```
+cd webkit/Source/WebCore/layout
+files=$( (ls LayoutState.* LayoutContext.* FormattingState.* LayoutUnits.*; find floats formattingContexts layouttree -name '*.h' -o -name '*.cpp'; cd ../../../../crates/svgdom/native/Source/WebCore/layout && find layouttree formattingContexts -name '*.h' -o -name '*.cpp' | sed 's#^#../../../../crates/svgdom/native/Source/WebCore/layout/#') | grep -v 'LayoutTreeBuilder\.\|formattingContexts/flex/')
+grep -nE '#include [<"](WebCore/)?(Render[A-Za-z]*|Settings|Document|PaintInfo|TextPainter|StyleResolver|GlyphDisplayListCache[A-Za-z]*|CachedImage)(\.h|Inlines\.h)[>"]' $files
+```
+It prints only RenderStyleConstants.h (twice; a style enum header), RendererHandle.h (the DOM-facing renderer interface that `domtree` owns) and LayoutElementBox.h's CachedImage.h.
+
+Syntax: `scripts/margen-vendor --syntax-check-built --bundles webkit/Source/WebCore/layout webkit/Source/WebCore/paint webkit/Source/WebCore/rendering webkit/Source/WebCore/svg webkit/Source/Margen` (the Depot syntax stage from branch `agent/vendor-stage`) reports no failure beyond its baseline list.
