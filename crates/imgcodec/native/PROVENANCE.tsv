@@ -1,0 +1,35 @@
+file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
+native/Source/WebCore/platform/graphics/DecodedFrame.h	webkit/Source/WebCore/platform/graphics/DecodedFrame.h	added	-	8a06a0e2 imgcodec prep: decoders hand out plain pixels; SharedBuffer drops Skia (#81)
+native/Source/WebCore/platform/graphics/ImageBackingStore.h	webkit/Source/WebCore/platform/graphics/ImageBackingStore.h	modified	webkit/Source/WebCore/platform/graphics/ImageBackingStore.h	8a06a0e2 imgcodec prep: decoders hand out plain pixels; SharedBuffer drops Skia (#81)
+native/Source/WebCore/platform/graphics/ImageDecoder.cpp	webkit/Source/WebCore/platform/graphics/ImageDecoder.cpp	modified	webkit/Source/WebCore/platform/graphics/ImageDecoder.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 8a06a0e2 imgcodec prep: decoders hand out plain pixels; SharedBuffer drops Skia (#81)
+native/Source/WebCore/platform/graphics/ImageDecoder.h	webkit/Source/WebCore/platform/graphics/ImageDecoder.h	modified	webkit/Source/WebCore/platform/graphics/ImageDecoder.h	8a06a0e2 imgcodec prep: decoders hand out plain pixels; SharedBuffer drops Skia (#81)
+native/Source/WebCore/platform/graphics/ImageDecoderIdentifier.h	webkit/Source/WebCore/platform/graphics/ImageDecoderIdentifier.h	identical	-	-
+native/Source/WebCore/platform/graphics/lcms/LCMSUniquePtr.h	webkit/Source/WebCore/platform/graphics/lcms/LCMSUniquePtr.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/ScalableImageDecoder.cpp	webkit/Source/WebCore/platform/image-decoders/ScalableImageDecoder.cpp	modified	webkit/Source/WebCore/platform/image-decoders/ScalableImageDecoder.cpp	8a06a0e2 imgcodec prep: decoders hand out plain pixels; SharedBuffer drops Skia (#81)
+native/Source/WebCore/platform/image-decoders/ScalableImageDecoder.h	webkit/Source/WebCore/platform/image-decoders/ScalableImageDecoder.h	modified	webkit/Source/WebCore/platform/image-decoders/ScalableImageDecoder.h	8a06a0e2 imgcodec prep: decoders hand out plain pixels; SharedBuffer drops Skia (#81)
+native/Source/WebCore/platform/image-decoders/ScalableImageDecoderFrame.cpp	webkit/Source/WebCore/platform/image-decoders/ScalableImageDecoderFrame.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/ScalableImageDecoderFrame.h	webkit/Source/WebCore/platform/image-decoders/ScalableImageDecoderFrame.h	modified	webkit/Source/WebCore/platform/image-decoders/ScalableImageDecoderFrame.h	8a06a0e2 imgcodec prep: decoders hand out plain pixels; SharedBuffer drops Skia (#81)
+native/Source/WebCore/platform/image-decoders/avif/AVIFImageDecoder.cpp	webkit/Source/WebCore/platform/image-decoders/avif/AVIFImageDecoder.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/avif/AVIFImageDecoder.h	webkit/Source/WebCore/platform/image-decoders/avif/AVIFImageDecoder.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/avif/AVIFImageReader.cpp	webkit/Source/WebCore/platform/image-decoders/avif/AVIFImageReader.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/avif/AVIFImageReader.h	webkit/Source/WebCore/platform/image-decoders/avif/AVIFImageReader.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/avif/AVIFUniquePtr.h	webkit/Source/WebCore/platform/image-decoders/avif/AVIFUniquePtr.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/bmp/BMPImageDecoder.cpp	webkit/Source/WebCore/platform/image-decoders/bmp/BMPImageDecoder.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/bmp/BMPImageDecoder.h	webkit/Source/WebCore/platform/image-decoders/bmp/BMPImageDecoder.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/bmp/BMPImageReader.cpp	webkit/Source/WebCore/platform/image-decoders/bmp/BMPImageReader.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/bmp/BMPImageReader.h	webkit/Source/WebCore/platform/image-decoders/bmp/BMPImageReader.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/gif/GIFImageDecoder.cpp	webkit/Source/WebCore/platform/image-decoders/gif/GIFImageDecoder.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/gif/GIFImageDecoder.h	webkit/Source/WebCore/platform/image-decoders/gif/GIFImageDecoder.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/gif/GIFImageReader.cpp	webkit/Source/WebCore/platform/image-decoders/gif/GIFImageReader.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/gif/GIFImageReader.h	webkit/Source/WebCore/platform/image-decoders/gif/GIFImageReader.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/ico/ICOImageDecoder.cpp	webkit/Source/WebCore/platform/image-decoders/ico/ICOImageDecoder.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/ico/ICOImageDecoder.h	webkit/Source/WebCore/platform/image-decoders/ico/ICOImageDecoder.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp	webkit/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.h	webkit/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/jpegxl/JPEGXLImageDecoder.cpp	webkit/Source/WebCore/platform/image-decoders/jpegxl/JPEGXLImageDecoder.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/jpegxl/JPEGXLImageDecoder.h	webkit/Source/WebCore/platform/image-decoders/jpegxl/JPEGXLImageDecoder.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/jpegxl/JxlDecoderPtr.h	webkit/Source/WebCore/platform/image-decoders/jpegxl/JxlDecoderPtr.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/png/PNGImageDecoder.cpp	webkit/Source/WebCore/platform/image-decoders/png/PNGImageDecoder.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/png/PNGImageDecoder.h	webkit/Source/WebCore/platform/image-decoders/png/PNGImageDecoder.h	identical	-	-
+native/Source/WebCore/platform/image-decoders/webp/WEBPImageDecoder.cpp	webkit/Source/WebCore/platform/image-decoders/webp/WEBPImageDecoder.cpp	identical	-	-
+native/Source/WebCore/platform/image-decoders/webp/WEBPImageDecoder.h	webkit/Source/WebCore/platform/image-decoders/webp/WEBPImageDecoder.h	identical	-	-

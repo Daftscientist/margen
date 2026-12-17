@@ -23,7 +23,6 @@
 #include "config.h"
 #include "ScalableImageDecoder.h"
 
-#include "NotImplemented.h"
 #include "SharedBuffer.h"
 #include <wtf/TZoneMallocInlines.h>
 
