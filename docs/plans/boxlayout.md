@@ -259,3 +259,5 @@ grep -nE '#include [<"](WebCore/)?(Render[A-Za-z]*|Settings|Document|PaintInfo|T
 It prints only RenderStyleConstants.h (twice; a style enum header), RendererHandle.h (the DOM-facing renderer interface that `domtree` owns) and LayoutElementBox.h's CachedImage.h.
 
 Syntax: `scripts/margen-vendor --syntax-check-built --bundles webkit/Source/WebCore/layout webkit/Source/WebCore/paint webkit/Source/WebCore/rendering webkit/Source/WebCore/svg webkit/Source/Margen` (the Depot syntax stage from branch `agent/vendor-stage`) reports no failure beyond its baseline list.
+
+**Hub note (2026-12-17, at merge).** The glyph-cache removal hook and `Layout::Box`'s renderer-unlink hook are process-wide functions that `RELEASE_ASSERT` when unset, so every binary that lays out and paints must compile `G5IntegratedStageRegistration.cpp`. The new `checkLayoutCoreInputs` in `g5_plumbing.cpp` is syntax-checked but has not run (there is no maintained whole-engine harness), and no check yet marks a display box, destroys it and sees its glyph-cache entry removed. Add that check when boxlayout gets a crate test harness.
