@@ -21,6 +21,8 @@ fn main() {
         ("SK_ENABLE_PRECOMPILE", None),
         ("SK_R32_SHIFT", Some("16")),
         ("SK_RELEASE", None),
+        // As margen-skia compiles Skia: sk_sp is passed in registers, so calls between this code and Skia agree.
+        ("SK_TRIVIAL_ABI", Some("[[clang::trivial_abi]]")),
         ("STATICALLY_LINKED_WITH_PAL", None),
         ("STATICALLY_LINKED_WITH_WTF", None),
     ] {
