@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# margen-bindgen: run the web API bindings generator (crates/margen-bindgen) from a Margen checkout.
+#
+#   scripts/margen-bindgen [ARG...]         build the generator and run it; ARGs go to the tool (--check, --out DIR, ...).
+#                                           With no ARGs it regenerates crates/margen-bindgen/generated and COVERAGE.md.
+#   scripts/margen-bindgen --sync-test-idl  refresh crates/margen-bindgen/tests/webidl, the copy of the WebIDL files the
+#                                           generator's tests read (exactly the files the output depends on, as listed by
+#                                           --list-inputs), from webkit/Source/WebCore.
+#
+# The generator is a host tool: it reads files and writes files, nothing else. See crates/margen-bindgen/README.md.
+set -euo pipefail
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+cargo build -q --release -p margen-bindgen
+tool="$root/target/release/margen-bindgen"
+if [ "${1:-}" = "--sync-test-idl" ]; then
+  dest=crates/margen-bindgen/tests/webidl
+  inputs=$("$tool" --list-inputs)
+  rm -rf "$dest"
+  for f in $inputs; do
+    mkdir -p "$dest/$(dirname "$f")"
+    cp "webkit/Source/WebCore/$f" "$dest/$f"
+  done
+  echo "copied $(echo "$inputs" | wc -l) IDL files to $dest"
+  exit 0
+fi
+exec "$tool" "$@"

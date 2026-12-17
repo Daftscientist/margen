@@ -1,0 +1,127 @@
+==== MutationObserver: coverage ====
+
+- **`MutationObserver`** (`dom/MutationObserver.idl`): 4 generated; nothing skipped.
+
+==== MutationObserver: C ====
+
+/* MutationObserver: reference counting and casts (sections 2 and 12). */
+MARGEN_API void margen_mutation_observer_release(margen_mutation_observer* self);
+MARGEN_API margen_mutation_observer* margen_mutation_observer_retain(margen_mutation_observer* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_mutation_observer_release_later(margen_mutation_observer* self);
+
+/* in margen/dom.h */
+/* MutationObserver.constructor(MutationCallback callback);
+ * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
+ */
+MARGEN_API margen_status margen_mutation_observer_new(margen_document* document, margen_mutation_callback callback, margen_mutation_observer** result);
+
+/* in margen/dom.h */
+/* MutationObserver.undefined observe(Node target, optional MutationObserverInit options = {});
+ */
+MARGEN_API margen_status margen_mutation_observer_observe(margen_mutation_observer* self, margen_node* target, const margen_mutation_observer_init* options /* optional */);
+
+/* in margen/dom.h */
+/* MutationObserver.undefined disconnect();
+ */
+MARGEN_API margen_status margen_mutation_observer_disconnect(margen_mutation_observer* self);
+
+/* in margen/dom.h */
+/* MutationObserver.sequence<MutationRecord> takeRecords();
+ */
+MARGEN_API margen_status margen_mutation_observer_take_records(margen_mutation_observer* self, margen_mutation_record_array* result);
+
+==== MutationObserver: C++ glue ====
+
+MARGEN_API margen_status margen_mutation_observer_new(margen_document* document, margen_mutation_callback callback, margen_mutation_observer** result)
+{
+    if (!document) { if (callback.free_user_data) callback.free_user_data(callback.user_data); return nullArgument("document"); }
+    auto& documentImpl = fromHandle<margen_document>(document);
+    WebCore::ScriptExecutionContext* context = &documentImpl;
+    if (!callback.invoke) { if (callback.free_user_data) callback.free_user_data(callback.user_data); return nullArgument("callback"); }
+    WTF::Ref<WebCore::MutationCallback> v_1 = MargenMutationCallback::create(context, callback);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_mutation_observer*>([&]() -> decltype(auto) { return WebCore::MutationObserver::create(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_mutation_observer_observe(margen_mutation_observer* self, margen_node* target, const margen_mutation_observer_init* options)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_mutation_observer>(self);
+    if (!target) return nullArgument("target");
+    auto& v_1 = fromHandle<margen_node>(target);
+    WebCore::MutationObserver::Init v_2;
+    if (auto s = dictFromC(options, v_2)) return s;
+    return call([&]() -> decltype(auto) { return impl.observe(v_1, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_status margen_mutation_observer_disconnect(margen_mutation_observer* self)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_mutation_observer>(self);
+    return call([&]() -> decltype(auto) { return impl.disconnect(); });
+}
+
+MARGEN_API margen_status margen_mutation_observer_take_records(margen_mutation_observer* self, margen_mutation_record_array* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_mutation_observer>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_mutation_record_array>([&]() -> decltype(auto) { return impl.takeRecords().records; }, result);
+}
+
+==== MutationObserver: Rust ====
+
+impl MutationObserver {
+    /// `MutationObserver.constructor(MutationCallback callback)`
+    pub fn new(document: &Document, callback: impl Fn(&[MutationRecord], &MutationObserver) + 'static) -> Result<MutationObserver, DomException> {
+        unsafe {
+            let cb1: Box<Box<dyn Fn(&[MutationRecord], &MutationObserver)>> = Box::new(Box::new(callback));
+            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_mutation_observer>::uninit();
+            check(ffi::margen_mutation_observer_new(document.as_raw(), ffi::margen_mutation_callback { invoke: Some(margen_mutation_callback_trampoline), user_data: Box::into_raw(cb1) as *mut core::ffi::c_void, free_user_data: Some(free_boxed::<Box<dyn Fn(&[MutationRecord], &MutationObserver)>>) }, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(MutationObserver::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl MutationObserver {
+    /// `MutationObserver.undefined observe(Node target, optional MutationObserverInit options = {})`
+    pub fn observe(&self, target: &Node, options: Option<&MutationObserverInit>) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d2 = options.map(|d| d.to_c(&mut arena));
+            check(ffi::margen_mutation_observer_observe(self.as_raw(), target.as_raw(), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl MutationObserver {
+    /// `MutationObserver.undefined disconnect()`
+    pub fn disconnect(&self) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_mutation_observer_disconnect(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl MutationObserver {
+    /// `MutationObserver.sequence<MutationRecord> takeRecords()`
+    pub fn take_records(&self) -> Result<Vec<MutationRecord>, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_mutation_record_array>::uninit();
+            check(ffi::margen_mutation_observer_take_records(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok({ let v: Vec<_> = (0..result.len).map(|i| MutationRecord::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_mutation_record_array_free(result); v })
+        }
+    }
+
+}
+

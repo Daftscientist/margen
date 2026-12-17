@@ -1,0 +1,267 @@
+==== CSSStyleDeclaration: coverage ====
+
+- **`CSSStyleDeclaration`** (`dom/cssom/CSSStyleDeclaration.idl`): 10 generated; 1 skipped:
+  - `getPropertyCSSValue(propertyName)`: uses a type outside the bound API set (CSSValue (dom/cssom/deprecated-cssom/DeprecatedCSSOMValue.idl))
+
+==== CSSStyleDeclaration: C ====
+
+/* CSSStyleDeclaration: reference counting and casts (sections 2 and 12). */
+MARGEN_API void margen_css_style_declaration_release(margen_css_style_declaration* self);
+MARGEN_API margen_css_style_declaration* margen_css_style_declaration_retain(margen_css_style_declaration* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_css_style_declaration_release_later(margen_css_style_declaration* self);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.attribute CSSOMString cssText; (getter)
+ */
+MARGEN_API margen_string margen_css_style_declaration_css_text(margen_css_style_declaration* self);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.attribute CSSOMString cssText; (setter)
+ */
+MARGEN_API margen_status margen_css_style_declaration_set_css_text(margen_css_style_declaration* self, margen_str value);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.attribute CSSRuleList? cssRules; (getter)
+ */
+MARGEN_API margen_css_rule_list* margen_css_style_declaration_css_rules(margen_css_style_declaration* self);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.attribute unsigned long length; (getter)
+ */
+MARGEN_API uint32_t margen_css_style_declaration_length(margen_css_style_declaration* self);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.CSSOMString item(unsigned long index);
+ */
+MARGEN_API margen_status margen_css_style_declaration_item(margen_css_style_declaration* self, uint32_t index, margen_string* result);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.CSSOMString getPropertyValue(CSSOMString property);
+ */
+MARGEN_API margen_status margen_css_style_declaration_get_property_value(margen_css_style_declaration* self, margen_str property, margen_string* result);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.CSSOMString getPropertyPriority(CSSOMString property);
+ */
+MARGEN_API margen_status margen_css_style_declaration_get_property_priority(margen_css_style_declaration* self, margen_str property, margen_string* result);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.undefined setProperty(CSSOMString property, CSSOMString value, optional CSSOMString priority = "");
+ */
+MARGEN_API margen_status margen_css_style_declaration_set_property(margen_css_style_declaration* self, margen_str property, margen_str value, margen_str priority /* optional, default: "" */);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.CSSOMString removeProperty(CSSOMString property);
+ */
+MARGEN_API margen_status margen_css_style_declaration_remove_property(margen_css_style_declaration* self, margen_str property, margen_string* result);
+
+/* in margen/cssom.h */
+/* CSSStyleDeclaration.attribute CSSRule? parentRule; (getter)
+ */
+MARGEN_API margen_css_rule* margen_css_style_declaration_parent_rule(margen_css_style_declaration* self);
+
+==== CSSStyleDeclaration: C++ glue ====
+
+MARGEN_API margen_string margen_css_style_declaration_css_text(margen_css_style_declaration* self)
+{
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.cssText(); });
+}
+
+MARGEN_API margen_status margen_css_style_declaration_set_css_text(margen_css_style_declaration* self, margen_str value)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setCssText(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_css_rule_list* margen_css_style_declaration_css_rules(margen_css_style_declaration* self)
+{
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    return callDirect<margen_css_rule_list*>([&]() -> decltype(auto) { return impl.cssRules(); });
+}
+
+MARGEN_API uint32_t margen_css_style_declaration_length(margen_css_style_declaration* self)
+{
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.length(); });
+}
+
+MARGEN_API margen_status margen_css_style_declaration_item(margen_css_style_declaration* self, uint32_t index, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    auto v_1 = index;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.item(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_css_style_declaration_get_property_value(margen_css_style_declaration* self, margen_str property, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    auto v_1 = fromC(property);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.getPropertyValue(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_css_style_declaration_get_property_priority(margen_css_style_declaration* self, margen_str property, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    auto v_1 = fromC(property);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.getPropertyPriority(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_css_style_declaration_set_property(margen_css_style_declaration* self, margen_str property, margen_str value, margen_str priority)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    auto v_1 = fromC(property);
+    auto v_2 = fromCNullToEmpty(value);
+    WTF::String v_3 = priority.data ? WTF::String { fromCNullToEmpty(priority) } : WTF::String { WTF::String::fromUTF8("") };
+    return call([&]() -> decltype(auto) { return impl.setProperty(WTF::move(v_1), WTF::move(v_2), WTF::move(v_3)); });
+}
+
+MARGEN_API margen_status margen_css_style_declaration_remove_property(margen_css_style_declaration* self, margen_str property, margen_string* result)
+{
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    auto v_1 = fromC(property);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return impl.removeProperty(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_css_rule* margen_css_style_declaration_parent_rule(margen_css_style_declaration* self)
+{
+    auto& impl = fromHandle<margen_css_style_declaration>(self);
+    return callDirect<margen_css_rule*>([&]() -> decltype(auto) { return impl.parentRule(); });
+}
+
+==== CSSStyleDeclaration: Rust ====
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.attribute CSSOMString cssText; (getter)`
+    pub fn css_text(&self) -> String {
+        unsafe {
+            let result = ffi::margen_css_style_declaration_css_text(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+}
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.attribute CSSOMString cssText; (setter)`
+    pub fn set_css_text(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_css_style_declaration_set_css_text(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.attribute CSSRuleList? cssRules; (getter)`
+    pub fn css_rules(&self) -> Option<CssRuleList> {
+        unsafe {
+            let result = ffi::margen_css_style_declaration_css_rules(self.as_raw());
+            CssRuleList::from_owned(result)
+        }
+    }
+
+}
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.attribute unsigned long length; (getter)`
+    pub fn length(&self) -> u32 {
+        unsafe {
+            let result = ffi::margen_css_style_declaration_length(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.CSSOMString item(unsigned long index)`
+    pub fn item(&self, index: u32) -> Result<String, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_css_style_declaration_item(self.as_raw(), index, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result).unwrap_or_default())
+        }
+    }
+
+}
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.CSSOMString getPropertyValue(CSSOMString property)`
+    pub fn get_property_value(&self, property: &str) -> Result<String, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_css_style_declaration_get_property_value(self.as_raw(), str_arg(property), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result).unwrap_or_default())
+        }
+    }
+
+}
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.CSSOMString getPropertyPriority(CSSOMString property)`
+    pub fn get_property_priority(&self, property: &str) -> Result<String, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_css_style_declaration_get_property_priority(self.as_raw(), str_arg(property), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result).unwrap_or_default())
+        }
+    }
+
+}
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.undefined setProperty(CSSOMString property, CSSOMString value, optional CSSOMString priority = "")`
+    pub fn set_property(&self, property: &str, value: &str, priority: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_css_style_declaration_set_property(self.as_raw(), str_arg(property), str_arg(value), opt_str_arg(priority)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.CSSOMString removeProperty(CSSOMString property)`
+    pub fn remove_property(&self, property: &str) -> Result<String, DomException> {
+        unsafe {
+            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_css_style_declaration_remove_property(self.as_raw(), str_arg(property), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result).unwrap_or_default())
+        }
+    }
+
+}
+
+impl CssStyleDeclaration {
+    /// `CSSStyleDeclaration.attribute CSSRule? parentRule; (getter)`
+    pub fn parent_rule(&self) -> Option<CssRule> {
+        unsafe {
+            let result = ffi::margen_css_style_declaration_parent_rule(self.as_raw());
+            CssRule::from_owned(result)
+        }
+    }
+
+}
+
