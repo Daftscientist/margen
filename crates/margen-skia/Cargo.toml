@@ -1,0 +1,14 @@
+[package]
+name = "margen-skia"
+description = "The Skia graphics library, built once from the engine's own copy with the engine's configuration (CPU raster, fonts through fontconfig and FreeType), for the crates that draw or measure text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_skia"
+build = "build.rs"
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }
+pkg-config = "0.3"

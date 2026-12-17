@@ -4,3 +4,5 @@
 !.cargo
 !crates
 crates/*/target
+# The engine's copy of Skia, which margen-skia builds; it stays in webkit/ until a crate owns it.
+!webkit/Source/ThirdParty/skia
