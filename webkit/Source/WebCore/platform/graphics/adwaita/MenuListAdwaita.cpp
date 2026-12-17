@@ -28,6 +28,7 @@
 #include "config.h"
 #include "MenuListAdwaita.h"
 
+#include "AdwaitaPainting.h"
 #include "ButtonControlAdwaita.h"
 #include "GraphicsContextStateSaver.h"
 

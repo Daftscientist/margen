@@ -50,7 +50,7 @@ One thing normally done by the tree builder is done here too: after `<script>`, 
 
 Plus the bridge between Rust and C++, [shim/htmlparse_ffi.cpp](shim/htmlparse_ffi.cpp).
 
-Everything under `native/` is generated from the `webkit/` tree by [scripts/vendor-crates.sh](../../scripts/vendor-crates.sh). Do not edit it by hand.
+The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
 ## Dependencies
 

@@ -5,8 +5,9 @@ fn main() {
     let native = manifest.join("native");
 
     let mut build = cc::Build::new();
-    // This crate's sources, then the native roots of the crates below it (WTF, and the css model with the name tables).
-    margen_build::Native::new().root(&native).dep("margen_cssparse").dep("margen_wtf").configure(&mut build);
+    // This crate's sources, then the native roots of the crates below it: htmlparse (SegmentedString, Attribute), the css model with the name
+    // tables, and WTF.
+    margen_build::Native::new().root(&native).dep("margen_htmlparse").dep("margen_cssparse").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
     // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`); the crate vendors those headers only and links no Skia.
     for (name, value) in [

@@ -6,7 +6,9 @@ How Margen is put together: where the code comes from, how it is split into crat
 
 ## Where the code comes from
 
-Margen is a fork of WebKit's WebCore, taken from WebKitGTK 2.54.3. The fork lives in [`webkit/`](../webkit/) and is the only place engine code is edited. The git tag `webkitgtk-2.54.3-pristine` marks the untouched import, so `git diff webkitgtk-2.54.3-pristine -- webkit` shows every change Margen has made.
+Margen is a fork of WebKit's WebCore, taken from WebKitGTK 2.54.3. The git tag `webkitgtk-2.54.3-pristine` marks the untouched import in [`webkit/`](../webkit/).
+
+The crates are the source of the code they own. Each C++ file lives in exactly one place: in the `native/` directory of the crate that owns it, or, while no crate has claimed it yet, in `webkit/`. As crates are built, their files move out of `webkit/`, which shrinks until nothing is left in it. Engine code is edited where it lives.
 
 Two things have been done to it so far:
 
@@ -21,17 +23,36 @@ A crate is a normal Rust package that compiles its own slice of WebKit's C++ and
 crates/<name>/
   Cargo.toml       # depends on the lower crates it uses
   build.rs         # compiles native/ with clang, using margen-build
-  native/          # the C++ this crate compiles: generated, never edited by hand
+  native/          # the C++ this crate owns, in WebKit's layout (native/Source/WebCore/...)
   src/             # the Rust side
   tests/           # tests that run against this crate alone
 ```
 
-`native/` is a copy of exactly the WebKit files the crate needs, produced by [`scripts/vendor-crates.sh`](../scripts/vendor-crates.sh) (which drives `scripts/extract-native.py`). The copy carries its provenance: `MANIFEST.tsv` maps each file back to its place in `webkit/`, `MODIFIED.tsv` lists the Margen commits that changed it, and [`scripts/check-vendored-snapshots.py`](../scripts/check-vendored-snapshots.py) fails if a copy has drifted from `webkit/`. To change engine code you edit `webkit/` and regenerate. Regenerating needs a configured reference build first (`scripts/configure.sh`); the vendor-stage work item will remove this requirement.
+### How code reaches a crate
+
+`native/` keeps WebKit's directory layout: `native/Source/WebCore/css/CSSRule.h` is the file that was `webkit/Source/WebCore/css/CSSRule.h`, and `native/generated/` holds files that WebKit's build generates (name tables, property lists). Next to them each crate has three records:
+
+| File | What it says |
+|---|---|
+| `native/sources.txt` | The `.cpp` files the crate compiles, one per line |
+| `native/forwarding.tsv` | The `<WebCore/X.h>` and `<pal/X.h>` names of the crate's own headers, and the file each one means. `margen-build` writes a small forwarding header for each, for this crate and every crate above it |
+| `native/PROVENANCE.tsv` | Where each file came from when the crates became the source (2026-12-16): its path in `webkit/` (or the generated file it was), and how it differs from WebKitGTK 2.54.3: `identical`, `modified`, `moved` from another path, `moved-modified`, `added` by Margen, or `generated`. Later changes are in git history |
+
+A crate finds the headers of the crates below it through their include directories, never through copies. `margen-build` passes each crate's directories to the crates that depend on it (Cargo `links` metadata, `DEP_<LINKS>_ROOTS`), so a crate lists only the crates it uses directly and sees everything under them.
+
+So:
+
+- **To change engine code**, edit the file where it lives: in its crate's `native/`, or in `webkit/` if no crate owns it yet.
+- **To start a crate**, move its files out of `webkit/` with `git mv`, keeping their `Source/...` paths under `native/`, and add its `.cpp` files to `sources.txt`. Leave the headers of lower crates where they are and depend on those crates.
+- **When two crates need the same file**, it belongs to the lowest one, and the other depends on it. If neither depends on the other, the file goes to a crate both depend on, or the dependency is cut.
+- **To move a file to another crate**, `git mv` it and move its `sources.txt` and `forwarding.tsv` lines with it.
+
+[`scripts/check-one-owner.py`](../scripts/check-one-owner.py) fails if a file is in two crates, if a crate's `sources.txt` or `forwarding.tsv` names a file it does not hold, or if a crate file still has a copy in `webkit/`.
 
 ### Rules that keep crates independent
 
 - **Dependencies point down only.** A crate may use crates below it in the layer table and nothing above it. When old WebCore code reaches upward, the reach is removed rather than accepted: the lower layer declares a small interface and the upper layer implements it, or the code moves to the layer it belongs to.
-- **Every C++ file has exactly one owning crate.** A crate that needs code from below depends on the crate that owns it; it never compiles its own copy. Two copies of the same code cannot be linked into one program. [`scripts/check-one-owner.py`](../scripts/check-one-owner.py) enforces this.
+- **Every C++ file has exactly one owning crate.** A crate that needs code from below depends on the crate that owns it; it never keeps or compiles its own copy, of a source file or of a header. Two copies of a header drift apart, and two copies of the same code cannot be linked into one program. [`scripts/check-one-owner.py`](../scripts/check-one-owner.py) enforces this.
 - **No crate does I/O.** When a crate needs bytes (a stylesheet, an image, a font) or something only the application knows (the cursor, a file picker, the clipboard), it asks through a small callback interface that the application implements. Each crate defines its own interface, limited to what it needs.
 - **No fake code to make things link.** If a crate cannot link because it reaches code it should not need, that reach is cut properly. Scope that is removed on purpose is listed in [`STUBS.md`](STUBS.md).
 
@@ -51,8 +72,8 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 | | `textshape` | Fonts, font matching, text shaping | |
 | | `imgcodec` | Image decoding | |
 | | `pixpaint` | Turns a display list into pixels with Skia | |
-| Parsing | `htmlparse` | HTML tokenizer | yes |
-| | `cssparse` | CSS parser and stylesheet model | yes |
+| Parsing | `cssparse` | CSS parser and stylesheet model | yes |
+| | `htmlparse` | HTML tokenizer. Uses `cssparse` only for headers they share (WebCore's configuration, export macros, the HTML name table) until `webnames` exists | yes |
 | Resources | `resload` | Cache of images, fonts and stylesheets, filled through the application's fetch callback | |
 | Document | `domtree` | The DOM | yes |
 | | `markdom` | HTML and XML tree building into a `domtree` document | yes |
@@ -109,7 +130,7 @@ Examples of hosts, none of which are part of `pagerun`:
 
 The same applies to accessibility: `axtree` builds the tree, and a platform bridge such as AT-SPI on Linux is a separate adapter that the host chooses.
 
-One consequence for the base: WebKit's event loop and timers currently run on GLib's main loop (`margen-wtf` compiles the GLib backend). For host-driven timing they need a backend in which the host runs pending work and is told when to call again. That is planned work (see the [roadmap](ROADMAP.md)).
+One consequence for the base: WebKit's event loop and timers no longer need GLib's main loop. `margen-wtf` builds WTF's generic run loop and the host drives it: it calls `margen_run_pending_work(now)` (in Rust, `margen_wtf::HostLoop::run_pending`) and is told when to call again; see the 2026-12-16 run-loop entry in [DECISIONS.md](DECISIONS.md). `margen-wtf` still links GLib for file-system, URL and time-zone helpers; removing that is tracked in [STUBS.md](STUBS.md).
 
 ## Web APIs in other languages
 

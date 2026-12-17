@@ -1640,7 +1640,7 @@ auto TreeResolver::updateAnchorPositioningState(Element& element, const Style::C
 
 static std::optional<LayoutSize> scrollContainerSizeForPositionOptions(const Styleable& anchored)
 {
-    CheckedPtr anchoredRenderer = StyleCompose::StyleableRenderAdapter::renderer(anchored);
+    CheckedPtr anchoredRenderer = StyleableRenderAdapter::renderer(anchored);
     if (!anchoredRenderer)
         return { };
     // Overlay scrollbars can't affect anchor() function resolution so we don't need to save the size.
@@ -1753,7 +1753,7 @@ void TreeResolver::sortPositionOptionsIfNeeded(PositionOptions& options, const S
         return;
     options.sorted = true;
 
-    CheckedPtr box = dynamicDowncast<RenderBox>(StyleCompose::StyleableRenderAdapter::renderer(styleable));
+    CheckedPtr box = dynamicDowncast<RenderBox>(StyleableRenderAdapter::renderer(styleable));
     if (!box || !box->isOutOfFlowPositioned())
         return;
 
@@ -1826,7 +1826,7 @@ std::optional<ResolvedStyle> TreeResolver::tryChoosePositionOption(const Styleab
         iter->value.invalidated = false;
     };
 
-    auto renderer = dynamicDowncast<RenderBox>(StyleCompose::StyleableRenderAdapter::renderer(styleable));
+    auto renderer = dynamicDowncast<RenderBox>(StyleableRenderAdapter::renderer(styleable));
     if (!renderer) {
         invalidateQueryContainer();
 
@@ -1898,7 +1898,7 @@ void TreeResolver::updateForPositionVisibility(Style::ComputedStyle& style, cons
         return;
 
     auto shouldHideAnchorPositioned = [&] {
-        CheckedPtr anchored = dynamicDowncast<RenderBox>(StyleCompose::StyleableRenderAdapter::renderer(styleable));
+        CheckedPtr anchored = dynamicDowncast<RenderBox>(StyleableRenderAdapter::renderer(styleable));
         if (!anchored)
             return false;
 

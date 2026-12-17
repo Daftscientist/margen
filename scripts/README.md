@@ -4,7 +4,7 @@ The tools used to build, check and split Margen. There are a lot of them (about 
 
 1. **Phase 1 (finished):** WebKit's WebCore was stripped down to HTML and CSS and built as one library with CMake. Phase 1 had its own milestones, M1 to M9; Phase 1 milestone 7 ("M7") was the strip itself. The CMake build and its test suites still exist and are the **reference build**: the thing the crates must eventually match.
 2. **The cut (in progress):** the engine is being split into separate components (the [architecture](../docs/ARCHITECTURE.md) calls this *the split*). Seven "gates" (G1 to G7) measure how far each split has got. See [docs/cut/README.md](../docs/cut/README.md).
-3. **The crates (current work):** each component becomes a Rust crate under [`crates/`](../crates/) that compiles its own copy ("vendored" copy) of the WebKit C++ it needs.
+3. **The crates (current work):** each component becomes a Rust crate under [`crates/`](../crates/). A crate's `native/` directory holds the WebKit C++ it owns; that is the only copy of those files, and `webkit/` keeps only the code no crate has claimed yet.
 
 If you are new, you probably need only the first two sections below.
 
@@ -14,7 +14,8 @@ All commands are run from the repository root.
 
 | Word | Meaning |
 |---|---|
-| Vendor, vendored | Copy WebKit source files from `webkit/` into a crate's `native/` directory, so the crate builds without the `webkit/` tree. |
+| Owner, owning crate | The one crate whose `native/` holds a file. A crate that needs a file owned by a crate below it reaches it through that crate's include directories, never through a copy. |
+| Vendor, vendored (history) | How crates got their files before 2026-12-16: copied from `webkit/` and regenerated after every change. Retired; see [Retired tools](#retired-tools). |
 | TU | Translation unit: one `.cpp` file and everything it includes, compiled to one object file. |
 | Reference build | The whole engine built as one CMake project (`build/htmlcss`). Its test results are the standard the crates are held to. It needs a large local machine; no shared machine runs it any more. |
 | Reftest | A web-platform-tests reference test: a test page and a reference page that must render to identical pixels. |
@@ -33,21 +34,19 @@ What you use when working on the crates in [`crates/`](../crates/).
 |---|---|---|
 | [margen-build](margen-build) | Builds and tests the named crates remotely on Depot and prints one result line per crate (`scripts/margen-build cssparse htmlparse`). Setup is in [CONTRIBUTING.md](../CONTRIBUTING.md#building-and-testing-a-crate). | For every crate change; it is the normal way to build. |
 | [rust-env.sh](rust-env.sh) | Puts the project's Rust toolchain on `PATH` (`third_party/rust`, or your own rustup install as a fallback). Source it: `. scripts/rust-env.sh`. | Before running `cargo` by hand in a fresh shell. |
-| [vendor-crates.sh](vendor-crates.sh) | Regenerates `crates/<crate>/native/` for one or all crates from the `webkit/` tree, by calling `extract-native.py` with the file lists in [`native/`](native/). Needs a configured reference build first (`scripts/configure.sh`); vendor-stage will remove this requirement. | After changing a WebKit file that a crate vendors, or adding a file to a crate. |
-| [extract-native.py](extract-native.py) | Does the vendoring for one crate: asks the compiler which headers each `.cpp` includes, copies them all, and writes `MANIFEST.tsv` (source path and sha256 of every copied file). | Normally only through `vendor-crates.sh`. |
-| [native/](native/) | Input for `vendor-crates.sh`: per crate, the `.cpp` files it owns (`*.sources`) and the compiler flags to scan them with (`*.flags`); plus `config/cmakeconfig.h`, the build configuration header that `margen-wtf` vendors. | Edit `*.sources` to change which files a crate compiles. |
-| [check-one-owner.py](check-one-owner.py) | Checks that every WebKit `.cpp` is compiled by exactly one crate. Two crates compiling the same file would define the same symbols twice and could not be linked together. `--selftest` proves the check catches each kind of error. | After changing any crate's source list. |
-| [check-vendored-snapshots.py](check-vendored-snapshots.py) | Checks that every vendored file still matches the hash in its crate's `MANIFEST.tsv`, and that the `webkit/` original has not changed since. Catches hand edits to vendored copies and forgotten re-vendoring. | After editing anything under `webkit/`; it also runs in `check-quick.sh`. |
+| [check-one-owner.py](check-one-owner.py) | Checks that every file under `crates/*/native/` exists in exactly one crate, that each crate's `sources.txt` and `forwarding.tsv` name only its own files, and that no crate file still has its original in `webkit/`. Two copies of a header drift apart, and two crates compiling the same `.cpp` define the same symbols twice and cannot be linked together. `--selftest` proves the check catches each kind of error. | After adding, moving or removing a file in any crate's `native/`. |
 | [check-isolation.sh](check-isolation.sh) | Isolation check for one crate: builds and tests it from a stripped copy of the workspace, then scans the test binary for symbols from subsystems the crate must not contain. | Before claiming a crate stands on its own. |
 | [check-assertion-state.sh](check-assertion-state.sh) | Compiles and runs a tiny probe with assertions on, to show that one DOM-level header works without any rendering code linked. | Runs in `check-quick.sh`; rarely by hand. |
 
 Building a crate locally needs no script: `cargo test -p cssparse`. `margen-build` runs the same build remotely; its build image is in [`.depot/`](../.depot/).
 
-> **Work in progress:** branch `agent/vendor-stage` reworks this section. It adds a `scripts/margen-vendor` tool, makes `vendor-crates.sh` read per-crate argument files instead of a hard-coded list, and moves syntax checks to Depot. The table above describes `main`; this note goes when that branch merges.
+How a file gets into a crate, and how to move one between crates, is in [ARCHITECTURE.md](../docs/ARCHITECTURE.md#how-code-reaches-a-crate).
 
 ## The reference build (whole engine, CMake)
 
 The full engine built as one project. It is slow (tens of minutes, several GB of memory) but it is what the reftests run against.
+
+> **It no longer builds from `main`.** Since the crates became the source (2026-12-16), the files they own are gone from `webkit/`, so the CMake build, the whole-engine checks and the gates below all need the tree as it was before: commit `dc60d8a6` or earlier, when the whole engine was still in `webkit/`. The crates must reproduce the reference results before the reference build is retired for good (see the [roadmap](../docs/ROADMAP.md)).
 
 | Script | What it does | When to run it |
 |---|---|---|
@@ -85,7 +84,7 @@ These all need the reference build. The normal checks before asking for review a
 
 | Script | What it checks | When to run it |
 |---|---|---|
-| [check-quick.sh](check-quick.sh) | The reference-build check: conflict markers, the reference build itself, the G1 to G3 gates, vendored-snapshot freshness, the quick reftest sample and the feature tests, all against the golden lists. | For changes to `webkit/` that affect rendering. |
+| [check-quick.sh](check-quick.sh) | The reference-build check: conflict markers, the reference build itself, the G1 to G3 gates, the one-owner check, the quick reftest sample and the feature tests, all against the golden lists. | For changes to `webkit/` that affect rendering. |
 | [check-full.sh](check-full.sh) | Build, every reftest (about 18,000 selected, checked against the ~14,900 golden passes) and the feature tests against the golden lists. Much slower than the quick check. | Before merging large changes to `webkit/`. |
 | [check-profiles.sh](check-profiles.sh) | Builds the `full` and `core` profiles, runs each one's tests, checks that `core` has no GPU code, and records binary sizes. | After changing build options or what a profile contains. |
 | [check-network.sh](check-network.sh) | Runs the tests under `strace` and fails if anything opens a socket. Margen must never touch the network. | After changes near loading or platform code. |
@@ -114,7 +113,7 @@ Each gate script is run as `scripts/gN-gate.sh [--report-only]`. The other files
 |---|---|---|
 | G1 | DOM, style and rendering no longer reach the page runtime (Page, Frame, loader, editor). | [g1-gate.sh](g1-gate.sh); [check-layer-includes.py](check-layer-includes.py) (include check, in `check-quick.sh`) with its allowlist [layer-includes-allow.txt](layer-includes-allow.txt); [g1-include-entries.py](g1-include-entries.py) (report: which `#include` lines cause each violation) |
 | G2 | The CSS model as its own crate (`cssparse`), and the resource cache (`resload`). | [g2-gate.sh](g2-gate.sh); [g2-model-includes.py](g2-model-includes.py) (per-file include scan) |
-| G3 | The DOM crates (`domtree`, `markdom`, `svgdom`) without style, rendering or the page runtime. | [g3-gate.sh](g3-gate.sh); [g3-dom-includes.py](g3-dom-includes.py) (include scan); [g3-isolation.sh](g3-isolation.sh) (isolation check of the three crates); [g3-classify.py](g3-classify.py) (sorts seams into kinds); [g3-svgdom-upper-headers.py](g3-svgdom-upper-headers.py) (keeps the table of upper-layer headers `svgdom` still vendors up to date); [g3-rewrite-calls.py](g3-rewrite-calls.py) (one-off refactoring aid: turns member calls into free-function calls from compiler errors) |
+| G3 | The DOM crates (`domtree`, `markdom`, `svgdom`) without style, rendering or the page runtime. | [g3-gate.sh](g3-gate.sh); [g3-dom-includes.py](g3-dom-includes.py) (include scan); [g3-isolation.sh](g3-isolation.sh) (isolation check of the three crates); [g3-classify.py](g3-classify.py) (sorts seams into kinds); [g3-svgdom-upper-headers.py](g3-svgdom-upper-headers.py) (keeps the table of upper-layer headers `svgdom` still holds up to date); [g3-rewrite-calls.py](g3-rewrite-calls.py) (one-off refactoring aid: turns member calls into free-function calls from compiler errors) |
 | G4 | Style (`cssstyle`) separated from rendering. | [g4-gate.sh](g4-gate.sh); [g4-style-includes.py](g4-style-includes.py) (include scan); [g4-p5-roots.py](g4-p5-roots.py), [g4-p8-report.py](g4-p8-report.py) (one-off diagnostic reports for two work packages, not part of the gate) |
 | G5 | Render tree and layout (`rendertree`, `boxlayout`) separated from the page runtime and painting. | [g5-gate.sh](g5-gate.sh); [g5-native-includes.py](g5-native-includes.py) (include and ownership scan); [g5-audit-isolation.py](g5-audit-isolation.py) (isolation check of the two crates); [g5-list-deps.sh](g5-list-deps.sh) (lists the native dependencies of a built binary) |
 | G6 | Painting split into display lists (`paintlist`), Skia raster (`pixpaint`), text and images. | [g6-gate.sh](g6-gate.sh); [g6-paint-includes.py](g6-paint-includes.py) (include scan) |
@@ -140,6 +139,17 @@ These did their job and are kept for the record. They describe the single-librar
 | Script | What it does |
 |---|---|
 | [render-transcript.sh](render-transcript.sh) | Turns a Claude Code session log (`.jsonl`) into readable Markdown. Used to publish planning sessions. Not part of the build. |
+
+## Retired tools
+
+Removed on 2026-12-16, when the crates became the source of their code. They copied files from `webkit/` into the crates and checked that the copies stayed current; with one copy of each file, in its crate, there is nothing left to copy or compare. Their last version is in git history (commit `dc60d8a6`).
+
+| Tool | What it did |
+|---|---|
+| `vendor-crates.sh` | Regenerated `crates/<crate>/native/` from `webkit/`, by calling `extract-native.py` with the per-crate lists in `native/`. Needed a configured reference build. |
+| `extract-native.py` | Copied the `.cpp` files of one crate and every header the compiler said they include, and wrote the crate's `MANIFEST.tsv`, `MODIFIED.tsv` and `UPSTREAM.md`. Each crate's `native/PROVENANCE.tsv` keeps that record as it stood when the copies became the source. |
+| `check-vendored-snapshots.py` | Failed when a copy no longer matched its `webkit/` original. [check-one-owner.py](check-one-owner.py) now fails when a crate file has an original in `webkit/` at all. |
+| `native/` | Per crate, the `.cpp` files it compiled (`*.sources`, now each crate's `native/sources.txt`) and the compiler flags for the include scan (`*.flags`; the crates' flags are in `crates/margen-build`), plus the build configuration header that `margen-wtf` copied (now `crates/margen-wtf/native/config/cmakeconfig.h`). |
 
 ## Candidates to retire
 

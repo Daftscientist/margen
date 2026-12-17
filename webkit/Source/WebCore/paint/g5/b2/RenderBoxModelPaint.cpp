@@ -162,7 +162,7 @@ bool RenderBoxModelObject::fixedBackgroundPaintsInLocalCoordinatesImplementation
 
 bool RenderBoxModelObject::hasRunningAcceleratedAnimationsImplementation() const
 {
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*this))
+    if (auto styleable = StyleableRenderAdapter::fromRenderer(*this))
         return StyleCompose::StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable);
     return false;
 }

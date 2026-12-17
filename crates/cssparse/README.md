@@ -50,7 +50,7 @@ Rules nested inside `@media`, `@supports` or `@layer` blocks are not returned; o
 
 ## What C++ it compiles
 
-457 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+451 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
@@ -60,12 +60,12 @@ Rules nested inside `@media`, `@supports` or `@layer` blocks are not returned; o
 | `css/parser/` | 60 | The tokenizer and parsers |
 | `css/calc/`, `style/calc/` | 17 | `calc()` |
 | `css/query/` | 7 | Media and container query parsing |
-| `platform/`, `PAL/` | 14 | Colour and a few platform helpers the parser needs |
+| `platform/` | 8 | Colour, geometry and qualified names the parser needs (per-thread state, timers and text codecs are in `margen-wtf`) |
 | generated | 18 | Property and keyword tables WebKit generates at build time (`CSSPropertyNames.cpp`, `CSSValueKeywords.cpp`, ...) |
 
 Plus the bridge between Rust and C++, [shim/cssparse_ffi.cpp](shim/cssparse_ffi.cpp).
 
-Everything under `native/` is generated from the `webkit/` tree by [scripts/vendor-crates.sh](../../scripts/vendor-crates.sh). Do not edit it by hand.
+The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
 ## Dependencies
 

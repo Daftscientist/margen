@@ -28,7 +28,8 @@ It needs the Depot CLI, `depot login`, and `depot init` in the repo root once (t
 
 ## Changing engine code
 
-- Edit WebKit code only in [`webkit/`](webkit/). Never edit `crates/*/native/`; it is generated. After changing a file in `webkit/` that a crate uses, regenerate that crate with [`scripts/vendor-crates.sh`](scripts/vendor-crates.sh) and commit the result separately. This needs a configured reference build first (`scripts/configure.sh`); the vendor-stage work item will remove this requirement.
+- Edit engine code where it lives. Each C++ file exists exactly once: in `crates/<crate>/native/` of the crate that owns it, or in [`webkit/`](webkit/) while no crate has claimed it yet. There are no copies to regenerate.
+- To start a crate or give a crate more code, move the files out of `webkit/` with `git mv` (keep their `Source/...` paths under `native/`) and list the `.cpp` files in the crate's `native/sources.txt`. Headers of lower crates stay where they are: depend on that crate instead. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#how-code-reaches-a-crate) has the details.
 - Keep dependencies pointing down. If lower-layer code reaches into a higher layer, cut the reach (an interface in the lower layer, or move the code); do not add a dependency upward.
 - Never add placeholder definitions just to make something link, and never weaken or skip a test. If a feature is removed on purpose, record it in [docs/STUBS.md](docs/STUBS.md).
 - Record design decisions in [docs/DECISIONS.md](docs/DECISIONS.md) (append only).
@@ -36,13 +37,12 @@ It needs the Depot CLI, `depot login`, and `depot init` in the repo root once (t
 Checks to run before asking for review:
 
 ```bash
-python3 scripts/check-one-owner.py           # every C++ file has one owning crate
-python3 scripts/check-vendored-snapshots.py  # native/ copies match webkit/
+python3 scripts/check-one-owner.py   # every file is in one crate only, and gone from webkit/
 scripts/margen-build <the crates you touched and the crates above them>
-python3 scripts/check-doc-links.py           # if you changed any Markdown: links and anchors resolve
+python3 scripts/check-doc-links.py   # if you changed any Markdown: links and anchors resolve
 ```
 
-Changes to `webkit/` that affect rendering should also pass the reference-build check, [`scripts/check-quick.sh`](scripts/check-quick.sh). It builds the whole engine with CMake and runs the quick reftest sample, so it needs a large machine; see [scripts/README.md](scripts/README.md#whole-engine-checks).
+The reference-build check, [`scripts/check-quick.sh`](scripts/check-quick.sh), builds the whole engine with CMake and runs the quick reftest sample. Since the crates hold their own code, the whole engine is no longer in `webkit/`, so that check runs only on the tree as it was before (see [scripts/README.md](scripts/README.md#the-reference-build-whole-engine-cmake)).
 
 ## Branches and pull requests
 
@@ -56,9 +56,9 @@ Changes to `webkit/` that affect rendering should also pass the reference-build 
 | Path | What |
 |---|---|
 | [`crates/`](crates/) | The crates; each has its own README |
-| [`webkit/`](webkit/) | The WebKit fork (source of truth for engine code) |
+| [`webkit/`](webkit/) | The part of the WebKit fork that no crate has claimed yet; it shrinks as crates take their files |
 | [`docs/`](docs/) | Architecture, roadmap, plans and decisions ([index](docs/README.md)) |
-| [`scripts/`](scripts/) | Build, vendoring and check tools ([guide](scripts/README.md)) |
+| [`scripts/`](scripts/) | Build and check tools ([guide](scripts/README.md)) |
 | [`tests/`](tests/) | Reference tests, golden lists, samples, fuzzing ([guide](tests/README.md)) |
 | `.depot/` | Remote build image used by `scripts/margen-build` |
 | `.cargo/` | Cargo settings (compiler choice, linker flags) |

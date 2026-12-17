@@ -35,7 +35,6 @@
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
 #include "PixelBuffer.h"
-#include "Timer.h"
 #include <numbers>
 #include <wtf/CheckedPtr.h>
 #include <wtf/Lock.h>

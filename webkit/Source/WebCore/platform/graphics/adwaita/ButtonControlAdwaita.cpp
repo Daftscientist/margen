@@ -28,6 +28,7 @@
 #include "config.h"
 #include "ButtonControlAdwaita.h"
 
+#include "AdwaitaPainting.h"
 #include "GraphicsContextStateSaver.h"
 
 #if USE(THEME_ADWAITA)

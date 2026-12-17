@@ -1,3 +1,0 @@
-upstream	status	pristine_path	pristine_sha256	sha256	commits_since_tag
-Source/WTF/wtf/PlatformUse.h	modified	Source/WTF/wtf/PlatformUse.h	3eaf865d131699e643e079a417a37d28ef88de525c6361d213e24c3460b075be	fc6613d4d1c159a77e32c231057befba5207f1e1b571b1984ee855c04cbfd7cd	1044bbfb M7a: remove libsoup; Margen platform network layer (no network, no cookies)
-Source/WTF/wtf/glib/TimeZoneGLib.cpp	modified	Source/WTF/wtf/glib/TimeZoneGLib.cpp	3b78d09000cb3513abb913c7734605634afd15fb35ea3f4fbaf855c01d961b69	83c1806cf34df8d88912953aa1c8c9684902e70f4af964c11bd610745d89ea91	04209aad phase1: M4 complete (embedding API, host callbacks, feature tests, network check)

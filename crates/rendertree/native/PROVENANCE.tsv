@@ -1,0 +1,8 @@
+file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
+native/Source/WebCore/rendering/stage/RenderCompositingClient.h	webkit/Source/WebCore/rendering/stage/RenderCompositingClient.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar
+native/Source/WebCore/rendering/stage/RenderControlMetrics.h	webkit/Source/WebCore/rendering/stage/RenderControlMetrics.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar
+native/Source/WebCore/rendering/stage/RenderInvalidationClient.h	webkit/Source/WebCore/rendering/stage/RenderInvalidationClient.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar
+native/Source/WebCore/rendering/stage/RenderLayoutClient.h	webkit/Source/WebCore/rendering/stage/RenderLayoutClient.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar
+native/Source/WebCore/rendering/stage/RenderPaintClient.h	webkit/Source/WebCore/rendering/stage/RenderPaintClient.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar
+native/Source/WebCore/rendering/stage/RenderStageServices.cpp	webkit/Source/WebCore/rendering/stage/RenderStageServices.cpp	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar; 695294ab P0b: G5 integrated renderer bootstrap (review 1); 2a396997 G5: attach capabilities after binding with stable typed handles (review 2); 5c7d55b9 P0b: deliver typed family lifecycle callbacks on stage detach; +2 more commits
+native/Source/WebCore/rendering/stage/RenderTreeNativeAPI.h	webkit/Source/WebCore/rendering/stage/RenderTreeNativeAPI.h	added	-	3f793270 G5 P0: typed per-tree stage contracts and upper registrar

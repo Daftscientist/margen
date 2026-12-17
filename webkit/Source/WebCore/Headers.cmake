@@ -583,6 +583,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/PortIdentifier.h
     dom/Position.h
     dom/PositionInlines.h
+    dom/PostResolutionCallbackScope.h
     dom/ProcessingInstruction.h
     dom/ProgressEvent.h
     dom/PseudoElement.h
@@ -1933,6 +1934,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderWidget.h
     rendering/RepaintRectCalculation.h
     rendering/SubtreeScrollbarChangesState.h
+    rendering/StyleableRenderAdapter.h
 
     rendering/TextBoxSelectableRange.h
     style/values/motion/TransformOperationData.h
@@ -2462,7 +2464,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/StyleTreeResolver.h
     stylecompose/StyleUsedValueExtractor.h
     stylecompose/StyleUsedValueExtractorCustom.h
-    stylecompose/StyleableRenderAdapter.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h

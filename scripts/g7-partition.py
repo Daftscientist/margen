@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Margen contributors
 """G7 partition check (docs/cut/G7-design.md 5.4).
 
-(a) Every crate's native TU list (crates/*/native/sources.txt mapped through MANIFEST.tsv to upstream paths):
+(a) Every crate's native TU list (crates/*/native/sources.txt, each line named by its upstream path, see native_upstream()):
     each TU in exactly one crate.
 (b) With --crate-archive (repeatable): `nm --defined-only` over the crates' native static archives; no global
     symbol defined in two archives (weak and COMDAT template instances excepted, as the linker accepts them).
@@ -56,27 +56,32 @@ def upstream(entry):
     return entry if entry.startswith(('Source/', 'build:')) else 'Source/WebCore/' + entry
 
 
+def native_upstream(line):
+    """A crate file (native/Source/..., native/generated/...) named the way the engine build names it: its path under webkit/
+    (Source/...), or build:<path> for a file the engine build generates. A crate keeps the upstream layout, so the name is the path."""
+    if not line.startswith('native/'):
+        return None
+    rel = line[len('native/'):]
+    if rel.startswith('generated/'):
+        return 'build:' + rel[len('generated/'):]
+    return rel if rel.startswith('Source/') else None
+
+
 def crate_sources():
-    """crate -> [upstream TU] from crates/*/native/{sources.txt,MANIFEST.tsv}."""
+    """crate -> [upstream TU] from crates/*/native/sources.txt."""
     out = {}
     for crate in sorted((ROOT / 'crates').iterdir()):
-        sources, manifest = crate / 'native/sources.txt', crate / 'native/MANIFEST.tsv'
+        sources = crate / 'native/sources.txt'
         if not sources.is_file():
             continue
-        if not manifest.is_file():
-            die(f'{manifest.relative_to(ROOT)} is missing')
-        vend = {}
-        for line in manifest.read_text().splitlines()[1:]:
-            parts = line.split('\t')
-            if len(parts) >= 2:
-                vend[parts[0]] = parts[1]
         tus = []
         for line in sources.read_text().splitlines():
             line = line.strip()
             if line:
-                if line not in vend:
-                    die(f'{crate.name}: {line} is not in its MANIFEST.tsv')
-                tus.append(vend[line])
+                name = native_upstream(line)
+                if name is None:
+                    die(f'{crate.name}: native/sources.txt: {line} is not a native/Source/ or native/generated/ path')
+                tus.append(name)
         out[crate.name] = tus
     return out
 

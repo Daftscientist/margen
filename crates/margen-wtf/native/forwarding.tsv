@@ -1,3 +1,9 @@
+WebCore/CommonAtomStrings.h	Source/WebCore/platform/CommonAtomStrings.h
+WebCore/PlatformExportMacros.h	Source/WebCore/platform/PlatformExportMacros.h
+WebCore/SharedTimer.h	Source/WebCore/platform/SharedTimer.h
+WebCore/ThreadGlobalData.h	Source/WebCore/platform/ThreadGlobalData.h
+WebCore/ThreadTimers.h	Source/WebCore/platform/ThreadTimers.h
+WebCore/Timer.h	Source/WebCore/platform/Timer.h
 bmalloc/Algorithm.h	Source/bmalloc/bmalloc/Algorithm.h
 bmalloc/AllocationCounts.h	Source/bmalloc/bmalloc/AllocationCounts.h
 bmalloc/BAssert.h	Source/bmalloc/bmalloc/BAssert.h
@@ -26,3 +32,11 @@ bmalloc/pas_process.h	Source/bmalloc/libpas/src/libpas/pas_process.h
 bmalloc/pas_thread.h	Source/bmalloc/libpas/src/libpas/pas_thread.h
 bmalloc/pas_utils.h	Source/bmalloc/libpas/src/libpas/pas_utils.h
 bmalloc/pas_utils_prefix.h	Source/bmalloc/libpas/src/libpas/pas_utils_prefix.h
+pal/ExportMacros.h	Source/WebCore/PAL/pal/ExportMacros.h
+pal/SessionID.h	Source/WebCore/PAL/pal/SessionID.h
+pal/ThreadGlobalData.h	Source/WebCore/PAL/pal/ThreadGlobalData.h
+pal/crypto/CryptoDigest.h	Source/WebCore/PAL/pal/crypto/CryptoDigest.h
+pal/crypto/CryptoTypes.h	Source/WebCore/PAL/pal/crypto/CryptoTypes.h
+pal/system/SleepDisabler.h	Source/WebCore/PAL/pal/system/SleepDisabler.h
+pal/text/TextEncoding.h	Source/WebCore/PAL/pal/text/TextEncoding.h
+pal/text/UnencodableHandling.h	Source/WebCore/PAL/pal/text/UnencodableHandling.h

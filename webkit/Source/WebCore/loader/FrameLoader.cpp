@@ -106,6 +106,7 @@
 #include "PermissionsPolicy.h"
 #include "PlatformStrategies.h"
 #include "PolicyChecker.h"
+#include "PostResolutionCallbackScope.h"
 #include "ProgressTracker.h"
 #include "RemoteFrame.h"
 #include "RemoteFrameClient.h"
@@ -123,7 +124,6 @@
 #include "SegmentedString.h"
 #include "Settings.h"
 #include "ShouldTreatAsContinuingLoad.h"
-#include "StyleTreeResolver.h"
 #include "SubresourceLoader.h"
 #include "TextResourceDecoder.h"
 #include "UnloadCountIncrementer.h"
@@ -2599,7 +2599,7 @@ void FrameLoader::open(CachedFrameBase& cachedFrame)
     // Setting the document builds the render tree and runs post style resolution callbacks that can do anything,
     // including loading a child frame before its been re-attached to the frame tree as part of this restore.
     // For example, the HTML object element may load its content into a frame in a post style resolution callback.
-    Style::PostResolutionCallbackDisabler disabler(document.get());
+    PostResolutionCallbackScope postResolutionCallbacks(document.get());
     WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
     NavigationDisabler disableNavigation { frame.ptr() };
     

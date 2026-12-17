@@ -46,6 +46,7 @@
 #include "LocalFrameViewBase.h"
 #include "NodeRenderStyle.h"
 #include "PaintInfo.h"
+#include "PostResolutionCallbackScope.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -64,7 +65,6 @@
 #include "Settings.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleResolver.h"
-#include "StyleTreeResolver.h"
 #include "UnicodeBidi.h"
 #include <math.h>
 #include <wtf/StackStats.h>
@@ -245,7 +245,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderListBox::computeIntrinsicLogicalWidths()
 void RenderListBox::computeIntrinsicLogicalWidthContributions()
 {
     // Nested style recal do not fire post recal callbacks. see webkit.org/b/153767
-    ASSERT(!m_optionsChanged || Style::postResolutionCallbacksAreSuspended());
+    ASSERT(!m_optionsChanged || postResolutionCallbacksAreSuspended(document()));
 
     m_minContentLogicalWidthContribution = 0_lu;
     m_maxContentLogicalWidthContribution = 0_lu;

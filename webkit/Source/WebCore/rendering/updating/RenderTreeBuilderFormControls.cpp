@@ -36,7 +36,7 @@
 #include "RenderButton.h"
 #include "RenderMenuList.h"
 #include "RenderTreeBuilderBlock.h"
-#include "RenderTreeUpdaterGeneratedContent.h"
+#include "RenderTreeBuilderGeneratedContent.h"
 #include "SelectPopoverElement.h"
 #include "Settings.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -132,7 +132,7 @@ void RenderTreeBuilder::FormControls::updatePseudoElement(PseudoElementType type
     if (existingPseudoElement && existingPseudoElement->style().content() == pseudoStyle->content()) {
         auto pseudoElementStyle = Style::ComputedStyle::clone(*pseudoStyle);
         existingPseudoElement->setStyle(WTF::move(pseudoElementStyle));
-        RenderTreeUpdater::GeneratedContent::updateStyleForContentRenderers(*existingPseudoElement, existingPseudoElement->style());
+        RenderTreeBuilderGeneratedContent::updateStyleForContentRenderers(*existingPseudoElement, existingPseudoElement->style());
         return;
     }
 
@@ -148,7 +148,7 @@ void RenderTreeBuilder::FormControls::updatePseudoElement(PseudoElementType type
     pseudoElement->initializeStyle();
 
     if (pseudoElement->style().content().isData())
-        RenderTreeUpdater::GeneratedContent::createContentRenderers(m_builder, *pseudoElement, pseudoElement->style(), type);
+        RenderTreeBuilderGeneratedContent::createContentRenderers(m_builder, *pseudoElement, pseudoElement->style(), type);
 
     renderer.setPseudoElementRenderer(type, *pseudoElement.get());
 

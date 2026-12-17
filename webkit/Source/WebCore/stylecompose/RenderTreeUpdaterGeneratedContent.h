@@ -49,9 +49,6 @@ public:
     static void removeBeforePseudoElement(Element&, RenderTreeBuilder&);
     static void removeAfterPseudoElement(Element&, RenderTreeBuilder&);
 
-    static void createContentRenderers(RenderTreeBuilder&, RenderElement&, const Style::ComputedStyle&, PseudoElementType);
-    static void updateStyleForContentRenderers(RenderElement&, const Style::ComputedStyle&);
-
 private:
     void updateQuotesUpTo(RenderQuote*);
     RenderElement* popExitedQuoteScopes(const RenderQuote&);

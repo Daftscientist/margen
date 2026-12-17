@@ -11,6 +11,10 @@ build = "build.rs"
 [dependencies]
 margen-wtf = { path = "../margen-wtf" }
 cssparse = { path = "../cssparse" }
+# Headers only: two of the stage contract headers (rendering/stage/LayoutAttachment.h and RenderStageServices.h) are svgdom's files, because
+# svgdom's render-object headers include them and svgdom is the lower crate (one copy per file; docs/cut/README.md). Nothing of svgdom is
+# linked. When svgdom no longer carries render-tree headers, the two headers move here and this dependency goes.
+svgdom = { path = "../svgdom" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }
