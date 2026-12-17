@@ -30,7 +30,6 @@
 #include "BorderPainter.h"
 #include "ContainerNodeInlines.h"
 #include "GraphicsContext.h"
-#include "GraphicsLayer.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorLineBox.h"
 #include "LocalFrameViewBase.h"

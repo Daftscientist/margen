@@ -34,8 +34,8 @@
 #include "InlineIteratorInlineBox.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
+#include <WebCore/PaintCompositingClient.h>
 #include "RenderLayer.h"
-#include "RenderLayerBacking.h"
 #include "RenderView.h"
 #include "Settings.h"
 #include "StyleAnimationCoordinator.h"
@@ -155,7 +155,9 @@ bool RenderBoxModelObject::fixedBackgroundPaintsInLocalCoordinatesImplementation
     if (!rootLayer || !rootLayer->isComposited())
         return false;
 
-    return rootLayer->backing()->backgroundLayerPaintsFixedRootBackground();
+    // A composited layer exists only when the tree has a compositing client (PaintCompositingClient.h).
+    auto* compositing = paintCompositingClient(*this);
+    return compositing && compositing->backgroundLayerPaintsFixedRootBackground(*rootLayer);
 }
 
 bool RenderBoxModelObject::hasRunningAcceleratedAnimationsImplementation() const

@@ -430,6 +430,7 @@ native/Source/WebCore/dom/Position.h	webkit/Source/WebCore/dom/Position.h	modifi
 native/Source/WebCore/dom/PositionInlines.h	webkit/Source/WebCore/dom/PositionInlines.h	identical	-	-
 native/Source/WebCore/dom/PositionIterator.cpp	webkit/Source/WebCore/dom/PositionIterator.cpp	modified	webkit/Source/WebCore/dom/PositionIterator.cpp	185e9bd9 G3 ED: split the editing model into a DOM half and a line-box half (decision O3 (b)); 52822e4f G3 ED: markup.cpp drops two line-box includes; plain renderer() null tests use the handle
 native/Source/WebCore/dom/PositionIterator.h	webkit/Source/WebCore/dom/PositionIterator.h	modified	webkit/Source/WebCore/dom/PositionIterator.h	5eee5476 G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h
+native/Source/WebCore/dom/PostResolutionCallbackScope.h	webkit/Source/WebCore/dom/PostResolutionCallbackScope.h	new	-	-
 native/Source/WebCore/dom/PreferredRenderingUpdateOption.h	webkit/Source/WebCore/dom/PreferredRenderingUpdateOption.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
 native/Source/WebCore/dom/ProcessingInstruction.cpp	webkit/Source/WebCore/dom/ProcessingInstruction.cpp	modified	webkit/Source/WebCore/dom/ProcessingInstruction.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 397fe1b7 P2: add host-based XML factories and invert XML parser resource access; ddc2c673 G2 P5: parser entry points, conversions, colours and serialization off Document (#19); 3732432c D3: stylesheet owners, StyledElement and ColorInputType call the layers
 native/Source/WebCore/dom/ProcessingInstruction.h	webkit/Source/WebCore/dom/ProcessingInstruction.h	identical	-	-
@@ -1411,11 +1412,10 @@ native/generated/Skia/Headers/top/skia/core/SkTextBlob.h	build:Skia/Headers/top/
 native/generated/WebCore/DerivedSources/DocumentSyncData.h	build:WebCore/DerivedSources/DocumentSyncData.h	generated	-	-
 native/generated/WebCore/DerivedSources/EventInterfaces.h	build:WebCore/DerivedSources/EventInterfaces.h	generated	-	-
 native/generated/WebCore/DerivedSources/EventNames.cpp	build:WebCore/DerivedSources/EventNames.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/Settings.cpp	build:WebCore/DerivedSources/Settings.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/EventNames.h	build:WebCore/DerivedSources/EventNames.h	generated	-	-
 native/generated/WebCore/DerivedSources/EventTargetInterfaces.h	build:WebCore/DerivedSources/EventTargetInterfaces.h	generated	-	-
 native/generated/WebCore/DerivedSources/HTMLElementFactory.cpp	build:WebCore/DerivedSources/HTMLElementFactory.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/HTMLElementFactory.h	build:WebCore/DerivedSources/HTMLElementFactory.h	generated	-	-
 native/generated/WebCore/DerivedSources/HTMLElementTypeHelpers.h	build:WebCore/DerivedSources/HTMLElementTypeHelpers.h	generated	-	-
+native/generated/WebCore/DerivedSources/Settings.cpp	build:WebCore/DerivedSources/Settings.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/UserAgentStyleSheets.h	build:WebCore/DerivedSources/UserAgentStyleSheets.h	generated	-	-
-native/Source/WebCore/dom/PostResolutionCallbackScope.h	webkit/Source/WebCore/dom/PostResolutionCallbackScope.h	new	-	-
