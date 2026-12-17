@@ -1,6 +1,6 @@
 # margen-wtf
 
-WebKit's base C++ library, built on its own, and the run loop the application drives. Every other Margen crate that contains C++ links it.
+WebKit's base C++ library, built on its own, the run loop the application drives, and the few WebCore globals that every layer above it needs. Every other Margen crate that contains C++ links it.
 
 ## What it is
 
@@ -8,9 +8,17 @@ WTF ("Web Template Framework") is the standard library WebKit is written against
 
 Upstream, WTF allocates memory through bmalloc and libpas, WebKit's own allocators. This crate leaves them out and uses the system allocator instead, through a small file, [shim/allocator_shim.cpp](shim/allocator_shim.cpp).
 
+Next to WTF the crate carries a small set of WebCore and PAL files that are not tied to any one layer but that every layer reaches:
+
+- **Per-thread state.** `WebCore::ThreadGlobalData` and its PAL base class: one object per thread that holds the thread's timers, its text-converter cache and the per-thread caches that upper layers register in it.
+- **Timers.** `WebCore::Timer` and the per-thread timer heap (`ThreadTimers`), fired from the main thread's run loop (the host-driven loop below) through `MainThreadSharedTimer`.
+- **Text encodings.** PAL's text codecs and the encoding registry: UTF-8, UTF-16, the single-byte encodings, the CJK encodings and the replacement encoding, with WebKit's encoding names and labels.
+- **Common atom strings.** `WebCore::initializeCommonAtomStrings()` and the interned strings it creates (`"*"`, `"none"`, `"text/html"`, ...).
+- **Log channels.** PAL's log channels (`Logging.cpp`), which the encoding registry reports to.
+
 ## What it takes and gives
 
-It takes nothing and gives two things: the compiled `margen_wtf` static library and its headers, for other crates to build against, and the host-driven run loop (below). Crates above it reach the headers through [`margen-build`](../margen-build/README.md), which reads the `DEP_MARGEN_WTF_ROOT` variable Cargo sets because this crate declares `links = "margen_wtf"`.
+It takes nothing and gives two things: the compiled `margen_wtf` static library and its headers, for other crates to build against, and the host-driven run loop (below). Crates above it reach the headers through [`margen-build`](../margen-build/README.md), which reads the `DEP_MARGEN_WTF_ROOTS` variable Cargo sets because this crate declares `links = "margen_wtf"`.
 
 ## Rust API
 
@@ -47,9 +55,17 @@ Crates above this one still write `extern crate margen_wtf;` (or use `margen_wtf
 
 ## What C++ it compiles
 
-185 `.cpp` files, all from `Source/WTF/wtf/` (general code, `text/`, `glib/`, `dtoa/`, `posix/`, `unicode/` and a few others), plus the allocator shim and the C entry points of the run loop ([src/host_loop.cpp](src/host_loop.cpp)). The full list is [native/sources.txt](native/sources.txt).
+[native/sources.txt](native/sources.txt) lists every file. They fall into three groups, and [build.rs](build.rs) compiles each with the flags the engine uses for it:
 
-The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
+| Group | Files | Flags |
+|---|---|---|
+| WTF | 185 `.cpp` files from `Source/WTF/wtf/` (general code, `text/`, `glib/`, `generic/`, `dtoa/`, `posix/`, `unicode/` and a few others) | WTF's own |
+| PAL | `Source/WebCore/PAL/pal/`: `ThreadGlobalData.cpp`, `Logging.cpp` and twelve files from `text/` (`TextEncoding`, `TextEncodingRegistry`, `TextCodec` and the codecs, `EncodingTables`) | WebCore's, with PAL's own directory searched first for quoted includes, so `"Logging.h"` and `"ThreadGlobalData.h"` find PAL's headers |
+| WebCore | `Source/WebCore/platform/`: `ThreadGlobalData.cpp`, `Timer.cpp`, `ThreadTimers.cpp`, `MainThreadSharedTimer.cpp`, `CommonAtomStrings.cpp` | WebCore's |
+
+All of it goes into one static library, together with the allocator shim, the C entry points of the run loop ([src/host_loop.cpp](src/host_loop.cpp)) and a small C interface over the WebCore and PAL globals ([shim/webcore_base_ffi.cpp](shim/webcore_base_ffi.cpp)) that the crate's tests use. No file depends on the DOM, CSS, style, HTML, loading, page, rendering or SVG code.
+
+The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); the PAL and WebCore files above moved here from `cssparse` and `webkit/` on 2026-12-16 (see [DECISIONS.md](../../docs/DECISIONS.md)), and the crates above reach their headers through this crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
 ## Dependencies
 
@@ -71,7 +87,7 @@ Setup (clang 20 and the system development packages) is described once, in [CONT
 cargo test -p margen-wtf
 ```
 
-The tests cover the run loop, each in its own test binary because WebKit has one main thread per process:
+Each test file is its own test binary, because WebKit has one main thread per process. The run loop:
 
 | Test | Checks |
 |---|---|
@@ -80,10 +96,19 @@ The tests cover the run loop, each in its own test binary because WebKit has one
 | [tests/nothing_runs_without_run_pending.rs](tests/nothing_runs_without_run_pending.rs) | Overdue timers and dispatched work wait for `run_pending`; only one thread can attach the loop. |
 | [tests/no_glib_main_loop.rs](tests/no_glib_main_loop.rs) | A binary that drives the loop contains no `g_main_loop_*`, `g_main_context_*` or `g_source_*` symbol (runs `nm` on itself). |
 
+The WebCore and PAL globals, through the C interface in [shim/webcore_base_ffi.cpp](shim/webcore_base_ffi.cpp):
+
+| Test | Checks |
+|---|---|
+| [tests/timer.rs](tests/timer.rs) | A one-shot WebCore timer fires exactly once when the host runs the main loop's pending work; a stopped timer never fires. All timer work runs on one dedicated main thread. |
+| [tests/thread_global.rs](tests/thread_global.rs) | Each thread has exactly one `ThreadGlobalData`, the same object seen from WebCore and from PAL. |
+| [tests/text_encoding.rs](tests/text_encoding.rs) | Round trips through UTF-8, windows-1252, Shift_JIS, GBK and UTF-16LE; the replacement encoding; encoding labels and canonical names. |
+| [tests/atoms.rs](tests/atoms.rs) | `initializeCommonAtomStrings()` creates the common atoms, interned in the thread's atom table. |
+
 The rest of WTF is exercised by the tests of the crates above it, `cssparse` and `htmlparse` first.
 
 ## Status
 
-Builds on its own; its run-loop tests pass. It is linked by the `cssparse` and `htmlparse` test binaries, which pass (see the [top-level README](../../README.md#status)).
+Builds on its own; its run-loop, timer, per-thread data, text-encoding and atom tests pass. It is linked by the `cssparse` and `htmlparse` test binaries, which pass (see the [top-level README](../../README.md#status)).
 
 Not done yet: WebCore's `RunLoopObserver` (which schedules rendering updates) still has only a GLib implementation and is not in any crate; when a crate needs it, it needs a host-loop version built on `run_pending`. WTF's other GLib helpers (file system, URLs, time zones, `GRefPtr`) still link GLib.

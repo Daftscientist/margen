@@ -81,7 +81,10 @@ impl Native {
         for root in &roots {
             dirs.push(root.join("config"));
             collect_dirs(&root.join("generated"), &mut dirs);
-            for top in ["Source/WTF", "Source/bmalloc", "Source/PAL", "Source/ThirdParty/skia"] {
+            // Source/WTF itself (it holds only WTF's config.h next to wtf/) comes after the WebCore directories,
+            // below: a WebCore file's "config.h" is WebCore's, which margen-wtf owns next to WTF's. margen-wtf's
+            // build.rs puts Source/WTF first for its own WTF files with -iquote.
+            for top in ["Source/bmalloc", "Source/PAL", "Source/ThirdParty/skia"] {
                 let d = root.join(top);
                 if d.is_dir() {
                     dirs.push(d);
@@ -101,6 +104,10 @@ impl Native {
             dirs.retain(|d| !d.starts_with(&pal_in_webcore));
             // PAL's own text codecs are found by the unquoted-name includes of PAL translation units (ThreadGlobalData.cpp includes "TextCodecICU.h").
             dirs.push(pal_in_webcore.join("pal/text"));
+            let wtf = root.join("Source/WTF");
+            if wtf.is_dir() {
+                dirs.push(wtf);
+            }
             write_forwarding(root, &roots, &forward);
         }
         dirs.push(forward);
