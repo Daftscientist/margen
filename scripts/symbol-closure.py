@@ -20,14 +20,12 @@ import json
 import os
 import pickle
 import re
+import importlib.util
 import subprocess
 import sys
 
 import numpy as np
 
-import engine_tree
-
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SEC_DT = np.dtype([('name', '<u4'), ('type', '<u4'), ('flags', '<u8'), ('addr', '<u8'), ('offset', '<u8'),
                    ('size', '<u8'), ('link', '<u4'), ('info', '<u4'), ('align', '<u8'), ('entsize', '<u8')])
@@ -150,11 +148,30 @@ def demangle(names):
     return p.stdout.splitlines()
 
 
+def find_repo(src):
+    """The checkout that holds crates/ and scripts/engine_tree.py: the parent of --src (normally <repo>/webkit), else
+    the current directory. Not derived from __file__, because other scripts load this file's functions by exec'ing its
+    text, where __file__ is not defined."""
+    for candidate in (os.path.dirname(os.path.abspath(src)), os.getcwd()):
+        if os.path.isfile(os.path.join(candidate, 'scripts', 'engine_tree.py')):
+            return candidate
+    raise SystemExit('cannot find the checkout (scripts/engine_tree.py) from --src %s or the current directory' % src)
+
+
+def load_engine_tree(repo):
+    """scripts/engine_tree.py, loaded by path so that it needs neither sys.path nor __file__ to be set up."""
+    spec = importlib.util.spec_from_file_location('engine_tree', os.path.join(repo, 'scripts', 'engine_tree.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def build_dir_index(src):
     """Map a class or file name to the source directory (relative to Source/) that holds it. The directories are those of
     --src and, because each engine file lives once in the crate that owns it, those of every crate in this checkout."""
     impl, headers = {}, {}
-    source_dirs = [os.path.join(src, 'Source')] + [str(d) for d in engine_tree.source_dirs(REPO)]
+    repo = find_repo(src)
+    source_dirs = [os.path.join(src, 'Source')] + [str(d) for d in load_engine_tree(repo).source_dirs(repo)]
     for root_rel in ('WebCore', 'WTF/wtf', 'PAL/pal', 'Margen', 'ThirdParty/skia'):
         for source_dir in source_dirs:
             base = os.path.join(source_dir, root_rel)
@@ -308,7 +325,9 @@ class Provenance:
 
     def __init__(self, src, build, manifests):
         # WebCore's files are in --src and in the crates that own them (engine_tree.py).
-        self.cores = list(dict.fromkeys([os.path.realpath(os.path.join(src, 'Source/WebCore'))] + [str(d.resolve()) for d in engine_tree.upstream_dirs(REPO, 'Source/WebCore')]))
+        repo = find_repo(src)
+        crate_cores = load_engine_tree(repo).upstream_dirs(repo, 'Source/WebCore')
+        self.cores = list(dict.fromkeys([os.path.realpath(os.path.join(src, 'Source/WebCore'))] + [str(d.resolve()) for d in crate_cores]))
         self.build = build
         self.lower = set()
         for manifest in manifests:
