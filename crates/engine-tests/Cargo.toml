@@ -1,0 +1,25 @@
+[package]
+name = "engine-tests"
+description = "Tests that use several Margen crates' Rust APIs in one program, all on the one engine thread; the crate itself has no API"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# No dependencies of its own: the crates under test are dev-dependencies, linked into the test programs only.
+# htmlparse's own Rust API (its standalone tokenizer) is not used: it cannot be linked together with markdom yet (both
+# define HTMLParserOptions' default constructor; see docs/STUBS.md, "One engine thread"). markdom links htmlparse's
+# tokenizer itself.
+[dev-dependencies]
+margen-wtf = { path = "../margen-wtf" }
+webnames = { path = "../webnames" }
+webdata = { path = "../webdata" }
+resload = { path = "../resload" }
+cssparse = { path = "../cssparse" }
+textshape = { path = "../textshape" }
+imgcodec = { path = "../imgcodec" }
+domtree = { path = "../domtree" }
+markdom = { path = "../markdom" }
+svgdom = { path = "../svgdom" }
+rendertree = { path = "../rendertree" }
