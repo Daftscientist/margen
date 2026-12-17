@@ -30,7 +30,7 @@
 #include "CSSUnitValue.h"
 #include "CSSUnits.h"
 #include "LayoutUnit.h"
-#include "WebAnimationUtilities.h"
+#include "WebAnimationTimePrecision.h"
 #include <wtf/ReducedResolutionSeconds.h>
 
 namespace WebCore {
