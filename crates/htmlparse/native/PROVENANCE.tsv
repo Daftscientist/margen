@@ -14,3 +14,4 @@ native/Source/WebCore/html/parser/MarkupTokenizerInlines.h	webkit/Source/WebCore
 native/Source/WebCore/platform/text/SegmentedString.cpp	webkit/Source/WebCore/platform/text/SegmentedString.cpp	identical	-	-
 native/Source/WebCore/platform/text/SegmentedString.h	webkit/Source/WebCore/platform/text/SegmentedString.h	identical	-	-
 native/generated/WebCore/DerivedSources/HTMLEntityTable.cpp	build:WebCore/DerivedSources/HTMLEntityTable.cpp	generated	-	-
+native/Source/WebCore/html/parser/HTMLParserOptionsDefault.cpp	webkit/Source/WebCore/html/parser/HTMLParserOptions.cpp	added	-	-
