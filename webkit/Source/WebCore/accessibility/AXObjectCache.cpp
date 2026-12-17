@@ -68,6 +68,7 @@
 #include "ContainerNodeInlines.h"
 #include "CustomElementDefaultARIA.h"
 #include "DeprecatedGlobalSettings.h"
+#include "Document.h"
 #include "DocumentPage.h"
 #include "DocumentView.h"
 #include "EditingInlines.h"
@@ -409,6 +410,19 @@ bool AXObjectCache::shouldServeInitialCachedFrame()
 
 static constexpr Seconds updateTreeSnapshotTimerInterval { 100_ms };
 #endif
+
+// Document's two accessibility accessors (declared in dom/Document.h). They are defined here, not with the page
+// runtime's Document members (page/DocumentPageRuntime.cpp), because only accessibility code and the program that
+// composes it call them, and they need this class: the document's sink is the AXObjectCache that this layer created.
+AXObjectCache* Document::existingAXObjectCache() const
+{
+    return static_cast<AXObjectCache*>(axSink());
+}
+
+AXObjectCache* Document::axObjectCache() const
+{
+    return static_cast<AXObjectCache*>(ensureAXSink());
+}
 
 AXObjectCache::AXObjectCache(LocalFrame& localFrame, Document* document)
     : m_document(document)

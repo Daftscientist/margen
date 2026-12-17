@@ -4,8 +4,10 @@
 // security context, page lifecycle, editor commands). They stay Document members; only the
 // translation unit is in the page layer, so dom/Document.cpp does not include page-runtime
 // headers. The page-layer compatibility accessors declared in Document.h (window(),
-// existingAXObjectCache(), axObjectCache(), loader(), localMainFrame(), the LocalFrame*
-// constructor) are defined here too. The include list is Document.cpp's original one.
+// loader(), localMainFrame(), the LocalFrame* constructor) are defined here too. The two
+// accessibility accessors, existingAXObjectCache() and axObjectCache(), are defined with the
+// accessibility implementation (accessibility/AXObjectCache.cpp), their only users. The include
+// list is Document.cpp's original one.
 #include "config.h"
 #include "Document.h"
 
@@ -17,10 +19,6 @@
 #include "DocumentServicesProvider.h"
 
 #include "AXNotificationSink.h"
-// Only for the two compatibility accessors existingAXObjectCache() and axObjectCache() below, which downcast the sink.
-// Every other accessibility call in this file goes through AXNotificationSink. The axtree plan removes those two Document
-// members (free functions in accessibility/AXObjectCacheDocument.h); this include goes with them.
-#include "AXObjectCache.h"
 #include "AnimationTimelinesController.h"
 #include "AriaNotifyOptions.h"
 #include "AsyncNodeDeletionQueueInlines.h"
@@ -481,16 +479,6 @@ TextManipulationController& Document::textManipulationController()
 LocalDOMWindow* Document::window() const
 {
     return static_cast<LocalDOMWindow*>(m_window.get());
-}
-
-AXObjectCache* Document::existingAXObjectCache() const
-{
-    return static_cast<AXObjectCache*>(axSink());
-}
-
-AXObjectCache* Document::axObjectCache() const
-{
-    return static_cast<AXObjectCache*>(ensureAXSink());
 }
 
 void Document::attachToCachedFrame(CachedFrameBase& cachedFrame)
