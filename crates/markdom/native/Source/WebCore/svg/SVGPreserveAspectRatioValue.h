@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include <WebCore/PreserveAspectRatio.h>
 #include <WebCore/SVGPropertyTraits.h>
 #include <wtf/TZoneMalloc.h>
 
@@ -29,33 +30,13 @@ template<typename> struct ArgumentCoder;
 
 namespace WebCore {
 
-class AffineTransform;
-class FloatRect;
 template<typename> class ExceptionOr;
 
-class SVGPreserveAspectRatioValue {
+// The preserveAspectRatio attribute value: the geometry (align, meet-or-slice, transformRect, getCTM) is the graphics value
+// PreserveAspectRatio; this class adds parsing, serialization and the DOM setters.
+class SVGPreserveAspectRatioValue : public PreserveAspectRatio {
     WTF_MAKE_TZONE_ALLOCATED(SVGPreserveAspectRatioValue);
 public:
-    enum SVGPreserveAspectRatioType : uint8_t {
-        SVG_PRESERVEASPECTRATIO_UNKNOWN = 0,
-        SVG_PRESERVEASPECTRATIO_NONE = 1,
-        SVG_PRESERVEASPECTRATIO_XMINYMIN = 2,
-        SVG_PRESERVEASPECTRATIO_XMIDYMIN = 3,
-        SVG_PRESERVEASPECTRATIO_XMAXYMIN = 4,
-        SVG_PRESERVEASPECTRATIO_XMINYMID = 5,
-        SVG_PRESERVEASPECTRATIO_XMIDYMID = 6,
-        SVG_PRESERVEASPECTRATIO_XMAXYMID = 7,
-        SVG_PRESERVEASPECTRATIO_XMINYMAX = 8,
-        SVG_PRESERVEASPECTRATIO_XMIDYMAX = 9,
-        SVG_PRESERVEASPECTRATIO_XMAXYMAX = 10
-    };
-
-    enum SVGMeetOrSliceType : uint8_t {
-        SVG_MEETORSLICE_UNKNOWN = 0,
-        SVG_MEETORSLICE_MEET = 1,
-        SVG_MEETORSLICE_SLICE = 2
-    };
-
     SVGPreserveAspectRatioValue() = default;
     SVGPreserveAspectRatioValue(StringView);
     WEBCORE_EXPORT SVGPreserveAspectRatioValue(SVGPreserveAspectRatioType, SVGMeetOrSliceType);
@@ -63,14 +44,7 @@ public:
     bool operator==(const SVGPreserveAspectRatioValue&) const = default;
 
     ExceptionOr<void> setAlign(unsigned short);
-    unsigned short align() const { return m_align; }
-
     ExceptionOr<void> setMeetOrSlice(unsigned short);
-    unsigned short meetOrSlice() const { return m_meetOrSlice; }
-
-    void NODELETE transformRect(FloatRect& destRect, FloatRect& srcRect) const;
-
-    AffineTransform getCTM(float logicalX, float logicalY, float logicalWidth, float logicalHeight, float physicalWidth, float physicalHeight) const;
 
     bool parse(StringView);
     bool parse(StringParsingBuffer<Latin1Character>&, bool validate);
@@ -80,8 +54,6 @@ public:
 
 private:
     friend struct IPC::ArgumentCoder<SVGPreserveAspectRatioValue>;
-    SVGPreserveAspectRatioType m_align { SVGPreserveAspectRatioValue::SVG_PRESERVEASPECTRATIO_XMIDYMID };
-    SVGMeetOrSliceType m_meetOrSlice { SVGPreserveAspectRatioValue::SVG_MEETORSLICE_MEET };
 
     template<typename CharacterType> bool parseInternal(StringParsingBuffer<CharacterType>&, bool validate);
 };

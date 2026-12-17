@@ -28,12 +28,9 @@
 #include "Image.h"
 
 #include "AffineTransform.h"
-#include "BitmapImage.h"
-#include "DeprecatedGlobalSettings.h"
 #include "GraphicsContext.h"
 #include "ImageAdapter.h"
 #include "ImageObserver.h"
-#include "MIMETypeRegistry.h"
 #include "NativeImage.h"
 #include "ShareableBitmap.h"
 #include "SharedBuffer.h"
@@ -47,7 +44,6 @@
 #include <wtf/text/TextStream.h>
 
 #if USE(CG)
-#include "PDFDocumentImage.h"
 #include <CoreFoundation/CoreFoundation.h>
 #endif
 
@@ -84,53 +80,6 @@ void Image::invalidateAdapter()
     m_adapter->invalidate();
 }
 
-Image& Image::nullImage()
-{
-    ASSERT(isMainThread());
-    static NeverDestroyed<Ref<BitmapImage>> nullImage = BitmapImage::create();
-    return nullImage->get();
-}
-
-static bool isPDFResource(const String& mimeType, const URL& url)
-{
-    if (mimeType.isEmpty())
-        return url.path().endsWithIgnoringASCIICase(".pdf"_s);
-    return MIMETypeRegistry::isPDFMIMEType(mimeType);
-}
-
-static std::atomic<Image::SVGImageCreator> svgImageCreator { nullptr };
-
-void Image::setSVGImageCreator(SVGImageCreator creator)
-{
-    svgImageCreator.store(creator, std::memory_order_release);
-}
-
-RefPtr<Image> Image::create(ImageObserver& observer)
-{
-    // SVGImage and PDFDocumentImage are not safe to use off the main thread.
-    // Workers can use BitmapImage directly.
-    ASSERT(isMainThread());
-
-    auto mimeType = observer.mimeType();
-    if (mimeType == "image/svg+xml"_s) {
-        auto creator = svgImageCreator.load(std::memory_order_acquire);
-        return creator ? creator(&observer) : nullptr;
-    }
-
-    auto url = observer.sourceUrl();
-    if (isPDFResource(mimeType, url)) {
-#if USE(CG) && !USE(WEBKIT_IMAGE_DECODERS)
-        if (!DeprecatedGlobalSettings::arePDFImagesEnabled())
-            return nullptr;
-        return PDFDocumentImage::create(&observer);
-#else
-        return nullptr;
-#endif
-    }
-
-    return BitmapImage::create(&observer);
-}
-
 std::optional<Ref<Image>> Image::create(RefPtr<ShareableBitmap>&& bitmap)
 {
     if (!bitmap)
@@ -139,11 +88,6 @@ std::optional<Ref<Image>> Image::create(RefPtr<ShareableBitmap>&& bitmap)
     if (!image)
         return std::nullopt;
     return image.releaseNonNull();
-}
-
-bool Image::supportsType(const String& type)
-{
-    return MIMETypeRegistry::isSupportedImageMIMEType(type);
 }
 
 void Image::subresourcesAreFinished(Document*, CompletionHandler<void()>&& completionHandler)

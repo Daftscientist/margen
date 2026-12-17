@@ -28,7 +28,6 @@
 #include <WebCore/CopyImageOptions.h>
 #include <WebCore/DestinationColorSpace.h>
 #include <WebCore/FloatRect.h>
-#include <WebCore/GraphicsLayerContentsDisplayDelegate.h>
 #include <WebCore/GraphicsTypesGL.h>
 #include <WebCore/ImageBufferAllocator.h>
 #include <WebCore/ImageBufferBackendParameters.h>
@@ -63,6 +62,7 @@ namespace WebCore {
 struct ImageBufferCreationContext;
 class GraphicsContext;
 class GraphicsContextGL;
+class GraphicsLayerContentsDisplayDelegate;
 #if HAVE(IOSURFACE)
 class IOSurfacePool;
 #endif

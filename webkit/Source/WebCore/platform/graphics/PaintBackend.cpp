@@ -41,6 +41,12 @@ std::unique_ptr<FilterEffectApplier> createBackendFilterEffectApplier(const Filt
         return backend->createFilterEffectApplier(effect, mode);
     return nullptr;
 }
+bool convertImagePixelsWithBackend(const ConstPixelBufferConversionView& source, const PixelBufferConversionView& destination, const IntSize& size)
+{
+    if (auto& backend = installedBackend())
+        return backend->convertImagePixels(source, destination, size);
+    return false;
+}
 void releaseBackendMemory(WTF::Critical critical)
 {
     if (auto& backend = installedBackend())

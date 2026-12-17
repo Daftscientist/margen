@@ -63,6 +63,8 @@ class Image : public RefCountedAndCanMakeWeakPtr<Image> {
 public:
     virtual ~Image();
     
+    // Image::setSVGImageCreator, Image::create(ImageObserver&), Image::supportsType and Image::nullImage choose a concrete image class,
+    // so they are defined in BitmapImage.cpp, beside the decoders, not in this paint-vocabulary class's Image.cpp.
     // Registered by the page runtime. Without a provider, SVG-as-image is unsupported.
     using SVGImageCreator = RefPtr<Image> (*)(ImageObserver*);
     WEBCORE_EXPORT static void setSVGImageCreator(SVGImageCreator);

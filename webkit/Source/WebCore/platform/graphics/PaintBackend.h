@@ -21,24 +21,26 @@ class FloatRect;
 class FloatSize;
 class Gradient;
 class GraphicsContext;
-class GraphicsLayer;
-class GraphicsLayerClient;
 class ImageBuffer;
+class IntSize;
 class NativeImage;
 class PaintFont;
 class PathImpl;
 class PathStream;
 class PreparedGlyphRun;
 class SerializedImageBuffer;
+struct ConstPixelBufferConversionView;
 struct DecodedFrame;
 struct GainMap;
 struct ImageBufferCreationContext;
 struct ImageBufferFormat;
+struct PixelBufferConversionView;
 enum class FilterRenderingMode : uint8_t;
 enum class FontSmoothingMode : uint8_t;
-enum class GraphicsLayerType : uint8_t;
 enum class RenderingMode : uint8_t;
 enum class RenderingPurpose : uint8_t;
+// The painting backend (G6): the operations whose implementation depends on the rasteriser. Compositing layers are not painting and have no
+// operation here: GraphicsLayer::create and GraphicsLayerFactory, on the compositing side, create them (see docs/plans/paintlist.md).
 class PaintBackend {
 public:
     virtual ~PaintBackend() = default;
@@ -51,12 +53,14 @@ public:
     virtual void fillGradient(Gradient&, GraphicsContext&, const FloatRect&) = 0;
     virtual std::unique_ptr<FilterEffectApplier> createFilterEffectApplier(const FilterEffect&, FilterRenderingMode) = 0;
     virtual Ref<PreparedGlyphRun> prepareGlyphRun(const PaintFont&, std::span<const GlyphBufferGlyph>, std::span<const GlyphBufferAdvance>, FontSmoothingMode) = 0;
-    virtual Ref<GraphicsLayer> createGraphicsLayer(GraphicsLayerType, GraphicsLayerClient&) = 0;
     virtual Ref<ControlFactory> createControlFactory() = 0;
     // Wraps a decoded image frame (imgcodec) in an image this backend can draw, without copying the pixels: the image keeps a
     // reference to the frame's pixel storage. The gain map, if any, is attached as given. Returns null when the backend has no
     // image representation for it.
     virtual RefPtr<NativeImage> createNativeImage(DecodedFrame&&, std::optional<GainMap>&&) = 0;
+    // A rasteriser's fast path for pixel conversion (for Skia: SkPixmap, which also converts between color spaces). Returns false when the
+    // backend has none for these formats; convertImagePixels() then uses its portable loops.
+    virtual bool convertImagePixels(const ConstPixelBufferConversionView& source, const PixelBufferConversionView& destination, const IntSize&) = 0;
     // Drops the backend's own caches when the process is asked to release memory (page/MemoryRelease.cpp, through
     // releaseBackendMemory below). A backend without caches of its own keeps the default, which does nothing.
     virtual void releaseMemory(WTF::Critical) { }
@@ -68,6 +72,8 @@ public:
 WEBCORE_EXPORT Ref<PathImpl> createBackendPathImpl();
 WEBCORE_EXPORT Ref<PathImpl> createBackendPathImpl(const PathStream&);
 WEBCORE_EXPORT std::unique_ptr<FilterEffectApplier> createBackendFilterEffectApplier(const FilterEffect&, FilterRenderingMode);
+// The installed backend's pixel conversion fast path; false when no backend is installed or it has none for these formats.
+WEBCORE_EXPORT bool convertImagePixelsWithBackend(const ConstPixelBufferConversionView& source, const PixelBufferConversionView& destination, const IntSize&);
 // Memory release for the page runtime (MemoryRelease.cpp): the installed backend's releaseMemory, or nothing without a backend, so
 // releasing memory never aborts and the page runtime names no rasteriser (the Skia body lives in SkiaPaintBackend).
 WEBCORE_EXPORT void releaseBackendMemory(WTF::Critical);
