@@ -22,10 +22,11 @@
 
 #pragma once
 
+#include <WebCore/CachedImageContent.h>
 #include <WebCore/CachedResource.h>
-#include <WebCore/ImageSizeType.h>
-#include <WebCore/Image.h>
 #include <WebCore/ImageObserver.h>
+#include <WebCore/ImageOrientation.h>
+#include <WebCore/ImageSizeType.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/LayoutSize.h>
 #include <WebCore/ResourceLoadDriver.h>
@@ -39,39 +40,56 @@ class SVGImageCache;
 
 class CachedImageClient;
 class CachedResourceLoader;
+class Document;
 class WeakPtrImplWithEventTargetData;
 class FloatSize;
+class Image;
 class MemoryCache;
-class RenderElement;
 class RenderObject;
 
+// A loaded image resource: its encoded bytes, the state of their load and the clients that wait for them. The drawable
+// image the bytes become (its CachedImageContent) comes from the image layer's CachedImageContentProvider; without one
+// installed the resource loads and keeps its bytes but never has an image (see CachedImageContent.h).
 class CachedImage final : public CachedResource {
     friend class MemoryCache;
 
 public:
     CachedImage(CachedResourceRequest&&, PAL::SessionID, const CookieRequestHeaderProvider*);
-    CachedImage(Image*, PAL::SessionID, const CookieRequestHeaderProvider*);
+    // A loaded resource with no request that holds content the program already has (WebKit's manually cached images).
+    CachedImage(RefPtr<CachedImageContent>&&, PAL::SessionID, const CookieRequestHeaderProvider*);
     virtual ~CachedImage();
 
-    WEBCORE_EXPORT Image* image() const; // Returns the nullImage() if the image is not available yet.
-    WEBCORE_EXPORT Image* imageForRenderer(const RenderObject*); // Returns the nullImage() if the image is not available yet.
-    bool hasImage() const { return m_image.get(); }
-    bool currentFrameKnownToBeOpaque(const RenderElement*);
-    bool currentFrameIsComplete(const RenderElement*);
+    // The image to draw: the broken-image icon after an error, the image the bytes became, or the provider's null image
+    // while there is none yet. Null when no CachedImageContentProvider is installed: then there is nothing to draw.
+    WEBCORE_EXPORT Image* image() const;
+    // As image(), but an SVG image laid out for this renderer's container size gives that container's image.
+    WEBCORE_EXPORT Image* imageForRenderer(const RenderObject*);
+    bool hasImage() const { return m_content.get(); }
 
-    std::pair<WeakPtr<Image>, float> brokenImage(float deviceScaleFactor) const; // Returns an image and the image's resolution scale factor.
+    // The broken-image icon at the resolution closest to deviceScaleFactor, and that resolution. Null when no
+    // CachedImageContentProvider is installed.
+    std::pair<Image*, float> brokenImage(float deviceScaleFactor) const;
     bool NODELETE willPaintBrokenImage() const;
 
-    bool canRender(const RenderElement* renderer, float multiplier) { return !errorOccurred() && !imageSizeForRenderer(renderer, multiplier).isEmpty(); }
+    // What a renderer contributes to the size of its image: the orientation its style asks for, which bitmap images
+    // follow (RenderElement::imageOrientation()), and its client (RenderObject::cachedImageClient()), whose container
+    // size an SVG image was laid out at (setContainerContextForClient). The defaults are what an element without a
+    // renderer gets: the orientation the image data gives, and no container.
+    struct RendererInputs {
+        ImageOrientation orientation { ImageOrientation::Orientation::FromImage };
+        const CachedImageClient* client { nullptr };
+    };
+
+    bool canRender(const RendererInputs& renderer, float multiplier) { return !errorOccurred() && !imageSize(renderer, multiplier).isEmpty(); }
 
     void setAllowsOrientationOverride(bool b) { m_allowsOrientationOverride = b; }
     bool allowsOrientationOverride() const { return m_allowsOrientationOverride; }
 
     void setContainerContextForClient(const CachedImageClient&, const LayoutSize&, float, const URL&);
-    bool usesImageContainerSize() const { return m_image && m_image->usesContainerSize(); }
-    bool imageHasNaturalAspectRatio() const { return m_image && m_image->hasNaturalAspectRatio(); }
-    bool imageHasRelativeWidth() const { return m_image && m_image->hasRelativeWidth(); }
-    bool imageHasRelativeHeight() const { return m_image && m_image->hasRelativeHeight(); }
+    bool usesImageContainerSize() const { return m_content && m_content->usesContainerSize(); }
+    bool imageHasNaturalAspectRatio() const { return m_content && m_content->hasNaturalAspectRatio(); }
+    bool imageHasRelativeWidth() const { return m_content && m_content->hasRelativeWidth(); }
+    bool imageHasRelativeHeight() const { return m_content && m_content->hasRelativeHeight(); }
 
     void updateBuffer(const FragmentedSharedBuffer&) override;
     void finishLoading(const FragmentedSharedBuffer*, const NetworkLoadMetrics&) override;
@@ -79,10 +97,13 @@ public:
     using SizeType = ImageSizeType;
     static constexpr SizeType UsedSize = ImageSizeType::UsedSize;
     static constexpr SizeType IntrinsicSize = ImageSizeType::IntrinsicSize;
-    WEBCORE_EXPORT FloatSize imageSizeForRenderer(const RenderElement*) const;
+    // The size of the image as a renderer with these inputs lays it out (UsedSize) or as the image data gives it
+    // (IntrinsicSize). Empty while the image has no content.
+    WEBCORE_EXPORT FloatSize imageSize(const RendererInputs&) const;
     // This method takes a zoom multiplier that can be used to increase the natural size of the image by the zoom.
-    LayoutSize imageSizeForRenderer(const RenderElement*, float multiplier, SizeType = UsedSize, float density = 1.0f) const;
-    LayoutSize unclampedImageSizeForRenderer(const RenderElement*, float multiplier, SizeType = UsedSize, float density = 1.0f) const;
+    // A non-empty side does not shrink below one pixel when zoomed.
+    LayoutSize imageSize(const RendererInputs&, float multiplier, SizeType = UsedSize, float density = 1.0f) const;
+    LayoutSize unclampedImageSize(const RendererInputs&, float multiplier, SizeType = UsedSize, float density = 1.0f) const;
     void computeIntrinsicDimensions(float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio);
 
     bool hasHDRContent() const;
@@ -108,9 +129,11 @@ public:
     bool allowsAnimation(const Image&) const;
 
 private:
-    FloatSize internalImageSizeForRenderer(const RenderElement*, float multiplier, SizeType, float density) const;
+    FloatSize internalImageSize(const RendererInputs&, float multiplier, SizeType, float density) const;
 
     void clear();
+    // Whether the image is this resource's content (the observer callbacks name the image they are about).
+    bool isImage(const Image& image) const { return m_content && &image == &m_content->image(); }
 
     void setBodyDataFrom(const CachedResource&) final;
 
@@ -128,7 +151,7 @@ private:
 
     void allClientsRemoved() override;
     void destroyDecodedData() override;
-    void destroyDecodedDataForMemoryPressure() final { if (RefPtr image = this->image()) image->destroyDecodedData(); }
+    void destroyDecodedDataForMemoryPressure() final { if (RefPtr content = m_content) content->destroyDecodedData(); }
 
     bool shouldDeferUpdateImageData() const;
     RefPtr<SharedBuffer> convertedDataIfNeeded(const FragmentedSharedBuffer* data) const;
@@ -167,7 +190,13 @@ private:
         void scheduleRenderingUpdate(const Image&) final;
 
         bool allowsAnimation(const Image&) const final;
-        const Settings* settings() final { return !m_cachedImages.isEmptyIgnoringNullReferences() ? (*m_cachedImages.begin()).m_settings.get() : nullptr; }
+        const Settings* settings() final
+        {
+            if (m_cachedImages.isEmptyIgnoringNullReferences())
+                return nullptr;
+            auto& settings = (*m_cachedImages.begin()).m_settings;
+            return settings ? &settings->settings() : nullptr;
+        }
         bool useSystemDarkAppearance() const final { return !m_cachedImages.isEmptyIgnoringNullReferences() && m_cachedImages.begin()->useSystemDarkAppearance(); }
 
         WeakHashSet<CachedImage> m_cachedImages;
@@ -199,13 +228,14 @@ private:
     SingleThreadWeakHashSet<CachedImageClient> m_clientsWaitingForAsyncDecoding;
 
     RefPtr<CachedImageObserver> m_imageObserver;
-    RefPtr<Image> m_image;
+    // The image the bytes became; null until the provider creates it, and always without a provider.
+    RefPtr<CachedImageContent> m_content;
     std::unique_ptr<SVGImageCacheHandle> m_svgImageCache;
 
     MonotonicTime m_lastUpdateImageDataTime;
 
     RefPtr<ResourceLoadScope> m_skippingRevalidationScope;
-    RefPtr<const Settings> m_settings;
+    RefPtr<const ResourceSettingsHandle> m_settings;
 
     static constexpr unsigned maxUpdateImageDataCount = 4;
     unsigned m_updateImageDataCount : 3;

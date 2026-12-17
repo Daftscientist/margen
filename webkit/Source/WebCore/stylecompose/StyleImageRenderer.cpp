@@ -45,6 +45,7 @@
 #include "CSSValuePool.h"
 #include "CSSVariableData.h"
 #include "CachedImage.h"
+#include "CachedImageRendererInputs.h"
 #include "CachedImageClient.h"
 #include "CachedResourceHandle.h"
 #include "CachedResourceSlot.h"
@@ -322,7 +323,7 @@ bool StyleImageRenderer::canRender(const Style::CachedImage& descriptor, const R
         return true;
     if (!descriptor.m_cachedImage)
         return false;
-    return protect(descriptor.m_cachedImage)->canRender(renderer, multiplier);
+    return protect(descriptor.m_cachedImage)->canRender(cachedImageRendererInputs(renderer), multiplier);
 }
 
 bool StyleImageRenderer::isLoaded(const Style::CachedImage& descriptor, const RenderElement* renderer)
@@ -343,7 +344,7 @@ FloatSize StyleImageRenderer::imageSize(const Style::CachedImage& descriptor, co
     float density = 1.0f;
     if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(renderer))
         density = renderImage->imageDevicePixelRatio();
-    return protect(descriptor.m_cachedImage)->imageSizeForRenderer(renderer, multiplier, sizeType, density) / descriptor.m_scaleFactor;
+    return protect(descriptor.m_cachedImage)->imageSize(cachedImageRendererInputs(renderer), multiplier, sizeType, density) / descriptor.m_scaleFactor;
 }
 
 void StyleImageRenderer::computeIntrinsicDimensions(const Style::CachedImage& descriptor, const RenderElement* renderer, float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio)
@@ -389,12 +390,18 @@ RefPtr<WebCore::Image> StyleImageRenderer::image(const Style::CachedImage& descr
 
 bool StyleImageRenderer::currentFrameIsComplete(const Style::CachedImage& descriptor, const RenderElement* renderer)
 {
-    return descriptor.m_cachedImage && protect(descriptor.m_cachedImage)->currentFrameIsComplete(renderer);
+    if (!descriptor.m_cachedImage)
+        return false;
+    RefPtr image = protect(descriptor.m_cachedImage)->imageForRenderer(renderer);
+    return image && image->currentFrameIsComplete();
 }
 
 bool StyleImageRenderer::knownToBeOpaque(const Style::CachedImage& descriptor, const RenderElement& renderer)
 {
-    return descriptor.m_cachedImage && protect(descriptor.m_cachedImage)->currentFrameKnownToBeOpaque(&renderer);
+    if (!descriptor.m_cachedImage)
+        return false;
+    RefPtr image = protect(descriptor.m_cachedImage)->imageForRenderer(&renderer);
+    return image && image->currentFrameKnownToBeOpaque();
 }
 
 
@@ -775,7 +782,10 @@ bool StyleImageRenderer::knownToBeOpaque(const CSSImageValue& value, const Rende
     if (!value.loadRequested())
         return false;
     RefPtr cacheImage = value.cachedImage();
-    return cacheImage && cacheImage->currentFrameKnownToBeOpaque(&renderer);
+    if (!cacheImage)
+        return false;
+    RefPtr image = cacheImage->imageForRenderer(&renderer);
+    return image && image->currentFrameKnownToBeOpaque();
 }
 
 }

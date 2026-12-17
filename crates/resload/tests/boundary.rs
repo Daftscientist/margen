@@ -44,13 +44,17 @@ fn only_resource_loading_code_lives_here() {
         assert!(file.starts_with("Source/WebCore/"), "{file} is not WebCore code");
         let name = file.rsplit('/').next().unwrap();
         // The loaders, the frame and the page belong to the crates above; so do the cached resources that decode
-        // into style sheets, images, fonts and SVG documents.
+        // into style sheets, fonts and SVG documents. CachedImage is here because it decodes nothing itself: the image
+        // layer above creates its drawable image (CachedImageContentProvider), and the drawable images stay out.
         // (FrameLoaderTypes.h, the loader's enums, is a value header and stays.)
         for upper in ["FrameLoader.", "FrameLoaderClient", "DocumentLoader", "CachedResourceLoader", "SubresourceLoader", "ResourceLoader.", "LocalFrame", "Page."] {
             assert!(!name.starts_with(upper), "{file} belongs to the loader or the page");
         }
-        for upper in ["CachedCSSStyleSheet", "CachedImage.", "CachedFont", "CachedSVG", "CachedXSL", "CachedTextTrack"] {
+        for upper in ["CachedCSSStyleSheet", "CachedFont", "CachedSVG", "CachedXSL", "CachedTextTrack"] {
             assert!(!name.starts_with(upper), "{file} decodes into an upper crate's object");
+        }
+        for upper in ["Image.", "BitmapImage", "SVGImage.", "NativeImage", "ImageDecoder", "ImageAdapter", "ImageSource", "ImageFrame"] {
+            assert!(!name.starts_with(upper), "{file} is a drawable image or decodes one: the image layer above");
         }
         for upper in ["Document.", "Element.", "Node.", "Blob.", "File.", "FileList.", "DOMFormData."] {
             assert!(!name.starts_with(upper), "{file} is a DOM object");

@@ -27,6 +27,7 @@
 
 #include "CSSImageValue.h"
 #include "CachedImage.h"
+#include "CachedImageClient.h"
 #include "CachedResourceSlot.h"
 #include "ContainerNodeInlines.h"
 #include "DeprecatedCSSOMPrimitiveValue.h"

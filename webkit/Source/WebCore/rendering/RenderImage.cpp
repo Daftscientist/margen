@@ -31,6 +31,7 @@
 #include "AXNotificationSink.h"
 #include "BitmapImage.h"
 #include "CachedImage.h"
+#include "CachedImageRendererInputs.h"
 #include "FontCache.h"
 #include "FontCascadeInlines.h"
 #include "DocumentEditing.h"
@@ -536,7 +537,7 @@ void RenderImage::paintMissingImageState(PaintInfo& paintInfo, const LayoutPoint
     if (shouldDisplayBrokenImageIcon() && !image->isNull() && usableSize.width() >= image->width() && usableSize.height() >= image->height()) {
         // Call brokenImage() explicitly to ensure we get the broken image icon at the appropriate resolution.
         auto brokenImageAndImageScaleFactor = protect(cachedImage())->brokenImage(deviceScaleFactor);
-        image = brokenImageAndImageScaleFactor.first.get();
+        image = brokenImageAndImageScaleFactor.first;
         FloatSize imageSize = image->size();
         imageSize.scale(1 / brokenImageAndImageScaleFactor.second);
 
@@ -630,7 +631,7 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo, const LayoutPoint& paintOf
         return;
 
     if (context.detectingContentfulPaint()) {
-        if (!context.contentfulPaintDetected() && cachedImage() && protect(cachedImage())->canRender(this, deviceScaleFactor) && !contentBoxRect.isEmpty())
+        if (!context.contentfulPaintDetected() && cachedImage() && protect(cachedImage())->canRender(cachedImageRendererInputs(this), deviceScaleFactor) && !contentBoxRect.isEmpty())
             context.setContentfulPaintDetected();
         return;
     }
@@ -830,7 +831,10 @@ bool RenderImage::foregroundIsKnownToBeOpaqueInRect(const LayoutRect& localRect,
         return false;
 
     // Check for image with alpha.
-    return cachedImage() && protect(cachedImage())->currentFrameKnownToBeOpaque(this);
+    if (!cachedImage())
+        return false;
+    RefPtr image = protect(cachedImage())->imageForRenderer(this);
+    return image && image->currentFrameKnownToBeOpaque();
 }
 
 bool RenderImage::computeBackgroundIsKnownToBeObscured(const LayoutPoint& paintOffset)

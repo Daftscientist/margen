@@ -24,36 +24,20 @@
 #include "config.h"
 #include "CachedImage.h"
 
-#include "BitmapImage.h"
 #include "CachedImageClient.h"
 #include "CachedResourceClient.h"
 #include "CachedResourceClientWalker.h"
 #include "CachedResourceRequest.h"
-#include "Font.h"
-#include "FontCascadeInlines.h"
-#include "ImageAdapter.h"
-#include "MIMETypeRegistry.h"
 #include "MemoryCache.h"
-#include "RenderElement.h"
 #include "ResourceLoadDriver.h"
-#include "RenderImage.h"
-#include "Settings.h"
 #include "SharedBuffer.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include <wtf/NeverDestroyed.h>
 #include <wtf/StdLibExtras.h>
 
-#if PLATFORM(IOS_FAMILY)
-#include "SystemMemory.h"
-#endif
-
-#if USE(CG)
-#include "PDFDocumentImage.h"
-#endif
-
-#if ENABLE(MULTI_REPRESENTATION_HEIC)
-#include "MultiRepresentationHEICMetrics.h"
-#endif
+// Margen: CachedImage is resource loading and names none of the drawable images, which are the paint layer above it.
+// Every operation on its image goes through the CachedImageContent the installed CachedImageContentProvider created
+// (Image::create, Image::nullImage, the broken-image icon and Image::systemAllowsAnimationControls through the provider
+// itself); without a provider there is no image. Sizes take what a renderer contributes (RendererInputs) instead of the
+// renderer. See docs/DECISIONS.md (2026-12-17, "CachedImage in resload").
 
 namespace WebCore {
 
@@ -68,9 +52,9 @@ CachedImage::CachedImage(CachedResourceRequest&& request, PAL::SessionID session
     setStatus(Unknown);
 }
 
-CachedImage::CachedImage(Image* image, PAL::SessionID sessionID, const CookieRequestHeaderProvider* cookieJar)
+CachedImage::CachedImage(RefPtr<CachedImageContent>&& content, PAL::SessionID sessionID, const CookieRequestHeaderProvider* cookieJar)
     : CachedResource(URL(), Type::ImageResource, sessionID, cookieJar)
-    , m_image(image)
+    , m_content(WTF::move(content))
     , m_updateImageDataCount(0)
     , m_isManuallyCached(false)
     , m_shouldPaintBrokenImage(true)
@@ -87,7 +71,7 @@ CachedImage::~CachedImage()
 void CachedImage::load(ResourceLoadDriver& driver)
 {
     m_skippingRevalidationScope = driver.loadScope();
-    m_settings = driver.settings();
+    m_settings = driver.settingsHandle();
 
     if (driver.shouldPerformImageLoad(url()))
         CachedResource::load(driver);
@@ -102,28 +86,29 @@ void CachedImage::setBodyDataFrom(const CachedResource& resource)
 
     CachedResource::setBodyDataFrom(resource);
 
-    m_image = image.m_image;
+    m_content = image.m_content;
     m_imageObserver = image.m_imageObserver;
     if (m_imageObserver)
         m_imageObserver->cachedImages().add(*this);
 
-    if (RefPtr image = m_image; image && image->isSVGImage())
-        m_svgImageCache = SVGImageCacheHandle::create(*image);
+    if (RefPtr content = m_content; content && content->isSVGImage())
+        m_svgImageCache = SVGImageCacheHandle::create(content->image());
 }
 
 void CachedImage::didAddClient(CachedResourceClient& client)
 {
-    if (m_data && !m_image && !errorOccurred()) {
+    if (m_data && !m_content && !errorOccurred()) {
         createImage();
-        protect(m_image)->setData(m_data.copyRef(), true);
+        if (RefPtr content = m_content)
+            content->setData(m_data.copyRef(), true);
     }
 
     ASSERT(client.resourceClientType() == CachedImageClient::expectedType());
-    if (m_image && !protect(m_image)->isNull())
+    if (m_content && !protect(m_content)->isNull())
         downcast<CachedImageClient>(client).imageChanged(this);
 
-    if (RefPtr image = m_image)
-        image->startAnimationAsynchronously();
+    if (RefPtr content = m_content)
+        content->startAnimationAsynchronously();
 
     CachedResource::didAddClient(client);
 }
@@ -172,10 +157,10 @@ void CachedImage::removeAllClientsWaitingForAsyncDecoding()
     if (m_clientsWaitingForAsyncDecoding.isEmptyIgnoringNullReferences() || !hasImage())
         return;
 
-    RefPtr bitmapImage = dynamicDowncast<BitmapImage>(image());
-    if (!bitmapImage)
+    RefPtr content = m_content;
+    if (!content->isBitmapImage())
         return;
-    bitmapImage->stopDecodingWorkQueue();
+    content->stopDecodingWorkQueue();
 
     for (Ref client : m_clientsWaitingForAsyncDecoding)
         client->imageChanged(this);
@@ -215,24 +200,16 @@ void CachedImage::allClientsRemoved()
 {
     m_pendingContainerContextRequests.clear();
     m_clientsWaitingForAsyncDecoding.clear();
-    if (RefPtr image = m_image; image && !errorOccurred())
-        image->resetAnimation();
+    if (RefPtr content = m_content; content && !errorOccurred())
+        content->resetAnimation();
 }
 
-std::pair<WeakPtr<Image>, float> CachedImage::brokenImage(float deviceScaleFactor) const
+std::pair<Image*, float> CachedImage::brokenImage(float deviceScaleFactor) const
 {
-    if (deviceScaleFactor >= 3) {
-        static NeverDestroyed<Image*> brokenImageVeryHiRes(&ImageAdapter::loadPlatformResource("missingImage@3x").leakRef());
-        return std::make_pair(WeakPtr { *brokenImageVeryHiRes }, 3);
-    }
-
-    if (deviceScaleFactor >= 2) {
-        static NeverDestroyed<Image*> brokenImageHiRes(&ImageAdapter::loadPlatformResource("missingImage@2x").leakRef());
-        return std::make_pair(WeakPtr { *brokenImageHiRes }, 2);
-    }
-
-    static NeverDestroyed<Image*> brokenImageLoRes(&ImageAdapter::loadPlatformResource("missingImage").leakRef());
-    return std::make_pair(WeakPtr { *brokenImageLoRes }, 1);
+    auto* provider = CachedImageContentProvider::installed();
+    if (!provider)
+        return { nullptr, 1 };
+    return provider->brokenImage(deviceScaleFactor);
 }
 
 bool CachedImage::willPaintBrokenImage() const
@@ -246,13 +223,14 @@ Image* CachedImage::image() const
         // Returning the 1x broken image is non-ideal, but we cannot reliably access the appropriate
         // deviceScaleFactor from here. It is critical that callers use CachedImage::brokenImage() 
         // when they need the real, deviceScaleFactor-appropriate broken image icon. 
-        return brokenImage(1).first.get();
+        return brokenImage(1).first;
     }
 
-    if (m_image)
-        return m_image.get();
+    if (m_content)
+        return &m_content->image();
 
-    return &Image::nullImage();
+    auto* provider = CachedImageContentProvider::installed();
+    return provider ? &provider->nullImage() : nullptr;
 }
 
 Image* CachedImage::imageForRenderer(const RenderObject* renderer)
@@ -261,17 +239,18 @@ Image* CachedImage::imageForRenderer(const RenderObject* renderer)
         // Returning the 1x broken image is non-ideal, but we cannot reliably access the appropriate
         // deviceScaleFactor from here. It is critical that callers use CachedImage::brokenImage() 
         // when they need the real, deviceScaleFactor-appropriate broken image icon. 
-        return brokenImage(1).first.get();
+        return brokenImage(1).first;
     }
 
-    if (!m_image)
-        return &Image::nullImage();
+    if (!m_content)
+        return image();
 
-    if (m_image->drawsSVGImage()) {
-        SUPPRESS_UNCOUNTED_LOCAL if (auto* image = m_svgImageCache->imageForRenderer(renderer); image != &Image::nullImage())
+    if (m_content->drawsSVGImage()) {
+        auto* provider = CachedImageContentProvider::installed();
+        SUPPRESS_UNCOUNTED_LOCAL if (auto* image = m_svgImageCache->imageForRenderer(renderer); provider && image != &provider->nullImage())
             return image;
     }
-    return m_image.get();
+    return &m_content->image();
 }
 
 void CachedImage::setContainerContextForClient(const CachedImageClient& client, const LayoutSize& containerSize, float containerZoom, const URL& imageURL)
@@ -279,32 +258,32 @@ void CachedImage::setContainerContextForClient(const CachedImageClient& client, 
     if (containerSize.isEmpty())
         return;
     ASSERT(containerZoom);
-    RefPtr image = m_image;
-    if (!image) {
+    RefPtr content = m_content;
+    if (!content) {
         m_pendingContainerContextRequests.set(client, ContainerContext { containerSize, containerZoom, imageURL });
         return;
     }
 
-    if (!image->drawsSVGImage()) {
-        image->setContainerSize(containerSize);
+    if (!content->drawsSVGImage()) {
+        content->setContainerSize(containerSize);
         return;
     }
 
     m_svgImageCache->setContainerContextForClient(client, containerSize, containerZoom, imageURL);
 }
 
-FloatSize CachedImage::internalImageSizeForRenderer(const RenderElement* renderer, float multiplier, SizeType sizeType, float density) const
+FloatSize CachedImage::internalImageSize(const RendererInputs& renderer, float multiplier, SizeType sizeType, float density) const
 {
-    RefPtr image = m_image;
-    if (!image)
+    RefPtr content = m_content;
+    if (!content)
         return { };
 
-    if (image->isSVGImage()) {
+    if (content->isSVGImage()) {
         FloatSize size;
         if (sizeType == UsedSize) {
             // The SVG cache size is already in CSS pixels (set by the layout
             // system via setContainerContextForClient), so density does not apply.
-            size = m_svgImageCache->imageSizeForRenderer(renderer);
+            size = m_svgImageCache->imageSizeForClient(renderer.client);
         } else
             size = m_svgImageCache->resolvedIntrinsicSize(density);
         if (multiplier != 1.0f)
@@ -312,35 +291,31 @@ FloatSize CachedImage::internalImageSizeForRenderer(const RenderElement* rendere
         return size;
     }
 
-    FloatSize imageSize;
-#if ENABLE(MULTI_REPRESENTATION_HEIC)
-    if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(renderer); renderImage && renderImage->isMultiRepresentationHEIC())
-        imageSize = renderImage->style().fontCascade().primaryFont().metricsForMultiRepresentationHEIC().size();
-    else
-#endif
-        imageSize = image->size(renderer ? renderer->imageOrientation() : ImageOrientation(ImageOrientation::Orientation::FromImage));
+    // Margen: WebKit's multi-representation HEIC images (Apple ports only, ENABLE(MULTI_REPRESENTATION_HEIC)) took their
+    // size from the renderer's font here; no port Margen builds has them.
+    FloatSize imageSize = content->size(renderer.orientation);
 
     float scaleFactor = multiplier * density;
-    float widthScale = image->hasRelativeWidth() ? 1.0f : scaleFactor;
-    float heightScale = image->hasRelativeHeight() ? 1.0f : scaleFactor;
+    float widthScale = content->hasRelativeWidth() ? 1.0f : scaleFactor;
+    float heightScale = content->hasRelativeHeight() ? 1.0f : scaleFactor;
     if (widthScale != 1.0f || heightScale != 1.0f)
         imageSize.scale(widthScale, heightScale);
     return imageSize;
 }
 
-FloatSize CachedImage::imageSizeForRenderer(const RenderElement* renderer) const
+FloatSize CachedImage::imageSize(const RendererInputs& renderer) const
 {
-    return internalImageSizeForRenderer(renderer, 1.0f, UsedSize, 1.0f);
+    return internalImageSize(renderer, 1.0f, UsedSize, 1.0f);
 }
 
-LayoutSize CachedImage::unclampedImageSizeForRenderer(const RenderElement* renderer, float multiplier, SizeType sizeType, float density) const
+LayoutSize CachedImage::unclampedImageSize(const RendererInputs& renderer, float multiplier, SizeType sizeType, float density) const
 {
-    return LayoutSize(internalImageSizeForRenderer(renderer, multiplier, sizeType, density));
+    return LayoutSize(internalImageSize(renderer, multiplier, sizeType, density));
 }
 
-LayoutSize CachedImage::imageSizeForRenderer(const RenderElement* renderer, float multiplier, SizeType sizeType, float density) const
+LayoutSize CachedImage::imageSize(const RendererInputs& renderer, float multiplier, SizeType sizeType, float density) const
 {
-    auto imageSize = unclampedImageSizeForRenderer(renderer, multiplier, sizeType, density);
+    auto imageSize = unclampedImageSize(renderer, multiplier, sizeType, density);
     if (imageSize.isEmpty() || multiplier == 1.0f)
         return imageSize;
 
@@ -354,13 +329,13 @@ LayoutSize CachedImage::imageSizeForRenderer(const RenderElement* renderer, floa
 
 void CachedImage::computeIntrinsicDimensions(float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio)
 {
-    if (RefPtr image = m_image)
-        image->computeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio);
+    if (RefPtr content = m_content)
+        content->computeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio);
 }
 
 bool CachedImage::hasHDRContent() const
 {
-    return m_image && m_image->hasHDRContent();
+    return m_content && m_content->hasHDRContent();
 }
 
 void CachedImage::notifyObservers(const IntRect* changeRect)
@@ -391,19 +366,25 @@ void CachedImage::clear()
 inline void CachedImage::createImage()
 {
     // Create the image if it doesn't yet exist.
-    if (m_image)
+    if (m_content)
+        return;
+
+    // Without an image layer there is nothing to create: the bytes stay as they are, and the image stays absent, as
+    // while its data does not give a size yet.
+    auto* provider = CachedImageContentProvider::installed();
+    if (!provider)
         return;
 
     m_imageObserver = CachedImageObserver::create(*this);
 
-    m_image = Image::create(protect(*m_imageObserver).get());
+    m_content = provider->createContent(protect(*m_imageObserver).get());
 
-    if (RefPtr image = m_image) {
-        if (image->isSVGImage())
-            m_svgImageCache = SVGImageCacheHandle::create(*image);
+    if (RefPtr content = m_content) {
+        if (content->isSVGImage())
+            m_svgImageCache = SVGImageCacheHandle::create(content->image());
 
         // Send queued container size requests.
-        if (image->usesContainerSize()) {
+        if (content->usesContainerSize()) {
             for (auto& request : m_pendingContainerContextRequests)
                 setContainerContextForClient(request.key, request.value.containerSize, request.value.containerZoom, request.value.imageURL);
         }
@@ -438,7 +419,7 @@ void CachedImage::CachedImageObserver::didDraw(const Image& image)
 bool CachedImage::CachedImageObserver::canDestroyDecodedData(const Image& image) const
 {
     for (RefPtr cachedImage : m_cachedImages) {
-        if (&image != cachedImage->image())
+        if (!cachedImage->isImage(image))
             continue;
         if (!cachedImage->canDestroyDecodedData(image))
             return false;
@@ -474,7 +455,8 @@ bool CachedImage::CachedImageObserver::allowsAnimation(const Image& image) const
 {
     // *::allowsAnimation can only return false when systemAllowsAnimationControls == true,
     // so this prevents unnecessary work by exiting early.
-    if (!Image::systemAllowsAnimationControls())
+    auto* provider = CachedImageContentProvider::installed();
+    if (!provider || !provider->systemAllowsAnimationControls())
         return true;
 
     for (RefPtr cachedImage : m_cachedImages) {
@@ -486,7 +468,7 @@ bool CachedImage::CachedImageObserver::allowsAnimation(const Image& image) const
 
 inline void CachedImage::clearImage()
 {
-    if (!m_image)
+    if (!m_content)
         return;
 
     if (RefPtr imageObserver = std::exchange(m_imageObserver, nullptr)) {
@@ -494,11 +476,11 @@ inline void CachedImage::clearImage()
 
         if (imageObserver->cachedImages().isEmptyIgnoringNullReferences()) {
             ASSERT(imageObserver->hasOneRef());
-            m_image->setImageObserver(nullptr);
+            protect(m_content)->clearImageObserver();
         }
     }
 
-    m_image = nullptr;
+    m_content = nullptr;
     m_lastUpdateImageDataTime = { };
     m_updateImageDataCount = 0;
     m_allowsOrientationOverride = true;
@@ -510,6 +492,11 @@ void CachedImage::updateBufferInternal(const FragmentedSharedBuffer& data)
     m_data = const_cast<FragmentedSharedBuffer*>(&data);
     setEncodedSize(m_data->size());
     createImage();
+
+    // Without an image layer the bytes cannot be decoded: the image stays absent, as while the data does not give a size
+    // yet, and the load goes on.
+    if (!CachedImageContentProvider::installed())
+        return;
 
     // Don't update the image with the new buffer very often. Changing the decoder
     // internal data and repainting the observers sometimes are very expensive operations.
@@ -526,7 +513,7 @@ void CachedImage::updateBufferInternal(const FragmentedSharedBuffer& data)
     if (encodedDataStatus > EncodedDataStatus::Error && encodedDataStatus < EncodedDataStatus::SizeAvailable)
         return;
 
-    if (encodedDataStatus == EncodedDataStatus::Error || protect(m_image)->isNull()) {
+    if (encodedDataStatus == EncodedDataStatus::Error || protect(m_content)->isNull()) {
         // Image decoding failed. Either we need more image data or the image data is malformed.
         error(errorOccurred() ? status() : DecodeError);
         if (inCache())
@@ -566,10 +553,10 @@ void CachedImage::didUpdateImageData()
 
 EncodedDataStatus CachedImage::updateImageData(bool allDataReceived)
 {
-    RefPtr image = m_image;
-    if (!image || !m_data)
+    RefPtr content = m_content;
+    if (!content || !m_data)
         return EncodedDataStatus::Error;
-    EncodedDataStatus result = image->setData(m_data.copyRef(), allDataReceived);
+    EncodedDataStatus result = content->setData(m_data.copyRef(), allDataReceived);
     didUpdateImageData();
     return result;
 }
@@ -594,18 +581,23 @@ void CachedImage::finishLoading(const FragmentedSharedBuffer* data, const Networ
         createImage();
     }
 
-    EncodedDataStatus encodedDataStatus = updateImageData(true);
+    // Without an image layer the bytes are not decoded, so they cannot be found malformed either: the load finishes with
+    // the bytes kept and no image, which the provider creates if one is installed before a client is added.
+    if (CachedImageContentProvider::installed()) {
+        EncodedDataStatus encodedDataStatus = updateImageData(true);
 
-    if (encodedDataStatus == EncodedDataStatus::Error || protect(m_image)->isNull()) {
-        // Image decoding failed; the image data is malformed.
-        error(errorOccurred() ? status() : DecodeError);
-        if (inCache())
-            MemoryCache::singleton().remove(*this);
-        return;
+        if (encodedDataStatus == EncodedDataStatus::Error || protect(m_content)->isNull()) {
+            // Image decoding failed; the image data is malformed.
+            error(errorOccurred() ? status() : DecodeError);
+            if (inCache())
+                MemoryCache::singleton().remove(*this);
+            return;
+        }
     }
 
     setLoading(false);
-    setAllowsOrientationOverride(isCORSSameOrigin() || protect(m_image)->sourceURL().protocolIsData());
+    // The image's source URL is the URL its observer reports: this resource's.
+    setAllowsOrientationOverride(isCORSSameOrigin() || (m_content ? protect(m_content)->sourceURL() : url()).protocolIsData());
 
     notifyObservers();
     CachedResource::finishLoading(data, metrics);
@@ -613,14 +605,14 @@ void CachedImage::finishLoading(const FragmentedSharedBuffer* data, const Networ
 
 void CachedImage::didReplaceSharedBufferContents()
 {
-    if (RefPtr image = m_image) {
+    if (RefPtr content = m_content) {
         // Let the Image know that the FragmentedSharedBuffer has been rejigged, so it can let go of any references to the heap-allocated resource buffer.
         // FIXME(rdar://problem/24275617): It would be better if we could somehow tell the Image's decoder to swap in the new contents without destroying anything.
         RefPtr data = m_data;
-        if (!image->tryReplaceData(data.releaseNonNull())) {
+        if (!content->tryReplaceData(data.releaseNonNull())) {
             // If the image doesn't support replacing encoded data and re-decoding, then just
             // destroy decoded data.
-            image->destroyDecodedData(true);
+            content->destroyDecodedData(true);
         }
     }
     CachedResource::didReplaceSharedBufferContents();
@@ -643,17 +635,19 @@ void CachedImage::responseReceived(ResourceResponse&& newResponse)
 
 void CachedImage::destroyDecodedData()
 {
-    bool canDeleteImage = !m_image || (m_image->hasOneRef() && protect(m_image)->isBitmapImage());
+    // The image may go only if nothing else holds it: neither another cached image that shares the content nor anything
+    // that drew it.
+    bool canDeleteImage = !m_content || (m_content->hasOneRef() && m_content->holdsOnlyReferenceToImage() && m_content->isBitmapImage());
     if (canDeleteImage && !isLoading() && !hasClients()) {
-        m_image = nullptr;
+        m_content = nullptr;
         setDecodedSize(0);
-    } else if (RefPtr image = m_image; image && !errorOccurred())
-        image->destroyDecodedData();
+    } else if (RefPtr content = m_content; content && !errorOccurred())
+        content->destroyDecodedData();
 }
 
 void CachedImage::encodedDataStatusChanged(const Image& image, EncodedDataStatus)
 {
-    if (&image != m_image)
+    if (!isImage(image))
         return;
 
     notifyObservers();
@@ -661,7 +655,7 @@ void CachedImage::encodedDataStatusChanged(const Image& image, EncodedDataStatus
 
 void CachedImage::decodedSizeChanged(const Image& image, long long delta)
 {
-    if (&image != m_image)
+    if (!isImage(image))
         return;
 
     ASSERT(delta >= 0 || decodedSize() + delta >= 0);
@@ -670,7 +664,7 @@ void CachedImage::decodedSizeChanged(const Image& image, long long delta)
 
 void CachedImage::didDraw(const Image& image)
 {
-    if (&image != m_image)
+    if (!isImage(image))
         return;
     
     MonotonicTime timeStamp = MemoryCache::currentPaintTimeStamp();
@@ -682,7 +676,7 @@ void CachedImage::didDraw(const Image& image)
 
 bool CachedImage::canDestroyDecodedData(const Image& image) const
 {
-    if (&image != m_image)
+    if (!isImage(image))
         return false;
 
     CachedResourceClientWalker<CachedImageClient> walker(*this);
@@ -696,7 +690,7 @@ bool CachedImage::canDestroyDecodedData(const Image& image) const
 
 void CachedImage::imageFrameAvailable(const Image& image, ImageAnimatingState animatingState, const IntRect* changeRect, DecodingStatus decodingStatus)
 {
-    if (&image != m_image)
+    if (!isImage(image))
         return;
 
     CachedResourceClientWalker<CachedImageClient> walker(*this);
@@ -711,7 +705,7 @@ void CachedImage::imageFrameAvailable(const Image& image, ImageAnimatingState an
     }
 
     if (visibleState == VisibleInViewportState::No && animatingState == ImageAnimatingState::Yes)
-        protect(m_image)->stopAnimation();
+        protect(m_content)->stopAnimation();
 
     if (decodingStatus != DecodingStatus::Partial)
         m_clientsWaitingForAsyncDecoding.clear();
@@ -719,14 +713,14 @@ void CachedImage::imageFrameAvailable(const Image& image, ImageAnimatingState an
 
 void CachedImage::changedInRect(const Image& image, const IntRect* rect)
 {
-    if (&image != m_image)
+    if (!isImage(image))
         return;
     notifyObservers(rect);
 }
 
 void CachedImage::imageContentChanged(const Image& image)
 {
-    if (&image != m_image)
+    if (!isImage(image))
         return;
 
     CachedResourceClientWalker<CachedImageClient> walker(*this);
@@ -736,7 +730,7 @@ void CachedImage::imageContentChanged(const Image& image)
 
 void CachedImage::scheduleRenderingUpdate(const Image& image)
 {
-    if (&image != m_image)
+    if (!isImage(image))
         return;
 
     CachedResourceClientWalker<CachedImageClient> walker(*this);
@@ -757,10 +751,11 @@ bool CachedImage::useSystemDarkAppearance() const
 
 bool CachedImage::allowsAnimation(const Image& image) const
 {
-    if (&image != m_image)
+    if (!isImage(image))
         return false;
 
-    if (!Image::systemAllowsAnimationControls())
+    auto* provider = CachedImageContentProvider::installed();
+    if (!provider || !provider->systemAllowsAnimationControls())
         return true;
 
     CachedResourceClientWalker<CachedImageClient> walker(*this);
@@ -769,18 +764,6 @@ bool CachedImage::allowsAnimation(const Image& image) const
             return false;
     }
     return true;
-}
-
-bool CachedImage::currentFrameKnownToBeOpaque(const RenderElement* renderer)
-{
-    RefPtr image = imageForRenderer(renderer);
-    return image->currentFrameKnownToBeOpaque();
-}
-
-bool CachedImage::currentFrameIsComplete(const RenderElement* renderer)
-{
-    RefPtr image = imageForRenderer(renderer);
-    return image->currentFrameIsComplete();
 }
 
 bool CachedImage::isOriginClean(RequestOrigin* origin)

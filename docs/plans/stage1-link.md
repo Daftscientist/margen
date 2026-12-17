@@ -97,3 +97,16 @@ Measured on 2026-12-17 with `margen-build` of all 18 crates, on this branch reba
 - The whole-engine syntax check (`margen-vendor --syntax-check-built webkit/Source/WebCore webkit/Source/Margen`) passes: 2822 translation units, none failing beyond the 12 in `scripts/native/syntax-baseline.txt` that already fail on `main`.
 
 The DOM tests do not run yet, so the moved code is checked by the build and the link only; the DOM crates' tests will exercise it once the last four symbols are gone. The decisions are recorded in [DECISIONS.md](../DECISIONS.md) (2026-12-17, "Stage 1 link") and what is still missing in [STUBS.md](../STUBS.md) ("Stage 1 link").
+
+## CachedImage (follow-up, 2026-12-17)
+
+The three image symbols (3, 4, 5) are resolved by moving `CachedImage` into `resload` (branch `agent/cachedimage-cut`, after #103), with the drawable image made by a `CachedImageContentProvider` the paint layer installs and sizes asked with `CachedImage::RendererInputs` instead of a `RenderElement` (DECISIONS.md, 2026-12-17 "CachedImage in resload"). The DOM callers now call `imageSize` and `unclampedImageSize`, which `resload` defines.
+
+Measured with `margen-build` on that branch, first on `main` at d835775e (#103) and again after rebasing onto `main` at 1fb276bf (#104, the font backend, which removed symbol 19):
+
+- On d835775e: the `domtree`, `markdom` and `svgdom` test links fail on 1 undefined symbol each instead of 4, `FontCascade::FontCascade(const FontCascade&)` (19). Compared with `comm` against `main`'s sorted lists, the three `CachedImage` symbols are gone and none is added.
+- On 1fb276bf (where `main`'s DOM links fail on the three `CachedImage` symbols): the three test programs link, so Stage 1's link is complete. Their tests now run for the first time, and not all pass. `domtree`'s `tests/localization.rs` passes its 8 tests and `tests/tree.rs` crashes (SIGSEGV) before reporting one; `markdom`'s 6 parse tests fail (`parse_html_document` returns `DomError(9)`, though its shim returns only 0 or -1); `svgdom`'s `tests/svg.rs` fails 3 tests and crashes. None of the failing paths loads an image. Making these tests pass is the next step of Stage 1 and is not part of this work item.
+- `resload` passes 20 tests (19 on `main`): `tests/image.rs` loads an image with no provider and checks its state, bytes, empty sizes, client notifications and cache eviction.
+- Every other crate gives the same result as on `main` (the counts in "Result" above).
+- The whole-engine syntax check passes (2823 translation units, none failing beyond the baseline) once `webkit/Source/Margen/g1_plumbing.cpp`, outside this work item's paths, follows the two interface changes: its recording `ResourceLoadDriver` implements `settingsHandle()` instead of `settings()` (and its call traces name it), and its size checks call `imageSize` and `unclampedImageSize` with the renderer's `RendererInputs`. Until then that file fails the check. `StyleCachedImage.cpp`, in `scripts/native/syntax-baseline.txt`, now passes (it gained the `CachedImageClient.h` include it needed) and can leave the baseline.
+- `scripts/check-one-owner.py` passes. `Cargo.lock` is unchanged.

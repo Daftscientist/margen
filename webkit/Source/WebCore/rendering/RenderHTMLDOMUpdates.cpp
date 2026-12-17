@@ -3,6 +3,7 @@
 #include "config.h"
 
 #include "CachedImage.h"
+#include "CachedImageRendererInputs.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "ElementInlines.h"
@@ -134,12 +135,12 @@ unsigned RenderDOMServices::orderedListItemCount(const HTMLOListElement& list)
 
 LayoutSize RenderDOMServices::imageSizeForElement(const Element& element, CachedImage& image, float multiplier)
 {
-    return image.imageSizeForRenderer(protect(element.renderer()).get(), multiplier);
+    return image.imageSize(cachedImageRendererInputs(protect(element.renderer()).get()), multiplier);
 }
 
 LayoutSize RenderDOMServices::unclampedIntrinsicImageSizeForElement(const Element& element, CachedImage& image, float density)
 {
-    return image.unclampedImageSizeForRenderer(protect(element.renderer()).get(), 1.0f, CachedImage::IntrinsicSize, density);
+    return image.unclampedImageSize(cachedImageRendererInputs(protect(element.renderer()).get()), 1.0f, CachedImage::IntrinsicSize, density);
 }
 
 std::optional<IntSize> RenderDOMServices::contentBoxSizeAdjustedForZoom(const Element& element)

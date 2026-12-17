@@ -131,7 +131,6 @@ WebCore/ImageBuffer.h	Source/WebCore/platform/graphics/ImageBuffer.h
 WebCore/ImageBufferAllocator.h	Source/WebCore/platform/graphics/ImageBufferAllocator.h
 WebCore/ImageBufferBackend.h	Source/WebCore/platform/graphics/ImageBufferBackend.h
 WebCore/ImageBufferBackendParameters.h	Source/WebCore/platform/graphics/ImageBufferBackendParameters.h
-WebCore/ImageSizeType.h	Source/WebCore/platform/graphics/ImageSizeType.h
 WebCore/ImmutableStyleProperties.h	Source/WebCore/css/ImmutableStyleProperties.h
 WebCore/IsImportant.h	Source/WebCore/css/IsImportant.h
 WebCore/MediaPlayerEnums.h	Source/WebCore/platform/graphics/MediaPlayerEnums.h

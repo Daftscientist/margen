@@ -1848,6 +1848,33 @@ const Settings* CachedResourceLoader::settings() const
     return document ? &document->settings() : nullptr;
 }
 
+namespace {
+
+// The document's settings as resload's CachedImage keeps them (ResourceLoadDriver::settingsHandle()).
+class DocumentSettingsHandle final : public ResourceSettingsHandle {
+public:
+    static Ref<DocumentSettingsHandle> create(const Settings& settings) { return adoptRef(*new DocumentSettingsHandle(settings)); }
+    const Settings& settings() const final { return m_settings.get(); }
+
+private:
+    explicit DocumentSettingsHandle(const Settings& settings)
+        : m_settings(settings)
+    {
+    }
+
+    const Ref<const Settings> m_settings;
+};
+
+} // namespace
+
+RefPtr<const ResourceSettingsHandle> CachedResourceLoader::settingsHandle() const
+{
+    RefPtr document = m_document.get();
+    if (!document)
+        return nullptr;
+    return DocumentSettingsHandle::create(document->settings());
+}
+
 bool CachedResourceLoader::shouldDeferImageLoad(const URL& url) const
 {
     return clientDefersImage(url) == ImageLoading::DeferredUntilVisible || !shouldPerformImageLoad(url);

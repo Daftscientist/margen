@@ -1065,7 +1065,7 @@ loader/archive/mhtml/MHTMLParser.cpp
 loader/cache/CachedApplicationManifest.cpp
 loader/cache/CachedCSSStyleSheet.cpp
 loader/cache/CachedFont.cpp
-loader/cache/CachedImage.cpp @header:RenderStyleGetters
+loader/cache/CachedImage.cpp
 loader/cache/CachedImageClient.cpp
 loader/cache/CachedRawResource.cpp
 loader/cache/CachedResource.cpp
@@ -1385,6 +1385,7 @@ platform/graphics/DisplayUpdate.cpp
 platform/graphics/DoublePoint.cpp
 platform/graphics/DoubleRect.cpp
 platform/graphics/DoubleSize.cpp
+platform/graphics/DrawableImageContent.cpp
 platform/graphics/FloatLine.cpp
 platform/graphics/FloatPoint.cpp
 platform/graphics/FloatPoint3D.cpp

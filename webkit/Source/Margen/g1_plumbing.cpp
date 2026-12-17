@@ -2210,9 +2210,12 @@ static void checkHtmlLayer(Margen::Engine& engine)
         for (auto* image : { &img, &mapped }) {
             CachedImage* cachedImage = image->cachedImage();
             CHECK(cachedImage);
-            CHECK(queries.imageSizeForElement(*image, *cachedImage, 2) == cachedImage->imageSizeForRenderer(image->renderer(), 2));
-            CHECK(queries.unclampedIntrinsicImageSizeForElement(*image, *cachedImage, 0.5f) == cachedImage->unclampedImageSizeForRenderer(image->renderer(), 1.0f, CachedImage::IntrinsicSize, 0.5f));
-            CHECK(image->naturalWidth() == cachedImage->unclampedImageSizeForRenderer(image->renderer(), 1.0f, CachedImage::IntrinsicSize, image->imageDevicePixelRatio()).width().toUnsigned());
+            CachedImage::RendererInputs inputs;
+            if (CheckedPtr renderer = image->renderer())
+                inputs = { renderer->imageOrientation(), &renderer->cachedImageClient() };
+            CHECK(queries.imageSizeForElement(*image, *cachedImage, 2) == cachedImage->imageSize(inputs, 2));
+            CHECK(queries.unclampedIntrinsicImageSizeForElement(*image, *cachedImage, 0.5f) == cachedImage->unclampedImageSize(inputs, 1.0f, CachedImage::IntrinsicSize, 0.5f));
+            CHECK(image->naturalWidth() == cachedImage->unclampedImageSize(inputs, 1.0f, CachedImage::IntrinsicSize, image->imageDevicePixelRatio()).width().toUnsigned());
         }
 
         // Table cells above, out-of-flow ancestors and the view.
@@ -3551,7 +3554,7 @@ struct RecordingLoadDriver final : public WebCore::ResourceLoadDriver {
     }
     bool shouldPerformImageLoad(const URL&) const final { calls.push_back("shouldPerformImageLoad"); return performImageLoad; }
     RefPtr<WebCore::ResourceLoadScope> loadScope() const final { calls.push_back("loadScope"); return scope; }
-    const WebCore::Settings* settings() const final { calls.push_back("settings"); return settingsValue; }
+    RefPtr<const WebCore::ResourceSettingsHandle> settingsHandle() const final { calls.push_back("settingsHandle"); return settingsValue; }
 
     std::string callTrace() const
     {
@@ -3574,7 +3577,7 @@ struct RecordingLoadDriver final : public WebCore::ResourceLoadDriver {
     WebCore::ResourceLoaderOptions startedOptions;
     RefPtr<RecordingLoadHandle> handle;
     RefPtr<WebCore::ResourceLoadScope> scope;
-    const WebCore::Settings* settingsValue { nullptr };
+    RefPtr<const WebCore::ResourceSettingsHandle> settingsValue;
     WTF::Ref<WebCore::KeepaliveRequestTracker> tracker { WebCore::KeepaliveRequestTracker::create() };
 };
 
@@ -3631,7 +3634,7 @@ static void checkResourceLoadDriver(Margen::Engine& engine)
         driver.allow = false;
         Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/denied.png"), sessionID, nullptr));
         image->load(driver);
-        CHECK(driver.callTrace() == "loadScope,settings,shouldPerformImageLoad,mayStartLoad");
+        CHECK(driver.callTrace() == "loadScope,settingsHandle,shouldPerformImageLoad,mayStartLoad");
         CHECK(driver.lastResource == image.ptr());
         CHECK(!driver.lastBeaconOrPing && driver.lastSecurityCheck);
         CHECK(!driver.started && !image->loader());
@@ -3643,7 +3646,7 @@ static void checkResourceLoadDriver(Margen::Engine& engine)
         driver.performImageLoad = false;
         Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/deferred.png"), sessionID, nullptr));
         image->load(driver);
-        CHECK(driver.callTrace() == "loadScope,settings,shouldPerformImageLoad");
+        CHECK(driver.callTrace() == "loadScope,settingsHandle,shouldPerformImageLoad");
         CHECK(!image->isLoading() && !image->errorOccurred());
     }
     // An allowed load: the extra fields are added to the request without its fragment, the strategy receives the request with the
@@ -3654,7 +3657,7 @@ static void checkResourceLoadDriver(Margen::Engine& engine)
         driver.scope = ResourceLoadScope::create();
         Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/allowed.png#fragment"), sessionID, nullptr));
         image->load(driver);
-        CHECK(driver.callTrace() == "loadScope,settings,shouldPerformImageLoad,mayStartLoad,addExtraRequestFields,startResourceLoad");
+        CHECK(driver.callTrace() == "loadScope,settingsHandle,shouldPerformImageLoad,mayStartLoad,addExtraRequestFields,startResourceLoad");
         CHECK(driver.started && !driver.extraFieldsRequestHadFragment);
         CHECK(driver.startedRequest.url().string() == "http://app.test/allowed.png#fragment"_s);
         CHECK(driver.startedRequest.httpHeaderField("X-Recording-Driver"_s) == "yes"_s);
@@ -3722,7 +3725,7 @@ static void checkResourceLoadDriver(Margen::Engine& engine)
         options.keepAlive = true;
         Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/keepalive.png", options), sessionID, nullptr));
         image->load(driver);
-        CHECK(driver.callTrace() == "loadScope,settings,shouldPerformImageLoad,mayStartLoad,addExtraRequestFields,keepaliveRequestTracker,startResourceLoad");
+        CHECK(driver.callTrace() == "loadScope,settingsHandle,shouldPerformImageLoad,mayStartLoad,addExtraRequestFields,keepaliveRequestTracker,startResourceLoad");
         CHECK(driver.lastBeaconOrPing && driver.lastSecurityCheck);
         image->cancelLoad();
         CHECK((image->status() == CachedResource::LoadError) == !detached);
@@ -3793,7 +3796,7 @@ static void checkResourceLoadDriver(Margen::Engine& engine)
 
     // The real driver (CachedResourceLoader): settings, scope identity, cache policy, image-load decision, frame checks.
     {
-        CHECK(realDriver.settings() == &document->settings());
+        CHECK(realDriver.settingsHandle() && &realDriver.settingsHandle()->settings() == &document->settings());
         CHECK(realDriver.loadScope() && realDriver.loadScope() == realDriver.loadScope());
         auto otherPage = engine.createPage("g2-l-resload-other", 200, 100);
         CHECK(otherPage && otherPage->loadHTML("<!doctype html><p>other", "http://app.test/g2-l-resload-other"));
@@ -3803,7 +3806,7 @@ static void checkResourceLoadDriver(Margen::Engine& engine)
         ResourceLoadDriver& otherDriver = otherDocument->cachedResourceLoader();
         CHECK(otherDriver.loadScope() && otherDriver.loadScope() != realDriver.loadScope());
         CHECK(otherDriver.loadScope() == otherDriver.loadScope());
-        CHECK(otherDriver.settings() == &otherDocument->settings());
+        CHECK(otherDriver.settingsHandle() && &otherDriver.settingsHandle()->settings() == &otherDocument->settings());
         RefPtr svgElement = document->getElementById(AtomString("svg"_s));
         CachedImage* loadedImage = downcast<HTMLImageElement>(*svgElement).cachedImage();
         CHECK(loadedImage);
@@ -3830,7 +3833,7 @@ static void checkResourceLoadDriver(Margen::Engine& engine)
         Ref frameless = CachedResourceLoader::create(nullptr);
         ResourceLoadDriver& framelessDriver = frameless.get();
         CHECK(!framelessDriver.mayStartLoad(image.get(), false, true) && !framelessDriver.mayStartLoad(image.get(), true, false));
-        CHECK(framelessDriver.loadScope() == nullptr && framelessDriver.settings() == nullptr);
+        CHECK(framelessDriver.loadScope() == nullptr && framelessDriver.settingsHandle() == nullptr);
         CHECK(framelessDriver.cachePolicy(CachedResourceType::ImageResource, URL { "http://app.test/a.png"_s }) == CachePolicy::Verify);
         image->load(framelessDriver);
         CHECK(image->errorOccurred() && image->status() == CachedResource::LoadError && !image->isLoading());

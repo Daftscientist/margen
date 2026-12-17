@@ -13,7 +13,6 @@ WebCore/BoundaryPoint.h	Source/WebCore/dom/BoundaryPoint.h
 WebCore/BrowsingContext.h	Source/WebCore/dom/BrowsingContext.h
 WebCore/CachedHTMLCollection.h	Source/WebCore/html/CachedHTMLCollection.h
 WebCore/CachedHTMLCollectionInlines.h	Source/WebCore/html/CachedHTMLCollectionInlines.h
-WebCore/CachedImage.h	Source/WebCore/loader/cache/CachedImage.h
 WebCore/CallbackResult.h	Source/WebCore/dom/CallbackResult.h
 WebCore/CanvasActivityRecord.h	Source/WebCore/platform/network/CanvasActivityRecord.h
 WebCore/CharacterData.h	Source/WebCore/dom/CharacterData.h
@@ -153,7 +152,6 @@ WebCore/HTMLTextFormControlElement.h	Source/WebCore/html/HTMLTextFormControlElem
 WebCore/ImageAdapter.h	Source/WebCore/platform/graphics/ImageAdapter.h
 WebCore/ImageFrame.h	Source/WebCore/platform/graphics/ImageFrame.h
 WebCore/Image.h	Source/WebCore/platform/graphics/Image.h
-WebCore/ImageObserver.h	Source/WebCore/platform/graphics/ImageObserver.h
 WebCore/ImageSource.h	Source/WebCore/platform/graphics/ImageSource.h
 WebCore/InlineStyleSheetOwner.h	Source/WebCore/dom/InlineStyleSheetOwner.h
 WebCore/InputMode.h	Source/WebCore/html/InputMode.h

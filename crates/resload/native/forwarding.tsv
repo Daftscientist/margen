@@ -3,7 +3,9 @@ WebCore/BlobDataFileReference.h	Source/WebCore/platform/network/BlobDataFileRefe
 WebCore/BlobPart.h	Source/WebCore/platform/network/BlobPart.h
 WebCore/BlobRegistry.h	Source/WebCore/platform/network/BlobRegistry.h
 WebCore/CacheValidation.h	Source/WebCore/platform/network/CacheValidation.h
+WebCore/CachedImage.h	Source/WebCore/loader/cache/CachedImage.h
 WebCore/CachedImageClient.h	Source/WebCore/loader/cache/CachedImageClient.h
+WebCore/CachedImageContent.h	Source/WebCore/loader/cache/CachedImageContent.h
 WebCore/CachedRawResource.h	Source/WebCore/loader/cache/CachedRawResource.h
 WebCore/CachedRawResourceClient.h	Source/WebCore/loader/cache/CachedRawResourceClient.h
 WebCore/CachedResource.h	Source/WebCore/loader/cache/CachedResource.h
@@ -38,6 +40,8 @@ WebCore/HTTPHeaderValues.h	Source/WebCore/platform/network/HTTPHeaderValues.h
 WebCore/HTTPHeadersToKeepFromCleaning.h	Source/WebCore/platform/network/HTTPHeadersToKeepFromCleaning.h
 WebCore/IPAddressSpace.h	Source/WebCore/platform/network/IPAddressSpace.h
 WebCore/ImageLoadingTypes.h	Source/WebCore/css/ImageLoadingTypes.h
+WebCore/ImageObserver.h	Source/WebCore/platform/graphics/ImageObserver.h
+WebCore/ImageSizeType.h	Source/WebCore/platform/graphics/ImageSizeType.h
 WebCore/KeepaliveRequestTracker.h	Source/WebCore/loader/cache/KeepaliveRequestTracker.h
 WebCore/LoadedFromOpaqueSource.h	Source/WebCore/platform/network/LoadedFromOpaqueSource.h
 WebCore/LoaderMalloc.h	Source/WebCore/platform/network/LoaderMalloc.h
