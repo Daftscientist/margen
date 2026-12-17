@@ -83,6 +83,7 @@ native/Source/WebCore/platform/graphics/FloatSize.h	webkit/Source/WebCore/platfo
 native/Source/WebCore/platform/graphics/FloatSizeHash.h	webkit/Source/WebCore/platform/graphics/FloatSizeHash.h	identical	-	-
 native/Source/WebCore/platform/graphics/FourCC.cpp	webkit/Source/WebCore/platform/graphics/FourCC.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/FourCC.h	webkit/Source/WebCore/platform/graphics/FourCC.h	identical	-	-
+native/Source/WebCore/platform/graphics/GainMap.h	webkit/Source/WebCore/platform/graphics/GainMap.h	identical	-	-
 native/Source/WebCore/platform/graphics/GeometryUtilities.cpp	webkit/Source/WebCore/platform/graphics/GeometryUtilities.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/GeometryUtilities.h	webkit/Source/WebCore/platform/graphics/GeometryUtilities.h	identical	-	-
 native/Source/WebCore/platform/graphics/Glyph.h	webkit/Source/WebCore/platform/graphics/Glyph.h	identical	-	-

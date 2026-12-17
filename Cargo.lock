@@ -89,6 +89,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "imgcodec"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "gfxtypes",
+ "margen-build",
+ "margen-wtf",
+ "pkg-config",
+ "resload",
+]
+
+[[package]]
 name = "jobserver"
 version = "0.1.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"

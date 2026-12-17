@@ -97,6 +97,24 @@ Remaining, and why:
 - ImageDecoder.h still includes GainMap.h, which reaches Skia through PlatformColorSpace.h until S6 lands.
 - The integrated engine installs the built-in image provider only through the static initialiser in glib/ImageAdapterGLib.cpp. If the linker drops that file from a static library, built-in images are empty (loadPlatformResource now logs a warning). The engine's start-up, Margen::ensurePlatformStrategiesInstalled() in webkit/Source/Margen/MargenPlatformStrategies.cpp, next to its installSkiaPaintBackend() call, should also call WebCore::installEmbeddedPlatformResources() under USE(GLIB). That file is outside this package and was reported to the hub.
 
+### 2026-12-17: package imgcodec-crate (branch agent/imgcodec-crate)
+
+The crate exists: `crates/imgcodec`, the decoder core (stage 1). Decisions are in [DECISIONS.md](../DECISIONS.md) ("imgcodec, the image decoding crate"), gaps in [STUBS.md](../STUBS.md) ("imgcodec").
+
+Done:
+- Git-moved from `webkit/` (34 files, 14 translation units): `ImageDecoder.{h,cpp}`, `ImageDecoderIdentifier.h`, `DecodedFrame.h`, `ImageBackingStore.h`, `lcms/LCMSUniquePtr.h`, and all of `platform/image-decoders/` except `cairo/` (`ScalableImageDecoder`, its frames, and the BMP, GIF, ICO, JPEG, PNG and WebP decoders, plus the AVIF and JPEG XL decoders, which compile to nothing because `USE_AVIF` and `USE_JPEGXL` are off). `sources.txt`, `forwarding.tsv` and `PROVENANCE.tsv` (with `moved_from`) are written; `scripts/check-one-owner.py` passes.
+- Dependencies: `resload` (`SharedBuffer`, so the crate sits above `resload`), `gfxtypes` and `margen-wtf`. `GainMap.h` moved from `domtree` to `gfxtypes` (an empty struct outside Apple ports). The one source edit is a dead include of `NotImplemented.h` removed from `ScalableImageDecoder.cpp`. The plan's waits on gfxtypes, a lower `SharedBuffer` owner and the Timer move are all resolved.
+- Codec libraries: libpng, libjpeg(-turbo), libwebp, libwebpdemux and lcms2, found with pkg-config by `build.rs`; their `-dev` packages were added to `.depot/cargo.Dockerfile`. No Skia, no `NativeImage`, no DOM: `tests/boundary.rs` checks the include closure and the linked test program's symbols with `nm`.
+- Rust API (`Decoder`, `Frame`, `probe`, `Options`, `Status`, `Repetition`, `Orientation`) over a C ABI in `shim/imgcodec_ffi.cpp`.
+- Tests: 32, over 14 committed sample images (`tests/data`, written by `tests/data/make-samples.py`), covering most of "Tests to add" below: PNG (RGBA, interlaced, 16-bit), JPEG (baseline, progressive, EXIF orientation), GIF (frame count, durations with the 10 ms rule, loop count, composited frame), WebP (lossless, lossy, animated), BMP (24- and 32-bit), ICO with BMP and PNG entries, CUR hot spot, header-only probing and status progression, truncated, corrupt, short and zero-sized input, decoders moving between threads.
+- `margen-build` of every crate gives the same results as `main` (6c42bf26); `imgcodec` passes all its tests.
+
+Not done, and why:
+- `MIMESniffer` is not in the crate: it sniffs audio and video types, not images, and has no caller (so `tests/sniff.rs` from the list below does not apply; signature detection is tested through `Decoder`).
+- `ImageDecoderNativeImage.{h,cpp}` and the rest of stage 2 (the drawable-image layer) wait for `paintlist`. Whether stage 2 becomes a feature of this crate or a crate of its own is still open.
+- The whole-engine comparison (the same samples decoded by the engine build give identical pixels) was not run: the whole-engine build is no longer maintained.
+- AVIF and JPEG XL stay off (no libavif or libjxl in the build image).
+
 ## Ready to start
 
 Yes.

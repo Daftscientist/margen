@@ -1,0 +1,22 @@
+[package]
+name = "imgcodec"
+description = "WebKit's image decoders: PNG, JPEG, GIF, WebP, BMP and ICO/CUR files to plain 32-bit pixels, with their size, frames, frame durations, loop count and orientation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_imgcodec"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+# Sizes, rectangles and colours, and the image value types (orientation, decoding options, repetition counts).
+gfxtypes = { path = "../gfxtypes" }
+# SharedBuffer: the bytes a decoder reads and the pixel storage it hands out.
+resload = { path = "../resload" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }
+# Finds the codec libraries (libpng, libjpeg, libwebp, libwebpdemux) and lcms2.
+pkg-config = "0.3"

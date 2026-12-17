@@ -1,0 +1,14 @@
+native/Source/WebCore/platform/graphics/ImageDecoder.cpp
+native/Source/WebCore/platform/image-decoders/ScalableImageDecoder.cpp
+native/Source/WebCore/platform/image-decoders/ScalableImageDecoderFrame.cpp
+native/Source/WebCore/platform/image-decoders/avif/AVIFImageDecoder.cpp
+native/Source/WebCore/platform/image-decoders/avif/AVIFImageReader.cpp
+native/Source/WebCore/platform/image-decoders/bmp/BMPImageDecoder.cpp
+native/Source/WebCore/platform/image-decoders/bmp/BMPImageReader.cpp
+native/Source/WebCore/platform/image-decoders/gif/GIFImageDecoder.cpp
+native/Source/WebCore/platform/image-decoders/gif/GIFImageReader.cpp
+native/Source/WebCore/platform/image-decoders/ico/ICOImageDecoder.cpp
+native/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp
+native/Source/WebCore/platform/image-decoders/jpegxl/JPEGXLImageDecoder.cpp
+native/Source/WebCore/platform/image-decoders/png/PNGImageDecoder.cpp
+native/Source/WebCore/platform/image-decoders/webp/WEBPImageDecoder.cpp

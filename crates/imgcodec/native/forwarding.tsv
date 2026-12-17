@@ -1,0 +1,4 @@
+WebCore/DecodedFrame.h	Source/WebCore/platform/graphics/DecodedFrame.h
+WebCore/ImageBackingStore.h	Source/WebCore/platform/graphics/ImageBackingStore.h
+WebCore/ImageDecoder.h	Source/WebCore/platform/graphics/ImageDecoder.h
+WebCore/ImageDecoderIdentifier.h	Source/WebCore/platform/graphics/ImageDecoderIdentifier.h
