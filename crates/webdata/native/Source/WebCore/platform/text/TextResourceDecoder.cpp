@@ -26,12 +26,18 @@
 #include "Logging.h"
 #include "MIMETypeRegistry.h"
 #include "MetaCharsetParser.h"
-// Margen: TextCodec.h and TextEncodingRegistry.h are reached by name through PAL's text directory (margen-wtf puts it on the include
-// path), because margen-wtf declares no <pal/text/...> forwarding names for them yet.
-#include "TextCodec.h"
-#include "TextEncodingRegistry.h"
 #include <pal/text/TextEncoding.h>
 #include <pal/text/TextEncodingDetector.h>
+// Margen: the crate build has no <pal/text/...> names for these two headers yet (margen-wtf, which owns them, does not declare
+// them in its forwarding.tsv), so there they are reached by file name through PAL's text directory, which margen-wtf puts on the
+// include path. The whole-engine build has the names. Keep only the first branch once margen-wtf declares them.
+#if __has_include(<pal/text/TextCodec.h>)
+#include <pal/text/TextCodec.h>
+#include <pal/text/TextEncodingRegistry.h>
+#else
+#include "TextCodec.h"
+#include "TextEncodingRegistry.h"
+#endif
 #include <wtf/ASCIICType.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/text/MakeString.h>

@@ -76,5 +76,5 @@ The Rust API is in `crates/webdata/src/lib.rs`; the crate's [README](../../crate
 ## Left to do
 
 - When `resload` exists, `RequestOrigin.h` can stay here (it is the origin's interface) and `CrossOriginAccessControl` can move to the loading crate.
-- `margen-wtf` declares no `<pal/text/TextCodec.h>` or `<pal/text/TextEncodingRegistry.h>` forwarding names, so `TextResourceDecoder.cpp` includes those two headers by file name. When `margen-wtf` adds them, restore WebKit's spelling.
+- `margen-wtf` declares no `<pal/text/TextCodec.h>` or `<pal/text/TextEncodingRegistry.h>` forwarding names, so in the crate build `TextResourceDecoder.cpp` falls back to including those two headers by file name (the whole-engine build keeps WebKit's spelling). When `margen-wtf` adds the names, drop the fallback.
 - `Logging.h` and `Logging.cpp` are WebCore-wide; `margen-wtf` (which already holds the other WebCore globals) is their better home once it takes them.
