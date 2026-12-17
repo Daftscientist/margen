@@ -8,6 +8,7 @@ WebCore/AutocapitalizeTypes.h	Source/WebCore/html/AutocapitalizeTypes.h
 WebCore/Autofill.h	Source/WebCore/html/Autofill.h
 WebCore/AXNotifications.h	Source/WebCore/dom/AXNotifications.h
 WebCore/AXNotificationSink.h	Source/WebCore/dom/AXNotificationSink.h
+WebCore/BlobBuilder.h	Source/WebCore/fileapi/BlobBuilder.h
 WebCore/Blob.h	Source/WebCore/fileapi/Blob.h
 WebCore/BoundaryPoint.h	Source/WebCore/dom/BoundaryPoint.h
 WebCore/BrowsingContext.h	Source/WebCore/dom/BrowsingContext.h
@@ -94,6 +95,7 @@ WebCore/ElementIterator.h	Source/WebCore/dom/ElementIterator.h
 WebCore/ElementIteratorInlines.h	Source/WebCore/dom/ElementIteratorInlines.h
 WebCore/ElementRendererUpdate.h	Source/WebCore/dom/ElementRendererUpdate.h
 WebCore/ElementTraversal.h	Source/WebCore/dom/ElementTraversal.h
+WebCore/EndingType.h	Source/WebCore/fileapi/EndingType.h
 WebCore/Event.h	Source/WebCore/dom/Event.h
 WebCore/EventInit.h	Source/WebCore/dom/EventInit.h
 WebCore/EventInterfaces.h	generated/WebCore/DerivedSources/EventInterfaces.h
@@ -240,6 +242,7 @@ WebCore/ShadowRootMode.h	Source/WebCore/dom/ShadowRootMode.h
 WebCore/SharedStringHash.h	Source/WebCore/platform/SharedStringHash.h
 WebCore/SimpleRange.h	Source/WebCore/dom/SimpleRange.h
 WebCore/SimulatedClickOptions.h	Source/WebCore/dom/SimulatedClickOptions.h
+WebCore/SleepDisablerClient.h	Source/WebCore/platform/SleepDisablerClient.h
 WebCore/SleepDisablerIdentifier.h	Source/WebCore/platform/SleepDisablerIdentifier.h
 WebCore/SlotAssignmentMode.h	Source/WebCore/dom/SlotAssignmentMode.h
 WebCore/SpaceSplitString.h	Source/WebCore/dom/SpaceSplitString.h
@@ -282,6 +285,3 @@ WebCore/ViewportArguments.h	Source/WebCore/dom/ViewportArguments.h
 WebCore/Widget.h	Source/WebCore/platform/Widget.h
 WebCore/WindowServices.h	Source/WebCore/dom/WindowServices.h
 WebCore/XMLDocument.h	Source/WebCore/dom/XMLDocument.h
-WebCore/SleepDisablerClient.h	Source/WebCore/platform/SleepDisablerClient.h
-WebCore/BlobBuilder.h	Source/WebCore/fileapi/BlobBuilder.h
-WebCore/EndingType.h	Source/WebCore/fileapi/EndingType.h

@@ -20,8 +20,11 @@ import shlex
 import subprocess
 import sys
 
+import engine_tree
+
 ROOT = Path(__file__).resolve().parent.parent
-CORE = ROOT / 'webkit/Source/WebCore'
+# Every file lives once, in its crate or in webkit/ (engine_tree.py); WebCore and Skia are spread over several directories.
+CORE_DIRS = engine_tree.upstream_dirs(ROOT, 'Source/WebCore')
 FORBIDDEN = {'dom', 'html', 'svg', 'xml', 'page', 'loader', 'editing', 'accessibility',
              'history', 'rendering', 'layout', 'animation', 'css', 'style'}
 
@@ -66,7 +69,7 @@ def main():
     # Include the headers too: unused declarations can otherwise conceal an upward edge.
     files = args.files or sorted(p for p, owner in manifest.items() if owner in {'gfxtypes', 'paintlist', 'pixpaint'})
     for path in files:
-        if path not in manifest or not (CORE / path).is_file():
+        if path not in manifest or engine_tree.locate(ROOT, 'WebCore/' + path) is None:
             ap.error(f'not an existing manifest file: {path}')
     # Use each configured engine's compiler command, including the selected profile's
     # cmakeconfig.h and defines. The native cssparse flags intentionally use a fixed
@@ -109,14 +112,18 @@ def main():
     # Forwarding headers are copies in this build. Resolve ambiguous basenames by content,
     # as extract-native.py does, rather than confusing Style::Image with platform Image.
     by_base = collections.defaultdict(list)
-    for path in CORE.rglob('*.h'):
-        by_base[path.name].append(path)
+    for core in CORE_DIRS:
+        for path in core.rglob('*.h'):
+            by_base[path.name].append(path)
     digest_cache = {}
 
     def digest(path):
         if path not in digest_cache:
             digest_cache[path] = hashlib.sha256(path.read_bytes()).digest()
         return digest_cache[path]
+
+    def core_relative(path):
+        return engine_tree.upstream_path(ROOT, path)[len('WebCore/'):]
 
     def source_path(path, build):
         if not path.is_absolute() and len(path.parts) == 1 and not (build / path).exists():
@@ -125,10 +132,11 @@ def main():
             candidates = by_base[path.name]
             if not candidates:
                 raise ValueError(f"unresolved dependency: {path}")
-            return [p.relative_to(CORE).as_posix() for p in candidates]
+            return [core_relative(p) for p in candidates]
         path = (build / path).resolve()
-        if path.is_relative_to(CORE):
-            return path.relative_to(CORE).as_posix()
+        upstream = engine_tree.upstream_path(ROOT, path)
+        if upstream and upstream.startswith('WebCore/'):
+            return upstream[len('WebCore/'):]
         forward = build / 'WebCore/PrivateHeaders'
         if path.is_relative_to(forward):
             candidates = by_base[path.name]
@@ -136,10 +144,9 @@ def main():
             if not matches:
                 raise ValueError(f'cannot map forwarding header {path}')
             # Include every matching source location conservatively; relocation removes duplicates.
-            return [p.relative_to(CORE).as_posix() for p in matches]
-        skia = ROOT / 'webkit/Source/ThirdParty/skia'
-        if path.is_relative_to(skia):
-            return 'ThirdParty/skia/' + path.relative_to(skia).as_posix()
+            return [core_relative(p) for p in matches]
+        if upstream and upstream.startswith('ThirdParty/skia/'):
+            return upstream
         if not path.exists():
             raise ValueError(f'unresolved dependency: {path}')
         return None
@@ -152,7 +159,7 @@ def main():
         return file, sorted(violations)
 
     def scan_profile(file, build, flags):
-        res = subprocess.run(flags + ['-MM', '-MG', '-w', '-x', 'c++', str(CORE / file)],
+        res = subprocess.run(flags + ['-MM', '-MG', '-w', '-x', 'c++', str(engine_tree.locate(ROOT, 'WebCore/' + file))],
                              capture_output=True, text=True, cwd=build)
         if res.returncode or ':' not in res.stdout:
             raise ValueError(f'scan failed: {file} ({build}): {res.stderr[-1000:]}')
