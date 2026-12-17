@@ -11,6 +11,12 @@
 //! names only its direct native dependencies and still sees every crate below them: inserting a crate
 //! under cssparse changes cssparse's build script and nothing above it. `cargo:root` (the crate's own
 //! root, `DEP_<LINKS>_ROOT`) is still read as a fallback for crates that do not publish `roots`.
+//!
+//! Headers that live outside the native-root scheme, Skia's, are published by their crate as `cargo:include` (include
+//! directories) and `cargo:defines` (definitions the headers must be compiled with). A crate that includes them
+//! names that crate with [`Native::headers`]; `configure` then republishes the same two values for its own
+//! dependents, so a crate that sees such a header through a lower crate's headers gets the directories and
+//! definitions without a Cargo dependency of its own, the way it gets the native roots.
 
 use std::ffi::{OsStr, OsString};
 use std::fs;
@@ -22,6 +28,33 @@ pub struct Native {
     /// Roots in the order they were added: the crate's own first, then each dependency's root list.
     /// Merged into include order by [`merge_roots`].
     roots: Vec<PathBuf>,
+    /// Include directories and definitions of the crates that publish headers outside the native roots, own
+    /// dependencies first and then what the crates below them forward (see [`Native::headers`]).
+    published: Published,
+}
+
+/// Include directories and definitions that a crate publishes for the code that includes its headers.
+#[derive(Default, Clone, Debug, PartialEq)]
+struct Published {
+    include: Vec<PathBuf>,
+    defines: Vec<(String, Option<String>)>,
+}
+
+impl Published {
+    /// Add `other`'s directories and definitions after this one's, leaving out any already present (a definition is
+    /// present when its name is: every crate below publishes the same value for it).
+    fn extend(&mut self, other: Published) {
+        for dir in other.include {
+            if !self.include.contains(&dir) {
+                self.include.push(dir);
+            }
+        }
+        for (name, value) in other.defines {
+            if !self.defines.iter().any(|(have, _)| *have == name) {
+                self.defines.push((name, value));
+            }
+        }
+    }
 }
 
 impl Native {
@@ -37,9 +70,22 @@ impl Native {
 
     /// Add a dependency's native roots: its whole ordered list from `DEP_<LINKS>_ROOTS` when it publishes
     /// one, otherwise its own root from `DEP_<LINKS>_ROOT`. Cargo sets both for `links` dependencies.
+    ///
+    /// Whatever headers that crate forwards (`DEP_<LINKS>_INCLUDE`, `DEP_<LINKS>_DEFINES`, see [`Native::headers`]) come
+    /// with it.
     pub fn dep(mut self, links: &str) -> Self {
         let roots = dep_roots(links, |var| std::env::var_os(var));
         self.roots.extend(roots);
+        self.published.extend(read_published(links, |var| std::env::var_os(var)));
+        self
+    }
+
+    /// Add the headers of a crate that publishes them outside the native roots (`margen_skia`): its include
+    /// directories from `DEP_<LINKS>_INCLUDE` (required) and its definitions from `DEP_<LINKS>_DEFINES`. Cargo hands
+    /// them only to direct dependents, so this is for the crate that depends on the publisher; `configure` forwards
+    /// them to everything above, which reads them through [`Native::dep`].
+    pub fn headers(mut self, links: &str) -> Self {
+        self.published.extend(published_headers(links, |var| std::env::var_os(var)));
         self
     }
 
@@ -55,6 +101,11 @@ impl Native {
         let roots = self.roots();
         // Dependents (links crates) read this as DEP_<LINKS>_ROOTS; own root first.
         println!("cargo:roots={}", roots_value(&roots).to_string_lossy());
+        if !self.published.include.is_empty() {
+            println!("cargo:include={}", roots_value(&self.published.include).to_string_lossy());
+            let defines: Vec<(&str, Option<&str>)> = self.published.defines.iter().map(|(name, value)| (name.as_str(), value.as_deref())).collect();
+            println!("cargo:defines={}", defines_value(&defines));
+        }
         build
             .cpp(true)
             .std("c++23")
@@ -111,10 +162,15 @@ impl Native {
             write_forwarding(root, &roots, &forward);
         }
         dirs.push(forward);
+        // Last, so that nothing a crate vendors is shadowed by a published directory.
+        dirs.extend(self.published.include.iter().cloned());
         for d in dirs {
             if d.is_dir() {
                 build.include(d);
             }
+        }
+        for (name, value) in &self.published.defines {
+            build.define(name, value.as_deref());
         }
         // GLib is part of WTF's platform layer on this port; HarfBuzz and libxml2 are headers the font and XML parser declarations name.
         for library in ["glib-2.0", "harfbuzz", "libxml-2.0"] {
@@ -142,13 +198,14 @@ impl Native {
 /// scheme, the way `margen-skia` publishes Skia's: the include directories it prints as `cargo:include` (a path list,
 /// read here as `DEP_<LINKS>_INCLUDE`) and the preprocessor definitions that code must be compiled with, printed as
 /// `cargo:defines` (read as `DEP_<LINKS>_DEFINES`, written with [`defines_value`]). Cargo hands both only to direct
-/// dependents, so a crate whose own headers include the dependency's lists that crate as a dependency too.
+/// dependents. This is for a build that does not go through [`Native::configure`] (which [`Native::headers`] feeds,
+/// and which forwards the headers to the crates above); a crate that others depend on uses `headers` instead.
 pub fn use_published_headers(build: &mut cc::Build, links: &str) {
-    let (include, defines) = published_headers(links, |var| std::env::var_os(var));
-    for dir in include {
+    let published = published_headers(links, |var| std::env::var_os(var));
+    for dir in published.include {
         build.include(dir);
     }
-    for (name, value) in defines {
+    for (name, value) in published.defines {
         build.define(&name, value.as_deref());
     }
 }
@@ -180,16 +237,22 @@ pub fn parse_defines(value: &str) -> Vec<(String, Option<String>)> {
 }
 
 /// What a dependency publishes for code that includes its headers: include directories from `DEP_<LINKS>_INCLUDE`
-/// (required) and definitions from `DEP_<LINKS>_DEFINES` (optional). `env` looks a variable up.
-fn published_headers(links: &str, env: impl Fn(&str) -> Option<OsString>) -> (Vec<PathBuf>, Vec<(String, Option<String>)>) {
+/// and definitions from `DEP_<LINKS>_DEFINES`; nothing when it publishes none. `env` looks a variable up.
+fn read_published(links: &str, env: impl Fn(&str) -> Option<OsString>) -> Published {
     let upper = links.to_uppercase();
-    let include_var = format!("DEP_{upper}_INCLUDE");
-    let include = match env(&include_var) {
-        Some(value) if !split_roots(&value).is_empty() => split_roots(&value),
-        _ => panic!("{include_var} is not set: is the dependency declared with `links = \"{links}\"` and does it print cargo:include?"),
-    };
+    let include = env(&format!("DEP_{upper}_INCLUDE")).map(|value| split_roots(&value)).unwrap_or_default();
     let defines = env(&format!("DEP_{upper}_DEFINES")).map(|value| parse_defines(&value.to_string_lossy())).unwrap_or_default();
-    (include, defines)
+    Published { include, defines }
+}
+
+/// [`read_published`] for a dependency that must publish include directories (`DEP_<LINKS>_INCLUDE` is required).
+fn published_headers(links: &str, env: impl Fn(&str) -> Option<OsString>) -> Published {
+    let published = read_published(links, env);
+    if published.include.is_empty() {
+        let var = format!("DEP_{}_INCLUDE", links.to_uppercase());
+        panic!("{var} is not set: is the dependency declared with `links = \"{links}\"` and does it print cargo:include?");
+    }
+    published
 }
 
 /// A dependency's root list from its `DEP_<LINKS>_ROOTS` (the ordered list it published with `cargo:roots`),
@@ -381,7 +444,7 @@ mod tests {
     fn published_headers_read_include_list_and_definitions() {
         let mut vars = env(&[("DEP_MARGEN_SKIA_INCLUDE", &["/s/headers", "/s/skia"])]);
         vars.insert("DEP_MARGEN_SKIA_DEFINES".into(), OsString::from("SK_RELEASE SK_R32_SHIFT=16 SK_TRIVIAL_ABI=[[clang::trivial_abi]]"));
-        let (include, defines) = published_headers("margen_skia", |var| vars.get(var).cloned());
+        let Published { include, defines } = published_headers("margen_skia", |var| vars.get(var).cloned());
         assert_eq!(include, paths(&["/s/headers", "/s/skia"]));
         assert_eq!(
             defines,
@@ -393,7 +456,39 @@ mod tests {
         );
         // Definitions are optional.
         let vars = env(&[("DEP_MARGEN_SKIA_INCLUDE", &["/s/skia"])]);
-        assert_eq!(published_headers("margen_skia", |var| vars.get(var).cloned()).1, vec![]);
+        assert_eq!(published_headers("margen_skia", |var| vars.get(var).cloned()).defines, vec![]);
+    }
+
+    #[test]
+    fn a_crate_that_publishes_nothing_forwards_nothing() {
+        let vars = env(&[("DEP_MARGEN_WTF_ROOTS", &["wtf"])]);
+        assert_eq!(read_published("margen_wtf", |var| vars.get(var).cloned()), Published::default());
+    }
+
+    #[test]
+    fn headers_reach_the_crates_above_through_the_crates_between() {
+        // textshape names margen-skia; cssparse depends on textshape; domtree on cssparse. Each republishes what it read.
+        let mut skia = env(&[("DEP_MARGEN_SKIA_INCLUDE", &["/s/headers", "/s/skia"])]);
+        skia.insert("DEP_MARGEN_SKIA_DEFINES".into(), OsString::from("SK_RELEASE SK_R32_SHIFT=16"));
+        let mut textshape = Published::default();
+        textshape.extend(published_headers("margen_skia", |var| skia.get(var).cloned()));
+        let forwarded = |links: &str, published: &Published| {
+            let mut vars = env(&[(&format!("DEP_{}_INCLUDE", links.to_uppercase()), &published.include.iter().map(|p| p.to_str().unwrap()).collect::<Vec<_>>())]);
+            let defines: Vec<(&str, Option<&str>)> = published.defines.iter().map(|(n, v)| (n.as_str(), v.as_deref())).collect();
+            vars.insert(format!("DEP_{}_DEFINES", links.to_uppercase()), OsString::from(defines_value(&defines)));
+            vars
+        };
+        let vars = forwarded("margen_textshape", &textshape);
+        let mut cssparse = Published::default();
+        cssparse.extend(read_published("margen_textshape", |var| vars.get(var).cloned()));
+        assert_eq!(cssparse, textshape);
+        // A crate that reaches Skia through two lower crates lists each directory and definition once.
+        let vars = forwarded("margen_cssparse", &cssparse);
+        let mut domtree = Published::default();
+        domtree.extend(read_published("margen_cssparse", |var| vars.get(var).cloned()));
+        domtree.extend(read_published("margen_cssparse", |var| vars.get(var).cloned()));
+        assert_eq!(domtree.include, paths(&["/s/headers", "/s/skia"]));
+        assert_eq!(domtree.defines.len(), 2);
     }
 
     #[test]

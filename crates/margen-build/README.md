@@ -24,12 +24,13 @@ All of it is in [src/lib.rs](src/lib.rs).
 |---|---|
 | `Native::new()` | Start an empty set of native roots (a "native root" is one crate's `native/` directory). |
 | `Native::root(path)` | Add this crate's own `native/` directory. Call it first. |
-| `Native::dep(links)` | Add a dependency's roots, by the dependency's `links` name (for example `"margen_wtf"`). It reads the `DEP_<LINKS>_ROOTS` variable Cargo sets, falling back to `DEP_<LINKS>_ROOT`. |
+| `Native::dep(links)` | Add a dependency's roots, by the dependency's `links` name (for example `"margen_wtf"`). It reads the `DEP_<LINKS>_ROOTS` variable Cargo sets, falling back to `DEP_<LINKS>_ROOT`, and takes along any headers that crate forwards (`DEP_<LINKS>_INCLUDE`, `DEP_<LINKS>_DEFINES`, see `headers`). |
+| `Native::headers(links)` | Add the headers of a crate that publishes them outside `native/`, as `margen-skia` does for Skia: the include directories it prints as `cargo:include` (`DEP_<LINKS>_INCLUDE`, required) and the preprocessor definitions it prints as `cargo:defines` (`DEP_<LINKS>_DEFINES`). `configure` adds them to the build, after every native root, and prints the same two values for the crates above, so a crate that sees Skia's types through a lower crate's headers needs no Cargo dependency on `margen-skia`. |
 | `Native::roots()` | The final include order: own root first, then dependencies, lowest layer last. |
-| `Native::configure(&mut cc::Build)` | Set C++23 and the WebKit defines and flags, add every include directory, write the forwarding headers, add GLib, HarfBuzz and libxml2 header paths found by `pkg-config`, and print `cargo:roots=...` so crates above this one can find its headers. |
+| `Native::configure(&mut cc::Build)` | Set C++23 and the WebKit defines and flags, add every include directory, write the forwarding headers, add GLib, HarfBuzz and libxml2 header paths found by `pkg-config`, and print `cargo:roots=...` (and `cargo:include`, `cargo:defines` when it holds published headers) so crates above this one can find its headers. |
 | `Native::sources(crate_dir)` | Read `native/sources.txt` and return the full paths of the files to compile. |
 | `merge_roots(&[PathBuf])` | The ordering rule used by `roots()`, exposed for testing: a root that appears more than once keeps only its last position. |
-| `use_published_headers(&mut cc::Build, links)` | For a dependency that publishes headers outside `native/`, as `margen-skia` does for Skia: add the include directories it prints as `cargo:include` (`DEP_<LINKS>_INCLUDE`) and the preprocessor definitions it prints as `cargo:defines` (`DEP_<LINKS>_DEFINES`). |
+| `use_published_headers(&mut cc::Build, links)` | The same two values added straight to a `cc::Build` that does not go through `Native::configure`. A crate that others depend on uses `Native::headers`, which also forwards them. |
 | `defines_value(&[(name, value)])`, `parse_defines(&str)` | Write and read a `cargo:defines` value: `NAME` or `NAME=VALUE`, separated by spaces. |
 
 A typical `build.rs`:
