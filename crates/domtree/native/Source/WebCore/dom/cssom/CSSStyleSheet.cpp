@@ -26,7 +26,7 @@
 #include "CSSParser.h"
 #include "CSSParserContextForDocument.h"
 #include "CSSRuleList.h"
-#include "CachedResourceSlot.h"
+#include "CachedStyleSheetImport.h"
 #include "DocumentSecurityOrigin.h"
 #include "HTMLLinkElement.h"
 #include "HTMLStyleElement.h"

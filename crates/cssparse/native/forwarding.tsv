@@ -395,3 +395,5 @@ WebCore/TransformOperationData.h	Source/WebCore/style/values/motion/TransformOpe
 WebCore/UnicodeBidi.h	Source/WebCore/platform/text/UnicodeBidi.h
 WebCore/UserInterfaceDirectionPolicy.h	Source/WebCore/dom/UserInterfaceDirectionPolicy.h
 WebCore/WrappedImagePtr.h	Source/WebCore/platform/graphics/WrappedImagePtr.h
+WebCore/CachedStyleSheetClient.h	Source/WebCore/loader/cache/CachedStyleSheetClient.h
+WebCore/CachedStyleSheetImport.h	Source/WebCore/loader/cache/CachedStyleSheetImport.h

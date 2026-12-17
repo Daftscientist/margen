@@ -431,3 +431,5 @@ native/Source/WebCore/style/values/ui/StyleAccentColor.cpp
 native/Source/WebCore/style/values/ui/StyleCaretColor.cpp
 native/Source/WebCore/style/values/ui/StyleCursor.cpp
 native/Source/WebCore/style/values/will-change/StyleWillChange.cpp
+native/Source/WebCore/loader/cache/CachedCSSStyleSheet.cpp
+native/Source/WebCore/loader/cache/CachedStyleSheetImport.cpp

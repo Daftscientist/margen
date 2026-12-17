@@ -14,7 +14,6 @@ WebCore/BrowsingContext.h	Source/WebCore/dom/BrowsingContext.h
 WebCore/CachedHTMLCollection.h	Source/WebCore/html/CachedHTMLCollection.h
 WebCore/CachedHTMLCollectionInlines.h	Source/WebCore/html/CachedHTMLCollectionInlines.h
 WebCore/CachedImage.h	Source/WebCore/loader/cache/CachedImage.h
-WebCore/CachedStyleSheetClient.h	Source/WebCore/loader/cache/CachedStyleSheetClient.h
 WebCore/CallbackResult.h	Source/WebCore/dom/CallbackResult.h
 WebCore/CanvasActivityRecord.h	Source/WebCore/platform/network/CanvasActivityRecord.h
 WebCore/CharacterData.h	Source/WebCore/dom/CharacterData.h

@@ -1013,6 +1013,7 @@ layout/layouttree/LayoutElementBox.cpp @header:RenderStyleGetters
 layout/layouttree/LayoutInitialContainingBlock.cpp
 layout/layouttree/LayoutInlineTextBox.cpp
 layout/layouttree/LayoutTreeBuilder.cpp @header:RenderStyleGetters
+loader/AnchorPrivateClickMeasurement.cpp
 loader/ApplicationManifestLoader.cpp
 loader/CachedResourceRequestRuntime.cpp
 loader/ContentFilter.cpp
@@ -1071,6 +1072,7 @@ loader/cache/CachedResource.cpp
 loader/cache/CachedResourceClient.cpp
 loader/cache/CachedResourceHandle.cpp
 loader/cache/CachedResourceSlot.cpp
+loader/cache/CachedStyleSheetImport.cpp
 loader/cache/SVGImageCacheHandle.cpp
 loader/cache/CachedResourceLoader.cpp
 loader/cache/CachedResourceRequest.cpp
@@ -2597,4 +2599,3 @@ page/FrameViewServices.cpp
 page/DocumentPageRuntime.cpp
 page/HitTestResultPageRuntime.cpp
 page/RenderTreeAsTextPageRuntime.cpp
-loader/AnchorPrivateClickMeasurement.cpp
