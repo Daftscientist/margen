@@ -78,22 +78,6 @@ void SVGFEMorphologyElement::attributeChanged(const QualifiedName& name, const A
     SVGFilterPrimitiveStandardAttributes::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 }
 
-bool SVGFEMorphologyElement::setFilterEffectAttribute(FilterEffect& effect, const QualifiedName& attrName)
-{
-    auto& feMorphology = downcast<FEMorphology>(effect);
-    if (attrName == SVGNames::operatorAttr)
-        return feMorphology.setMorphologyOperator(svgOperator());
-    if (attrName == SVGNames::radiusAttr) {
-        // Both setRadius functions should be evaluated separately.
-        bool isRadiusXChanged = feMorphology.setRadiusX(radiusX());
-        bool isRadiusYChanged = feMorphology.setRadiusY(radiusY());
-        return isRadiusXChanged || isRadiusYChanged;
-    }
-
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 void SVGFEMorphologyElement::svgAttributeChanged(const QualifiedName& attrName)
 {
     switch (attrName.nodeName()) {
@@ -117,21 +101,6 @@ void SVGFEMorphologyElement::svgAttributeChanged(const QualifiedName& attrName)
 bool SVGFEMorphologyElement::isIdentity() const
 {
     return !std::max(0.0f, radiusX()) && !std::max(0.0f, radiusY());
-}
-
-IntOutsets SVGFEMorphologyElement::outsets(const FloatRect& targetBoundingBox, SVGUnitTypes::SVGUnitType primitiveUnits) const
-{
-    auto radius = SVGFilterRenderer::calculateResolvedSize({ radiusX(), radiusY() }, targetBoundingBox, primitiveUnits);
-    return { static_cast<int>(radius.height()), static_cast<int>(radius.width()), static_cast<int>(radius.height()), static_cast<int>(radius.width()) };
-}
-
-RefPtr<FilterEffect> SVGFEMorphologyElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    // "A negative or zero value disables the effect of the given filter
-    // primitive (i.e., the result is the filter input image)."
-    // https://drafts.fxtf.org/filters/#element-attrdef-femorphology-radius
-    // This is handled by FEMorphology.
-    return FEMorphology::create(svgOperator(), radiusX(), radiusY());
 }
 
 } // namespace WebCore

@@ -73,19 +73,6 @@ void SVGFEColorMatrixElement::attributeChanged(const QualifiedName& name, const 
     SVGFilterPrimitiveStandardAttributes::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 }
 
-bool SVGFEColorMatrixElement::setFilterEffectAttribute(FilterEffect& effect, const QualifiedName& attrName)
-{
-    auto& feColorMatrix = downcast<FEColorMatrix>(effect);
-
-    if (attrName == SVGNames::typeAttr)
-        return feColorMatrix.setType(type());
-    if (attrName == SVGNames::valuesAttr)
-        return feColorMatrix.setValues(values());
-
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 void SVGFEColorMatrixElement::svgAttributeChanged(const QualifiedName& attrName)
 {
     switch (attrName.nodeName()) {
@@ -107,41 +94,6 @@ void SVGFEColorMatrixElement::svgAttributeChanged(const QualifiedName& attrName)
         SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(attrName);
         break;
     }
-}
-
-RefPtr<FilterEffect> SVGFEColorMatrixElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    Vector<float> filterValues;
-    ColorMatrixType filterType = type();
-
-    // Use defaults if values is empty (SVG 1.1 15.10).
-    if (!hasAttribute(SVGNames::valuesAttr)) {
-        switch (filterType) {
-        case ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX: {
-            static constexpr unsigned matrixValueCount = 20;
-            filterValues = Vector<float>(matrixValueCount, [](size_t i) {
-                return (i % 6) ? 0.0 : 1.0;
-            });
-            break;
-        }
-        case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE:
-            filterValues = { 0 };
-            break;
-        case ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE:
-            filterValues = { 1 };
-            break;
-        default:
-            break;
-        }
-    } else {
-        filterValues = values();
-        filterValues.shrinkToFit();
-
-        if (!FEColorMatrix::areValuesValidForType(type(), filterValues))
-            return nullptr;
-    }
-
-    return FEColorMatrix::create(filterType, WTF::move(filterValues));
 }
 
 } // namespace WebCore

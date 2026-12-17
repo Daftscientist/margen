@@ -37,9 +37,12 @@ public:
 private:
     SVGFEFloodElement(const QualifiedName&, Document&);
 
-    bool setFilterEffectAttribute(FilterEffect&, const QualifiedName& attrName) override;
+    // Building this element's filter effect. Defined in the render layer (svg/graphics/filters/SVGFilterEffectBuilder.cpp) and
+    // called only by SVGFilterEffectBuilder there, so the SVG DOM links no filter effect code.
+    friend class SVGFilterEffectBuilder;
+    bool setFilterEffectAttribute(FilterEffect&, const QualifiedName& attrName);
     bool taintsOrigin() const override;
-    RefPtr<FilterEffect> createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const override;
+    RefPtr<FilterEffect> createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const;
 };
 
 } // namespace WebCore

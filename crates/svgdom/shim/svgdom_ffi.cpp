@@ -2,10 +2,12 @@
 // Copyright (c) 2026 Margen contributors
 //
 // C ABI over WebKit's SVG DOM (the SVG element classes, their attribute parsing and reflection, length resolution) on a DOM tree created by
-// the domtree crate. Nodes are the raw `WebCore::Node*` handles of domtree's C ABI. No SVG renderer, no filter, no rasteriser and no style
-// resolution is behind it: where an SVG element asks the render or style layer, the layer registry answers with its null implementation.
+// the domtree crate. Nodes are the raw `WebCore::Node*` handles of domtree's C ABI, and every function runs on domtree's engine thread. No
+// SVG renderer, no filter, no rasteriser and no style resolution is behind it: where an SVG element asks the render or style layer, the
+// layer registry answers with its null implementation.
 #include "config.h"
 #include "AffineTransform.h"
+#include "DOMLayerRegistry.h"
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "Element.h"
@@ -23,6 +25,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <mutex>
 #include <wtf/RefPtr.h>
 #include <wtf/text/AtomString.h>
 #include <wtf/text/WTFString.h>
@@ -48,6 +51,17 @@ char* copyOut(const String& string, size_t* length)
     return out;
 }
 
+// SVG elements reach the DOM through the SVG namespace provider: Document::createElementNS and the parsers ask the layer registry for the
+// provider of the SVG namespace, and without one they make plain elements of an unknown namespace. Creating an element registers it
+// first, once (the integrated engine registers the same provider in registerEngineDOMLayers()).
+void registerLayer()
+{
+    static std::once_flag once;
+    std::call_once(once, [] {
+        registerSVGNamespace();
+    });
+}
+
 } // namespace
 
 extern "C" {
@@ -55,6 +69,7 @@ extern "C" {
 // An element in the SVG namespace, null when the name is invalid. Known SVG names create their class; unknown ones a plain SVGElement.
 Node* margen_svg_create_element(Node* node, const char* name, size_t length)
 {
+    registerLayer();
     auto* document = dynamicDowncast<Document>(*node);
     if (!document)
         return nullptr;

@@ -52,7 +52,24 @@ public:
     const Vector<float>& values() const LIFETIME_BOUND { return m_values; }
     bool setValues(const Vector<float>&);
 
-    WEBCORE_EXPORT static bool areValuesValidForType(ColorMatrixType, const Vector<float>& values);
+    // Defined here, not in FEColorMatrix.cpp: the SVG DOM checks feColorMatrix values with it and links no filter effect code.
+    static bool areValuesValidForType(ColorMatrixType type, const Vector<float>& values)
+    {
+        switch (type) {
+        case ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX:
+            return values.size() == 20;
+        case ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE:
+        case ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE:
+            return values.size() == 1;
+        case ColorMatrixType::FECOLORMATRIX_TYPE_LUMINANCETOALPHA:
+            return true;
+        case ColorMatrixType::FECOLORMATRIX_TYPE_UNKNOWN:
+            return false;
+        }
+
+        ASSERT_NOT_REACHED();
+        return false;
+    }
     static void NODELETE calculateSaturateComponents(std::span<float, 9> components, float value);
     static void NODELETE calculateHueRotateComponents(std::span<float, 9> components, float value);
     static Vector<float> normalizedFloats(const Vector<float>& values);

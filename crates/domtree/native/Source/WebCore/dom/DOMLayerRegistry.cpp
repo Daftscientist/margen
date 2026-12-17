@@ -573,6 +573,9 @@ class NullDOMSVGRenderLayer final : public DOMSVGRenderLayer {
 public:
     bool invalidateMaskResource(Element&) final { return false; }
     bool markFilterEffectForRepaint(Element&, FilterEffect*) final { return false; }
+    RefPtr<FilterEffect> createFilterEffect(Element&, const Vector<Ref<FilterEffect>>&, const GraphicsContext&) final { return nullptr; }
+    bool setFilterEffectAttribute(Element&, FilterEffect&, const QualifiedName&) final { return false; }
+    bool setFilterEffectAttributeFromChild(Element&, FilterEffect&, const Element&, const QualifiedName&) final { return false; }
     void setImageResourceCachedImage(Element&, const Function<RefPtr<CachedImage>()>&) final { }
     ImageViewportChange imageViewportAttributeChanged(Element&) final { return ImageViewportChange::NotAnImage; }
     std::optional<float> shapeTotalLength(const Element&) final { return std::nullopt; }

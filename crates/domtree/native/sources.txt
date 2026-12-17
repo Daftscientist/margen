@@ -514,6 +514,7 @@ native/Source/WebCore/html/shadow/TextControlInnerElements.cpp
 native/Source/WebCore/html/shadow/TextPlaceholderElement.cpp
 native/Source/WebCore/platform/DeprecatedGlobalSettings.cpp
 native/Source/WebCore/platform/LocalizedStrings.cpp
+native/Source/WebCore/platform/SharedStringHash.cpp
 native/Source/WebCore/platform/text/LocaleNone.cpp
 native/Source/WebCore/platform/text/PlatformLocale.cpp
 native/Source/WebCore/platform/margen/HostLocalization.cpp

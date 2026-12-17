@@ -207,28 +207,6 @@ std::tuple<RefPtr<ImageBuffer>, FloatRect> SVGFEImageElement::imageBufferForEffe
     return result;
 }
 
-RefPtr<FilterEffect> SVGFEImageElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const
-{
-    if (RefPtr cachedImage = m_cachedImage) {
-        RefPtr image = cachedImage->imageForRenderer(renderer());
-        if (!image || image->isNull())
-            return nullptr;
-
-        RefPtr nativeImage = image->currentPreTransformedNativeImage();
-        if (!nativeImage)
-            return nullptr;
-
-        auto imageRect = FloatRect { { }, image->size() };
-        return FEImage::create({ nativeImage.releaseNonNull() }, imageRect, preserveAspectRatio());
-    }
-
-    auto [imageBuffer, imageRect] = imageBufferForEffect(destinationContext);
-    if (!imageBuffer)
-        return nullptr;
-
-    return FEImage::create({ imageBuffer.releaseNonNull() }, imageRect, preserveAspectRatio());
-}
-
 void SVGFEImageElement::addSubresourceAttributeURLs(OrderedHashSet<URL>& urls) const
 {
     SVGFilterPrimitiveStandardAttributes::addSubresourceAttributeURLs(urls);

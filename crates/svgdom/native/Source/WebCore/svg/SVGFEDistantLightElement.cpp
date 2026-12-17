@@ -21,7 +21,6 @@
 #include "config.h"
 #include "SVGFEDistantLightElement.h"
 
-#include "DistantLightSource.h"
 #include "SVGNames.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -38,11 +37,6 @@ inline SVGFEDistantLightElement::SVGFEDistantLightElement(const QualifiedName& t
 Ref<SVGFEDistantLightElement> SVGFEDistantLightElement::create(const QualifiedName& tagName, Document& document)
 {
     return adoptRef(*new SVGFEDistantLightElement(tagName, document));
-}
-
-Ref<LightSource> SVGFEDistantLightElement::lightSource() const
-{
-    return DistantLightSource::create(azimuth(), elevation());
 }
 
 }

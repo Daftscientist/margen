@@ -74,16 +74,6 @@ void SVGFEBlendElement::attributeChanged(const QualifiedName& name, const AtomSt
     SVGFilterPrimitiveStandardAttributes::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 }
 
-bool SVGFEBlendElement::setFilterEffectAttribute(FilterEffect& effect, const QualifiedName& attrName)
-{
-    auto& feBlend = downcast<FEBlend>(effect);
-    if (attrName == SVGNames::modeAttr)
-        return feBlend.setBlendMode(mode());
-
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 void SVGFEBlendElement::svgAttributeChanged(const QualifiedName& attrName)
 {
     if (PropertyRegistry::isKnownAttribute(attrName)) {
@@ -98,11 +88,6 @@ void SVGFEBlendElement::svgAttributeChanged(const QualifiedName& attrName)
     }
 
     SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(attrName);
-}
-
-RefPtr<FilterEffect> SVGFEBlendElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    return FEBlend::create(mode());
 }
 
 } // namespace WebCore

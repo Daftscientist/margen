@@ -14,6 +14,7 @@ native/Source/WebCore/svg/SVGAnimationElement.cpp
 native/Source/WebCore/svg/SVGCircleElement.cpp
 native/Source/WebCore/svg/SVGClipPathElement.cpp
 native/Source/WebCore/svg/SVGComponentTransferFunctionElement.cpp
+native/Source/WebCore/svg/SVGDOMNamespace.cpp
 native/Source/WebCore/svg/SVGDefsElement.cpp
 native/Source/WebCore/svg/SVGDescElement.cpp
 native/Source/WebCore/svg/SVGDocument.cpp

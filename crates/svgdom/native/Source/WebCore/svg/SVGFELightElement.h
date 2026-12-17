@@ -33,7 +33,9 @@ class SVGFELightElement : public SVGElement {
     WTF_MAKE_TZONE_ALLOCATED(SVGFELightElement);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFELightElement);
 public:
-    virtual Ref<LightSource> lightSource() const = 0;
+    // The light source of the filter effect, by the kind of light element (distant, point or spot). Defined in the render layer
+    // (svg/graphics/filters/SVGFilterEffectBuilder.cpp) with the effects that use it, so the SVG DOM links no filter effect code.
+    Ref<LightSource> lightSource() const;
     static SVGFELightElement* NODELETE findLightElement(const SVGElement*);
 
     float azimuth() const { return m_azimuth->currentValue(); }

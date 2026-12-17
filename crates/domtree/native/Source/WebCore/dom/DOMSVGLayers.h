@@ -30,6 +30,7 @@ class FilterEffect;
 class GraphicsContext;
 class ImageBuffer;
 class Path;
+class QualifiedName;
 class SVGPathByteStream;
 class StyleRuleFontFace;
 
@@ -59,6 +60,14 @@ public:
     // SVGFilterPrimitiveStandardAttributes::markFilterEffectForRepaint: the (layer based or legacy) filter primitive
     // renderer's markFilterEffectForRepaint(effect). False: the renderer is neither (the caller keeps its ASSERT_NOT_REACHED).
     virtual bool markFilterEffectForRepaint(Element&, FilterEffect*) = 0;
+    // SVGFilterPrimitiveStandardAttributes: the filter effect of a filter primitive element (feBlend, feFlood, ...), and the
+    // update of an effect already built when one of the element's attributes, or an attribute of one of its children
+    // (feFuncR, ...), changes. The render layer builds effects (svg/graphics/filters/SVGFilterEffectBuilder.cpp); an effect is
+    // painting state, which the SVG DOM does not link. The setters answer whether the effect changed; the null layer builds no
+    // effect, so it is never asked to update one.
+    virtual RefPtr<FilterEffect> createFilterEffect(Element& primitive, const Vector<Ref<FilterEffect>>& inputs, const GraphicsContext& destination) = 0;
+    virtual bool setFilterEffectAttribute(Element& primitive, FilterEffect&, const QualifiedName&) = 0;
+    virtual bool setFilterEffectAttributeFromChild(Element& primitive, FilterEffect&, const Element& child, const QualifiedName&) = 0;
 
     // SVGImageElement::didAttachRenderers: an image renderer (layer based or legacy) without a cached image receives it.
     // Resolve the image only after the renderer/type/cache guards, preserving the caller's lazy read.

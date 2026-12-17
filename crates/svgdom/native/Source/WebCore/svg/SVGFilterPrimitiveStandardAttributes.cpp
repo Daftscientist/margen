@@ -105,7 +105,7 @@ OptionSet<FilterEffectGeometry::Flags> SVGFilterPrimitiveStandardAttributes::eff
 RefPtr<FilterEffect> SVGFilterPrimitiveStandardAttributes::filterEffect(const FilterEffectVector& inputs, const GraphicsContext& destinationContext)
 {
     if (!m_effect)
-        m_effect = createFilterEffect(inputs, destinationContext);
+        m_effect = DOMLayerRegistry::render().svg().createFilterEffect(*this, inputs, destinationContext);
     if (RefPtr effect = m_effect)
         updateTaintsOrigin(*effect, inputs);
     return m_effect;
@@ -132,7 +132,7 @@ void SVGFilterPrimitiveStandardAttributes::primitiveAttributeChanged(const Quali
         markFilterEffectForRebuild();
         return;
     }
-    if (effect && !setFilterEffectAttribute(*effect, attribute))
+    if (effect && !DOMLayerRegistry::render().svg().setFilterEffectAttribute(*this, *effect, attribute))
         return;
 
     markFilterEffectForRepaint();
@@ -143,7 +143,7 @@ void SVGFilterPrimitiveStandardAttributes::primitiveAttributeOnChildChanged(cons
     ASSERT(child.parentNode() == this);
 
     RefPtr effect = m_effect;
-    if (effect && !setFilterEffectAttributeFromChild(*effect, child, attribute))
+    if (effect && !DOMLayerRegistry::render().svg().setFilterEffectAttributeFromChild(*this, *effect, child, attribute))
         return;
 
     markFilterEffectForRepaint();

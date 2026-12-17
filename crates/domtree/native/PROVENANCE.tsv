@@ -1280,6 +1280,7 @@ native/Source/WebCore/platform/ScrollAlignment.cpp	webkit/Source/WebCore/platfor
 native/Source/WebCore/platform/ScrollAlignment.h	webkit/Source/WebCore/platform/ScrollAlignment.h	identical	-	-
 native/Source/WebCore/platform/SearchPopupMenu.h	webkit/Source/WebCore/platform/SearchPopupMenu.h	identical	-	-
 native/Source/WebCore/platform/SelectionGeometry.h	webkit/Source/WebCore/platform/SelectionGeometry.h	identical	-	-
+native/Source/WebCore/platform/SharedStringHash.cpp	webkit/Source/WebCore/platform/SharedStringHash.cpp	identical	-	-
 native/Source/WebCore/platform/SharedStringHash.h	webkit/Source/WebCore/platform/SharedStringHash.h	identical	-	-
 native/Source/WebCore/platform/SleepDisabler.cpp	webkit/Source/WebCore/platform/SleepDisabler.cpp	identical	-	-
 native/Source/WebCore/platform/SleepDisabler.h	webkit/Source/WebCore/platform/SleepDisabler.h	identical	-	-

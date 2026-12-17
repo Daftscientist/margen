@@ -151,30 +151,6 @@ void SVGFEConvolveMatrixElement::attributeChanged(const QualifiedName& name, con
     SVGFilterPrimitiveStandardAttributes::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 }
 
-bool SVGFEConvolveMatrixElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
-{
-    auto& effect = downcast<FEConvolveMatrix>(filterEffect);
-    switch (attrName.nodeName()) {
-    case AttributeNames::edgeModeAttr:
-        return effect.setEdgeMode(edgeMode());
-    case AttributeNames::divisorAttr:
-        return effect.setDivisor(divisor());
-    case AttributeNames::biasAttr:
-        return effect.setBias(bias());
-    case AttributeNames::targetXAttr:
-    case AttributeNames::targetYAttr:
-        return effect.setTargetOffset(IntPoint(targetX(), targetY()));
-    case AttributeNames::kernelUnitLengthAttr:
-        return effect.setKernelUnitLength(FloatPoint(kernelUnitLengthX(), kernelUnitLengthY()));
-    case AttributeNames::preserveAlphaAttr:
-        return effect.setPreserveAlpha(preserveAlpha());
-    default:
-        break;
-    }
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 void SVGFEConvolveMatrixElement::setOrder(float x, float y)
 {
     m_orderX->setBaseValInternal(x);
@@ -240,71 +216,6 @@ void SVGFEConvolveMatrixElement::svgAttributeChanged(const QualifiedName& attrNa
         SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(attrName);
         break;
     }
-}
-
-RefPtr<FilterEffect> SVGFEConvolveMatrixElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    auto filterOrder = [&] () {
-        if (m_hasInvalidOrderAttribute)
-            return IntSize();
-        return IntSize(orderX(), orderY());
-    };
-
-    auto filterDivisor = [&] (const SVGNumberList& kernelMatrix) {
-        if (hasAttribute(SVGNames::divisorAttr))
-            return divisor();
-
-        float filterDivisor = 0;
-
-        // The spec says the default value is the sum of all values in kernelMatrix.
-        for (auto& item : kernelMatrix.items())
-            filterDivisor += item->value();
-
-        // The spec says if the sum is zero, then the divisor is set to the initial value.
-        return filterDivisor ? filterDivisor : initialDivisorValue;
-    };
-
-    auto filterTarget = [&] (const IntSize& order) {
-        // The spec says the default value is: targetX = floor ( orderX / 2 ))
-        return IntPoint(
-            hasAttribute(SVGNames::targetXAttr) ? targetX() : order.width() / 2,
-            hasAttribute(SVGNames::targetYAttr) ? targetY() : order.height() / 2
-        );
-    };
-
-    auto filterKernelUnitLength = [&] () {
-        // Spec says default kernelUnitLength is 1.0.
-        if (!hasAttribute(SVGNames::kernelUnitLengthAttr))
-            return FloatSize(1, 1);
-        return FloatSize(kernelUnitLengthX(), kernelUnitLengthY());
-    };
-
-    // Spec says order must be > 0. Bail if it is not.
-    auto order = filterOrder();
-    if (order.isEmpty())
-        return nullptr;
-
-    Ref kernelMatrix = this->kernelMatrix();
-
-    // The spec says this is a requirement, and should bail out if fails
-    if (order.unclampedArea() != kernelMatrix->length())
-        return nullptr;
-
-    // Spec says the specified divisor cannot be 0.
-    auto divisor = filterDivisor(kernelMatrix.get());
-    if (!divisor)
-        return nullptr;
-
-    auto target = filterTarget(order);
-    if (!IntRect({ }, order).contains(target))
-        return nullptr;
-
-    // Spec says the specified kernelUnitLength cannot be negative or zero.
-    auto kernelUnitLength = filterKernelUnitLength();
-    if (kernelUnitLength.isEmpty())
-        return nullptr;
-
-    return FEConvolveMatrix::create(order, divisor, bias(), target, edgeMode(), FloatPoint(kernelUnitLength), preserveAlpha(), kernelMatrix.get());
 }
 
 } // namespace WebCore
