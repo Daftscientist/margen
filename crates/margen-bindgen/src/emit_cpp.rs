@@ -11,7 +11,7 @@ use crate::model::{InterfaceKind, Model};
 use crate::naming;
 use crate::plan::{Call, Ctx, FnKind, Function, Plan};
 use crate::types::{self, Ty};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
 /// What the glue may assume about the WebCore sources it compiles against.
@@ -130,6 +130,11 @@ impl<'a> Conv<'a> {
         Conv { m, out: Vec::new(), tmp: 0 }
     }
 
+    /// A converter whose temporaries are numbered from `tmp` on, so that several conversions in one scope do not clash.
+    fn starting_at(m: &'a Model, tmp: usize) -> Self {
+        Conv { m, out: Vec::new(), tmp }
+    }
+
     fn fresh(&mut self, base: &str) -> String {
         self.tmp += 1;
         format!("{base}_{}", self.tmp)
@@ -137,6 +142,31 @@ impl<'a> Conv<'a> {
 
     fn line(&mut self, s: String) {
         self.out.push(s);
+    }
+
+    /// A function argument. WebIDL defaults that the C caller leaves out are applied here, because WebCore takes the
+    /// plain value for an optional argument with a default (`optional (boolean or ImportNodeOptions) options = false` is a
+    /// `Variant<bool, ImportNodeOptions>`, `optional DOMString type = "text/html"` a `String`).
+    fn argument(&mut self, t: &Ty, c: &str, omittable: bool, default: Option<&Value>, what: &str) -> String {
+        match (t, default) {
+            (Ty::Str { atom, null_to_empty }, Some(Value::Str(text))) if omittable => {
+                let var = self.fresh("v");
+                let f = if *null_to_empty { "fromCNullToEmpty" } else { "fromC" };
+                let class = if *atom { "WTF::AtomString" } else { "WTF::String" };
+                self.line(format!("{class} {var} = {c}.data ? {class} {{ {f}({c}) }} : {class} {{ WTF::String::fromUTF8({}) }};", cpp_string_literal(text)));
+                format!("WTF::move({var})")
+            }
+            (Ty::Union(u), Some(d)) if omittable => match union_default(self.m, u, d) {
+                Some(init) => {
+                    let e = self.value(t, c, true, true, what);
+                    let var = e.trim_start_matches("WTF::move(").trim_end_matches(')').to_string();
+                    self.line(format!("if (!{var})\n        {var}.emplace({init});"));
+                    format!("WTF::move(*{var})")
+                }
+                None => self.value(t, c, true, omittable, what),
+            },
+            _ => self.value(t, c, true, omittable, what),
+        }
     }
 
     /// Converts `c` of type `t`; returns the expression to pass on. `what` names the value in error messages.
@@ -220,6 +250,12 @@ impl<'a> Conv<'a> {
                 self.line(format!("if (!{c}.invoke) {{ if ({c}.free_user_data) {c}.free_user_data({c}.user_data); return nullArgument(\"{what}\"); }}"));
                 self.line(format!("WTF::Ref<WebCore::{n}> {var} = {adapter}::create(context, {c});"));
                 format!("WTF::move({var})")
+            }
+            Ty::Dictionary(d) if is_aggregate_dictionary(m, d) => {
+                let cpp = m.cpp_dictionary(d);
+                self.line(format!("std::optional<{cpp}> {var};"));
+                self.line(format!("if (auto s = dictFromC({c}, {var})) return s;"));
+                format!("WTF::move(*{var})")
             }
             Ty::Dictionary(d) => {
                 let cpp = m.cpp_dictionary(d);
@@ -311,6 +347,13 @@ fn ctx_args(f: &Function) -> Vec<String> {
                 } else {
                     "impl.document()".to_string()
                 }
+            },
+            Ctx::EntryDocument => {
+                if f.explicit_document {
+                    "&documentImpl".to_string()
+                } else {
+                    "&impl.document()".to_string()
+                }
             }
         })
         .collect()
@@ -379,11 +422,22 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
     let mut exprs = vec![String::new(); f.params.len()];
     for i in order {
         let p = &f.params[i];
-        let mut e = conv.value(&p.ty, &p.c_name, true, p.omittable(), &p.idl_name);
+        let mut e = conv.argument(&p.ty, &p.c_name, p.omittable(), p.default.as_ref(), &p.idl_name);
         if p.variadic {
             let Ty::Sequence(inner) = &p.ty else { unreachable!() };
             let v = conv.fresh("variadic");
-            conv.line(format!("WTF::FixedVector<{}> {v} {{ {e} }};", storage(m, inner, false)));
+            if let Ty::Interface(n) = &**inner {
+                // WebCore takes variadic objects as references (`FixedVector<std::reference_wrapper<ShadowRoot>>`); the
+                // converted vector keeps them alive for the call.
+                let items = e.trim_start_matches("WTF::move(").trim_end_matches(')').to_string();
+                let class = m.cpp_class(n);
+                conv.line(format!("WTF::Vector<std::reference_wrapper<{class}>> {v}_items;"));
+                conv.line(format!("{v}_items.reserveInitialCapacity({items}.size());"));
+                conv.line(format!("for (auto& item : {items})\n        {v}_items.append(item.get());"));
+                conv.line(format!("WTF::FixedVector<std::reference_wrapper<{class}>> {v} {{ WTF::move({v}_items) }};"));
+            } else {
+                conv.line(format!("WTF::FixedVector<{}> {v} {{ {e} }};", storage(m, inner, false)));
+            }
             e = format!("WTF::move({v})");
         }
         exprs[i] = e;
@@ -511,6 +565,12 @@ pub fn group_header(m: &Model, plan: &Plan, decls: &Decls, engine: &Engine, g: G
         }
     }
     headers.extend(adapters::extra_headers(g, info.name).iter().map(|s| s.to_string()));
+    // WebKit defines many inline members in a separate `<Class>Inlines.h` (NodeInlines.h, ElementInlines.h, ...); the glue
+    // calls them, so it includes the ones the engine has. Only a scanned engine says which exist.
+    if engine.headers.is_some() {
+        let inlines: Vec<String> = headers.iter().map(|h| h.replace(".h", "Inlines.h")).filter(|h| engine.header_exists(h)).collect();
+        headers.extend(inlines);
+    }
     let mut missing = Vec::new();
     for h in &headers {
         if engine.header_exists(h) {
@@ -576,7 +636,11 @@ pub fn group_header(m: &Model, plan: &Plan, decls: &Decls, engine: &Engine, g: G
 
     // Conversions: declarations first (dictionaries and unions refer to each other).
     for n in &d.dicts_in {
-        let _ = writeln!(o, "margen_status dictFromC(const {}* in, {}& out);", abi::dict(n), m.cpp_dictionary(n));
+        if is_aggregate_dictionary(m, n) {
+            let _ = writeln!(o, "margen_status dictFromC(const {}* in, std::optional<{}>& out);", abi::dict(n), m.cpp_dictionary(n));
+        } else {
+            let _ = writeln!(o, "margen_status dictFromC(const {}* in, {}& out);", abi::dict(n), m.cpp_dictionary(n));
+        }
     }
     for u in &d.unions_in {
         let _ = writeln!(o, "template<typename V> margen_status unionFromC(const {}& in, std::optional<V>& out);", abi::union_c(u));
@@ -618,16 +682,58 @@ fn emit_union_in(o: &mut String, m: &Model, u: &types::Union) {
 fn emit_dict_in(o: &mut String, m: &Model, n: &str) {
     let c = abi::dict(n);
     let cpp = m.cpp_dictionary(n);
-    let _ = writeln!(o, "inline margen_status dictFromC(const {c}* in, {cpp}& out)\n{{\n    {c} c;\n    {c}_default(&c);\n    if (in) {{\n        if (in->struct_size < sizeof(size_t))\n            return typeError(\"{n}.struct_size is not set\");\n        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));\n        c.struct_size = sizeof(c);\n    }}");
-    for (_, cname, _, f) in emit_c::dict_fields(m, n) {
+    let aggregate = is_aggregate_dictionary(m, n);
+    let out_type = if aggregate { format!("std::optional<{cpp}>") } else { cpp.clone() };
+    let _ = writeln!(o, "inline margen_status dictFromC(const {c}* in, {out_type}& out)\n{{\n    {c} c;\n    {c}_default(&c);\n    if (in) {{\n        if (in->struct_size < sizeof(size_t))\n            return typeError(\"{n}.struct_size is not set\");\n        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));\n        c.struct_size = sizeof(c);\n    }}");
+    let mut tmp = 0;
+    let mut has_context = false;
+    let fields = emit_c::dict_fields(m, n);
+    if aggregate {
+        // The `Ref<T>` members are converted first and the struct is created from them; the other members start out
+        // value-initialised and are assigned below. Positional initialisers follow the C++ declaration order: one for
+        // the base dictionary, then every member the struct declares.
+        let mut conv = Conv::starting_at(m, tmp);
+        let mut refs = BTreeMap::new();
+        for (_, cname, _, f) in fields.iter().filter(|x| is_reference_member(&x.3)) {
+            let e = conv.value(&f.ty, &format!("c.{cname}"), false, false, &format!("{n}.{}", f.idl_name));
+            refs.insert(f.cpp_name.clone(), e);
+        }
+        tmp = conv.tmp;
+        for l in conv.out {
+            let _ = writeln!(o, "    {l}");
+        }
+        let d = &m.dictionaries[n];
+        let mut inits: Vec<String> = Vec::new();
+        if d.parent.is_some() {
+            inits.push("{ }".into());
+        }
+        for (dm, _) in &d.members {
+            if dm.ext.get("Conditional").is_some_and(|c| m.conditional_unmet(c).is_some()) {
+                continue;
+            }
+            let cpp_name = dm.ext.get("ImplementedAs").unwrap_or(&dm.name);
+            inits.push(refs.get(cpp_name).cloned().unwrap_or_else(|| "{ }".into()));
+        }
+        let _ = writeln!(o, "    out.emplace({cpp} {{ {} }});", inits.join(", "));
+    }
+    let target = if aggregate { "out->" } else { "out." };
+    for (_, cname, _, f) in fields {
         if cname.starts_with("has_") && cname != f.c_name {
+            continue;
+        }
+        if aggregate && is_reference_member(&f) {
             continue;
         }
         let flagged = !f.required && f.default.is_none() && f.ty.is_plain();
         let absent_allowed = !f.required && f.default.is_none();
         let src = format!("c.{cname}");
         let what = format!("{n}.{}", f.idl_name);
-        let mut conv = Conv::new(m);
+        let mut conv = Conv::starting_at(m, tmp);
+        if matches!(f.ty.inner(), Ty::Callback(_)) && !has_context {
+            // Callbacks in a dictionary are not tied to a document (the dictionary has none to give).
+            let _ = writeln!(o, "    WebCore::ScriptExecutionContext* context = nullptr;");
+            has_context = true;
+        }
         let (guard, expr) = match &f.ty {
             _ if flagged => (Some(format!("c.has_{cname}")), conv.value(&f.ty, &src, false, false, &what)),
             Ty::Str { .. } if absent_allowed => (Some(format!("{src}.data")), conv.value(&f.ty, &src, false, false, &what)),
@@ -637,16 +743,11 @@ fn emit_dict_in(o: &mut String, m: &Model, n: &str) {
             Ty::Dictionary(_) => (Some(src.clone()), conv.value(&f.ty, &src, false, false, &what)),
             Ty::Union(_) if absent_allowed => (Some(src.clone()), conv.value(&f.ty, &format!("(*{src})"), false, false, &what)),
             Ty::Sequence(_) if absent_allowed => (Some(format!("({src}.items || {src}.len)")), conv.value(&f.ty, &src, false, false, &what)),
-            Ty::Callback(_) if absent_allowed => (Some(format!("{src}.invoke")), {
-                conv.line("WebCore::ScriptExecutionContext* context = nullptr;".into());
-                conv.value(&f.ty, &src, false, false, &what)
-            }),
-            Ty::Callback(_) => (None, {
-                conv.line("WebCore::ScriptExecutionContext* context = nullptr;".into());
-                conv.value(&f.ty, &src, false, false, &what)
-            }),
+            Ty::Callback(_) if absent_allowed => (Some(format!("{src}.invoke")), conv.value(&f.ty, &src, false, false, &what)),
+            Ty::Callback(_) => (None, conv.value(&f.ty, &src, false, false, &what)),
             _ => (None, conv.value(&f.ty, &src, false, false, &what)),
         };
+        tmp = conv.tmp;
         let indent = if guard.is_some() { "        " } else { "    " };
         if let Some(g) = &guard {
             let _ = writeln!(o, "    if ({g}) {{");
@@ -654,12 +755,59 @@ fn emit_dict_in(o: &mut String, m: &Model, n: &str) {
         for l in conv.out {
             let _ = writeln!(o, "{indent}{l}");
         }
-        let _ = writeln!(o, "{indent}assignMember(out.{}, {expr});", f.cpp_name);
+        let _ = writeln!(o, "{indent}assignMember({target}{}, {expr});", f.cpp_name);
         if guard.is_some() {
             let _ = writeln!(o, "    }}");
         }
     }
     let _ = writeln!(o, "    return MARGEN_OK;\n}}\n");
+}
+
+/// Does the C++ struct of dictionary `n` lack a default constructor? WebCore declares a required object member as `Ref<T>`
+/// (`StaticRange::Init`, `FormDataEvent::Init`), so such a dictionary is created with those members first.
+fn is_aggregate_dictionary(m: &Model, n: &str) -> bool {
+    let (fields, _) = types::dictionary_fields(m, n);
+    fields.iter().any(is_reference_member)
+}
+
+fn is_reference_member(f: &types::Field) -> bool {
+    f.required && matches!(f.ty, Ty::Interface(_))
+}
+
+/// The arguments of `std::optional<Variant>::emplace` that build a union argument's WebIDL default, or `None` if the
+/// default is not one of the members (then WebCore takes an optional and applies the default itself).
+fn union_default(m: &Model, u: &types::Union, d: &Value) -> Option<String> {
+    let index = |pred: &dyn Fn(&Ty) -> bool| u.members.iter().position(|x| pred(x.inner()));
+    let _ = m;
+    match d {
+        Value::EmptyDict => index(&|x| matches!(x, Ty::Dictionary(_))).map(|i| format!("WTF::InPlaceIndex<{i}>")),
+        Value::Bool(b) => index(&|x| matches!(x, Ty::Bool)).map(|i| format!("WTF::InPlaceIndex<{i}>, {b}")),
+        Value::Int(n) => index(&|x| matches!(x, Ty::Int(_) | Ty::Float { .. })).map(|i| format!("WTF::InPlaceIndex<{i}>, {n}")),
+        Value::Float(n) => index(&|x| matches!(x, Ty::Float { .. })).map(|i| format!("WTF::InPlaceIndex<{i}>, {n:?}")),
+        Value::Str(text) => index(&|x| matches!(x, Ty::Str { .. })).map(|i| format!("WTF::InPlaceIndex<{i}>, WTF::String::fromUTF8({})", cpp_string_literal(text))),
+        Value::EmptySeq => index(&|x| matches!(x, Ty::Sequence(_))).map(|i| format!("WTF::InPlaceIndex<{i}>")),
+        Value::Null | Value::Ident(_) => None,
+    }
+}
+
+/// `text` as a C++ string literal.
+fn cpp_string_literal(text: &str) -> String {
+    let mut o = String::from("\"");
+    for ch in text.chars() {
+        match ch {
+            '"' => o.push_str("\\\""),
+            '\\' => o.push_str("\\\\"),
+            c if c.is_ascii() && !c.is_ascii_control() => o.push(c),
+            c => {
+                let mut buf = [0u8; 4];
+                for b in c.encode_utf8(&mut buf).bytes() {
+                    o.push_str(&format!("\\x{b:02x}\"\""));
+                }
+            }
+        }
+    }
+    o.push('"');
+    o
 }
 
 /// The C++ condition that selects a union member for a returned value of C++ type `X`.

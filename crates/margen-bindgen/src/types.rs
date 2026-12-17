@@ -170,6 +170,8 @@ pub enum SkipKind {
     FileOutsideSet,
     /// An attribute named after a CSS property on a style declaration (`style.backgroundColor`, `descriptors.fontFamily`).
     CssPropertyShortcut,
+    /// The IDL still declares it, but Margen's engine no longer implements it in C++.
+    NotInEngine,
 }
 
 impl SkipKind {
@@ -187,6 +189,7 @@ impl SkipKind {
             SkipKind::NotExposed => "not exposed in the C ABI by design",
             SkipKind::FileOutsideSet => "declared in a file outside the bound API set",
             SkipKind::CssPropertyShortcut => "CSS property shortcut (use getPropertyValue / setProperty)",
+            SkipKind::NotInEngine => "declared in the IDL but not implemented by Margen's engine",
         }
     }
 }

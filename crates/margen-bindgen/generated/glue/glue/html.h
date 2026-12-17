@@ -15,13 +15,16 @@
 #include "DOMImplementation.h"
 #include "DOMStringMap.h"
 #include "Document.h"
+#include "DocumentInlines.h"
 #include "DocumentSettingsValues.h"
 #include "Element.h"
+#include "ElementInlines.h"
 #include "EventInterfaces.h"
 #include "FocusOptions.h"
 #include "FormDataEvent.h"
 #include "GetHTMLOptions.h"
 #include "HTMLAnchorElement.h"
+#include "HTMLAnchorElementInlines.h"
 #include "HTMLAreaElement.h"
 #include "HTMLBRElement.h"
 #include "HTMLBaseElement.h"
@@ -45,6 +48,7 @@
 #include "HTMLHtmlElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
+#include "HTMLInputElementInlines.h"
 #include "HTMLLIElement.h"
 #include "HTMLLabelElement.h"
 #include "HTMLLegendElement.h"
@@ -59,6 +63,7 @@
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLOptionsCollection.h"
+#include "HTMLOptionsCollectionInlines.h"
 #include "HTMLOutputElement.h"
 #include "HTMLParagraphElement.h"
 #include "HTMLPictureElement.h"
@@ -598,7 +603,7 @@ template<> struct Out<margen_optional_autofill_visibility> {
 
 margen_status dictFromC(const margen_assigned_nodes_options* in, WebCore::HTMLSlotElement::AssignedNodesOptions& out);
 margen_status dictFromC(const margen_focus_options* in, WebCore::FocusOptions& out);
-margen_status dictFromC(const margen_form_data_event_init* in, WebCore::FormDataEvent::Init& out);
+margen_status dictFromC(const margen_form_data_event_init* in, std::optional<WebCore::FormDataEvent::Init>& out);
 margen_status dictFromC(const margen_get_html_options* in, WebCore::GetHTMLOptions& out);
 margen_status dictFromC(const margen_show_popover_options* in, WebCore::HTMLElement::ShowPopoverOptions& out);
 margen_status dictFromC(const margen_submit_event_init* in, WebCore::SubmitEvent::Init& out);
@@ -697,13 +702,13 @@ inline margen_status dictFromC(const margen_focus_options* in, WebCore::FocusOpt
     auto v_1 = c.prevent_scroll;
     assignMember(out.preventScroll, v_1);
     if (c.has_focus_visible) {
-        auto v_1 = c.focus_visible;
-        assignMember(out.focusVisible, v_1);
+        auto v_2 = c.focus_visible;
+        assignMember(out.focusVisible, v_2);
     }
     return MARGEN_OK;
 }
 
-inline margen_status dictFromC(const margen_form_data_event_init* in, WebCore::FormDataEvent::Init& out)
+inline margen_status dictFromC(const margen_form_data_event_init* in, std::optional<WebCore::FormDataEvent::Init>& out)
 {
     margen_form_data_event_init c;
     margen_form_data_event_init_default(&c);
@@ -713,17 +718,17 @@ inline margen_status dictFromC(const margen_form_data_event_init* in, WebCore::F
         std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
         c.struct_size = sizeof(c);
     }
-    auto v_1 = c.bubbles;
-    assignMember(out.bubbles, v_1);
-    auto v_1 = c.cancelable;
-    assignMember(out.cancelable, v_1);
-    auto v_1 = c.composed;
-    assignMember(out.composed, v_1);
-    auto v_1 = c.trusted;
-    assignMember(out.trustedForBindingsOnly, v_1);
     if (!c.form_data) return nullArgument("FormDataEventInit.formData");
     WTF::Ref<WebCore::DOMFormData> v_1 { fromHandle<margen_form_data>(c.form_data) };
-    assignMember(out.formData, WTF::move(v_1));
+    out.emplace(WebCore::FormDataEvent::Init { { }, WTF::move(v_1) });
+    auto v_2 = c.bubbles;
+    assignMember(out->bubbles, v_2);
+    auto v_3 = c.cancelable;
+    assignMember(out->cancelable, v_3);
+    auto v_4 = c.composed;
+    assignMember(out->composed, v_4);
+    auto v_5 = c.trusted;
+    assignMember(out->trustedForBindingsOnly, v_5);
     return MARGEN_OK;
 }
 
@@ -739,15 +744,15 @@ inline margen_status dictFromC(const margen_get_html_options* in, WebCore::GetHT
     }
     auto v_1 = c.serializable_shadow_roots;
     assignMember(out.serializableShadowRoots, v_1);
-    WTF::Vector<WTF::Ref<WebCore::ShadowRoot>> v_1;
+    WTF::Vector<WTF::Ref<WebCore::ShadowRoot>> v_2;
     if (!c.shadow_roots.items && c.shadow_roots.len) return nullArgument("GetHTMLOptions.shadowRoots");
-    v_1.reserveInitialCapacity(c.shadow_roots.len);
+    v_2.reserveInitialCapacity(c.shadow_roots.len);
     for (size_t i = 0; i < c.shadow_roots.len; ++i) {
         if (!c.shadow_roots.items[i]) return nullArgument("GetHTMLOptions.shadowRoots");
-        WTF::Ref<WebCore::ShadowRoot> v_2 { fromHandle<margen_shadow_root>(c.shadow_roots.items[i]) };
-        v_1.append(WTF::move(v_2));
+        WTF::Ref<WebCore::ShadowRoot> v_3 { fromHandle<margen_shadow_root>(c.shadow_roots.items[i]) };
+        v_2.append(WTF::move(v_3));
     }
-    assignMember(out.shadowRoots, WTF::move(v_1));
+    assignMember(out.shadowRoots, WTF::move(v_2));
     return MARGEN_OK;
 }
 
@@ -781,16 +786,16 @@ inline margen_status dictFromC(const margen_submit_event_init* in, WebCore::Subm
     }
     auto v_1 = c.bubbles;
     assignMember(out.bubbles, v_1);
-    auto v_1 = c.cancelable;
-    assignMember(out.cancelable, v_1);
-    auto v_1 = c.composed;
-    assignMember(out.composed, v_1);
-    auto v_1 = c.trusted;
-    assignMember(out.trustedForBindingsOnly, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
     if (c.submitter) {
         if (!c.submitter) return nullArgument("SubmitEventInit.submitter");
-        WTF::Ref<WebCore::HTMLElement> v_1 { fromHandle<margen_html_element>(c.submitter) };
-        assignMember(out.submitter, WTF::move(v_1));
+        WTF::Ref<WebCore::HTMLElement> v_5 { fromHandle<margen_html_element>(c.submitter) };
+        assignMember(out.submitter, WTF::move(v_5));
     }
     return MARGEN_OK;
 }
@@ -807,20 +812,20 @@ inline margen_status dictFromC(const margen_toggle_event_init* in, WebCore::Togg
     }
     auto v_1 = c.bubbles;
     assignMember(out.bubbles, v_1);
-    auto v_1 = c.cancelable;
-    assignMember(out.cancelable, v_1);
-    auto v_1 = c.composed;
-    assignMember(out.composed, v_1);
-    auto v_1 = c.trusted;
-    assignMember(out.trustedForBindingsOnly, v_1);
-    auto v_1 = fromC(c.old_state);
-    assignMember(out.oldState, WTF::move(v_1));
-    auto v_1 = fromC(c.new_state);
-    assignMember(out.newState, WTF::move(v_1));
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_5 = fromC(c.old_state);
+    assignMember(out.oldState, WTF::move(v_5));
+    auto v_6 = fromC(c.new_state);
+    assignMember(out.newState, WTF::move(v_6));
     if (c.source) {
         if (!c.source) return nullArgument("ToggleEventInit.source");
-        WTF::Ref<WebCore::Element> v_1 { fromHandle<margen_element>(c.source) };
-        assignMember(out.source, WTF::move(v_1));
+        WTF::Ref<WebCore::Element> v_7 { fromHandle<margen_element>(c.source) };
+        assignMember(out.source, WTF::move(v_7));
     }
     return MARGEN_OK;
 }
@@ -841,8 +846,8 @@ inline margen_status dictFromC(const margen_toggle_popover_options* in, WebCore:
         assignMember(out.source, WTF::move(v_1));
     }
     if (c.has_force) {
-        auto v_1 = c.force;
-        assignMember(out.force, v_1);
+        auto v_2 = c.force;
+        assignMember(out.force, v_2);
     }
     return MARGEN_OK;
 }

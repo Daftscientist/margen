@@ -12,6 +12,7 @@
 #include "glue/dom.h"
 #include "glue/cssom_view.h"
 #include "Document.h"
+#include "DocumentInlines.h"
 #include "ResizeObserver.h"
 #include "ResizeObserverBoxOptions.h"
 #include "ResizeObserverCallback.h"

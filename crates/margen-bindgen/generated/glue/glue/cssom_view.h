@@ -27,8 +27,10 @@
 #include "DOMRectList.h"
 #include "DOMRectReadOnly.h"
 #include "Document.h"
+#include "DocumentInlines.h"
 #include "DocumentSettingsValues.h"
 #include "Element.h"
+#include "ElementInlines.h"
 #include "HTMLElement.h"
 #include "HTMLImageElement.h"
 #include "Range.h"
@@ -231,14 +233,14 @@ inline margen_status dictFromC(const margen_check_visibility_options* in, WebCor
     }
     auto v_1 = c.opacity_property;
     assignMember(out.opacityProperty, v_1);
-    auto v_1 = c.visibility_property;
-    assignMember(out.visibilityProperty, v_1);
-    auto v_1 = c.content_visibility_auto;
-    assignMember(out.contentVisibilityAuto, v_1);
-    auto v_1 = c.check_opacity;
-    assignMember(out.checkOpacity, v_1);
-    auto v_1 = c.check_visibility_css;
-    assignMember(out.checkVisibilityCSS, v_1);
+    auto v_2 = c.visibility_property;
+    assignMember(out.visibilityProperty, v_2);
+    auto v_3 = c.content_visibility_auto;
+    assignMember(out.contentVisibilityAuto, v_3);
+    auto v_4 = c.check_opacity;
+    assignMember(out.checkOpacity, v_4);
+    auto v_5 = c.check_visibility_css;
+    assignMember(out.checkVisibilityCSS, v_5);
     return MARGEN_OK;
 }
 
@@ -257,72 +259,72 @@ inline margen_status dictFromC(const margen_dom_matrix_init* in, WebCore::DOMMat
         assignMember(out.a, v_1);
     }
     if (c.has_b) {
-        auto v_1 = c.b;
-        assignMember(out.b, v_1);
+        auto v_2 = c.b;
+        assignMember(out.b, v_2);
     }
     if (c.has_c) {
-        auto v_1 = c.c;
-        assignMember(out.c, v_1);
+        auto v_3 = c.c;
+        assignMember(out.c, v_3);
     }
     if (c.has_d) {
-        auto v_1 = c.d;
-        assignMember(out.d, v_1);
+        auto v_4 = c.d;
+        assignMember(out.d, v_4);
     }
     if (c.has_e) {
-        auto v_1 = c.e;
-        assignMember(out.e, v_1);
+        auto v_5 = c.e;
+        assignMember(out.e, v_5);
     }
     if (c.has_f) {
-        auto v_1 = c.f;
-        assignMember(out.f, v_1);
+        auto v_6 = c.f;
+        assignMember(out.f, v_6);
     }
     if (c.has_m11) {
-        auto v_1 = c.m11;
-        assignMember(out.m11, v_1);
+        auto v_7 = c.m11;
+        assignMember(out.m11, v_7);
     }
     if (c.has_m12) {
-        auto v_1 = c.m12;
-        assignMember(out.m12, v_1);
+        auto v_8 = c.m12;
+        assignMember(out.m12, v_8);
     }
     if (c.has_m21) {
-        auto v_1 = c.m21;
-        assignMember(out.m21, v_1);
+        auto v_9 = c.m21;
+        assignMember(out.m21, v_9);
     }
     if (c.has_m22) {
-        auto v_1 = c.m22;
-        assignMember(out.m22, v_1);
+        auto v_10 = c.m22;
+        assignMember(out.m22, v_10);
     }
     if (c.has_m41) {
-        auto v_1 = c.m41;
-        assignMember(out.m41, v_1);
+        auto v_11 = c.m41;
+        assignMember(out.m41, v_11);
     }
     if (c.has_m42) {
-        auto v_1 = c.m42;
-        assignMember(out.m42, v_1);
+        auto v_12 = c.m42;
+        assignMember(out.m42, v_12);
     }
-    auto v_1 = c.m13;
-    assignMember(out.m13, v_1);
-    auto v_1 = c.m14;
-    assignMember(out.m14, v_1);
-    auto v_1 = c.m23;
-    assignMember(out.m23, v_1);
-    auto v_1 = c.m24;
-    assignMember(out.m24, v_1);
-    auto v_1 = c.m31;
-    assignMember(out.m31, v_1);
-    auto v_1 = c.m32;
-    assignMember(out.m32, v_1);
-    auto v_1 = c.m33;
-    assignMember(out.m33, v_1);
-    auto v_1 = c.m34;
-    assignMember(out.m34, v_1);
-    auto v_1 = c.m43;
-    assignMember(out.m43, v_1);
-    auto v_1 = c.m44;
-    assignMember(out.m44, v_1);
+    auto v_13 = c.m13;
+    assignMember(out.m13, v_13);
+    auto v_14 = c.m14;
+    assignMember(out.m14, v_14);
+    auto v_15 = c.m23;
+    assignMember(out.m23, v_15);
+    auto v_16 = c.m24;
+    assignMember(out.m24, v_16);
+    auto v_17 = c.m31;
+    assignMember(out.m31, v_17);
+    auto v_18 = c.m32;
+    assignMember(out.m32, v_18);
+    auto v_19 = c.m33;
+    assignMember(out.m33, v_19);
+    auto v_20 = c.m34;
+    assignMember(out.m34, v_20);
+    auto v_21 = c.m43;
+    assignMember(out.m43, v_21);
+    auto v_22 = c.m44;
+    assignMember(out.m44, v_22);
     if (c.has_is_2d) {
-        auto v_1 = c.is_2d;
-        assignMember(out.is2D, v_1);
+        auto v_23 = c.is_2d;
+        assignMember(out.is2D, v_23);
     }
     return MARGEN_OK;
 }
@@ -339,12 +341,12 @@ inline margen_status dictFromC(const margen_dom_point_init* in, WebCore::DOMPoin
     }
     auto v_1 = c.x;
     assignMember(out.x, v_1);
-    auto v_1 = c.y;
-    assignMember(out.y, v_1);
-    auto v_1 = c.z;
-    assignMember(out.z, v_1);
-    auto v_1 = c.w;
-    assignMember(out.w, v_1);
+    auto v_2 = c.y;
+    assignMember(out.y, v_2);
+    auto v_3 = c.z;
+    assignMember(out.z, v_3);
+    auto v_4 = c.w;
+    assignMember(out.w, v_4);
     return MARGEN_OK;
 }
 
@@ -364,19 +366,19 @@ inline margen_status dictFromC(const margen_dom_quad_init* in, WebCore::DOMQuadI
         assignMember(out.p1, WTF::move(v_1));
     }
     if (c.p2) {
-        WebCore::DOMPointInit v_1;
-        if (auto s = dictFromC(c.p2, v_1)) return s;
-        assignMember(out.p2, WTF::move(v_1));
+        WebCore::DOMPointInit v_2;
+        if (auto s = dictFromC(c.p2, v_2)) return s;
+        assignMember(out.p2, WTF::move(v_2));
     }
     if (c.p3) {
-        WebCore::DOMPointInit v_1;
-        if (auto s = dictFromC(c.p3, v_1)) return s;
-        assignMember(out.p3, WTF::move(v_1));
+        WebCore::DOMPointInit v_3;
+        if (auto s = dictFromC(c.p3, v_3)) return s;
+        assignMember(out.p3, WTF::move(v_3));
     }
     if (c.p4) {
-        WebCore::DOMPointInit v_1;
-        if (auto s = dictFromC(c.p4, v_1)) return s;
-        assignMember(out.p4, WTF::move(v_1));
+        WebCore::DOMPointInit v_4;
+        if (auto s = dictFromC(c.p4, v_4)) return s;
+        assignMember(out.p4, WTF::move(v_4));
     }
     return MARGEN_OK;
 }
@@ -393,12 +395,12 @@ inline margen_status dictFromC(const margen_dom_rect_init* in, WebCore::DOMRectI
     }
     auto v_1 = c.x;
     assignMember(out.x, v_1);
-    auto v_1 = c.y;
-    assignMember(out.y, v_1);
-    auto v_1 = c.width;
-    assignMember(out.width, v_1);
-    auto v_1 = c.height;
-    assignMember(out.height, v_1);
+    auto v_2 = c.y;
+    assignMember(out.y, v_2);
+    auto v_3 = c.width;
+    assignMember(out.width, v_3);
+    auto v_4 = c.height;
+    assignMember(out.height, v_4);
     return MARGEN_OK;
 }
 
@@ -417,16 +419,16 @@ inline margen_status dictFromC(const margen_scroll_into_view_options* in, WebCor
     auto v_1 = *v_1_c;
     assignMember(out.behavior, v_1);
     if (c.has_block) {
-        auto v_1_c = enumFromC(c.block);
-        if (!v_1_c) return typeError("ScrollIntoViewOptions.block is not a valid ScrollLogicalPosition value");
-        auto v_1 = *v_1_c;
-        assignMember(out.blockPosition, v_1);
+        auto v_2_c = enumFromC(c.block);
+        if (!v_2_c) return typeError("ScrollIntoViewOptions.block is not a valid ScrollLogicalPosition value");
+        auto v_2 = *v_2_c;
+        assignMember(out.blockPosition, v_2);
     }
     if (c.has_inline_) {
-        auto v_1_c = enumFromC(c.inline_);
-        if (!v_1_c) return typeError("ScrollIntoViewOptions.inline is not a valid ScrollLogicalPosition value");
-        auto v_1 = *v_1_c;
-        assignMember(out.inlinePosition, v_1);
+        auto v_3_c = enumFromC(c.inline_);
+        if (!v_3_c) return typeError("ScrollIntoViewOptions.inline is not a valid ScrollLogicalPosition value");
+        auto v_3 = *v_3_c;
+        assignMember(out.inlinePosition, v_3);
     }
     return MARGEN_OK;
 }
@@ -446,12 +448,12 @@ inline margen_status dictFromC(const margen_scroll_to_options* in, WebCore::Scro
     auto v_1 = *v_1_c;
     assignMember(out.behavior, v_1);
     if (c.has_left) {
-        auto v_1 = c.left;
-        assignMember(out.left, v_1);
+        auto v_2 = c.left;
+        assignMember(out.left, v_2);
     }
     if (c.has_top) {
-        auto v_1 = c.top;
-        assignMember(out.top, v_1);
+        auto v_3 = c.top;
+        assignMember(out.top, v_3);
     }
     return MARGEN_OK;
 }

@@ -698,7 +698,6 @@ pub mod ffi {
         pub fn margen_xml_document_downcast(object: *mut margen_event_target) -> *mut margen_xml_document;
         pub fn margen_abort_controller_new(document: *mut margen_document, result: *mut *mut margen_abort_controller) -> margen_status;
         pub fn margen_abort_controller_signal(self_: *mut margen_abort_controller) -> *mut margen_abort_signal;
-        pub fn margen_abort_signal_timeout(document: *mut margen_document, milliseconds: u64, result: *mut *mut margen_abort_signal) -> margen_status;
         pub fn margen_abort_signal_any(document: *mut margen_document, signals: margen_abort_signal_slice, result: *mut *mut margen_abort_signal) -> margen_status;
         pub fn margen_abort_signal_aborted(self_: *mut margen_abort_signal) -> bool;
         pub fn margen_abstract_range_start_container(self_: *mut margen_abstract_range) -> *mut margen_node;
@@ -743,7 +742,6 @@ pub mod ffi {
         pub fn margen_dom_token_list_value(self_: *mut margen_dom_token_list) -> margen_string;
         pub fn margen_dom_token_list_set_value(self_: *mut margen_dom_token_list, value: margen_str) -> margen_status;
         pub fn margen_document_new(document: *mut margen_document, result: *mut *mut margen_document) -> margen_status;
-        pub fn margen_document_parse_html_unsafe(document: *mut margen_document, html: margen_str, result: *mut *mut margen_document) -> margen_status;
         pub fn margen_document_implementation(self_: *mut margen_document) -> *mut margen_dom_implementation;
         pub fn margen_document_url(self_: *mut margen_document) -> margen_string;
         pub fn margen_document_document_uri(self_: *mut margen_document) -> margen_string;
@@ -3892,17 +3890,7 @@ impl AbortController {
 }
 
 impl AbortSignal {
-    /// `AbortSignal.static AbortSignal timeout(unsigned long long milliseconds)`
-    pub fn timeout(document: &Document, milliseconds: u64) -> Result<AbortSignal, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_abort_signal>::uninit();
-            check(ffi::margen_abort_signal_timeout(document.as_raw(), milliseconds, result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(AbortSignal::from_owned(result).expect("the engine returned null for a non-nullable object"))
-        }
-    }
-
-    /// `AbortSignal.static AbortSignal _any(sequence<AbortSignal> signals)`
+    /// `AbortSignal.static AbortSignal any(sequence<AbortSignal> signals)`
     pub fn any(document: &Document, signals: &[&AbortSignal]) -> Result<AbortSignal, DomException> {
         unsafe {
             let s1: Vec<_> = signals.iter().map(|x| x.as_raw()).collect();
@@ -4303,16 +4291,6 @@ impl Document {
         unsafe {
             let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document>::uninit();
             check(ffi::margen_document_new(document.as_raw(), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(Document::from_owned(result).expect("the engine returned null for a non-nullable object"))
-        }
-    }
-
-    /// `Document.static Document parseHTMLUnsafe((TrustedHTML or DOMString) html)`
-    pub fn parse_html_unsafe(document: &Document, html: &str) -> Result<Document, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document>::uninit();
-            check(ffi::margen_document_parse_html_unsafe(document.as_raw(), str_arg(html), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Document::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }

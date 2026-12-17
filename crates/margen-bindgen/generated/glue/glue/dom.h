@@ -24,17 +24,21 @@
 #include "DOMTokenList.h"
 #include "Document.h"
 #include "DocumentFragment.h"
+#include "DocumentInlines.h"
 #include "DocumentSettingsValues.h"
 #include "DocumentType.h"
 #include "Element.h"
 #include "ElementCreationOptions.h"
+#include "ElementInlines.h"
 #include "Event.h"
 #include "EventInit.h"
 #include "EventInterfaces.h"
 #include "EventListener.h"
 #include "EventListenerOptions.h"
 #include "EventTarget.h"
+#include "EventTargetInlines.h"
 #include "HTMLCollection.h"
+#include "HTMLCollectionInlines.h"
 #include "HTMLNames.h"
 #include "ImportNodeOptions.h"
 #include "MutationCallback.h"
@@ -43,11 +47,13 @@
 #include "NamedNodeMap.h"
 #include "Node.h"
 #include "NodeFilter.h"
+#include "NodeInlines.h"
 #include "NodeIterator.h"
 #include "NodeList.h"
 #include "ProcessingInstruction.h"
 #include "Range.h"
 #include "ScriptExecutionContext.h"
+#include "ScriptExecutionContextInlines.h"
 #include "ShadowRoot.h"
 #include "ShadowRootInit.h"
 #include "ShadowRootMode.h"
@@ -56,7 +62,6 @@
 #include "Text.h"
 #include "TreeWalker.h"
 #include "XMLDocument.h"
-// Not found in the engine sources (the types come from the headers above): AriaNotificationInterrupt.h, AriaNotificationPriority.h
 #include <cmath>
 #include <cstring>
 
@@ -254,28 +259,28 @@ template<> struct HandleTraits<margen_xml_document> {
 };
 template<> struct Out<margen_xml_document*> : HandleOut<margen_xml_document> { };
 
-inline std::optional<WebCore::AriaNotificationInterrupt> enumFromC(margen_aria_notification_interrupt value)
+inline std::optional<WebCore::AriaNotifyOptions::NotificationInterrupt> enumFromC(margen_aria_notification_interrupt value)
 {
     switch (value) {
     case MARGEN_ARIA_NOTIFICATION_INTERRUPT_NONE:
-        return WebCore::AriaNotificationInterrupt::None;
+        return WebCore::AriaNotifyOptions::NotificationInterrupt::None;
     case MARGEN_ARIA_NOTIFICATION_INTERRUPT_ALL:
-        return WebCore::AriaNotificationInterrupt::All;
+        return WebCore::AriaNotifyOptions::NotificationInterrupt::All;
     case MARGEN_ARIA_NOTIFICATION_INTERRUPT_PENDING:
-        return WebCore::AriaNotificationInterrupt::Pending;
+        return WebCore::AriaNotifyOptions::NotificationInterrupt::Pending;
     }
     return std::nullopt;
 }
 
 template<> struct Out<margen_aria_notification_interrupt> {
-    static margen_aria_notification_interrupt from(WebCore::AriaNotificationInterrupt value)
+    static margen_aria_notification_interrupt from(WebCore::AriaNotifyOptions::NotificationInterrupt value)
     {
         switch (value) {
-        case WebCore::AriaNotificationInterrupt::None:
+        case WebCore::AriaNotifyOptions::NotificationInterrupt::None:
             return MARGEN_ARIA_NOTIFICATION_INTERRUPT_NONE;
-        case WebCore::AriaNotificationInterrupt::All:
+        case WebCore::AriaNotifyOptions::NotificationInterrupt::All:
             return MARGEN_ARIA_NOTIFICATION_INTERRUPT_ALL;
-        case WebCore::AriaNotificationInterrupt::Pending:
+        case WebCore::AriaNotifyOptions::NotificationInterrupt::Pending:
             return MARGEN_ARIA_NOTIFICATION_INTERRUPT_PENDING;
         default:
             break;
@@ -284,28 +289,28 @@ template<> struct Out<margen_aria_notification_interrupt> {
     }
 };
 template<> struct Out<margen_optional_aria_notification_interrupt> {
-    static margen_optional_aria_notification_interrupt from(const std::optional<WebCore::AriaNotificationInterrupt>& value) { return value ? margen_optional_aria_notification_interrupt { true, Out<margen_aria_notification_interrupt>::from(*value) } : margen_optional_aria_notification_interrupt { false, { } }; }
-    static margen_optional_aria_notification_interrupt from(WebCore::AriaNotificationInterrupt value) { return { true, Out<margen_aria_notification_interrupt>::from(value) }; }
+    static margen_optional_aria_notification_interrupt from(const std::optional<WebCore::AriaNotifyOptions::NotificationInterrupt>& value) { return value ? margen_optional_aria_notification_interrupt { true, Out<margen_aria_notification_interrupt>::from(*value) } : margen_optional_aria_notification_interrupt { false, { } }; }
+    static margen_optional_aria_notification_interrupt from(WebCore::AriaNotifyOptions::NotificationInterrupt value) { return { true, Out<margen_aria_notification_interrupt>::from(value) }; }
 };
 
-inline std::optional<WebCore::AriaNotificationPriority> enumFromC(margen_aria_notification_priority value)
+inline std::optional<WebCore::AriaNotifyOptions::NotificationPriority> enumFromC(margen_aria_notification_priority value)
 {
     switch (value) {
     case MARGEN_ARIA_NOTIFICATION_PRIORITY_NORMAL:
-        return WebCore::AriaNotificationPriority::Normal;
+        return WebCore::AriaNotifyOptions::NotificationPriority::Normal;
     case MARGEN_ARIA_NOTIFICATION_PRIORITY_HIGH:
-        return WebCore::AriaNotificationPriority::High;
+        return WebCore::AriaNotifyOptions::NotificationPriority::High;
     }
     return std::nullopt;
 }
 
 template<> struct Out<margen_aria_notification_priority> {
-    static margen_aria_notification_priority from(WebCore::AriaNotificationPriority value)
+    static margen_aria_notification_priority from(WebCore::AriaNotifyOptions::NotificationPriority value)
     {
         switch (value) {
-        case WebCore::AriaNotificationPriority::Normal:
+        case WebCore::AriaNotifyOptions::NotificationPriority::Normal:
             return MARGEN_ARIA_NOTIFICATION_PRIORITY_NORMAL;
-        case WebCore::AriaNotificationPriority::High:
+        case WebCore::AriaNotifyOptions::NotificationPriority::High:
             return MARGEN_ARIA_NOTIFICATION_PRIORITY_HIGH;
         default:
             break;
@@ -314,8 +319,8 @@ template<> struct Out<margen_aria_notification_priority> {
     }
 };
 template<> struct Out<margen_optional_aria_notification_priority> {
-    static margen_optional_aria_notification_priority from(const std::optional<WebCore::AriaNotificationPriority>& value) { return value ? margen_optional_aria_notification_priority { true, Out<margen_aria_notification_priority>::from(*value) } : margen_optional_aria_notification_priority { false, { } }; }
-    static margen_optional_aria_notification_priority from(WebCore::AriaNotificationPriority value) { return { true, Out<margen_aria_notification_priority>::from(value) }; }
+    static margen_optional_aria_notification_priority from(const std::optional<WebCore::AriaNotifyOptions::NotificationPriority>& value) { return value ? margen_optional_aria_notification_priority { true, Out<margen_aria_notification_priority>::from(*value) } : margen_optional_aria_notification_priority { false, { } }; }
+    static margen_optional_aria_notification_priority from(WebCore::AriaNotifyOptions::NotificationPriority value) { return { true, Out<margen_aria_notification_priority>::from(value) }; }
 };
 
 inline std::optional<WebCore::Document::ReadyState> enumFromC(margen_document_ready_state value)
@@ -527,7 +532,7 @@ margen_status dictFromC(const margen_get_root_node_options* in, WebCore::Node::G
 margen_status dictFromC(const margen_import_node_options* in, WebCore::ImportNodeOptions& out);
 margen_status dictFromC(const margen_mutation_observer_init* in, WebCore::MutationObserver::Init& out);
 margen_status dictFromC(const margen_shadow_root_init* in, WebCore::ShadowRootInit& out);
-margen_status dictFromC(const margen_static_range_init* in, WebCore::StaticRange::Init& out);
+margen_status dictFromC(const margen_static_range_init* in, std::optional<WebCore::StaticRange::Init>& out);
 template<typename V> margen_status unionFromC(const margen_add_event_listener_options_or_bool& in, std::optional<V>& out);
 template<typename V> margen_status unionFromC(const margen_bool_or_f64_or_string& in, std::optional<V>& out);
 template<typename V> margen_status unionFromC(const margen_bool_or_import_node_options& in, std::optional<V>& out);
@@ -816,18 +821,18 @@ inline margen_status dictFromC(const margen_add_event_listener_options* in, WebC
     auto v_1 = c.capture;
     assignMember(out.capture, v_1);
     if (c.has_passive) {
-        auto v_1 = c.passive;
-        assignMember(out.passive, v_1);
+        auto v_2 = c.passive;
+        assignMember(out.passive, v_2);
     }
-    auto v_1 = c.once;
-    assignMember(out.once, v_1);
+    auto v_3 = c.once;
+    assignMember(out.once, v_3);
     if (c.signal) {
         if (!c.signal) return nullArgument("AddEventListenerOptions.signal");
-        WTF::Ref<WebCore::AbortSignal> v_1 { fromHandle<margen_abort_signal>(c.signal) };
-        assignMember(out.signal, WTF::move(v_1));
+        WTF::Ref<WebCore::AbortSignal> v_4 { fromHandle<margen_abort_signal>(c.signal) };
+        assignMember(out.signal, WTF::move(v_4));
     }
-    auto v_1 = c.webkit_trusted_only;
-    assignMember(out.webkitTrustedOnly, v_1);
+    auto v_5 = c.webkit_trusted_only;
+    assignMember(out.webkitTrustedOnly, v_5);
     return MARGEN_OK;
 }
 
@@ -848,10 +853,10 @@ inline margen_status dictFromC(const margen_aria_notify_options* in, WebCore::Ar
         assignMember(out.priority, v_1);
     }
     if (c.has_interrupt) {
-        auto v_1_c = enumFromC(c.interrupt);
-        if (!v_1_c) return typeError("AriaNotifyOptions.interrupt is not a valid AriaNotificationInterrupt value");
-        auto v_1 = *v_1_c;
-        assignMember(out.interrupt, v_1);
+        auto v_2_c = enumFromC(c.interrupt);
+        if (!v_2_c) return typeError("AriaNotifyOptions.interrupt is not a valid AriaNotificationInterrupt value");
+        auto v_2 = *v_2_c;
+        assignMember(out.interrupt, v_2);
     }
     return MARGEN_OK;
 }
@@ -881,12 +886,12 @@ inline margen_status dictFromC(const margen_event_init* in, WebCore::EventInit& 
     }
     auto v_1 = c.bubbles;
     assignMember(out.bubbles, v_1);
-    auto v_1 = c.cancelable;
-    assignMember(out.cancelable, v_1);
-    auto v_1 = c.composed;
-    assignMember(out.composed, v_1);
-    auto v_1 = c.trusted;
-    assignMember(out.trustedForBindingsOnly, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
     return MARGEN_OK;
 }
 
@@ -948,32 +953,32 @@ inline margen_status dictFromC(const margen_mutation_observer_init* in, WebCore:
     auto v_1 = c.child_list;
     assignMember(out.childList, v_1);
     if (c.has_attributes) {
-        auto v_1 = c.attributes;
-        assignMember(out.attributes, v_1);
+        auto v_2 = c.attributes;
+        assignMember(out.attributes, v_2);
     }
     if (c.has_character_data) {
-        auto v_1 = c.character_data;
-        assignMember(out.characterData, v_1);
+        auto v_3 = c.character_data;
+        assignMember(out.characterData, v_3);
     }
-    auto v_1 = c.subtree;
-    assignMember(out.subtree, v_1);
+    auto v_4 = c.subtree;
+    assignMember(out.subtree, v_4);
     if (c.has_attribute_old_value) {
-        auto v_1 = c.attribute_old_value;
-        assignMember(out.attributeOldValue, v_1);
+        auto v_5 = c.attribute_old_value;
+        assignMember(out.attributeOldValue, v_5);
     }
     if (c.has_character_data_old_value) {
-        auto v_1 = c.character_data_old_value;
-        assignMember(out.characterDataOldValue, v_1);
+        auto v_6 = c.character_data_old_value;
+        assignMember(out.characterDataOldValue, v_6);
     }
     if ((c.attribute_filter.items || c.attribute_filter.len)) {
-        WTF::Vector<WTF::AtomString> v_1;
+        WTF::Vector<WTF::AtomString> v_7;
         if (!c.attribute_filter.items && c.attribute_filter.len) return nullArgument("MutationObserverInit.attributeFilter");
-        v_1.reserveInitialCapacity(c.attribute_filter.len);
+        v_7.reserveInitialCapacity(c.attribute_filter.len);
         for (size_t i = 0; i < c.attribute_filter.len; ++i) {
-            auto v_2 = WTF::AtomString { fromC(c.attribute_filter.items[i]) };
-            v_1.append(WTF::move(v_2));
+            auto v_8 = WTF::AtomString { fromC(c.attribute_filter.items[i]) };
+            v_7.append(WTF::move(v_8));
         }
-        assignMember(out.attributeFilter, WTF::move(v_1));
+        assignMember(out.attributeFilter, WTF::move(v_7));
     }
     return MARGEN_OK;
 }
@@ -992,24 +997,24 @@ inline margen_status dictFromC(const margen_shadow_root_init* in, WebCore::Shado
     if (!v_1_c) return typeError("ShadowRootInit.mode is not a valid ShadowRootMode value");
     auto v_1 = *v_1_c;
     assignMember(out.mode, v_1);
-    auto v_1 = c.delegates_focus;
-    assignMember(out.delegatesFocus, v_1);
-    auto v_1 = c.clonable;
-    assignMember(out.clonable, v_1);
-    auto v_1 = c.serializable;
-    assignMember(out.serializable, v_1);
-    auto v_1_c = enumFromC(c.slot_assignment);
-    if (!v_1_c) return typeError("ShadowRootInit.slotAssignment is not a valid SlotAssignmentMode value");
-    auto v_1 = *v_1_c;
-    assignMember(out.slotAssignment, v_1);
+    auto v_2 = c.delegates_focus;
+    assignMember(out.delegatesFocus, v_2);
+    auto v_3 = c.clonable;
+    assignMember(out.clonable, v_3);
+    auto v_4 = c.serializable;
+    assignMember(out.serializable, v_4);
+    auto v_5_c = enumFromC(c.slot_assignment);
+    if (!v_5_c) return typeError("ShadowRootInit.slotAssignment is not a valid SlotAssignmentMode value");
+    auto v_5 = *v_5_c;
+    assignMember(out.slotAssignment, v_5);
     if (c.reference_target.data) {
-        auto v_1 = fromC(c.reference_target);
-        assignMember(out.referenceTarget, WTF::move(v_1));
+        auto v_6 = fromC(c.reference_target);
+        assignMember(out.referenceTarget, WTF::move(v_6));
     }
     return MARGEN_OK;
 }
 
-inline margen_status dictFromC(const margen_static_range_init* in, WebCore::StaticRange::Init& out)
+inline margen_status dictFromC(const margen_static_range_init* in, std::optional<WebCore::StaticRange::Init>& out)
 {
     margen_static_range_init c;
     margen_static_range_init_default(&c);
@@ -1021,14 +1026,13 @@ inline margen_status dictFromC(const margen_static_range_init* in, WebCore::Stat
     }
     if (!c.start_container) return nullArgument("StaticRangeInit.startContainer");
     WTF::Ref<WebCore::Node> v_1 { fromHandle<margen_node>(c.start_container) };
-    assignMember(out.startContainer, WTF::move(v_1));
-    auto v_1 = c.start_offset;
-    assignMember(out.startOffset, v_1);
     if (!c.end_container) return nullArgument("StaticRangeInit.endContainer");
-    WTF::Ref<WebCore::Node> v_1 { fromHandle<margen_node>(c.end_container) };
-    assignMember(out.endContainer, WTF::move(v_1));
-    auto v_1 = c.end_offset;
-    assignMember(out.endOffset, v_1);
+    WTF::Ref<WebCore::Node> v_2 { fromHandle<margen_node>(c.end_container) };
+    out.emplace(WebCore::StaticRange::Init { WTF::move(v_1), { }, WTF::move(v_2), { } });
+    auto v_3 = c.start_offset;
+    assignMember(out->startOffset, v_3);
+    auto v_4 = c.end_offset;
+    assignMember(out->endOffset, v_4);
     return MARGEN_OK;
 }
 
@@ -1132,6 +1136,13 @@ inline WebCore::ExceptionOr<bool> dispatchEvent(WebCore::EventTarget& target, We
     event.setUntrusted();
     target.dispatchEvent(event);
     return event.legacyReturnValue();
+}
+
+// Document.URL and Document.documentURI: the document's URL, about:blank when it has none.
+inline WTF::String documentURL(WebCore::Document& document)
+{
+    auto& url = document.url();
+    return url.isEmpty() ? WTF::aboutBlankURL().string() : url.string();
 }
 
 // Element.shadowRoot: only open shadow roots are visible.

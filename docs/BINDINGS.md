@@ -618,3 +618,4 @@ The generator never drops a member silently: everything it does not generate is 
 | Custom binding without an override | `[CustomGetter]` members | WebKit implements these with JavaScript-specific C++; each needs a hand-written C++ body before it can be generated. |
 | Type outside the bound set | `document.defaultView` (`Window`), `document.fonts` (`FontFaceSet`) | The type belongs to an API that is not in the bound set. |
 | Per-property CSS shortcut | `style.backgroundColor` | WebKit generates these at build time from its CSS property list; they are equivalent to `getPropertyValue`/`setProperty` with the property name, which are generated. |
+| Not implemented by the engine | `AbortSignal.timeout`, `Document.parseHTMLUnsafe` | WebKit's IDL still declares them, but their C++ went with parts of WebKit Margen removed. The generator keeps an explicit list, checked by compiling the glue against WebCore's headers. |

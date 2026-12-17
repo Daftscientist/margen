@@ -602,7 +602,9 @@ impl Parser {
     }
     fn ident(&mut self) -> Result<String, ParseError> {
         match self.next() {
-            Some(Tok::Ident(s)) => Ok(s),
+            // WebIDL escapes identifiers that clash with keywords with a leading underscore (`static AbortSignal _any(...)`),
+            // which is not part of the name.
+            Some(Tok::Ident(s)) => Ok(s.strip_prefix('_').map(str::to_string).unwrap_or(s)),
             _ => {
                 self.pos -= 1;
                 self.err("expected an identifier")

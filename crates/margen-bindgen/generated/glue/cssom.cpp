@@ -1327,7 +1327,7 @@ MARGEN_API margen_status margen_css_style_declaration_set_property(margen_css_st
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     auto v_1 = fromC(property);
     auto v_2 = fromCNullToEmpty(value);
-    auto v_3 = fromCNullToEmpty(priority);
+    WTF::String v_3 = priority.data ? WTF::String { fromCNullToEmpty(priority) } : WTF::String { WTF::String::fromUTF8("") };
     return call([&]() -> decltype(auto) { return impl.setProperty(WTF::move(v_1), WTF::move(v_2), WTF::move(v_3)); });
 }
 
@@ -1452,8 +1452,8 @@ MARGEN_API margen_status margen_css_style_sheet_add_rule(margen_css_style_sheet*
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_css_style_sheet>(self);
-    auto v_1 = fromC(selector);
-    auto v_2 = fromC(style);
+    WTF::String v_1 = selector.data ? WTF::String { fromC(selector) } : WTF::String { WTF::String::fromUTF8("undefined") };
+    WTF::String v_2 = style.data ? WTF::String { fromC(style) } : WTF::String { WTF::String::fromUTF8("undefined") };
     auto v_3 = optionalFromC(index);
     if (!result)
         return nullArgument("result");
@@ -1632,7 +1632,7 @@ MARGEN_API margen_status margen_style_sheet_list_named_item(margen_style_sheet_l
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_style_sheet_list>(self);
-    auto v_1 = fromC(name);
+    auto v_1 = WTF::AtomString { fromC(name) };
     if (!result)
         return nullArgument("result");
     return callResult<margen_css_style_sheet*>([&]() -> decltype(auto) { return impl.namedItem(WTF::move(v_1)); }, result);

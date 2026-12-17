@@ -194,6 +194,8 @@ pub fn type_check(class: &str) -> Option<String> {
         "HTMLPreElement" => tags(&["pre", "listing", "xmp"]),
         "HTMLQuoteElement" => tags(&["q", "blockquote"]),
         "HTMLUnknownElement" => "{x}.isHTMLUnknownElement()".to_string(),
+        // RadioNodeList's type check is declared against LiveNodeList, not NodeList.
+        "RadioNodeList" => "{x}.isLiveNodeList() && WTF::is<WebCore::RadioNodeList>(static_cast<const WebCore::LiveNodeList&>({x}))".to_string(),
         _ => return None,
     })
 }
@@ -265,6 +267,13 @@ inline WebCore::ExceptionOr<bool> dispatchEvent(WebCore::EventTarget& target, We
     event.setUntrusted();
     target.dispatchEvent(event);
     return event.legacyReturnValue();
+}
+
+// Document.URL and Document.documentURI: the document's URL, about:blank when it has none.
+inline WTF::String documentURL(WebCore::Document& document)
+{
+    auto& url = document.url();
+    return url.isEmpty() ? WTF::aboutBlankURL().string() : url.string();
 }
 
 // Element.shadowRoot: only open shadow roots are visible.

@@ -38,6 +38,8 @@ pub enum FnKind {
 pub enum Ctx {
     ScriptExecutionContext,
     Document,
+    /// `[CallWith=EntryDocument]`: WebCore takes a `Document*`.
+    EntryDocument,
 }
 
 /// How the glue calls WebCore.
@@ -118,10 +120,28 @@ pub struct Plan {
 /// Members that WebKit's JavaScript bindings implement with hand-written C++ (or whose `ForBindings` C++ went with
 /// JavaScript), implemented instead by hand-written functions in `MargenGlue.h`.
 const GLUE_OVERRIDES: &[(&str, &str, &str)] = &[
+    ("Document", "URL", "documentURL"),
+    ("Document", "documentURI", "documentURL"),
     ("EventTarget", "addEventListener", "addEventListener"),
     ("EventTarget", "removeEventListener", "removeEventListener"),
     ("EventTarget", "dispatchEvent", "dispatchEvent"),
     ("Element", "shadowRoot", "openShadowRoot"),
+];
+
+/// Members the IDL declares but Margen's engine does not implement: their C++ went with the parts of WebKit Margen removed
+/// (timers, the HTML fragment parser entry points). Checked against WebCore's headers by the glue syntax check; each is
+/// reported in COVERAGE.md.
+const NOT_IN_ENGINE: &[(&str, &str, &str)] = &[
+    ("AbortSignal", "timeout", "AbortSignal::timeout is gone (it needs the timer machinery)"),
+    ("Document", "parseHTMLUnsafe", "Document::parseHTMLUnsafe is gone"),
+    ("Document", "open", "document.open went with script-driven parsing (Document::openForBindings is gone)"),
+    ("HTMLScriptElement", "async", "scripts do not run, so HTMLScriptElement keeps no loading state"),
+    ("HTMLScriptElement", "src", "scripts do not run, so HTMLScriptElement keeps no loading state"),
+    ("HTMLScriptElement", "crossOrigin", "scripts do not run, so HTMLScriptElement keeps no loading state"),
+    ("HTMLScriptElement", "referrerPolicy", "scripts do not run, so HTMLScriptElement keeps no loading state"),
+    ("HTMLScriptElement", "fetchPriority", "scripts do not run, so HTMLScriptElement keeps no loading state"),
+    ("HTMLScriptElement", "blocking", "scripts do not run, so HTMLScriptElement keeps no loading state"),
+    ("HTMLScriptElement", "supports", "scripts do not run, so HTMLScriptElement keeps no loading state"),
 ];
 
 /// Members marked `[Custom...]` only because of JavaScript-engine optimisations (DOMJIT); the C++ method exists and is
@@ -249,6 +269,10 @@ fn plan_interface(m: &Model, name: &str, plan: &mut Plan) -> InterfaceReport {
                 continue;
             }
         }
+        if let Some((_, _, why)) = NOT_IN_ENGINE.iter().find(|(i, n, _)| *i == name && *n == mname) {
+            skip(&mut report, Skip::new(SkipKind::NotInEngine, *why));
+            continue;
+        }
         match &im.member.kind {
             MemberKind::Const { ty, name: cname, value } => match resolve(m, ty, &ext, false) {
                 Ok(t) => {
@@ -321,7 +345,13 @@ fn plan_interface(m: &Model, name: &str, plan: &mut Plan) -> InterfaceReport {
                         skip(&mut report, Skip::new(SkipKind::NotExposed, format!("unnamed property accessor; same as the operation {synthetic}()")));
                         continue;
                     }
-                    let f = make_function(m, name, im, &ext, fgroup, FnKind::Operation, false, synthetic, args, ret, None);
+                    let mut f = make_function(m, name, im, &ext, fgroup, FnKind::Operation, false, synthetic, args, ret, None);
+                    // WebKit hands named property accessors the property name as an AtomString.
+                    if let (Ok(f), true) = (&mut f, named_key) {
+                        if let Some(p) = f.params.first_mut() {
+                            p.ty = as_atom(&p.ty);
+                        }
+                    }
                     push(f, &mut report, plan, &desc);
                     continue;
                 }
@@ -339,6 +369,10 @@ fn plan_interface(m: &Model, name: &str, plan: &mut Plan) -> InterfaceReport {
             MemberKind::Constructor { args } => {
                 if ext.has("HTMLConstructor") || iface.ext.has("HTMLConstructor") {
                     skip(&mut report, Skip::new(SkipKind::NotExposed, "custom element constructor; create elements with document.createElement"));
+                    continue;
+                }
+                if ext.has("Custom") {
+                    skip(&mut report, Skip::new(SkipKind::Custom, "[Custom] constructor"));
                     continue;
                 }
                 let key = ("constructor".to_string(), true);
@@ -420,7 +454,8 @@ fn contexts(spec: Option<&str>) -> Result<Vec<Ctx>, Skip> {
     for part in spec.split(['&', '|']).map(str::trim).filter(|p| !p.is_empty()) {
         match part {
             "CurrentScriptExecutionContext" | "RelevantScriptExecutionContext" => out.push(Ctx::ScriptExecutionContext),
-            "CurrentDocument" | "RelevantDocument" | "IncumbentDocument" | "EntryDocument" => out.push(Ctx::Document),
+            "CurrentDocument" | "RelevantDocument" | "IncumbentDocument" => out.push(Ctx::Document),
+            "EntryDocument" => out.push(Ctx::EntryDocument),
             other => return Err(Skip::new(SkipKind::JsContext, format!("[CallWith={other}]"))),
         }
     }
@@ -443,6 +478,15 @@ pub fn setting_field(setting: &str) -> String {
         }
     }
     r
+}
+
+/// A string type passed to WebCore as an AtomString.
+fn as_atom(t: &Ty) -> Ty {
+    match t {
+        Ty::Str { null_to_empty, .. } => Ty::Str { atom: true, null_to_empty: *null_to_empty },
+        Ty::Nullable(x) => Ty::Nullable(Box::new(as_atom(x))),
+        other => other.clone(),
+    }
 }
 
 /// Reflected content attribute name (`ContentAttributeName` in CodeGenerator.pm).
@@ -568,6 +612,12 @@ fn make_function(
 
     // The C++ call.
     let cpp_member = ext.get("ImplementedAs").map(str::to_string);
+    // Reflected string attributes are set with setAttributeWithoutSynchronization(const QualifiedName&, const AtomString&).
+    if kind == FnKind::Setter && content_attribute(iface, ext, idl_name, true).is_some() {
+        if let Some(p) = params.first_mut() {
+            p.ty = as_atom(&p.ty);
+        }
+    }
     let implemented_by = ext.get("ImplementedBy").map(str::to_string).filter(|_| !ext.has("Reflect"));
     let call = if let Some(g) = glue_override(iface, idl_name) {
         Call::Glue { name: g.to_string() }

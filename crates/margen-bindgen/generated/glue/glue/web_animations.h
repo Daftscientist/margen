@@ -21,10 +21,12 @@
 #include "CompositeOperation.h"
 #include "ComputedEffectTiming.h"
 #include "Document.h"
+#include "DocumentInlines.h"
 #include "DocumentTimeline.h"
 #include "DocumentTimelineOptions.h"
 #include "EffectTiming.h"
 #include "Element.h"
+#include "ElementInlines.h"
 #include "FillMode.h"
 #include "GetAnimationsOptions.h"
 #include "IterationCompositeOperation.h"
@@ -415,24 +417,24 @@ inline margen_status dictFromC(const margen_animation_event_init* in, WebCore::C
     }
     auto v_1 = c.bubbles;
     assignMember(out.bubbles, v_1);
-    auto v_1 = c.cancelable;
-    assignMember(out.cancelable, v_1);
-    auto v_1 = c.composed;
-    assignMember(out.composed, v_1);
-    auto v_1 = c.trusted;
-    assignMember(out.trustedForBindingsOnly, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
     if (c.animation) {
         if (!c.animation) return nullArgument("AnimationEventInit.animation");
-        WTF::Ref<WebCore::CSSAnimation> v_1 { fromHandle<margen_css_animation>(c.animation) };
-        assignMember(out.animation, WTF::move(v_1));
+        WTF::Ref<WebCore::CSSAnimation> v_5 { fromHandle<margen_css_animation>(c.animation) };
+        assignMember(out.animation, WTF::move(v_5));
     }
-    auto v_1 = fromC(c.animation_name);
-    assignMember(out.animationName, WTF::move(v_1));
-    auto v_1 = c.elapsed_time;
-    if (!std::isfinite(v_1)) return typeError("AnimationEventInit.elapsedTime is not a finite number");
-    assignMember(out.elapsedTime, v_1);
-    auto v_1 = fromC(c.pseudo_element);
-    assignMember(out.pseudoElement, WTF::move(v_1));
+    auto v_6 = fromC(c.animation_name);
+    assignMember(out.animationName, WTF::move(v_6));
+    auto v_7 = c.elapsed_time;
+    if (!std::isfinite(v_7)) return typeError("AnimationEventInit.elapsedTime is not a finite number");
+    assignMember(out.elapsedTime, v_7);
+    auto v_8 = fromC(c.pseudo_element);
+    assignMember(out.pseudoElement, WTF::move(v_8));
     return MARGEN_OK;
 }
 
@@ -448,18 +450,18 @@ inline margen_status dictFromC(const margen_animation_playback_event_init* in, W
     }
     auto v_1 = c.bubbles;
     assignMember(out.bubbles, v_1);
-    auto v_1 = c.cancelable;
-    assignMember(out.cancelable, v_1);
-    auto v_1 = c.composed;
-    assignMember(out.composed, v_1);
-    auto v_1 = c.trusted;
-    assignMember(out.trustedForBindingsOnly, v_1);
-    auto v_2 = optionalFromC(c.current_time);
-    if (v_2 && !std::isfinite(*v_2)) return typeError("AnimationPlaybackEventInit.currentTime is not a finite number");
-    assignMember(out.currentTime, v_2);
-    auto v_2 = optionalFromC(c.timeline_time);
-    if (v_2 && !std::isfinite(*v_2)) return typeError("AnimationPlaybackEventInit.timelineTime is not a finite number");
-    assignMember(out.timelineTime, v_2);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_6 = optionalFromC(c.current_time);
+    if (v_6 && !std::isfinite(*v_6)) return typeError("AnimationPlaybackEventInit.currentTime is not a finite number");
+    assignMember(out.currentTime, v_6);
+    auto v_8 = optionalFromC(c.timeline_time);
+    if (v_8 && !std::isfinite(*v_8)) return typeError("AnimationPlaybackEventInit.timelineTime is not a finite number");
+    assignMember(out.timelineTime, v_8);
     return MARGEN_OK;
 }
 
@@ -510,39 +512,39 @@ inline margen_status dictFromC(const margen_optional_effect_timing* in, WebCore:
         assignMember(out.delay, v_1);
     }
     if (c.has_end_delay) {
-        auto v_1 = c.end_delay;
-        if (!std::isfinite(v_1)) return typeError("OptionalEffectTiming.endDelay is not a finite number");
-        assignMember(out.endDelay, v_1);
+        auto v_2 = c.end_delay;
+        if (!std::isfinite(v_2)) return typeError("OptionalEffectTiming.endDelay is not a finite number");
+        assignMember(out.endDelay, v_2);
     }
     if (c.has_fill) {
-        auto v_1_c = enumFromC(c.fill);
-        if (!v_1_c) return typeError("OptionalEffectTiming.fill is not a valid FillMode value");
-        auto v_1 = *v_1_c;
-        assignMember(out.fill, v_1);
+        auto v_3_c = enumFromC(c.fill);
+        if (!v_3_c) return typeError("OptionalEffectTiming.fill is not a valid FillMode value");
+        auto v_3 = *v_3_c;
+        assignMember(out.fill, v_3);
     }
     if (c.has_iteration_start) {
-        auto v_1 = c.iteration_start;
-        if (!std::isfinite(v_1)) return typeError("OptionalEffectTiming.iterationStart is not a finite number");
-        assignMember(out.iterationStart, v_1);
+        auto v_4 = c.iteration_start;
+        if (!std::isfinite(v_4)) return typeError("OptionalEffectTiming.iterationStart is not a finite number");
+        assignMember(out.iterationStart, v_4);
     }
     if (c.has_iterations) {
-        auto v_1 = c.iterations;
-        assignMember(out.iterations, v_1);
+        auto v_5 = c.iterations;
+        assignMember(out.iterations, v_5);
     }
     if (c.duration) {
-        std::optional<WTF::Variant<double, WTF::String>> v_1;
-        if (auto s = unionFromC((*c.duration), v_1)) return s;
-        assignMember(out.duration, WTF::move(*v_1));
+        std::optional<WTF::Variant<double, WTF::String>> v_6;
+        if (auto s = unionFromC((*c.duration), v_6)) return s;
+        assignMember(out.duration, WTF::move(*v_6));
     }
     if (c.has_direction) {
-        auto v_1_c = enumFromC(c.direction);
-        if (!v_1_c) return typeError("OptionalEffectTiming.direction is not a valid PlaybackDirection value");
-        auto v_1 = *v_1_c;
-        assignMember(out.direction, v_1);
+        auto v_7_c = enumFromC(c.direction);
+        if (!v_7_c) return typeError("OptionalEffectTiming.direction is not a valid PlaybackDirection value");
+        auto v_7 = *v_7_c;
+        assignMember(out.direction, v_7);
     }
     if (c.easing.data) {
-        auto v_1 = fromC(c.easing);
-        assignMember(out.easing, WTF::move(v_1));
+        auto v_8 = fromC(c.easing);
+        assignMember(out.easing, WTF::move(v_8));
     }
     return MARGEN_OK;
 }
@@ -562,10 +564,10 @@ inline margen_status dictFromC(const margen_scroll_timeline_options* in, WebCore
         WTF::Ref<WebCore::Element> v_1 { fromHandle<margen_element>(c.source) };
         assignMember(out.source, WTF::move(v_1));
     }
-    auto v_1_c = enumFromC(c.axis);
-    if (!v_1_c) return typeError("ScrollTimelineOptions.axis is not a valid ScrollAxis value");
-    auto v_1 = *v_1_c;
-    assignMember(out.axis, v_1);
+    auto v_2_c = enumFromC(c.axis);
+    if (!v_2_c) return typeError("ScrollTimelineOptions.axis is not a valid ScrollAxis value");
+    auto v_2 = *v_2_c;
+    assignMember(out.axis, v_2);
     return MARGEN_OK;
 }
 
@@ -598,24 +600,24 @@ inline margen_status dictFromC(const margen_transition_event_init* in, WebCore::
     }
     auto v_1 = c.bubbles;
     assignMember(out.bubbles, v_1);
-    auto v_1 = c.cancelable;
-    assignMember(out.cancelable, v_1);
-    auto v_1 = c.composed;
-    assignMember(out.composed, v_1);
-    auto v_1 = c.trusted;
-    assignMember(out.trustedForBindingsOnly, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
     if (c.animation) {
         if (!c.animation) return nullArgument("TransitionEventInit.animation");
-        WTF::Ref<WebCore::CSSTransition> v_1 { fromHandle<margen_css_transition>(c.animation) };
-        assignMember(out.animation, WTF::move(v_1));
+        WTF::Ref<WebCore::CSSTransition> v_5 { fromHandle<margen_css_transition>(c.animation) };
+        assignMember(out.animation, WTF::move(v_5));
     }
-    auto v_1 = fromC(c.property_name);
-    assignMember(out.propertyName, WTF::move(v_1));
-    auto v_1 = c.elapsed_time;
-    if (!std::isfinite(v_1)) return typeError("TransitionEventInit.elapsedTime is not a finite number");
-    assignMember(out.elapsedTime, v_1);
-    auto v_1 = fromC(c.pseudo_element);
-    assignMember(out.pseudoElement, WTF::move(v_1));
+    auto v_6 = fromC(c.property_name);
+    assignMember(out.propertyName, WTF::move(v_6));
+    auto v_7 = c.elapsed_time;
+    if (!std::isfinite(v_7)) return typeError("TransitionEventInit.elapsedTime is not a finite number");
+    assignMember(out.elapsedTime, v_7);
+    auto v_8 = fromC(c.pseudo_element);
+    assignMember(out.pseudoElement, WTF::move(v_8));
     return MARGEN_OK;
 }
 
@@ -634,13 +636,13 @@ inline margen_status dictFromC(const margen_view_timeline_options* in, WebCore::
         WTF::Ref<WebCore::Element> v_1 { fromHandle<margen_element>(c.subject) };
         assignMember(out.subject, WTF::move(v_1));
     }
-    auto v_1_c = enumFromC(c.axis);
-    if (!v_1_c) return typeError("ViewTimelineOptions.axis is not a valid ScrollAxis value");
-    auto v_1 = *v_1_c;
-    assignMember(out.axis, v_1);
-    std::optional<WTF::Variant<WTF::String, WTF::Vector<WTF::String>>> v_1;
-    if (auto s = unionFromC(c.inset, v_1)) return s;
-    assignMember(out.inset, WTF::move(*v_1));
+    auto v_2_c = enumFromC(c.axis);
+    if (!v_2_c) return typeError("ViewTimelineOptions.axis is not a valid ScrollAxis value");
+    auto v_2 = *v_2_c;
+    assignMember(out.axis, v_2);
+    std::optional<WTF::Variant<WTF::String, WTF::Vector<WTF::String>>> v_3;
+    if (auto s = unionFromC(c.inset, v_3)) return s;
+    assignMember(out.inset, WTF::move(*v_3));
     return MARGEN_OK;
 }
 

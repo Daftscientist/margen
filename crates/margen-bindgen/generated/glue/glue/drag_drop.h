@@ -16,6 +16,7 @@
 #include "DataTransferItem.h"
 #include "DataTransferItemList.h"
 #include "Document.h"
+#include "DocumentInlines.h"
 #include "DocumentSettingsValues.h"
 #include "DragEvent.h"
 #include "InputEvent.h"
@@ -63,16 +64,16 @@ inline margen_status dictFromC(const margen_clipboard_event_init* in, WebCore::C
     }
     auto v_1 = c.bubbles;
     assignMember(out.bubbles, v_1);
-    auto v_1 = c.cancelable;
-    assignMember(out.cancelable, v_1);
-    auto v_1 = c.composed;
-    assignMember(out.composed, v_1);
-    auto v_1 = c.trusted;
-    assignMember(out.trustedForBindingsOnly, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
     if (c.clipboard_data) {
         if (!c.clipboard_data) return nullArgument("ClipboardEventInit.clipboardData");
-        WTF::Ref<WebCore::DataTransfer> v_1 { fromHandle<margen_data_transfer>(c.clipboard_data) };
-        assignMember(out.clipboardData, WTF::move(v_1));
+        WTF::Ref<WebCore::DataTransfer> v_5 { fromHandle<margen_data_transfer>(c.clipboard_data) };
+        assignMember(out.clipboardData, WTF::move(v_5));
     }
     return MARGEN_OK;
 }
@@ -89,53 +90,53 @@ inline margen_status dictFromC(const margen_drag_event_init* in, WebCore::DragEv
     }
     auto v_1 = c.bubbles;
     assignMember(out.bubbles, v_1);
-    auto v_1 = c.cancelable;
-    assignMember(out.cancelable, v_1);
-    auto v_1 = c.composed;
-    assignMember(out.composed, v_1);
-    auto v_1 = c.trusted;
-    assignMember(out.trustedForBindingsOnly, v_1);
-    auto v_1 = c.detail;
-    assignMember(out.detail, v_1);
-    auto v_1 = c.ctrl_key;
-    assignMember(out.ctrlKey, v_1);
-    auto v_1 = c.shift_key;
-    assignMember(out.shiftKey, v_1);
-    auto v_1 = c.alt_key;
-    assignMember(out.altKey, v_1);
-    auto v_1 = c.meta_key;
-    assignMember(out.metaKey, v_1);
-    auto v_1 = c.modifier_alt_graph;
-    assignMember(out.modifierAltGraph, v_1);
-    auto v_1 = c.modifier_caps_lock;
-    assignMember(out.modifierCapsLock, v_1);
-    auto v_1 = c.screen_x;
-    assignMember(out.screenX, v_1);
-    auto v_1 = c.screen_y;
-    assignMember(out.screenY, v_1);
-    auto v_1 = c.client_x;
-    assignMember(out.clientX, v_1);
-    auto v_1 = c.client_y;
-    assignMember(out.clientY, v_1);
-    auto v_1 = c.button;
-    assignMember(out.button, v_1);
-    auto v_1 = c.buttons;
-    assignMember(out.buttons, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_5 = c.detail;
+    assignMember(out.detail, v_5);
+    auto v_6 = c.ctrl_key;
+    assignMember(out.ctrlKey, v_6);
+    auto v_7 = c.shift_key;
+    assignMember(out.shiftKey, v_7);
+    auto v_8 = c.alt_key;
+    assignMember(out.altKey, v_8);
+    auto v_9 = c.meta_key;
+    assignMember(out.metaKey, v_9);
+    auto v_10 = c.modifier_alt_graph;
+    assignMember(out.modifierAltGraph, v_10);
+    auto v_11 = c.modifier_caps_lock;
+    assignMember(out.modifierCapsLock, v_11);
+    auto v_12 = c.screen_x;
+    assignMember(out.screenX, v_12);
+    auto v_13 = c.screen_y;
+    assignMember(out.screenY, v_13);
+    auto v_14 = c.client_x;
+    assignMember(out.clientX, v_14);
+    auto v_15 = c.client_y;
+    assignMember(out.clientY, v_15);
+    auto v_16 = c.button;
+    assignMember(out.button, v_16);
+    auto v_17 = c.buttons;
+    assignMember(out.buttons, v_17);
     if (c.related_target) {
         if (!c.related_target) return nullArgument("DragEventInit.relatedTarget");
-        WTF::Ref<WebCore::EventTarget> v_1 { fromHandle<margen_event_target>(c.related_target) };
-        assignMember(out.relatedTarget, WTF::move(v_1));
+        WTF::Ref<WebCore::EventTarget> v_18 { fromHandle<margen_event_target>(c.related_target) };
+        assignMember(out.relatedTarget, WTF::move(v_18));
     }
-    auto v_1 = c.movement_x;
-    if (!std::isfinite(v_1)) return typeError("DragEventInit.movementX is not a finite number");
-    assignMember(out.movementX, v_1);
-    auto v_1 = c.movement_y;
-    if (!std::isfinite(v_1)) return typeError("DragEventInit.movementY is not a finite number");
-    assignMember(out.movementY, v_1);
+    auto v_19 = c.movement_x;
+    if (!std::isfinite(v_19)) return typeError("DragEventInit.movementX is not a finite number");
+    assignMember(out.movementX, v_19);
+    auto v_20 = c.movement_y;
+    if (!std::isfinite(v_20)) return typeError("DragEventInit.movementY is not a finite number");
+    assignMember(out.movementY, v_20);
     if (c.data_transfer) {
         if (!c.data_transfer) return nullArgument("DragEventInit.dataTransfer");
-        WTF::Ref<WebCore::DataTransfer> v_1 { fromHandle<margen_data_transfer>(c.data_transfer) };
-        assignMember(out.dataTransfer, WTF::move(v_1));
+        WTF::Ref<WebCore::DataTransfer> v_21 { fromHandle<margen_data_transfer>(c.data_transfer) };
+        assignMember(out.dataTransfer, WTF::move(v_21));
     }
     return MARGEN_OK;
 }

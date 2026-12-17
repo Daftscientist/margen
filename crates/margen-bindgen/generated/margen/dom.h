@@ -692,12 +692,7 @@ MARGEN_API margen_abort_signal* margen_abort_controller_signal(margen_abort_cont
 
 /* ---- AbortSignal ---- */
 
-/* AbortSignal.static AbortSignal timeout(unsigned long long milliseconds);
- * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
- */
-MARGEN_API margen_status margen_abort_signal_timeout(margen_document* document, uint64_t milliseconds, margen_abort_signal** result);
-
-/* AbortSignal.static AbortSignal _any(sequence<AbortSignal> signals);
+/* AbortSignal.static AbortSignal any(sequence<AbortSignal> signals);
  * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
  */
 MARGEN_API margen_status margen_abort_signal_any(margen_document* document, margen_abort_signal_slice signals, margen_abort_signal** result);
@@ -889,11 +884,6 @@ MARGEN_API margen_status margen_dom_token_list_set_value(margen_dom_token_list* 
  * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
  */
 MARGEN_API margen_status margen_document_new(margen_document* document, margen_document** result);
-
-/* Document.static Document parseHTMLUnsafe((TrustedHTML or DOMString) html);
- * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
- */
-MARGEN_API margen_status margen_document_parse_html_unsafe(margen_document* document, margen_str html, margen_document** result);
 
 /* Document.attribute DOMImplementation implementation; (getter)
  */

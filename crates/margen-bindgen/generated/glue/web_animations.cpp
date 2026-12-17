@@ -359,13 +359,6 @@ MARGEN_API void margen_effect_timing_result_clear(margen_effect_timing_result* v
     std::memset(value, 0, sizeof(*value));
 }
 
-MARGEN_API margen_status margen_animation_new(margen_animation** result)
-{
-    if (!result)
-        return nullArgument("result");
-    return callResult<margen_animation*>([&]() -> decltype(auto) { return WebCore::WebAnimation::create(); }, result);
-}
-
 MARGEN_API margen_string margen_animation_id(margen_animation* self)
 {
     auto& impl = fromHandle<margen_animation>(self);

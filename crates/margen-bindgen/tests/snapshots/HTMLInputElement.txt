@@ -617,7 +617,7 @@ MARGEN_API margen_status margen_html_input_element_set_accept(margen_html_input_
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::acceptAttr, WTF::move(v_1)); });
 }
 
@@ -652,7 +652,7 @@ MARGEN_API margen_status margen_html_input_element_set_alt(margen_html_input_ele
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::altAttr, WTF::move(v_1)); });
 }
 
@@ -729,7 +729,7 @@ MARGEN_API margen_status margen_html_input_element_set_dir_name(margen_html_inpu
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::dirnameAttr, WTF::move(v_1)); });
 }
 
@@ -819,7 +819,7 @@ MARGEN_API margen_status margen_html_input_element_set_form_target(margen_html_i
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::formtargetAttr, WTF::move(v_1)); });
 }
 
@@ -867,7 +867,7 @@ MARGEN_API margen_status margen_html_input_element_set_max(margen_html_input_ele
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::maxAttr, WTF::move(v_1)); });
 }
 
@@ -909,7 +909,7 @@ MARGEN_API margen_status margen_html_input_element_set_min(margen_html_input_ele
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::minAttr, WTF::move(v_1)); });
 }
 
@@ -937,7 +937,7 @@ MARGEN_API margen_status margen_html_input_element_set_name(margen_html_input_el
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::nameAttr, WTF::move(v_1)); });
 }
 
@@ -951,7 +951,7 @@ MARGEN_API margen_status margen_html_input_element_set_pattern(margen_html_input
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::patternAttr, WTF::move(v_1)); });
 }
 
@@ -965,7 +965,7 @@ MARGEN_API margen_status margen_html_input_element_set_placeholder(margen_html_i
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::placeholderAttr, WTF::move(v_1)); });
 }
 
@@ -1021,7 +1021,7 @@ MARGEN_API margen_status margen_html_input_element_set_src(margen_html_input_ele
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::srcAttr, WTF::move(v_1)); });
 }
 
@@ -1035,7 +1035,7 @@ MARGEN_API margen_status margen_html_input_element_set_step(margen_html_input_el
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::stepAttr, WTF::move(v_1)); });
 }
 
@@ -1084,7 +1084,7 @@ MARGEN_API margen_status margen_html_input_element_set_default_value(margen_html
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::valueAttr, WTF::move(v_1)); });
 }
 
@@ -1293,7 +1293,7 @@ MARGEN_API margen_status margen_html_input_element_set_align(margen_html_input_e
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::alignAttr, WTF::move(v_1)); });
 }
 
@@ -1307,7 +1307,7 @@ MARGEN_API margen_status margen_html_input_element_set_use_map(margen_html_input
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_html_input_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::usemapAttr, WTF::move(v_1)); });
 }
 

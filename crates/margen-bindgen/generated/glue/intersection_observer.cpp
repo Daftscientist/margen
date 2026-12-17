@@ -133,11 +133,11 @@ MARGEN_API margen_status margen_intersection_observer_take_records(margen_inters
 
 MARGEN_API margen_status margen_intersection_observer_entry_new(const margen_intersection_observer_entry_init* intersection_observer_entry_init, margen_intersection_observer_entry** result)
 {
-    WebCore::IntersectionObserverEntry::Init v_1;
+    std::optional<WebCore::IntersectionObserverEntry::Init> v_1;
     if (auto s = dictFromC(intersection_observer_entry_init, v_1)) return s;
     if (!result)
         return nullArgument("result");
-    return callResult<margen_intersection_observer_entry*>([&]() -> decltype(auto) { return WebCore::IntersectionObserverEntry::create(WTF::move(v_1)); }, result);
+    return callResult<margen_intersection_observer_entry*>([&]() -> decltype(auto) { return WebCore::IntersectionObserverEntry::create(WTF::move(*v_1)); }, result);
 }
 
 MARGEN_API double margen_intersection_observer_entry_time(margen_intersection_observer_entry* self)

@@ -49,6 +49,7 @@
 #include "DOMCSSNamespace.h"
 #include "DOMCSSRegisterCustomProperty.h"
 #include "Document.h"
+#include "DocumentInlines.h"
 #include "HTMLElement.h"
 #include "HTMLLinkElement.h"
 #include "HTMLStyleElement.h"
@@ -320,11 +321,11 @@ inline margen_status dictFromC(const margen_css_style_sheet_init* in, WebCore::C
     }
     auto v_1 = fromC(c.base_url);
     assignMember(out.baseURL, WTF::move(v_1));
-    std::optional<WTF::Variant<WTF::Ref<WebCore::MediaList>, WTF::String>> v_1;
-    if (auto s = unionFromC(c.media, v_1)) return s;
-    assignMember(out.media, WTF::move(*v_1));
-    auto v_1 = c.disabled;
-    assignMember(out.disabled, v_1);
+    std::optional<WTF::Variant<WTF::Ref<WebCore::MediaList>, WTF::String>> v_2;
+    if (auto s = unionFromC(c.media, v_2)) return s;
+    assignMember(out.media, WTF::move(*v_2));
+    auto v_3 = c.disabled;
+    assignMember(out.disabled, v_3);
     return MARGEN_OK;
 }
 
@@ -340,13 +341,13 @@ inline margen_status dictFromC(const margen_domcss_custom_property_descriptor* i
     }
     auto v_1 = WTF::AtomString { fromC(c.name) };
     assignMember(out.name, WTF::move(v_1));
-    auto v_1 = fromC(c.syntax);
-    assignMember(out.syntax, WTF::move(v_1));
-    auto v_1 = c.inherits;
-    assignMember(out.inherits, v_1);
+    auto v_2 = fromC(c.syntax);
+    assignMember(out.syntax, WTF::move(v_2));
+    auto v_3 = c.inherits;
+    assignMember(out.inherits, v_3);
     if (c.initial_value.data) {
-        auto v_1 = fromC(c.initial_value);
-        assignMember(out.initialValue, WTF::move(v_1));
+        auto v_4 = fromC(c.initial_value);
+        assignMember(out.initialValue, WTF::move(v_4));
     }
     return MARGEN_OK;
 }

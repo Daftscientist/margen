@@ -348,7 +348,6 @@ pub mod ffi {
         pub fn margen_view_timeline_release(handle: *mut margen_view_timeline);
         pub fn margen_view_timeline_retain(handle: *mut margen_view_timeline) -> *mut margen_view_timeline;
         pub fn margen_view_timeline_downcast(object: *mut margen_animation_timeline) -> *mut margen_view_timeline;
-        pub fn margen_animation_new(result: *mut *mut margen_animation) -> margen_status;
         pub fn margen_animation_id(self_: *mut margen_animation) -> margen_string;
         pub fn margen_animation_set_id(self_: *mut margen_animation, value: margen_str) -> margen_status;
         pub fn margen_animation_get_effect(self_: *mut margen_animation) -> *mut margen_animation_effect;
@@ -1976,16 +1975,6 @@ impl ViewTimelineOptions {
 }
 
 impl Animation {
-    /// `Animation.constructor()`
-    pub fn new() -> Result<Animation, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_animation>::uninit();
-            check(ffi::margen_animation_new(result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(Animation::from_owned(result).expect("the engine returned null for a non-nullable object"))
-        }
-    }
-
     /// `Animation.attribute DOMString id; (getter)`
     pub fn id(&self) -> String {
         unsafe {

@@ -14,6 +14,7 @@
 #include <cstring>
 #include <mutex>
 #include <wtf/Lock.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/Vector.h>
 
 namespace margen::glue {

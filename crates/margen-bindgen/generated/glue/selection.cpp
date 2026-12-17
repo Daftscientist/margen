@@ -128,6 +128,8 @@ MARGEN_API margen_status margen_selection_get_composed_ranges(margen_selection* 
     auto& impl = fromHandle<margen_selection>(self);
     std::optional<WTF::Variant<WTF::Ref<WebCore::ShadowRoot>, WebCore::GetComposedRangesOptions>> v_1;
     if (options) { if (auto s = unionFromC(*options, v_1)) return s; }
+    if (!v_1)
+        v_1.emplace(WTF::InPlaceIndex<1>);
     WTF::Vector<WTF::Ref<WebCore::ShadowRoot>> v_2;
     if (!shadow_roots.items && shadow_roots.len) return nullArgument("shadowRoots");
     v_2.reserveInitialCapacity(shadow_roots.len);
@@ -136,10 +138,14 @@ MARGEN_API margen_status margen_selection_get_composed_ranges(margen_selection* 
         WTF::Ref<WebCore::ShadowRoot> v_3 { fromHandle<margen_shadow_root>(shadow_roots.items[i]) };
         v_2.append(WTF::move(v_3));
     }
-    WTF::FixedVector<WTF::Ref<WebCore::ShadowRoot>> variadic_4 { WTF::move(v_2) };
+    WTF::Vector<std::reference_wrapper<WebCore::ShadowRoot>> variadic_4_items;
+    variadic_4_items.reserveInitialCapacity(v_2.size());
+    for (auto& item : v_2)
+        variadic_4_items.append(item.get());
+    WTF::FixedVector<std::reference_wrapper<WebCore::ShadowRoot>> variadic_4 { WTF::move(variadic_4_items) };
     if (!result)
         return nullArgument("result");
-    return callResult<margen_static_range_array>([&]() -> decltype(auto) { return impl.getComposedRanges(WTF::move(v_1), WTF::move(variadic_4)); }, result);
+    return callResult<margen_static_range_array>([&]() -> decltype(auto) { return impl.getComposedRanges(WTF::move(*v_1), WTF::move(variadic_4)); }, result);
 }
 
 MARGEN_API margen_status margen_selection_empty(margen_selection* self)

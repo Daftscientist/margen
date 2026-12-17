@@ -24,6 +24,7 @@
 #include <wtf/Vector.h>
 #include <wtf/text/AtomString.h>
 #include <wtf/text/CString.h>
+#include <wtf/text/MakeString.h>
 #include <wtf/text/WTFString.h>
 
 namespace margen::glue {
@@ -42,12 +43,12 @@ inline margen_status typeError(const char* message)
 
 inline margen_status nullArgument(const char* name)
 {
-    return setLastError(MARGEN_TYPE_ERROR, "TypeError"_s, makeString("Argument "_s, WTF::String::fromLatin1(name), " must not be null"_s));
+    return setLastError(MARGEN_TYPE_ERROR, "TypeError"_s, WTF::makeString("Argument "_s, WTF::String::fromLatin1(name), " must not be null"_s));
 }
 
 inline margen_status settingOff(const char* member)
 {
-    return setLastError(MARGEN_NOT_SUPPORTED_ERR, "NotSupportedError"_s, makeString(WTF::String::fromLatin1(member), " is disabled by a runtime setting"_s));
+    return setLastError(MARGEN_NOT_SUPPORTED_ERR, "NotSupportedError"_s, WTF::makeString(WTF::String::fromLatin1(member), " is disabled by a runtime setting"_s));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -125,11 +126,13 @@ template<typename H, typename T> H* borrowHandle(const T& object)
     return reinterpret_cast<H*>(const_cast<HandleRoot<H>*>(&root));
 }
 
-template<typename H, typename T> H* toHandle(const T& object)
+// A new reference. ref() is not const on every WebCore class, and the engine hands out const references to objects the
+// caller may keep, so the reference count is changed through a const_cast, as WebKit's bindings do.
+template<typename H, typename T> requires (!std::is_pointer_v<T>) H* toHandle(const T& object)
 {
-    auto& root = static_cast<const HandleRoot<H>&>(object);
+    auto& root = const_cast<HandleRoot<H>&>(static_cast<const HandleRoot<H>&>(object));
     root.ref();
-    return reinterpret_cast<H*>(const_cast<HandleRoot<H>*>(&root));
+    return reinterpret_cast<H*>(&root);
 }
 template<typename H, typename T> H* toHandle(const T* object) { return object ? toHandle<H>(*object) : nullptr; }
 template<typename H, typename T> H* toHandle(const WTF::Ref<T>& object) { return toHandle<H>(object.get()); }
@@ -316,10 +319,20 @@ template<typename C, typename F> margen_status callResult(F&& f, C* result)
     }
 }
 
-// Calls f, a getter that cannot fail, and returns its result converted to C.
+// Calls f, a getter that returns its value directly, and returns that value converted to C. Should WebCore report an
+// exception anyway, the getter returns the zero or null value and records the error as the last error (section 9).
 template<typename C, typename F> C callDirect(F&& f)
 {
-    return Out<C>::from(f());
+    using R = std::remove_cvref_t<decltype(f())>;
+    if constexpr (IsExceptionOr<R>::value) {
+        auto r = f();
+        if (r.hasException()) {
+            fromException(r.releaseException());
+            return C { };
+        }
+        return Out<C>::from(r.releaseReturnValue());
+    } else
+        return Out<C>::from(f());
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

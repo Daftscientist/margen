@@ -731,16 +731,6 @@ MARGEN_API margen_abort_signal* margen_abort_controller_signal(margen_abort_cont
     return callDirect<margen_abort_signal*>([&]() -> decltype(auto) { return impl.signal(); });
 }
 
-MARGEN_API margen_status margen_abort_signal_timeout(margen_document* document, uint64_t milliseconds, margen_abort_signal** result)
-{
-    if (!document) return nullArgument("document");
-    auto& documentImpl = fromHandle<margen_document>(document);
-    auto v_1 = milliseconds;
-    if (!result)
-        return nullArgument("result");
-    return callResult<margen_abort_signal*>([&]() -> decltype(auto) { return WebCore::AbortSignal::timeout(documentImpl, v_1); }, result);
-}
-
 MARGEN_API margen_status margen_abort_signal_any(margen_document* document, margen_abort_signal_slice signals, margen_abort_signal** result)
 {
     if (!document) return nullArgument("document");
@@ -755,7 +745,7 @@ MARGEN_API margen_status margen_abort_signal_any(margen_document* document, marg
     }
     if (!result)
         return nullArgument("result");
-    return callResult<margen_abort_signal*>([&]() -> decltype(auto) { return WebCore::AbortSignal::_any(documentImpl, WTF::move(v_1)); }, result);
+    return callResult<margen_abort_signal*>([&]() -> decltype(auto) { return WebCore::AbortSignal::any(documentImpl, WTF::move(v_1)); }, result);
 }
 
 MARGEN_API bool margen_abort_signal_aborted(margen_abort_signal* self)
@@ -982,7 +972,7 @@ MARGEN_API margen_status margen_comment_new(margen_document* document, margen_st
 {
     if (!document) return nullArgument("document");
     auto& documentImpl = fromHandle<margen_document>(document);
-    auto v_1 = fromC(data);
+    WTF::String v_1 = data.data ? WTF::String { fromC(data) } : WTF::String { WTF::String::fromUTF8("") };
     if (!result)
         return nullArgument("result");
     return callResult<margen_comment*>([&]() -> decltype(auto) { return WebCore::Comment::create(documentImpl, WTF::move(v_1)); }, result);
@@ -1132,16 +1122,6 @@ MARGEN_API margen_status margen_document_new(margen_document* document, margen_d
     return callResult<margen_document*>([&]() -> decltype(auto) { return WebCore::Document::create(documentImpl); }, result);
 }
 
-MARGEN_API margen_status margen_document_parse_html_unsafe(margen_document* document, margen_str html, margen_document** result)
-{
-    if (!document) return nullArgument("document");
-    auto& documentImpl = fromHandle<margen_document>(document);
-    auto v_1 = fromC(html);
-    if (!result)
-        return nullArgument("result");
-    return callResult<margen_document*>([&]() -> decltype(auto) { return WebCore::Document::parseHTMLUnsafe(documentImpl, WTF::move(v_1)); }, result);
-}
-
 MARGEN_API margen_dom_implementation* margen_document_implementation(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
@@ -1151,13 +1131,13 @@ MARGEN_API margen_dom_implementation* margen_document_implementation(margen_docu
 MARGEN_API margen_string margen_document_url(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.urlForBindings(); });
+    return callDirect<margen_string>([&]() -> decltype(auto) { return margen::glue::documentURL(impl); });
 }
 
 MARGEN_API margen_string margen_document_document_uri(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.urlForBindings(); });
+    return callDirect<margen_string>([&]() -> decltype(auto) { return margen::glue::documentURL(impl); });
 }
 
 MARGEN_API margen_string margen_document_compat_mode(margen_document* self)
@@ -1209,9 +1189,11 @@ MARGEN_API margen_status margen_document_create_element(margen_document* self, m
     auto v_1 = WTF::AtomString { fromC(local_name) };
     std::optional<WTF::Variant<WTF::String, WebCore::ElementCreationOptions>> v_2;
     if (options) { if (auto s = unionFromC(*options, v_2)) return s; }
+    if (!v_2)
+        v_2.emplace(WTF::InPlaceIndex<1>);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_element*>([&]() -> decltype(auto) { return impl.createElementForBindings(WTF::move(v_1), WTF::move(v_2)); }, result);
+    return callResult<margen_element*>([&]() -> decltype(auto) { return impl.createElementForBindings(WTF::move(v_1), WTF::move(*v_2)); }, result);
 }
 
 MARGEN_API margen_status margen_document_create_element_ns(margen_document* self, margen_str namespace_uri, margen_str qualified_name, const margen_string_or_element_creation_options* options, margen_element** result)
@@ -1222,9 +1204,11 @@ MARGEN_API margen_status margen_document_create_element_ns(margen_document* self
     auto v_3 = WTF::AtomString { fromC(qualified_name) };
     std::optional<WTF::Variant<WTF::String, WebCore::ElementCreationOptions>> v_4;
     if (options) { if (auto s = unionFromC(*options, v_4)) return s; }
+    if (!v_4)
+        v_4.emplace(WTF::InPlaceIndex<1>);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_element*>([&]() -> decltype(auto) { return impl.createElementNS(WTF::move(v_2), WTF::move(v_3), WTF::move(v_4)); }, result);
+    return callResult<margen_element*>([&]() -> decltype(auto) { return impl.createElementNS(WTF::move(v_2), WTF::move(v_3), WTF::move(*v_4)); }, result);
 }
 
 MARGEN_API margen_status margen_document_get_elements_by_tag_name(margen_document* self, margen_str qualified_name, margen_html_collection** result)
@@ -1316,9 +1300,11 @@ MARGEN_API margen_status margen_document_import_node(margen_document* self, marg
     auto& v_1 = fromHandle<margen_node>(node);
     std::optional<WTF::Variant<bool, WebCore::ImportNodeOptions>> v_2;
     if (options) { if (auto s = unionFromC(*options, v_2)) return s; }
+    if (!v_2)
+        v_2.emplace(WTF::InPlaceIndex<0>, false);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_node*>([&]() -> decltype(auto) { return impl.importNode(v_1, WTF::move(v_2)); }, result);
+    return callResult<margen_node*>([&]() -> decltype(auto) { return impl.importNode(v_1, WTF::move(*v_2)); }, result);
 }
 
 MARGEN_API margen_status margen_document_adopt_node(margen_document* self, margen_node* node, margen_node** result)
@@ -1841,7 +1827,7 @@ MARGEN_API margen_status margen_element_set_id(margen_element* self, margen_str 
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::idAttr, WTF::move(v_1)); });
 }
 
@@ -1855,7 +1841,7 @@ MARGEN_API margen_status margen_element_set_class_name(margen_element* self, mar
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::classAttr, WTF::move(v_1)); });
 }
 
@@ -1875,7 +1861,7 @@ MARGEN_API margen_status margen_element_set_slot(margen_element* self, margen_st
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_1 = fromC(value);
+    auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::slotAttr, WTF::move(v_1)); });
 }
 
@@ -2189,7 +2175,7 @@ MARGEN_API margen_status margen_element_set_role(margen_element* self, margen_st
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::roleAttr, WTF::move(v_2)); });
 }
 
@@ -2245,7 +2231,7 @@ MARGEN_API margen_status margen_element_set_aria_braille_label(margen_element* s
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_braillelabelAttr, WTF::move(v_2)); });
 }
 
@@ -2259,7 +2245,7 @@ MARGEN_API margen_status margen_element_set_aria_braille_role_description(margen
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_brailleroledescriptionAttr, WTF::move(v_2)); });
 }
 
@@ -2301,7 +2287,7 @@ MARGEN_API margen_status margen_element_set_aria_col_count(margen_element* self,
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_colcountAttr, WTF::move(v_2)); });
 }
 
@@ -2315,7 +2301,7 @@ MARGEN_API margen_status margen_element_set_aria_col_index(margen_element* self,
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_colindexAttr, WTF::move(v_2)); });
 }
 
@@ -2329,7 +2315,7 @@ MARGEN_API margen_status margen_element_set_aria_col_index_text(margen_element* 
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_colindextextAttr, WTF::move(v_2)); });
 }
 
@@ -2343,7 +2329,7 @@ MARGEN_API margen_status margen_element_set_aria_col_span(margen_element* self, 
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_colspanAttr, WTF::move(v_2)); });
 }
 
@@ -2371,7 +2357,7 @@ MARGEN_API margen_status margen_element_set_aria_description(margen_element* sel
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_descriptionAttr, WTF::move(v_2)); });
 }
 
@@ -2455,7 +2441,7 @@ MARGEN_API margen_status margen_element_set_aria_key_shortcuts(margen_element* s
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_keyshortcutsAttr, WTF::move(v_2)); });
 }
 
@@ -2469,7 +2455,7 @@ MARGEN_API margen_status margen_element_set_aria_label(margen_element* self, mar
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_labelAttr, WTF::move(v_2)); });
 }
 
@@ -2483,7 +2469,7 @@ MARGEN_API margen_status margen_element_set_aria_level(margen_element* self, mar
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_levelAttr, WTF::move(v_2)); });
 }
 
@@ -2567,7 +2553,7 @@ MARGEN_API margen_status margen_element_set_aria_placeholder(margen_element* sel
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_placeholderAttr, WTF::move(v_2)); });
 }
 
@@ -2581,7 +2567,7 @@ MARGEN_API margen_status margen_element_set_aria_pos_in_set(margen_element* self
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_posinsetAttr, WTF::move(v_2)); });
 }
 
@@ -2623,7 +2609,7 @@ MARGEN_API margen_status margen_element_set_aria_relevant(margen_element* self, 
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_relevantAttr, WTF::move(v_2)); });
 }
 
@@ -2651,7 +2637,7 @@ MARGEN_API margen_status margen_element_set_aria_role_description(margen_element
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_roledescriptionAttr, WTF::move(v_2)); });
 }
 
@@ -2665,7 +2651,7 @@ MARGEN_API margen_status margen_element_set_aria_row_count(margen_element* self,
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_rowcountAttr, WTF::move(v_2)); });
 }
 
@@ -2679,7 +2665,7 @@ MARGEN_API margen_status margen_element_set_aria_row_index(margen_element* self,
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_rowindexAttr, WTF::move(v_2)); });
 }
 
@@ -2693,7 +2679,7 @@ MARGEN_API margen_status margen_element_set_aria_row_index_text(margen_element* 
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_rowindextextAttr, WTF::move(v_2)); });
 }
 
@@ -2707,7 +2693,7 @@ MARGEN_API margen_status margen_element_set_aria_row_span(margen_element* self, 
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_rowspanAttr, WTF::move(v_2)); });
 }
 
@@ -2735,7 +2721,7 @@ MARGEN_API margen_status margen_element_set_aria_set_size(margen_element* self, 
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_setsizeAttr, WTF::move(v_2)); });
 }
 
@@ -2763,7 +2749,7 @@ MARGEN_API margen_status margen_element_set_aria_value_max(margen_element* self,
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_valuemaxAttr, WTF::move(v_2)); });
 }
 
@@ -2777,7 +2763,7 @@ MARGEN_API margen_status margen_element_set_aria_value_min(margen_element* self,
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_valueminAttr, WTF::move(v_2)); });
 }
 
@@ -2791,7 +2777,7 @@ MARGEN_API margen_status margen_element_set_aria_value_now(margen_element* self,
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_valuenowAttr, WTF::move(v_2)); });
 }
 
@@ -2805,7 +2791,7 @@ MARGEN_API margen_status margen_element_set_aria_value_text(margen_element* self
 {
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
-    auto v_2 = fromC(value);
+    auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_valuetextAttr, WTF::move(v_2)); });
 }
 
@@ -3137,7 +3123,9 @@ MARGEN_API margen_status margen_event_target_add_event_listener(margen_event_tar
     WTF::RefPtr<WebCore::EventListener> v_2 { fromNullableHandle<margen_event_listener>(listener) };
     std::optional<WTF::Variant<WebCore::AddEventListenerOptions, bool>> v_3;
     if (options) { if (auto s = unionFromC(*options, v_3)) return s; }
-    return call([&]() -> decltype(auto) { return margen::glue::addEventListener(impl, WTF::move(v_1), WTF::move(v_2), WTF::move(v_3)); });
+    if (!v_3)
+        v_3.emplace(WTF::InPlaceIndex<1>, false);
+    return call([&]() -> decltype(auto) { return margen::glue::addEventListener(impl, WTF::move(v_1), WTF::move(v_2), WTF::move(*v_3)); });
 }
 
 MARGEN_API margen_status margen_event_target_remove_event_listener(margen_event_target* self, margen_str type, margen_event_listener* listener, const margen_event_listener_options_or_bool* options)
@@ -3148,7 +3136,9 @@ MARGEN_API margen_status margen_event_target_remove_event_listener(margen_event_
     WTF::RefPtr<WebCore::EventListener> v_2 { fromNullableHandle<margen_event_listener>(listener) };
     std::optional<WTF::Variant<WebCore::EventListenerOptions, bool>> v_3;
     if (options) { if (auto s = unionFromC(*options, v_3)) return s; }
-    return call([&]() -> decltype(auto) { return margen::glue::removeEventListener(impl, WTF::move(v_1), WTF::move(v_2), WTF::move(v_3)); });
+    if (!v_3)
+        v_3.emplace(WTF::InPlaceIndex<1>, false);
+    return call([&]() -> decltype(auto) { return margen::glue::removeEventListener(impl, WTF::move(v_1), WTF::move(v_2), WTF::move(*v_3)); });
 }
 
 MARGEN_API margen_status margen_event_target_dispatch_event(margen_event_target* self, margen_event* event, bool* result)
@@ -4021,18 +4011,18 @@ MARGEN_API margen_status margen_shadow_root_elements_from_point(margen_shadow_ro
 
 MARGEN_API margen_status margen_static_range_new(const margen_static_range_init* init, margen_static_range** result)
 {
-    WebCore::StaticRange::Init v_1;
+    std::optional<WebCore::StaticRange::Init> v_1;
     if (auto s = dictFromC(init, v_1)) return s;
     if (!result)
         return nullArgument("result");
-    return callResult<margen_static_range*>([&]() -> decltype(auto) { return WebCore::StaticRange::create(WTF::move(v_1)); }, result);
+    return callResult<margen_static_range*>([&]() -> decltype(auto) { return WebCore::StaticRange::create(WTF::move(*v_1)); }, result);
 }
 
 MARGEN_API margen_status margen_text_new(margen_document* document, margen_str data, margen_text** result)
 {
     if (!document) return nullArgument("document");
     auto& documentImpl = fromHandle<margen_document>(document);
-    auto v_1 = fromC(data);
+    WTF::String v_1 = data.data ? WTF::String { fromC(data) } : WTF::String { WTF::String::fromUTF8("") };
     if (!result)
         return nullArgument("result");
     return callResult<margen_text*>([&]() -> decltype(auto) { return WebCore::Text::create(documentImpl, WTF::move(v_1)); }, result);

@@ -343,10 +343,6 @@ MARGEN_INLINE margen_animation_timeline* margen_view_timeline_as_animation_timel
 
 /* ---- Animation ---- */
 
-/* Animation.constructor();
- */
-MARGEN_API margen_status margen_animation_new(margen_animation** result);
-
 /* Animation.attribute DOMString id; (getter)
  */
 MARGEN_API margen_string margen_animation_id(margen_animation* self);

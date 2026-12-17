@@ -12,6 +12,7 @@
 #include "glue/dom.h"
 #include "DOMSelection.h"
 #include "Document.h"
+#include "DocumentInlines.h"
 #include "GetComposedRangesOptions.h"
 #include <cmath>
 #include <cstring>

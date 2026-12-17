@@ -123,7 +123,7 @@ MARGEN_API margen_status margen_css_style_declaration_set_property(margen_css_st
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     auto v_1 = fromC(property);
     auto v_2 = fromCNullToEmpty(value);
-    auto v_3 = fromCNullToEmpty(priority);
+    WTF::String v_3 = priority.data ? WTF::String { fromCNullToEmpty(priority) } : WTF::String { WTF::String::fromUTF8("") };
     return call([&]() -> decltype(auto) { return impl.setProperty(WTF::move(v_1), WTF::move(v_2), WTF::move(v_3)); });
 }
 

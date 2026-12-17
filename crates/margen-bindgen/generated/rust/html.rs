@@ -710,7 +710,6 @@ pub mod ffi {
         pub fn margen_document_scripts(self_: *mut margen_document) -> *mut margen_html_collection;
         pub fn margen_document_get_elements_by_name(self_: *mut margen_document, element_name: margen_str, result: *mut *mut margen_node_list) -> margen_status;
         pub fn margen_document_current_script(self_: *mut margen_document) -> *mut margen_element;
-        pub fn margen_document_open(self_: *mut margen_document, unused1: margen_str, unused2: margen_str, result: *mut *mut margen_document) -> margen_status;
         pub fn margen_document_close(self_: *mut margen_document) -> margen_status;
         pub fn margen_document_write(self_: *mut margen_document, text: margen_str_slice) -> margen_status;
         pub fn margen_document_writeln(self_: *mut margen_document, text: margen_str_slice) -> margen_status;
@@ -912,7 +911,6 @@ pub mod ffi {
         pub fn margen_html_directory_element_set_compact(self_: *mut margen_html_directory_element, value: bool) -> margen_status;
         pub fn margen_html_div_element_align(self_: *mut margen_html_div_element) -> margen_string;
         pub fn margen_html_div_element_set_align(self_: *mut margen_html_div_element, value: margen_str) -> margen_status;
-        pub fn margen_html_element_new(result: *mut *mut margen_html_element) -> margen_status;
         pub fn margen_html_element_title(self_: *mut margen_html_element) -> margen_string;
         pub fn margen_html_element_set_title(self_: *mut margen_html_element, value: margen_str) -> margen_status;
         pub fn margen_html_element_lang(self_: *mut margen_html_element) -> margen_string;
@@ -1347,26 +1345,14 @@ pub mod ffi {
         pub fn margen_html_script_element_set_event(self_: *mut margen_html_script_element, value: margen_str) -> margen_status;
         pub fn margen_html_script_element_charset(self_: *mut margen_html_script_element) -> margen_string;
         pub fn margen_html_script_element_set_charset(self_: *mut margen_html_script_element, value: margen_str) -> margen_status;
-        pub fn margen_html_script_element_async(self_: *mut margen_html_script_element) -> bool;
-        pub fn margen_html_script_element_set_async(self_: *mut margen_html_script_element, value: bool) -> margen_status;
         pub fn margen_html_script_element_defer(self_: *mut margen_html_script_element) -> bool;
         pub fn margen_html_script_element_set_defer(self_: *mut margen_html_script_element, value: bool) -> margen_status;
-        pub fn margen_html_script_element_src(self_: *mut margen_html_script_element) -> margen_string;
-        pub fn margen_html_script_element_set_src(self_: *mut margen_html_script_element, value: margen_str) -> margen_status;
         pub fn margen_html_script_element_type(self_: *mut margen_html_script_element) -> margen_string;
         pub fn margen_html_script_element_set_type(self_: *mut margen_html_script_element, value: margen_str) -> margen_status;
-        pub fn margen_html_script_element_cross_origin(self_: *mut margen_html_script_element) -> margen_string;
-        pub fn margen_html_script_element_set_cross_origin(self_: *mut margen_html_script_element, value: margen_str) -> margen_status;
         pub fn margen_html_script_element_no_module(self_: *mut margen_html_script_element) -> bool;
         pub fn margen_html_script_element_set_no_module(self_: *mut margen_html_script_element, value: bool) -> margen_status;
         pub fn margen_html_script_element_integrity(self_: *mut margen_html_script_element) -> margen_string;
         pub fn margen_html_script_element_set_integrity(self_: *mut margen_html_script_element, value: margen_str) -> margen_status;
-        pub fn margen_html_script_element_referrer_policy(self_: *mut margen_html_script_element) -> margen_string;
-        pub fn margen_html_script_element_set_referrer_policy(self_: *mut margen_html_script_element, value: margen_str) -> margen_status;
-        pub fn margen_html_script_element_fetch_priority(self_: *mut margen_html_script_element) -> margen_string;
-        pub fn margen_html_script_element_set_fetch_priority(self_: *mut margen_html_script_element, value: margen_str) -> margen_status;
-        pub fn margen_html_script_element_blocking(self_: *mut margen_html_script_element) -> *mut margen_dom_token_list;
-        pub fn margen_html_script_element_supports(type_: margen_str, result: *mut bool) -> margen_status;
         pub fn margen_html_select_element_autocomplete(self_: *mut margen_html_select_element) -> margen_string;
         pub fn margen_html_select_element_set_autocomplete(self_: *mut margen_html_select_element, value: margen_str) -> margen_status;
         pub fn margen_html_select_element_disabled(self_: *mut margen_html_select_element) -> bool;
@@ -6536,9 +6522,6 @@ pub trait DocumentHtml {
     /// `Document.attribute Element? currentScript; (getter)`
     fn current_script(&self) -> Option<Element>;
 
-    /// `Document.Document open(optional DOMString unused1, optional DOMString unused2)`
-    fn open(&self, unused1: Option<&str>, unused2: Option<&str>) -> Result<Document, DomException>;
-
     /// `Document.undefined close()`
     fn close(&self) -> Result<(), DomException>;
 
@@ -6776,15 +6759,6 @@ impl DocumentHtml for Document {
         unsafe {
             let result = ffi::margen_document_current_script(self.as_raw());
             Element::from_owned(result)
-        }
-    }
-
-    fn open(&self, unused1: Option<&str>, unused2: Option<&str>) -> Result<Document, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_document>::uninit();
-            check(ffi::margen_document_open(self.as_raw(), opt_str_arg(unused1), opt_str_arg(unused2), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(Document::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
     }
 
@@ -8530,16 +8504,6 @@ impl HtmlDivElement {
 }
 
 impl HtmlElement {
-    /// `HTMLElement.constructor()`
-    pub fn new() -> Result<HtmlElement, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_element>::uninit();
-            check(ffi::margen_html_element_new(result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(HtmlElement::from_owned(result).expect("the engine returned null for a non-nullable object"))
-        }
-    }
-
     /// `HTMLElement.attribute DOMString title; (getter)`
     pub fn title(&self) -> String {
         unsafe {
@@ -12210,22 +12174,6 @@ impl HtmlScriptElement {
         }
     }
 
-    /// `HTMLScriptElement.attribute boolean async; (getter)`
-    pub fn async_(&self) -> bool {
-        unsafe {
-            let result = ffi::margen_html_script_element_async(self.as_raw());
-            result
-        }
-    }
-
-    /// `HTMLScriptElement.attribute boolean async; (setter)`
-    pub fn set_async(&self, value: bool) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_html_script_element_set_async(self.as_raw(), value))?;
-            Ok(())
-        }
-    }
-
     /// `HTMLScriptElement.attribute boolean defer; (getter)`
     pub fn defer(&self) -> bool {
         unsafe {
@@ -12242,22 +12190,6 @@ impl HtmlScriptElement {
         }
     }
 
-    /// `HTMLScriptElement.attribute (TrustedScriptURL or USVString) src; (getter)`
-    pub fn src(&self) -> String {
-        unsafe {
-            let result = ffi::margen_html_script_element_src(self.as_raw());
-            take_string(result).unwrap_or_default()
-        }
-    }
-
-    /// `HTMLScriptElement.attribute (TrustedScriptURL or USVString) src; (setter)`
-    pub fn set_src(&self, value: &str) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_html_script_element_set_src(self.as_raw(), str_arg(value)))?;
-            Ok(())
-        }
-    }
-
     /// `HTMLScriptElement.attribute DOMString type; (getter)`
     pub fn type_(&self) -> String {
         unsafe {
@@ -12270,22 +12202,6 @@ impl HtmlScriptElement {
     pub fn set_type(&self, value: &str) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_html_script_element_set_type(self.as_raw(), str_arg(value)))?;
-            Ok(())
-        }
-    }
-
-    /// `HTMLScriptElement.attribute DOMString? crossOrigin; (getter)`
-    pub fn cross_origin(&self) -> Option<String> {
-        unsafe {
-            let result = ffi::margen_html_script_element_cross_origin(self.as_raw());
-            take_string(result)
-        }
-    }
-
-    /// `HTMLScriptElement.attribute DOMString? crossOrigin; (setter)`
-    pub fn set_cross_origin(&self, value: Option<&str>) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_html_script_element_set_cross_origin(self.as_raw(), opt_str_arg(value)))?;
             Ok(())
         }
     }
@@ -12319,56 +12235,6 @@ impl HtmlScriptElement {
         unsafe {
             check(ffi::margen_html_script_element_set_integrity(self.as_raw(), str_arg(value)))?;
             Ok(())
-        }
-    }
-
-    /// `HTMLScriptElement.attribute DOMString referrerPolicy; (getter)`
-    pub fn referrer_policy(&self) -> String {
-        unsafe {
-            let result = ffi::margen_html_script_element_referrer_policy(self.as_raw());
-            take_string(result).unwrap_or_default()
-        }
-    }
-
-    /// `HTMLScriptElement.attribute DOMString referrerPolicy; (setter)`
-    pub fn set_referrer_policy(&self, value: &str) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_html_script_element_set_referrer_policy(self.as_raw(), str_arg(value)))?;
-            Ok(())
-        }
-    }
-
-    /// `HTMLScriptElement.attribute DOMString fetchPriority; (getter)`
-    pub fn fetch_priority(&self) -> String {
-        unsafe {
-            let result = ffi::margen_html_script_element_fetch_priority(self.as_raw());
-            take_string(result).unwrap_or_default()
-        }
-    }
-
-    /// `HTMLScriptElement.attribute DOMString fetchPriority; (setter)`
-    pub fn set_fetch_priority(&self, value: &str) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_html_script_element_set_fetch_priority(self.as_raw(), str_arg(value)))?;
-            Ok(())
-        }
-    }
-
-    /// `HTMLScriptElement.attribute DOMTokenList blocking; (getter)`
-    pub fn blocking(&self) -> DomTokenList {
-        unsafe {
-            let result = ffi::margen_html_script_element_blocking(self.as_raw());
-            DomTokenList::from_owned(result).expect("the engine returned null for a non-nullable object")
-        }
-    }
-
-    /// `HTMLScriptElement.static boolean supports(DOMString type)`
-    pub fn supports(type_: &str) -> Result<bool, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_html_script_element_supports(str_arg(type_), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(result)
         }
     }
 

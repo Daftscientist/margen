@@ -396,8 +396,11 @@ impl Model {
         format!("WebCore::{n}")
     }
 
-    /// The C++ name of a dictionary or enumeration, by WebKit's rules: one defined in a file of its own name is a top-level
-    /// type; one defined next to an interface is nested in that interface's class; `[ImplementedAs]` overrides both.
+    /// The C++ name of a dictionary or enumeration, by WebKit's rules (CodeGenerator.pm, ProcessDocument): a file's main
+    /// definition is its interface, else its callback function, else its dictionary (the only one, or the one named like the
+    /// file). The main definition is a top-level class; the file's other dictionaries and enumerations are nested in it, with
+    /// the words they share with its name removed (`MutationObserverInit` in `MutationObserver` is `MutationObserver::Init`).
+    /// `[ImplementedAs]` overrides all of this.
     pub fn cpp_nested_type(&self, name: &str, file: &str, ext: &ExtAttrs) -> String {
         if let Some(i) = ext.get("ImplementedAs") {
             return format!("WebCore::{i}");
@@ -406,18 +409,24 @@ impl Model {
         if base == name {
             return format!("WebCore::{name}");
         }
-        let src = self.files.iter().find(|f| f.path == file);
-        let owner = src.and_then(|f| {
-            f.defs.iter().find_map(|d| match &d.kind {
-                DefKind::Interface { partial: false, mixin: false, .. } | DefKind::CallbackInterface { .. } => {
-                    Some(d.ext.get("ImplementedAs").map(str::to_string).unwrap_or_else(|| d.name.clone()))
-                }
-                _ => None,
-            })
+        let Some(src) = self.files.iter().find(|f| f.path == file) else { return format!("WebCore::{name}") };
+        let interface = src.defs.iter().find_map(|d| match &d.kind {
+            DefKind::Interface { partial: false, mixin: false, .. } | DefKind::CallbackInterface { .. } => {
+                Some(d.ext.get("ImplementedAs").map(str::to_string).unwrap_or_else(|| d.name.clone()))
+            }
+            _ => None,
         });
-        match owner {
-            Some(class) => format!("WebCore::{}", naming::nested_class_name(&class, name)),
-            None => format!("WebCore::{name}"),
+        let callback = || src.defs.iter().find(|d| matches!(d.kind, DefKind::Callback { .. })).map(|d| d.name.clone());
+        let dictionary = || {
+            let dicts: Vec<&Definition> = src.defs.iter().filter(|d| matches!(d.kind, DefKind::Dictionary { partial: false, .. })).collect();
+            match dicts.as_slice() {
+                [only] => Some(only.name.clone()),
+                _ => dicts.iter().find(|d| d.name == base).map(|d| d.name.clone()),
+            }
+        };
+        match interface.or_else(callback).or_else(dictionary) {
+            Some(owner) if owner != name => format!("WebCore::{}", naming::nested_class_name(&owner, name)),
+            _ => format!("WebCore::{name}"),
         }
     }
 

@@ -12,6 +12,7 @@
 #include "glue/dom.h"
 #include "glue/cssom_view.h"
 #include "Document.h"
+#include "DocumentInlines.h"
 #include "IntersectionObserver.h"
 #include "IntersectionObserverCallback.h"
 #include "IntersectionObserverEntry.h"
@@ -70,10 +71,10 @@ private:
     margen_intersection_observer_callback m_callback;
 };
 
-margen_status dictFromC(const margen_intersection_observer_entry_init* in, WebCore::IntersectionObserverEntry::Init& out);
+margen_status dictFromC(const margen_intersection_observer_entry_init* in, std::optional<WebCore::IntersectionObserverEntry::Init>& out);
 margen_status dictFromC(const margen_intersection_observer_init* in, WebCore::IntersectionObserver::Init& out);
 
-inline margen_status dictFromC(const margen_intersection_observer_entry_init* in, WebCore::IntersectionObserverEntry::Init& out)
+inline margen_status dictFromC(const margen_intersection_observer_entry_init* in, std::optional<WebCore::IntersectionObserverEntry::Init>& out)
 {
     margen_intersection_observer_entry_init c;
     margen_intersection_observer_entry_init_default(&c);
@@ -83,30 +84,30 @@ inline margen_status dictFromC(const margen_intersection_observer_entry_init* in
         std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
         c.struct_size = sizeof(c);
     }
-    auto v_1 = c.time;
-    if (!std::isfinite(v_1)) return typeError("IntersectionObserverEntryInit.time is not a finite number");
-    assignMember(out.time, v_1);
-    WebCore::DOMRectInit v_2;
-    if (auto s = dictFromC(c.root_bounds, v_2)) return s;
-    assignMember(out.rootBounds, WTF::move(v_2));
-    if (c.bounding_client_rect) {
-        WebCore::DOMRectInit v_1;
-        if (auto s = dictFromC(c.bounding_client_rect, v_1)) return s;
-        assignMember(out.boundingClientRect, WTF::move(v_1));
-    }
-    if (c.intersection_rect) {
-        WebCore::DOMRectInit v_1;
-        if (auto s = dictFromC(c.intersection_rect, v_1)) return s;
-        assignMember(out.intersectionRect, WTF::move(v_1));
-    }
-    auto v_1 = c.is_intersecting;
-    assignMember(out.isIntersecting, v_1);
-    auto v_1 = c.intersection_ratio;
-    if (!std::isfinite(v_1)) return typeError("IntersectionObserverEntryInit.intersectionRatio is not a finite number");
-    assignMember(out.intersectionRatio, v_1);
     if (!c.target) return nullArgument("IntersectionObserverEntryInit.target");
     WTF::Ref<WebCore::Element> v_1 { fromHandle<margen_element>(c.target) };
-    assignMember(out.target, WTF::move(v_1));
+    out.emplace(WebCore::IntersectionObserverEntry::Init { { }, { }, { }, { }, { }, { }, WTF::move(v_1) });
+    auto v_2 = c.time;
+    if (!std::isfinite(v_2)) return typeError("IntersectionObserverEntryInit.time is not a finite number");
+    assignMember(out->time, v_2);
+    WebCore::DOMRectInit v_4;
+    if (auto s = dictFromC(c.root_bounds, v_4)) return s;
+    assignMember(out->rootBounds, WTF::move(v_4));
+    if (c.bounding_client_rect) {
+        WebCore::DOMRectInit v_5;
+        if (auto s = dictFromC(c.bounding_client_rect, v_5)) return s;
+        assignMember(out->boundingClientRect, WTF::move(v_5));
+    }
+    if (c.intersection_rect) {
+        WebCore::DOMRectInit v_6;
+        if (auto s = dictFromC(c.intersection_rect, v_6)) return s;
+        assignMember(out->intersectionRect, WTF::move(v_6));
+    }
+    auto v_7 = c.is_intersecting;
+    assignMember(out->isIntersecting, v_7);
+    auto v_8 = c.intersection_ratio;
+    if (!std::isfinite(v_8)) return typeError("IntersectionObserverEntryInit.intersectionRatio is not a finite number");
+    assignMember(out->intersectionRatio, v_8);
     return MARGEN_OK;
 }
 
@@ -123,13 +124,13 @@ inline margen_status dictFromC(const margen_intersection_observer_init* in, WebC
     std::optional<WTF::Variant<WTF::Ref<WebCore::Element>, WTF::Ref<WebCore::Document>>> v_2;
     if (c.root) { if (auto s = unionFromC(*c.root, v_2)) return s; }
     assignMember(out.root, WTF::move(v_2));
-    auto v_1 = fromC(c.root_margin);
-    assignMember(out.rootMargin, WTF::move(v_1));
-    auto v_1 = fromC(c.scroll_margin);
-    assignMember(out.scrollMargin, WTF::move(v_1));
-    std::optional<WTF::Variant<double, WTF::Vector<double>>> v_1;
-    if (auto s = unionFromC(c.threshold, v_1)) return s;
-    assignMember(out.threshold, WTF::move(*v_1));
+    auto v_3 = fromC(c.root_margin);
+    assignMember(out.rootMargin, WTF::move(v_3));
+    auto v_4 = fromC(c.scroll_margin);
+    assignMember(out.scrollMargin, WTF::move(v_4));
+    std::optional<WTF::Variant<double, WTF::Vector<double>>> v_5;
+    if (auto s = unionFromC(c.threshold, v_5)) return s;
+    assignMember(out.threshold, WTF::move(*v_5));
     return MARGEN_OK;
 }
 

@@ -1027,10 +1027,6 @@ MARGEN_API margen_status margen_document_get_elements_by_name(margen_document* s
  */
 MARGEN_API margen_element* margen_document_current_script(margen_document* self);
 
-/* Document.Document open(optional DOMString unused1, optional DOMString unused2);
- */
-MARGEN_API margen_status margen_document_open(margen_document* self, margen_str unused1 /* optional */, margen_str unused2 /* optional */, margen_document** result);
-
 /* Document.undefined close();
  */
 MARGEN_API margen_status margen_document_close(margen_document* self);
@@ -1889,10 +1885,6 @@ MARGEN_API margen_string margen_html_div_element_align(margen_html_div_element* 
 MARGEN_API margen_status margen_html_div_element_set_align(margen_html_div_element* self, margen_str value);
 
 /* ---- HTMLElement ---- */
-
-/* HTMLElement.constructor();
- */
-MARGEN_API margen_status margen_html_element_new(margen_html_element** result);
 
 /* HTMLElement.attribute DOMString title; (getter)
  */
@@ -3713,14 +3705,6 @@ MARGEN_API margen_string margen_html_script_element_charset(margen_html_script_e
  */
 MARGEN_API margen_status margen_html_script_element_set_charset(margen_html_script_element* self, margen_str value);
 
-/* HTMLScriptElement.attribute boolean async; (getter)
- */
-MARGEN_API bool margen_html_script_element_async(margen_html_script_element* self);
-
-/* HTMLScriptElement.attribute boolean async; (setter)
- */
-MARGEN_API margen_status margen_html_script_element_set_async(margen_html_script_element* self, bool value);
-
 /* HTMLScriptElement.attribute boolean defer; (getter)
  */
 MARGEN_API bool margen_html_script_element_defer(margen_html_script_element* self);
@@ -3729,14 +3713,6 @@ MARGEN_API bool margen_html_script_element_defer(margen_html_script_element* sel
  */
 MARGEN_API margen_status margen_html_script_element_set_defer(margen_html_script_element* self, bool value);
 
-/* HTMLScriptElement.attribute (TrustedScriptURL or USVString) src; (getter)
- */
-MARGEN_API margen_string margen_html_script_element_src(margen_html_script_element* self);
-
-/* HTMLScriptElement.attribute (TrustedScriptURL or USVString) src; (setter)
- */
-MARGEN_API margen_status margen_html_script_element_set_src(margen_html_script_element* self, margen_str value);
-
 /* HTMLScriptElement.attribute DOMString type; (getter)
  */
 MARGEN_API margen_string margen_html_script_element_type(margen_html_script_element* self);
@@ -3744,14 +3720,6 @@ MARGEN_API margen_string margen_html_script_element_type(margen_html_script_elem
 /* HTMLScriptElement.attribute DOMString type; (setter)
  */
 MARGEN_API margen_status margen_html_script_element_set_type(margen_html_script_element* self, margen_str value);
-
-/* HTMLScriptElement.attribute DOMString? crossOrigin; (getter)
- */
-MARGEN_API margen_string margen_html_script_element_cross_origin(margen_html_script_element* self);
-
-/* HTMLScriptElement.attribute DOMString? crossOrigin; (setter)
- */
-MARGEN_API margen_status margen_html_script_element_set_cross_origin(margen_html_script_element* self, margen_str value);
 
 /* HTMLScriptElement.attribute boolean noModule; (getter)
  */
@@ -3768,30 +3736,6 @@ MARGEN_API margen_string margen_html_script_element_integrity(margen_html_script
 /* HTMLScriptElement.attribute DOMString integrity; (setter)
  */
 MARGEN_API margen_status margen_html_script_element_set_integrity(margen_html_script_element* self, margen_str value);
-
-/* HTMLScriptElement.attribute DOMString referrerPolicy; (getter)
- */
-MARGEN_API margen_string margen_html_script_element_referrer_policy(margen_html_script_element* self);
-
-/* HTMLScriptElement.attribute DOMString referrerPolicy; (setter)
- */
-MARGEN_API margen_status margen_html_script_element_set_referrer_policy(margen_html_script_element* self, margen_str value);
-
-/* HTMLScriptElement.attribute DOMString fetchPriority; (getter)
- */
-MARGEN_API margen_string margen_html_script_element_fetch_priority(margen_html_script_element* self);
-
-/* HTMLScriptElement.attribute DOMString fetchPriority; (setter)
- */
-MARGEN_API margen_status margen_html_script_element_set_fetch_priority(margen_html_script_element* self, margen_str value);
-
-/* HTMLScriptElement.attribute DOMTokenList blocking; (getter)
- */
-MARGEN_API margen_dom_token_list* margen_html_script_element_blocking(margen_html_script_element* self);
-
-/* HTMLScriptElement.static boolean supports(DOMString type);
- */
-MARGEN_API margen_status margen_html_script_element_supports(margen_str type, bool* result);
 
 /* ---- HTMLSelectElement ---- */
 

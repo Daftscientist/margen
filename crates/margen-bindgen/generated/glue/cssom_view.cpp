@@ -1402,7 +1402,9 @@ MARGEN_API margen_status margen_element_scroll_into_view(margen_element* self, c
     auto& impl = fromHandle<margen_element>(self);
     std::optional<WTF::Variant<bool, WebCore::ScrollIntoViewOptions>> v_1;
     if (arg) { if (auto s = unionFromC(*arg, v_1)) return s; }
-    return call([&]() -> decltype(auto) { return impl.scrollIntoView(WTF::move(v_1)); });
+    if (!v_1)
+        v_1.emplace(WTF::InPlaceIndex<1>);
+    return call([&]() -> decltype(auto) { return impl.scrollIntoView(WTF::move(*v_1)); });
 }
 
 MARGEN_API margen_status margen_element_scroll(margen_element* self, const margen_scroll_to_options* options)

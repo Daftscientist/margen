@@ -8,10 +8,10 @@ For every interface of the bound API set: the C functions generated (getters, se
 
 | Group | Header | Exported by | Interfaces | Functions |
 |---|---|---|---|---|
-| `dom` | `margen/dom.h` | `domtree` | 32 | 405 |
-| `html` | `margen/html.h` | `markdom` | 70 | 946 |
+| `dom` | `margen/dom.h` | `domtree` | 32 | 403 |
+| `html` | `margen/html.h` | `markdom` | 70 | 932 |
 | `cssom` | `margen/cssom.h` | `cssstyle` | 38 | 127 |
-| `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 60 |
+| `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 59 |
 | `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 179 |
 | `ui_events` | `margen/ui_events.h` | `pagerun` | 9 | 62 |
 | `pointer_events` | `margen/pointer_events.h` | `pagerun` | 1 | 16 |
@@ -20,7 +20,7 @@ For every interface of the bound API set: the C functions generated (getters, se
 | `resize_observer` | `margen/resize_observer.h` | `pagerun` | 3 | 10 |
 | `intersection_observer` | `margen/intersection_observer.h` | `pagerun` | 2 | 17 |
 
-In total 1869 functions for 181 interfaces; 830 members skipped; 0 interfaces not generated.
+In total 1852 functions for 181 interfaces; 842 members skipped; 0 interfaces not generated.
 
 ### Skipped members by reason
 
@@ -31,13 +31,14 @@ In total 1869 functions for 181 interfaces; 830 members skipped; 0 interfaces no
 | returns a Promise (JavaScript promises were removed; see docs/BINDINGS.md section 14) | 4 |
 | feature compiled out of the engine | 24 |
 | needs the JavaScript global object or window | 3 |
-| custom JavaScript binding with no C ABI override yet | 12 |
-| uses a type outside the bound API set | 37 |
+| custom JavaScript binding with no C ABI override yet | 14 |
+| uses a type outside the bound API set | 36 |
 | uses a type no IDL file defines (removed from the engine) | 5 |
 | runtime setting gate without a document | 22 |
 | not exposed in the C ABI by design | 9 |
 | declared in a file outside the bound API set | 131 |
 | CSS property shortcut (use getPropertyValue / setProperty) | 107 |
+| declared in the IDL but not implemented by Margen's engine | 11 |
 
 ## Overloads and renamed functions
 
@@ -80,8 +81,9 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 
 - **`AbortController`** (`dom/AbortController.idl`): 2 generated; 1 skipped:
   - `abort(reason)`: JavaScript-only type (argument reason: any)
-- **`AbortSignal`** (`dom/AbortSignal.idl`): 3 generated; 5 skipped:
+- **`AbortSignal`** (`dom/AbortSignal.idl`): 2 generated; 6 skipped:
   - `static abort(reason)`: JavaScript-only type (argument reason: any)
+  - `static timeout(milliseconds)`: declared in the IDL but not implemented by Margen's engine (AbortSignal::timeout is gone (it needs the timer machinery))
   - `readonly attribute reason`: JavaScript-only type (any)
   - `throwIfAborted()`: needs the JavaScript global object or window ([CallWith=CurrentGlobalObject])
   - `attribute onabort`: event handler attribute (use addEventListener) (EventHandler)
@@ -99,7 +101,8 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`DOMImplementation`** (`dom/DOMImplementation.idl`): 4 generated (3 here, 1 in `html` (`markdom`)); nothing skipped.
 - **`DOMTokenList`** (`html/DOMTokenList.idl`): 10 generated; 1 skipped:
   - `iterable`: not exposed in the C ABI by design (iterable<DOMString>: JavaScript iteration protocol; use the interface's own accessors)
-- **`Document`** (`dom/Document.idl`): 108 generated (52 here, 50 in `html` (`markdom`), 1 in `cssom` (`cssstyle`), 2 in `web_animations` (`animtimeline`), 2 in `cssom_view` (`boxlayout`), 1 in `selection` (`pagerun`)); 258 skipped:
+- **`Document`** (`dom/Document.idl`): 106 generated (51 here, 49 in `html` (`markdom`), 1 in `cssom` (`cssstyle`), 2 in `web_animations` (`animtimeline`), 2 in `cssom_view` (`boxlayout`), 1 in `selection` (`pagerun`)); 260 skipped:
+  - `static parseHTMLUnsafe(html)`: declared in the IDL but not implemented by Margen's engine (Document::parseHTMLUnsafe is gone)
   - `readonly attribute fragmentDirective`: uses a type outside the bound API set (FragmentDirective (page/FragmentDirective.idl))
   - `readonly attribute customElementRegistry`: uses a type outside the bound API set (CustomElementRegistry (dom/CustomElementRegistry.idl))
   - `getCSSCanvasContext(contextId, name, width, height)`: uses a type no IDL file defines (removed from the engine) (GPUCanvasContext)
@@ -118,7 +121,8 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `readonly attribute webkitCurrentFullScreenElement`: declared in a file outside the bound API set (dom/Document+Fullscreen.idl)
   - `webkitCancelFullScreen()`: declared in a file outside the bound API set (dom/Document+Fullscreen.idl)
   - `readonly attribute location`: uses a type no IDL file defines (removed from the engine) (Location)
-  - `open(url, name, features)`: uses a type outside the bound API set (WindowProxy (the window is not in the bound set))
+  - `open(unused1, unused2)`: declared in the IDL but not implemented by Margen's engine (document.open went with script-driven parsing (Document::openForBindings is gone))
+  - `open(url, name, features)`: declared in the IDL but not implemented by Margen's engine (document.open went with script-driven parsing (Document::openForBindings is gone))
   - `readonly attribute defaultView`: uses a type outside the bound API set (WindowProxy (the window is not in the bound set))
   - `attribute onreadystatechange`: event handler attribute (use addEventListener) (EventHandler)
   - `attribute onreadystatechange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
@@ -495,7 +499,8 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`HTMLDivElement`** (`html/HTMLDivElement.idl`): 2 generated; nothing skipped.
 - **`HTMLDocument`** (`html/HTMLDocument.idl`): 0 generated; 1 skipped:
   - `(unnamed)(name)`: uses a type outside the bound API set (WindowProxy (the window is not in the bound set))
-- **`HTMLElement`** (`html/HTMLElement.idl`): 64 generated (58 here, 1 in `cssom` (`cssstyle`), 5 in `cssom_view` (`boxlayout`)); 215 skipped:
+- **`HTMLElement`** (`html/HTMLElement.idl`): 63 generated (57 here, 1 in `cssom` (`cssstyle`), 5 in `cssom_view` (`boxlayout`)); 216 skipped:
+  - `constructor()`: custom JavaScript binding with no C ABI override yet ([Custom] constructor)
   - `attachInternals()`: uses a type no IDL file defines (removed from the engine) (ElementInternals)
   - `attribute autocorrect`: feature compiled out of the engine (needs ENABLE(AUTOCORRECT))
   - `attribute writingSuggestions`: feature compiled out of the engine (needs ENABLE(WRITING_SUGGESTIONS))
@@ -751,7 +756,14 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`HTMLPreElement`** (`html/HTMLPreElement.idl`): 2 generated; nothing skipped.
 - **`HTMLProgressElement`** (`html/HTMLProgressElement.idl`): 6 generated; nothing skipped.
 - **`HTMLQuoteElement`** (`html/HTMLQuoteElement.idl`): 2 generated; nothing skipped.
-- **`HTMLScriptElement`** (`html/HTMLScriptElement.idl`): 32 generated; nothing skipped.
+- **`HTMLScriptElement`** (`html/HTMLScriptElement.idl`): 20 generated; 7 skipped:
+  - `attribute async`: declared in the IDL but not implemented by Margen's engine (scripts do not run, so HTMLScriptElement keeps no loading state)
+  - `attribute src`: declared in the IDL but not implemented by Margen's engine (scripts do not run, so HTMLScriptElement keeps no loading state)
+  - `attribute crossOrigin`: declared in the IDL but not implemented by Margen's engine (scripts do not run, so HTMLScriptElement keeps no loading state)
+  - `attribute referrerPolicy`: declared in the IDL but not implemented by Margen's engine (scripts do not run, so HTMLScriptElement keeps no loading state)
+  - `attribute fetchPriority`: declared in the IDL but not implemented by Margen's engine (scripts do not run, so HTMLScriptElement keeps no loading state)
+  - `readonly attribute blocking`: declared in the IDL but not implemented by Margen's engine (scripts do not run, so HTMLScriptElement keeps no loading state)
+  - `static supports(type)`: declared in the IDL but not implemented by Margen's engine (scripts do not run, so HTMLScriptElement keeps no loading state)
 - **`HTMLSelectElement`** (`html/HTMLSelectElement.idl`): 36 generated; nothing skipped.
 - **`HTMLSelectedContentElement`** (`html/HTMLSelectedContentElement.idl`): 0 generated; nothing skipped.
 - **`HTMLSlotElement`** (`html/HTMLSlotElement.idl`): 5 generated; nothing skipped.
@@ -1000,7 +1012,8 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 
 ### Group `web_animations` (`animtimeline`)
 
-- **`Animation`** (`animation/WebAnimation.idl`): 25 generated; 14 skipped:
+- **`Animation`** (`animation/WebAnimation.idl`): 24 generated; 15 skipped:
+  - `constructor()`: custom JavaScript binding with no C ABI override yet ([Custom] constructor)
   - `attribute startTime`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
   - `attribute currentTime`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
   - `attribute rangeStart`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
@@ -1152,7 +1165,7 @@ How the committed output was checked. The first five checks run in `cargo test -
 
 | Check | Result |
 |---|---|
-| Every C header compiles on its own: `cc -std=c11 -Wall -Wextra -Werror -pedantic -fsyntax-only` | passes for all 12 headers (test `c_headers_compile`); all headers together also compile as C++20 with `-Wall -Werror` |
+| Every C header compiles on its own: `cc -std=c11 -Wall -Wextra -Werror -pedantic -fsyntax-only` | passes for all 12 headers with GCC and Clang (test `c_headers_compile`); all headers together also compile as C++20 with `-Wall -Wextra -Werror` |
 | Rust wrappers compile: `cargo check` of a crate made of every generated module (the DOM core group among them) and the Rust worked examples of docs/BINDINGS.md | passes with `#![deny(warnings)]` (test `rust_wrappers_compile`) |
 | Snapshots of `Node`, `Element`, `CSSStyleDeclaration`, `MutationObserver`, `HTMLInputElement`, `Event` | match `tests/snapshots/` (test `interface_snapshots`) |
 | The committed `generated/` and this file are what the tool produces | test `committed_output_is_current` |

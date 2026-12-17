@@ -345,3 +345,112 @@ fn output_is_deterministic() {
     assert_eq!(emit_c::header(&a.model, &a.plan, &a.decls, g), emit_c::header(&b.model, &b.plan, &b.decls, g));
     assert_eq!(emit_rust::module(&a.model, &a.plan, &a.decls, g), emit_rust::module(&b.model, &b.plan, &b.decls, g));
 }
+
+#[test]
+fn cpp_names_of_dictionaries_and_enumerations() {
+    // WebKit's rule: a file's main definition (interface, else callback, else the dictionary named like the file) is a
+    // top-level class, and the file's other dictionaries and enumerations are nested in it.
+    let features = Features::default();
+    let files = parse_sources(
+        &[
+            ("dom/Element.idl", "interface Node { }; interface Document : Node { }; interface Widget { };"),
+            ("dom/MutationObserver.idl", "dictionary MutationObserverInit { boolean childList = false; }; interface MutationObserver { };"),
+            ("dom/AriaNotifyOptions.idl", r#"enum AriaNotificationPriority { "normal", "high" }; dictionary AriaNotifyOptions { AriaNotificationPriority priority; };"#),
+            ("dom/ShadowRootInit.idl", r#"enum ShadowRootMode { "open", "closed" }; dictionary ShadowRootInit { ShadowRootMode mode; };"#),
+        ],
+        &features,
+    )
+    .unwrap();
+    let b = Bindings::build(files, features);
+    assert_eq!(b.model.cpp_dictionary("MutationObserverInit"), "WebCore::MutationObserver::Init");
+    assert_eq!(b.model.cpp_dictionary("AriaNotifyOptions"), "WebCore::AriaNotifyOptions");
+    assert_eq!(b.model.cpp_enum("AriaNotificationPriority"), "WebCore::AriaNotifyOptions::NotificationPriority");
+    assert_eq!(b.model.cpp_enum("ShadowRootMode"), "WebCore::ShadowRootInit::Mode");
+}
+
+/// The glue header of the group that holds `Widget`, with every engine header assumed present.
+fn glue_header(b: &Bindings) -> String {
+    let g = b.model.group_of_name("Widget").expect("Widget is in a group");
+    let engine = emit_cpp::Engine { headers: None, type_checked: None };
+    emit_cpp::group_header(&b.model, &b.plan, &b.decls, &engine, g)
+}
+
+#[test]
+fn defaults_of_optional_arguments() {
+    let b = bind(
+        r#"dictionary WidgetOptions { boolean deep = false; };
+           interface Widget {
+             undefined copy(optional (boolean or WidgetOptions) options = false);
+             undefined open(optional (DOMString or WidgetOptions) options = {});
+             undefined show(optional DOMString type = "text/html");
+           };"#,
+    );
+    // WebCore takes the plain union, so the glue builds the IDL default when the caller passes null.
+    let copy = out(&b, "margen_widget_copy");
+    assert!(copy.c.contains("const margen_bool_or_widget_options* options /* optional, default: false */"), "{}", copy.c);
+    assert!(copy.cpp.contains("if (!v_1)\n        v_1.emplace(WTF::InPlaceIndex<0>, false);"), "{}", copy.cpp);
+    assert!(copy.cpp.contains("impl.copy(WTF::move(*v_1))"), "{}", copy.cpp);
+    let open = out(&b, "margen_widget_open");
+    assert!(open.cpp.contains("v_1.emplace(WTF::InPlaceIndex<1>);"), "{}", open.cpp);
+    // A string default is applied when the C string is null.
+    let show = out(&b, "margen_widget_show");
+    assert!(show.cpp.contains(r#"WTF::String v_1 = type.data ? WTF::String { fromC(type) } : WTF::String { WTF::String::fromUTF8("text/html") };"#), "{}", show.cpp);
+}
+
+#[test]
+fn atom_strings() {
+    let b = bind(
+        r#"interface Widget {
+             [Reflect] attribute DOMString title;
+             getter DOMString? (DOMString name);
+             undefined plain(DOMString value);
+           };"#,
+    );
+    // Reflected attributes are set through setAttributeWithoutSynchronization, which takes an AtomString.
+    let set = out(&b, "margen_widget_set_title");
+    assert!(set.cpp.contains("auto v_1 = WTF::AtomString { fromC(value) };"), "{}", set.cpp);
+    assert!(set.cpp.contains("impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::titleAttr, WTF::move(v_1))"), "{}", set.cpp);
+    // Named property getters get the name as an AtomString, as in WebKit's JavaScript bindings.
+    let named = out(&b, "margen_widget_named_item");
+    assert!(named.cpp.contains("auto v_1 = WTF::AtomString { fromC(name) };"), "{}", named.cpp);
+    let plain = out(&b, "margen_widget_plain");
+    assert!(plain.cpp.contains("auto v_1 = fromC(value);"), "{}", plain.cpp);
+}
+
+#[test]
+fn dictionaries_with_required_objects() {
+    let b = bind(
+        r#"dictionary WidgetInit { boolean bubbles = false; };
+           dictionary WidgetRangeInit : WidgetInit { required Node start; required unsigned long offset; };
+           interface Widget { constructor(WidgetRangeInit init); };"#,
+    );
+    // The C++ struct holds a Ref<Node>, so it has no default constructor: it is created from the object members, then
+    // the other members are assigned.
+    let h = glue_header(&b);
+    let cpp = b.model.cpp_dictionary("WidgetRangeInit");
+    assert!(h.contains(&format!("inline margen_status dictFromC(const margen_widget_range_init* in, std::optional<{cpp}>& out)")), "{h}");
+    assert!(h.contains("if (!c.start) return nullArgument(\"WidgetRangeInit.start\");"), "{h}");
+    assert!(h.contains(&format!("out.emplace({cpp} {{ {{ }}, WTF::move(v_1), {{ }} }});")), "{h}");
+    assert!(h.contains("assignMember(out->bubbles, v_2);"), "{h}");
+    assert!(h.contains("assignMember(out->offset, v_3);"), "{h}");
+    let new = out(&b, "margen_widget_new");
+    assert!(new.cpp.contains(&format!("std::optional<{cpp}> v_1;")), "{}", new.cpp);
+    assert!(new.cpp.contains("WebCore::Widget::create(WTF::move(*v_1))"), "{}", new.cpp);
+}
+
+#[test]
+fn variadic_objects_are_passed_as_references() {
+    let b = bind("interface Widget { undefined adopt(Node... nodes); };");
+    let adopt = out(&b, "margen_widget_adopt");
+    assert_eq!(adopt.c, "margen_status margen_widget_adopt(margen_widget* self, margen_node_slice nodes)");
+    assert!(adopt.cpp.contains("WTF::FixedVector<std::reference_wrapper<WebCore::Node>> variadic_3 { WTF::move(variadic_3_items) };"), "{}", adopt.cpp);
+}
+
+#[test]
+fn escaped_identifiers_and_custom_constructors() {
+    let b = bind("interface Widget { [Custom] constructor(); static Widget _any(sequence<Widget> widgets); };");
+    // WebIDL's leading underscore escapes a keyword and is not part of the name.
+    let any = out(&b, "margen_widget_any");
+    assert!(any.cpp.contains("WebCore::Widget::any("), "{}", any.cpp);
+    assert_eq!(skip_of(&b, "Widget", "constructor()"), "custom JavaScript binding with no C ABI override yet: [Custom] constructor");
+}
