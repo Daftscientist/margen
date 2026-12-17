@@ -366,3 +366,9 @@ Decisions from [plans/paintlist.md](plans/paintlist.md) (branch `agent/paintlist
 - **AT-SPI root:** the page keeps the AT-SPI bridge's root object only as an opaque weak pointer that the bridge stores and reads; the runtime host interface no longer has an AT-SPI operation.
 - **Removed as dead code:** `Page::accessibilityTreeData` and `Page::clearAccessibilityIsolatedTree` (WebKit-process APIs with no caller here); the sink's `treeData()` gives the same data.
 - **Memory release:** the paint backend drops its own caches (`PaintBackend::releaseMemory`), so the page runtime does not call Skia.
+
+## 2026-12-17: the value types lose their Skia members
+
+**Problem.** `Color`, `IntRect`, `FloatRect`, `FloatRoundedRect`, `AffineTransform` and `TransformationMatrix` (gfxtypes) carried `USE(SKIA)` constructors and `operator Sk*` conversions, so the lowest graphics crate depended on the rasteriser.
+
+**Decision.** The members are removed and every call site uses the existing free functions in `skia/SkiaConversions.h` (`skColor`, `skColor4f`, `colorFromSkColor`, `skRect`, and the rest). The old member bodies moved, unchanged apart from the receiver, into those free functions in the same `*Skia.cpp` files (`ColorSkia.cpp`, `FloatRectSkia.cpp`, `IntRectSkia.cpp`, `FloatRoundedRectSkia.cpp`, `TransformationMatrixSkia.cpp`) rather than into `SkiaConversions.cpp`, which only forwarded to them; this keeps each conversion next to the type it converts and makes the diff a pure move. The 135 call sites were found by marking the members deprecated and letting the compiler list them. `FloatRoundedRect::path()` moved into `Path.cpp` so the value type does not include the path code.
