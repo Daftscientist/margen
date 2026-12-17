@@ -71,7 +71,7 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`webnames`](../webnames/README.md), [`webdata`](../webdata/README.md), [`gfxtypes`](../gfxtypes/README.md) |
+| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`webnames`](../webnames/README.md), [`webdata`](../webdata/README.md), [`gfxtypes`](../gfxtypes/README.md), [`resload`](../resload/README.md) (loader options and cached resources), [`textshape`](../textshape/README.md) (font values) |
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 

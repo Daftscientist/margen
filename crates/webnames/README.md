@@ -96,7 +96,7 @@ After changing a name list, run [regenerate-tables.sh](regenerate-tables.sh); `r
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU) |
 
-Crates that use it: [`cssparse`](../cssparse/README.md), and through `cssparse`'s include roots `htmlparse` and the DOM crates.
+Crates that use it: [`textshape`](../textshape/README.md) (generic family names) and [`cssparse`](../cssparse/README.md), and through `cssparse`'s include roots `htmlparse` and the DOM crates.
 
 ## Build and test
 

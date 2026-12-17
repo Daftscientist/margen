@@ -71,7 +71,7 @@ Each gate has the same kinds of file. `GN` below stands for the gate number.
 | `*-ownership.tsv` | Which package owned which file during the gate, so two packages never edited the same file |
 | `*-moves.tsv` | Old path and new path of every file a relocation package moved. Useful when an older document names a path that no longer exists |
 | `G5-couplings.tsv`, `G3-svgdom-upper-headers.tsv`, `G4-transitional-entries.tsv` | Inventories: every wrong-way call or header found, with the package responsible for it |
-| `G3-resload-boundary.txt`, `G7-unlinked.txt`, `G4-p8-owned.txt`, `G4-p10-owned.txt` | Small lists used by one gate script or one package |
+| `G7-unlinked.txt`, `G4-p8-owned.txt`, `G4-p10-owned.txt` | Small lists used by one gate script or one package |
 | [`g4/`](g4/), [`g5/`](g5/) | Per-package results and measurements for G4 and G5 (baselines, stage tables, owned-file lists) |
 | [`evidence/`](evidence/) | Test pages that reproduced problems found while fuzzing during G3 |
 
