@@ -27,6 +27,7 @@ dependencies = [
  "cc",
  "margen-build",
  "margen-wtf",
+ "webnames",
 ]
 
 [[package]]
@@ -168,4 +169,13 @@ dependencies = [
  "margen-build",
  "margen-wtf",
  "markdom",
+]
+
+[[package]]
+name = "webnames"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "margen-build",
+ "margen-wtf",
 ]
