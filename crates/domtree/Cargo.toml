@@ -11,6 +11,8 @@ build = "build.rs"
 [dependencies]
 margen-wtf = { path = "../margen-wtf" }
 cssparse = { path = "../cssparse" }
+# The name tables, built on the engine thread before the DOM's first call (the DOM initializer).
+webnames = { path = "../webnames" }
 # Resource requests and responses, form data, blobs, the cached resources and the memory cache.
 resload = { path = "../resload" }
 # Origins and the security policy, URL scheme rules, MIME and content types, text decoding.

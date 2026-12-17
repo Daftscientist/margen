@@ -7,7 +7,7 @@
 // (the complex path: HarfBuzz through SkiaHarfBuzzFont). Every answer comes from the engine's own code; the Rust side
 // (src/fonts.rs) only carries values.
 //
-// Like the rest of the crate's C ABI (textshape_ffi.cpp), it is called on the crate's engine thread only: the font
+// Like the rest of the crate's C ABI (textshape_ffi.cpp), it is called on the engine thread only (margen_wtf::engine): the font
 // cache belongs to the thread that uses it. Strings cross as UTF-8 and come back in malloc buffers the caller frees
 // with margen_textshape_string_free().
 #include "config.h"

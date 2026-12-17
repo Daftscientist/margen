@@ -15,9 +15,10 @@
 // turn the reference straight back into its token and never touch the object either. If the stage code ever starts reading
 // renderer or document state, these tokens stop being valid and this file must change with it.
 //
-// Threading. The native registries are process-global and not thread-safe. Every entry point here holds one recursive lock
-// (recursive because client callbacks may call back in), so independent trees on different threads are safe. Each tree's
-// objects stay on the thread that created them (the Rust handles are neither Send nor Sync).
+// Threading. The Rust side calls every entry point on the process's engine thread (margen_wtf::engine), where the render
+// tree will live next to the DOM. The native registries are process-global and not thread-safe, so every entry point also
+// holds one recursive lock (recursive because client callbacks may call back in), which keeps other callers of this C ABI
+// safe on threads of their own.
 //
 // Statuses and kinds cross the boundary as the uint8_t values of RenderStageStatus and RenderStageKind; the static_asserts
 // below pin them, and src/lib.rs mirrors them.

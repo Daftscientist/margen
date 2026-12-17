@@ -45,7 +45,7 @@ for index in 0..decoder.frame_count() {
 }
 ```
 
-**Threading.** A `Decoder` can move to another thread (the engine decodes on worker threads); one decoder is used from one thread at a time.
+**Threading.** A `Decoder` can move to another thread; one decoder is used from one thread at a time. Its native calls run on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, so decoding is serialized with the other crates' native work. WebKit's decoders are thread-safe (the engine decodes on worker threads), so a decoding pool is possible later; see [DECISIONS.md](../../docs/DECISIONS.md), "One engine thread".
 
 ## Building
 

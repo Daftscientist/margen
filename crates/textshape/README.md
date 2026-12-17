@@ -58,7 +58,7 @@ assert_eq!(select_face(FontRequest { weight: 600.0, ..FontRequest::default() }, 
 assert_eq!(script_for_locale("zh-TW").name(), "Hant");
 ```
 
-The Rust API is a window onto the engine for tests and tools; the crates above use the C++ types directly. All calls run on one engine thread inside the crate. Which fonts are installed is fontconfig's answer: the system's fonts, or those of the configuration named in `FONTCONFIG_FILE`, read once, when the first font is looked up. This is the crate's only I/O: fontconfig reads its configuration and the font files it lists.
+The Rust API is a window onto the engine for tests and tools; the crates above use the C++ types directly. All calls run on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, after `webnames`' `NAME_TABLES` initializer has built the generic family names there. Which fonts are installed is fontconfig's answer: the system's fonts, or those of the configuration named in `FONTCONFIG_FILE`, read once, when the first font is looked up. This is the crate's only I/O: fontconfig reads its configuration and the font files it lists.
 
 ## What C++ it compiles
 

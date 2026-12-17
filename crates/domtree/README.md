@@ -41,6 +41,7 @@ Everything is in [src/lib.rs](src/lib.rs). The Rust API is a thin, hand-written 
 | `Node::set_control_value`, `set_inner_text_value`, `control_value` | Value of a text control such as `<textarea>`. |
 | `Node::as_ptr`, `unsafe Node::from_raw` | The underlying `WebCore::Node*`, for the crates built on this one (`markdom`, `svgdom`). |
 | `DomError(i32)` | A DOMException code (3 HierarchyRequestError, 8 NotFoundError, 12 SyntaxError, ...), or `-1` when the operation does not apply to the node. |
+| `DOM` | The engine-thread initializer (`margen_wtf::engine::Initializer`) the native DOM needs: it has `webnames` build the name tables. Every call above runs after it; `markdom` and `svgdom` ensure it from their own initializers. |
 
 ```rust
 use domtree::Document;
@@ -107,7 +108,7 @@ To check that a few files compile without building all 515, set `MARGEN_NATIVE_O
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`webdata`](../webdata/README.md), [`resload`](../resload/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../margen-abi/README.md) (the C conventions of `include/margen/localization.h`) |
+| Margen crates | [`margen-wtf`](../margen-wtf/README.md) (also for the engine thread), [`webnames`](../webnames/README.md) (the name tables, built by the `DOM` initializer), [`cssparse`](../cssparse/README.md), [`webdata`](../webdata/README.md), [`resload`](../resload/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../margen-abi/README.md) (the C conventions of `include/margen/localization.h`) |
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
@@ -126,4 +127,4 @@ Tests: [tests/tree.rs](tests/tree.rs) (5 tests: building and serializing, mutati
 
 **Builds and passes its tests on its own** (`margen-build domtree`, 2026-12-17: 15 tests, `tree.rs` 5, `localization.rs` 8 and 2 doctests). No style, layout or painting code is linked.
 
-Every native call runs on one engine thread that the crate starts on first use ([src/engine.rs](src/engine.rs)): it makes itself WebKit's main thread and builds the name tables before the first call, because WebKit's atom strings belong to the thread that made them. `markdom` and `svgdom` use the same thread. The Rust APIs of the crates that have their own engine thread (`cssparse`, `webnames`, `webdata`, `resload`, `textshape`) cannot yet be used in the same program ([STUBS.md](../../docs/STUBS.md), "Stage 1 tests"). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").
+Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares: it is WebKit's main thread, and the crate's `DOM` initializer has `webnames` build the name tables there before the first call, because WebKit's atom strings belong to the thread that made them. `markdom` and `svgdom` use the same thread, as do the other crates' Rust APIs, so a program can use them all together ([engine-tests](../engine-tests/README.md) does). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").

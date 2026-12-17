@@ -7,7 +7,7 @@
 // caller frees them with margen_resload_free().
 //
 // Requests, responses, form data, cached resources and their clients are engine objects. The Rust side holds them as
-// opaque pointers and calls every function here on one engine thread (src/lib.rs): the engine's strings are not
+// opaque pointers and calls every function here on the process's engine thread (margen_wtf::engine): the engine's strings are not
 // shared between threads and the memory cache belongs to the main thread.
 #include "config.h"
 #include "CacheValidation.h"
@@ -32,7 +32,6 @@
 #include <array>
 #include <cstdlib>
 #include <cstring>
-#include <mutex>
 #include <pal/SessionID.h>
 #include <pal/text/TextEncoding.h>
 #include <span>
@@ -161,16 +160,6 @@ struct MargenResloadFormEntry {
     const char* path;
     size_t pathLength;
 };
-
-// Runs once, on the thread that becomes the engine's main thread.
-void margen_resload_initialize()
-{
-    static std::once_flag once;
-    std::call_once(once, [] {
-        WTF::initializeMainThread();
-        initializeCommonAtomStrings();
-    });
-}
 
 void margen_resload_free(void* pointer)
 {

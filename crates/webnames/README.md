@@ -46,6 +46,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `event_type(name) -> Option<EventType>` | A known DOM event type; `EventType::name()` gives it back. |
 | `is_event_handler_attribute(name) -> bool` | Whether `name` is an event handler attribute such as `onclick`. |
 | `generic_font_families() -> Vec<String>` | `-webkit-serif`, `-webkit-sans-serif`, ..., `math`, in table order. |
+| `NAME_TABLES` | The engine-thread initializer that builds the tables (a `margen_wtf::engine::Initializer`). Other crates run their native calls through it, or ensure it from their own initializer. |
 
 ```rust
 use webnames::{attribute, element, Namespace};
@@ -58,7 +59,7 @@ assert_eq!(element(Namespace::Html, "circle"), None);
 
 The ids (`NodeName::id()`, `TagName::id()`, `EventType::id()`) are the engine's numbers. They are stable for the life of a process, not across engine versions.
 
-**Threading.** WebKit's names are atom strings, which belong to the thread that created them, so every lookup runs on one background thread that the crate starts on first use. You can call the functions from any thread; calls are serialized. `is_event_handler_attribute` matches by content and runs on the calling thread.
+**Threading.** WebKit's names are atom strings, which belong to the thread that created them, so every lookup runs on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares. The tables are built there once, before the first lookup, by the crate's `NAME_TABLES` initializer; crates whose native code reads the tables (`cssparse`, `domtree`, `textshape`) run their calls through it too. You can call the functions from any thread; calls are serialized. `is_event_handler_attribute` and `TagName::adjusted_for_svg` read no atom strings and run on the calling thread.
 
 ## What C++ it compiles
 

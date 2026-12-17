@@ -10,13 +10,13 @@
 //
 // Decoders are thread-safe reference-counted objects with their own lock, as in the engine, where they decode on
 // worker threads. One handle must still not be used from two threads at once: the caller serializes calls per handle.
+// The Rust side calls everything on the process's engine thread (margen_wtf::engine), where WTF is initialized.
 #include "config.h"
 #include "DecodedFrame.h"
 #include "ImageDecoder.h"
 #include "SharedBuffer.h"
 #include <cstdlib>
 #include <cstring>
-#include <mutex>
 #include <span>
 #include <wtf/Threading.h>
 #include <wtf/text/CString.h>
@@ -33,14 +33,6 @@ struct MargenImgcodecFrame {
 };
 
 namespace {
-
-void ensureInitialized()
-{
-    static std::once_flag once;
-    std::call_once(once, [] {
-        WTF::initialize();
-    });
-}
 
 Ref<SharedBuffer> bufferFrom(const uint8_t* bytes, size_t length)
 {
@@ -59,7 +51,6 @@ extern "C" {
 // applied.
 MargenImgcodecDecoder* margen_imgcodec_decoder_new(const uint8_t* bytes, size_t length, bool allDataReceived, bool premultiplyAlpha, bool applyColorProfiles)
 {
-    ensureInitialized();
     auto buffer = bufferFrom(bytes, length);
     auto alpha = premultiplyAlpha ? AlphaOption::Premultiplied : AlphaOption::NotPremultiplied;
     auto gamma = applyColorProfiles ? GammaAndColorProfileOption::Applied : GammaAndColorProfileOption::Ignored;

@@ -7,11 +7,11 @@
 //! Providers are process-wide, so every test runs on the one document thread, one at a time.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc::{channel, Sender};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 
 use domtree::localization::{self, LocaleData, LocaleProvider, UserStrings, WritingDirection};
 use margen_abi::{OwnedString, Str};
+use margen_wtf::engine::Initializer;
 
 #[allow(non_camel_case_types)]
 mod fixture {
@@ -50,40 +50,24 @@ mod fixture {
     }
 }
 
-type Job = Box<dyn FnOnce() + Send>;
+/// The fixture's set-up on the engine thread: it checks that the thread is the document thread (WebKit's main
+/// thread, as the C API sees it) and builds the common atom strings the engine's locale code reads.
+static FIXTURE: Initializer = Initializer::new("localization test fixture", || {
+    assert!(unsafe { fixture::margen_test_localization_initialize() }, "the engine thread must be the document thread");
+});
 
-/// Run `f` on the document thread, after any other test's job: the providers are process-wide, so tests that
-/// install them must not overlap.
-fn on_document_thread<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> R {
-    static JOBS: OnceLock<Mutex<Sender<Job>>> = OnceLock::new();
+/// Run `f` on the document thread, the process's engine thread, after any other test's job: the providers are
+/// process-wide, so tests that install them must not overlap.
+fn on_document_thread<R: Send>(f: impl FnOnce() -> R + Send) -> R {
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
     let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    let jobs = JOBS.get_or_init(|| {
-        let (send, receive) = channel::<Job>();
-        std::thread::Builder::new()
-            .name("document".into())
-            .spawn(move || {
-                assert!(unsafe { fixture::margen_test_localization_initialize() }, "this thread must become the document thread");
-                for job in receive {
-                    job();
-                }
-            })
-            .expect("spawn the document thread");
-        Mutex::new(send)
-    });
-    let (send_result, receive_result) = channel();
-    let job: Job = Box::new(move || {
+    FIXTURE.run(move || {
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
         // Whatever the test did, leave the engine with no providers for the next one.
         localization::clear_user_strings();
         localization::clear_locale_provider();
-        let _ = send_result.send(result);
-    });
-    jobs.lock().unwrap().send(job).expect("the document thread is running");
-    match receive_result.recv().expect("the job finished") {
-        Ok(value) => value,
-        Err(panic) => std::panic::resume_unwind(panic),
-    }
+        result.unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    })
 }
 
 fn text(s: OwnedString) -> Option<String> {
