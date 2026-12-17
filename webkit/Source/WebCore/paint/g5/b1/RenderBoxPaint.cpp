@@ -29,7 +29,8 @@
 // decorations (backgrounds, borders, shadows, native appearance), the mask painting, the
 // opacity and obscuration queries that read paint state, the contents clips, the control
 // part, the image-change repaints and the compositor notifications of the root and body
-// boxes. RenderBox reaches the virtual entries only through RenderBoxPaintClient.
+// boxes (passed on to the tree's compositing client, PaintCompositingClient). RenderBox
+// reaches the virtual entries only through RenderBoxPaintClient.
 
 #include "config.h"
 #include "StyleImageRenderer.h"
@@ -47,8 +48,8 @@
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
+#include <WebCore/PaintCompositingClient.h>
 #include "RenderElementStyleInlines.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderObjectInlines.h"
@@ -731,12 +732,15 @@ public:
     void rootLayerConfigurationChanged(RenderBox& renderer) final
     {
         ++paintCounters().compositorNotifications;
-        renderer.view().compositor().rootLayerConfigurationChanged();
+        // Without a compositing client there is no compositor to tell (PaintCompositingClient.h).
+        if (auto* compositing = paintCompositingClient(renderer))
+            compositing->rootLayerConfigurationChanged(renderer.view());
     }
     void rootOrBodyStyleChanged(RenderBox& renderer, const Style::ComputedStyle* oldStyle) final
     {
         ++paintCounters().compositorNotifications;
-        renderer.view().compositor().rootOrBodyStyleChanged(renderer, oldStyle);
+        if (auto* compositing = paintCompositingClient(renderer))
+            compositing->rootOrBodyStyleChanged(renderer.view(), renderer, oldStyle);
     }
 };
 
