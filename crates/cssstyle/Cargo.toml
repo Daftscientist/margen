@@ -17,10 +17,9 @@ domtree = { path = "../domtree" }
 svgdom = { path = "../svgdom" }
 # The CSS model: parsed style sheets, rules, selectors, CSS values and the style value types.
 cssparse = { path = "../cssparse" }
-# Fonts: font descriptions, the font cache and font cascades that computed font styles resolve to.
+# Fonts: font descriptions, the font cache and font cascades that computed font styles resolve to. Skia's headers, which
+# the font headers include, come through it.
 textshape = { path = "../textshape" }
-# Skia's headers, which the font backend's headers include (typefaces, font types).
-margen-skia = { path = "../margen-skia" }
 # Cached images and fonts that style images and @font-face sources hold.
 resload = { path = "../resload" }
 

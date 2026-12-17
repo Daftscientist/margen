@@ -66,7 +66,7 @@ As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only 
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`textshape`](../textshape/README.md), [`resload`](../resload/README.md), [`margen-skia`](../margen-skia/README.md) (headers only), [`markdom`](../markdom/README.md) (its test build only) |
+| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`textshape`](../textshape/README.md) (with Skia's headers, which the font headers include), [`resload`](../resload/README.md), [`markdom`](../markdom/README.md) (its test build only) |
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 
