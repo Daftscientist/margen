@@ -1265,6 +1265,7 @@ native/Source/WebCore/platform/PasteboardContext.h	webkit/Source/WebCore/platfor
 native/Source/WebCore/platform/PasteboardCustomData.h	webkit/Source/WebCore/platform/PasteboardCustomData.h	identical	-	-
 native/Source/WebCore/platform/PasteboardItemInfo.h	webkit/Source/WebCore/platform/PasteboardItemInfo.h	identical	-	-
 native/Source/WebCore/platform/PlatformEvent.h	webkit/Source/WebCore/platform/PlatformEvent.h	identical	-	-
+native/Source/WebCore/platform/PlatformKeyboardEvent.cpp	webkit/Source/WebCore/platform/PlatformKeyboardEvent.cpp	identical	-	-
 native/Source/WebCore/platform/PlatformKeyboardEvent.h	webkit/Source/WebCore/platform/PlatformKeyboardEvent.h	identical	-	-
 native/Source/WebCore/platform/PlatformMouseEvent.h	webkit/Source/WebCore/platform/PlatformMouseEvent.h	identical	-	-
 native/Source/WebCore/platform/PlatformWheelEvent.h	webkit/Source/WebCore/platform/PlatformWheelEvent.h	identical	-	-
@@ -1272,11 +1273,15 @@ native/Source/WebCore/platform/PointerID.h	webkit/Source/WebCore/platform/Pointe
 native/Source/WebCore/platform/PopupMenu.h	webkit/Source/WebCore/platform/PopupMenu.h	modified	webkit/Source/WebCore/platform/PopupMenu.h	f496276a P0b: supply HTML navigation, form and popup service boundaries
 native/Source/WebCore/platform/PopupMenuClient.h	webkit/Source/WebCore/platform/PopupMenuClient.h	identical	-	-
 native/Source/WebCore/platform/PopupMenuStyle.h	webkit/Source/WebCore/platform/PopupMenuStyle.h	identical	-	-
+native/Source/WebCore/platform/ScrollAlignment.cpp	webkit/Source/WebCore/platform/ScrollAlignment.cpp	identical	-	-
 native/Source/WebCore/platform/ScrollAlignment.h	webkit/Source/WebCore/platform/ScrollAlignment.h	identical	-	-
 native/Source/WebCore/platform/SearchPopupMenu.h	webkit/Source/WebCore/platform/SearchPopupMenu.h	identical	-	-
 native/Source/WebCore/platform/SelectionGeometry.h	webkit/Source/WebCore/platform/SelectionGeometry.h	identical	-	-
 native/Source/WebCore/platform/SharedStringHash.h	webkit/Source/WebCore/platform/SharedStringHash.h	identical	-	-
+native/Source/WebCore/platform/SleepDisabler.cpp	webkit/Source/WebCore/platform/SleepDisabler.cpp	identical	-	-
 native/Source/WebCore/platform/SleepDisabler.h	webkit/Source/WebCore/platform/SleepDisabler.h	identical	-	-
+native/Source/WebCore/platform/SleepDisablerClient.cpp	webkit/Source/WebCore/platform/SleepDisablerClient.cpp	identical	-	-
+native/Source/WebCore/platform/SleepDisablerClient.h	webkit/Source/WebCore/platform/SleepDisablerClient.h	identical	-	-
 native/Source/WebCore/platform/SleepDisablerIdentifier.h	webkit/Source/WebCore/platform/SleepDisablerIdentifier.h	identical	-	-
 native/Source/WebCore/platform/StaticPasteboard.h	webkit/Source/WebCore/platform/StaticPasteboard.h	identical	-	-
 native/Source/WebCore/platform/Supplementable.h	webkit/Source/WebCore/platform/Supplementable.h	modified	webkit/Source/WebCore/platform/Supplementable.h	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit

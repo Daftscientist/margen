@@ -37,18 +37,19 @@ SleepDisabler::SleepDisabler(const String& reason, PAL::SleepDisabler::Type type
     : m_type(type)
     , m_pageID(pageID)
 {
+    // Margen: only a host can keep the system or the display awake, through the client it installs. Without one,
+    // nothing is held. (WebKit fell back to PAL::SleepDisabler, which on GTK calls the desktop's inhibit portal over
+    // D-Bus: platform code, which stays out of the crates.)
     if (sleepDisablerClient()) {
         m_identifier = SleepDisablerIdentifier::generate();
         sleepDisablerClient()->didCreateSleepDisabler(*m_identifier, reason, type == PAL::SleepDisabler::Type::Display, pageID);
-        return;
     }
-
-    m_platformSleepDisabler = PAL::SleepDisabler::create(reason, type);
 }
 
 SleepDisabler::~SleepDisabler()
 {
-    if (sleepDisablerClient())
+    // A client installed after this disabler was created was never told about it.
+    if (sleepDisablerClient() && m_identifier)
         sleepDisablerClient()->didDestroySleepDisabler(*m_identifier, m_pageID);
 }
 

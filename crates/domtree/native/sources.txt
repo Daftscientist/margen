@@ -517,3 +517,7 @@ native/Source/WebCore/platform/LocalizedStrings.cpp
 native/Source/WebCore/platform/text/LocaleNone.cpp
 native/Source/WebCore/platform/text/PlatformLocale.cpp
 native/Source/WebCore/platform/margen/HostLocalization.cpp
+native/Source/WebCore/platform/ScrollAlignment.cpp
+native/Source/WebCore/platform/PlatformKeyboardEvent.cpp
+native/Source/WebCore/platform/SleepDisabler.cpp
+native/Source/WebCore/platform/SleepDisablerClient.cpp

@@ -304,3 +304,4 @@ WebCore/ViewportArguments.h	Source/WebCore/dom/ViewportArguments.h
 WebCore/Widget.h	Source/WebCore/platform/Widget.h
 WebCore/WindowServices.h	Source/WebCore/dom/WindowServices.h
 WebCore/XMLDocument.h	Source/WebCore/dom/XMLDocument.h
+WebCore/SleepDisablerClient.h	Source/WebCore/platform/SleepDisablerClient.h
