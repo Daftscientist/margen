@@ -28,8 +28,6 @@
 
 #include "GlyphBuffer.h"
 #include "NotImplemented.h"
-#include "PathSkia.h"
-#include "SkiaConversions.h"
 #include "SkiaHarfBuzzFont.h"
 #include <skia/core/SkFont.h>
 #include <skia/core/SkFontMetrics.h>
@@ -37,13 +35,11 @@
 
 namespace WebCore {
 
-Path Font::platformPathForGlyph(Glyph glyph) const
+// A Skia rectangle as a FloatRect. The engine's conversion, floatRect() in SkiaConversions.h, is defined with the Skia
+// painting code (FloatRectSkia.cpp), above the font crate, so glyph bounds are converted here.
+static FloatRect floatRectFromSkia(const SkRect& rect)
 {
-    const auto& font = m_platformData.skFont();
-    if (auto skPath = font.getPath(glyph))
-        return { PathSkia::create(WTF::move(*skPath)) };
-
-    return { };
+    return FloatRect(FloatPoint(rect.left(), rect.top()), FloatSize(rect.width(), rect.height()));
 }
 
 FloatRect Font::platformBoundsForGlyph(Glyph glyph) const
@@ -58,7 +54,7 @@ FloatRect Font::platformBoundsForGlyph(Glyph glyph) const
         bounds.roundOut(&rect);
         bounds.set(rect);
     }
-    return floatRect(bounds);
+    return floatRectFromSkia(bounds);
 }
 
 Vector<FloatRect, Font::inlineGlyphRunCapacity> Font::platformBoundsForGlyphs(const Vector<Glyph, inlineGlyphRunCapacity>& glyphs) const
@@ -73,13 +69,13 @@ Vector<FloatRect, Font::inlineGlyphRunCapacity> Font::platformBoundsForGlyphs(co
     font.getBounds(glyphs.span(), bounds.mutableSpan(), nullptr);
     return bounds.map<Vector<FloatRect, inlineGlyphRunCapacity>>([&](const auto& boundsRect) -> FloatRect {
         if (font.isSubpixel())
-            return floatRect(boundsRect);
+            return floatRectFromSkia(boundsRect);
 
         SkRect returnValue = boundsRect;
         SkIRect rect;
         returnValue.roundOut(&rect);
         returnValue.set(rect);
-        return floatRect(returnValue);
+        return floatRectFromSkia(returnValue);
     });
 }
 

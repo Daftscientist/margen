@@ -48,8 +48,6 @@ class GraphicsContext;
 class FontCascadeFonts;
 class FontSelector;
 class LayoutRect;
-class RenderText;
-class TextLayout;
 class TextRun;
 
 struct GlyphData;
@@ -73,11 +71,6 @@ AffineTransform computeOverallTextMatrix(const Font&);
 AffineTransform computeBaseVerticalTextMatrix(const AffineTransform& previousTextMatrix);
 AffineTransform computeVerticalTextMatrix(const Font&, const AffineTransform& previousTextMatrix);
 #endif
-
-class TextLayoutDeleter {
-public:
-    void operator()(TextLayout*) const;
-};
 
 struct TextShapingResult {
     WTF_MAKE_TZONE_ALLOCATED_INLINE(TextShapingResult);
@@ -128,7 +121,6 @@ public:
     float widthForTextUsingSimplifiedMeasuring(StringView text, TextDirection = TextDirection::LTR) const;
     WEBCORE_EXPORT float widthForSimpleTextWithFixedPitch(StringView text, bool whitespaceIsCollapsed) const;
 
-    std::unique_ptr<TextLayout, TextLayoutDeleter> createLayout(RenderText&, float xPos, bool collapseWhiteSpace) const;
     inline float widthOfSpaceString() const; // Defined in FontCascadeInlines.h
 
     int offsetForPosition(const TextRun&, float position, bool includePartialGlyphs) const;

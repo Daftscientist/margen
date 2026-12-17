@@ -28,26 +28,10 @@
 
 #if USE(SKIA)
 #include "FontCache.h"
-#include "GraphicsContextSkia.h"
 #include "SurrogatePairAwareTextIterator.h"
 #include <wtf/text/CharacterProperties.h>
 
 namespace WebCore {
-
-void FontCascade::drawGlyphs(GraphicsContext& graphicsContext, const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& position, FontSmoothingMode smoothingMode)
-{
-    auto blob = font.buildTextBlob(glyphs, advances, smoothingMode);
-    if (!blob)
-        return;
-
-    static_cast<GraphicsContextSkia*>(&graphicsContext)->drawSkiaText(blob, SkFloatToScalar(position.x()), SkFloatToScalar(position.y()),
-        font.enableAntialiasing(smoothingMode), font.platformData().orientation() == FontOrientation::Vertical);
-}
-
-bool FontCascade::canUseGlyphDisplayList(const Style::ComputedStyle&)
-{
-    return true;
-}
 
 ResolvedEmojiPolicy FontCascade::resolveEmojiPolicy(FontVariantEmoji fontVariantEmoji, char32_t character)
 {

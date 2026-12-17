@@ -1,6 +1,6 @@
 [package]
 name = "textshape"
-description = "WebKit's font layer: font descriptions, font matching within a family, generic families per script, locale to script mapping, text runs and text spacing; the font backend and shaping join it later"
+description = "WebKit's font layer: font descriptions and matching, generic families per script, the font cache and system fallback through fontconfig, font cascades, glyph lookup and text shaping with HarfBuzz, on Skia's fonts"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,7 +14,12 @@ margen-wtf = { path = "../margen-wtf" }
 gfxtypes = { path = "../gfxtypes" }
 # The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).
 webnames = { path = "../webnames" }
+# Skia's fonts: typefaces found through fontconfig and loaded with FreeType, which the font backend measures and shapes.
+margen-skia = { path = "../margen-skia" }
+# SharedBuffer: font files and font tables are bytes in a SharedBuffer (web fonts, OpenType tables, WOFF).
+resload = { path = "../resload" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }
 cc = { version = "1", features = ["parallel"] }
+pkg-config = "0.3"

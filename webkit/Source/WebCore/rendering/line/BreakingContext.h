@@ -374,11 +374,11 @@ inline bool BreakingContext::handleText()
     if (m_renderTextInfo.text != &renderer) {
         m_renderTextInfo.text = &renderer;
         m_renderTextInfo.font = &font;
-        m_renderTextInfo.layout = font.createLayout(renderer, m_width.currentWidth(), m_collapseWhiteSpace);
+        m_renderTextInfo.layout = legacyTextLayout(font, renderer, m_width.currentWidth(), m_collapseWhiteSpace);
         m_renderTextInfo.lineBreakIteratorFactory.resetStringAndReleaseIterator(renderer.text(), Style::toPlatform(style->computedLocale()), iteratorMode, contentAnalysis);
     } else if (m_renderTextInfo.layout && m_renderTextInfo.font != &font) {
         m_renderTextInfo.font = &font;
-        m_renderTextInfo.layout = font.createLayout(renderer, m_width.currentWidth(), m_collapseWhiteSpace);
+        m_renderTextInfo.layout = legacyTextLayout(font, renderer, m_width.currentWidth(), m_collapseWhiteSpace);
     }
 
     SingleThreadWeakHashSet<const Font> fallbackFonts;

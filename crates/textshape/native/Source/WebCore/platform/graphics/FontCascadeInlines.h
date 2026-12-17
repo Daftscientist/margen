@@ -31,6 +31,7 @@
 
 #include <WebCore/FontCascade.h>
 #include <WebCore/FontCascadeFonts.h>
+#include <WebCore/TextRun.h>
 #include <unicode/uchar.h>
 #include <wtf/text/CharacterProperties.h>
 #include <wtf/unicode/CharacterNames.h>
@@ -188,6 +189,21 @@ inline char16_t FontCascade::normalizeSpaces(char16_t character)
 inline float FontCascade::widthOfSpaceString() const
 {
     return width(StringView(WTF::span(space)));
+}
+
+// Here rather than in FontCascade.cpp, so that the paint code above this crate (FontCascadePaint.cpp), which also asks
+// it, sees the definition of this always-inline function.
+ALWAYS_INLINE bool FontCascade::canHandleRunAsSimpleText(const TextRun& run, unsigned from, unsigned to) const
+{
+#if !PLATFORM(GTK) && !PLATFORM(WPE) && !USE(FREETYPE)
+    // FIXME: Use the fast code path once it handles partial runs with kerning and ligatures. See http://webkit.org/b/100050
+    return !((enableKerning() || requiresShaping()) && (from || to != run.length()));
+#else
+    UNUSED_PARAM(run);
+    UNUSED_PARAM(from);
+    UNUSED_PARAM(to);
+    return true;
+#endif
 }
 
 }

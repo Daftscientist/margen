@@ -1,6 +1,8 @@
 //! The crate's boundary: what its native sources are and what they may include. textshape sits on margen-wtf,
-//! gfxtypes and webnames, so every engine header its code includes must be its own or one of theirs: nothing from
-//! the CSS parser, the DOM, style, rendering, the paint layers or the font backend (Skia, HarfBuzz, fontconfig).
+//! gfxtypes, webnames and resload (with webdata below it), so every engine header its code includes must be its own
+//! or one of theirs: nothing from the CSS parser, the DOM, style, rendering or the paint layers. Of the system
+//! libraries it uses Skia's fonts (published by margen-skia), HarfBuzz, fontconfig and FreeType, but none of Skia's
+//! drawing or GPU headers: the crate measures and shapes text and draws nothing.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -76,23 +78,34 @@ fn header_names(crate_dir: &Path) -> BTreeSet<String> {
 fn includes_stay_inside_the_crate_and_below_it() {
     let crates = crate_dir().parent().unwrap().to_path_buf();
     let mut allowed = header_names(&crate_dir());
-    for below in ["margen-wtf", "gfxtypes", "webnames"] {
+    for below in ["margen-wtf", "gfxtypes", "webnames", "resload", "webdata"] {
         allowed.extend(header_names(&crates.join(below)));
     }
     let mut problems = Vec::new();
     for file in native_files(&crate_dir()).into_iter().chain(["../shim/textshape_ffi.cpp".to_string()]) {
         let text = fs::read_to_string(crate_dir().join("native").join(&file)).unwrap();
-        // Conditional blocks for other ports (Core Text, Cocoa, Windows, Cairo) are not compiled here; their
-        // includes are skipped. Each entry says whether the block being read is another port's.
+        // Conditional blocks for other ports (Core Text, Cocoa, Windows, Cairo, and FreeType's own font code, which
+        // the Skia port replaces) are not compiled here; their includes are skipped. Each entry says whether the
+        // block being read is another port's.
+        let only_other_port = |condition: &str| {
+            let other = ["USE(CORE_TEXT)", "PLATFORM(COCOA)", "PLATFORM(WIN)", "USE(CAIRO)", "USE(FREETYPE)", "PLATFORM(IOS"].iter().any(|p| condition.contains(p));
+            other && !condition.contains('!') && !condition.contains("||")
+        };
         let mut other_port: Vec<bool> = Vec::new();
         for line in text.lines() {
             let line = line.trim_start();
             if let Some(condition) = line.strip_prefix("#if") {
-                let other = ["USE(CORE_TEXT)", "PLATFORM(COCOA)", "PLATFORM(WIN)", "USE(CAIRO)", "PLATFORM(IOS"].iter().any(|p| condition.contains(p));
-                other_port.push(other && !condition.contains('!') && !condition.contains("||"));
+                other_port.push(only_other_port(condition));
                 continue;
             }
-            if line.starts_with("#else") || line.starts_with("#elif") {
+            if let Some(condition) = line.strip_prefix("#elif") {
+                // A branch of the same block: another port's when its own condition is.
+                if let Some(top) = other_port.last_mut() {
+                    *top = only_other_port(condition);
+                }
+                continue;
+            }
+            if line.starts_with("#else") {
                 if let Some(top) = other_port.last_mut() {
                     *top = false;
                 }
@@ -117,11 +130,10 @@ fn includes_stay_inside_the_crate_and_below_it() {
             // base name.
             let engine = close == '"' || name.starts_with("WebCore/") || name.starts_with("wtf/") || name.starts_with("pal/");
             if !engine {
-                // System headers: the C and C++ libraries and ICU, nothing from the font backend.
-                assert!(
-                    !name.starts_with("skia/") && !name.starts_with("hb") && !name.starts_with("fontconfig") && !name.starts_with("ft2build"),
-                    "{file} includes the font backend's {name}"
-                );
+                // System headers: the C and C++ libraries, ICU, HarfBuzz, fontconfig, zlib, and Skia's fonts, but
+                // nothing Skia draws with: no canvas, surface, paint, path, picture or image, and no GPU backend.
+                let drawing = ["skia/gpu/", "skia/core/SkCanvas.h", "skia/core/SkSurface.h", "skia/core/SkPaint.h", "skia/core/SkPath.h", "skia/core/SkPicture.h", "skia/core/SkImage.h"];
+                assert!(!drawing.iter().any(|d| name.starts_with(d)), "{file} includes Skia's drawing header {name}");
                 continue;
             }
             let base = name.rsplit('/').next().unwrap();

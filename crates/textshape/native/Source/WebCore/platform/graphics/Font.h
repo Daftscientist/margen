@@ -57,6 +57,7 @@ namespace WebCore {
 class FontCache;
 class FontDescription;
 class GlyphPage;
+class Path;
 #if ENABLE(MATHML)
 class OpenTypeMathData;
 #endif
@@ -187,7 +188,16 @@ public:
 
     float widthForGlyph(Glyph, SyntheticBoldInclusion = SyntheticBoldInclusion::Incorporate) const;
 
+    // Glyph outlines are painting code: pathForGlyph and platformPathForGlyph are defined with the painting code
+    // (FontPaint.cpp and skia/FontPaintSkia.cpp in webkit/), not in the font crate.
     Path pathForGlyph(Glyph) const;
+
+    // The cache behind pathForGlyph, opaque here; FontPaint.cpp derives the real cache from it.
+    class GlyphPathCache {
+        WTF_MAKE_TZONE_ALLOCATED_INLINE(GlyphPathCache);
+    public:
+        virtual ~GlyphPathCache() = default;
+    };
 
     float NODELETE spaceWidth(SyntheticBoldInclusion SyntheticBoldInclusion = SyntheticBoldInclusion::Incorporate) const
     {
@@ -334,8 +344,9 @@ private:
     mutable HashMap<unsigned, RefPtr<GlyphPage>, IntHash<unsigned>, WTF::UnsignedWithZeroKeyHashTraits<unsigned>> m_glyphPages;
     mutable GlyphMetricsMap<float> m_glyphToWidthMap;
     mutable std::unique_ptr<GlyphMetricsMap<FloatRect>> m_glyphToBoundsMap;
-    // FIXME: Find a more efficient way to represent std::optional<Path>.
-    mutable std::unique_ptr<GlyphMetricsMap<std::optional<Path>>> m_glyphPathMap;
+    // The glyph outlines pathForGlyph has made. Outlines are paths, which belong to the painting code above this crate,
+    // so the cache's type is defined with pathForGlyph (FontPaint.cpp); the font only owns it and destroys it.
+    mutable std::unique_ptr<GlyphPathCache> m_glyphPathMap;
     mutable BitVector m_codePointSupport;
 
 #if ENABLE(MATHML)

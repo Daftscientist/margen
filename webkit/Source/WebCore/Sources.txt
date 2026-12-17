@@ -1401,11 +1401,13 @@ platform/graphics/FontCascade.cpp
 platform/graphics/FontCascadeCache.cpp
 platform/graphics/FontCascadeDescription.cpp
 platform/graphics/FontCascadeFonts.cpp
+platform/graphics/FontCascadePaint.cpp
 platform/graphics/FontDescription.cpp
 platform/graphics/FontFamilySpecificationNull.cpp
 platform/graphics/FontFormatSupport.cpp
 platform/graphics/FontFeatureValues.cpp
 platform/graphics/FontGenericFamilies.cpp
+platform/graphics/FontPaint.cpp
 platform/graphics/FontPlatformData.cpp
 platform/graphics/FontRanges.cpp
 platform/graphics/FontRenderOptions.cpp
@@ -1807,6 +1809,7 @@ rendering/editing/VisiblePosition.cpp @header:RenderStyleGetters
 rendering/editing/VisibleSelectionLayout.cpp @header:RenderStyleGetters
 rendering/editing/VisibleUnits.cpp @header:RenderStyleGetters
 rendering/grid/G4GridPositionsResolver.cpp @no-unify
+rendering/line/LegacyTextLayout.cpp @header:RenderStyleGetters
 rendering/line/LineBreaker.cpp @header:RenderStyleGetters
 rendering/line/LineInfo.cpp @header:RenderStyleGetters
 rendering/line/LineWidth.cpp @header:RenderStyleGetters

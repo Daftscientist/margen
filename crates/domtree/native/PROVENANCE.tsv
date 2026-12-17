@@ -1263,7 +1263,6 @@ native/Source/WebCore/platform/LinkIcon.h	webkit/Source/WebCore/platform/LinkIco
 native/Source/WebCore/platform/LocalizedStrings.cpp	webkit/Source/WebCore/platform/LocalizedStrings.cpp	modified	webkit/Source/WebCore/platform/LocalizedStrings.cpp	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis; 946e7a46 domtree: user-visible strings and locales behind host providers
 native/Source/WebCore/platform/LocalizedStrings.h	webkit/Source/WebCore/platform/LocalizedStrings.h	modified	webkit/Source/WebCore/platform/LocalizedStrings.h	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis
 native/Source/WebCore/platform/NoiseInjectionPolicy.h	webkit/Source/WebCore/platform/NoiseInjectionPolicy.h	identical	-	-
-native/Source/WebCore/platform/NotImplemented.h	webkit/Source/WebCore/platform/NotImplemented.h	identical	-	-
 native/Source/WebCore/platform/OrientationNotifier.h	webkit/Source/WebCore/platform/OrientationNotifier.h	identical	-	-
 native/Source/WebCore/platform/Pasteboard.h	webkit/Source/WebCore/platform/Pasteboard.h	identical	-	-
 native/Source/WebCore/platform/PasteboardContext.h	webkit/Source/WebCore/platform/PasteboardContext.h	identical	-	-
@@ -1296,16 +1295,6 @@ native/Source/WebCore/platform/Widget.h	webkit/Source/WebCore/platform/Widget.h	
 native/Source/WebCore/platform/WindowsKeyboardCodes.h	webkit/Source/WebCore/platform/WindowsKeyboardCodes.h	identical	-	-
 native/Source/WebCore/platform/glib/SelectionData.h	webkit/Source/WebCore/platform/glib/SelectionData.h	identical	-	-
 native/Source/WebCore/platform/graphics/BitmapImage.h	webkit/Source/WebCore/platform/graphics/BitmapImage.h	identical	-	-
-native/Source/WebCore/platform/graphics/Font.h	webkit/Source/WebCore/platform/graphics/Font.h	modified	webkit/Source/WebCore/platform/graphics/Font.h	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures
-native/Source/WebCore/platform/graphics/FontCascade.h	webkit/Source/WebCore/platform/graphics/FontCascade.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontCascadeFonts.h	webkit/Source/WebCore/platform/graphics/FontCascadeFonts.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontCascadeInlines.h	webkit/Source/WebCore/platform/graphics/FontCascadeInlines.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontPlatformData.h	webkit/Source/WebCore/platform/graphics/FontPlatformData.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontRanges.h	webkit/Source/WebCore/platform/graphics/FontRanges.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontSelector.h	webkit/Source/WebCore/platform/graphics/FontSelector.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontSelectorClient.h	webkit/Source/WebCore/platform/graphics/FontSelectorClient.h	identical	-	-
-native/Source/WebCore/platform/graphics/GlyphMetricsMap.h	webkit/Source/WebCore/platform/graphics/GlyphMetricsMap.h	identical	-	-
-native/Source/WebCore/platform/graphics/GlyphPage.h	webkit/Source/WebCore/platform/graphics/GlyphPage.h	identical	-	-
 native/Source/WebCore/platform/graphics/Icon.cpp	webkit/Source/WebCore/platform/graphics/Icon.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/Icon.h	webkit/Source/WebCore/platform/graphics/Icon.h	identical	-	-
 native/Source/WebCore/platform/graphics/Image.h	webkit/Source/WebCore/platform/graphics/Image.h	modified	webkit/Source/WebCore/platform/graphics/Image.h	a32f73ff P0b: expose image animation resumption and embedded SVG queries; fbeec834 P0b: expose isolated SVG documents and container images through Image; 4766addf Z-C interface: SVG image factory registered by the page runtime; 08e0d021 Z-C: RenderView pauses SVG image animations through Image virtuals
@@ -1314,12 +1303,9 @@ native/Source/WebCore/platform/graphics/ImageFrame.h	webkit/Source/WebCore/platf
 native/Source/WebCore/platform/graphics/ImageObserver.h	webkit/Source/WebCore/platform/graphics/ImageObserver.h	identical	-	-
 native/Source/WebCore/platform/graphics/ImageSource.h	webkit/Source/WebCore/platform/graphics/ImageSource.h	identical	-	-
 native/Source/WebCore/platform/graphics/NativeImage.h	webkit/Source/WebCore/platform/graphics/NativeImage.h	identical	-	-
-native/Source/WebCore/platform/graphics/PaintFont.h	webkit/Source/WebCore/platform/graphics/PaintFont.h	added	-	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures
 native/Source/WebCore/platform/graphics/PlatformImage.h	webkit/Source/WebCore/platform/graphics/PlatformImage.h	identical	-	-
 native/Source/WebCore/platform/graphics/PlatformLayerIdentifier.h	webkit/Source/WebCore/platform/graphics/PlatformLayerIdentifier.h	identical	-	-
-native/Source/WebCore/platform/graphics/ShouldLocalizeAxisNames.h	webkit/Source/WebCore/platform/graphics/ShouldLocalizeAxisNames.h	identical	-	-
 native/Source/WebCore/platform/graphics/TextIndicator.h	webkit/Source/WebCore/platform/graphics/TextIndicator.h	moved-modified	webkit/Source/WebCore/page/TextIndicator.h	449b40ca Z2-manifest: move TextIndicator.h, DragActions.h and WheelEventTestMonitor.h into platform; e1000db9 Z-B: TextIndicator frame factories become page-layer free functions (Z2 leftover)
-native/Source/WebCore/platform/graphics/skia/FontCascadeSkiaInlines.h	webkit/Source/WebCore/platform/graphics/skia/FontCascadeSkiaInlines.h	identical	-	-
 native/Source/WebCore/platform/margen/HostLocalization.cpp	-	added	-	-
 native/Source/WebCore/platform/margen/HostLocalization.h	-	added	-	-
 native/Source/WebCore/platform/network/AdvancedPrivacyProtections.h	webkit/Source/WebCore/platform/network/AdvancedPrivacyProtections.h	identical	-	-

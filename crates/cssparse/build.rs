@@ -54,11 +54,9 @@ fn main() {
     let gfxtypes = std::env::var("DEP_MARGEN_GFXTYPES_LIB_DIR").expect("gfxtypes publishes its library directory");
     println!("cargo:rustc-link-search=native={gfxtypes}");
     println!("cargo:rustc-link-lib=static:-bundle=margen_gfxtypes");
-    // The same for textshape: the CSS font properties and the font face rules compute with its font descriptions,
-    // feature settings and text flags in C++.
-    let textshape = std::env::var("DEP_MARGEN_TEXTSHAPE_LIB_DIR").expect("textshape publishes its library directory");
-    println!("cargo:rustc-link-search=native={textshape}");
-    println!("cargo:rustc-link-lib=static:-bundle=margen_textshape");
+    // textshape is not declared here: the CSS font properties and the font face rules compute with its font
+    // descriptions, feature settings and text flags in C++, and src/lib.rs names the crate, which links its library
+    // together with Skia and the system font libraries the font backend needs.
 
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");
