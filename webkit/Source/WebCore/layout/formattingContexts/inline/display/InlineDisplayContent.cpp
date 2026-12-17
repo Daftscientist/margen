@@ -29,6 +29,25 @@
 namespace WebCore {
 namespace InlineDisplay {
 
+// Installed by the paint side (see GlyphDisplayListCacheRemoval.cpp); constant-initialized, so no global constructor.
+static GlyphDisplayListCacheRemovalFunction glyphDisplayListCacheRemovalFunction { nullptr };
+
+void setGlyphDisplayListCacheRemovalFunction(GlyphDisplayListCacheRemovalFunction function)
+{
+    RELEASE_ASSERT(function);
+    // Exactly one glyph display-list cache exists per process; installing a different function would orphan its entries.
+    RELEASE_ASSERT(!glyphDisplayListCacheRemovalFunction || glyphDisplayListCacheRemovalFunction == function);
+    glyphDisplayListCacheRemovalFunction = function;
+}
+
+void notifyGlyphDisplayListCacheRemoval(const Box& box)
+{
+    // A box is only marked by a cache that installed its removal function first. Leaving the entry behind would let a
+    // later box at the same address pick up a stale display list, so a missing function is a hard error.
+    RELEASE_ASSERT_WITH_MESSAGE(glyphDisplayListCacheRemovalFunction, "A display box was marked as cached, but no glyph display-list cache removal function is installed");
+    glyphDisplayListCacheRemovalFunction(box);
+}
+
 void Content::clear()
 {
     lines.clear();

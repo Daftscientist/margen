@@ -27,7 +27,6 @@
 #include "TableFormattingState.h"
 
 #include "LayoutBoxInlines.h"
-#include "RenderObject.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "TableFormattingContext.h"

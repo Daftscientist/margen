@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "GlyphDisplayListCacheRemoval.h"
 #include "LayoutAttachment.h"
 #include "RenderBox.h"
 #include "RenderElement.h"
@@ -35,8 +36,11 @@ static void installIntegratedLegacyStages(RenderStageServices& services, Documen
 }
 // Directly compiled into each tool, never hidden in WebCore's thin archive.
 // This registers only an immutable factory; all mutable clients are per-tree.
+// It also connects layout's display boxes to the paint side's glyph display-list cache (a process-wide cache) before
+// anything paints, since layout does not call paint itself.
 [[maybe_unused]] static const bool registered = [] {
     registerIntegratedRenderStageInstaller(installIntegratedLegacyStages);
+    installGlyphDisplayListCacheRemovalForInlineDisplayBoxes();
     return true;
 }();
 } // namespace WebCore

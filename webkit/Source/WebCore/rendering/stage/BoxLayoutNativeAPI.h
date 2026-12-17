@@ -7,11 +7,22 @@ extern "C" {
 #endif
 
 typedef struct MargenBoxLayout MargenBoxLayout;
+// The page settings that change layout results, as plain data (the C form of Layout::BoxLayoutSettings in
+// layout/LayoutState.h): layout never reads page Settings itself. Each field is 0 or 1.
+typedef struct MargenBoxLayoutSettings {
+    uint8_t text_shaping_across_inline_boxes;
+    uint8_t use_ifc_for_svg_text;
+    uint8_t grid_formatting_context_integration_enabled;
+    uint8_t anonymous_block_generation_disabled;
+} MargenBoxLayoutSettings;
 typedef struct MargenBoxLayoutInputs {
     uint32_t abi_version;
     uint32_t struct_size;
     int32_t viewport_width, viewport_height; // raw LayoutUnit, nonnegative
     float device_scale_factor; // finite, positive
+    // Added after the first version of this struct (BL-1). A caller whose struct_size ends before this member gets the
+    // engine's default settings.
+    MargenBoxLayoutSettings settings;
 } MargenBoxLayoutInputs;
 typedef struct MargenBoxLayoutRequest {
     MargenRendererID subtree; // 0 = full tree; preserve legacy subtree guards

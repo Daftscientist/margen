@@ -27,14 +27,17 @@
 #include "LayoutIntegrationUtils.h"
 
 #include "LayoutBox.h"
+#include "LayoutBoxGeometry.h"
+#include "LayoutElementBox.h"
 #include "LayoutIntegrationFormattingContextLayout.h"
 #include "LayoutState.h"
-#include "RenderObject.h"
-#include "RenderObjectInlines.h"
 
 namespace WebCore {
 namespace Layout {
 
+// IntegrationUtils is how the layout core asks for the layout of boxes it does not lay out itself (flex and grid items, blocks
+// in inline content). It reaches the integration layer only through the functions the LayoutState was given, never the
+// render tree directly.
 IntegrationUtils::IntegrationUtils(const LayoutState& globalLayoutState)
     : m_globalLayoutState(globalLayoutState)
 {
@@ -63,53 +66,28 @@ LayoutUnit IntegrationUtils::minContentHeight(const ElementBox& box) const
     return m_globalLayoutState->logicalHeightWithFormattingContextForBox(box, LayoutIntegration::LogicalHeightType::MinContent);
 }
 
-static LayoutUnit blockSizeForGridItem(const LayoutState& layoutState, const ElementBox& box, LayoutUnit inlineAxisConstraint, LayoutIntegration::LogicalHeightType logicalHeightType)
-{
-    ASSERT(box.isGridItem());
-    CheckedRef renderer = downcast<RenderBox>(*box.rendererForIntegration());
-
-    switch (logicalHeightType) {
-    case LayoutIntegration::LogicalHeightType::MinContent:
-    case LayoutIntegration::LogicalHeightType::MaxContent:
-    case LayoutIntegration::LogicalHeightType::MinContentContribution:
-    case LayoutIntegration::LogicalHeightType::MaxContentContribution: {
-        renderer->setGridAreaContentLogicalWidth(inlineAxisConstraint);
-        renderer->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-
-        layoutState.layoutWithFormattingContextForBox(box, { }, { });
-
-        renderer->clearGridAreaContentSize();
-
-        return layoutState.geometryForBox(box).borderBoxHeight();
-    }
-    }
-
-    ASSERT_NOT_REACHED();
-    return { };
-}
-
 LayoutUnit IntegrationUtils::minContentHeightForGridItem(const ElementBox& box, LayoutUnit inlineAxisConstraint) const
 {
     ASSERT(box.isGridItem());
-    return blockSizeForGridItem(m_globalLayoutState, box, inlineAxisConstraint, LayoutIntegration::LogicalHeightType::MinContent);
+    return m_globalLayoutState->logicalHeightWithFormattingContextForBox(box, LayoutIntegration::LogicalHeightType::MinContent, inlineAxisConstraint);
 }
 
 LayoutUnit IntegrationUtils::maxContentHeightForGridItem(const ElementBox& box, LayoutUnit inlineAxisConstraint) const
 {
     ASSERT(box.isGridItem());
-    return blockSizeForGridItem(m_globalLayoutState, box, inlineAxisConstraint, LayoutIntegration::LogicalHeightType::MaxContent);
+    return m_globalLayoutState->logicalHeightWithFormattingContextForBox(box, LayoutIntegration::LogicalHeightType::MaxContent, inlineAxisConstraint);
 }
 
 LayoutUnit IntegrationUtils::minContentContributionHeightForGridItem(const ElementBox& box, LayoutUnit inlineAxisConstraint) const
 {
     ASSERT(box.isGridItem());
-    return blockSizeForGridItem(m_globalLayoutState, box, inlineAxisConstraint, LayoutIntegration::LogicalHeightType::MinContentContribution);
+    return m_globalLayoutState->logicalHeightWithFormattingContextForBox(box, LayoutIntegration::LogicalHeightType::MinContentContribution, inlineAxisConstraint);
 }
 
 LayoutUnit IntegrationUtils::maxContentContributionHeightForGridItem(const ElementBox& box, LayoutUnit inlineAxisConstraint) const
 {
     ASSERT(box.isGridItem());
-    return blockSizeForGridItem(m_globalLayoutState, box, inlineAxisConstraint, LayoutIntegration::LogicalHeightType::MaxContentContribution);
+    return m_globalLayoutState->logicalHeightWithFormattingContextForBox(box, LayoutIntegration::LogicalHeightType::MaxContentContribution, inlineAxisConstraint);
 }
 
 LayoutUnit IntegrationUtils::minContentLogicalWidthContribution(const ElementBox& box) const
@@ -129,16 +107,6 @@ void IntegrationUtils::layoutWithFormattingContextForBlockInInline(const Element
 {
     ASSERT(block.isBlockLevelBox());
     m_globalLayoutState->layoutWithFormattingContextForBlockInInline(block, blockLineLogicalTopLeft, inlineLayoutState);
-}
-
-Layout::BlockLayoutState::MarginState IntegrationUtils::toMarginState(const RenderBlockFlow::MarginInfo& marginInfo)
-{
-    return { marginInfo.canCollapseWithChildren(), marginInfo.canCollapseMarginBeforeWithChildren(), marginInfo.canCollapseMarginAfterWithChildren(), marginInfo.quirkContainer(), marginInfo.atBeforeSideOfBlock(), marginInfo.atAfterSideOfBlock(), marginInfo.hasMarginBeforeQuirk(), marginInfo.hasMarginAfterQuirk(), marginInfo.determinedMarginBeforeQuirk(), marginInfo.positiveMargin(), marginInfo.negativeMargin() };
-}
-
-RenderBlockFlow::MarginInfo IntegrationUtils::toMarginInfo(const Layout::BlockLayoutState::MarginState& marginState)
-{
-    return { marginState.canCollapseWithChildren, marginState.canCollapseMarginBeforeWithChildren, marginState.canCollapseMarginAfterWithChildren, marginState.quirkContainer, marginState.atBeforeSideOfBlock, marginState.atAfterSideOfBlock, marginState.hasMarginBeforeQuirk, marginState.hasMarginAfterQuirk, marginState.determinedMarginBeforeQuirk, marginState.positiveMargin, marginState.negativeMargin };
 }
 
 std::pair<LayoutRect, LayoutRect> IntegrationUtils::toMarginAndBorderBoxVisualRect(const BoxGeometry& logicalGeometry, const LayoutSize& containerSize, WritingMode writingMode)
@@ -178,5 +146,5 @@ std::pair<LayoutRect, LayoutRect> IntegrationUtils::toMarginAndBorderBoxVisualRe
 }
 
 }
-}
 
+}

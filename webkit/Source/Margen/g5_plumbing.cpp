@@ -27,6 +27,8 @@
 #include "LayoutInitialContainingBlock.h"
 #include "LayoutState.h"
 #include "LayoutElementBox.h"
+#include "LayoutIntegrationCoverage.h"
+#include <WebCore/Settings.h>
 #include <WebCore/RenderPaintClient.h>
 #include <WebCore/RenderStageServices.h>
 #include <WebCore/RenderBox.h>
@@ -296,6 +298,35 @@ public:
 private:
     FakeElementLog& m_log;
 };
+// BL-1: the layout core takes the document facts it needs as data. The settings block and the quirks mode are filled from
+// the document by the integration layer, and the inline content caches belong to the LayoutState (not to renderers).
+static void checkLayoutCoreInputs(Document& document, RenderView& view)
+{
+    auto& settings = document.settings();
+    auto layoutSettings = LayoutIntegration::boxLayoutSettings(document);
+    CHECK(layoutSettings.textShapingAcrossInlineBoxes == settings.textShapingAcrossInlineBoxes());
+    CHECK(layoutSettings.useIFCForSVGText == settings.useIFCForSVGText());
+    CHECK(layoutSettings.gridFormattingContextIntegrationEnabled == settings.gridFormattingContextIntegrationEnabled());
+    CHECK(layoutSettings.anonymousBlockGenerationDisabled == settings.anonymousBlockGenerationDisabled());
+    auto quirksMode = LayoutIntegration::layoutQuirksMode(document);
+    CHECK((quirksMode == Layout::LayoutState::QuirksMode::Yes) == document.inQuirksMode());
+    CHECK((quirksMode == Layout::LayoutState::QuirksMode::Limited) == document.inLimitedQuirksMode());
+
+    // Flip one flag so the check below cannot pass by accident of the defaults.
+    layoutSettings.textShapingAcrossInlineBoxes = !layoutSettings.textShapingAcrossInlineBoxes;
+    // The root box outlives the state, as the integration layer guarantees for real trees.
+    Layout::InitialContainingBlock root { Style::ComputedStyle::clone(view.style()) };
+    root.setIsInlineIntegrationRoot();
+    {
+        Layout::LayoutState state { document.securityOrigin(), quirksMode, layoutSettings, root, Layout::LayoutState::Type::Secondary, { }, { }, { }, { } };
+        CHECK(state.isTextShapingAcrossInlineBoxesEnabled() == layoutSettings.textShapingAcrossInlineBoxes);
+        CHECK(state.inQuirksMode() == document.inQuirksMode());
+        auto& cache = state.inlineContentCache(root);
+        CHECK(&state.inlineContentCache(root) == &cache); // Created once, then reused.
+        state.destroyInlineContentCache(root);
+        state.inlineContentCache(root); // Created again; the state releases it when it is destroyed.
+    }
+}
 static RenderLayerModelObject* elementRenderer(Document& document, const char* id)
 {
     auto element = document.getElementById(WTF::String::fromUTF8(id)); CHECK(element);
@@ -809,6 +840,7 @@ int main()
         if (frame && frame->document() && frame->document()->url().string() == WTF::String::fromUTF8("http://app.test/g5")) document = frame->document();
     });
     CHECK(document); auto* renderer = renderViewOf(*document); CHECK(renderer);
+    checkLayoutCoreInputs(*document, *renderer);
     RefPtr automatic = renderStageServices(*document); CHECK(automatic);
     CHECK(renderStageServices(*renderer) == automatic.get());
     CHECK(automatic->require(RenderStageKind::Layout) == RenderStageStatus::Ok);

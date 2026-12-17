@@ -26,7 +26,6 @@
 #include "config.h"
 #include "LayoutInlineTextBox.h"
 
-#include "RenderObject.h"
 #include "StyleComputedStyle.h"
 #include <wtf/TZoneMallocInlines.h>
 

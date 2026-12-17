@@ -1234,6 +1234,7 @@ paint/g5/a2/RenderElementStyle.cpp @no-unify
 paint/g5/b1/RenderBoxPaint.cpp @no-unify
 paint/g5/b2/BorderShapePaint.cpp @no-unify
 paint/g5/b2/RenderBoxModelPaint.cpp @no-unify
+paint/g5/l3/LayoutIntegrationLineLayoutPaint.cpp @no-unify
 paint/g5/v/FrameViewPaint.cpp @no-unify
 paint/g5/v/FrameViewStyle.cpp @no-unify
 

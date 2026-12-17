@@ -32,6 +32,7 @@
 #include "PositionLayout.h"
 #include "SelectionGeometry.h"
 #include "LayoutBox.h"
+#include "LayoutElementBox.h"
 #include "RenderedPosition.h"
 #include "LocalFrameViewBase.h"
 #include "RenderElementInlines.h"
@@ -54,10 +55,30 @@ static RenderObjectLayoutAttachmentCounters& attachmentCounters()
 }
 RenderObjectLayoutAttachmentCounters renderObjectLayoutAttachmentCounters() { return attachmentCounters(); }
 
+// Layout::Box holds its renderer only as a RendererHandle, so that the layout tree does not depend on the render tree. This
+// attachment is what links a renderer and a box, so it is also the one place that turns the handle back into a renderer.
+RenderObject* Layout::Box::rendererForIntegration() const
+{
+    return static_cast<RenderObject*>(m_renderer.get());
+}
+
+RenderElement* Layout::ElementBox::rendererForIntegration() const
+{
+    return downcast<RenderElement>(Box::rendererForIntegration());
+}
+
+// When a box that is still linked is destroyed, it calls this so the renderer drops the attachment (and with it its pointer
+// to the box).
+static void unlinkRendererFromDestroyedLayoutBox(RendererHandle& renderer)
+{
+    static_cast<RenderObject&>(renderer).clearLayoutBox();
+}
+
 class RenderObjectLayoutAttachment final : public LayoutAttachment, public RefCounted<RenderObjectLayoutAttachment> {
 public:
     RenderObjectLayoutAttachment(RenderObject& renderer, Layout::Box& box) : m_renderer(renderer), m_box(box)
     {
+        Layout::Box::setRendererUnlinkFunction(unlinkRendererFromDestroyedLayoutBox);
         box.setRendererForIntegration(&renderer);
         ++attachmentCounters().created;
     }

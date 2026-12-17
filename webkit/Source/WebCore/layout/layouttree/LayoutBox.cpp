@@ -34,7 +34,6 @@
 #include "LayoutPhase.h"
 #include "LayoutShape.h"
 #include "LayoutState.h"
-#include "RenderObject.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -44,6 +43,24 @@ namespace Layout {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Box);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Box::BoxRareData);
+
+// Installed by the integration layer; constant-initialized, so no global constructor.
+static Box::RendererUnlinkFunction rendererUnlinkFunction { nullptr };
+
+void Box::setRendererUnlinkFunction(RendererUnlinkFunction function)
+{
+    RELEASE_ASSERT(function);
+    // There is one integration layer per process; a second, different function would mean two of them link renderers.
+    RELEASE_ASSERT(!rendererUnlinkFunction || rendererUnlinkFunction == function);
+    rendererUnlinkFunction = function;
+}
+
+static void unlinkRenderer(RendererHandle& renderer)
+{
+    // Only the integration layer links a renderer to a box, and it installs the unlink function before it does.
+    RELEASE_ASSERT_WITH_MESSAGE(rendererUnlinkFunction, "A layout box has a renderer, but no renderer unlink function is installed");
+    rendererUnlinkFunction(renderer);
+}
 
 
 Box::Box(ElementAttributes&& elementAttributes, Style::ComputedStyle&& style, std::unique_ptr<Style::ComputedStyle>&& firstLineStyle, EnumSet<BaseTypeFlag> baseTypeFlags)
@@ -61,7 +78,7 @@ Box::~Box()
     if (m_hasRareData) [[unlikely]]
         removeRareData();
     if (m_renderer)
-        m_renderer->clearLayoutBox();
+        unlinkRenderer(*m_renderer);
 }
 
 UniqueRef<Box> Box::removeFromParent()

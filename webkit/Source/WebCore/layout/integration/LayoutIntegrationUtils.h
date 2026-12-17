@@ -28,7 +28,6 @@
 #include <WebCore/BlockLayoutState.h>
 #include <WebCore/LayoutPoint.h>
 #include <WebCore/LayoutUnit.h>
-#include <WebCore/RenderBlockFlow.h>
 
 #include <optional>
 #include <wtf/CheckedRef.h>
@@ -56,8 +55,6 @@ public:
     LayoutUnit maxContentLogicalWidthContribution(const ElementBox&) const;
     void layoutWithFormattingContextForBlockInInline(const ElementBox& block, LayoutPoint blockLineLogicalTopLeft, const InlineLayoutState&) const;
 
-    static BlockLayoutState::MarginState NODELETE toMarginState(const RenderBlockFlow::MarginInfo&);
-    static RenderBlockFlow::MarginInfo toMarginInfo(const Layout::BlockLayoutState::MarginState&);
     static std::pair<LayoutRect, LayoutRect> NODELETE toMarginAndBorderBoxVisualRect(const BoxGeometry& logicalGeometry, const LayoutSize& containerSize, WritingMode);
 
 private:
