@@ -1277,7 +1277,7 @@ native/Source/WebCore/platform/GraphicsClient.h	webkit/Source/WebCore/platform/G
 native/Source/WebCore/platform/HostWindow.h	webkit/Source/WebCore/platform/HostWindow.h	identical	-	-
 native/Source/WebCore/platform/KeypressCommand.h	webkit/Source/WebCore/platform/KeypressCommand.h	identical	-	-
 native/Source/WebCore/platform/LinkIcon.h	webkit/Source/WebCore/platform/LinkIcon.h	identical	-	-
-native/Source/WebCore/platform/LocalizedStrings.cpp	webkit/Source/WebCore/platform/LocalizedStrings.cpp	modified	webkit/Source/WebCore/platform/LocalizedStrings.cpp	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis
+native/Source/WebCore/platform/LocalizedStrings.cpp	webkit/Source/WebCore/platform/LocalizedStrings.cpp	modified	webkit/Source/WebCore/platform/LocalizedStrings.cpp	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis; 946e7a46 domtree: user-visible strings and locales behind host providers
 native/Source/WebCore/platform/LocalizedStrings.h	webkit/Source/WebCore/platform/LocalizedStrings.h	modified	webkit/Source/WebCore/platform/LocalizedStrings.h	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis
 native/Source/WebCore/platform/NoiseInjectionPolicy.h	webkit/Source/WebCore/platform/NoiseInjectionPolicy.h	identical	-	-
 native/Source/WebCore/platform/NotImplemented.h	webkit/Source/WebCore/platform/NotImplemented.h	identical	-	-
@@ -1372,7 +1372,7 @@ native/Source/WebCore/platform/network/ResourceRequestBase.h	webkit/Source/WebCo
 native/Source/WebCore/platform/network/SandboxFlags.h	webkit/Source/WebCore/platform/network/SandboxFlags.h	moved	webkit/Source/WebCore/dom/SandboxFlags.h	1ccc63de G2 Z: data headers below the model (git mv, same basenames) and header trims
 native/Source/WebCore/platform/network/margen/ResourceError.h	webkit/Source/WebCore/platform/network/margen/ResourceError.h	added	-	1044bbfb M7a: remove libsoup; Margen platform network layer (no network, no cookies)
 native/Source/WebCore/platform/network/margen/ResourceRequest.h	webkit/Source/WebCore/platform/network/margen/ResourceRequest.h	added	-	1044bbfb M7a: remove libsoup; Margen platform network layer (no network, no cookies)
-native/Source/WebCore/platform/text/LocaleNone.cpp	webkit/Source/WebCore/platform/text/LocaleNone.cpp	modified	webkit/Source/WebCore/platform/text/LocaleNone.cpp	-
+native/Source/WebCore/platform/text/LocaleNone.cpp	webkit/Source/WebCore/platform/text/LocaleNone.cpp	modified	webkit/Source/WebCore/platform/text/LocaleNone.cpp	946e7a46 domtree: user-visible strings and locales behind host providers
 native/Source/WebCore/platform/text/PlatformLocale.cpp	webkit/Source/WebCore/platform/text/PlatformLocale.cpp	modified	webkit/Source/WebCore/platform/text/PlatformLocale.cpp	8fda347c KI-7: week input edit fields; month and week raise picker requests (F29); KI-4 guard, KI-8 analysis
 native/Source/WebCore/platform/text/PlatformLocale.h	webkit/Source/WebCore/platform/text/PlatformLocale.h	identical	-	-
 native/Source/WebCore/platform/text/StringWithDirection.h	webkit/Source/WebCore/platform/text/StringWithDirection.h	identical	-	-

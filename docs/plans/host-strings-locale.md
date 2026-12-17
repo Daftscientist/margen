@@ -32,7 +32,7 @@ Their `sources.txt` and `PROVENANCE.tsv` lines move with them (#94's pattern). `
 
 What a label says and how a number or date is written depend on the user's language, which only the application knows. In WebKitGTK they come from gettext (`platform/gtk/LocalizedStringsGtk.cpp` and the `_()` in `LocalizedStrings.h`) and from ICU's locale data (`platform/text/LocaleICU.cpp`). Neither may run inside a crate. So:
 
-- **The engine side stays WebKit's.** `platform/LocalizedStrings.cpp` (every English string and the formatted messages), `platform/text/PlatformLocale.cpp` (the `Locale` base class: number conversion, date formatting from LDML patterns) and `platform/text/LocaleNone.cpp` (WebKit's own locale for ports without one) move from `webkit/` into `domtree`, the lowest crate that uses them.
+- **The engine side stays WebKit's.** `platform/LocalizedStrings.cpp` (every English string and the formatted messages), `platform/text/PlatformLocale.cpp` (the `Locale` base class: number conversion, date formatting from LDML patterns) and `platform/text/LocaleNone.cpp` (WebKit's own locale for ports without one) move from `webkit/` into `domtree`, the lowest crate that uses them. `platform/NotImplemented.h`, which `LocalizedStrings.cpp` includes for three accessibility verbs, moves down from `markdom` to `domtree` for the same reason (`markdom` still reaches it through `domtree`'s include roots).
 - **The host side is a pair of providers that `domtree` declares**, following ARCHITECTURE.md's rule that each crate declares the callbacks it needs:
   - *User strings*: given an English string (and, for a few strings, a disambiguating context, or a plural pair with a count), return the text to show, or nothing to keep English.
   - *Locale*: given a locale identifier (`fr-FR`), describe it: the ten digits, decimal and group separators, sign prefixes and suffixes, the LDML date, month and time patterns, month names and AM/PM labels, and the writing direction. Anything it leaves out keeps the plain value.
@@ -62,3 +62,15 @@ The whole-engine build keeps its gettext and ICU path: `LocalizedStringsGtk.cpp`
 ## Expected result
 
 The `domtree` undefined-symbol list loses the 46 string symbols and the 37 number, date and locale symbols, with nothing added; `markdom` and `svgdom` lose the same groups. The counts before and after are in the pull request.
+
+## Result
+
+`margen-build webdata domtree markdom svgdom cssparse htmlparse rendertree` (release, 2026-12-17), compared with `main` at 966091ab:
+
+| Crate | Undefined symbols on `main` | After | Removed | Added |
+|---|---|---|---|---|
+| `domtree` | 153 | 70 | 83 (46 strings, 37 numbers, dates and locales) | 0 |
+| `markdom` | 155 | 72 | 83 (the same) | 0 |
+| `svgdom` | 153 | 70 | 83 (the same) | 0 |
+
+`webdata` passes 18 tests (14 before: the 4 new ones are `tests/numbers_dates.rs`), `cssparse` 18, `htmlparse` 8, `rendertree` 16, as on `main`. `domtree`'s 8 localization tests, including the C test, pass on their own (`cargo test -p domtree --test localization`); its `tree` test, and `markdom`'s and `svgdom`'s tests, still wait for `resload`.
