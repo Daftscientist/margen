@@ -42,7 +42,7 @@
 
 #include "StyleEnvironment.h"
 
-#include "Pagination.h"
+#include "PaginationValues.h"
 
 
 namespace WebCore {

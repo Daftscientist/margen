@@ -64,6 +64,7 @@
 #include "CSSValuePool.h"
 #include "Color.h"
 #include "ColorLuminance.h"
+#include "GraphicsTypes.h"
 #include <wtf/SortedArrayMap.h>
 #include <wtf/text/MakeString.h>
 

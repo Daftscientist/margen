@@ -48,11 +48,8 @@ if (USE_CAIRO)
     list(APPEND WebCore_SOURCES
         platform/image-decoders/cairo/ImageBackingStoreCairo.cpp
     )
-elseif (USE_SKIA)
-    list(APPEND WebCore_SOURCES
-        platform/image-decoders/skia/ImageBackingStoreSkia.cpp
-    )
 endif ()
+# Skia ports have no backing-store adapter here: decoded frames become SkImages in SkiaPaintBackend::createNativeImage.
 
 if (USE_AVIF)
     list(APPEND WebCore_PRIVATE_FRAMEWORK_HEADERS

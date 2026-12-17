@@ -27,10 +27,9 @@
 #include "SecurityOriginData.h"
 
 #include "BlobURL.h"
-#include "Document.h"
 #include "LegacySchemeRegistry.h"
-#include "BrowsingContext.h"
 #include "SecurityOrigin.h"
+#include <wtf/CrossThreadCopier.h>
 #include <wtf/FileSystem.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/MakeString.h>
@@ -61,14 +60,6 @@ String SecurityOriginData::toString() const
 URL SecurityOriginData::toURL() const
 {
     return URL { toString() };
-}
-
-SecurityOriginData SecurityOriginData::fromBrowsingContext(const BrowsingContext* context)
-{
-    if (RefPtr securityOrigin = context ? context->contextSecurityOrigin() : nullptr)
-        return securityOrigin->data();
-
-    return SecurityOriginData { };
 }
 
 SecurityOriginData SecurityOriginData::fromURL(const URL& url)

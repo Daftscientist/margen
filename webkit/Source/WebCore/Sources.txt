@@ -71,7 +71,7 @@ animation/AcceleratedTimelinesUpdater.cpp
 animation/AnimationEffect.cpp
 animation/AnimationEffectTiming.cpp
 animation/AnimationEventBase.cpp
-animation/AnimationMalloc.cpp
+platform/animation/AnimationMalloc.cpp
 animation/AnimationPlaybackEvent.cpp
 animation/AnimationTimeline.cpp
 animation/AnimationTimelinesController.cpp
@@ -90,7 +90,7 @@ animation/ElementAnimationRareData.cpp
 animation/FrameRateAligner.cpp
 animation/KeyframeEffect.cpp @header:RenderStyleGetters
 animation/KeyframeEffectStack.cpp @header:RenderStyleGetters
-animation/KeyframeInterpolation.cpp
+platform/animation/KeyframeInterpolation.cpp
 platform/animation/ScrollAxis.cpp
 animation/ScrollTimeline.cpp @header:RenderStyleGetters
 animation/StyleOriginatedAnimation.cpp
@@ -1226,6 +1226,7 @@ page/scrolling/ScrollingTreeViewportConstrainedNode.cpp
 page/scrolling/ThreadedScrollingCoordinator.cpp
 page/scrolling/ThreadedScrollingTree.cpp
 page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
+paint/compose/IntegratedCompositing.cpp @no-unify
 paint/g5/a1/RenderObjectPaint.cpp @no-unify
 paint/g5/a2/RenderElementPaint.cpp @no-unify
 paint/g5/a2/RenderElementStyle.cpp @no-unify
@@ -1301,6 +1302,7 @@ platform/ScrollingMomentumCalculator.cpp
 platform/ShareableResource.cpp
 platform/SharedBuffer.cpp
 platform/SharedBufferChunkReader.cpp
+platform/SharedBufferIPC.cpp
 platform/SharedMemory.cpp
 platform/SharedStringHash.cpp
 platform/SimpleCaretAnimator.cpp @header:RenderStyleGetters
@@ -1433,6 +1435,7 @@ platform/graphics/ImageBufferBackend.cpp
 platform/graphics/ImageBufferContextSwitcher.cpp
 platform/graphics/ImageBufferDisplayListBackend.cpp
 platform/graphics/ImageDecoder.cpp
+platform/graphics/ImageDecoderNativeImage.cpp
 platform/graphics/ImageFrame.cpp
 platform/graphics/ImageFrameAnimator.cpp
 platform/graphics/ImageFrameWorkQueue.cpp
@@ -1931,7 +1934,6 @@ dom/selectors/HasSelectorFilter.cpp
 style/IdChangeInvalidation.cpp @cost:3
 style/IfConditionEvaluator.cpp
 style/InlineTextBoxStyle.cpp @header:RenderStyleGetters @cost:6
-style/InspectorCSSOMWrappers.cpp
 style/MatchResultCache.cpp @header:RenderStyleGetters @cost:5
 style/MatchedDeclarationsCache.cpp @header:RenderStyleGetters @cost:6
 style/MediaQueryFeatureEvaluation.cpp
@@ -1973,6 +1975,7 @@ style/StylePendingResources.cpp @header:RenderStyleGetters @cost:5
 style/StyleRelations.cpp @header:RenderStyleGetters @cost:5
 style/StyleResolveForDocument.cpp @header:RenderStyleGetters @cost:7
 style/StyleResolveForFont.cpp
+style/StyleResolvedKeyframes.cpp @header:RenderStyleGetters
 style/StyleResolutionContexts.cpp
 style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10

@@ -7,6 +7,8 @@
 #include <WebCore/AXAccessibilityLayer.h>
 #include <WebCore/AccessibilityRuntimeHostImpl.h>
 #include <WebCore/EngineDOMLayers.h>
+#include <WebCore/IntegratedCompositing.h>
+#include <WebCore/RenderStageServices.h>
 #include <WebCore/G4StyleServices.h>
 
 namespace Margen {
@@ -28,6 +30,9 @@ void composeEngine()
     //      real style, render, animation, markup and SVG layers, not the null ones (Page::Page keeps its call; idempotent).
     WebCore::registerEngineDOMLayers();
     // G5   stage attach: the integrated render-stage installer (G5IntegratedStageRegistration)
+    // paintcompose: the compositing client of every render tree (layer compositor, backings, tiled backing). The
+    //      paint bodies reach compositing only through it; a tree without it paints as with accelerated compositing off.
+    WebCore::registerIntegratedRenderStageInstaller(WebCore::installIntegratedCompositing);
     // P0A  accessibility: the layer, and pagerun's page-free operations (never null: AXR must not need a page for them)
     WebCore::registerAccessibilityLayer(WebCore::axtreeLayer());
     WebCore::registerAccessibilityPageFreeOperations(WebCore::pagerunAccessibilityPageFreeOperations());

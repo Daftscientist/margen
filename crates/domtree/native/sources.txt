@@ -1,5 +1,6 @@
 native/generated/WebCore/DerivedSources/EventNames.cpp
 native/generated/WebCore/DerivedSources/HTMLElementFactory.cpp
+native/generated/WebCore/DerivedSources/Settings.cpp
 native/Source/WebCore/dom/ARIARoles.cpp
 native/Source/WebCore/dom/AXNotificationSink.cpp
 native/Source/WebCore/dom/AbortController.cpp

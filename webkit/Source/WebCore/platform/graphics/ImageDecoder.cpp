@@ -26,7 +26,6 @@
 #include "config.h"
 #include "ImageDecoder.h"
 
-#include "ImageFrame.h"
 #include "ScalableImageDecoder.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -152,39 +151,6 @@ bool ImageDecoder::supportsMediaType(MediaType type)
 #endif
 
     return false;
-}
-
-bool ImageDecoder::fetchFrameMetaDataAtIndex(size_t index, SubsamplingLevel subsamplingLevel, const DecodingOptions& options, ImageFrame& frame) const
-{
-    if (options.hasSizeForDrawing()) {
-        ASSERT(frame.hasNativeImage(options.decodingDestination()));
-        frame.m_size = frame.nativeImage(options.decodingDestination())->size();
-    } else
-        frame.m_size = frameSizeAtIndex(index, subsamplingLevel);
-
-    frame.m_densityCorrectedSize = frameDensityCorrectedSizeAtIndex(index);
-    frame.m_subsamplingLevel = subsamplingLevel;
-    frame.m_hasAlpha = frameHasAlphaAtIndex(index);
-    frame.m_orientation = frameOrientationAtIndex(index);
-    frame.m_decodingStatus = frameIsCompleteAtIndex(index) ? DecodingStatus::Complete : DecodingStatus::Partial;
-    return true;
-}
-
-std::optional<std::tuple<Ref<NativeImage>, DecodingDestination>> ImageDecoder::createNativeImageAtIndex(size_t index, SubsamplingLevel subsamplingLevel, const DecodingOptions& options)
-{
-    DecodingOptions decodingOptions = options;
-
-    auto gainMap = frameGainMapAtIndex(index, decodingOptions);
-    if (!gainMap && decodingOptions.decodingDestination() == DecodingDestination::BaseAndGainMap)
-        decodingOptions = { decodingOptions.decodingMode(), DecodingDestination::ShouldDecodeToHDR, decodingOptions.sizeForDrawing() };
-
-    PlatformImagePtr platformImage = createFrameImageAtIndex(index, subsamplingLevel, decodingOptions);
-    if (!platformImage)
-        return std::nullopt;
-
-    RefPtr nativeImage = NativeImage::create(WTF::move(platformImage), WTF::move(gainMap));
-
-    return { { nativeImage.releaseNonNull(), decodingOptions.decodingDestination() } };
 }
 
 } // namespace WebCore

@@ -26,6 +26,8 @@
 #include "config.h"
 #include "KeyframeInterpolation.h"
 
+#include "WebAnimationTime.h"
+
 namespace WebCore {
 
 const KeyframeInterpolation::KeyframeInterval KeyframeInterpolation::interpolationKeyframes(Property property, double iterationProgress, const Keyframe& defaultStartKeyframe, const Keyframe& defaultEndKeyframe) const

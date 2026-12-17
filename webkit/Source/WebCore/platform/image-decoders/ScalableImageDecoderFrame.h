@@ -31,7 +31,6 @@
 #include "ImageOrientation.h"
 #include "ImageTypes.h"
 #include "IntSize.h"
-#include "NativeImage.h"
 #include <wtf/Seconds.h>
 
 namespace WebCore {

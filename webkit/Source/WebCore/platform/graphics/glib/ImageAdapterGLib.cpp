@@ -26,7 +26,7 @@
 #include "config.h"
 #include "ImageAdapter.h"
 
-#include "BitmapImage.h"
+#include "Image.h"
 #include "SharedBuffer.h"
 #include <cstring>
 
@@ -34,21 +34,22 @@
 
 namespace WebCore {
 
-// The platform images are embedded in the library (Scripts/embed-platform-resources.py).
-Ref<Image> ImageAdapter::loadPlatformResource(const char* name)
+// The platform images are embedded in the library (Scripts/embed-platform-resources.py). This file only serves their bytes to
+// ImageAdapter::loadPlatformResource; decoding them is the decoders' job, so the decoders never see the generated table.
+void installEmbeddedPlatformResources()
 {
-    auto icon = BitmapImage::create();
-    for (auto& entry : platformResourceTable) {
-        if (!strcmp(entry.name, name)) {
-            icon->setData(SharedBuffer::create(std::span<const uint8_t> { entry.data, entry.size }), true);
-            break;
+    ImageAdapter::setPlatformResourceProvider([](const char* name) -> RefPtr<SharedBuffer> {
+        for (auto& entry : platformResourceTable) {
+            if (!strcmp(entry.name, name))
+                return SharedBuffer::create(std::span<const uint8_t> { entry.data, entry.size });
         }
-    }
-    return icon;
+        return nullptr;
+    });
 }
 
-void ImageAdapter::invalidate()
-{
+namespace {
+// Installed at startup, so the integrated engine keeps its built-in images without an extra call.
+const bool didInstallEmbeddedPlatformResources = [] { installEmbeddedPlatformResources(); return true; }();
 }
 
 } // namespace WebCore

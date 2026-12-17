@@ -26,7 +26,7 @@
 #pragma once
 
 #include "MatchResult.h"
-#include "WebAnimationTypes.h"
+#include "AnimationDataTypes.h"
 #include <wtf/BitSet.h>
 #include <wtf/Deque.h>
 #include <wtf/EnumSet.h>

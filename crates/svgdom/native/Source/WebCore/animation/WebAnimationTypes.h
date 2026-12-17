@@ -25,6 +25,10 @@
 
 #pragma once
 
+// The plain data types that style resolution shares with the animation runtime (AnimatableCSSProperty, AnimationImpact,
+// AcceleratedEffectProperty, CSSPropertiesBitSet) are in platform/animation/AnimationDataTypes.h; this header adds the
+// types of the runtime itself.
+#include <WebCore/AnimationDataTypes.h>
 #include <WebCore/CSSPropertyNames.h>
 #include <WebCore/EventTarget.h>
 #include <WebCore/WebAnimationTime.h>
@@ -46,11 +50,6 @@ class CSSTransition;
 class StyleOriginatedAnimation;
 class WebAnimation;
 
-enum class AnimationImpact : uint8_t {
-    RequiresRecomposite     = 1 << 0,
-    ForcesStackingContext   = 1 << 1
-};
-
 enum class UseAcceleratedAction : bool { No, Yes };
 enum class UseCachedCurrentTime : bool { No, Yes };
 enum class EndpointInclusiveActiveInterval : bool { No, Yes };
@@ -62,76 +61,6 @@ using AnimationCollection = OrderedHashSet<Ref<WebAnimation>>;
 using AnimationEvents = Vector<Ref<AnimationEventBase>>;
 using CSSAnimationCollection = OrderedHashSet<Ref<CSSAnimation>>;
 
-using AnimatableCSSProperty = Variant<CSSPropertyID, AtomString>;
 using AnimatableCSSPropertyToTransitionMap = HashMap<AnimatableCSSProperty, Ref<CSSTransition>>;
 
-enum class AcceleratedEffectProperty : uint16_t {
-    Opacity = 1 << 1,
-    Transform = 1 << 2,
-    Translate = 1 << 3,
-    Rotate = 1 << 4,
-    Scale = 1 << 5,
-    OffsetPath = 1 << 6,
-    OffsetDistance = 1 << 7,
-    OffsetPosition = 1 << 8,
-    OffsetAnchor = 1 << 9,
-    OffsetRotate = 1 << 10,
-    Filter = 1 << 11,
-    BackdropFilter = 1 << 12
-};
-
-constexpr OptionSet<AcceleratedEffectProperty> transformRelatedAcceleratedProperties = {
-    AcceleratedEffectProperty::Transform,
-    AcceleratedEffectProperty::Translate,
-    AcceleratedEffectProperty::Rotate,
-    AcceleratedEffectProperty::Scale,
-    AcceleratedEffectProperty::OffsetAnchor,
-    AcceleratedEffectProperty::OffsetDistance,
-    AcceleratedEffectProperty::OffsetPath,
-    AcceleratedEffectProperty::OffsetPosition,
-    AcceleratedEffectProperty::OffsetRotate
-};
-
-struct CSSPropertiesBitSet {
-    WTF::BitSet<cssPropertyIDEnumValueCount> m_properties { };
-};
-
 } // namespace WebCore
-
-namespace WTF {
-
-template<> struct DefaultHash<WebCore::AnimatableCSSProperty> {
-    static unsigned hash(const WebCore::AnimatableCSSProperty& key) {
-        return WTF::switchOn(key,
-            [] (WebCore::CSSPropertyID property) {
-                return DefaultHash<WebCore::CSSPropertyID>::hash(property);
-            },
-            [] (const AtomString& string) {
-                return DefaultHash<AtomString>::hash(string);
-            }
-        );
-    }
-    static bool equal(const WebCore::AnimatableCSSProperty& a, const WebCore::AnimatableCSSProperty& b) { return a == b; }
-    static const bool safeToCompareToEmptyOrDeleted = true;
-};
-
-template<> struct HashTraits<WebCore::AnimatableCSSProperty> : GenericHashTraits<WebCore::AnimatableCSSProperty> {
-    static const bool emptyValueIsZero = true;
-    static void constructDeletedValue(WebCore::AnimatableCSSProperty& slot) {
-        WebCore::CSSPropertyID property;
-        HashTraits<WebCore::CSSPropertyID>::constructDeletedValue(property);
-        new (NotNull, &slot) WebCore::AnimatableCSSProperty(property);
-    }
-    static bool isDeletedValue(const WebCore::AnimatableCSSProperty& value) {
-        return WTF::switchOn(value,
-            [] (WebCore::CSSPropertyID property) {
-                return HashTraits<WebCore::CSSPropertyID>::isDeletedValue(property);
-            },
-            [] (const AtomString&) {
-                return false;
-            }
-        );
-    }
-};
-
-} // namespace WTF
