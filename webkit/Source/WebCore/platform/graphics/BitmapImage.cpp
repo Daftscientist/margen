@@ -28,13 +28,79 @@
 #include "BitmapImage.h"
 
 #include "BitmapImageSource.h"
+#include "DeprecatedGlobalSettings.h"
 #include "GeometryUtilities.h"
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
 #include "ImageObserver.h"
+#include "MIMETypeRegistry.h"
 #include "NativeImageSource.h"
+#include <atomic>
+#include <wtf/MainThread.h>
+#include <wtf/NeverDestroyed.h>
+#include <wtf/URL.h>
+
+#if USE(CG)
+#include "PDFDocumentImage.h"
+#endif
 
 namespace WebCore {
+
+// The members of Image that choose or name a concrete image class (Image::nullImage, Image::create, Image::setSVGImageCreator,
+// Image::supportsType) are defined here, beside the decoders, not in Image.cpp: the abstract Image belongs to the paint vocabulary,
+// which must not link the decoders (G6 S17). Moved from Image.cpp unchanged.
+
+Image& Image::nullImage()
+{
+    ASSERT(isMainThread());
+    static NeverDestroyed<Ref<BitmapImage>> nullImage = BitmapImage::create();
+    return nullImage->get();
+}
+
+static bool isPDFResource(const String& mimeType, const URL& url)
+{
+    if (mimeType.isEmpty())
+        return url.path().endsWithIgnoringASCIICase(".pdf"_s);
+    return MIMETypeRegistry::isPDFMIMEType(mimeType);
+}
+
+static std::atomic<Image::SVGImageCreator> svgImageCreator { nullptr };
+
+void Image::setSVGImageCreator(SVGImageCreator creator)
+{
+    svgImageCreator.store(creator, std::memory_order_release);
+}
+
+RefPtr<Image> Image::create(ImageObserver& observer)
+{
+    // SVGImage and PDFDocumentImage are not safe to use off the main thread.
+    // Workers can use BitmapImage directly.
+    ASSERT(isMainThread());
+
+    auto mimeType = observer.mimeType();
+    if (mimeType == "image/svg+xml"_s) {
+        auto creator = svgImageCreator.load(std::memory_order_acquire);
+        return creator ? creator(&observer) : nullptr;
+    }
+
+    auto url = observer.sourceUrl();
+    if (isPDFResource(mimeType, url)) {
+#if USE(CG) && !USE(WEBKIT_IMAGE_DECODERS)
+        if (!DeprecatedGlobalSettings::arePDFImagesEnabled())
+            return nullptr;
+        return PDFDocumentImage::create(&observer);
+#else
+        return nullptr;
+#endif
+    }
+
+    return BitmapImage::create(&observer);
+}
+
+bool Image::supportsType(const String& type)
+{
+    return MIMETypeRegistry::isSupportedImageMIMEType(type);
+}
 
 Ref<BitmapImage> BitmapImage::create(ImageObserver* observer, AlphaOption alphaOption, GammaAndColorProfileOption gammaAndColorProfileOption)
 {

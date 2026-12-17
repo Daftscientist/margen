@@ -33,6 +33,8 @@ namespace WebCore {
 
 class ControlFactoryAdwaita final : public ControlFactory {
 public:
+    // The Skia paint backend returns this from createControlFactory(); ControlFactory::create() asks the installed backend.
+    static Ref<ControlFactoryAdwaita> create();
     static ControlFactoryAdwaita& singleton();
 
 private:
