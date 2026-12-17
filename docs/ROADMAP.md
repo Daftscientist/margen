@@ -10,14 +10,14 @@ The stripped engine (HTML and CSS only) is finished and passes its reference tes
 
 | Crate | State |
 |---|---|
-| `margen-build`, `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `cssparse`, `htmlparse` | Build and pass their tests on their own |
+| `margen-build`, `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `margen-skia`, `textshape` (values and font backend), `imgcodec`, `cssparse`, `htmlparse` | Build and pass their tests on their own |
 | `rendertree` | v0: the contract between the render stages, with tests. The renderer classes are not in it yet |
 | `docshot` | The snapshot format and codec, in pure Rust, with tests |
 | `margen-abi`, `margen-bindgen` | The C ABI runtime and the WebIDL-to-C/C++/Rust generator, with tests. Not yet connected to the engine crates |
 | `domtree`, `markdom`, `svgdom` | Build and pass their tests on their own (Stage 1, done 2026-12-17): the DOM runs on one engine thread, the crates register the DOM layers they own, and the SVG filter effects are built by the render layer ([plans/stage1-link.md](plans/stage1-link.md)) |
-| Everything else | Planned; plans in [`plans/`](plans/) for all but `webnames` (exists) and `margen-skia` |
+| Everything else | Planned (`paintlist`, `pixpaint`, `cssstyle`, `animtimeline`, `boxlayout`, `stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
 
-Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
+So 18 crates exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
 
 ## Stages
 
@@ -28,7 +28,7 @@ Each stage is something a person can use. (They are numbered Stage 1 to 5 so the
 | Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | Done (2026-12-17). `gfxtypes`, `webdata`, `webnames`, `resload`, `imgcodec` and `textshape`; the `domtree`, `markdom` and `svgdom` test programs link and pass ([plans/stage1-link.md](plans/stage1-link.md)) |
 | Stage 2 | **Computed styles** | Get the computed style of every element for given stylesheets and viewport | `cssstyle` |
 | Stage 3 | **Layout** | Get the position and size of every box and text line | `rendertree`, `boxlayout`, `stylecompose` |
-| Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | `paintlist`, `imgcodec`, `pixpaint`, `paintcompose`, `margen-skia` |
+| Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | `paintlist`, `pixpaint`, `paintcompose` (`imgcodec` and `margen-skia` exist) |
 | Stage 5 | **Interactive** | Events, focus, selection, editing, scrolling, observers, accessibility | `pagerun`, `axtree`, `animtimeline` |
 
 Bindings run alongside, starting once Stage 1 lands:
@@ -57,10 +57,12 @@ Work is done in small work items, each on its own branch with an independent rev
 | vendor stage | `scripts/margen-vendor` becomes a syntax checker on Depot; regeneration is retired | Merged (#85) |
 | Prep work | Cut the wrong-direction dependencies for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes`, `axtree`; the page `Settings` object is split | Merged (#73 to #96) |
 | webnames, webdata, gfxtypes | The name tables, web value types and graphics value types crates | Merged (#86, #94, #95) |
-| resload | Resource cache and fetch callback crate | Next |
-| textshape | Fonts, font matching and shaping crate | Next |
+| Strings and locales | User-visible strings, numbers, dates and locales through host providers, with built-in defaults | Merged (#99) |
+| resload | Resource cache and fetch callback crate | Merged (#98) |
+| textshape, imgcodec, margen-skia | Font values, then the font backend; image decoding; Skia built once for the crates | Merged (#100, #104; #101; #102) |
+| Stage 1 | The DOM crates' last undefined symbols resolved; `CachedImage` moves into `resload`; the DOM test programs link and pass | Merged (#103, #105, #106) |
 
-After `resload` and `textshape`, the three DOM test programs should link (Stage 1). The next crates then follow the stages below: `cssstyle` (Stage 2), `boxlayout` and `stylecompose` (Stage 3), `paintlist`, `imgcodec`, `pixpaint`, `paintcompose` and `margen-skia` (Stage 4), `pagerun`, `axtree` and `animtimeline` (Stage 5). The order inside a stage is decided as the previous crates land.
+Stage 1 is done. The next crates follow the stages below: `cssstyle` (Stage 2), `boxlayout` and `stylecompose` (Stage 3), `paintlist`, `pixpaint` and `paintcompose` (Stage 4), `pagerun`, `axtree` and `animtimeline` (Stage 5). The order inside a stage is decided as the previous crates land.
 
 ## Decisions
 

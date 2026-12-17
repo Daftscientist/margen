@@ -108,7 +108,7 @@ These measure how cleanly each component is separated from the rest of the engin
 
 ### Gates, one per cut step
 
-Each gate script is run as `scripts/gN-gate.sh [--report-only]`. The other files are helpers or one-off reports for that gate.
+Each gate script is run as `scripts/gN-gate.sh [--report-only]`. The other files are helpers or one-off reports for that gate. The gates measure a tree built by the old whole-engine CMake build, which no longer builds from `main` (see [ARCHITECTURE.md](../docs/ARCHITECTURE.md#building)), so they are kept as the record of how the split was checked; their lists of lower crates (`scripts/g3-gate.sh` reads `crates/*/native/sources.txt`) are current.
 
 | Gate | What it separates | Scripts |
 |---|---|---|

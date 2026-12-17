@@ -12,7 +12,7 @@ Everything WebKit loads (a style sheet, an image, a font, a `fetch()`) starts as
 | HTTP caching | `CacheValidation` (freshness, age, `Vary`), `ParsedContentRange` |
 | Policies | `CrossOriginAccessControl` and `CrossOriginPreflightResultCache` (CORS), `CrossOriginEmbedderPolicy`, `CrossOriginOpenerPolicy`, `PolicyContainer`, `IPAddressSpace`, `ContentSecurityPolicyResponseHeaders` |
 | Bodies | `FormData` and `FormDataBuilder` (form submission encodings), `SharedBuffer`, `BlobData`, `BlobRegistry` (the registry interface; the implementation is installed), `ThreadableBlobRegistry`, `URLKeepingBlobAlive`, `DataURLDecoder` |
-| Integrity | `ResourceCryptographicDigest` (parsing), `SubresourceIntegrity` (parsing the metadata) |
+| Integrity | `ResourceCryptographicDigest` (parsing and hashing, with the SHA-2 of `margen-wtf`), `SubresourceIntegrity` (parsing the metadata and matching a resource against it) |
 | The cache | `CachedResource`, its handle, client and request, `CachedRawResource` (`fetch()` and `XMLHttpRequest` loads), `CachedScript`, `CachedImage` (images, with the `CachedImageContent` interface of the drawable image and `ImageObserver`), `MemoryCache`, `KeepaliveRequestTracker`, `ResourceRequester`, and the interfaces loads go through (`ResourceLoadDriver`, `ResourceLoadHandle`, `SVGImageCacheHandle`, `CachedImageClient`) |
 
 ## What it takes and gives
@@ -37,8 +37,8 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `Request` | `new(url)`; `url`, `method`, `referrer`, `origin`, `content_type`, `user_agent`, `first_party_for_cookies`, `cache_partition` and their setters; `header`, `set_header`, `add_header`, `remove_header`, `headers`; `cache_policy` (`CachePolicy`); `is_conditional`, `make_unconditional`; `set_body`, `body`; `redirected(response, ...)`; `==` |
 | `Response` | `new(url, mime_type, expected_length, encoding)`; `set_status`, `status`, `status_text`, `url`, `mime_type`, `text_encoding_name`, `expected_content_length`, `suggested_filename`, `content_range`; header access as for requests; `is_successful`, `is_redirection`, `is_attachment`, `has_cache_directive(CacheDirective)`, `max_age`, `freshness_lifetime(received_at)`; `varying_request_headers(request)`, `vary_matches(original, request)` |
 | `FormData` | `encode(entries, encoding, FormEncoding)` with `FormEntry::text` and `FormEntry::file`; `from_bytes`; `bytes`, `boundary`, `len` |
-| `parse_integrity`, `decode_data_url`, `ContentRange::parse`, `sanitize_suggested_filename` | The value parsers |
-| `CachedResource`, `Client`, `memory_cache` | A raw resource for a request and a document origin, `finish(response, body)`, its state and body; clients that keep it live; `memory_cache::{add, remove, lookup, size, set_capacities, prune_dead, prune_dead_to, evict_all}` |
+| `parse_integrity`, `digest`, `decode_data_url`, `ContentRange::parse`, `sanitize_suggested_filename` | The value parsers |
+| `CachedResource`, `Client`, `memory_cache` | A raw resource for a request and a document origin, `finish(response, body)`, its state and body, `matches_integrity(metadata)`; clients that keep it live; `memory_cache::{add, remove, lookup, size, set_capacities, prune_dead, prune_dead_to, evict_all}` |
 | `CachedResource::new_image`, `ImageClient` | An image resource: `image_size_at_zoom`, `natural_image_size`, `has_image_content`, `has_drawable_image`, `will_paint_broken_image`; image clients that keep it live and count what it tells them |
 
 ```rust
@@ -74,7 +74,7 @@ These files live here and nowhere else, and are edited here. They were moved fro
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU) |
 
-Crates that use it: [`cssparse`](../cssparse/README.md) (loader options and cache policies of style sheets and CSS URL values) and [`domtree`](../domtree/README.md), and through them `htmlparse`, `markdom` and `svgdom`.
+Crates that use it: [`textshape`](../textshape/README.md) (`SharedBuffer` for font data), [`imgcodec`](../imgcodec/README.md) (`SharedBuffer` for image bytes), [`cssparse`](../cssparse/README.md) (loader options and cache policies of style sheets and CSS URL values) and [`domtree`](../domtree/README.md), and through them `htmlparse`, `markdom` and `svgdom`.
 
 ## Build and test
 
@@ -88,14 +88,13 @@ Tests: [tests/values.rs](tests/values.rs) (requests and their header maps, condi
 
 ## Status
 
-New. Builds and passes its tests on its own, on top of `webdata`, `gfxtypes` and `margen-wtf`.
+Builds and passes its tests on its own, on top of `webdata`, `gfxtypes` and `margen-wtf`.
 
 Not here, on purpose (details in [docs/DECISIONS.md](../../docs/DECISIONS.md) and [docs/STUBS.md](../../docs/STUBS.md)):
 
-- **The cached resources that decode into upper objects:** `CachedCSSStyleSheet` (style sheets), `CachedFont` (fonts), `CachedSVGDocument` and `CachedSVGFont` (the SVG DOM), and `CachedResourceSlot` (CSS imports).
+- **The cached resources that decode into upper objects:** `CachedCSSStyleSheet` and the style sheet imports (in `cssparse`), `CachedFont` (fonts), `CachedSVGDocument` and `CachedSVGFont` (the SVG DOM), and the image, font and SVG parts of `CachedResourceSlot`.
 - **Drawable images:** `Image`, `BitmapImage`, `SVGImage` and their decoders are paint-layer code. `CachedImage` reaches them through the `CachedImageContentProvider` the engine installs (`installDrawableImageContent`), and asks for sizes with `CachedImage::RendererInputs` (an image orientation and a client) instead of a renderer.
 - **The loaders:** `CachedResourceLoader`, `SubresourceLoader`, the frame and document loaders, and the cookie jar, which builds `Cookie` headers from the page. Cached resources reach cookies through `CookieRequestHeaderProvider`.
 - **The DOM's file objects:** `Blob`, `File`, `FileList` and `DOMFormData` are DOM objects. Form submission turns a `DOMFormData` into the plain `FormDataEntry` list this crate encodes.
-- **Hashing** for Subresource Integrity (`cryptographicDigestForBytes`, `matchIntegrityMetadataSlow`): it needs a crypto library. Parsing the metadata is here.
 - **`internalError()`**, whose description is a localized string.
 - **File I/O:** a multipart body's length and the blob registry's file references read file sizes through WTF's `FileSystem`, as WebKit does.

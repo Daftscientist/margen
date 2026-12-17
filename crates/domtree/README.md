@@ -107,7 +107,7 @@ To check that a few files compile without building all 515, set `MARGEN_NATIVE_O
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`webdata`](../webdata/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../margen-abi/README.md) (the C conventions of `include/margen/localization.h`) |
+| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`webdata`](../webdata/README.md), [`resload`](../resload/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../margen-abi/README.md) (the C conventions of `include/margen/localization.h`) |
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 

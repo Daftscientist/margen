@@ -60,11 +60,11 @@ SVG_DIRS='WebCore/svg'
 # the generated *Names tables) and the parser; its generated gperf tables (CSSPropertyNames, CSSValueKeywords, ColorData) and the SelectorPseudo maps are units of it, so no
 # symbol-name pattern lists them. domtree is the boundary of svgdom (O2: measured above domtree), so its generated EventNames is its unit like any other.
 # Inline functions and template instances belong to the code that uses them and are decided by the symbol's own class instead (not by name patterns for lower crates).
-# Resload (G2) has no crate yet, so docs/cut/G3-resload-boundary.txt names its units (loader/cache/ minus the loading runtime) until its own manifest exists; RESLOAD, the
+# Resload is a crate now (crates/resload): its manifest is the boundary, replacing the old list docs/cut/G3-resload-boundary.txt (retired). RESLOAD, the
 # class-name list of the G1 gate, stays as well (it also names resource-loading runtime classes that are resload seams by decision O2).
 RESLOAD=$(grep -m1 "^STOP=" scripts/g1-gate.sh | sed "s/^STOP='//; s/'$//")
 STOP="$RESLOAD"
-LOWER_CSSPARSE=(--stop-units crates/margen-wtf/native/sources.txt --stop-units crates/cssparse/native/sources.txt --stop-units docs/cut/G3-resload-boundary.txt)
+LOWER_CSSPARSE=(--stop-units crates/margen-wtf/native/sources.txt --stop-units crates/cssparse/native/sources.txt --stop-units crates/resload/native/sources.txt)
 LOWER_DOMTREE=("${LOWER_CSSPARSE[@]}" --stop-units crates/domtree/native/sources.txt)
 # Definition above the component's layer (H1): a symbol whose own definition is in an object of one of these source directories is forbidden whatever its class is, so
 # a member of a dom class that the engine defines above dom (Document::window in page/, FormSubmissionAttributes::parseAction in loader/) is a seam, where the class's header

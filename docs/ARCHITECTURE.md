@@ -58,22 +58,22 @@ So:
 
 ### Layers
 
-Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 18 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`webdata` and `animtimeline` have plans too; `webnames` and `margen-skia` do not). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
+Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 18 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
 | Build | `margen-build` | Helper used by every crate's `build.rs` to compile its C++. Build time only. | yes |
-| Base | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads), plus the few WebCore and PAL globals every layer needs (per-thread state, timers, logging, text codecs) and the run loop the host drives, with observers. Shared by everything, like Rust's `std`. | yes |
-| Values | `gfxtypes` | Geometry, colours, colour spaces, transforms, paths. The colour space objects that image buffers hold (`DestinationColorSpace`) join it once they no longer wrap a Skia type | yes |
+| Base | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads), plus the few WebCore and PAL globals every layer needs (per-thread state, timers, logging, text codecs, SHA-2) and the run loop the host drives, with observers. Shared by everything, like Rust's `std`. | yes |
+| Values | `gfxtypes` | Geometry, colours, colour spaces, transforms, path segments, easing curves. The colour space objects that image buffers hold (`DestinationColorSpace`) join it once they no longer wrap a Skia type | yes |
 | | `webdata` | URLs, origins and security policy, MIME types, HTTP values, text decoding, the numbers and dates of form controls | yes |
 | | `webnames` | The tables of HTML, SVG and XML element and attribute names, and event names | yes |
+| Resources | `resload` | Requests and responses, HTTP cache rules, form data, blob data, integrity metadata, and the memory cache of loaded resources, filled through the application's fetch callback. It sits just above Values, because `textshape` and `imgcodec` read bytes through its `SharedBuffer`, and below `cssparse`, whose style sheets carry its loader options. The cached image is here, with the drawable image installed from above; the other cached resources (style sheets, fonts, SVG documents) are with the crates that own those objects | yes |
 | Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw or measure text: CPU raster, fonts through fontconfig and FreeType. Skia only, no WebCore code | yes |
 | | `paintlist` | A drawing vocabulary and display list, with no backend | |
-| | `textshape` | Fonts, font matching, text shaping. The font values, and the font backend (fonts, cascades, the font cache, fallback, shaping with HarfBuzz) on `margen-skia` and fontconfig. Glyph drawing stays with the paint layer | yes |
-| | `imgcodec` | Image decoding: PNG, JPEG, GIF, WebP, BMP and ICO/CUR files to plain pixels with their size, frames and timing, with no paint backend. It reads bytes through `resload`'s `SharedBuffer`, so it sits above `resload`. Turning frames into drawable images (the bitmap-image layer) comes later, with `paintlist` | yes |
+| | `textshape` | Fonts, font matching, text shaping: the font values, and the font backend (fonts, cascades, the font cache, fallback, shaping with HarfBuzz) on `margen-skia` and fontconfig. Uses `resload` for font data. Glyph drawing stays with the paint layer | yes |
+| | `imgcodec` | Image decoding: PNG, JPEG, GIF, WebP, BMP and ICO/CUR files to plain pixels with their size, frames and timing, with no paint backend. It reads bytes through `resload`'s `SharedBuffer`. Turning frames into drawable images (the bitmap-image layer) comes later, with `paintlist` | yes |
 | | `pixpaint` | Turns a display list into pixels with Skia | |
-| Resources | `resload` | Requests and responses, HTTP cache rules, form data, blob data, integrity metadata, and the memory cache of loaded resources, filled through the application's fetch callback. Below `cssparse`, whose style sheets carry its loader options; the cached style sheets, images, fonts and SVG documents are with the crates that own those objects | yes |
-| Parsing | `cssparse` | CSS parser and stylesheet model | yes |
+| Parsing | `cssparse` | CSS parser and stylesheet model. Today it also holds the style sheet cache entries and `Path`; it uses `webnames`, `webdata`, `gfxtypes`, `resload` and `textshape` | yes |
 | | `htmlparse` | HTML tokenizer. Uses `cssparse` only for headers they share (WebCore's configuration and export macros); the name tables come from `webnames` | yes |
 | Document | `domtree` | The DOM | yes |
 | | `markdom` | HTML and XML tree building into a `domtree` document | yes |

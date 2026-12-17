@@ -70,19 +70,25 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 | Crate | What it is | Use it on its own for |
 |---|---|---|
 | `margen-build` | The build helper every crate's `build.rs` uses to compile its C++. Build time only. | Nothing; it is build tooling |
-| `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads) plus per-thread state, timers and text encoders. Shared by every crate, the way Rust's `std` is. | Nothing; it is the shared base |
+| `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads) plus per-thread state, timers, text encoders and the run loop your program drives. Shared by every crate, the way Rust's `std` is. | Nothing; it is the shared base |
 | `gfxtypes` | Geometry, colours, colour spaces, transforms | Colour parsing and conversion, transform maths |
 | `webdata` | URLs, MIME types, origins, text decoding | Web-correct URL parsing and charset decoding |
 | `webnames` | Tables of HTML, SVG and XML element and attribute names | Shared by the parsers and the DOM |
+
+### Resources
+
+| Crate | Takes | Gives |
+|---|---|---|
+| `resload` | Resource requests and your fetch callback | Requests, responses, HTTP cache rules, form encodings and a memory cache of loaded resources, images included |
 
 ### Graphics and text (no HTML needed)
 
 | Crate | Takes | Gives |
 |---|---|---|
-| `margen-skia` | Nothing; build-time | The Skia graphics library, built once for the crates that draw |
+| `margen-skia` | Nothing; build-time | The Skia graphics library, built once for the crates that draw or measure text |
 | `paintlist` | Drawing calls (shapes, paths, text runs, images) | A recorded display list |
-| `textshape` | Text and a font description | Matched fonts, shaped glyphs, measurements (HarfBuzz, fontconfig) |
-| `imgcodec` | PNG, JPEG, GIF or WebP bytes | Image info and decoded pixels |
+| `textshape` | Text and a font description | Matched fonts, shaped glyphs, measurements (HarfBuzz, fontconfig, on `margen-skia`) |
+| `imgcodec` | PNG, JPEG, GIF, WebP, BMP or ICO bytes | Image info and decoded pixels |
 | `pixpaint` | A display list | Pixels (Skia, CPU) |
 
 ### Document
@@ -91,8 +97,7 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 |---|---|---|
 | `htmlparse` | HTML text | HTML tokens (spec tokenizer) |
 | `cssparse` | CSS text | A parsed stylesheet; serialization back to CSS |
-| `resload` | Resource requests and your fetch callback | A cache of images, fonts and stylesheets |
-| `domtree` | API calls | The DOM: nodes, attributes, selectors, mutation, serialization, CSSOM objects |
+| `domtree` | API calls | The DOM: nodes, attributes, selectors, mutation, serialization, CSSOM objects (its Rust API is a small test surface so far) |
 | `markdom` | HTML or XML text | A `domtree` document, built exactly as a browser builds it |
 | `svgdom` | SVG markup | SVG elements with parsed attributes |
 
@@ -153,8 +158,10 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 
 What the crates are, in the order of the tables above:
 
-- **Base and values:** `margen-build` (build helper), `margen-wtf` (WTF, PAL, per-thread state, timers, logging, text codecs, and the run loop the host drives), `webnames` (name tables), `webdata` (URLs, origins, MIME types, HTTP values, text decoding), `gfxtypes` (geometry, colour, transforms, paths).
-- **Parsing and document:** `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`.
+- **Base and values:** `margen-build` (build helper), `margen-wtf` (WTF, PAL, per-thread state, timers, logging, text codecs, SHA-2, and the run loop the host drives), `webnames` (name tables), `webdata` (URLs, origins, MIME types, HTTP values, text decoding, form-control numbers and dates), `gfxtypes` (geometry, colour, transforms, path segments).
+- **Resources:** `resload` (requests, responses, HTTP cache rules, form data, the memory cache; images are cached here, drawn above).
+- **Graphics and text:** `margen-skia` (Skia, built once), `textshape` (fonts, matching, shaping), `imgcodec` (image decoding).
+- **Parsing and document:** `cssparse` (it uses `resload` and `textshape`), `htmlparse`, `domtree`, `markdom`, `svgdom`.
 - **Render:** `rendertree` so far has only the contract between the render stages.
 - **Extras and tooling:** `docshot` (snapshot format and codec in Rust), `margen-abi` (the C ABI runtime that generated bindings share), `margen-bindgen` (generates C headers, C++ glue and Rust wrappers from WebIDL).
 

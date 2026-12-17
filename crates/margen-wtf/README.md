@@ -14,6 +14,7 @@ Next to WTF the crate carries a small set of WebCore and PAL files that are not 
 - **Timers.** `WebCore::Timer` and the per-thread timer heap (`ThreadTimers`), fired from the main thread's run loop (the host-driven loop below) through `MainThreadSharedTimer`.
 - **Text encodings.** PAL's text codecs and the encoding registry: UTF-8, UTF-16, the single-byte encodings, the CJK encodings and the replacement encoding, with WebKit's encoding names and labels.
 - **Common atom strings.** `WebCore::initializeCommonAtomStrings()` and the interned strings it creates (`"*"`, `"none"`, `"text/html"`, ...).
+- **SHA-2 hashing.** PAL's `CryptoDigest` (SHA-1, SHA-224, SHA-256, SHA-384, SHA-512) is built in (`pal/crypto/margen/CryptoDigestMargen.cpp`), so no crypto library is needed. Subresource Integrity in `resload` uses it.
 - **Log channels.** PAL's log channels (`Logging.cpp`), which the encoding registry reports to.
 
 ## What it takes and gives
@@ -111,6 +112,6 @@ The rest of WTF is exercised by the tests of the crates above it, `cssparse` and
 
 ## Status
 
-Builds on its own; its run-loop, timer, per-thread data, text-encoding and atom tests pass. It is linked by the `cssparse` and `htmlparse` test binaries, which pass (see the [top-level README](../../README.md#status)).
+Builds on its own; its run-loop, timer, per-thread data, text-encoding and atom tests pass. The engine crates link it, and their tests pass (see the [top-level README](../../README.md#status)).
 
-WebCore's `RunLoopObserver` (which schedules rendering updates) compiles against the host-driven loop's observers, but its own files are not in any crate yet: they stay in `webkit/` until the crate that takes them is built. WTF's other GLib helpers (file system, URLs, time zones, `GRefPtr`) still link GLib; see [STUBS.md](../../docs/STUBS.md).
+WebCore's `RunLoopObserver` (which schedules rendering updates) compiles against the host-driven loop's observers, but its own file (`RunLoopObserverGLib.cpp`) is not in any crate yet: it stays in `webkit/` until the crate that takes it is built. WTF's other GLib helpers (file system, URLs, time zones, `GRefPtr`) still link GLib; see [STUBS.md](../../docs/STUBS.md).

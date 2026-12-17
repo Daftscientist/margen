@@ -66,7 +66,7 @@ These files live here and nowhere else, and are edited here. Most came from the 
 
 Only `margen-wtf`. The test [tests/boundary.rs](tests/boundary.rs) checks that every header the native code includes is this crate's own or margen-wtf's: no Skia, no fonts, no images, no DOM. Includes inside Apple-only blocks (`USE(CG)`, `PLATFORM(COCOA)`) are ignored, since this port never compiles them.
 
-`cssparse` links this crate's library; the DOM crates reach the headers through `cssparse`'s include roots, as they do for `webnames`.
+`resload`, `textshape`, `imgcodec` and `cssparse` use this crate; the DOM crates reach the headers through `cssparse`'s include roots, as they do for `webnames`.
 
 ## What is not here yet
 

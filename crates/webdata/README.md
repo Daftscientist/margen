@@ -85,7 +85,7 @@ These files live here and nowhere else, and are edited here. They were moved fro
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU) |
 
-Crates that use it: [`cssparse`](../cssparse/README.md) and [`domtree`](../domtree/README.md), and through them `htmlparse`, `markdom` and `svgdom`.
+Crates that use it: [`resload`](../resload/README.md), [`cssparse`](../cssparse/README.md) and [`domtree`](../domtree/README.md), and through them `textshape`, `imgcodec`, `htmlparse`, `markdom` and `svgdom`.
 
 ## Build and test
 
@@ -103,7 +103,7 @@ New. Builds and passes its tests on its own, on top of `margen-wtf`.
 
 Not here, on purpose (details in the plan and [docs/STUBS.md](../../docs/STUBS.md)):
 
-- **Looking up a MIME type from a file extension, and back.** WebKitGTK reads the system's shared-mime-info database for that; a crate does no I/O, so those four functions are not built until a host supplies the answer.
-- **Subresource Integrity hashes** (`ResourceCryptographicDigest`): they need a crypto library.
+- **A host-supplied MIME type table.** Looking up a MIME type from a file extension, and back, uses a fixed table of about fifty common web types (`platform/margen/MIMETypeRegistryMargen.cpp`), because WebKitGTK reads the system's shared-mime-info database and a crate does no I/O. A host cannot add types yet.
+- **Subresource Integrity hashes:** `resload` computes and checks them, with the SHA-2 that `margen-wtf` carries.
 - **Public suffixes.** Margen carries no public suffix list (`platform/margen/PublicSuffixStoreMargen.cpp`): the registrable domain of a name is its last two labels, so `example.co.uk` and `other.co.uk` count as the same site.
 - **The CORS response check** is installed by the loading code (`registerCrossOriginAccessControl()` in `domtree`); used on its own, `SecurityOrigin` refuses every response.
