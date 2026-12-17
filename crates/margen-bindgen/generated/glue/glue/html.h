@@ -861,7 +861,9 @@ template<> struct Out<margen_radio_node_list_or_element_result> {
             if (!value)
                 return result;
             return from(*value);
-        } else {
+        } else if constexpr (HasIDLForm<V>)
+            return from(static_cast<typename IDLForm<V>::Type>(value));
+        else {
             WTF::visit([&](const auto& item) {
                 using X = std::remove_cvref_t<decltype(item)>;
                 if constexpr (PointsTo<X, WebCore::RadioNodeList>) {
@@ -873,7 +875,7 @@ template<> struct Out<margen_radio_node_list_or_element_result> {
                     result.value.element = Out<margen_element*>::from(item);
                 }
                 else
-                    static_assert(DependentFalse<X>, "union member without a C form");
+                    notBound();
             }, value);
             return result;
         }

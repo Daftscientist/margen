@@ -407,7 +407,7 @@ MARGEN_API margen_status margen_animation_set_start_time(margen_animation* self,
     auto& impl = fromHandle<margen_animation>(self);
     auto v_2 = optionalFromC(value);
     if (v_2 && !std::isfinite(*v_2)) return typeError("value is not a finite number");
-    return call([&]() -> decltype(auto) { return impl.setBindingsStartTime(v_2); });
+    return call([&]() -> decltype(auto) { return impl.setBindingsStartTime(widen(v_2)); });
 }
 
 MARGEN_API margen_status margen_animation_set_current_time(margen_animation* self, margen_optional_f64 value)
@@ -416,7 +416,7 @@ MARGEN_API margen_status margen_animation_set_current_time(margen_animation* sel
     auto& impl = fromHandle<margen_animation>(self);
     auto v_2 = optionalFromC(value);
     if (v_2 && !std::isfinite(*v_2)) return typeError("value is not a finite number");
-    return call([&]() -> decltype(auto) { return impl.setBindingsCurrentTime(v_2); });
+    return call([&]() -> decltype(auto) { return impl.setBindingsCurrentTime(widen(v_2)); });
 }
 
 MARGEN_API margen_status margen_animation_set_range_start(margen_animation* self, margen_timeline_range_offset_or_string value)
@@ -425,7 +425,7 @@ MARGEN_API margen_status margen_animation_set_range_start(margen_animation* self
     auto& impl = fromHandle<margen_animation>(self);
     std::optional<WTF::Variant<WebCore::TimelineRangeOffset, WTF::String>> v_1;
     if (auto s = unionFromC(value, v_1)) return s;
-    return call([&]() -> decltype(auto) { return impl.setBindingsRangeStart(WTF::move(*v_1)); });
+    return call([&]() -> decltype(auto) { return impl.setBindingsRangeStart(widen(WTF::move(*v_1))); });
 }
 
 MARGEN_API margen_status margen_animation_set_range_end(margen_animation* self, margen_timeline_range_offset_or_string value)
@@ -434,7 +434,7 @@ MARGEN_API margen_status margen_animation_set_range_end(margen_animation* self, 
     auto& impl = fromHandle<margen_animation>(self);
     std::optional<WTF::Variant<WebCore::TimelineRangeOffset, WTF::String>> v_1;
     if (auto s = unionFromC(value, v_1)) return s;
-    return call([&]() -> decltype(auto) { return impl.setBindingsRangeEnd(WTF::move(*v_1)); });
+    return call([&]() -> decltype(auto) { return impl.setBindingsRangeEnd(widen(WTF::move(*v_1))); });
 }
 
 MARGEN_API double margen_animation_playback_rate(margen_animation* self)

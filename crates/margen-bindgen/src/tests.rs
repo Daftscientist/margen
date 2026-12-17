@@ -454,3 +454,29 @@ fn escaped_identifiers_and_custom_constructors() {
     assert!(any.cpp.contains("WebCore::Widget::any("), "{}", any.cpp);
     assert_eq!(skip_of(&b, "Widget", "constructor()"), "custom JavaScript binding with no C ABI override yet: [Custom] constructor");
 }
+
+#[test]
+fn narrowed_unions_are_widened_for_webcore() {
+    // CSSNumericValue is defined in a file outside the bound API set, so the C API takes `CSSNumberish?` as a nullable
+    // double; WebCore takes the whole union (or a class built from it), which the glue's `widen` converts to.
+    let features = Features::default();
+    let widget = format!(
+        "{BASE}{}",
+        r#"typedef (double or CSSNumericValue) CSSNumberish;
+           interface Widget {
+             attribute CSSNumberish? startTime;
+             undefined seek(CSSNumberish time, double rate);
+           };"#
+    );
+    let files = parse_sources(&[("dom/Element.idl", &widget), ("css/typedom/CSSNumericValue.idl", "interface CSSNumericValue { };")], &features).unwrap();
+    let b = Bindings::build(files, features);
+    let seek = out(&b, "margen_widget_seek");
+    assert!(seek.c.contains("double time"), "{}", seek.c);
+    assert!(seek.cpp.contains("impl.seek(widen(v_1), v_2)"), "{}", seek.cpp);
+    assert!(!seek.cpp.contains("widen(v_2)"), "a plain double is passed as it is\n{}", seek.cpp);
+    let set = out(&b, "margen_widget_set_start_time");
+    assert!(set.c.contains("margen_optional_f64 value"), "{}", set.c);
+    assert!(set.cpp.contains("impl.setStartTime(widen("), "{}", set.cpp);
+    // The engine may return a value the C type cannot hold, so the getter is not generated.
+    assert_eq!(skip_of(&b, "Widget", "attribute startTime"), "uses a type outside the bound API set: CSSNumericValue (css/typedom/CSSNumericValue.idl)");
+}

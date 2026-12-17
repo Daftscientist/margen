@@ -440,6 +440,9 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
             }
             e = format!("WTF::move({v})");
         }
+        if p.narrowed {
+            e = format!("widen({e})");
+        }
         exprs[i] = e;
     }
     for l in conv.out {
@@ -634,6 +637,8 @@ pub fn group_header(m: &Model, plan: &Plan, decls: &Decls, engine: &Engine, g: G
         o.push_str(&adapters::callback_interface_adapter(m, c));
     }
 
+    o.push_str(adapters::idl_forms(g, info.name));
+
     // Conversions: declarations first (dictionaries and unions refer to each other).
     for n in &d.dicts_in {
         if is_aggregate_dictionary(m, n) {
@@ -825,14 +830,15 @@ fn member_test(m: &Model, t: &Ty) -> String {
 fn emit_union_out(o: &mut String, m: &Model, u: &types::Union) {
     let r = abi::union_result(u);
     let up = u.name.to_uppercase();
-    let _ = writeln!(o, "template<> struct Out<{r}> {{\n    template<typename V> static {r} from(const V& value)\n    {{\n        {r} result {{ }};\n        result.tag = MARGEN_{up}_NONE;\n        if constexpr (IsStdOptional<V>::value) {{\n            if (!value)\n                return result;\n            return from(*value);\n        }} else {{\n            WTF::visit([&](const auto& item) {{\n                using X = std::remove_cvref_t<decltype(item)>;");
+    let _ = writeln!(o, "template<> struct Out<{r}> {{\n    template<typename V> static {r} from(const V& value)\n    {{\n        {r} result {{ }};\n        result.tag = MARGEN_{up}_NONE;\n        if constexpr (IsStdOptional<V>::value) {{\n            if (!value)\n                return result;\n            return from(*value);\n        }} else if constexpr (HasIDLForm<V>)\n            return from(static_cast<typename IDLForm<V>::Type>(value));\n        else {{\n            WTF::visit([&](const auto& item) {{\n                using X = std::remove_cvref_t<decltype(item)>;");
     let mut first = true;
     for mbr in &u.members {
         let kw = if first { "if constexpr" } else { "else if constexpr" };
         first = false;
         let _ = writeln!(o, "                {kw} ({}) {{\n                    result.tag = {};\n                    result.value.{} = Out<{}>::from(item);\n                }}", member_test(m, mbr), abi::union_tag_value(u, mbr), abi::union_field(mbr), abi::c_out(mbr));
     }
-    let _ = writeln!(o, "                else\n                    static_assert(DependentFalse<X>, \"union member without a C form\");\n            }}, value);\n            return result;\n        }}\n    }}\n}};\n");
+    // A member the C union leaves out (outside the bound API set) is reported at run time: the tag stays NONE.
+    let _ = writeln!(o, "                else\n                    notBound();\n            }}, value);\n            return result;\n        }}\n    }}\n}};\n");
 }
 
 fn emit_dict_out(o: &mut String, m: &Model, n: &str) {

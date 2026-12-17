@@ -15,4 +15,6 @@ How the committed output was checked. The first five checks run in `cargo test -
 | Snapshots of `Node`, `Element`, `CSSStyleDeclaration`, `MutationObserver`, `HTMLInputElement`, `Event` | match `tests/snapshots/` (test `interface_snapshots`) |
 | The committed `generated/` and this file are what the tool produces | test `committed_output_is_current` |
 | Two runs give identical output | test `output_is_deterministic` |
-| C++ glue of the DOM core group (`glue/dom.cpp`, with `glue/runtime.cpp`) against WebCore's headers: `scripts/margen-vendor --syntax-check` | GLUE_RESULT |
+| C++ glue of every group (`glue/*.cpp`, the DOM core group's `glue/dom.cpp` among them, and `glue/runtime.cpp`) against WebCore's headers: `scripts/margen-vendor --syntax-check` with `SYNTAX_FLAGS="-I/margen/crates/margen-bindgen/generated -I/margen/crates/margen-bindgen/generated/glue"` | all 12 files pass (`OK`), Clang 20, WebCore's compile flags. See the note below about the engine tree used. |
+
+The glue was checked against the engine tree of main just before the crates became the source of truth (commit `9bc56bb8`, the generated files copied onto it), because the remote checker (`scripts/margen-vendor`, on the vendor-stage branch) cannot yet configure a tree whose files live in `crates/*/native`: its CMake step fails with "Cannot find source file" for every moved file. The WebCore headers the glue includes are the same files in both trees; only their location changed. Run the check on current main once the checker follows the new layout.

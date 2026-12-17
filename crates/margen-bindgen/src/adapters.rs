@@ -217,7 +217,19 @@ pub fn extra_headers(_g: Group, group: &str) -> &'static [&'static str] {
             "ShadowRoot.h",
         ],
         "html" | "ui_events" => &["EventInterfaces.h", "HTMLNames.h"],
+        "web_animations" => &["CSSNumericValue.h", "WebAnimationTime.h"],
         _ => &[],
+    }
+}
+
+/// `IDLForm` specialisations of a group (MargenGlue.h): WebCore classes that stand for a WebIDL value of another C++ type,
+/// the way WebKit's JavaScript bindings convert them.
+pub fn idl_forms(_g: Group, group: &str) -> &'static str {
+    match group {
+        // Times of animations are CSSNumberish values (milliseconds, or a percentage for scroll-driven animations, which is a
+        // CSS Typed OM object and so has no C form).
+        "web_animations" => "template<> struct IDLForm<WebCore::WebAnimationTime> { using Type = WebCore::CSSNumberish; };\n\n",
+        _ => "",
     }
 }
 

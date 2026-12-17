@@ -16,6 +16,7 @@
 #include "AnimationTimeline.h"
 #include "CSSAnimation.h"
 #include "CSSAnimationEvent.h"
+#include "CSSNumericValue.h"
 #include "CSSTransition.h"
 #include "CSSTransitionEvent.h"
 #include "CompositeOperation.h"
@@ -41,6 +42,7 @@
 #include "ViewTimeline.h"
 #include "ViewTimelineOptions.h"
 #include "WebAnimation.h"
+#include "WebAnimationTime.h"
 #include <cmath>
 #include <cstring>
 
@@ -373,6 +375,8 @@ template<> struct Out<margen_optional_scroll_axis> {
 };
 
 template<> struct Out<margen_animation_array> : ArrayOut<margen_animation_array, margen_animation*> { };
+
+template<> struct IDLForm<WebCore::WebAnimationTime> { using Type = WebCore::CSSNumberish; };
 
 margen_status dictFromC(const margen_animation_event_init* in, WebCore::CSSAnimationEvent::Init& out);
 margen_status dictFromC(const margen_animation_playback_event_init* in, WebCore::AnimationPlaybackEventInit& out);

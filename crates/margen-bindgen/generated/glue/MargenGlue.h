@@ -21,6 +21,7 @@
 #include <wtf/RefPtr.h>
 #include <wtf/TypeCasts.h>
 #include <wtf/URL.h>
+#include <wtf/ValueOrReference.h>
 #include <wtf/Vector.h>
 #include <wtf/text/AtomString.h>
 #include <wtf/text/CString.h>
@@ -49,6 +50,13 @@ inline margen_status nullArgument(const char* name)
 inline margen_status settingOff(const char* member)
 {
     return setLastError(MARGEN_NOT_SUPPORTED_ERR, "NotSupportedError"_s, WTF::makeString(WTF::String::fromLatin1(member), " is disabled by a runtime setting"_s));
+}
+
+// The engine returned a value whose type the C API leaves out (a union member outside the bound API set, such as a CSS
+// Typed OM object for a CSSNumberish). The result is the zero value and this is the last error.
+inline margen_status notBound()
+{
+    return setLastError(MARGEN_NOT_SUPPORTED_ERR, "NotSupportedError"_s, "the value has a type that the C API does not provide"_s);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -83,6 +91,8 @@ inline margen_string toCString(WTF::StringView s) { return toCString(s.toString(
 inline margen_string toCString(WTF::ASCIILiteral s) { return toCString(WTF::String(s)); }
 inline margen_string toCString(const WTF::URL& url) { return toCString(url.string()); }
 template<typename T> margen_string toCString(const std::optional<T>& s) { return s ? toCString(*s) : margen_string { nullptr, 0 }; }
+// A string WebCore returns either by value or by reference (HTMLInputElement::value()).
+template<typename T> margen_string toCString(const WTF::ValueOrReference<T>& s) { return toCString(s.get()); }
 
 // A string lent to a callback: valid until the holder is destroyed.
 class BorrowedString {
@@ -172,9 +182,40 @@ template<typename X, typename T> concept PointsTo = std::derived_from<typename P
 
 template<typename T> concept Arithmetic = std::is_arithmetic_v<std::remove_cvref_t<T>>;
 
+template<typename T> struct IsStdOptional : std::false_type { };
+template<typename T> struct IsStdOptional<std::optional<T>> : std::true_type { };
+template<typename T> struct IsVariant : std::false_type { };
+template<typename... T> struct IsVariant<WTF::Variant<T...>> : std::true_type { };
+template<typename T> struct IsVector : std::false_type { };
+template<typename T, size_t N, typename O, size_t M, typename A> struct IsVector<WTF::Vector<T, N, O, M, A>> : std::true_type { };
+
+// Some WebCore classes stand for a WebIDL value of another C++ type and convert to it the way WebKit's JavaScript bindings
+// rely on (WebAnimationTime is a CSSNumberish). A group's hand-written glue specialises IDLForm for them, with
+// `using Type = ...;`, and the conversions to C go through that type.
+template<typename T> struct IDLForm { };
+template<typename T> concept HasIDLForm = requires { typename IDLForm<std::remove_cvref_t<T>>::Type; };
+
+// A number or boolean. A union holding one (a narrowed CSSNumberish) gives its number, or zero and notBound() if it holds a
+// member the C API leaves out.
 #define MARGEN_SCALAR_OUT(CType) \
     template<> struct Out<CType> { \
-        template<typename T> static CType from(T&& v) { return static_cast<CType>(v); } \
+        template<typename T> static CType from(T&& v) \
+        { \
+            using X = std::remove_cvref_t<T>; \
+            if constexpr (HasIDLForm<X>) \
+                return from(static_cast<typename IDLForm<X>::Type>(v)); \
+            else if constexpr (IsVariant<X>::value) { \
+                return WTF::visit([](const auto& item) -> CType { \
+                    if constexpr (Arithmetic<decltype(item)>) \
+                        return static_cast<CType>(item); \
+                    else { \
+                        notBound(); \
+                        return CType { }; \
+                    } \
+                }, v); \
+            } else \
+                return static_cast<CType>(v); \
+        } \
     };
 MARGEN_SCALAR_OUT(bool)
 MARGEN_SCALAR_OUT(int8_t)
@@ -204,6 +245,8 @@ template<> struct Out<margen_string> {
             return v ? margen_optional_##Name { true, Out<CType>::from(*v) } : margen_optional_##Name { false, { } }; \
         } \
         template<Arithmetic T> static margen_optional_##Name from(T v) { return { true, Out<CType>::from(v) }; } \
+        template<typename T> requires (!Arithmetic<T> && (HasIDLForm<T> || IsVariant<std::remove_cvref_t<T>>::value)) \
+        static margen_optional_##Name from(const T& v) { return { true, Out<CType>::from(v) }; } \
     };
 MARGEN_OPTIONAL_OUT(bool, bool)
 MARGEN_OPTIONAL_OUT(i8, int8_t)
@@ -346,18 +389,115 @@ template<typename O> auto optionalFromC(const O& o) -> std::optional<decltype(o.
     return o.value;
 }
 
-// Assigns a converted value to a WebCore dictionary member, whatever its exact C++ type.
-template<typename T> struct IsStdOptional : std::false_type { };
-template<typename T> struct IsStdOptional<std::optional<T>> : std::true_type { };
+// convertTo<To>(value): the C++ value WebCore takes, built from the value the glue converted from C. The two differ when
+// the C API narrows a WebIDL union to the members it can express: `(double or CSSNumericValue)` arrives as a double, and
+// WebCore takes the whole union or a class built from it (WebAnimationTime). The rules, tried in order:
+//   - the same type is moved;
+//   - optional to optional and Vector to Vector convert item by item;
+//   - a union converts whichever member it holds, to a union (or an optional union, or a class whose IDLForm is a union);
+//     never to one of the members alone, which would be a narrowing;
+//   - a type WebCore can construct from the value is constructed (explicitly, as WebKit's bindings do);
+//   - a class with an IDLForm (WebAnimationTime) is constructed from the value converted to that form;
+//   - a union target takes the value as its first member that the value converts to;
+//   - an optional target takes the converted value.
+template<typename To, typename From> constexpr bool canConvert();
 
+template<typename To, typename... Items> constexpr bool canConvertEach(const WTF::Variant<Items...>*) { return (canConvert<To, Items>() && ...); }
+template<typename From, typename... Alts> constexpr bool canConvertToSome(const WTF::Variant<Alts...>*) { return (canConvert<Alts, From>() || ...); }
+
+template<typename To, typename From> constexpr bool canConvert()
+{
+    if constexpr (std::is_same_v<To, From>)
+        return true;
+    else if constexpr (IsStdOptional<To>::value && IsStdOptional<From>::value)
+        return canConvert<typename To::value_type, typename From::value_type>();
+    else if constexpr (IsVector<To>::value && IsVector<From>::value)
+        return canConvert<typename To::ValueType, typename From::ValueType>();
+    else if constexpr (IsVariant<From>::value) {
+        if constexpr (IsVariant<To>::value)
+            return canConvertEach<To>(static_cast<const From*>(nullptr));
+        else if constexpr (IsStdOptional<To>::value)
+            return canConvert<typename To::value_type, From>();
+        else if constexpr (HasIDLForm<To>)
+            return canConvert<typename IDLForm<To>::Type, From>();
+        else
+            return false;
+    }
+    else if constexpr (std::is_constructible_v<To, From&&>)
+        return true;
+    else if constexpr (HasIDLForm<To>)
+        return canConvert<typename IDLForm<To>::Type, From>();
+    else if constexpr (IsVariant<To>::value)
+        return canConvertToSome<From>(static_cast<const To*>(nullptr));
+    else if constexpr (IsStdOptional<To>::value)
+        return canConvert<typename To::value_type, From>();
+    else
+        return false;
+}
+
+template<typename To, typename From> To convertTo(From&& value);
+
+template<typename To, typename From, typename Alt, typename... Alts> To convertToFirst(From&& value)
+{
+    if constexpr (canConvert<Alt, std::remove_cvref_t<From>>())
+        return To { WTF::InPlaceType<Alt>, convertTo<Alt>(std::forward<From>(value)) };
+    else
+        return convertToFirst<To, From, Alts...>(std::forward<From>(value));
+}
+template<typename To, typename From, typename... Alts> To convertToVariant(From&& value, const WTF::Variant<Alts...>*)
+{
+    return convertToFirst<To, From, Alts...>(std::forward<From>(value));
+}
+
+template<typename To, typename From> To convertTo(From&& value)
+{
+    using F = std::remove_cvref_t<From>;
+    static_assert(canConvert<To, F>(), "WebCore takes a type the converted C value cannot become");
+    if constexpr (std::is_same_v<To, F>)
+        return std::forward<From>(value);
+    else if constexpr (IsStdOptional<To>::value && IsStdOptional<F>::value) {
+        if (!value)
+            return std::nullopt;
+        return convertTo<typename To::value_type>(*std::forward<From>(value));
+    } else if constexpr (IsVector<To>::value && IsVector<F>::value) {
+        To result;
+        result.reserveInitialCapacity(value.size());
+        for (auto& item : value)
+            result.append(convertTo<typename To::ValueType>(item));
+        return result;
+    } else if constexpr (IsVariant<F>::value) {
+        if constexpr (IsVariant<To>::value)
+            return WTF::visit([](auto&& item) -> To { return convertTo<To>(std::forward<decltype(item)>(item)); }, std::forward<From>(value));
+        else if constexpr (IsStdOptional<To>::value)
+            return To { convertTo<typename To::value_type>(std::forward<From>(value)) };
+        else
+            return To(convertTo<typename IDLForm<To>::Type>(std::forward<From>(value)));
+    }
+    else if constexpr (std::is_constructible_v<To, From&&>)
+        return To(std::forward<From>(value));
+    else if constexpr (HasIDLForm<To>)
+        return To(convertTo<typename IDLForm<To>::Type>(std::forward<From>(value)));
+    else if constexpr (IsVariant<To>::value)
+        return convertToVariant<To>(std::forward<From>(value), static_cast<const To*>(nullptr));
+    else
+        return To { convertTo<typename To::value_type>(std::forward<From>(value)) };
+}
+
+// An argument whose C form narrows what WebCore takes: converts, with convertTo, to whatever type the called function's
+// parameter has. Only conversions convertTo can make are offered, so that exactly one applies.
+template<typename V> struct Widen {
+    V value;
+    template<typename T> requires (canConvert<T, V>()) operator T() && { return convertTo<T>(WTF::move(value)); }
+};
+template<typename V> Widen<std::remove_cvref_t<V>> widen(V&& value) { return { std::forward<V>(value) }; }
+
+// Assigns a converted value to a WebCore dictionary member, whatever its exact C++ type.
 template<typename Field, typename Value> void assignMember(Field& field, Value&& value)
 {
     if constexpr (std::is_assignable_v<Field&, Value&&>)
         field = std::forward<Value>(value);
-    else if constexpr (IsStdOptional<Field>::value)
-        field = typename Field::value_type(std::forward<Value>(value));
     else
-        field = Field(std::forward<Value>(value));
+        field = convertTo<Field>(std::forward<Value>(value));
 }
 
 } // namespace margen::glue

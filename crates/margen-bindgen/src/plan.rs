@@ -16,6 +16,9 @@ pub struct Param {
     pub optional: bool,
     pub default: Option<Value>,
     pub variadic: bool,
+    /// The C type leaves out members of a WebIDL union that are outside the bound API set (`(double or CSSNumericValue)`
+    /// is a double), so the glue converts the value to the full type WebCore takes (`widen` in MargenGlue.h).
+    pub narrowed: bool,
 }
 
 impl Param {
@@ -547,6 +550,8 @@ fn make_function(
             aext.inherit(ext);
         }
         let mut ty = resolve(m, &a.ty, &aext, true).map_err(|s| Skip::new(s.kind, format!("argument {}: {}", a.name, s.detail)))?;
+        // Resolved as a value the engine returns, the type keeps every union member, and fails where an input drops one.
+        let narrowed = matches!(resolve(m, &a.ty, &aext, false), Err(s) if matches!(s.kind, SkipKind::OutsideSet | SkipKind::JsOnlyType | SkipKind::FeatureOff));
         if a.variadic {
             ty = Ty::Sequence(Box::new(ty));
         }
@@ -575,6 +580,7 @@ fn make_function(
             optional: a.optional,
             default: a.default.clone(),
             variadic: a.variadic,
+            narrowed,
         });
     }
 

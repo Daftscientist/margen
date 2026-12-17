@@ -1045,7 +1045,9 @@ template<> struct Out<margen_bool_or_f64_or_string_result> {
             if (!value)
                 return result;
             return from(*value);
-        } else {
+        } else if constexpr (HasIDLForm<V>)
+            return from(static_cast<typename IDLForm<V>::Type>(value));
+        else {
             WTF::visit([&](const auto& item) {
                 using X = std::remove_cvref_t<decltype(item)>;
                 if constexpr (std::is_same_v<X, bool>) {
@@ -1061,7 +1063,7 @@ template<> struct Out<margen_bool_or_f64_or_string_result> {
                     result.value.string = Out<margen_string>::from(item);
                 }
                 else
-                    static_assert(DependentFalse<X>, "union member without a C form");
+                    notBound();
             }, value);
             return result;
         }
@@ -1077,7 +1079,9 @@ template<> struct Out<margen_f64_or_string_result> {
             if (!value)
                 return result;
             return from(*value);
-        } else {
+        } else if constexpr (HasIDLForm<V>)
+            return from(static_cast<typename IDLForm<V>::Type>(value));
+        else {
             WTF::visit([&](const auto& item) {
                 using X = std::remove_cvref_t<decltype(item)>;
                 if constexpr ((std::is_arithmetic_v<X> && !std::is_same_v<X, bool>)) {
@@ -1089,7 +1093,7 @@ template<> struct Out<margen_f64_or_string_result> {
                     result.value.string = Out<margen_string>::from(item);
                 }
                 else
-                    static_assert(DependentFalse<X>, "union member without a C form");
+                    notBound();
             }, value);
             return result;
         }

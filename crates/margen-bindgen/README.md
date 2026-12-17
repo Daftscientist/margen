@@ -96,4 +96,5 @@ The C++ glue is not compiled by these tests, because that needs WebKit's headers
 - **A new IDL file**: add its path to the right group in `src/groups.rs`, regenerate, and read the new entries in COVERAGE.md.
 - **A member skipped as "custom JavaScript binding"**: WebKit implements it with JavaScript-specific C++. Write a C++ function for it in the group's hand-written glue (`src/adapters.rs`) and add it to `GLUE_OVERRIDES` in `src/plan.rs`.
 - **A member the engine no longer implements** (the glue check reports a missing C++ member): add it to `NOT_IN_ENGINE` in `src/plan.rs` with the reason, so that it is reported instead of generated.
+- **A WebCore class that stands for a WebIDL value of another type** (the glue check reports that a class such as `WebAnimationTime` cannot be converted to a number): add an `IDLForm` specialisation for it in `idl_forms` (`src/adapters.rs`), naming the C++ type it converts to, as WebKit's JavaScript bindings rely on.
 - **A new callback type**: add its adapter class (`src/adapters.rs`) so that the engine can call a C function pointer.
