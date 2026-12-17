@@ -1,18 +1,4 @@
 file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
-native/Source/ThirdParty/skia/include/core/SkFont.h	webkit/Source/ThirdParty/skia/include/core/SkFont.h	identical	-	-
-native/Source/ThirdParty/skia/include/core/SkFontArguments.h	webkit/Source/ThirdParty/skia/include/core/SkFontArguments.h	identical	-	-
-native/Source/ThirdParty/skia/include/core/SkFontParameters.h	webkit/Source/ThirdParty/skia/include/core/SkFontParameters.h	identical	-	-
-native/Source/ThirdParty/skia/include/core/SkFontStyle.h	webkit/Source/ThirdParty/skia/include/core/SkFontStyle.h	identical	-	-
-native/Source/ThirdParty/skia/include/core/SkFontTypes.h	webkit/Source/ThirdParty/skia/include/core/SkFontTypes.h	identical	-	-
-native/Source/ThirdParty/skia/include/core/SkFourByteTag.h	webkit/Source/ThirdParty/skia/include/core/SkFourByteTag.h	identical	-	-
-native/Source/ThirdParty/skia/include/core/SkImageInfo.h	webkit/Source/ThirdParty/skia/include/core/SkImageInfo.h	identical	-	-
-native/Source/ThirdParty/skia/include/core/SkRSXform.h	webkit/Source/ThirdParty/skia/include/core/SkRSXform.h	identical	-	-
-native/Source/ThirdParty/skia/include/core/SkTypeface.h	webkit/Source/ThirdParty/skia/include/core/SkTypeface.h	identical	-	-
-native/Source/ThirdParty/skia/include/private/SkAlign.h	webkit/Source/ThirdParty/skia/include/private/SkAlign.h	identical	-	-
-native/Source/ThirdParty/skia/include/private/SkMalloc.h	webkit/Source/ThirdParty/skia/include/private/SkMalloc.h	identical	-	-
-native/Source/ThirdParty/skia/include/private/SkTLogic.h	webkit/Source/ThirdParty/skia/include/private/SkTLogic.h	identical	-	-
-native/Source/ThirdParty/skia/include/private/SkTemplates.h	webkit/Source/ThirdParty/skia/include/private/SkTemplates.h	identical	-	-
-native/Source/ThirdParty/skia/include/private/SkWeakRefCnt.h	webkit/Source/ThirdParty/skia/include/private/SkWeakRefCnt.h	identical	-	-
 native/Source/WebCore/Modules/highlight/Highlight.h	webkit/Source/WebCore/Modules/highlight/Highlight.h	modified	webkit/Source/WebCore/Modules/highlight/Highlight.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
 native/Source/WebCore/Modules/highlight/HighlightRegistry.h	webkit/Source/WebCore/Modules/highlight/HighlightRegistry.h	modified	webkit/Source/WebCore/Modules/highlight/HighlightRegistry.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform)
 native/Source/WebCore/Modules/highlight/HighlightVisibility.h	webkit/Source/WebCore/Modules/highlight/HighlightVisibility.h	identical	-	-
@@ -1320,9 +1306,6 @@ native/Source/WebCore/platform/text/StringWithDirection.h	webkit/Source/WebCore/
 native/Source/WebCore/platform/text/TextBoundaries.h	webkit/Source/WebCore/platform/text/TextBoundaries.h	identical	-	-
 native/Source/WebCore/platform/text/UnicodeHelpers.h	webkit/Source/WebCore/platform/text/UnicodeHelpers.h	identical	-	-
 native/Source/WebCore/style/values/box/StylePadding.h	webkit/Source/WebCore/style/values/box/StylePadding.h	identical	-	-
-native/generated/Skia/Headers/top/skia/core/SkFont.h	build:Skia/Headers/top/skia/core/SkFont.h	generated	-	-
-native/generated/Skia/Headers/top/skia/core/SkImage.h	build:Skia/Headers/top/skia/core/SkImage.h	generated	-	-
-native/generated/Skia/Headers/top/skia/core/SkTextBlob.h	build:Skia/Headers/top/skia/core/SkTextBlob.h	generated	-	-
 native/generated/WebCore/DerivedSources/DocumentSyncData.h	build:WebCore/DerivedSources/DocumentSyncData.h	generated	-	-
 native/generated/WebCore/DerivedSources/EventInterfaces.h	build:WebCore/DerivedSources/EventInterfaces.h	generated	-	-
 native/generated/WebCore/DerivedSources/EventTargetInterfaces.h	build:WebCore/DerivedSources/EventTargetInterfaces.h	generated	-	-

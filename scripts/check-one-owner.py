@@ -16,7 +16,8 @@ Fails (exit 1) when
     headers; margen-build writes the forwarding headers of every crate on the include path), or two crates declare the same name,
   - a crate file under native/Source/ still has its original at the same path under webkit/ (webkit/ holds only the code no crate owns yet).
 On a clean tree the per-crate translation units are cross-checked against scripts/g7-partition.py's crate_sources() (the G7 partition
-check, part a), so the two scripts cannot drift apart.
+check, part a), so the two scripts cannot drift apart. A crate that has no native/sources.txt (margen-skia reads Skia's list from the
+CMakeLists.txt it holds) lists no translation units there and is left out of the comparison.
 
 Usage: check-one-owner.py [--root DIR]   check the tree at DIR (default: this repository)
        check-one-owner.py --selftest     build a temporary tree per failure class and assert each fails
@@ -98,7 +99,9 @@ def check(root):
         for rel in files:
             holders[rel].append(crate.name)
         tus, names = check_crate_records(crate, files, errors)
-        tus_by_crate[crate.name] = tus
+        # A crate without a sources.txt (margen-skia: Skia's own CMakeLists.txt lists what it compiles) has no list to compare.
+        if (crate / 'native/sources.txt').is_file():
+            tus_by_crate[crate.name] = tus
         for name in names:
             exporters[name].append(crate.name)
         counts[crate.name] = (len(files), len(tus))
@@ -137,8 +140,9 @@ def selftest():
             for rel in files:
                 (native / rel).parent.mkdir(parents=True, exist_ok=True)
                 (native / rel).write_text(f'// {rel}\n')
-            (native / 'sources.txt').write_text(''.join(f'native/{s}\n' for s in sources))
-            (native / 'forwarding.tsv').write_text(''.join(f'{n}\t{rel}\n' for n, rel in forwarding))
+            if sources is not None:
+                (native / 'sources.txt').write_text(''.join(f'native/{s}\n' for s in sources))
+                (native / 'forwarding.tsv').write_text(''.join(f'{n}\t{rel}\n' for n, rel in forwarding))
             (native / 'PROVENANCE.tsv').write_text('file\tmoved_from\twebkitgtk_2_54_3\tpristine_path\tmargen_commits\n')
         for rel in webkit:
             (root / 'webkit' / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -149,12 +153,15 @@ def selftest():
     b = (['Source/WebCore/b/B.cpp', 'Source/WebCore/b/B.h', 'generated/WebCore/DerivedSources/N.cpp'],
          ['Source/WebCore/b/B.cpp', 'generated/WebCore/DerivedSources/N.cpp'], [('WebCore/B.h', 'Source/WebCore/b/B.h')])
     clean = {'a': a, 'b': b}
+    # A crate whose translation units come from a build-time list: files, and no sources.txt or forwarding.tsv.
+    unlisted = (['Source/ThirdParty/t/T.cpp', 'Source/ThirdParty/t/T.h'], None, None)
 
     def plus(files, sources=(), forwarding=()):
         return {**clean, 'c': (list(files), list(sources), list(forwarding))}
 
     cases = {
         'clean tree': (clean, (), 0),
+        'crate without a sources.txt': ({**clean, 't': unlisted}, (), 0),
         'unclaimed code left in webkit/': (clean, ('Source/WebCore/other/Other.cpp',), 0),
         'header in two crates': (plus(['Source/WTF/wtf/A.h']), (), 1),
         'translation unit in two crates': (plus(['Source/WebCore/b/B.cpp'], ['Source/WebCore/b/B.cpp']), (), 1),
