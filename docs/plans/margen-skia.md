@@ -67,7 +67,7 @@ Locally, without sccache, a cold build compiles the 591 files once; Cargo then r
 ## Depends on
 
 - `margen-build` (build-dependency): `defines_value`, to publish the definitions.
-- System libraries, through pkg-config: `fontconfig`, `freetype2`, `harfbuzz`, `expat`, `libpng`, `libjpeg`, `zlib`. The build image installs their development packages.
+- System libraries, through pkg-config: `fontconfig`, `freetype2`, `harfbuzz`, `expat`, `libpng`, `libjpeg`, `zlib`. The build image installs their development packages (libpng and libjpeg-turbo are shared with `imgcodec`).
 
 No Margen crate: Skia does not use WTF or WebCore.
 
@@ -89,7 +89,7 @@ No Margen crate: Skia does not use WTF or WebCore.
 
 ### 2026-12-17: the crate (branch agent/margen-skia)
 
-Done: the build image has fontconfig, FreeType, libpng, libjpeg, expat and zlib development packages (HarfBuzz was there); the crate builds Skia as above and passes its 10 tests on Depot; `margen-build` gained `use_published_headers`, `defines_value` and `parse_defines` (12 tests). Every other crate builds and tests as on main.
+Done: the build image has the fontconfig, FreeType, expat and zlib development packages (libpng, libjpeg-turbo and HarfBuzz were there); the crate builds Skia as above and passes its 10 tests on Depot; `margen-build` gained `use_published_headers`, `defines_value` and `parse_defines` (12 tests, 8 before). Every other crate gives the same result as on main (`margen-build` of all 18 crates after rebasing onto `imgcodec`, #101): the same tests pass, and `domtree`, `markdom` and `svgdom` fail their test links on the same 27, 29 and 27 undefined symbols (sorted lists compared with `comm`), none of them Skia's.
 
 Open:
 
