@@ -28,9 +28,9 @@ fn main() {
     let mut base = cc::Build::new();
     margen_build::Native::new().root(&native).configure(&mut base);
 
-    // The PAL and WebCore groups. margen-build lists this crate's WTF directories before its WebCore ones, which is
-    // right for WTF but would make "config.h" in a WebCore file find WTF's. The engine compiles these files with
-    // WebCore's directories only, so those come first for quoted includes.
+    // The PAL and WebCore groups. margen-build lists this crate's WTF directories (Source/WTF/wtf/...) before its
+    // WebCore ones, which is right for WTF but would make "Logging.h" in a WebCore file find WTF's. The engine
+    // compiles these files with WebCore's directories only, so those come first for quoted includes.
     let mut webcore_build = base.clone();
     for name in ["BUILDING_WebCore", "STATICALLY_LINKED_WITH_PAL", "STATICALLY_LINKED_WITH_WTF"] {
         webcore_build.define(name, None);
@@ -53,6 +53,9 @@ fn main() {
     // WTF plus the objects above, as one static library: no link line can then list the groups in the wrong order.
     let mut build = base;
     build.define("BUILDING_WTF", None);
+    // margen-build puts Source/WTF after the WebCore directories, so that "config.h" in the crates above means
+    // WebCore's config.h; WTF's own files (and the shims compiled with them) mean WTF's.
+    build.flag(format!("-iquote{}", native.join("Source/WTF").display()));
     build.files(&wtf_sources);
     // Allocator shim: the system allocator replaces bmalloc/libpas, which are not part of this crate.
     build.file(manifest.join("shim/allocator_shim.cpp"));
