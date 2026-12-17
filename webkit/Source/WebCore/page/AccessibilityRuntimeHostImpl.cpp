@@ -5,10 +5,12 @@
 
 #include "Chrome.h"
 #include "ChromeClient.h"
+#include "ContextMenuController.h"
 #include "Document.h"
 #include "DocumentPage.h"
 #include "DocumentView.h"
 #include "Editor.h"
+#include "EditorClient.h"
 #include "EventHandler.h"
 #include "FocusController.h"
 #include "FrameLoader.h"
@@ -25,6 +27,7 @@
 #include "RemoteFrame.h"
 #include "RemoteFrameView.h"
 #include "RenderView.h"
+#include "Settings.h"
 #include "SVGImage.h"
 #include "TextCheckingHelper.h"
 #include "VisiblePosition.h"
@@ -76,12 +79,29 @@ RefPtr<Document> AccessibilityRuntimeHostImpl::localFocusedFrameDocument(const D
     return focusedLocalFrame ? focusedLocalFrame->document() : nullptr;
 }
 
-RefPtr<RemoteFrame> AccessibilityRuntimeHostImpl::focusedRemoteFrame(const Document& document) const
+bool AccessibilityRuntimeHostImpl::isFocusInRemoteFrame(const Document& document) const
+{
+    RefPtr page = document.page();
+    return page && is<RemoteFrame>(page->focusController().focusedFrame());
+}
+
+RefPtr<Widget> AccessibilityRuntimeHostImpl::focusedRemoteFrameView(const Document& document) const
 {
     RefPtr page = document.page();
     if (!page)
         return nullptr;
-    return dynamicDowncast<RemoteFrame>(page->focusController().focusedFrame());
+    RefPtr remoteFrame = dynamicDowncast<RemoteFrame>(page->focusController().focusedFrame());
+    return remoteFrame ? remoteFrame->view() : nullptr;
+}
+
+bool AccessibilityRuntimeHostImpl::hasFrame(const Document& document) const
+{
+    return !!document.frame();
+}
+
+bool AccessibilityRuntimeHostImpl::hasPage(const Document& document) const
+{
+    return !!document.page();
 }
 
 bool AccessibilityRuntimeHostImpl::isFocusedAndActive(const Document& document) const
@@ -135,6 +155,27 @@ void AccessibilityRuntimeHostImpl::makeFocusedAndActive(Document& document)
     //   1. VoiceOver Speak Screen focus erroneously jumping to the top of the page when encountering an embedded WKWebView
     //   2. Third-party apps relying on WebKit to not steal first-respondership (https://bugs.webkit.org/show_bug.cgi?id=249976)
 #endif
+}
+
+bool AccessibilityRuntimeHostImpl::isCurrentDocumentOfItsFrame(const Document& document) const
+{
+    RefPtr frame = document.frame();
+    return frame && frame->document() == &document;
+}
+
+Vector<Ref<Document>> AccessibilityRuntimeHostImpl::localFrameTreeDocumentsFromMainFrame(const Document& document) const
+{
+    Vector<Ref<Document>> documents;
+    RefPtr<Frame> frame = document.frame();
+    if (!frame || !frame->isMainFrame())
+        return documents;
+
+    for (; frame; frame = frame->tree().traverseNext()) {
+        auto* localFrame = dynamicDowncast<LocalFrame>(frame.get());
+        if (RefPtr frameDocument = localFrame ? localFrame->document() : nullptr)
+            documents.append(frameDocument.releaseNonNull());
+    }
+    return documents;
 }
 
 double AccessibilityRuntimeHostImpl::loadingProgress(const Document& document) const
@@ -320,9 +361,16 @@ std::optional<SimpleRange> AccessibilityRuntimeHostImpl::compositionRange(const 
     return editor->compositionRange();
 }
 
-EditorClient* AccessibilityRuntimeHostImpl::editorClient(Document& document) const
+void AccessibilityRuntimeHostImpl::willChangeSelectionForAccessibility(Document& document)
 {
-    return protect(document)->editor().client();
+    if (CheckedPtr client = protect(document)->editor().client())
+        client->willChangeSelectionForAccessibility();
+}
+
+void AccessibilityRuntimeHostImpl::didChangeSelectionForAccessibility(Document& document)
+{
+    if (CheckedPtr client = protect(document)->editor().client())
+        client->didChangeSelectionForAccessibility();
 }
 
 void AccessibilityRuntimeHostImpl::resetMultipleFormSubmissionProtection(Document& document)
@@ -339,6 +387,16 @@ RefPtr<Document> AccessibilityRuntimeHostImpl::frameViewDocument(const Widget& w
     if (!frameView)
         return nullptr;
     return frameView->frame().document();
+}
+
+ScrollView* AccessibilityRuntimeHostImpl::frameViewOfDocument(const Document& document) const
+{
+    return document.view();
+}
+
+ScrollView* AccessibilityRuntimeHostImpl::frameViewOfRenderView(const RenderView& renderView) const
+{
+    return dynamicDowncast<LocalFrameView>(renderView.frameView());
 }
 
 RefPtr<Element> AccessibilityRuntimeHostImpl::frameViewOwnerElement(const ScrollView& view) const
@@ -375,6 +433,73 @@ RefPtr<Document> AccessibilityRuntimeHostImpl::svgImageDocument(Image& image) co
 
     return frameView->frame().document();
 }
+
+// ---- simulated input and per-frame answers ----
+
+bool AccessibilityRuntimeHostImpl::showContextMenuAt(Document& document, const IntPoint& contentsPoint)
+{
+#if ENABLE(CONTEXT_MENUS) && USE(ACCESSIBILITY_CONTEXT_MENUS)
+    RefPtr page = document.page();
+    if (!page)
+        return false;
+
+    RefPtr frameView = document.view();
+    if (!frameView)
+        return false;
+
+    RefPtr frame = document.frame();
+    if (!frame)
+        return false;
+
+    // The element's own frame is used rather than the main frame so that sendContextMenuEvent
+    // (which does not dispatch to subframes) hit-tests in the correct frame.
+    page->contextMenuController().showContextMenuAt(*frame, frameView->contentsToWindow(contentsPoint));
+    return true;
+#else
+    UNUSED_PARAM(document);
+    UNUSED_PARAM(contentsPoint);
+    return false;
+#endif
+}
+
+bool AccessibilityRuntimeHostImpl::dispatchSimulatedTouchEvent(Document& document, const IntPoint& point)
+{
+#if ENABLE(IOS_TOUCH_EVENTS)
+    RefPtr page = document.page();
+    if (RefPtr frame = page ? page->localMainFrame() : nullptr)
+        return frame->eventHandler().dispatchSimulatedTouchEvent(point);
+#else
+    UNUSED_PARAM(document);
+    UNUSED_PARAM(point);
+#endif
+    return false;
+}
+
+bool AccessibilityRuntimeHostImpl::preventKeyboardDOMEventDispatch(const Document& document) const
+{
+    RefPtr frame = document.frame();
+    return frame && frame->settings().preventKeyboardDOMEventDispatch();
+}
+
+void AccessibilityRuntimeHostImpl::setPreventKeyboardDOMEventDispatch(Document& document, bool on)
+{
+    if (RefPtr frame = document.frame())
+        frame->settings().setPreventKeyboardDOMEventDispatch(on);
+}
+
+#if PLATFORM(COCOA)
+RetainPtr<RemoteAXObjectRef> AccessibilityRuntimeHostImpl::remoteParentObject(const Document& document) const
+{
+    RefPtr frame = document.frame();
+    return frame ? frame->loader().client().accessibilityRemoteObject() : nullptr;
+}
+
+IntPoint AccessibilityRuntimeHostImpl::remoteFrameOffset(const Document& document) const
+{
+    RefPtr frame = document.frame();
+    return frame ? frame->loader().client().accessibilityRemoteFrameOffset() : IntPoint();
+}
+#endif
 
 // ---- page-free operations (AccessibilityPageFreeOperations) ----
 

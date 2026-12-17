@@ -26,7 +26,12 @@ public:
     RefPtr<Element> draggingElement(const Document&) const final;
     RefPtr<Document> focusedOrMainFrameDocument(const Document&) const final;
     RefPtr<Document> localFocusedFrameDocument(const Document&) const final;
-    RefPtr<RemoteFrame> focusedRemoteFrame(const Document&) const final;
+    bool isFocusInRemoteFrame(const Document&) const final;
+    RefPtr<Widget> focusedRemoteFrameView(const Document&) const final;
+    bool hasFrame(const Document&) const final;
+    bool hasPage(const Document&) const final;
+    bool isCurrentDocumentOfItsFrame(const Document&) const final;
+    Vector<Ref<Document>> localFrameTreeDocumentsFromMainFrame(const Document&) const final;
     bool isFocusedAndActive(const Document&) const final;
     void makeFocusedAndActive(Document&) final;
     double loadingProgress(const Document&) const final;
@@ -52,14 +57,26 @@ public:
     bool unifiedTextCheckerEnabled(const Document&) const final;
     RefPtr<Node> compositionNode(const Document&) const final;
     std::optional<SimpleRange> compositionRange(const Document&) const final;
-    EditorClient* editorClient(Document&) const final;
+    void willChangeSelectionForAccessibility(Document&) final;
+    void didChangeSelectionForAccessibility(Document&) final;
     void resetMultipleFormSubmissionProtection(Document&) final;
 
     RefPtr<Document> frameViewDocument(const Widget&) const final;
+    ScrollView* frameViewOfDocument(const Document&) const final;
+    ScrollView* frameViewOfRenderView(const RenderView&) const final;
     RefPtr<Element> frameViewOwnerElement(const ScrollView&) const final;
     std::optional<bool> frameViewIsMainFrame(const ScrollView&) const final;
     RenderElement* frameOwnerRenderer(const RenderView&) const final;
     RefPtr<Document> svgImageDocument(Image&) const final;
+
+    bool showContextMenuAt(Document&, const IntPoint& contentsPoint) final;
+    bool dispatchSimulatedTouchEvent(Document&, const IntPoint&) final;
+    bool preventKeyboardDOMEventDispatch(const Document&) const final;
+    void setPreventKeyboardDOMEventDispatch(Document&, bool) final;
+#if PLATFORM(COCOA)
+    RetainPtr<RemoteAXObjectRef> remoteParentObject(const Document&) const final;
+    IntPoint remoteFrameOffset(const Document&) const final;
+#endif
 };
 
 // pagerun's implementation of the page-free operations (dom/AccessibilityLayer.h). Stateless; the composition

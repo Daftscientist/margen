@@ -14,20 +14,30 @@
 #include <wtf/OptionSet.h>
 #include <wtf/Platform.h>
 #include <wtf/RefPtr.h>
+#include <wtf/RetainPtr.h>
+#include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
+
+#if PLATFORM(COCOA)
+// The embedder's handle for an accessibility object that lives in another process (the same type as in loader/LocalFrameLoaderClient.h,
+// which declares it identically).
+#ifdef __OBJC__
+typedef id RemoteAXObjectRef;
+#else
+typedef void* RemoteAXObjectRef;
+#endif
+#endif
 
 namespace WebCore {
 
 class AXNotificationSink;
 class Document;
-class EditorClient;
 class Element;
 class Image;
 class IntPoint;
 class IntRect;
 class LayoutRect;
 class Node;
-class RemoteFrame;
 class RenderElement;
 class RenderObject;
 class RenderView;
@@ -73,9 +83,22 @@ public:
     // AccessibilityObject.cpp: pressPreservingFocus; AXObjectCache.cpp: focusedObjectForLocalFrame
     // (focusController().localFocusedFrame()->document()).
     virtual RefPtr<Document> localFocusedFrameDocument(const Document&) const = 0;
-    // AccessibilityObject.cpp: pressPreservingFocus; AXObjectCache.cpp: focusedObjectForPage, focusedObjectForLocalFrame,
-    // handleRemoteFrameGainedFocus (dynamicDowncast<RemoteFrame>(focusController().focusedFrame())).
-    virtual RefPtr<RemoteFrame> focusedRemoteFrame(const Document&) const = 0;
+    // AccessibilityObject.cpp: pressPreservingFocus (is<RemoteFrame>(focusController().focusedFrame())).
+    virtual bool isFocusInRemoteFrame(const Document&) const = 0;
+    // AXObjectCache.cpp: focusedObjectForPage, focusedObjectForLocalFrame, handleRemoteFrameGainedFocus
+    // (dynamicDowncast<RemoteFrame>(focusController().focusedFrame())->view(); null when focus is not in a remote frame or it has no view).
+    virtual RefPtr<Widget> focusedRemoteFrameView(const Document&) const = 0;
+    // The tests accessibility makes of a document: is it in a frame, and does that frame belong to a page.
+    // (`document.frame()` and `document.page()` are page-runtime accessors. The operations below already give the
+    // detached answer for a document without them, so these are only for the call sites that branch on it.)
+    virtual bool hasFrame(const Document&) const = 0;
+    virtual bool hasPage(const Document&) const = 0;
+    // AccessibilityRenderObject.cpp: textUnderElement (frame->document() == document: the document is the one its frame shows now,
+    // false for a document that a navigation has replaced but that an accessibility object still refers to).
+    virtual bool isCurrentDocumentOfItsFrame(const Document&) const = 0;
+    // AXObjectCache.cpp: performDeferredCacheUpdate (when the document's frame is the main frame: the documents of every local frame of the
+    // page, the main frame first, in tree order, so that their layout can be brought up to date; empty otherwise).
+    virtual Vector<Ref<Document>> localFrameTreeDocumentsFromMainFrame(const Document&) const = 0;
     // AccessibilityNodeObject.cpp: isFocused; AccessibilityObject.cpp: setFocused;
     // AXObjectCache.cpp: handleActiveDescendantChange (document.frame()->selection().isFocusedAndActive()).
     virtual bool isFocusedAndActive(const Document&) const = 0;
@@ -133,8 +156,11 @@ public:
     // AccessibilityObject.cpp: textInputMarkedTextMarkerRange (editor.compositionNode(), editor.compositionRange()).
     virtual RefPtr<Node> compositionNode(const Document&) const = 0;
     virtual std::optional<SimpleRange> compositionRange(const Document&) const = 0;
-    // AccessibilityRenderObject.cpp: setSelectedTextRange, setSelectedVisiblePositionRange (document.editor().client()).
-    virtual EditorClient* editorClient(Document&) const = 0;
+    // AccessibilityRenderObject.cpp: setSelectedTextRange, setSelectedVisiblePositionRange
+    // (document.editor().client()->willChangeSelectionForAccessibility() and ->didChangeSelectionForAccessibility(); nothing without a client).
+    // They bracket a selection change that accessibility makes, so that the embedder can tell it apart from one the user made.
+    virtual void willChangeSelectionForAccessibility(Document&) = 0;
+    virtual void didChangeSelectionForAccessibility(Document&) = 0;
     // AccessibilityObject.cpp: press (actionElement->document().frame()->loader().resetMultipleFormSubmissionProtection()).
     // The rest of press() (hit test, user gesture, simulated click) is DOM-level and stays in axtree.
     virtual void resetMultipleFormSubmissionProtection(Document&) = 0;
@@ -148,10 +174,35 @@ public:
     virtual RefPtr<Element> frameViewOwnerElement(const ScrollView&) const = 0;
     // AccessibilityScrollView.cpp: isRoot, hostingFrameOwner (dynamicDowncast<FrameView>(view)->frame().isMainFrame(); nullopt when not a frame view).
     virtual std::optional<bool> frameViewIsMainFrame(const ScrollView&) const = 0;
+    // AccessibilityNodeObject.cpp, AccessibilityRenderObject.cpp: documentFrameView
+    // (document.view(), the frame view of the document's frame, owned by that frame; null for a document without one).
+    virtual ScrollView* frameViewOfDocument(const Document&) const = 0;
+    // AccessibilityRenderObject.cpp: documentFrameView (the frame view that a render view is laid out in; null if it is not a local one).
+    virtual ScrollView* frameViewOfRenderView(const RenderView&) const = 0;
     // AccessibilityObject.cpp: isWithinHiddenWebArea (renderView.frameView().frame().ownerRenderer()).
     virtual RenderElement* frameOwnerRenderer(const RenderView&) const = 0;
     // AccessibilityRenderObject.cpp: remoteSVGRootElement (dynamicDowncast<SVGImage>(image)->frameView()->frame().document(); null at each step).
     virtual RefPtr<Document> svgImageDocument(Image&) const = 0;
+
+    // ---- simulated input and per-frame answers ----
+    // AccessibilityObject.cpp: performShowMenuAction (page->contextMenuController().showContextMenuAt(frame, contentsToWindow(point)),
+    // for the frame of the document and a point in its contents; false when the document has no page, frame or view, or the
+    // build has no accessibility context menus). The caller holds the user gesture indicator.
+    virtual bool showContextMenuAt(Document&, const IntPoint& contentsPoint) = 0;
+    // AccessibilityObject.cpp: dispatchTouchEvent (localMainFrame->eventHandler().dispatchSimulatedTouchEvent(point);
+    // false without a main frame, or when the build has no iOS touch events).
+    virtual bool dispatchSimulatedTouchEvent(Document&, const IntPoint&) = 0;
+    // AccessibilityObject.cpp: preventKeyboardDOMEventDispatch, setPreventKeyboardDOMEventDispatch
+    // (frame->settings().preventKeyboardDOMEventDispatch(); false without a frame, and a write to nothing).
+    virtual bool preventKeyboardDOMEventDispatch(const Document&) const = 0;
+    virtual void setPreventKeyboardDOMEventDispatch(Document&, bool) = 0;
+#if PLATFORM(COCOA)
+    // AccessibilityObject.cpp: remoteParent, remoteFrameOffset (frame->loader().client().accessibilityRemoteObject() and
+    // accessibilityRemoteFrameOffset(): the embedder's answers for a frame whose parent lives in another process).
+    // Null and the zero point for a document without a frame.
+    virtual RetainPtr<RemoteAXObjectRef> remoteParentObject(const Document&) const = 0;
+    virtual IntPoint remoteFrameOffset(const Document&) const = 0;
+#endif
 };
 
 // The two operations that need no Page, Frame or runtime host: today one builds a standalone FrameSelection
