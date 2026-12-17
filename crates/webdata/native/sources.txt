@@ -8,6 +8,8 @@ native/Source/WebCore/dom/SecurityPolicy.cpp
 native/Source/WebCore/dom/UserContentURLPattern.cpp
 native/Source/WebCore/fileapi/BlobURL.cpp
 native/Source/WebCore/platform/ContentType.cpp
+native/Source/WebCore/platform/DateComponents.cpp
+native/Source/WebCore/platform/Decimal.cpp
 native/Source/WebCore/platform/LegacySchemeRegistry.cpp
 native/Source/WebCore/platform/Logging.cpp
 native/Source/WebCore/platform/MIMETypeRegistry.cpp
@@ -21,6 +23,7 @@ native/Source/WebCore/platform/network/HTTPHeaderMap.cpp
 native/Source/WebCore/platform/network/HTTPParsers.cpp
 native/Source/WebCore/platform/network/ParsedContentType.cpp
 native/Source/WebCore/platform/network/RFC7230.cpp
+native/Source/WebCore/platform/text/DateTimeFormat.cpp
 native/Source/WebCore/platform/text/MetaCharsetParser.cpp
 native/Source/WebCore/platform/text/TextResourceDecoder.cpp
 native/generated/WebCore/DerivedSources/HTTPHeaderNames.cpp

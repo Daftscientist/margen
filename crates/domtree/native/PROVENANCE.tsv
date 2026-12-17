@@ -1265,11 +1265,9 @@ native/Source/WebCore/platform/ColorChooser.h	webkit/Source/WebCore/platform/Col
 native/Source/WebCore/platform/ColorChooserClient.h	webkit/Source/WebCore/platform/ColorChooserClient.h	identical	-	-
 native/Source/WebCore/platform/DataListSuggestionPicker.h	webkit/Source/WebCore/platform/DataListSuggestionPicker.h	identical	-	-
 native/Source/WebCore/platform/DataListSuggestionsClient.h	webkit/Source/WebCore/platform/DataListSuggestionsClient.h	identical	-	-
-native/Source/WebCore/platform/DateComponents.h	webkit/Source/WebCore/platform/DateComponents.h	identical	-	-
 native/Source/WebCore/platform/DateTimeChooser.h	webkit/Source/WebCore/platform/DateTimeChooser.h	identical	-	-
 native/Source/WebCore/platform/DateTimeChooserClient.h	webkit/Source/WebCore/platform/DateTimeChooserClient.h	identical	-	-
 native/Source/WebCore/platform/DateTimeChooserParameters.h	webkit/Source/WebCore/platform/DateTimeChooserParameters.h	identical	-	-
-native/Source/WebCore/platform/Decimal.h	webkit/Source/WebCore/platform/Decimal.h	identical	-	-
 native/Source/WebCore/platform/DeprecatedGlobalSettings.cpp	webkit/Source/WebCore/platform/DeprecatedGlobalSettings.cpp	moved-modified	webkit/Source/WebCore/page/DeprecatedGlobalSettings.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; e8de54da R6: the 19 page/ value entries of the layer include allowlist move to dom/, platform/ and rendering/ (lead assignment 2026-12-02); 2806e394 WIP: g2 z split BuilderState conversions out of the model, relocate data headers
 native/Source/WebCore/platform/DragActions.h	webkit/Source/WebCore/platform/DragActions.h	moved	webkit/Source/WebCore/page/DragActions.h	449b40ca Z2-manifest: move TextIndicator.h, DragActions.h and WheelEventTestMonitor.h into platform
 native/Source/WebCore/platform/DragData.h	webkit/Source/WebCore/platform/DragData.h	identical	-	-
@@ -1370,7 +1368,6 @@ native/Source/WebCore/platform/network/ResourceRequestBase.h	webkit/Source/WebCo
 native/Source/WebCore/platform/network/SandboxFlags.h	webkit/Source/WebCore/platform/network/SandboxFlags.h	moved	webkit/Source/WebCore/dom/SandboxFlags.h	1ccc63de G2 Z: data headers below the model (git mv, same basenames) and header trims
 native/Source/WebCore/platform/network/margen/ResourceError.h	webkit/Source/WebCore/platform/network/margen/ResourceError.h	added	-	1044bbfb M7a: remove libsoup; Margen platform network layer (no network, no cookies)
 native/Source/WebCore/platform/network/margen/ResourceRequest.h	webkit/Source/WebCore/platform/network/margen/ResourceRequest.h	added	-	1044bbfb M7a: remove libsoup; Margen platform network layer (no network, no cookies)
-native/Source/WebCore/platform/text/DateTimeFormat.h	webkit/Source/WebCore/platform/text/DateTimeFormat.h	identical	-	-
 native/Source/WebCore/platform/text/PlatformLocale.h	webkit/Source/WebCore/platform/text/PlatformLocale.h	identical	-	-
 native/Source/WebCore/platform/text/StringWithDirection.h	webkit/Source/WebCore/platform/text/StringWithDirection.h	identical	-	-
 native/Source/WebCore/platform/text/TextBoundaries.h	webkit/Source/WebCore/platform/text/TextBoundaries.h	identical	-	-
