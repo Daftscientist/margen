@@ -28,6 +28,7 @@ dependencies = [
  "gfxtypes",
  "margen-build",
  "margen-wtf",
+ "resload",
  "webdata",
  "webnames",
 ]
@@ -45,6 +46,7 @@ dependencies = [
  "htmlparse",
  "margen-build",
  "margen-wtf",
+ "resload",
  "webdata",
 ]
 
@@ -163,6 +165,17 @@ dependencies = [
  "margen-build",
  "margen-wtf",
  "svgdom",
+]
+
+[[package]]
+name = "resload"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "gfxtypes",
+ "margen-build",
+ "margen-wtf",
+ "webdata",
 ]
 
 [[package]]
