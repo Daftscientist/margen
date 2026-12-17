@@ -27,7 +27,6 @@
 #include "PathSegment.h"
 
 #include "PathElement.h"
-#include "PathImpl.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {

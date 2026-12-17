@@ -39,6 +39,7 @@
 #include "PathSkia.h"
 #include "Pattern.h"
 #include "PreparedGlyphRun.h"
+#include "SkiaConversions.h"
 #include "SkiaUtilities.h"
 #if USE(MARGEN_GPU)
 #include "GLContext.h"
@@ -97,7 +98,7 @@ bool GraphicsContextSkia::hasPlatformContext() const
 AffineTransform GraphicsContextSkia::getCTM(IncludeDeviceScale includeScale) const
 {
     UNUSED_PARAM(includeScale);
-    return m_canvas.getTotalMatrix();
+    return affineTransform(m_canvas.getTotalMatrix());
 }
 
 SkCanvas* GraphicsContextSkia::platformContext() const
@@ -176,7 +177,7 @@ void GraphicsContextSkia::drawRect(const FloatRect& rect, float borderThickness)
 
     SkPaint paint = createFillPaint();
     setupFillSource(paint);
-    m_canvas.drawRect(rect, paint);
+    m_canvas.drawRect(skRect(rect), paint);
     if (strokeStyle() == StrokeStyle::NoStroke)
         return;
 
@@ -274,7 +275,7 @@ void GraphicsContextSkia::drawNativeImage(const NativeImage& nativeImage, const 
         // ImageOrientation expects the origin to be at (0, 0).
         m_canvas.translate(normalizedDestRect.x(), normalizedDestRect.y());
         normalizedDestRect.setLocation(FloatPoint());
-        m_canvas.concat(options.orientation().transformFromDefault(normalizedDestRect.size()));
+        m_canvas.concat(skMatrix(options.orientation().transformFromDefault(normalizedDestRect.size())));
 
         if (options.orientation().usesWidthAsHeight()) {
             // The destination rectangle will have its width and height already reversed for the orientation of
@@ -303,11 +304,11 @@ void GraphicsContextSkia::drawNativeImage(const NativeImage& nativeImage, const 
 
     if (hasDropShadow()) {
         inExtraTransparencyLayer = drawOutsetShadow(paint, [&](const SkPaint& paint) {
-            m_canvas.drawImageRect(imageForDrawing, normalizedSrcRect, normalizedDestRect, toSkSamplingOptions(m_state.imageInterpolationQuality()), &paint, clampingConstraint);
+            m_canvas.drawImageRect(imageForDrawing, skRect(normalizedSrcRect), skRect(normalizedDestRect), toSkSamplingOptions(m_state.imageInterpolationQuality()), &paint, clampingConstraint);
         });
     }
 
-    m_canvas.drawImageRect(imageForDrawing, normalizedSrcRect, normalizedDestRect, toSkSamplingOptions(m_state.imageInterpolationQuality()), &paint, clampingConstraint);
+    m_canvas.drawImageRect(imageForDrawing, skRect(normalizedSrcRect), skRect(normalizedDestRect), toSkSamplingOptions(m_state.imageInterpolationQuality()), &paint, clampingConstraint);
     if (inExtraTransparencyLayer)
         restoreLayer();
 
@@ -325,7 +326,7 @@ void GraphicsContextSkia::drawLine(const FloatPoint& point1, const FloatPoint& p
         return;
 
     SkPaint paint = createStrokePaint();
-    paint.setColor(SkColor(strokeColor().colorWithAlphaMultipliedBy(alpha())));
+    paint.setColor(skColor(strokeColor().colorWithAlphaMultipliedBy(alpha())));
 
     const bool isVertical = (point1.x() + strokeThickness() == point2.x());
     float strokeWidth = isVertical ? point2.y() - point1.y() : point2.x() - point1.x();
@@ -370,7 +371,7 @@ void GraphicsContextSkia::drawEllipse(const FloatRect& boundaries)
 
     SkPaint paint = createFillPaint();
     setupFillSource(paint);
-    m_canvas.drawOval(boundaries, paint);
+    m_canvas.drawOval(skRect(boundaries), paint);
 }
 
 static inline SkPathFillType toSkiaFillType(const WindRule& windRule)
@@ -520,25 +521,26 @@ sk_sp<SkImageFilter> GraphicsContextSkia::createDropShadowFilterIfNeeded(ShadowS
 
     if (shadowStyle == ShadowStyle::Inset) {
         auto dropShadow = SkImageFilters::DropShadowOnly(offset.width(), offset.height(), sigma, sigma, SK_ColorBLACK, nullptr);
-        return SkImageFilters::ColorFilter(SkColorFilters::Blend(shadowColor, SkBlendMode::kSrcIn), dropShadow);
+        return SkImageFilters::ColorFilter(SkColorFilters::Blend(skColor(shadowColor), SkBlendMode::kSrcIn), dropShadow);
     }
 
     RELEASE_ASSERT(shadowStyle == ShadowStyle::Outset);
 
     if (!state.shadowsIgnoreTransforms())
-        return SkImageFilters::DropShadowOnly(offset.width(), offset.height(), sigma, sigma, shadowColor, nullptr);
+        return SkImageFilters::DropShadowOnly(offset.width(), offset.height(), sigma, sigma, skColor(shadowColor), nullptr);
 
     // Fast path: identity CTM doesn't need the transform compensation
     AffineTransform ctm = getCTM(GraphicsContext::IncludeDeviceScale::PossiblyIncludeDeviceScale);
     if (ctm.isIdentity())
-        return SkImageFilters::DropShadowOnly(offset.width(), offset.height(), sigma, sigma, shadowColor, nullptr);
+        return SkImageFilters::DropShadowOnly(offset.width(), offset.height(), sigma, sigma, skColor(shadowColor), nullptr);
 
     // Ignoring the CTM is practically equal as applying the inverse of
     // the CTM when post-processing the drop shadow.
-    if (const std::optional<SkMatrix>& inverse = ctm.inverse()) {
-        SkPoint3 p = inverse->mapHomogeneousPoint(SkPoint3::Make(offset.width(), offset.height(), 0));
-        sigma = inverse->mapRadius(sigma);
-        return SkImageFilters::DropShadowOnly(p.x(), p.y(), sigma, sigma, shadowColor, nullptr);
+    if (auto inverseTransform = ctm.inverse()) {
+        auto inverse = skMatrix(*inverseTransform);
+        SkPoint3 p = inverse.mapHomogeneousPoint(SkPoint3::Make(offset.width(), offset.height(), 0));
+        sigma = inverse.mapRadius(sigma);
+        return SkImageFilters::DropShadowOnly(p.x(), p.y(), sigma, sigma, skColor(shadowColor), nullptr);
     }
 
     return nullptr;
@@ -582,7 +584,7 @@ void GraphicsContextSkia::setupFillSource(SkPaint& paint)
     } else if (auto fillGradient = fillBrush().gradient())
         paint.setShader(fillGradient->shader(alpha(), fillBrush().gradientSpaceTransform()));
     else
-        paint.setColor(SkColor(fillColor().colorWithAlphaMultipliedBy(alpha())));
+        paint.setColor(skColor(fillColor().colorWithAlphaMultipliedBy(alpha())));
 }
 
 SkPaint GraphicsContextSkia::createStrokePaint() const
@@ -608,7 +610,7 @@ void GraphicsContextSkia::setupStrokeSource(SkPaint& paint)
     } else if (auto strokeGradient = strokeBrush().gradient())
         paint.setShader(strokeGradient->shader(alpha(), strokeBrush().gradientSpaceTransform()));
     else
-        paint.setColor(SkColor(strokeBrush().color().colorWithAlphaMultipliedBy(alpha())));
+        paint.setColor(skColor(strokeBrush().color().colorWithAlphaMultipliedBy(alpha())));
 }
 
 void GraphicsContextSkia::drawSkiaRect(const SkRect& boundaries, SkPaint& paint)
@@ -631,7 +633,7 @@ void GraphicsContextSkia::fillRect(const FloatRect& boundaries, RequiresClipToRe
 
     SkPaint paint = createFillPaint();
     setupFillSource(paint);
-    drawSkiaRect(boundaries, paint);
+    drawSkiaRect(skRect(boundaries), paint);
 }
 
 void GraphicsContextSkia::fillRect(const FloatRect& boundaries, const Color& fillColor)
@@ -640,8 +642,8 @@ void GraphicsContextSkia::fillRect(const FloatRect& boundaries, const Color& fil
         return;
 
     SkPaint paint = createFillPaint();
-    paint.setColor(SkColor(fillColor));
-    drawSkiaRect(boundaries, paint);
+    paint.setColor(skColor(fillColor));
+    drawSkiaRect(skRect(boundaries), paint);
 }
 
 void GraphicsContextSkia::fillRect(const FloatRect& boundaries, Gradient& gradient, const AffineTransform& gradientSpaceTransform, RequiresClipToRect)
@@ -651,7 +653,7 @@ void GraphicsContextSkia::fillRect(const FloatRect& boundaries, Gradient& gradie
 
     SkPaint paint = createFillPaint();
     paint.setShader(gradient.shader(alpha(), gradientSpaceTransform));
-    drawSkiaRect(boundaries, paint);
+    drawSkiaRect(skRect(boundaries), paint);
 }
 
 void GraphicsContextSkia::resetClip()
@@ -666,11 +668,11 @@ void GraphicsContextSkia::clip(const FloatRect& rect)
         .matrix = m_canvas.getTotalMatrix(),
         .op = SkClipOp::kIntersect,
         .antialias = false,
-        .rect = rect,
+        .rect = skRect(rect),
         .path = { },
         .shader = { },
     });
-    m_canvas.clipRect(rect, SkClipOp::kIntersect, false);
+    m_canvas.clipRect(skRect(rect), SkClipOp::kIntersect, false);
 }
 
 void GraphicsContextSkia::clipPath(const Path& path, WindRule clipRule)
@@ -701,7 +703,7 @@ void GraphicsContextSkia::clipPath(const Path& path, WindRule clipRule)
 
 IntRect GraphicsContextSkia::clipBounds() const
 {
-    return enclosingIntRect(m_canvas.getLocalClipBounds());
+    return enclosingIntRect(floatRect(m_canvas.getLocalClipBounds()));
 }
 
 void GraphicsContextSkia::clipToImageBuffer(ImageBuffer& buffer, const FloatRect& destRect)
@@ -827,7 +829,7 @@ void GraphicsContextSkia::drawDotsForDocumentMarker(const FloatRect& boundaries,
         return;
 
     SkPaint paint = createFillPaint();
-    paint.setColor(SkColor(style.color));
+    paint.setColor(skColor(style.color));
     m_canvas.drawPath(createErrorUnderlinePath(boundaries), paint);
 }
 
@@ -846,12 +848,12 @@ void GraphicsContextSkia::didUpdateSingleState(GraphicsContextState&, GraphicsCo
 
 void GraphicsContextSkia::concatCTM(const AffineTransform& ctm)
 {
-    m_canvas.concat(ctm);
+    m_canvas.concat(skMatrix(ctm));
 }
 
 void GraphicsContextSkia::setCTM(const AffineTransform& ctm)
 {
-    m_canvas.setMatrix(ctm);
+    m_canvas.setMatrix(skMatrix(ctm));
 }
 
 void GraphicsContextSkia::saveLayer(float opacity, CompositeMode compositeMode)
@@ -922,7 +924,7 @@ void GraphicsContextSkia::clearRect(const FloatRect& rect)
 
     auto paint = createFillPaint();
     paint.setBlendMode(SkBlendMode::kClear);
-    m_canvas.drawRect(rect, paint);
+    m_canvas.drawRect(skRect(rect), paint);
 }
 
 void GraphicsContextSkia::strokeRect(const FloatRect& boundaries, float lineWidth)
@@ -933,7 +935,7 @@ void GraphicsContextSkia::strokeRect(const FloatRect& boundaries, float lineWidt
     auto strokePaint = createStrokePaint();
     strokePaint.setStrokeWidth(SkFloatToScalar(lineWidth));
     setupStrokeSource(strokePaint);
-    drawSkiaRect(boundaries, strokePaint);
+    drawSkiaRect(skRect(boundaries), strokePaint);
 }
 
 void GraphicsContextSkia::setLineCap(LineCap lineCap)
@@ -1043,11 +1045,11 @@ void GraphicsContextSkia::clipOut(const FloatRect& rect)
         .matrix = m_canvas.getTotalMatrix(),
         .op = SkClipOp::kDifference,
         .antialias = false,
-        .rect = rect,
+        .rect = skRect(rect),
         .path = { },
         .shader = { },
     });
-    m_canvas.clipRect(rect, SkClipOp::kDifference, false);
+    m_canvas.clipRect(skRect(rect), SkClipOp::kDifference, false);
 }
 
 void GraphicsContextSkia::fillRoundedRectImpl(const FloatRoundedRect& rect, const Color& color)
@@ -1056,14 +1058,14 @@ void GraphicsContextSkia::fillRoundedRectImpl(const FloatRoundedRect& rect, cons
         return;
 
     SkPaint paint = createFillPaint();
-    paint.setColor(SkColor(color));
+    paint.setColor(skColor(color));
     bool inExtraTransparencyLayer = false;
     if (hasDropShadow()) {
         inExtraTransparencyLayer = drawOutsetShadow(paint, [&](const SkPaint& paint) {
-            m_canvas.drawRRect(rect, paint);
+            m_canvas.drawRRect(skRRect(rect), paint);
         });
     }
-    m_canvas.drawRRect(rect, paint);
+    m_canvas.drawRRect(skRRect(rect), paint);
     if (inExtraTransparencyLayer)
         restoreLayer();
 }
@@ -1077,9 +1079,9 @@ void GraphicsContextSkia::fillRectWithRoundedHole(const FloatRect& outerRect, co
         return;
 
     SkPaint paint = createFillPaint();
-    paint.setColor(SkColor(color));
+    paint.setColor(skColor(color));
     paint.setImageFilter(createDropShadowFilterIfNeeded(ShadowStyle::Inset));
-    m_canvas.drawDRRect(SkRRect::MakeRect(outerRect), innerRRect, paint);
+    m_canvas.drawDRRect(SkRRect::MakeRect(skRect(outerRect)), skRRect(innerRRect), paint);
 }
 
 #if USE(MARGEN_GPU)
@@ -1122,7 +1124,7 @@ void GraphicsContextSkia::drawPattern(const NativeImage& nativeImage, const Floa
     phaseOffset.moveBy(phase);
     SkMatrix phaseMatrix;
     phaseMatrix.setTranslate(phaseOffset.x(), phaseOffset.y());
-    SkMatrix shaderMatrix = SkMatrix::Concat(phaseMatrix, patternTransform);
+    SkMatrix shaderMatrix = SkMatrix::Concat(phaseMatrix, skMatrix(patternTransform));
     auto samplingOptions = toSkSamplingOptions(m_state.imageInterpolationQuality());
 
     SkPaint paint = createFillPaint();
@@ -1156,7 +1158,7 @@ void GraphicsContextSkia::drawPattern(const NativeImage& nativeImage, const Floa
             auto dstRect = SkRect::MakeWH(enclosingTileIntRect.width(), enclosingTileIntRect.height());
             auto clipRect = enclosingIntRect(tileFloatRectWithSpacing);
             if (auto surface = createAcceleratedSurface({ clipRect.width(), clipRect.height() })) {
-                surface->getCanvas()->drawImageRect(image, tileRect, dstRect, samplingOptions, nullptr, SkCanvas::kStrict_SrcRectConstraint);
+                surface->getCanvas()->drawImageRect(image, skRect(tileRect), dstRect, samplingOptions, nullptr, SkCanvas::kStrict_SrcRectConstraint);
                 auto* recordingContext = surface->recordingContext();
                 auto* grContext = recordingContext ? recordingContext->asDirectContext() : nullptr;
                 auto tileImage = surface->makeImageSnapshot();
@@ -1175,13 +1177,13 @@ void GraphicsContextSkia::drawPattern(const NativeImage& nativeImage, const Floa
             SkPictureRecorder recorder;
             auto* recordCanvas = recorder.beginRecording(clipRect);
             // The below call effectively extracts a tile from the image thus performing a clipping.
-            recordCanvas->drawImageRect(image, tileRect, dstRect, samplingOptions, nullptr, SkCanvas::kStrict_SrcRectConstraint);
+            recordCanvas->drawImageRect(image, skRect(tileRect), dstRect, samplingOptions, nullptr, SkCanvas::kStrict_SrcRectConstraint);
             auto picture = recorder.finishRecordingAsPicture();
             paint.setShader(picture->makeShader(SkTileMode::kRepeat, SkTileMode::kRepeat, samplingOptions.filter, &shaderMatrix, nullptr));
         }
     }
 
-    m_canvas.drawRect(destRect, paint);
+    m_canvas.drawRect(skRect(destRect), paint);
 }
 
 #if USE(MARGEN_GPU)

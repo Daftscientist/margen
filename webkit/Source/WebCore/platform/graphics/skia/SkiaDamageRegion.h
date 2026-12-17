@@ -29,6 +29,7 @@
 
 #include "Damage.h"
 #include "IntRect.h"
+#include "SkiaConversions.h"
 #include <optional>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkCanvas.h>
@@ -51,7 +52,7 @@ public:
             return SkiaDamageRegion { };
 
         auto damageRects = repaintRegion.rectsForPainting().map([](const IntRect& rect) -> SkIRect {
-            return rect;
+            return skIRect(rect);
         });
 
         SkiaDamageRegion damageRegion;

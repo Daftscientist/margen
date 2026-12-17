@@ -24,44 +24,48 @@
  */
 
 #include "config.h"
-#include "TransformationMatrix.h"
+#include "SkiaConversions.h"
 
 #if USE(SKIA)
 #include "AffineTransform.h"
+#include "TransformationMatrix.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN // GLib/Win ports
 #include <skia/core/SkM44.h>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
 namespace WebCore {
 
-TransformationMatrix::TransformationMatrix(const SkM44& t)
-    : TransformationMatrix(
+// Conversions between the transform types and SkM44/SkMatrix, declared in SkiaConversions.h. TransformationMatrix and
+// AffineTransform themselves have no Skia members.
+
+TransformationMatrix transformationMatrix(const SkM44& t)
+{
+    return TransformationMatrix(
         SkScalarToDouble(t.rc(0, 0)), SkScalarToDouble(t.rc(1, 0)), SkScalarToDouble(t.rc(2, 0)), SkScalarToDouble(t.rc(3, 0)),
         SkScalarToDouble(t.rc(0, 1)), SkScalarToDouble(t.rc(1, 1)), SkScalarToDouble(t.rc(2, 1)), SkScalarToDouble(t.rc(3, 1)),
         SkScalarToDouble(t.rc(0, 2)), SkScalarToDouble(t.rc(1, 2)), SkScalarToDouble(t.rc(2, 2)), SkScalarToDouble(t.rc(3, 2)),
-        SkScalarToDouble(t.rc(0, 3)), SkScalarToDouble(t.rc(1, 3)), SkScalarToDouble(t.rc(2, 3)), SkScalarToDouble(t.rc(3, 3)))
-{
+        SkScalarToDouble(t.rc(0, 3)), SkScalarToDouble(t.rc(1, 3)), SkScalarToDouble(t.rc(2, 3)), SkScalarToDouble(t.rc(3, 3)));
 }
 
-TransformationMatrix::operator SkM44() const
+SkM44 skM44(const TransformationMatrix& matrix)
 {
     return SkM44 {
-        SkDoubleToScalar(m11()), SkDoubleToScalar(m21()), SkDoubleToScalar(m31()), SkDoubleToScalar(m41()),
-        SkDoubleToScalar(m12()), SkDoubleToScalar(m22()), SkDoubleToScalar(m32()), SkDoubleToScalar(m42()),
-        SkDoubleToScalar(m13()), SkDoubleToScalar(m23()), SkDoubleToScalar(m33()), SkDoubleToScalar(m43()),
-        SkDoubleToScalar(m14()), SkDoubleToScalar(m24()), SkDoubleToScalar(m34()), SkDoubleToScalar(m44())
+        SkDoubleToScalar(matrix.m11()), SkDoubleToScalar(matrix.m21()), SkDoubleToScalar(matrix.m31()), SkDoubleToScalar(matrix.m41()),
+        SkDoubleToScalar(matrix.m12()), SkDoubleToScalar(matrix.m22()), SkDoubleToScalar(matrix.m32()), SkDoubleToScalar(matrix.m42()),
+        SkDoubleToScalar(matrix.m13()), SkDoubleToScalar(matrix.m23()), SkDoubleToScalar(matrix.m33()), SkDoubleToScalar(matrix.m43()),
+        SkDoubleToScalar(matrix.m14()), SkDoubleToScalar(matrix.m24()), SkDoubleToScalar(matrix.m34()), SkDoubleToScalar(matrix.m44())
     };
 }
 
-AffineTransform::AffineTransform(const SkMatrix& t)
-    : AffineTransform(SkScalarToDouble(t[SkMatrix::kMScaleX]), SkScalarToDouble(t[SkMatrix::kMSkewY]), SkScalarToDouble(t[SkMatrix::kMSkewX]),  SkScalarToDouble(t[SkMatrix::kMScaleY]),
-        SkScalarToDouble(t[SkMatrix::kMTransX]), SkScalarToDouble(t[SkMatrix::kMTransY]))
+AffineTransform affineTransform(const SkMatrix& t)
 {
+    return AffineTransform(SkScalarToDouble(t[SkMatrix::kMScaleX]), SkScalarToDouble(t[SkMatrix::kMSkewY]), SkScalarToDouble(t[SkMatrix::kMSkewX]),  SkScalarToDouble(t[SkMatrix::kMScaleY]),
+        SkScalarToDouble(t[SkMatrix::kMTransX]), SkScalarToDouble(t[SkMatrix::kMTransY]));
 }
 
-AffineTransform::operator SkMatrix() const
+SkMatrix skMatrix(const AffineTransform& transform)
 {
-    return SkMatrix::MakeAll(SkDoubleToScalar(a()), SkDoubleToScalar(c()), SkDoubleToScalar(e()), SkDoubleToScalar(b()), SkDoubleToScalar(d()), SkDoubleToScalar(f()), 0, 0, SK_Scalar1);
+    return SkMatrix::MakeAll(SkDoubleToScalar(transform.a()), SkDoubleToScalar(transform.c()), SkDoubleToScalar(transform.e()), SkDoubleToScalar(transform.b()), SkDoubleToScalar(transform.d()), SkDoubleToScalar(transform.f()), 0, 0, SK_Scalar1);
 }
 
 } // namespace WebCore

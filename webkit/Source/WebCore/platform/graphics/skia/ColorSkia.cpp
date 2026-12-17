@@ -24,31 +24,34 @@
  */
 
 #include "config.h"
-#include "Color.h"
+#include "SkiaConversions.h"
 
 #if USE(SKIA)
+#include "Color.h"
 
 namespace WebCore {
 
-Color::Color(const SkColor& skColor)
-    : Color(SRGBA<uint8_t> { static_cast<uint8_t>(SkColorGetR(skColor)), static_cast<uint8_t>(SkColorGetG(skColor)), static_cast<uint8_t>(SkColorGetB(skColor)), static_cast<uint8_t>(SkColorGetA(skColor)) })
+// Conversions between Color and Skia's colors, declared in SkiaConversions.h. Color itself has no Skia members.
+
+Color colorFromSkColor(SkColor skColor)
 {
+    return Color(SRGBA<uint8_t> { static_cast<uint8_t>(SkColorGetR(skColor)), static_cast<uint8_t>(SkColorGetG(skColor)), static_cast<uint8_t>(SkColorGetB(skColor)), static_cast<uint8_t>(SkColorGetA(skColor)) });
 }
 
-Color::operator SkColor() const
+SkColor skColor(const Color& color)
 {
-    auto [r, g, b, a] = toColorTypeLossy<SRGBA<uint8_t>>().resolved();
+    auto [r, g, b, a] = color.toColorTypeLossy<SRGBA<uint8_t>>().resolved();
     return SkColorSetARGB(a, r, g, b);
 }
 
-Color::Color(const SkColor4f& skColor)
-    : Color(convertColor<SRGBA<uint8_t>>(SRGBA<float> { skColor.fR, skColor.fG, skColor.fB, skColor.fA }))
+Color colorFromSkColor4f(const SkColor4f& skColor)
 {
+    return Color(convertColor<SRGBA<uint8_t>>(SRGBA<float> { skColor.fR, skColor.fG, skColor.fB, skColor.fA }));
 }
 
-Color::operator SkColor4f() const
+SkColor4f skColor4f(const Color& color)
 {
-    auto [r, g, b, a] = toColorTypeLossy<SRGBA<float>>().resolved();
+    auto [r, g, b, a] = color.toColorTypeLossy<SRGBA<float>>().resolved();
     return { r, g, b, a };
 }
 

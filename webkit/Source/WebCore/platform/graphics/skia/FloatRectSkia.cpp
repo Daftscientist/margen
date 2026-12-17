@@ -24,24 +24,26 @@
  */
 
 #include "config.h"
-#include "FloatRect.h"
+#include "SkiaConversions.h"
 
 #if USE(SKIA)
+#include "FloatRect.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN // GLib/Win ports
 #include <skia/core/SkRect.h>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
 namespace WebCore {
 
-FloatRect::FloatRect(const SkRect& r)
-    : m_location(r.left(), r.top())
-    , m_size(r.width(), r.height())
+// Conversions between FloatRect and SkRect, declared in SkiaConversions.h. FloatRect itself has no Skia members.
+
+FloatRect floatRect(const SkRect& r)
 {
+    return FloatRect(FloatPoint(r.left(), r.top()), FloatSize(r.width(), r.height()));
 }
 
-FloatRect::operator SkRect() const
+SkRect skRect(const FloatRect& rect)
 {
-    return SkRect { x(), y(), maxX(), maxY() };
+    return SkRect { rect.x(), rect.y(), rect.maxX(), rect.maxY() };
 }
 
 } // namespace WebCore
