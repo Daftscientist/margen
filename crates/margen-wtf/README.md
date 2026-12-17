@@ -46,6 +46,7 @@ loop {
 | `HostLoop::set_clock(f)` / `clear_clock()` / `now()` | The clock timers are scheduled against; a fake clock makes timing deterministic in tests. |
 | `HostLoop::dispatcher()` → `Dispatcher::dispatch(f)` | Queues `f` from any thread to run on the loop's thread in a later `run_pending`. |
 | `Timer::new(&host, f)` | A `RunLoop::Timer`: `start_one_shot`, `start_repeating`, `stop`, `is_active`, `set_priority`. Dropping it stops it. |
+| `Observer::new(&host, activities, order, repeating, f)` | A `RunLoop` activity observer, the hook `WebCore::RunLoopObserver` uses: called around each `run_pending` pass (`Entry` and `AfterWaiting` before its work, `BeforeWaiting` and `Exit` after it), once per pass, lower `order` first. Dropping it unregisters it. |
 
 The same entry points exist as C functions (`margen_run_pending_work`, `margen_host_loop_set_waker`, ...; see [src/host_loop.cpp](src/host_loop.cpp)) for hosts written in other languages.
 

@@ -38,6 +38,11 @@
 #include <wtf/ProcessID.h>
 #include <wtf/TZoneMallocInlines.h>
 
+#if WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS
+#include <wtf/BubbleSort.h>
+#include <wtf/glib/ActivityObserver.h>
+#endif
+
 namespace WTF {
 
 static constexpr bool report = false;
@@ -248,10 +253,21 @@ void RunLoop::runImpl(RunMode runMode)
         m_mainLoops.append(&statusOfThisLoop);
     }
 
+    // Activities as GLib's loop reports them: Entry and Exit around a run() (cycle() is a single
+    // iteration of one), BeforeWaiting and AfterWaiting around each wait for work.
+    if (runMode == RunMode::Drain)
+        notifyActivities(Activity::Entry);
+
     Vector<Ref<TimerBase::ScheduledTask>> firedTimers;
     while (true) {
-        if (!populateTasks(runMode, statusOfThisLoop, firedTimers))
+        notifyActivities(Activity::BeforeWaiting);
+        bool shouldRun = populateTasks(runMode, statusOfThisLoop, firedTimers);
+        notifyActivities(Activity::AfterWaiting);
+        if (!shouldRun) {
+            if (runMode == RunMode::Drain)
+                notifyActivities(Activity::Exit);
             return;
+        }
 
         // Dispatch scheduled timers.
         fireTimers(std::exchange(firedTimers, { }));
@@ -262,7 +278,14 @@ void RunLoop::runImpl(RunMode runMode)
 MonotonicTime RunLoop::runPendingWork(MonotonicTime now)
 {
     ASSERT(isCurrent());
+    // One pass is one trip through the loop: it starts when the host stopped waiting (Entry, AfterWaiting)
+    // and ends when the host goes back to waiting (BeforeWaiting, Exit). Observers are told once per pass,
+    // so one that watches both BeforeWaiting and Exit (the default of WebCore::RunLoopObserver) is not called
+    // twice. Only the outermost pass counts, should an observer or a timer call runPendingWork() again.
+    bool isOutermostPass = !m_runPendingWorkDepth;
     ++m_runPendingWorkDepth;
+    if (isOutermostPass)
+        notifyActivities({ Activity::AfterWaiting, Activity::Entry });
 
     Vector<Ref<TimerBase::ScheduledTask>> dueTimers;
     {
@@ -272,6 +295,9 @@ MonotonicTime RunLoop::runPendingWork(MonotonicTime now)
     }
     fireTimers(WTF::move(dueTimers));
     performWork();
+    // Still counted as inside the pass: work an observer starts is covered by the deadline returned below.
+    if (isOutermostPass)
+        notifyActivities({ Activity::BeforeWaiting, Activity::Exit });
 
     --m_runPendingWorkDepth;
 
@@ -284,6 +310,71 @@ MonotonicTime RunLoop::runPendingWork(MonotonicTime now)
     // while this ran) means: call again right away.
     return std::max(m_schedules.first()->scheduledTimePoint(), now);
 }
+
+#if WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS
+
+void RunLoop::observeActivity(const Ref<ActivityObserver>& observer)
+{
+    {
+        Locker locker { m_activityObserversLock };
+        ASSERT(!m_activityObservers.contains(observer));
+        m_activityObservers.append(observer);
+        m_activities.add(observer->activities());
+
+        if (m_activityObservers.size() > 1) {
+            // We use bubble sort here because the input is always sorted already. See BubbleSort.h.
+            WTF::bubbleSort(m_activityObservers.mutableSpan(), [](const auto& a, const auto& b) {
+                return a->order() < b->order();
+            });
+        }
+    }
+
+    // Like GLib's loop: have the loop run once, so that an observer registered while the host is idle
+    // is called at the next BeforeWaiting instead of whenever other work happens to arrive.
+    wakeUp();
+}
+
+void RunLoop::unobserveActivity(const Ref<ActivityObserver>& observer)
+{
+    Locker locker { m_activityObserversLock };
+    ASSERT(m_activityObservers.contains(observer));
+    m_activityObservers.removeFirst(observer);
+    m_activities.remove(observer->activities());
+}
+
+void RunLoop::notifyActivities(OptionSet<Activity> activities)
+{
+    // Collect the observers to be notified, in order, while holding the lock.
+    ActivityObservers observersToBeNotified;
+    {
+        Locker locker { m_activityObserversLock };
+        if (m_activityObservers.isEmpty())
+            return;
+
+        bool anyObserved = false;
+        for (auto activity : activities)
+            anyObserved |= m_activities.contains(activity);
+        if (!anyObserved)
+            return;
+
+        for (auto& observer : m_activityObservers) {
+            if (observer->activities().containsAny(activities))
+                observersToBeNotified.append(observer);
+        }
+    }
+
+    // Notify them without holding the lock: observers may add and remove observers.
+    for (auto& observer : observersToBeNotified)
+        observer->notify();
+}
+
+#else
+
+void RunLoop::notifyActivities(OptionSet<Activity>)
+{
+}
+
+#endif // WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS
 
 bool RunLoop::hasPendingFunctions()
 {
