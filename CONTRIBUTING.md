@@ -42,6 +42,8 @@ scripts/margen-build <the crates you touched and the crates above them>
 python3 scripts/check-doc-links.py   # if you changed any Markdown: links and anchors resolve
 ```
 
+To check that an edited engine file still compiles, especially one in `webkit/` that no crate builds yet, run `scripts/margen-vendor --syntax-check <file>`. It runs `-fsyntax-only` on Depot against a tree rebuilt from the crates and `webkit/`; it does not regenerate or copy anything into the crates. Files that already fail are listed in `scripts/native/syntax-baseline.txt`.
+
 The reference-build check, [`scripts/check-quick.sh`](scripts/check-quick.sh), builds the whole engine with CMake and runs the quick reftest sample. Since the crates hold their own code, the whole engine is no longer in `webkit/`, so that check runs only on the tree as it was before (see [scripts/README.md](scripts/README.md#the-reference-build-whole-engine-cmake)).
 
 ## Branches and pull requests

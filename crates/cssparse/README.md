@@ -50,7 +50,7 @@ Rules nested inside `@media`, `@supports` or `@layer` blocks are not returned; o
 
 ## What C++ it compiles
 
-451 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+434 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
@@ -60,8 +60,8 @@ Rules nested inside `@media`, `@supports` or `@layer` blocks are not returned; o
 | `css/parser/` | 60 | The tokenizer and parsers |
 | `css/calc/`, `style/calc/` | 17 | `calc()` |
 | `css/query/` | 7 | Media and container query parsing |
-| `platform/` | 8 | Colour, geometry and qualified names the parser needs (per-thread state, timers and text codecs are in `margen-wtf`) |
-| generated | 18 | Property and keyword tables WebKit generates at build time (`CSSPropertyNames.cpp`, `CSSValueKeywords.cpp`, ...) |
+| `platform/graphics/` | 1 | `FontFeatureValues.cpp`. The colour, geometry and name-table code that used to be here is now in [`gfxtypes`](../gfxtypes/README.md) and [`webnames`](../webnames/README.md); per-thread state, timers and text codecs are in `margen-wtf` |
+| generated | 8 | Property and keyword tables WebKit generates at build time (`CSSPropertyNames.cpp`, `CSSValueKeywords.cpp`, ...) |
 
 Plus the bridge between Rust and C++, [shim/cssparse_ffi.cpp](shim/cssparse_ffi.cpp).
 
@@ -71,7 +71,7 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md) |
+| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`webnames`](../webnames/README.md), [`webdata`](../webdata/README.md), [`gfxtypes`](../gfxtypes/README.md) |
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 

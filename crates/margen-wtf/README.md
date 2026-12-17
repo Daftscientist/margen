@@ -95,6 +95,7 @@ Each test file is its own test binary, because WebKit has one main thread per pr
 | [tests/fake_clock_ordering.rs](tests/fake_clock_ordering.rs) | Under a fake clock, timers fire only once the host's time reaches them; those due in the same call fire by priority, then deadline, then the order they were started; repeating timers, timers started from callbacks, cancelled and dropped timers. |
 | [tests/cross_thread_wake.rs](tests/cross_thread_wake.rs) | Work dispatched from other threads calls the waker and runs on the loop's thread, each thread's work in order, exactly once; the waker is called for a new earliest timer only; work scheduled inside `run_pending` does not call it. |
 | [tests/nothing_runs_without_run_pending.rs](tests/nothing_runs_without_run_pending.rs) | Overdue timers and dispatched work wait for `run_pending`; only one thread can attach the loop. |
+| [tests/run_loop_observers.rs](tests/run_loop_observers.rs) | Observers are called once per `run_pending` pass, in `order`: `Entry` and `AfterWaiting` before the pass's work, `BeforeWaiting` and `Exit` after it; never while the host does not call `run_pending`. |
 | [tests/no_glib_main_loop.rs](tests/no_glib_main_loop.rs) | A binary that drives the loop contains no `g_main_loop_*`, `g_main_context_*` or `g_source_*` symbol (runs `nm` on itself). |
 
 The WebCore and PAL globals, through the C interface in [shim/webcore_base_ffi.cpp](shim/webcore_base_ffi.cpp):
@@ -112,4 +113,4 @@ The rest of WTF is exercised by the tests of the crates above it, `cssparse` and
 
 Builds on its own; its run-loop, timer, per-thread data, text-encoding and atom tests pass. It is linked by the `cssparse` and `htmlparse` test binaries, which pass (see the [top-level README](../../README.md#status)).
 
-Not done yet: WebCore's `RunLoopObserver` (which schedules rendering updates) still has only a GLib implementation and is not in any crate; when a crate needs it, it needs a host-loop version built on `run_pending`. WTF's other GLib helpers (file system, URLs, time zones, `GRefPtr`) still link GLib.
+WebCore's `RunLoopObserver` (which schedules rendering updates) compiles against the host-driven loop's observers, but its own files are not in any crate yet: they stay in `webkit/` until the crate that takes them is built. WTF's other GLib helpers (file system, URLs, time zones, `GRefPtr`) still link GLib; see [STUBS.md](../../docs/STUBS.md).

@@ -60,7 +60,7 @@ As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only 
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`domtree`](../domtree/README.md) |
+| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`domtree`](../domtree/README.md), [`markdom`](../markdom/README.md) (its test build only) |
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
@@ -77,6 +77,6 @@ Tests: [tests/svg.rs](tests/svg.rs) (4 tests: element classes and serialization,
 
 ## Status
 
-**Compiles, but the test binary does not link yet.** It fails on the same 203 undefined symbols as [`domtree`](../domtree/README.md#status), all reached through `domtree`: resource loading, URLs/MIME types/origins and text decoding, geometry, colour and fonts. They belong to crates that do not exist yet. svgdom adds no missing symbols of its own.
+**Compiles, but the test binary does not link yet.** It fails on 153 unique undefined symbols (release profile, `margen-build svgdom`, 2026-12-17; it was 203 on 2026-12-16), the same ones as [`domtree`](../domtree/README.md#status), all reached through `domtree`: resource loading and files, user-visible strings, number, date and locale helpers, a few font and platform pieces. They belong to crates that do not exist yet. svgdom adds no missing symbols of its own.
 
-Details are in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The SVG DOM is tested today as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).
+The analysis from when the count was 203 is in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The SVG DOM was tested as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).

@@ -14,7 +14,7 @@ Start with the [README](../README.md) for what Margen is.
 
 | Doc | What it covers |
 |---|---|
-| [plans/](plans/) | One implementation plan per crate still to be built |
+| [plans/](plans/) | One implementation plan per crate (built or still to be built) |
 | [cut/](cut/README.md) | The split of WebCore into layers (called *the cut* in those records): design notes per step (G1 to G7) and the lists of which crate owns which file |
 | [DECISIONS.md](DECISIONS.md) | Every implementation decision, with the reasons (append only) |
 | [STUBS.md](STUBS.md) | Features removed or stubbed on purpose, and why |
