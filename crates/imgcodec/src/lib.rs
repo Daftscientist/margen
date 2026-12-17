@@ -165,7 +165,7 @@ pub struct Frame {
     /// Whether the colour channels are multiplied by alpha.
     pub premultiplied: bool,
     /// `width * height` pixels, rows top to bottom with no padding, 4 bytes each in the order blue, green, red, alpha
-    /// (the engine's 32-bit ARGB words as they lie in memory on a little-endian machine), in sRGB.
+    /// (the engine's 32-bit ARGB words written little-endian), in sRGB.
     pub bgra: Vec<u8>,
 }
 
@@ -306,7 +306,13 @@ impl Decoder {
             }
             let (mut len, mut width, mut height, mut premultiplied) = (0, 0, 0, false);
             let pixels = margen_imgcodec_frame_pixels(raw, &mut len, &mut width, &mut height, &mut premultiplied);
-            let bgra = std::slice::from_raw_parts(pixels, len).to_vec();
+            // The engine's pixels are ARGB words in native byte order; written out little-endian they are B, G, R, A.
+            let words = std::slice::from_raw_parts(pixels, len);
+            let bgra = if cfg!(target_endian = "little") {
+                words.to_vec()
+            } else {
+                words.chunks_exact(4).flat_map(|word| u32::from_ne_bytes(word.try_into().unwrap()).to_le_bytes()).collect()
+            };
             margen_imgcodec_frame_free(raw);
             assert_eq!(len, width as usize * height as usize * 4, "a decoded frame holds 4 bytes per pixel");
             Some(Frame { width: width as u32, height: height as u32, premultiplied, bgra })
