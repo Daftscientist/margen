@@ -10,16 +10,16 @@ It is a plain Skia crate: no WebCore code, no window or platform code. The engin
 
 ## What the crate provides
 
-- **Skia's C++ library**, `libmargen_skia.a`, built from the engine's own copy with the engine's configuration, and the system libraries it links (fontconfig, FreeType, HarfBuzz, expat, libpng, libjpeg, zlib).
+- **Skia's C++ library**, `libmargen_skia.a`, built from the crate's own copy of the engine's Skia with the engine's configuration, and the system libraries it links (fontconfig, FreeType, HarfBuzz, expat, libpng, libjpeg, zlib).
 - **Skia's headers**, for dependents, published by the build script like the other crates publish theirs (Cargo `links = "margen_skia"` metadata):
 
   | Variable | What it holds |
   |---|---|
-  | `DEP_MARGEN_SKIA_INCLUDE` | Include directories: a directory of forwarders for the `<skia/core/SkCanvas.h>` names the engine's code uses (the engine's CMake makes them with a symbolic link, `Skia/Headers/top/skia` to `include/`), then the source roots, for the `"include/core/SkCanvas.h"` names Skia's headers use among themselves |
+  | `DEP_MARGEN_SKIA_INCLUDE` | Include directories: a directory of forwarders for the `<skia/core/SkCanvas.h>` names the engine's code uses (the engine's CMake makes them with a symbolic link, `Skia/Headers/top/skia` to `include/`), then the source tree, for the `"include/core/SkCanvas.h"` names Skia's headers use among themselves |
   | `DEP_MARGEN_SKIA_DEFINES` | The definitions every user of the headers must be compiled with: the engine's `target_compile_definitions(Skia PUBLIC ...)`. Some change declarations or the ABI (`SK_R32_SHIFT=16`, `SK_TRIVIAL_ABI`), so a dependent that leaves them out miscompiles |
   | `DEP_MARGEN_SKIA_LIB_DIR` | The directory of the library, for a crate whose C++ calls Skia but whose Rust code does not name this crate (the pattern of `cssparse` linking `gfxtypes`) |
 
-  `margen_build::use_published_headers(&mut build, "margen_skia")` applies the first two to a `cc::Build`. Cargo passes them only to direct dependents, so a crate whose own headers include Skia's (as `textshape`'s `FontPlatformData.h` will) lists `margen-skia` too.
+  `margen_build::Native::headers("margen_skia")` takes the first two into a crate's build. Cargo passes them only to direct dependents, so a crate whose own headers include Skia's (`textshape`'s font headers do) lists `margen-skia` and names it there; `Native::configure` then forwards the directories and definitions to the crates above it (`DEP_<LINKS>_INCLUDE`, `DEP_<LINKS>_DEFINES`), in the same way as the native roots, so `cssparse`, `domtree` and the rest see Skia's headers through `textshape` with no Cargo dependency of their own. `use_published_headers(&mut build, "margen_skia")` applies them to a plain `cc::Build`.
 - **A small Rust API**, `probe`, that draws into a raster surface and reads it back, and matches a font through fontconfig and measures a glyph. It exists for the tests and for hosts that want to check a Skia build; the crates above use Skia from C++.
 
 ## Which parts of Skia are built
@@ -41,15 +41,13 @@ Compiler settings follow the engine's: C++23, clang (the workspace's `CXX`), `-f
 
 ## Where the sources are
 
-The build reads the engine's copy in place, as one tree made of several directories with Skia's layout:
+All of them are in `crates/margen-skia/native/Source/ThirdParty/skia`, one tree in Skia's own layout (`include/`, `src/`, `modules/`), and nowhere else. Skia's files include each other by names relative to that directory (`"include/core/SkTypes.h"`), which the one include directory resolves; skcms' bare-name includes of its own directory resolve next to the including file. The build script reads nothing outside the crate, and the Depot build context needs no line of its own for Skia (`crates/` is sent already).
 
-1. `crates/margen-skia/native/Source/ThirdParty/skia`, once the files move here (not yet);
-2. `webkit/Source/ThirdParty/skia`, which holds all of Skia's sources and most headers. The Depot build context sends it (`.depot/cargo.Dockerfile.dockerignore`);
-3. `native/Source/ThirdParty/skia` of any other crate: `cssparse` (51 headers: the core value types, `SkTypes.h`, `SkUserConfig.h`, skcms' public header) and `domtree` (14: fonts and image info), which claimed them before this crate existed.
+The tree is WebKitGTK 2.54.3's copy, third-party code under Skia's licence (`LICENSE` in the directory), unchanged except for `CMakeLists.txt` (the core profile's source filter, 2026-11-21 "build profiles `core` and `full`"). The whole copy moved, 3007 files: the 2942 that were in `webkit/Source/ThirdParty/skia` and the 65 headers that `cssparse` (51) and `domtree` (14) had claimed before this crate existed. Files this build does not use stay in it (the GPU backends, the Android, Windows and Apple ports, Skia's own Bazel build files, documentation; the build compiles 591 of the 3007 files and includes a few hundred headers): splitting them off would make a Skia update a merge of two directories instead of a replacement of one. `native/PROVENANCE.tsv` records every file as the other crates' do (`identical`, but for `CMakeLists.txt`). The crate has no `native/sources.txt` and no `native/forwarding.tsv`: the translation units come from `CMakeLists.txt` at build time (so an update to Skia brings its own list), and the `<skia/...>` names are served by the forwarding headers the build script writes.
 
-Most of Skia's files include each other by root-relative names (`"include/core/SkTypes.h"`), which the include path resolves across the three. skcms includes its own directory's headers by bare name, so the directories of the roots other than `webkit/`'s are on the quoted-include path for Skia's compile (not for dependents, which need only the public headers). [DECISIONS.md](../DECISIONS.md), 2026-12-17 "margen-skia", records why the files were not moved in this step.
+`cssparse` and `domtree` also held ten full copies of Skia headers under `native/generated/Skia/Headers/top/skia/` (the files the engine's CMake makes by linking `Skia/Headers/top/skia` to `include/`). They were identical to the files in `include/` and are removed: the forwarders write the same `<skia/core/SkData.h>` names, so the engine's code includes the one real header.
 
-The move is the first follow-up: `git mv webkit/Source/ThirdParty/skia crates/margen-skia/native/Source/ThirdParty/skia`, and the 65 headers from `cssparse` and `domtree` with it, whose crates then reach them through this crate (`margen_build::use_published_headers`) instead of their copies under `native/generated/Skia/Headers`. `build.rs` needs no change for it: it already looks in its own `native/` first.
+The Skia rows that `cssparse` and `domtree` had in their `PROVENANCE.tsv` (58 and 17) moved with the files, into this crate's.
 
 ## How the build is cached
 
@@ -91,8 +89,12 @@ No Margen crate: Skia does not use WTF or WebCore.
 
 Done: the build image has the fontconfig, FreeType, expat and zlib development packages (libpng, libjpeg-turbo and HarfBuzz were there); the crate builds Skia as above and passes its 10 tests on Depot; `margen-build` gained `use_published_headers`, `defines_value` and `parse_defines` (12 tests, 8 before). Every other crate gives the same result as on main (`margen-build` of all 18 crates after rebasing onto `imgcodec`, #101): the same tests pass, and `domtree`, `markdom` and `svgdom` fail their test links on the same 27, 29 and 27 undefined symbols (sorted lists compared with `comm`), none of them Skia's.
 
+### 2026-12-17: the sources move in (branch agent/skia-sources-move)
+
+Done: the Skia sources are in `native/Source/ThirdParty/skia` (see "Where the sources are"); `build.rs` reads nothing outside the crate; the Depot context line for Skia is gone; `cssparse`, `domtree`, `markdom` and `svgdom` get Skia's headers and definitions through `textshape` (`margen_build::Native::headers`, forwarded by `configure`) instead of the copies under `native/generated/Skia`; `check-one-owner` passes. All 19 crates pass their tests on Depot with the same counts as on `main`. A build after the move with an unchanged compiler cache: 599 cache hits, 0 misses, 3 s build, 12 s wall (the first build after the move compiled everything once, 13 s, because the preprocessed sources name the new paths).
+
 Open:
 
-1. Move the Skia sources into the crate (see "Where the sources are"). Outside this package's paths: it moves files out of `webkit/`, `cssparse` and `domtree`.
-2. The font backend in `textshape`, then `pixpaint`, depend on this crate.
-3. `docs/plans/README.md` and the count of existing crates in ARCHITECTURE.md still describe `margen-skia` as planned, without a plan.
+1. The font backend in `textshape`, then `pixpaint`, depend on this crate.
+2. `docs/plans/README.md` and the count of existing crates in ARCHITECTURE.md still describe `margen-skia` as planned, without a plan.
+3. `webkit/Source/CMakeLists.txt` (`add_subdirectory(ThirdParty/skia)`) and the older gate scripts `scripts/g6-paint-includes.py` and `scripts/symbol-closure.py` still point at `webkit/Source/ThirdParty/skia`.
