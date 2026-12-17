@@ -48,28 +48,19 @@
 #include "AccessibilityObjectInlines.h"
 #include "AccessibilityRenderObject.h"
 #include "AccessibilityScrollView.h"
+#include "ScrollView.h"
 #include "CachedImage.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
-#include "ContextMenuController.h"
 #include "CustomElementDefaultARIA.h"
 #include "DOMTokenList.h"
-#include "DocumentPage.h"
-#include "DocumentView.h"
 #include "EditingInlines.h"
-#include "Editor.h"
+#include "EditingStyle.h"
 #include "ElementInlines.h"
 #include "ElementIterator.h"
 #include "Event.h"
 #include "EventDispatcher.h"
-#include "EventHandler.h"
 #include "EventNames.h"
 #include "FloatRect.h"
-#include "FocusController.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
-#include "FrameSelection.h"
 #include "GeometryUtilities.h"
 #include "HTMLAreaElement.h"
 #include "HTMLBodyElement.h"
@@ -88,20 +79,15 @@
 #include "HitTestResult.h"
 #include "Image.h"
 #include "ImageBuffer.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
 #include "LocalizedStrings.h"
 #include "Logging.h"
 #include "MathMLNames.h"
 #include "NodeList.h"
 #include "NodeName.h"
 #include "NodeTraversal.h"
-#include "Page.h"
 #include "PixelBuffer.h"
 #include "PositionInlines.h"
-#include "ProgressTracker.h"
 #include "Range.h"
-#include "RemoteFrame.h"
 #include "RenderElementInlines.h"
 #include "RenderImage.h"
 #include "RenderImageResource.h"
@@ -423,12 +409,14 @@ bool AccessibilityObject::isEditableWebArea() const
     if (!isWebArea())
         return false;
 
-    RefPtr page = this->page();
-    if (page && page->isEditable())
+    RefPtr document = this->document();
+    if (!document)
+        return false;
+
+    if (CheckedPtr host = runtimeHost(); host && host->isPageEditable(*document))
         return true;
 
-    RefPtr document = this->document();
-    return document && document->inDesignMode();
+    return document->inDesignMode();
 }
 
 Vector<AXTextMarkerRange> AccessibilityObject::misspellingRanges() const
@@ -439,29 +427,30 @@ Vector<AXTextMarkerRange> AccessibilityObject::misspellingRanges() const
     if (!node)
         return { };
 
-    RefPtr frame = node->document().frame();
-    if (!frame)
+    CheckedPtr host = runtimeHost();
+    if (!host)
         return { };
 
-    auto* textChecker = protect(frame->editor())->textChecker();
+    Ref document = node->document();
+    auto* textChecker = host->textChecker(document);
     if (!textChecker)
         return { };
 
-    // In order to resolve to the correct ranges, Editor::rangeForTextCheckingResult(...)
+    // In order to resolve to the correct ranges, rangeForTextCheckingResult(...)
     // assumes that the selection is within the Node for which text we are calling checkTextOfParagraph.
     // Therefore, remember the current selection, set it to the beginning of the Node and restore it aftwards.
-    auto originalSelection = frame->selection().selection();
+    auto originalSelection = host->selection(document);
     if (auto range = simpleRange()) {
         // Passing UserTriggered::No, which is the default value, guaranties that accessibility is not notified of text selection changes.
-        frame->selection().setSelectedRange(SimpleRange { range->start, range->start }, Affinity::Downstream, FrameSelection::ShouldCloseTyping::Yes, UserTriggered::No);
+        host->setSelectedRange(document, SimpleRange { range->start, range->start }, UserTriggered::No);
     }
 
     Vector<AXTextMarkerRange> ranges;
-    if (unifiedTextCheckerEnabled(frame.get())) {
+    if (host->unifiedTextCheckerEnabled(document)) {
         Vector<TextCheckingResult> misspellings;
-        checkTextOfParagraph(*textChecker, stringValue(), TextCheckingType::Spelling, misspellings, frame->selection().selection());
+        checkTextOfParagraph(*textChecker, stringValue(), TextCheckingType::Spelling, misspellings, host->selection(document));
         for (auto& misspelling : misspellings) {
-            if (auto range = protect(frame->editor())->rangeForTextCheckingResult(misspelling))
+            if (auto range = host->rangeForTextCheckingResult(document, misspelling))
                 ranges.append(range);
         }
     } else {
@@ -472,7 +461,7 @@ Vector<AXTextMarkerRange> AccessibilityObject::misspellingRanges() const
             ranges = { { treeID(), objectID(), static_cast<unsigned>(location), static_cast<unsigned>(length) } };
     }
 
-    frame->selection().setSelectedRange(originalSelection.range(), Affinity::Downstream, FrameSelection::ShouldCloseTyping::Yes, UserTriggered::No);
+    host->setSelectedRange(document, originalSelection.range(), UserTriggered::No);
     return ranges;
 }
 
@@ -482,32 +471,31 @@ std::optional<SimpleRange> AccessibilityObject::misspellingRange(const SimpleRan
     if (!node)
         return std::nullopt;
 
-    RefPtr frame = node->document().frame();
-    if (!frame)
+    CheckedPtr host = runtimeHost();
+    if (!host)
         return std::nullopt;
 
-    if (!unifiedTextCheckerEnabled(frame.get()))
+    Ref document = node->document();
+    if (!host->unifiedTextCheckerEnabled(document))
         return std::nullopt;
 
-    Ref editor = frame->editor();
-
-    TextCheckerClient* textChecker = editor->textChecker();
+    TextCheckerClient* textChecker = host->textChecker(document);
     if (!textChecker)
         return std::nullopt;
 
     Vector<TextCheckingResult> misspellings;
-    checkTextOfParagraph(*textChecker, stringValue(), TextCheckingType::Spelling, misspellings, frame->selection().selection());
+    checkTextOfParagraph(*textChecker, stringValue(), TextCheckingType::Spelling, misspellings, host->selection(document));
 
     // Find the first misspelling past the start.
     if (direction == AccessibilitySearchDirection::Next) {
         for (auto& misspelling : misspellings) {
-            auto misspellingRange = editor->rangeForTextCheckingResult(misspelling);
+            auto misspellingRange = host->rangeForTextCheckingResult(document, misspelling);
             if (misspellingRange && is_gt(treeOrder<ComposedTree>(misspellingRange->end, start.end)))
                 return *misspellingRange;
         }
     } else {
         for (auto& misspelling : misspellings | std::views::reverse) {
-            auto misspellingRange = editor->rangeForTextCheckingResult(misspelling);
+            auto misspellingRange = host->rangeForTextCheckingResult(document, misspelling);
             if (misspellingRange && is_lt(treeOrder<ComposedTree>(misspellingRange->start, start.start)))
                 return *misspellingRange;
         }
@@ -522,16 +510,19 @@ AXTextMarkerRange AccessibilityObject::textInputMarkedTextMarkerRange() const
     if (!node)
         return { };
 
-    RefPtr frame = node->document().frame();
-    if (!frame)
+    CheckedPtr host = runtimeHost();
+    if (!host)
+        return { };
+
+    Ref document = node->document();
+    if (!host->hasFrame(document))
         return { };
 
     CheckedPtr cache = axObjectCache();
     if (!cache)
         return { };
 
-    Ref editor = frame->editor();
-    RefPtr object = cache->getOrCreate(protect(editor->compositionNode()));
+    RefPtr object = cache->getOrCreate(host->compositionNode(document));
     if (!object)
         return { };
 
@@ -541,7 +532,7 @@ AXTextMarkerRange AccessibilityObject::textInputMarkedTextMarkerRange() const
     if (object->objectID() != objectID())
         return { };
 
-    return { editor->compositionRange() };
+    return { host->compositionRange(document) };
 }
 
 AccessibilityObject* AccessibilityObject::displayContentsParent() const
@@ -663,16 +654,19 @@ FloatRect AccessibilityObject::convertFrameToSpace(const FloatRect& frameRect, A
         snappedFrameRect = parentScrollView->contentsToRootView(snappedFrameRect);
 
     if (conversionSpace == AccessibilityConversionSpace::Screen) {
-        RefPtr page = this->page();
-        if (!page)
+        RefPtr document = this->document();
+        CheckedPtr host = runtimeHost();
+        if (!document || !host)
             return snappedFrameRect;
 
         // If we have an empty chrome client (like SVG) then we should use the page
         // of the scroll view parent to help us get to the screen rect.
-        if (parentAccessibilityScrollView && page->chrome().client().isEmptyChromeClient())
-            page = parentAccessibilityScrollView->page();
+        if (parentAccessibilityScrollView && host->isEmptyChromeClient(*document))
+            document = static_cast<const AccessibilityObject&>(*parentAccessibilityScrollView).document();
+        if (!document)
+            return snappedFrameRect;
 
-        snappedFrameRect = page->chrome().rootViewToAccessibilityScreen(snappedFrameRect);
+        snappedFrameRect = host->rootViewToAccessibilityScreen(*document, snappedFrameRect);
     }
 #endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
 
@@ -871,8 +865,9 @@ static std::optional<SimpleRange> rangeClosestToRange(const SimpleRange& referen
 
 std::optional<SimpleRange> AccessibilityObject::rangeOfStringClosestToRangeInDirection(const SimpleRange& referenceRange, AccessibilitySearchDirection searchDirection, const Vector<String>& searchStrings) const
 {
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = nodeDocument();
+    CheckedPtr host = runtimeHost();
+    if (!document || !host)
         return std::nullopt;
 
     bool isBackwardSearch = searchDirection == AccessibilitySearchDirection::Previous;
@@ -882,7 +877,7 @@ std::optional<SimpleRange> AccessibilityObject::rangeOfStringClosestToRangeInDir
 
     std::optional<SimpleRange> closestStringRange;
     for (auto& searchString : searchStrings) {
-        if (std::optional foundStringRange = protect(frame->editor())->rangeOfString(searchString, referenceRange, findOptions)) {
+        if (std::optional foundStringRange = host->rangeOfString(*document, searchString, referenceRange, findOptions)) {
             bool foundStringIsCloser;
             if (!closestStringRange)
                 foundStringIsCloser = true;
@@ -902,23 +897,23 @@ std::optional<SimpleRange> AccessibilityObject::rangeOfStringClosestToRangeInDir
 VisibleSelection AccessibilityObject::selection() const
 {
     RefPtr document = this->document();
-    RefPtr frame = document ? document->frame() : nullptr;
-    return frame ? frame->selection().selection() : VisibleSelection();
+    CheckedPtr host = runtimeHost();
+    return document && host ? host->selection(*document) : VisibleSelection();
 }
 
 // Returns an collapsed range preceding the document contents if there is no selection.
 // FIXME: Why is that behavior more useful than returning null in that case?
 std::optional<SimpleRange> AccessibilityObject::selectionRange() const
 {
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = nodeDocument();
+    CheckedPtr host = runtimeHost();
+    if (!document || !host || !host->hasFrame(*document))
         return std::nullopt;
 
-    if (auto range = frame->selection().selection().firstRange())
+    if (auto range = host->selection(*document).firstRange())
         return *range;
 
-    Ref document = *frame->document();
-    return { { { document.get(), 0 }, { document.get(), 0 } } };
+    return { { { *document, 0 }, { *document, 0 } } };
 }
 
 std::optional<SimpleRange> AccessibilityObject::simpleRange() const
@@ -1270,8 +1265,9 @@ Vector<String> AccessibilityObject::performTextOperation(const AccessibilityText
     if (operation.textRanges.isEmpty())
         return result;
 
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = nodeDocument();
+    CheckedPtr host = runtimeHost();
+    if (!document || !host || !host->hasFrame(*document))
         return result;
 
     size_t replacementStringsCount = operation.replacementStrings.size();
@@ -1300,7 +1296,7 @@ Vector<String> AccessibilityObject::performTextOperation(const AccessibilityText
         else if (i < replacementStringsCount)
             replacementString = operation.replacementStrings[i];
 
-        if (!frame->selection().setSelectedRange(textRange, Affinity::Downstream, FrameSelection::ShouldCloseTyping::Yes))
+        if (!host->setSelectedRange(*document, textRange, UserTriggered::No))
             continue;
 
         String text = plainText(textRange);
@@ -1346,9 +1342,9 @@ Vector<String> AccessibilityObject::performTextOperation(const AccessibilityText
             // aren't performed correctly in certain edge cases like at the the boundary between nodes
             // separated by spaces <p> foo <i>bar</i>[insert here] baz </p>.
             if (textOperationRange.characterRange.length)
-                protect(frame->editor())->replaceSelectionWithText(replacementString, Editor::SelectReplacement::Yes, operation.smartReplace == AccessibilityTextOperationSmartReplace::No ? Editor::SmartReplace::No : Editor::SmartReplace::Yes);
+                host->replaceSelectionWithText(*document, replacementString, /* selectReplacement */ true, operation.smartReplace != AccessibilityTextOperationSmartReplace::No);
             else
-                protect(frame->editor())->insertText(replacementString, /* triggeringEvent */ nullptr);
+                host->insertText(*document, replacementString);
 
             result.append(replacementString);
         } else
@@ -1568,8 +1564,8 @@ bool AccessibilityObject::press()
     RefPtr actionElement = this->actionElement();
     if (!actionElement)
         return false;
-    if (RefPtr frame = actionElement->document().frame())
-        frame->loader().resetMultipleFormSubmissionProtection();
+    if (CheckedPtr host = runtimeHost())
+        host->resetMultipleFormSubmissionProtection(actionElement->document());
 
     // Hit test at this location to determine if there is a sub-node element that should act
     // as the target of the action.
@@ -1623,9 +1619,9 @@ bool AccessibilityObject::press()
 bool AccessibilityObject::pressPreservingFocus()
 {
     RefPtr document = this->document();
-    RefPtr page = document ? document->page() : nullptr;
     WeakPtr cache = axObjectCache();
-    if (!cache || !document || !page) {
+    CheckedPtr host = runtimeHost();
+    if (!cache || !document || !host || !host->hasPage(*document)) {
         // Without a cache to suppress notifications through, or a document / page to reason about
         // focus within, there's nothing to preserve, so just perform the press.
         return press();
@@ -1638,11 +1634,10 @@ bool AccessibilityObject::pressPreservingFocus()
     // either case, fall back to a plain press, which may move focus to the target as it did before
     // this change.
     // FIXME: Preserve focus across frames (local *and* remote) too.
-    auto& focusController = page->focusController();
-    if (is<RemoteFrame>(focusController.focusedFrame()))
+    if (host->isFocusInRemoteFrame(*document))
         return press();
-    RefPtr focusedLocalFrame = focusController.localFocusedFrame();
-    RefPtr originalFocusedElement = focusedLocalFrame ? focusedLocalFrame->document()->focusedElement() : nullptr;
+    RefPtr focusedLocalDocument = host->localFocusedFrameDocument(*document);
+    RefPtr originalFocusedElement = focusedLocalDocument ? focusedLocalDocument->focusedElement() : nullptr;
     if (originalFocusedElement && &originalFocusedElement->document() != document.get())
         return press();
 
@@ -1690,26 +1685,15 @@ bool AccessibilityObject::pressPreservingFocus()
 bool AccessibilityObject::performShowMenuAction()
 {
 #if ENABLE(CONTEXT_MENUS) && USE(ACCESSIBILITY_CONTEXT_MENUS)
-    RefPtr page = this->page();
-    if (!page)
-        return false;
-
-    RefPtr frameView = documentFrameView();
-    if (!frameView)
-        return false;
-
     RefPtr document = this->document();
-    RefPtr frame = document ? document->frame() : nullptr;
-    if (!frame)
+    CheckedPtr host = runtimeHost();
+    if (!document || !host)
         return false;
 
     UserGestureIndicator gestureIndicator(IsProcessingUserGesture::Yes, document.get());
-    // Use the element's own frame rather than the main frame so that
-    // sendContextMenuEvent (which does not dispatch to subframes) hit-tests
-    // in the correct frame. This is necessary for elements inside iframes.
-    auto point = frameView->contentsToWindow(roundedIntPoint(elementRect().center()));
-    page->contextMenuController().showContextMenuAt(*frame, point);
-    return true;
+    // The host uses the element's own frame rather than the main frame so that sendContextMenuEvent
+    // (which does not dispatch to subframes) hit-tests in the correct frame. This is necessary for elements inside iframes.
+    return host->showContextMenuAt(*document, roundedIntPoint(elementRect().center()));
 #else
     return false;
 #endif // ENABLE(CONTEXT_MENUS) && USE(ACCESSIBILITY_CONTEXT_MENUS)
@@ -1718,17 +1702,11 @@ bool AccessibilityObject::performShowMenuAction()
 bool AccessibilityObject::dispatchTouchEvent()
 {
 #if ENABLE(IOS_TOUCH_EVENTS)
-    if (RefPtr frame = localMainFrame())
-        return frame->eventHandler().dispatchSimulatedTouchEvent(clickPoint());
+    RefPtr document = this->document();
+    if (CheckedPtr host = runtimeHost(); host && document)
+        return host->dispatchSimulatedTouchEvent(*document, clickPoint());
 #endif
     return false;
-}
-
-RefPtr<LocalFrame> AccessibilityObject::localMainFrame() const
-{
-    if (RefPtr page = this->page())
-        return page->localMainFrame();
-    return nullptr;
 }
 
 Document* AccessibilityObject::topDocument() const
@@ -1780,8 +1758,13 @@ VisiblePosition AccessibilityObject::visiblePositionForPoint(const IntPoint& poi
     if (!renderView)
         return VisiblePosition();
 
+    CheckedPtr host = runtimeHost();
+    if (!host)
+        return VisiblePosition();
+
 #if PLATFORM(MAC)
-    CheckedRef frameView = renderView->frameView();
+    // Screen points are converted with the view of the top document, also after the loop below has descended into a subframe.
+    RefPtr frameView = host->frameViewOfRenderView(*renderView);
 #endif
 
     RefPtr<Node> innerNode;
@@ -1792,7 +1775,7 @@ VisiblePosition AccessibilityObject::visiblePositionForPoint(const IntPoint& poi
     while (1) {
         LayoutPoint pointToUse;
 #if PLATFORM(MAC)
-        pointToUse = frameView->screenToContents(point);
+        pointToUse = frameView ? frameView->screenToContents(point) : point;
 #else
         pointToUse = point;
 #endif
@@ -1816,18 +1799,13 @@ VisiblePosition AccessibilityObject::visiblePositionForPoint(const IntPoint& poi
 
         // descend into widget (FRAME, IFRAME, OBJECT...)
         RefPtr widget = renderWidget->widget();
-        RefPtr frameView = dynamicDowncast<LocalFrameView>(widget);
-        if (!frameView)
+        if (!widget)
             break;
-        RefPtr document = frameView->frame().document();
+        RefPtr document = host->frameViewDocument(*widget);
         if (!document)
             break;
 
         renderView = renderViewOf(*document);
-#if PLATFORM(MAC)
-        // FIXME: Can this be removed? This seems like a redundant assignment.
-        frameView = downcast<LocalFrameView>(widget);
-#endif
     }
 
     return innerNode->renderer()->visiblePositionForPoint(pointResult, HitTestSource::User);
@@ -2514,8 +2492,8 @@ const AccessibilityScrollView* AccessibilityObject::ancestorAccessibilityScrollV
 RetainPtr<RemoteAXObjectRef> AccessibilityObject::remoteParent() const
 {
     RefPtr document = this->document();
-    RefPtr frame = document ? document->frame() : nullptr;
-    return frame ? frame->loader().client().accessibilityRemoteObject() : nullptr;
+    CheckedPtr host = runtimeHost();
+    return document && host ? host->remoteParentObject(*document) : nullptr;
 }
 #endif
 
@@ -2523,47 +2501,43 @@ IntPoint AccessibilityObject::remoteFrameOffset() const
 {
 #if PLATFORM(COCOA)
     RefPtr document = this->document();
-    RefPtr frame = document ? document->frame() : nullptr;
-    return frame ? frame->loader().client().accessibilityRemoteFrameOffset() : IntPoint();
+    CheckedPtr host = runtimeHost();
+    return document && host ? host->remoteFrameOffset(*document) : IntPoint();
 #else
     return IntPoint();
 #endif
 }
 
-Document* AccessibilityObject::document() const
+// This object or its nearest ancestor with a valid renderer or node, which is where a document and a frame view come from.
+static RefPtr<const AccessibilityObject> objectWithRendererOrNode(const AccessibilityObject& start)
 {
-    RefPtr frameView = documentFrameView();
-    if (!frameView)
-        return nullptr;
-
-    return frameView->frame().document();
-}
-
-Page* AccessibilityObject::page() const
-{
-    RefPtr document = this->document();
-    if (!document)
-        return nullptr;
-    return document->page();
-}
-
-LocalFrameView* AccessibilityObject::documentFrameView() const
-{
-    RefPtr<const AccessibilityObject> object = this;
+    RefPtr<const AccessibilityObject> object = &start;
     while (object) {
-        // Ascend until we find an ancestor with a valid renderer or node, from which we can
-        // actually get a frameview.
         if (RefPtr axRenderObject = dynamicDowncast<AccessibilityRenderObject>(*object)) {
-            if (axRenderObject->renderer() || axRenderObject->node()) {
-                object = axRenderObject;
-                break;
-            }
-        } else if (RefPtr axNodeObject = dynamicDowncast<AccessibilityNodeObject>(*object); axNodeObject && axNodeObject->node()) {
-            object = axNodeObject;
-            break;
-        }
+            if (axRenderObject->renderer() || axRenderObject->node())
+                return axRenderObject;
+        } else if (RefPtr axNodeObject = dynamicDowncast<AccessibilityNodeObject>(*object); axNodeObject && axNodeObject->node())
+            return axNodeObject;
         object = object->parentObject();
     }
+    return nullptr;
+}
+
+Document* AccessibilityObject::document() const
+{
+    RefPtr object = objectWithRendererOrNode(*this);
+    return object ? object->document() : nullptr;
+}
+
+AccessibilityRuntimeHost* AccessibilityObject::runtimeHost() const
+{
+    CheckedPtr cache = axObjectCache();
+    return cache ? cache->runtimeHost() : nullptr;
+}
+
+ScrollView* AccessibilityObject::documentFrameView() const
+{
+    RefPtr object = objectWithRendererOrNode(*this);
     return object ? object->documentFrameView() : nullptr;
 }
 
@@ -2816,7 +2790,7 @@ bool AccessibilityObject::ignoredFromModalPresence() const
         return false;
 
     // We only want to ignore the objects within the same frame as the modal dialog.
-    if (modalNode->document().frame() != this->frame())
+    if (&modalNode->document() != nodeDocument())
         return false;
 
     // Some objects might be outside of a modal, but are linked to elements inside of it. Don't ignore those.
@@ -2896,10 +2870,13 @@ bool AccessibilityObject::replaceTextInRange(const String& replacementString, co
 
     // We should use the editor's insertText to mimic typing into the field.
     // Also only do this when the field is in editing mode.
-    Ref frame = *renderer()->document().frame();
     if (element->shouldUseInputMethod()) {
-        frame->selection().setSelectedRange(rangeForCharacterRange(range), Affinity::Downstream, FrameSelection::ShouldCloseTyping::Yes);
-        protect(frame->editor())->replaceSelectionWithText(replacementString, Editor::SelectReplacement::No, Editor::SmartReplace::No);
+        CheckedPtr host = runtimeHost();
+        if (!host)
+            return false;
+        Ref document = renderer()->document();
+        host->setSelectedRange(document, rangeForCharacterRange(range), UserTriggered::No);
+        host->replaceSelectionWithText(document, replacementString, /* selectReplacement */ false, /* smartReplace */ false);
         return true;
     }
 
@@ -2931,8 +2908,10 @@ bool AccessibilityObject::insertText(const String& text)
         return false;
 
     // Use Editor::insertText to mimic typing into the field.
-    Ref editor = protect(renderer())->document().frame()->editor();
-    return editor->insertText(text, nullptr);
+    CheckedPtr host = runtimeHost();
+    if (!host)
+        return false;
+    return host->insertText(protect(renderer())->document(), text);
 }
 
 // G7 P0A: the ARIA role string table lives in dom/ARIARoles; these forward to it.
@@ -3284,22 +3263,19 @@ AccessibilityObject* AccessibilityObject::focusedUIElement() const
 
 AccessibilityObject* AccessibilityObject::focusedUIElementInAnyLocalFrame() const
 {
-    RefPtr page = this->page();
-    if (!page)
+    RefPtr document = this->document();
+    CheckedPtr host = runtimeHost();
+    if (!document || !host)
         return nullptr;
 
-    RefPtr focusedOrMainFrame = page->focusController().focusedOrMainFrame();
-    if (!focusedOrMainFrame)
-        return nullptr;
-
-    RefPtr focusedDocument = focusedOrMainFrame->document();
+    RefPtr focusedDocument = host->focusedOrMainFrameDocument(*document);
     if (!focusedDocument)
         return nullptr;
 
     CheckedPtr axObjectCache = ensureAXObjectCache(*focusedDocument);
     if (!axObjectCache)
         return nullptr;
-    return axObjectCache->focusedObjectForPage(page.get());
+    return axObjectCache->focusedObjectForPage(*document);
 }
 
 void AccessibilityObject::setSelectedRows(AccessibilityChildrenVector&& selectedRows)
@@ -3321,53 +3297,16 @@ void AccessibilityObject::setSelectedRows(AccessibilityChildrenVector&& selected
 void AccessibilityObject::setFocused(bool focus)
 {
     if (focus) {
+        RefPtr document = this->document();
+        CheckedPtr host = runtimeHost();
+        if (!document || !host)
+            return;
+
         // Ensure that the view is focused and active, otherwise, any attempt to set focus to an object inside it will fail.
-        RefPtr frame = document() ? document()->frame() : nullptr;
-        if (frame && frame->selection().isFocusedAndActive())
+        if (host->isFocusedAndActive(*document))
             return; // Nothing to do, already focused and active.
 
-        RefPtr page = document() ? document()->page() : nullptr;
-        if (!page)
-            return;
-
-        page->chrome().client().focus();
-        // Reset the page pointer in case ChromeClient::focus() caused a side effect that invalidated our old one.
-        page = document() ? document()->page() : nullptr;
-        if (!page)
-            return;
-
-#if PLATFORM(IOS_FAMILY)
-        // Mark the page as focused so the focus ring can be drawn immediately. The page is also marked
-        // as focused as part assistiveTechnologyMakeFirstResponder, but that requires some back-and-forth
-        // IPC between the web and UI processes, during which we can miss the drawing of the focus ring for the
-        // first focused element. Making the page focused is a requirement for making the page selection focused.
-        // This is iOS only until there's a demonstrated need for this preemptive focus on other platforms.
-        if (!page->focusController().isFocused())
-            page->focusController().setFocused(true);
-
-        // Reset the page pointer in case FocusController::setFocused(true) caused a side effect that invalidated our old one.
-        page = document() ? document()->page() : nullptr;
-        if (!page)
-            return;
-#endif
-
-#if PLATFORM(COCOA)
-        RefPtr frameView = documentFrameView();
-        if (!frameView)
-            return;
-
-        // Legacy WebKit1 case.
-        if (frameView->platformWidget())
-            page->chrome().client().makeFirstResponder((NSResponder *)frameView->platformWidget());
-#endif
-#if PLATFORM(MAC)
-        else
-            page->chrome().client().assistiveTechnologyMakeFirstResponder();
-        // WebChromeClient::assistiveTechnologyMakeFirstResponder (the WebKit2 codepath) is intentionally
-        // not called on iOS because stealing first-respondership causes issues such as:
-        //   1. VoiceOver Speak Screen focus erroneously jumping to the top of the page when encountering an embedded WKWebView
-        //   2. Third-party apps relying on WebKit to not steal first-respondership (https://bugs.webkit.org/show_bug.cgi?id=249976)
-#endif
+        host->makeFocusedAndActive(*document);
     }
 }
 
@@ -3552,11 +3491,12 @@ double AccessibilityObject::loadingProgress() const
     if (isLoaded())
         return 1.0;
 
-    RefPtr page = this->page();
-    if (!page)
+    RefPtr document = this->document();
+    CheckedPtr host = runtimeHost();
+    if (!document || !host)
         return 0.0;
 
-    return page->progress().estimatedProgress();
+    return host->loadingProgress(*document);
 }
 
 bool AccessibilityObject::isExpanded() const
@@ -3620,7 +3560,11 @@ HashMap<String, AXEditingStyleValueVariant> AccessibilityObject::resolvedEditing
     if (!document)
         return { };
 
-    auto selectionStyle = EditingStyle::styleAtSelectionStart(document->selection().selection());
+    CheckedPtr host = runtimeHost();
+    if (!host)
+        return { };
+
+    auto selectionStyle = EditingStyle::styleAtSelectionStart(host->selection(*document));
     if (!selectionStyle)
         return { };
 
@@ -3759,7 +3703,7 @@ void AccessibilityObject::scrollToMakeVisible(const ScrollRectToVisibleOptions& 
         parentObject()->scrollToMakeVisible();
 
     if (auto* renderer = this->renderer())
-        LocalFrameView::scrollRectToVisible(boundingBoxRect(), *renderer, false, options);
+        accessibilityPageFreeOperations().scrollRectToVisible(boundingBoxRect(), *renderer, false, options);
 }
 
 void AccessibilityObject::scrollToMakeVisibleWithSubFocus(IntRect&& subfocus) const
@@ -3813,9 +3757,11 @@ void AccessibilityObject::scrollToMakeVisibleWithSubFocus(IntRect&& subfocus) co
 FloatRect AccessibilityObject::unobscuredContentRect() const
 {
     RefPtr document = this->document();
-    if (!document || !document->view())
+    CheckedPtr host = runtimeHost();
+    RefPtr view = document && host ? host->frameViewOfDocument(*document) : nullptr;
+    if (!view)
         return { };
-    return FloatRect(snappedIntRect(protect(document->view())->unobscuredContentRect()));
+    return FloatRect(snappedIntRect(view->unobscuredContentRect()));
 }
 
 void AccessibilityObject::scrollToGlobalPoint(IntPoint&& point) const
@@ -4137,14 +4083,15 @@ bool AccessibilityObject::isWithinHiddenWebArea() const
 
     // Fallback for same-process visibility/inert check.
     CheckedPtr renderView = webArea ? dynamicDowncast<RenderView>(webArea->renderer()) : nullptr;
-    CheckedPtr frameRenderer = renderView ? renderView->frameView().frame().ownerRenderer() : nullptr;
+    CheckedPtr host = runtimeHost();
+    CheckedPtr frameRenderer = renderView && host ? host->frameOwnerRenderer(*renderView) : nullptr;
     while (frameRenderer) {
         const CheckedRef style = frameRenderer->style();
         if (isVisibilityHidden(style) || style->effectiveInert())
             return true;
 
         renderView = renderViewOf(frameRenderer->document());
-        frameRenderer = renderView ? renderView->frameView().frame().ownerRenderer() : nullptr;
+        frameRenderer = renderView ? host->frameOwnerRenderer(*renderView) : nullptr;
     }
     return false;
 }
@@ -4256,16 +4203,17 @@ Vector<Ref<Element>> AccessibilityObject::elementsFromAttribute(const QualifiedN
 #if PLATFORM(COCOA)
 bool AccessibilityObject::preventKeyboardDOMEventDispatch() const
 {
-    auto* frame = this->frame();
-    return frame && frame->settings().preventKeyboardDOMEventDispatch();
+    RefPtr document = nodeDocument();
+    CheckedPtr host = runtimeHost();
+    return document && host && host->preventKeyboardDOMEventDispatch(*document);
 }
 
 void AccessibilityObject::setPreventKeyboardDOMEventDispatch(bool on)
 {
-    auto* frame = this->frame();
-    if (!frame)
-        return;
-    frame->settings().setPreventKeyboardDOMEventDispatch(on);
+    RefPtr document = nodeDocument();
+    CheckedPtr host = runtimeHost();
+    if (document && host)
+        host->setPreventKeyboardDOMEventDispatch(*document, on);
 }
 #endif
 
@@ -4422,7 +4370,7 @@ bool AccessibilityObject::ignoredByRowAncestor() const
 
 AccessibilityObject* AccessibilityObject::containingWebArea() const
 {
-    CheckedPtr frameView = documentFrameView();
+    RefPtr frameView = documentFrameView();
     CheckedPtr cache = axObjectCache();
     RefPtr root = cache ? dynamicDowncast<AccessibilityScrollView>(cache->getOrCreate(frameView.get())) : nullptr;
     return root ? root->webAreaObject() : nullptr;

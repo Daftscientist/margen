@@ -65,23 +65,17 @@
 #include "AriaNotifyOptions.h"
 #include "BorderShape.h"
 #include "CaretRectComputation.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
 #include "CustomElementDefaultARIA.h"
 #include "DeprecatedGlobalSettings.h"
 #include "Document.h"
-#include "DocumentPage.h"
 #include "DocumentView.h"
 #include "EditingInlines.h"
 #include "EditingLayout.h"
-#include "Editor.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
 #include "EventNames.h"
-#include "FocusController.h"
-#include "FrameLoader.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLAreaElement.h"
 #include "HTMLButtonElement.h"
@@ -108,9 +102,7 @@
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
 #include "Logging.h"
-#include "Page.h"
 #include "PositionLayout.h"
-#include "ProgressTracker.h"
 #include "Range.h"
 #include "RemoteFrame.h"
 #include "RemoteFrameView.h"
@@ -449,13 +441,8 @@ AXObjectCache::AXObjectCache(LocalFrame& localFrame, Document* document)
 
     // If loading completed before the cache was created, loading progress will have been reset to zero.
     // Consider loading progress to be 100% in this case.
-    if (auto* page = localFrame.page()) {
-        m_loadingProgress = page->progress().estimatedProgress();
-        m_pageActivityState = page->activityState();
-    }
-
-    if (m_loadingProgress <= 0)
-        m_loadingProgress = 1;
+    // (The page's progress and activity state are read when the runtime host is set, see setRuntimeHost.)
+    m_loadingProgress = 1;
 
 #if PLATFORM(COCOA)
     if (RefPtr document = m_document.get()) {
@@ -787,7 +774,7 @@ AccessibilityObject* AXObjectCache::focusedImageMapUIElement(HTMLAreaElement& ar
     return nullptr;
 }
 
-AccessibilityObject* AXObjectCache::focusedObjectForPage(const Page* page)
+AccessibilityObject* AXObjectCache::focusedObjectForPage(const Document& pageDocument)
 {
 #if ENABLE_ACCESSIBILITY_LOCAL_FRAME
     return focusedObjectForLocalFrame();
@@ -798,23 +785,22 @@ AccessibilityObject* AXObjectCache::focusedObjectForPage(const Page* page)
     if (!accessibilityEnabled())
         return nullptr;
 
-    // get the focused node in the page
-    RefPtr focusedOrMainFrame = page->focusController().focusedOrMainFrame();
-    if (!focusedOrMainFrame)
+    CheckedPtr host = runtimeHost();
+    if (!host)
         return nullptr;
-    RefPtr document = focusedOrMainFrame->document();
+
+    // get the focused node in the page
+    RefPtr document = host->focusedOrMainFrameDocument(pageDocument);
     if (!document)
         return nullptr;
 
     document->updateStyleIfNeeded();
 
-    if (RefPtr remoteFrame = dynamicDowncast<RemoteFrame>(page->focusController().focusedFrame())) {
-        // Check if focus is in a site-isolated sub-frame. If so, return the AXRemoteFrame
-        // so ATs can follow it to the remote process to get the actual focused element.
-        if (RefPtr remoteFrameView = remoteFrame->view()) {
-            if (RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(getOrCreate(remoteFrameView.get())))
-                return scrollView->remoteFrame().unsafeGet();
-        }
+    // Check if focus is in a site-isolated sub-frame. If so, return the AXRemoteFrame
+    // so ATs can follow it to the remote process to get the actual focused element.
+    if (RefPtr remoteFrameView = host->focusedRemoteFrameView(pageDocument)) {
+        if (RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(getOrCreate(remoteFrameView.get())))
+            return scrollView->remoteFrame().unsafeGet();
     }
 
     if (RefPtr focusedElement = document->focusedElement())
@@ -830,11 +816,8 @@ AccessibilityObject* AXObjectCache::focusedObjectForLocalFrame()
         return nullptr;
 
     RefPtr document = this->document();
-    if (!document)
-        return nullptr;
-
-    RefPtr page = document->page();
-    if (!page)
+    CheckedPtr host = runtimeHost();
+    if (!document || !host || !host->hasPage(*document))
         return nullptr;
 
 #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
@@ -844,18 +827,16 @@ AccessibilityObject* AXObjectCache::focusedObjectForLocalFrame()
     // the real focused element (see AXIsolatedObject::focusedUIElementInAnyLocalFrame()). A null
     // localFocusedFrame means focus is in a remote (site-isolated) frame or nowhere; fall through to the
     // RemoteFrame branch below.
-    RefPtr localFocusedFrame = page->focusController().localFocusedFrame();
-    if (localFocusedFrame && localFocusedFrame->document() != document.get())
+    RefPtr localFocusedDocument = host->localFocusedFrameDocument(*document);
+    if (localFocusedDocument && localFocusedDocument != document.get())
         return localFrameLeadingToFocusedFrame();
 #endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
 
-    if (RefPtr remoteFrame = dynamicDowncast<RemoteFrame>(page->focusController().focusedFrame())) {
-        // Check if focus is in a site-isolated sub-frame. If so, return the AXRemoteFrame
-        // so ATs can follow it to the remote process to get the actual focused element.
-        if (RefPtr remoteFrameView = remoteFrame->view()) {
-            if (RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(getOrCreate(remoteFrameView.get())))
-                return scrollView->remoteFrame().unsafeGet();
-        }
+    // Check if focus is in a site-isolated sub-frame. If so, return the AXRemoteFrame
+    // so ATs can follow it to the remote process to get the actual focused element.
+    if (RefPtr remoteFrameView = host->focusedRemoteFrameView(*document)) {
+        if (RefPtr scrollView = dynamicDowncast<AccessibilityScrollView>(getOrCreate(remoteFrameView.get())))
+            return scrollView->remoteFrame().unsafeGet();
     }
 
     document->updateStyleIfNeeded();
@@ -941,31 +922,12 @@ void AXObjectCache::setIsolatedTreeFocusedObject(AccessibilityObject* focus)
 
 IntPoint AXObjectCache::mapScreenPointToPagePoint(const IntPoint& screenRelativePoint) const
 {
-    RefPtr page = this->page();
-    if (!page)
+    RefPtr document = m_document.get();
+    CheckedPtr host = runtimeHost();
+    if (!document || !host)
         return screenRelativePoint;
 
-    RefPtr frame = m_document ? m_document->frame() : nullptr;
-    RefPtr frameView = frame ? frame->view() : nullptr;
-
-    // Try to use cached accessibility position to avoid sync IPC (macOS only).
-    IntPoint convertedPoint;
-    if (auto localResult = page->chrome().client().screenToRootViewUsingCachedPosition(screenRelativePoint, frameView ? frameView->size() : IntSize()))
-        convertedPoint = *localResult;
-    else
-        convertedPoint = page->chrome().client().screenToRootView(screenRelativePoint);
-
-    if (frameView)
-        convertedPoint.moveBy(frameView->scrollPosition());
-
-    auto obscuredContentInsets = page->obscuredContentInsets();
-    convertedPoint.move(-obscuredContentInsets.left(), -obscuredContentInsets.top());
-    return convertedPoint;
-}
-
-RefPtr<Page> AXObjectCache::page() const
-{
-    return m_document ? m_document->page() : nullptr;
+    return host->mapScreenPointToPagePoint(*document, screenRelativePoint);
 }
 
 Ref<AccessibilityRenderObject> AXObjectCache::createObjectFromRenderer(RenderObject& renderer)
@@ -2574,8 +2536,8 @@ void AXObjectCache::handleFocusedUIElementChanged(Element* oldElement, Element* 
             m_needsAriaHiddenFocusCheck = true;
             // Ensure a rendering update is scheduled so that onPostRenderingUpdate
             // fires after animation frame callbacks have had a chance to run.
-            if (RefPtr page = this->page())
-                page->scheduleRenderingUpdate(RenderingUpdateStep::EventRegionUpdate);
+            if (RefPtr document = this->document(); document && runtimeHost())
+                runtimeHost()->scheduleRenderingUpdate(*document, RenderingUpdateStep::EventRegionUpdate);
         } else {
             m_pendingAriaHiddenFocusTarget = nullptr;
             m_needsAriaHiddenFocusCheck = false;
@@ -2700,12 +2662,12 @@ void AXObjectCache::onRadioGroupMembershipChanged(HTMLElement& radio)
 void AXObjectCache::onRemoteFrameGainedFocus(RemoteFrame& remoteFrame)
 {
     RefPtr document = this->document();
-    RefPtr page = document ? document->page() : nullptr;
-    if (!page)
+    CheckedPtr host = runtimeHost();
+    if (!document || !host || !host->hasPage(*document))
         return;
 
-    RefPtr localFrame = page->focusController().focusedOrMainFrame();
-    RefPtr oldFocusedElement = localFrame ? localFrame->document()->focusedElement() : nullptr;
+    RefPtr focusedDocument = host->focusedOrMainFrameDocument(*document);
+    RefPtr oldFocusedElement = focusedDocument ? focusedDocument->focusedElement() : nullptr;
 
     m_deferredRemoteFrameFocus = DeferredRemoteFrameFocus { remoteFrame, oldFocusedElement };
 
@@ -2716,12 +2678,11 @@ void AXObjectCache::onRemoteFrameGainedFocus(RemoteFrame& remoteFrame)
 void AXObjectCache::handleRemoteFrameGainedFocus(RemoteFrame& remoteFrame, Element* oldFocusedElement)
 {
     RefPtr document = this->document();
-    RefPtr page = document ? document->page() : nullptr;
-    if (!page)
+    CheckedPtr host = runtimeHost();
+    if (!document || !host || !host->hasPage(*document))
         return;
 
-    RefPtr currentFocusedFrame = page->focusController().focusedFrame();
-    if (currentFocusedFrame.get() != &remoteFrame) {
+    if (!host->isFocusInRemoteFrame(*document) || host->focusedRemoteFrameView(*document).get() != RefPtr<Widget> { remoteFrame.view() }.get()) {
         // Focus moved away from the remote frame, so do nothing.
         return;
     }
@@ -3437,8 +3398,8 @@ void AXObjectCache::handleActiveDescendantChange(Element& element, const AtomStr
     AXTRACE("AXObjectCache::handleActiveDescendantChange"_s);
 
     // Use the element's document instead of the cache's document in case we're inside a frame that's managing focus.
-    RefPtr frame = element.document().frame();
-    if (!frame || !frame->selection().isFocusedAndActive())
+    CheckedPtr host = runtimeHost();
+    if (!host || !host->isFocusedAndActive(element.document()))
         return;
 
     RefPtr object = getOrCreate(element);
@@ -5429,13 +5390,10 @@ void AXObjectCache::performDeferredCacheUpdate(ForceLayout forceLayout)
         }
     }
 
-    RefPtr<Frame> frame = document->frame();
-    if (frame && frame->isMainFrame()) {
+    if (CheckedPtr host = runtimeHost()) {
         // The layout of subframes must also be clean (assuming we're processing objects from those subframes), so force it here if necessary.
-        for (; frame; frame = frame->tree().traverseNext()) {
-            auto* localFrame = dynamicDowncast<LocalFrame>(frame.get());
-            RefPtr subDocument = localFrame ? localFrame->document() : nullptr;
-            if (subDocument && needsLayoutOrStyleRecalc(*subDocument))
+        for (Ref subDocument : host->localFrameTreeDocumentsFromMainFrame(*document)) {
+            if (needsLayoutOrStyleRecalc(subDocument))
                 subDocument->updateLayoutIgnorePendingStylesheets();
         }
     }
@@ -6237,7 +6195,7 @@ AXTreeData AXObjectCache::treeData(std::optional<OptionSet<AXStreamOptions>> add
 
     RefPtr document = this->document();
     if (document) {
-        if (RefPtr liveFocus = focusedObjectForPage(protect(document->page())))
+        if (RefPtr liveFocus = focusedObjectForPage(*document))
             stream << "Focused object: ID=" << liveFocus->objectID().loggingString() << " role=" << liveFocus->rolePlatformString() << "\n";
         else
             stream << "Focused object: none\n";
@@ -7025,6 +6983,20 @@ void AXObjectCache::objectBecameUnignored(const AccessibilityObject& object)
 #if !ENABLE(ACCESSIBILITY_ISOLATED_TREE) && !ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     UNUSED_PARAM(object);
 #endif
+}
+
+void AXObjectCache::setRuntimeHost(AccessibilityRuntimeHost& host)
+{
+    m_runtimeHost = &host;
+
+    // If loading completed before the cache was created, loading progress will have been reset to zero.
+    // Consider loading progress to be 100% in this case.
+    if (RefPtr document = m_document.get(); document && host.hasPage(*document)) {
+        m_loadingProgress = host.loadingProgress(*document);
+        m_pageActivityState = host.activityState(*document);
+        if (m_loadingProgress <= 0)
+            m_loadingProgress = 1;
+    }
 }
 
 std::unique_ptr<AXObjectCache> AXObjectCache::create(Document& document, AccessibilityRuntimeHost& host)

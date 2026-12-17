@@ -181,7 +181,8 @@ static void dispatchRemoteFrameSearch(Ref<AXCrossProcessSearchCoordinator> coord
         AX_ASSERT(isMainThread());
 
         WeakPtr cache = AXTreeStore<AXObjectCache>::axObjectCacheForID(treeID);
-        RefPtr page = cache ? cache->page() : nullptr;
+        RefPtr document = cache ? cache->document() : nullptr;
+        RefPtr page = document ? document->page() : nullptr;
         if (!page) {
             coordinator->responseReceived();
             return;

@@ -30,6 +30,7 @@
 #include <WebCore/AXID.h>
 #include <WebCore/AXStitchGroup.h>
 #include <WebCore/AXTextRun.h>
+#include <WebCore/AccessibilityLayer.h>
 #include <WebCore/AccessibilityRole.h>
 #include <WebCore/AffineTransform.h>
 #include <WebCore/CharacterRange.h>
@@ -39,7 +40,6 @@
 #include <WebCore/HTMLTextFormControlElement.h>
 #include <WebCore/InputType.h>
 #include <WebCore/LayoutRect.h>
-#include <WebCore/LocalFrameLoaderClient.h>
 #include <WebCore/LocalizedStrings.h>
 #include <WebCore/NodeName.h>
 #include <WebCore/SimpleRange.h>
@@ -103,10 +103,7 @@ class AXTextMarkerRange;
 class AccessibilityScrollView;
 class Document;
 class Element;
-class LocalFrame;
-class LocalFrameView;
 class Node;
-class Page;
 class Path;
 class QualifiedName;
 class RenderObject;
@@ -1076,9 +1073,8 @@ public:
     virtual bool isPlugin() const = 0;
 
     // FIXME: Remove the following methods from the AXCoreObject interface and instead use methods such as axScrollView() if needed.
-    virtual Page* page() const = 0;
     virtual Document* document() const = 0;
-    virtual LocalFrameView* documentFrameView() const = 0;
+    virtual ScrollView* documentFrameView() const = 0;
     // Should eliminate the need for exposing scrollView().
     AXCoreObject* axScrollView() const;
 

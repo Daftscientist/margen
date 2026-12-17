@@ -19,7 +19,7 @@
  */
 
 #include "config.h"
-#include "LocalFrameView.h"
+#include "ScrollView.h"
 
 #include "AXObjectCacheDocument.h"
 #include "AccessibilityObjectAtspi.h"
@@ -1016,7 +1016,7 @@ bool AccessibilityObjectAtspi::scrollToMakeVisible(int startOffset, int endOffse
         break;
     }
 
-    LocalFrameView::scrollRectToVisible(rect, *m_coreObject->renderer(), false, { SelectionRevealMode::Reveal, alignX, alignY, ShouldAllowCrossOriginScrolling::Yes });
+    accessibilityPageFreeOperations().scrollRectToVisible(rect, *m_coreObject->renderer(), false, { SelectionRevealMode::Reveal, alignX, alignY, ShouldAllowCrossOriginScrolling::Yes });
     return true;
 }
 
