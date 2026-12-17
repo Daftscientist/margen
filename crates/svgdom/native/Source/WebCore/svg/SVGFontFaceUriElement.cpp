@@ -108,7 +108,7 @@ void SVGFontFaceUriElement::loadFont()
         Ref document = this->document();
         Ref resourceRequester = document->resourceRequester();
         CachedResourceRequest request(ResourceRequest(document->encodingParseURL(href)), options);
-        request.setInitiator(*this);
+        request.setInitiator(localName());
         if (auto result = resourceRequester->requestFont(WTF::move(request), isSVGFontTarget(*this)))
             m_cachedFont = WTF::move(result.value());
         else

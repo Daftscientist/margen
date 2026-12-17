@@ -366,7 +366,7 @@ void HTMLLinkElement::process()
         auto request = createPotentialAccessControlRequest(URL { m_url }, WTF::move(options), document, crossOrigin());
         request.setPriority(WTF::move(priority));
         request.setCharset(WTF::move(charset));
-        request.setInitiator(*this);
+        request.setInitiator(localName());
 
         ASSERT_WITH_SECURITY_IMPLICATION(!m_cachedSheet);
         if (auto result = protect(document->resourceRequester())->requestCSSStyleSheet(WTF::move(request)))

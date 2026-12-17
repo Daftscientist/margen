@@ -26,20 +26,15 @@
 #pragma once
 
 #include <WebCore/CachedResource.h>
-#include <WebCore/ContentSecurityPolicy.h>
-#include <WebCore/Element.h>
 #include <WebCore/ResourceLoadPriority.h>
 #include <WebCore/ResourceLoaderOptions.h>
 #include <WebCore/ResourceRequest.h>
-#include <WebCore/SecurityOrigin.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/AtomString.h>
 
 namespace WebCore {
 
 struct ContentRuleListResults;
-class Document;
-class FrameLoader;
 class Page;
 enum class CachePolicy : uint8_t;
 enum class ReferrerPolicy : uint8_t;
@@ -65,7 +60,8 @@ public:
 
     RequestPriority fetchPriority() const { return m_options.fetchPriority; }
 
-    void setInitiator(Element&);
+    // The initiator is the local name of the element that started the load (for example "img" or "link").
+    void setInitiator(const AtomString& initiatorType);
     void setInitiatorType(const AtomString&);
     const AtomString& initiatorType() const;
 
@@ -78,12 +74,11 @@ public:
 
     void NODELETE setDestinationIfNotSet(FetchOptions::Destination);
 
-    void updateForAccessControl(Document&);
+    // For a CORS request: the request is made from the given origin (the requesting document's), and the credentials
+    // and headers are set for an access-controlled fetch.
+    void updateForAccessControl(RequestOrigin&);
 
     void NODELETE updateReferrerPolicy(ReferrerPolicy);
-    void updateReferrerAndOriginHeaders(FrameLoader&);
-    void updateUserAgentHeader(FrameLoader&);
-    void upgradeInsecureRequestIfNeeded(Document&, ContentSecurityPolicy::AlwaysUpgradeRequest = ContentSecurityPolicy::AlwaysUpgradeRequest::No);
     void setAcceptHeaderIfNone(CachedResource::Type);
     void updateAccordingCacheMode();
     void updateAcceptEncodingHeader();
@@ -119,7 +114,6 @@ private:
     String m_charset;
     ResourceLoaderOptions m_options;
     std::optional<ResourceLoadPriority> m_priority;
-    RefPtr<Element> m_initiatorElement;
     AtomString m_initiatorType;
     RefPtr<RequestOrigin> m_origin;
     String m_fragmentIdentifier;
@@ -127,7 +121,5 @@ private:
     bool m_isLinkModulePreload { false };
     bool m_ignoreForRequestCount { false };
 };
-
-void upgradeInsecureResourceRequestIfNeeded(ResourceRequest&, Document&, ContentSecurityPolicy::AlwaysUpgradeRequest = ContentSecurityPolicy::AlwaysUpgradeRequest::No);
 
 } // namespace WebCore

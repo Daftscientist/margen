@@ -128,6 +128,7 @@ private:
 
     void allClientsRemoved() override;
     void destroyDecodedData() override;
+    void destroyDecodedDataForMemoryPressure() final { if (RefPtr image = this->image()) image->destroyDecodedData(); }
 
     bool shouldDeferUpdateImageData() const;
     RefPtr<SharedBuffer> convertedDataIfNeeded(const FragmentedSharedBuffer* data) const;

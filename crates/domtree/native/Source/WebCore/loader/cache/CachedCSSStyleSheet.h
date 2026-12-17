@@ -23,11 +23,9 @@
 #pragma once
 
 #include "CachedResource.h"
-#include "FrameLoaderTypes.h"
 
 namespace WebCore {
 
-class FrameLoader;
 class StyleSheetContents;
 class TextResourceDecoder;
 
@@ -41,7 +39,7 @@ public:
     enum class MIMETypeCheckHint { Strict, Lax };
     const String sheetText(MIMETypeCheckHint = MIMETypeCheckHint::Strict, bool* hasValidMIMEType = nullptr, bool* hasHTTPStatusOK = nullptr) const;
 
-    RefPtr<StyleSheetContents> restoreParsedStyleSheet(const CSSParserContext&, CachePolicy, FrameLoader&);
+    RefPtr<StyleSheetContents> restoreParsedStyleSheet(const CSSParserContext&, CachePolicy);
     void saveParsedStyleSheet(Ref<StyleSheetContents>&&);
 
     bool mimeTypeAllowedByNosniff() const;

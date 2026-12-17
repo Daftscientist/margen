@@ -28,21 +28,12 @@
 #include "CachedResourceRequest.h"
 
 #include "CachePolicy.h"
-#include "CachedResourceLoader.h"
 #include "CachedResourceRequestInitiatorTypes.h"
 #include "CrossOriginAccessControl.h"
-#include "Document.h"
-#include "Element.h"
-#include "FrameLoader.h"
 #include "HTTPHeaderValues.h"
 #include "ImageDecoder.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
 #include "MIMETypeRegistry.h"
 #include "MemoryCache.h"
-#include "OriginAccessPatterns.h"
-#include "Quirks.h"
-#include "SecurityPolicy.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/text/StringBuilder.h>
 
@@ -72,24 +63,20 @@ String CachedResourceRequest::splitFragmentIdentifierFromRequestURL(ResourceRequ
     return fragmentIdentifier;
 }
 
-void CachedResourceRequest::setInitiator(Element& element)
+void CachedResourceRequest::setInitiator(const AtomString& initiatorType)
 {
-    ASSERT(!m_initiatorElement);
     ASSERT(m_initiatorType.isEmpty());
-    m_initiatorElement = element;
+    m_initiatorType = initiatorType;
 }
 
 void CachedResourceRequest::setInitiatorType(const AtomString& type)
 {
-    ASSERT(!m_initiatorElement);
     ASSERT(m_initiatorType.isEmpty());
     m_initiatorType = type;
 }
 
 const AtomString& CachedResourceRequest::initiatorType() const
 {
-    if (m_initiatorElement)
-        return m_initiatorElement->localName();
     if (!m_initiatorType.isEmpty())
         return m_initiatorType;
 
@@ -97,30 +84,12 @@ const AtomString& CachedResourceRequest::initiatorType() const
     return defaultName;
 }
 
-void CachedResourceRequest::updateForAccessControl(Document& document)
+void CachedResourceRequest::updateForAccessControl(RequestOrigin& origin)
 {
     ASSERT(m_options.mode == FetchOptions::Mode::Cors);
 
-    m_origin = protect(document)->securityOrigin();
+    m_origin = origin;
     updateRequestForAccessControl(m_resourceRequest, protect(m_origin)->securityOrigin(), m_options.storedCredentialsPolicy);
-}
-
-void upgradeInsecureResourceRequestIfNeeded(ResourceRequest& request, Document& document, ContentSecurityPolicy::AlwaysUpgradeRequest alwaysUpgradeRequest)
-{
-    URL url = request.url();
-
-    ASSERT(document.contentSecurityPolicy());
-    protect(document.contentSecurityPolicy())->upgradeInsecureRequestIfNeeded(url, ContentSecurityPolicy::InsecureRequestType::Load, alwaysUpgradeRequest);
-
-    if (url == request.url())
-        return;
-
-    request.setURL(WTF::move(url));
-}
-
-void CachedResourceRequest::upgradeInsecureRequestIfNeeded(Document& document, ContentSecurityPolicy::AlwaysUpgradeRequest alwaysUpgradeRequest)
-{
-    upgradeInsecureResourceRequestIfNeeded(m_resourceRequest, document, alwaysUpgradeRequest);
 }
 
 static inline void appendAdditionalSupportedImageMIMETypes(StringBuilder& acceptHeader)
@@ -281,35 +250,6 @@ void CachedResourceRequest::updateReferrerPolicy(ReferrerPolicy defaultPolicy)
 {
     if (m_options.referrerPolicy == ReferrerPolicy::EmptyString)
         m_options.referrerPolicy = defaultPolicy;
-}
-
-void CachedResourceRequest::updateReferrerAndOriginHeaders(FrameLoader& frameLoader)
-{
-    // Implementing step 9 to 11 of https://fetch.spec.whatwg.org/#http-network-or-cache-fetch as of 16 March 2018
-    URL outgoingReferrerURL;
-    if (m_resourceRequest.hasHTTPReferrer())
-        outgoingReferrerURL = URL { m_resourceRequest.httpReferrer() };
-    else
-        outgoingReferrerURL = frameLoader.outgoingReferrerURL();
-    updateRequestReferrer(m_resourceRequest, m_options.referrerPolicy, outgoingReferrerURL, OriginAccessPatternsForWebProcess::singleton());
-
-    if (!m_resourceRequest.httpOrigin().isEmpty())
-        return;
-
-    RefPtr document = frameLoader.frame().document();
-    auto actualOrigin = (document && m_options.destination == FetchOptionsDestination::EmptyString && m_initiatorType == cachedResourceRequestInitiatorTypes().fetch) ? Ref { document->securityOrigin() } : SecurityOrigin::create(outgoingReferrerURL);
-    String outgoingOrigin;
-    if (m_options.mode == FetchOptions::Mode::Cors)
-        outgoingOrigin = actualOrigin->toString();
-    else
-        outgoingOrigin = SecurityPolicy::generateOriginHeader(m_options.referrerPolicy, m_resourceRequest.url(), actualOrigin, OriginAccessPatternsForWebProcess::singleton());
-
-    FrameLoader::addHTTPOriginIfNeeded(m_resourceRequest, outgoingOrigin);
-}
-
-void CachedResourceRequest::updateUserAgentHeader(FrameLoader& frameLoader)
-{
-    frameLoader.applyUserAgentIfNeeded(m_resourceRequest);
 }
 
 bool isRequestCrossOrigin(RequestOrigin* origin, const URL& requestURL, const ResourceLoaderOptions& options)

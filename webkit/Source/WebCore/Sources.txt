@@ -1013,6 +1013,7 @@ layout/layouttree/LayoutInitialContainingBlock.cpp
 layout/layouttree/LayoutInlineTextBox.cpp
 layout/layouttree/LayoutTreeBuilder.cpp @header:RenderStyleGetters
 loader/ApplicationManifestLoader.cpp
+loader/CachedResourceRequestRuntime.cpp
 loader/ContentFilter.cpp
 loader/CookieJar.cpp
 loader/CrossOriginEmbedderPolicyLoading.cpp

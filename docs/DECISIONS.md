@@ -342,3 +342,9 @@ Decisions from [plans/cssstyle.md](plans/cssstyle.md) (branch `agent/cssstyle-pr
 **Alternative.** A second `RunLoopObserver` implementation for the generic loop (`platform/generic/RunLoopObserverGeneric.cpp`) with `glib/RunLoopObserverGLib.cpp` no longer compiled. Rejected: that file contains no GLib calls, only `ActivityObserver`, so with the generic loop speaking the same interface it is correct unchanged, and a copy would only be a second version of the same 20 lines. It keeps its name and its place in `SourcesGTK.txt` and `SourcesWPE.txt`.
 
 **Consequence.** Both files are removed from `scripts/native/syntax-baseline.txt` and pass `margen-vendor --syntax-check`. A build that sets `USE_MARGEN_HOST_EVENT_LOOP` to 0 keeps GLib's own observers. Ports using the generic loop without `USE(GLIB_EVENT_LOOP)` still have no activity observers (`RunLoopObserver` is a no-op there).
+
+## 2026-12-17: the request's runtime half goes to pagerun
+
+**Problem.** `CachedResourceRequest` (resload) held the initiating `Element` and updated headers using the page, the frame loader, content security policy and the document's origin, so the resource layer reached up into the DOM and the page.
+
+**Decision.** The request keeps only the initiator's local name (`setInitiator(const AtomString&)`). The three header-update functions and `upgradeInsecureResourceRequestIfNeeded` move unchanged to free functions in `loader/CachedResourceRequestRuntime.{h,cpp}`, which belong to `pagerun`. `updateForAccessControl` stays in the request because style code calls it, and takes a `RequestOrigin&` instead of a `Document&`. `requestCSSImport` takes a `ResourceRequester&`; the host check moved to its one caller. Memory pressure calls a new `CachedResource::destroyDecodedDataForMemoryPressure()` instead of reaching into `CachedImage` through the page.

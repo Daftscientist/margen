@@ -205,7 +205,7 @@ bool LocalFrameServices::prepareAndSubmitForm(HTMLFormElement& form, HTMLFormCon
 }
 RefPtr<StyleSheetContents> LocalFrameServices::restoreParsedStyleSheet(CachedCSSStyleSheet& sheet, const CSSParserContext& context, CachePolicy policy)
 {
-    return sheet.restoreParsedStyleSheet(context, policy, m_frame.loader());
+    return sheet.restoreParsedStyleSheet(context, policy);
 }
 
 bool LocalFrameServices::hasValidationMessageClient() const { return m_frame.page() && m_frame.page()->validationMessageClient(); }

@@ -269,7 +269,7 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
     ResourceRequest resourceRequest(WTF::move(imageURL));
 
     auto request = createPotentialAccessControlRequest(WTF::move(resourceRequest), WTF::move(options), document, crossOriginAttribute);
-    request.setInitiator(element);
+    request.setInitiator(element->localName());
 
     if (m_loadManually) {
         newImage = protect(document->resourceRequester())->createManuallyLoadedImage(WTF::move(request), document);
@@ -301,7 +301,7 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
             ResourceRequest fallbackResourceRequest(WTF::move(fallbackURL));
 
             auto fallbackRequest = createPotentialAccessControlRequest(WTF::move(fallbackResourceRequest), WTF::move(fallbackOptions), document, crossOriginAttribute);
-            fallbackRequest.setInitiator(*imageElement);
+            fallbackRequest.setInitiator(imageElement->localName());
 
             protect(document->resourceRequester())->requestImage(WTF::move(fallbackRequest));
         }

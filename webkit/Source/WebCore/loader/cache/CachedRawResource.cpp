@@ -29,11 +29,9 @@
 
 #include "CachedRawResourceClient.h"
 #include "CachedResourceClientWalker.h"
-#include "CachedResourceLoader.h"
 #include "HTTPHeaderNames.h"
 #include "Logging.h"
 #include "SharedBuffer.h"
-#include "SubresourceLoader.h"
 #include <wtf/CompletionHandler.h>
 #include <wtf/SetForScope.h>
 #include <wtf/text/StringView.h>
