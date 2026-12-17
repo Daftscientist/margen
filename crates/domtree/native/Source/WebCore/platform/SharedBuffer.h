@@ -54,9 +54,10 @@ typedef struct OpaqueCMBlockBuffer* CMBlockBufferRef;
 #endif
 
 #if USE(SKIA)
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
-#include <skia/core/SkData.h>
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
+// Skia types are only named here, never used: the SkData conversions are defined in platform/skia/SharedBufferSkia.cpp, so this
+// header and SharedBuffer.cpp need no Skia headers (code that only holds bytes, such as the image decoders, links no Skia).
+class SkData;
+template<typename T> class sk_sp;
 #endif
 
 namespace WTF {
@@ -88,9 +89,6 @@ public:
 #endif
 #if USE(GSTREAMER)
     WEBCORE_EXPORT static Ref<DataSegment> create(RefPtr<GstMappedOwnedBuffer>&&);
-#endif
-#if USE(SKIA)
-    WEBCORE_EXPORT static Ref<DataSegment> create(sk_sp<SkData>&&);
 #endif
     WEBCORE_EXPORT static Ref<DataSegment> create(FileSystem::MappedFileData&&);
 
@@ -125,10 +123,6 @@ private:
     explicit DataSegment(RefPtr<GstMappedOwnedBuffer>&& data)
         : m_immutableData(WTF::move(data)) { }
 #endif
-#if USE(SKIA)
-    explicit DataSegment(sk_sp<SkData>&& data)
-        : m_immutableData(WTF::move(data)) { }
-#endif
     explicit DataSegment(FileSystem::MappedFileData&& data)
         : m_immutableData(WTF::move(data)) { }
     explicit DataSegment(Provider&& provider)
@@ -143,9 +137,6 @@ private:
 #endif
 #if USE(GSTREAMER)
         RefPtr<GstMappedOwnedBuffer>,
-#endif
-#if USE(SKIA)
-        sk_sp<SkData>,
 #endif
         FileSystem::MappedFileData,
         Provider> m_immutableData;
@@ -319,9 +310,6 @@ private:
 #endif
 #if USE(GSTREAMER)
     WEBCORE_EXPORT explicit SharedBuffer(GstMappedOwnedBuffer&);
-#endif
-#if USE(SKIA)
-    WEBCORE_EXPORT explicit SharedBuffer(sk_sp<SkData>&&);
 #endif
 
     WEBCORE_EXPORT static RefPtr<SharedBuffer> createFromReadingFile(const String& filePath);

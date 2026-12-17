@@ -1,3 +1,4 @@
+WebCore/AnimationDataTypes.h	Source/WebCore/platform/animation/AnimationDataTypes.h
 WebCore/AutosizeStatus.h	Source/WebCore/style/values/size-adjust/AutosizeStatus.h
 WebCore/BidiContext.h	Source/WebCore/platform/text/BidiContext.h
 WebCore/BorderData.h	Source/WebCore/style/values/borders/BorderData.h
@@ -61,6 +62,7 @@ WebCore/LocalFrameViewLayoutContext.h	Source/WebCore/rendering/LocalFrameViewLay
 WebCore/MarginTypes.h	Source/WebCore/layout/MarginTypes.h
 WebCore/OverlapTestRequestClient.h	Source/WebCore/rendering/OverlapTestRequestClient.h
 WebCore/Pagination.h	Source/WebCore/rendering/Pagination.h
+WebCore/PaintBehavior.h	Source/WebCore/platform/graphics/PaintBehavior.h
 WebCore/PaintInfo.h	Source/WebCore/rendering/PaintInfo.h
 WebCore/PaintPhase.h	Source/WebCore/rendering/PaintPhase.h
 WebCore/Pattern.h	Source/WebCore/platform/graphics/Pattern.h
@@ -189,6 +191,7 @@ WebCore/StyleObjectPosition.h	Source/WebCore/style/values/images/StyleObjectPosi
 WebCore/StyleOrder.h	Source/WebCore/style/values/display/StyleOrder.h
 WebCore/StyleOverflowClipMargin.h	Source/WebCore/style/values/overflow/StyleOverflowClipMargin.h
 WebCore/StylePageSize.h	Source/WebCore/style/values/page/StylePageSize.h
+WebCore/StylePaginationMode.h	Source/WebCore/style/computed/StylePaginationMode.h
 WebCore/StylePerspectiveOrigin.h	Source/WebCore/style/values/transforms/StylePerspectiveOrigin.h
 WebCore/StylePositionAnchor.h	Source/WebCore/style/values/anchor-position/StylePositionAnchor.h
 WebCore/StylePositionTryFallbacks.h	Source/WebCore/style/values/anchor-position/StylePositionTryFallbacks.h

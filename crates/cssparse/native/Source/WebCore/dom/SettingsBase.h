@@ -135,7 +135,9 @@ public:
     WeakPtr<Page> page() const { return m_page; }
 
 protected:
-    explicit SettingsBase(Page*);
+    // A settings object starts with default values and no page. The page runtime attaches the page (Settings::create(Page*),
+    // in the generated SettingsPageRuntime.cpp); until then the change handlers below have nothing to update.
+    SettingsBase();
     virtual ~SettingsBase();
 
     void initializeDefaultFontFamilies();
@@ -168,8 +170,9 @@ protected:
 
     WeakPtr<Page> m_page;
 
-
-    Timer m_setImageLoadingSettingsTimer;
+    // Created by the page runtime the first time images are enabled or disabled (imagesEnabledChanged()), so that a
+    // settings object without a page does not refer to the page runtime's timer callback.
+    std::unique_ptr<Timer> m_setImageLoadingSettingsTimer;
 
     Vector<ContentType> m_mediaContentTypesRequiringHardwareSupport;
     std::optional<Vector<String>> m_allowedMediaContainerTypes;

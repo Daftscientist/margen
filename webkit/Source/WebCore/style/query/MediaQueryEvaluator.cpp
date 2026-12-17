@@ -26,11 +26,11 @@
 #include "MediaQueryEvaluator.h"
 
 #include "CSSToLengthConversionData.h"
+#include "CommonAtomStrings.h"
 #include "Document.h"
 #include "FontCascade.h"
 #include "MediaQuery.h"
 #include "MediaQueryFeatures.h"
-#include "RenderView.h"
 #include "StyleResolutionContexts.h"
 #include "StyleFontSizeFunctions.h"
 

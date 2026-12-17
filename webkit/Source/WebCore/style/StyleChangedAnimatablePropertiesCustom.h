@@ -26,7 +26,7 @@
 #pragma once
 
 #include "StyleComputedStyle+GettersInlines.h"
-#include "WebAnimationTypes.h"
+#include "AnimationDataTypes.h"
 
 namespace WebCore {
 namespace Style {

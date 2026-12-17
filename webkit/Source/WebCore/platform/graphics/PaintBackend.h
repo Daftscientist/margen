@@ -6,6 +6,7 @@
 #include <WebCore/PlatformExportMacros.h>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <wtf/Forward.h>
 namespace WebCore {
@@ -20,11 +21,14 @@ class GraphicsContext;
 class GraphicsLayer;
 class GraphicsLayerClient;
 class ImageBuffer;
+class NativeImage;
 class PaintFont;
 class PathImpl;
 class PathStream;
 class PreparedGlyphRun;
 class SerializedImageBuffer;
+struct DecodedFrame;
+struct GainMap;
 struct ImageBufferCreationContext;
 struct ImageBufferFormat;
 enum class FilterRenderingMode : uint8_t;
@@ -46,6 +50,10 @@ public:
     virtual Ref<PreparedGlyphRun> prepareGlyphRun(const PaintFont&, std::span<const GlyphBufferGlyph>, std::span<const GlyphBufferAdvance>, FontSmoothingMode) = 0;
     virtual Ref<GraphicsLayer> createGraphicsLayer(GraphicsLayerType, GraphicsLayerClient&) = 0;
     virtual Ref<ControlFactory> createControlFactory() = 0;
+    // Wraps a decoded image frame (imgcodec) in an image this backend can draw, without copying the pixels: the image keeps a
+    // reference to the frame's pixel storage. The gain map, if any, is attached as given. Returns null when the backend has no
+    // image representation for it.
+    virtual RefPtr<NativeImage> createNativeImage(DecodedFrame&&, std::optional<GainMap>&&) = 0;
 };
 // G3 Z2 (L2): paths and filter effect appliers for a consumer that has no rasteriser (the isolated crates' tests, a tool that builds paths). With a backend installed they are
 // its; without one, a path is a PathStream (geometry only: the platform queries answer from the stream or false, exactly what the null backend answers) and a filter

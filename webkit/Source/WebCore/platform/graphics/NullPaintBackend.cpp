@@ -4,6 +4,7 @@
 #include "config.h"
 #include "NullPaintBackend.h"
 #include "ControlFactory.h"
+#include "DecodedFrame.h"
 #include "EmptyControlFactory.h"
 #include "FilterEffectApplier.h"
 #include "Gradient.h"
@@ -11,6 +12,7 @@
 #include "GraphicsLayer.h"
 #include "ImageBuffer.h"
 #include "ImageBufferDisplayListBackend.h"
+#include "NativeImage.h"
 #include "PaintFont.h"
 #include "PathStream.h"
 #include "PreparedGlyphRun.h"
@@ -98,6 +100,13 @@ Ref<GraphicsLayer> NullPaintBackend::createGraphicsLayer(GraphicsLayerType type,
 Ref<ControlFactory> NullPaintBackend::createControlFactory()
 {
     return adoptRef(*new EmptyControlFactory());
+}
+RefPtr<NativeImage> NullPaintBackend::createNativeImage(DecodedFrame&&, std::optional<GainMap>&&)
+{
+    // No image without a rasteriser: a NativeImage still wraps a platform (Skia) image until G6 P6 moves it onto NativeImageBackend,
+    // and the null backend has no platform image type. Callers already treat a null image as a frame that could not be decoded.
+    // Code that wants the decoded pixels with no backend takes them from ImageDecoder::decodeFrameAtIndex instead.
+    return nullptr;
 }
 void installNullPaintBackend()
 {

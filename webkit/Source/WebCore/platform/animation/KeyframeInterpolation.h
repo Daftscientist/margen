@@ -25,15 +25,24 @@
 
 #pragma once
 
+#include <WebCore/AnimationDataTypes.h>
 #include <WebCore/CompositeOperation.h>
 #include <WebCore/IterationCompositeOperation.h>
 #include <WebCore/TimingFunction.h>
-#include <WebCore/WebAnimationTypes.h>
 #include <optional>
+#include <wtf/Function.h>
 #include <wtf/Seconds.h>
+#include <wtf/TypeCasts.h>
+#include <wtf/Vector.h>
 
 namespace WebCore {
 
+class WebAnimationTime;
+
+// Which keyframes surround a point of an animation and how to blend them: shared by the keyframes style resolution
+// produces (BlendingKeyframe, style/StyleResolvedKeyframes.h) and the keyframes of accelerated effects. Moved from
+// animation/ to platform/animation/ with its data types (AnimationDataTypes.h) so that style can name it without the
+// animation runtime.
 class KeyframeInterpolation {
 public:
     using Property = Variant<AnimatableCSSProperty, AcceleratedEffectProperty>;
