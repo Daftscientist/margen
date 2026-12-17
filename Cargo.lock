@@ -29,6 +29,7 @@ dependencies = [
  "margen-build",
  "margen-wtf",
  "resload",
+ "textshape",
  "webdata",
  "webnames",
 ]
@@ -195,6 +196,17 @@ dependencies = [
  "margen-build",
  "margen-wtf",
  "markdom",
+]
+
+[[package]]
+name = "textshape"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "gfxtypes",
+ "margen-build",
+ "margen-wtf",
+ "webnames",
 ]
 
 [[package]]
