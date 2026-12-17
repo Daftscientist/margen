@@ -139,6 +139,17 @@ The same applies to accessibility: `axtree` builds the tree, and a platform brid
 
 One consequence for the base: WebKit's event loop and timers no longer need GLib's main loop. `margen-wtf` builds WTF's generic run loop and the host drives it: it calls `margen_run_pending_work(now)` (in Rust, `margen_wtf::HostLoop::run_pending`) and is told when to call again (a waker callback, and the time of the next timer). One call is one pass: observers registered on the loop (the hook WebCore uses to schedule a rendering update just before the loop would sleep) are called at the start and end of each pass, and nothing runs between calls. See the 2026-12-16 run-loop entry and the 2026-12-17 observers entry in [DECISIONS.md](DECISIONS.md). `margen-wtf` still links GLib for file-system, URL and time-zone helpers; removing that is tracked in [STUBS.md](STUBS.md).
 
+## Threads: one engine thread
+
+WebKit's engine belongs to one thread, its main thread. Atom strings, and with them every element, attribute and font family name, live in a table of the thread that made them; the name tables are built once; documents and nodes count their references without locks. So a Margen process has one **engine thread**, owned by `margen-wtf` (`margen_wtf::engine`), and every crate's Rust API runs its native calls there: the caller's thread sends a job and waits for the result. A program can therefore use any crates together, from any of its threads, and they all see the same atoms, name tables and documents.
+
+- The thread starts on first use and becomes WebKit's main thread before its first job.
+- What a crate needs once before its native code runs is an *initializer* that the crate declares and runs its calls through: `webnames` builds the name tables, `domtree` needs them, `markdom` and `svgdom` register their DOM layers. Each runs once, on the engine thread, and ensures the ones below it first, so the order follows the layer table.
+- The engine thread has no event loop. It runs jobs only; WebKit's timers and the work dispatched to its main thread run when the host runs the loop there (`margen_wtf::engine::run_pending`, the host-driven loop above). No crate owns a thread that waits on the operating system.
+- Calls that touch no thread-bound state (tokenizers, the graphics value types) run on the caller's thread.
+
+The [engine-tests](../crates/engine-tests/README.md) crate checks this with several crates in one program. The design and what was left out are in [DECISIONS.md](DECISIONS.md) ("One engine thread") and [STUBS.md](STUBS.md).
+
 ## Web APIs in other languages
 
 Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CSSOM, events, observers and the rest; the list is in the [README](../README.md#web-apis-in-any-language)) will be generated from WebKit's WebIDL files into a C ABI, and from there into language packages.
