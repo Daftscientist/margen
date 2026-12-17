@@ -64,14 +64,19 @@ void SVGImageCache::setContainerContextForClient(const CachedImageClient& client
         m_imageForContainerMap.set(&client, image.releaseNonNull());
 }
 
-Image* SVGImageCache::findImageForRenderer(const RenderObject* renderer) const
+Image* SVGImageCache::findImageForClient(const CachedImageClient* client) const
 {
-    return renderer ? m_imageForContainerMap.get(&renderer->cachedImageClient()) : nullptr;
+    return client ? m_imageForContainerMap.get(client) : nullptr;
 }
 
-FloatSize SVGImageCache::imageSizeForRenderer(const RenderObject* renderer) const
+Image* SVGImageCache::findImageForRenderer(const RenderObject* renderer) const
 {
-    SUPPRESS_UNCOUNTED_LOCAL auto* image = findImageForRenderer(renderer);
+    return renderer ? findImageForClient(&renderer->cachedImageClient()) : nullptr;
+}
+
+FloatSize SVGImageCache::imageSizeForClient(const CachedImageClient* client) const
+{
+    SUPPRESS_UNCOUNTED_LOCAL auto* image = findImageForClient(client);
     return image ? image->size() : protect(m_svgImage)->size();
 }
 

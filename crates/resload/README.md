@@ -4,7 +4,7 @@ WebKit's resource loading values: requests and responses with their header maps 
 
 ## What it is
 
-Everything WebKit loads (a style sheet, an image, a font, a `fetch()`) starts as a `ResourceRequest`, comes back as a `ResourceResponse` and a body, and is kept in the `MemoryCache` as a `CachedResource` that the pages using it are clients of. This crate holds those objects and the rules around them, and nothing that starts a load: the frame loader, the document's resource loader and the network layer are in crates above it, and the cached resources that decode into style sheets, images, fonts and SVG documents are with the crates that own those objects.
+Everything WebKit loads (a style sheet, an image, a font, a `fetch()`) starts as a `ResourceRequest`, comes back as a `ResourceResponse` and a body, and is kept in the `MemoryCache` as a `CachedResource` that the pages using it are clients of. This crate holds those objects and the rules around them, and nothing that starts a load: the frame loader, the document's resource loader and the network layer are in crates above it, and the cached resources that decode into style sheets, fonts and SVG documents are with the crates that own those objects. The cached image is here, without the drawable image its bytes become: an image layer above installs a `CachedImageContentProvider` that makes it, and without one an image loads and keeps its bytes and has no image and no size yet.
 
 | Area | Engine code |
 |---|---|
@@ -13,7 +13,7 @@ Everything WebKit loads (a style sheet, an image, a font, a `fetch()`) starts as
 | Policies | `CrossOriginAccessControl` and `CrossOriginPreflightResultCache` (CORS), `CrossOriginEmbedderPolicy`, `CrossOriginOpenerPolicy`, `PolicyContainer`, `IPAddressSpace`, `ContentSecurityPolicyResponseHeaders` |
 | Bodies | `FormData` and `FormDataBuilder` (form submission encodings), `SharedBuffer`, `BlobData`, `BlobRegistry` (the registry interface; the implementation is installed), `ThreadableBlobRegistry`, `URLKeepingBlobAlive`, `DataURLDecoder` |
 | Integrity | `ResourceCryptographicDigest` (parsing), `SubresourceIntegrity` (parsing the metadata) |
-| The cache | `CachedResource`, its handle, client and request, `CachedRawResource` (`fetch()` and `XMLHttpRequest` loads), `CachedScript`, `MemoryCache`, `KeepaliveRequestTracker`, `ResourceRequester`, and the interfaces loads go through (`ResourceLoadDriver`, `ResourceLoadHandle`, `SVGImageCacheHandle`, `CachedImageClient`) |
+| The cache | `CachedResource`, its handle, client and request, `CachedRawResource` (`fetch()` and `XMLHttpRequest` loads), `CachedScript`, `CachedImage` (images, with the `CachedImageContent` interface of the drawable image and `ImageObserver`), `MemoryCache`, `KeepaliveRequestTracker`, `ResourceRequester`, and the interfaces loads go through (`ResourceLoadDriver`, `ResourceLoadHandle`, `SVGImageCacheHandle`, `CachedImageClient`) |
 
 ## What it takes and gives
 
@@ -39,6 +39,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `FormData` | `encode(entries, encoding, FormEncoding)` with `FormEntry::text` and `FormEntry::file`; `from_bytes`; `bytes`, `boundary`, `len` |
 | `parse_integrity`, `decode_data_url`, `ContentRange::parse`, `sanitize_suggested_filename` | The value parsers |
 | `CachedResource`, `Client`, `memory_cache` | A raw resource for a request and a document origin, `finish(response, body)`, its state and body; clients that keep it live; `memory_cache::{add, remove, lookup, size, set_capacities, prune_dead, prune_dead_to, evict_all}` |
+| `CachedResource::new_image`, `ImageClient` | An image resource: `image_size_at_zoom`, `natural_image_size`, `has_image_content`, `has_drawable_image`, `will_paint_broken_image`; image clients that keep it live and count what it tells them |
 
 ```rust
 use resload::{memory_cache, CachedResource, FormData, FormEncoding, FormEntry, Request, Response};
@@ -83,7 +84,7 @@ cargo test -p resload
 
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/values.rs](tests/values.rs) (requests and their header maps, conditional requests and equality, redirects, responses, cache control and freshness, `Vary`, form encodings, multipart bodies with files, integrity metadata, `data:` URLs, `Content-Range`), [tests/memory_cache.rs](tests/memory_cache.rs) (the insert, lookup, prune and evict cycle of the memory cache, with live and dead resources and least-recently-used pruning) and [tests/boundary.rs](tests/boundary.rs) (every include resolves to this crate or the crates below it; every file is recorded). `cargo test` also runs the documentation example in `src/lib.rs`.
+Tests: [tests/values.rs](tests/values.rs) (requests and their header maps, conditional requests and equality, redirects, responses, cache control and freshness, `Vary`, form encodings, multipart bodies with files, integrity metadata, `data:` URLs, `Content-Range`), [tests/memory_cache.rs](tests/memory_cache.rs) (the insert, lookup, prune and evict cycle of the memory cache, with live and dead resources and least-recently-used pruning), [tests/image.rs](tests/image.rs) (an image loaded with no image layer: its state, bytes, empty size and clients) and [tests/boundary.rs](tests/boundary.rs) (every include resolves to this crate or the crates below it; every file is recorded). `cargo test` also runs the documentation example in `src/lib.rs`.
 
 ## Status
 
@@ -91,7 +92,8 @@ New. Builds and passes its tests on its own, on top of `webdata`, `gfxtypes` and
 
 Not here, on purpose (details in [docs/DECISIONS.md](../../docs/DECISIONS.md) and [docs/STUBS.md](../../docs/STUBS.md)):
 
-- **The cached resources that decode into upper objects:** `CachedCSSStyleSheet` (style sheets), `CachedImage` (images and rendering), `CachedFont` (fonts), `CachedSVGDocument` and `CachedSVGFont` (the SVG DOM), and `CachedResourceSlot` (CSS imports).
+- **The cached resources that decode into upper objects:** `CachedCSSStyleSheet` (style sheets), `CachedFont` (fonts), `CachedSVGDocument` and `CachedSVGFont` (the SVG DOM), and `CachedResourceSlot` (CSS imports).
+- **Drawable images:** `Image`, `BitmapImage`, `SVGImage` and their decoders are paint-layer code. `CachedImage` reaches them through the `CachedImageContentProvider` the engine installs (`installDrawableImageContent`), and asks for sizes with `CachedImage::RendererInputs` (an image orientation and a client) instead of a renderer.
 - **The loaders:** `CachedResourceLoader`, `SubresourceLoader`, the frame and document loaders, and the cookie jar, which builds `Cookie` headers from the page. Cached resources reach cookies through `CookieRequestHeaderProvider`.
 - **The DOM's file objects:** `Blob`, `File`, `FileList` and `DOMFormData` are DOM objects. Form submission turns a `DOMFormData` into the plain `FormDataEntry` list this crate encodes.
 - **Hashing** for Subresource Integrity (`cryptographicDigestForBytes`, `matchIntegrityMetadataSlow`): it needs a crypto library. Parsing the metadata is here.

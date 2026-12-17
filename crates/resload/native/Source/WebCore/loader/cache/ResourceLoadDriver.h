@@ -33,6 +33,18 @@ private:
     ResourceLoadScope() = default;
 };
 
+// The settings of the page a load was started for, as resource loading holds them: kept alive, never read. CachedImage
+// keeps them for the image layer, which passes them on through ImageObserver::settings() (an SVG image copies a few of
+// them into its own page). Settings is defined above this crate, so the driver wraps them in this handle.
+class ResourceSettingsHandle : public RefCounted<ResourceSettingsHandle> {
+public:
+    virtual ~ResourceSettingsHandle() = default;
+    virtual const Settings& settings() const = 0;
+
+protected:
+    ResourceSettingsHandle() = default;
+};
+
 // G2 L (decision O2): the loading runtime as the resource family sees it. CachedResource::load, CachedImage::load and
 // CachedResource::canSkipRevalidation ask the driver for everything that depends on the frame, the document, the page
 // or the loader strategy, so resload reaches none of FrameLoader, DocumentLoader, CachedResourceLoader, ResourceLoader,
@@ -62,7 +74,8 @@ public:
     // CachedImage.
     virtual bool shouldPerformImageLoad(const URL&) const = 0;
     virtual RefPtr<ResourceLoadScope> loadScope() const = 0;
-    virtual const Settings* settings() const = 0;
+    // The settings of the page this driver loads for; null without a page.
+    virtual RefPtr<const ResourceSettingsHandle> settingsHandle() const = 0;
 
 protected:
     ~ResourceLoadDriver() = default;

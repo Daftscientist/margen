@@ -46,7 +46,7 @@ public:
     void removeClientFromCache(const CachedImageClient*) final;
 
     void setContainerContextForClient(const CachedImageClient&, const LayoutSize&, float, const URL&) final;
-    FloatSize imageSizeForRenderer(const RenderObject*) const final;
+    FloatSize imageSizeForClient(const CachedImageClient*) const final;
 
     Image* imageForRenderer(const RenderObject*) const final;
 
@@ -54,6 +54,7 @@ protected:
     Image* svgImage() const { return m_svgImage.get(); }
 
 private:
+    Image* findImageForClient(const CachedImageClient*) const;
     Image* findImageForRenderer(const RenderObject*) const;
 
     using ImageForContainerMap = HashMap<const CachedImageClient*, Ref<Image>>;

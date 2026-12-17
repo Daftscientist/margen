@@ -3,7 +3,9 @@ native/Source/WebCore/dom/CrossOriginPreflightResultCache.cpp
 native/Source/WebCore/fileapi/ThreadableBlobRegistry.cpp
 native/Source/WebCore/fileapi/URLKeepingBlobAlive.cpp
 native/Source/WebCore/loader/DefaultResourceLoadPriority.cpp
+native/Source/WebCore/loader/cache/CachedImage.cpp
 native/Source/WebCore/loader/cache/CachedImageClient.cpp
+native/Source/WebCore/loader/cache/CachedImageContent.cpp
 native/Source/WebCore/loader/cache/CachedRawResource.cpp
 native/Source/WebCore/loader/cache/CachedResource.cpp
 native/Source/WebCore/loader/cache/CachedResourceClient.cpp

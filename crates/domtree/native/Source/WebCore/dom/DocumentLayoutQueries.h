@@ -172,10 +172,10 @@ public:
     virtual std::optional<IntSize> contentBoxSizeAdjustedForZoom(const Element&) = 0;
     // HTMLImageElement::autoSizesLayoutWidth: RenderBox::contentBoxWidth(); nullopt without a RenderBox.
     virtual std::optional<float> contentBoxWidth(const Element&) = 0;
-    // HTMLImageElement::naturalWidth/naturalHeight and ImageDocument::imageSize: CachedImage::imageSizeForRenderer
-    // (multiplier, used size) and unclampedImageSizeForRenderer (multiplier 1, intrinsic size, density) with the
-    // element's renderer (null without one). They take the image the caller holds; with no render layer the element has
-    // no renderer, which is what the null implementation passes.
+    // HTMLImageElement::naturalWidth/naturalHeight and ImageDocument::imageSize: CachedImage::imageSize
+    // (multiplier, used size) and unclampedImageSize (multiplier 1, intrinsic size, density) with the inputs of the
+    // element's renderer (the defaults without one). They take the image the caller holds; with no render layer the
+    // element has no renderer, so the null implementation passes the defaults.
     virtual LayoutSize imageSizeForElement(const Element&, CachedImage&, float multiplier) = 0;
     virtual LayoutSize unclampedIntrinsicImageSizeForElement(const Element&, CachedImage&, float density) = 0;
     // HTMLAreaElement::computePath: the node's RenderElement::absoluteOutlineBounds().size() and style().usedZoom().

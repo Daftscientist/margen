@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <WebCore/Image.h>
 #include <WebCore/RenderImageResource.h>
 #include <WebCore/RenderReplaced.h>
 #include <wtf/Platform.h>

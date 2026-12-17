@@ -181,7 +181,8 @@ public:
     void startPingLoad(ResourceRequest&, const HTTPHeaderMap& originalHeaders, const ResourceLoaderOptions&, ContentSecurityPolicyImposition, Function<void(const ResourceError&, const ResourceResponse&)>&&) final;
     void startResourceLoad(CachedResource&, ResourceRequest&&, const ResourceLoaderOptions&, CompletionHandler<void(RefPtr<ResourceLoadHandle>&&)>&&) final;
     RefPtr<ResourceLoadScope> loadScope() const final;
-    const Settings* settings() const final;
+    const Settings* settings() const;
+    RefPtr<const ResourceSettingsHandle> settingsHandle() const final;
     
     LocalFrame* NODELETE frame() const; // Can be null
     Document* document() const final { return m_document.get(); } // Can be null

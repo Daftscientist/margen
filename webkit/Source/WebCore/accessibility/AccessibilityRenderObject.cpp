@@ -44,6 +44,7 @@
 #include "AccessibilitySpinButton.h"
 #include "BorderShape.h"
 #include "CachedImage.h"
+#include "CachedImageRendererInputs.h"
 #include "ComplexTextController.h"
 #include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
@@ -1231,7 +1232,7 @@ bool AccessibilityRenderObject::computeIsIgnored() const
 
             // check whether rendered image was stretched from one-dimensional file image
             if (image->cachedImage()) {
-                LayoutSize imageSize = protect(image->cachedImage())->imageSizeForRenderer(image.get(), image->view().pageZoomFactor());
+                LayoutSize imageSize = protect(image->cachedImage())->imageSize(cachedImageRendererInputs(image.get()), image->view().pageZoomFactor());
                 return imageSize.height() <= 1 || imageSize.width() <= 1;
             }
         }

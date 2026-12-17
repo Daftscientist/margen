@@ -729,7 +729,6 @@ native/Source/WebCore/platform/graphics/ImageBuffer.h	webkit/Source/WebCore/plat
 native/Source/WebCore/platform/graphics/ImageBufferAllocator.h	webkit/Source/WebCore/platform/graphics/ImageBufferAllocator.h	modified	webkit/Source/WebCore/platform/graphics/ImageBufferAllocator.h	1032ac71 P0b: expose checked renderer handles and supplied filter paint operations
 native/Source/WebCore/platform/graphics/ImageBufferBackend.h	webkit/Source/WebCore/platform/graphics/ImageBufferBackend.h	identical	-	-
 native/Source/WebCore/platform/graphics/ImageBufferBackendParameters.h	webkit/Source/WebCore/platform/graphics/ImageBufferBackendParameters.h	identical	-	-
-native/Source/WebCore/platform/graphics/ImageSizeType.h	webkit/Source/WebCore/platform/graphics/ImageSizeType.h	added	-	d5ca5295 WIP: g2 z include cuts (conversion split, path operation, filter reference, image size)
 native/Source/WebCore/platform/graphics/MediaPlayerEnums.h	webkit/Source/WebCore/platform/graphics/MediaPlayerEnums.h	identical	-	-
 native/Source/WebCore/platform/graphics/Path.h	webkit/Source/WebCore/platform/graphics/Path.h	modified	webkit/Source/WebCore/platform/graphics/Path.h	8fc7d73d G3 Z2 (G6 P3, S3): Path takes its platform implementation from the paint backend
 native/Source/WebCore/platform/graphics/PathImpl.h	webkit/Source/WebCore/platform/graphics/PathImpl.h	modified	webkit/Source/WebCore/platform/graphics/PathImpl.h	8fc7d73d G3 Z2 (G6 P3, S3): Path takes its platform implementation from the paint backend

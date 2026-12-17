@@ -23,7 +23,9 @@ public:
 
     virtual void removeClientFromCache(const CachedImageClient*) = 0;
     virtual void setContainerContextForClient(const CachedImageClient&, const LayoutSize&, float, const URL&) = 0;
-    virtual FloatSize imageSizeForRenderer(const RenderObject*) const = 0;
+    // The size of the image laid out for this client's container, or of the SVG image itself for a null client or one
+    // without a container.
+    virtual FloatSize imageSizeForClient(const CachedImageClient*) const = 0;
     virtual Image* imageForRenderer(const RenderObject*) const = 0;
     // SVGImage::resolvedIntrinsicSize(density) of the cached SVG image.
     virtual FloatSize resolvedIntrinsicSize(float density) const = 0;

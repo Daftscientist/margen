@@ -639,7 +639,7 @@ unsigned HTMLImageElement::width()
 
         // if the image is available, use its width
         if (RefPtr image = m_imageLoader->image())
-            return image->imageSizeForRenderer(nullptr, 1.0f, CachedImage::IntrinsicSize).width().toUnsigned();
+            return image->imageSize({ }, 1.0f, CachedImage::IntrinsicSize).width().toUnsigned();
     }
 
     auto size = DOMLayerRegistry::render().layoutQueries(document()).contentBoxSizeAdjustedForZoom(*this);
@@ -661,7 +661,7 @@ unsigned HTMLImageElement::height()
 
         // if the image is available, use its height
         if (RefPtr image = m_imageLoader->image())
-            return image->imageSizeForRenderer(nullptr, 1.0f, CachedImage::IntrinsicSize).height().toUnsigned();
+            return image->imageSize({ }, 1.0f, CachedImage::IntrinsicSize).height().toUnsigned();
     }
 
     auto size = DOMLayerRegistry::render().layoutQueries(document()).contentBoxSizeAdjustedForZoom(*this);

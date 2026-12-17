@@ -3,9 +3,10 @@
 //! cached resources it holds.
 //!
 //! Every answer comes from the engine's own C++ (`ResourceRequest`, `ResourceResponse`, `FormData`, `CacheValidation`,
-//! `SubresourceIntegrity`, `DataURLDecoder`, `CachedRawResource`, `MemoryCache`), so it is the answer WebKit gives
-//! when it loads a page. Nothing here touches the network: requests and responses are values, and a cached resource
-//! is filled by the caller.
+//! `SubresourceIntegrity`, `DataURLDecoder`, `CachedRawResource`, `CachedImage`, `MemoryCache`), so it is the answer
+//! WebKit gives when it loads a page. Nothing here touches the network: requests and responses are values, and a cached
+//! resource is filled by the caller. Nothing here decodes images either: a cached image keeps its bytes, and the drawable
+//! image they become comes from an image layer above this crate.
 //!
 //! ```
 //! use resload::{FormData, FormEncoding, FormEntry, Request, Response};
@@ -106,6 +107,13 @@ extern "C" {
     fn margen_resload_resource_body(resource: usize, present: *mut bool, len: *mut usize) -> *mut u8;
     fn margen_resload_resource_size(resource: usize, what: u32) -> u64;
     fn margen_resload_resource_flag(resource: usize, flag: u32) -> bool;
+    fn margen_resload_image_new(request: usize, document_origin: *const c_char, len: usize) -> usize;
+    fn margen_resload_image_size(resource: usize, what: u32, factor: f32, width: *mut f32, height: *mut f32) -> bool;
+    fn margen_resload_image_flag(resource: usize, flag: u32) -> bool;
+    fn margen_resload_image_client_new() -> usize;
+    fn margen_resload_image_client_release(client: usize);
+    fn margen_resload_image_client_attach(resource: usize, client: usize, attach: bool) -> bool;
+    fn margen_resload_image_client_count(client: usize, what: u32) -> u64;
     fn margen_resload_client_new() -> usize;
     fn margen_resload_client_release(client: usize);
     fn margen_resload_client_attach(resource: usize, client: usize, attach: bool);
@@ -852,8 +860,9 @@ pub fn decode_data_url(url: &str) -> Option<DataUrl> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ResourceId(usize);
 
-/// A cached resource (the engine's `CachedRawResource`, which fetch() and XMLHttpRequest loads use): the request,
-/// the response and the body, as the memory cache holds them.
+/// A cached resource: the request, the response and the body, as the memory cache holds them. Either a raw resource
+/// (the engine's `CachedRawResource`, which fetch() and XMLHttpRequest loads use; [`CachedResource::new`]) or an image
+/// (`CachedImage`, which image elements and CSS images load; [`CachedResource::new_image`]).
 #[derive(Debug)]
 pub struct CachedResource {
     handle: usize,
@@ -868,6 +877,19 @@ impl CachedResource {
             let (ptr, len) = text(&origin);
             // SAFETY: `request` is a live request; the resource copies it.
             unsafe { margen_resload_resource_new(request, ptr, len) }
+        });
+        CachedResource { handle }
+    }
+
+    /// A pending image resource for `request`, made by a document of `document_origin`. This crate has no image layer
+    /// (the drawable images and their decoders are above it), so the image loads and keeps its bytes but never gets an
+    /// image: it has no content and an empty size, as an image whose data has not given a size yet.
+    pub fn new_image(request: &Request, document_origin: &str) -> CachedResource {
+        let (request, origin) = (request.handle, document_origin.to_owned());
+        let handle = on_engine_thread(move || {
+            let (ptr, len) = text(&origin);
+            // SAFETY: `request` is a live request; the resource copies it.
+            unsafe { margen_resload_image_new(request, ptr, len) }
         });
         CachedResource { handle }
     }
@@ -958,6 +980,56 @@ impl CachedResource {
         })
     }
 
+    fn image_size(&self, what: u32, factor: f32) -> Option<(f32, f32)> {
+        let handle = self.handle;
+        on_engine_thread(move || {
+            let (mut width, mut height) = (0.0, 0.0);
+            // SAFETY: `handle` is this live resource.
+            unsafe { margen_resload_image_size(handle, what, factor, &mut width, &mut height) }.then_some((width, height))
+        })
+    }
+    /// For an image, its size as an element without a renderer lays it out, at a zoom `multiplier` (a non-empty side
+    /// never shrinks below one pixel); `None` for a resource that is not an image.
+    pub fn image_size_at_zoom(&self, multiplier: f32) -> Option<(f32, f32)> {
+        self.image_size(0, multiplier)
+    }
+    /// For an image, the size its data gives at a pixel `density` (`HTMLImageElement.naturalWidth` and
+    /// `naturalHeight`); `None` for a resource that is not an image.
+    pub fn natural_image_size(&self, density: f32) -> Option<(f32, f32)> {
+        self.image_size(1, density)
+    }
+
+    fn image_flag(&self, flag: u32) -> bool {
+        let handle = self.handle;
+        // SAFETY: `handle` is this live resource.
+        on_engine_thread(move || unsafe { margen_resload_image_flag(handle, flag) })
+    }
+    /// Whether an image's bytes have become an image (always false here: no image layer is linked).
+    pub fn has_image_content(&self) -> bool {
+        self.image_flag(0)
+    }
+    /// Whether an image has something to draw: its content, the image layer's empty image while it has none, or the
+    /// broken-image icon. False without an image layer.
+    pub fn has_drawable_image(&self) -> bool {
+        self.image_flag(1)
+    }
+    /// Whether an image failed and would draw the broken-image icon.
+    pub fn will_paint_broken_image(&self) -> bool {
+        self.image_flag(2)
+    }
+
+    /// Adds an image client (for an image resource; `false`, and nothing happens, for any other).
+    pub fn attach_image_client(&self, client: &ImageClient) -> bool {
+        let (handle, client) = (self.handle, client.handle);
+        // SAFETY: both are live engine objects.
+        on_engine_thread(move || unsafe { margen_resload_image_client_attach(handle, client, true) })
+    }
+    pub fn detach_image_client(&self, client: &ImageClient) -> bool {
+        let (handle, client) = (self.handle, client.handle);
+        // SAFETY: both are live engine objects.
+        on_engine_thread(move || unsafe { margen_resload_image_client_attach(handle, client, false) })
+    }
+
     /// Adds a client: the resource becomes live (in use by a page) and the cache keeps it when pruning dead ones.
     pub fn attach(&self, client: &Client) {
         let (handle, client) = (self.handle, client.handle);
@@ -1016,6 +1088,47 @@ impl Drop for Client {
         let handle = self.handle;
         // SAFETY: this reference is not used after this.
         on_engine_thread(move || unsafe { margen_resload_client_release(handle) })
+    }
+}
+
+/// A client of cached images (an image element or a renderer, in the engine): it keeps them live and records what they
+/// tell it.
+#[derive(Debug)]
+pub struct ImageClient {
+    handle: usize,
+}
+
+impl ImageClient {
+    pub fn new() -> ImageClient {
+        // SAFETY: the shim returns a new client.
+        ImageClient { handle: on_engine_thread(|| unsafe { margen_resload_image_client_new() }) }
+    }
+    fn count(&self, what: u32) -> u64 {
+        let handle = self.handle;
+        // SAFETY: `handle` is this live client.
+        on_engine_thread(move || unsafe { margen_resload_image_client_count(handle, what) })
+    }
+    /// How many times images told it they changed (more data, the end of the load, an error).
+    pub fn image_changed_count(&self) -> u64 {
+        self.count(0)
+    }
+    /// How many times images told it they finished loading.
+    pub fn finished_count(&self) -> u64 {
+        self.count(1)
+    }
+}
+
+impl Default for ImageClient {
+    fn default() -> ImageClient {
+        ImageClient::new()
+    }
+}
+
+impl Drop for ImageClient {
+    fn drop(&mut self) {
+        let handle = self.handle;
+        // SAFETY: this reference is not used after this.
+        on_engine_thread(move || unsafe { margen_resload_image_client_release(handle) })
     }
 }
 

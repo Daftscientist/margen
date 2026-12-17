@@ -501,8 +501,8 @@ public:
     MouseEventRelativeLocation mouseEventRelativeLocation(Node&, const DoublePoint&, float, const MouseEventRelativeLocation& defaults) final { return defaults; }
     FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final { return FloatPoint { absolutePoint }; }
     FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final { return localPoint; }
-    LayoutSize imageSizeForElement(const Element&, CachedImage& image, float multiplier) final { return image.imageSizeForRenderer(nullptr, multiplier); }
-    LayoutSize unclampedIntrinsicImageSizeForElement(const Element&, CachedImage& image, float density) final { return image.unclampedImageSizeForRenderer(nullptr, 1.0f, CachedImage::IntrinsicSize, density); }
+    LayoutSize imageSizeForElement(const Element&, CachedImage& image, float multiplier) final { return image.imageSize({ }, multiplier); }
+    LayoutSize unclampedIntrinsicImageSizeForElement(const Element&, CachedImage& image, float density) final { return image.unclampedImageSize({ }, 1.0f, CachedImage::IntrinsicSize, density); }
     std::optional<IntSize> contentBoxSizeAdjustedForZoom(const Element&) final { return std::nullopt; }
     std::optional<float> contentBoxWidth(const Element&) final { return std::nullopt; }
     LayoutSize absoluteOutlineSize(const Node&) final { return { }; }

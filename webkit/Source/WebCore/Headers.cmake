@@ -973,6 +973,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/cache/CachedFontLoadRequest.h
     loader/cache/CachedImage.h
     loader/cache/CachedImageClient.h
+    loader/cache/CachedImageContent.h
     loader/cache/CachedRawResource.h
     loader/cache/CachedRawResourceClient.h
     loader/cache/CachedResource.h

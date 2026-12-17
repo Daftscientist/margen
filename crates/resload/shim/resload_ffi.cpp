@@ -3,7 +3,7 @@
 //
 // C ABI over WebKit's resource loading values: requests and responses with their header maps and cache rules, form
 // data encoding, integrity metadata and digests, data: URLs, Content-Range values, and the memory cache with the cached resources
-// it holds. Text crosses the boundary as UTF-8; strings and byte buffers come back allocated with malloc and the
+// it holds (raw resources and images). Text crosses the boundary as UTF-8; strings and byte buffers come back allocated with malloc and the
 // caller frees them with margen_resload_free().
 //
 // Requests, responses, form data, cached resources and their clients are engine objects. The Rust side holds them as
@@ -11,6 +11,8 @@
 // shared between threads and the memory cache belongs to the main thread.
 #include "config.h"
 #include "CacheValidation.h"
+#include "CachedImage.h"
+#include "CachedImageClient.h"
 #include "CachedRawResource.h"
 #include "CachedRawResourceClient.h"
 #include "CachedResourceRequest.h"
@@ -117,6 +119,28 @@ private:
 
     unsigned m_finishedCount { 0 };
     uint64_t m_bytesReceived { 0 };
+};
+
+// A client of a cached image (in the engine, an image element or a renderer), recording what the image told it.
+class RecordingImageClient final : public CachedImageClient, public RefCounted<RecordingImageClient> {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(RecordingImageClient);
+public:
+    static Ref<RecordingImageClient> create() { return adoptRef(*new RecordingImageClient); }
+
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+
+    void imageChanged(CachedImage*, const IntRect*) final { ++m_imageChangedCount; }
+    void notifyFinished(CachedResource&, const NetworkLoadMetrics&, LoadWillContinueInAnotherProcess) final { ++m_finishedCount; }
+
+    unsigned imageChangedCount() const { return m_imageChangedCount; }
+    unsigned finishedCount() const { return m_finishedCount; }
+
+private:
+    RecordingImageClient() = default;
+
+    unsigned m_imageChangedCount { 0 };
+    unsigned m_finishedCount { 0 };
 };
 
 } // namespace
@@ -592,6 +616,82 @@ CachedResource* margen_resload_resource_new(const ResourceRequest* request, cons
     // What CachedResource::load() does when a loader starts the load.
     resource->setLoading(true);
     return &resource.leakRef();
+}
+
+// An image resource (CachedImage) for `request`, requested by a document of origin `documentOrigin`, pending until
+// margen_resload_resource_finish(). No image layer is installed in this crate, so the image's bytes never become a drawable
+// image.
+CachedResource* margen_resload_image_new(const ResourceRequest* request, const char* documentOrigin, size_t documentOriginLength)
+{
+    CachedResourceRequest cachedRequest { ResourceRequest { *request }, ResourceLoaderOptions { } };
+    cachedRequest.setOrigin(SecurityOrigin::createFromString(fromUTF8(documentOrigin, documentOriginLength)));
+    Ref image = adoptRef(*new CachedImage(WTF::move(cachedRequest), PAL::SessionID::defaultSessionID(), nullptr));
+    // What CachedResource::load() does when a loader starts the load. An image starts with the Unknown status, which
+    // means "not requested yet", until its loader exists.
+    image->setLoading(true);
+    image->setStatus(CachedResource::Pending);
+    return &image.leakRef();
+}
+
+// The size of an image resource as an element without a renderer asks for it. `what`: 0 the used size at the zoom
+// multiplier `factor` (CachedImage::imageSize), 1 the unclamped intrinsic size at the density `factor`
+// (CachedImage::unclampedImageSize with multiplier 1). False for a resource that is not an image.
+bool margen_resload_image_size(const CachedResource* resource, uint32_t what, float factor, float* width, float* height)
+{
+    auto* image = dynamicDowncast<CachedImage>(resource);
+    if (!image)
+        return false;
+    auto size = what ? image->unclampedImageSize({ }, 1.0f, CachedImage::IntrinsicSize, factor) : image->imageSize({ }, factor);
+    *width = size.width().toFloat();
+    *height = size.height().toFloat();
+    return true;
+}
+
+// `flag`: 0 the image has content (CachedImage::hasImage), 1 it has an image to draw (CachedImage::image() is not null),
+// 2 it would draw the broken-image icon. False for a resource that is not an image.
+bool margen_resload_image_flag(const CachedResource* resource, uint32_t flag)
+{
+    auto* image = dynamicDowncast<CachedImage>(resource);
+    if (!image)
+        return false;
+    switch (flag) {
+    case 0:
+        return image->hasImage();
+    case 1:
+        return !!image->image();
+    case 2:
+        return image->willPaintBrokenImage();
+    default:
+        return false;
+    }
+}
+
+RecordingImageClient* margen_resload_image_client_new()
+{
+    return &RecordingImageClient::create().leakRef();
+}
+
+void margen_resload_image_client_release(RecordingImageClient* client)
+{
+    client->deref();
+}
+
+// False, and nothing happens, when the resource is not an image.
+bool margen_resload_image_client_attach(CachedResource* resource, RecordingImageClient* client, bool attach)
+{
+    if (!is<CachedImage>(*resource))
+        return false;
+    if (attach)
+        resource->addClient(*client);
+    else
+        resource->removeClient(*client);
+    return true;
+}
+
+// `what`: 0 how many times the image told the client it changed, 1 how many times it reported it finished loading.
+uint64_t margen_resload_image_client_count(const RecordingImageClient* client, uint32_t what)
+{
+    return what ? client->finishedCount() : client->imageChangedCount();
 }
 
 void margen_resload_resource_release(CachedResource* resource)
