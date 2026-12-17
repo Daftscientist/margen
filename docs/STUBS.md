@@ -64,12 +64,13 @@ Rows for permanent simplifications (pixel buffers, the Margen network layer, Res
 | `FormData` file lengths, `BlobDataFileReference` | Read file sizes and modification times through WTF's `FileSystem`, as in WebKit: I/O inside a crate. Removed when a host interface answers them. |
 | `ThreadableBlobRegistry::isBlobURLCreatorSecureContext`, `CachedResourceRequest`'s video `Accept` types | Answer from lookups installed by `registerEngineDOMLayers()`; without them a blob creator's secure context is unknown and no video image types are offered. Designed: the answers need documents and image decoders above `resload`. |
 
-## textshape (2026-12-17)
+## textshape (2026-12-17; the font backend later the same day)
 
 | What | Status |
 |---|---|
-| The font backend (`Font`, `FontCascade`, `FontCache`, `FontPlatformData`, glyph pages, `WidthIterator`, `ComplexTextController`, the Skia, HarfBuzz and FreeType font files) | Not in `textshape`: it stays in `webkit/` and `domtree`. `textshape` opens no font, looks up no glyph and measures no text, so it has no tests of family matching against installed fonts, font cascades, glyph lookup or shaped widths. Blocked by the missing `margen-skia` crate, the missing fontconfig headers in the build image and the backend's upward includes (docs/DECISIONS.md, 2026-12-17 "textshape, the font value layer"). Removed when the backend moves in. |
-| `FontCascade::FontCascade(const FontCascade&)` undefined in the `domtree`, `markdom` and `svgdom` test links | `FontCascade.cpp` is backend code and is in no crate. Removed with the backend. |
+| Drawing text and glyph outlines (`FontCascade::drawText`, `drawGlyphs`, `drawEmphasisMarks`, `displayListForTextRun`, `displayListForGlyphBuffer`, `canUseGlyphDisplayList`, `lineSegmentsForIntersectionsWithRect`, `Font::pathForGlyph`, `Font::platformPathForGlyph`) | Declared in `textshape`'s `FontCascade.h` and `Font.h`, defined above it in `webkit/Source/WebCore/platform/graphics/FontCascadePaint.cpp`, `FontPaint.cpp` and `skia/FontPaintSkia.cpp`, since they draw through `GraphicsContext` and display lists and return a `Path`. A program that links `textshape` without those files cannot call them; the crate's own code never does. Removed when a paint crate takes the three files (docs/DECISIONS.md, 2026-12-17 "textshape, the font backend"). |
+| Fonts come from fontconfig, inside the crate | The font cache finds and opens fonts through fontconfig and Skia: reading the fontconfig configuration and the font files is I/O inside a crate, as in WebKit. Tests point it at their own fonts with `FONTCONFIG_FILE`. Removed when a host interface supplies the installed fonts. |
+| WOFF2 web fonts | `USE_WOFF2` is off in the build configuration the crates use and no crate links libwoff2, so WOFF2 data is not decoded (`WOFFFileFormat.cpp` handles WOFF 1 only). Removed when the configuration turns it on. |
 | `FontTaggedSettings::hash()` | Declared in `FontTaggedSettings.h` and defined nowhere in WebKit; nothing calls it. The crate's Rust API does not offer a hash of feature settings. Removed if WebKit defines it or drops the declaration. |
 
 ## imgcodec (2026-12-17)

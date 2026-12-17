@@ -20,6 +20,17 @@ The review agreed that the backend cannot move in this package: it needs a crate
 - The first backend cut from "Dependencies to cut" is made: `Style::adjustedFontSize` is now `FontSizeAdjust::adjustedSize` in this crate, so `FontPlatformData.cpp` no longer includes `style/`. `textshape::size_adjusted` and its tests cover it.
 - A cheap way to drop the last font symbol before the backend lands, not taken here: `FontCascade`'s copy constructor only copies members (its body is in `FontCascade.cpp`), so it could be defined in `FontCascade.h`. That changes a backend header to satisfy a link rather than to cut a dependency, so it is left to the hub to decide.
 
+### Status note (2026-12-17, the font backend)
+
+The follow-up below is done (branch `agent/textshape-backend`), on top of `margen-skia` (#102) and the Stage 1 link work (#103):
+
+- The backend is in the crate: 75 files git-moved from `webkit/`, `domtree` and `cssparse` with their records, so the crate holds 107 files and 43 translation units. `NotImplemented.h` moved from `domtree` to `webdata`. `textshape` depends on `margen-skia` and `resload` as well as `margen-wtf`, `gfxtypes` and `webnames`; `cssparse` names it in Rust, so Skia and the font libraries are in every link from `cssparse` up.
+- The cuts differ from step 1 in three places. Glyph outlines: instead of a neutral `GlyphOutline`, `pathForGlyph` and `platformPathForGlyph` moved to the paint files in `webkit/` (`FontPaint.cpp`, `skia/FontPaintSkia.cpp`) with their `Path` cache, which `Font` keeps as an opaque `Font::GlyphPathCache`; nothing in the crate asked for outlines. Drawing: `drawText` and the display-list functions moved to `webkit/.../FontCascadePaint.cpp` and `drawGlyphs` to `skia/FontPaintSkia.cpp`, without a `paint` feature; `Font::buildTextBlob` stays (it only builds an `SkTextBlob` from glyphs, which is Skia's font code). Font data: `Font::create` from bytes was already gone, and `TrustedFonts.h` is reached through `resload`. The legacy line layout cut is as planned (`rendering/line/LegacyTextLayout.{h,cpp}`).
+- Tests: two bundled fonts (Ahem, and Noto Sans Devanagari for fallback and HarfBuzz shaping) under a private `FONTCONFIG_FILE`; family matching, the primary font and its metrics, glyph lookup through the list and through fallback, exact Ahem widths through both shapers, the conjunct of a Devanagari word, and a run mixing the two fonts. The fallback tests need no system font, so none is skipped. `textshape` passes 35 tests (28 before).
+- The `domtree`, `markdom` and `svgdom` test links lose `FontCascade`'s copy constructor and gain nothing: 4 undefined symbols each on main (d835775e) become 3, all `CachedImage`.
+
+See [DECISIONS.md](../DECISIONS.md), 2026-12-17 "textshape, the font backend", and [STUBS.md](../STUBS.md).
+
 ## Follow-up: the font backend
 
 A separate package, after its prerequisites. It meets the criteria this package left open: the font, font-cascade, glyph and shaping files git-moved into `textshape`, and tests with real fonts.
