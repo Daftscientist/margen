@@ -123,11 +123,16 @@ fn c_headers_compile() {
     }
     // The workspace sets CC to clang-20 (.cargo/config.toml); fall back to the system compiler where it is not installed.
     let cc = std::env::var("CC").ok().into_iter().chain(["cc".to_string()]).find(|c| Command::new(c).arg("--version").output().is_ok()).expect("no C compiler");
+    // margen/abi.h, the runtime every header includes, is the margen-abi crate's.
+    let abi = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../margen-abi/include");
+    assert!(abi.join("margen/abi.h").is_file(), "margen-abi's header is missing: {}", abi.display());
     for name in &headers {
         let r = Command::new(&cc)
             .args(["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only", "-x", "c"])
             .arg("-I")
             .arg(&dir)
+            .arg("-I")
+            .arg(&abi)
             .arg(dir.join(name))
             .output()
             .unwrap_or_else(|e| panic!("cannot run {cc}: {e}"));

@@ -22,6 +22,11 @@ MARGEN_API margen_resize_observer* margen_resize_observer_retain(margen_resize_o
     return retainHandle(self);
 }
 
+MARGEN_API void margen_resize_observer_release_later(margen_resize_observer* self)
+{
+    margen_release_later(self, releaseUntyped<margen_resize_observer>);
+}
+
 MARGEN_API void margen_resize_observer_entry_release(margen_resize_observer_entry* self)
 {
     releaseHandle(self);
@@ -32,6 +37,11 @@ MARGEN_API margen_resize_observer_entry* margen_resize_observer_entry_retain(mar
     return retainHandle(self);
 }
 
+MARGEN_API void margen_resize_observer_entry_release_later(margen_resize_observer_entry* self)
+{
+    margen_release_later(self, releaseUntyped<margen_resize_observer_entry>);
+}
+
 MARGEN_API void margen_resize_observer_size_release(margen_resize_observer_size* self)
 {
     releaseHandle(self);
@@ -40,6 +50,11 @@ MARGEN_API void margen_resize_observer_size_release(margen_resize_observer_size*
 MARGEN_API margen_resize_observer_size* margen_resize_observer_size_retain(margen_resize_observer_size* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_resize_observer_size_release_later(margen_resize_observer_size* self)
+{
+    margen_release_later(self, releaseUntyped<margen_resize_observer_size>);
 }
 
 MARGEN_API void margen_resize_observer_size_array_free(margen_resize_observer_size_array array)

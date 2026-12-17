@@ -7,7 +7,7 @@
 
 use std::fmt;
 
-/// The C declarations of `margen/runtime.h`.
+/// The C declarations of `margen/abi.h` (the margen-abi crate) and `margen/common.h` that the wrappers use.
 pub mod ffi {
     pub type margen_status = i32;
     pub type margen_free_fn = Option<unsafe extern "C" fn(user_data: *mut core::ffi::c_void)>;
@@ -94,27 +94,28 @@ pub mod ffi {
     }
 
     extern "C" {
-        pub fn margen_abi_version() -> i32;
+        pub fn margen_abi_version() -> u32;
         pub fn margen_string_free(s: margen_string);
         pub fn margen_string_array_free(a: margen_string_array);
         pub fn margen_last_error_code() -> margen_status;
         pub fn margen_last_error_name() -> margen_string;
         pub fn margen_last_error_message() -> margen_string;
         pub fn margen_release_later(handle: *mut core::ffi::c_void, release: Option<unsafe extern "C" fn(*mut core::ffi::c_void)>);
-        pub fn margen_drain_release_queue();
+        pub fn margen_drain_release_queue() -> usize;
     }
 }
 
 /// The ABI version these wrappers were generated for.
-pub const ABI_VERSION: i32 = 1;
+pub const ABI_VERSION: u32 = 1;
 
 /// Does the linked library implement the ABI these wrappers expect?
 pub fn abi_matches() -> bool {
     unsafe { ffi::margen_abi_version() == ABI_VERSION }
 }
 
-/// Runs the releases queued by other threads (see docs/BINDINGS.md, section 18). Call on the document thread.
-pub fn drain_release_queue() {
+/// Runs the releases queued by other threads (see docs/BINDINGS.md, section 18) and returns how many ran. Call on the
+/// document thread.
+pub fn drain_release_queue() -> usize {
     unsafe { ffi::margen_drain_release_queue() }
 }
 

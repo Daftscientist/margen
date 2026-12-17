@@ -73,10 +73,13 @@ pub mod ffi {
     extern "C" {
         pub fn margen_resize_observer_release(handle: *mut margen_resize_observer);
         pub fn margen_resize_observer_retain(handle: *mut margen_resize_observer) -> *mut margen_resize_observer;
+        pub fn margen_resize_observer_release_later(handle: *mut margen_resize_observer);
         pub fn margen_resize_observer_entry_release(handle: *mut margen_resize_observer_entry);
         pub fn margen_resize_observer_entry_retain(handle: *mut margen_resize_observer_entry) -> *mut margen_resize_observer_entry;
+        pub fn margen_resize_observer_entry_release_later(handle: *mut margen_resize_observer_entry);
         pub fn margen_resize_observer_size_release(handle: *mut margen_resize_observer_size);
         pub fn margen_resize_observer_size_retain(handle: *mut margen_resize_observer_size) -> *mut margen_resize_observer_size;
+        pub fn margen_resize_observer_size_release_later(handle: *mut margen_resize_observer_size);
         pub fn margen_resize_observer_new(document: *mut margen_document, callback: margen_resize_observer_callback, result: *mut *mut margen_resize_observer) -> margen_status;
         pub fn margen_resize_observer_observe(self_: *mut margen_resize_observer, target: *mut margen_element, options: *const margen_resize_observer_options) -> margen_status;
         pub fn margen_resize_observer_unobserve(self_: *mut margen_resize_observer, target: *mut margen_element) -> margen_status;

@@ -9,7 +9,7 @@
 #ifndef MARGEN_RESIZE_OBSERVER_H
 #define MARGEN_RESIZE_OBSERVER_H
 
-#include "runtime.h"
+#include "common.h"
 #include "dom.h"
 #include "cssom_view.h"
 
@@ -55,14 +55,20 @@ MARGEN_API void margen_resize_observer_options_default(margen_resize_observer_op
 /* ResizeObserver: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_resize_observer_release(margen_resize_observer* self);
 MARGEN_API margen_resize_observer* margen_resize_observer_retain(margen_resize_observer* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_resize_observer_release_later(margen_resize_observer* self);
 
 /* ResizeObserverEntry: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_resize_observer_entry_release(margen_resize_observer_entry* self);
 MARGEN_API margen_resize_observer_entry* margen_resize_observer_entry_retain(margen_resize_observer_entry* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_resize_observer_entry_release_later(margen_resize_observer_entry* self);
 
 /* ResizeObserverSize: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_resize_observer_size_release(margen_resize_observer_size* self);
 MARGEN_API margen_resize_observer_size* margen_resize_observer_size_retain(margen_resize_observer_size* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_resize_observer_size_release_later(margen_resize_observer_size* self);
 
 /* ---- ResizeObserver ---- */
 

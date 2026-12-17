@@ -78,8 +78,10 @@ pub mod ffi {
     extern "C" {
         pub fn margen_intersection_observer_release(handle: *mut margen_intersection_observer);
         pub fn margen_intersection_observer_retain(handle: *mut margen_intersection_observer) -> *mut margen_intersection_observer;
+        pub fn margen_intersection_observer_release_later(handle: *mut margen_intersection_observer);
         pub fn margen_intersection_observer_entry_release(handle: *mut margen_intersection_observer_entry);
         pub fn margen_intersection_observer_entry_retain(handle: *mut margen_intersection_observer_entry) -> *mut margen_intersection_observer_entry;
+        pub fn margen_intersection_observer_entry_release_later(handle: *mut margen_intersection_observer_entry);
         pub fn margen_intersection_observer_new(document: *mut margen_document, callback: margen_intersection_observer_callback, options: *const margen_intersection_observer_init, result: *mut *mut margen_intersection_observer) -> margen_status;
         pub fn margen_intersection_observer_root(self_: *mut margen_intersection_observer) -> *mut margen_node;
         pub fn margen_intersection_observer_root_margin(self_: *mut margen_intersection_observer) -> margen_string;

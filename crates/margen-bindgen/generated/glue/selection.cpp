@@ -22,6 +22,11 @@ MARGEN_API margen_selection* margen_selection_retain(margen_selection* self)
     return retainHandle(self);
 }
 
+MARGEN_API void margen_selection_release_later(margen_selection* self)
+{
+    margen_release_later(self, releaseUntyped<margen_selection>);
+}
+
 MARGEN_API void margen_get_composed_ranges_options_default(margen_get_composed_ranges_options* out)
 {
     if (!out)

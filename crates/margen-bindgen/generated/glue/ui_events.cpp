@@ -22,6 +22,11 @@ MARGEN_API margen_clipboard_event* margen_clipboard_event_retain(margen_clipboar
     return retainHandle(self);
 }
 
+MARGEN_API void margen_clipboard_event_release_later(margen_clipboard_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_clipboard_event>);
+}
+
 MARGEN_API margen_clipboard_event* margen_clipboard_event_downcast(margen_event* object)
 {
     if (!object)
@@ -40,6 +45,11 @@ MARGEN_API void margen_composition_event_release(margen_composition_event* self)
 MARGEN_API margen_composition_event* margen_composition_event_retain(margen_composition_event* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_composition_event_release_later(margen_composition_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_composition_event>);
 }
 
 MARGEN_API margen_composition_event* margen_composition_event_downcast(margen_event* object)
@@ -64,6 +74,11 @@ MARGEN_API margen_focus_event* margen_focus_event_retain(margen_focus_event* sel
     return retainHandle(self);
 }
 
+MARGEN_API void margen_focus_event_release_later(margen_focus_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_focus_event>);
+}
+
 MARGEN_API margen_focus_event* margen_focus_event_downcast(margen_event* object)
 {
     if (!object)
@@ -84,6 +99,11 @@ MARGEN_API void margen_input_event_release(margen_input_event* self)
 MARGEN_API margen_input_event* margen_input_event_retain(margen_input_event* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_input_event_release_later(margen_input_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_input_event>);
 }
 
 MARGEN_API margen_input_event* margen_input_event_downcast(margen_event* object)
@@ -108,6 +128,11 @@ MARGEN_API margen_keyboard_event* margen_keyboard_event_retain(margen_keyboard_e
     return retainHandle(self);
 }
 
+MARGEN_API void margen_keyboard_event_release_later(margen_keyboard_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_keyboard_event>);
+}
+
 MARGEN_API margen_keyboard_event* margen_keyboard_event_downcast(margen_event* object)
 {
     if (!object)
@@ -128,6 +153,11 @@ MARGEN_API void margen_mouse_event_release(margen_mouse_event* self)
 MARGEN_API margen_mouse_event* margen_mouse_event_retain(margen_mouse_event* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_mouse_event_release_later(margen_mouse_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_mouse_event>);
 }
 
 MARGEN_API margen_mouse_event* margen_mouse_event_downcast(margen_event* object)
@@ -152,6 +182,11 @@ MARGEN_API margen_text_event* margen_text_event_retain(margen_text_event* self)
     return retainHandle(self);
 }
 
+MARGEN_API void margen_text_event_release_later(margen_text_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_text_event>);
+}
+
 MARGEN_API margen_text_event* margen_text_event_downcast(margen_event* object)
 {
     if (!object)
@@ -174,6 +209,11 @@ MARGEN_API margen_ui_event* margen_ui_event_retain(margen_ui_event* self)
     return retainHandle(self);
 }
 
+MARGEN_API void margen_ui_event_release_later(margen_ui_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_ui_event>);
+}
+
 MARGEN_API margen_ui_event* margen_ui_event_downcast(margen_event* object)
 {
     if (!object)
@@ -192,6 +232,11 @@ MARGEN_API void margen_wheel_event_release(margen_wheel_event* self)
 MARGEN_API margen_wheel_event* margen_wheel_event_retain(margen_wheel_event* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_wheel_event_release_later(margen_wheel_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_wheel_event>);
 }
 
 MARGEN_API margen_wheel_event* margen_wheel_event_downcast(margen_event* object)

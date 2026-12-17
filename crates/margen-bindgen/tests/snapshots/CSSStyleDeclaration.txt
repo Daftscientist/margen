@@ -8,6 +8,8 @@
 /* CSSStyleDeclaration: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_style_declaration_release(margen_css_style_declaration* self);
 MARGEN_API margen_css_style_declaration* margen_css_style_declaration_retain(margen_css_style_declaration* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_css_style_declaration_release_later(margen_css_style_declaration* self);
 
 /* in margen/cssom.h */
 /* CSSStyleDeclaration.attribute CSSOMString cssText; (getter)

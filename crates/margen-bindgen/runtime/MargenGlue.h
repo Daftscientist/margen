@@ -8,7 +8,8 @@
 
 #pragma once
 
-#include "margen/runtime.h"
+#include "margen/common.h"
+#include <margen/abi_glue.h>
 
 #include "Exception.h"
 #include "ExceptionOr.h"
@@ -31,32 +32,35 @@
 namespace margen::glue {
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Errors (docs/BINDINGS.md, section 9). Implemented in runtime.cpp.
+// Errors (docs/BINDINGS.md, section 9). The last error is margen-abi's; fromException is in runtime.cpp.
 // ---------------------------------------------------------------------------------------------------------------------
 
-margen_status setLastError(margen_status, const WTF::String& name, const WTF::String& message);
+inline margen_status setLastError(margen_status status, const WTF::String& message)
+{
+    return margen::abi::setLastError(status, message);
+}
 margen_status fromException(const WebCore::Exception&);
 
 inline margen_status typeError(const char* message)
 {
-    return setLastError(MARGEN_TYPE_ERROR, "TypeError"_s, WTF::String::fromLatin1(message));
+    return setLastError(MARGEN_TYPE_ERROR, WTF::String::fromLatin1(message));
 }
 
 inline margen_status nullArgument(const char* name)
 {
-    return setLastError(MARGEN_TYPE_ERROR, "TypeError"_s, WTF::makeString("Argument "_s, WTF::String::fromLatin1(name), " must not be null"_s));
+    return setLastError(MARGEN_TYPE_ERROR, WTF::makeString("Argument "_s, WTF::String::fromLatin1(name), " must not be null"_s));
 }
 
 inline margen_status settingOff(const char* member)
 {
-    return setLastError(MARGEN_NOT_SUPPORTED_ERR, "NotSupportedError"_s, WTF::makeString(WTF::String::fromLatin1(member), " is disabled by a runtime setting"_s));
+    return setLastError(MARGEN_NOT_SUPPORTED_ERR, WTF::makeString(WTF::String::fromLatin1(member), " is disabled by a runtime setting"_s));
 }
 
 // The engine returned a value whose type the C API leaves out (a union member outside the bound API set, such as a CSS
 // Typed OM object for a CSSNumberish). The result is the zero value and this is the last error.
 inline margen_status notBound()
 {
-    return setLastError(MARGEN_NOT_SUPPORTED_ERR, "NotSupportedError"_s, "the value has a type that the C API does not provide"_s);
+    return setLastError(MARGEN_NOT_SUPPORTED_ERR, "the value has a type that the C API does not provide"_s);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -77,14 +81,10 @@ inline WTF::String fromCNullToEmpty(margen_str s)
     return s.data ? fromC(s) : WTF::emptyString();
 }
 
-margen_string allocString(std::span<const char>);
-
+// Null stays null; unpaired surrogates become U+FFFD (margen-abi's rule).
 inline margen_string toCString(const WTF::String& s)
 {
-    if (s.isNull())
-        return { nullptr, 0 };
-    auto utf8 = s.utf8();
-    return allocString(utf8.span());
+    return margen::abi::toOwned(s);
 }
 inline margen_string toCString(const WTF::AtomString& s) { return toCString(s.string()); }
 inline margen_string toCString(WTF::StringView s) { return toCString(s.toString()); }
@@ -160,6 +160,12 @@ template<typename H> H* retainHandle(H* handle)
     if (handle)
         reinterpret_cast<HandleRoot<H>*>(handle)->ref();
     return handle;
+}
+
+// releaseHandle with the margen_release_fn signature, for margen_release_later.
+template<typename H> void releaseUntyped(void* handle)
+{
+    releaseHandle(static_cast<H*>(handle));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

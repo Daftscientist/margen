@@ -78,7 +78,7 @@ pub fn header(m: &Model, plan: &Plan, decls: &Decls, g: Group) -> String {
     let _ = writeln!(o, "/*\n * Margen web API C ABI: {}.\n *\n * Group `{}`, exported by the `{}` crate. {BANNER}\n * Design: docs/BINDINGS.md.\n * SPDX-License-Identifier: LGPL-2.1-or-later\n */\n", info.title, info.name, info.crate_name);
     let guard = header_guard(g);
     let _ = writeln!(o, "#ifndef {guard}\n#define {guard}\n");
-    let _ = writeln!(o, "#include \"runtime.h\"");
+    let _ = writeln!(o, "#include \"common.h\"");
     for dep in &d.deps {
         let _ = writeln!(o, "#include \"{}.h\"", groups::info(*dep).name);
     }
@@ -402,6 +402,8 @@ pub(crate) fn emit_handle_functions(o: &mut String, m: &Model, h: &str) {
     let _ = writeln!(o, "/* {h}: reference counting and casts (sections 2 and 12). */");
     let _ = writeln!(o, "MARGEN_API void {c}_release({c}* self);");
     let _ = writeln!(o, "MARGEN_API {c}* {c}_retain({c}* self);");
+    let _ = writeln!(o, "/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */");
+    let _ = writeln!(o, "MARGEN_API void {c}_release_later({c}* self);");
     if root != h {
         let r = abi::handle(&root);
         if crate::adapters::has_downcast(h) {
@@ -419,7 +421,7 @@ pub(crate) fn emit_handle_functions(o: &mut String, m: &Model, h: &str) {
 }
 
 pub fn all_headers(m: &Model, plan: &Plan, decls: &Decls) -> Vec<(String, String)> {
-    let mut out = vec![("margen/runtime.h".to_string(), include_str!("../runtime/runtime.h").to_string())];
+    let mut out = vec![("margen/common.h".to_string(), include_str!("../runtime/common.h").to_string())];
     for g in groups::all().skip(1) {
         out.push((format!("margen/{}.h", groups::info(g).name), header(m, plan, decls, g)));
     }

@@ -54,7 +54,7 @@ fn named_groups(m: &Model, t: &Ty, out: &mut BTreeSet<Group>) {
     }
 }
 
-/// Element types whose slice and array types live in `runtime.h` (numbers, booleans and strings).
+/// Element types whose slice and array types live in `common.h` (numbers and booleans) and `margen/abi.h` (strings).
 pub fn runtime_elem(t: &Ty) -> bool {
     matches!(t.inner(), Ty::Bool | Ty::Int(_) | Ty::Float { .. } | Ty::Str { .. })
 }

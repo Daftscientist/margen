@@ -22,6 +22,11 @@ MARGEN_API margen_caret_position* margen_caret_position_retain(margen_caret_posi
     return retainHandle(self);
 }
 
+MARGEN_API void margen_caret_position_release_later(margen_caret_position* self)
+{
+    margen_release_later(self, releaseUntyped<margen_caret_position>);
+}
+
 MARGEN_API void margen_dom_matrix_release(margen_dom_matrix* self)
 {
     releaseHandle(self);
@@ -30,6 +35,11 @@ MARGEN_API void margen_dom_matrix_release(margen_dom_matrix* self)
 MARGEN_API margen_dom_matrix* margen_dom_matrix_retain(margen_dom_matrix* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_dom_matrix_release_later(margen_dom_matrix* self)
+{
+    margen_release_later(self, releaseUntyped<margen_dom_matrix>);
 }
 
 MARGEN_API void margen_dom_matrix_read_only_release(margen_dom_matrix_read_only* self)
@@ -42,6 +52,11 @@ MARGEN_API margen_dom_matrix_read_only* margen_dom_matrix_read_only_retain(marge
     return retainHandle(self);
 }
 
+MARGEN_API void margen_dom_matrix_read_only_release_later(margen_dom_matrix_read_only* self)
+{
+    margen_release_later(self, releaseUntyped<margen_dom_matrix_read_only>);
+}
+
 MARGEN_API void margen_dom_point_release(margen_dom_point* self)
 {
     releaseHandle(self);
@@ -50,6 +65,11 @@ MARGEN_API void margen_dom_point_release(margen_dom_point* self)
 MARGEN_API margen_dom_point* margen_dom_point_retain(margen_dom_point* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_dom_point_release_later(margen_dom_point* self)
+{
+    margen_release_later(self, releaseUntyped<margen_dom_point>);
 }
 
 MARGEN_API void margen_dom_point_read_only_release(margen_dom_point_read_only* self)
@@ -62,6 +82,11 @@ MARGEN_API margen_dom_point_read_only* margen_dom_point_read_only_retain(margen_
     return retainHandle(self);
 }
 
+MARGEN_API void margen_dom_point_read_only_release_later(margen_dom_point_read_only* self)
+{
+    margen_release_later(self, releaseUntyped<margen_dom_point_read_only>);
+}
+
 MARGEN_API void margen_dom_quad_release(margen_dom_quad* self)
 {
     releaseHandle(self);
@@ -70,6 +95,11 @@ MARGEN_API void margen_dom_quad_release(margen_dom_quad* self)
 MARGEN_API margen_dom_quad* margen_dom_quad_retain(margen_dom_quad* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_dom_quad_release_later(margen_dom_quad* self)
+{
+    margen_release_later(self, releaseUntyped<margen_dom_quad>);
 }
 
 MARGEN_API void margen_dom_rect_release(margen_dom_rect* self)
@@ -82,6 +112,11 @@ MARGEN_API margen_dom_rect* margen_dom_rect_retain(margen_dom_rect* self)
     return retainHandle(self);
 }
 
+MARGEN_API void margen_dom_rect_release_later(margen_dom_rect* self)
+{
+    margen_release_later(self, releaseUntyped<margen_dom_rect>);
+}
+
 MARGEN_API void margen_dom_rect_list_release(margen_dom_rect_list* self)
 {
     releaseHandle(self);
@@ -92,6 +127,11 @@ MARGEN_API margen_dom_rect_list* margen_dom_rect_list_retain(margen_dom_rect_lis
     return retainHandle(self);
 }
 
+MARGEN_API void margen_dom_rect_list_release_later(margen_dom_rect_list* self)
+{
+    margen_release_later(self, releaseUntyped<margen_dom_rect_list>);
+}
+
 MARGEN_API void margen_dom_rect_read_only_release(margen_dom_rect_read_only* self)
 {
     releaseHandle(self);
@@ -100,6 +140,11 @@ MARGEN_API void margen_dom_rect_read_only_release(margen_dom_rect_read_only* sel
 MARGEN_API margen_dom_rect_read_only* margen_dom_rect_read_only_retain(margen_dom_rect_read_only* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_dom_rect_read_only_release_later(margen_dom_rect_read_only* self)
+{
+    margen_release_later(self, releaseUntyped<margen_dom_rect_read_only>);
 }
 
 MARGEN_API void margen_caret_position_from_point_options_default(margen_caret_position_from_point_options* out)

@@ -888,6 +888,7 @@ pub fn group_source(m: &Model, plan: &Plan, decls: &Decls, g: Group) -> String {
         let c = abi::handle(h);
         let _ = writeln!(o, "MARGEN_API void {c}_release({c}* self)\n{{\n    releaseHandle(self);\n}}\n");
         let _ = writeln!(o, "MARGEN_API {c}* {c}_retain({c}* self)\n{{\n    return retainHandle(self);\n}}\n");
+        let _ = writeln!(o, "MARGEN_API void {c}_release_later({c}* self)\n{{\n    margen_release_later(self, releaseUntyped<{c}>);\n}}\n");
         let root = m.root_of(h);
         if root != *h && adapters::has_downcast(h) {
             let rc = abi::handle(&root);

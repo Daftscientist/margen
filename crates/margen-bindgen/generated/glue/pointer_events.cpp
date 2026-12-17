@@ -22,6 +22,11 @@ MARGEN_API margen_pointer_event* margen_pointer_event_retain(margen_pointer_even
     return retainHandle(self);
 }
 
+MARGEN_API void margen_pointer_event_release_later(margen_pointer_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_pointer_event>);
+}
+
 MARGEN_API margen_pointer_event* margen_pointer_event_downcast(margen_event* object)
 {
     if (!object)

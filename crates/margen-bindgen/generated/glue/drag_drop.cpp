@@ -22,6 +22,11 @@ MARGEN_API margen_data_transfer* margen_data_transfer_retain(margen_data_transfe
     return retainHandle(self);
 }
 
+MARGEN_API void margen_data_transfer_release_later(margen_data_transfer* self)
+{
+    margen_release_later(self, releaseUntyped<margen_data_transfer>);
+}
+
 MARGEN_API void margen_data_transfer_item_release(margen_data_transfer_item* self)
 {
     releaseHandle(self);
@@ -30,6 +35,11 @@ MARGEN_API void margen_data_transfer_item_release(margen_data_transfer_item* sel
 MARGEN_API margen_data_transfer_item* margen_data_transfer_item_retain(margen_data_transfer_item* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_data_transfer_item_release_later(margen_data_transfer_item* self)
+{
+    margen_release_later(self, releaseUntyped<margen_data_transfer_item>);
 }
 
 MARGEN_API void margen_data_transfer_item_list_release(margen_data_transfer_item_list* self)
@@ -42,6 +52,11 @@ MARGEN_API margen_data_transfer_item_list* margen_data_transfer_item_list_retain
     return retainHandle(self);
 }
 
+MARGEN_API void margen_data_transfer_item_list_release_later(margen_data_transfer_item_list* self)
+{
+    margen_release_later(self, releaseUntyped<margen_data_transfer_item_list>);
+}
+
 MARGEN_API void margen_drag_event_release(margen_drag_event* self)
 {
     releaseHandle(self);
@@ -50,6 +65,11 @@ MARGEN_API void margen_drag_event_release(margen_drag_event* self)
 MARGEN_API margen_drag_event* margen_drag_event_retain(margen_drag_event* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_drag_event_release_later(margen_drag_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_drag_event>);
 }
 
 MARGEN_API margen_drag_event* margen_drag_event_downcast(margen_event* object)

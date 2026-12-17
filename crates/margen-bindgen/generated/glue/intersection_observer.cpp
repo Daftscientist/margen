@@ -22,6 +22,11 @@ MARGEN_API margen_intersection_observer* margen_intersection_observer_retain(mar
     return retainHandle(self);
 }
 
+MARGEN_API void margen_intersection_observer_release_later(margen_intersection_observer* self)
+{
+    margen_release_later(self, releaseUntyped<margen_intersection_observer>);
+}
+
 MARGEN_API void margen_intersection_observer_entry_release(margen_intersection_observer_entry* self)
 {
     releaseHandle(self);
@@ -30,6 +35,11 @@ MARGEN_API void margen_intersection_observer_entry_release(margen_intersection_o
 MARGEN_API margen_intersection_observer_entry* margen_intersection_observer_entry_retain(margen_intersection_observer_entry* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_intersection_observer_entry_release_later(margen_intersection_observer_entry* self)
+{
+    margen_release_later(self, releaseUntyped<margen_intersection_observer_entry>);
 }
 
 MARGEN_API void margen_intersection_observer_entry_array_free(margen_intersection_observer_entry_array array)

@@ -9,7 +9,7 @@
 #ifndef MARGEN_CSSOM_VIEW_H
 #define MARGEN_CSSOM_VIEW_H
 
-#include "runtime.h"
+#include "common.h"
 #include "dom.h"
 #include "html.h"
 
@@ -191,44 +191,62 @@ MARGEN_API void margen_scroll_to_options_default(margen_scroll_to_options* out);
 /* CaretPosition: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_caret_position_release(margen_caret_position* self);
 MARGEN_API margen_caret_position* margen_caret_position_retain(margen_caret_position* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_caret_position_release_later(margen_caret_position* self);
 
 /* DOMMatrix: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_matrix_release(margen_dom_matrix* self);
 MARGEN_API margen_dom_matrix* margen_dom_matrix_retain(margen_dom_matrix* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_dom_matrix_release_later(margen_dom_matrix* self);
 /* No downcast to DOMMatrix: the engine does not record whether an object is one (docs/BINDINGS.md, section 12). */
 MARGEN_INLINE margen_dom_matrix_read_only* margen_dom_matrix_as_dom_matrix_read_only(margen_dom_matrix* self) { return (margen_dom_matrix_read_only*)self; }
 
 /* DOMMatrixReadOnly: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_matrix_read_only_release(margen_dom_matrix_read_only* self);
 MARGEN_API margen_dom_matrix_read_only* margen_dom_matrix_read_only_retain(margen_dom_matrix_read_only* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_dom_matrix_read_only_release_later(margen_dom_matrix_read_only* self);
 
 /* DOMPoint: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_point_release(margen_dom_point* self);
 MARGEN_API margen_dom_point* margen_dom_point_retain(margen_dom_point* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_dom_point_release_later(margen_dom_point* self);
 /* No downcast to DOMPoint: the engine does not record whether an object is one (docs/BINDINGS.md, section 12). */
 MARGEN_INLINE margen_dom_point_read_only* margen_dom_point_as_dom_point_read_only(margen_dom_point* self) { return (margen_dom_point_read_only*)self; }
 
 /* DOMPointReadOnly: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_point_read_only_release(margen_dom_point_read_only* self);
 MARGEN_API margen_dom_point_read_only* margen_dom_point_read_only_retain(margen_dom_point_read_only* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_dom_point_read_only_release_later(margen_dom_point_read_only* self);
 
 /* DOMQuad: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_quad_release(margen_dom_quad* self);
 MARGEN_API margen_dom_quad* margen_dom_quad_retain(margen_dom_quad* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_dom_quad_release_later(margen_dom_quad* self);
 
 /* DOMRect: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_rect_release(margen_dom_rect* self);
 MARGEN_API margen_dom_rect* margen_dom_rect_retain(margen_dom_rect* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_dom_rect_release_later(margen_dom_rect* self);
 /* No downcast to DOMRect: the engine does not record whether an object is one (docs/BINDINGS.md, section 12). */
 MARGEN_INLINE margen_dom_rect_read_only* margen_dom_rect_as_dom_rect_read_only(margen_dom_rect* self) { return (margen_dom_rect_read_only*)self; }
 
 /* DOMRectList: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_rect_list_release(margen_dom_rect_list* self);
 MARGEN_API margen_dom_rect_list* margen_dom_rect_list_retain(margen_dom_rect_list* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_dom_rect_list_release_later(margen_dom_rect_list* self);
 
 /* DOMRectReadOnly: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_rect_read_only_release(margen_dom_rect_read_only* self);
 MARGEN_API margen_dom_rect_read_only* margen_dom_rect_read_only_retain(margen_dom_rect_read_only* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_dom_rect_read_only_release_later(margen_dom_rect_read_only* self);
 
 /* ---- DOMMatrix ---- */
 

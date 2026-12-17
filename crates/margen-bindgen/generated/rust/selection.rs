@@ -47,6 +47,7 @@ pub mod ffi {
     extern "C" {
         pub fn margen_selection_release(handle: *mut margen_selection);
         pub fn margen_selection_retain(handle: *mut margen_selection) -> *mut margen_selection;
+        pub fn margen_selection_release_later(handle: *mut margen_selection);
         pub fn margen_document_get_selection(self_: *mut margen_document, result: *mut *mut margen_selection) -> margen_status;
         pub fn margen_selection_anchor_node(self_: *mut margen_selection) -> *mut margen_node;
         pub fn margen_selection_anchor_offset(self_: *mut margen_selection) -> u32;

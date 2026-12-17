@@ -9,7 +9,7 @@
 #ifndef MARGEN_UI_EVENTS_H
 #define MARGEN_UI_EVENTS_H
 
-#include "runtime.h"
+#include "common.h"
 #include "dom.h"
 
 #ifdef __cplusplus
@@ -178,6 +178,8 @@ MARGEN_API void margen_wheel_event_init_default(margen_wheel_event_init* out);
 /* ClipboardEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_clipboard_event_release(margen_clipboard_event* self);
 MARGEN_API margen_clipboard_event* margen_clipboard_event_retain(margen_clipboard_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_clipboard_event_release_later(margen_clipboard_event* self);
 /* Returns object as a ClipboardEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_clipboard_event* margen_clipboard_event_downcast(margen_event* object);
 MARGEN_INLINE margen_event* margen_clipboard_event_as_event(margen_clipboard_event* self) { return (margen_event*)self; }
@@ -185,6 +187,8 @@ MARGEN_INLINE margen_event* margen_clipboard_event_as_event(margen_clipboard_eve
 /* CompositionEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_composition_event_release(margen_composition_event* self);
 MARGEN_API margen_composition_event* margen_composition_event_retain(margen_composition_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_composition_event_release_later(margen_composition_event* self);
 /* Returns object as a CompositionEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_composition_event* margen_composition_event_downcast(margen_event* object);
 MARGEN_INLINE margen_ui_event* margen_composition_event_as_ui_event(margen_composition_event* self) { return (margen_ui_event*)self; }
@@ -193,6 +197,8 @@ MARGEN_INLINE margen_event* margen_composition_event_as_event(margen_composition
 /* FocusEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_focus_event_release(margen_focus_event* self);
 MARGEN_API margen_focus_event* margen_focus_event_retain(margen_focus_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_focus_event_release_later(margen_focus_event* self);
 /* Returns object as a FocusEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_focus_event* margen_focus_event_downcast(margen_event* object);
 MARGEN_INLINE margen_ui_event* margen_focus_event_as_ui_event(margen_focus_event* self) { return (margen_ui_event*)self; }
@@ -201,6 +207,8 @@ MARGEN_INLINE margen_event* margen_focus_event_as_event(margen_focus_event* self
 /* InputEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_input_event_release(margen_input_event* self);
 MARGEN_API margen_input_event* margen_input_event_retain(margen_input_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_input_event_release_later(margen_input_event* self);
 /* Returns object as a InputEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_input_event* margen_input_event_downcast(margen_event* object);
 MARGEN_INLINE margen_ui_event* margen_input_event_as_ui_event(margen_input_event* self) { return (margen_ui_event*)self; }
@@ -209,6 +217,8 @@ MARGEN_INLINE margen_event* margen_input_event_as_event(margen_input_event* self
 /* KeyboardEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_keyboard_event_release(margen_keyboard_event* self);
 MARGEN_API margen_keyboard_event* margen_keyboard_event_retain(margen_keyboard_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_keyboard_event_release_later(margen_keyboard_event* self);
 /* Returns object as a KeyboardEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_keyboard_event* margen_keyboard_event_downcast(margen_event* object);
 MARGEN_INLINE margen_ui_event* margen_keyboard_event_as_ui_event(margen_keyboard_event* self) { return (margen_ui_event*)self; }
@@ -217,6 +227,8 @@ MARGEN_INLINE margen_event* margen_keyboard_event_as_event(margen_keyboard_event
 /* MouseEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_mouse_event_release(margen_mouse_event* self);
 MARGEN_API margen_mouse_event* margen_mouse_event_retain(margen_mouse_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_mouse_event_release_later(margen_mouse_event* self);
 /* Returns object as a MouseEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_mouse_event* margen_mouse_event_downcast(margen_event* object);
 MARGEN_INLINE margen_ui_event* margen_mouse_event_as_ui_event(margen_mouse_event* self) { return (margen_ui_event*)self; }
@@ -225,6 +237,8 @@ MARGEN_INLINE margen_event* margen_mouse_event_as_event(margen_mouse_event* self
 /* TextEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_text_event_release(margen_text_event* self);
 MARGEN_API margen_text_event* margen_text_event_retain(margen_text_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_text_event_release_later(margen_text_event* self);
 /* Returns object as a TextEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_text_event* margen_text_event_downcast(margen_event* object);
 MARGEN_INLINE margen_ui_event* margen_text_event_as_ui_event(margen_text_event* self) { return (margen_ui_event*)self; }
@@ -233,6 +247,8 @@ MARGEN_INLINE margen_event* margen_text_event_as_event(margen_text_event* self) 
 /* UIEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_ui_event_release(margen_ui_event* self);
 MARGEN_API margen_ui_event* margen_ui_event_retain(margen_ui_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_ui_event_release_later(margen_ui_event* self);
 /* Returns object as a UIEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_ui_event* margen_ui_event_downcast(margen_event* object);
 MARGEN_INLINE margen_event* margen_ui_event_as_event(margen_ui_event* self) { return (margen_event*)self; }
@@ -240,6 +256,8 @@ MARGEN_INLINE margen_event* margen_ui_event_as_event(margen_ui_event* self) { re
 /* WheelEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_wheel_event_release(margen_wheel_event* self);
 MARGEN_API margen_wheel_event* margen_wheel_event_retain(margen_wheel_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_wheel_event_release_later(margen_wheel_event* self);
 /* Returns object as a WheelEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_wheel_event* margen_wheel_event_downcast(margen_event* object);
 MARGEN_INLINE margen_mouse_event* margen_wheel_event_as_mouse_event(margen_wheel_event* self) { return (margen_mouse_event*)self; }

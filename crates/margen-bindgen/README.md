@@ -37,20 +37,21 @@ scripts/margen-bindgen --sync-test-idl
 
 ```
 generated/
-  margen/runtime.h          strings, status codes, last error, release queue (hand-written, copied from runtime/)
-  margen/<group>.h          the C ABI of one group; includes runtime.h and the headers of lower groups
+  margen/common.h           number and boolean lists, MARGEN_INLINE (hand-written, copied from runtime/);
+                            includes margen/abi.h, the shared runtime, from the margen-abi crate
+  margen/<group>.h          the C ABI of one group; includes common.h and the headers of lower groups
   glue/<group>.cpp          C++ implementation of <group>.h; compiled by the crate that exports the group
   glue/glue/<group>.h       C++ conversions of one group, shared with the groups above it
-  glue/MargenGlue.h         C++ templates every glue file uses (hand-written, copied from runtime/)
-  glue/runtime.cpp          implementation of runtime.h (hand-written, copied from runtime/)
+  glue/MargenGlue.h         C++ templates every glue file uses, on top of margen/abi_glue.h (hand-written, copied from runtime/)
+  glue/runtime.cpp          WebCore exceptions to status codes, number list frees (hand-written, copied from runtime/)
   rust/<group>.rs           Rust wrappers of one group
-  rust/runtime.rs           Rust side of runtime.h (hand-written, copied from runtime/)
+  rust/runtime.rs           what the Rust wrappers share: status checks, strings (hand-written, copied from runtime/)
   rust/mod.rs               every group as one module tree
 ```
 
 The groups (`dom`, `html`, `cssom`, `web_animations`, `cssom_view`, `ui_events`, `pointer_events`, `drag_drop`, `selection`, `resize_observer`, `intersection_observer`) and the crate that exports each are listed in BINDINGS.md section 17 and at the top of COVERAGE.md.
 
-A crate that exports a group adds its `glue/<group>.cpp` to its native sources with `generated/` and `generated/glue/` on the include path, and includes `rust/<group>.rs` (and `rust/runtime.rs`) as modules. Wiring the groups into their crates is separate work, not done by this tool.
+A crate that exports a group adds its `glue/<group>.cpp` to its native sources with `generated/`, `generated/glue/` and margen-abi's include directory on the include path, links `margen-abi`, and includes `rust/<group>.rs` (and `rust/runtime.rs`) as modules. Wiring the groups into their crates is separate work, not done by this tool.
 
 ## How it works
 
@@ -73,7 +74,7 @@ The source, by step:
 | `src/adapters.rs` | The hand-written parts: callback adapters, glue overrides for members WebKit implements in JavaScript-specific C++, and type checks for downcasts |
 | `src/emit_c.rs`, `src/emit_cpp.rs`, `src/emit_rust.rs` | The three outputs |
 | `src/coverage.rs` | COVERAGE.md |
-| `runtime/` | The hand-written runtime group, copied into the output |
+| `runtime/` | The hand-written shared files, copied into the output |
 | `coverage-notes.md` | Hand-written notes appended to COVERAGE.md (how the output was verified) |
 
 ## Tests

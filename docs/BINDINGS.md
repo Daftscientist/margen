@@ -48,7 +48,8 @@ webkit/Source/WebCore/**/*.idl          WebKit's WebIDL, unchanged
 - **The ABI is decided by the IDL alone.** The C header for an interface depends only on its IDL, never on the C++ that implements it. A change in WebCore's C++ can break the glue (and the glue is checked against WebCore's headers) but cannot silently change the ABI.
 - **The glue absorbs C++ differences.** The C++ implementation classes do not follow one shape: a getter may return `Element*`, `RefPtr<Element>` or `Ref<Element>`, an operation may return `T` or `ExceptionOr<T>`, a string may be `String` or `AtomString`. The glue calls them through a small set of C++ templates (shipped with the generator as `MargenGlue.h`) that accept all of these, the same way WebKit's JavaScript bindings do.
 - **Output is deterministic.** The same input gives byte-identical output: files, declarations and members are always emitted in a fixed order (files sorted by path, members in IDL declaration order), and nothing depends on hash order, time or the machine.
-- **The runtime group is hand-written.** Strings, status codes, the last error, the release queue and the shared C++ templates are the same for every group; they live in `crates/margen-bindgen/runtime/` and are copied into the output unchanged (`margen/runtime.h`, `glue/runtime.cpp`, `glue/MargenGlue.h`, `rust/runtime.rs`).
+- **The runtime is its own crate.** Strings, status codes, the last error, optional values, the document thread, the release queue and the ABI version are the same for every group. They are the [`margen-abi`](../crates/margen-abi/README.md) crate: the C header `margen/abi.h`, its C++ side `margen/abi_glue.h`, and `abi.cpp`. It names no DOM type, so every exporting crate can use it. Every generated header includes it.
+- **What the generated output adds to it is hand-written too.** A few pieces every group shares but `margen/abi.h` does not have live in `crates/margen-bindgen/runtime/` and are copied into the output unchanged: `margen/common.h` (number and boolean lists, `MARGEN_INLINE`), `glue/MargenGlue.h` (the C++ templates the glue is written with, on top of `abi_glue.h`), `glue/runtime.cpp` (WebCore exceptions to status codes, which `margen-abi` cannot name, and the number list frees) and `rust/runtime.rs` (the Rust side the wrappers use).
 - **Crates do not run the generator.** The generated files are committed. A crate compiles the glue for the interfaces it exports, like any other source file; the generator is never a build or runtime dependency.
 
 ## 2. Objects: handles and reference counting
@@ -65,6 +66,8 @@ A handle is a pointer to a live WebCore object. WebCore objects are reference co
 - **Every handle a function gives you is a new reference.** You own it and must release it exactly once with `margen_<interface>_release` (or the release function of any interface it inherits from; they are the same operation).
 - **Handles you pass in are borrowed.** The function does not take your reference; the object stays yours.
 - `margen_<interface>_retain(h)` adds a reference and returns `h`, for when you need a second owner (a second language object, a copy stored elsewhere).
+- `margen_<interface>_release_later(h)` releases from any thread ([section 18](#18-threading)).
+- `NULL` is allowed in release, retain and release_later: they do nothing (retain returns `NULL`), like `free(NULL)`.
 - Releasing your last reference never destroys an object that is still in use. A node in a document is kept alive by its parent; an observer that is observing is kept alive by the nodes it observes; a listener is kept alive by the target it is attached to. Your reference only stops *you* from keeping it alive.
 
 So **there are no dangling handles**: as long as you hold a handle, the object it points to exists, even if it was removed from the document or the document itself was dropped by everyone else. What you can see through it then is what a script would see through a detached object (no parent, `isConnected` false, and so on).
@@ -119,7 +122,7 @@ Typed languages pass numbers of the right width, so JavaScript's conversions (`T
 | dictionaries passed by pointer | `NULL` |
 | numbers, booleans, enumerations | an "optional" struct: `margen_optional_<type> { bool has_value; <type> value; }` |
 
-The optional structs are defined once per value type in `margen/runtime.h` (`margen_optional_bool`, `margen_optional_i32`, `margen_optional_f64`, ...) and per enumeration in that enumeration's header.
+The optional structs are defined once per value type in `margen/abi.h` (`margen_optional_bool`, `margen_optional_i32`, `margen_optional_f64`, ...) and per enumeration in that enumeration's header.
 
 ### Optional arguments
 
@@ -276,7 +279,7 @@ typedef int32_t margen_status;   /* MARGEN_OK (0) or an error code */
 
 The legacy codes are the numbers `DOMException.code` has in every browser, so existing documentation applies directly.
 
-**The message.** WebCore attaches a human-readable message to most exceptions ("The string did not match the expected pattern."). After a function returns an error, `margen_last_error_message()` returns it as an owned `margen_string`, and `margen_last_error_name()` returns the exception's name (`"SyntaxError"`). The last error is per thread, kept until the next failing call on that thread, and is never cleared by a successful call. This is the `errno` / `git_error_last` pattern; it keeps every signature to one status return.
+**The message.** WebCore attaches a human-readable message to most exceptions ("The string did not match the expected pattern."). After a function returns an error, `margen_last_error_message()` returns it as an owned `margen_string`, and `margen_last_error_name()` returns the exception's name (`"SyntaxError"`), which follows from the status; `margen_last_error_code()` returns the status itself, and `margen_status_name()` / `margen_status_from_name()` convert between codes and names. Code outside the engine (a host adapter) that implements a Margen-style function records its failures with `margen_set_last_error()`. The last error is per thread, kept until the next failing call on that thread, and is never cleared by a successful call. This is the `errno` / `git_error_last` pattern; it keeps every signature to one status return.
 
 **Which functions return a status.** The IDL does not say which members can throw: WebKit decides that in C++ (`ExceptionOr<T>`). So that the ABI depends on the IDL alone, the rule is by member kind:
 
@@ -396,7 +399,8 @@ WebKit's IDL carries about 130 extended attributes. Most exist for the JavaScrip
 
 | Group | Header | Exported by | Contents |
 |---|---|---|---|
-| `runtime` | `margen/runtime.h` | `domtree` | Strings, status codes, last error, optional and array types, the release queue |
+| (runtime) | `margen/abi.h` | `margen-abi` | Strings, status codes, last error, optional values, the document thread, the release queue, the ABI version |
+| (shared) | `margen/common.h` | `domtree` | Number and boolean lists, with `glue/runtime.cpp` (exceptions to status codes) |
 | `dom` | `margen/dom.h` | `domtree` | DOM core: `EventTarget`, `Event`, `CustomEvent`, `Node`, `Document`, `DocumentFragment`, `ShadowRoot`, `Element`, `Attr`, `CharacterData`, `Text`, `Comment`, `CDATASection`, `ProcessingInstruction`, `DocumentType`, `NodeList`, `HTMLCollection`, `NamedNodeMap`, `DOMTokenList`, `DOMImplementation`, `NodeIterator`, `TreeWalker`, `NodeFilter`, `AbortController`, `AbortSignal`, `MutationObserver`, `MutationRecord`, `AbstractRange`, `Range`, `StaticRange`, ARIA reflection, and the mixins they include |
 | `html` | `margen/html.h` | `markdom` | HTML element interfaces including forms and inputs, `ValidityState`, `HTMLFormControlsCollection`, `HTMLOptionsCollection`, `RadioNodeList`, `DOMStringMap`, the HTML parts of `Document` |
 | `cssom` | `margen/cssom.h` | `cssstyle` | `CSSStyleDeclaration`, `CSSStyleProperties`, `CSSStyleSheet`, `StyleSheet`, `StyleSheetList`, `MediaList`, `CSSRuleList` and the `CSSRule` family, `CSS` namespace, `element.style`, `document.styleSheets`, `getComputedStyle`-style members on nodes |
@@ -421,7 +425,8 @@ The DOM is single-threaded. Each document belongs to the thread that created it 
 
 - **Every function must be called on the document's thread**, including `release`. Debug builds assert this.
 - **Callbacks run on that thread**, from inside engine calls ([section 8](#8-callbacks-and-callback-interfaces)).
-- **Releasing from another thread.** Languages whose garbage collector finalises objects on another thread (C#, Java, Go, Python with threads) call `margen_release_later(handle, release_function)`, which is thread-safe and queues the release. The queue is drained on the document thread by `margen_drain_release_queue()`, which the host calls from its loop (the page runtime calls it as part of running pending work).
+- **Which thread.** The host makes a thread the document thread with `margen_init_document_thread()` (it runs WTF's main-thread initialisation; the first caller wins); `margen_is_document_thread()` tells whether the calling thread is it.
+- **Releasing from another thread.** Languages whose garbage collector finalises objects on another thread (C#, Java, Go, Python with threads) call `margen_<interface>_release_later(handle)` (or the untyped `margen_release_later(handle, release_function)`), which is thread-safe and queues the release. The queue is drained on the document thread by `margen_drain_release_queue()` (it returns how many releases ran), which the host calls from its loop (the page runtime calls it as part of running pending work).
 - A server that wants to use the DOM from many threads runs one engine thread and sends work to it (an actor or a message queue); the engine does not lock.
 
 ## 19. ABI stability and versioning
@@ -429,7 +434,7 @@ The DOM is single-threaded. Each document belongs to the thread that created it 
 - **Version.** `margen_abi_version()` returns `MARGEN_ABI_VERSION`, an integer that changes whenever a published signature or struct layout changes incompatibly. A binding checks it once at load time against the version it was generated for.
 - **What can change without a new version:** new functions, new handle types, new enumeration values (callers must treat unknown values as unknown), new members appended to a dictionary (`struct_size` lets an older caller pass a shorter struct), new groups.
 - **What needs a new version:** removing or renaming a function, changing a parameter or return type, reordering an enumeration or a struct. Because the ABI is generated from WebIDL, these happen only when the WebIDL itself changes incompatibly (rare, and usually a web-compatibility break that browsers avoid), or when the generator's rules change.
-- **Symbols are plain C**: no C++ types, no exceptions, no `long` (whose size differs between platforms), only fixed-width integers, `size_t`, `bool`, `float`, `double`, pointers and the structs above. All exported functions use the platform's default C calling convention and are marked `MARGEN_API` (visibility on ELF and Mach-O, `__declspec(dllexport/dllimport)` on Windows).
+- **Symbols are plain C**: no C++ types, no exceptions, no `long` (whose size differs between platforms), only fixed-width integers, `size_t`, `bool`, `float`, `double`, pointers and the structs above. All exported functions use the platform's default C calling convention and are marked `MARGEN_API` (visibility on ELF and Mach-O; on Windows `__declspec(dllexport/dllimport)` when the library is built as a DLL, `MARGEN_SHARED`).
 - **Generated per release.** Bindings for other languages are generated from the same headers at the same version, so they never drift from the library.
 
 ## 20. Rust
@@ -445,6 +450,7 @@ Rust is the first language on top of the ABI and is generated by the same tool, 
 - Strings are `&str` in and `String` out; nullable values are `Option`; sequences are slices in and `Vec` out; dictionaries are plain structs with `Default`; enumerations and unions are Rust enums.
 - Callbacks are closures: `MutationObserver::new(&document, |records, observer| { ... })`, `EventListener::new(|event| { ... })`. The closure is called through an `extern "C"` function, so a panic inside it aborts the process with a message instead of unwinding into C++ (which would be undefined behaviour).
 - The wrappers are `!Send` and `!Sync`, which encodes the threading rule in the type system.
+- **Their runtime module is still their own.** The wrappers use a small `runtime` module of their own (status checks, string conversion, `DomException`) over the C functions of `margen/abi.h`. `margen-abi` has its own Rust layer (`Handle<I>`, `Str`, `OwnedString`, `check`, callback helpers) for the same job. The generated modules move onto it when the first crate exports generated bindings and links `margen-abi`; until then the generator's tests check the wrappers without building any C++, which depending on `margen-abi` would need.
 
 ## 21. Other languages
 

@@ -1067,7 +1067,7 @@ fn ffi_module(m: &Model, plan: &Plan, decls: &Decls, g: Group) -> String {
     let _ = writeln!(o, "    extern \"C\" {{");
     for h in &d.handles {
         let c = abi::handle(h);
-        let _ = writeln!(o, "        pub fn {c}_release(handle: *mut {c});\n        pub fn {c}_retain(handle: *mut {c}) -> *mut {c};");
+        let _ = writeln!(o, "        pub fn {c}_release(handle: *mut {c});\n        pub fn {c}_retain(handle: *mut {c}) -> *mut {c};\n        pub fn {c}_release_later(handle: *mut {c});");
         let root = m.root_of(h);
         if root != *h && crate::adapters::has_downcast(h) {
             let _ = writeln!(o, "        pub fn {c}_downcast(object: *mut {}) -> *mut {c};", abi::handle(&root));

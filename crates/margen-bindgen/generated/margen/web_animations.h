@@ -9,7 +9,7 @@
 #ifndef MARGEN_WEB_ANIMATIONS_H
 #define MARGEN_WEB_ANIMATIONS_H
 
-#include "runtime.h"
+#include "common.h"
 #include "dom.h"
 
 #ifdef __cplusplus
@@ -263,6 +263,8 @@ MARGEN_API void margen_effect_timing_result_clear(margen_effect_timing_result* v
 /* Animation: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_animation_release(margen_animation* self);
 MARGEN_API margen_animation* margen_animation_retain(margen_animation* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_animation_release_later(margen_animation* self);
 /* Returns object as a Animation, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_animation* margen_animation_downcast(margen_event_target* object);
 MARGEN_INLINE margen_event_target* margen_animation_as_event_target(margen_animation* self) { return (margen_event_target*)self; }
@@ -270,10 +272,14 @@ MARGEN_INLINE margen_event_target* margen_animation_as_event_target(margen_anima
 /* AnimationEffect: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_animation_effect_release(margen_animation_effect* self);
 MARGEN_API margen_animation_effect* margen_animation_effect_retain(margen_animation_effect* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_animation_effect_release_later(margen_animation_effect* self);
 
 /* AnimationEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_animation_event_release(margen_animation_event* self);
 MARGEN_API margen_animation_event* margen_animation_event_retain(margen_animation_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_animation_event_release_later(margen_animation_event* self);
 /* Returns object as a AnimationEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_animation_event* margen_animation_event_downcast(margen_event* object);
 MARGEN_INLINE margen_event* margen_animation_event_as_event(margen_animation_event* self) { return (margen_event*)self; }
@@ -281,6 +287,8 @@ MARGEN_INLINE margen_event* margen_animation_event_as_event(margen_animation_eve
 /* AnimationPlaybackEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_animation_playback_event_release(margen_animation_playback_event* self);
 MARGEN_API margen_animation_playback_event* margen_animation_playback_event_retain(margen_animation_playback_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_animation_playback_event_release_later(margen_animation_playback_event* self);
 /* Returns object as a AnimationPlaybackEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_animation_playback_event* margen_animation_playback_event_downcast(margen_event* object);
 MARGEN_INLINE margen_event* margen_animation_playback_event_as_event(margen_animation_playback_event* self) { return (margen_event*)self; }
@@ -288,10 +296,14 @@ MARGEN_INLINE margen_event* margen_animation_playback_event_as_event(margen_anim
 /* AnimationTimeline: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_animation_timeline_release(margen_animation_timeline* self);
 MARGEN_API margen_animation_timeline* margen_animation_timeline_retain(margen_animation_timeline* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_animation_timeline_release_later(margen_animation_timeline* self);
 
 /* CSSAnimation: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_animation_release(margen_css_animation* self);
 MARGEN_API margen_css_animation* margen_css_animation_retain(margen_css_animation* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_css_animation_release_later(margen_css_animation* self);
 /* Returns object as a CSSAnimation, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_animation* margen_css_animation_downcast(margen_event_target* object);
 MARGEN_INLINE margen_animation* margen_css_animation_as_animation(margen_css_animation* self) { return (margen_animation*)self; }
@@ -300,6 +312,8 @@ MARGEN_INLINE margen_event_target* margen_css_animation_as_event_target(margen_c
 /* CSSTransition: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_css_transition_release(margen_css_transition* self);
 MARGEN_API margen_css_transition* margen_css_transition_retain(margen_css_transition* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_css_transition_release_later(margen_css_transition* self);
 /* Returns object as a CSSTransition, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_css_transition* margen_css_transition_downcast(margen_event_target* object);
 MARGEN_INLINE margen_animation* margen_css_transition_as_animation(margen_css_transition* self) { return (margen_animation*)self; }
@@ -308,6 +322,8 @@ MARGEN_INLINE margen_event_target* margen_css_transition_as_event_target(margen_
 /* DocumentTimeline: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_document_timeline_release(margen_document_timeline* self);
 MARGEN_API margen_document_timeline* margen_document_timeline_retain(margen_document_timeline* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_document_timeline_release_later(margen_document_timeline* self);
 /* Returns object as a DocumentTimeline, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_document_timeline* margen_document_timeline_downcast(margen_animation_timeline* object);
 MARGEN_INLINE margen_animation_timeline* margen_document_timeline_as_animation_timeline(margen_document_timeline* self) { return (margen_animation_timeline*)self; }
@@ -315,6 +331,8 @@ MARGEN_INLINE margen_animation_timeline* margen_document_timeline_as_animation_t
 /* KeyframeEffect: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_keyframe_effect_release(margen_keyframe_effect* self);
 MARGEN_API margen_keyframe_effect* margen_keyframe_effect_retain(margen_keyframe_effect* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_keyframe_effect_release_later(margen_keyframe_effect* self);
 /* Returns object as a KeyframeEffect, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_keyframe_effect* margen_keyframe_effect_downcast(margen_animation_effect* object);
 MARGEN_INLINE margen_animation_effect* margen_keyframe_effect_as_animation_effect(margen_keyframe_effect* self) { return (margen_animation_effect*)self; }
@@ -322,6 +340,8 @@ MARGEN_INLINE margen_animation_effect* margen_keyframe_effect_as_animation_effec
 /* ScrollTimeline: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_scroll_timeline_release(margen_scroll_timeline* self);
 MARGEN_API margen_scroll_timeline* margen_scroll_timeline_retain(margen_scroll_timeline* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_scroll_timeline_release_later(margen_scroll_timeline* self);
 /* Returns object as a ScrollTimeline, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_scroll_timeline* margen_scroll_timeline_downcast(margen_animation_timeline* object);
 MARGEN_INLINE margen_animation_timeline* margen_scroll_timeline_as_animation_timeline(margen_scroll_timeline* self) { return (margen_animation_timeline*)self; }
@@ -329,6 +349,8 @@ MARGEN_INLINE margen_animation_timeline* margen_scroll_timeline_as_animation_tim
 /* TransitionEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_transition_event_release(margen_transition_event* self);
 MARGEN_API margen_transition_event* margen_transition_event_retain(margen_transition_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_transition_event_release_later(margen_transition_event* self);
 /* Returns object as a TransitionEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_transition_event* margen_transition_event_downcast(margen_event* object);
 MARGEN_INLINE margen_event* margen_transition_event_as_event(margen_transition_event* self) { return (margen_event*)self; }
@@ -336,6 +358,8 @@ MARGEN_INLINE margen_event* margen_transition_event_as_event(margen_transition_e
 /* ViewTimeline: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_view_timeline_release(margen_view_timeline* self);
 MARGEN_API margen_view_timeline* margen_view_timeline_retain(margen_view_timeline* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_view_timeline_release_later(margen_view_timeline* self);
 /* Returns object as a ViewTimeline, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_view_timeline* margen_view_timeline_downcast(margen_animation_timeline* object);
 MARGEN_INLINE margen_scroll_timeline* margen_view_timeline_as_scroll_timeline(margen_view_timeline* self) { return (margen_scroll_timeline*)self; }

@@ -22,6 +22,11 @@ MARGEN_API margen_command_event* margen_command_event_retain(margen_command_even
     return retainHandle(self);
 }
 
+MARGEN_API void margen_command_event_release_later(margen_command_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_command_event>);
+}
+
 MARGEN_API margen_command_event* margen_command_event_downcast(margen_event* object)
 {
     if (!object)
@@ -42,6 +47,11 @@ MARGEN_API margen_dom_string_map* margen_dom_string_map_retain(margen_dom_string
     return retainHandle(self);
 }
 
+MARGEN_API void margen_dom_string_map_release_later(margen_dom_string_map* self)
+{
+    margen_release_later(self, releaseUntyped<margen_dom_string_map>);
+}
+
 MARGEN_API void margen_form_data_release(margen_form_data* self)
 {
     releaseHandle(self);
@@ -52,6 +62,11 @@ MARGEN_API margen_form_data* margen_form_data_retain(margen_form_data* self)
     return retainHandle(self);
 }
 
+MARGEN_API void margen_form_data_release_later(margen_form_data* self)
+{
+    margen_release_later(self, releaseUntyped<margen_form_data>);
+}
+
 MARGEN_API void margen_form_data_event_release(margen_form_data_event* self)
 {
     releaseHandle(self);
@@ -60,6 +75,11 @@ MARGEN_API void margen_form_data_event_release(margen_form_data_event* self)
 MARGEN_API margen_form_data_event* margen_form_data_event_retain(margen_form_data_event* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_form_data_event_release_later(margen_form_data_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_form_data_event>);
 }
 
 MARGEN_API margen_form_data_event* margen_form_data_event_downcast(margen_event* object)
@@ -80,6 +100,11 @@ MARGEN_API void margen_html_anchor_element_release(margen_html_anchor_element* s
 MARGEN_API margen_html_anchor_element* margen_html_anchor_element_retain(margen_html_anchor_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_anchor_element_release_later(margen_html_anchor_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_anchor_element>);
 }
 
 MARGEN_API margen_html_anchor_element* margen_html_anchor_element_downcast(margen_event_target* object)
@@ -108,6 +133,11 @@ MARGEN_API margen_html_area_element* margen_html_area_element_retain(margen_html
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_area_element_release_later(margen_html_area_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_area_element>);
+}
+
 MARGEN_API margen_html_area_element* margen_html_area_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -132,6 +162,11 @@ MARGEN_API void margen_htmlbr_element_release(margen_htmlbr_element* self)
 MARGEN_API margen_htmlbr_element* margen_htmlbr_element_retain(margen_htmlbr_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_htmlbr_element_release_later(margen_htmlbr_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_htmlbr_element>);
 }
 
 MARGEN_API margen_htmlbr_element* margen_htmlbr_element_downcast(margen_event_target* object)
@@ -160,6 +195,11 @@ MARGEN_API margen_html_base_element* margen_html_base_element_retain(margen_html
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_base_element_release_later(margen_html_base_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_base_element>);
+}
+
 MARGEN_API margen_html_base_element* margen_html_base_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -184,6 +224,11 @@ MARGEN_API void margen_html_body_element_release(margen_html_body_element* self)
 MARGEN_API margen_html_body_element* margen_html_body_element_retain(margen_html_body_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_body_element_release_later(margen_html_body_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_body_element>);
 }
 
 MARGEN_API margen_html_body_element* margen_html_body_element_downcast(margen_event_target* object)
@@ -212,6 +257,11 @@ MARGEN_API margen_html_button_element* margen_html_button_element_retain(margen_
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_button_element_release_later(margen_html_button_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_button_element>);
+}
+
 MARGEN_API margen_html_button_element* margen_html_button_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -236,6 +286,11 @@ MARGEN_API void margen_htmld_list_element_release(margen_htmld_list_element* sel
 MARGEN_API margen_htmld_list_element* margen_htmld_list_element_retain(margen_htmld_list_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_htmld_list_element_release_later(margen_htmld_list_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_htmld_list_element>);
 }
 
 MARGEN_API margen_htmld_list_element* margen_htmld_list_element_downcast(margen_event_target* object)
@@ -264,6 +319,11 @@ MARGEN_API margen_html_data_element* margen_html_data_element_retain(margen_html
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_data_element_release_later(margen_html_data_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_data_element>);
+}
+
 MARGEN_API margen_html_data_element* margen_html_data_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -288,6 +348,11 @@ MARGEN_API void margen_html_data_list_element_release(margen_html_data_list_elem
 MARGEN_API margen_html_data_list_element* margen_html_data_list_element_retain(margen_html_data_list_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_data_list_element_release_later(margen_html_data_list_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_data_list_element>);
 }
 
 MARGEN_API margen_html_data_list_element* margen_html_data_list_element_downcast(margen_event_target* object)
@@ -316,6 +381,11 @@ MARGEN_API margen_html_details_element* margen_html_details_element_retain(marge
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_details_element_release_later(margen_html_details_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_details_element>);
+}
+
 MARGEN_API margen_html_details_element* margen_html_details_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -340,6 +410,11 @@ MARGEN_API void margen_html_directory_element_release(margen_html_directory_elem
 MARGEN_API margen_html_directory_element* margen_html_directory_element_retain(margen_html_directory_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_directory_element_release_later(margen_html_directory_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_directory_element>);
 }
 
 MARGEN_API margen_html_directory_element* margen_html_directory_element_downcast(margen_event_target* object)
@@ -368,6 +443,11 @@ MARGEN_API margen_html_div_element* margen_html_div_element_retain(margen_html_d
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_div_element_release_later(margen_html_div_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_div_element>);
+}
+
 MARGEN_API margen_html_div_element* margen_html_div_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -394,6 +474,11 @@ MARGEN_API margen_html_document* margen_html_document_retain(margen_html_documen
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_document_release_later(margen_html_document* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_document>);
+}
+
 MARGEN_API margen_html_document* margen_html_document_downcast(margen_event_target* object)
 {
     if (!object)
@@ -418,6 +503,11 @@ MARGEN_API margen_html_element* margen_html_element_retain(margen_html_element* 
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_element_release_later(margen_html_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_element>);
+}
+
 MARGEN_API margen_html_element* margen_html_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -440,6 +530,11 @@ MARGEN_API void margen_html_field_set_element_release(margen_html_field_set_elem
 MARGEN_API margen_html_field_set_element* margen_html_field_set_element_retain(margen_html_field_set_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_field_set_element_release_later(margen_html_field_set_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_field_set_element>);
 }
 
 MARGEN_API margen_html_field_set_element* margen_html_field_set_element_downcast(margen_event_target* object)
@@ -468,6 +563,11 @@ MARGEN_API margen_html_font_element* margen_html_font_element_retain(margen_html
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_font_element_release_later(margen_html_font_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_font_element>);
+}
+
 MARGEN_API margen_html_font_element* margen_html_font_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -494,6 +594,11 @@ MARGEN_API margen_html_form_controls_collection* margen_html_form_controls_colle
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_form_controls_collection_release_later(margen_html_form_controls_collection* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_form_controls_collection>);
+}
+
 MARGEN_API margen_html_form_controls_collection* margen_html_form_controls_collection_downcast(margen_html_collection* object)
 {
     if (!object)
@@ -512,6 +617,11 @@ MARGEN_API void margen_html_form_element_release(margen_html_form_element* self)
 MARGEN_API margen_html_form_element* margen_html_form_element_retain(margen_html_form_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_form_element_release_later(margen_html_form_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_form_element>);
 }
 
 MARGEN_API margen_html_form_element* margen_html_form_element_downcast(margen_event_target* object)
@@ -540,6 +650,11 @@ MARGEN_API margen_htmlhr_element* margen_htmlhr_element_retain(margen_htmlhr_ele
     return retainHandle(self);
 }
 
+MARGEN_API void margen_htmlhr_element_release_later(margen_htmlhr_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_htmlhr_element>);
+}
+
 MARGEN_API margen_htmlhr_element* margen_htmlhr_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -564,6 +679,11 @@ MARGEN_API void margen_html_head_element_release(margen_html_head_element* self)
 MARGEN_API margen_html_head_element* margen_html_head_element_retain(margen_html_head_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_head_element_release_later(margen_html_head_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_head_element>);
 }
 
 MARGEN_API margen_html_head_element* margen_html_head_element_downcast(margen_event_target* object)
@@ -592,6 +712,11 @@ MARGEN_API margen_html_heading_element* margen_html_heading_element_retain(marge
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_heading_element_release_later(margen_html_heading_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_heading_element>);
+}
+
 MARGEN_API margen_html_heading_element* margen_html_heading_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -616,6 +741,11 @@ MARGEN_API void margen_html_html_element_release(margen_html_html_element* self)
 MARGEN_API margen_html_html_element* margen_html_html_element_retain(margen_html_html_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_html_element_release_later(margen_html_html_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_html_element>);
 }
 
 MARGEN_API margen_html_html_element* margen_html_html_element_downcast(margen_event_target* object)
@@ -644,6 +774,11 @@ MARGEN_API margen_html_image_element* margen_html_image_element_retain(margen_ht
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_image_element_release_later(margen_html_image_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_image_element>);
+}
+
 MARGEN_API margen_html_image_element* margen_html_image_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -668,6 +803,11 @@ MARGEN_API void margen_html_input_element_release(margen_html_input_element* sel
 MARGEN_API margen_html_input_element* margen_html_input_element_retain(margen_html_input_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_input_element_release_later(margen_html_input_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_input_element>);
 }
 
 MARGEN_API margen_html_input_element* margen_html_input_element_downcast(margen_event_target* object)
@@ -696,6 +836,11 @@ MARGEN_API margen_htmlli_element* margen_htmlli_element_retain(margen_htmlli_ele
     return retainHandle(self);
 }
 
+MARGEN_API void margen_htmlli_element_release_later(margen_htmlli_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_htmlli_element>);
+}
+
 MARGEN_API margen_htmlli_element* margen_htmlli_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -720,6 +865,11 @@ MARGEN_API void margen_html_label_element_release(margen_html_label_element* sel
 MARGEN_API margen_html_label_element* margen_html_label_element_retain(margen_html_label_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_label_element_release_later(margen_html_label_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_label_element>);
 }
 
 MARGEN_API margen_html_label_element* margen_html_label_element_downcast(margen_event_target* object)
@@ -748,6 +898,11 @@ MARGEN_API margen_html_legend_element* margen_html_legend_element_retain(margen_
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_legend_element_release_later(margen_html_legend_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_legend_element>);
+}
+
 MARGEN_API margen_html_legend_element* margen_html_legend_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -772,6 +927,11 @@ MARGEN_API void margen_html_link_element_release(margen_html_link_element* self)
 MARGEN_API margen_html_link_element* margen_html_link_element_retain(margen_html_link_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_link_element_release_later(margen_html_link_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_link_element>);
 }
 
 MARGEN_API margen_html_link_element* margen_html_link_element_downcast(margen_event_target* object)
@@ -800,6 +960,11 @@ MARGEN_API margen_html_map_element* margen_html_map_element_retain(margen_html_m
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_map_element_release_later(margen_html_map_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_map_element>);
+}
+
 MARGEN_API margen_html_map_element* margen_html_map_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -824,6 +989,11 @@ MARGEN_API void margen_html_menu_element_release(margen_html_menu_element* self)
 MARGEN_API margen_html_menu_element* margen_html_menu_element_retain(margen_html_menu_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_menu_element_release_later(margen_html_menu_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_menu_element>);
 }
 
 MARGEN_API margen_html_menu_element* margen_html_menu_element_downcast(margen_event_target* object)
@@ -852,6 +1022,11 @@ MARGEN_API margen_html_meta_element* margen_html_meta_element_retain(margen_html
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_meta_element_release_later(margen_html_meta_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_meta_element>);
+}
+
 MARGEN_API margen_html_meta_element* margen_html_meta_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -876,6 +1051,11 @@ MARGEN_API void margen_html_meter_element_release(margen_html_meter_element* sel
 MARGEN_API margen_html_meter_element* margen_html_meter_element_retain(margen_html_meter_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_meter_element_release_later(margen_html_meter_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_meter_element>);
 }
 
 MARGEN_API margen_html_meter_element* margen_html_meter_element_downcast(margen_event_target* object)
@@ -904,6 +1084,11 @@ MARGEN_API margen_html_mod_element* margen_html_mod_element_retain(margen_html_m
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_mod_element_release_later(margen_html_mod_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_mod_element>);
+}
+
 MARGEN_API margen_html_mod_element* margen_html_mod_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -928,6 +1113,11 @@ MARGEN_API void margen_htmlo_list_element_release(margen_htmlo_list_element* sel
 MARGEN_API margen_htmlo_list_element* margen_htmlo_list_element_retain(margen_htmlo_list_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_htmlo_list_element_release_later(margen_htmlo_list_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_htmlo_list_element>);
 }
 
 MARGEN_API margen_htmlo_list_element* margen_htmlo_list_element_downcast(margen_event_target* object)
@@ -956,6 +1146,11 @@ MARGEN_API margen_html_opt_group_element* margen_html_opt_group_element_retain(m
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_opt_group_element_release_later(margen_html_opt_group_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_opt_group_element>);
+}
+
 MARGEN_API margen_html_opt_group_element* margen_html_opt_group_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -980,6 +1175,11 @@ MARGEN_API void margen_html_option_element_release(margen_html_option_element* s
 MARGEN_API margen_html_option_element* margen_html_option_element_retain(margen_html_option_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_option_element_release_later(margen_html_option_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_option_element>);
 }
 
 MARGEN_API margen_html_option_element* margen_html_option_element_downcast(margen_event_target* object)
@@ -1008,6 +1208,11 @@ MARGEN_API margen_html_options_collection* margen_html_options_collection_retain
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_options_collection_release_later(margen_html_options_collection* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_options_collection>);
+}
+
 MARGEN_API margen_html_options_collection* margen_html_options_collection_downcast(margen_html_collection* object)
 {
     if (!object)
@@ -1026,6 +1231,11 @@ MARGEN_API void margen_html_output_element_release(margen_html_output_element* s
 MARGEN_API margen_html_output_element* margen_html_output_element_retain(margen_html_output_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_output_element_release_later(margen_html_output_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_output_element>);
 }
 
 MARGEN_API margen_html_output_element* margen_html_output_element_downcast(margen_event_target* object)
@@ -1054,6 +1264,11 @@ MARGEN_API margen_html_paragraph_element* margen_html_paragraph_element_retain(m
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_paragraph_element_release_later(margen_html_paragraph_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_paragraph_element>);
+}
+
 MARGEN_API margen_html_paragraph_element* margen_html_paragraph_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1078,6 +1293,11 @@ MARGEN_API void margen_html_picture_element_release(margen_html_picture_element*
 MARGEN_API margen_html_picture_element* margen_html_picture_element_retain(margen_html_picture_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_picture_element_release_later(margen_html_picture_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_picture_element>);
 }
 
 MARGEN_API margen_html_picture_element* margen_html_picture_element_downcast(margen_event_target* object)
@@ -1106,6 +1326,11 @@ MARGEN_API margen_html_pre_element* margen_html_pre_element_retain(margen_html_p
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_pre_element_release_later(margen_html_pre_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_pre_element>);
+}
+
 MARGEN_API margen_html_pre_element* margen_html_pre_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1130,6 +1355,11 @@ MARGEN_API void margen_html_progress_element_release(margen_html_progress_elemen
 MARGEN_API margen_html_progress_element* margen_html_progress_element_retain(margen_html_progress_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_progress_element_release_later(margen_html_progress_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_progress_element>);
 }
 
 MARGEN_API margen_html_progress_element* margen_html_progress_element_downcast(margen_event_target* object)
@@ -1158,6 +1388,11 @@ MARGEN_API margen_html_quote_element* margen_html_quote_element_retain(margen_ht
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_quote_element_release_later(margen_html_quote_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_quote_element>);
+}
+
 MARGEN_API margen_html_quote_element* margen_html_quote_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1182,6 +1417,11 @@ MARGEN_API void margen_html_script_element_release(margen_html_script_element* s
 MARGEN_API margen_html_script_element* margen_html_script_element_retain(margen_html_script_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_script_element_release_later(margen_html_script_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_script_element>);
 }
 
 MARGEN_API margen_html_script_element* margen_html_script_element_downcast(margen_event_target* object)
@@ -1210,6 +1450,11 @@ MARGEN_API margen_html_select_element* margen_html_select_element_retain(margen_
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_select_element_release_later(margen_html_select_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_select_element>);
+}
+
 MARGEN_API margen_html_select_element* margen_html_select_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1234,6 +1479,11 @@ MARGEN_API void margen_html_selected_content_element_release(margen_html_selecte
 MARGEN_API margen_html_selected_content_element* margen_html_selected_content_element_retain(margen_html_selected_content_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_selected_content_element_release_later(margen_html_selected_content_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_selected_content_element>);
 }
 
 MARGEN_API margen_html_selected_content_element* margen_html_selected_content_element_downcast(margen_event_target* object)
@@ -1262,6 +1512,11 @@ MARGEN_API margen_html_slot_element* margen_html_slot_element_retain(margen_html
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_slot_element_release_later(margen_html_slot_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_slot_element>);
+}
+
 MARGEN_API margen_html_slot_element* margen_html_slot_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1286,6 +1541,11 @@ MARGEN_API void margen_html_source_element_release(margen_html_source_element* s
 MARGEN_API margen_html_source_element* margen_html_source_element_retain(margen_html_source_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_source_element_release_later(margen_html_source_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_source_element>);
 }
 
 MARGEN_API margen_html_source_element* margen_html_source_element_downcast(margen_event_target* object)
@@ -1314,6 +1574,11 @@ MARGEN_API margen_html_span_element* margen_html_span_element_retain(margen_html
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_span_element_release_later(margen_html_span_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_span_element>);
+}
+
 MARGEN_API margen_html_span_element* margen_html_span_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1338,6 +1603,11 @@ MARGEN_API void margen_html_style_element_release(margen_html_style_element* sel
 MARGEN_API margen_html_style_element* margen_html_style_element_retain(margen_html_style_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_style_element_release_later(margen_html_style_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_style_element>);
 }
 
 MARGEN_API margen_html_style_element* margen_html_style_element_downcast(margen_event_target* object)
@@ -1366,6 +1636,11 @@ MARGEN_API margen_html_table_caption_element* margen_html_table_caption_element_
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_table_caption_element_release_later(margen_html_table_caption_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_table_caption_element>);
+}
+
 MARGEN_API margen_html_table_caption_element* margen_html_table_caption_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1390,6 +1665,11 @@ MARGEN_API void margen_html_table_cell_element_release(margen_html_table_cell_el
 MARGEN_API margen_html_table_cell_element* margen_html_table_cell_element_retain(margen_html_table_cell_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_table_cell_element_release_later(margen_html_table_cell_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_table_cell_element>);
 }
 
 MARGEN_API margen_html_table_cell_element* margen_html_table_cell_element_downcast(margen_event_target* object)
@@ -1418,6 +1698,11 @@ MARGEN_API margen_html_table_col_element* margen_html_table_col_element_retain(m
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_table_col_element_release_later(margen_html_table_col_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_table_col_element>);
+}
+
 MARGEN_API margen_html_table_col_element* margen_html_table_col_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1442,6 +1727,11 @@ MARGEN_API void margen_html_table_element_release(margen_html_table_element* sel
 MARGEN_API margen_html_table_element* margen_html_table_element_retain(margen_html_table_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_table_element_release_later(margen_html_table_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_table_element>);
 }
 
 MARGEN_API margen_html_table_element* margen_html_table_element_downcast(margen_event_target* object)
@@ -1470,6 +1760,11 @@ MARGEN_API margen_html_table_row_element* margen_html_table_row_element_retain(m
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_table_row_element_release_later(margen_html_table_row_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_table_row_element>);
+}
+
 MARGEN_API margen_html_table_row_element* margen_html_table_row_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1494,6 +1789,11 @@ MARGEN_API void margen_html_table_section_element_release(margen_html_table_sect
 MARGEN_API margen_html_table_section_element* margen_html_table_section_element_retain(margen_html_table_section_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_table_section_element_release_later(margen_html_table_section_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_table_section_element>);
 }
 
 MARGEN_API margen_html_table_section_element* margen_html_table_section_element_downcast(margen_event_target* object)
@@ -1522,6 +1822,11 @@ MARGEN_API margen_html_template_element* margen_html_template_element_retain(mar
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_template_element_release_later(margen_html_template_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_template_element>);
+}
+
 MARGEN_API margen_html_template_element* margen_html_template_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1546,6 +1851,11 @@ MARGEN_API void margen_html_text_area_element_release(margen_html_text_area_elem
 MARGEN_API margen_html_text_area_element* margen_html_text_area_element_retain(margen_html_text_area_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_text_area_element_release_later(margen_html_text_area_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_text_area_element>);
 }
 
 MARGEN_API margen_html_text_area_element* margen_html_text_area_element_downcast(margen_event_target* object)
@@ -1574,6 +1884,11 @@ MARGEN_API margen_html_time_element* margen_html_time_element_retain(margen_html
     return retainHandle(self);
 }
 
+MARGEN_API void margen_html_time_element_release_later(margen_html_time_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_time_element>);
+}
+
 MARGEN_API margen_html_time_element* margen_html_time_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1598,6 +1913,11 @@ MARGEN_API void margen_html_title_element_release(margen_html_title_element* sel
 MARGEN_API margen_html_title_element* margen_html_title_element_retain(margen_html_title_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_title_element_release_later(margen_html_title_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_title_element>);
 }
 
 MARGEN_API margen_html_title_element* margen_html_title_element_downcast(margen_event_target* object)
@@ -1626,6 +1946,11 @@ MARGEN_API margen_htmlu_list_element* margen_htmlu_list_element_retain(margen_ht
     return retainHandle(self);
 }
 
+MARGEN_API void margen_htmlu_list_element_release_later(margen_htmlu_list_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_htmlu_list_element>);
+}
+
 MARGEN_API margen_htmlu_list_element* margen_htmlu_list_element_downcast(margen_event_target* object)
 {
     if (!object)
@@ -1650,6 +1975,11 @@ MARGEN_API void margen_html_unknown_element_release(margen_html_unknown_element*
 MARGEN_API margen_html_unknown_element* margen_html_unknown_element_retain(margen_html_unknown_element* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_html_unknown_element_release_later(margen_html_unknown_element* self)
+{
+    margen_release_later(self, releaseUntyped<margen_html_unknown_element>);
 }
 
 MARGEN_API margen_html_unknown_element* margen_html_unknown_element_downcast(margen_event_target* object)
@@ -1678,6 +2008,11 @@ MARGEN_API margen_radio_node_list* margen_radio_node_list_retain(margen_radio_no
     return retainHandle(self);
 }
 
+MARGEN_API void margen_radio_node_list_release_later(margen_radio_node_list* self)
+{
+    margen_release_later(self, releaseUntyped<margen_radio_node_list>);
+}
+
 MARGEN_API margen_radio_node_list* margen_radio_node_list_downcast(margen_node_list* object)
 {
     if (!object)
@@ -1696,6 +2031,11 @@ MARGEN_API void margen_submit_event_release(margen_submit_event* self)
 MARGEN_API margen_submit_event* margen_submit_event_retain(margen_submit_event* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_submit_event_release_later(margen_submit_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_submit_event>);
 }
 
 MARGEN_API margen_submit_event* margen_submit_event_downcast(margen_event* object)
@@ -1718,6 +2058,11 @@ MARGEN_API margen_toggle_event* margen_toggle_event_retain(margen_toggle_event* 
     return retainHandle(self);
 }
 
+MARGEN_API void margen_toggle_event_release_later(margen_toggle_event* self)
+{
+    margen_release_later(self, releaseUntyped<margen_toggle_event>);
+}
+
 MARGEN_API margen_toggle_event* margen_toggle_event_downcast(margen_event* object)
 {
     if (!object)
@@ -1736,6 +2081,11 @@ MARGEN_API void margen_validity_state_release(margen_validity_state* self)
 MARGEN_API margen_validity_state* margen_validity_state_retain(margen_validity_state* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_validity_state_release_later(margen_validity_state* self)
+{
+    margen_release_later(self, releaseUntyped<margen_validity_state>);
 }
 
 MARGEN_API void margen_assigned_nodes_options_default(margen_assigned_nodes_options* out)

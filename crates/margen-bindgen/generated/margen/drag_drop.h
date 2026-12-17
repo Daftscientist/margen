@@ -9,7 +9,7 @@
 #ifndef MARGEN_DRAG_DROP_H
 #define MARGEN_DRAG_DROP_H
 
-#include "runtime.h"
+#include "common.h"
 #include "dom.h"
 #include "ui_events.h"
 
@@ -69,18 +69,26 @@ MARGEN_API void margen_drag_event_init_default(margen_drag_event_init* out);
 /* DataTransfer: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_data_transfer_release(margen_data_transfer* self);
 MARGEN_API margen_data_transfer* margen_data_transfer_retain(margen_data_transfer* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_data_transfer_release_later(margen_data_transfer* self);
 
 /* DataTransferItem: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_data_transfer_item_release(margen_data_transfer_item* self);
 MARGEN_API margen_data_transfer_item* margen_data_transfer_item_retain(margen_data_transfer_item* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_data_transfer_item_release_later(margen_data_transfer_item* self);
 
 /* DataTransferItemList: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_data_transfer_item_list_release(margen_data_transfer_item_list* self);
 MARGEN_API margen_data_transfer_item_list* margen_data_transfer_item_list_retain(margen_data_transfer_item_list* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_data_transfer_item_list_release_later(margen_data_transfer_item_list* self);
 
 /* DragEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_drag_event_release(margen_drag_event* self);
 MARGEN_API margen_drag_event* margen_drag_event_retain(margen_drag_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_drag_event_release_later(margen_drag_event* self);
 /* Returns object as a DragEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_drag_event* margen_drag_event_downcast(margen_event* object);
 MARGEN_INLINE margen_mouse_event* margen_drag_event_as_mouse_event(margen_drag_event* self) { return (margen_mouse_event*)self; }

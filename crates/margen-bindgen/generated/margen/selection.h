@@ -9,7 +9,7 @@
 #ifndef MARGEN_SELECTION_H
 #define MARGEN_SELECTION_H
 
-#include "runtime.h"
+#include "common.h"
 #include "dom.h"
 
 #ifdef __cplusplus
@@ -46,6 +46,8 @@ MARGEN_API void margen_get_composed_ranges_options_default(margen_get_composed_r
 /* Selection: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_selection_release(margen_selection* self);
 MARGEN_API margen_selection* margen_selection_retain(margen_selection* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_selection_release_later(margen_selection* self);
 
 /* ---- Document ---- */
 

@@ -9,7 +9,7 @@
 #ifndef MARGEN_HTML_H
 #define MARGEN_HTML_H
 
-#include "runtime.h"
+#include "common.h"
 #include "dom.h"
 
 #ifdef __cplusplus
@@ -260,6 +260,8 @@ MARGEN_API void margen_radio_node_list_or_element_result_clear(margen_radio_node
 /* CommandEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_command_event_release(margen_command_event* self);
 MARGEN_API margen_command_event* margen_command_event_retain(margen_command_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_command_event_release_later(margen_command_event* self);
 /* Returns object as a CommandEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_command_event* margen_command_event_downcast(margen_event* object);
 MARGEN_INLINE margen_event* margen_command_event_as_event(margen_command_event* self) { return (margen_event*)self; }
@@ -267,14 +269,20 @@ MARGEN_INLINE margen_event* margen_command_event_as_event(margen_command_event* 
 /* DOMStringMap: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_dom_string_map_release(margen_dom_string_map* self);
 MARGEN_API margen_dom_string_map* margen_dom_string_map_retain(margen_dom_string_map* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_dom_string_map_release_later(margen_dom_string_map* self);
 
 /* FormData: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_form_data_release(margen_form_data* self);
 MARGEN_API margen_form_data* margen_form_data_retain(margen_form_data* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_form_data_release_later(margen_form_data* self);
 
 /* FormDataEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_form_data_event_release(margen_form_data_event* self);
 MARGEN_API margen_form_data_event* margen_form_data_event_retain(margen_form_data_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_form_data_event_release_later(margen_form_data_event* self);
 /* Returns object as a FormDataEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_form_data_event* margen_form_data_event_downcast(margen_event* object);
 MARGEN_INLINE margen_event* margen_form_data_event_as_event(margen_form_data_event* self) { return (margen_event*)self; }
@@ -282,6 +290,8 @@ MARGEN_INLINE margen_event* margen_form_data_event_as_event(margen_form_data_eve
 /* HTMLAnchorElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_anchor_element_release(margen_html_anchor_element* self);
 MARGEN_API margen_html_anchor_element* margen_html_anchor_element_retain(margen_html_anchor_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_anchor_element_release_later(margen_html_anchor_element* self);
 /* Returns object as a HTMLAnchorElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_anchor_element* margen_html_anchor_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_anchor_element_as_html_element(margen_html_anchor_element* self) { return (margen_html_element*)self; }
@@ -292,6 +302,8 @@ MARGEN_INLINE margen_event_target* margen_html_anchor_element_as_event_target(ma
 /* HTMLAreaElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_area_element_release(margen_html_area_element* self);
 MARGEN_API margen_html_area_element* margen_html_area_element_retain(margen_html_area_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_area_element_release_later(margen_html_area_element* self);
 /* Returns object as a HTMLAreaElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_area_element* margen_html_area_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_area_element_as_html_element(margen_html_area_element* self) { return (margen_html_element*)self; }
@@ -302,6 +314,8 @@ MARGEN_INLINE margen_event_target* margen_html_area_element_as_event_target(marg
 /* HTMLBRElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_htmlbr_element_release(margen_htmlbr_element* self);
 MARGEN_API margen_htmlbr_element* margen_htmlbr_element_retain(margen_htmlbr_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_htmlbr_element_release_later(margen_htmlbr_element* self);
 /* Returns object as a HTMLBRElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_htmlbr_element* margen_htmlbr_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_htmlbr_element_as_html_element(margen_htmlbr_element* self) { return (margen_html_element*)self; }
@@ -312,6 +326,8 @@ MARGEN_INLINE margen_event_target* margen_htmlbr_element_as_event_target(margen_
 /* HTMLBaseElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_base_element_release(margen_html_base_element* self);
 MARGEN_API margen_html_base_element* margen_html_base_element_retain(margen_html_base_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_base_element_release_later(margen_html_base_element* self);
 /* Returns object as a HTMLBaseElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_base_element* margen_html_base_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_base_element_as_html_element(margen_html_base_element* self) { return (margen_html_element*)self; }
@@ -322,6 +338,8 @@ MARGEN_INLINE margen_event_target* margen_html_base_element_as_event_target(marg
 /* HTMLBodyElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_body_element_release(margen_html_body_element* self);
 MARGEN_API margen_html_body_element* margen_html_body_element_retain(margen_html_body_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_body_element_release_later(margen_html_body_element* self);
 /* Returns object as a HTMLBodyElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_body_element* margen_html_body_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_body_element_as_html_element(margen_html_body_element* self) { return (margen_html_element*)self; }
@@ -332,6 +350,8 @@ MARGEN_INLINE margen_event_target* margen_html_body_element_as_event_target(marg
 /* HTMLButtonElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_button_element_release(margen_html_button_element* self);
 MARGEN_API margen_html_button_element* margen_html_button_element_retain(margen_html_button_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_button_element_release_later(margen_html_button_element* self);
 /* Returns object as a HTMLButtonElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_button_element* margen_html_button_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_button_element_as_html_element(margen_html_button_element* self) { return (margen_html_element*)self; }
@@ -342,6 +362,8 @@ MARGEN_INLINE margen_event_target* margen_html_button_element_as_event_target(ma
 /* HTMLDListElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_htmld_list_element_release(margen_htmld_list_element* self);
 MARGEN_API margen_htmld_list_element* margen_htmld_list_element_retain(margen_htmld_list_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_htmld_list_element_release_later(margen_htmld_list_element* self);
 /* Returns object as a HTMLDListElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_htmld_list_element* margen_htmld_list_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_htmld_list_element_as_html_element(margen_htmld_list_element* self) { return (margen_html_element*)self; }
@@ -352,6 +374,8 @@ MARGEN_INLINE margen_event_target* margen_htmld_list_element_as_event_target(mar
 /* HTMLDataElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_data_element_release(margen_html_data_element* self);
 MARGEN_API margen_html_data_element* margen_html_data_element_retain(margen_html_data_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_data_element_release_later(margen_html_data_element* self);
 /* Returns object as a HTMLDataElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_data_element* margen_html_data_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_data_element_as_html_element(margen_html_data_element* self) { return (margen_html_element*)self; }
@@ -362,6 +386,8 @@ MARGEN_INLINE margen_event_target* margen_html_data_element_as_event_target(marg
 /* HTMLDataListElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_data_list_element_release(margen_html_data_list_element* self);
 MARGEN_API margen_html_data_list_element* margen_html_data_list_element_retain(margen_html_data_list_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_data_list_element_release_later(margen_html_data_list_element* self);
 /* Returns object as a HTMLDataListElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_data_list_element* margen_html_data_list_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_data_list_element_as_html_element(margen_html_data_list_element* self) { return (margen_html_element*)self; }
@@ -372,6 +398,8 @@ MARGEN_INLINE margen_event_target* margen_html_data_list_element_as_event_target
 /* HTMLDetailsElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_details_element_release(margen_html_details_element* self);
 MARGEN_API margen_html_details_element* margen_html_details_element_retain(margen_html_details_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_details_element_release_later(margen_html_details_element* self);
 /* Returns object as a HTMLDetailsElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_details_element* margen_html_details_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_details_element_as_html_element(margen_html_details_element* self) { return (margen_html_element*)self; }
@@ -382,6 +410,8 @@ MARGEN_INLINE margen_event_target* margen_html_details_element_as_event_target(m
 /* HTMLDirectoryElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_directory_element_release(margen_html_directory_element* self);
 MARGEN_API margen_html_directory_element* margen_html_directory_element_retain(margen_html_directory_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_directory_element_release_later(margen_html_directory_element* self);
 /* Returns object as a HTMLDirectoryElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_directory_element* margen_html_directory_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_directory_element_as_html_element(margen_html_directory_element* self) { return (margen_html_element*)self; }
@@ -392,6 +422,8 @@ MARGEN_INLINE margen_event_target* margen_html_directory_element_as_event_target
 /* HTMLDivElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_div_element_release(margen_html_div_element* self);
 MARGEN_API margen_html_div_element* margen_html_div_element_retain(margen_html_div_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_div_element_release_later(margen_html_div_element* self);
 /* Returns object as a HTMLDivElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_div_element* margen_html_div_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_div_element_as_html_element(margen_html_div_element* self) { return (margen_html_element*)self; }
@@ -402,6 +434,8 @@ MARGEN_INLINE margen_event_target* margen_html_div_element_as_event_target(marge
 /* HTMLDocument: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_document_release(margen_html_document* self);
 MARGEN_API margen_html_document* margen_html_document_retain(margen_html_document* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_document_release_later(margen_html_document* self);
 /* Returns object as a HTMLDocument, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_document* margen_html_document_downcast(margen_event_target* object);
 MARGEN_INLINE margen_document* margen_html_document_as_document(margen_html_document* self) { return (margen_document*)self; }
@@ -411,6 +445,8 @@ MARGEN_INLINE margen_event_target* margen_html_document_as_event_target(margen_h
 /* HTMLElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_element_release(margen_html_element* self);
 MARGEN_API margen_html_element* margen_html_element_retain(margen_html_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_element_release_later(margen_html_element* self);
 /* Returns object as a HTMLElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_element* margen_html_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_element* margen_html_element_as_element(margen_html_element* self) { return (margen_element*)self; }
@@ -420,6 +456,8 @@ MARGEN_INLINE margen_event_target* margen_html_element_as_event_target(margen_ht
 /* HTMLFieldSetElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_field_set_element_release(margen_html_field_set_element* self);
 MARGEN_API margen_html_field_set_element* margen_html_field_set_element_retain(margen_html_field_set_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_field_set_element_release_later(margen_html_field_set_element* self);
 /* Returns object as a HTMLFieldSetElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_field_set_element* margen_html_field_set_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_field_set_element_as_html_element(margen_html_field_set_element* self) { return (margen_html_element*)self; }
@@ -430,6 +468,8 @@ MARGEN_INLINE margen_event_target* margen_html_field_set_element_as_event_target
 /* HTMLFontElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_font_element_release(margen_html_font_element* self);
 MARGEN_API margen_html_font_element* margen_html_font_element_retain(margen_html_font_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_font_element_release_later(margen_html_font_element* self);
 /* Returns object as a HTMLFontElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_font_element* margen_html_font_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_font_element_as_html_element(margen_html_font_element* self) { return (margen_html_element*)self; }
@@ -440,6 +480,8 @@ MARGEN_INLINE margen_event_target* margen_html_font_element_as_event_target(marg
 /* HTMLFormControlsCollection: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_form_controls_collection_release(margen_html_form_controls_collection* self);
 MARGEN_API margen_html_form_controls_collection* margen_html_form_controls_collection_retain(margen_html_form_controls_collection* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_form_controls_collection_release_later(margen_html_form_controls_collection* self);
 /* Returns object as a HTMLFormControlsCollection, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_form_controls_collection* margen_html_form_controls_collection_downcast(margen_html_collection* object);
 MARGEN_INLINE margen_html_collection* margen_html_form_controls_collection_as_html_collection(margen_html_form_controls_collection* self) { return (margen_html_collection*)self; }
@@ -447,6 +489,8 @@ MARGEN_INLINE margen_html_collection* margen_html_form_controls_collection_as_ht
 /* HTMLFormElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_form_element_release(margen_html_form_element* self);
 MARGEN_API margen_html_form_element* margen_html_form_element_retain(margen_html_form_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_form_element_release_later(margen_html_form_element* self);
 /* Returns object as a HTMLFormElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_form_element* margen_html_form_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_form_element_as_html_element(margen_html_form_element* self) { return (margen_html_element*)self; }
@@ -457,6 +501,8 @@ MARGEN_INLINE margen_event_target* margen_html_form_element_as_event_target(marg
 /* HTMLHRElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_htmlhr_element_release(margen_htmlhr_element* self);
 MARGEN_API margen_htmlhr_element* margen_htmlhr_element_retain(margen_htmlhr_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_htmlhr_element_release_later(margen_htmlhr_element* self);
 /* Returns object as a HTMLHRElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_htmlhr_element* margen_htmlhr_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_htmlhr_element_as_html_element(margen_htmlhr_element* self) { return (margen_html_element*)self; }
@@ -467,6 +513,8 @@ MARGEN_INLINE margen_event_target* margen_htmlhr_element_as_event_target(margen_
 /* HTMLHeadElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_head_element_release(margen_html_head_element* self);
 MARGEN_API margen_html_head_element* margen_html_head_element_retain(margen_html_head_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_head_element_release_later(margen_html_head_element* self);
 /* Returns object as a HTMLHeadElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_head_element* margen_html_head_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_head_element_as_html_element(margen_html_head_element* self) { return (margen_html_element*)self; }
@@ -477,6 +525,8 @@ MARGEN_INLINE margen_event_target* margen_html_head_element_as_event_target(marg
 /* HTMLHeadingElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_heading_element_release(margen_html_heading_element* self);
 MARGEN_API margen_html_heading_element* margen_html_heading_element_retain(margen_html_heading_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_heading_element_release_later(margen_html_heading_element* self);
 /* Returns object as a HTMLHeadingElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_heading_element* margen_html_heading_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_heading_element_as_html_element(margen_html_heading_element* self) { return (margen_html_element*)self; }
@@ -487,6 +537,8 @@ MARGEN_INLINE margen_event_target* margen_html_heading_element_as_event_target(m
 /* HTMLHtmlElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_html_element_release(margen_html_html_element* self);
 MARGEN_API margen_html_html_element* margen_html_html_element_retain(margen_html_html_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_html_element_release_later(margen_html_html_element* self);
 /* Returns object as a HTMLHtmlElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_html_element* margen_html_html_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_html_element_as_html_element(margen_html_html_element* self) { return (margen_html_element*)self; }
@@ -497,6 +549,8 @@ MARGEN_INLINE margen_event_target* margen_html_html_element_as_event_target(marg
 /* HTMLImageElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_image_element_release(margen_html_image_element* self);
 MARGEN_API margen_html_image_element* margen_html_image_element_retain(margen_html_image_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_image_element_release_later(margen_html_image_element* self);
 /* Returns object as a HTMLImageElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_image_element* margen_html_image_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_image_element_as_html_element(margen_html_image_element* self) { return (margen_html_element*)self; }
@@ -507,6 +561,8 @@ MARGEN_INLINE margen_event_target* margen_html_image_element_as_event_target(mar
 /* HTMLInputElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_input_element_release(margen_html_input_element* self);
 MARGEN_API margen_html_input_element* margen_html_input_element_retain(margen_html_input_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_input_element_release_later(margen_html_input_element* self);
 /* Returns object as a HTMLInputElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_input_element* margen_html_input_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_input_element_as_html_element(margen_html_input_element* self) { return (margen_html_element*)self; }
@@ -517,6 +573,8 @@ MARGEN_INLINE margen_event_target* margen_html_input_element_as_event_target(mar
 /* HTMLLIElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_htmlli_element_release(margen_htmlli_element* self);
 MARGEN_API margen_htmlli_element* margen_htmlli_element_retain(margen_htmlli_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_htmlli_element_release_later(margen_htmlli_element* self);
 /* Returns object as a HTMLLIElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_htmlli_element* margen_htmlli_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_htmlli_element_as_html_element(margen_htmlli_element* self) { return (margen_html_element*)self; }
@@ -527,6 +585,8 @@ MARGEN_INLINE margen_event_target* margen_htmlli_element_as_event_target(margen_
 /* HTMLLabelElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_label_element_release(margen_html_label_element* self);
 MARGEN_API margen_html_label_element* margen_html_label_element_retain(margen_html_label_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_label_element_release_later(margen_html_label_element* self);
 /* Returns object as a HTMLLabelElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_label_element* margen_html_label_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_label_element_as_html_element(margen_html_label_element* self) { return (margen_html_element*)self; }
@@ -537,6 +597,8 @@ MARGEN_INLINE margen_event_target* margen_html_label_element_as_event_target(mar
 /* HTMLLegendElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_legend_element_release(margen_html_legend_element* self);
 MARGEN_API margen_html_legend_element* margen_html_legend_element_retain(margen_html_legend_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_legend_element_release_later(margen_html_legend_element* self);
 /* Returns object as a HTMLLegendElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_legend_element* margen_html_legend_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_legend_element_as_html_element(margen_html_legend_element* self) { return (margen_html_element*)self; }
@@ -547,6 +609,8 @@ MARGEN_INLINE margen_event_target* margen_html_legend_element_as_event_target(ma
 /* HTMLLinkElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_link_element_release(margen_html_link_element* self);
 MARGEN_API margen_html_link_element* margen_html_link_element_retain(margen_html_link_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_link_element_release_later(margen_html_link_element* self);
 /* Returns object as a HTMLLinkElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_link_element* margen_html_link_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_link_element_as_html_element(margen_html_link_element* self) { return (margen_html_element*)self; }
@@ -557,6 +621,8 @@ MARGEN_INLINE margen_event_target* margen_html_link_element_as_event_target(marg
 /* HTMLMapElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_map_element_release(margen_html_map_element* self);
 MARGEN_API margen_html_map_element* margen_html_map_element_retain(margen_html_map_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_map_element_release_later(margen_html_map_element* self);
 /* Returns object as a HTMLMapElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_map_element* margen_html_map_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_map_element_as_html_element(margen_html_map_element* self) { return (margen_html_element*)self; }
@@ -567,6 +633,8 @@ MARGEN_INLINE margen_event_target* margen_html_map_element_as_event_target(marge
 /* HTMLMenuElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_menu_element_release(margen_html_menu_element* self);
 MARGEN_API margen_html_menu_element* margen_html_menu_element_retain(margen_html_menu_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_menu_element_release_later(margen_html_menu_element* self);
 /* Returns object as a HTMLMenuElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_menu_element* margen_html_menu_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_menu_element_as_html_element(margen_html_menu_element* self) { return (margen_html_element*)self; }
@@ -577,6 +645,8 @@ MARGEN_INLINE margen_event_target* margen_html_menu_element_as_event_target(marg
 /* HTMLMetaElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_meta_element_release(margen_html_meta_element* self);
 MARGEN_API margen_html_meta_element* margen_html_meta_element_retain(margen_html_meta_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_meta_element_release_later(margen_html_meta_element* self);
 /* Returns object as a HTMLMetaElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_meta_element* margen_html_meta_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_meta_element_as_html_element(margen_html_meta_element* self) { return (margen_html_element*)self; }
@@ -587,6 +657,8 @@ MARGEN_INLINE margen_event_target* margen_html_meta_element_as_event_target(marg
 /* HTMLMeterElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_meter_element_release(margen_html_meter_element* self);
 MARGEN_API margen_html_meter_element* margen_html_meter_element_retain(margen_html_meter_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_meter_element_release_later(margen_html_meter_element* self);
 /* Returns object as a HTMLMeterElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_meter_element* margen_html_meter_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_meter_element_as_html_element(margen_html_meter_element* self) { return (margen_html_element*)self; }
@@ -597,6 +669,8 @@ MARGEN_INLINE margen_event_target* margen_html_meter_element_as_event_target(mar
 /* HTMLModElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_mod_element_release(margen_html_mod_element* self);
 MARGEN_API margen_html_mod_element* margen_html_mod_element_retain(margen_html_mod_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_mod_element_release_later(margen_html_mod_element* self);
 /* Returns object as a HTMLModElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_mod_element* margen_html_mod_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_mod_element_as_html_element(margen_html_mod_element* self) { return (margen_html_element*)self; }
@@ -607,6 +681,8 @@ MARGEN_INLINE margen_event_target* margen_html_mod_element_as_event_target(marge
 /* HTMLOListElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_htmlo_list_element_release(margen_htmlo_list_element* self);
 MARGEN_API margen_htmlo_list_element* margen_htmlo_list_element_retain(margen_htmlo_list_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_htmlo_list_element_release_later(margen_htmlo_list_element* self);
 /* Returns object as a HTMLOListElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_htmlo_list_element* margen_htmlo_list_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_htmlo_list_element_as_html_element(margen_htmlo_list_element* self) { return (margen_html_element*)self; }
@@ -617,6 +693,8 @@ MARGEN_INLINE margen_event_target* margen_htmlo_list_element_as_event_target(mar
 /* HTMLOptGroupElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_opt_group_element_release(margen_html_opt_group_element* self);
 MARGEN_API margen_html_opt_group_element* margen_html_opt_group_element_retain(margen_html_opt_group_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_opt_group_element_release_later(margen_html_opt_group_element* self);
 /* Returns object as a HTMLOptGroupElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_opt_group_element* margen_html_opt_group_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_opt_group_element_as_html_element(margen_html_opt_group_element* self) { return (margen_html_element*)self; }
@@ -627,6 +705,8 @@ MARGEN_INLINE margen_event_target* margen_html_opt_group_element_as_event_target
 /* HTMLOptionElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_option_element_release(margen_html_option_element* self);
 MARGEN_API margen_html_option_element* margen_html_option_element_retain(margen_html_option_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_option_element_release_later(margen_html_option_element* self);
 /* Returns object as a HTMLOptionElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_option_element* margen_html_option_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_option_element_as_html_element(margen_html_option_element* self) { return (margen_html_element*)self; }
@@ -637,6 +717,8 @@ MARGEN_INLINE margen_event_target* margen_html_option_element_as_event_target(ma
 /* HTMLOptionsCollection: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_options_collection_release(margen_html_options_collection* self);
 MARGEN_API margen_html_options_collection* margen_html_options_collection_retain(margen_html_options_collection* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_options_collection_release_later(margen_html_options_collection* self);
 /* Returns object as a HTMLOptionsCollection, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_options_collection* margen_html_options_collection_downcast(margen_html_collection* object);
 MARGEN_INLINE margen_html_collection* margen_html_options_collection_as_html_collection(margen_html_options_collection* self) { return (margen_html_collection*)self; }
@@ -644,6 +726,8 @@ MARGEN_INLINE margen_html_collection* margen_html_options_collection_as_html_col
 /* HTMLOutputElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_output_element_release(margen_html_output_element* self);
 MARGEN_API margen_html_output_element* margen_html_output_element_retain(margen_html_output_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_output_element_release_later(margen_html_output_element* self);
 /* Returns object as a HTMLOutputElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_output_element* margen_html_output_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_output_element_as_html_element(margen_html_output_element* self) { return (margen_html_element*)self; }
@@ -654,6 +738,8 @@ MARGEN_INLINE margen_event_target* margen_html_output_element_as_event_target(ma
 /* HTMLParagraphElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_paragraph_element_release(margen_html_paragraph_element* self);
 MARGEN_API margen_html_paragraph_element* margen_html_paragraph_element_retain(margen_html_paragraph_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_paragraph_element_release_later(margen_html_paragraph_element* self);
 /* Returns object as a HTMLParagraphElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_paragraph_element* margen_html_paragraph_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_paragraph_element_as_html_element(margen_html_paragraph_element* self) { return (margen_html_element*)self; }
@@ -664,6 +750,8 @@ MARGEN_INLINE margen_event_target* margen_html_paragraph_element_as_event_target
 /* HTMLPictureElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_picture_element_release(margen_html_picture_element* self);
 MARGEN_API margen_html_picture_element* margen_html_picture_element_retain(margen_html_picture_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_picture_element_release_later(margen_html_picture_element* self);
 /* Returns object as a HTMLPictureElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_picture_element* margen_html_picture_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_picture_element_as_html_element(margen_html_picture_element* self) { return (margen_html_element*)self; }
@@ -674,6 +762,8 @@ MARGEN_INLINE margen_event_target* margen_html_picture_element_as_event_target(m
 /* HTMLPreElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_pre_element_release(margen_html_pre_element* self);
 MARGEN_API margen_html_pre_element* margen_html_pre_element_retain(margen_html_pre_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_pre_element_release_later(margen_html_pre_element* self);
 /* Returns object as a HTMLPreElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_pre_element* margen_html_pre_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_pre_element_as_html_element(margen_html_pre_element* self) { return (margen_html_element*)self; }
@@ -684,6 +774,8 @@ MARGEN_INLINE margen_event_target* margen_html_pre_element_as_event_target(marge
 /* HTMLProgressElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_progress_element_release(margen_html_progress_element* self);
 MARGEN_API margen_html_progress_element* margen_html_progress_element_retain(margen_html_progress_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_progress_element_release_later(margen_html_progress_element* self);
 /* Returns object as a HTMLProgressElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_progress_element* margen_html_progress_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_progress_element_as_html_element(margen_html_progress_element* self) { return (margen_html_element*)self; }
@@ -694,6 +786,8 @@ MARGEN_INLINE margen_event_target* margen_html_progress_element_as_event_target(
 /* HTMLQuoteElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_quote_element_release(margen_html_quote_element* self);
 MARGEN_API margen_html_quote_element* margen_html_quote_element_retain(margen_html_quote_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_quote_element_release_later(margen_html_quote_element* self);
 /* Returns object as a HTMLQuoteElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_quote_element* margen_html_quote_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_quote_element_as_html_element(margen_html_quote_element* self) { return (margen_html_element*)self; }
@@ -704,6 +798,8 @@ MARGEN_INLINE margen_event_target* margen_html_quote_element_as_event_target(mar
 /* HTMLScriptElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_script_element_release(margen_html_script_element* self);
 MARGEN_API margen_html_script_element* margen_html_script_element_retain(margen_html_script_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_script_element_release_later(margen_html_script_element* self);
 /* Returns object as a HTMLScriptElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_script_element* margen_html_script_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_script_element_as_html_element(margen_html_script_element* self) { return (margen_html_element*)self; }
@@ -714,6 +810,8 @@ MARGEN_INLINE margen_event_target* margen_html_script_element_as_event_target(ma
 /* HTMLSelectElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_select_element_release(margen_html_select_element* self);
 MARGEN_API margen_html_select_element* margen_html_select_element_retain(margen_html_select_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_select_element_release_later(margen_html_select_element* self);
 /* Returns object as a HTMLSelectElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_select_element* margen_html_select_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_select_element_as_html_element(margen_html_select_element* self) { return (margen_html_element*)self; }
@@ -724,6 +822,8 @@ MARGEN_INLINE margen_event_target* margen_html_select_element_as_event_target(ma
 /* HTMLSelectedContentElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_selected_content_element_release(margen_html_selected_content_element* self);
 MARGEN_API margen_html_selected_content_element* margen_html_selected_content_element_retain(margen_html_selected_content_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_selected_content_element_release_later(margen_html_selected_content_element* self);
 /* Returns object as a HTMLSelectedContentElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_selected_content_element* margen_html_selected_content_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_selected_content_element_as_html_element(margen_html_selected_content_element* self) { return (margen_html_element*)self; }
@@ -734,6 +834,8 @@ MARGEN_INLINE margen_event_target* margen_html_selected_content_element_as_event
 /* HTMLSlotElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_slot_element_release(margen_html_slot_element* self);
 MARGEN_API margen_html_slot_element* margen_html_slot_element_retain(margen_html_slot_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_slot_element_release_later(margen_html_slot_element* self);
 /* Returns object as a HTMLSlotElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_slot_element* margen_html_slot_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_slot_element_as_html_element(margen_html_slot_element* self) { return (margen_html_element*)self; }
@@ -744,6 +846,8 @@ MARGEN_INLINE margen_event_target* margen_html_slot_element_as_event_target(marg
 /* HTMLSourceElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_source_element_release(margen_html_source_element* self);
 MARGEN_API margen_html_source_element* margen_html_source_element_retain(margen_html_source_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_source_element_release_later(margen_html_source_element* self);
 /* Returns object as a HTMLSourceElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_source_element* margen_html_source_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_source_element_as_html_element(margen_html_source_element* self) { return (margen_html_element*)self; }
@@ -754,6 +858,8 @@ MARGEN_INLINE margen_event_target* margen_html_source_element_as_event_target(ma
 /* HTMLSpanElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_span_element_release(margen_html_span_element* self);
 MARGEN_API margen_html_span_element* margen_html_span_element_retain(margen_html_span_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_span_element_release_later(margen_html_span_element* self);
 /* Returns object as a HTMLSpanElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_span_element* margen_html_span_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_span_element_as_html_element(margen_html_span_element* self) { return (margen_html_element*)self; }
@@ -764,6 +870,8 @@ MARGEN_INLINE margen_event_target* margen_html_span_element_as_event_target(marg
 /* HTMLStyleElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_style_element_release(margen_html_style_element* self);
 MARGEN_API margen_html_style_element* margen_html_style_element_retain(margen_html_style_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_style_element_release_later(margen_html_style_element* self);
 /* Returns object as a HTMLStyleElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_style_element* margen_html_style_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_style_element_as_html_element(margen_html_style_element* self) { return (margen_html_element*)self; }
@@ -774,6 +882,8 @@ MARGEN_INLINE margen_event_target* margen_html_style_element_as_event_target(mar
 /* HTMLTableCaptionElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_table_caption_element_release(margen_html_table_caption_element* self);
 MARGEN_API margen_html_table_caption_element* margen_html_table_caption_element_retain(margen_html_table_caption_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_table_caption_element_release_later(margen_html_table_caption_element* self);
 /* Returns object as a HTMLTableCaptionElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_table_caption_element* margen_html_table_caption_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_table_caption_element_as_html_element(margen_html_table_caption_element* self) { return (margen_html_element*)self; }
@@ -784,6 +894,8 @@ MARGEN_INLINE margen_event_target* margen_html_table_caption_element_as_event_ta
 /* HTMLTableCellElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_table_cell_element_release(margen_html_table_cell_element* self);
 MARGEN_API margen_html_table_cell_element* margen_html_table_cell_element_retain(margen_html_table_cell_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_table_cell_element_release_later(margen_html_table_cell_element* self);
 /* Returns object as a HTMLTableCellElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_table_cell_element* margen_html_table_cell_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_table_cell_element_as_html_element(margen_html_table_cell_element* self) { return (margen_html_element*)self; }
@@ -794,6 +906,8 @@ MARGEN_INLINE margen_event_target* margen_html_table_cell_element_as_event_targe
 /* HTMLTableColElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_table_col_element_release(margen_html_table_col_element* self);
 MARGEN_API margen_html_table_col_element* margen_html_table_col_element_retain(margen_html_table_col_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_table_col_element_release_later(margen_html_table_col_element* self);
 /* Returns object as a HTMLTableColElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_table_col_element* margen_html_table_col_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_table_col_element_as_html_element(margen_html_table_col_element* self) { return (margen_html_element*)self; }
@@ -804,6 +918,8 @@ MARGEN_INLINE margen_event_target* margen_html_table_col_element_as_event_target
 /* HTMLTableElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_table_element_release(margen_html_table_element* self);
 MARGEN_API margen_html_table_element* margen_html_table_element_retain(margen_html_table_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_table_element_release_later(margen_html_table_element* self);
 /* Returns object as a HTMLTableElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_table_element* margen_html_table_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_table_element_as_html_element(margen_html_table_element* self) { return (margen_html_element*)self; }
@@ -814,6 +930,8 @@ MARGEN_INLINE margen_event_target* margen_html_table_element_as_event_target(mar
 /* HTMLTableRowElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_table_row_element_release(margen_html_table_row_element* self);
 MARGEN_API margen_html_table_row_element* margen_html_table_row_element_retain(margen_html_table_row_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_table_row_element_release_later(margen_html_table_row_element* self);
 /* Returns object as a HTMLTableRowElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_table_row_element* margen_html_table_row_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_table_row_element_as_html_element(margen_html_table_row_element* self) { return (margen_html_element*)self; }
@@ -824,6 +942,8 @@ MARGEN_INLINE margen_event_target* margen_html_table_row_element_as_event_target
 /* HTMLTableSectionElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_table_section_element_release(margen_html_table_section_element* self);
 MARGEN_API margen_html_table_section_element* margen_html_table_section_element_retain(margen_html_table_section_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_table_section_element_release_later(margen_html_table_section_element* self);
 /* Returns object as a HTMLTableSectionElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_table_section_element* margen_html_table_section_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_table_section_element_as_html_element(margen_html_table_section_element* self) { return (margen_html_element*)self; }
@@ -834,6 +954,8 @@ MARGEN_INLINE margen_event_target* margen_html_table_section_element_as_event_ta
 /* HTMLTemplateElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_template_element_release(margen_html_template_element* self);
 MARGEN_API margen_html_template_element* margen_html_template_element_retain(margen_html_template_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_template_element_release_later(margen_html_template_element* self);
 /* Returns object as a HTMLTemplateElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_template_element* margen_html_template_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_template_element_as_html_element(margen_html_template_element* self) { return (margen_html_element*)self; }
@@ -844,6 +966,8 @@ MARGEN_INLINE margen_event_target* margen_html_template_element_as_event_target(
 /* HTMLTextAreaElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_text_area_element_release(margen_html_text_area_element* self);
 MARGEN_API margen_html_text_area_element* margen_html_text_area_element_retain(margen_html_text_area_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_text_area_element_release_later(margen_html_text_area_element* self);
 /* Returns object as a HTMLTextAreaElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_text_area_element* margen_html_text_area_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_text_area_element_as_html_element(margen_html_text_area_element* self) { return (margen_html_element*)self; }
@@ -854,6 +978,8 @@ MARGEN_INLINE margen_event_target* margen_html_text_area_element_as_event_target
 /* HTMLTimeElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_time_element_release(margen_html_time_element* self);
 MARGEN_API margen_html_time_element* margen_html_time_element_retain(margen_html_time_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_time_element_release_later(margen_html_time_element* self);
 /* Returns object as a HTMLTimeElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_time_element* margen_html_time_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_time_element_as_html_element(margen_html_time_element* self) { return (margen_html_element*)self; }
@@ -864,6 +990,8 @@ MARGEN_INLINE margen_event_target* margen_html_time_element_as_event_target(marg
 /* HTMLTitleElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_title_element_release(margen_html_title_element* self);
 MARGEN_API margen_html_title_element* margen_html_title_element_retain(margen_html_title_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_title_element_release_later(margen_html_title_element* self);
 /* Returns object as a HTMLTitleElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_title_element* margen_html_title_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_title_element_as_html_element(margen_html_title_element* self) { return (margen_html_element*)self; }
@@ -874,6 +1002,8 @@ MARGEN_INLINE margen_event_target* margen_html_title_element_as_event_target(mar
 /* HTMLUListElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_htmlu_list_element_release(margen_htmlu_list_element* self);
 MARGEN_API margen_htmlu_list_element* margen_htmlu_list_element_retain(margen_htmlu_list_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_htmlu_list_element_release_later(margen_htmlu_list_element* self);
 /* Returns object as a HTMLUListElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_htmlu_list_element* margen_htmlu_list_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_htmlu_list_element_as_html_element(margen_htmlu_list_element* self) { return (margen_html_element*)self; }
@@ -884,6 +1014,8 @@ MARGEN_INLINE margen_event_target* margen_htmlu_list_element_as_event_target(mar
 /* HTMLUnknownElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_unknown_element_release(margen_html_unknown_element* self);
 MARGEN_API margen_html_unknown_element* margen_html_unknown_element_retain(margen_html_unknown_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_unknown_element_release_later(margen_html_unknown_element* self);
 /* Returns object as a HTMLUnknownElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_unknown_element* margen_html_unknown_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_unknown_element_as_html_element(margen_html_unknown_element* self) { return (margen_html_element*)self; }
@@ -894,6 +1026,8 @@ MARGEN_INLINE margen_event_target* margen_html_unknown_element_as_event_target(m
 /* RadioNodeList: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_radio_node_list_release(margen_radio_node_list* self);
 MARGEN_API margen_radio_node_list* margen_radio_node_list_retain(margen_radio_node_list* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_radio_node_list_release_later(margen_radio_node_list* self);
 /* Returns object as a RadioNodeList, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_radio_node_list* margen_radio_node_list_downcast(margen_node_list* object);
 MARGEN_INLINE margen_node_list* margen_radio_node_list_as_node_list(margen_radio_node_list* self) { return (margen_node_list*)self; }
@@ -901,6 +1035,8 @@ MARGEN_INLINE margen_node_list* margen_radio_node_list_as_node_list(margen_radio
 /* SubmitEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_submit_event_release(margen_submit_event* self);
 MARGEN_API margen_submit_event* margen_submit_event_retain(margen_submit_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_submit_event_release_later(margen_submit_event* self);
 /* Returns object as a SubmitEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_submit_event* margen_submit_event_downcast(margen_event* object);
 MARGEN_INLINE margen_event* margen_submit_event_as_event(margen_submit_event* self) { return (margen_event*)self; }
@@ -908,6 +1044,8 @@ MARGEN_INLINE margen_event* margen_submit_event_as_event(margen_submit_event* se
 /* ToggleEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_toggle_event_release(margen_toggle_event* self);
 MARGEN_API margen_toggle_event* margen_toggle_event_retain(margen_toggle_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_toggle_event_release_later(margen_toggle_event* self);
 /* Returns object as a ToggleEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_toggle_event* margen_toggle_event_downcast(margen_event* object);
 MARGEN_INLINE margen_event* margen_toggle_event_as_event(margen_toggle_event* self) { return (margen_event*)self; }
@@ -915,6 +1053,8 @@ MARGEN_INLINE margen_event* margen_toggle_event_as_event(margen_toggle_event* se
 /* ValidityState: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_validity_state_release(margen_validity_state* self);
 MARGEN_API margen_validity_state* margen_validity_state_retain(margen_validity_state* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_validity_state_release_later(margen_validity_state* self);
 
 /* ---- DOMImplementation ---- */
 

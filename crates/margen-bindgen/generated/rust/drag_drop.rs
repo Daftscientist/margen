@@ -78,12 +78,16 @@ pub mod ffi {
     extern "C" {
         pub fn margen_data_transfer_release(handle: *mut margen_data_transfer);
         pub fn margen_data_transfer_retain(handle: *mut margen_data_transfer) -> *mut margen_data_transfer;
+        pub fn margen_data_transfer_release_later(handle: *mut margen_data_transfer);
         pub fn margen_data_transfer_item_release(handle: *mut margen_data_transfer_item);
         pub fn margen_data_transfer_item_retain(handle: *mut margen_data_transfer_item) -> *mut margen_data_transfer_item;
+        pub fn margen_data_transfer_item_release_later(handle: *mut margen_data_transfer_item);
         pub fn margen_data_transfer_item_list_release(handle: *mut margen_data_transfer_item_list);
         pub fn margen_data_transfer_item_list_retain(handle: *mut margen_data_transfer_item_list) -> *mut margen_data_transfer_item_list;
+        pub fn margen_data_transfer_item_list_release_later(handle: *mut margen_data_transfer_item_list);
         pub fn margen_drag_event_release(handle: *mut margen_drag_event);
         pub fn margen_drag_event_retain(handle: *mut margen_drag_event) -> *mut margen_drag_event;
+        pub fn margen_drag_event_release_later(handle: *mut margen_drag_event);
         pub fn margen_drag_event_downcast(object: *mut margen_event) -> *mut margen_drag_event;
         pub fn margen_clipboard_event_new(type_: margen_str, event_init_dict: *const margen_clipboard_event_init, result: *mut *mut margen_clipboard_event) -> margen_status;
         pub fn margen_clipboard_event_clipboard_data(self_: *mut margen_clipboard_event) -> *mut margen_data_transfer;

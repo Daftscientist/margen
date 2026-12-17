@@ -9,7 +9,7 @@
 #ifndef MARGEN_POINTER_EVENTS_H
 #define MARGEN_POINTER_EVENTS_H
 
-#include "runtime.h"
+#include "common.h"
 #include "dom.h"
 #include "ui_events.h"
 
@@ -75,6 +75,8 @@ MARGEN_API void margen_pointer_event_init_default(margen_pointer_event_init* out
 /* PointerEvent: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_pointer_event_release(margen_pointer_event* self);
 MARGEN_API margen_pointer_event* margen_pointer_event_retain(margen_pointer_event* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_pointer_event_release_later(margen_pointer_event* self);
 /* Returns object as a PointerEvent, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_pointer_event* margen_pointer_event_downcast(margen_event* object);
 MARGEN_INLINE margen_mouse_event* margen_pointer_event_as_mouse_event(margen_pointer_event* self) { return (margen_mouse_event*)self; }

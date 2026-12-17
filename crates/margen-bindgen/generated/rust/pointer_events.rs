@@ -85,6 +85,7 @@ pub mod ffi {
     extern "C" {
         pub fn margen_pointer_event_release(handle: *mut margen_pointer_event);
         pub fn margen_pointer_event_retain(handle: *mut margen_pointer_event) -> *mut margen_pointer_event;
+        pub fn margen_pointer_event_release_later(handle: *mut margen_pointer_event);
         pub fn margen_pointer_event_downcast(object: *mut margen_event) -> *mut margen_pointer_event;
         pub fn margen_element_set_pointer_capture(self_: *mut margen_element, pointer_id: i32) -> margen_status;
         pub fn margen_element_release_pointer_capture(self_: *mut margen_element, pointer_id: i32) -> margen_status;

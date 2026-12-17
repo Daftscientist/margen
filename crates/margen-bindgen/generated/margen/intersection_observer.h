@@ -9,7 +9,7 @@
 #ifndef MARGEN_INTERSECTION_OBSERVER_H
 #define MARGEN_INTERSECTION_OBSERVER_H
 
-#include "runtime.h"
+#include "common.h"
 #include "dom.h"
 #include "cssom_view.h"
 
@@ -65,10 +65,14 @@ MARGEN_API void margen_intersection_observer_init_default(margen_intersection_ob
 /* IntersectionObserver: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_intersection_observer_release(margen_intersection_observer* self);
 MARGEN_API margen_intersection_observer* margen_intersection_observer_retain(margen_intersection_observer* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_intersection_observer_release_later(margen_intersection_observer* self);
 
 /* IntersectionObserverEntry: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_intersection_observer_entry_release(margen_intersection_observer_entry* self);
 MARGEN_API margen_intersection_observer_entry* margen_intersection_observer_entry_retain(margen_intersection_observer_entry* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_intersection_observer_entry_release_later(margen_intersection_observer_entry* self);
 
 /* ---- IntersectionObserver ---- */
 

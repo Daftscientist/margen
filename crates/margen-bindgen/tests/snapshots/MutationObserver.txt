@@ -7,6 +7,8 @@
 /* MutationObserver: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_mutation_observer_release(margen_mutation_observer* self);
 MARGEN_API margen_mutation_observer* margen_mutation_observer_retain(margen_mutation_observer* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_mutation_observer_release_later(margen_mutation_observer* self);
 
 /* in margen/dom.h */
 /* MutationObserver.constructor(MutationCallback callback);

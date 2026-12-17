@@ -12,6 +12,8 @@
 /* HTMLInputElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_html_input_element_release(margen_html_input_element* self);
 MARGEN_API margen_html_input_element* margen_html_input_element_retain(margen_html_input_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_html_input_element_release_later(margen_html_input_element* self);
 /* Returns object as a HTMLInputElement, or NULL if it is not one. Does not change the reference count. */
 MARGEN_API margen_html_input_element* margen_html_input_element_downcast(margen_event_target* object);
 MARGEN_INLINE margen_html_element* margen_html_input_element_as_html_element(margen_html_input_element* self) { return (margen_html_element*)self; }

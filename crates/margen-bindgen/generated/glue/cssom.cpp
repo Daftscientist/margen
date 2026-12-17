@@ -22,6 +22,11 @@ MARGEN_API margen_css_condition_rule* margen_css_condition_rule_retain(margen_cs
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_condition_rule_release_later(margen_css_condition_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_condition_rule>);
+}
+
 MARGEN_API margen_css_condition_rule* margen_css_condition_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -42,6 +47,11 @@ MARGEN_API void margen_css_container_rule_release(margen_css_container_rule* sel
 MARGEN_API margen_css_container_rule* margen_css_container_rule_retain(margen_css_container_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_container_rule_release_later(margen_css_container_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_container_rule>);
 }
 
 MARGEN_API margen_css_container_rule* margen_css_container_rule_downcast(margen_css_rule* object)
@@ -68,6 +78,11 @@ MARGEN_API margen_css_counter_style_rule* margen_css_counter_style_rule_retain(m
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_counter_style_rule_release_later(margen_css_counter_style_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_counter_style_rule>);
+}
+
 MARGEN_API margen_css_counter_style_rule* margen_css_counter_style_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -86,6 +101,11 @@ MARGEN_API void margen_css_font_face_descriptors_release(margen_css_font_face_de
 MARGEN_API margen_css_font_face_descriptors* margen_css_font_face_descriptors_retain(margen_css_font_face_descriptors* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_font_face_descriptors_release_later(margen_css_font_face_descriptors* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_font_face_descriptors>);
 }
 
 MARGEN_API margen_css_font_face_descriptors* margen_css_font_face_descriptors_downcast(margen_css_style_declaration* object)
@@ -108,6 +128,11 @@ MARGEN_API margen_css_font_face_rule* margen_css_font_face_rule_retain(margen_cs
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_font_face_rule_release_later(margen_css_font_face_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_font_face_rule>);
+}
+
 MARGEN_API margen_css_font_face_rule* margen_css_font_face_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -126,6 +151,11 @@ MARGEN_API void margen_css_font_feature_values_rule_release(margen_css_font_feat
 MARGEN_API margen_css_font_feature_values_rule* margen_css_font_feature_values_rule_retain(margen_css_font_feature_values_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_font_feature_values_rule_release_later(margen_css_font_feature_values_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_font_feature_values_rule>);
 }
 
 MARGEN_API margen_css_font_feature_values_rule* margen_css_font_feature_values_rule_downcast(margen_css_rule* object)
@@ -148,6 +178,11 @@ MARGEN_API margen_css_font_palette_values_rule* margen_css_font_palette_values_r
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_font_palette_values_rule_release_later(margen_css_font_palette_values_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_font_palette_values_rule>);
+}
+
 MARGEN_API margen_css_font_palette_values_rule* margen_css_font_palette_values_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -166,6 +201,11 @@ MARGEN_API void margen_css_function_declarations_release(margen_css_function_dec
 MARGEN_API margen_css_function_declarations* margen_css_function_declarations_retain(margen_css_function_declarations* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_function_declarations_release_later(margen_css_function_declarations* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_function_declarations>);
 }
 
 MARGEN_API margen_css_function_declarations* margen_css_function_declarations_downcast(margen_css_rule* object)
@@ -188,6 +228,11 @@ MARGEN_API margen_css_function_descriptors* margen_css_function_descriptors_reta
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_function_descriptors_release_later(margen_css_function_descriptors* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_function_descriptors>);
+}
+
 MARGEN_API margen_css_function_descriptors* margen_css_function_descriptors_downcast(margen_css_style_declaration* object)
 {
     if (!object)
@@ -206,6 +251,11 @@ MARGEN_API void margen_css_function_rule_release(margen_css_function_rule* self)
 MARGEN_API margen_css_function_rule* margen_css_function_rule_retain(margen_css_function_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_function_rule_release_later(margen_css_function_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_function_rule>);
 }
 
 MARGEN_API margen_css_function_rule* margen_css_function_rule_downcast(margen_css_rule* object)
@@ -230,6 +280,11 @@ MARGEN_API margen_css_grouping_rule* margen_css_grouping_rule_retain(margen_css_
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_grouping_rule_release_later(margen_css_grouping_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_grouping_rule>);
+}
+
 MARGEN_API margen_css_grouping_rule* margen_css_grouping_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -248,6 +303,11 @@ MARGEN_API void margen_css_import_rule_release(margen_css_import_rule* self)
 MARGEN_API margen_css_import_rule* margen_css_import_rule_retain(margen_css_import_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_import_rule_release_later(margen_css_import_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_import_rule>);
 }
 
 MARGEN_API margen_css_import_rule* margen_css_import_rule_downcast(margen_css_rule* object)
@@ -270,6 +330,11 @@ MARGEN_API margen_css_keyframe_rule* margen_css_keyframe_rule_retain(margen_css_
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_keyframe_rule_release_later(margen_css_keyframe_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_keyframe_rule>);
+}
+
 MARGEN_API margen_css_keyframe_rule* margen_css_keyframe_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -290,6 +355,11 @@ MARGEN_API margen_css_keyframes_rule* margen_css_keyframes_rule_retain(margen_cs
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_keyframes_rule_release_later(margen_css_keyframes_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_keyframes_rule>);
+}
+
 MARGEN_API margen_css_keyframes_rule* margen_css_keyframes_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -308,6 +378,11 @@ MARGEN_API void margen_css_layer_block_rule_release(margen_css_layer_block_rule*
 MARGEN_API margen_css_layer_block_rule* margen_css_layer_block_rule_retain(margen_css_layer_block_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_layer_block_rule_release_later(margen_css_layer_block_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_layer_block_rule>);
 }
 
 MARGEN_API margen_css_layer_block_rule* margen_css_layer_block_rule_downcast(margen_css_rule* object)
@@ -332,6 +407,11 @@ MARGEN_API margen_css_layer_statement_rule* margen_css_layer_statement_rule_reta
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_layer_statement_rule_release_later(margen_css_layer_statement_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_layer_statement_rule>);
+}
+
 MARGEN_API margen_css_layer_statement_rule* margen_css_layer_statement_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -350,6 +430,11 @@ MARGEN_API void margen_css_media_rule_release(margen_css_media_rule* self)
 MARGEN_API margen_css_media_rule* margen_css_media_rule_retain(margen_css_media_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_media_rule_release_later(margen_css_media_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_media_rule>);
 }
 
 MARGEN_API margen_css_media_rule* margen_css_media_rule_downcast(margen_css_rule* object)
@@ -376,6 +461,11 @@ MARGEN_API margen_css_namespace_rule* margen_css_namespace_rule_retain(margen_cs
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_namespace_rule_release_later(margen_css_namespace_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_namespace_rule>);
+}
+
 MARGEN_API margen_css_namespace_rule* margen_css_namespace_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -394,6 +484,11 @@ MARGEN_API void margen_css_nested_declarations_release(margen_css_nested_declara
 MARGEN_API margen_css_nested_declarations* margen_css_nested_declarations_retain(margen_css_nested_declarations* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_nested_declarations_release_later(margen_css_nested_declarations* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_nested_declarations>);
 }
 
 MARGEN_API margen_css_nested_declarations* margen_css_nested_declarations_downcast(margen_css_rule* object)
@@ -416,6 +511,11 @@ MARGEN_API margen_css_page_descriptors* margen_css_page_descriptors_retain(marge
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_page_descriptors_release_later(margen_css_page_descriptors* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_page_descriptors>);
+}
+
 MARGEN_API margen_css_page_descriptors* margen_css_page_descriptors_downcast(margen_css_style_declaration* object)
 {
     if (!object)
@@ -434,6 +534,11 @@ MARGEN_API void margen_css_page_rule_release(margen_css_page_rule* self)
 MARGEN_API margen_css_page_rule* margen_css_page_rule_retain(margen_css_page_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_page_rule_release_later(margen_css_page_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_page_rule>);
 }
 
 MARGEN_API margen_css_page_rule* margen_css_page_rule_downcast(margen_css_rule* object)
@@ -456,6 +561,11 @@ MARGEN_API margen_css_position_try_descriptors* margen_css_position_try_descript
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_position_try_descriptors_release_later(margen_css_position_try_descriptors* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_position_try_descriptors>);
+}
+
 MARGEN_API margen_css_position_try_descriptors* margen_css_position_try_descriptors_downcast(margen_css_style_declaration* object)
 {
     if (!object)
@@ -474,6 +584,11 @@ MARGEN_API void margen_css_position_try_rule_release(margen_css_position_try_rul
 MARGEN_API margen_css_position_try_rule* margen_css_position_try_rule_retain(margen_css_position_try_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_position_try_rule_release_later(margen_css_position_try_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_position_try_rule>);
 }
 
 MARGEN_API margen_css_position_try_rule* margen_css_position_try_rule_downcast(margen_css_rule* object)
@@ -496,6 +611,11 @@ MARGEN_API margen_css_property_rule* margen_css_property_rule_retain(margen_css_
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_property_rule_release_later(margen_css_property_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_property_rule>);
+}
+
 MARGEN_API margen_css_property_rule* margen_css_property_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -516,6 +636,11 @@ MARGEN_API margen_css_rule* margen_css_rule_retain(margen_css_rule* self)
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_rule_release_later(margen_css_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_rule>);
+}
+
 MARGEN_API void margen_css_rule_list_release(margen_css_rule_list* self)
 {
     releaseHandle(self);
@@ -526,6 +651,11 @@ MARGEN_API margen_css_rule_list* margen_css_rule_list_retain(margen_css_rule_lis
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_rule_list_release_later(margen_css_rule_list* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_rule_list>);
+}
+
 MARGEN_API void margen_css_scope_rule_release(margen_css_scope_rule* self)
 {
     releaseHandle(self);
@@ -534,6 +664,11 @@ MARGEN_API void margen_css_scope_rule_release(margen_css_scope_rule* self)
 MARGEN_API margen_css_scope_rule* margen_css_scope_rule_retain(margen_css_scope_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_scope_rule_release_later(margen_css_scope_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_scope_rule>);
 }
 
 MARGEN_API margen_css_scope_rule* margen_css_scope_rule_downcast(margen_css_rule* object)
@@ -558,6 +693,11 @@ MARGEN_API margen_css_starting_style_rule* margen_css_starting_style_rule_retain
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_starting_style_rule_release_later(margen_css_starting_style_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_starting_style_rule>);
+}
+
 MARGEN_API margen_css_starting_style_rule* margen_css_starting_style_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -580,6 +720,11 @@ MARGEN_API margen_css_style_declaration* margen_css_style_declaration_retain(mar
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_style_declaration_release_later(margen_css_style_declaration* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_style_declaration>);
+}
+
 MARGEN_API void margen_css_style_properties_release(margen_css_style_properties* self)
 {
     releaseHandle(self);
@@ -588,6 +733,11 @@ MARGEN_API void margen_css_style_properties_release(margen_css_style_properties*
 MARGEN_API margen_css_style_properties* margen_css_style_properties_retain(margen_css_style_properties* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_style_properties_release_later(margen_css_style_properties* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_style_properties>);
 }
 
 MARGEN_API margen_css_style_properties* margen_css_style_properties_downcast(margen_css_style_declaration* object)
@@ -610,6 +760,11 @@ MARGEN_API margen_css_style_rule* margen_css_style_rule_retain(margen_css_style_
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_style_rule_release_later(margen_css_style_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_style_rule>);
+}
+
 MARGEN_API margen_css_style_rule* margen_css_style_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -630,6 +785,11 @@ MARGEN_API margen_css_style_sheet* margen_css_style_sheet_retain(margen_css_styl
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_style_sheet_release_later(margen_css_style_sheet* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_style_sheet>);
+}
+
 MARGEN_API margen_css_style_sheet* margen_css_style_sheet_downcast(margen_style_sheet* object)
 {
     if (!object)
@@ -648,6 +808,11 @@ MARGEN_API void margen_css_supports_rule_release(margen_css_supports_rule* self)
 MARGEN_API margen_css_supports_rule* margen_css_supports_rule_retain(margen_css_supports_rule* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_css_supports_rule_release_later(margen_css_supports_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_supports_rule>);
 }
 
 MARGEN_API margen_css_supports_rule* margen_css_supports_rule_downcast(margen_css_rule* object)
@@ -674,6 +839,11 @@ MARGEN_API margen_css_view_transition_rule* margen_css_view_transition_rule_reta
     return retainHandle(self);
 }
 
+MARGEN_API void margen_css_view_transition_rule_release_later(margen_css_view_transition_rule* self)
+{
+    margen_release_later(self, releaseUntyped<margen_css_view_transition_rule>);
+}
+
 MARGEN_API margen_css_view_transition_rule* margen_css_view_transition_rule_downcast(margen_css_rule* object)
 {
     if (!object)
@@ -694,6 +864,11 @@ MARGEN_API margen_media_list* margen_media_list_retain(margen_media_list* self)
     return retainHandle(self);
 }
 
+MARGEN_API void margen_media_list_release_later(margen_media_list* self)
+{
+    margen_release_later(self, releaseUntyped<margen_media_list>);
+}
+
 MARGEN_API void margen_style_sheet_release(margen_style_sheet* self)
 {
     releaseHandle(self);
@@ -704,6 +879,11 @@ MARGEN_API margen_style_sheet* margen_style_sheet_retain(margen_style_sheet* sel
     return retainHandle(self);
 }
 
+MARGEN_API void margen_style_sheet_release_later(margen_style_sheet* self)
+{
+    margen_release_later(self, releaseUntyped<margen_style_sheet>);
+}
+
 MARGEN_API void margen_style_sheet_list_release(margen_style_sheet_list* self)
 {
     releaseHandle(self);
@@ -712,6 +892,11 @@ MARGEN_API void margen_style_sheet_list_release(margen_style_sheet_list* self)
 MARGEN_API margen_style_sheet_list* margen_style_sheet_list_retain(margen_style_sheet_list* self)
 {
     return retainHandle(self);
+}
+
+MARGEN_API void margen_style_sheet_list_release_later(margen_style_sheet_list* self)
+{
+    margen_release_later(self, releaseUntyped<margen_style_sheet_list>);
 }
 
 MARGEN_API void margen_css_style_sheet_init_default(margen_css_style_sheet_init* out)
