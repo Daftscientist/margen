@@ -27,7 +27,6 @@
 #include "config.h"
 #include "MIMETypeRegistry.h"
 
-#include "DeprecatedGlobalSettings.h"
 #include "HTTPParsers.h"
 #include "ThreadGlobalData.h"
 #include <ranges>
@@ -40,6 +39,10 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>
 #include <wtf/text/MakeString.h>
+
+#if ENABLE(MODEL_ELEMENT)
+#include "DeprecatedGlobalSettings.h"
+#endif
 
 #if USE(CG)
 #include "ImageUtilities.h"

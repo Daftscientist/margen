@@ -422,12 +422,22 @@ BrowsingContext* Frame::parentContext() const { return parent().get(); }
 SecurityOrigin* Frame::contextSecurityOrigin() const { return frameDocumentSecurityOrigin(); }
 RenderWidget* Frame::contextOwnerRenderer() const { return ownerRenderer(); }
 
+// The origin of the document in a frame, or an empty SecurityOriginData when there is no frame or document.
+// Defined here rather than in SecurityOriginData.cpp so that SecurityOriginData does not depend on frames.
+static SecurityOriginData securityOriginDataFromBrowsingContextForFrame(const BrowsingContext* context)
+{
+    if (RefPtr securityOrigin = context ? context->contextSecurityOrigin() : nullptr)
+        return securityOrigin->data();
+
+    return SecurityOriginData { };
+}
+
 SecurityOriginData SecurityOriginData::fromLocalFrame(LocalFrame* frame)
 {
-    return fromBrowsingContext(frame);
+    return securityOriginDataFromBrowsingContextForFrame(frame);
 }
 SecurityOriginData SecurityOriginData::fromFrame(const Frame& frame)
 {
-    return fromBrowsingContext(&frame);
+    return securityOriginDataFromBrowsingContextForFrame(&frame);
 }
 }

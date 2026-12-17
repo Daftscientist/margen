@@ -392,6 +392,19 @@ void DocumentAnimationLayer::queryContainerDidChange(Element& element, const std
     }
 }
 
+// P0b (G4 cssstyle): the loop of Style::CustomPropertyRegistry::notifyAnimationsOfCustomPropertyRegistration, unchanged.
+void DocumentAnimationLayer::customPropertyRegistrationDidChange(Document& document, const AtomString& name)
+{
+    for (auto& animation : WebAnimation::instances()) {
+        if (RefPtr keyframeEffect = animation->keyframeEffect()) {
+            if (RefPtr target = keyframeEffect->target()) {
+                if (&target->document() == &document)
+                    keyframeEffect->customPropertyRegistrationDidChange(name);
+            }
+        }
+    }
+}
+
 // G3 D1/O6: called by registerEngineDOMLayers() (Page::Page). Replaces P0's no-op of the same name.
 void registerAnimationLayer()
 {

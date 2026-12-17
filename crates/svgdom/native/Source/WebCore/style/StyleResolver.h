@@ -23,7 +23,6 @@
 
 #include "CSSSelector.h"
 #include "ElementRuleCollector.h"
-#include "InspectorCSSOMWrappers.h"
 #include "MatchedDeclarationsCache.h"
 #include "MediaQueryEvaluator.h"
 #include "PropertyCascade.h"
@@ -43,7 +42,6 @@
 namespace WebCore {
 
 class BlendingKeyframe;
-class BlendingKeyframes;
 class CSSStyleSheet;
 class Document;
 class Element;
@@ -70,6 +68,7 @@ namespace Style {
 
 class ComputedStyle;
 class CustomFunctionRegistry;
+class ResolvedKeyframes;
 struct BuilderContext;
 struct CachedMatchResult;
 struct ResolvedStyle;
@@ -104,7 +103,7 @@ public:
 
     ResolvedStyle styleForElement(Element&, const ResolutionContext&, RuleMatchingBehavior = RuleMatchingBehavior::MatchAllRules);
 
-    bool keyframeStylesForAnimation(Element&, const Style::ComputedStyle& elementStyle, const ResolutionContext&, BlendingKeyframes&, const TimingFunction*) const;
+    bool keyframeStylesForAnimation(Element&, const Style::ComputedStyle& elementStyle, const ResolutionContext&, ResolvedKeyframes&, const TimingFunction*) const;
 
     WEBCORE_EXPORT std::optional<ResolvedStyle> styleForPseudoElement(Element&, const PseudoElementRequest&, const ResolutionContext&);
 
@@ -165,8 +164,6 @@ public:
     void invalidateMatchedDeclarationsCache();
     void clearCachedDeclarationsAffectedByViewportUnits();
 
-    InspectorCSSOMWrappers& inspectorCSSOMWrappers() LIFETIME_BOUND { return m_inspectorCSSOMWrappers; }
-
     bool isSharedBetweenShadowTrees() const { return m_isSharedBetweenShadowTrees; }
     void setSharedBetweenShadowTrees() { m_isSharedBetweenShadowTrees = true; }
 
@@ -192,8 +189,6 @@ private:
     std::unique_ptr<Style::CustomFunctionRegistry> m_customFunctionRegistry;
 
     MQ::MediaQueryEvaluator m_mediaQueryEvaluator;
-
-    InspectorCSSOMWrappers m_inspectorCSSOMWrappers;
 
     MatchedDeclarationsCache m_matchedDeclarationsCache;
 

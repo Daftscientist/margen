@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include <WebCore/DecodedFrame.h>
 #include <WebCore/DecodingOptions.h>
 #include <WebCore/GainMap.h>
 #include <WebCore/ImageOrientation.h>
@@ -32,7 +33,6 @@
 #include <WebCore/ImageTypes.h>
 #include <WebCore/IntPoint.h>
 #include <WebCore/IntSize.h>
-#include <WebCore/PlatformImage.h>
 #include <wtf/Seconds.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/ThreadSafeWeakPtr.h>
@@ -45,8 +45,6 @@
 namespace WebCore {
 
 class FragmentedSharedBuffer;
-class ImageFrame;
-class NativeImage;
 
 struct ImageDecoderFrameInfo {
     bool hasAlpha;
@@ -123,12 +121,13 @@ public:
     virtual Seconds frameDurationAtIndex(size_t) const = 0;
     virtual bool frameHasAlphaAtIndex(size_t) const = 0;
 
-    WEBCORE_EXPORT virtual bool fetchFrameMetaDataAtIndex(size_t, SubsamplingLevel, const DecodingOptions&, ImageFrame&) const;
-
     virtual std::optional<GainMap> frameGainMapAtIndex(size_t, const DecodingOptions&) { return std::nullopt; }
-    virtual PlatformImagePtr createFrameImageAtIndex(size_t, SubsamplingLevel = SubsamplingLevel::Default, const DecodingOptions& = DecodingOptions(DecodingMode::Synchronous)) = 0;
 
-    std::optional<std::tuple<Ref<NativeImage>, DecodingDestination>> createNativeImageAtIndex(size_t, SubsamplingLevel, const DecodingOptions&);
+    // Decodes the frame at the index as far as the data received so far allows, and returns its pixels (shared with the
+    // decoder, not copied). Returns nullopt when there is nothing to show yet or the frame is invalid. Turning the pixels into
+    // a drawable image is the bitmap-image layer's job (createNativeImageAtIndex in ImageDecoderNativeImage.h), so decoders
+    // need no paint backend.
+    virtual std::optional<DecodedFrame> decodeFrameAtIndex(size_t, SubsamplingLevel = SubsamplingLevel::Default, const DecodingOptions& = DecodingOptions(DecodingMode::Synchronous)) = 0;
 
     virtual void setExpectedContentSize(long long) { }
     virtual void setData(const FragmentedSharedBuffer&, bool allDataReceived) = 0;

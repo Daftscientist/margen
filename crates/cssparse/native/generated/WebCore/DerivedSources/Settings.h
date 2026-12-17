@@ -1005,10 +1005,14 @@ struct SettingsValues {
 #endif
 };
 
+// The settings values and their getters and setters. A Settings object needs no page: create() gives one with the
+// default values, which a document can use on its own. create(Page*) also attaches the page, so that a change of
+// setting updates it; it is defined with the change reactions in the page runtime (SettingsPageRuntime.cpp).
 class Settings : public SettingsBase, public RefCounted<Settings> {
     WTF_MAKE_NONCOPYABLE(Settings);
     WTF_MAKE_TZONE_ALLOCATED(Settings);
 public:
+    WEBCORE_EXPORT static Ref<Settings> create();
     WEBCORE_EXPORT static Ref<Settings> create(Page*);
     WEBCORE_EXPORT virtual ~Settings();
 
@@ -1081,7 +1085,12 @@ public:
     void setAsynchronousSpellCheckingEnabled(bool asynchronousSpellCheckingEnabled) { m_values.asynchronousSpellCheckingEnabled = asynchronousSpellCheckingEnabled; }
     bool audioControlsScaleWithPageZoom() const { return m_values.audioControlsScaleWithPageZoom; }
     void setAudioControlsScaleWithPageZoom(bool audioControlsScaleWithPageZoom) { m_values.audioControlsScaleWithPageZoom = audioControlsScaleWithPageZoom; }
-    WEBCORE_EXPORT bool authorAndUserStylesEnabled() const;
+    bool authorAndUserStylesEnabled() const
+    {
+        if (m_values.authorAndUserStylesEnabledInspectorOverride) [[unlikely]]
+            return m_values.authorAndUserStylesEnabledInspectorOverride.value();
+        return m_values.authorAndUserStylesEnabled;
+    }
     WEBCORE_EXPORT void setAuthorAndUserStylesEnabled(bool);
     bool automaticallyAdjustsViewScaleUsingMinimumEffectiveDeviceWidth() const { return m_values.automaticallyAdjustsViewScaleUsingMinimumEffectiveDeviceWidth; }
     void setAutomaticallyAdjustsViewScaleUsingMinimumEffectiveDeviceWidth(bool automaticallyAdjustsViewScaleUsingMinimumEffectiveDeviceWidth) { m_values.automaticallyAdjustsViewScaleUsingMinimumEffectiveDeviceWidth = automaticallyAdjustsViewScaleUsingMinimumEffectiveDeviceWidth; }
@@ -1357,7 +1366,12 @@ public:
     void setFileSystemWritableStreamEnabled(bool fileSystemWritableStreamEnabled) { m_values.fileSystemWritableStreamEnabled = fileSystemWritableStreamEnabled; }
     bool filterLinkDecorationByDefaultEnabled() const { return m_values.filterLinkDecorationByDefaultEnabled; }
     void setFilterLinkDecorationByDefaultEnabled(bool filterLinkDecorationByDefaultEnabled) { m_values.filterLinkDecorationByDefaultEnabled = filterLinkDecorationByDefaultEnabled; }
-    WEBCORE_EXPORT bool fixedBackgroundsPaintRelativeToDocument() const;
+    bool fixedBackgroundsPaintRelativeToDocument() const
+    {
+        if (m_values.fixedBackgroundsPaintRelativeToDocumentInspectorOverride) [[unlikely]]
+            return m_values.fixedBackgroundsPaintRelativeToDocumentInspectorOverride.value();
+        return m_values.fixedBackgroundsPaintRelativeToDocument;
+    }
     void setFixedBackgroundsPaintRelativeToDocument(bool fixedBackgroundsPaintRelativeToDocument) { m_values.fixedBackgroundsPaintRelativeToDocument = fixedBackgroundsPaintRelativeToDocument; }
     bool fixedElementsLayoutRelativeToFrame() const { return m_values.fixedElementsLayoutRelativeToFrame; }
     void setFixedElementsLayoutRelativeToFrame(bool fixedElementsLayoutRelativeToFrame) { m_values.fixedElementsLayoutRelativeToFrame = fixedElementsLayoutRelativeToFrame; }
@@ -1429,13 +1443,23 @@ public:
     void setIOSurfaceLosslessCompressionEnabled(bool iOSurfaceLosslessCompressionEnabled) { m_values.iOSurfaceLosslessCompressionEnabled = iOSurfaceLosslessCompressionEnabled; }
     bool iPAddressAndLocalhostMixedContentUpgradeTestingEnabled() const { return m_values.iPAddressAndLocalhostMixedContentUpgradeTestingEnabled; }
     void setIPAddressAndLocalhostMixedContentUpgradeTestingEnabled(bool iPAddressAndLocalhostMixedContentUpgradeTestingEnabled) { m_values.iPAddressAndLocalhostMixedContentUpgradeTestingEnabled = iPAddressAndLocalhostMixedContentUpgradeTestingEnabled; }
-    WEBCORE_EXPORT bool iceCandidateFilteringEnabled() const;
+    bool iceCandidateFilteringEnabled() const
+    {
+        if (m_values.iceCandidateFilteringEnabledInspectorOverride) [[unlikely]]
+            return m_values.iceCandidateFilteringEnabledInspectorOverride.value();
+        return m_values.iceCandidateFilteringEnabled;
+    }
     void setICECandidateFilteringEnabled(bool iceCandidateFilteringEnabled) { m_values.iceCandidateFilteringEnabled = iceCandidateFilteringEnabled; }
     bool ignoreIframeEmbeddingProtectionsEnabled() const { return m_values.ignoreIframeEmbeddingProtectionsEnabled; }
     void setIgnoreIframeEmbeddingProtectionsEnabled(bool ignoreIframeEmbeddingProtectionsEnabled) { m_values.ignoreIframeEmbeddingProtectionsEnabled = ignoreIframeEmbeddingProtectionsEnabled; }
     bool imageSubsamplingEnabled() const { return m_values.imageSubsamplingEnabled; }
     void setImageSubsamplingEnabled(bool imageSubsamplingEnabled) { m_values.imageSubsamplingEnabled = imageSubsamplingEnabled; }
-    WEBCORE_EXPORT bool areImagesEnabled() const;
+    bool areImagesEnabled() const
+    {
+        if (m_values.imagesEnabledInspectorOverride) [[unlikely]]
+            return m_values.imagesEnabledInspectorOverride.value();
+        return m_values.imagesEnabled;
+    }
     WEBCORE_EXPORT void setImagesEnabled(bool);
     bool incompleteImageBorderEnabled() const { return m_values.incompleteImageBorderEnabled; }
     void setIncompleteImageBorderEnabled(bool incompleteImageBorderEnabled) { m_values.incompleteImageBorderEnabled = incompleteImageBorderEnabled; }
@@ -1457,11 +1481,21 @@ public:
     void setInputTypeDateEnabled(bool inputTypeDateEnabled) { m_values.inputTypeDateEnabled = inputTypeDateEnabled; }
     bool inputTypeDateTimeLocalEnabled() const { return m_values.inputTypeDateTimeLocalEnabled; }
     void setInputTypeDateTimeLocalEnabled(bool inputTypeDateTimeLocalEnabled) { m_values.inputTypeDateTimeLocalEnabled = inputTypeDateTimeLocalEnabled; }
-    WEBCORE_EXPORT bool inputTypeMonthEnabled() const;
+    bool inputTypeMonthEnabled() const
+    {
+        if (m_values.inputTypeMonthEnabledInspectorOverride) [[unlikely]]
+            return m_values.inputTypeMonthEnabledInspectorOverride.value();
+        return m_values.inputTypeMonthEnabled;
+    }
     void setInputTypeMonthEnabled(bool inputTypeMonthEnabled) { m_values.inputTypeMonthEnabled = inputTypeMonthEnabled; }
     bool inputTypeTimeEnabled() const { return m_values.inputTypeTimeEnabled; }
     void setInputTypeTimeEnabled(bool inputTypeTimeEnabled) { m_values.inputTypeTimeEnabled = inputTypeTimeEnabled; }
-    WEBCORE_EXPORT bool inputTypeWeekEnabled() const;
+    bool inputTypeWeekEnabled() const
+    {
+        if (m_values.inputTypeWeekEnabledInspectorOverride) [[unlikely]]
+            return m_values.inputTypeWeekEnabledInspectorOverride.value();
+        return m_values.inputTypeWeekEnabled;
+    }
     void setInputTypeWeekEnabled(bool inputTypeWeekEnabled) { m_values.inputTypeWeekEnabled = inputTypeWeekEnabled; }
     uint32_t inspectorMaximumResourcesContentSize() const { return m_values.inspectorMaximumResourcesContentSize; }
     void setInspectorMaximumResourcesContentSize(uint32_t inspectorMaximumResourcesContentSize) { m_values.inspectorMaximumResourcesContentSize = inspectorMaximumResourcesContentSize; }
@@ -1623,7 +1657,12 @@ public:
     void setNeedsFrameNameFallbackToIdQuirk(bool needsFrameNameFallbackToIdQuirk) { m_values.needsFrameNameFallbackToIdQuirk = needsFrameNameFallbackToIdQuirk; }
     bool needsKeyboardEventDisambiguationQuirks() const { return m_values.needsKeyboardEventDisambiguationQuirks; }
     void setNeedsKeyboardEventDisambiguationQuirks(bool needsKeyboardEventDisambiguationQuirks) { m_values.needsKeyboardEventDisambiguationQuirks = needsKeyboardEventDisambiguationQuirks; }
-    WEBCORE_EXPORT bool needsSiteSpecificQuirks() const;
+    bool needsSiteSpecificQuirks() const
+    {
+        if (m_values.needsSiteSpecificQuirksInspectorOverride) [[unlikely]]
+            return m_values.needsSiteSpecificQuirksInspectorOverride.value();
+        return m_values.needsSiteSpecificQuirks;
+    }
     void setNeedsSiteSpecificQuirks(bool needsSiteSpecificQuirks) { m_values.needsSiteSpecificQuirks = needsSiteSpecificQuirks; }
     bool needsStorageAccessFromFileURLsQuirk() const { return m_values.needsStorageAccessFromFileURLsQuirk; }
     void setNeedsStorageAccessFromFileURLsQuirk(bool needsStorageAccessFromFileURLsQuirk) { m_values.needsStorageAccessFromFileURLsQuirk = needsStorageAccessFromFileURLsQuirk; }
@@ -1721,7 +1760,12 @@ public:
     void setScreenOrientationLockingAPIEnabled(bool screenOrientationLockingAPIEnabled) { m_values.screenOrientationLockingAPIEnabled = screenOrientationLockingAPIEnabled; }
     bool screenWakeLockAPIEnabled() const { return m_values.screenWakeLockAPIEnabled; }
     void setScreenWakeLockAPIEnabled(bool screenWakeLockAPIEnabled) { m_values.screenWakeLockAPIEnabled = screenWakeLockAPIEnabled; }
-    WEBCORE_EXPORT bool isScriptEnabled() const;
+    bool isScriptEnabled() const
+    {
+        if (m_values.scriptEnabledInspectorOverride) [[unlikely]]
+            return m_values.scriptEnabledInspectorOverride.value();
+        return m_values.scriptEnabled;
+    }
     void setScriptEnabled(bool scriptEnabled) { m_values.scriptEnabled = scriptEnabled; }
     bool scriptMarkupEnabled() const { return m_values.scriptMarkupEnabled; }
     void setScriptMarkupEnabled(bool scriptMarkupEnabled) { m_values.scriptMarkupEnabled = scriptMarkupEnabled; }
@@ -1809,15 +1853,30 @@ public:
     void setShouldTakeNearSuspendedAssertions(bool shouldTakeNearSuspendedAssertions) { m_values.shouldTakeNearSuspendedAssertions = shouldTakeNearSuspendedAssertions; }
     bool shouldUseServiceWorkerShortTimeout() const { return m_values.shouldUseServiceWorkerShortTimeout; }
     void setShouldUseServiceWorkerShortTimeout(bool shouldUseServiceWorkerShortTimeout) { m_values.shouldUseServiceWorkerShortTimeout = shouldUseServiceWorkerShortTimeout; }
-    WEBCORE_EXPORT bool showDebugBorders() const;
+    bool showDebugBorders() const
+    {
+        if (m_values.showDebugBordersInspectorOverride) [[unlikely]]
+            return m_values.showDebugBordersInspectorOverride.value();
+        return m_values.showDebugBorders;
+    }
     WEBCORE_EXPORT void setShowDebugBorders(bool);
-    WEBCORE_EXPORT bool showFrameProcessBorders() const;
+    bool showFrameProcessBorders() const
+    {
+        if (m_values.showFrameProcessBordersInspectorOverride) [[unlikely]]
+            return m_values.showFrameProcessBordersInspectorOverride.value();
+        return m_values.showFrameProcessBorders;
+    }
     WEBCORE_EXPORT void setShowFrameProcessBorders(bool);
     bool showMediaStatsContextMenuItemEnabled() const { return m_values.showMediaStatsContextMenuItemEnabled; }
     void setShowMediaStatsContextMenuItemEnabled(bool showMediaStatsContextMenuItemEnabled) { m_values.showMediaStatsContextMenuItemEnabled = showMediaStatsContextMenuItemEnabled; }
     bool showModalDialogEnabled() const { return m_values.showModalDialogEnabled; }
     void setShowModalDialogEnabled(bool showModalDialogEnabled) { m_values.showModalDialogEnabled = showModalDialogEnabled; }
-    WEBCORE_EXPORT bool showRepaintCounter() const;
+    bool showRepaintCounter() const
+    {
+        if (m_values.showRepaintCounterInspectorOverride) [[unlikely]]
+            return m_values.showRepaintCounterInspectorOverride.value();
+        return m_values.showRepaintCounter;
+    }
     WEBCORE_EXPORT void setShowRepaintCounter(bool);
     bool showSlowFrameIndicator() const { return m_values.showSlowFrameIndicator; }
     void setShowSlowFrameIndicator(bool showSlowFrameIndicator) { m_values.showSlowFrameIndicator = showSlowFrameIndicator; }
@@ -1979,7 +2038,12 @@ public:
     void setWebRTCEncryptionEnabled(bool webRTCEncryptionEnabled) { m_values.webRTCEncryptionEnabled = webRTCEncryptionEnabled; }
     bool webRTCMediaPipelineAdditionalLoggingEnabled() const { return m_values.webRTCMediaPipelineAdditionalLoggingEnabled; }
     void setWebRTCMediaPipelineAdditionalLoggingEnabled(bool webRTCMediaPipelineAdditionalLoggingEnabled) { m_values.webRTCMediaPipelineAdditionalLoggingEnabled = webRTCMediaPipelineAdditionalLoggingEnabled; }
-    WEBCORE_EXPORT bool webSecurityEnabled() const;
+    bool webSecurityEnabled() const
+    {
+        if (m_values.webSecurityEnabledInspectorOverride) [[unlikely]]
+            return m_values.webSecurityEnabledInspectorOverride.value();
+        return m_values.webSecurityEnabled;
+    }
     void setWebSecurityEnabled(bool webSecurityEnabled) { m_values.webSecurityEnabled = webSecurityEnabled; }
     bool webShareEnabled() const { return m_values.webShareEnabled; }
     void setWebShareEnabled(bool webShareEnabled) { m_values.webShareEnabled = webShareEnabled; }
@@ -2210,7 +2274,12 @@ public:
     void setInterruptAudioOnPageVisibilityChangeEnabled(bool interruptAudioOnPageVisibilityChangeEnabled) { m_values.interruptAudioOnPageVisibilityChangeEnabled = interruptAudioOnPageVisibilityChangeEnabled; }
     bool interruptVideoOnPageVisibilityChangeEnabled() const { return m_values.interruptVideoOnPageVisibilityChangeEnabled; }
     void setInterruptVideoOnPageVisibilityChangeEnabled(bool interruptVideoOnPageVisibilityChangeEnabled) { m_values.interruptVideoOnPageVisibilityChangeEnabled = interruptVideoOnPageVisibilityChangeEnabled; }
-    WEBCORE_EXPORT bool mediaCaptureRequiresSecureConnection() const;
+    bool mediaCaptureRequiresSecureConnection() const
+    {
+        if (m_values.mediaCaptureRequiresSecureConnectionInspectorOverride) [[unlikely]]
+            return m_values.mediaCaptureRequiresSecureConnectionInspectorOverride.value();
+        return m_values.mediaCaptureRequiresSecureConnection;
+    }
     void setMediaCaptureRequiresSecureConnection(bool mediaCaptureRequiresSecureConnection) { m_values.mediaCaptureRequiresSecureConnection = mediaCaptureRequiresSecureConnection; }
     bool mediaDevicesEnabled() const { return m_values.mediaDevicesEnabled; }
     void setMediaDevicesEnabled(bool mediaDevicesEnabled) { m_values.mediaDevicesEnabled = mediaDevicesEnabled; }
@@ -2218,7 +2287,12 @@ public:
     void setMediaStreamTrackHandleEnabled(bool mediaStreamTrackHandleEnabled) { m_values.mediaStreamTrackHandleEnabled = mediaStreamTrackHandleEnabled; }
     bool mediaStreamTrackProcessingEnabled() const { return m_values.mediaStreamTrackProcessingEnabled; }
     void setMediaStreamTrackProcessingEnabled(bool mediaStreamTrackProcessingEnabled) { m_values.mediaStreamTrackProcessingEnabled = mediaStreamTrackProcessingEnabled; }
-    WEBCORE_EXPORT bool mockCaptureDevicesEnabled() const;
+    bool mockCaptureDevicesEnabled() const
+    {
+        if (m_values.mockCaptureDevicesEnabledInspectorOverride) [[unlikely]]
+            return m_values.mockCaptureDevicesEnabledInspectorOverride.value();
+        return m_values.mockCaptureDevicesEnabled;
+    }
     WEBCORE_EXPORT void setMockCaptureDevicesEnabled(bool);
     bool muteCameraOnMicrophoneInterruptionEnabled() const { return m_values.muteCameraOnMicrophoneInterruptionEnabled; }
     void setMuteCameraOnMicrophoneInterruptionEnabled(bool muteCameraOnMicrophoneInterruptionEnabled) { m_values.muteCameraOnMicrophoneInterruptionEnabled = muteCameraOnMicrophoneInterruptionEnabled; }
@@ -2682,7 +2756,7 @@ public:
     const SettingsValues& values() const { return m_values; }
 
 private:
-    WEBCORE_EXPORT explicit Settings(Page*);
+    Settings();
 
     SettingsValues m_values;
 };

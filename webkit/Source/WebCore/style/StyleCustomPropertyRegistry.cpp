@@ -29,16 +29,16 @@
 #include "StyleCustomPropertyParsing.h"
 #include "CSSRegisteredCustomProperty.h"
 #include "ComputedStyleDependencies.h"
+#include "DOMAnimationLayer.h"
+#include "DOMLayerRegistry.h"
 #include "Document.h"
 #include "Element.h"
-#include "KeyframeEffect.h"
 #include "NodeDocument.h"
 #include "StyleBuilder.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleCustomProperty.h"
 #include "StyleDocumentScope.h"
 #include "StyleResolver.h"
-#include "WebAnimation.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -180,15 +180,8 @@ void CustomPropertyRegistry::invalidate(const AtomString& customProperty)
 
 void CustomPropertyRegistry::notifyAnimationsOfCustomPropertyRegistration(const AtomString& customProperty)
 {
-    auto& document = m_scope.document();
-    for (auto& animation : WebAnimation::instances()) {
-        if (RefPtr keyframeEffect = animation->keyframeEffect()) {
-            if (RefPtr target = keyframeEffect->target()) {
-                if (&target->document() == &document)
-                    keyframeEffect->customPropertyRegistrationDidChange(customProperty);
-            }
-        }
-    }
+    // The animation runtime is a separate, optional layer: it walks its own animations (DOMAnimationLayer).
+    DOMLayerRegistry::animation().customPropertyRegistrationDidChange(m_scope.document(), customProperty);
 }
 
 auto CustomPropertyRegistry::parseInitialValue(const Document& document, const AtomString& propertyName, const CSSCustomPropertySyntax& syntax, CSSParserTokenRange tokenRange) -> Expected<std::pair<RefPtr<const CustomProperty>, ViewportUnitDependency>, ParseInitialValueError>

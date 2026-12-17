@@ -75,6 +75,13 @@ public:
     virtual bool viewportSizeDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) = 0;
     // Styleable::queryContainerDidChange(): the same for keyframes that use container units; no result.
     virtual void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) = 0;
+
+    // P0b (G4 cssstyle): CustomPropertyRegistry::notifyAnimationsOfCustomPropertyRegistration(). Registering or
+    // unregistering the custom property `name` (@property, CSS.registerProperty) tells every keyframe effect whose
+    // target is in `document` that the registration changed (WebAnimation::instances() order), so that it re-reads
+    // its keyframes with the new syntax. Without animations there is nothing to tell: the null layer and any layer
+    // that has no animations keep this default, which does nothing.
+    virtual void customPropertyRegistrationDidChange(Document&, const AtomString& /* name */) { }
 };
 
 } // namespace WebCore

@@ -21,7 +21,6 @@ style/ElementRuleCollector.cpp
 style/IdChangeInvalidation.cpp
 style/IfConditionEvaluator.cpp
 style/InlineTextBoxStyle.cpp
-style/InspectorCSSOMWrappers.cpp
 style/MatchResultCache.cpp
 style/MatchedDeclarationsCache.cpp
 style/MediaQueryFeatureEvaluation.cpp

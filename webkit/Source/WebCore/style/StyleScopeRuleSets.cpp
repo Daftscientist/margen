@@ -46,14 +46,6 @@
 #include <wtf/MainThread.h>
 #include <wtf/PointerComparison.h>
 
-#if ENABLE(APP_BOUND_DOMAINS)
-#include "DocumentPage.h"
-#include "FrameLoader.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
-#include "Page.h"
-#endif
-
 namespace WebCore {
 namespace Style {
 
@@ -134,19 +126,9 @@ void ScopeRuleSets::initializeUserStyle()
         builder.addRulesFromSheet(protect(pageUserSheet->contents()));
     }
 
-#if ENABLE(APP_BOUND_DOMAINS)
-    RefPtr page = m_styleResolver.document().page();
-    RefPtr localMainFrame = page ? dynamicDowncast<LocalFrame>(page->mainFrame()) : nullptr;
-    if (!extensionStyleSheets->injectedUserStyleSheets().isEmpty() && page && localMainFrame && localMainFrame->loader().client().shouldEnableInAppBrowserPrivacyProtections())
-        protect(m_styleResolver.document())->addConsoleMessage(MessageSource::Security, MessageLevel::Warning, "Ignoring user style sheet for non-app bound domain."_s);
-    else {
-        collectRulesFromUserStyleSheets(extensionStyleSheets->injectedUserStyleSheets(), userStyle, mediaQueryEvaluator);
-        if (page && localMainFrame && !extensionStyleSheets->injectedUserStyleSheets().isEmpty())
-            localMainFrame->loader().client().notifyPageOfAppBoundBehavior();
-    }
-#else
+    // Margen: WebKit's APP_BOUND_DOMAINS branch (Apple only) asked the page's frame loader client whether injected user
+    // sheets may apply. That reached the page runtime from style; Margen never enables the flag, so the branch is gone.
     collectRulesFromUserStyleSheets(extensionStyleSheets->injectedUserStyleSheets(), userStyle, mediaQueryEvaluator);
-#endif
     collectRulesFromUserStyleSheets(extensionStyleSheets->documentUserStyleSheets(), userStyle, mediaQueryEvaluator);
 
     if (userStyle->ruleCount() > 0 || userStyle->pageRules().size() > 0)
@@ -242,7 +224,7 @@ std::optional<DynamicMediaQueryEvaluationChanges> ScopeRuleSets::evaluateDynamic
     return evaluationChanges;
 }
 
-void ScopeRuleSets::appendAuthorStyleSheets(std::span<const Ref<CSSStyleSheet>> styleSheets, MQ::MediaQueryEvaluator* mediaQueryEvaluator, InspectorCSSOMWrappers& inspectorCSSOMWrappers)
+void ScopeRuleSets::appendAuthorStyleSheets(std::span<const Ref<CSSStyleSheet>> styleSheets, MQ::MediaQueryEvaluator* mediaQueryEvaluator)
 {
     RuleSetBuilder builder(*m_authorStyle, *mediaQueryEvaluator, &m_styleResolver, RuleSetBuilder::ShrinkToFit::Enable);
 
@@ -252,14 +234,11 @@ void ScopeRuleSets::appendAuthorStyleSheets(std::span<const Ref<CSSStyleSheet>> 
         // In some cases, we have many identical <style> tags. To avoid pathological behavior, we check the one-previous <style> and skip adding a new one when
         // the content is exact same to the previous one.
         if (previous) {
-            if (&previous->contents() == &cssSheet->contents() && previous->mediaQueries().isEmpty() && cssSheet->mediaQueries().isEmpty()) {
-                inspectorCSSOMWrappers.collectFromStyleSheetIfNeeded(cssSheet);
+            if (&previous->contents() == &cssSheet->contents() && previous->mediaQueries().isEmpty() && cssSheet->mediaQueries().isEmpty())
                 continue;
-            }
         }
 
         builder.addRulesFromSheet(protect(cssSheet->contents()), cssSheet->mediaQueries());
-        inspectorCSSOMWrappers.collectFromStyleSheetIfNeeded(cssSheet);
         previous = cssSheet.ptr();
     }
 

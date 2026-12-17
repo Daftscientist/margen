@@ -37,6 +37,7 @@
 #include "BlobRegistry.h"
 #include "BlobURL.h"
 #include "CrossOriginOpenerPolicy.h"
+#include "DocumentSecurityOrigin.h"
 #include "PolicyContainer.h"
 #include "SecurityOrigin.h"
 #include "URLKeepingBlobAlive.h"
@@ -68,19 +69,57 @@ static HashCountedSet<String>& NODELETE blobURLReferencesMap()
     return map;
 }
 
-static inline bool isBlobURLContainingNullOrigin(const URL& url)
+// The origin recorded for a blob URL that contains a null origin, or null when none is recorded.
+// Callable from any thread: the map lives on the main thread, so other threads wait for it and get
+// an isolated copy.
+static RefPtr<SecurityOrigin> recordedOriginForNullOriginBlobURL(const URL& url)
 {
-    ASSERT(url.protocolIsBlob());
-    unsigned startIndex = url.pathStart();
-    unsigned endIndex = url.pathAfterLastSlash();
-    return StringView(url.string()).substring(startIndex, endIndex - startIndex - 1) == "null"_s;
+    ASSERT(BlobURL::isBlobURLContainingNullOrigin(url));
+
+    RefPtr<SecurityOrigin> cachedOrigin;
+    bool wasOnMainThread = isMainThread();
+    callOnMainThreadAndWait([url = url.isolatedCopy(), wasOnMainThread, &cachedOrigin] {
+        if (RefPtr origin = originMap().get<StringViewHashTranslator>(url.viewWithoutFragmentIdentifier()))
+            cachedOrigin = wasOnMainThread ? Ref { *origin } : origin->isolatedCopy();
+    });
+    return cachedOrigin;
+}
+
+// The live document whose origin is blobOrigin, if any. Documents are only reachable on the main thread.
+static const Document* blobOwner(const SecurityOrigin& blobOrigin)
+{
+    if (!isMainThread())
+        return nullptr;
+
+    for (auto& document : Document::allDocuments()) {
+        if (protect(document->securityOrigin())->isSameOriginAs(blobOrigin))
+            return document.ptr();
+    }
+    return nullptr;
+}
+
+// Whether the document that created the blob URL is a secure context, or std::nullopt when that document
+// cannot be found (then BlobURL::isSecureBlobURL judges the URL by its origin).
+static std::optional<bool> isBlobURLCreatorSecureContext(const URL& url)
+{
+    if (auto origin = ThreadableBlobRegistry::getCachedOrigin(url)) {
+        if (RefPtr document = blobOwner(*origin))
+            return document->isSecureContext();
+    }
+    return std::nullopt;
 }
 
 // If the blob URL contains null origin, as in the context with unique security origin or file URL, save the mapping between url and origin so that the origin can be retrived when doing security origin check.
 static void addToOriginMapIfNecessary(const URL& url, RefPtr<SecurityOrigin>&& origin)
 {
-    if (!origin || !isBlobURLContainingNullOrigin(url))
+    if (!origin || !BlobURL::isBlobURLContainingNullOrigin(url))
         return;
+
+    // SecurityOrigin and BlobURL sit below this registry and cannot call it directly. Until the first
+    // origin is recorded here they behave exactly as if they could (no map entry means no recorded
+    // origin and no creating document to find), so hand them the lookups now.
+    SecurityOrigin::setBlobOriginResolver(recordedOriginForNullOriginBlobURL);
+    BlobURL::setSecureContextResolver(isBlobURLCreatorSecureContext);
 
     auto urlWithoutFragment = url.stringWithoutFragmentIdentifier();
     originMap().add(urlWithoutFragment, origin.releaseNonNull());
@@ -119,7 +158,7 @@ void ThreadableBlobRegistry::registerInternalBlobURL(const URL& url, Vector<Blob
 static void unregisterBlobURLOriginIfNecessaryOnMainThread(const URL& url)
 {
     ASSERT(isMainThread());
-    if (!isBlobURLContainingNullOrigin(url))
+    if (!BlobURL::isBlobURLContainingNullOrigin(url))
         return;
 
     auto urlWithoutFragment = url.stringWithoutFragmentIdentifier();
@@ -216,7 +255,7 @@ void ThreadableBlobRegistry::unregisterBlobURL(const URLKeepingBlobAlive& url)
 void ThreadableBlobRegistry::registerBlobURLHandle(const URL& url, const std::optional<SecurityOriginData>& topOrigin)
 {
     ensureOnMainThread([url = url.isolatedCopy(), topOrigin = crossThreadCopy(topOrigin)] {
-        if (isBlobURLContainingNullOrigin(url))
+        if (BlobURL::isBlobURLContainingNullOrigin(url))
             blobURLReferencesMap().add(url.stringWithoutFragmentIdentifier());
 
         blobRegistry()->registerBlobURLHandle(url, topOrigin);
@@ -238,17 +277,10 @@ RefPtr<SecurityOrigin> ThreadableBlobRegistry::getCachedOrigin(const URL& url)
     // Only blob URLs with a null origin are cached (addToOriginMapIfNecessary), so any other one needs
     // no wait on the main thread, which may itself be waiting on this thread (an AudioWorklet loading
     // a blob: module while its context starts rendering).
-    if (!isBlobURLContainingNullOrigin(url))
+    if (!BlobURL::isBlobURLContainingNullOrigin(url))
         return nullptr;
 
-    RefPtr<SecurityOrigin> cachedOrigin;
-
-    bool wasOnMainThread = isMainThread();
-    callOnMainThreadAndWait([url = url.isolatedCopy(), wasOnMainThread, &cachedOrigin] {
-        if (RefPtr origin = originMap().get<StringViewHashTranslator>(url.viewWithoutFragmentIdentifier()))
-            cachedOrigin = wasOnMainThread ? Ref { *origin } : origin->isolatedCopy();
-    });
-    if (cachedOrigin)
+    if (RefPtr cachedOrigin = recordedOriginForNullOriginBlobURL(url))
         return cachedOrigin;
 
     // If we do not have a cached origin for null blob URLs, we use an opaque origin.

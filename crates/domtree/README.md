@@ -99,6 +99,5 @@ Tests: [tests/tree.rs](tests/tree.rs) (5 tests: building and serializing, mutati
 |---|---|---|
 | Resource loading: the resource cache, HTTP requests and responses, blobs and files | 82 | `resload` |
 | URLs, MIME types, origins, text decoding; geometry, colour, fonts and other graphics and platform helpers | 116 | `webdata`, `gfxtypes`, `textshape` |
-| The page `Settings` object | 5 | `pagerun` today, which is above `domtree`; the DOM's settings reads are to be cut rather than linked (see the [roadmap's open questions](../../docs/ROADMAP.md#open-questions)) |
 
 With debug assertions on (the default `cargo test` profile, which the text-control test is meant to run under), [G3-design.md](../../docs/cut/G3-design.md) recorded 218: the same 203 plus logging channels and a few resource and platform symbols that only assertions name. None of them are DOM code. Until those crates exist, the tests are written but cannot run on their own. The full list, and how it was produced, is in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The DOM code itself is tested today as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).
