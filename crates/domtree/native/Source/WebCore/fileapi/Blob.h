@@ -87,7 +87,6 @@ public:
     static String normalizedContentType(const String&);
 #if ASSERT_ENABLED
     static bool isNormalizedContentType(const String&);
-    static bool isNormalizedContentType(const CString&);
 #endif
 
     // URLRegistrable

@@ -33,7 +33,7 @@ struct CSSParserContext;
 
 class CachedCSSStyleSheet final : public CachedResource {
 public:
-    CachedCSSStyleSheet(CachedResourceRequest&&, PAL::SessionID, const CookieJar*);
+    CachedCSSStyleSheet(CachedResourceRequest&&, PAL::SessionID, const CookieRequestHeaderProvider*);
     virtual ~CachedCSSStyleSheet();
 
     enum class MIMETypeCheckHint { Strict, Lax };

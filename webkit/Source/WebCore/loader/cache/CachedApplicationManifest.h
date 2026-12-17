@@ -36,7 +36,7 @@ class TextResourceDecoder;
 
 class CachedApplicationManifest final : public CachedResource {
 public:
-    CachedApplicationManifest(CachedResourceRequest&&, PAL::SessionID, const CookieJar*);
+    CachedApplicationManifest(CachedResourceRequest&&, PAL::SessionID, const CookieRequestHeaderProvider*);
 
     std::optional<struct ApplicationManifest> process(const URL& manifestURL, const URL& documentURL, Document* = nullptr);
 

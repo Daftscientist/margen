@@ -34,8 +34,6 @@ native/Source/WebCore/dom/ContainerNodeAlgorithms.cpp
 native/Source/WebCore/dom/ContentVisibilityAutoStateChangeEvent.cpp
 native/Source/WebCore/dom/ContentVisibilityDocumentState.cpp
 native/Source/WebCore/dom/ContextDestructionObserver.cpp
-native/Source/WebCore/dom/CrossOriginAccessControl.cpp
-native/Source/WebCore/dom/CrossOriginPreflightResultCache.cpp
 native/Source/WebCore/dom/CustomElementDefaultARIA.cpp
 native/Source/WebCore/dom/CustomElementRegistry.cpp
 native/Source/WebCore/dom/CustomEvent.cpp
@@ -139,6 +137,7 @@ native/Source/WebCore/dom/PointerEventTypeNames.cpp
 native/Source/WebCore/dom/PopoverData.cpp
 native/Source/WebCore/dom/Position.cpp
 native/Source/WebCore/dom/PositionIterator.cpp
+native/Source/WebCore/dom/PotentialAccessControlRequest.cpp
 native/Source/WebCore/dom/ProcessingInstruction.cpp
 native/Source/WebCore/dom/ProgressEvent.cpp
 native/Source/WebCore/dom/PseudoElement.cpp

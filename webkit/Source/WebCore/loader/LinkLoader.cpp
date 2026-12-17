@@ -43,6 +43,7 @@
 #include "DocumentHost.h"
 #include "ResourceRequester.h"
 #include "CrossOriginAccessControl.h"
+#include "PotentialAccessControlRequest.h"
 #include "DefaultResourceLoadPriority.h"
 #include "HTMLSrcsetParser.h"
 #include "LinkHeader.h"

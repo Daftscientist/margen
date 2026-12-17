@@ -234,18 +234,6 @@ bool Blob::isNormalizedContentType(const String& contentType)
     }
     return true;
 }
-
-bool Blob::isNormalizedContentType(const CString& contentType)
-{
-    // FIXME: Do we really want to treat the empty string and null string as valid content types?
-    for (auto character : contentType.span()) {
-        if (character < 0x20 || character > 0x7e)
-            return false;
-        if (isASCIIUpper(character))
-            return false;
-    }
-    return true;
-}
 #endif // ASSERT_ENABLED
 
 URLRegistry& Blob::registry() const

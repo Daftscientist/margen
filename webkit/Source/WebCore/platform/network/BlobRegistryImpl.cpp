@@ -36,6 +36,7 @@
 #include "BlobPart.h"
 #include "BlobResourceHandle.h"
 #include "BlobURL.h"
+#include "FormData.h"
 #include "Logging.h"
 #include "PolicyContainer.h"
 #include "ResourceError.h"
@@ -467,6 +468,57 @@ void BlobRegistryImpl::unregisterBlobURLHandle(const URL& url, const std::option
         return;
     m_blobs.remove(urlKey);
     m_allowedBlobURLTopOrigins.remove(urlKey);
+}
+
+// Moved from FormData (resload), which cannot see this registry.
+static void appendBlobResolved(BlobRegistryImpl* blobRegistry, FormData& formData, const URL& url)
+{
+    if (!blobRegistry) {
+        LOG_ERROR("Tried to resolve a blob without a usable registry");
+        return;
+    }
+
+    RefPtr blobData = blobRegistry->blobDataFromURL(url);
+    if (!blobData) {
+        LOG_ERROR("Could not get blob data from a registry");
+        return;
+    }
+
+    for (const auto& blobItem : blobData->items()) {
+        WTF::switchOn(blobItem,
+            [&](const DataSegment& data) {
+                formData.appendData(data.span().subspan(blobItem.offset(), blobItem.length()));
+            },
+            [&](BlobDataFileReference& file) {
+                formData.appendFileRange(file.path(), blobItem.offset(), blobItem.length(), file.expectedModificationTime());
+            }
+        );
+    }
+}
+
+Ref<FormData> resolveBlobReferences(FormData& formData, BlobRegistryImpl* blobRegistryImpl)
+{
+    // First check if any blobs needs to be resolved, or we can take the fast path.
+    if (!formData.containsBlobElement())
+        return formData;
+
+    // Create a copy to append the result into.
+    auto newFormData = FormData::create();
+    newFormData->setAlwaysStream(formData.alwaysStream());
+    newFormData->setIdentifier(formData.identifier());
+
+    for (auto& element : formData.elements()) {
+        switchOn(element.data,
+            [&] (const Vector<uint8_t>& bytes) {
+                newFormData->appendData(bytes.span());
+            }, [&] (const FormDataElement::EncodedFileData& fileData) {
+                newFormData->appendFileRange(fileData.filename, fileData.fileStart, fileData.fileLength, fileData.expectedFileModificationTime);
+            }, [&] (const FormDataElement::EncodedBlobData& blobData) {
+                appendBlobResolved(blobRegistryImpl ? blobRegistryImpl : blobRegistry()->blobRegistryImpl(), newFormData.get(), blobData.url);
+            }
+        );
+    }
+    return newFormData;
 }
 
 } // namespace WebCore

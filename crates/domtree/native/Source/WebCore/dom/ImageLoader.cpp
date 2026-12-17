@@ -27,6 +27,7 @@
 #include "CachedResourceRequest.h"
 #include "ContainerNodeInlines.h"
 #include "CrossOriginAccessControl.h"
+#include "PotentialAccessControlRequest.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DocumentSecurityOrigin.h"

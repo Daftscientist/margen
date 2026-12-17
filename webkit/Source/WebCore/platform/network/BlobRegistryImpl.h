@@ -43,6 +43,7 @@
 
 namespace WebCore {
 
+class FormData;
 class ResourceHandle;
 class ResourceHandleClient;
 class ResourceRequest;
@@ -102,5 +103,9 @@ inline void BlobRegistryImpl::setFileDirectory(String&& filePath)
 {
     m_fileDirectory = WTF::move(filePath);
 }
+
+// Resolves all blob references in the form data so that it has only file and data elements, from the given registry or
+// else the process's (blobRegistry()->blobRegistryImpl()). If there are no blob references to resolve, returns formData.
+WEBCORE_EXPORT Ref<FormData> resolveBlobReferences(FormData&, BlobRegistryImpl* = nullptr);
 
 } // namespace WebCore

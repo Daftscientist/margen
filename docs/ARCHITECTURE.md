@@ -72,9 +72,9 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 | | `textshape` | Fonts, font matching, text shaping | |
 | | `imgcodec` | Image decoding | |
 | | `pixpaint` | Turns a display list into pixels with Skia | |
+| Resources | `resload` | Requests and responses, HTTP cache rules, form data, blob data, integrity metadata, and the memory cache of loaded resources, filled through the application's fetch callback. Below `cssparse`, whose style sheets carry its loader options; the cached style sheets, images, fonts and SVG documents are with the crates that own those objects | yes |
 | Parsing | `cssparse` | CSS parser and stylesheet model | yes |
 | | `htmlparse` | HTML tokenizer. Uses `cssparse` only for headers they share (WebCore's configuration and export macros); the name tables come from `webnames` | yes |
-| Resources | `resload` | Cache of images, fonts and stylesheets, filled through the application's fetch callback | |
 | Document | `domtree` | The DOM | yes |
 | | `markdom` | HTML and XML tree building into a `domtree` document | yes |
 | | `svgdom` | SVG elements | yes |

@@ -47,7 +47,7 @@
 
 namespace WebCore {
 
-CachedSVGFont::CachedSVGFont(CachedResourceRequest&& request, PAL::SessionID sessionID, const CookieJar* cookieJar, const Settings& settings)
+CachedSVGFont::CachedSVGFont(CachedResourceRequest&& request, PAL::SessionID sessionID, const CookieRequestHeaderProvider* cookieJar, const Settings& settings)
     : CachedFont(WTF::move(request), sessionID, cookieJar, Type::SVGFontResource)
     , m_settings(settings)
 {

@@ -36,7 +36,7 @@ class WeakPtrImplWithEventTargetData;
 
 class CachedSVGFont final : public CachedFont {
 public:
-    CachedSVGFont(CachedResourceRequest&&, PAL::SessionID, const CookieJar*, const Settings&);
+    CachedSVGFont(CachedResourceRequest&&, PAL::SessionID, const CookieRequestHeaderProvider*, const Settings&);
     CachedSVGFont(CachedResourceRequest&&, CachedSVGFont&);
     virtual ~CachedSVGFont();
 

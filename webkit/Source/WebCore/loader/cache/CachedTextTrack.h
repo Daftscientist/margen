@@ -33,7 +33,7 @@ namespace WebCore {
 
 class CachedTextTrack final : public CachedResource {
 public:
-    CachedTextTrack(CachedResourceRequest&&, PAL::SessionID, const CookieJar*);
+    CachedTextTrack(CachedResourceRequest&&, PAL::SessionID, const CookieRequestHeaderProvider*);
 
 private:
     bool mayTryReplaceEncodedData() const override { return true; }
