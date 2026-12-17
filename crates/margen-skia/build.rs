@@ -178,23 +178,24 @@ fn main() {
     for root in &roots {
         base.include(root);
     }
-    // A few of Skia's files include a header of their own directory by its bare name ("skcms_public.h" from
-    // modules/skcms/src). When that header is held in another root, the compiler's search next to the including file
-    // misses it, so the directories of those roots are added to the quoted-include path.
-    for root in roots.iter().filter(|root| **root != tree) {
-        for dir in header_dirs(root) {
-            base.flag(format!("-iquote{}", dir.display()));
-        }
-    }
     for (name, value) in PUBLIC_DEFINES {
         base.define(name, *value);
     }
-    // The shim below is a user of Skia: it sees the public definitions only.
+    // The shim below is a user of Skia and is compiled the way a dependent compiles: the published include
+    // directories and definitions only.
     let mut shim = base.clone();
 
     let mut skia = base;
     for (name, value) in PRIVATE_DEFINES {
         skia.define(name, *value);
+    }
+    // A few of Skia's files include a header of their own directory by its bare name ("skcms_public.h" from
+    // modules/skcms/src). When that header is held in another root, the compiler's search next to the including file
+    // misses it, so the directories of those roots are added to the quoted-include path.
+    for root in roots.iter().filter(|root| **root != tree) {
+        for dir in header_dirs(root) {
+            skia.flag(format!("-iquote{}", dir.display()));
+        }
     }
     if x86 {
         skia.define("SK_ENABLE_AVX512_OPTS", None);

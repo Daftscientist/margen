@@ -41,6 +41,16 @@ impl Pixels {
 /// Fills a `width` x `height` raster surface with `background`, draws `rect` filled with `color` (no anti-aliasing,
 /// so the rectangle covers exactly the pixels whose centres it contains), and returns the surface's pixels. None if
 /// Skia cannot make a surface of that size.
+///
+/// ```
+/// use margen_skia::probe::{fill_rect, Rect, Rgba};
+///
+/// let white = Rgba(255, 255, 255, 255);
+/// let red = Rgba(255, 0, 0, 255);
+/// let pixels = fill_rect(4, 4, white, Rect { left: 1.0, top: 1.0, right: 3.0, bottom: 3.0 }, red).unwrap();
+/// assert_eq!(pixels.at(1, 1), red);
+/// assert_eq!(pixels.at(0, 0), white);
+/// ```
 pub fn fill_rect(width: usize, height: usize, background: Rgba, rect: Rect, color: Rgba) -> Option<Pixels> {
     let (w, h) = (i32::try_from(width).ok()?, i32::try_from(height).ok()?);
     let mut bytes = vec![0u8; width.checked_mul(height)?.checked_mul(4)?];
