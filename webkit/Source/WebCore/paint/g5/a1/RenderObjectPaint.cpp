@@ -39,7 +39,6 @@
 #include "FloatQuad.h"
 #include "GeometryUtilities.h"
 #include "GraphicsContext.h"
-#include "GraphicsLayer.h"
 #include "HTMLBRElement.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
@@ -54,6 +53,7 @@
 #include "PseudoElement.h"
 #include "ReferencedSVGResources.h"
 #include "RenderChildIterator.h"
+#include <WebCore/PaintCompositingClient.h>
 #include "RenderCounter.h"
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -62,8 +62,6 @@
 #include "RenderInline.h"
 #include "RenderIterator.h"
 #include "RenderLayer.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderLineBreak.h"
 #include "RenderMultiColumnFlow.h"
@@ -137,15 +135,13 @@ static std::optional<PlatformLayerIdentifier> primaryLayerID(const RenderObject&
     if (!layer)
         return { };
 
-    auto* layerBacking = layer->backing();
-    if (!layerBacking)
+    // The identifier is that of the layer backing's graphics layer. Without a compositing client no layer
+    // has a backing (PaintCompositingClient.h).
+    auto* compositing = paintCompositingClient(renderer);
+    if (!compositing)
         return { };
 
-    RefPtr graphicsLayer = layerBacking->graphicsLayer();
-    if (!graphicsLayer)
-        return { };
-
-    return graphicsLayer->primaryLayerID();
+    return compositing->primaryLayerID(*layer);
 }
 
 void RenderObject::absoluteFocusRingQuadsImplementation(Vector<FloatQuad>& quads)
@@ -236,7 +232,9 @@ void RenderObject::repaintUsingContainerImplementation(SingleThreadWeakPtr<const
         CheckedRef view = this->view();
         ASSERT(repaintContainer == view.ptr());
         bool viewHasCompositedLayer = view->isComposited();
-        if (!viewHasCompositedLayer || view->layer()->backing()->paintsIntoWindow()) {
+        // A composited layer exists only when the tree has a compositing client.
+        auto* compositing = viewHasCompositedLayer ? paintCompositingClient(view.get()) : nullptr;
+        if (!compositing || compositing->paintsIntoWindow(*view->layer())) {
             LayoutRect rect = r;
             if (viewHasCompositedLayer && view->layer()->transform())
                 rect = LayoutRect(view->layer()->transform()->mapRect(snapRectToDevicePixels(rect, document().deviceScaleFactor())));
@@ -247,8 +245,10 @@ void RenderObject::repaintUsingContainerImplementation(SingleThreadWeakPtr<const
 
     if (view().usesCompositing()) {
         ASSERT(repaintContainer->isComposited());
-        if (CheckedPtr layer = repaintContainer->layer())
-            layer->setBackingNeedsRepaintInRect(r, clipRepaintToLayer == ClipRepaintToLayer::Yes ? GraphicsLayer::ShouldClipToLayer::Clip : GraphicsLayer::ShouldClipToLayer::DoNotClip);
+        // The view uses compositing only when the tree has a compositing client.
+        auto* compositing = paintCompositingClient(*this);
+        if (CheckedPtr layer = repaintContainer->layer(); layer && compositing)
+            compositing->setBackingNeedsRepaintInRect(*layer, r, clipRepaintToLayer == ClipRepaintToLayer::Yes ? CompositingRepaintClip::Clip : CompositingRepaintClip::DoNotClip);
     }
 }
 
@@ -365,7 +365,8 @@ void RenderObject::capturedInViewTransitionDidChangeImplementation(bool captured
     CheckedPtr<RenderLayer> layerToInvalidate;
     if (isDocumentElementRenderer()) {
         layerToInvalidate = view().layer();
-        view().compositor().setRootElementCapturedInViewTransition(captured);
+        if (auto* compositing = paintCompositingClient(*this))
+            compositing->setRootElementCapturedInViewTransition(view(), captured);
     } else if (hasLayer())
         layerToInvalidate = downcast<RenderLayerModelObject>(*this).layer();
 
@@ -460,17 +461,8 @@ void printAccessibilityTreeForLiveDocuments()
     }
 }
 
-void printGraphicsLayerTreeForLiveDocuments()
-{
-    for (auto& document : Document::allDocuments()) {
-        if (!document->renderView())
-            continue;
-        if (document->host() && document->host()->isRootFrame()) {
-            WTFLogAlways("Graphics layer tree for root document %p %s", document.ptr(), document->url().string().utf8().data());
-            showGraphicsLayerTreeForCompositor(document->renderView()->compositor());
-        }
-    }
-}
+// printGraphicsLayerTreeForLiveDocuments() dumps the compositor's layers, so it lives with the compositing
+// client in paint/compose/IntegratedCompositing.cpp.
 
 #endif // ENABLE(TREE_DEBUGGING)
 

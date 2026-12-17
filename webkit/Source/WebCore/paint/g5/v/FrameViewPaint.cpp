@@ -24,9 +24,12 @@
 //
 // These are the original bodies, moved unchanged out of rendering/RenderView.cpp and
 // rendering/LocalFrameViewBase.cpp: the RenderView paint entries and root background, the frame view paint
-// entry with its painting state, the extended background of a tiled backing, and the per-view paint state (the
-// layer compositor and the image quality controller). RenderView and LocalFrameViewBase reach them only
-// through FrameViewPaintClient.
+// entry with its painting state, and the per-view paint state (the image quality controller). RenderView and
+// LocalFrameViewBase reach them only through FrameViewPaintClient.
+//
+// Everything that reaches a layer compositor, a layer backing or the page's tiled backing goes through the
+// tree's compositing client (PaintCompositingClient); its integrated implementation, with the per-view
+// compositor, is paint/compose/IntegratedCompositing.cpp.
 
 #include "config.h"
 #include <WebCore/FrameViewStageClients.h>
@@ -44,18 +47,16 @@
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "PaintInfo.h"
+#include <WebCore/PaintCompositingClient.h>
 #include "RenderBoxInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderLayer.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "TiledBacking.h"
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
@@ -67,40 +68,74 @@ static FrameViewPaintCounters& paintCounters()
 }
 FrameViewPaintCounters frameViewPaintCounters() { return paintCounters(); }
 
-// What a RenderView owns on behalf of paint: the layer compositor and the image quality controller, both
-// created on first use (they used to be RenderView members). The compositor is destroyed first, as before.
+// The compositing client of the tree that `view` belongs to, or null when it has none. The view's document
+// finds the tree's services even before the RenderView exists.
+static PaintCompositingClient* compositingFor(const LocalFrameViewBase& view)
+{
+    RefPtr document = view.document();
+    return document ? paintCompositingClient(*document) : nullptr;
+}
+
+// What a RenderView owns on behalf of paint: the image quality controller, created on first use, and the
+// view's compositing state (its layer compositor) when the tree has a compositing client. Both used to be
+// RenderView members. The compositing state is destroyed first, as the compositor was before.
+// Without a compositing client the compositing answers are those of a compositor with accelerated
+// compositing off (see PaintCompositingClient.h); only compositor() has none and stops with a capability
+// assertion.
 class IntegratedRenderViewPaintState final : public RenderViewPaintState, public RefCounted<IntegratedRenderViewPaintState> {
 public:
     explicit IntegratedRenderViewPaintState(RenderView& view)
         : m_view(view)
     {
+        // Created here, while the view is attached to its tree's services: the compositor must stay
+        // reachable while the tree is torn down, when the services can no longer be looked up.
+        if (auto* compositing = paintCompositingClient(view))
+            m_compositing = compositing->createViewCompositingState(view);
     }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
     void willDetach() final { }
-    bool usesCompositing() const final { return m_compositor && m_compositor->usesCompositing(); }
+    bool usesCompositing() const final { return m_compositing && m_compositing->usesCompositing(); }
     void setIsInWindow(bool isInWindow) final
     {
-        if (m_compositor)
-            m_compositor->setIsInWindow(isInWindow);
+        if (m_compositing)
+            m_compositing->setIsInWindow(isInWindow);
     }
     void repaintCompositedLayersIfCompositing() final
     {
-        auto& layerCompositor = compositor();
-        if (layerCompositor.usesCompositing())
-            layerCompositor.repaintCompositedLayers();
+        if (m_compositing)
+            m_compositing->repaintCompositedLayersIfCompositing();
     }
-    bool didRecalcStyleWithNoPendingLayout() final { return compositor().didRecalcStyleWithNoPendingLayout(); }
-    void updateCompositingLayersAfterLayout() final { compositor().updateCompositingLayers(CompositingUpdateType::AfterLayout); }
-    void scheduleCompositingLayerUpdate() final { compositor().scheduleCompositingLayerUpdate(); }
-    void willRecalcStyle() final { compositor().willRecalcStyle(); }
-    void setTracksRepaints(bool tracksRepaints) final { compositor().setTracksRepaints(tracksRepaints); }
-    void resetTrackedRepaintRects() final { compositor().resetTrackedRepaintRects(); }
+    bool didRecalcStyleWithNoPendingLayout() final { return m_compositing && m_compositing->didRecalcStyleWithNoPendingLayout(); }
+    void updateCompositingLayersAfterLayout() final
+    {
+        if (m_compositing)
+            m_compositing->updateCompositingLayersAfterLayout();
+    }
+    void scheduleCompositingLayerUpdate() final
+    {
+        if (m_compositing)
+            m_compositing->scheduleCompositingLayerUpdate();
+    }
+    void willRecalcStyle() final
+    {
+        if (m_compositing)
+            m_compositing->willRecalcStyle();
+    }
+    void setTracksRepaints(bool tracksRepaints) final
+    {
+        if (m_compositing)
+            m_compositing->setTracksRepaints(tracksRepaints);
+    }
+    void resetTrackedRepaintRects() final
+    {
+        if (m_compositing)
+            m_compositing->resetTrackedRepaintRects();
+    }
     RenderLayerCompositor& compositor() final
     {
-        if (!m_compositor)
-            m_compositor = makeUnique<RenderLayerCompositor>(m_view);
-        return *m_compositor;
+        RELEASE_ASSERT_WITH_MESSAGE(m_compositing, "RenderView::compositor() needs a compositing client in the render tree");
+        return m_compositing->compositor();
     }
     ImageQualityController& imageQualityController() final
     {
@@ -112,7 +147,7 @@ public:
 private:
     RenderView& m_view;
     std::unique_ptr<ImageQualityController> m_imageQualityController;
-    std::unique_ptr<RenderLayerCompositor> m_compositor;
+    RefPtr<RenderViewCompositingState> m_compositing;
 };
 
 void RenderView::paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
@@ -175,7 +210,9 @@ void RenderView::paintBoxDecorationsImplementation(PaintInfo& paintInfo, const L
         }
 
         if (CheckedPtr compositingLayer = layer->enclosingCompositingLayerForRepaint().layer) {
-            if (!compositingLayer->backing()->paintsIntoWindow()) {
+            // A composited layer exists only when its tree has a compositing client.
+            auto* compositing = paintCompositingClient(*element->renderer());
+            if (compositing && !compositing->paintsIntoWindow(*compositingLayer)) {
                 frameView().setCannotBlitToWindow();
                 break;
             }
@@ -200,7 +237,8 @@ void RenderView::paintBoxDecorationsImplementation(PaintInfo& paintInfo, const L
         shouldPropagateBackgroundPaintingToInitialContainingBlock = !!rendererForRootBackground();
     }
 
-    compositor().rootBackgroundColorOrTransparencyChanged();
+    if (auto* compositing = paintCompositingClient(*this))
+        compositing->rootBackgroundColorOrTransparencyChanged(*this);
 
     auto& host = frameView().host();
     float pageScaleFactor = host.pageSettings() ? host.pageScaleFactor() : 1;
@@ -352,26 +390,6 @@ void LocalFrameViewBase::paintContentsImplementation(GraphicsContext& context, c
 }
 
 
-static IntRect extendedBackgroundRectFor(const LocalFrameViewBase& view)
-{
-    CheckedPtr tiledBacking = view.host().tiledBacking();
-    if (!tiledBacking)
-        return IntRect();
-
-    CheckedPtr renderView = view.renderView();
-    if (!renderView)
-        return IntRect();
-
-    LayoutRect extendedRect = renderView->unextendedBackgroundRect();
-    if (!tiledBacking->hasMargins())
-        return snappedIntRect(extendedRect);
-
-    extendedRect.moveBy(LayoutPoint(-tiledBacking->leftMarginWidth(), -tiledBacking->topMarginHeight()));
-    extendedRect.expand(LayoutSize(tiledBacking->leftMarginWidth() + tiledBacking->rightMarginWidth(), tiledBacking->topMarginHeight() + tiledBacking->bottomMarginHeight()));
-    return snappedIntRect(extendedRect);
-}
-
-
 class IntegratedFrameViewPaint final : public FrameViewPaintClient, public RefCounted<IntegratedFrameViewPaint> {
 public:
     void ref() const final { RefCounted::ref(); }
@@ -399,25 +417,20 @@ public:
     void layoutViewportOriginDidChange(LocalFrameViewBase& view) final
     {
         ++paintCounters().tiledBackingQueries;
-        if (TiledBacking* tiledBacking = view.host().tiledBacking()) {
-            FloatRect layoutViewport = view.layoutViewportRect();
-            layoutViewport.moveBy(view.unscaledScrollOrigin()); // tiledBacking deals in top-left relative coordinates.
-            tiledBacking->setLayoutViewportRect(layoutViewport);
-        }
+        if (auto* compositing = compositingFor(view))
+            compositing->layoutViewportOriginDidChange(view);
     }
     bool hasExtendedBackgroundRectForPainting(const LocalFrameViewBase& view) final
     {
         ++paintCounters().tiledBackingQueries;
-        CheckedPtr tiledBacking = view.host().tiledBacking();
-        if (!tiledBacking)
-            return false;
-
-        return tiledBacking->hasMargins();
+        auto* compositing = compositingFor(view);
+        return compositing && compositing->hasExtendedBackgroundRectForPainting(view);
     }
     IntRect extendedBackgroundRectForPainting(const LocalFrameViewBase& view) final
     {
         ++paintCounters().tiledBackingQueries;
-        return extendedBackgroundRectFor(view);
+        auto* compositing = compositingFor(view);
+        return compositing ? compositing->extendedBackgroundRectForPainting(view) : IntRect();
     }
     // Only the cached handles go (the view keeps its paint state until the renderer dies).
     void willDetachRenderer(RenderObject& renderer) final

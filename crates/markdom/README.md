@@ -74,7 +74,7 @@ Tests: [tests/parse.rs](tests/parse.rs) (6 tests: implied document structure, er
 
 **Compiles, but the test binary does not link yet.** The count is 205 undefined symbols (`margen-build markdom`, 2026-12-16):
 
-- the same 203 that block [`domtree`](../domtree/README.md#status): resource loading, URLs/MIME types/origins and text decoding, geometry, colour and fonts, and the page `Settings` object, all belonging to crates that do not exist yet;
+- the same 203 that block [`domtree`](../domtree/README.md#status): resource loading, URLs/MIME types/origins and text decoding, geometry, colour and fonts, all belonging to crates that do not exist yet;
 - two more, `Document::open` and `Document::implicitClose`, which are still defined in WebKit's page-level code and need to be split so the DOM part can live in `domtree`.
 
 Details are in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The parsers are tested today as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).

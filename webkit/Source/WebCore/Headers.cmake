@@ -1961,6 +1961,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/shapes/ShapeInterval.h
     rendering/shapes/ShapeOutsideInfo.h
 
+    paint/compose/IntegratedCompositing.h
+    paint/compose/PaintCompositingClient.h
+
     rendering/stage/BoxLayoutNativeAPI.h
     rendering/stage/LayoutAttachment.h
     rendering/stage/RenderCompositingClient.h

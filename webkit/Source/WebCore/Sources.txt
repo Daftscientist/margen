@@ -1226,6 +1226,7 @@ page/scrolling/ScrollingTreeViewportConstrainedNode.cpp
 page/scrolling/ThreadedScrollingCoordinator.cpp
 page/scrolling/ThreadedScrollingTree.cpp
 page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
+paint/compose/IntegratedCompositing.cpp @no-unify
 paint/g5/a1/RenderObjectPaint.cpp @no-unify
 paint/g5/a2/RenderElementPaint.cpp @no-unify
 paint/g5/a2/RenderElementStyle.cpp @no-unify

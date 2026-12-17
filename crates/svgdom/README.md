@@ -77,6 +77,6 @@ Tests: [tests/svg.rs](tests/svg.rs) (4 tests: element classes and serialization,
 
 ## Status
 
-**Compiles, but the test binary does not link yet.** It fails on the same 203 undefined symbols as [`domtree`](../domtree/README.md#status), all reached through `domtree`: resource loading, URLs/MIME types/origins and text decoding, geometry, colour and fonts, and the page `Settings` object. They belong to crates that do not exist yet. svgdom adds no missing symbols of its own.
+**Compiles, but the test binary does not link yet.** It fails on the same 203 undefined symbols as [`domtree`](../domtree/README.md#status), all reached through `domtree`: resource loading, URLs/MIME types/origins and text decoding, geometry, colour and fonts. They belong to crates that do not exist yet. svgdom adds no missing symbols of its own.
 
 Details are in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The SVG DOM is tested today as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).

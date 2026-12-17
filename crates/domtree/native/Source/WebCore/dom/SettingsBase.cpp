@@ -33,6 +33,10 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SettingsBase);
 
+SettingsBase::SettingsBase() = default;
+
+SettingsBase::~SettingsBase() = default;
+
 #if !PLATFORM(COCOA)
 
 void SettingsBase::initializeDefaultFontFamilies()
