@@ -2,7 +2,7 @@
 
 Where Margen is, what is being worked on, and what comes next. Updated as work lands. For how the pieces fit together, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-*Last updated: 2026-12-16.*
+*Last updated: 2026-12-17.*
 
 ## Where we are
 
@@ -10,10 +10,14 @@ The stripped engine (HTML and CSS only) is finished and passes its reference tes
 
 | Crate | State |
 |---|---|
-| `margen-build`, `cssparse`, `htmlparse` | Build and pass their tests on their own |
-| `margen-wtf` | Builds; has no tests of its own and is exercised by the `cssparse` and `htmlparse` tests |
-| `domtree`, `markdom`, `svgdom` | Build; their test programs do not link yet. About 200 functions they call belong to crates that do not exist yet (resource loading, URLs and origins, geometry) |
-| Everything else | Planned; plans in [`plans/`](plans/) for most (not yet for `webdata`, `webnames`, `margen-skia`, `animtimeline`) |
+| `margen-build`, `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `cssparse`, `htmlparse` | Build and pass their tests on their own |
+| `rendertree` | v0: the contract between the render stages, with tests. The renderer classes are not in it yet |
+| `docshot` | The snapshot format and codec, in pure Rust, with tests |
+| `margen-abi`, `margen-bindgen` | The C ABI runtime and the WebIDL-to-C/C++/Rust generator, with tests. Not yet connected to the engine crates |
+| `domtree`, `markdom`, `svgdom` | Build; their test programs do not link yet: 153, 155 and 153 undefined symbols (203 on 2026-12-16). What is left is resource loading (`resload`), fonts (`textshape`), and some locale and platform helpers |
+| Everything else | Planned; plans in [`plans/`](plans/) for all but `webnames` (exists) and `margen-skia` |
+
+Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
 
 ## Stages
 
@@ -21,7 +25,7 @@ Each stage is something a person can use. (They are numbered Stage 1 to 5 so the
 
 | Stage | Name | What it means | Needs |
 |---|---|---|---|
-| Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | `gfxtypes`, `webdata`, `webnames`, `resload`, `textshape` (fonts); the DOM's five references to the page `Settings` object cut (see open questions); then `domtree`, `markdom`, `svgdom` linking |
+| Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | `gfxtypes`, `webdata` and `webnames` (done); `resload` and `textshape` (fonts), both starting next; then `domtree`, `markdom`, `svgdom` link. The page `Settings` object no longer blocks the link (#79) |
 | Stage 2 | **Computed styles** | Get the computed style of every element for given stylesheets and viewport | `cssstyle` |
 | Stage 3 | **Layout** | Get the position and size of every box and text line | `rendertree`, `boxlayout`, `stylecompose` |
 | Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | `paintlist`, `imgcodec`, `pixpaint`, `paintcompose`, `margen-skia` |
@@ -46,15 +50,17 @@ Work is done in small work items, each on its own branch with an independent rev
 | Work item | What | State |
 |---|---|---|
 | workspace-plumbing | Cargo workspace takes every crate in `crates/`; include paths pass through dependency chains; the one-owner check | Merged (#66) |
-| vendor-stage | Generate crates' `native/` and run compile checks on Depot, so no local engine build is needed | In progress |
-| rendertree-v0 | First `rendertree` crate: the box-tree contracts, with tests | Next |
-| gfxtypes-skia-cut | Remove the Skia graphics library from the colour and geometry types, so they can stand alone | After vendor-stage |
-| textshape-dead-edges | Remove font code's references to style and rendering | After vendor-stage |
-| base-support | Move per-thread state, timers and text encoders from `cssparse` into `margen-wtf` | After vendor-stage |
-| webdata-origin-cuts | Remove the security-origin code's references to the document | After vendor-stage |
-| resload-phase-a | Remove resource loading's references to the document and the page | After vendor-stage |
+| rendertree-v0 | First `rendertree` crate: the box-tree contracts, with tests | Merged (#68) |
+| docshot, margen-abi, margen-bindgen, language bindings | Snapshot format and codec; the C ABI runtime; the generator; packages for five languages | Merged (#69, #70, #72, #84) |
+| source flip | The crates become the source of truth: each file lives once, in its owning crate | Merged (#71) |
+| base-support, run loop | Per-thread state, timers, logging and text codecs move into `margen-wtf`; a run loop the host drives, with observers | Merged (#76, #77, #87) |
+| vendor stage | `scripts/margen-vendor` becomes a syntax checker on Depot; regeneration is retired | Merged (#85) |
+| Prep work | Cut the wrong-direction dependencies for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes`, `axtree`; the page `Settings` object is split | Merged (#73 to #96) |
+| webnames, webdata, gfxtypes | The name tables, web value types and graphics value types crates | Merged (#86, #94, #95) |
+| resload | Resource cache and fetch callback crate | Next |
+| textshape | Fonts, font matching and shaping crate | Next |
 
-After these: the `gfxtypes`, `webdata`, `webnames` and `textshape` crates, then `domtree`, `markdom` and `svgdom` link (Stage 1).
+After `resload` and `textshape`, the three DOM test programs should link (Stage 1). The next crates then follow the stages below: `cssstyle` (Stage 2), `boxlayout` and `stylecompose` (Stage 3), `paintlist`, `imgcodec`, `pixpaint`, `paintcompose` and `margen-skia` (Stage 4), `pagerun`, `axtree` and `animtimeline` (Stage 5). The order inside a stage is decided as the previous crates land.
 
 ## Decisions
 
@@ -65,17 +71,19 @@ Recorded in full in [DECISIONS.md](DECISIONS.md). The ones that shape the plan:
 - **Animation** is its own optional crate, `animtimeline`, between style and rendering. (2026-12-16)
 - **Scrolling** is split: state in `rendertree`, scrollbar drawing in `paintcompose`, input handling in `pagerun`. (2026-12-16)
 - **Shared base.** Per-thread state, timers and text encoders join `margen-wtf` rather than a separate crate. (2026-12-16)
+- **The crates are the source of truth.** Each file lives once, in its owning crate; `webkit/` shrinks. (2026-12-16)
 - **Windows and platforms stay outside the crates.** `pagerun` and `axtree` know nothing about windows, event loops or the operating system; host adapters (native window, embedded, remote, headless) supply input, time and platform services. (2026-12-16)
 - **Builds run on Depot**; the old dedicated build machine is no longer used. (2026-12-16)
+- **The vendor stage is a syntax checker**, not a regenerator. (2026-12-17)
 
 ## Open questions
 
 | Question | Proposed answer |
 |---|---|
-| `docshot` needs the FlatBuffers headers. Add a pinned copy of v2.0.8 (Apache-2.0) to `webkit/Source/ThirdParty/`? | Yes, with its checksum recorded |
-| WebKit's event loop and timers run on GLib's main loop. How does a host drive them? | A host-driven backend in `margen-wtf`: the host calls "run pending work" and is told the next wake-up time; GLib becomes one adapter |
-| The DOM reads five settings through the page `Settings` object, which belongs to `pagerun`, the top layer. How does `domtree` link without it? | Move the settings the DOM reads into a small settings value (or interface) that `domtree` declares and its user fills in; `pagerun` fills it from `Settings` |
+| `docshot` needs the FlatBuffers headers to capture a snapshot from a live document. Add a pinned copy of v2.0.8 (Apache-2.0) to `webkit/Source/ThirdParty/`? | Yes, with its checksum recorded |
 | Which PNG encoder for test images? | The Rust `png` crate; compare decoded pixels, not file bytes |
+
+Settled since the last update: how a host drives the run loop (#76, #87: the host calls "run pending work"; see [ARCHITECTURE.md](ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside)) and how the DOM reads page settings (#79: a page-less settings value the DOM declares and `pagerun` fills in).
 
 ## Unfinished earlier work
 
@@ -89,8 +97,8 @@ Three pieces of work from before the crate plans never merged. They are kept as 
 
 ## Housekeeping
 
-- Move the Phase 1 and strip-era documents into `docs/history/` once vendor-stage can regenerate the three vendored files that link to them.
-- Reorganize `scripts/` into folders once vendor-stage has merged (it edits several scripts).
+- Move the Phase 1 and strip-era documents into `docs/history/`. (The vendored files that linked to them are gone since the source flip, so nothing blocks this any more.)
+- Reorganize `scripts/` into folders; the retired tools are already removed. See the candidates list in [scripts/README.md](../scripts/README.md#candidates-to-retire).
 - Retire the old dedicated build container.
 - Delete the merged remote branches `rust-workspace` (now `main`) and `agent/workspace-plumbing` (merged as #66), so `main` really is the only long-lived branch.
 - Move the planner output for dropped crates (`docs/plans/data/{hostbridge,margen,margen-tools,pageview}.json`) next to their plans in `docs/plans/superseded/`.

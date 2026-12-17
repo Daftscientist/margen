@@ -11,7 +11,7 @@ Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no
 
 On top of the crates, Margen will expose the **standard web APIs** (DOM, CSSOM, events, selection, observers and so on) with the same names and behaviour they have in JavaScript, generated as a C ABI, so you can call them from Rust, Python, Go, C#, Swift, Node or anything else that can call C.
 
-> **Status: early, not released.** The engine works as one monolithic build today. It is being split into the crates below, and the language bindings are not built yet. See [Status](#status).
+> **Status: early, not released.** The engine is being split into the crates below, from the bottom up. 14 crates exist; the DOM crates build but their tests do not link yet, and everything from style upwards is still planned. The binding generator and the language packages in [`bindings/`](bindings/README.md) exist, but they have only run against a test double, not against the engine crates. See [Status](#status).
 
 ---
 
@@ -61,7 +61,7 @@ The IDL for all of these except Canvas is still in the tree. Canvas was removed 
 
 ## The crates
 
-Every crate compiles its own slice of WebKit's C++ (how this works: [architecture](docs/ARCHITECTURE.md)) and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
+Crates in these tables that are not in the [Status](#status) list of existing crates are planned. Every crate compiles its own slice of WebKit's C++ (how this works: [architecture](docs/ARCHITECTURE.md)) and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
 
 Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.md#layers). Each crate uses only crates listed before it.
 
@@ -112,7 +112,9 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 | Crate | Takes | Gives |
 |---|---|---|
 | `axtree` | A laid-out document | The accessibility tree, ready for a platform bridge (AT-SPI, UI Automation, NSAccessibility) |
-| `docshot` | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers |
+| `docshot` | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers. Today the snapshot format and codec exist in pure Rust; producing a snapshot from a live document comes with the crates above it |
+| `margen-abi` | Nothing; it is a runtime | The C ABI conventions every generated binding shares: handles, strings, errors, callbacks, threads |
+| `margen-bindgen` | WebIDL files | C headers, C++ glue and Rust wrappers for the web APIs. A tool you run; no crate links it |
 | `pagerun` | A laid-out document, a viewport and your input events | A live page: events, focus, selection, editing, forms, scrolling, drag and drop, observers. No windows: it runs the same in a native window, embedded in another app, on a remote surface or headless |
 
 ### Combining them
@@ -142,17 +144,28 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 
 ## Status
 
-| | |
+14 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
+
+| State | Crates |
 |---|---|
-| Builds and passes its tests | `margen-build`, `cssparse`, `htmlparse` |
-| Builds; has no tests of its own (exercised by the `cssparse` and `htmlparse` tests) | `margen-wtf` |
-| Builds; tests do not link yet (they need crates that are still planned) | `domtree`, `markdom`, `svgdom` |
-| Planned | every other crate; plans in [`docs/plans/`](docs/plans/) for most (not yet for `webdata`, `webnames`, `margen-skia`, `animtimeline`) |
-| Planned | IDL to C ABI generator and language bindings, Canvas |
+| Build and pass their tests on their own | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `cssparse`, `htmlparse`, `rendertree` (the render-stage contract only: v0), `docshot`, `margen-abi`, `margen-bindgen`, `margen-build` |
+| Build; the test programs do not link yet | `domtree`, `markdom`, `svgdom` |
+| Planned | `margen-skia`, `paintlist`, `textshape`, `imgcodec`, `pixpaint`, `resload`, `cssstyle`, `animtimeline`, `boxlayout`, `stylecompose`, `paintcompose`, `axtree`, `pagerun` |
+
+What the crates are, in the order of the tables above:
+
+- **Base and values:** `margen-build` (build helper), `margen-wtf` (WTF, PAL, per-thread state, timers, logging, text codecs, and the run loop the host drives), `webnames` (name tables), `webdata` (URLs, origins, MIME types, HTTP values, text decoding), `gfxtypes` (geometry, colour, transforms, paths).
+- **Parsing and document:** `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`.
+- **Render:** `rendertree` so far has only the contract between the render stages.
+- **Extras and tooling:** `docshot` (snapshot format and codec in Rust), `margen-abi` (the C ABI runtime that generated bindings share), `margen-bindgen` (generates C headers, C++ glue and Rust wrappers from WebIDL).
+
+### Stage 1: the DOM on its own
+
+`domtree`, `markdom` and `svgdom` compile, but their tests cannot link yet: measured on 2026-12-17, 153, 155 and 153 undefined symbols (it was 203 on 2026-12-16). The URL, origin, geometry and colour symbols are gone since `webdata`, `gfxtypes` and `webnames` were created, and the page `Settings` object no longer blocks them. The rest belongs to crates that do not exist yet: resource loading (`resload`), fonts (`textshape`), and some locale and platform helpers. `resload` and `textshape` are the next two crates; Stage 1 is done when the three test programs link and pass. Details are in each crate's README and in the [roadmap](docs/ROADMAP.md).
+
+### Before the split
 
 Until the source flip (2026-12-16) the whole engine also built as one CMake build, which passed the reference tests (last fully verified 2026-11-25, commit `a4f3408a`). Now that the crates own their files, that build is history; the reference results it produced (`tests/golden/`) remain the target the crates must match.
-
-Crates are being built from the bottom up. What is being worked on now, and the milestones ahead, are in the [roadmap](docs/ROADMAP.md).
 
 ---
 
@@ -160,9 +173,9 @@ Crates are being built from the bottom up. What is being worked on now, and the 
 
 | Path | What |
 |---|---|
-| `crates/` | The crates. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there |
+| `crates/` | The crates. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there. Nothing is regenerated |
 | `webkit/` | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
-| `scripts/` | Build and check tooling |
+| `scripts/` | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](scripts/README.md)) |
 | `tests/` | Reference tests, golden images, samples, fuzzing |
 | `docs/` | [Architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), plans and decisions; [index](docs/README.md) |
 

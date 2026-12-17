@@ -58,35 +58,42 @@ So:
 
 ### Layers
 
-Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today. The rest are planned, most with a written plan in [`plans/`](plans/) (not yet `webdata`, `webnames`, `margen-skia` and `animtimeline`).
+Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 14 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`webdata` and `animtimeline` have plans too; `webnames` and `margen-skia` do not). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
 | Build | `margen-build` | Helper used by every crate's `build.rs` to compile its C++. Build time only. | yes |
-| Base | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads), plus the few WebCore globals every layer needs (per-thread state, timers, text encoders). Shared by everything, like Rust's `std`. | yes |
-| Values | `gfxtypes` | Geometry, colours, colour spaces, transforms. The colour space objects that image buffers hold (`DestinationColorSpace`) join it once they no longer wrap a Skia type | yes |
-| | `webdata` | URLs, MIME types, origins, text decoding | yes |
-| | `webnames` | The tables of HTML, SVG and XML element and attribute names | |
+| Base | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads), plus the few WebCore and PAL globals every layer needs (per-thread state, timers, logging, text codecs) and the run loop the host drives, with observers. Shared by everything, like Rust's `std`. | yes |
+| Values | `gfxtypes` | Geometry, colours, colour spaces, transforms, paths. The colour space objects that image buffers hold (`DestinationColorSpace`) join it once they no longer wrap a Skia type | yes |
+| | `webdata` | URLs, origins and security policy, MIME types, HTTP values, text decoding | yes |
+| | `webnames` | The tables of HTML, SVG and XML element and attribute names, and event names | yes |
 | Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw | |
 | | `paintlist` | A drawing vocabulary and display list, with no backend | |
 | | `textshape` | Fonts, font matching, text shaping | |
 | | `imgcodec` | Image decoding | |
 | | `pixpaint` | Turns a display list into pixels with Skia | |
 | Parsing | `cssparse` | CSS parser and stylesheet model | yes |
-| | `htmlparse` | HTML tokenizer. Uses `cssparse` only for headers they share (WebCore's configuration, export macros, the HTML name table) until `webnames` exists | yes |
+| | `htmlparse` | HTML tokenizer. Uses `cssparse` only for headers they share (WebCore's configuration and export macros); the name tables come from `webnames` | yes |
 | Resources | `resload` | Cache of images, fonts and stylesheets, filled through the application's fetch callback | |
 | Document | `domtree` | The DOM | yes |
 | | `markdom` | HTML and XML tree building into a `domtree` document | yes |
 | | `svgdom` | SVG elements | yes |
 | Style | `cssstyle` | Selector matching, the cascade, computed style | |
 | | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional) | |
-| Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions | |
+| Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. So far only the contract between the render stages (v0) | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines | |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes | |
 | | `paintcompose` | Paints a laid-out document into a display list, including scrollbars | |
 | Extras | `axtree` | The accessibility tree. Platform bridges (AT-SPI, UI Automation, NSAccessibility) are host adapters | |
-| | `docshot` | Structured snapshot of a laid-out document | |
+| | `docshot` | Structured snapshot of a laid-out document. So far the format and codec, in pure Rust; capturing a live document comes later | yes |
 | | `pagerun` | Live interaction: events, focus, selection, editing, forms, scrolling, drag and drop, observers. Knows nothing about windows or the operating system | |
+
+Outside the layers:
+
+| Crate | Contents |
+|---|---|
+| `margen-abi` | The C ABI runtime that generated bindings share: handles, strings, errors, callbacks, threads |
+| `margen-bindgen` | A host tool that generates C headers, C++ glue and Rust wrappers from WebIDL; no crate links it |
 
 Two areas cross layers and are split along them:
 
@@ -130,7 +137,7 @@ Examples of hosts, none of which are part of `pagerun`:
 
 The same applies to accessibility: `axtree` builds the tree, and a platform bridge such as AT-SPI on Linux is a separate adapter that the host chooses.
 
-One consequence for the base: WebKit's event loop and timers no longer need GLib's main loop. `margen-wtf` builds WTF's generic run loop and the host drives it: it calls `margen_run_pending_work(now)` (in Rust, `margen_wtf::HostLoop::run_pending`) and is told when to call again; see the 2026-12-16 run-loop entry in [DECISIONS.md](DECISIONS.md). `margen-wtf` still links GLib for file-system, URL and time-zone helpers; removing that is tracked in [STUBS.md](STUBS.md).
+One consequence for the base: WebKit's event loop and timers no longer need GLib's main loop. `margen-wtf` builds WTF's generic run loop and the host drives it: it calls `margen_run_pending_work(now)` (in Rust, `margen_wtf::HostLoop::run_pending`) and is told when to call again (a waker callback, and the time of the next timer). One call is one pass: observers registered on the loop (the hook WebCore uses to schedule a rendering update just before the loop would sleep) are called at the start and end of each pass, and nothing runs between calls. See the 2026-12-16 run-loop entry and the 2026-12-17 observers entry in [DECISIONS.md](DECISIONS.md). `margen-wtf` still links GLib for file-system, URL and time-zone helpers; removing that is tracked in [STUBS.md](STUBS.md).
 
 ## Web APIs in other languages
 
@@ -147,4 +154,4 @@ The detailed design is not written yet; it is on the [roadmap](ROADMAP.md).
 
 Each crate builds with Cargo on its own (`cargo test -p cssparse`). Compiling WebKit C++ is heavy, so day-to-day builds run remotely on [Depot](https://depot.dev) with a shared compiler cache: [`scripts/margen-build`](../scripts/margen-build) sends only `Cargo.*`, `.cargo/` and `crates/` and returns one result line per crate.
 
-The original single CMake build of the whole stripped engine still exists ([`scripts/configure.sh`](../scripts/configure.sh), [`scripts/build.sh`](../scripts/build.sh)). It is the reference: the reference tests run against it, and the crates must reproduce its output before it can be retired.
+The original single CMake build of the whole stripped engine ([`scripts/configure.sh`](../scripts/configure.sh), [`scripts/build.sh`](../scripts/build.sh)) no longer builds from `main`, because the crates now hold the files it needs; it works only on the tree as it was at commit `dc60d8a6` or earlier. Its reference-test results (`tests/golden/`) are what the crates must reproduce. For checks on crate sources, [`scripts/margen-vendor`](../scripts/margen-vendor) compiles files with `-fsyntax-only` on Depot, against a tree rebuilt from the crates and `webkit/` (see [scripts/README.md](../scripts/README.md)).
