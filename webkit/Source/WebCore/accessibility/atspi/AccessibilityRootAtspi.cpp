@@ -20,6 +20,8 @@
 #include "config.h"
 #include "AccessibilityRootAtspi.h"
 
+#include "AXObjectCacheDocument.h"
+
 #if USE(ATSPI)
 #include "AXObjectCache.h"
 #include "AccessibilityAtspiEnums.h"
@@ -215,7 +217,7 @@ AccessibilityObjectAtspi* AccessibilityRootAtspi::child() const
         return nullptr;
 
     AXObjectCache::enableAccessibility();
-    AXObjectCache* cache = frame.document()->axObjectCache();
+    AXObjectCache* cache = ensureAXObjectCache(*frame.document());
     if (!cache)
         return nullptr;
 

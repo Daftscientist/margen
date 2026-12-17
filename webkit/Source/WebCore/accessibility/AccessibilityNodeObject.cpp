@@ -29,6 +29,8 @@
 #include "config.h"
 #include "AccessibilityNodeObject.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXImageMapHelpers.h"
 #include "AXListHelpers.h"
 #include "AXLogger.h"
@@ -4397,7 +4399,7 @@ static String accessibleNameForNode(Node& node, Node* labelledbyNode)
 
     // If the node can be turned into an AX object, we can use standard name computation rules.
     // If however, the node cannot (because there's no renderer e.g.) fallback to using the basic text underneath.
-    CheckedPtr cache = protect(node.document())->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(node.document()));
     RefPtr axObject = cache ? cache->getOrCreate(node) : nullptr;
     if (axObject) {
         String valueDescription = axObject->valueDescription();

@@ -42,6 +42,7 @@ accessibility/AXTableHelpers.cpp @header:RenderStyleGetters
 accessibility/AXTextMarker.cpp
 accessibility/AXTextRun.cpp
 accessibility/AXTextStateChangeIntent.cpp
+accessibility/AXTreeDump.cpp
 accessibility/AXTreeStore.cpp
 accessibility/AXUtilities.cpp
 accessibility/AXImageMapHelpers.cpp

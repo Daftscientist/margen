@@ -26,6 +26,8 @@
 #include "config.h"
 #include "AccessibilityMenuListOption.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXObjectCacheInlines.h"
 #include "AccessibilityMenuListPopup.h"
 #include "AccessibilityNodeObjectInlines.h"
@@ -73,7 +75,7 @@ bool AccessibilityMenuListOption::isVisible() const
         return false;
 
     // In a single-option select with the popup collapsed, only the selected item is considered visible.
-    RefPtr ownerSelectElement = optionElement->document().axObjectCache()->getOrCreate(protect(optionElement->ownerSelectElement()));
+    RefPtr ownerSelectElement = ensureAXObjectCache(optionElement->document())->getOrCreate(protect(optionElement->ownerSelectElement()));
     return ownerSelectElement && (!ownerSelectElement->isOffScreen() || isSelected());
 }
 

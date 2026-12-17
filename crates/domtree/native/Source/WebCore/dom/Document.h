@@ -796,9 +796,8 @@ public:
 
     bool updateLayoutIfDimensionsOutOfDate(Element&, OptionSet<DimensionsCheck> = { DimensionsCheck::Width, DimensionsCheck::Height }, OptionSet<LayoutOptions> = { });
 
-    // Page-layer compatibility accessors for the AX sink; defined in page/DocumentPageRuntime.cpp.
-    WEBCORE_EXPORT AXObjectCache* existingAXObjectCache() const;
-    WEBCORE_EXPORT AXObjectCache* axObjectCache() const;
+    // Drops this document's accessibility sink. (The accessors that give accessibility
+    // code its AXObjectCache are free functions in accessibility/AXObjectCacheDocument.h.)
     void clearAXObjectCache();
 
     WEBCORE_EXPORT std::optional<PageIdentifier> NODELETE pageID() const;

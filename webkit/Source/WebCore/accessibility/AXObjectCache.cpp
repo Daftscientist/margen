@@ -29,6 +29,8 @@
 #include "config.h"
 #include "AXObjectCache.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AccessibilityNodeObjectInlines.h"
 #include "AXAttributeCacheScope.h"
 #include "AXComputedObjectAttributeCache.h"
@@ -411,19 +413,6 @@ bool AXObjectCache::shouldServeInitialCachedFrame()
 static constexpr Seconds updateTreeSnapshotTimerInterval { 100_ms };
 #endif
 
-// Document's two accessibility accessors (declared in dom/Document.h). They are defined here, not with the page
-// runtime's Document members (page/DocumentPageRuntime.cpp), because only accessibility code and the program that
-// composes it call them, and they need this class: the document's sink is the AXObjectCache that this layer created.
-AXObjectCache* Document::existingAXObjectCache() const
-{
-    return static_cast<AXObjectCache*>(axSink());
-}
-
-AXObjectCache* Document::axObjectCache() const
-{
-    return static_cast<AXObjectCache*>(ensureAXSink());
-}
-
 AXObjectCache::AXObjectCache(LocalFrame& localFrame, Document* document)
     : m_document(document)
     , m_frameID(localFrame.frameID())
@@ -787,7 +776,7 @@ AccessibilityObject* AXObjectCache::focusedImageMapUIElement(HTMLAreaElement& ar
     if (!imageElement)
         return nullptr;
 
-    RefPtr axRenderImage = protect(areaElement.document())->axObjectCache()->getOrCreate(*imageElement);
+    RefPtr axRenderImage = ensureAXObjectCache(protect(areaElement.document()))->getOrCreate(*imageElement);
     if (!axRenderImage)
         return nullptr;
 
@@ -913,7 +902,7 @@ void AXObjectCache::updateAncestorFramesFocusedObject()
         RefPtr ancestorDocument = localAncestorFrame ? localAncestorFrame->document() : nullptr;
         // focusedObjectForLocalFrame() returns the AXLocalFrame leading toward the focused subframe
         // for an ancestor cache, so this points each ancestor tree's focus at the correct child frame.
-        if (CheckedPtr ancestorCache = ancestorDocument ? ancestorDocument->existingAXObjectCache() : nullptr) {
+        if (CheckedPtr ancestorCache = ancestorDocument ? existingAXObjectCache(*ancestorDocument) : nullptr) {
             RefPtr ancestorFocus = ancestorCache->focusedObjectForLocalFrame();
             ancestorCache->setIsolatedTreeFocusedObject(ancestorFocus.get());
         }
@@ -4094,7 +4083,7 @@ VisiblePosition AXObjectCache::visiblePositionForTextMarkerData(const TextMarker
     if (!renderer)
         return { };
 
-    CheckedPtr cache = protect(renderer->document())->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(renderer->document()));
     // Return an empty position if the object associated with the text marker has been destroyed.
     if (!cache || !cache->objectForID(*textMarkerData.axObjectID()))
         return { };
@@ -4685,7 +4674,7 @@ std::optional<TextMarkerData> AXObjectCache::textMarkerDataForVisiblePosition(co
         unsigned domOffset = position.deprecatedEditingOffset();
 
         auto createFromRendererAndOffset = [&] (RenderObject& renderer, unsigned offset) -> std::optional<TextMarkerData> {
-            CheckedPtr cache = renderer.document().axObjectCache();
+            CheckedPtr cache = ensureAXObjectCache(renderer.document());
             RefPtr object = cache ? cache->getOrCreate(renderer) : nullptr;
             if (!object)
                 return std::nullopt;
@@ -4754,7 +4743,7 @@ std::optional<TextMarkerData> AXObjectCache::textMarkerDataForVisiblePosition(co
     if (position.anchorType() == Position::PositionIsAfterAnchor || position.anchorType() == Position::PositionIsAfterChildren)
         return textMarkerDataForCharacterOffset(characterOffset);
 
-    CheckedPtr cache = protect(node->document())->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(protect(node->document()));
     if (!cache)
         return std::nullopt;
     return { { *cache, visiblePosition,

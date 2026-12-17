@@ -26,6 +26,8 @@
 #include "config.h"
 #include "AccessibilityMenuList.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AccessibilityNodeObjectInlines.h"
 #include "AXLoggerBase.h"
 #include "AXNotifications.h"
@@ -148,7 +150,7 @@ void AccessibilityMenuList::didUpdateActiveOption(int optionIndex)
             accessibilityMenuListPopup->didUpdateActiveOption(optionIndex);
     }
 
-    if (CheckedPtr cache = document->axObjectCache())
+    if (CheckedPtr cache = ensureAXObjectCache(*document))
         cache->deferMenuListValueChange(protect(element()));
 }
 

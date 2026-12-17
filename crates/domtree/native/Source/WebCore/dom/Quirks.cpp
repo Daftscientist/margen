@@ -78,7 +78,7 @@
 #endif
 
 #if PLATFORM(IOS_FAMILY) || ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
-#include "AccessibilityObject.h"
+#include "ARIARoles.h"
 #include "AccessibilityRole.h"
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
@@ -2026,7 +2026,7 @@ bool Quirks::needsChromeMediaControlsPseudoElement() const
 
 static AccessibilityRole accessibilityRole(const Element& element)
 {
-    return AccessibilityObject::ariaRoleToWebCoreRole(element.attributeWithoutSynchronization(HTMLNames::roleAttr));
+    return ARIARoles::ariaRoleToWebCoreRole(element.attributeWithoutSynchronization(HTMLNames::roleAttr));
 }
 
 // walmart.com: rdar://123734840

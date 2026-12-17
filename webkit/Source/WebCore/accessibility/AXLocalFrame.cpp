@@ -26,6 +26,8 @@
 #include "config.h"
 #include "AXLocalFrame.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AccessibilityObjectInlines.h"
 #include "AccessibilityScrollView.h"
 #include "LocalFrameInlines.h"
@@ -81,7 +83,7 @@ AccessibilityObject* AXLocalFrame::crossFrameChildObject() const
     if (!document)
         return nullptr;
 
-    CheckedPtr cache = document->axObjectCache();
+    CheckedPtr cache = ensureAXObjectCache(*document);
     if (!cache)
         return nullptr;
 

@@ -29,9 +29,6 @@
 
 #include "AXNotificationSink.h"
 #include "ControlPart.h"
-#if ENABLE(TREE_DEBUGGING)
-#include "AXUtilities.h"
-#endif
 #include "BoundaryPointInlines.h"
 #include "ContainerNodeInlines.h"
 #include "EditingInlines.h"
@@ -432,32 +429,6 @@ void printLayerTreeForLiveDocuments()
             WTFLogAlways("----------------------root frame--------------------------\n");
         WTFLogAlways("%s", document->url().string().utf8().data());
         showLayerTree(document->renderView());
-    }
-}
-
-void printAccessibilityTreeForLiveDocumentsAfterDelay()
-{
-    // This is useful when debugging pages with frames and site isolation enabled. If all processes
-    // dump their tree at once, they will interleave in stderr, making it hard to understand.
-    // It's still possible for this to happen with this random delay, but is much less likely.
-    auto randomSeconds = Seconds { static_cast<double>(weakRandomNumber<unsigned>() % 21) };
-    sleep(randomSeconds);
-
-    printAccessibilityTreeForLiveDocuments();
-}
-
-void printAccessibilityTreeForLiveDocuments()
-{
-    for (auto& document : Document::allDocuments()) {
-        if (!document->renderView())
-            continue;
-        if (document->host()) {
-            if (document->host()->isRootFrame())
-                WTFLogAlways("\nPID %d: Accessibility tree for root document %p %s", getpid(), document.ptr(), document->url().string().utf8().data());
-            else
-                WTFLogAlways("\nPID %d: Accessibility tree for non-root document %p %s", getpid(), document.ptr(), document->url().string().utf8().data());
-            dumpAccessibilityTreeToStderr(document.get());
-        }
     }
 }
 

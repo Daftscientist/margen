@@ -26,6 +26,8 @@
 #include "config.h"
 #include "AccessibilityScrollView.h"
 
+#include "AXObjectCacheDocument.h"
+
 #include "AXLocalFrame.h"
 #include "AXLoggerBase.h"
 #include "AXObjectCacheInlines.h"
@@ -335,7 +337,7 @@ void AccessibilityScrollView::addLocalFrameChild()
         RefPtr localFrameView = dynamicDowncast<LocalFrameView>(m_scrollView.get());
         RefPtr localFrame = localFrameView ? &localFrameView->frame() : nullptr;
         RefPtr document = localFrame ? localFrame->document() : nullptr;
-        WeakPtr frameAXObjectCache = document ? document->axObjectCache() : nullptr;
+        WeakPtr frameAXObjectCache = document ? ensureAXObjectCache(*document) : nullptr;
         if (!frameAXObjectCache)
             return;
 
@@ -581,7 +583,7 @@ AccessibilityObject* AccessibilityScrollView::crossFrameParentObject() const
     if (!ancestorDocument || ancestorDocument.get() == cache->document())
         return nullptr;
 
-    WeakPtr ancestorCache = ancestorDocument->axObjectCache();
+    WeakPtr ancestorCache = ensureAXObjectCache(*ancestorDocument);
     if (!ancestorCache)
         return nullptr;
 
@@ -688,7 +690,7 @@ void AccessibilityScrollView::updateHostedFrameInheritedState()
     if (m_localFrame) {
         RefPtr localFrameView = m_localFrame->localFrameView();
         RefPtr document = localFrameView ? localFrameView->frame().document() : nullptr;
-        WeakPtr hostedFrameCache = document ? document->axObjectCache() : nullptr;
+        WeakPtr hostedFrameCache = document ? ensureAXObjectCache(*document) : nullptr;
         if (!hostedFrameCache)
             return;
 
