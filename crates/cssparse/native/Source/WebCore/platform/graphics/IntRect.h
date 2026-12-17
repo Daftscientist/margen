@@ -45,10 +45,6 @@ typedef struct CGRect NSRect;
 #endif
 #endif
 
-#if USE(SKIA)
-struct SkIRect;
-#endif
-
 #if PLATFORM(WIN)
 typedef struct tagRECT RECT;
 #endif
@@ -218,11 +214,6 @@ public:
 
 #if USE(CG)
     WEBCORE_EXPORT operator CGRect() const;
-#endif
-
-#if USE(SKIA)
-    IntRect(const SkIRect&);
-    WEBCORE_EXPORT operator SkIRect() const;
 #endif
 
 private:

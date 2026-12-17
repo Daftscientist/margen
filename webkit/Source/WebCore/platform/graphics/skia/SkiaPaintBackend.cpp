@@ -26,6 +26,8 @@
 #include "ImageBufferSkiaAcceleratedBackend.h"
 #include "SkiaSerializedImageBuffer.h"
 #endif
+#include <skia/core/SkGraphics.h>
+#include <wtf/MemoryPressureHandler.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -115,7 +117,7 @@ void SkiaPaintBackend::fillGradient(Gradient& gradient, GraphicsContext& context
 {
     auto paint = static_cast<GraphicsContextSkia*>(&context)->createFillPaint();
     paint.setShader(skiaShader(gradient, context.alpha(), context.fillGradientSpaceTransform()));
-    context.platformContext()->drawRect(rect, paint);
+    context.platformContext()->drawRect(skRect(rect), paint);
 }
 std::unique_ptr<FilterEffectApplier> SkiaPaintBackend::createFilterEffectApplier(const FilterEffect& effect, FilterRenderingMode mode)
 {
@@ -219,6 +221,11 @@ void installSkiaGPUBridge(std::unique_ptr<SkiaGPUBridge>&& bridge)
     installed = WTF::move(bridge);
 }
 SkiaGPUBridge* skiaGPUBridge() { return installedGPUBridge().get(); }
+void SkiaPaintBackend::releaseMemory(WTF::Critical)
+{
+    // Moved from page/skia/MemoryReleaseSkia.cpp (platformReleaseMemory), so the page runtime does not reach Skia.
+    SkGraphics::PurgeAllCaches();
+}
 void installSkiaPaintBackend()
 {
     // Function-local initialization is shared by the static and explicit startup paths.

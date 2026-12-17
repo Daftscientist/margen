@@ -31,6 +31,7 @@
 #include "CoordinatedTileBuffer.h"
 #include "FontRenderOptions.h"
 #include "PlatformDisplay.h"
+#include "SkiaConversions.h"
 #include "SkiaDamageRegion.h"
 #include "SkiaPaintingEngine.h"
 #include "SkiaUtilities.h"
@@ -137,11 +138,11 @@ void SkiaBackingStore::paintToCanvas(SkCanvas& canvas, const SkPaint& paint, con
     const auto localClipBounds = canvas.getLocalClipBounds();
     auto tilePaint = paint;
     for (auto& tile : m_tiles.values()) {
-        if (canvas.quickReject(tile.rect()))
+        if (canvas.quickReject(skRect(tile.rect())))
             continue;
 
         if (damageRegion) {
-            const auto deviceRect = ctm.mapRect(tile.rect());
+            const auto deviceRect = ctm.mapRect(skRect(tile.rect()));
             if (!damageRegion->intersects(deviceRect))
                 continue;
         }
@@ -150,7 +151,7 @@ void SkiaBackingStore::paintToCanvas(SkCanvas& canvas, const SkPaint& paint, con
         if (!image)
             continue;
 
-        SkRect tileRect = tile.rect();
+        SkRect tileRect = skRect(tile.rect());
         SkRect sourceRect = tile.imageSourceRect();
         if (!clipTileToBounds(localClipBounds, tileRect, sourceRect))
             continue;
@@ -185,7 +186,7 @@ void SkiaBackingStore::appendImageSetEntries(SkCanvas& canvas, const SkMatrix& c
 
     const auto localClipBounds = canvas.getLocalClipBounds();
     for (auto& tile : m_tiles.values()) {
-        if (canvas.quickReject(tile.rect()))
+        if (canvas.quickReject(skRect(tile.rect())))
             continue;
 
         const auto& image = tile.image();
@@ -195,7 +196,7 @@ void SkiaBackingStore::appendImageSetEntries(SkCanvas& canvas, const SkMatrix& c
         // FIXME: implement per edge antialiasing.
         const unsigned aaFlags = enableAntialias && allTileEdgesExposed(layerRect, tile.rect()) ? SkCanvas::kAll_QuadAAFlags : SkCanvas::kNone_QuadAAFlags;
         SkRect srcRectFull = tile.imageSourceRect();
-        SkRect dstRectFull = tile.rect();
+        SkRect dstRectFull = skRect(tile.rect());
         if (!clipTileToBounds(localClipBounds, dstRectFull, srcRectFull))
             continue;
 
@@ -217,7 +218,7 @@ void SkiaBackingStore::appendImageSetEntries(SkCanvas& canvas, const SkMatrix& c
 void SkiaBackingStore::drawDebugBorders(SkCanvas& canvas, const SkPaint& paint)
 {
     for (const auto& tile : m_tiles.values())
-        canvas.drawRect(SkRect(tile.rect()), paint);
+        canvas.drawRect(skRect(tile.rect()), paint);
 }
 
 void SkiaBackingStore::Tile::scheduleUpdate(const IntRect& dirtyRect, const IntRect& tileRect, CoordinatedTileBuffer& buffer)

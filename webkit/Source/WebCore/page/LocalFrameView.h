@@ -52,7 +52,7 @@ class TextStream;
 
 namespace WebCore {
 
-class AXObjectCache;
+class AXNotificationSink;
 class ContainerNode;
 class Element;
 class FloatSize;
@@ -487,7 +487,8 @@ public:
 
     WEBCORE_EXPORT void invalidateControlTints();
     void updateAccessibilityObjectRegions();
-    AXObjectCache* axObjectCache() const;
+    // The accessibility sink of this view's document, else of the main frame's document (null without accessibility).
+    AXNotificationSink* axSink() const;
 
 
     GraphicsLayer* layerForHorizontalScrollbar() const final;

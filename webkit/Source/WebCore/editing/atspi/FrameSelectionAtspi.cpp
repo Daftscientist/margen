@@ -22,21 +22,22 @@
 
 #if USE(ATSPI)
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "DocumentInlines.h"
 
 namespace WebCore {
 
 void FrameSelection::notifyAccessibilityForSelectionChange(const AXTextStateChangeIntent& intent)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
 
     if (!m_selection.start().isNotNull() || !m_selection.end().isNotNull())
         return;
 
-    if (AXObjectCache* cache = m_document->existingAXObjectCache())
-        cache->postTextStateChangeNotification(m_selection.start(), intent, m_selection);
+    // G7 AXN2: through the sink, so this file holds no AT-SPI code any more, only the platform's choice to notify.
+    if (CheckedPtr cache = m_document->axSink())
+        cache->postTextStateChange(m_selection.start(), intent, m_selection);
 }
 
 } // namespace WebCore

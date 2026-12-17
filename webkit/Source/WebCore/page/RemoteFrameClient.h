@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/AXObjectTypes.h>
 #include <WebCore/FrameLoaderClient.h>
 #include <WebCore/LayerTreeAsTextOptions.h>
 #include <WebCore/ScrollTypes.h>
@@ -47,6 +46,7 @@ enum class ShouldFocusElement : bool;
 
 struct AccessibilityRemoteToken;
 struct FocusEventData;
+struct InheritedFrameState; // accessibility data, passed through to the client by reference only
 struct UserGestureTokenData;
 
 class RemoteFrameClient : public FrameLoaderClient {

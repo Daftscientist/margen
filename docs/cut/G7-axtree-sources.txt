@@ -81,7 +81,7 @@ accessibility/AccessibilityObject.h
 accessibility/AccessibilityObjectInlines.h
 accessibility/AccessibilityProgressIndicator.cpp
 accessibility/AccessibilityProgressIndicator.h
-accessibility/AccessibilityRemoteToken.h
+dom/AccessibilityRemoteToken.h
 accessibility/AccessibilityRenderObject.cpp
 accessibility/AccessibilityRenderObject.h
 accessibility/AccessibilitySVGObject.cpp

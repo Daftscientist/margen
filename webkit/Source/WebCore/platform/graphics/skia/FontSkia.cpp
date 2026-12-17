@@ -29,6 +29,7 @@
 #include "GlyphBuffer.h"
 #include "NotImplemented.h"
 #include "PathSkia.h"
+#include "SkiaConversions.h"
 #include "SkiaHarfBuzzFont.h"
 #include <skia/core/SkFont.h>
 #include <skia/core/SkFontMetrics.h>
@@ -57,7 +58,7 @@ FloatRect Font::platformBoundsForGlyph(Glyph glyph) const
         bounds.roundOut(&rect);
         bounds.set(rect);
     }
-    return bounds;
+    return floatRect(bounds);
 }
 
 Vector<FloatRect, Font::inlineGlyphRunCapacity> Font::platformBoundsForGlyphs(const Vector<Glyph, inlineGlyphRunCapacity>& glyphs) const
@@ -70,15 +71,15 @@ Vector<FloatRect, Font::inlineGlyphRunCapacity> Font::platformBoundsForGlyphs(co
     Vector<SkRect, inlineGlyphRunCapacity> bounds(glyphs.size());
     const auto& font = m_platformData.skFont();
     font.getBounds(glyphs.span(), bounds.mutableSpan(), nullptr);
-    return bounds.map<Vector<FloatRect, inlineGlyphRunCapacity>>([&](const auto& boundsRect) -> auto {
+    return bounds.map<Vector<FloatRect, inlineGlyphRunCapacity>>([&](const auto& boundsRect) -> FloatRect {
         if (font.isSubpixel())
-            return boundsRect;
+            return floatRect(boundsRect);
 
         SkRect returnValue = boundsRect;
         SkIRect rect;
         returnValue.roundOut(&rect);
         returnValue.set(rect);
-        return returnValue;
+        return floatRect(returnValue);
     });
 }
 

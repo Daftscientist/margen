@@ -359,6 +359,20 @@ Decisions from [plans/paintlist.md](plans/paintlist.md) (branch `agent/paintlist
 - **`PreserveAspectRatio` is a graphics value; `SVGPreserveAspectRatioValue` is its attribute form.** The geometry (align, meet-or-slice, `transformRect`, `getCTM`) moved into `platform/graphics/PreserveAspectRatio.{h,cpp}` so the filter graph (`FEImage`) needs nothing from svg/. `SVGPreserveAspectRatioValue` derives from it, so svg/ code and the DOM bindings see the same names. The two files belong to gfxtypes, which does not exist yet; until it does, the header lives in `markdom` (whose `SVGPreserveAspectRatioValue.h` includes it) and the source in `svgdom` (where that code was compiled before), so no crate links anything new.
 - **Image creation lives with the decoders.** `Image::create(ImageObserver&)`, `Image::nullImage`, `Image::setSVGImageCreator` and `Image::supportsType` choose a concrete image class, so they moved unchanged to BitmapImage.cpp (imgcodec); the abstract `Image` stays in the paint vocabulary.
 
+## 2026-12-17: pagerun reaches accessibility only through the notification sink
+
+- **Decided:** the page, loader and editing code send accessibility notifications only through `AXNotificationSink` (dom/), which the registered accessibility layer implements. The page runtime never constructs or names the accessibility implementation; without a registered layer there are no notifications.
+- **Text in notifications:** the editing commands ask the sink for the text of a range (`accessibilityText`) and pass plain data (`AXTextReplacement`) to it, instead of calling accessibility classes.
+- **AT-SPI root:** the page keeps the AT-SPI bridge's root object only as an opaque weak pointer that the bridge stores and reads; the runtime host interface no longer has an AT-SPI operation.
+- **Removed as dead code:** `Page::accessibilityTreeData` and `Page::clearAccessibilityIsolatedTree` (WebKit-process APIs with no caller here); the sink's `treeData()` gives the same data.
+- **Memory release:** the paint backend drops its own caches (`PaintBackend::releaseMemory`), so the page runtime does not call Skia.
+
+## 2026-12-17: the value types lose their Skia members
+
+**Problem.** `Color`, `IntRect`, `FloatRect`, `FloatRoundedRect`, `AffineTransform` and `TransformationMatrix` (gfxtypes) carried `USE(SKIA)` constructors and `operator Sk*` conversions, so the lowest graphics crate depended on the rasteriser.
+
+**Decision.** The members are removed and every call site uses the existing free functions in `skia/SkiaConversions.h` (`skColor`, `skColor4f`, `colorFromSkColor`, `skRect`, and the rest). The old member bodies moved, unchanged apart from the receiver, into those free functions in the same `*Skia.cpp` files (`ColorSkia.cpp`, `FloatRectSkia.cpp`, `IntRectSkia.cpp`, `FloatRoundedRectSkia.cpp`, `TransformationMatrixSkia.cpp`) rather than into `SkiaConversions.cpp`, which only forwarded to them; this keeps each conversion next to the type it converts and makes the diff a pure move. The 135 call sites were found by marking the members deprecated and letting the compiler list them. `FloatRoundedRect::path()` moved into `Path.cpp` so the value type does not include the path code.
+
 ## 2026-12-17: boxlayout preparation (BL-1): how the layout core lets go of renderers, page settings and paint
 
 Decisions from the first cut set of [plans/boxlayout.md](plans/boxlayout.md) (branch `agent/boxlayout-prep`). "Layout core" means the renderer-free part of layout: `layout/` without `layout/integration/`, `layout/algorithms/`, the flex formatting context and `LayoutTreeBuilder`.

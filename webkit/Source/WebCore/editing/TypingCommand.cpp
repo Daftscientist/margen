@@ -26,7 +26,8 @@
 #include "config.h"
 #include "TypingCommand.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
+#include "AXTextChange.h"
 #include "BreakBlockquoteCommand.h"
 #include "ContainerNodeInlines.h"
 #include "DataTransfer.h"
@@ -346,9 +347,11 @@ void TypingCommand::ensureLastEditCommandHasCurrentSelectionIfOpenForMoreTyping(
 
 void TypingCommand::postTextStateChangeNotificationForDeletion(const VisibleSelection& selection)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
-    postTextStateChangeNotification(AXTextEditType::Delete, AccessibilityObject::stringForVisiblePositionRange(WebCore::visiblePositionRange(selection)), selection.start());
+    // The deleted text is only needed when there is a sink to notify (EditCommand::postTextStateChangeNotification returns otherwise).
+    if (CheckedPtr sink = document().axSink())
+        postTextStateChangeNotification(AXTextEditType::Delete, sink->accessibilityText(WebCore::visiblePositionRange(selection)), selection.start());
     VisiblePositionIndexRange range;
     range.startIndex.value = indexForVisiblePosition(visibleStartOf(selection), range.startIndex.scope);
     range.endIndex.value = indexForVisiblePosition(visibleEndOf(selection), range.endIndex.scope);
@@ -549,10 +552,10 @@ void TypingCommand::insertTextAndNotifyAccessibility(const String& text, bool se
 {
     LOG(Editing, "TypingCommand %p insertTextAndNotifyAccessibility (text %s, selectInsertedText %d)", this, text.utf8().data(), selectInsertedText);
 
-    AccessibilityReplacedText replacedText(document().selection().selection());
+    auto replacedText = captureTextReplacedByEdit(document(), document().selection().selection());
     insertText(text, selectInsertedText);
-    replacedText.postTextStateChangeNotification(document().existingAXObjectCache(), AXTextEditType::Typing, text, document().selection().selection());
-    protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
+    postTextReplacementForAccessibility(document(), replacedText, AXTextEditType::Typing, text, document().selection().selection());
+    protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange);
 }
 
 void TypingCommand::insertTextRunWithoutNewlines(const String& text, bool selectInsertedText)
@@ -588,10 +591,10 @@ void TypingCommand::insertLineBreak()
 
 void TypingCommand::insertLineBreakAndNotifyAccessibility()
 {
-    AccessibilityReplacedText replacedText(document().selection().selection());
+    auto replacedText = captureTextReplacedByEdit(document(), document().selection().selection());
     insertLineBreak();
-    replacedText.postTextStateChangeNotification(document().existingAXObjectCache(), AXTextEditType::Typing, "\n"_s, document().selection().selection());
-    protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
+    postTextReplacementForAccessibility(document(), replacedText, AXTextEditType::Typing, "\n"_s, document().selection().selection());
+    protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange);
 }
 
 void TypingCommand::insertParagraphSeparator()
@@ -608,10 +611,10 @@ void TypingCommand::insertParagraphSeparator()
 
 void TypingCommand::insertParagraphSeparatorAndNotifyAccessibility()
 {
-    AccessibilityReplacedText replacedText(document().selection().selection());
+    auto replacedText = captureTextReplacedByEdit(document(), document().selection().selection());
     insertParagraphSeparator();
-    replacedText.postTextStateChangeNotification(document().existingAXObjectCache(), AXTextEditType::Typing, "\n"_s, document().selection().selection());
-    protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
+    postTextReplacementForAccessibility(document(), replacedText, AXTextEditType::Typing, "\n"_s, document().selection().selection());
+    protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange);
 }
 
 void TypingCommand::insertParagraphSeparatorInQuotedContent()
@@ -632,10 +635,10 @@ void TypingCommand::insertParagraphSeparatorInQuotedContent()
 
 void TypingCommand::insertParagraphSeparatorInQuotedContentAndNotifyAccessibility()
 {
-    AccessibilityReplacedText replacedText(document().selection().selection());
+    auto replacedText = captureTextReplacedByEdit(document(), document().selection().selection());
     insertParagraphSeparatorInQuotedContent();
-    replacedText.postTextStateChangeNotification(document().existingAXObjectCache(), AXTextEditType::Typing, "\n"_s, document().selection().selection());
-    protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange());
+    postTextReplacementForAccessibility(document(), replacedText, AXTextEditType::Typing, "\n"_s, document().selection().selection());
+    protect(composition())->setRangeDeletedByUnapply(replacedText.replacedRange);
 }
 
 bool TypingCommand::makeEditableRootEmpty()

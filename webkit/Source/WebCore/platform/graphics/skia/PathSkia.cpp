@@ -31,6 +31,7 @@
 #include "NotImplemented.h"
 #include "Path.h"
 #include "PathStream.h"
+#include "SkiaConversions.h"
 #include <mutex>
 #include <numbers>
 
@@ -194,28 +195,28 @@ void PathSkia::add(PathEllipse ellipse)
     AffineTransform transform;
     transform.translate(ellipse.center.x(), ellipse.center.y()).rotateRadians(ellipse.rotation);
     auto inverseTransform = transform.inverse().value();
-    m_builder.transform(inverseTransform);
+    m_builder.transform(skMatrix(inverseTransform));
     addEllipse({ }, ellipse.radiusX, ellipse.radiusY, ellipse.startAngle, ellipse.endAngle, ellipse.direction);
-    m_builder.transform(transform);
+    m_builder.transform(skMatrix(transform));
     resetPlatformPath();
 }
 
 void PathSkia::add(PathEllipseInRect ellipseInRect)
 {
-    m_builder.addOval(ellipseInRect.rect);
+    m_builder.addOval(skRect(ellipseInRect.rect));
     resetPlatformPath();
 }
 
 void PathSkia::add(PathRect rect)
 {
-    m_builder.addRect(rect.rect);
+    m_builder.addRect(skRect(rect.rect));
     resetPlatformPath();
 }
 
 void PathSkia::add(PathRoundedRect roundedRect)
 {
     if (roundedRect.strategy == PathRoundedRect::Strategy::PreferNative)
-        m_builder.addRRect(roundedRect.roundedRect);
+        m_builder.addRRect(skRRect(roundedRect.roundedRect));
     else {
         for (auto& segment : beziersForRoundedRect(roundedRect.roundedRect))
             addSegment(segment);
@@ -238,7 +239,7 @@ void PathSkia::add(PathCloseSubpath)
 
 void PathSkia::addPath(const PathImpl& other, const AffineTransform& transform)
 {
-    m_builder.addPath(*downcast<PathSkia>(other).platformPath(), transform);
+    m_builder.addPath(*downcast<PathSkia>(other).platformPath(), skMatrix(transform));
     resetPlatformPath();
 }
 
@@ -312,7 +313,7 @@ FloatPoint PathSkia::currentPoint() const
 
 bool PathSkia::transform(const AffineTransform& matrix)
 {
-    m_builder.transform(matrix);
+    m_builder.transform(skMatrix(matrix));
     resetPlatformPath();
     return true;
 }
@@ -362,13 +363,13 @@ bool PathSkia::strokeContains(const FloatPoint& point, NOESCAPE const Function<v
 FloatRect PathSkia::fastBoundingRect() const
 {
     ensurePlatformPath();
-    return m_platformPath->getBounds();
+    return floatRect(m_platformPath->getBounds());
 }
 
 FloatRect PathSkia::boundingRect() const
 {
     ensurePlatformPath();
-    return m_platformPath->computeTightBounds();
+    return floatRect(m_platformPath->computeTightBounds());
 }
 
 FloatRect PathSkia::strokeBoundingRect(NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const
@@ -383,7 +384,7 @@ FloatRect PathSkia::strokeBoundingRect(NOESCAPE const Function<void(GraphicsCont
     SkPaint paint = graphicsContext.createStrokePaint();
     SkPathBuilder strokePath;
     skpathutils::FillPathWithPaint(*m_platformPath, paint, &strokePath, nullptr, SkMatrix::Scale(strokePrecision, strokePrecision));
-    return strokePath.detach().computeTightBounds();
+    return floatRect(strokePath.detach().computeTightBounds());
 }
 
 PlatformPathPtr skiaPlatformPath(const Path& path)

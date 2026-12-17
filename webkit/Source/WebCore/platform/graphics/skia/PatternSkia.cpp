@@ -30,6 +30,7 @@
 #include "AffineTransform.h"
 #include "ImageBuffer.h"
 #include "NativeImage.h"
+#include "SkiaConversions.h"
 #include "SkiaUtilities.h"
 
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
@@ -54,7 +55,7 @@ sk_sp<SkShader> Pattern::createPlatformPattern(const SkSamplingOptions& sampling
     if (threadSafeGrContext)
         platformImage = SkiaUtilities::createPromiseImageIfNeeded(platformImage, threadSafeGrContext);
 
-    return platformImage->makeShader(repeatX() ? SkTileMode::kRepeat : SkTileMode::kDecal, repeatY() ? SkTileMode::kRepeat : SkTileMode::kDecal, samplingOptions, patternSpaceTransform());
+    return platformImage->makeShader(repeatX() ? SkTileMode::kRepeat : SkTileMode::kDecal, repeatY() ? SkTileMode::kRepeat : SkTileMode::kDecal, samplingOptions, skMatrix(patternSpaceTransform()));
 }
 
 } // namespace WebCore

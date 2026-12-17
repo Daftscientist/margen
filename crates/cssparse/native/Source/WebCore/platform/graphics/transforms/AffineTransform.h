@@ -42,10 +42,6 @@
 typedef struct CGAffineTransform CGAffineTransform;
 #endif
 
-#if USE(SKIA)
-class SkMatrix;
-#endif
-
 namespace WTF {
 class TextStream;
 }
@@ -71,10 +67,6 @@ public:
 
 #if USE(CG)
     WEBCORE_EXPORT AffineTransform(const CGAffineTransform&);
-#endif
-
-#if USE(SKIA)
-    WEBCORE_EXPORT AffineTransform(const SkMatrix&);
 #endif
 
     void NODELETE setMatrix(double a, double b, double c, double d, double e, double f);
@@ -194,10 +186,6 @@ public:
 
 #if USE(CG)
     WEBCORE_EXPORT operator CGAffineTransform() const;
-#endif
-
-#if USE(SKIA)
-    WEBCORE_EXPORT operator SkMatrix() const;
 #endif
 
     constexpr std::span<const double, 6> span() const LIFETIME_BOUND;

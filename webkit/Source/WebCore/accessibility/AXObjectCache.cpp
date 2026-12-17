@@ -68,6 +68,7 @@
 #include "ContainerNodeInlines.h"
 #include "CustomElementDefaultARIA.h"
 #include "DeprecatedGlobalSettings.h"
+#include "Document.h"
 #include "DocumentPage.h"
 #include "DocumentView.h"
 #include "EditingInlines.h"
@@ -103,6 +104,7 @@
 #include "InlineIteratorLogicalOrderTraversal.h"
 #include "InlineRunAndOffset.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h"
 #include "Logging.h"
 #include "Page.h"
 #include "PositionLayout.h"
@@ -408,6 +410,19 @@ bool AXObjectCache::shouldServeInitialCachedFrame()
 
 static constexpr Seconds updateTreeSnapshotTimerInterval { 100_ms };
 #endif
+
+// Document's two accessibility accessors (declared in dom/Document.h). They are defined here, not with the page
+// runtime's Document members (page/DocumentPageRuntime.cpp), because only accessibility code and the program that
+// composes it call them, and they need this class: the document's sink is the AXObjectCache that this layer created.
+AXObjectCache* Document::existingAXObjectCache() const
+{
+    return static_cast<AXObjectCache*>(axSink());
+}
+
+AXObjectCache* Document::axObjectCache() const
+{
+    return static_cast<AXObjectCache*>(ensureAXSink());
+}
 
 AXObjectCache::AXObjectCache(LocalFrame& localFrame, Document* document)
     : m_document(document)
@@ -7063,6 +7078,28 @@ void AXObjectCache::postTextStateChange(Node* node, AXTextEditType type, const S
 void AXObjectCache::postTextReplacement(Node* node, AXTextEditType deletionType, const String& deletedText, AXTextEditType insertionType, const String& insertedText, const VisiblePosition& position)
 {
     postTextReplacementNotification(node, deletionType, deletedText, insertionType, insertedText, position);
+}
+
+void AXObjectCache::onTextCompositionChange(Node& node, TextCompositionState state, bool valueChanged, const String& text, size_t position, bool handlingAcceptedCandidate)
+{
+    // G7 AXN2: the sink's composition states map one to one onto AXCoreObject's CompositionState.
+    auto compositionState = [&] {
+        switch (state) {
+        case TextCompositionState::Started:
+            return CompositionState::Started;
+        case TextCompositionState::InProgress:
+            return CompositionState::InProgress;
+        case TextCompositionState::Ended:
+            return CompositionState::Ended;
+        }
+        RELEASE_ASSERT_NOT_REACHED();
+    }();
+    onTextCompositionChange(node, compositionState, valueChanged, text, position, handlingAcceptedCandidate);
+}
+
+String AXObjectCache::accessibilityText(const VisiblePositionRange& range)
+{
+    return AccessibilityObject::stringForVisiblePositionRange(range);
 }
 
 void AXObjectCache::postTextReplacement(const AXTextReplacement& replacement, const String& insertedText)

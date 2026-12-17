@@ -21,8 +21,6 @@
 #include "config.h"
 #include "PrintContext.h"
 
-#include "AXIsolatedTree.h"
-#include "AXObjectCacheInlines.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentView.h"

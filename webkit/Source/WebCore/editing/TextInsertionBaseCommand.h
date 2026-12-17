@@ -31,6 +31,7 @@
 namespace WebCore {
 
 class Document;
+class LocalFrame;
 class VisibleSelection;
 
 class TextInsertionBaseCommand : public CompositeEditCommand {
