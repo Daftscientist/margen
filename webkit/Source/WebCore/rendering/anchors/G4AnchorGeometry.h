@@ -52,6 +52,10 @@ struct AnchorPositionedToAnchorEntry {
 using AnchorPositionedToAnchorMap = HashMap<WeakStyleable, AnchorPositionedToAnchorEntry>;
 using AnchorToAnchorPositionedMap = SingleThreadWeakHashMap<const RenderBoxModelObject, Vector<Ref<Element>>>;
 
+// The anchors each anchor-positioned element of a document resolved to, kept by the document's style scope (it was a
+// member of Style::DocumentScope until the style scope moved below the render tree). Created on first use.
+AnchorPositionedToAnchorMap& anchorPositionedToAnchorMap(Document&);
+
 
 } // namespace Style
 class G4AnchorGeometry {

@@ -109,7 +109,7 @@ public:
         auto* view = renderViewOf(m_document.get());
         if (!view || view->anchors().isEmptyIgnoringNullReferences())
             return result;
-        auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(Style::documentScope(m_document.get()).anchorPositionedToAnchorMap());
+        auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(Style::anchorPositionedToAnchorMap(m_document.get()));
         for (auto& box : view->anchors()) {
             StyleAnchorDependencySnapshot snapshot;
             snapshot.identifier = identifierForAnchor(box);

@@ -47,6 +47,12 @@ public:
     virtual FloatSize screenSize() const = 0;                          // LocalFrame::screenSize / Chrome::screenSize
     virtual FloatRect screenAvailableRect() const = 0;
     virtual unsigned screenColorDepth() const = 0;
+    // The screen of a query widget (screenQueryWidget() or localMainFrameScreenQueryWidget()), for the color media
+    // features; the platform's screen queries (PlatformScreen.h) in the impl.
+    virtual int screenDepthPerComponent(Widget*) const = 0;
+    virtual bool screenIsMonochrome(Widget*) const = 0;
+    virtual bool screenSupportsExtendedColor(Widget*) const = 0;
+    virtual bool screenHasInvertedColors() const = 0;
     virtual FloatRect visualViewportRect() const = 0;
     virtual FloatRect layoutViewportRect() const = 0;
     virtual double visualViewportScale() const = 0;

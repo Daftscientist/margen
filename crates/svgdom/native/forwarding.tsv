@@ -2,6 +2,7 @@ WebCore/AnimationDataTypes.h	Source/WebCore/platform/animation/AnimationDataType
 WebCore/AutosizeStatus.h	Source/WebCore/style/values/size-adjust/AutosizeStatus.h
 WebCore/BidiContext.h	Source/WebCore/platform/text/BidiContext.h
 WebCore/BorderData.h	Source/WebCore/style/values/borders/BorderData.h
+WebCore/CachedSVGDocumentClient.h	Source/WebCore/loader/cache/CachedSVGDocumentClient.h
 WebCore/CompositingPolicy.h	Source/WebCore/rendering/CompositingPolicy.h
 WebCore/CompositingTriggerFlags.h	Source/WebCore/rendering/CompositingTriggerFlags.h
 WebCore/ControlFactory.h	Source/WebCore/platform/graphics/controls/ControlFactory.h
@@ -192,6 +193,7 @@ WebCore/StylePositionAnchor.h	Source/WebCore/style/values/anchor-position/StyleP
 WebCore/StylePositionTryFallbacks.h	Source/WebCore/style/values/anchor-position/StylePositionTryFallbacks.h
 WebCore/StylePrimitiveNumericTypes+EvaluationMinimum.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+EvaluationMinimum.h
 WebCore/StyleRenderInputs.h	Source/WebCore/style/StyleRenderInputs.h
+WebCore/StyleResolutionSession.h	Source/WebCore/style/StyleResolutionSession.h
 WebCore/StyleSVGCenterCoordinateComponent.h	Source/WebCore/style/values/svg/StyleSVGCenterCoordinateComponent.h
 WebCore/StyleSVGCoordinateComponent.h	Source/WebCore/style/values/svg/StyleSVGCoordinateComponent.h
 WebCore/StyleSVGData.h	Source/WebCore/style/computed/data/StyleSVGData.h

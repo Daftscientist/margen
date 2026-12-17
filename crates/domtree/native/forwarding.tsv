@@ -14,6 +14,7 @@ WebCore/BoundaryPoint.h	Source/WebCore/dom/BoundaryPoint.h
 WebCore/BrowsingContext.h	Source/WebCore/dom/BrowsingContext.h
 WebCore/CachedHTMLCollection.h	Source/WebCore/html/CachedHTMLCollection.h
 WebCore/CachedHTMLCollectionInlines.h	Source/WebCore/html/CachedHTMLCollectionInlines.h
+WebCore/CachedSVGDocument.h	Source/WebCore/loader/cache/CachedSVGDocument.h
 WebCore/CallbackResult.h	Source/WebCore/dom/CallbackResult.h
 WebCore/CanvasActivityRecord.h	Source/WebCore/platform/network/CanvasActivityRecord.h
 WebCore/CharacterData.h	Source/WebCore/dom/CharacterData.h
@@ -25,6 +26,7 @@ WebCore/CollectionTraversalInlines.h	Source/WebCore/html/CollectionTraversalInli
 WebCore/CollectionType.h	Source/WebCore/html/CollectionType.h
 WebCore/CompositionHighlight.h	Source/WebCore/dom/editing/CompositionHighlight.h
 WebCore/CompositionUnderline.h	Source/WebCore/dom/editing/CompositionUnderline.h
+WebCore/ComputedStyleFacts.h	Source/WebCore/dom/ComputedStyleFacts.h
 WebCore/ComputedStyleHandle.h	Source/WebCore/dom/ComputedStyleHandle.h
 WebCore/ConsoleTypes.h	Source/WebCore/dom/ConsoleTypes.h
 WebCore/ContainerNode.h	Source/WebCore/dom/ContainerNode.h
@@ -44,6 +46,7 @@ WebCore/CSSStyleSheet.h	Source/WebCore/dom/cssom/CSSStyleSheet.h
 WebCore/CSSStyleValue.h	Source/WebCore/dom/cssom/typedom/CSSStyleValue.h
 WebCore/CustomElementDefaultARIA.h	Source/WebCore/dom/CustomElementDefaultARIA.h
 WebCore/CustomElementRegistry.h	Source/WebCore/dom/CustomElementRegistry.h
+WebCore/CustomStyleKind.h	Source/WebCore/dom/CustomStyleKind.h
 WebCore/DataListSuggestionInformation.h	Source/WebCore/html/DataListSuggestionInformation.h
 WebCore/DeprecatedCSSOMPrimitiveValue.h	Source/WebCore/dom/cssom/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.h
 WebCore/DeprecatedCSSOMValue.h	Source/WebCore/dom/cssom/deprecated-cssom/DeprecatedCSSOMValue.h
@@ -74,6 +77,7 @@ WebCore/DOMPasteAccess.h	Source/WebCore/dom/DOMPasteAccess.h
 WebCore/DOMRectInit.h	Source/WebCore/dom/DOMRectInit.h
 WebCore/DOMRectReadOnly.h	Source/WebCore/dom/DOMRectReadOnly.h
 WebCore/DOMRenderLayer.h	Source/WebCore/dom/DOMRenderLayer.h
+WebCore/DOMStyleLayer.h	Source/WebCore/dom/DOMStyleLayer.h
 WebCore/DOMTokenList.h	Source/WebCore/html/DOMTokenList.h
 WebCore/DragActions.h	Source/WebCore/platform/DragActions.h
 WebCore/DragImage.h	Source/WebCore/platform/DragImage.h
@@ -249,6 +253,7 @@ WebCore/SpaceSplitString.h	Source/WebCore/dom/SpaceSplitString.h
 WebCore/StaticRange.h	Source/WebCore/dom/StaticRange.h
 WebCore/StringWithDirection.h	Source/WebCore/platform/text/StringWithDirection.h
 WebCore/StyledElement.h	Source/WebCore/dom/StyledElement.h
+WebCore/StyleInvalidationClient.h	Source/WebCore/dom/StyleInvalidationClient.h
 WebCore/StylePadding.h	Source/WebCore/style/values/box/StylePadding.h
 WebCore/StyleSheet.h	Source/WebCore/dom/cssom/StyleSheet.h
 WebCore/StyleValidity.h	Source/WebCore/dom/StyleValidity.h

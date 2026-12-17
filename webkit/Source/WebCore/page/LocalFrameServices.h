@@ -201,6 +201,10 @@ public:
     FloatSize screenSize() const final;
     FloatRect screenAvailableRect() const final;
     unsigned screenColorDepth() const final;
+    int screenDepthPerComponent(Widget*) const final;
+    bool screenIsMonochrome(Widget*) const final;
+    bool screenSupportsExtendedColor(Widget*) const final;
+    bool screenHasInvertedColors() const final;
     FloatRect visualViewportRect() const final;
     FloatRect layoutViewportRect() const final;
     double visualViewportScale() const final;

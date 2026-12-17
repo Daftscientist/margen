@@ -25,22 +25,9 @@
 
 #pragma once
 
+#include "PseudoElementUtilitiesInlines.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleTreeResolver.h"
 
-namespace WebCore {
-namespace Style {
-
-inline bool supportsFirstLineAndLetterPseudoElement(const Style::ComputedStyle& style)
-{
-    auto display = style.display();
-    return display == DisplayType::BlockFlow
-        || display == DisplayType::BlockFlowRoot
-        || display == DisplayType::BlockFlowListItem
-        || display == DisplayType::InlineFlowRoot
-        || display == DisplayType::TableCell
-        || display == DisplayType::TableCaption;
-}
-
-} // namespace Style
-} // namespace WebCore
+// Style::supportsFirstLineAndLetterPseudoElement() moved down to the style layer (PseudoElementUtilitiesInlines.h),
+// where the renderer-free style resolution uses it too.

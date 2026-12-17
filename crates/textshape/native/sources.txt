@@ -38,6 +38,7 @@ native/Source/WebCore/platform/graphics/skia/GlyphPageSkia.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.cpp
+native/Source/WebCore/platform/skia/SharedBufferSkia.cpp
 native/Source/WebCore/platform/text/LocaleToScriptMapping.cpp
 native/Source/WebCore/platform/text/TextFlags.cpp
 native/Source/WebCore/platform/text/TextSpacing.cpp

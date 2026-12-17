@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+
+#include "config.h"
+#include "RendererFreeDocumentUpdateDriver.h"
+
+#include "CaretPosition.h"
+#include "CaretPositionFromPointOptions.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "Element.h"
+#include "ElementInlines.h"
+#include "LayoutRect.h"
+#include "PseudoElementUtilitiesInlines.h"
+#include "ResolvedStyle.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleRelations.h"
+#include "StyleResolver.h"
+#include <wtf/NeverDestroyed.h>
+#include <wtf/SetForScope.h>
+
+namespace WebCore {
+
+RendererFreeDocumentUpdateDriver& RendererFreeDocumentUpdateDriver::singleton()
+{
+    static NeverDestroyed<RendererFreeDocumentUpdateDriver> driver;
+    return driver.get();
+}
+
+bool isRendererFree(const Document& document)
+{
+    return &DOMLayerRegistry::style().updateDriver(const_cast<Document&>(document)) == &RendererFreeDocumentUpdateDriver::singleton();
+}
+
+Document::UpdateLayoutResult RendererFreeDocumentUpdateDriver::updateLayout(OptionSet<LayoutOptions>, const Element*)
+{
+    return Document::UpdateLayoutResult::NoChange;
+}
+
+Document::UpdateLayoutResult RendererFreeDocumentUpdateDriver::updateLayoutIgnorePendingStylesheets(OptionSet<LayoutOptions>, const Element*)
+{
+    return Document::UpdateLayoutResult::NoChange;
+}
+
+// The style the composer's driver resolves for a document with no living render tree, without the parts that need one:
+// no document style rebuild (that is the render view's style) and no style update to commit relations through, so the
+// relations go to the styles the elements already have (only display: contents elements have one; no element has a
+// renderer). The root element's style (what rem units and the root's inherited values read) is its computed style, as
+// there is no renderer to hold it: the caller resolves ancestors first, so it is up to date.
+ComputedStyleHandle RendererFreeDocumentUpdateDriver::styleForElementIgnoringPendingStylesheets(Element& element, const Style::ComputedStyle* parentStyle, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
+{
+    ASSERT(!element.isPseudoElement() || !pseudoElementIdentifier);
+    ASSERT(!pseudoElementIdentifier || parentStyle);
+
+    Ref document = element.document();
+    SetForScope ignorePendingStylesheets(document->m_ignorePendingStylesheets, true);
+    Ref resolver = element.styleResolver();
+
+    const Style::ComputedStyle* documentElementStyle = nullptr;
+    if (RefPtr documentElement = document->documentElement(); documentElement && documentElement != &element)
+        documentElementStyle = documentElement->existingComputedStyle();
+
+    auto elementStyle = resolver->styleForElement(element, { parentStyle, nullptr, documentElementStyle });
+    if (pseudoElementIdentifier) {
+        auto type = pseudoElementIdentifier->type;
+        if ((type == PseudoElementType::FirstLetter || type == PseudoElementType::FirstLine) && elementStyle.style && !Style::supportsFirstLineAndLetterPseudoElement(*elementStyle.style))
+            return { };
+
+        auto style = resolver->styleForPseudoElement(element, { *pseudoElementIdentifier }, { parentStyle, nullptr, documentElementStyle });
+        if (!style)
+            return { };
+        return ComputedStyleHandle(style->style.release());
+    }
+
+    if (elementStyle.relations) {
+        Style::commitRelations(WTF::move(elementStyle.relations), [](Element& target) {
+            return const_cast<Style::ComputedStyle*>(target.renderOrDisplayContentsStyle());
+        });
+    }
+
+    return ComputedStyleHandle(elementStyle.style.release());
+}
+
+CompositeOperator RendererFreeDocumentUpdateDriver::compositeOperatorForBackgroundColor(const Color&, const RenderElement&) const
+{
+    return CompositeOperator::SourceOver;
+}
+
+Document::RegionFixedPair RendererFreeDocumentUpdateDriver::absoluteRegionForWheelEventTargets()
+{
+    return { };
+}
+
+RefPtr<CaretPosition> RendererFreeDocumentUpdateDriver::caretPositionFromPoint(double, double, CaretPositionFromPointOptions)
+{
+    return nullptr;
+}
+
+Variant<Document::SkipTransition, Vector<AtomString>> RendererFreeDocumentUpdateDriver::resolveViewTransitionRule()
+{
+    return Document::SkipTransition { };
+}
+
+LayoutRect RendererFreeDocumentUpdateDriver::absoluteEventHandlerBounds(bool& includesFixedPositionElements)
+{
+    includesFixedPositionElements = false;
+    return { };
+}
+
+// As the composer's callback disabler: only the outermost suspension decides whether its end drains the queue.
+auto RendererFreeDocumentUpdateDriver::suspendPostResolutionCallbacks(bool drainCallbacks) -> PostResolutionToken
+{
+    if (!m_postResolutionSuspensionCount)
+        m_drainWhenResumed = drainCallbacks;
+    return ++m_postResolutionSuspensionCount;
+}
+
+void RendererFreeDocumentUpdateDriver::resumePostResolutionCallbacks(PostResolutionToken)
+{
+    ASSERT(m_postResolutionSuspensionCount);
+    if (--m_postResolutionSuspensionCount || !m_drainWhenResumed)
+        return;
+    runPostResolutionCallbacks();
+}
+
+void RendererFreeDocumentUpdateDriver::deprecatedQueuePostResolutionCallback(Function<void()>&& callback)
+{
+    m_postResolutionCallbacks.append(WTF::move(callback));
+    if (!m_postResolutionSuspensionCount)
+        runPostResolutionCallbacks();
+}
+
+void RendererFreeDocumentUpdateDriver::runPostResolutionCallbacks()
+{
+    // A callback can queue another one; run until none is left.
+    while (!m_postResolutionCallbacks.isEmpty()) {
+        auto callbacks = std::exchange(m_postResolutionCallbacks, { });
+        for (auto& callback : callbacks)
+            callback();
+    }
+}
+
+} // namespace WebCore

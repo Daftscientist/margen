@@ -19,6 +19,7 @@ native/Source/WebCore/loader/cache/ResourceRequester.cpp
 native/Source/WebCore/loader/cache/SVGImageCacheHandle.cpp
 native/Source/WebCore/loader/cache/SubresourceIntegrity.cpp
 native/Source/WebCore/platform/SharedBuffer.cpp
+native/Source/WebCore/platform/TrustedFonts.cpp
 native/Source/WebCore/platform/WebCorePersistentCoders.cpp
 native/Source/WebCore/platform/network/BlobData.cpp
 native/Source/WebCore/platform/network/BlobDataFileReference.cpp
