@@ -15,7 +15,7 @@ The configuration the engine's CMake gives Skia (`Source/ThirdParty/skia/CMakeLi
 | GPU (Ganesh, `src/gpu/`) | no | The core profile leaves it out, as the engine does with `MARGEN_PROFILE_CORE` |
 | Fonts: fontconfig font manager, FreeType scanner and rasteriser | yes | How the engine finds and loads fonts on Linux |
 | OpenType SVG glyphs, the SVG module and the HarfBuzz shaper | yes | `USE_SKIA_OPENTYPE_SVG`, on in the engine |
-| PNG and JPEG decoders | yes | In the engine's main list; Skia's image generators reach them |
+| PNG and JPEG decoders | yes | In the engine's main list; Skia's PDF writer and `SkImages::DeferredFromEncodedData` use them |
 | Image encoders (PNG, JPEG, WebP) | no | The core profile's `USE_SKIA_ENCODERS=OFF`: their entry points return no data ([STUBS.md](../../docs/STUBS.md)) |
 | PDF writer | yes | In the engine's main list |
 
