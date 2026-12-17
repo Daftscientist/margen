@@ -2597,3 +2597,4 @@ page/FrameViewServices.cpp
 page/DocumentPageRuntime.cpp
 page/HitTestResultPageRuntime.cpp
 page/RenderTreeAsTextPageRuntime.cpp
+loader/AnchorPrivateClickMeasurement.cpp

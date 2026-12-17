@@ -3,6 +3,7 @@
 #include "config.h"
 #include "LocalFrameServices.h"
 
+#include "AnchorPrivateClickMeasurement.h"
 #include "CookieJar.h"
 #include "CrossOriginOpenerPolicy.h"
 #include "DocumentLoadFacts.h"
@@ -162,8 +163,15 @@ std::optional<bool> LocalFrameServices::lastNavigationWasAppInitiated(const Docu
 }
 
 void LocalFrameServices::sendPing(URL&& ping, const URL& destination) { PingLoader::sendPing(m_frame, WTF::move(ping), destination); }
-void LocalFrameServices::changeLocationForAnchor(const URL& url, const AtomString& target, Event* event, const ReferrerPolicy& policy, ShouldOpenExternalURLsPolicy external, NewFrameOpenerPolicy opener, const AtomString& download, std::optional<PrivateClickMeasurement>&& pcm, Element& source)
+void LocalFrameServices::changeLocationForAnchor(const URL& url, const AtomString& target, Event* event, const ReferrerPolicy& policy, ShouldOpenExternalURLsPolicy external, NewFrameOpenerPolicy opener, const AtomString& download, Element& source)
 {
+    // HTMLAnchorElement::handleClick parsed the measurement just before this call; the parsing moved here with it.
+    std::optional<PrivateClickMeasurement> pcm;
+    if (RefPtr anchor = dynamicDowncast<HTMLAnchorElement>(source))
+        pcm = privateClickMeasurementForAnchor(*anchor, url);
+    // A matching triggering event needs to happen before an attribution report can be sent.
+    // Thus, URLs should be empty for now.
+    ASSERT(!pcm || (pcm->attributionReportClickSourceURL().isNull() && pcm->attributionReportClickDestinationURL().isNull()));
     m_frame.loader().changeLocation(url, target, event, policy, external, opener, download, WTF::move(pcm), NavigationHistoryBehavior::Auto, &source);
 }
 void LocalFrameServices::dispatchWillSendSubmitEvent(HTMLFormElement& form, const AtomString& target, Vector<std::pair<String, String>>&& values)

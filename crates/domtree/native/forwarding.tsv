@@ -3,9 +3,6 @@ WebCore/ActiveDOMCallback.h	Source/WebCore/dom/ActiveDOMCallback.h
 WebCore/AddEventListenerOptions.h	Source/WebCore/dom/AddEventListenerOptions.h
 WebCore/Allowlist.h	Source/WebCore/html/Allowlist.h
 WebCore/AsyncNodeDeletionQueue.h	Source/WebCore/dom/AsyncNodeDeletionQueue.h
-WebCore/AttributionSecondsUntilSendData.h	Source/WebCore/platform/network/AttributionSecondsUntilSendData.h
-WebCore/AttributionTimeToSendData.h	Source/WebCore/platform/network/AttributionTimeToSendData.h
-WebCore/AttributionTriggerData.h	Source/WebCore/platform/network/AttributionTriggerData.h
 WebCore/Autocapitalize.h	Source/WebCore/html/Autocapitalize.h
 WebCore/AutocapitalizeTypes.h	Source/WebCore/html/AutocapitalizeTypes.h
 WebCore/Autofill.h	Source/WebCore/html/Autofill.h
@@ -99,7 +96,6 @@ WebCore/ElementIterator.h	Source/WebCore/dom/ElementIterator.h
 WebCore/ElementIteratorInlines.h	Source/WebCore/dom/ElementIteratorInlines.h
 WebCore/ElementRendererUpdate.h	Source/WebCore/dom/ElementRendererUpdate.h
 WebCore/ElementTraversal.h	Source/WebCore/dom/ElementTraversal.h
-WebCore/EphemeralNonce.h	Source/WebCore/platform/network/EphemeralNonce.h
 WebCore/Event.h	Source/WebCore/dom/Event.h
 WebCore/EventInit.h	Source/WebCore/dom/EventInit.h
 WebCore/EventInterfaces.h	generated/WebCore/DerivedSources/EventInterfaces.h
@@ -211,8 +207,6 @@ WebCore/ParserContentPolicy.h	Source/WebCore/dom/ParserContentPolicy.h
 WebCore/PasteboardContext.h	Source/WebCore/platform/PasteboardContext.h
 WebCore/PasteboardCustomData.h	Source/WebCore/platform/PasteboardCustomData.h
 WebCore/PasteboardItemInfo.h	Source/WebCore/platform/PasteboardItemInfo.h
-WebCore/PCMSites.h	Source/WebCore/platform/network/PCMSites.h
-WebCore/PCMTokens.h	Source/WebCore/platform/network/PCMTokens.h
 WebCore/PermissionsPolicy.h	Source/WebCore/html/PermissionsPolicy.h
 WebCore/PlatformEvent.h	Source/WebCore/platform/PlatformEvent.h
 WebCore/PlatformImage.h	Source/WebCore/platform/graphics/PlatformImage.h
@@ -229,7 +223,6 @@ WebCore/Position.h	Source/WebCore/dom/Position.h
 WebCore/PositionInlines.h	Source/WebCore/dom/PositionInlines.h
 WebCore/PostResolutionCallbackScope.h	Source/WebCore/dom/PostResolutionCallbackScope.h
 WebCore/PreferredRenderingUpdateOption.h	Source/WebCore/dom/PreferredRenderingUpdateOption.h
-WebCore/PrivateClickMeasurement.h	Source/WebCore/platform/network/PrivateClickMeasurement.h
 WebCore/PropertySetCSSDescriptors.h	Source/WebCore/dom/cssom/PropertySetCSSDescriptors.h
 WebCore/PseudoElement.h	Source/WebCore/dom/PseudoElement.h
 WebCore/QuirksData.h	Source/WebCore/dom/QuirksData.h

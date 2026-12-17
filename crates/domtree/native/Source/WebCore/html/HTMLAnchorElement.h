@@ -26,7 +26,6 @@
 #include <WebCore/Document.h>
 #include <WebCore/HTMLElement.h>
 #include <WebCore/HTMLNames.h>
-#include <WebCore/PrivateClickMeasurement.h>
 #include <WebCore/SharedStringHash.h>
 
 #include <WebCore/URLDecomposition.h>
@@ -107,12 +106,6 @@ private:
     AtomString effectiveTarget() const;
 
     void sendPings(const URL& destinationURL);
-
-    std::optional<URL> attributionDestinationURLForPCM() const;
-    std::optional<RegistrableDomain> mainDocumentRegistrableDomainForPCM() const;
-    std::optional<PCM::EphemeralNonce> attributionSourceNonceForPCM() const;
-    std::optional<PrivateClickMeasurement> parsePrivateClickMeasurementForSKAdNetwork(const URL&) const;
-    std::optional<PrivateClickMeasurement> parsePrivateClickMeasurement(const URL&) const;
 
     void handleClick(Event&);
 

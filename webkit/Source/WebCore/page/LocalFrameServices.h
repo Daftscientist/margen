@@ -22,7 +22,7 @@ public:
     bool shouldDisableCorsForRequestTo(const URL&) const final;
     std::optional<bool> lastNavigationWasAppInitiated(const Document&) const final;
     void sendPing(URL&&, const URL&) final;
-    void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) final;
+    void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, Element&) final;
     void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) final;
     void cancelFormSubmission(WeakPtr<FormSubmission>&) final;
     bool prepareAndSubmitForm(HTMLFormElement&, HTMLFormControlElement*, const FormSubmissionAttributes&, Event*, bool processingUserGesture, FormSubmissionTrigger, WeakPtr<FormSubmission>&) final;
