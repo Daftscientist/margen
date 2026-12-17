@@ -1,0 +1,30 @@
+# Translation units that already fail a stand-alone syntax check at the base commit (scripts/syntax-check.sh --built, run by
+# scripts/margen-vendor --syntax-check-built). They are reported but not counted as failures; remove a line once its TU passes.
+# Paths are engine paths (webkit/Source/...), also for files a crate now holds (crates/<c>/native/Source/...).
+# Recorded 2026-12-17 at main 23d11d76 from a sweep of webkit/Source/WebCore and webkit/Source/Margen (the engine tree that
+# margen-vendor reassembles from webkit/ and the crates): checked 2813, failed 20, 233 s on the Depot vendor stage.
+# Most are unified-build-only TUs: they compile inside their UnifiedSource bundle, which supplies includes they lack on their
+# own (missing LocalFrame or RenderElement definitions, inline functions defined in a *Inlines.h header they do not include).
+# SnapshotSerialize.cpp needs the FlatBuffers 2.0.8 headers, which the vendor stage's toolchain does not install.
+# RunLoopObserver.cpp and RunLoopObserverGLib.cpp broke in #76: WTF's run loop now uses the generic backend on GLib ports, which
+# has no observeActivity/unobserveActivity, and wtf/glib/ActivityObserver.h still calls them.
+webkit/Source/Margen/snapshot/SnapshotSerialize.cpp
+webkit/Source/WebCore/accessibility/AXObjectCache.cpp
+webkit/Source/WebCore/editing/DictationCommand.cpp
+webkit/Source/WebCore/editing/InsertListCommand.cpp
+webkit/Source/WebCore/editing/TextInsertionBaseCommand.cpp
+webkit/Source/WebCore/editing/TypingCommand.cpp
+webkit/Source/WebCore/page/FrameDestructionObserver.cpp
+webkit/Source/WebCore/page/LocalFrame.cpp
+webkit/Source/WebCore/page/LocalFrameView.cpp
+webkit/Source/WebCore/page/MemoryRelease.cpp
+webkit/Source/WebCore/platform/glib/RunLoopObserverGLib.cpp
+webkit/Source/WebCore/platform/RunLoopObserver.cpp
+webkit/Source/WebCore/rendering/MarkedText.cpp
+webkit/Source/WebCore/rendering/RenderLayerFilters.cpp
+webkit/Source/WebCore/rendering/RenderView.cpp
+webkit/Source/WebCore/style/computed/data/StyleNonInheritedRareData.cpp
+webkit/Source/WebCore/style/CustomFunctionRegistry.cpp
+webkit/Source/WebCore/style/StyleChangedAnimatableProperties.cpp
+webkit/Source/WebCore/style/StyleLocalPropertyRegistry.cpp
+webkit/Source/WebCore/style/values/images/kinds/StyleCachedImage.cpp
