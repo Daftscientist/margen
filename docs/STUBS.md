@@ -63,3 +63,11 @@ Rows for permanent simplifications (pixel buffers, the Margen network layer, Res
 | `CachedRawResource::responseReceived` without a loader | Reads the loader's identifier, so a cached resource filled without a `ResourceLoadDriver` (as `resload`'s tests and API do) takes its response through `CachedResource::responseReceived`, and raw clients are not told of the response itself (they are told of the data and the end of the load). Designed: loads come from the loader above. |
 | `FormData` file lengths, `BlobDataFileReference` | Read file sizes and modification times through WTF's `FileSystem`, as in WebKit: I/O inside a crate. Removed when a host interface answers them. |
 | `ThreadableBlobRegistry::isBlobURLCreatorSecureContext`, `CachedResourceRequest`'s video `Accept` types | Answer from lookups installed by `registerEngineDOMLayers()`; without them a blob creator's secure context is unknown and no video image types are offered. Designed: the answers need documents and image decoders above `resload`. |
+
+## textshape (2026-12-17)
+
+| What | Status |
+|---|---|
+| The font backend (`Font`, `FontCascade`, `FontCache`, `FontPlatformData`, glyph pages, `WidthIterator`, `ComplexTextController`, the Skia, HarfBuzz and FreeType font files) | Not in `textshape`: it stays in `webkit/` and `domtree`. `textshape` opens no font, looks up no glyph and measures no text, so it has no tests of family matching against installed fonts, font cascades, glyph lookup or shaped widths. Blocked by the missing `margen-skia` crate, the missing fontconfig headers in the build image and the backend's upward includes (docs/DECISIONS.md, 2026-12-17 "textshape, the font value layer"). Removed when the backend moves in. |
+| `FontCascade::FontCascade(const FontCascade&)` undefined in the `domtree`, `markdom` and `svgdom` test links | `FontCascade.cpp` is backend code and is in no crate. Removed with the backend. |
+| `FontTaggedSettings::hash()` | Declared in `FontTaggedSettings.h` and defined nowhere in WebKit; nothing calls it. The crate's Rust API does not offer a hash of feature settings. Removed if WebKit defines it or drops the declaration. |

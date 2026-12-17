@@ -69,7 +69,7 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 | | `webnames` | The tables of HTML, SVG and XML element and attribute names, and event names | yes |
 | Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw | |
 | | `paintlist` | A drawing vocabulary and display list, with no backend | |
-| | `textshape` | Fonts, font matching, text shaping | |
+| | `textshape` | Fonts, font matching, text shaping. Today the font values only (descriptions, face selection, generic families, scripts, feature settings, text runs); the font backend joins it with `margen-skia` | yes |
 | | `imgcodec` | Image decoding | |
 | | `pixpaint` | Turns a display list into pixels with Skia | |
 | Resources | `resload` | Requests and responses, HTTP cache rules, form data, blob data, integrity metadata, and the memory cache of loaded resources, filled through the application's fetch callback. Below `cssparse`, whose style sheets carry its loader options; the cached style sheets, images, fonts and SVG documents are with the crates that own those objects | yes |

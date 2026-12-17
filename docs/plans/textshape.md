@@ -2,6 +2,14 @@
 
 > Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
+## Status (2026-12-17)
+
+The crate exists (`crates/textshape`, branch `agent/textshape-crate`) with the font value layer of this plan's phase 1: 32 files and 11 translation units, git-moved from `cssparse`, `domtree` and `webkit/`, depending on `margen-wtf`, `gfxtypes` and `webnames`. `cssparse` links it; the DOM crates reach its headers through `cssparse`. Its tests run CSS font matching, relative weights, locale scripts, the generic families per script, description equality, feature settings, `font-size-adjust` and the text-spacing classes, and check the crate boundary. The DOM crates' test links each lost one undefined symbol (the `FontGenericFamilies` constructor) and gained none: 153, 155 and 153 became 152, 154 and 152.
+
+The cuts made: the three functions that read a `Font` (`resolveFontSizeAdjustFromFontIfNeeded`, `getHalfWidthFontIfNeeded`, `textAutospaceSize`) moved to `Font.cpp`; the CSS keyword helpers of `FontCascadeDescription` became free functions in `cssparse`'s `css/FontKeywordSizeInlines.h`; `RangeZoomOptions` has its own header here; `maximumAllowedFontSize` is in `FontDescription.h`.
+
+Not done: the backend (phases 2 and 3 of this plan). It waits for a `margen-skia` crate, for `libfontconfig-dev` in the build image, and for the cuts in "Dependencies to cut" below (`SharedBuffer`, glyph paths, the drawing half of `FontCascade`, the line-layout and style reaches). Until then there are no tests of real font loading, font cascades, glyph lookup or shaped widths. See [DECISIONS.md](../DECISIONS.md), 2026-12-17 "textshape, the font value layer".
+
 ## Purpose
 
 Fonts and text shaping below the CSS model: font description and selection values, font matching through fontconfig, the font cache and system fallback, glyph pages and metrics, TextRun, WidthIterator and ComplexTextController (HarfBuzz through SkiaHarfBuzzFont), StringTruncator, WOFF and OpenType tables. Skia's font subsystem (SkTypeface, SkFont, SkFontMgr_fontconfig) is its backend (G6 decision D3). It draws nothing and records nothing. Drawing text, glyph paths as Path, and the glyph display-list cache sit above it, either behind an optional `paint` feature or in paintlist, pixpaint or paintcompose.
