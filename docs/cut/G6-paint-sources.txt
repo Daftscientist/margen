@@ -307,7 +307,7 @@ paintlist	platform/graphics/NullPaintBackend.cpp
 paintlist	platform/graphics/NullPaintBackend.h
 paintlist	platform/graphics/PaintBackend.cpp
 paintlist	platform/graphics/PaintBackend.h
-paintlist	platform/graphics/PaintFont.h
+textshape	platform/graphics/PaintFont.h	# Font's base class, so with Font in crates/textshape (2026-12-17, the font backend); paintlist names it downward
 paintlist	platform/graphics/Path.cpp
 paintlist	platform/graphics/Path.h
 gfxtypes	platform/graphics/PathElement.h

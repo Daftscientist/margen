@@ -37,6 +37,7 @@
 #include <WebCore/ImageBufferFormat.h>
 #include <WebCore/ImagePaintingOptions.h>
 #include <WebCore/IntRect.h>
+#include <WebCore/Path.h>
 #include <WebCore/Pattern.h>
 #include <WebCore/PlatformGraphicsContext.h>
 #include <WebCore/RenderingMode.h>

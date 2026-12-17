@@ -649,20 +649,6 @@ bool Font::canRenderCombiningCharacterSequence(StringView stringView) const
     return true;
 }
 
-Path Font::pathForGlyph(Glyph glyph) const
-{
-    if (m_glyphPathMap) {
-        if (const auto& path = m_glyphPathMap->existingMetricsForGlyph(glyph))
-            return *path;
-    }
-    auto path = platformPathForGlyph(glyph);
-    if (!m_glyphPathMap)
-        m_glyphPathMap = makeUnique<GlyphMetricsMap<std::optional<Path>>>();
-
-    m_glyphPathMap->setMetricsForGlyph(glyph, path);
-    return *m_glyphPathMap->existingMetricsForGlyph(glyph);
-}
-
 ColorGlyphType Font::colorGlyphType(Glyph glyph) const
 {
     if (glyph == deletedGlyph)

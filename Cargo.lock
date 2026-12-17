@@ -226,7 +226,10 @@ dependencies = [
  "cc",
  "gfxtypes",
  "margen-build",
+ "margen-skia",
  "margen-wtf",
+ "pkg-config",
+ "resload",
  "webnames",
 ]
 

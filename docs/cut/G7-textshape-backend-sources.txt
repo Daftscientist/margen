@@ -3,6 +3,11 @@
 # Since 2026-12-17 the font value layer of this list is in crates/textshape (its native/sources.txt and
 # forwarding.tsv are authoritative); the rest is the font backend, still in webkit/ and domtree. See
 # docs/DECISIONS.md, "textshape, the font value layer".
+# Since the font backend package (2026-12-17, later) the backend is in crates/textshape too. Differences from this
+# list: Glyph.h and GlyphBufferMembers.h are gfxtypes'; freetype/FontCacheFreeType.h and freetype/FontSetCache.h
+# (the FreeType port's, not compiled with Skia) and opentype/OpenTypeCG.h (Apple's) stay in webkit/; the crate also
+# holds PaintFont.h (Font's base class), ShouldLocalizeAxisNames.h, WOFFFileFormat.{h,cpp}, glib/SystemSettings.{h,cpp}
+# and graphics/glib/SystemFontDatabaseGLib.cpp. See docs/DECISIONS.md, "textshape, the font backend".
 platform/graphics/ComplexTextController.cpp
 platform/graphics/ComplexTextController.h
 platform/graphics/ComposedCharacterClusterTextIterator.h

@@ -26,6 +26,7 @@
 
 #include "FontCascade.h"
 #include "LegacyInlineIterator.h"
+#include "LegacyTextLayout.h"
 #include "LineInfo.h"
 #include "TrailingObjects.h"
 #include <wtf/CheckedPtr.h>
@@ -34,7 +35,6 @@
 namespace WebCore {
 
 class RenderText;
-class TextLayout;
 
 struct RenderTextInfo {
     CheckedPtr<RenderText> text;

@@ -20,17 +20,18 @@
 
 #pragma once
 
-#include <WebCore/DisplayList.h>
 #include <WebCore/FontCascade.h>
-#include <wtf/RefPtr.h>
 
 namespace WebCore {
 
+// An entry of FontCascadeFonts' shaped-text cache. Upstream it also has a slot for the display list recorded from the
+// shaping result, but nothing in this tree fills or reads that slot, and a display list is painting code, above the
+// font crate (textshape). Margen keeps the shaping result only; a recorded display list, when painting wants one
+// cached, belongs to the painting crate's own cache.
 struct TextShapingResultAndDisplayList {
     WTF_MAKE_TZONE_ALLOCATED_INLINE(TextShapingResultAndDisplayList);
 public:
     TextShapingResult textShapingResult;
-    RefPtr<const DisplayList::DisplayList> displayList;
 };
 
 } // namespace WebCore

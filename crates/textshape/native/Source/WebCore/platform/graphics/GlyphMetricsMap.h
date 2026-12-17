@@ -30,7 +30,6 @@
 #define GlyphMetricsMap_h
 
 #include <WebCore/Glyph.h>
-#include <WebCore/Path.h>
 #include <array>
 #include <wtf/HashMap.h>
 
@@ -116,11 +115,6 @@ template<> inline float GlyphMetricsMap<float>::unknownMetrics()
 template<> inline FloatRect GlyphMetricsMap<FloatRect>::unknownMetrics()
 {
     return FloatRect(0, 0, cGlyphSizeUnknown, cGlyphSizeUnknown);
-}
-
-template<> inline std::optional<Path> GlyphMetricsMap<std::optional<Path>>::unknownMetrics()
-{
-    return std::nullopt;
 }
 
 template<class T> typename GlyphMetricsMap<T>::GlyphMetricsPage& GlyphMetricsMap<T>::locatePageSlowCase(unsigned pageNumber)
