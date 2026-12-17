@@ -851,10 +851,6 @@ native/Source/WebCore/platform/graphics/transforms/TransformOperation.h	webkit/S
 native/Source/WebCore/platform/graphics/transforms/TransformOperations.h	webkit/Source/WebCore/platform/graphics/transforms/TransformOperations.h	identical	-	-
 native/Source/WebCore/platform/graphics/transforms/TransformationMatrix.h	webkit/Source/WebCore/platform/graphics/transforms/TransformationMatrix.h	identical	-	-
 native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	identical	-	-
-native/Source/WebCore/platform/names/QualifiedName.cpp	webkit/Source/WebCore/platform/names/QualifiedName.cpp	moved-modified	webkit/Source/WebCore/dom/QualifiedName.cpp	548ce86f G2 P6: per-thread singletons as ThreadGlobalData slots (S13); a52a21bd R3-manifest: QualifiedName and its cache to platform/names/, the webnames crate (G2 R step 3, S9, decision O3)
-native/Source/WebCore/platform/names/QualifiedName.h	webkit/Source/WebCore/platform/names/QualifiedName.h	moved	webkit/Source/WebCore/dom/QualifiedName.h	a52a21bd R3-manifest: QualifiedName and its cache to platform/names/, the webnames crate (G2 R step 3, S9, decision O3)
-native/Source/WebCore/platform/names/QualifiedNameCache.cpp	webkit/Source/WebCore/platform/names/QualifiedNameCache.cpp	moved-modified	webkit/Source/WebCore/dom/QualifiedNameCache.cpp	548ce86f G2 P6: per-thread singletons as ThreadGlobalData slots (S13); a52a21bd R3-manifest: QualifiedName and its cache to platform/names/, the webnames crate (G2 R step 3, S9, decision O3)
-native/Source/WebCore/platform/names/QualifiedNameCache.h	webkit/Source/WebCore/platform/names/QualifiedNameCache.h	moved-modified	webkit/Source/WebCore/dom/QualifiedNameCache.h	548ce86f G2 P6: per-thread singletons as ThreadGlobalData slots (S13); a52a21bd R3-manifest: QualifiedName and its cache to platform/names/, the webnames crate (G2 R step 3, S9, decision O3)
 native/Source/WebCore/platform/network/CachePolicy.h	webkit/Source/WebCore/platform/network/CachePolicy.h	moved	webkit/Source/WebCore/loader/cache/CachePolicy.h	922e8531 Z-D-manifest: loading and security-policy value headers to platform/network/ (Z9 group e)
 native/Source/WebCore/platform/network/CacheValidation.h	webkit/Source/WebCore/platform/network/CacheValidation.h	modified	webkit/Source/WebCore/platform/network/CacheValidation.h	07566e85 Z2: platform/network asks a CookieRequestHeaderProvider instead of CookieJar
 native/Source/WebCore/platform/network/CertificateSummary.h	webkit/Source/WebCore/platform/network/CertificateSummary.h	identical	-	-
@@ -1347,32 +1343,12 @@ native/generated/WebCore/DerivedSources/CSSSelectorInlines.h	build:WebCore/Deriv
 native/generated/WebCore/DerivedSources/CSSValueKeywords.cpp	build:WebCore/DerivedSources/CSSValueKeywords.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/CSSValueKeywords.h	build:WebCore/DerivedSources/CSSValueKeywords.h	generated	-	-
 native/generated/WebCore/DerivedSources/ColorData.cpp	build:WebCore/DerivedSources/ColorData.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/HTMLNames.cpp	build:WebCore/DerivedSources/HTMLNames.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/HTMLNames.h	build:WebCore/DerivedSources/HTMLNames.h	generated	-	-
 native/generated/WebCore/DerivedSources/HTTPHeaderNames.h	build:WebCore/DerivedSources/HTTPHeaderNames.h	generated	-	-
-native/generated/WebCore/DerivedSources/MathMLNames.cpp	build:WebCore/DerivedSources/MathMLNames.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/MathMLNames.h	build:WebCore/DerivedSources/MathMLNames.h	generated	-	-
-native/generated/WebCore/DerivedSources/Namespace.cpp	build:WebCore/DerivedSources/Namespace.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/Namespace.h	build:WebCore/DerivedSources/Namespace.h	generated	-	-
-native/generated/WebCore/DerivedSources/NodeName.cpp	build:WebCore/DerivedSources/NodeName.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/NodeName.h	build:WebCore/DerivedSources/NodeName.h	generated	-	-
-native/generated/WebCore/DerivedSources/SVGNames.cpp	build:WebCore/DerivedSources/SVGNames.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/SVGNames.h	build:WebCore/DerivedSources/SVGNames.h	generated	-	-
 native/generated/WebCore/DerivedSources/SelectorPseudoClassAndCompatibilityElementMap.cpp	build:WebCore/DerivedSources/SelectorPseudoClassAndCompatibilityElementMap.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/SelectorPseudoElementMap.cpp	build:WebCore/DerivedSources/SelectorPseudoElementMap.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/Settings.h	build:WebCore/DerivedSources/Settings.h	generated	-	-
 native/generated/WebCore/DerivedSources/StylePropertyShorthandFunctions.cpp	build:WebCore/DerivedSources/StylePropertyShorthandFunctions.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/StylePropertyShorthandFunctions.h	build:WebCore/DerivedSources/StylePropertyShorthandFunctions.h	generated	-	-
-native/generated/WebCore/DerivedSources/TagName.cpp	build:WebCore/DerivedSources/TagName.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/TagName.h	build:WebCore/DerivedSources/TagName.h	generated	-	-
 native/generated/WebCore/DerivedSources/UserAgentParts.cpp	build:WebCore/DerivedSources/UserAgentParts.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/UserAgentParts.h	build:WebCore/DerivedSources/UserAgentParts.h	generated	-	-
 native/generated/WebCore/DerivedSources/WebCoreLogDefinitions.h	build:WebCore/DerivedSources/WebCoreLogDefinitions.h	generated	-	-
-native/generated/WebCore/DerivedSources/WebKitFontFamilyNames.cpp	build:WebCore/DerivedSources/WebKitFontFamilyNames.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/WebKitFontFamilyNames.h	build:WebCore/DerivedSources/WebKitFontFamilyNames.h	generated	-	-
-native/generated/WebCore/DerivedSources/XLinkNames.cpp	build:WebCore/DerivedSources/XLinkNames.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/XLinkNames.h	build:WebCore/DerivedSources/XLinkNames.h	generated	-	-
-native/generated/WebCore/DerivedSources/XMLNSNames.cpp	build:WebCore/DerivedSources/XMLNSNames.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/XMLNSNames.h	build:WebCore/DerivedSources/XMLNSNames.h	generated	-	-
-native/generated/WebCore/DerivedSources/XMLNames.cpp	build:WebCore/DerivedSources/XMLNames.cpp	generated	-	-
-native/generated/WebCore/DerivedSources/XMLNames.h	build:WebCore/DerivedSources/XMLNames.h	generated	-	-

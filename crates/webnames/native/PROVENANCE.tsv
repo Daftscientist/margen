@@ -1,0 +1,27 @@
+file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
+native/Source/WebCore/platform/names/QualifiedName.cpp	webkit/Source/WebCore/platform/names/QualifiedName.cpp	moved-modified	webkit/Source/WebCore/dom/QualifiedName.cpp	548ce86f G2 P6: per-thread singletons as ThreadGlobalData slots (S13); a52a21bd R3-manifest: QualifiedName and its cache to platform/names/, the webnames crate (G2 R step 3, S9, decision O3)
+native/Source/WebCore/platform/names/QualifiedName.h	webkit/Source/WebCore/platform/names/QualifiedName.h	moved	webkit/Source/WebCore/dom/QualifiedName.h	a52a21bd R3-manifest: QualifiedName and its cache to platform/names/, the webnames crate (G2 R step 3, S9, decision O3)
+native/Source/WebCore/platform/names/QualifiedNameCache.cpp	webkit/Source/WebCore/platform/names/QualifiedNameCache.cpp	moved-modified	webkit/Source/WebCore/dom/QualifiedNameCache.cpp	548ce86f G2 P6: per-thread singletons as ThreadGlobalData slots (S13); a52a21bd R3-manifest: QualifiedName and its cache to platform/names/, the webnames crate (G2 R step 3, S9, decision O3)
+native/Source/WebCore/platform/names/QualifiedNameCache.h	webkit/Source/WebCore/platform/names/QualifiedNameCache.h	moved-modified	webkit/Source/WebCore/dom/QualifiedNameCache.h	548ce86f G2 P6: per-thread singletons as ThreadGlobalData slots (S13); a52a21bd R3-manifest: QualifiedName and its cache to platform/names/, the webnames crate (G2 R step 3, S9, decision O3)
+native/generated/WebCore/DerivedSources/EventNames.cpp	build:WebCore/DerivedSources/EventNames.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/EventNames.h	build:WebCore/DerivedSources/EventNames.h	generated	-	-
+native/generated/WebCore/DerivedSources/HTMLNames.cpp	build:WebCore/DerivedSources/HTMLNames.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/HTMLNames.h	build:WebCore/DerivedSources/HTMLNames.h	generated	-	-
+native/generated/WebCore/DerivedSources/MathMLNames.cpp	build:WebCore/DerivedSources/MathMLNames.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/MathMLNames.h	build:WebCore/DerivedSources/MathMLNames.h	generated	-	-
+native/generated/WebCore/DerivedSources/Namespace.cpp	build:WebCore/DerivedSources/Namespace.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/Namespace.h	build:WebCore/DerivedSources/Namespace.h	generated	-	-
+native/generated/WebCore/DerivedSources/NodeName.cpp	build:WebCore/DerivedSources/NodeName.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/NodeName.h	build:WebCore/DerivedSources/NodeName.h	generated	-	-
+native/generated/WebCore/DerivedSources/SVGNames.cpp	build:WebCore/DerivedSources/SVGNames.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/SVGNames.h	build:WebCore/DerivedSources/SVGNames.h	generated	-	-
+native/generated/WebCore/DerivedSources/TagName.cpp	build:WebCore/DerivedSources/TagName.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/TagName.h	build:WebCore/DerivedSources/TagName.h	generated	-	-
+native/generated/WebCore/DerivedSources/WebKitFontFamilyNames.cpp	build:WebCore/DerivedSources/WebKitFontFamilyNames.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/WebKitFontFamilyNames.h	build:WebCore/DerivedSources/WebKitFontFamilyNames.h	generated	-	-
+native/generated/WebCore/DerivedSources/XLinkNames.cpp	build:WebCore/DerivedSources/XLinkNames.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/XLinkNames.h	build:WebCore/DerivedSources/XLinkNames.h	generated	-	-
+native/generated/WebCore/DerivedSources/XMLNSNames.cpp	build:WebCore/DerivedSources/XMLNSNames.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/XMLNSNames.h	build:WebCore/DerivedSources/XMLNSNames.h	generated	-	-
+native/generated/WebCore/DerivedSources/XMLNames.cpp	build:WebCore/DerivedSources/XMLNames.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/XMLNames.h	build:WebCore/DerivedSources/XMLNames.h	generated	-	-

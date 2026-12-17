@@ -119,7 +119,6 @@ WebCore/EventListenerMap.h	Source/WebCore/dom/EventListenerMap.h
 WebCore/EventListenerOptions.h	Source/WebCore/dom/EventListenerOptions.h
 WebCore/EventLoop.h	Source/WebCore/dom/EventLoop.h
 WebCore/EventModifierInit.h	Source/WebCore/dom/EventModifierInit.h
-WebCore/EventNames.h	generated/WebCore/DerivedSources/EventNames.h
 WebCore/EventOptions.h	Source/WebCore/dom/EventOptions.h
 WebCore/EventTarget.h	Source/WebCore/dom/EventTarget.h
 WebCore/EventTargetInlines.h	Source/WebCore/dom/EventTargetInlines.h
