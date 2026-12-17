@@ -17,4 +17,3 @@ webkit/Source/WebCore/style/computed/data/StyleNonInheritedRareData.cpp
 webkit/Source/WebCore/style/CustomFunctionRegistry.cpp
 webkit/Source/WebCore/style/StyleChangedAnimatableProperties.cpp
 webkit/Source/WebCore/style/StyleLocalPropertyRegistry.cpp
-webkit/Source/WebCore/style/values/images/kinds/StyleCachedImage.cpp
