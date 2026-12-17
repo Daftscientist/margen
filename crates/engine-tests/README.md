@@ -16,7 +16,7 @@ Text is measured with textshape's test fonts (Ahem and Noto Sans Devanagari, thr
 
 ## Dependencies
 
-Only dev-dependencies, so building the crate links nothing: `margen-wtf`, `webnames`, `webdata`, `resload`, `cssparse`, `textshape`, `imgcodec`, `domtree`, `markdom`, `svgdom`, `rendertree`. `htmlparse`'s standalone tokenizer API is left out: it cannot yet be linked with `markdom`, which defines the same `HTMLParserOptions` constructor ([STUBS.md](../../docs/STUBS.md), "One engine thread").
+Only dev-dependencies, so building the crate links nothing: `margen-wtf`, `webnames`, `webdata`, `resload`, `cssparse`, `textshape`, `imgcodec`, `domtree`, `markdom`, `svgdom`, `rendertree`, and `htmlparse`, whose standalone tokenizer runs next to `markdom`'s tree builder.
 
 ## Build and test
 

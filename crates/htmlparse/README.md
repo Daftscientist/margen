@@ -39,12 +39,13 @@ One thing normally done by the tree builder is done here too: after `<script>`, 
 
 ## What C++ it compiles
 
-5 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+6 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | File | What |
 |---|---|
 | `html/parser/HTMLTokenizer.cpp` | The tokenizer |
 | `html/parser/HTMLEntityParser.cpp`, `HTMLEntitySearch.cpp` | Character reference decoding |
+| `html/parser/HTMLParserOptionsDefault.cpp` | `HTMLParserOptions`' default constructor (no document), the one definition in the engine; `markdom` adds the Document-based one |
 | `platform/text/SegmentedString.cpp` | The input buffer the tokenizer reads from |
 | generated `HTMLEntityTable.cpp` | The table of named character references |
 

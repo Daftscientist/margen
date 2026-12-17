@@ -48,6 +48,9 @@ fn every_crate_answers_in_one_program() {
     let em = document.node().query_selector(&selector).unwrap().expect("the parsed selector finds the element");
     assert_eq!(em.text_content(), "there");
 
+    // The standalone tokenizer in the same program as the tree builder: both use HTMLParserOptions' default constructor, defined once.
+    assert_eq!(htmlparse::tokenize("<b>x</b>").len(), 4, "start tag, text, end tag, end of file");
+
     // SVG elements, from the parser and from svgdom.
     let parsed_svg = document.node().query_selector("svg").unwrap().unwrap();
     assert_eq!(svgdom::kind(&parsed_svg), 2, "the parser made an <svg> element of the SVG namespace");

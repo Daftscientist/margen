@@ -8,15 +8,13 @@ repository.workspace = true
 publish = false
 
 # No dependencies of its own: the crates under test are dev-dependencies, linked into the test programs only.
-# htmlparse's own Rust API (its standalone tokenizer) is not used: it cannot be linked together with markdom yet (both
-# define HTMLParserOptions' default constructor; see docs/STUBS.md, "One engine thread"). markdom links htmlparse's
-# tokenizer itself.
 [dev-dependencies]
 margen-wtf = { path = "../margen-wtf" }
 webnames = { path = "../webnames" }
 webdata = { path = "../webdata" }
 resload = { path = "../resload" }
 cssparse = { path = "../cssparse" }
+htmlparse = { path = "../htmlparse" }
 textshape = { path = "../textshape" }
 imgcodec = { path = "../imgcodec" }
 domtree = { path = "../domtree" }

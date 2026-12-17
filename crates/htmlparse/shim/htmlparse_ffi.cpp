@@ -15,20 +15,6 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
 
-// Seam: upstream defines the default HTMLParserOptions constructor in HTMLParserOptions.cpp next to the
-// Document-based one, which pulls in Document and Settings. This crate only needs the defaults (scripting
-// flag off, no pre-HTML5 quirks, depth limit as Settings::defaultMaximumHTMLParserDOMTreeDepth).
-namespace WebCore {
-HTMLParserOptions::HTMLParserOptions()
-    : scriptingFlag(false)
-    , usePreHTML5ParserQuirks(false)
-    , enhancedSelect(false)
-    , enhancedSelectQuirk(false)
-    , maximumDOMTreeDepth(512)
-{
-}
-}
-
 extern "C" {
 
 struct MargenHtmlAttr {

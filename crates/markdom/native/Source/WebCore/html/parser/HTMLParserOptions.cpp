@@ -31,15 +31,7 @@
 
 namespace WebCore {
 
-HTMLParserOptions::HTMLParserOptions()
-    : scriptingFlag(false)
-    , usePreHTML5ParserQuirks(false)
-    , enhancedSelect(false)
-    , enhancedSelectQuirk(false)
-    , maximumDOMTreeDepth(Settings::defaultMaximumHTMLParserDOMTreeDepth)
-{
-}
-
+// The default constructor (no document) is defined by the htmlparse crate, whose tokenizer needs it without a DOM.
 HTMLParserOptions::HTMLParserOptions(Document& document)
 {
     scriptingFlag = document.settings().htmlParserScriptingFlagPolicy() == HTMLParserScriptingFlagPolicy::Enabled;
