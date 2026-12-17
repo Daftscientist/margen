@@ -8,7 +8,7 @@
 
 mod host_loop;
 
-pub use host_loop::{AttachError, Dispatcher, HostLoop, Timer};
+pub use host_loop::{Activity, AttachError, Dispatcher, HostLoop, Observer, Timer};
 
 /// True when the native library is linked in (always).
 pub const LINKED: bool = true;

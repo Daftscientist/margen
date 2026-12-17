@@ -50,6 +50,11 @@ mod ffi {
         _private: [u8; 0],
     }
 
+    #[repr(C)]
+    pub struct MargenHostObserver {
+        _private: [u8; 0],
+    }
+
     pub type Callback = unsafe extern "C" fn(*mut c_void);
     pub type Clock = unsafe extern "C" fn(*mut c_void) -> f64;
 
@@ -67,6 +72,15 @@ mod ffi {
         pub fn margen_host_timer_is_active(timer: *mut MargenHostTimer) -> bool;
         pub fn margen_host_timer_set_priority(timer: *mut MargenHostTimer, priority: i32);
         pub fn margen_host_timer_destroy(timer: *mut MargenHostTimer);
+        pub fn margen_host_observer_create(
+            activities: u8,
+            order: u8,
+            repeating: bool,
+            fired: Callback,
+            drop: Callback,
+            context: *mut c_void,
+        ) -> *mut MargenHostObserver;
+        pub fn margen_host_observer_destroy(observer: *mut MargenHostObserver);
     }
 }
 
@@ -266,6 +280,76 @@ impl Drop for Timer {
 impl fmt::Debug for Timer {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Timer").field("active", &self.is_active()).finish()
+    }
+}
+
+/// A point in a [`HostLoop::run_pending`] call that an [`Observer`] can ask to be told about. The names are
+/// those of WebKit's `RunLoop::Activity`, which describes a loop that sleeps between passes; here a pass is
+/// the host's call to `run_pending`, and the host sleeps between calls.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Activity {
+    /// The pass is about to run its work. Comes first, together with [`Activity::AfterWaiting`].
+    Entry,
+    /// The host has stopped waiting and called `run_pending`. Comes first, together with [`Activity::Entry`].
+    AfterWaiting,
+    /// The pass has run all its timers and functions and the host is about to wait again. Comes last,
+    /// together with [`Activity::Exit`].
+    BeforeWaiting,
+    /// The pass is over. Comes last, together with [`Activity::BeforeWaiting`].
+    Exit,
+}
+
+impl Activity {
+    /// The bit of this activity in the native side's set (`RunLoop::Activity`).
+    fn bit(self) -> u8 {
+        match self {
+            Activity::BeforeWaiting => 1 << 0,
+            Activity::Entry => 1 << 1,
+            Activity::Exit => 1 << 2,
+            Activity::AfterWaiting => 1 << 3,
+        }
+    }
+}
+
+/// An observer of the [`HostLoop`]: a function called at chosen points of each [`HostLoop::run_pending`]
+/// call. It is WebKit's `RunLoop` activity observer, the hook `WebCore::RunLoopObserver` uses to run
+/// work "just before the loop sleeps", such as committing a rendering update once the pass's timers and
+/// functions are done.
+///
+/// An observer that watches several activities is called once per point at which any of them happens, not
+/// once per activity: one watching [`Activity::BeforeWaiting`] and [`Activity::Exit`] runs once at the end of
+/// a pass. Registering an observer calls the host's waker, so that a pass runs and the observer is not left
+/// waiting for other work. Observers with a lower `order` are called first.
+///
+/// It belongs to the loop's thread. Dropping it unregisters it.
+pub struct Observer {
+    raw: NonNull<ffi::MargenHostObserver>,
+    _thread_bound: ThreadBound,
+}
+
+impl Observer {
+    /// Registers `observed` to be called each time the loop does any of `activities` (or only the first time,
+    /// when `repeating` is false).
+    pub fn new(_host: &HostLoop, activities: &[Activity], order: u8, repeating: bool, observed: impl Fn() + 'static) -> Observer {
+        let mask = activities.iter().fold(0, |mask, activity| mask | activity.bit());
+        let context = Box::into_raw(Box::new(Box::new(observed) as Box<dyn Fn()>));
+        // SAFETY: on the loop's thread (HostLoop is not Send). `context` is a leaked Box<Box<dyn Fn()>>
+        // that `call_local_fn` borrows on this thread and `drop_local_fn` frees once the observer is gone.
+        let raw = unsafe { ffi::margen_host_observer_create(mask, order, repeating, call_local_fn, drop_local_fn, context.cast()) };
+        Observer { raw: NonNull::new(raw).expect("margen_host_observer_create returned null"), _thread_bound: PhantomData }
+    }
+}
+
+impl Drop for Observer {
+    fn drop(&mut self) {
+        // SAFETY: `raw` is live and is not used again; the native side stops the observer first.
+        unsafe { ffi::margen_host_observer_destroy(self.raw.as_ptr()) }
+    }
+}
+
+impl fmt::Debug for Observer {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Observer").finish_non_exhaustive()
     }
 }
 

@@ -75,8 +75,21 @@
 #define WTF_RUN_LOOP_USES_GENERIC 0
 #endif
 
-#if WTF_RUN_LOOP_USES_GLIB
+// Margen: RunLoop::Activity observers (the hook behind WebCore::RunLoopObserver, see glib/ActivityObserver.h).
+// GLib's loop notifies them around each iteration; the generic loop does around each runPendingWork() pass. They
+// exist on both because ActivityObserver and WebCore's RunLoopObserver are keyed on USE(GLIB_EVENT_LOOP), which
+// stays true when Margen swaps GLib's run loop for the generic one.
+#if WTF_RUN_LOOP_USES_GLIB || (WTF_RUN_LOOP_USES_GENERIC && USE(GLIB_EVENT_LOOP))
+#define WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS 1
+#else
+#define WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS 0
+#endif
+
+#if WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS
 #include <wtf/OptionCountedSet.h>
+#endif
+
+#if WTF_RUN_LOOP_USES_GLIB
 #include <wtf/glib/GRefPtr.h>
 #endif
 
@@ -90,7 +103,7 @@ namespace WTF {
 
 template<typename, CanBeGCThread> class ThreadSpecific;
 
-#if WTF_RUN_LOOP_USES_GLIB
+#if WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS
 class ActivityObserver;
 #endif
 
@@ -408,16 +421,11 @@ private:
     const RetainPtr<CFRunLoopSourceRef> m_runLoopSource;
 #elif WTF_RUN_LOOP_USES_GLIB
     void notifyEvent(Event, const char*);
-    void notifyActivity(Activity);
 
     void runGLibMainLoop();
 
     enum class MayBlock { Yes, No };
     void runGLibMainLoopIteration(MayBlock);
-
-    friend class ActivityObserver;
-    WTF_EXPORT_PRIVATE void observeActivity(const Ref<ActivityObserver>&);
-    WTF_EXPORT_PRIVATE void unobserveActivity(const Ref<ActivityObserver>&);
 
     static GSourceFuncs s_runLoopSourceFunctions;
     GRefPtr<GMainContext> m_mainContext;
@@ -425,11 +433,6 @@ private:
 
     Lock m_eventObserversLock;
     WeakHashSet<EventObserver> m_eventObservers WTF_GUARDED_BY_LOCK(m_eventObserversLock);
-
-    using ActivityObservers = Vector<Ref<ActivityObserver>, 4>;
-    Lock m_activityObserversLock;
-    ActivityObservers m_activityObservers WTF_GUARDED_BY_LOCK(m_activityObserversLock);
-    OptionCountedSet<Activity> m_activities WTF_GUARDED_BY_LOCK(m_activityObserversLock);
 
     static constexpr size_t s_pollFDsCapacity = 64;
     Vector<GPollFD, s_pollFDsCapacity> m_pollFDs;
@@ -455,6 +458,9 @@ private:
         Stopping,
     };
     void runImpl(RunMode);
+    // Tells the activity observers (if the build has them) that the loop did any of `activities`; each
+    // observer is called at most once, however many of its activities are in the set.
+    void notifyActivities(OptionSet<Activity>);
     bool populateTasks(RunMode, Status&, Vector<Ref<TimerBase::ScheduledTask>>&);
     // Removes the timers due at `now` from m_schedules, in the order they fire.
     Vector<Ref<TimerBase::ScheduledTask>> takeDueTimersWithLock(MonotonicTime now) WTF_REQUIRES_LOCK(m_loopLock);
@@ -477,6 +483,18 @@ private:
 
     mutable Lock m_clockLock;
     Function<MonotonicTime()> m_clock WTF_GUARDED_BY_LOCK(m_clockLock);
+#endif
+
+#if WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS
+    friend class ActivityObserver;
+    WTF_EXPORT_PRIVATE void observeActivity(const Ref<ActivityObserver>&);
+    WTF_EXPORT_PRIVATE void unobserveActivity(const Ref<ActivityObserver>&);
+    void notifyActivity(Activity);
+
+    using ActivityObservers = Vector<Ref<ActivityObserver>, 4>;
+    Lock m_activityObserversLock;
+    ActivityObservers m_activityObservers WTF_GUARDED_BY_LOCK(m_activityObserversLock);
+    OptionCountedSet<Activity> m_activities WTF_GUARDED_BY_LOCK(m_activityObserversLock);
 #endif
 
 #if USE(WINDOWS_EVENT_LOOP)

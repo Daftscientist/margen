@@ -21,8 +21,11 @@
 #include <wtf/RefCounted.h>
 #include <wtf/RunLoop.h>
 #include <wtf/Seconds.h>
+#include <wtf/glib/ActivityObserver.h>
+#include <memory>
 
 static_assert(WTF_RUN_LOOP_USES_GENERIC, "the host-driven run loop needs WTF's generic RunLoop backend");
+static_assert(WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS, "WebCore's RunLoopObserver needs activity observers on the host-driven run loop");
 
 namespace {
 
@@ -92,6 +95,7 @@ double toSeconds(MonotonicTime time)
 } // namespace
 
 struct MargenHostTimer;
+struct MargenHostObserver;
 
 extern "C" {
 
@@ -215,6 +219,37 @@ void margen_host_timer_destroy(MargenHostTimer* timer)
     auto& host = hostTimer(timer);
     host.timer().stop();
     host.deref();
+}
+
+// An observer of the main run loop's activity (the hook WebCore::RunLoopObserver is built on): calls
+// `fired(context)` on the main thread each time the loop does any of `activities`, a bit set of
+// RunLoop::Activity values (BeforeWaiting 1, Entry 2, Exit 4, AfterWaiting 8). During
+// margen_run_pending_work() Entry and AfterWaiting come before the pass's work, BeforeWaiting and Exit after
+// it, and an observer watching several of them is called once per time. Observers with a lower `order` are
+// called first. A one-shot observer stops after its first call. Main thread only; `drop(context)` runs
+// when the observer is destroyed or has stopped itself.
+MargenHostObserver* margen_host_observer_create(uint8_t activities, uint8_t order, bool repeating, void (*fired)(void*), void (*drop)(void*), void* context)
+{
+    auto foreign = std::make_shared<ForeignContext>(drop, context);
+    OptionSet<RunLoop::Activity> activitySet;
+    for (auto activity : { RunLoop::Activity::BeforeWaiting, RunLoop::Activity::Entry, RunLoop::Activity::Exit, RunLoop::Activity::AfterWaiting }) {
+        if (activities & static_cast<uint8_t>(activity))
+            activitySet.add(activity);
+    }
+    auto observer = ActivityObserver::create(RunLoop::mainSingleton(), repeating, order, activitySet, [fired, foreign = WTF::move(foreign)] {
+        fired(foreign->get());
+    });
+    observer->start();
+    return reinterpret_cast<MargenHostObserver*>(&observer.leakRef());
+}
+
+// Stops the observer and releases it; no further calls, and its context is dropped. Safe from the
+// observer's own callback.
+void margen_host_observer_destroy(MargenHostObserver* observer)
+{
+    auto& activityObserver = *reinterpret_cast<ActivityObserver*>(observer);
+    activityObserver.stop();
+    activityObserver.deref();
 }
 
 } // extern "C"
