@@ -30,7 +30,7 @@
 #include "StyleImageRenderer.h"
 #include "EventHandler.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "AutoscrollController.h"
 #include "BackForwardController.h"
 #include "BoundaryPointInlines.h"
@@ -2701,19 +2701,9 @@ bool EventHandler::dispatchDragEvent(const AtomString& eventType, Element& dragT
 
     dragTarget.dispatchEvent(dragEvent);
 
-    if (CheckedPtr cache = protect(frame->document())->existingAXObjectCache()) {
-        auto& eventNames = WebCore::eventNames();
-        if (eventType == eventNames.dragstartEvent)
-            cache->onDraggingStarted(dragTarget);
-        else if (eventType == eventNames.dragendEvent)
-            cache->onDraggingEnded(dragTarget);
-        else if (eventType == eventNames.dragenterEvent)
-            cache->onDraggingEnteredDropZone(dragTarget);
-        else if (eventType == eventNames.dragleaveEvent)
-            cache->onDraggingExitedDropZone(dragTarget);
-        else if (eventType == eventNames.dropEvent)
-            cache->onDraggingDropped(dragTarget);
-    }
+    // The sink maps the drag event type to the matching accessibility notification (AXObjectCache::onDragEvent).
+    if (CheckedPtr cache = protect(frame->document())->axSink())
+        cache->onDragEvent(dragTarget, eventType);
 
     return dragEvent->defaultPrevented();
 }
@@ -2726,7 +2716,7 @@ Element* EventHandler::draggingElement() const
 void EventHandler::setDragStateSource(Element* element) const
 {
     RefPtr document = m_frame->document();
-    if (CheckedPtr cache = document ? document->existingAXObjectCache() : nullptr)
+    if (CheckedPtr cache = document ? document->axSink() : nullptr)
         cache->onDragElementChanged(dragState().source.get(), element);
 
     dragState().source = element;
@@ -4456,7 +4446,7 @@ static void handleKeyboardSelectionMovement(LocalFrame& frame, KeyboardEvent& ev
 void EventHandler::handleKeyboardSelectionMovementForAccessibility(KeyboardEvent& event)
 {
     if (event.type() == eventNames().keydownEvent) {
-        if (AXObjectCache::accessibilityEnhancedUserInterfaceEnabled())
+        if (AXNotificationSink::accessibilityEnhancedUserInterfaceEnabled())
             handleKeyboardSelectionMovement(protect(m_frame), event);
     }
 }
@@ -4464,7 +4454,7 @@ void EventHandler::handleKeyboardSelectionMovementForAccessibility(KeyboardEvent
 bool EventHandler::accessibilityPreventsEventPropagation(KeyboardEvent& event)
 {
 #if PLATFORM(COCOA)
-    if (!AXObjectCache::accessibilityEnhancedUserInterfaceEnabled())
+    if (!AXNotificationSink::accessibilityEnhancedUserInterfaceEnabled())
         return false;
 
     if (!m_frame->settings().preventKeyboardDOMEventDispatch())

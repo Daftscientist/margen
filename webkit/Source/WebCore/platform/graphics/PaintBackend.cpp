@@ -47,6 +47,11 @@ bool convertImagePixelsWithBackend(const ConstPixelBufferConversionView& source,
         return backend->convertImagePixels(source, destination, size);
     return false;
 }
+void releaseBackendMemory(WTF::Critical critical)
+{
+    if (auto& backend = installedBackend())
+        backend->releaseMemory(critical);
+}
 std::unique_ptr<PaintBackend> uninstallPaintBackendForTesting()
 {
     return std::exchange(installedBackend(), nullptr);

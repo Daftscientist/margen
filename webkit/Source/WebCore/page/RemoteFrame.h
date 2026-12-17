@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/AXObjectTypes.h>
 #include <WebCore/Frame.h>
 #include <WebCore/LayerHostingContextIdentifier.h>
 #include <WebCore/ProcessIdentifier.h>
@@ -48,6 +47,7 @@ enum class AutoplayPolicy : uint8_t;
 enum class RenderAsTextFlag : uint16_t;
 
 struct AccessibilityRemoteToken;
+struct InheritedFrameState; // accessibility data, passed through to the client by reference only
 
 class RemoteFrame final : public Frame {
 public:

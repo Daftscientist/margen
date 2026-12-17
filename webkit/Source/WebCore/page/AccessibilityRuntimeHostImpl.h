@@ -37,9 +37,6 @@ public:
     bool isEmptyChromeClient(const Document&) const final;
     IntRect rootViewToAccessibilityScreen(const Document&, const IntRect&) const final;
     IntPoint mapScreenPointToPagePoint(const Document&, const IntPoint& screenRelativePoint) const final;
-#if USE(ATSPI)
-    AccessibilityRootAtspi* accessibilityRootObject(const Document&) const final;
-#endif
 
     VisibleSelection selection(const Document&) const final;
     bool setSelectedRange(Document&, const std::optional<SimpleRange>&, UserTriggered) final;
@@ -73,6 +70,8 @@ public:
     bool scrollRectToVisible(const LayoutRect&, const RenderObject&, bool insideFixed, const ScrollRectToVisibleOptions&) final;
 };
 
+// The process-lifetime host that PageRuntimeServicesProvider::createAXSink passes to every AccessibilityLayer::createSink.
+WEBCORE_EXPORT AccessibilityRuntimeHost& pagerunAccessibilityRuntimeHost();
 WEBCORE_EXPORT AccessibilityPageFreeOperations& pagerunAccessibilityPageFreeOperations();
 
 } // namespace WebCore

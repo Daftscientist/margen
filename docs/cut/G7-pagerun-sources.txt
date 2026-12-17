@@ -289,7 +289,6 @@ page/scrolling/coordinated/ScrollingTreeScrollingNodeDelegateCoordinated.cpp
 page/scrolling/coordinated/ScrollingTreeScrollingNodeDelegateCoordinated.h
 page/scrolling/coordinated/ScrollingTreeStickyNodeCoordinated.cpp
 page/scrolling/coordinated/ScrollingTreeStickyNodeCoordinated.h
-page/skia/MemoryReleaseSkia.cpp
 page/svgimage/SVGImage.cpp
 page/svgimage/SVGImage.h
 page/svgimage/SVGImageClients.h

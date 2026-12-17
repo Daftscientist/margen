@@ -27,7 +27,6 @@
 
 #include <WebCore/SetSelectionOptions.h>
 
-#include <WebCore/AXTextStateChangeIntent.h>
 #include <WebCore/CaretAnimator.h>
 #include <WebCore/Color.h>
 #include <WebCore/IntRect.h>

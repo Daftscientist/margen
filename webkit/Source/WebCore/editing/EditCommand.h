@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include <WebCore/AXTextStateChangeIntent.h>
+#include <WebCore/SetSelectionOptions.h> // AXTextStateChangeIntent (the data the accessibility notifications carry)
 #include <WebCore/EditAction.h>
 #include <WebCore/VisiblePosition.h>
 #include <WebCore/VisibleSelection.h>

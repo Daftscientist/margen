@@ -26,7 +26,7 @@
 #include "config.h"
 #include "RemoteFrame.h"
 
-#include "AXObjectCache.h"
+#include "AccessibilityRemoteToken.h"
 #include "AutoplayPolicy.h"
 #include "Document.h"
 #include "FrameDestructionObserverInlines.h"

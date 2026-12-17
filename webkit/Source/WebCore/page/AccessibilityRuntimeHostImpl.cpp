@@ -3,9 +3,6 @@
 #include "config.h"
 #include "AccessibilityRuntimeHostImpl.h"
 
-#if USE(ATSPI)
-#include "AccessibilityRootAtspi.h"
-#endif
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "Document.h"
@@ -215,13 +212,6 @@ IntPoint AccessibilityRuntimeHostImpl::mapScreenPointToPagePoint(const Document&
     return convertedPoint;
 }
 
-#if USE(ATSPI)
-AccessibilityRootAtspi* AccessibilityRuntimeHostImpl::accessibilityRootObject(const Document& document) const
-{
-    RefPtr page = document.page();
-    return page ? page->accessibilityRootObject() : nullptr;
-}
-#endif
 
 // ---- selection ----
 
@@ -402,6 +392,13 @@ VisibleSelection AccessibilityPageFreeOperationsImpl::selectionExtendedToLineBou
 bool AccessibilityPageFreeOperationsImpl::scrollRectToVisible(const LayoutRect& absoluteRect, const RenderObject& renderer, bool insideFixed, const ScrollRectToVisibleOptions& options)
 {
     return LocalFrameView::scrollRectToVisible(absoluteRect, renderer, insideFixed, options);
+}
+
+AccessibilityRuntimeHost& pagerunAccessibilityRuntimeHost()
+{
+    // One stateless host for every Page (see the header): a cache holds it by CheckedPtr, so it is never destroyed.
+    static NeverDestroyed<AccessibilityRuntimeHostImpl> host;
+    return host.get();
 }
 
 AccessibilityPageFreeOperations& pagerunAccessibilityPageFreeOperations()
