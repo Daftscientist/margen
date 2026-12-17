@@ -165,6 +165,7 @@ dependencies = [
  "htmlparse",
  "margen-build",
  "margen-wtf",
+ "pkg-config",
 ]
 
 [[package]]
