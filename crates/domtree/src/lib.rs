@@ -16,6 +16,8 @@
 
 use std::os::raw::{c_char, c_int, c_uint};
 
+pub mod localization;
+
 // The native code needs WTF and the css model's lower leaves (names, colours, selectors); make sure their static libraries are part of the link.
 extern crate cssparse;
 extern crate margen_wtf;
