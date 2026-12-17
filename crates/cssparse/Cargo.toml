@@ -18,6 +18,8 @@ webdata = { path = "../webdata" }
 gfxtypes = { path = "../gfxtypes" }
 # Resource loading values: loader options and cache policies that style sheets and CSS URL values carry.
 resload = { path = "../resload" }
+# The font values: font descriptions, families, font feature settings, text flags and text spacing.
+textshape = { path = "../textshape" }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }

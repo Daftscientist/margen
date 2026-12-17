@@ -46,6 +46,7 @@
 #include "DocumentInlines.h"
 #include "ElementRuleCollector.h"
 #include "FontCascadeInlines.h"
+#include "FontKeywordSizeInlines.h"
 #include "Logging.h"
 #include "MatchResultCache.h"
 #include "MediaList.h"
@@ -616,7 +617,7 @@ std::unique_ptr<Style::ComputedStyle> Resolver::defaultStyleForElement(const Ele
 
     FontCascadeDescription fontDescription;
     fontDescription.setOneFamily(WebCore::FontFamily { standardFamily, FontFamilyKind::Generic });
-    fontDescription.setKeywordSizeFromIdentifier(CSSValueMedium);
+    setKeywordSizeFromIdentifier(fontDescription, CSSValueMedium);
 
     auto size = fontSizeForKeyword(CSSValueMedium, false, protect(document()));
     fontDescription.setSpecifiedSize(size);

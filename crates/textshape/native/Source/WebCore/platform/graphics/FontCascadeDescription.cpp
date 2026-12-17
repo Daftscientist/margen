@@ -30,7 +30,6 @@
 #include "config.h"
 #include "FontCascadeDescription.h"
 
-#include "Font.h"
 #include <wtf/text/StringHash.h>
 #include <wtf/text/TextStream.h>
 
@@ -148,16 +147,6 @@ FontSmoothingMode FontCascadeDescription::usedFontSmoothing() const
         return FontSmoothingMode::Antialiased;
 #endif
     return fontSmoothingMode;
-}
-
-void FontCascadeDescription::resolveFontSizeAdjustFromFontIfNeeded(const Font& font)
-{
-    const auto& fontSizeAdjust = this->fontSizeAdjust();
-    if (!fontSizeAdjust.shouldResolveFromFont())
-        return;
-
-    auto aspectValue = fontSizeAdjust.resolve(computedSize(), font.fontMetrics());
-    setFontSizeAdjust({ fontSizeAdjust.metric, FontSizeAdjust::ValueType::FromFont, aspectValue });
 }
 
 TextStream& operator<<(TextStream& ts, const FontFamily& family)

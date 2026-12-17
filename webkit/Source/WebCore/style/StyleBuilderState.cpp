@@ -50,6 +50,7 @@
 #include "ElementInlines.h"
 #include "ElementTraversal.h"
 #include "FontCache.h"
+#include "FontKeywordSizeInlines.h"
 #include "HTMLElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
@@ -255,7 +256,7 @@ void BuilderState::updateFontForGenericFamilyChange()
     // If the font uses a keyword size, then we refetch from the table rather than
     // multiplying by our scale factor.
     float size = [&] {
-        if (CSSValueID sizeIdentifier = childFont.keywordSizeAsIdentifier())
+        if (CSSValueID sizeIdentifier = keywordSizeAsIdentifier(childFont))
             return Style::fontSizeForKeyword(sizeIdentifier, childFont.useFixedDefaultSize(), document());
 
         auto fixedSize =  document().settings().defaultFixedFontSize();

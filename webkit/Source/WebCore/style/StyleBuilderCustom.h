@@ -38,6 +38,7 @@
 #include "DocumentQuirks.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "FontCascadeInlines.h"
+#include "FontKeywordSizeInlines.h"
 #include "FontSelectionValueInlines.h"
 #include "HTMLElement.h"
 #include "OpenTypeMathData.h"
@@ -430,7 +431,7 @@ inline void BuilderCustom::applyInitialFontFamily(BuilderState& builderState)
 
     // We need to adjust the size to account for the generic family change from monospace to non-monospace.
     if (fontDescription.useFixedDefaultSize()) {
-        if (CSSValueID sizeIdentifier = fontDescription.keywordSizeAsIdentifier())
+        if (CSSValueID sizeIdentifier = keywordSizeAsIdentifier(fontDescription))
             builderState.setFontDescriptionFontSize(fontSizeForKeyword(sizeIdentifier, false, builderState.document()));
     }
 
@@ -453,7 +454,7 @@ inline void BuilderCustom::applyValueFontFamily(BuilderState& builderState, CSSV
     builderState.setFontDescriptionFamilies(toStyleFromCSSValue<FontFamilies>(builderState, value));
 
     if (fontDescription.useFixedDefaultSize() != oldFamilyUsedFixedDefaultSize) {
-        if (CSSValueID sizeIdentifier = fontDescription.keywordSizeAsIdentifier())
+        if (CSSValueID sizeIdentifier = keywordSizeAsIdentifier(fontDescription))
             builderState.setFontDescriptionFontSize(fontSizeForKeyword(sizeIdentifier, !oldFamilyUsedFixedDefaultSize, builderState.document()));
     }
 }
@@ -514,7 +515,7 @@ inline void BuilderCustom::applyInitialFontSize(BuilderState& builderState)
     if (size < 0)
         return;
 
-    fontDescription.setKeywordSizeFromIdentifier(CSSValueMedium);
+    setKeywordSizeFromIdentifier(fontDescription, CSSValueMedium);
     builderState.setFontSize(fontDescription, size);
     builderState.setFontDescription(WTF::move(fontDescription));
 }

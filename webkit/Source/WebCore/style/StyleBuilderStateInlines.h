@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "FontKeywordSizeInlines.h"
 #include "StyleBuilderState.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleFontSizeFunctions.h"
@@ -46,11 +47,11 @@ inline void BuilderState::setFontDescription(FontCascadeDescription&& descriptio
 
 inline void BuilderState::setFontDescriptionKeywordSizeFromIdentifier(CSSValueID identifier)
 {
-    if (m_style.fontDescription().keywordSizeAsIdentifier() == identifier)
+    if (keywordSizeAsIdentifier(m_style.fontDescription()) == identifier)
         return;
 
     m_fontDirty = true;
-    m_style.mutableFontDescriptionWithoutUpdate().setKeywordSizeFromIdentifier(identifier);
+    setKeywordSizeFromIdentifier(m_style.mutableFontDescriptionWithoutUpdate(), identifier);
 }
 
 inline void BuilderState::setFontDescriptionIsAbsoluteSize(bool isAbsoluteSize)

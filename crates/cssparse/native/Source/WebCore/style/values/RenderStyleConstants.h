@@ -887,15 +887,6 @@ enum class AutoRepeatType : uint8_t {
     Fit
 };
 
-#if USE(FREETYPE)
-// The maximum allowed font size is 32767 because `hb_position_t` is `int32_t`,
-// where the first 16 bits are used to represent the integer part which effectively makes it `signed short`
-constexpr float maximumAllowedFontSize = std::numeric_limits<short>::max();
-#else
-// Reasonable maximum to prevent insane font sizes from causing crashes on some platforms (such as Windows).
-constexpr float maximumAllowedFontSize = 1000000.0f;
-#endif
-
 enum class Isolation : bool {
     Auto,
     Isolate

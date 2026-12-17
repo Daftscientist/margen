@@ -25,9 +25,6 @@
 #include "FontCache.h"
 #include "FontCustomPlatformData.h"
 #include "FontDescription.h"
-// For maximumAllowedFontSize, used by updateSizeWithFontSizeAdjust(). Drop this include once that constant lives in a
-// platform/graphics header (it belongs to font sizing, not to the style system).
-#include "RenderStyleConstants.h"
 #include "StyleFontSizeFunctions.h"
 
 #include <wtf/SortedArrayMap.h>

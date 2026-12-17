@@ -38,7 +38,9 @@
 
 #include "FontCache.h"
 #include "FontCascade.h"
+#include "FontCascadeDescription.h"
 #include "GlyphPage.h"
+#include "TextSpacing.h"
 
 #if ENABLE(MATHML)
 #include "OpenTypeMathData.h"
@@ -706,5 +708,36 @@ WTF::TextStream& operator<<(WTF::TextStream& ts, const GlyphBuffer& glyphBuffer)
     return ts;
 }
 #endif
+
+
+// These three belong to font value classes (TextAutospace, TextSpacing, FontCascadeDescription), whose other members
+// are in the textshape crate's value layer. They read a Font, which that layer does not link, so they are defined
+// here with the Font they need. Their declarations stay with their classes.
+
+float TextAutospace::textAutospaceSize(const Font& font)
+{
+    // https://www.w3.org/TR/css-text-4/#text-autospace-property
+    // The amount of space introduced by these keywords is 1/8 of the CJK advance measure, i.e 0.125ic.
+    return 0.125 * font.fontMetrics().ideogramWidth().value_or(0);
+}
+
+namespace TextSpacing {
+
+RefPtr<Font> getHalfWidthFontIfNeeded(const Font& font, const TextSpacingTrim& textSpacingTrim, CharactersData& charactersData)
+{
+    return textSpacingTrim.shouldTrimSpacing(charactersData) ? font.halfWidthFont() : nullptr;
+}
+
+} // namespace TextSpacing
+
+void FontCascadeDescription::resolveFontSizeAdjustFromFontIfNeeded(const Font& font)
+{
+    const auto& fontSizeAdjust = this->fontSizeAdjust();
+    if (!fontSizeAdjust.shouldResolveFromFont())
+        return;
+
+    auto aspectValue = fontSizeAdjust.resolve(computedSize(), font.fontMetrics());
+    setFontSizeAdjust({ fontSizeAdjust.metric, FontSizeAdjust::ValueType::FromFont, aspectValue });
+}
 
 } // namespace WebCore

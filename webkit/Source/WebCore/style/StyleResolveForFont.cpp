@@ -44,6 +44,7 @@
 #include "Document.h"
 #include "FontCascade.h"
 #include "FontCascadeDescription.h"
+#include "FontKeywordSizeInlines.h"
 #include "FontSelectionValueInlines.h"
 #include "ScriptExecutionContext.h"
 #include "Settings.h"
@@ -374,7 +375,7 @@ std::optional<FontCascade> resolveForUnresolvedFont(const CSSPropertyParserHelpe
     fontDescription.setHasAuthorSpecifiedNonGenericPrimaryFont(resolvedFamily.hasAuthorSpecifiedNonGenericPrimaryFont);
 
     if (useFixedDefaultSize(fontDescription) != oldFamilyUsedFixedDefaultSize) {
-        if (auto sizeIdentifier = fontDescription.keywordSizeAsIdentifier()) {
+        if (auto sizeIdentifier = keywordSizeAsIdentifier(fontDescription)) {
             auto size = Style::fontSizeForKeyword(sizeIdentifier, !oldFamilyUsedFixedDefaultSize, protectedContext->settingsValues());
             fontDescription.setSpecifiedSize(size);
             fontDescription.setComputedSize(Style::computedFontSizeFromSpecifiedSize(size, fontDescription.isAbsoluteSize(), 1.0, MinimumFontSizeRule::None, protectedContext->settingsValues()));
@@ -392,7 +393,7 @@ std::optional<FontCascade> resolveForUnresolvedFont(const CSSPropertyParserHelpe
     fontDescription.setWeight(resolvedWeight);
 
     auto resolvedSize = fontSizeFromUnresolvedFontSize(unresolvedFont.size, parentSize, fontDescription, protectedContext);
-    fontDescription.setKeywordSizeFromIdentifier(resolvedSize.keyword);
+    setKeywordSizeFromIdentifier(fontDescription, resolvedSize.keyword);
     if (resolvedSize.size > 0) {
         fontDescription.setSpecifiedSize(resolvedSize.size);
         fontDescription.setComputedSize(resolvedSize.size);
