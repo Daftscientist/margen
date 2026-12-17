@@ -58,7 +58,7 @@ So:
 
 ### Layers
 
-Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 17 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`webdata` and `animtimeline` have plans too; `webnames` and `margen-skia` do not). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
+Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 18 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`webdata` and `animtimeline` have plans too; `webnames` and `margen-skia` do not). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 | Values | `gfxtypes` | Geometry, colours, colour spaces, transforms, paths. The colour space objects that image buffers hold (`DestinationColorSpace`) join it once they no longer wrap a Skia type | yes |
 | | `webdata` | URLs, origins and security policy, MIME types, HTTP values, text decoding, the numbers and dates of form controls | yes |
 | | `webnames` | The tables of HTML, SVG and XML element and attribute names, and event names | yes |
-| Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw | |
+| Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw or measure text: CPU raster, fonts through fontconfig and FreeType. Skia only, no WebCore code | yes |
 | | `paintlist` | A drawing vocabulary and display list, with no backend | |
 | | `textshape` | Fonts, font matching, text shaping. Today the font values only (descriptions, face selection, generic families, scripts, feature settings, text runs); the font backend joins it with `margen-skia` | yes |
 | | `imgcodec` | Image decoding: PNG, JPEG, GIF, WebP, BMP and ICO/CUR files to plain pixels with their size, frames and timing, with no paint backend. It reads bytes through `resload`'s `SharedBuffer`, so it sits above `resload`. Turning frames into drawable images (the bitmap-image layer) comes later, with `paintlist` | yes |

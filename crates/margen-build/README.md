@@ -29,6 +29,8 @@ All of it is in [src/lib.rs](src/lib.rs).
 | `Native::configure(&mut cc::Build)` | Set C++23 and the WebKit defines and flags, add every include directory, write the forwarding headers, add GLib, HarfBuzz and libxml2 header paths found by `pkg-config`, and print `cargo:roots=...` so crates above this one can find its headers. |
 | `Native::sources(crate_dir)` | Read `native/sources.txt` and return the full paths of the files to compile. |
 | `merge_roots(&[PathBuf])` | The ordering rule used by `roots()`, exposed for testing: a root that appears more than once keeps only its last position. |
+| `use_published_headers(&mut cc::Build, links)` | For a dependency that publishes headers outside `native/`, as `margen-skia` does for Skia: add the include directories it prints as `cargo:include` (`DEP_<LINKS>_INCLUDE`) and the preprocessor definitions it prints as `cargo:defines` (`DEP_<LINKS>_DEFINES`). |
+| `defines_value(&[(name, value)])`, `parse_defines(&str)` | Write and read a `cargo:defines` value: `NAME` or `NAME=VALUE`, separated by spaces. |
 
 A typical `build.rs`:
 
@@ -56,7 +58,7 @@ It compiles no C++ itself.
 cargo test -p margen-build
 ```
 
-The tests are plain Rust unit tests of the include-order logic (8 tests in `src/lib.rs`). They need no C++ compiler or system libraries.
+The tests are plain Rust unit tests of the include-order logic and of the published headers and definitions (12 tests in `src/lib.rs`). They need no C++ compiler or system libraries.
 
 ## Status
 

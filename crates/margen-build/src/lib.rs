@@ -138,6 +138,60 @@ impl Native {
     }
 }
 
+/// Configure `build` for code that includes the headers of a dependency that publishes them outside the native-root
+/// scheme, the way `margen-skia` publishes Skia's: the include directories it prints as `cargo:include` (a path list,
+/// read here as `DEP_<LINKS>_INCLUDE`) and the preprocessor definitions that code must be compiled with, printed as
+/// `cargo:defines` (read as `DEP_<LINKS>_DEFINES`, written with [`defines_value`]). Cargo hands both only to direct
+/// dependents, so a crate whose own headers include the dependency's lists that crate as a dependency too.
+pub fn use_published_headers(build: &mut cc::Build, links: &str) {
+    let (include, defines) = published_headers(links, |var| std::env::var_os(var));
+    for dir in include {
+        build.include(dir);
+    }
+    for (name, value) in defines {
+        build.define(&name, value.as_deref());
+    }
+}
+
+/// The `cargo:defines` value for a list of preprocessor definitions: `NAME` or `NAME=VALUE`, separated by spaces.
+/// Panics on a name or value that holds whitespace, which the format cannot carry.
+pub fn defines_value(defines: &[(&str, Option<&str>)]) -> String {
+    let mut items = Vec::new();
+    for (name, value) in defines {
+        let item = match value {
+            Some(value) => format!("{name}={value}"),
+            None => name.to_string(),
+        };
+        assert!(!name.is_empty() && !item.contains(char::is_whitespace), "definition {item:?} cannot be published in cargo:defines");
+        items.push(item);
+    }
+    items.join(" ")
+}
+
+/// Split a `cargo:defines` value (see [`defines_value`]) into names and optional values.
+pub fn parse_defines(value: &str) -> Vec<(String, Option<String>)> {
+    value
+        .split_whitespace()
+        .map(|item| match item.split_once('=') {
+            Some((name, value)) => (name.to_string(), Some(value.to_string())),
+            None => (item.to_string(), None),
+        })
+        .collect()
+}
+
+/// What a dependency publishes for code that includes its headers: include directories from `DEP_<LINKS>_INCLUDE`
+/// (required) and definitions from `DEP_<LINKS>_DEFINES` (optional). `env` looks a variable up.
+fn published_headers(links: &str, env: impl Fn(&str) -> Option<OsString>) -> (Vec<PathBuf>, Vec<(String, Option<String>)>) {
+    let upper = links.to_uppercase();
+    let include_var = format!("DEP_{upper}_INCLUDE");
+    let include = match env(&include_var) {
+        Some(value) if !split_roots(&value).is_empty() => split_roots(&value),
+        _ => panic!("{include_var} is not set: is the dependency declared with `links = \"{links}\"` and does it print cargo:include?"),
+    };
+    let defines = env(&format!("DEP_{upper}_DEFINES")).map(|value| parse_defines(&value.to_string_lossy())).unwrap_or_default();
+    (include, defines)
+}
+
 /// A dependency's root list from its `DEP_<LINKS>_ROOTS` (the ordered list it published with `cargo:roots`),
 /// falling back to `DEP_<LINKS>_ROOT` (its own root) when it publishes no list. `env` looks a variable up.
 fn dep_roots(links: &str, env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
@@ -321,6 +375,48 @@ mod tests {
         // Empty entries in a published list (`a::b:`) are dropped too.
         assert_eq!(split_roots(OsStr::new(":/a::/b:")), paths(&["/a", "/b"]));
         assert_eq!(split_roots(OsStr::new("")), Vec::<PathBuf>::new());
+    }
+
+    #[test]
+    fn published_headers_read_include_list_and_definitions() {
+        let mut vars = env(&[("DEP_MARGEN_SKIA_INCLUDE", &["/s/headers", "/s/skia"])]);
+        vars.insert("DEP_MARGEN_SKIA_DEFINES".into(), OsString::from("SK_RELEASE SK_R32_SHIFT=16 SK_TRIVIAL_ABI=[[clang::trivial_abi]]"));
+        let (include, defines) = published_headers("margen_skia", |var| vars.get(var).cloned());
+        assert_eq!(include, paths(&["/s/headers", "/s/skia"]));
+        assert_eq!(
+            defines,
+            vec![
+                ("SK_RELEASE".to_string(), None),
+                ("SK_R32_SHIFT".to_string(), Some("16".to_string())),
+                ("SK_TRIVIAL_ABI".to_string(), Some("[[clang::trivial_abi]]".to_string())),
+            ]
+        );
+        // Definitions are optional.
+        let vars = env(&[("DEP_MARGEN_SKIA_INCLUDE", &["/s/skia"])]);
+        assert_eq!(published_headers("margen_skia", |var| vars.get(var).cloned()).1, vec![]);
+    }
+
+    #[test]
+    #[should_panic(expected = "DEP_MARGEN_NONE_INCLUDE is not set")]
+    fn published_headers_need_an_include_list() {
+        published_headers("margen_none", |_| None);
+    }
+
+    #[test]
+    fn defines_round_trip() {
+        let defines = [("A", None), ("B", Some("1")), ("C", Some("x=y"))];
+        let value = defines_value(&defines);
+        assert_eq!(value, "A B=1 C=x=y");
+        let parsed = parse_defines(&value);
+        let back: Vec<(&str, Option<&str>)> = parsed.iter().map(|(n, v)| (n.as_str(), v.as_deref())).collect();
+        assert_eq!(back, defines);
+        assert_eq!(parse_defines("  "), vec![]);
+    }
+
+    #[test]
+    #[should_panic(expected = "cannot be published")]
+    fn defines_with_whitespace_are_refused() {
+        defines_value(&[("A", Some("two words"))]);
     }
 
     #[test]

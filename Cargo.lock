@@ -138,6 +138,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "margen-skia"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "margen-build",
+ "pkg-config",
+]
+
+[[package]]
 name = "margen-wtf"
 version = "0.0.1"
 dependencies = [
