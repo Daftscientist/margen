@@ -29,6 +29,7 @@
 #include "AlphaPremultiplication.h"
 #include "DestinationColorSpace.h"
 #include "IntSize.h"
+#include "PaintBackend.h"
 #include "PixelFormat.h"
 #include <array>
 #include <wtf/StdLibExtras.h>
@@ -39,10 +40,6 @@
 // Logging.h is only needed for the error logs of the vImage conversion path.
 #include "Logging.h"
 #include <Accelerate/Accelerate.h>
-#elif USE(SKIA)
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
-#include <skia/core/SkPixmap.h>
-WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 #endif
 
 namespace WebCore {
@@ -167,58 +164,6 @@ static void convertImagePixelsAccelerated(const ConstPixelBufferConversionView& 
         constexpr std::array<uint8_t, 4> map { 2, 1, 0, 3 };
         vImagePermuteChannels_ARGB8888(&sourceVImageBuffer, &destinationVImageBuffer, map.data(), kvImageNoFlags);
     }
-}
-
-#elif USE(SKIA)
-
-static bool convertImagePixelsSkia(const ConstPixelBufferConversionView& source, const PixelBufferConversionView& destination, const IntSize& destinationSize)
-{
-    auto toSkiaColorType = [](const PixelFormat& pixelFormat) -> std::optional<SkColorType> {
-        switch (pixelFormat) {
-        case PixelFormat::RGBA8:
-            return SkColorType::kRGBA_8888_SkColorType;
-        case PixelFormat::BGRA8:
-            return SkColorType::kBGRA_8888_SkColorType;
-        default:
-            break;
-        }
-        return std::nullopt;
-    };
-    auto toSkiaAlphaType = [](const AlphaPremultiplication& alphaFormat) {
-        switch (alphaFormat) {
-        case AlphaPremultiplication::Premultiplied:
-            return SkAlphaType::kPremul_SkAlphaType;
-        case AlphaPremultiplication::Unpremultiplied:
-            return SkAlphaType::kUnpremul_SkAlphaType;
-        }
-        ASSERT_NOT_REACHED();
-        return SkAlphaType::kUnknown_SkAlphaType;
-    };
-    auto sourceSkiaColorType = toSkiaColorType(source.format.pixelFormat);
-    if (!sourceSkiaColorType)
-        return false;
-    SkImageInfo sourceImageInfo = SkImageInfo::Make(
-        destinationSize.width(),
-        destinationSize.height(),
-        *sourceSkiaColorType,
-        toSkiaAlphaType(source.format.alphaFormat),
-        source.format.colorSpace.platformColorSpace()
-    );
-    auto destinationSkiaColorType = toSkiaColorType(destination.format.pixelFormat);
-    if (!destinationSkiaColorType)
-        return false;
-    // Utilize SkPixmap which is a raw bytes wrapper capable of performing conversions.
-    SkPixmap sourcePixmap(sourceImageInfo, source.rows.data(), source.bytesPerRow);
-    SkImageInfo destinationImageInfo = SkImageInfo::Make(
-        destinationSize.width(),
-        destinationSize.height(),
-        *destinationSkiaColorType,
-        toSkiaAlphaType(destination.format.alphaFormat),
-        destination.format.colorSpace.platformColorSpace()
-    );
-    // Read pixels from source to destination and convert pixels if necessary.
-    sourcePixmap.readPixels(destinationImageInfo, destination.rows.data(), destination.bytesPerRow);
-    return true;
 }
 
 #endif
@@ -517,10 +462,9 @@ void convertImagePixels(const ConstPixelBufferConversionView& source, const Pixe
         copyImagePixels(source, destination, destinationSize);
         return;
     }
-#if USE(SKIA)
-    if (convertImagePixelsSkia(source, destination, destinationSize))
+    // A rasteriser can convert faster and between color spaces (Skia: SkPixmap::readPixels); the portable loops below cannot.
+    if (convertImagePixelsWithBackend(source, destination, destinationSize))
         return;
-#endif
     // FIXME: We don't currently support converting pixel data between different color spaces in the non-accelerated path.
     // This could be added using conversion functions from ColorConversion.h.
     ASSERT(source.format.colorSpace == destination.format.colorSpace);

@@ -29,7 +29,6 @@
 #include "CachedResourceRequestInitiatorTypes.h"
 #include "CachedSVGDocumentReference.h"
 #include "CachedStyleSheetClient.h"
-#include "Document.h"
 #include "ResourceRequester.h"
 #include "StyleSheetContentsClient.h"
 #include <wtf/CheckedPtr.h>
@@ -179,11 +178,8 @@ private:
     bool m_registered { false };
 };
 
-RefPtr<CSSImportFetch> requestCSSImport(Document& document, URL&& absURL, const CSSImportRequest& importRequest, CSSImportFetchClient& client, CSSImportFetch* previousFetch)
+RefPtr<CSSImportFetch> requestCSSImport(ResourceRequester& requester, URL&& absURL, const CSSImportRequest& importRequest, CSSImportFetchClient& client, CSSImportFetch* previousFetch)
 {
-    RefPtr host = document.host();
-    if (!host)
-        return nullptr;
     CachedResourceHandle<CachedCSSStyleSheet> cachedSheet;
     // FIXME: Skip Content Security Policy check when stylesheet is in a user agent shadow tree.
     // See <https://bugs.webkit.org/show_bug.cgi?id=146663>.
@@ -210,12 +206,12 @@ RefPtr<CSSImportFetch> requestCSSImport(Document& document, URL&& absURL, const 
 
         request.setOptions(WTF::move(options));
 
-        cachedSheet = protect(document.resourceRequester())->requestUserCSSStyleSheet(WTF::move(request));
+        cachedSheet = protect(requester)->requestUserCSSStyleSheet(WTF::move(request));
     } else {
         auto options = request.options();
         options.loadedFromOpaqueSource = importRequest.loadedFromOpaqueSource;
         request.setOptions(WTF::move(options));
-        if (auto result = protect(document.resourceRequester())->requestCSSStyleSheet(WTF::move(request)))
+        if (auto result = protect(requester)->requestCSSStyleSheet(WTF::move(request)))
             cachedSheet = WTF::move(result.value());
         else
             cachedSheet = nullptr;

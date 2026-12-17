@@ -94,7 +94,7 @@ using SchedulePairHashSet = HashSet<Ref<SchedulePair>, SchedulePairHash>;
 
 namespace WebCore {
 
-class AXObjectCache;
+class AXNotificationSink;
 class AccessibilityRootAtspi;
 class ApplePayAMSUIPaymentHandler;
 class ActivityStateChangeObserver;
@@ -192,7 +192,6 @@ using SessionID = WTF::UUID;
 class WebXRSession;
 #endif
 
-struct AXTreeData;
 struct ApplePayAMSUIRequest;
 struct AttributedString;
 struct CharacterRange;
@@ -254,8 +253,6 @@ enum class FinalizeRenderingUpdateFlags : uint8_t {
 
 
 
-// For accessibility tree debugging.
-enum class IncludeDOMInfo : bool { No, Yes };
 
 constexpr OptionSet<RenderingUpdateStep> updateRenderingSteps = {
     RenderingUpdateStep::Reveal,
@@ -612,8 +609,9 @@ public:
     WEBCORE_EXPORT void appearanceDidChange();
 
     void clearAXObjectCache();
-    AXObjectCache* existingAXObjectCache();
-    WEBCORE_EXPORT AXObjectCache* axObjectCache();
+    // The accessibility sink of the main frame's document (null when accessibility is not composed or not enabled).
+    AXNotificationSink* existingAXSink();
+    WEBCORE_EXPORT AXNotificationSink* ensureAXSink();
 
     // Page and FrameView both store a Pagination value. Page::pagination() is set only by API,
     // and FrameView::pagination() is set only by CSS. Page::pagination() will affect all
@@ -1060,13 +1058,13 @@ public:
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     bool shouldUpdateAccessibilityRegions() const;
 #endif
-    WEBCORE_EXPORT std::optional<AXTreeData> accessibilityTreeData(IncludeDOMInfo) const;
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    WEBCORE_EXPORT void clearAccessibilityIsolatedTree();
-#endif
 #if USE(ATSPI)
-    AccessibilityRootAtspi* NODELETE accessibilityRootObject() const;
-    void setAccessibilityRootObject(AccessibilityRootAtspi*);
+    // The AT-SPI bridge's root object for this page. The page only stores it for the bridge (AccessibilityRootAtspi registers
+    // itself, AXObjectCacheAtspi reads it back) and never uses it, so the type stays opaque here: the weak pointer is built
+    // from and converted back to AccessibilityRootAtspi* in the bridge's own files, and the page runtime does not include the
+    // accessibility implementation.
+    const WeakPtr<AccessibilityRootAtspi>& accessibilityRootObject() const { return m_accessibilityRootObject; }
+    void setAccessibilityRootObject(WeakPtr<AccessibilityRootAtspi>&& rootObject) { m_accessibilityRootObject = WTF::move(rootObject); }
 #endif
 
     void timelineControllerMaximumAnimationFrameRateDidChange(AnimationTimelinesController&);

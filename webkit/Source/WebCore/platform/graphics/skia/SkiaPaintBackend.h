@@ -14,9 +14,10 @@ public:
     void fillGradient(Gradient&, GraphicsContext&, const FloatRect&) final;
     std::unique_ptr<FilterEffectApplier> createFilterEffectApplier(const FilterEffect&, FilterRenderingMode) final;
     Ref<PreparedGlyphRun> prepareGlyphRun(const PaintFont&, std::span<const GlyphBufferGlyph>, std::span<const GlyphBufferAdvance>, FontSmoothingMode) final;
-    Ref<GraphicsLayer> createGraphicsLayer(GraphicsLayerType, GraphicsLayerClient&) final;
     Ref<ControlFactory> createControlFactory() final;
     RefPtr<NativeImage> createNativeImage(DecodedFrame&&, std::optional<GainMap>&&) final;
+    bool convertImagePixels(const ConstPixelBufferConversionView&, const PixelBufferConversionView&, const IntSize&) final;
+    void releaseMemory(WTF::Critical) final;
 };
 WEBCORE_EXPORT void installSkiaPaintBackend();
 }

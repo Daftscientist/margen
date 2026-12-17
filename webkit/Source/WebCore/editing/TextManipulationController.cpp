@@ -26,7 +26,8 @@
 #include "config.h"
 #include "TextManipulationController.h"
 
-#include "AccessibilityObject.h"
+#include "ARIARoles.h"
+#include "AccessibilityRole.h"
 #include "CharacterData.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentView.h"
@@ -334,7 +335,7 @@ static bool isEnclosingItemBoundaryElement(const Element& element)
         return false;
 
     auto role = [](const Element& element) -> AccessibilityRole {
-        return AccessibilityObject::ariaRoleToWebCoreRole(element.attributeWithoutSynchronization(HTMLNames::roleAttr));
+        return ARIARoles::ariaRoleToWebCoreRole(element.attributeWithoutSynchronization(HTMLNames::roleAttr));
     };
 
     if (element.hasTagName(HTMLNames::buttonTag) || role(element) == AccessibilityRole::Button)

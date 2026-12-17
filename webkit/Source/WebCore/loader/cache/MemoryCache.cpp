@@ -23,24 +23,20 @@
 #include "config.h"
 #include "MemoryCache.h"
 
-#include "BitmapImage.h"
-#include "CachedImage.h"
-#include "CachedImageClient.h"
 #include "CachedResource.h"
 #include "CachedResourceHandle.h"
 #include "ClientOrigin.h"
-#include "Document.h"
-#include "FrameLoader.h"
 #include "FrameLoaderTypes.h"
-#include "Image.h"
 #include "Logging.h"
 #include "RegistrableDomain.h"
+#include "SecurityOrigin.h"
 #include "SharedBuffer.h"
 #include <pal/Logging.h>
 #include <stdio.h>
 #include <wtf/MathExtras.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
+#include <wtf/URLHash.h>
 #include <wtf/text/CString.h>
 
 namespace WebCore {
@@ -263,10 +259,7 @@ void MemoryCache::destroyDecodedDataForAllImages()
 {
     RELEASE_ASSERT(isMainThread());
     forEachResource([](CachedResource& resource) {
-        if (auto cachedImage = dynamicDowncast<CachedImage>(resource)) {
-            if (RefPtr image = cachedImage->image())
-                image->destroyDecodedData();
-        }
+        resource.destroyDecodedDataForMemoryPressure();
     });
 }
 

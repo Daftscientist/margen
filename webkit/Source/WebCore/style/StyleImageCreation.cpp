@@ -43,6 +43,7 @@
 #include "Document.h"
 #include "ResourceRequest.h"
 #include "ResourceRequester.h"
+#include "SecurityOrigin.h"
 #include "StyleBuilderState.h"
 #include "StyleCachedImage.h"
 #include "StyleColor.h"
@@ -229,7 +230,7 @@ WebCore::CachedImage* loadImage(CSSImageValue& value, ResourceRequester& loader,
         else
             request.setInitiatorType(value.initiatorType());
         if (options.mode == FetchOptions::Mode::Cors)
-            request.updateForAccessControl(*protect(loader.document()));
+            request.updateForAccessControl(protect(loader.document())->securityOrigin());
         auto cachedImage = loader.requestImage(WTF::move(request)).value_or(nullptr);
         RefPtr<CSSResourceSlot> resourceSlot;
         if (cachedImage)

@@ -26,13 +26,16 @@
 #include "config.h"
 #include "ChromeClient.h"
 
-#include "AXObjectCache.h"
-#include "AXSearchManager.h"
 #include "ImageUtilities.h"
 #include "PointerLockController.h"
 #include "ScrollableArea.h"
 #include "ScrollbarsController.h"
 #include "ScrollingCoordinator.h"
+
+#if PLATFORM(MAC)
+// Only the Mac remote-frame accessibility search stubs below name these AX types.
+#include "AXSearchManager.h"
+#endif
 
 namespace WebCore {
 

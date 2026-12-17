@@ -690,7 +690,7 @@ void SVGUseElement::updateExternalDocument()
         options.destination = FetchOptions::Destination::Image;
         options.sniffContent = ContentSniffingPolicy::DoNotSniffContent;
         CachedResourceRequest request { ResourceRequest { WTF::move(externalDocumentURL) }, options };
-        request.setInitiator(*this);
+        request.setInitiator(localName());
         if (auto result = protect(document->resourceRequester())->requestSVGDocument(WTF::move(request)))
             m_externalDocument = WTF::move(result.value());
         else

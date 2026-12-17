@@ -166,7 +166,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AccessibilityNodeObject.h
     accessibility/AccessibilityObject.h
     accessibility/AccessibilityObjectInlines.h
-    accessibility/AccessibilityRemoteToken.h
+    dom/AccessibilityRemoteToken.h
     accessibility/AccessibilityRenderObject.h
     dom/AccessibilityRole.h
     accessibility/AccessibilityScrollView.h
@@ -213,6 +213,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/WebAnimation.h
     animation/WebAnimationTime.h
     animation/WebAnimationTypes.h
+    animation/WebAnimationTimePrecision.h
     animation/WebAnimationUtilities.h
 
 
@@ -1608,6 +1609,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/PlatformVideoTransferCharacteristics.h
     platform/graphics/Polygon4D.h
     platform/graphics/PreparedGlyphRun.h
+    platform/graphics/PreserveAspectRatio.h
     platform/graphics/Region.h
     platform/graphics/RenderingMode.h
     platform/graphics/RenderingResource.h

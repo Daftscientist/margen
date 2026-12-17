@@ -1013,6 +1013,7 @@ layout/layouttree/LayoutInitialContainingBlock.cpp
 layout/layouttree/LayoutInlineTextBox.cpp
 layout/layouttree/LayoutTreeBuilder.cpp @header:RenderStyleGetters
 loader/ApplicationManifestLoader.cpp
+loader/CachedResourceRequestRuntime.cpp
 loader/ContentFilter.cpp
 loader/CookieJar.cpp
 loader/CrossOriginEmbedderPolicyLoading.cpp
@@ -1473,6 +1474,7 @@ platform/graphics/PixelFormat.cpp
 platform/graphics/PlatformDynamicRangeLimit.cpp
 platform/graphics/PlatformTimeRanges.cpp
 platform/graphics/Polygon4D.cpp
+platform/graphics/PreserveAspectRatio.cpp
 platform/graphics/Region.cpp
 platform/graphics/RenderingMode.cpp
 platform/graphics/RotationDirection.cpp

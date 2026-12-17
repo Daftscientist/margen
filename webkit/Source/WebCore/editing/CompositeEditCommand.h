@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include "AXObjectTypes.h"
+#include "AXTextChange.h"
 #include "EditCommand.h"
 #include "CSSPropertyNames.h"
 #include "UndoStep.h"
@@ -36,7 +36,7 @@
 
 namespace WebCore {
 
-class AXObjectCache;
+class AXNotificationSink;
 class EditingStyle;
 class DataTransfer;
 class HTMLElement;
@@ -52,21 +52,28 @@ public:
     void configureRangeDeletedByReapplyWithEndingSelection(const VisibleSelection&);
     void setRangeDeletedByUnapply(const VisiblePositionIndexRange&);
 
-    void captureTextForUnapply();
-    void captureTextForReapply();
+    // The text comes from the document's accessibility sink (empty when the document has none).
+    void captureTextForUnapply(Document&);
+    void captureTextForReapply(Document&);
 
-    void postTextStateChangeNotificationForUnapply(AXObjectCache*);
-    void postTextStateChangeNotificationForReapply(AXObjectCache*);
+    void postTextStateChangeNotificationForUnapply(AXNotificationSink*);
+    void postTextStateChangeNotificationForReapply(AXNotificationSink*);
 
 private:
     int indexForVisiblePosition(const VisiblePosition&, RefPtr<ContainerNode>&) const;
-    String textDeletedByUnapply();
-    String textDeletedByReapply();
+    String textDeletedByUnapply(AXNotificationSink*);
+    String textDeletedByReapply(AXNotificationSink*);
 
     String m_replacedText;
     VisiblePositionIndexRange m_rangeDeletedByUnapply;
     VisiblePositionIndexRange m_rangeDeletedByReapply;
 };
+
+// G7 AXN2: what an edit replaces, captured before the edit for the accessibility notification posted after it (the data form
+// of AccessibilityReplacedText). Captures nothing unless accessibility is enabled; the replaced text needs the document's sink.
+AXTextReplacement captureTextReplacedByEdit(Document&, const VisibleSelection& selectionBeforeEdit);
+// Posts the notification for a captured replacement through the document's sink, if it has one.
+void postTextReplacementForAccessibility(Document&, AXTextReplacement&, AXTextEditType, const String& insertedText, const VisibleSelection& selectionAfterEdit);
 
 enum class ApplyStylePropertyLevel : bool { Default, ForceBlock };
 

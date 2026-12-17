@@ -35,7 +35,7 @@
 #include "config.h"
 #include "FrameLoader.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "ActiveDOMObject.h"
 #include "BackForwardCache.h"
 #include "BackForwardController.h"
@@ -1334,8 +1334,8 @@ void FrameLoader::prepareForLoadStart()
     m_progressTracker->progressStarted();
     m_client->dispatchDidStartProvisionalLoad();
 
-    if (AXObjectCache::accessibilityEnabled()) {
-        if (CheckedPtr cache = protect(m_frame->document())->existingAXObjectCache()) {
+    if (AXNotificationSink::accessibilityEnabled()) {
+        if (CheckedPtr cache = protect(m_frame->document())->axSink()) {
             auto loadingEvent = loadType() == FrameLoadType::Reload ? AXLoadingEvent::Reloaded : AXLoadingEvent::Started;
             cache->frameLoadingEventNotification(protect(m_frame).ptr(), loadingEvent);
         }
@@ -2886,7 +2886,7 @@ void FrameLoader::checkLoadCompleteForThisFrame(LoadWillContinueInAnotherProcess
 
         // Notify accessibility.
         if (RefPtr document = m_frame->document()) {
-            if (CheckedPtr cache = document->existingAXObjectCache())
+            if (CheckedPtr cache = document->axSink())
                 cache->frameLoadingEventNotification(protect(m_frame).ptr(), loadingEvent);
         }
 
