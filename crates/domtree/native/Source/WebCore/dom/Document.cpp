@@ -2839,6 +2839,107 @@ void Document::implicitOpen()
     setReadyState(ReadyState::Loading);
 }
 
+// document.open() and the load event. The DOM steps are here; what concerns the frame (its navigation, its loader,
+// the page's resources and the view) is done by the host the document is bound to, at the same points as before
+// the split (Margen, 2026-12-17; the frame parts were in page/DocumentPageRuntime.cpp).
+ExceptionOr<void> Document::open(Document* entryDocument)
+{
+    if (entryDocument && !protect(entryDocument->securityOrigin())->isSameOriginAs(protect(securityOrigin())))
+        return Exception { ExceptionCode::SecurityError };
+
+    if (m_unloadCounter)
+        return { };
+
+    if (m_activeParserWasAborted)
+        return { };
+
+    if (RefPtr host = boundHost()) {
+        if (RefPtr parser = scriptableDocumentParser()) {
+            if (parser->isParsing()) {
+                // FIXME: HTML5 doesn't tell us to check this, it might not be correct.
+                if (parser->isExecutingScript())
+                    return { };
+
+                if (!parser->wasCreatedByScript() && parser->hasInsertionPoint())
+                    return { };
+            }
+        }
+
+        host->stopNavigationForDocumentOpen(*this);
+    }
+
+    removeAllEventListeners();
+
+    if (entryDocument && isFullyActive()) {
+        auto newURL = entryDocument->url();
+        if (entryDocument != this)
+            newURL.removeFragmentIdentifier();
+        setURL(WTF::move(newURL));
+        auto newCookieURL = entryDocument->cookieURL();
+        if (entryDocument != this)
+            newCookieURL.removeFragmentIdentifier();
+        setCookieURL(newCookieURL);
+    }
+
+    implicitOpen();
+    if (RefPtr parser = scriptableDocumentParser())
+        parser->setWasCreatedByScript(true);
+
+    // Set document's is initial about:blank to false.
+    // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#document-open-steps (step 13)
+    if (RefPtr host = boundHost())
+        host->didExplicitOpen();
+
+    return { };
+}
+
+void Document::implicitClose()
+{
+    RELEASE_ASSERT(!m_inStyleRecalc);
+    RefPtr host = boundHost();
+    bool wasLocationChangePending = host && host->locationChangePending();
+    bool doload = !parsing() && m_parser && !m_processingLoadEvent && !wasLocationChangePending;
+
+    if (!doload)
+        return;
+
+    // Call to dispatchWindowLoadEvent can blow us from underneath.
+    Ref protectedThis { *this };
+
+    m_processingLoadEvent = true;
+
+    RefPtr parser = scriptableDocumentParser();
+    m_wellFormed = parser && parser->wellFormed();
+
+    // We have to clear the parser, in case someone document.write()s from the
+    // onLoad event handler, as in Radar 3206524.
+    detachParser();
+
+    if (host)
+        host->willDispatchLoadEvent(*this);
+
+    dispatchWindowLoadEvent();
+    dispatchPageshowEvent(PageshowEventPersistence::NotPersisted);
+    if (m_whenWindowLoadEventOrDestroyed)
+        m_whenWindowLoadEventOrDestroyed();
+
+    if (host)
+        host->dispatchOnloadEvents();
+
+    // An event handler may have removed the frame
+    host = boundHost();
+    if (!host) {
+        m_processingLoadEvent = false;
+        return;
+    }
+
+    host->didDispatchLoadEvent(*this);
+
+    m_processingLoadEvent = false;
+
+    host->didFinishLoadEvent(*this);
+}
+
 RefPtr<FontLoadRequest> Document::fontLoadRequest(const String& url, bool isSVG, bool isInitiatingElementInUserAgentShadowTree, LoadedFromOpaqueSource loadedFromOpaqueSource)
 {
     RefPtr cachedFont = protect(fontLoader())->cachedFont(encodingParseURL(url), isSVG, isInitiatingElementInUserAgentShadowTree, loadedFromOpaqueSource);

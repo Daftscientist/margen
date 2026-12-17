@@ -88,6 +88,12 @@ public:
     bool isLoadingMultipartContent(const Document&) const final;
     RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const final;
     bool isInitialAboutBlank() const final;
+    void stopNavigationForDocumentOpen(Document&) final;
+    void didExplicitOpen() final;
+    void willDispatchLoadEvent(Document&) final;
+    void dispatchOnloadEvents() final;
+    void didDispatchLoadEvent(Document&) final;
+    void didFinishLoadEvent(Document&) final;
     String referrer() const final;
     String userAgent(const URL& arg0) const final;
     const ResourceResponse* currentDocumentResponse(const Document&) const final;

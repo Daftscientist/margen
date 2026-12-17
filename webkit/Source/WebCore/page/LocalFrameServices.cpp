@@ -10,11 +10,14 @@
 #include "SubresourceLoader.h"
 
 #include "CSSParserContext.h"
+#include "AXNotificationSink.h"
+#include "CSSFontSelector.h"
 #include "CachedCSSStyleSheet.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "ColorChooser.h"
 #include "CommonAtomStrings.h"
+#include "ContainerNodeInlines.h"
 #include "ContextMenuController.h"
 #include "CookieJar.h"
 #include "DataListSuggestionPicker.h"
@@ -45,6 +48,10 @@
 #include "HTMLFormElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLImageElement.h"
+#include "HTMLLinkElement.h"
+#include "HTMLStyleElement.h"
+#include "ImageLoader.h"
+#include "FontFaceSet.h"
 #include "HTMLNames.h"
 #include "HostWindow.h"
 #include "ImageBuffer.h"
@@ -83,6 +90,8 @@
 #include "ResourceLoadObserver.h"
 #include "ResourceResponse.h"
 #include "SVGDocument.h"
+#include "SVGDocumentExtensions.h"
+#include "RenderViewOf.h"
 #include "SVGImageElement.h"
 #include "Screen.h"
 #include "ScrollRectToVisibleOptions.h"
@@ -625,6 +634,109 @@ RefPtr<FragmentedSharedBuffer> LocalFrameServices::mainResourceData(const Docume
 
 
 
+
+void LocalFrameServices::stopNavigationForDocumentOpen(Document& document)
+{
+    Ref frameLoader = m_frame.loader();
+    bool isNavigating = frameLoader->policyChecker().delegateIsDecidingNavigationPolicy() || frameLoader->state() == FrameState::Provisional || m_frame.navigationScheduler().hasQueuedNavigation();
+    if (frameLoader->policyChecker().delegateIsDecidingNavigationPolicy())
+        frameLoader->policyChecker().stopCheck();
+    // Null-checking the document's frame again as `policyChecker().stopCheck()` may have cleared it.
+    if (RefPtr frame = document.frame(); isNavigating && frame)
+        frame->loader().stopAllLoaders();
+}
+
+void LocalFrameServices::didExplicitOpen()
+{
+    Ref frameLoader = m_frame.loader();
+    frameLoader->advanceStatePastInitialEmptyDocument();
+    frameLoader->didExplicitOpen();
+}
+
+void LocalFrameServices::willDispatchLoadEvent(Document& document)
+{
+    // FIXME: We kick off the icon loader when the Document is done parsing.
+    // There are earlier opportunities we could start it:
+    //  -When the <head> finishes parsing
+    //  -When any new HTMLLinkElement is inserted into the document
+    // But those add a dynamic component to the favicon that has UI
+    // ramifications, and we need to decide what is the Right Thing To Do(tm)
+#if ENABLE(XSLT)
+    // Apply XSL transforms before load events so that event handlers can access the transformed DOM tree.
+    document.applyPendingXSLTransformsNowIfScheduled();
+#endif
+
+    if (RefPtr documentLoader = document.loader())
+        documentLoader->startIconLoading();
+
+    // FIXME: We shouldn't be dispatching pending events globally on all Documents here.
+    // For now, only do this when there is a Frame, otherwise this could cause JS reentrancy
+    // below SVG font parsing, for example. <https://webkit.org/b/136269>
+    if (RefPtr currentPage = document.page()) {
+        ImageLoader::dispatchPendingLoadEvents(currentPage.get());
+        HTMLLinkElement::dispatchPendingLoadEvents(currentPage.get());
+        HTMLStyleElement::dispatchPendingLoadEvents(currentPage.get());
+    }
+
+    if (CheckedPtr svgExtensions = document.svgExtensionsIfExists())
+        svgExtensions->dispatchLoadEventToOutermostSVGElements();
+}
+
+void LocalFrameServices::dispatchOnloadEvents()
+{
+    m_frame.loader().dispatchOnloadEvents();
+}
+
+void LocalFrameServices::didDispatchLoadEvent(Document& document)
+{
+    m_frame.loader().checkCallImplicitClose();
+
+    // We used to force a synchronous display and flush here. This really isn't
+    // necessary and can in fact be actively harmful if pages are loading at a rate of > 60fps
+    // (if your platform is syncing flushes and limiting them to 60fps).
+    RefPtr ownerElement = document.ownerElement();
+    if (!ownerElement || (ownerElement->renderer() && !ownerElement->renderer()->needsLayout())) {
+        document.updateStyleIfNeeded();
+
+        // Always do a layout after loading if needed.
+        RefPtr view = document.view();
+        if (view && renderViewOf(document) && (!renderViewOf(document)->firstChild() || renderViewOf(document)->needsLayout())) {
+            view->layoutContext().layout();
+            view->layoutContext().updateCompositingLayersAfterLayoutIfNeeded();
+        }
+    }
+}
+
+void LocalFrameServices::didFinishLoadEvent(Document& document)
+{
+    if (RefPtr fontSelector = document.fontSelectorIfExists()) {
+        if (RefPtr fontFaceSet = downcast<CSSFontSelector>(*fontSelector).fontFaceSetIfExists())
+            fontFaceSet->documentDidFinishLoading();
+    }
+
+#if PLATFORM(COCOA) || PLATFORM(WIN) || PLATFORM(GTK)
+    if (document.hasLivingRenderTree() && AXNotificationSink::accessibilityEnabled()) {
+        // The AX cache may have been cleared at this point, but we need to make sure it contains an
+        // AX object to send the notification to. getOrCreate will make sure that an valid AX object
+        // exists in the cache (we ignore the return value because we don't need it here). This is
+        // only safe to call when a layout is not in progress, so it can not be used in postNotification.
+        //
+        // This notification is now called AXNewDocumentLoadComplete because there are other handlers that will
+        // catch new AND page history loads, and that uses AXLoadComplete
+
+        // ensureAXSink() is null only when no accessibility layer is composed; the AXObjectCache it replaced never was.
+        if (CheckedPtr sink = document.ensureAXSink()) {
+            if (document.isTopDocument())
+                sink->onTopDocumentLoaded(*renderViewOf(document));
+            else
+                sink->onNonTopDocumentLoaded(*renderViewOf(document));
+        }
+    }
+#endif
+
+    if (CheckedPtr svgExtensions = document.svgExtensionsIfExists())
+        svgExtensions->startAnimations();
+}
 
 bool LocalFrameServices::isInitialAboutBlank() const
 {

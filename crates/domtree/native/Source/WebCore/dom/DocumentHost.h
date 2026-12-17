@@ -147,6 +147,15 @@ public:
     virtual bool isLoadingMultipartContent(const Document&) const = 0;
     virtual RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const = 0;
     virtual bool isInitialAboutBlank() const = 0;
+    // document.open() (Document::open): stops a navigation in progress before the document is replaced, and tells
+    // the loader afterwards that the document was opened by script.
+    virtual void stopNavigationForDocumentOpen(Document&) = 0;
+    virtual void didExplicitOpen() = 0;                             // advanceStatePastInitialEmptyDocument(), didExplicitOpen()
+    // The load event (Document::implicitClose), in this order. The document's own steps run between them.
+    virtual void willDispatchLoadEvent(Document&) = 0;              // XSLT, icon loading, pending load events of the page
+    virtual void dispatchOnloadEvents() = 0;                        // the loader's, after the window's load and pageshow
+    virtual void didDispatchLoadEvent(Document&) = 0;               // checkCallImplicitClose(), style and layout after load
+    virtual void didFinishLoadEvent(Document&) = 0;                 // font faces, accessibility, SVG animations
 
     // --- loader facts ---
     virtual String referrer() const = 0;
