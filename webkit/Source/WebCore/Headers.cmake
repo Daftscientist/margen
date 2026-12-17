@@ -181,14 +181,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/AnimationEffectTiming.h
     animation/AnimationEventBase.h
     animation/AnimationFrameRatePreset.h
-    animation/AnimationMalloc.h
     animation/AnimationPlaybackEventInit.h
     animation/AnimationTimeline.h
     animation/AnimationTimelinesController.h
     animation/BasicEffectTiming.h
     animation/CSSAnimation.h
     animation/CompositeOperationOrAuto.h
-    animation/CompositeOperationParsing.h
     animation/ComputedEffectTiming.h
     animation/CustomAnimationOptions.h
     animation/DocumentAnimationExtension.h
@@ -201,7 +199,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/KeyframeEffect.h
     animation/KeyframeEffectOptions.h
     animation/KeyframeEffectStack.h
-    animation/KeyframeInterpolation.h
     animation/OptionalEffectTiming.h
     animation/PlaybackDirection.h
     animation/ResolvableTimelineRange.h
@@ -1365,7 +1362,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/animation/AcceleratedEffectStack.h
     platform/animation/AcceleratedEffectValues.h
     platform/animation/AcceleratedTimeline.h
+    platform/animation/AnimationDataTypes.h
+    platform/animation/AnimationMalloc.h
     platform/animation/AnimationUtilities.h
+    platform/animation/CompositeOperationParsing.h
+    platform/animation/KeyframeInterpolation.h
     platform/animation/ProgressResolutionData.h
     platform/animation/TimelineIdentifier.h
     platform/animation/TimingFunction.h
@@ -1570,6 +1571,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/NullImageBufferBackend.h
     platform/graphics/NullPaintBackend.h
     platform/graphics/PaintBackend.h
+    platform/graphics/PaintBehavior.h
     platform/graphics/PaintFont.h
     platform/graphics/Path.h
     platform/graphics/PathElement.h
@@ -2056,6 +2058,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/computed/StyleComputedStyleBase+GettersInlines.h
     style/computed/StyleComputedStyleProperties+GettersCustomInlines.h
     style/computed/StyleComputedStyleProperties+InitialCustomInlines.h
+    style/computed/StylePaginationMode.h
 
     style/computed/data/StyleAppleColorFilterData.h
     style/computed/data/StyleBackdropFilterData.h

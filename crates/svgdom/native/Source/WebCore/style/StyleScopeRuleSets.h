@@ -45,7 +45,6 @@ class MediaQueryEvaluator;
 namespace Style {
 
 enum class DeclarationOrigin : uint8_t;
-class InspectorCSSOMWrappers;
 class Resolver;
 
 // Properties of a :has() argument used to limit sibling-combinator invalidation visits.
@@ -108,7 +107,7 @@ public:
     void initializeUserStyle();
 
     void resetAuthorStyle();
-    void appendAuthorStyleSheets(std::span<const Ref<CSSStyleSheet>>, MQ::MediaQueryEvaluator*, Style::InspectorCSSOMWrappers&);
+    void appendAuthorStyleSheets(std::span<const Ref<CSSStyleSheet>>, MQ::MediaQueryEvaluator*);
 
     void resetUserAgentMediaQueryStyle();
 

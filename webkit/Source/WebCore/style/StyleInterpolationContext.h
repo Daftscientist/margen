@@ -31,7 +31,7 @@
 #pragma once
 
 #include "AnimationUtilities.h"
-#include "WebAnimationTypes.h"
+#include "AnimationDataTypes.h"
 
 namespace WebCore::Style::Interpolation {
 

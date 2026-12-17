@@ -59,7 +59,6 @@
 #include "StyleTextEdge+CSSValueConversion.h"
 #include "StyleValueTypes+CSSValueConversion.h"
 #include "TextSpacing.h"
-#include "ViewTimeline.h"
 #include <ranges>
 
 #include "StyleEnvironment.h"

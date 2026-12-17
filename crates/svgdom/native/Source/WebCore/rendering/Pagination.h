@@ -25,12 +25,6 @@
 
 #pragma once
 
-#include "PaginationValues.h"
-
-namespace WebCore {
-
-namespace Style { class ComputedStyle; }
-
-Pagination::Mode NODELETE paginationModeForRenderStyle(const Style::ComputedStyle&);
-
-} // namespace WebCore
+// paginationModeForRenderStyle() is style code (StyleComputedStyle.cpp) and is declared in style/computed/StylePaginationMode.h.
+// Render and page code keep including this header.
+#include "StylePaginationMode.h"

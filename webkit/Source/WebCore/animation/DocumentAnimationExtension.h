@@ -113,6 +113,7 @@ public:
     void cancelBackdropAnimations(Element&) final;
     bool viewportSizeDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final;
     void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final;
+    void customPropertyRegistrationDidChange(Document&, const AtomString& name) final;
 };
 
 } // namespace WebCore
