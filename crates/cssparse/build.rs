@@ -5,7 +5,7 @@ fn main() {
     let native = manifest.join("native");
 
     let mut build = cc::Build::new();
-    margen_build::Native::new().root(&native).dep("margen_wtf").configure(&mut build);
+    margen_build::Native::new().root(&native).dep("margen_webnames").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
     // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`); the crate vendors those headers only and links no Skia.
     for (name, value) in [
@@ -31,6 +31,15 @@ fn main() {
     }
     build.file(manifest.join("shim/cssparse_ffi.cpp"));
     build.compile("margen_cssparse");
+
+    // This crate's C++ calls webnames' C++ (qualified names, the element and attribute tables). Rust links a
+    // dependency's native library only when the dependent's Rust code names that crate, and nothing in src/ needs
+    // webnames' Rust API, so the link is declared here, next to the native code that needs it. `-bundle` keeps a
+    // single copy of the library: the final link takes it from webnames' build directory instead of this crate
+    // carrying a second one.
+    let webnames = std::env::var("DEP_MARGEN_WEBNAMES_LIB_DIR").expect("webnames publishes its library directory");
+    println!("cargo:rustc-link-search=native={webnames}");
+    println!("cargo:rustc-link-lib=static:-bundle=margen_webnames");
 
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");

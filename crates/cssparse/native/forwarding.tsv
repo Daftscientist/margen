@@ -185,7 +185,6 @@ WebCore/GraphicsTypes.h	Source/WebCore/platform/graphics/GraphicsTypes.h
 WebCore/GraphicsTypesGL.h	Source/WebCore/platform/graphics/GraphicsTypesGL.h
 WebCore/GridArea.h	Source/WebCore/style/values/grid/GridArea.h
 WebCore/GridSpan.h	Source/WebCore/style/values/grid/GridSpan.h
-WebCore/HTMLNames.h	generated/WebCore/DerivedSources/HTMLNames.h
 WebCore/HTMLParserScriptingFlagPolicy.h	Source/WebCore/dom/HTMLParserScriptingFlagPolicy.h
 WebCore/HTTPHeaderMap.h	Source/WebCore/platform/network/HTTPHeaderMap.h
 WebCore/HTTPHeaderNames.h	generated/WebCore/DerivedSources/HTTPHeaderNames.h
@@ -218,9 +217,7 @@ WebCore/MediaQuery.h	Source/WebCore/css/query/MediaQuery.h
 WebCore/MediaQueryParserContext.h	Source/WebCore/css/MediaQueryParserContext.h
 WebCore/MotionPathData.h	Source/WebCore/style/values/motion/MotionPathData.h
 WebCore/MutableStyleProperties.h	Source/WebCore/css/MutableStyleProperties.h
-WebCore/Namespace.h	generated/WebCore/DerivedSources/Namespace.h
 WebCore/NetworkLoadMetrics.h	Source/WebCore/platform/network/NetworkLoadMetrics.h
-WebCore/NodeName.h	generated/WebCore/DerivedSources/NodeName.h
 WebCore/OutlineValue.h	Source/WebCore/style/values/outline/OutlineValue.h
 WebCore/ParsedContentRange.h	Source/WebCore/platform/network/ParsedContentRange.h
 WebCore/Path.h	Source/WebCore/platform/graphics/Path.h
@@ -241,7 +238,6 @@ WebCore/ProcessIdentifier.h	Source/WebCore/platform/ProcessIdentifier.h
 WebCore/ProcessIdentity.h	Source/WebCore/platform/ProcessIdentity.h
 WebCore/ProcessQualified.h	Source/WebCore/platform/ProcessQualified.h
 WebCore/PseudoElementIdentifier.h	Source/WebCore/style/values/PseudoElementIdentifier.h
-WebCore/QualifiedName.h	Source/WebCore/platform/names/QualifiedName.h
 WebCore/Quaternion.h	Source/WebCore/platform/graphics/transforms/Quaternion.h
 WebCore/RectCorners.h	Source/WebCore/platform/RectCorners.h
 WebCore/RectEdges.h	Source/WebCore/platform/RectEdges.h
@@ -256,7 +252,6 @@ WebCore/ResourceLoaderOptions.h	Source/WebCore/platform/network/ResourceLoaderOp
 WebCore/ResourceResponse.h	Source/WebCore/platform/network/margen/ResourceResponse.h
 WebCore/ResourceResponseBase.h	Source/WebCore/platform/network/ResourceResponseBase.h
 WebCore/RotationDirection.h	Source/WebCore/platform/graphics/RotationDirection.h
-WebCore/SVGNames.h	generated/WebCore/DerivedSources/SVGNames.h
 WebCore/SVGParserUtilities.h	Source/WebCore/css/values/shapes/path-data/SVGParserUtilities.h
 WebCore/SVGPathByteStream.h	Source/WebCore/css/values/shapes/path-data/SVGPathByteStream.h
 WebCore/SVGPathConsumer.h	Source/WebCore/css/values/shapes/path-data/SVGPathConsumer.h
@@ -493,7 +488,6 @@ WebCore/StyleXywhFunction.h	Source/WebCore/style/values/shapes/StyleXywhFunction
 WebCore/StyleZIndex.h	Source/WebCore/style/values/css2/StyleZIndex.h
 WebCore/StyleZoomPrimitives.h	Source/WebCore/style/values/viewport/StyleZoomPrimitives.h
 WebCore/TabSize.h	Source/WebCore/platform/graphics/TabSize.h
-WebCore/TagName.h	generated/WebCore/DerivedSources/TagName.h
 WebCore/TaskSource.h	Source/WebCore/dom/TaskSource.h
 WebCore/TextDirectionSubmenuInclusionBehavior.h	Source/WebCore/dom/TextDirectionSubmenuInclusionBehavior.h
 WebCore/TextFlags.h	Source/WebCore/platform/text/TextFlags.h
@@ -508,7 +502,6 @@ WebCore/TrustedFonts.h	Source/WebCore/platform/TrustedFonts.h
 WebCore/UnicodeBidi.h	Source/WebCore/platform/text/UnicodeBidi.h
 WebCore/UserInterfaceDirectionPolicy.h	Source/WebCore/dom/UserInterfaceDirectionPolicy.h
 WebCore/WebCoreLogDefinitions.h	generated/WebCore/DerivedSources/WebCoreLogDefinitions.h
-WebCore/WebKitFontFamilyNames.h	generated/WebCore/DerivedSources/WebKitFontFamilyNames.h
 WebCore/WindRule.h	Source/WebCore/platform/graphics/WindRule.h
 WebCore/WrappedImagePtr.h	Source/WebCore/platform/graphics/WrappedImagePtr.h
 WebCore/WritingMode.h	Source/WebCore/platform/text/WritingMode.h

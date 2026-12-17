@@ -1,0 +1,13 @@
+WebCore/EventNames.h	generated/WebCore/DerivedSources/EventNames.h
+WebCore/HTMLNames.h	generated/WebCore/DerivedSources/HTMLNames.h
+WebCore/MathMLNames.h	generated/WebCore/DerivedSources/MathMLNames.h
+WebCore/Namespace.h	generated/WebCore/DerivedSources/Namespace.h
+WebCore/NodeName.h	generated/WebCore/DerivedSources/NodeName.h
+WebCore/QualifiedName.h	Source/WebCore/platform/names/QualifiedName.h
+WebCore/QualifiedNameCache.h	Source/WebCore/platform/names/QualifiedNameCache.h
+WebCore/SVGNames.h	generated/WebCore/DerivedSources/SVGNames.h
+WebCore/TagName.h	generated/WebCore/DerivedSources/TagName.h
+WebCore/WebKitFontFamilyNames.h	generated/WebCore/DerivedSources/WebKitFontFamilyNames.h
+WebCore/XLinkNames.h	generated/WebCore/DerivedSources/XLinkNames.h
+WebCore/XMLNSNames.h	generated/WebCore/DerivedSources/XMLNSNames.h
+WebCore/XMLNames.h	generated/WebCore/DerivedSources/XMLNames.h
