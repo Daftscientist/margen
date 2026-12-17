@@ -112,6 +112,6 @@ The rest of WTF is exercised by the tests of the crates above it, `cssparse` and
 
 ## Status
 
-Builds on its own; its run-loop, timer, per-thread data, text-encoding and atom tests pass. Every other crate links it, and their tests pass (see the [top-level README](../../README.md#status)).
+Builds on its own; its run-loop, timer, per-thread data, text-encoding and atom tests pass. The engine crates link it, and their tests pass (see the [top-level README](../../README.md#status)).
 
 WebCore's `RunLoopObserver` (which schedules rendering updates) compiles against the host-driven loop's observers, but its own file (`RunLoopObserverGLib.cpp`) is not in any crate yet: it stays in `webkit/` until the crate that takes it is built. WTF's other GLib helpers (file system, URLs, time zones, `GRefPtr`) still link GLib; see [STUBS.md](../../docs/STUBS.md).

@@ -63,7 +63,7 @@ The IDL for all of these except Canvas is still in the tree. Canvas was removed 
 
 Crates in these tables that are not in the [Status](#status) list of existing crates are planned. Every crate compiles its own slice of WebKit's C++ (how this works: [architecture](docs/ARCHITECTURE.md)) and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
 
-Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.md#layers). Each crate uses only crates listed before it (and, inside a table, above it).
+Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.md#layers). Each crate uses only crates listed before it.
 
 ### Base
 
