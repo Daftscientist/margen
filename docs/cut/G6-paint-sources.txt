@@ -346,6 +346,7 @@ gfxtypes	platform/graphics/Polygon4D.h
 paintlist	platform/graphics/PreparedGlyphRun.h
 gfxtypes	platform/graphics/PreserveAspectRatio.cpp
 gfxtypes	platform/graphics/PreserveAspectRatio.h
+textshape	platform/graphics/RangeZoomOptions.h
 gfxtypes	platform/graphics/Region.cpp
 gfxtypes	platform/graphics/Region.h
 gfxtypes	platform/graphics/RenderingMode.cpp
@@ -854,4 +855,10 @@ imgcodec	platform/image-decoders/jpegxl/JPEGXLImageDecoder.cpp
 imgcodec	platform/image-decoders/png/PNGImageDecoder.cpp
 pixpaint	platform/image-decoders/skia/ImageBackingStoreSkia.cpp
 imgcodec	platform/image-decoders/webp/WEBPImageDecoder.cpp
+textshape	platform/text/LocaleToScriptMapping.cpp
+textshape	platform/text/LocaleToScriptMapping.h
+textshape	platform/text/TextFlags.cpp
+textshape	platform/text/TextFlags.h
+textshape	platform/text/TextSpacing.cpp
+textshape	platform/text/TextSpacing.h
 gfxtypes	platform/text/WritingMode.h

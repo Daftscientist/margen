@@ -2,6 +2,42 @@
 
 > Written on 2026-12-16 from the state of the tree at that time; line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. In particular: there is no `margen` facade, `hostbridge`, `pageview` or `margen-tools` crate (where this plan gives them files or work, that goes to the crate that uses it, and each crate defines its own small host interface); `platsupport` content goes into `margen-wtf`; and the branch `rust-workspace` is now `main`. Effort estimates are rough working hours.
 
+## Status (2026-12-17)
+
+The crate exists (`crates/textshape`, branch `agent/textshape-crate`) with the font value layer of this plan's phase 1: 32 files and 11 translation units, git-moved from `cssparse`, `domtree` and `webkit/`, depending on `margen-wtf`, `gfxtypes` and `webnames`. `cssparse` links it; the DOM crates reach its headers through `cssparse`. Its tests run CSS font matching, relative weights, locale scripts, the generic families per script, description equality, feature settings, `font-size-adjust` and the text-spacing classes, and check the crate boundary. The DOM crates' test links each lost one undefined symbol (the `FontGenericFamilies` constructor) and gained none: 153, 155 and 153 became 152, 154 and 152 at the time (see the status note below for the numbers after #98 and #99).
+
+The cuts made: the three functions that read a `Font` (`resolveFontSizeAdjustFromFontIfNeeded`, `getHalfWidthFontIfNeeded`, `textAutospaceSize`) moved to `Font.cpp`; the CSS keyword helpers of `FontCascadeDescription` became free functions in `cssparse`'s `css/FontKeywordSizeInlines.h`; `RangeZoomOptions` has its own header here; `maximumAllowedFontSize` is in `FontDescription.h`.
+
+Not done: the backend (phases 2 and 3 of this plan). It waits for a `margen-skia` crate, for `libfontconfig-dev` in the build image, and for the cuts in "Dependencies to cut" below (`SharedBuffer`, glyph paths, the drawing half of `FontCascade`, the line-layout reach). Until then there are no tests of real font loading, font cascades, glyph lookup or shaped widths. See [DECISIONS.md](../DECISIONS.md), 2026-12-17 "textshape, the font value layer".
+
+This is a partial delivery: the package's backend criteria are open and move to a follow-up backend package (below). The source manifests [G6-paint-sources.txt](../cut/G6-paint-sources.txt) and [G7-textshape-backend-sources.txt](../cut/G7-textshape-backend-sources.txt) list `LocaleToScriptMapping`, `TextFlags`, `TextSpacing`, `RangeZoomOptions.h` and `TextMeasurementCache.h` as `textshape`'s.
+
+### Status note (2026-12-17, after the second review)
+
+The review agreed that the backend cannot move in this package: it needs a crate that builds Skia and the fontconfig headers in the build image, and neither is this package's to add. What changed since the first delivery:
+
+- The branch is rebased onto `resload` (#98) and the strings and locales change (#99). After those, the `domtree`, `markdom` and `svgdom` test links lack 28, 30 and 28 symbols on main and 27, 29 and 27 with `textshape` (the `FontGenericFamilies` constructor is gone; nothing is added). `FontCascade`'s copy constructor is the only font symbol left. The other 26 are files and blobs, image and style sheet loading, subresource integrity, private click measurement, `SleepDisabler`, `PlatformKeyboardEvent` and `ScrollAlignment`. Fonts are therefore one symbol of the Stage 1 link blocker, not a group of them; the rest belongs to the packages that own files, loading and input.
+- The first backend cut from "Dependencies to cut" is made: `Style::adjustedFontSize` is now `FontSizeAdjust::adjustedSize` in this crate, so `FontPlatformData.cpp` no longer includes `style/`. `textshape::size_adjusted` and its tests cover it.
+- A cheap way to drop the last font symbol before the backend lands, not taken here: `FontCascade`'s copy constructor only copies members (its body is in `FontCascade.cpp`), so it could be defined in `FontCascade.h`. That changes a backend header to satisfy a link rather than to cut a dependency, so it is left to the hub to decide.
+
+## Follow-up: the font backend
+
+A separate package, after its prerequisites. It meets the criteria this package left open: the font, font-cascade, glyph and shaping files git-moved into `textshape`, and tests with real fonts.
+
+**Prerequisites, outside `textshape`:**
+
+1. A `margen-skia` crate that builds Skia's font subset (`SkTypeface`, `SkFont`, `SkFontMgr_fontconfig`, `SkFontScanner_FreeType`, `SkData`, `SkStream` and the core they reach) from `webkit/Source/ThirdParty/skia`, CPU only. `textshape` links it; `pixpaint` later links the same crate, so the engine has one Skia.
+2. `libfontconfig-dev` in `.depot/cargo.Dockerfile` (FreeType and HarfBuzz are already there through `libharfbuzz-dev`). `FontCacheSkia.cpp` and `SkiaSystemFallbackFontCache.cpp` include fontconfig.
+3. An owner for `ThreadGlobalData`, `Timer` and `SharedBuffer`, which `FontCache` and `FontPlatformData` use. If no lower crate takes them, `FontCache` gets its own thread-specific slot and an injected purge scheduler instead (see "Thread-global slot and Timer" above).
+
+**Steps, in `textshape`:**
+
+1. Make the remaining cuts of "Dependencies to cut": the legacy line layout out of `ComplexTextController.cpp` (to `rendering/line/`), `Font::create` from bytes and `TrustedFonts.h` out of `Font.h`, glyph outlines as a neutral `GlyphOutline` instead of `Path`, the drawing and recording half of `FontCascade` (`drawText`, `displayListForTextRun`, `canUseGlyphDisplayList`) and `Font::buildTextBlob` out of the crate's default build.
+2. Git-move `Font`, `FontCascade`, `FontCascadeFonts`, `FontCascadeCache`, `FontCache`, `FontPlatformData`, `FontRanges`, `GlyphPage`, `GlyphMetricsMap`, `WidthIterator`, `ComplexTextController`, `StringTruncator`, `SystemFallbackFontCache`, `SystemFontDatabase`, the OpenType and WOFF files, `SystemSettings` and `SystemFontDatabaseGLib.cpp`, and the Skia font files (`FontCacheSkia`, `FontCascadeSkia`, `FontPlatformDataSkia`, `FontSkia`, `GlyphPageSkia`, `ComplexTextControllerSkia`, `SkiaHarfBuzzFont*`, `SkiaSystemFallbackFontCache`, `FontCustomPlatformDataSkia`, `FontRenderOptionsSkia`, `FontVariationsSkia`) into the crate, with their records. `Font.h` and `FontCascade.h` come from `domtree`, the rest from `webkit/`.
+3. Move the three functions this package parked in `Font.cpp` (`resolveFontSizeAdjustFromFontIfNeeded`, `getHalfWidthFontIfNeeded`, `textAutospaceSize`) with it.
+4. Tests (see "Tests to add", phase 2): a private `FONTCONFIG_FILE` that lists only a bundled test font (Ahem, from `tests/samples/resources/`), family matching against it, a font cascade over it, glyph lookup, and the width of a shaped run through both `WidthIterator` and `ComplexTextController`; fallback tests skip with a message when the system has no fallback font.
+5. Measure the `domtree`, `markdom` and `svgdom` test links before and after: `FontCascade`'s copy constructor should go, and nothing should be added.
+
 ## Purpose
 
 Fonts and text shaping below the CSS model: font description and selection values, font matching through fontconfig, the font cache and system fallback, glyph pages and metrics, TextRun, WidthIterator and ComplexTextController (HarfBuzz through SkiaHarfBuzzFont), StringTruncator, WOFF and OpenType tables. Skia's font subsystem (SkTypeface, SkFont, SkFontMgr_fontconfig) is its backend (G6 decision D3). It draws nothing and records nothing. Drawing text, glyph paths as Path, and the glyph display-list cache sit above it, either behind an optional `paint` feature or in paintlist, pixpaint or paintcompose.
@@ -44,6 +80,8 @@ textshape belongs to G6 package Z4 ("crates textshape, imgcodec", after Z1 and Z
 **Cut.** Delete the SharedBuffer overload (Font.h:112, Font.cpp:80-89). If a byte-level entry is wanted, add FontCustomPlatformData::createFromBytes(SharedBuffer&, itemInCollection) in textshape, which converts WOFF and calls FontCustomPlatformData::create. That is the trust-free half of CachedFont::createCustomFontDataSystemParser, and CachedFont then calls it. Move the enum DownloadableBinaryFontTrustedTypes to a value header such as platform/graphics/FontParsingPolicy.h. TrustedFonts.cpp (the hash table and the crypto) stays with resload.
 
 ### Font-size-adjust helper lives in style/
+
+**Done (2026-12-17):** the helper is `FontSizeAdjust::adjustedSize` in `textshape`, rather than a free function with a forwarder, because `Style::adjustedFontSize` had no other caller; `FontPlatformData.cpp` no longer includes `StyleFontSizeFunctions.h`, and `FontCacheSkia.cpp` no longer included it already.
 
 **Evidence.** platform/graphics/FontPlatformData.cpp:28-29 include RenderStyleConstants.h, StyleFontSizeFunctions.h; line 102 calls Style::adjustedFontSize(computedSize, fontSizeAdjust, metrics) defined at style/StyleFontSizeFunctions.cpp:184-213 (pure arithmetic on FontSizeAdjust+FontMetrics); skia/FontCacheSkia.cpp:32 includes StyleFontSizeFunctions.h without using it
 

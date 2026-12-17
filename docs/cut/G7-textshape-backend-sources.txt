@@ -1,5 +1,8 @@
 # G6 D3 textshape ownership snapshot from the approved G6 draft manifest.
 # Classification only; G6 owns extraction. Internal Skia font edges are permitted, GPU edges are not.
+# Since 2026-12-17 the font value layer of this list is in crates/textshape (its native/sources.txt and
+# forwarding.tsv are authoritative); the rest is the font backend, still in webkit/ and domtree. See
+# docs/DECISIONS.md, "textshape, the font value layer".
 platform/graphics/ComplexTextController.cpp
 platform/graphics/ComplexTextController.h
 platform/graphics/ComposedCharacterClusterTextIterator.h
@@ -52,6 +55,7 @@ platform/graphics/GlyphBufferMembers.h
 platform/graphics/GlyphMetricsMap.h
 platform/graphics/GlyphPage.h
 platform/graphics/Latin1TextIterator.h
+platform/graphics/RangeZoomOptions.h
 platform/graphics/StringTruncator.cpp
 platform/graphics/StringTruncator.h
 platform/graphics/SurrogatePairAwareTextIterator.h
@@ -59,6 +63,7 @@ platform/graphics/SystemFallbackFontCache.cpp
 platform/graphics/SystemFallbackFontCache.h
 platform/graphics/SystemFontDatabase.cpp
 platform/graphics/SystemFontDatabase.h
+platform/graphics/TextMeasurementCache.h
 platform/graphics/TextRun.cpp
 platform/graphics/TextRun.h
 platform/graphics/TextRunHash.h
@@ -97,3 +102,9 @@ platform/graphics/skia/SkiaHarfBuzzFontCache.cpp
 platform/graphics/skia/SkiaHarfBuzzFontCache.h
 platform/graphics/skia/SkiaSystemFallbackFontCache.cpp
 platform/graphics/skia/SkiaSystemFallbackFontCache.h
+platform/text/LocaleToScriptMapping.cpp
+platform/text/LocaleToScriptMapping.h
+platform/text/TextFlags.cpp
+platform/text/TextFlags.h
+platform/text/TextSpacing.cpp
+platform/text/TextSpacing.h

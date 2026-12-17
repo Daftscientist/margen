@@ -9,6 +9,7 @@
 #include "CSSPropertyParserConsumer+LengthPercentageDefinitions.h"
 #include "CSSPropertyParserConsumer+MetaConsumer.h"
 #include "CSSTokenizer.h"
+#include "FontKeywordSizeInlines.h"
 #include "StyleKeywordColor.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -773,7 +774,7 @@ const Style::ComputedStyle& StyleDOMServices::initialStyle(const Document& docum
         FontCascadeDescription fontDescription;
         fontDescription.setSpecifiedLocale(document.contentLanguage());
         fontDescription.setOneFamily(WTF::move(initialFontFamily));
-        fontDescription.setKeywordSizeFromIdentifier(CSSValueMedium);
+        setKeywordSizeFromIdentifier(fontDescription, CSSValueMedium);
         fontDescription.setSpecifiedSize(initialSpecifiedFontSize);
         fontDescription.setComputedSize(initialComputedFontSize, zoomForFontDescription);
         fontDescription.setShouldAllowUserInstalledFonts(allowUserInstalledFonts);

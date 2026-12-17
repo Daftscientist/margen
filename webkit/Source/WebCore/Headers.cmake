@@ -1611,6 +1611,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/Polygon4D.h
     platform/graphics/PreparedGlyphRun.h
     platform/graphics/PreserveAspectRatio.h
+    platform/graphics/RangeZoomOptions.h
     platform/graphics/Region.h
     platform/graphics/RenderingMode.h
     platform/graphics/RenderingResource.h

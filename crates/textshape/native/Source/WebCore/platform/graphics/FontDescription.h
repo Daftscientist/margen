@@ -25,20 +25,30 @@
 
 #pragma once
 
-#include <WebCore/CSSPrimitiveNumericRange.h>
 #include <WebCore/FontPalette.h>
 #include <WebCore/FontSelectionAlgorithm.h>
 #include <WebCore/FontSizeAdjust.h>
 #include <WebCore/FontTaggedSettings.h>
+#include <WebCore/RangeZoomOptions.h>
 #include <WebCore/TextFlags.h>
 #include <WebCore/TextSpacing.h>
 #include <WebCore/WebKitFontFamilyNames.h>
+#include <limits>
 #include <unicode/uscript.h>
 #include <wtf/MathExtras.h>
 
 namespace WebCore {
 
 using namespace WebKitFontFamilyNames;
+
+#if USE(FREETYPE)
+// The maximum allowed font size is 32767 because `hb_position_t` is `int32_t`,
+// where the first 16 bits are used to represent the integer part which effectively makes it `signed short`
+constexpr float maximumAllowedFontSize = std::numeric_limits<short>::max();
+#else
+// Reasonable maximum to prevent insane font sizes from causing crashes on some platforms (such as Windows).
+constexpr float maximumAllowedFontSize = 1000000.0f;
+#endif
 
 class FontDescription {
 public:
@@ -48,7 +58,7 @@ public:
 
     float computedSize() const { return m_computedSize; }
     float usedZoomFactor() const { return m_usedZoomFactor; }
-    float computedSizeForRangeZoomOption(CSS::RangeZoomOptions option) const { return (evaluationTimeZoomEnabled() && option == CSS::RangeZoomOptions::Unzoomed) ? unzoomedComputedSize() : computedSize(); }
+    float computedSizeForRangeZoomOption(RangeZoomOptions option) const { return (evaluationTimeZoomEnabled() && option == RangeZoomOptions::Unzoomed) ? unzoomedComputedSize() : computedSize(); }
     float unzoomedComputedSize() const { return m_computedSize / m_usedZoomFactor; }
     // Adjusted size regarding @font-face size-adjust but not regarding font-size-adjust. The latter adjustment is done with updateSizeWithFontSizeAdjust() after the font's creation.
     float NODELETE adjustedSizeForFontFace(float) const;

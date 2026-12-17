@@ -1,0 +1,11 @@
+native/Source/WebCore/platform/graphics/FontCascadeDescription.cpp
+native/Source/WebCore/platform/graphics/FontDescription.cpp
+native/Source/WebCore/platform/graphics/FontFeatureValues.cpp
+native/Source/WebCore/platform/graphics/FontGenericFamilies.cpp
+native/Source/WebCore/platform/graphics/FontSelectionAlgorithm.cpp
+native/Source/WebCore/platform/graphics/FontTaggedSettings.cpp
+native/Source/WebCore/platform/graphics/TextRun.cpp
+native/Source/WebCore/platform/graphics/skia/FontDescriptionSkia.cpp
+native/Source/WebCore/platform/text/LocaleToScriptMapping.cpp
+native/Source/WebCore/platform/text/TextFlags.cpp
+native/Source/WebCore/platform/text/TextSpacing.cpp

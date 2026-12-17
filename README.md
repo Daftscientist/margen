@@ -11,7 +11,7 @@ Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no
 
 On top of the crates, Margen will expose the **standard web APIs** (DOM, CSSOM, events, selection, observers and so on) with the same names and behaviour they have in JavaScript, generated as a C ABI, so you can call them from Rust, Python, Go, C#, Swift, Node or anything else that can call C.
 
-> **Status: early, not released.** The engine is being split into the crates below, from the bottom up. 15 crates exist; the DOM crates build but their tests do not link yet, and everything from style upwards is still planned. The binding generator and the language packages in [`bindings/`](bindings/README.md) exist, but they have only run against a test double, not against the engine crates. See [Status](#status).
+> **Status: early, not released.** The engine is being split into the crates below, from the bottom up. 16 crates exist; the DOM crates build but their tests do not link yet, and everything from style upwards is still planned. The binding generator and the language packages in [`bindings/`](bindings/README.md) exist, but they have only run against a test double, not against the engine crates. See [Status](#status).
 
 ---
 
@@ -144,7 +144,7 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 
 ## Status
 
-15 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
+16 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
 
 | State | Crates |
 |---|---|

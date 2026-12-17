@@ -260,7 +260,6 @@ native/Source/WebCore/css/values/shapes/path-data/SVGPathParser.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathStringBuilder.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathStringViewSource.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathUtilities.cpp
-native/Source/WebCore/platform/graphics/FontFeatureValues.cpp
 native/Source/WebCore/style/calc/StyleCalculationTree+Copy.cpp
 native/Source/WebCore/style/calc/StyleCalculationTree+Evaluation.cpp
 native/Source/WebCore/style/calc/StyleCalculationTree.cpp

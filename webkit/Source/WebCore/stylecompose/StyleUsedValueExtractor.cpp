@@ -26,6 +26,7 @@
 #include "config.h"
 #include "StyleUsedValueExtractor.h"
 #include "ComputedStyleSerializer.h"
+#include "FontKeywordSizeInlines.h"
 #include "StyleUsedValueExtractorCustom.h"
 
 #include "CSSProperty.h"
@@ -116,7 +117,7 @@ RefPtr<CSSValue> StyleUsedValueExtractor::getFontSizeCSSValuePreferringKeyword()
     if (!style)
         return nullptr;
 
-    if (auto sizeIdentifier = style->fontDescription().keywordSizeAsIdentifier())
+    if (auto sizeIdentifier = keywordSizeAsIdentifier(style->fontDescription()))
         return CSSKeywordValue::create(sizeIdentifier);
 
     return CSSPrimitiveValue::create(adjustFloatForAbsoluteZoom(style->fontDescription().computedSize(), *style), CSSUnitType::CSS_PX);
@@ -629,7 +630,7 @@ bool StyleUsedValueExtractor::propertyMatches(CSSPropertyID propertyID, const CS
         if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(*value)) {
             protect(m_element->document())->updateLayoutIgnorePendingStylesheets();
             if (auto* style = protect(m_element)->computedStyle(m_pseudoElementIdentifier)) {
-                if (CSSValueID sizeIdentifier = style->fontDescription().keywordSizeAsIdentifier()) {
+                if (CSSValueID sizeIdentifier = keywordSizeAsIdentifier(style->fontDescription())) {
                     if (keywordValue->valueID() == sizeIdentifier)
                         return true;
                 }

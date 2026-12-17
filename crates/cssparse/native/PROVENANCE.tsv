@@ -221,6 +221,7 @@ native/Source/WebCore/css/CSSWebkitBoxReflectValue.h	webkit/Source/WebCore/css/C
 native/Source/WebCore/css/CSSWideKeyword.h	webkit/Source/WebCore/css/CSSWideKeyword.h	identical	-	-
 native/Source/WebCore/css/ComputedStyleDependencies.cpp	webkit/Source/WebCore/css/ComputedStyleDependencies.cpp	modified	webkit/Source/WebCore/css/ComputedStyleDependencies.cpp	224faa97 G2 P1: resolution context, calc and length resolution off the style builder (#18)
 native/Source/WebCore/css/ComputedStyleDependencies.h	webkit/Source/WebCore/css/ComputedStyleDependencies.h	identical	-	-
+native/Source/WebCore/css/FontKeywordSizeInlines.h	-	added	-	-
 native/Source/WebCore/css/FontSelectionValueInlines.h	webkit/Source/WebCore/css/FontSelectionValueInlines.h	identical	-	-
 native/Source/WebCore/css/ImmutableStyleProperties.cpp	webkit/Source/WebCore/css/ImmutableStyleProperties.cpp	identical	-	-
 native/Source/WebCore/css/ImmutableStyleProperties.h	webkit/Source/WebCore/css/ImmutableStyleProperties.h	identical	-	-
@@ -712,20 +713,7 @@ native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectPolygonF
 native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectRayFunction.h	webkit/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectRayFunction.h	identical	-	-
 native/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectShapeFunction.h	webkit/Source/WebCore/platform/animation/values/shapes/AcceleratedEffectShapeFunction.h	identical	-	-
 native/Source/WebCore/platform/graphics/DestinationColorSpace.h	webkit/Source/WebCore/platform/graphics/DestinationColorSpace.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontBaseline.h	webkit/Source/WebCore/platform/graphics/FontBaseline.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontCascadeDescription.h	webkit/Source/WebCore/platform/graphics/FontCascadeDescription.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontDescription.h	webkit/Source/WebCore/platform/graphics/FontDescription.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontFamilySpecificationNull.h	webkit/Source/WebCore/platform/graphics/FontFamilySpecificationNull.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontFeatureValues.cpp	webkit/Source/WebCore/platform/graphics/FontFeatureValues.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/FontFeatureValues.h	webkit/Source/WebCore/platform/graphics/FontFeatureValues.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontFormatSupport.h	webkit/Source/WebCore/platform/graphics/FontFormatSupport.h	added	-	b81b9458 G2 Z: conversion files complete for the unified and standalone builds; cssparse vendors the css model
-native/Source/WebCore/platform/graphics/FontGenericFamilies.h	webkit/Source/WebCore/platform/graphics/FontGenericFamilies.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontMetrics.h	webkit/Source/WebCore/platform/graphics/FontMetrics.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontPalette.h	webkit/Source/WebCore/platform/graphics/FontPalette.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontPaletteValues.h	webkit/Source/WebCore/platform/graphics/FontPaletteValues.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontSelectionAlgorithm.h	webkit/Source/WebCore/platform/graphics/FontSelectionAlgorithm.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontSizeAdjust.h	webkit/Source/WebCore/platform/graphics/FontSizeAdjust.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontTaggedSettings.h	webkit/Source/WebCore/platform/graphics/FontTaggedSettings.h	identical	-	-
 native/Source/WebCore/platform/graphics/Gradient.h	webkit/Source/WebCore/platform/graphics/Gradient.h	identical	-	-
 native/Source/WebCore/platform/graphics/GradientColorStop.h	webkit/Source/WebCore/platform/graphics/GradientColorStop.h	identical	-	-
 native/Source/WebCore/platform/graphics/GradientColorStops.h	webkit/Source/WebCore/platform/graphics/GradientColorStops.h	identical	-	-
@@ -762,8 +750,6 @@ native/Source/WebCore/platform/graphics/filters/FilterOperations.h	webkit/Source
 native/Source/WebCore/platform/graphics/filters/FilterRenderingMode.h	webkit/Source/WebCore/platform/graphics/filters/FilterRenderingMode.h	identical	-	-
 native/Source/WebCore/platform/graphics/filters/FilterStyle.h	webkit/Source/WebCore/platform/graphics/filters/FilterStyle.h	identical	-	-
 native/Source/WebCore/platform/graphics/skia/SkiaGPUTypes.h	webkit/Source/WebCore/platform/graphics/skia/SkiaGPUTypes.h	added	-	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
-native/Source/WebCore/platform/text/TextFlags.h	webkit/Source/WebCore/platform/text/TextFlags.h	identical	-	-
-native/Source/WebCore/platform/text/TextSpacing.h	webkit/Source/WebCore/platform/text/TextSpacing.h	identical	-	-
 native/Source/WebCore/platform/text/UnicodeBidi.h	webkit/Source/WebCore/platform/text/UnicodeBidi.h	identical	-	-
 native/Source/WebCore/style/calc/StyleCalculationTree+Copy.cpp	webkit/Source/WebCore/style/calc/StyleCalculationTree+Copy.cpp	identical	-	-
 native/Source/WebCore/style/calc/StyleCalculationTree+Copy.h	webkit/Source/WebCore/style/calc/StyleCalculationTree+Copy.h	identical	-	-

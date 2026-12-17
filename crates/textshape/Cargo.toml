@@ -1,0 +1,20 @@
+[package]
+name = "textshape"
+description = "WebKit's font layer: font descriptions, font matching within a family, generic families per script, locale to script mapping, text runs and text spacing; the font backend and shaping join it later"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_textshape"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+# Geometry and colours (Color in FontPaletteValues, FloatPoint in GlyphBuffer, TabSize and WritingMode in TextRun).
+gfxtypes = { path = "../gfxtypes" }
+# The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).
+webnames = { path = "../webnames" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }

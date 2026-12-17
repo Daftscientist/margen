@@ -26,7 +26,6 @@
 #include "config.h"
 #include "TextSpacing.h"
 
-#include "Font.h"
 #include <wtf/ASCIICType.h>
 #include <wtf/unicode/CharacterNames.h>
 
@@ -64,13 +63,6 @@ bool TextAutospace::shouldApplySpacing(CharacterClass firstCharacterClass, Chara
 bool TextAutospace::shouldApplySpacing(char32_t firstCharacter, char32_t secondCharacter) const
 {
     return shouldApplySpacing(TextSpacing::characterClass(firstCharacter), TextSpacing::characterClass(secondCharacter));
-}
-
-float TextAutospace::textAutospaceSize(const Font& font)
-{
-    // https://www.w3.org/TR/css-text-4/#text-autospace-property
-    // The amount of space introduced by these keywords is 1/8 of the CJK advance measure, i.e 0.125ic.
-    return 0.125 * font.fontMetrics().ideogramWidth().value_or(0);
 }
 
 namespace TextSpacing {
@@ -144,11 +136,6 @@ CharacterClass characterClass(char32_t character)
         return CharacterClass::FullWidthMiddleDotPunctuation;
     // FIXME: implement remaining classes for text-autospace: punctuation
     return CharacterClass::Undefined;
-}
-
-RefPtr<Font> getHalfWidthFontIfNeeded(const Font& font, const TextSpacingTrim& textSpacingTrim, CharactersData& charactersData)
-{
-    return textSpacingTrim.shouldTrimSpacing(charactersData) ? font.halfWidthFont() : nullptr;
 }
 
 } // namespace TextSpacing

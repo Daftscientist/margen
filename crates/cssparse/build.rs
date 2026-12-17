@@ -5,7 +5,7 @@ fn main() {
     let native = manifest.join("native");
 
     let mut build = cc::Build::new();
-    margen_build::Native::new().root(&native).dep("margen_webnames").dep("margen_resload").dep("margen_webdata").dep("margen_gfxtypes").dep("margen_wtf").configure(&mut build);
+    margen_build::Native::new().root(&native).dep("margen_textshape").dep("margen_webnames").dep("margen_resload").dep("margen_webdata").dep("margen_gfxtypes").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
     // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`); the crate vendors those headers only and links no Skia.
     for (name, value) in [
@@ -54,6 +54,11 @@ fn main() {
     let gfxtypes = std::env::var("DEP_MARGEN_GFXTYPES_LIB_DIR").expect("gfxtypes publishes its library directory");
     println!("cargo:rustc-link-search=native={gfxtypes}");
     println!("cargo:rustc-link-lib=static:-bundle=margen_gfxtypes");
+    // The same for textshape: the CSS font properties and the font face rules compute with its font descriptions,
+    // feature settings and text flags in C++.
+    let textshape = std::env::var("DEP_MARGEN_TEXTSHAPE_LIB_DIR").expect("textshape publishes its library directory");
+    println!("cargo:rustc-link-search=native={textshape}");
+    println!("cargo:rustc-link-lib=static:-bundle=margen_textshape");
 
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");

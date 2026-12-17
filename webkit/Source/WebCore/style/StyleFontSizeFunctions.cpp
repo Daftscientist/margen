@@ -31,8 +31,6 @@
 
 #include "CSSValueKeywords.h"
 #include "DocumentSettingsValues.h"
-#include "FontMetrics.h"
-#include "FontSizeAdjust.h"
 #include "StyleComputedStyle+GettersInlines.h"
 
 #include "StyleEnvironment.h"
@@ -179,37 +177,6 @@ int legacyFontSizeForPixelSize(int pixelFontSize, bool shouldUseFixedDefaultSize
     }
 
     return findNearestLegacyFontSize(pixelFontSize, std::span { fontSizeFactors }, mediumSize);
-}
-
-static float NODELETE adjustedFontSize(float size, float sizeAdjust, float metricValue)
-{
-    ASSERT(sizeAdjust > 0);
-    if (!size)
-        return 0;
-
-    float aspectValue = metricValue / size;
-    return size * (sizeAdjust / aspectValue);
-}
-
-float adjustedFontSize(float size, const WebCore::FontSizeAdjust& sizeAdjust, const FontMetrics& metrics)
-{
-    // FIXME: The behavior for missing metrics has yet to be defined.
-    // https://github.com/w3c/csswg-drafts/issues/6384
-    switch (sizeAdjust.metric) {
-    case WebCore::FontSizeAdjust::Metric::CapHeight:
-        return metrics.capHeight() ? adjustedFontSize(size, *sizeAdjust.value, *metrics.capHeight()) : size;
-    case WebCore::FontSizeAdjust::Metric::ChWidth:
-        return metrics.zeroWidth() ? adjustedFontSize(size, *sizeAdjust.value, *metrics.zeroWidth()) : size;
-    // FIXME: Are ic-height and ic-width the same? Gecko treats them the same.
-    case WebCore::FontSizeAdjust::Metric::IcWidth:
-    case WebCore::FontSizeAdjust::Metric::IcHeight:
-        return metrics.ideogramWidth() ? adjustedFontSize(size, *sizeAdjust.value, *metrics.ideogramWidth()) : size;
-    case WebCore::FontSizeAdjust::Metric::ExHeight:
-    default:
-        return metrics.xHeight() ? adjustedFontSize(size, *sizeAdjust.value, *metrics.xHeight()) : size;
-    }
-
-    ASSERT_NOT_REACHED();
 }
 
 } // namespace Style

@@ -33,6 +33,7 @@
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "FontCascade.h"
+#include "FontKeywordSizeInlines.h"
 #include "LocaleToScriptMapping.h"
 #include "Settings.h"
 #include "StyleAdjuster.h"
@@ -86,7 +87,7 @@ Style::ComputedStyle resolveDocumentStyle(const Document& document)
         // FIXME: We need evaluationTimeZoomEnabled to be accessible from FontDescription, not only from Style::ComputedStyle. Would it be weird to move it to FontDescription (which is already accessible from Style::ComputedStyle)?
         fontDescription.setEvaluationTimeZoomEnabled(document.settings().evaluationTimeZoomEnabled());
 
-        fontDescription.setKeywordSizeFromIdentifier(CSSValueMedium);
+        setKeywordSizeFromIdentifier(fontDescription, CSSValueMedium);
         int size = fontSizeForKeyword(CSSValueMedium, false, document);
         fontDescription.setSpecifiedSize(size);
         bool useSVGZoomRules = document.isSVGDocument();

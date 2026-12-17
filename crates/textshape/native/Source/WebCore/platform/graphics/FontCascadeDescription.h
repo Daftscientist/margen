@@ -24,7 +24,6 @@
 
 #pragma once
 
-#include <WebCore/CSSValueKeywords.h>
 #include <WebCore/FontDescription.h>
 #include <wtf/Platform.h>
 #include <wtf/RefCountedFixedVector.h>
@@ -90,13 +89,9 @@ public:
     bool useFixedDefaultSize() const { return familyCount() == 1 && firstFamily().name == monospaceFamily; }
 
     Kerning kerning() const { return static_cast<Kerning>(m_kerning); }
+    // The CSS keyword size (1 for xx-small to 8 for xxx-large, 0 for none). css/FontKeywordSizeInlines.h converts it to and
+    // from the CSS keyword.
     unsigned keywordSize() const { return m_keywordSize; }
-    CSSValueID keywordSizeAsIdentifier() const
-    {
-        CSSValueID identifier = m_keywordSize ? static_cast<CSSValueID>(CSSValueXxSmall + m_keywordSize - 1) : CSSValueInvalid;
-        ASSERT(identifier == CSSValueInvalid || (identifier >= CSSValueXxSmall && identifier <= CSSValueXxxLarge));
-        return identifier;
-    }
     FontSmoothingMode fontSmoothing() const { return static_cast<FontSmoothingMode>(m_fontSmoothing); }
     FontSmoothingMode NODELETE usedFontSmoothing() const;
     // Used by RenderText::computeUseBackslashAsYenSymbol. In Japanese encodings
@@ -121,12 +116,6 @@ public:
         ASSERT(size <= 8);
         m_keywordSize = size;
         ASSERT(m_keywordSize == size); // Make sure it fits in the bitfield.
-    }
-    void setKeywordSizeFromIdentifier(CSSValueID identifier)
-    {
-        ASSERT(!identifier || (identifier >= CSSValueXxSmall && identifier <= CSSValueXxxLarge));
-        static_assert(CSSValueXxxLarge - CSSValueXxSmall + 1 == 8, "Maximum keyword size should be 8.");
-        setKeywordSize(identifier ? identifier - CSSValueXxSmall + 1 : 0);
     }
     void setFontSmoothing(FontSmoothingMode smoothing) { m_fontSmoothing = static_cast<unsigned>(smoothing); }
     void setHasAuthorSpecifiedNonGenericPrimaryFont(bool value) { m_hasAuthorSpecifiedNonGenericPrimaryFont = value; }
