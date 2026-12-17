@@ -8,7 +8,6 @@ WebCore/ControlFactory.h	Source/WebCore/platform/graphics/controls/ControlFactor
 WebCore/ControlPart.h	Source/WebCore/platform/graphics/controls/ControlPart.h
 WebCore/ControlStyle.h	Source/WebCore/platform/graphics/controls/ControlStyle.h
 WebCore/CounterDirectives.h	Source/WebCore/style/values/lists/CounterDirectives.h
-WebCore/DashArray.h	Source/WebCore/platform/graphics/DashArray.h
 WebCore/DistantLightSource.h	Source/WebCore/platform/graphics/filters/DistantLightSource.h
 WebCore/EventRegion.h	Source/WebCore/rendering/EventRegion.h
 WebCore/EventTrackingRegions.h	Source/WebCore/platform/EventTrackingRegions.h
@@ -16,7 +15,6 @@ WebCore/FELighting.h	Source/WebCore/platform/graphics/filters/FELighting.h
 WebCore/Filter.h	Source/WebCore/platform/graphics/filters/Filter.h
 WebCore/FilterEffectVector.h	Source/WebCore/platform/graphics/filters/FilterEffectVector.h
 WebCore/FilterResults.h	Source/WebCore/platform/graphics/filters/FilterResults.h
-WebCore/FloatSegment.h	Source/WebCore/platform/graphics/FloatSegment.h
 WebCore/FlowMode.h	Source/WebCore/platform/FlowMode.h
 WebCore/FrameView.h	Source/WebCore/rendering/FrameView.h
 WebCore/FrameViewHost.h	Source/WebCore/rendering/FrameViewHost.h
@@ -38,9 +36,6 @@ WebCore/InlineLineTypes.h	Source/WebCore/layout/formattingContexts/inline/Inline
 WebCore/InlineRect.h	Source/WebCore/layout/formattingContexts/inline/InlineRect.h
 WebCore/InlineTextItem.h	Source/WebCore/layout/formattingContexts/inline/InlineTextItem.h
 WebCore/InsetType.h	Source/WebCore/platform/InsetType.h
-WebCore/IntPointHash.h	Source/WebCore/platform/graphics/IntPointHash.h
-WebCore/IntRectHash.h	Source/WebCore/platform/graphics/IntRectHash.h
-WebCore/IntSizeHash.h	Source/WebCore/platform/graphics/IntSizeHash.h
 WebCore/KeyboardScroll.h	Source/WebCore/platform/KeyboardScroll.h
 WebCore/LayerHostingContextIdentifier.h	Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h
 WebCore/LayoutAttachment.h	Source/WebCore/rendering/stage/LayoutAttachment.h

@@ -29,7 +29,6 @@
 #include "Color.h"
 #include "ColorNormalization.h"
 #include "ColorSpace.h"
-#include "DestinationColorSpace.h"
 #include <numeric>
 #include <wtf/MathExtras.h>
 
@@ -365,27 +364,6 @@ ColorComponents<float, 4> convertAndResolveColorComponents(ColorSpace inputColor
     });
 }
 
-ColorComponents<float, 4> convertAndResolveColorComponents(ColorSpace inputColorSpace, ColorComponents<float, 4> inputColorComponents, const DestinationColorSpace& outputColorSpace)
-{
-#if USE(CG)
-    return platformConvertColorComponents(inputColorSpace, inputColorComponents, outputColorSpace);
-#else
-    return callWithColorType(inputColorComponents, inputColorSpace, [outputColorSpace] (const auto& inputColor) {
-        if (outputColorSpace == DestinationColorSpace::SRGB())
-            return asColorComponents(convertColor<SRGBA<float>>(inputColor).resolved());
-        if (outputColorSpace == DestinationColorSpace::LinearSRGB())
-            return asColorComponents(convertColor<LinearSRGBA<float>>(inputColor).resolved());
-#if ENABLE(DESTINATION_COLOR_SPACE_DISPLAY_P3)
-        if (outputColorSpace == DestinationColorSpace::DisplayP3())
-            return asColorComponents(convertColor<DisplayP3<float>>(inputColor).resolved());
-        if (outputColorSpace == DestinationColorSpace::LinearDisplayP3())
-            return asColorComponents(convertColor<LinearDisplayP3<float>>(inputColor).resolved());
-#endif
-
-        ASSERT_NOT_REACHED();
-        return asColorComponents(convertColor<SRGBA<float>>(inputColor).resolved());
-    });
-#endif
-}
+// The overload that converts to a DestinationColorSpace is defined in DestinationColorSpace.cpp, with the colour space.
 
 } // namespace WebCore

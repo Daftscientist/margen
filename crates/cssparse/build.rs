@@ -5,7 +5,7 @@ fn main() {
     let native = manifest.join("native");
 
     let mut build = cc::Build::new();
-    margen_build::Native::new().root(&native).dep("margen_webnames").dep("margen_webdata").dep("margen_wtf").configure(&mut build);
+    margen_build::Native::new().root(&native).dep("margen_webnames").dep("margen_webdata").dep("margen_gfxtypes").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
     // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`); the crate vendors those headers only and links no Skia.
     for (name, value) in [
@@ -44,6 +44,11 @@ fn main() {
     let webdata = std::env::var("DEP_MARGEN_WEBDATA_LIB_DIR").expect("webdata publishes its library directory");
     println!("cargo:rustc-link-search=native={webdata}");
     println!("cargo:rustc-link-lib=static:-bundle=margen_webdata");
+    // The same for gfxtypes: the CSS values and their consumers above compute with its colours, geometry and
+    // transforms in C++.
+    let gfxtypes = std::env::var("DEP_MARGEN_GFXTYPES_LIB_DIR").expect("gfxtypes publishes its library directory");
+    println!("cargo:rustc-link-search=native={gfxtypes}");
+    println!("cargo:rustc-link-lib=static:-bundle=margen_gfxtypes");
 
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");

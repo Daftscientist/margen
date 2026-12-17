@@ -64,7 +64,7 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 |---|---|---|---|
 | Build | `margen-build` | Helper used by every crate's `build.rs` to compile its C++. Build time only. | yes |
 | Base | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads), plus the few WebCore globals every layer needs (per-thread state, timers, text encoders). Shared by everything, like Rust's `std`. | yes |
-| Values | `gfxtypes` | Geometry, colours, colour spaces, transforms | |
+| Values | `gfxtypes` | Geometry, colours, colour spaces, transforms. The colour space objects that image buffers hold (`DestinationColorSpace`) join it once they no longer wrap a Skia type | yes |
 | | `webdata` | URLs, MIME types, origins, text decoding | yes |
 | | `webnames` | The tables of HTML, SVG and XML element and attribute names | |
 | Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw | |

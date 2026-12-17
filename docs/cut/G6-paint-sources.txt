@@ -9,7 +9,7 @@ gfxtypes	platform/LayoutUnit.h
 gfxtypes	platform/PODInterval.h
 gfxtypes	platform/PODIntervalTree.h
 gfxtypes	platform/PODRedBlackTree.h
-gfxtypes	platform/PlatformExportMacros.h
+gfxtypes	platform/PlatformExportMacros.h	# in margen-wtf, which every crate depends on
 gfxtypes	platform/RectCorners.h
 gfxtypes	platform/RectEdges.h
 paintlist	platform/SharedBuffer.cpp
@@ -80,8 +80,8 @@ pixpaint-gpu	platform/graphics/DMABufBufferAttributes.h
 gfxtypes	platform/graphics/Damage.h
 gfxtypes	platform/graphics/DashArray.h
 gfxtypes	platform/graphics/DecodingOptions.h
-gfxtypes	platform/graphics/DestinationColorSpace.cpp
-gfxtypes	platform/graphics/DestinationColorSpace.h
+gfxtypes	platform/graphics/DestinationColorSpace.cpp	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
+gfxtypes	platform/graphics/DestinationColorSpace.h	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
 pixpaint-gpu	platform/graphics/DisplayRefreshMonitor.cpp
 pixpaint-gpu	platform/graphics/DisplayRefreshMonitor.h
 pixpaint-gpu	platform/graphics/DisplayRefreshMonitorClient.cpp
@@ -167,7 +167,7 @@ gfxtypes	platform/graphics/FourCC.cpp
 gfxtypes	platform/graphics/FourCC.h
 paintlist	platform/graphics/GCGLExtension.h
 paintlist	platform/graphics/GCGLSpan.h
-gfxtypes	platform/graphics/GainMap.h
+gfxtypes	platform/graphics/GainMap.h	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
 paintlist	platform/graphics/GeneratedImage.cpp
 paintlist	platform/graphics/GeneratedImage.h
 gfxtypes	platform/graphics/GeometryUtilities.cpp
@@ -238,7 +238,7 @@ paintlist	platform/graphics/ImageBufferAllocator.cpp
 paintlist	platform/graphics/ImageBufferAllocator.h
 paintlist	platform/graphics/ImageBufferBackend.cpp
 paintlist	platform/graphics/ImageBufferBackend.h
-gfxtypes	platform/graphics/ImageBufferBackendParameters.h
+gfxtypes	platform/graphics/ImageBufferBackendParameters.h	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
 paintlist	platform/graphics/ImageBufferContextSwitcher.cpp
 paintlist	platform/graphics/ImageBufferContextSwitcher.h
 paintlist	platform/graphics/ImageBufferDisplayListBackend.cpp
@@ -326,11 +326,11 @@ paintlist	platform/graphics/PixelBuffer.cpp
 paintlist	platform/graphics/PixelBuffer.h
 pixpaint	platform/graphics/PixelBufferConversion.cpp
 pixpaint	platform/graphics/PixelBufferConversion.h
-gfxtypes	platform/graphics/PixelBufferFormat.cpp
-gfxtypes	platform/graphics/PixelBufferFormat.h
+gfxtypes	platform/graphics/PixelBufferFormat.cpp	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
+gfxtypes	platform/graphics/PixelBufferFormat.h	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
 gfxtypes	platform/graphics/PixelFormat.cpp
 gfxtypes	platform/graphics/PixelFormat.h
-gfxtypes	platform/graphics/PlatformColorSpace.h
+gfxtypes	platform/graphics/PlatformColorSpace.h	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
 pixpaint-gpu	platform/graphics/PlatformDisplay.cpp
 pixpaint-gpu	platform/graphics/PlatformDisplay.h
 gfxtypes	platform/graphics/PlatformDynamicRangeLimit.cpp
@@ -344,6 +344,8 @@ paintlist	platform/graphics/PlatformPathImpl.h
 gfxtypes	platform/graphics/Polygon4D.cpp
 gfxtypes	platform/graphics/Polygon4D.h
 paintlist	platform/graphics/PreparedGlyphRun.h
+gfxtypes	platform/graphics/PreserveAspectRatio.cpp
+gfxtypes	platform/graphics/PreserveAspectRatio.h
 gfxtypes	platform/graphics/Region.cpp
 gfxtypes	platform/graphics/Region.h
 gfxtypes	platform/graphics/RenderingMode.cpp

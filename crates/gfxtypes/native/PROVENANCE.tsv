@@ -1,0 +1,176 @@
+file	moved_from	webkitgtk_2_54_3	pristine_path	margen_commits
+native/Source/WebCore/platform/BoxExtents.cpp	webkit/Source/WebCore/platform/BoxExtents.cpp	identical	-	-
+native/Source/WebCore/platform/BoxExtents.h	webkit/Source/WebCore/platform/BoxExtents.h	identical	-	-
+native/Source/WebCore/platform/BoxSides.h	webkit/Source/WebCore/platform/BoxSides.h	identical	-	-
+native/Source/WebCore/platform/FloatConversion.h	webkit/Source/WebCore/platform/FloatConversion.h	identical	-	-
+native/Source/WebCore/platform/LayoutUnit.cpp	webkit/Source/WebCore/platform/LayoutUnit.cpp	identical	-	-
+native/Source/WebCore/platform/LayoutUnit.h	webkit/Source/WebCore/platform/LayoutUnit.h	identical	-	-
+native/Source/WebCore/platform/PODInterval.h	webkit/Source/WebCore/platform/PODInterval.h	identical	-	-
+native/Source/WebCore/platform/PODIntervalTree.h	webkit/Source/WebCore/platform/PODIntervalTree.h	identical	-	-
+native/Source/WebCore/platform/PODRedBlackTree.h	webkit/Source/WebCore/platform/PODRedBlackTree.h	identical	-	-
+native/Source/WebCore/platform/RectCorners.h	webkit/Source/WebCore/platform/RectCorners.h	identical	-	-
+native/Source/WebCore/platform/RectEdges.h	webkit/Source/WebCore/platform/RectEdges.h	identical	-	-
+native/Source/WebCore/platform/animation/AnimationUtilities.h	webkit/Source/WebCore/platform/animation/AnimationUtilities.h	identical	-	-
+native/Source/WebCore/platform/animation/IterationCompositeOperation.h	webkit/Source/WebCore/platform/animation/IterationCompositeOperation.h	moved	webkit/Source/WebCore/animation/IterationCompositeOperation.h	1ccc63de G2 Z: data headers below the model (git mv, same basenames) and header trims
+native/Source/WebCore/platform/graphics/AlphaPremultiplication.cpp	webkit/Source/WebCore/platform/graphics/AlphaPremultiplication.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/AlphaPremultiplication.h	webkit/Source/WebCore/platform/graphics/AlphaPremultiplication.h	identical	-	-
+native/Source/WebCore/platform/graphics/AnimationFrameRate.cpp	webkit/Source/WebCore/platform/graphics/AnimationFrameRate.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/AnimationFrameRate.h	webkit/Source/WebCore/platform/graphics/AnimationFrameRate.h	identical	-	-
+native/Source/WebCore/platform/graphics/BezierUtilities.cpp	webkit/Source/WebCore/platform/graphics/BezierUtilities.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/BezierUtilities.h	webkit/Source/WebCore/platform/graphics/BezierUtilities.h	identical	-	-
+native/Source/WebCore/platform/graphics/Color.cpp	webkit/Source/WebCore/platform/graphics/Color.cpp	modified	webkit/Source/WebCore/platform/graphics/Color.cpp	c5f35d4b Colour-space functions move next to DestinationColorSpace
+native/Source/WebCore/platform/graphics/Color.h	webkit/Source/WebCore/platform/graphics/Color.h	modified	webkit/Source/WebCore/platform/graphics/Color.h	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
+native/Source/WebCore/platform/graphics/ColorBlending.cpp	webkit/Source/WebCore/platform/graphics/ColorBlending.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/ColorBlending.h	webkit/Source/WebCore/platform/graphics/ColorBlending.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorComponents.h	webkit/Source/WebCore/platform/graphics/ColorComponents.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorConversion.cpp	webkit/Source/WebCore/platform/graphics/ColorConversion.cpp	modified	webkit/Source/WebCore/platform/graphics/ColorConversion.cpp	c5f35d4b Colour-space functions move next to DestinationColorSpace
+native/Source/WebCore/platform/graphics/ColorConversion.h	webkit/Source/WebCore/platform/graphics/ColorConversion.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorHash.h	webkit/Source/WebCore/platform/graphics/ColorHash.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorInterpolation.cpp	webkit/Source/WebCore/platform/graphics/ColorInterpolation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/ColorInterpolation.h	webkit/Source/WebCore/platform/graphics/ColorInterpolation.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorInterpolationMethod.cpp	webkit/Source/WebCore/platform/graphics/ColorInterpolationMethod.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/ColorInterpolationMethod.h	webkit/Source/WebCore/platform/graphics/ColorInterpolationMethod.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorLuminance.cpp	webkit/Source/WebCore/platform/graphics/ColorLuminance.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/ColorLuminance.h	webkit/Source/WebCore/platform/graphics/ColorLuminance.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorMatrix.h	webkit/Source/WebCore/platform/graphics/ColorMatrix.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorModels.h	webkit/Source/WebCore/platform/graphics/ColorModels.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorNormalization.h	webkit/Source/WebCore/platform/graphics/ColorNormalization.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorSerialization.cpp	webkit/Source/WebCore/platform/graphics/ColorSerialization.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/ColorSerialization.h	webkit/Source/WebCore/platform/graphics/ColorSerialization.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorSpace.cpp	webkit/Source/WebCore/platform/graphics/ColorSpace.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/ColorSpace.h	webkit/Source/WebCore/platform/graphics/ColorSpace.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorTransferFunctions.h	webkit/Source/WebCore/platform/graphics/ColorTransferFunctions.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorTypes.h	webkit/Source/WebCore/platform/graphics/ColorTypes.h	identical	-	-
+native/Source/WebCore/platform/graphics/ColorUtilities.cpp	webkit/Source/WebCore/platform/graphics/ColorUtilities.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/ColorUtilities.h	webkit/Source/WebCore/platform/graphics/ColorUtilities.h	identical	-	-
+native/Source/WebCore/platform/graphics/CompositeOperation.h	webkit/Source/WebCore/platform/graphics/CompositeOperation.h	moved-modified	webkit/Source/WebCore/animation/CompositeOperation.h	3282fbfd G3 Z: animation/CompositeOperation.h moves to platform/graphics (G6 S11, Z43); CompositeOperationParsing.h keeps the CSS keyword mapping in animation
+native/Source/WebCore/platform/graphics/ContentsFormat.cpp	webkit/Source/WebCore/platform/graphics/ContentsFormat.cpp	modified	webkit/Source/WebCore/platform/graphics/ContentsFormat.cpp	c5f35d4b Colour-space functions move next to DestinationColorSpace
+native/Source/WebCore/platform/graphics/ContentsFormat.h	webkit/Source/WebCore/platform/graphics/ContentsFormat.h	identical	-	-
+native/Source/WebCore/platform/graphics/CopyImageOptions.h	webkit/Source/WebCore/platform/graphics/CopyImageOptions.h	identical	-	-
+native/Source/WebCore/platform/graphics/CornerRadii.cpp	webkit/Source/WebCore/platform/graphics/CornerRadii.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/CornerRadii.h	webkit/Source/WebCore/platform/graphics/CornerRadii.h	identical	-	-
+native/Source/WebCore/platform/graphics/Damage.h	webkit/Source/WebCore/platform/graphics/Damage.h	identical	-	-
+native/Source/WebCore/platform/graphics/DashArray.h	webkit/Source/WebCore/platform/graphics/DashArray.h	identical	-	-
+native/Source/WebCore/platform/graphics/DecodingOptions.h	webkit/Source/WebCore/platform/graphics/DecodingOptions.h	identical	-	-
+native/Source/WebCore/platform/graphics/DisplayUpdate.cpp	webkit/Source/WebCore/platform/graphics/DisplayUpdate.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/DisplayUpdate.h	webkit/Source/WebCore/platform/graphics/DisplayUpdate.h	identical	-	-
+native/Source/WebCore/platform/graphics/DoublePoint.cpp	webkit/Source/WebCore/platform/graphics/DoublePoint.cpp	modified	webkit/Source/WebCore/platform/graphics/DoublePoint.cpp	bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt; e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes)
+native/Source/WebCore/platform/graphics/DoublePoint.h	webkit/Source/WebCore/platform/graphics/DoublePoint.h	identical	-	-
+native/Source/WebCore/platform/graphics/DoubleRect.cpp	webkit/Source/WebCore/platform/graphics/DoubleRect.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/DoubleRect.h	webkit/Source/WebCore/platform/graphics/DoubleRect.h	identical	-	-
+native/Source/WebCore/platform/graphics/DoubleSize.cpp	webkit/Source/WebCore/platform/graphics/DoubleSize.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/DoubleSize.h	webkit/Source/WebCore/platform/graphics/DoubleSize.h	identical	-	-
+native/Source/WebCore/platform/graphics/FloatLine.cpp	webkit/Source/WebCore/platform/graphics/FloatLine.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/FloatLine.h	webkit/Source/WebCore/platform/graphics/FloatLine.h	identical	-	-
+native/Source/WebCore/platform/graphics/FloatPoint.cpp	webkit/Source/WebCore/platform/graphics/FloatPoint.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/FloatPoint.h	webkit/Source/WebCore/platform/graphics/FloatPoint.h	identical	-	-
+native/Source/WebCore/platform/graphics/FloatPoint3D.cpp	webkit/Source/WebCore/platform/graphics/FloatPoint3D.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/FloatPoint3D.h	webkit/Source/WebCore/platform/graphics/FloatPoint3D.h	identical	-	-
+native/Source/WebCore/platform/graphics/FloatPointGraph.cpp	webkit/Source/WebCore/platform/graphics/FloatPointGraph.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/FloatPointGraph.h	webkit/Source/WebCore/platform/graphics/FloatPointGraph.h	identical	-	-
+native/Source/WebCore/platform/graphics/FloatPolygon.cpp	webkit/Source/WebCore/platform/graphics/FloatPolygon.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/FloatPolygon.h	webkit/Source/WebCore/platform/graphics/FloatPolygon.h	identical	-	-
+native/Source/WebCore/platform/graphics/FloatQuad.cpp	webkit/Source/WebCore/platform/graphics/FloatQuad.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/FloatQuad.h	webkit/Source/WebCore/platform/graphics/FloatQuad.h	identical	-	-
+native/Source/WebCore/platform/graphics/FloatRect.cpp	webkit/Source/WebCore/platform/graphics/FloatRect.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/FloatRect.h	webkit/Source/WebCore/platform/graphics/FloatRect.h	modified	webkit/Source/WebCore/platform/graphics/FloatRect.h	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
+native/Source/WebCore/platform/graphics/FloatRoundedRect.cpp	webkit/Source/WebCore/platform/graphics/FloatRoundedRect.cpp	modified	webkit/Source/WebCore/platform/graphics/FloatRoundedRect.cpp	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
+native/Source/WebCore/platform/graphics/FloatRoundedRect.h	webkit/Source/WebCore/platform/graphics/FloatRoundedRect.h	modified	webkit/Source/WebCore/platform/graphics/FloatRoundedRect.h	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
+native/Source/WebCore/platform/graphics/FloatSegment.cpp	webkit/Source/WebCore/platform/graphics/FloatSegment.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/FloatSegment.h	webkit/Source/WebCore/platform/graphics/FloatSegment.h	identical	-	-
+native/Source/WebCore/platform/graphics/FloatSize.cpp	webkit/Source/WebCore/platform/graphics/FloatSize.cpp	modified	webkit/Source/WebCore/platform/graphics/FloatSize.cpp	bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt; e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes)
+native/Source/WebCore/platform/graphics/FloatSize.h	webkit/Source/WebCore/platform/graphics/FloatSize.h	modified	webkit/Source/WebCore/platform/graphics/FloatSize.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt
+native/Source/WebCore/platform/graphics/FloatSizeHash.h	webkit/Source/WebCore/platform/graphics/FloatSizeHash.h	identical	-	-
+native/Source/WebCore/platform/graphics/FourCC.cpp	webkit/Source/WebCore/platform/graphics/FourCC.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/FourCC.h	webkit/Source/WebCore/platform/graphics/FourCC.h	identical	-	-
+native/Source/WebCore/platform/graphics/GeometryUtilities.cpp	webkit/Source/WebCore/platform/graphics/GeometryUtilities.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/GeometryUtilities.h	webkit/Source/WebCore/platform/graphics/GeometryUtilities.h	identical	-	-
+native/Source/WebCore/platform/graphics/Glyph.h	webkit/Source/WebCore/platform/graphics/Glyph.h	identical	-	-
+native/Source/WebCore/platform/graphics/GlyphBufferMembers.h	webkit/Source/WebCore/platform/graphics/GlyphBufferMembers.h	identical	-	-
+native/Source/WebCore/platform/graphics/GraphicsLayerEnums.h	webkit/Source/WebCore/platform/graphics/GraphicsLayerEnums.h	identical	-	-
+native/Source/WebCore/platform/graphics/GraphicsTypes.cpp	webkit/Source/WebCore/platform/graphics/GraphicsTypes.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/GraphicsTypes.h	webkit/Source/WebCore/platform/graphics/GraphicsTypes.h	identical	-	-
+native/Source/WebCore/platform/graphics/ImageBufferFormat.h	webkit/Source/WebCore/platform/graphics/ImageBufferFormat.h	identical	-	-
+native/Source/WebCore/platform/graphics/ImageOrientation.h	webkit/Source/WebCore/platform/graphics/ImageOrientation.h	identical	-	-
+native/Source/WebCore/platform/graphics/ImagePaintingOptions.cpp	webkit/Source/WebCore/platform/graphics/ImagePaintingOptions.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/ImagePaintingOptions.h	webkit/Source/WebCore/platform/graphics/ImagePaintingOptions.h	identical	-	-
+native/Source/WebCore/platform/graphics/ImageResolution.cpp	webkit/Source/WebCore/platform/graphics/ImageResolution.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/ImageResolution.h	webkit/Source/WebCore/platform/graphics/ImageResolution.h	identical	-	-
+native/Source/WebCore/platform/graphics/ImageTypes.h	webkit/Source/WebCore/platform/graphics/ImageTypes.h	identical	-	-
+native/Source/WebCore/platform/graphics/IntDegrees.h	webkit/Source/WebCore/platform/graphics/IntDegrees.h	identical	-	-
+native/Source/WebCore/platform/graphics/IntPoint.cpp	webkit/Source/WebCore/platform/graphics/IntPoint.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/IntPoint.h	webkit/Source/WebCore/platform/graphics/IntPoint.h	identical	-	-
+native/Source/WebCore/platform/graphics/IntPointHash.h	webkit/Source/WebCore/platform/graphics/IntPointHash.h	identical	-	-
+native/Source/WebCore/platform/graphics/IntRect.cpp	webkit/Source/WebCore/platform/graphics/IntRect.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/IntRect.h	webkit/Source/WebCore/platform/graphics/IntRect.h	modified	webkit/Source/WebCore/platform/graphics/IntRect.h	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
+native/Source/WebCore/platform/graphics/IntRectHash.h	webkit/Source/WebCore/platform/graphics/IntRectHash.h	identical	-	-
+native/Source/WebCore/platform/graphics/IntSize.cpp	webkit/Source/WebCore/platform/graphics/IntSize.cpp	modified	webkit/Source/WebCore/platform/graphics/IntSize.cpp	bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt; e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes)
+native/Source/WebCore/platform/graphics/IntSize.h	webkit/Source/WebCore/platform/graphics/IntSize.h	modified	webkit/Source/WebCore/platform/graphics/IntSize.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt
+native/Source/WebCore/platform/graphics/IntSizeHash.h	webkit/Source/WebCore/platform/graphics/IntSizeHash.h	identical	-	-
+native/Source/WebCore/platform/graphics/LayoutPoint.cpp	webkit/Source/WebCore/platform/graphics/LayoutPoint.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/LayoutPoint.h	webkit/Source/WebCore/platform/graphics/LayoutPoint.h	identical	-	-
+native/Source/WebCore/platform/graphics/LayoutRange.h	webkit/Source/WebCore/platform/graphics/LayoutRange.h	identical	-	-
+native/Source/WebCore/platform/graphics/LayoutRect.cpp	webkit/Source/WebCore/platform/graphics/LayoutRect.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/LayoutRect.h	webkit/Source/WebCore/platform/graphics/LayoutRect.h	identical	-	-
+native/Source/WebCore/platform/graphics/LayoutRoundedRect.cpp	webkit/Source/WebCore/platform/graphics/LayoutRoundedRect.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/LayoutRoundedRect.h	webkit/Source/WebCore/platform/graphics/LayoutRoundedRect.h	identical	-	-
+native/Source/WebCore/platform/graphics/LayoutSize.cpp	webkit/Source/WebCore/platform/graphics/LayoutSize.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/LayoutSize.h	webkit/Source/WebCore/platform/graphics/LayoutSize.h	identical	-	-
+native/Source/WebCore/platform/graphics/PathElement.h	webkit/Source/WebCore/platform/graphics/PathElement.h	identical	-	-
+native/Source/WebCore/platform/graphics/PathSegment.cpp	webkit/Source/WebCore/platform/graphics/PathSegment.cpp	modified	webkit/Source/WebCore/platform/graphics/PathSegment.cpp	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
+native/Source/WebCore/platform/graphics/PathSegment.h	webkit/Source/WebCore/platform/graphics/PathSegment.h	identical	-	-
+native/Source/WebCore/platform/graphics/PathSegmentData.cpp	webkit/Source/WebCore/platform/graphics/PathSegmentData.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/PathSegmentData.h	webkit/Source/WebCore/platform/graphics/PathSegmentData.h	identical	-	-
+native/Source/WebCore/platform/graphics/PixelFormat.cpp	webkit/Source/WebCore/platform/graphics/PixelFormat.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/PixelFormat.h	webkit/Source/WebCore/platform/graphics/PixelFormat.h	identical	-	-
+native/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.cpp	webkit/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.h	webkit/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.h	identical	-	-
+native/Source/WebCore/platform/graphics/Polygon4D.cpp	webkit/Source/WebCore/platform/graphics/Polygon4D.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/Polygon4D.h	webkit/Source/WebCore/platform/graphics/Polygon4D.h	identical	-	-
+native/Source/WebCore/platform/graphics/PreserveAspectRatio.cpp	webkit/Source/WebCore/platform/graphics/PreserveAspectRatio.cpp	added	-	-
+native/Source/WebCore/platform/graphics/PreserveAspectRatio.h	webkit/Source/WebCore/platform/graphics/PreserveAspectRatio.h	added	-	-
+native/Source/WebCore/platform/graphics/Region.cpp	webkit/Source/WebCore/platform/graphics/Region.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/Region.h	webkit/Source/WebCore/platform/graphics/Region.h	identical	-	-
+native/Source/WebCore/platform/graphics/RenderingMode.cpp	webkit/Source/WebCore/platform/graphics/RenderingMode.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/RenderingMode.h	webkit/Source/WebCore/platform/graphics/RenderingMode.h	identical	-	-
+native/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	webkit/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	modified	webkit/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	36a8eb13 G4 P0: name the graphics resource identifier marker GraphicsResourceIdentifierType
+native/Source/WebCore/platform/graphics/RotationDirection.cpp	webkit/Source/WebCore/platform/graphics/RotationDirection.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/RotationDirection.h	webkit/Source/WebCore/platform/graphics/RotationDirection.h	identical	-	-
+native/Source/WebCore/platform/graphics/SpringSolver.h	webkit/Source/WebCore/platform/graphics/SpringSolver.h	identical	-	-
+native/Source/WebCore/platform/graphics/TabSize.h	webkit/Source/WebCore/platform/graphics/TabSize.h	identical	-	-
+native/Source/WebCore/platform/graphics/TextTransform.cpp	webkit/Source/WebCore/platform/graphics/TextTransform.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/TextTransform.h	webkit/Source/WebCore/platform/graphics/TextTransform.h	identical	-	-
+native/Source/WebCore/platform/graphics/UnitBezier.h	webkit/Source/WebCore/platform/graphics/UnitBezier.h	identical	-	-
+native/Source/WebCore/platform/graphics/VelocityData.cpp	webkit/Source/WebCore/platform/graphics/VelocityData.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/VelocityData.h	webkit/Source/WebCore/platform/graphics/VelocityData.h	identical	-	-
+native/Source/WebCore/platform/graphics/WindRule.h	webkit/Source/WebCore/platform/graphics/WindRule.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/AffineTransform.cpp	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/AffineTransform.h	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.h	modified	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.h	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
+native/Source/WebCore/platform/graphics/transforms/IdentityTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/IdentityTransformOperation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/IdentityTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/IdentityTransformOperation.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/Matrix3DTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/Matrix3DTransformOperation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/Matrix3DTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/Matrix3DTransformOperation.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/MatrixTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/MatrixTransformOperation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/MatrixTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/MatrixTransformOperation.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/PerspectiveTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/PerspectiveTransformOperation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/PerspectiveTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/PerspectiveTransformOperation.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/Quaternion.cpp	webkit/Source/WebCore/platform/graphics/transforms/Quaternion.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/Quaternion.h	webkit/Source/WebCore/platform/graphics/transforms/Quaternion.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/RotateTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/RotateTransformOperation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/RotateTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/RotateTransformOperation.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/ScaleTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/ScaleTransformOperation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/ScaleTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/ScaleTransformOperation.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/SkewTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/SkewTransformOperation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/SkewTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/SkewTransformOperation.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/TransformOperation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/TransformOperation.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformOperations.cpp	webkit/Source/WebCore/platform/graphics/transforms/TransformOperations.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformOperations.h	webkit/Source/WebCore/platform/graphics/transforms/TransformOperations.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformOperationsSharedPrimitivesPrefix.h	webkit/Source/WebCore/platform/graphics/transforms/TransformOperationsSharedPrimitivesPrefix.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformState.cpp	webkit/Source/WebCore/platform/graphics/transforms/TransformState.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformState.h	webkit/Source/WebCore/platform/graphics/transforms/TransformState.h	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformationMatrix.cpp	webkit/Source/WebCore/platform/graphics/transforms/TransformationMatrix.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TransformationMatrix.h	webkit/Source/WebCore/platform/graphics/transforms/TransformationMatrix.h	modified	webkit/Source/WebCore/platform/graphics/transforms/TransformationMatrix.h	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
+native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	identical	-	-
+native/Source/WebCore/platform/text/WritingMode.h	webkit/Source/WebCore/platform/text/WritingMode.h	identical	-	-

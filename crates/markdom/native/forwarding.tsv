@@ -1,4 +1,3 @@
-WebCore/PreserveAspectRatio.h	Source/WebCore/platform/graphics/PreserveAspectRatio.h
 WebCore/SVGList.h	Source/WebCore/svg/properties/SVGList.h
 WebCore/SVGParsingError.h	Source/WebCore/svg/SVGParsingError.h
 WebCore/SVGPreserveAspectRatioValue.h	Source/WebCore/svg/SVGPreserveAspectRatioValue.h

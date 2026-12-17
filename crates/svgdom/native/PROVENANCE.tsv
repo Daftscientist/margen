@@ -33,24 +33,17 @@ native/Source/WebCore/platform/ScrollableArea.h	webkit/Source/WebCore/platform/S
 native/Source/WebCore/platform/Scrollbar.h	webkit/Source/WebCore/platform/Scrollbar.h	identical	-	-
 native/Source/WebCore/platform/ScrollbarTheme.h	webkit/Source/WebCore/platform/ScrollbarTheme.h	identical	-	-
 native/Source/WebCore/platform/animation/AnimationDataTypes.h	webkit/Source/WebCore/platform/animation/AnimationDataTypes.h	new	-	-
-native/Source/WebCore/platform/graphics/DashArray.h	webkit/Source/WebCore/platform/graphics/DashArray.h	identical	-	-
-native/Source/WebCore/platform/graphics/FloatSegment.h	webkit/Source/WebCore/platform/graphics/FloatSegment.h	identical	-	-
 native/Source/WebCore/platform/graphics/GraphicsContext.h	webkit/Source/WebCore/platform/graphics/GraphicsContext.h	modified	webkit/Source/WebCore/platform/graphics/GraphicsContext.h	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures; 6b67d058 G6 P0: install the paint backend from process init outside Engine.cpp; tidy includes; 101a9208 Fix prepared glyph replay dispatch for recording contexts
 native/Source/WebCore/platform/graphics/GraphicsContextState.h	webkit/Source/WebCore/platform/graphics/GraphicsContextState.h	identical	-	-
 native/Source/WebCore/platform/graphics/GraphicsContextStateSaver.h	webkit/Source/WebCore/platform/graphics/GraphicsContextStateSaver.h	identical	-	-
-native/Source/WebCore/platform/graphics/IntPointHash.h	webkit/Source/WebCore/platform/graphics/IntPointHash.h	identical	-	-
-native/Source/WebCore/platform/graphics/IntRectHash.h	webkit/Source/WebCore/platform/graphics/IntRectHash.h	identical	-	-
-native/Source/WebCore/platform/graphics/IntSizeHash.h	webkit/Source/WebCore/platform/graphics/IntSizeHash.h	identical	-	-
 native/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	webkit/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	identical	-	-
 native/Source/WebCore/platform/graphics/PaintBehavior.h	webkit/Source/WebCore/platform/graphics/PaintBehavior.h	new	-	-
 native/Source/WebCore/platform/graphics/PathTraversalState.h	webkit/Source/WebCore/platform/graphics/PathTraversalState.h	identical	-	-
 native/Source/WebCore/platform/graphics/Pattern.h	webkit/Source/WebCore/platform/graphics/Pattern.h	modified	webkit/Source/WebCore/platform/graphics/Pattern.h	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
 native/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	webkit/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	identical	-	-
-native/Source/WebCore/platform/graphics/PreserveAspectRatio.cpp	webkit/Source/WebCore/platform/graphics/PreserveAspectRatio.cpp	added	-	-
 native/Source/WebCore/platform/graphics/SourceBrush.h	webkit/Source/WebCore/platform/graphics/SourceBrush.h	identical	-	-
 native/Source/WebCore/platform/graphics/SourceBrushLogicalGradient.h	webkit/Source/WebCore/platform/graphics/SourceBrushLogicalGradient.h	identical	-	-
 native/Source/WebCore/platform/graphics/SourceImage.h	webkit/Source/WebCore/platform/graphics/SourceImage.h	identical	-	-
-native/Source/WebCore/platform/graphics/UnitBezier.h	webkit/Source/WebCore/platform/graphics/UnitBezier.h	identical	-	-
 native/Source/WebCore/platform/graphics/controls/ControlFactory.h	webkit/Source/WebCore/platform/graphics/controls/ControlFactory.h	identical	-	-
 native/Source/WebCore/platform/graphics/controls/ControlPart.h	webkit/Source/WebCore/platform/graphics/controls/ControlPart.h	identical	-	-
 native/Source/WebCore/platform/graphics/controls/ControlStyle.h	webkit/Source/WebCore/platform/graphics/controls/ControlStyle.h	identical	-	-
@@ -76,7 +69,6 @@ native/Source/WebCore/platform/graphics/filters/FilterResults.h	webkit/Source/We
 native/Source/WebCore/platform/graphics/filters/LightSource.h	webkit/Source/WebCore/platform/graphics/filters/LightSource.h	identical	-	-
 native/Source/WebCore/platform/graphics/filters/PointLightSource.h	webkit/Source/WebCore/platform/graphics/filters/PointLightSource.h	identical	-	-
 native/Source/WebCore/platform/graphics/filters/SpotLightSource.h	webkit/Source/WebCore/platform/graphics/filters/SpotLightSource.h	identical	-	-
-native/Source/WebCore/platform/graphics/transforms/TransformState.h	webkit/Source/WebCore/platform/graphics/transforms/TransformState.h	identical	-	-
 native/Source/WebCore/platform/text/BidiContext.h	webkit/Source/WebCore/platform/text/BidiContext.h	identical	-	-
 native/Source/WebCore/rendering/CompositingPolicy.h	webkit/Source/WebCore/rendering/CompositingPolicy.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
 native/Source/WebCore/rendering/CompositingTriggerFlags.h	webkit/Source/WebCore/rendering/CompositingTriggerFlags.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider

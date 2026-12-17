@@ -25,6 +25,7 @@ name = "cssparse"
 version = "0.0.1"
 dependencies = [
  "cc",
+ "gfxtypes",
  "margen-build",
  "margen-wtf",
  "webdata",
@@ -62,6 +63,15 @@ dependencies = [
  "cfg-if",
  "libc",
  "r-efi",
+]
+
+[[package]]
+name = "gfxtypes"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "margen-build",
+ "margen-wtf",
 ]
 
 [[package]]
