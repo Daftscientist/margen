@@ -30,7 +30,6 @@
 #include "SecurityOrigin.h"
 
 #include "BlobURL.h"
-#include "CrossOriginAccessControl.h"
 #include "LegacySchemeRegistry.h"
 #include "OriginAccessEntry.h"
 #include "OriginAccessPatterns.h"
@@ -354,9 +353,20 @@ bool SecurityOrigin::canRequestURL(const URL& url) const
     return canRequest(url, OriginAccessPatternsForWebProcess::singleton());
 }
 
+// Installed once by the loading code (see SecurityOrigin.h). Atomic because responses are checked off the main thread too.
+static std::atomic<SecurityOrigin::AccessControlResponseCheck> s_accessControlResponseCheck { nullptr };
+
+void SecurityOrigin::setAccessControlResponseCheck(AccessControlResponseCheck check)
+{
+    s_accessControlResponseCheck.store(check, std::memory_order_release);
+}
+
 Expected<void, String> SecurityOrigin::passesAccessControlCheckForResponse(const ResourceResponse& response, StoredCredentialsPolicy policy) const
 {
-    return WebCore::passesAccessControlCheck(response, policy, *this, &CrossOriginAccessControlCheckDisabler::singleton());
+    if (auto check = s_accessControlResponseCheck.load(std::memory_order_acquire))
+        return check(response, policy, *this);
+    // Without the check nothing can show that the response allows this origin, so it is refused.
+    return makeUnexpected("Cross-origin access control check is not available."_s);
 }
 
 bool SecurityOrigin::canReceiveDragData(const SecurityOrigin& dragInitiator) const

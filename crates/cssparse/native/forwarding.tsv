@@ -122,7 +122,6 @@ WebCore/CompositeOperation.h	Source/WebCore/platform/graphics/CompositeOperation
 WebCore/ComputedStyleDependencies.h	Source/WebCore/css/ComputedStyleDependencies.h
 WebCore/ContainerQuery.h	Source/WebCore/css/query/ContainerQuery.h
 WebCore/ContentSecurityPolicyResponseHeaders.h	Source/WebCore/platform/network/ContentSecurityPolicyResponseHeaders.h
-WebCore/ContentType.h	Source/WebCore/platform/ContentType.h
 WebCore/ContentsFormat.h	Source/WebCore/platform/graphics/ContentsFormat.h
 WebCore/ContextDestructionObserver.h	Source/WebCore/dom/ContextDestructionObserver.h
 WebCore/CopyImageOptions.h	Source/WebCore/platform/graphics/CopyImageOptions.h
@@ -186,8 +185,6 @@ WebCore/GraphicsTypesGL.h	Source/WebCore/platform/graphics/GraphicsTypesGL.h
 WebCore/GridArea.h	Source/WebCore/style/values/grid/GridArea.h
 WebCore/GridSpan.h	Source/WebCore/style/values/grid/GridSpan.h
 WebCore/HTMLParserScriptingFlagPolicy.h	Source/WebCore/dom/HTMLParserScriptingFlagPolicy.h
-WebCore/HTTPHeaderMap.h	Source/WebCore/platform/network/HTTPHeaderMap.h
-WebCore/HTTPHeaderNames.h	generated/WebCore/DerivedSources/HTTPHeaderNames.h
 WebCore/HTTPHeadersToKeepFromCleaning.h	Source/WebCore/platform/network/HTTPHeadersToKeepFromCleaning.h
 WebCore/IPAddressSpace.h	Source/WebCore/platform/network/IPAddressSpace.h
 WebCore/ImageBuffer.h	Source/WebCore/platform/graphics/ImageBuffer.h
@@ -234,14 +231,11 @@ WebCore/PlatformDynamicRangeLimit.h	Source/WebCore/platform/graphics/PlatformDyn
 WebCore/PlatformLayer.h	Source/WebCore/platform/graphics/PlatformLayer.h
 WebCore/PlatformScreen.h	Source/WebCore/platform/PlatformScreen.h
 WebCore/PositionTryOrder.h	Source/WebCore/style/values/anchor-position/PositionTryOrder.h
-WebCore/ProcessIdentifier.h	Source/WebCore/platform/ProcessIdentifier.h
 WebCore/ProcessIdentity.h	Source/WebCore/platform/ProcessIdentity.h
-WebCore/ProcessQualified.h	Source/WebCore/platform/ProcessQualified.h
 WebCore/PseudoElementIdentifier.h	Source/WebCore/style/values/PseudoElementIdentifier.h
 WebCore/Quaternion.h	Source/WebCore/platform/graphics/transforms/Quaternion.h
 WebCore/RectCorners.h	Source/WebCore/platform/RectCorners.h
 WebCore/RectEdges.h	Source/WebCore/platform/RectEdges.h
-WebCore/ReferrerPolicy.h	Source/WebCore/platform/ReferrerPolicy.h
 WebCore/Region.h	Source/WebCore/platform/graphics/Region.h
 WebCore/RenderStyleConstants.h	Source/WebCore/style/values/RenderStyleConstants.h
 WebCore/RenderingMode.h	Source/WebCore/platform/graphics/RenderingMode.h
@@ -267,7 +261,6 @@ WebCore/Settings.h	generated/WebCore/DerivedSources/Settings.h
 WebCore/SettingsBase.h	Source/WebCore/dom/SettingsBase.h
 WebCore/SkiaGPUTypes.h	Source/WebCore/platform/graphics/skia/SkiaGPUTypes.h
 WebCore/StorageBlockingPolicy.h	Source/WebCore/dom/StorageBlockingPolicy.h
-WebCore/StoredCredentialsPolicy.h	Source/WebCore/platform/network/StoredCredentialsPolicy.h
 WebCore/StyleAccentColor.h	Source/WebCore/style/values/ui/StyleAccentColor.h
 WebCore/StyleAlignContent.h	Source/WebCore/style/values/align/StyleAlignContent.h
 WebCore/StyleAlignItems.h	Source/WebCore/style/values/align/StyleAlignItems.h
@@ -501,7 +494,6 @@ WebCore/TransformationMatrix.h	Source/WebCore/platform/graphics/transforms/Trans
 WebCore/TrustedFonts.h	Source/WebCore/platform/TrustedFonts.h
 WebCore/UnicodeBidi.h	Source/WebCore/platform/text/UnicodeBidi.h
 WebCore/UserInterfaceDirectionPolicy.h	Source/WebCore/dom/UserInterfaceDirectionPolicy.h
-WebCore/WebCoreLogDefinitions.h	generated/WebCore/DerivedSources/WebCoreLogDefinitions.h
 WebCore/WindRule.h	Source/WebCore/platform/graphics/WindRule.h
 WebCore/WrappedImagePtr.h	Source/WebCore/platform/graphics/WrappedImagePtr.h
 WebCore/WritingMode.h	Source/WebCore/platform/text/WritingMode.h

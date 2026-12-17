@@ -26,10 +26,12 @@
 #include "Logging.h"
 #include "MIMETypeRegistry.h"
 #include "MetaCharsetParser.h"
-#include <pal/text/TextCodec.h>
+// Margen: TextCodec.h and TextEncodingRegistry.h are reached by name through PAL's text directory (margen-wtf puts it on the include
+// path), because margen-wtf declares no <pal/text/...> forwarding names for them yet.
+#include "TextCodec.h"
+#include "TextEncodingRegistry.h"
 #include <pal/text/TextEncoding.h>
 #include <pal/text/TextEncodingDetector.h>
-#include <pal/text/TextEncodingRegistry.h>
 #include <wtf/ASCIICType.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/text/MakeString.h>

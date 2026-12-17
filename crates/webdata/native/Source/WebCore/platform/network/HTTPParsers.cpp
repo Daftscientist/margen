@@ -38,7 +38,6 @@
 #include "HTTPHeaderNames.h"
 #include "ParsedContentType.h"
 #include "RFC7230.h"
-#include "ResourceResponse.h"
 #include "SecurityOrigin.h"
 #include <wtf/CheckedArithmetic.h>
 #include <wtf/DateMath.h>
@@ -584,15 +583,14 @@ XFrameOptionsDisposition parseXFrameOptionsHeader(StringView header)
     return result;
 }
 
-OptionSet<ClearSiteDataValue> parseClearSiteDataHeader(const ResourceResponse& response)
+OptionSet<ClearSiteDataValue> parseClearSiteDataHeader(const String& headerValue, const URL& responseURL)
 {
     OptionSet<ClearSiteDataValue> result;
 
-    auto headerValue = response.httpHeaderField(HTTPHeaderName::ClearSiteData);
     if (headerValue.isEmpty())
         return result;
 
-    if (!WebCore::shouldTreatAsPotentiallyTrustworthy(response.url()))
+    if (!WebCore::shouldTreatAsPotentiallyTrustworthy(responseURL))
         return result;
 
     for (auto value : StringView(headerValue).split(',')) {

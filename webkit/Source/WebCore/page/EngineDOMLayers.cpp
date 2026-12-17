@@ -3,6 +3,7 @@
 #include "config.h"
 #include "EngineDOMLayers.h"
 
+#include "CrossOriginAccessControl.h"
 #include "DOMLayerRegistry.h"
 #include "HTMLMetaCharsetParser.h"
 #include "ProcessWarming.h"
@@ -27,6 +28,7 @@ void registerEngineDOMLayers()
         registerAnimationLayer();
         registerMarkupLayer();
         registerLinkLoading();
+        registerCrossOriginAccessControl();
         registerHTMLMetaCharsetParser();
         registerSVGNamespace();
         registerEditorRenderNotifications();

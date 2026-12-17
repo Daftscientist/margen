@@ -6,8 +6,8 @@ fn main() {
 
     let mut build = cc::Build::new();
     // This crate's sources, then the native roots of the crates below it: htmlparse (SegmentedString, Attribute), the css model with the name
-    // tables, and WTF.
-    margen_build::Native::new().root(&native).dep("margen_htmlparse").dep("margen_cssparse").dep("margen_wtf").configure(&mut build);
+    // tables, webdata (origins, URL schemes, MIME types, text decoding), and WTF.
+    margen_build::Native::new().root(&native).dep("margen_htmlparse").dep("margen_cssparse").dep("margen_webdata").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
     // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`); the crate vendors those headers only and links no Skia.
     for (name, value) in [
@@ -39,6 +39,12 @@ fn main() {
     println!("cargo:rerun-if-env-changed=MARGEN_NATIVE_ONLY");
     build.file(manifest.join("shim/domtree_ffi.cpp"));
     build.compile("margen_domtree");
+
+    // This crate's C++ calls webdata's C++ (origins, the security policy, MIME types, text decoding). Rust links a dependency's native library
+    // only when the dependent's Rust code names that crate, so the link is declared here; `-bundle` keeps one copy of the library.
+    let webdata = std::env::var("DEP_MARGEN_WEBDATA_LIB_DIR").expect("webdata publishes its library directory");
+    println!("cargo:rustc-link-search=native={webdata}");
+    println!("cargo:rustc-link-lib=static:-bundle=margen_webdata");
 
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");

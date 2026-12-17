@@ -130,8 +130,6 @@ native/Source/WebCore/dom/NodeIterator.cpp
 native/Source/WebCore/dom/NodeList.cpp
 native/Source/WebCore/dom/NodeRareData.cpp
 native/Source/WebCore/dom/NodeTraversal.cpp
-native/Source/WebCore/dom/OriginAccessEntry.cpp
-native/Source/WebCore/dom/OriginAccessPatterns.cpp
 native/Source/WebCore/dom/PageRevealEvent.cpp
 native/Source/WebCore/dom/PageSwapEvent.cpp
 native/Source/WebCore/dom/PageTransitionEvent.cpp
@@ -156,10 +154,6 @@ native/Source/WebCore/dom/ScriptExecutionContext.cpp
 native/Source/WebCore/dom/ScriptTrackingPrivacyCategory.cpp
 native/Source/WebCore/dom/ScriptableDocumentParser.cpp
 native/Source/WebCore/dom/SecurityContext.cpp
-native/Source/WebCore/dom/SecurityOrigin.cpp
-native/Source/WebCore/dom/SecurityOriginData.cpp
-native/Source/WebCore/dom/SecurityOriginPolicy.cpp
-native/Source/WebCore/dom/SecurityPolicy.cpp
 native/Source/WebCore/dom/SecurityPolicyViolationEvent.cpp
 native/Source/WebCore/dom/SelectionType.cpp
 native/Source/WebCore/dom/SelectorQuery.cpp
@@ -193,7 +187,6 @@ native/Source/WebCore/dom/TreeWalker.cpp
 native/Source/WebCore/dom/UIEvent.cpp
 native/Source/WebCore/dom/UIEventWithKeyState.cpp
 native/Source/WebCore/dom/UserActionElementSet.cpp
-native/Source/WebCore/dom/UserContentURLPattern.cpp
 native/Source/WebCore/dom/UserGestureIndicator.cpp
 native/Source/WebCore/dom/UserStyleSheet.cpp
 native/Source/WebCore/dom/UserTypingGestureIndicator.cpp

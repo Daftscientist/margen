@@ -14,7 +14,6 @@ WebCore/AXNotificationSink.h	Source/WebCore/dom/AXNotificationSink.h
 WebCore/BlobDataFileReference.h	Source/WebCore/platform/network/BlobDataFileReference.h
 WebCore/BlobData.h	Source/WebCore/platform/network/BlobData.h
 WebCore/Blob.h	Source/WebCore/fileapi/Blob.h
-WebCore/BlobURL.h	Source/WebCore/fileapi/BlobURL.h
 WebCore/BoundaryPoint.h	Source/WebCore/dom/BoundaryPoint.h
 WebCore/BrowsingContext.h	Source/WebCore/dom/BrowsingContext.h
 WebCore/CachedHTMLCollection.h	Source/WebCore/html/CachedHTMLCollection.h
@@ -259,19 +258,15 @@ WebCore/PreferredRenderingUpdateOption.h	Source/WebCore/dom/PreferredRenderingUp
 WebCore/PrivateClickMeasurement.h	Source/WebCore/platform/network/PrivateClickMeasurement.h
 WebCore/PropertySetCSSDescriptors.h	Source/WebCore/dom/cssom/PropertySetCSSDescriptors.h
 WebCore/PseudoElement.h	Source/WebCore/dom/PseudoElement.h
-WebCore/PublicSuffix.h	Source/WebCore/platform/PublicSuffix.h
-WebCore/PublicSuffixStore.h	Source/WebCore/platform/PublicSuffixStore.h
 WebCore/QuirksData.h	Source/WebCore/dom/QuirksData.h
 WebCore/Quirks.h	Source/WebCore/dom/Quirks.h
 WebCore/RadioButtonGroups.h	Source/WebCore/dom/RadioButtonGroups.h
 WebCore/RangeBoundaryPoint.h	Source/WebCore/dom/RangeBoundaryPoint.h
 WebCore/Range.h	Source/WebCore/dom/Range.h
 WebCore/RegisteredEventListener.h	Source/WebCore/dom/RegisteredEventListener.h
-WebCore/RegistrableDomain.h	Source/WebCore/platform/RegistrableDomain.h
 WebCore/RendererHandle.h	Source/WebCore/dom/RendererHandle.h
 WebCore/RenderingUpdateStep.h	Source/WebCore/dom/RenderingUpdateStep.h
 WebCore/RenderPtr.h	Source/WebCore/dom/RenderPtr.h
-WebCore/RequestOrigin.h	Source/WebCore/loader/cache/RequestOrigin.h
 WebCore/ResourceCryptographicDigest.h	Source/WebCore/platform/network/ResourceCryptographicDigest.h
 WebCore/ResourceErrorBase.h	Source/WebCore/platform/network/ResourceErrorBase.h
 WebCore/ResourceError.h	Source/WebCore/platform/network/margen/ResourceError.h
@@ -294,9 +289,6 @@ WebCore/ScrollLogicalPosition.h	Source/WebCore/dom/ScrollLogicalPosition.h
 WebCore/ScrollOptions.h	Source/WebCore/dom/ScrollOptions.h
 WebCore/ScrollRectToVisibleOptions.h	Source/WebCore/dom/ScrollRectToVisibleOptions.h
 WebCore/SecurityContext.h	Source/WebCore/dom/SecurityContext.h
-WebCore/SecurityOriginData.h	Source/WebCore/platform/network/SecurityOriginData.h
-WebCore/SecurityOriginHash.h	Source/WebCore/dom/SecurityOriginHash.h
-WebCore/SecurityOrigin.h	Source/WebCore/dom/SecurityOrigin.h
 WebCore/SecurityPolicyViolationEventDisposition.h	Source/WebCore/dom/SecurityPolicyViolationEventDisposition.h
 WebCore/SecurityPolicyViolationEvent.h	Source/WebCore/dom/SecurityPolicyViolationEvent.h
 WebCore/SelectionRestorationMode.h	Source/WebCore/dom/SelectionRestorationMode.h
@@ -329,7 +321,6 @@ WebCore/Text.h	Source/WebCore/dom/Text.h
 WebCore/TextIndicator.h	Source/WebCore/platform/graphics/TextIndicator.h
 WebCore/TextIteratorBehavior.h	Source/WebCore/dom/editing/TextIteratorBehavior.h
 WebCore/TextMeasurementCache.h	Source/WebCore/platform/graphics/TextMeasurementCache.h
-WebCore/TextResourceDecoder.h	Source/WebCore/platform/text/TextResourceDecoder.h
 WebCore/TextRun.h	Source/WebCore/platform/graphics/TextRun.h
 WebCore/Traversal.h	Source/WebCore/dom/Traversal.h
 WebCore/TreeScope.h	Source/WebCore/dom/TreeScope.h

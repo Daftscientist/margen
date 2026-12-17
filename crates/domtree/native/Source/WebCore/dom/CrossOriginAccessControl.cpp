@@ -296,6 +296,13 @@ Expected<void, String> passesAccessControlCheck(const ResourceResponse& response
     return { };
 }
 
+void registerCrossOriginAccessControl()
+{
+    SecurityOrigin::setAccessControlResponseCheck([](const ResourceResponse& response, StoredCredentialsPolicy storedCredentialsPolicy, const SecurityOrigin& securityOrigin) {
+        return passesAccessControlCheck(response, storedCredentialsPolicy, securityOrigin, &CrossOriginAccessControlCheckDisabler::singleton());
+    });
+}
+
 Expected<void, String> validatePreflightResponse(PAL::SessionID sessionID, const ResourceRequest& request, const ResourceResponse& response, StoredCredentialsPolicy storedCredentialsPolicy, const SecurityOrigin& topOrigin, const SecurityOrigin& securityOrigin, const CrossOriginAccessControlCheckDisabler* checkDisabler)
 {
     if (!response.isSuccessful())
