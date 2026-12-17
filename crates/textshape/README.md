@@ -1,10 +1,10 @@
 # textshape
 
-WebKit's font layer, below the CSS parser. So far it holds the font *values*: font descriptions, choosing a face within a family, the generic families an application configures per script, the script a locale is written in, `font-size-adjust`, font feature settings, the text flags shaping reads and the character classes of CSS text spacing. It also holds the text run and glyph buffer types that shaping fills. It runs the engine's own code.
+WebKit's font layer, below the CSS parser: the font *values* (font descriptions, choosing a face within a family, the generic families an application configures per script, the script a locale is written in, `font-size-adjust`, font feature settings, the text flags shaping reads and the character classes of CSS text spacing, the text run and glyph buffer types) and the font *backend* that turns them into fonts and glyphs: the font cache, which finds installed fonts through fontconfig and loads them as Skia typefaces, font cascades with their fallback, glyph lookup, and the two shapers that measure text. It runs the engine's own code. It measures and shapes; it draws nothing.
 
 ## What it is
 
-When the CSS parser reads `font: italic bold 16px "DejaVu Sans", sans-serif`, the result is a `FontCascadeDescription`: a family list, a size, a weight, a width, a slope, a locale and many smaller settings (`font-feature-settings`, `font-variant-*`, `font-palette`, `font-size-adjust`, `text-spacing`). The style resolver fills it in, the DOM stores it in every computed style, and the font backend turns it into fonts and glyphs. This crate holds that description and the rules that operate on it without opening a font:
+When the CSS parser reads `font: italic bold 16px "DejaVu Sans", sans-serif`, the result is a `FontCascadeDescription`: a family list, a size, a weight, a width, a slope, a locale and many smaller settings (`font-feature-settings`, `font-variant-*`, `font-palette`, `font-size-adjust`, `text-spacing`). The style resolver fills it in, the DOM stores it in every computed style, and the font backend turns it into fonts and glyphs. This crate holds that description, the rules that operate on it, and the backend that resolves it to fonts:
 
 | Area | Engine types |
 |---|---|
@@ -14,6 +14,8 @@ When the CSS parser reads `font: italic bold 16px "DejaVu Sans", sans-serif`, th
 | Scripts | `LocaleToScriptMapping` (locale to ICU script, script names to codes) |
 | Settings | `FontTaggedSettings` (feature and variation settings), `FontFeatureValues`, `FontPalette`, `FontPaletteValues`, `FontSizeAdjust` |
 | Text | `TextFlags`, `TextSpacing`, `TextRun`, `TextMeasurementCache`, `GlyphBuffer`, `FontMetrics`, `FontBaseline` |
+| Fonts | `FontCache` (installed fonts through fontconfig, system fallback, the last resort font), `FontPlatformData` (a Skia typeface at a size), `Font` (metrics, glyph widths and bounds), `FontRanges`, `GlyphPage`, `FontCustomPlatformData` (web font data, WOFF), the OpenType tables (vertical metrics, MATH) |
+| Cascades and shaping | `FontCascade`, `FontCascadeFonts` (the fonts of a family list, with fallback), `FontCascadeCache`, `WidthIterator` (simple text: one glyph per character), `ComplexTextController` (HarfBuzz through `SkiaHarfBuzzFont`), `StringTruncator`, `SystemFallbackFontCache` |
 
 ## What it takes and gives
 
@@ -28,6 +30,9 @@ When the CSS parser reads `font: italic bold 16px "DejaVu Sans", sans-serif`, th
 | A font size, its metrics and a `font-size-adjust` value | The size the font is used at |
 | Font feature settings in source order | The list the engine keeps; equality of two lists |
 | A character | Its CSS text-spacing class |
+| A font description and the installed fonts | A font cascade: its primary font and metrics, and for each character the font and glyph it is drawn with |
+| A family name | The installed family that matches it, if any |
+| A text and a font cascade | The shaper the engine picks, the width layout uses, and the shaped glyphs with their advances, string offsets and fonts |
 
 ## Rust API
 
@@ -41,6 +46,9 @@ When the CSS parser reads `font: italic bold 16px "DejaVu Sans", sans-serif`, th
 | `size_adjust_aspect`, `size_adjusted`, `SizeAdjustMetric`, `SizeMetrics` | `font-size-adjust`: the aspect `from-font` takes, and the size a font is scaled to for a given aspect. |
 | `feature_settings`, `feature_settings_equal` | `font-feature-settings` as the engine keeps it. |
 | `spacing_class`, `SpacingClass` | css-text-4 text-spacing classes. |
+| `FontCascade`, `FontInfo`, `GlyphInfo` | A font description resolved to installed fonts: the primary font with its metrics, and the glyph (and font) for a character, with fallback. |
+| `FontCascade::width`, `shape`, `shaper`, `Shaper`, `ShapedRun`, `ShapedGlyph` | Text measured as layout measures it, and shaped by either shaper. |
+| `installed_family` | Family matching against the installed fonts. |
 
 ```rust
 use textshape::{select_face, script_for_locale, FaceCapabilities, FontRequest};
@@ -50,26 +58,31 @@ assert_eq!(select_face(FontRequest { weight: 600.0, ..FontRequest::default() }, 
 assert_eq!(script_for_locale("zh-TW").name(), "Hant");
 ```
 
-The Rust API is a window onto the engine for tests and tools; the crates above use the C++ types directly. All calls run on one engine thread inside the crate.
+The Rust API is a window onto the engine for tests and tools; the crates above use the C++ types directly. All calls run on one engine thread inside the crate. Which fonts are installed is fontconfig's answer: the system's fonts, or those of the configuration named in `FONTCONFIG_FILE`, read once, when the first font is looked up. This is the crate's only I/O: fontconfig reads its configuration and the font files it lists.
 
 ## What C++ it compiles
 
-11 `.cpp` files, listed in [native/sources.txt](native/sources.txt), under `native/Source/WebCore/platform/graphics/` and `platform/text/`, plus the bridge between Rust and C++, [shim/textshape_ffi.cpp](shim/textshape_ffi.cpp).
+43 `.cpp` files, listed in [native/sources.txt](native/sources.txt), under `native/Source/WebCore/platform/graphics/` (with its `skia/`, `opentype/` and `glib/` directories), `platform/text/` and `platform/glib/`, plus the bridges between Rust and C++, [shim/textshape_ffi.cpp](shim/textshape_ffi.cpp) (the values) and [shim/fonts_ffi.cpp](shim/fonts_ffi.cpp) (fonts, cascades and shaping).
 
-These files live here and nowhere else, and are edited here. They came from `cssparse` (most of the font value headers and `FontFeatureValues.cpp`), from `domtree` (`TextRun.h`, `TextMeasurementCache.h`, `GlyphBuffer.h`, `FontCascadeEnums.h`) and from the unclaimed `webkit/` tree (the `.cpp` files of the descriptions, face selection, generic families, scripts, text flags and text spacing). [native/forwarding.tsv](native/forwarding.tsv) lists the `<WebCore/X.h>` names other code uses for the headers, and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKit.
+These files live here and nowhere else, and are edited here. The value layer came from `cssparse` (most of the font value headers and `FontFeatureValues.cpp`), from `domtree` (`TextRun.h`, `TextMeasurementCache.h`, `GlyphBuffer.h`, `FontCascadeEnums.h`) and from `webkit/`. The backend came from `domtree` (`Font.h`, `FontCascade.h`, `FontPlatformData.h`, `FontRanges.h`, `GlyphPage.h` and the other backend headers), from `cssparse` (`SystemFontDatabase.h`) and from `webkit/` (every backend `.cpp`, the Skia font files, the OpenType and WOFF files, `SystemSettings`). [native/forwarding.tsv](native/forwarding.tsv) lists the `<WebCore/X.h>` names other code uses for the headers, and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKit.
 
-Three functions that read a loaded font were moved out of the value files to `webkit/Source/WebCore/platform/graphics/Font.cpp`, with the font backend: `FontCascadeDescription::resolveFontSizeAdjustFromFontIfNeeded`, `TextSpacing::getHalfWidthFontIfNeeded` and `textAutospaceSize`. Their declarations stay with their classes. The CSS keyword helpers of `FontCascadeDescription` (`keywordSizeAsIdentifier`, `setKeywordSizeFromIdentifier`) moved to `cssparse` as free functions in `css/FontKeywordSizeInlines.h`, since they need the CSS keyword list. `RangeZoomOptions` (whether a range is checked against the zoomed or the unzoomed value) is defined here and named `CSS::RangeZoomOptions` in the CSS code. The `font-size-adjust` size computation that `FontPlatformData` uses is `FontSizeAdjust::adjustedSize` here; it was `Style::adjustedFontSize` in `style/`, which the font backend should not reach.
+What stayed above the crate, so that it names no paint, DOM or rendering type:
+
+- Drawing and recording text: `FontCascade::drawText`, `drawEmphasisMarks`, `displayListForTextRun`, `displayListForGlyphBuffer`, `drawGlyphBuffer` and the underline intersection code are in `webkit/Source/WebCore/platform/graphics/FontCascadePaint.cpp`; `FontCascade::drawGlyphs` and `canUseGlyphDisplayList` in `skia/FontPaintSkia.cpp`. Their declarations stay in `FontCascade.h`.
+- Glyph outlines: `Font::pathForGlyph` (in `FontPaint.cpp`) and `Font::platformPathForGlyph` (in `skia/FontPaintSkia.cpp`) return a `Path`, which is the paint layer's. `Font` keeps their cache behind an opaque `Font::GlyphPathCache`.
+- The legacy line layout's `TextLayout`, which `ComplexTextController.cpp` held, is `rendering/line/LegacyTextLayout.{h,cpp}`; `FontCascade::createLayout` became `legacyTextLayout()` there.
+- The shaping cache's display-list slot (`TextShapingResultAndDisplayList::displayList`) is gone; nothing read or wrote it.
+
+Earlier, for the value layer: three functions that read a loaded font (`FontCascadeDescription::resolveFontSizeAdjustFromFontIfNeeded`, `TextSpacing::getHalfWidthFontIfNeeded`, `textAutospaceSize`) went to `Font.cpp`, which is now here too. The CSS keyword helpers of `FontCascadeDescription` (`keywordSizeAsIdentifier`, `setKeywordSizeFromIdentifier`) are free functions in `cssparse`'s `css/FontKeywordSizeInlines.h`, since they need the CSS keyword list. `RangeZoomOptions` is defined here and named `CSS::RangeZoomOptions` in the CSS code. The `font-size-adjust` size computation that `FontPlatformData` uses is `FontSizeAdjust::adjustedSize` here.
 
 ## Dependencies
 
-`margen-wtf`, `gfxtypes` and `webnames` (for the generic family names such as `-webkit-monospace`). The test [tests/boundary.rs](tests/boundary.rs) checks that every header the native code includes is this crate's own or one of those crates': no CSS parser, no DOM, no style, no rendering, and no Skia, HarfBuzz, FreeType or fontconfig. Includes inside other ports' blocks (`USE(CORE_TEXT)`, `PLATFORM(COCOA)`) are ignored, since this port never compiles them.
+`margen-wtf`, `gfxtypes`, `webnames` (for the generic family names such as `-webkit-monospace`), `resload` (`SharedBuffer` for font data and `TrustedFonts.h`; `webdata` comes with it) and `margen-skia` (Skia's typefaces, its fontconfig font manager and FreeType scanner, and the system libraries it links). The build also asks pkg-config for fontconfig, FreeType and HarfBuzz (with `harfbuzz-icu`), which the backend includes and calls directly. The test [tests/boundary.rs](tests/boundary.rs) checks that every header the native code includes is this crate's own or one of those crates': no CSS parser, no DOM, no style, no rendering, no paint layer, and of Skia only the font headers, none of its drawing or GPU headers. Includes inside other ports' blocks (`USE(CORE_TEXT)`, `PLATFORM(COCOA)`, `USE(CAIRO)`, `USE(FREETYPE)`) are ignored, since this port never compiles them.
 
-`cssparse` links this crate's library; the DOM crates reach the headers through `cssparse`'s include roots.
-
-## What is not here yet
-
-The font backend: `Font`, `FontCascade`, `FontCache`, `FontPlatformData`, `FontRanges`, the glyph pages, `WidthIterator`, `ComplexTextController` and the Skia, HarfBuzz and FreeType files. They stay in `webkit/` and `domtree` until a Skia crate exists to link against and the build image has the fontconfig headers. Until then the crate opens no font, looks up no glyph and measures no text. See [docs/DECISIONS.md](../../docs/DECISIONS.md) ("textshape, the font value layer"), [docs/STUBS.md](../../docs/STUBS.md) and [docs/plans/textshape.md](../../docs/plans/textshape.md).
+`cssparse` names the crate in its Rust code, so this crate's library, Skia and the system font libraries are part of its link and of every link above it; the DOM crates reach the headers through `cssparse`'s include roots.
 
 ## Tests
 
 `margen-build textshape` builds and runs them remotely. The expected values come from the specifications (CSS Fonts 4 font matching and relative weights, css-text-4 spacing classes, BCP 47 script subtags) or from hand calculation.
+
+[tests/fonts.rs](tests/fonts.rs) runs the backend over two real fonts in [tests/data](tests/data), installed through a private fontconfig configuration so that no system font takes part: Ahem, whose glyphs are one em wide, so widths are exact (`ABC` at 20px is 60px through both shapers), and Noto Sans Devanagari, which has no Latin letters. They check family matching, the primary font and its metrics, glyph lookup through the family list and through system fallback, the shaper the engine picks, widths, and HarfBuzz shaping of नमस्ते, whose conjunct gives fewer glyphs than characters.

@@ -39,6 +39,7 @@ fn main() {
         build.file(source);
     }
     build.file(manifest.join("shim/textshape_ffi.cpp"));
+    build.file(manifest.join("shim/fonts_ffi.cpp"));
     build.compile("margen_textshape");
 
     // This crate's C++ calls resload's (SharedBuffer) and Skia's. src/lib.rs names both crates, so their libraries, and

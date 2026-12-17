@@ -77,6 +77,11 @@ impl FontDescription {
         on_engine_thread(move || unsafe { margen_textshape_description_set_size(native.ptr(), specified, computed) });
     }
 
+    /// The native description, for the font cascades made from it.
+    pub(crate) fn native(&self) -> Native {
+        self.native
+    }
+
     /// Weight, width and slope.
     pub fn set_style(&mut self, request: FontRequest) {
         let native = self.native;
