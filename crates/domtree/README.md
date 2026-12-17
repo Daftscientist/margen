@@ -55,28 +55,30 @@ assert!(div.matches("div.a").unwrap());
 
 ## What C++ it compiles
 
-522 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+515 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
-| `dom/` | 207 | Nodes, elements, documents, events, ranges, mutation observers |
+| `dom/` | 200 | Nodes, elements, documents, events, ranges, mutation observers |
 | `html/` (with `shadow/`, `forms/`, `closewatcher/`) | 157 | The HTML element classes |
 | `dom/cssom/` | 135 | CSS object model objects attached to the document |
 | `dom/csp/`, `dom/editing/`, `dom/selectors/`, `dom/glib/` | 20 | Content Security Policy, the editing pieces the DOM needs, selector matching, GLib pointer events |
 | `platform/` | 1 | `DeprecatedGlobalSettings.cpp` |
-| generated | 2 | `EventNames.cpp`, `HTMLElementFactory.cpp` |
+| generated | 2 | `HTMLElementFactory.cpp`, `Settings.cpp` (the page-less settings the DOM reads) |
 
 Plus [shim/domtree_ffi.cpp](shim/domtree_ffi.cpp), the bridge between Rust and C++.
 
+The URL, origin and security-policy files that used to be here are now in [`webdata`](../webdata/README.md), and the name tables (including `EventNames`) in [`webnames`](../webnames/README.md); `domtree` uses them through those crates.
+
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
-To check that a few files compile without building all 522, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
+To check that a few files compile without building all 515, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
 
 ## Dependencies
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md) |
+| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`webdata`](../webdata/README.md), [`htmlparse`](../htmlparse/README.md) |
 | Build | [`margen-build`](../margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
@@ -93,11 +95,14 @@ Tests: [tests/tree.rs](tests/tree.rs) (5 tests: building and serializing, mutati
 
 ## Status
 
-**Compiles, but the test binary does not link yet.** The C++ in this crate calls about 200 functions that belong to crates that do not exist yet. The count is 203 undefined symbols (release profile, `margen-build domtree`, 2026-12-16; the linker lists them all), in three groups:
+**Compiles, but the test binary does not link yet.** The C++ in this crate calls 153 functions and data items that no crate provides yet. The count is 153 unique undefined symbols (release profile, `margen-build domtree`, 2026-12-17; the linker lists them all). It was 203 on 2026-12-16: the URL, origin, MIME type, text decoding, geometry and colour symbols are gone since `webdata`, `gfxtypes` and `webnames` took over those files, and the page `Settings` object no longer blocks the link (the DOM reads a page-less settings value that `pagerun` will fill in). What is left, in five groups:
 
 | Missing piece | Symbols | Future crate |
 |---|---|---|
-| Resource loading: the resource cache, HTTP requests and responses, blobs and files | 82 | `resload` |
-| URLs, MIME types, origins, text decoding; geometry, colour, fonts and other graphics and platform helpers | 116 | `webdata`, `gfxtypes`, `textshape` |
+| Resource loading and files: the resource cache (`CachedResource`, `CachedImage`, `MemoryCache`), requests and responses, `FormData`, blob URLs, `File`, `FileList` and `FileChooser`, integrity digests, the `@import` fetch, private click measurement | 63 | `resload` |
+| User-visible strings: form-control labels, validation messages, accessibility labels, the built-in style sheets of `<details>` and `<meter>` | 46 | none yet (platform text) |
+| Number, date and locale helpers behind `<input type=number>`, `date` and `time`: `Decimal`, `DateComponents`, `Locale`, `DateTimeFormat` | 37 | none yet (platform helpers) |
+| Fonts and scrolling: `FontCascade`, `FontGenericFamilies`, `ScrollAlignment` | 3 | `textshape`; `rendertree` |
+| Small platform pieces: `DragData`, `Icon`, `PlatformKeyboardEvent`, `SleepDisabler` | 4 | none yet |
 
-With debug assertions on (the default `cargo test` profile, which the text-control test is meant to run under), [G3-design.md](../../docs/cut/G3-design.md) recorded 218: the same 203 plus logging channels and a few resource and platform symbols that only assertions name. None of them are DOM code. Until those crates exist, the tests are written but cannot run on their own. The full list, and how it was produced, is in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The DOM code itself is tested today as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).
+None of them is DOM code. Until those crates exist, the tests are written but cannot run on their own. The earlier analysis, which was written when the count was 203 and the groups were different, is in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The DOM code itself was tested as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).
