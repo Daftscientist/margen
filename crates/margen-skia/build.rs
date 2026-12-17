@@ -155,7 +155,8 @@ fn main() {
         sources.remove(*source);
     }
 
-    // Header forwarders for the `<skia/...>` names the engine's own code includes (the engine links them in place).
+    // Header forwarders for the `<skia/...>` names the engine's own code includes (the engine's CMake makes them with a
+    // symbolic link from Skia/Headers/top/skia to include/, which cannot span the several roots).
     let headers = out.join("headers");
     write_forwarding_headers(&roots, &headers);
 
