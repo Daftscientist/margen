@@ -687,7 +687,7 @@ void RenderElement::initializeStyle()
     // It would be nice to assert that !parent() here, but some RenderLayer subrenderers
     // have their parent set before getting a call to initializeStyle() :|
 
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*this))
+    if (auto styleable = StyleableRenderAdapter::fromRenderer(*this))
         setCapturedInViewTransition(styleable->capturedInViewTransition());
 }
 
@@ -2264,7 +2264,7 @@ std::unique_ptr<Style::ComputedStyle> RenderElement::animatedStyle()
 {
     std::unique_ptr<Style::ComputedStyle> result;
 
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*this))
+    if (auto styleable = StyleableRenderAdapter::fromRenderer(*this))
         result = StyleCompose::StyleAnimationCoordinator::computeAnimatedStyle(*styleable);
 
     if (!result)

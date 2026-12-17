@@ -122,6 +122,7 @@ native/Source/WTF/wtf/dtoa/fast-dtoa.cc
 native/Source/WTF/wtf/dtoa/fixed-dtoa.cc
 native/Source/WTF/wtf/dtoa/strtod.cc
 native/Source/WTF/wtf/generic/MainThreadGeneric.cpp
+native/Source/WTF/wtf/generic/RunLoopGeneric.cpp
 native/Source/WTF/wtf/generic/WorkQueueGeneric.cpp
 native/Source/WTF/wtf/glib/Application.cpp
 native/Source/WTF/wtf/glib/ChassisType.cpp
@@ -129,11 +130,9 @@ native/Source/WTF/wtf/glib/FilePathWatcher.cpp
 native/Source/WTF/wtf/glib/FileSystemGlib.cpp
 native/Source/WTF/wtf/glib/GMallocString.cpp
 native/Source/WTF/wtf/glib/GRefPtr.cpp
-native/Source/WTF/wtf/glib/GSocketMonitor.cpp
 native/Source/WTF/wtf/glib/GSpanExtras.cpp
 native/Source/WTF/wtf/glib/RunLoopGLib.cpp
 native/Source/WTF/wtf/glib/Sandbox.cpp
-native/Source/WTF/wtf/glib/SocketConnection.cpp
 native/Source/WTF/wtf/glib/TimeZoneGLib.cpp
 native/Source/WTF/wtf/glib/URLGLib.cpp
 native/Source/WTF/wtf/linux/CurrentProcessMemoryStatus.cpp

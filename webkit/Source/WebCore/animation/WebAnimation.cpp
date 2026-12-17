@@ -1756,7 +1756,7 @@ ExceptionOr<void> WebAnimation::commitStyles()
     // attribute, let inline style be a new empty CSS declaration block with the readonly flag unset and owner node set to target.
 
     auto unanimatedStyle = [&]() {
-        if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*renderer)) {
+        if (auto styleable = StyleableRenderAdapter::fromRenderer(*renderer)) {
             if (auto* lastStyleChangeEventStyle = styleable->lastStyleChangeEventStyle())
                 return Style::ComputedStyle::clone(*lastStyleChangeEventStyle);
         }

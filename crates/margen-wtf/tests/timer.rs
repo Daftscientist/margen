@@ -1,4 +1,5 @@
-//! WebCore timers (`platform/Timer.cpp`, `ThreadTimers.cpp`, `MainThreadSharedTimer.cpp`) on WTF's main run loop.
+//! WebCore timers (`platform/Timer.cpp`, `ThreadTimers.cpp`, `MainThreadSharedTimer.cpp`) on WTF's main run loop, driven the way a host
+//! drives it (RunLoop::runPendingWork(), see src/host_loop.rs).
 //!
 //! WebCore's shared timer runs only on the thread that called `WTF::initializeMainThread()`, and fires from that
 //! thread's run loop. The test harness runs tests in parallel on worker threads, so this binary starts one dedicated
@@ -22,7 +23,7 @@ struct Timer {
 extern "C" {
     fn margen_wtf_initialize_main_thread();
     fn margen_wtf_is_main_thread() -> bool;
-    fn margen_wtf_run_loop_cycle();
+    fn margen_wtf_run_pending_work();
     fn margen_wtf_timer_create(fired: extern "C" fn(*mut c_void), context: *mut c_void) -> *mut Timer;
     fn margen_wtf_timer_start_one_shot(timer: *mut Timer, seconds: f64);
     fn margen_wtf_timer_stop(timer: *mut Timer);
@@ -68,12 +69,12 @@ extern "C" fn count_fired(context: *mut c_void) {
     count.set(count.get() + 1);
 }
 
-/// Cycle the main run loop until `done` returns true or `limit` passes.
+/// Run the main run loop's pending work, as a host would, until `done` returns true or `limit` passes.
 fn cycle_until(limit: Duration, mut done: impl FnMut() -> bool) {
     let start = Instant::now();
     while !done() && start.elapsed() < limit {
         // SAFETY: called on the main thread.
-        unsafe { margen_wtf_run_loop_cycle() };
+        unsafe { margen_wtf_run_pending_work() };
         thread::sleep(Duration::from_millis(1));
     }
 }

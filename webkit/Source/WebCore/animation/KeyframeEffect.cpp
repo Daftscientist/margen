@@ -1911,7 +1911,7 @@ Document* KeyframeEffect::document() const
 RenderElement* KeyframeEffect::renderer() const
 {
     if (auto target = targetStyleable())
-        return StyleCompose::StyleableRenderAdapter::renderer(*target);
+        return StyleableRenderAdapter::renderer(*target);
     return nullptr;
 }
 
@@ -2368,7 +2368,7 @@ void KeyframeEffect::computeAnimationIsAcceleratedAndAffectsAnchorGeometry()
             if (!target)
                 return false;
 
-            CheckedPtr<const RenderObject> targetRenderer = StyleCompose::StyleableRenderAdapter::renderer(*target);
+            CheckedPtr<const RenderObject> targetRenderer = StyleableRenderAdapter::renderer(*target);
             if (!targetRenderer)
                 return false;
 

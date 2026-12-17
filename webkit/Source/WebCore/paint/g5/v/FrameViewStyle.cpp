@@ -45,7 +45,7 @@ FrameViewStyleCounters frameViewStyleCounters() { return styleCounters(); }
 
 void RenderView::forgetLastSuccessfulPositionOptionImplementation(const RenderBox& box)
 {
-    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(box))
+    if (auto styleable = StyleableRenderAdapter::fromRenderer(box))
         Style::documentScope(document()).forgetLastSuccessfulPositionOptionIndex(*styleable);
 }
 

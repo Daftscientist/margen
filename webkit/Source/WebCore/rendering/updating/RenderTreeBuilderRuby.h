@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include "RenderTreeUpdater.h"
+#include "RenderTreeBuilder.h"
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {

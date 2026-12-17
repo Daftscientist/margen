@@ -28,6 +28,7 @@
 #include "config.h"
 #include "Document.h"
 #include "NodeRendererInlines.h"
+#include "StyleAnimationCoordinator.h"
 #include "StylePipeline.h"
 #include "StyleScopeInvalidationAdapter.h"
 #include "StyleScopeInvalidationServices.h"
@@ -129,6 +130,7 @@
 #include "FontCascadeInlines.h"
 #include "FontFaceSet.h"
 #include "FormController.h"
+#include "G4StyleServices.h"
 #include "GCReachableRef.h"
 #include "GenericCachedHTMLCollection.h"
 #include "GraphicsTypes.h"
@@ -210,6 +212,7 @@
 #include "RenderLayoutState.h"
 #include "RenderLineBreak.h"
 #include "RenderObjectInlines.h"
+#include "RenderTreeTeardown.h"
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
 #include "RenderWidgetInlines.h"
@@ -1794,10 +1797,16 @@ void Document::updateRenderTree(std::unique_ptr<Style::Update> update)
     DOMLayerRegistry::style().updateDriver(*this).updateRenderTree(WTF::move(update));
 }
 
-void registerDocumentUpdateDriver()
+// Declared in G4StyleServices.h; called by the composition root (Margen::composeEngine) before the DOM layers are
+// registered, so the first document that gets render state already finds its driver.
+void StyleCompose::registerUpdateDriver()
 {
     StyleDOMServices::singleton().setUpdateDriverProvider([](Document& document) -> DocumentUpdateDriver& {
         return *RenderDocumentExtension::ensure(document).driver;
+    });
+    // The CSS animations and transitions this composer creates are cancelled when the render tree tears their renderers down.
+    RenderTreeTeardown::setStyleOriginatedAnimationCanceller([](const Styleable& styleable) {
+        StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
     });
 }
 } // namespace WebCore

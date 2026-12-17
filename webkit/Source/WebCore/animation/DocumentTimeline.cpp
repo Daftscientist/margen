@@ -251,7 +251,7 @@ bool DocumentTimeline::animationCanBeRemoved(WebAnimation& animation)
 
 IGNORE_GCC_WARNINGS_BEGIN("dangling-reference")
     CheckedRef style = [&]() -> const Style::ComputedStyle& {
-        if (auto* renderer = StyleCompose::StyleableRenderAdapter::renderer(*target))
+        if (auto* renderer = StyleableRenderAdapter::renderer(*target))
             return renderer->style();
         return Style::ComputedStyle::defaultStyleSingleton();
     }();

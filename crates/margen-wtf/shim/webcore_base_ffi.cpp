@@ -82,14 +82,16 @@ bool margen_wtf_is_main_thread(void)
     return WTF::isMainThread();
 }
 
-// Run one iteration of the current thread's run loop without blocking: due timers fire.
-void margen_wtf_run_loop_cycle(void)
+// Run the current thread's pending run loop work once, as a host does (RunLoop::runPendingWork() against the
+// loop's clock): due timers fire, dispatched functions run. Never blocks.
+void margen_wtf_run_pending_work(void)
 {
-    WTF::RunLoop::cycle();
+    auto& runLoop = WTF::RunLoop::currentSingleton();
+    runLoop.runPendingWork(runLoop.currentTime());
 }
 
 // A one-shot or repeating WebCore::Timer on the current thread. `fired` is called with `context` on that thread,
-// from a run loop cycle, each time the timer fires.
+// from run_pending_work, each time the timer fires.
 MargenWtfTimer* margen_wtf_timer_create(MargenWtfTimerFired fired, void* context)
 {
     return new MargenWtfTimer(fired, context);
