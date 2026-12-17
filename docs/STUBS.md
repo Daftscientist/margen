@@ -103,7 +103,7 @@ The work item that resolved the DOM crates' undefined symbols ([plans/stage1-lin
 
 ## CachedImage in resload (2026-12-17)
 
-`CachedImage` moved into `resload` (docs/DECISIONS.md, 2026-12-17 "CachedImage in resload"). This removes, from the Stage 1 link table above, the three `CachedImage` symbols (`FontCascade`'s copy constructor remains, for the textshape font backend), and, from the resload row for cached resources, `CachedImage` and its `image()` and `imageSizeForRenderer` symbols. The rest of that row (`CachedFont`, the SVG documents and fonts, and the image, font and SVG slots of `CachedResourceSlot.cpp`) still holds.
+`CachedImage` moved into `resload` (docs/DECISIONS.md, 2026-12-17 "CachedImage in resload"). This removes, from the Stage 1 link table above, the three `CachedImage` symbols (the textshape font backend, #104, removed `FontCascade`'s copy constructor, so that row is gone), and, from the resload row for cached resources, `CachedImage` and its `image()` and `imageSizeForRenderer` symbols. The rest of that row (`CachedFont`, the SVG documents and fonts, and the image, font and SVG slots of `CachedResourceSlot.cpp`) still holds.
 
 | What | Status |
 |---|---|
