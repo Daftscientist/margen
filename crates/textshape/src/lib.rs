@@ -35,4 +35,4 @@ pub use description::{family_name_hash, family_names_equal, Family, FontDescript
 pub use families::{GenericFamilies, GenericFamily};
 pub use matching::{bolder_weight, lighter_weight, select_face, FaceCapabilities, FontRequest, BOLD_WEIGHT, ITALIC_SLOPE, NORMAL_WEIGHT, NORMAL_WIDTH};
 pub use script::{script_for_locale, Script};
-pub use text::{feature_settings, feature_settings_equal, size_adjust_aspect, spacing_class, SizeAdjustMetric, SizeMetrics, SpacingClass};
+pub use text::{feature_settings, feature_settings_equal, size_adjust_aspect, size_adjusted, spacing_class, SizeAdjustMetric, SizeMetrics, SpacingClass};

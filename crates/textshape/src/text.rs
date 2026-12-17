@@ -51,6 +51,7 @@ pub enum SpacingClass {
 
 extern "C" {
     fn margen_textshape_font_size_adjust_aspect(metric: u8, computed_size: f32, metrics: *const RawMetrics) -> f32;
+    fn margen_textshape_font_size_adjust_size(metric: u8, aspect: f32, size: f32, metrics: *const RawMetrics) -> f32;
     fn margen_textshape_spacing_class(character: u32) -> u8;
     fn margen_textshape_feature_settings(tags: *const [u8; 4], values: *const i32, count: usize, out_tags: *mut [u8; 4], out_values: *mut i32) -> usize;
     fn margen_textshape_feature_settings_equal(a_tags: *const [u8; 4], a_values: *const i32, a_count: usize, b_tags: *const [u8; 4], b_values: *const i32, b_count: usize) -> bool;
@@ -59,14 +60,33 @@ extern "C" {
 /// The aspect value `font-size-adjust: <metric> from-font` takes from a font of `size` pixels with `metrics`: the
 /// metric divided by the size. `None` when the font lacks the metric or the size is zero.
 pub fn size_adjust_aspect(metric: SizeAdjustMetric, size: f32, metrics: SizeMetrics) -> Option<f32> {
-    let raw = RawMetrics {
-        x_height: metrics.x_height.unwrap_or(f32::NAN),
-        cap_height: metrics.cap_height.unwrap_or(f32::NAN),
-        zero_width: metrics.zero_width.unwrap_or(f32::NAN),
-        ideogram_width: metrics.ideogram_width.unwrap_or(f32::NAN),
-    };
+    let raw = RawMetrics::from(metrics);
     let aspect = on_engine_thread(move || unsafe { margen_textshape_font_size_adjust_aspect(metric as u8, size, &raw) });
     (!aspect.is_nan()).then_some(aspect)
+}
+
+/// The size, in pixels, that `font-size-adjust: <metric> <aspect>` gives a font of `size` pixels with `metrics`: the
+/// size at which the metric is `aspect` times the size. A font without the metric keeps its size. The engine then
+/// caps the result at its largest font size.
+///
+/// # Panics
+///
+/// When `aspect` is not positive (`font-size-adjust: 0` and `none` never reach this computation).
+pub fn size_adjusted(metric: SizeAdjustMetric, aspect: f32, size: f32, metrics: SizeMetrics) -> f32 {
+    assert!(aspect > 0.0, "font-size-adjust aspect must be positive, got {aspect}");
+    let raw = RawMetrics::from(metrics);
+    on_engine_thread(move || unsafe { margen_textshape_font_size_adjust_size(metric as u8, aspect, size, &raw) })
+}
+
+impl From<SizeMetrics> for RawMetrics {
+    fn from(metrics: SizeMetrics) -> Self {
+        Self {
+            x_height: metrics.x_height.unwrap_or(f32::NAN),
+            cap_height: metrics.cap_height.unwrap_or(f32::NAN),
+            zero_width: metrics.zero_width.unwrap_or(f32::NAN),
+            ideogram_width: metrics.ideogram_width.unwrap_or(f32::NAN),
+        }
+    }
 }
 
 /// The text-spacing class of `c`.

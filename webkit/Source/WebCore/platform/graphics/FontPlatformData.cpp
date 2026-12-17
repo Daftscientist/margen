@@ -25,7 +25,6 @@
 #include "FontCache.h"
 #include "FontCustomPlatformData.h"
 #include "FontDescription.h"
-#include "StyleFontSizeFunctions.h"
 
 #include <wtf/SortedArrayMap.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -98,12 +97,12 @@ void FontPlatformData::updateSizeWithFontSizeAdjust(const FontSizeAdjust& fontSi
     }
 
     auto tmpFont = protect(FontCache::forCurrentThread())->fontForPlatformData(*this);
-    auto adjustedFontSize = Style::adjustedFontSize(computedSize, fontSizeAdjust, tmpFont->fontMetrics());
+    auto adjustedSize = fontSizeAdjust.adjustedSize(computedSize, tmpFont->fontMetrics());
 
-    if (adjustedFontSize == size())
+    if (adjustedSize == size())
         return;
 
-    updateSize(std::min(adjustedFontSize, maximumAllowedFontSize));
+    updateSize(std::min(adjustedSize, maximumAllowedFontSize));
 }
 
 const FontPlatformData::CreationData* FontPlatformData::creationData() const

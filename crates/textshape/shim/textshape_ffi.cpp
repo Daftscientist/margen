@@ -144,6 +144,23 @@ struct MargenFontMetrics {
     float ideogramWidth;
 };
 
+// The engine's FontMetrics for the metrics font-size-adjust reads (C++ linkage: it returns a C++ type).
+extern "C++" {
+static FontMetrics fontMetrics(const MargenFontMetrics& metrics)
+{
+    FontMetrics result;
+    if (!std::isnan(metrics.xHeight))
+        result.setXHeight(metrics.xHeight);
+    if (!std::isnan(metrics.capHeight))
+        result.setCapHeight(metrics.capHeight);
+    if (!std::isnan(metrics.zeroWidth))
+        result.setZeroWidth(metrics.zeroWidth);
+    if (!std::isnan(metrics.ideogramWidth))
+        result.setIdeogramWidth(metrics.ideogramWidth);
+    return result;
+}
+} // extern "C++"
+
 // Set up the engine globals the font layer reads: the main thread and the generic family names. Runs once; the
 // thread that calls it first is the engine's main thread.
 void margen_textshape_initialize()
@@ -314,18 +331,17 @@ uint32_t margen_textshape_family_name_hash(const char* name, size_t length)
 // 2 ch-width, 3 ic-width, 4 ic-height).
 float margen_textshape_font_size_adjust_aspect(uint8_t metric, float computedSize, const MargenFontMetrics* metrics)
 {
-    FontMetrics fontMetrics;
-    if (!std::isnan(metrics->xHeight))
-        fontMetrics.setXHeight(metrics->xHeight);
-    if (!std::isnan(metrics->capHeight))
-        fontMetrics.setCapHeight(metrics->capHeight);
-    if (!std::isnan(metrics->zeroWidth))
-        fontMetrics.setZeroWidth(metrics->zeroWidth);
-    if (!std::isnan(metrics->ideogramWidth))
-        fontMetrics.setIdeogramWidth(metrics->ideogramWidth);
     FontSizeAdjust adjust { static_cast<FontSizeAdjust::Metric>(metric), FontSizeAdjust::ValueType::FromFont, { } };
-    auto aspect = adjust.resolve(computedSize, fontMetrics);
+    auto aspect = adjust.resolve(computedSize, fontMetrics(*metrics));
     return aspect ? *aspect : std::nanf("");
+}
+
+// font-size-adjust: the size a font of `size` pixels with these metrics is drawn at for `font-size-adjust: <metric>
+// <aspect>` (FontPlatformData::updateSizeWithFontSizeAdjust before its upper bound). `aspect` must be positive.
+float margen_textshape_font_size_adjust_size(uint8_t metric, float aspect, float size, const MargenFontMetrics* metrics)
+{
+    FontSizeAdjust adjust { static_cast<FontSizeAdjust::Metric>(metric), FontSizeAdjust::ValueType::Number, aspect };
+    return adjust.adjustedSize(size, fontMetrics(*metrics));
 }
 
 // The CSS text-spacing class of a character (TextSpacing::CharacterClass bits).

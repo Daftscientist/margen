@@ -68,6 +68,40 @@ struct FontSizeAdjust {
             : std::nullopt;
     }
 
+    // The size a font of `size` pixels with `fontMetrics` takes so that its metric is `value` times the size (the
+    // aspect value this font-size-adjust asks for). A font without the metric keeps its size.
+    // Requires a positive `value`.
+    float adjustedSize(float size, const FontMetrics& fontMetrics) const
+    {
+        // FIXME: The behavior for missing metrics has yet to be defined.
+        // https://github.com/w3c/csswg-drafts/issues/6384
+        std::optional<float> metricValue;
+        switch (metric) {
+        case FontSizeAdjust::Metric::CapHeight:
+            metricValue = fontMetrics.capHeight();
+            break;
+        case FontSizeAdjust::Metric::ChWidth:
+            metricValue = fontMetrics.zeroWidth();
+            break;
+        // FIXME: Are ic-height and ic-width the same? Gecko treats them the same.
+        case FontSizeAdjust::Metric::IcWidth:
+        case FontSizeAdjust::Metric::IcHeight:
+            metricValue = fontMetrics.ideogramWidth();
+            break;
+        case FontSizeAdjust::Metric::ExHeight:
+        default:
+            metricValue = fontMetrics.xHeight();
+        }
+        if (!metricValue)
+            return size;
+
+        ASSERT(*value > 0);
+        if (!size)
+            return 0;
+        float aspectValue = *metricValue / size;
+        return size * (*value / aspectValue);
+    }
+
     bool isNone() const { return !value && type != ValueType::FromFont; }
     bool isFromFont() const { return type == ValueType::FromFont; }
     bool shouldResolveFromFont() const { return isFromFont() && !value; }

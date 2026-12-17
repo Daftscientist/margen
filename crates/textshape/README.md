@@ -25,6 +25,7 @@ When the CSS parser reads `font: italic bold 16px "DejaVu Sans", sans-serif`, th
 | Generic family settings per script | The family for a generic family and script, with the engine's fallbacks |
 | Two font descriptions | Whether they select the same fonts |
 | Font metrics and a `font-size-adjust` metric | The aspect value `from-font` takes |
+| A font size, its metrics and a `font-size-adjust` value | The size the font is used at |
 | Font feature settings in source order | The list the engine keeps; equality of two lists |
 | A character | Its CSS text-spacing class |
 
@@ -37,7 +38,7 @@ When the CSS parser reads `font: italic bold 16px "DejaVu Sans", sans-serif`, th
 | `script_for_locale`, `Script` | Scripts of locales; script names as WebKit's settings use them (`Arab`, `Hrkt`, `Hant`). |
 | `GenericFamilies`, `GenericFamily` | The generic family settings table. |
 | `FontDescription`, `Family`, `family_names_equal`, `family_name_hash` | Font descriptions and family name comparison. |
-| `size_adjust_aspect`, `SizeAdjustMetric`, `SizeMetrics` | `font-size-adjust: <metric> from-font`. |
+| `size_adjust_aspect`, `size_adjusted`, `SizeAdjustMetric`, `SizeMetrics` | `font-size-adjust`: the aspect `from-font` takes, and the size a font is scaled to for a given aspect. |
 | `feature_settings`, `feature_settings_equal` | `font-feature-settings` as the engine keeps it. |
 | `spacing_class`, `SpacingClass` | css-text-4 text-spacing classes. |
 
@@ -57,7 +58,7 @@ The Rust API is a window onto the engine for tests and tools; the crates above u
 
 These files live here and nowhere else, and are edited here. They came from `cssparse` (most of the font value headers and `FontFeatureValues.cpp`), from `domtree` (`TextRun.h`, `TextMeasurementCache.h`, `GlyphBuffer.h`, `FontCascadeEnums.h`) and from the unclaimed `webkit/` tree (the `.cpp` files of the descriptions, face selection, generic families, scripts, text flags and text spacing). [native/forwarding.tsv](native/forwarding.tsv) lists the `<WebCore/X.h>` names other code uses for the headers, and [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKit.
 
-Three functions that read a loaded font were moved out of the value files to `webkit/Source/WebCore/platform/graphics/Font.cpp`, with the font backend: `FontCascadeDescription::resolveFontSizeAdjustFromFontIfNeeded`, `TextSpacing::getHalfWidthFontIfNeeded` and `textAutospaceSize`. Their declarations stay with their classes. The CSS keyword helpers of `FontCascadeDescription` (`keywordSizeAsIdentifier`, `setKeywordSizeFromIdentifier`) moved to `cssparse` as free functions in `css/FontKeywordSizeInlines.h`, since they need the CSS keyword list. `RangeZoomOptions` (whether a range is checked against the zoomed or the unzoomed value) is defined here and named `CSS::RangeZoomOptions` in the CSS code.
+Three functions that read a loaded font were moved out of the value files to `webkit/Source/WebCore/platform/graphics/Font.cpp`, with the font backend: `FontCascadeDescription::resolveFontSizeAdjustFromFontIfNeeded`, `TextSpacing::getHalfWidthFontIfNeeded` and `textAutospaceSize`. Their declarations stay with their classes. The CSS keyword helpers of `FontCascadeDescription` (`keywordSizeAsIdentifier`, `setKeywordSizeFromIdentifier`) moved to `cssparse` as free functions in `css/FontKeywordSizeInlines.h`, since they need the CSS keyword list. `RangeZoomOptions` (whether a range is checked against the zoomed or the unzoomed value) is defined here and named `CSS::RangeZoomOptions` in the CSS code. The `font-size-adjust` size computation that `FontPlatformData` uses is `FontSizeAdjust::adjustedSize` here; it was `Style::adjustedFontSize` in `style/`, which the font backend should not reach.
 
 ## Dependencies
 

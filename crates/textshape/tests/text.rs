@@ -1,6 +1,6 @@
 //! font-size-adjust, font-feature-settings and the CSS text-spacing classes.
 
-use textshape::{feature_settings, feature_settings_equal, size_adjust_aspect, spacing_class, SizeAdjustMetric, SizeMetrics, SpacingClass};
+use textshape::{feature_settings, feature_settings_equal, size_adjust_aspect, size_adjusted, spacing_class, SizeAdjustMetric, SizeMetrics, SpacingClass};
 
 const METRICS: SizeMetrics = SizeMetrics { x_height: Some(8.0), cap_height: Some(11.0), zero_width: Some(9.0), ideogram_width: Some(16.0) };
 
@@ -18,6 +18,26 @@ fn size_adjust_without_the_metric_or_size_has_no_value() {
     let latin_only = SizeMetrics { ideogram_width: None, ..METRICS };
     assert_eq!(size_adjust_aspect(SizeAdjustMetric::IcWidth, 16.0, latin_only), None);
     assert_eq!(size_adjust_aspect(SizeAdjustMetric::ExHeight, 0.0, METRICS), None);
+}
+
+#[test]
+fn size_adjust_scales_the_font_to_the_requested_aspect() {
+    // x-height 8 at 16px is an aspect of 0.5; asking for 0.6 grows the font to 16 * 0.6 / 0.5.
+    assert!((size_adjusted(SizeAdjustMetric::ExHeight, 0.6, 16.0, METRICS) - 19.2).abs() < 1e-4);
+    // cap-height 11 at 16px; asking for 0.55 shrinks it to 16 * 0.55 / (11 / 16) = 12.8.
+    assert!((size_adjusted(SizeAdjustMetric::CapHeight, 0.55, 16.0, METRICS) - 12.8).abs() < 1e-4);
+    // An aspect equal to the font's own keeps the size.
+    assert!((size_adjusted(SizeAdjustMetric::ChWidth, 9.0 / 16.0, 16.0, METRICS) - 16.0).abs() < 1e-4);
+    // ic-width and ic-height both use the ideograph's advance.
+    assert!((size_adjusted(SizeAdjustMetric::IcWidth, 0.5, 16.0, METRICS) - 8.0).abs() < 1e-4);
+    assert!((size_adjusted(SizeAdjustMetric::IcHeight, 0.5, 16.0, METRICS) - 8.0).abs() < 1e-4);
+}
+
+#[test]
+fn size_adjust_keeps_the_size_without_the_metric() {
+    let latin_only = SizeMetrics { ideogram_width: None, ..METRICS };
+    assert_eq!(size_adjusted(SizeAdjustMetric::IcWidth, 0.5, 16.0, latin_only), 16.0);
+    assert_eq!(size_adjusted(SizeAdjustMetric::ExHeight, 0.5, 0.0, METRICS), 0.0);
 }
 
 #[test]
