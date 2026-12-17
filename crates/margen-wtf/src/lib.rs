@@ -2,10 +2,18 @@
 //! globals every layer needs: per-thread data, timers, PAL's text encodings and the common atom strings.
 //!
 //! Most of this crate exists to be linked by other Margen native crates (they read `DEP_MARGEN_WTF_ROOTS`
-//! for the headers). Its Rust API is the run loop that WebKit's timers and main-thread work run on, which
-//! the application drives: see [`HostLoop`]. The WebCore and PAL globals have no Rust API; the crate's tests
-//! drive them through the small C interface in `shim/webcore_base_ffi.cpp`.
+//! for the headers). Its Rust API has two parts:
+//!
+//! - the [engine thread](engine): the one thread of the process on which WebKit's code runs. Every crate's
+//!   Rust API sends its native calls there with [`engine::run`], and crates declare what they need set up
+//!   once on it (name tables, DOM layers) as [`engine::Initializer`]s;
+//! - the run loop that WebKit's timers and main-thread work run on, which the application drives: see
+//!   [`HostLoop`] and [`engine::run_pending`].
+//!
+//! The WebCore and PAL globals have no Rust API; the crate's tests drive them through the small C interface
+//! in `shim/webcore_base_ffi.cpp`.
 
+pub mod engine;
 mod host_loop;
 
 pub use host_loop::{Activity, AttachError, Dispatcher, HostLoop, Observer, Timer};

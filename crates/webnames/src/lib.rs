@@ -17,11 +17,8 @@
 //! ```
 
 use std::os::raw::c_char;
-use std::sync::mpsc;
-use std::sync::{Mutex, OnceLock};
 
-// The tables' native code needs WTF and the WebCore base; make sure their static library is part of the link.
-extern crate margen_wtf;
+use margen_wtf::engine::Initializer;
 
 extern "C" {
     fn margen_names_initialize();
@@ -270,32 +267,21 @@ unsafe fn take_string(ptr: *mut c_char, len: usize) -> String {
     out
 }
 
-type Job = Box<dyn FnOnce() + Send>;
+/// The name tables, built once on the [engine thread](margen_wtf::engine), where WebKit's atom strings live: the
+/// HTML, SVG, MathML, XLink, XML and XMLNS names, the qualified names, the tag names and the generic font family
+/// names, in the order the engine builds them at startup.
+///
+/// Every lookup here runs after it. Crates whose native code reads the tables (the CSS parser, the DOM, the font
+/// layer) run their calls through it too, or call [`Initializer::ensure`](margen_wtf::engine::Initializer::ensure)
+/// from their own initializer.
+pub static NAME_TABLES: Initializer = Initializer::new("webnames: the name tables", build_name_tables);
 
-/// WebKit's atom strings, and so its name tables, belong to the thread that created them, so every lookup runs on
-/// one engine thread that the crate starts on first use. Calls from any thread are serialized onto it.
-fn on_engine_thread<T: Send + 'static>(job: impl FnOnce() -> T + Send + 'static) -> T {
-    static ENGINE: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
-    let sender = ENGINE.get_or_init(|| {
-        let (tx, rx) = mpsc::channel::<Job>();
-        std::thread::Builder::new()
-            .name("webnames engine".into())
-            .spawn(move || {
-                unsafe { margen_names_initialize() };
-                for job in rx {
-                    job();
-                }
-            })
-            .expect("spawn the webnames engine thread");
-        Mutex::new(tx)
-    });
-    let (done_tx, done_rx) = mpsc::channel();
-    sender
-        .lock()
-        .expect("the webnames engine thread is running")
-        .send(Box::new(move || {
-            let _ = done_tx.send(job());
-        }))
-        .expect("the webnames engine thread is running");
-    done_rx.recv().expect("the webnames engine thread answered")
+fn build_name_tables() {
+    // SAFETY: runs once, on the engine thread (WebKit's main thread, with the common atom strings built).
+    unsafe { margen_names_initialize() }
+}
+
+/// Runs `job` on the engine thread, once the name tables are built.
+fn on_engine_thread<T: Send>(job: impl FnOnce() -> T + Send) -> T {
+    NAME_TABLES.run(job)
 }

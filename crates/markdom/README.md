@@ -27,6 +27,7 @@ Everything is in [src/lib.rs](src/lib.rs). Like `domtree`'s, the Rust API is a t
 | `XmlDocument::new(url, xhtml)` | A new XML document. With `xhtml` true, elements in the XHTML namespace are HTML elements. |
 | `XmlDocument::node()` | The document as a `domtree::Node`. |
 | `XmlDocument::parse(markup) -> Result<(), DomError>` | Parse an XML document into it. |
+| `MARKUP_LAYER` | The engine-thread initializer (`margen_wtf::engine::Initializer`) that registers the crate's markup layer with the DOM; every call above runs after it. |
 
 ```rust
 use domtree::Document;
@@ -72,4 +73,4 @@ Tests: [tests/parse.rs](tests/parse.rs) (6 tests: implied document structure, er
 
 ## Status
 
-**Builds and passes its tests on its own** (`margen-build markdom`, 2026-12-17: 7 tests, `parse.rs` 6 and a doctest). The crate's C functions register its markup layer with `domtree`'s layer registry before their first use, and run on `domtree`'s engine thread. The XML parser links libxml2. How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").
+**Builds and passes its tests on its own** (`margen-build markdom`, 2026-12-17: 7 tests, `parse.rs` 6 and a doctest). The crate registers its markup layer with `domtree`'s layer registry once, before its first call (its `MARKUP_LAYER` initializer), and runs its C functions on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)). The XML parser links libxml2. How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").

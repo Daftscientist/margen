@@ -7,7 +7,7 @@
 // strings come back in buffers allocated with malloc that the caller frees with margen_names_string_free().
 //
 // Every function except margen_names_is_event_handler_attribute and margen_names_adjust_svg_tag reads atom strings, which belong to the thread
-// that created them; the Rust side calls them all on one engine thread (src/lib.rs).
+// that created them; the Rust side calls them all on the process's engine thread (margen_wtf::engine).
 #include "config.h"
 #include "CommonAtomStrings.h"
 #include "EventNames.h"
@@ -24,7 +24,6 @@
 #include "XMLNames.h"
 #include <cstdlib>
 #include <cstring>
-#include <mutex>
 #include <span>
 #include <wtf/MainThread.h>
 #include <wtf/text/AtomString.h>
@@ -56,24 +55,20 @@ char* copyOut(const String& string, size_t* length)
 
 extern "C" {
 
-// Build the tables, in the order the engine does at startup (ProcessWarming::initializeNames). Runs once; the
-// thread that calls it first becomes the engine's main thread, which the namespace URI atoms assert.
+// Build the tables, in the order the engine does at startup (ProcessWarming::initializeNames). Called once, by the
+// Rust side's NAME_TABLES initializer on the engine thread, which margen-wtf has made WebKit's main thread (the
+// namespace URI atoms assert it) and on which it has built the common atom strings.
 void margen_names_initialize()
 {
-    static std::once_flag once;
-    std::call_once(once, [] {
-        WTF::initializeMainThread();
-        initializeCommonAtomStrings();
-        HTMLNames::init();
-        QualifiedName::init();
-        SVGNames::init();
-        XLinkNames::init();
-        MathMLNames::init();
-        XMLNSNames::init();
-        XMLNames::init();
-        WebKitFontFamilyNames::init();
-        initializeTagNameStrings();
-    });
+    HTMLNames::init();
+    QualifiedName::init();
+    SVGNames::init();
+    XLinkNames::init();
+    MathMLNames::init();
+    XMLNSNames::init();
+    XMLNames::init();
+    WebKitFontFamilyNames::init();
+    initializeTagNameStrings();
 }
 
 void margen_names_string_free(char* string)

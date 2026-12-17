@@ -28,22 +28,30 @@
 //! assert_eq!(services.require(StageKind::Layout), Status::Ok);
 //! ```
 //!
-//! Threading: the native registries are process-global; the shim serialises every call, so trees on different threads are
-//! independent. Every handle here stays on the thread that created it (none is `Send` or `Sync`).
+//! Threading: every native call runs on the process's [engine thread](margen_wtf::engine), which every Margen crate shares,
+//! so stage client callbacks and the integrated installer run there too (a [`StageClient`] is `Send`). Every handle here stays
+//! on the thread that created it (none is `Send` or `Sync`).
 //!
 //! Native contract violations abort the process (WebKit's `RELEASE_ASSERT`) rather than returning an error: detaching a renderer
 //! or a layout attachment while a stage of its tree is executing, and dropping a [`Document`] while a tree still names it. A
 //! panic inside a [`StageClient`] callback also aborts, because it would unwind through C++.
 
-use std::cell::Cell;
 use std::ffi::c_void;
 use std::marker::PhantomData;
 use std::ptr::NonNull;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
+
+use margen_wtf::engine::{self, NativePtr};
 
 // The stage code needs WTF; cssparse carries the WebCore configuration headers it is compiled against. Make sure both static
 // libraries are part of the link.
 extern crate cssparse;
-extern crate margen_wtf;
+
+/// Runs a native call on the engine thread. The pointers it uses cross into the job as [`NativePtr`]s.
+fn run<T: Send>(call: impl FnOnce() -> T + Send) -> T {
+    engine::run(call)
+}
 
 mod ffi {
     use std::ffi::c_void;
@@ -260,8 +268,12 @@ pub struct Renderer {
 impl Renderer {
     pub fn new() -> Renderer {
         // SAFETY: the shim returns a fresh, non-null token that this value owns.
-        let raw = unsafe { ffi::margen_stage_renderer_create() };
-        Renderer { raw: NonNull::new(raw).expect("renderer token"), _thread: PhantomData }
+        let raw = run(|| NativePtr::new(unsafe { ffi::margen_stage_renderer_create() }));
+        Renderer { raw: NonNull::new(raw.get()).expect("renderer token"), _thread: PhantomData }
+    }
+
+    fn native(&self) -> NativePtr {
+        NativePtr::new(self.raw.as_ptr())
     }
 
     pub fn id(&self) -> RendererId {
@@ -270,9 +282,10 @@ impl Renderer {
 
     /// The services this renderer is bound to, if they are active (`renderStageServices(renderer)`).
     pub fn bound_services(&self) -> Option<ServicesId> {
+        let renderer = self.native();
         // SAFETY: the token is alive for as long as `self`.
-        let services = unsafe { ffi::margen_stage_lookup_renderer(self.raw.as_ptr()) };
-        (!services.is_null()).then(|| ServicesId(services as usize))
+        let services = run(move || NativePtr::new(unsafe { ffi::margen_stage_lookup_renderer(renderer.get()) }));
+        (!services.is_null()).then(|| ServicesId(services.get::<ffi::Services>() as usize))
     }
 }
 
@@ -284,8 +297,9 @@ impl Default for Renderer {
 
 impl Drop for Renderer {
     fn drop(&mut self) {
+        let renderer = self.native();
         // SAFETY: the token was created by the shim and is released once.
-        unsafe { ffi::margen_stage_renderer_release(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_renderer_release(renderer.get()) })
     }
 }
 
@@ -300,8 +314,12 @@ pub struct Document {
 impl Document {
     pub fn new() -> Document {
         // SAFETY: the shim returns a fresh, non-null token that this value owns.
-        let raw = unsafe { ffi::margen_stage_document_create() };
-        Document { raw: NonNull::new(raw).expect("document token"), _thread: PhantomData }
+        let raw = run(|| NativePtr::new(unsafe { ffi::margen_stage_document_create() }));
+        Document { raw: NonNull::new(raw.get()).expect("document token"), _thread: PhantomData }
+    }
+
+    fn native(&self) -> NativePtr {
+        NativePtr::new(self.raw.as_ptr())
     }
 
     pub fn id(&self) -> DocumentId {
@@ -310,9 +328,10 @@ impl Document {
 
     /// The services this document is bound to, if they are active (`renderStageServices(document)`).
     pub fn bound_services(&self) -> Option<ServicesId> {
+        let document = self.native();
         // SAFETY: the token is alive for as long as `self`.
-        let services = unsafe { ffi::margen_stage_lookup_document(self.raw.as_ptr()) };
-        (!services.is_null()).then(|| ServicesId(services as usize))
+        let services = run(move || NativePtr::new(unsafe { ffi::margen_stage_lookup_document(document.get()) }));
+        (!services.is_null()).then(|| ServicesId(services.get::<ffi::Services>() as usize))
     }
 }
 
@@ -324,16 +343,18 @@ impl Default for Document {
 
 impl Drop for Document {
     fn drop(&mut self) {
+        let document = self.native();
         // SAFETY: the token was created by the shim and is released once.
-        unsafe { ffi::margen_stage_document_release(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_document_release(document.get()) })
     }
 }
 
 /// A stage client implemented in Rust. The shim wraps it in a native client of the stage it is installed for.
 ///
-/// Callbacks run synchronously inside the native call that triggers them and may call back into this crate, so they take
-/// `&self`; keep state in [`Cell`]s or similar.
-pub trait StageClient {
+/// Callbacks run synchronously inside the native call that triggers them, on the [engine thread](margen_wtf::engine)
+/// (so a client must be `Send`), and may call back into this crate, so they take `&self`; keep state in atomics or
+/// similar.
+pub trait StageClient: Send {
     /// The stage's main operation, for the stages where it needs no engine type. Today only layout calls it
     /// ([`StageServices::run_layout`]).
     fn layout(&self, _renderer: RendererId) {}
@@ -343,20 +364,34 @@ pub trait StageClient {
     fn will_detach_renderer(&self, _renderer: RendererId) {}
 }
 
+/// A count shared between a [`CountingClient`] and its clones.
+#[derive(Clone, Debug, Default)]
+pub struct Counter(Arc<AtomicU32>);
+
+impl Counter {
+    pub fn get(&self) -> u32 {
+        self.0.load(Ordering::SeqCst)
+    }
+
+    fn increment(&self) {
+        self.0.fetch_add(1, Ordering::SeqCst);
+    }
+}
+
 /// A [`StageClient`] that counts its callbacks.
 #[derive(Clone, Default)]
 pub struct CountingClient {
-    pub layouts: std::rc::Rc<Cell<u32>>,
-    pub detaches: std::rc::Rc<Cell<u32>>,
+    pub layouts: Counter,
+    pub detaches: Counter,
 }
 
 impl StageClient for CountingClient {
     fn layout(&self, _renderer: RendererId) {
-        self.layouts.set(self.layouts.get() + 1);
+        self.layouts.increment();
     }
 
     fn will_detach_renderer(&self, _renderer: RendererId) {
-        self.detaches.set(self.detaches.get() + 1);
+        self.detaches.increment();
     }
 }
 
@@ -399,161 +434,198 @@ impl StageServices {
     /// A bare context: nothing installed, nothing bound (`RenderStageServices::create()`).
     pub fn new() -> StageServices {
         // SAFETY: the shim returns a new context holding one reference, which this handle owns.
-        let raw = unsafe { ffi::margen_stage_services_create() };
-        StageServices { raw: NonNull::new(raw).expect("stage services"), _thread: PhantomData }
+        let raw = run(|| NativePtr::new(unsafe { ffi::margen_stage_services_create() }));
+        StageServices::adopt(raw)
+    }
+
+    /// Takes over a reference the shim handed out.
+    fn adopt(raw: NativePtr) -> StageServices {
+        StageServices { raw: NonNull::new(raw.get()).expect("stage services"), _thread: PhantomData }
     }
 
     /// Takes a new reference to services the shim handed out.
     ///
     /// # Safety
     /// `raw` must point to live services.
-    unsafe fn retain(raw: *mut ffi::Services) -> StageServices {
+    unsafe fn retain(raw: NativePtr) -> StageServices {
         // SAFETY: the caller guarantees `raw` is live; the new reference is released in Drop.
-        unsafe { ffi::margen_stage_services_retain(raw) };
-        StageServices { raw: NonNull::new(raw).expect("stage services"), _thread: PhantomData }
+        run(move || unsafe { ffi::margen_stage_services_retain(raw.get()) });
+        StageServices::adopt(raw)
     }
 
-    fn ptr(&self) -> *mut ffi::Services {
-        self.raw.as_ptr()
+    fn native(&self) -> NativePtr {
+        NativePtr::new(self.raw.as_ptr())
     }
 
     pub fn id(&self) -> ServicesId {
-        ServicesId(self.ptr() as usize)
+        ServicesId(self.raw.as_ptr() as usize)
     }
+
+    // SAFETY (every native call below): `self` holds a reference, so the services are alive; the renderers, probes and
+    // documents passed in are alive for the call, being borrowed.
 
     /// False once [`shutdown`](Self::shutdown) ran (directly, or when a [`TreeScope`] ended).
     pub fn is_active(&self) -> bool {
-        // SAFETY (this and every method below): `self` holds a reference, so the services are alive.
-        unsafe { ffi::margen_stage_is_active(self.ptr()) }
+        let services = self.native();
+        run(move || unsafe { ffi::margen_stage_is_active(services.get()) })
+    }
+
+    /// Hands `client` to the native side for one of the `margen_stage_install_*` functions.
+    fn install(&self, client: impl StageClient + 'static, install: unsafe extern "C" fn(*mut ffi::Services, *const ffi::ClientCallbacks) -> u8) -> Status {
+        let (services, callbacks) = (self.native(), SendCallbacks(callbacks(client)));
+        Status::from_raw(run(move || {
+            let callbacks = callbacks;
+            unsafe { install(services.get(), &callbacks.0) }
+        }))
     }
 
     /// Installs a layout client. [`Status::Busy`] if one is installed, if layout was already used, or while a stage executes.
     pub fn install_layout(&self, client: impl StageClient + 'static) -> Status {
-        let callbacks = callbacks(client);
-        Status::from_raw(unsafe { ffi::margen_stage_install_layout(self.ptr(), &callbacks) })
+        self.install(client, ffi::margen_stage_install_layout)
     }
 
     /// Installs a paint client (same rules as [`install_layout`](Self::install_layout)).
     pub fn install_paint(&self, client: impl StageClient + 'static) -> Status {
-        let callbacks = callbacks(client);
-        Status::from_raw(unsafe { ffi::margen_stage_install_paint(self.ptr(), &callbacks) })
+        self.install(client, ffi::margen_stage_install_paint)
     }
 
     /// Installs a compositing client (same rules as [`install_layout`](Self::install_layout)).
     pub fn install_compositing(&self, client: impl StageClient + 'static) -> Status {
-        let callbacks = callbacks(client);
-        Status::from_raw(unsafe { ffi::margen_stage_install_compositing(self.ptr(), &callbacks) })
+        self.install(client, ffi::margen_stage_install_compositing)
     }
 
     /// Installs an invalidation client (same rules as [`install_layout`](Self::install_layout)).
     pub fn install_invalidation(&self, client: impl StageClient + 'static) -> Status {
-        let callbacks = callbacks(client);
-        Status::from_raw(unsafe { ffi::margen_stage_install_invalidation(self.ptr(), &callbacks) })
+        self.install(client, ffi::margen_stage_install_invalidation)
     }
 
     /// Installs a control-metrics client (same rules as [`install_layout`](Self::install_layout)).
     pub fn install_control_metrics(&self, client: impl StageClient + 'static) -> Status {
-        let callbacks = callbacks(client);
-        Status::from_raw(unsafe { ffi::margen_stage_install_control_metrics(self.ptr(), &callbacks) })
+        self.install(client, ffi::margen_stage_install_control_metrics)
     }
 
     /// Detaches the client of `kind`: tells it and that kind's typed families about every bound renderer, revokes family handles
     /// gated on `kind`, and (for layout) destroys the layout attachments. The tree stays bound and inspectable. [`Status::Busy`]
     /// while a stage executes.
     pub fn detach_service(&self, kind: StageKind) -> Status {
-        Status::from_raw(unsafe { ffi::margen_stage_detach_service(self.ptr(), kind as u8) })
+        let services = self.native();
+        Status::from_raw(run(move || unsafe { ffi::margen_stage_detach_service(services.get(), kind as u8) }))
     }
 
     /// Whether `kind` can run now: [`Status::Ok`], the matching `Missing*` status, or [`Status::Detached`]. Asking is not use.
     pub fn require(&self, kind: StageKind) -> Status {
-        Status::from_raw(unsafe { ffi::margen_stage_require(self.ptr(), kind as u8) })
+        let services = self.native();
+        Status::from_raw(run(move || unsafe { ffi::margen_stage_require(services.get(), kind as u8) }))
     }
 
     /// True once [`detach_service`](Self::detach_service) really detached an installed client of `kind`.
     pub fn was_detached(&self, kind: StageKind) -> bool {
-        unsafe { ffi::margen_stage_was_detached(self.ptr(), kind as u8) }
+        let services = self.native();
+        run(move || unsafe { ffi::margen_stage_was_detached(services.get(), kind as u8) })
     }
 
     /// Runs the layout client on `renderer`, as the render tree does (this marks layout used). [`Status::MissingLayout`] (or
     /// [`Status::Detached`]) when there is no client to run.
     pub fn run_layout(&self, renderer: &Renderer) -> Status {
-        Status::from_raw(unsafe { ffi::margen_stage_run_layout(self.ptr(), renderer.raw.as_ptr()) })
+        let (services, renderer) = (self.native(), renderer.native());
+        Status::from_raw(run(move || unsafe { ffi::margen_stage_run_layout(services.get(), renderer.get()) }))
     }
 
     /// Binds `renderer` to these services. [`Status::Busy`] if it is already bound anywhere.
     pub fn attach_renderer(&self, renderer: &Renderer) -> Status {
-        Status::from_raw(unsafe { ffi::margen_stage_attach_renderer(self.ptr(), renderer.raw.as_ptr()) })
+        let (services, renderer) = (self.native(), renderer.native());
+        Status::from_raw(run(move || unsafe { ffi::margen_stage_attach_renderer(services.get(), renderer.get()) }))
     }
 
     /// Unbinds `renderer`: removes its lookup, then tells every installed client and typed family, then destroys its layout
     /// attachment. Does nothing if it is not bound here. Aborts while a stage executes.
     pub fn detach_renderer(&self, renderer: &Renderer) {
-        unsafe { ffi::margen_stage_detach_renderer(self.ptr(), renderer.raw.as_ptr()) }
+        let (services, renderer) = (self.native(), renderer.native());
+        run(move || unsafe { ffi::margen_stage_detach_renderer(services.get(), renderer.get()) })
     }
 
     /// Gives a bound renderer a new layout attachment that records into `probe`. [`Status::InvalidArgument`] if the renderer is
     /// not bound here, [`Status::Busy`] if it already has one or while a stage executes.
     pub fn attach_layout(&self, renderer: &Renderer, probe: &AttachmentProbe) -> Status {
-        Status::from_raw(unsafe { ffi::margen_stage_attach_layout(self.ptr(), renderer.raw.as_ptr(), probe.raw.as_ptr()) })
+        let (services, renderer, probe) = (self.native(), renderer.native(), probe.native());
+        Status::from_raw(run(move || unsafe { ffi::margen_stage_attach_layout(services.get(), renderer.get(), probe.get()) }))
     }
 
     /// The renderer's layout attachment, read through the native interface.
     pub fn layout_attachment(&self, renderer: &Renderer) -> Option<AttachmentState> {
-        let mut published_geometry_version = 0;
-        let mut needs_layout = false;
-        let found = unsafe {
-            ffi::margen_stage_layout_attachment(self.ptr(), renderer.raw.as_ptr(), &mut published_geometry_version, &mut needs_layout)
-        };
-        found.then_some(AttachmentState { published_geometry_version, needs_layout })
+        let (services, renderer) = (self.native(), renderer.native());
+        run(move || {
+            let mut published_geometry_version = 0;
+            let mut needs_layout = false;
+            let found = unsafe {
+                ffi::margen_stage_layout_attachment(services.get(), renderer.get(), &mut published_geometry_version, &mut needs_layout)
+            };
+            found.then_some(AttachmentState { published_geometry_version, needs_layout })
+        })
     }
 
     /// Destroys the renderer's layout attachment, after calling its `willDetach`. Aborts while a stage executes.
     pub fn detach_layout(&self, renderer: &Renderer) {
-        unsafe { ffi::margen_stage_detach_layout(self.ptr(), renderer.raw.as_ptr()) }
+        let (services, renderer) = (self.native(), renderer.native());
+        run(move || unsafe { ffi::margen_stage_detach_layout(services.get(), renderer.get()) })
     }
 
     /// Ends these services: removes every lookup, detaches every renderer, then drops the clients and family tables. Idempotent.
     pub fn shutdown(&self) {
-        unsafe { ffi::margen_stage_shutdown(self.ptr()) }
+        let services = self.native();
+        run(move || unsafe { ffi::margen_stage_shutdown(services.get()) })
     }
 
     /// Installs a fresh counting probe as the test family, optionally gated on a stage capability: a gated family is usable only
     /// while that stage's client is installed. [`Status::Busy`] if the family is already installed.
     pub fn install_probe_family(&self, gate: Option<StageKind>) -> Status {
         let (gated, kind) = optional_kind(gate);
-        Status::from_raw(unsafe { ffi::margen_stage_install_probe_family(self.ptr(), gated, kind) })
+        let services = self.native();
+        Status::from_raw(run(move || unsafe { ffi::margen_stage_install_probe_family(services.get(), gated, kind) }))
     }
 
     /// A cached handle to the test family's slot. It can be taken before the family is installed and starts working when it is.
     pub fn probe_family(&self) -> FamilyHandle {
-        let raw = unsafe { ffi::margen_stage_probe_family(self.ptr()) };
-        FamilyHandle { raw: NonNull::new(raw).expect("family handle"), _thread: PhantomData }
+        let services = self.native();
+        let raw = run(move || NativePtr::new(unsafe { ffi::margen_stage_probe_family(services.get()) }));
+        FamilyHandle { raw: NonNull::new(raw.get()).expect("family handle"), _thread: PhantomData }
     }
 
     /// Installs `probe` as the lifecycle test family, optionally tied to a stage kind. [`Status::Busy`] if one is installed.
     pub fn install_lifecycle_family(&self, probe: &LifecycleProbe, kind: Option<StageKind>) -> Status {
         let (gated, kind) = optional_kind(kind);
-        Status::from_raw(unsafe { ffi::margen_stage_install_lifecycle_family(self.ptr(), probe.raw.as_ptr(), gated, kind) })
+        let (services, probe) = (self.native(), probe.native());
+        Status::from_raw(run(move || unsafe { ffi::margen_stage_install_lifecycle_family(services.get(), probe.get(), gated, kind) }))
     }
 
     /// Begins executing `kind` (`RenderStageExecutionScope`); the execution ends when the returned scope is dropped. Check
     /// [`ExecutionScope::status`]: only one stage executes at a time, and a missing stage cannot start.
     pub fn execute(&self, kind: StageKind) -> ExecutionScope {
-        let raw = unsafe { ffi::margen_stage_execution_begin(self.ptr(), kind as u8) };
-        ExecutionScope { raw: NonNull::new(raw).expect("execution scope"), _thread: PhantomData }
+        let services = self.native();
+        let raw = run(move || NativePtr::new(unsafe { ffi::margen_stage_execution_begin(services.get(), kind as u8) }));
+        ExecutionScope { raw: NonNull::new(raw.get()).expect("execution scope"), _thread: PhantomData }
     }
 
     /// True while an [`ExecutionScope`] that started successfully is alive.
     pub fn is_executing(&self) -> bool {
-        unsafe { ffi::margen_stage_is_executing(self.ptr()) }
+        let services = self.native();
+        run(move || unsafe { ffi::margen_stage_is_executing(services.get()) })
     }
 
     /// A weak reference, which clears when the services are destroyed.
     pub fn downgrade(&self) -> WeakServices {
-        let raw = unsafe { ffi::margen_stage_weak_create(self.ptr()) };
-        WeakServices { raw: NonNull::new(raw).expect("weak services"), _thread: PhantomData }
+        let services = self.native();
+        let raw = run(move || NativePtr::new(unsafe { ffi::margen_stage_weak_create(services.get()) }));
+        WeakServices { raw: NonNull::new(raw.get()).expect("weak services"), _thread: PhantomData }
     }
 }
+
+/// Client callbacks on their way to the engine thread inside a job.
+struct SendCallbacks(ffi::ClientCallbacks);
+
+// SAFETY: the context is a `Box<Box<dyn StageClient>>`, and `StageClient` requires `Send`; the function pointers are plain
+// code addresses.
+unsafe impl Send for SendCallbacks {}
 
 impl Default for StageServices {
     fn default() -> Self {
@@ -564,14 +636,15 @@ impl Default for StageServices {
 impl Clone for StageServices {
     fn clone(&self) -> Self {
         // SAFETY: `self` holds a reference, so the services are alive.
-        unsafe { StageServices::retain(self.ptr()) }
+        unsafe { StageServices::retain(self.native()) }
     }
 }
 
 impl Drop for StageServices {
     fn drop(&mut self) {
+        let services = self.native();
         // SAFETY: releases the reference this handle owns. The last reference destroys the services, which shuts them down.
-        unsafe { ffi::margen_stage_services_release(self.ptr()) }
+        run(move || unsafe { ffi::margen_stage_services_release(services.get()) })
     }
 }
 
@@ -583,15 +656,17 @@ pub struct WeakServices {
 
 impl WeakServices {
     pub fn is_alive(&self) -> bool {
+        let weak = NativePtr::new(self.raw.as_ptr());
         // SAFETY: the weak pointer is owned by `self`.
-        unsafe { ffi::margen_stage_weak_is_alive(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_weak_is_alive(weak.get()) })
     }
 }
 
 impl Drop for WeakServices {
     fn drop(&mut self) {
+        let weak = NativePtr::new(self.raw.as_ptr());
         // SAFETY: owned by `self`, released once.
-        unsafe { ffi::margen_stage_weak_release(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_weak_release(weak.get()) })
     }
 }
 
@@ -602,25 +677,34 @@ pub struct FamilyHandle {
 }
 
 impl FamilyHandle {
+    fn native(&self) -> NativePtr {
+        NativePtr::new(self.raw.as_ptr())
+    }
+
     /// Whether the family can be used now: its services are active, it is installed, and its gating capability (if any) is
     /// present. Like every native use of a handle, this marks a gating capability used.
     pub fn is_usable(&self) -> bool {
+        let handle = self.native();
         // SAFETY (both methods): the handle is owned by `self`.
-        unsafe { ffi::margen_stage_family_handle_is_usable(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_family_handle_is_usable(handle.get()) })
     }
 
     /// Calls the family's `visit(renderer)` and returns its running count of visits, or `None` when the handle is unusable.
     pub fn visit(&self, renderer: &Renderer) -> Option<u32> {
-        let mut count = 0;
-        let usable = unsafe { ffi::margen_stage_family_handle_visit(self.raw.as_ptr(), renderer.raw.as_ptr(), &mut count) };
-        usable.then_some(count)
+        let (handle, renderer) = (self.native(), renderer.native());
+        run(move || {
+            let mut count = 0;
+            let usable = unsafe { ffi::margen_stage_family_handle_visit(handle.get(), renderer.get(), &mut count) };
+            usable.then_some(count)
+        })
     }
 }
 
 impl Drop for FamilyHandle {
     fn drop(&mut self) {
+        let handle = self.native();
         // SAFETY: owned by `self`, released once.
-        unsafe { ffi::margen_stage_family_handle_release(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_family_handle_release(handle.get()) })
     }
 }
 
@@ -633,14 +717,19 @@ pub struct LifecycleProbe {
 impl LifecycleProbe {
     pub fn new() -> LifecycleProbe {
         // SAFETY: the shim returns a new probe holding one reference, which this value owns.
-        let raw = unsafe { ffi::margen_stage_lifecycle_probe_create() };
-        LifecycleProbe { raw: NonNull::new(raw).expect("lifecycle probe"), _thread: PhantomData }
+        let raw = run(|| NativePtr::new(unsafe { ffi::margen_stage_lifecycle_probe_create() }));
+        LifecycleProbe { raw: NonNull::new(raw.get()).expect("lifecycle probe"), _thread: PhantomData }
+    }
+
+    fn native(&self) -> NativePtr {
+        NativePtr::new(self.raw.as_ptr())
     }
 
     /// How many `willDetachRenderer` calls the family received.
     pub fn detaches(&self) -> u32 {
+        let probe = self.native();
         // SAFETY: `self` holds a reference.
-        unsafe { ffi::margen_stage_lifecycle_probe_detaches(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_lifecycle_probe_detaches(probe.get()) })
     }
 }
 
@@ -652,8 +741,9 @@ impl Default for LifecycleProbe {
 
 impl Drop for LifecycleProbe {
     fn drop(&mut self) {
+        let probe = self.native();
         // SAFETY: releases the reference this value owns; installed families hold their own.
-        unsafe { ffi::margen_stage_lifecycle_probe_release(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_lifecycle_probe_release(probe.get()) })
     }
 }
 
@@ -685,17 +775,25 @@ impl AttachmentProbe {
     /// A probe whose attachments report this geometry version and needs-layout flag.
     pub fn new(published_geometry_version: u64, needs_layout: bool) -> AttachmentProbe {
         // SAFETY: the shim returns a new probe holding one reference, which this value owns.
-        let raw = unsafe { ffi::margen_stage_attachment_probe_create(published_geometry_version, needs_layout) };
-        AttachmentProbe { raw: NonNull::new(raw).expect("attachment probe"), _thread: PhantomData }
+        let raw = run(move || NativePtr::new(unsafe { ffi::margen_stage_attachment_probe_create(published_geometry_version, needs_layout) }));
+        AttachmentProbe { raw: NonNull::new(raw.get()).expect("attachment probe"), _thread: PhantomData }
+    }
+
+    fn native(&self) -> NativePtr {
+        NativePtr::new(self.raw.as_ptr())
     }
 
     /// Everything recorded so far, in order.
     pub fn events(&self) -> Vec<AttachmentEvent> {
+        let probe = self.native();
         // SAFETY: `self` holds a reference; the buffer has room for `capacity` events.
-        let total = unsafe { ffi::margen_stage_attachment_probe_events(self.raw.as_ptr(), std::ptr::null_mut(), 0) };
-        let mut raw = vec![0u8; total];
-        let copied = unsafe { ffi::margen_stage_attachment_probe_events(self.raw.as_ptr(), raw.as_mut_ptr(), raw.len()) };
-        assert_eq!(copied, total);
+        let raw = run(move || unsafe {
+            let total = ffi::margen_stage_attachment_probe_events(probe.get(), std::ptr::null_mut(), 0);
+            let mut raw = vec![0u8; total];
+            let copied = ffi::margen_stage_attachment_probe_events(probe.get(), raw.as_mut_ptr(), raw.len());
+            assert_eq!(copied, total);
+            raw
+        });
         raw.into_iter()
             .map(|event| match event {
                 ffi::EVENT_WILL_DETACH_UNBOUND => AttachmentEvent::WillDetach { renderer_bound: false },
@@ -708,15 +806,17 @@ impl AttachmentProbe {
 
     /// Whether the most recent attachment made from this probe is still alive (its `WeakPtr` has not cleared).
     pub fn is_alive(&self) -> bool {
+        let probe = self.native();
         // SAFETY: `self` holds a reference.
-        unsafe { ffi::margen_stage_attachment_probe_is_alive(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_attachment_probe_is_alive(probe.get()) })
     }
 }
 
 impl Drop for AttachmentProbe {
     fn drop(&mut self) {
+        let probe = self.native();
         // SAFETY: releases the reference this value owns; live attachments hold their own.
-        unsafe { ffi::margen_stage_attachment_probe_release(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_attachment_probe_release(probe.get()) })
     }
 }
 
@@ -729,15 +829,17 @@ pub struct ExecutionScope {
 impl ExecutionScope {
     /// [`Status::Ok`] if the stage began executing; otherwise why not (a missing stage, or [`Status::Busy`] if one is running).
     pub fn status(&self) -> Status {
+        let scope = NativePtr::new(self.raw.as_ptr());
         // SAFETY: the scope is owned by `self`.
-        Status::from_raw(unsafe { ffi::margen_stage_execution_status(self.raw.as_ptr()) })
+        Status::from_raw(run(move || unsafe { ffi::margen_stage_execution_status(scope.get()) }))
     }
 }
 
 impl Drop for ExecutionScope {
     fn drop(&mut self) {
+        let scope = NativePtr::new(self.raw.as_ptr());
         // SAFETY: owned by `self`, ended once. The scope holds its own reference to the services.
-        unsafe { ffi::margen_stage_execution_end(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_execution_end(scope.get()) })
     }
 }
 
@@ -752,16 +854,18 @@ pub struct TreeScope<'a> {
 impl<'a> TreeScope<'a> {
     /// `None` if `services` are not active or `document` is already bound.
     pub fn new(document: &'a Document, services: &StageServices) -> Option<TreeScope<'a>> {
+        let (document, services) = (document.native(), services.native());
         // SAFETY: both are alive; the scope takes its own reference to the services and borrows the document for 'a.
-        let raw = unsafe { ffi::margen_stage_tree_scope_begin(document.raw.as_ptr(), services.ptr()) };
-        NonNull::new(raw).map(|raw| TreeScope { raw, _document: PhantomData, _thread: PhantomData })
+        let raw = run(move || NativePtr::new(unsafe { ffi::margen_stage_tree_scope_begin(document.get(), services.get()) }));
+        NonNull::new(raw.get()).map(|raw| TreeScope { raw, _document: PhantomData, _thread: PhantomData })
     }
 }
 
 impl Drop for TreeScope<'_> {
     fn drop(&mut self) {
+        let scope = NativePtr::new(self.raw.as_ptr());
         // SAFETY: owned by `self`, ended once, while the borrowed document is still alive.
-        unsafe { ffi::margen_stage_tree_scope_end(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_tree_scope_end(scope.get()) })
     }
 }
 
@@ -776,16 +880,18 @@ pub struct RendererBinding<'a> {
 impl<'a> RendererBinding<'a> {
     /// `None` if `services` are not active or `renderer` is already bound.
     pub fn new(services: &StageServices, renderer: &'a Renderer) -> Option<RendererBinding<'a>> {
+        let (services, renderer) = (services.native(), renderer.native());
         // SAFETY: both are alive; the binding borrows the renderer for 'a and keeps only a weak reference to the services.
-        let raw = unsafe { ffi::margen_stage_binding_begin(services.ptr(), renderer.raw.as_ptr()) };
-        NonNull::new(raw).map(|raw| RendererBinding { raw, _renderer: PhantomData, _thread: PhantomData })
+        let raw = run(move || NativePtr::new(unsafe { ffi::margen_stage_binding_begin(services.get(), renderer.get()) }));
+        NonNull::new(raw.get()).map(|raw| RendererBinding { raw, _renderer: PhantomData, _thread: PhantomData })
     }
 }
 
 impl Drop for RendererBinding<'_> {
     fn drop(&mut self) {
+        let binding = NativePtr::new(self.raw.as_ptr());
         // SAFETY: owned by `self`, ended once, while the borrowed renderer is still alive. Aborts if a stage is executing.
-        unsafe { ffi::margen_stage_binding_end(self.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_binding_end(binding.get()) })
     }
 }
 
@@ -795,8 +901,11 @@ impl Drop for RendererBinding<'_> {
 /// The native code cannot unregister an installer, so the first [`set_installer`](integrated::set_installer) lasts for the process:
 /// after it, [`attach`](integrated::attach) creates integrated trees even while the installer is cleared. Tests that need the
 /// unregistered behaviour belong in a separate test binary.
+///
+/// The installer is called on the [engine thread](margen_wtf::engine), inside the native call that creates the tree.
 pub mod integrated {
-    use super::{ffi, Document, DocumentId, Renderer, StageServices};
+    use super::{ffi, run, Document, DocumentId, Renderer, StageServices};
+    use margen_wtf::engine::NativePtr;
     use std::ffi::c_void;
 
     /// The installer: called with each new tree's services and its document.
@@ -805,38 +914,45 @@ pub mod integrated {
     unsafe extern "C" fn forward(context: *mut c_void, services: *mut ffi::Services, document: *mut ffi::Document) {
         // SAFETY: `context` is the `Installer` fn pointer stored by `set_installer`; `services` is alive for this call.
         let installer: Installer = unsafe { std::mem::transmute::<*mut c_void, Installer>(context) };
-        let services = unsafe { StageServices::retain(services) };
+        let services = unsafe { StageServices::retain(NativePtr::new(services)) };
         installer(&services, DocumentId(document as usize));
     }
 
     /// Sets the installer run for every new integrated tree, or clears it with `None`.
     pub fn set_installer(installer: Option<Installer>) {
         match installer {
-            // SAFETY: a fn pointer round-trips through a data pointer on every supported platform; `forward` turns it back.
-            Some(installer) => unsafe { ffi::margen_stage_set_integrated_installer(Some(forward), installer as *mut c_void) },
-            None => unsafe { ffi::margen_stage_set_integrated_installer(None, std::ptr::null_mut()) },
+            Some(installer) => {
+                // A fn pointer round-trips through a data pointer on every supported platform; `forward` turns it back.
+                let context = NativePtr::new(installer as *mut c_void);
+                // SAFETY: `forward` and the context stay valid for the process.
+                run(move || unsafe { ffi::margen_stage_set_integrated_installer(Some(forward), context.get()) })
+            }
+            // SAFETY: clearing takes no context.
+            None => run(|| unsafe { ffi::margen_stage_set_integrated_installer(None, std::ptr::null_mut()) }),
         }
     }
 
     /// New services for `document`, filled by the registered installer (`createIntegratedRenderStageServices`).
     pub fn create(document: &Document) -> StageServices {
+        let document = document.native();
         // SAFETY: the shim returns new services holding one reference, which the handle owns.
-        let raw = unsafe { ffi::margen_stage_create_integrated(document.raw.as_ptr()) };
-        StageServices { raw: std::ptr::NonNull::new(raw).expect("integrated services"), _thread: std::marker::PhantomData }
+        StageServices::adopt(run(move || NativePtr::new(unsafe { ffi::margen_stage_create_integrated(document.get()) })))
     }
 
     /// The render tree's creation hook: binds `renderer` to its document's integrated tree, creating the tree for the first
     /// renderer. Does nothing while no installer was ever registered.
     pub fn attach(document: &Document, renderer: &Renderer) {
+        let (document, renderer) = (document.native(), renderer.native());
         // SAFETY: both tokens are alive.
-        unsafe { ffi::margen_stage_attach_integrated(document.raw.as_ptr(), renderer.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_attach_integrated(document.get(), renderer.get()) })
     }
 
     /// The render tree's destruction hook: unbinds `renderer`; the last renderer of an integrated tree shuts the tree down.
     /// Dropping a [`Renderer`] does this too.
     pub fn detach(renderer: &Renderer) {
+        let renderer = renderer.native();
         // SAFETY: the token is alive.
-        unsafe { ffi::margen_stage_detach_integrated(renderer.raw.as_ptr()) }
+        run(move || unsafe { ffi::margen_stage_detach_integrated(renderer.get()) })
     }
 }
 

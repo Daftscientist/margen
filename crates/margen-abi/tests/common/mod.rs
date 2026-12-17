@@ -3,47 +3,23 @@
 //! callbacks).
 #![allow(dead_code, non_camel_case_types)]
 
-use std::any::Any;
 use std::ffi::c_void;
-use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
-use std::sync::mpsc::{channel, Sender};
-use std::sync::{Mutex, OnceLock};
 
 use margen_abi::sys::{margen_free_fn, margen_status, margen_string_array};
 use margen_abi::{callback, check, DomException, Handle, Interface, OwnedString, Str, StrSlice, StringArray};
 
 // ---- The document thread -------------------------------------------------------------------------------------
 
-type Job = Box<dyn FnOnce() + Send>;
-
 /// Run `f` on the document thread and return its result; a panic in `f` fails the calling test.
 ///
 /// Rust runs each test on its own thread, but the engine belongs to one thread. Like a real multi-threaded
-/// program, the tests send their work to that thread.
-pub fn on_document_thread<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> R {
-    static JOBS: OnceLock<Mutex<Sender<Job>>> = OnceLock::new();
-    let jobs = JOBS.get_or_init(|| {
-        let (send, receive) = channel::<Job>();
-        std::thread::Builder::new()
-            .name("document".into())
-            .spawn(move || {
-                assert!(margen_abi::init_document_thread(), "this thread must become the document thread");
-                for job in receive {
-                    job();
-                }
-            })
-            .expect("spawn the document thread");
-        Mutex::new(send)
-    });
-    let (send_result, receive_result) = channel::<Result<R, Box<dyn Any + Send>>>();
-    let job: Job = Box::new(move || {
-        let _ = send_result.send(catch_unwind(AssertUnwindSafe(f)));
-    });
-    jobs.lock().unwrap().send(job).expect("the document thread is running");
-    match receive_result.recv().expect("the job finished") {
-        Ok(value) => value,
-        Err(panic) => resume_unwind(panic),
-    }
+/// program, the tests send their work to that thread: the process's engine thread (`margen_wtf::engine`), which
+/// is WebKit's main thread and so the document thread.
+pub fn on_document_thread<R: Send>(f: impl FnOnce() -> R + Send) -> R {
+    margen_wtf::engine::run(|| {
+        assert!(margen_abi::init_document_thread(), "the engine thread is the document thread");
+        f()
+    })
 }
 
 // ---- Raw declarations of fixture.h ---------------------------------------------------------------------------

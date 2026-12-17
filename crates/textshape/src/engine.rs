@@ -1,41 +1,10 @@
 //! The engine thread: the font layer keeps family names as WebKit atom strings, which belong to the thread that
-//! created them, so every call into the native code runs on one thread that the crate starts on first use. Calls
-//! from any thread are serialized onto it.
-
-use std::sync::mpsc;
-use std::sync::{Mutex, OnceLock};
-
-extern "C" {
-    fn margen_textshape_initialize();
-}
-
-type Job = Box<dyn FnOnce() + Send>;
+//! created them, so every call into the native code runs on the process's one engine thread
+//! ([`margen_wtf::engine`]), once `webnames` has built the generic family names there.
 
 /// Run `job` on the engine thread and return its result.
-pub(crate) fn on_engine_thread<T: Send + 'static>(job: impl FnOnce() -> T + Send + 'static) -> T {
-    static ENGINE: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
-    let sender = ENGINE.get_or_init(|| {
-        let (tx, rx) = mpsc::channel::<Job>();
-        std::thread::Builder::new()
-            .name("textshape engine".into())
-            .spawn(move || {
-                unsafe { margen_textshape_initialize() };
-                for job in rx {
-                    job();
-                }
-            })
-            .expect("spawn the textshape engine thread");
-        Mutex::new(tx)
-    });
-    let (done_tx, done_rx) = mpsc::channel();
-    sender
-        .lock()
-        .expect("the textshape engine thread is running")
-        .send(Box::new(move || {
-            let _ = done_tx.send(job());
-        }))
-        .expect("the textshape engine thread is running");
-    done_rx.recv().expect("the textshape engine thread answered")
+pub(crate) fn on_engine_thread<T: Send>(job: impl FnOnce() -> T + Send) -> T {
+    webnames::NAME_TABLES.run(job)
 }
 
 /// A pointer to a native object that only the engine thread touches. It is moved to the engine thread inside jobs.

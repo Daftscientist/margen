@@ -46,7 +46,7 @@ assert_eq!((rules[1].selector.as_str(), rules[1].declarations.as_str()), ("a", "
 
 Rules nested inside `@media`, `@supports` or `@layer` blocks are not returned; only the top level is. There is no API yet for walking a parsed value or rule tree; you get serialized text.
 
-**Threading.** WebKit's name tables belong to the thread that created them, so the four `parse_*` functions all run on one background thread that the crate starts on first use. You can call them from any thread; calls are serialized. `tokenize` runs on the calling thread.
+**Threading.** WebKit's name tables belong to the thread that created them, so the four `parse_*` functions all run on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, after `webnames`' `NAME_TABLES` initializer has built the tables there. You can call them from any thread; calls are serialized. `tokenize` runs on the calling thread.
 
 ## What C++ it compiles
 

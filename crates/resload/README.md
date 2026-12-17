@@ -58,7 +58,7 @@ assert!(memory_cache::add(&resource));
 assert_eq!(memory_cache::lookup(&Request::new("https://example.com/data.json#x")), Some(resource.id()));
 ```
 
-**Threading.** The engine's strings are not shared between threads and the memory cache belongs to the main thread, so every call runs on one background thread that the crate starts on first use. You can call the functions from any thread; calls are serialized.
+**Threading.** The engine's strings are not shared between threads and the memory cache belongs to the main thread, so every call runs on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares. You can call the functions from any thread; calls are serialized.
 
 ## What C++ it compiles
 

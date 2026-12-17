@@ -172,29 +172,10 @@ extern "C" {
     fn margen_css_rules_free(rules: *mut RawRules);
 }
 
-/// WebCore atoms and name tables belong to the thread that creates them, so every parser call runs on one dedicated engine thread.
-fn on_engine_thread<T: Send + 'static>(job: impl FnOnce() -> T + Send + 'static) -> T {
-    use std::sync::{mpsc, Mutex, OnceLock};
-    type Job = Box<dyn FnOnce() + Send>;
-    static ENGINE: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
-    let sender = ENGINE.get_or_init(|| {
-        let (tx, rx) = mpsc::channel::<Job>();
-        std::thread::Builder::new()
-            .name("cssparse-engine".into())
-            .stack_size(64 << 20)
-            .spawn(move || {
-                for job in rx {
-                    job();
-                }
-            })
-            .expect("spawn the cssparse engine thread");
-        Mutex::new(tx)
-    });
-    let (done_tx, done_rx) = mpsc::channel();
-    sender.lock().unwrap().send(Box::new(move || {
-        let _ = done_tx.send(job());
-    })).expect("the cssparse engine thread is running");
-    done_rx.recv().expect("the cssparse engine thread answered")
+/// WebCore atoms and name tables belong to the thread that creates them, so every parser call runs on the process's
+/// [engine thread](margen_wtf::engine), once `webnames` has built the name tables there.
+fn on_engine_thread<T: Send>(job: impl FnOnce() -> T + Send) -> T {
+    webnames::NAME_TABLES.run(job)
 }
 
 unsafe fn take_string(ptr: *mut c_char, len: usize) -> Option<String> {

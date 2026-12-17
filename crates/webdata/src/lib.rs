@@ -15,14 +15,11 @@
 //! ```
 
 use std::os::raw::c_char;
-use std::sync::mpsc;
-use std::sync::{Mutex, OnceLock};
 
 // The value types' native code needs WTF and the WebCore base; make sure their static library is part of the link.
 extern crate margen_wtf;
 
 extern "C" {
-    fn margen_webdata_initialize();
     fn margen_webdata_string_free(s: *mut c_char);
     fn margen_webdata_url_part(
         base: *const c_char,
@@ -511,32 +508,9 @@ unsafe fn take_string(ptr: *mut c_char, len: usize) -> String {
     out
 }
 
-type Job = Box<dyn FnOnce() + Send>;
-
-/// The engine's strings are not shared between threads and its registries are built lazily on first use, so every
-/// call runs on one engine thread that the crate starts on first use. Calls from any thread are serialized onto it.
-fn on_engine_thread<T: Send + 'static>(job: impl FnOnce() -> T + Send + 'static) -> T {
-    static ENGINE: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
-    let sender = ENGINE.get_or_init(|| {
-        let (tx, rx) = mpsc::channel::<Job>();
-        std::thread::Builder::new()
-            .name("webdata engine".into())
-            .spawn(move || {
-                unsafe { margen_webdata_initialize() };
-                for job in rx {
-                    job();
-                }
-            })
-            .expect("spawn the webdata engine thread");
-        Mutex::new(tx)
-    });
-    let (done_tx, done_rx) = mpsc::channel();
-    sender
-        .lock()
-        .expect("the webdata engine thread is running")
-        .send(Box::new(move || {
-            let _ = done_tx.send(job());
-        }))
-        .expect("the webdata engine thread is running");
-    done_rx.recv().expect("the webdata engine thread answered")
+/// Runs `job` on the process's [engine thread](margen_wtf::engine): the engine's strings are not shared between
+/// threads and its registries are built lazily on first use, so every call runs there. Calls from any thread are
+/// serialized onto it.
+fn on_engine_thread<T: Send>(job: impl FnOnce() -> T + Send) -> T {
+    margen_wtf::engine::run(job)
 }

@@ -21,12 +21,12 @@
 //! each time more arrives. The size is known as soon as the header is in ([`Status::SizeAvailable`]), well before
 //! the pixels.
 
+use std::cell::Cell;
+use std::marker::PhantomData;
 use std::os::raw::c_char;
-use std::ptr::NonNull;
 use std::time::Duration;
 
-// The decoders' native code needs WTF; make sure its static library is part of the link.
-extern crate margen_wtf;
+use margen_wtf::engine::{self, NativePtr};
 
 #[repr(C)]
 struct NativeDecoder {
@@ -196,14 +196,16 @@ pub fn probe(bytes: &[u8]) -> Option<Info> {
 }
 
 /// An image decoder for one file: WebKit's `ImageDecoder` for the format its signature names.
+///
+/// Its native calls run on the process's [engine thread](margen_wtf::engine), like every Margen crate's, so a program
+/// can decode images next to the other crates' work and from any thread.
 pub struct Decoder {
-    raw: NonNull<NativeDecoder>,
+    /// Used only on the engine thread, inside `engine::run` jobs, so the handle can move between threads (`Send`).
+    raw: NativePtr,
+    /// Not `Sync`: calls on one decoder are serialized through `&mut self` or by the caller, as the decoder's own
+    /// state (the data received so far) expects.
+    _not_sync: PhantomData<Cell<()>>,
 }
-
-// The native decoder is a thread-safe reference-counted object that guards its state with its own lock (the engine
-// decodes on worker threads), so it can move to another thread. It is not Sync: calls on one decoder are serialized
-// through `&mut self` or by the caller.
-unsafe impl Send for Decoder {}
 
 impl Decoder {
     /// A decoder for a complete file, with the default [`Options`]. Returns `None` when no decoder recognises the
@@ -214,35 +216,48 @@ impl Decoder {
 
     /// A decoder for the bytes received so far; `all_data_received` says whether that is the whole file.
     pub fn with_options(bytes: &[u8], all_data_received: bool, options: Options) -> Option<Decoder> {
-        let raw = unsafe {
-            margen_imgcodec_decoder_new(bytes.as_ptr(), bytes.len(), all_data_received, options.premultiply_alpha, options.apply_color_profiles)
-        };
-        NonNull::new(raw).map(|raw| Decoder { raw })
+        let raw = engine::run(|| {
+            // SAFETY: `bytes` is valid for the call; the decoder copies what it keeps.
+            NativePtr::new(unsafe {
+                margen_imgcodec_decoder_new(bytes.as_ptr(), bytes.len(), all_data_received, options.premultiply_alpha, options.apply_color_profiles)
+            })
+        });
+        (!raw.is_null()).then_some(Decoder { raw, _not_sync: PhantomData })
+    }
+
+    /// Runs `call` with the native decoder on the engine thread.
+    fn with<T: Send>(&self, call: impl FnOnce(*mut NativeDecoder) -> T + Send) -> T {
+        let raw = self.raw;
+        engine::run(move || call(raw.get()))
     }
 
     /// Gives the decoder the whole file received so far (not only the new bytes).
     pub fn set_data(&mut self, bytes: &[u8], all_data_received: bool) {
-        unsafe { margen_imgcodec_decoder_set_data(self.raw.as_ptr(), bytes.as_ptr(), bytes.len(), all_data_received) }
+        // SAFETY (this and every call below): the decoder is alive for as long as `self`; out-parameters are writable.
+        self.with(|decoder| unsafe { margen_imgcodec_decoder_set_data(decoder, bytes.as_ptr(), bytes.len(), all_data_received) })
     }
 
     pub fn status(&self) -> Status {
-        Status::from_native(unsafe { margen_imgcodec_decoder_status(self.raw.as_ptr()) })
+        Status::from_native(self.with(|decoder| unsafe { margen_imgcodec_decoder_status(decoder) }))
     }
 
     /// The image's size in pixels, once the header has been read.
     pub fn size(&self) -> Option<(u32, u32)> {
-        let (mut width, mut height) = (0, 0);
-        unsafe { margen_imgcodec_decoder_size(self.raw.as_ptr(), &mut width, &mut height) };
+        let (width, height) = self.with(|decoder| {
+            let (mut width, mut height) = (0, 0);
+            unsafe { margen_imgcodec_decoder_size(decoder, &mut width, &mut height) };
+            (width, height)
+        });
         (width > 0 && height > 0).then(|| (width as u32, height as u32))
     }
 
     /// The number of frames found in the data so far. For GIF and animated WebP this reads the data up to the end.
     pub fn frame_count(&self) -> usize {
-        unsafe { margen_imgcodec_decoder_frame_count(self.raw.as_ptr()) }
+        self.with(|decoder| unsafe { margen_imgcodec_decoder_frame_count(decoder) })
     }
 
     pub fn repetition(&self) -> Repetition {
-        match unsafe { margen_imgcodec_decoder_repetition_count(self.raw.as_ptr()) } {
+        match self.with(|decoder| unsafe { margen_imgcodec_decoder_repetition_count(decoder) }) {
             0 => Repetition::None,
             -1 => Repetition::Infinite,
             count if count > 0 => Repetition::Count(count as u32),
@@ -252,55 +267,60 @@ impl Decoder {
 
     /// The usual file name extension of the format: `png`, `jpg`, `gif`, `webp`, `bmp` or `ico`.
     pub fn filename_extension(&self) -> String {
-        let mut len = 0;
-        unsafe {
-            let raw = margen_imgcodec_decoder_filename_extension(self.raw.as_ptr(), &mut len);
+        self.with(|decoder| unsafe {
+            let mut len = 0;
+            let raw = margen_imgcodec_decoder_filename_extension(decoder, &mut len);
             let text = String::from_utf8_lossy(std::slice::from_raw_parts(raw as *const u8, len)).into_owned();
             margen_imgcodec_string_free(raw);
             text
-        }
+        })
     }
 
     /// The hot spot of a cursor (CUR) file, from the frame the decoder would show; `None` for other formats.
     pub fn hot_spot(&self) -> Option<(i32, i32)> {
-        let (mut x, mut y) = (0, 0);
-        unsafe { margen_imgcodec_decoder_hot_spot(self.raw.as_ptr(), &mut x, &mut y) }.then_some((x, y))
+        self.with(|decoder| {
+            let (mut x, mut y) = (0, 0);
+            unsafe { margen_imgcodec_decoder_hot_spot(decoder, &mut x, &mut y) }.then_some((x, y))
+        })
     }
 
     /// The size of one frame. It differs from [`Decoder::size`] only for ICO and CUR files, whose frames are the
     /// icon's sizes.
     pub fn frame_size(&self, index: usize) -> (u32, u32) {
-        let (mut width, mut height) = (0, 0);
-        unsafe { margen_imgcodec_decoder_frame_size(self.raw.as_ptr(), index, &mut width, &mut height) };
+        let (width, height) = self.with(|decoder| {
+            let (mut width, mut height) = (0, 0);
+            unsafe { margen_imgcodec_decoder_frame_size(decoder, index, &mut width, &mut height) };
+            (width, height)
+        });
         (width.max(0) as u32, height.max(0) as u32)
     }
 
     /// Whether the frame has been decoded completely.
     pub fn frame_is_complete(&self, index: usize) -> bool {
-        unsafe { margen_imgcodec_decoder_frame_is_complete(self.raw.as_ptr(), index) }
+        self.with(|decoder| unsafe { margen_imgcodec_decoder_frame_is_complete(decoder, index) })
     }
 
     /// Whether the frame may have transparent pixels (`true` until it has been decoded completely).
     pub fn frame_has_alpha(&self, index: usize) -> bool {
-        unsafe { margen_imgcodec_decoder_frame_has_alpha(self.raw.as_ptr(), index) }
+        self.with(|decoder| unsafe { margen_imgcodec_decoder_frame_has_alpha(decoder, index) })
     }
 
     /// How long the frame is shown. As in the engine (and other browsers), a duration of 10 ms or less counts as
     /// 100 ms, and a frame that is not completely decoded yet has no duration.
     pub fn frame_duration(&self, index: usize) -> Duration {
-        Duration::from_secs_f64(unsafe { margen_imgcodec_decoder_frame_duration(self.raw.as_ptr(), index) })
+        Duration::from_secs_f64(self.with(|decoder| unsafe { margen_imgcodec_decoder_frame_duration(decoder, index) }))
     }
 
     pub fn frame_orientation(&self, index: usize) -> Orientation {
-        Orientation::from_native(unsafe { margen_imgcodec_decoder_frame_orientation(self.raw.as_ptr(), index) })
+        Orientation::from_native(self.with(|decoder| unsafe { margen_imgcodec_decoder_frame_orientation(decoder, index) }))
     }
 
     /// Decodes the frame as far as the data allows and copies its pixels out. For GIF and animated WebP a frame is
     /// the whole picture at that point of the animation (earlier frames composited under it). Returns `None` when
     /// there is nothing to show yet or the data is not valid.
     pub fn decode_frame(&mut self, index: usize) -> Option<Frame> {
-        unsafe {
-            let raw = margen_imgcodec_decoder_decode_frame(self.raw.as_ptr(), index);
+        self.with(|decoder| unsafe {
+            let raw = margen_imgcodec_decoder_decode_frame(decoder, index);
             if raw.is_null() {
                 return None;
             }
@@ -316,12 +336,12 @@ impl Decoder {
             margen_imgcodec_frame_free(raw);
             assert_eq!(len, width as usize * height as usize * 4, "a decoded frame holds 4 bytes per pixel");
             Some(Frame { width: width as u32, height: height as u32, premultiplied, bgra })
-        }
+        })
     }
 }
 
 impl Drop for Decoder {
     fn drop(&mut self) {
-        unsafe { margen_imgcodec_decoder_free(self.raw.as_ptr()) }
+        self.with(|decoder| unsafe { margen_imgcodec_decoder_free(decoder) })
     }
 }

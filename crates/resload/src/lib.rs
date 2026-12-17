@@ -24,8 +24,6 @@
 
 use std::os::raw::c_char;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc;
-use std::sync::{Mutex, OnceLock};
 
 // The native code needs WTF and the WebCore base; make sure their static library is part of the link.
 extern crate margen_wtf;
@@ -44,7 +42,6 @@ struct NativeFormEntry {
 }
 
 extern "C" {
-    fn margen_resload_initialize();
     fn margen_resload_free(pointer: *mut std::ffi::c_void);
 
     fn margen_resload_request_new(url: *const c_char, len: usize) -> usize;
@@ -163,34 +160,11 @@ fn pairs(bytes: &[u8]) -> Vec<(String, String)> {
     parts.chunks(2).filter(|pair| pair.len() == 2).map(|pair| (pair[0].clone(), pair[1].clone())).collect()
 }
 
-type Job = Box<dyn FnOnce() + Send>;
-
-/// The engine's strings are not shared between threads and the memory cache belongs to the main thread, so every call
-/// runs on one engine thread that the crate starts on first use. Calls from any thread are serialized onto it.
-fn on_engine_thread<T: Send + 'static>(job: impl FnOnce() -> T + Send + 'static) -> T {
-    static ENGINE: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
-    let sender = ENGINE.get_or_init(|| {
-        let (tx, rx) = mpsc::channel::<Job>();
-        std::thread::Builder::new()
-            .name("resload engine".into())
-            .spawn(move || {
-                unsafe { margen_resload_initialize() };
-                for job in rx {
-                    job();
-                }
-            })
-            .expect("spawn the resload engine thread");
-        Mutex::new(tx)
-    });
-    let (done_tx, done_rx) = mpsc::channel();
-    sender
-        .lock()
-        .expect("the resload engine thread is running")
-        .send(Box::new(move || {
-            let _ = done_tx.send(job());
-        }))
-        .expect("the resload engine thread is running");
-    done_rx.recv().expect("the resload engine thread answered")
+/// Runs `job` on the process's [engine thread](margen_wtf::engine): the engine's strings are not shared between
+/// threads and the memory cache belongs to the main thread, so every call runs there. Calls from any thread are
+/// serialized onto it.
+fn on_engine_thread<T: Send>(job: impl FnOnce() -> T + Send) -> T {
+    margen_wtf::engine::run(job)
 }
 
 /// Reads a string the shim returns for an engine object (`handle`) and a selector.

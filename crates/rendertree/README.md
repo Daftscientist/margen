@@ -43,7 +43,7 @@ Everything is in [src/lib.rs](src/lib.rs), a safe API over a small C bridge ([sh
 | `Renderer`, `Document` | The opaque identities. `bound_services()` is the native lookup. Dropping a renderer unbinds it, as a destroyed renderer does. |
 | `TreeScope`, `RendererBinding` | Bind a document or a renderer for a scope (`RenderTreeStageScope`, `RenderStageRendererBinding`). |
 | `Status`, `StageKind` | Mirror WebKit's `RenderStageStatus` and `RenderStageKind` value for value. |
-| `StageClient`, `CountingClient` | Receive a stage's callbacks (`layout`, `will_detach_renderer`); a client that counts them. |
+| `StageClient`, `CountingClient`, `Counter` | Receive a stage's callbacks (`layout`, `will_detach_renderer`), on the engine thread; a client that counts them in shared counters. |
 | `AttachmentProbe`, `AttachmentEvent` | Record what happens to a layout attachment: `WillDetach { renderer_bound }`, then `Destroyed`. |
 | `integrated::{set_installer, create, attach, detach}` | The engine's own path: a registered installer fills each new tree, and renderers join their document's tree as they are created. |
 
@@ -75,7 +75,7 @@ assert_eq!(services.detach_service(StageKind::Layout), Status::Ok);
 assert!(!probe.is_alive());
 ```
 
-**Threading.** The native registries are process-wide. The bridge serializes every call, so trees on different threads are independent. No handle is `Send` or `Sync`: use each from the thread that created it.
+**Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, as the render tree runs on WebKit's main thread next to the DOM. Stage client callbacks and the integrated installer are called there, inside the call that triggers them, so a `StageClient` must be `Send` (`CountingClient` counts with atomics). No handle is `Send` or `Sync`: use each from the thread that created it.
 
 **Aborts.** Breaking a native rule aborts the process, as WebKit's `RELEASE_ASSERT` does, rather than returning an error: detaching a renderer or an attachment while a stage is running, or dropping a `Document` while a tree still names it. A panic inside a `StageClient` callback also aborts, because it would unwind through C++.
 

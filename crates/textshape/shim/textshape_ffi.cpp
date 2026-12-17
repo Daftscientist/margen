@@ -11,8 +11,9 @@
 // margen_textshape_string_free(). Scripts cross as ICU UScriptCode numbers. Font descriptions and generic family
 // tables are heap objects owned by the caller through the *_new and *_free pairs.
 //
-// Family names are atom strings, which belong to the thread that made them; the Rust side calls everything on one
-// engine thread (src/engine.rs).
+// Family names are atom strings, which belong to the thread that made them; the Rust side calls everything on the
+// process's engine thread (margen_wtf::engine, through src/engine.rs), after webnames has built the generic family
+// names there.
 #include "config.h"
 #include "FontCascadeDescription.h"
 #include "FontDescription.h"
@@ -27,7 +28,6 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
-#include <mutex>
 #include <span>
 #include <unicode/uscript.h>
 #include <wtf/MainThread.h>
@@ -160,17 +160,6 @@ static FontMetrics fontMetrics(const MargenFontMetrics& metrics)
     return result;
 }
 } // extern "C++"
-
-// Set up the engine globals the font layer reads: the main thread and the generic family names. Runs once; the
-// thread that calls it first is the engine's main thread.
-void margen_textshape_initialize()
-{
-    static std::once_flag once;
-    std::call_once(once, [] {
-        WTF::initializeMainThread();
-        WebKitFontFamilyNames::init();
-    });
-}
 
 void margen_textshape_string_free(char* string)
 {

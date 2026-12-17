@@ -47,6 +47,8 @@ fn main() {
     webcore_build.files(&webcore_sources);
     // The C ABI the crate's tests drive (timers, per-thread data, text encodings, common atom strings).
     webcore_build.file(manifest.join("shim/webcore_base_ffi.cpp"));
+    // The native start of the engine thread (src/engine.rs).
+    webcore_build.file(manifest.join("shim/engine_thread.cpp"));
     let pal_objects = pal_build.compile_intermediates();
     let webcore_objects = webcore_build.compile_intermediates();
 

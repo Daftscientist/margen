@@ -6,7 +6,7 @@
 // strings come back in buffers allocated with malloc that the caller frees with margen_webdata_string_free().
 //
 // The engine's strings are not shared between threads and its registries are built lazily on first use, so the Rust
-// side calls every function here on one engine thread (src/lib.rs).
+// side calls every function here on the process's engine thread (margen_wtf::engine).
 #include "config.h"
 #include "CommonAtomStrings.h"
 #include "HTTPParsers.h"
@@ -21,7 +21,6 @@
 #include "TextResourceDecoder.h"
 #include <cstdlib>
 #include <cstring>
-#include <mutex>
 #include <span>
 #include <wtf/MainThread.h>
 #include <wtf/URL.h>
@@ -62,16 +61,6 @@ Ref<SecurityOrigin> originOf(const char* url, size_t length)
 } // namespace
 
 extern "C" {
-
-// Runs once, on the thread that becomes the engine's main thread.
-void margen_webdata_initialize()
-{
-    static std::once_flag once;
-    std::call_once(once, [] {
-        WTF::initializeMainThread();
-        initializeCommonAtomStrings();
-    });
-}
 
 void margen_webdata_string_free(char* string)
 {

@@ -72,6 +72,9 @@ pub fn check_abi_version() -> Result<(), AbiVersionMismatch> {
 
 /// Make the calling thread the document thread, unless one has been chosen already. Returns true if the calling
 /// thread is the document thread. Every engine call, every release and every callback happens on it.
+///
+/// The document thread is WebKit's main thread. In a program that uses the Margen crates' Rust APIs, that is the
+/// process's engine thread ([`margen_wtf::engine`]): call this (and the engine) inside [`margen_wtf::engine::run`].
 pub fn init_document_thread() -> bool {
     // SAFETY: a plain call, safe from any thread.
     unsafe { sys::margen_init_document_thread() }

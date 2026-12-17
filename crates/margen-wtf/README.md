@@ -19,20 +19,48 @@ Next to WTF the crate carries a small set of WebCore and PAL files that are not 
 
 ## What it takes and gives
 
-It takes nothing and gives two things: the compiled `margen_wtf` static library and its headers, for other crates to build against, and the host-driven run loop (below). Crates above it reach the headers through [`margen-build`](../margen-build/README.md), which reads the `DEP_MARGEN_WTF_ROOTS` variable Cargo sets because this crate declares `links = "margen_wtf"`.
+It takes nothing and gives three things: the compiled `margen_wtf` static library and its headers, for other crates to build against, the engine thread every crate runs its native calls on, and the host-driven run loop (both below). Crates above it reach the headers through [`margen-build`](../margen-build/README.md), which reads the `DEP_MARGEN_WTF_ROOTS` variable Cargo sets because this crate declares `links = "margen_wtf"`.
 
 ## Rust API
 
-The Rust API is the run loop that WebKit's timers and main-thread work run on ([src/host_loop.rs](src/host_loop.rs)). In a browser that loop owns the thread and blocks in the operating system's event loop. Margen leaves the event loop to the application (the *host*: a native window, a game engine, a remote surface, a test), so this loop never blocks and never runs on its own:
+### The engine thread
+
+WebKit's engine belongs to one thread, its main thread: atom strings (and with them every element, attribute and font family name) live in a table of the thread that made them, the name tables are built once, and documents count their references without locks. So the process has one *engine thread* ([src/engine.rs](src/engine.rs)), and every Margen crate whose native code touches that state runs it there. The thread starts on first use, becomes WebKit's main thread and builds the common atom strings before its first job. Calls from any thread are sent to it and wait for their result, so a program can use the Rust APIs of several crates (parse CSS, build a DOM, decode an image, shape text) from any of its threads.
+
+```rust
+use margen_wtf::engine::{self, Initializer};
+
+fn build_tables() { /* one-time native set-up, on the engine thread */ }
+static TABLES: Initializer = Initializer::new("my crate: tables", build_tables);
+
+let answer = TABLES.run(|| 6 * 7);        // on the engine thread, after build_tables has run there once
+assert_eq!(answer, 42);
+```
+
+| Item | What it does |
+|---|---|
+| `engine::run(job)` | Runs `job` on the engine thread and returns its result. Jobs may borrow from the caller; one called on the engine thread (from another job, or from a native callback during one) runs in place; a panic is resumed on the caller. |
+| `engine::Initializer` | Set-up a crate needs once on the engine thread before its native code runs: `webnames`' name tables, `domtree`'s DOM, the DOM layers `markdom` and `svgdom` register. A crate declares it as a `static` and runs its jobs through it (`run`), or calls `ensure()`; an initializer that builds on another calls that one's `ensure()` first. It runs once per process, whichever thread asks. |
+| `engine::NativePtr` | A pointer to an engine object, carried into a job (it is only dereferenced there). |
+| `engine::is_engine_thread()`, `engine::start()` | Whether the calling thread is the engine thread; start it now, so that no other thread can become WebKit's main thread first. |
+| `engine::run_pending(now)` | One pass of the run loop below, on the engine thread. |
+
+The engine thread only runs jobs. It has no event loop: WebKit's timers and the functions dispatched to its main thread run when the host runs the loop, as below. Since the engine thread is WebKit's main thread, attach the run loop inside a job (`engine::run(|| HostLoop::attach())`); a thread of the host's own that attaches first takes the role, and the engine thread then cannot start (every `run` fails with a message saying so).
+
+A few calls stay on the caller's thread because they touch no thread-bound state: `cssparse::tokenize`, `htmlparse::tokenize`, the `gfxtypes` value types, `webnames::is_event_handler_attribute` and `TagName::adjusted_for_svg`, and `domtree`'s localization providers (which have their own lock).
+
+### The host-driven run loop
+
+The run loop is the one that WebKit's timers and main-thread work run on ([src/host_loop.rs](src/host_loop.rs)). In a browser that loop owns the thread and blocks in the operating system's event loop. Margen leaves the event loop to the application (the *host*: a native window, a game engine, a remote surface, a test), so this loop never blocks and never runs on its own:
 
 ```rust
 use std::time::Instant;
-use margen_wtf::HostLoop;
+use margen_wtf::{engine, HostLoop};
 
-let host = HostLoop::attach()?;           // this thread becomes WebKit's main thread
-host.set_waker(|| { /* tell the host's thread to call run_pending */ });
+// The loop belongs to WebKit's main thread, the engine thread: set it up there.
+engine::run(|| HostLoop::attach().unwrap().set_waker(|| { /* tell the host's thread to call run_pending */ }));
 loop {
-    match host.run_pending(Instant::now()) {
+    match engine::run_pending(Instant::now()) {
         Some(deadline) => { /* wait until `deadline` or the waker, whichever comes first */ }
         None => { /* nothing scheduled: wait for the waker */ }
     }
@@ -41,7 +69,7 @@ loop {
 
 | Item | What it does |
 |---|---|
-| `HostLoop::attach()` | Makes the calling thread WebKit's main thread (the first caller wins) and returns a handle to its run loop. |
+| `HostLoop::attach()` | Makes the calling thread WebKit's main thread (the first caller wins) and returns a handle to its run loop. Call it on the engine thread, inside `engine::run`, in a program that uses other Margen crates. |
 | `HostLoop::run_pending(now)` | Fires every timer due by `now`, earliest first, then runs the functions dispatched before the call. Returns when to call it next: `Some(now)` if work is already waiting, the earliest timer deadline, or `None` when nothing is scheduled. One pass; never waits. |
 | `HostLoop::set_waker(f)` / `clear_waker()` | `f` is called, possibly from another thread, when the loop gets work that needs an earlier call: a dispatched function, or a timer that is now the first to fire. |
 | `HostLoop::set_clock(f)` / `clear_clock()` / `now()` | The clock timers are scheduled against; a fake clock makes timing deterministic in tests. |
@@ -89,7 +117,13 @@ Setup (clang 20 and the system development packages) is described once, in [CONT
 cargo test -p margen-wtf
 ```
 
-Each test file is its own test binary, because WebKit has one main thread per process. The run loop:
+Each test file is its own test binary, because WebKit has one main thread per process. The engine thread:
+
+| Test | Checks |
+|---|---|
+| [tests/engine_thread.rs](tests/engine_thread.rs) | Jobs from every thread run on one thread, which is WebKit's main thread with the common atoms in its table; jobs borrow and nest; a panicking job fails its caller only; an initializer runs once, on the engine thread, before the jobs that need it, and may build on another; native pointers cross into jobs; the host drives the run loop on the engine thread: timers fire and dispatched work runs there only when it calls `run_pending`, and the waker is called. |
+
+The run loop:
 
 | Test | Checks |
 |---|---|

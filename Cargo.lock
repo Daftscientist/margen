@@ -50,6 +50,24 @@ dependencies = [
  "margen-wtf",
  "resload",
  "webdata",
+ "webnames",
+]
+
+[[package]]
+name = "engine-tests"
+version = "0.0.1"
+dependencies = [
+ "cssparse",
+ "domtree",
+ "imgcodec",
+ "margen-wtf",
+ "markdom",
+ "rendertree",
+ "resload",
+ "svgdom",
+ "textshape",
+ "webdata",
+ "webnames",
 ]
 
 [[package]]

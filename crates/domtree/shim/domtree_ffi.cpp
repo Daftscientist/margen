@@ -4,7 +4,8 @@
 // C ABI over WebKit's DOM tree (Document, nodes, attributes, mutation, selectors, serialisation) with no style, render, page-runtime or
 // loader behind it: the upper layers are the null implementations the DOM layer registry holds before any composition root registers.
 // Nodes cross the boundary as owning handles (one reference each); every handle is released with margen_dom_release.
-// Every function runs on the DOM's engine thread, the thread that called margen_dom_engine_initialize (the Rust side's domtree::engine).
+// Every function runs on the process's engine thread (margen_wtf::engine), WebKit's main thread, after webnames has built the name tables
+// there (the Rust side's domtree::DOM initializer).
 #include "config.h"
 #include "Document.h"
 #include "DocumentInlines.h"
@@ -80,18 +81,6 @@ template<typename T> int code(const ExceptionOr<T>& result) { return result.hasE
 } // namespace
 
 extern "C" {
-
-// webnames: WebKit's main thread and the name tables, built in the order the engine does at startup.
-void margen_names_initialize();
-
-// Makes the calling thread the DOM's engine thread, once, before any other call: WebKit's main thread, with the name tables (and the
-// common atom strings) built in its atom table. Returns false when another thread is already WebKit's main thread; the DOM cannot run on
-// this one then.
-bool margen_dom_engine_initialize()
-{
-    margen_names_initialize();
-    return isMainThread();
-}
 
 // The C ABI number of a WebKit ExceptionCode (see errorCode above), for the crates built on the tree.
 int margen_dom_error_code(uint8_t exceptionCode)

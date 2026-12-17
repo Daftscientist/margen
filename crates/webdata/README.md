@@ -67,7 +67,7 @@ assert_eq!(decoded.encoding, "UTF-8");
 
 HTML is not decoded here: finding an HTML document's `<meta charset>` needs the HTML tokenizer, which is in a crate above this one (it registers itself with `MetaCharsetParser::setFactory`).
 
-**Threading.** The engine's strings are not shared between threads and its registries are built on first use, so every call runs on one background thread that the crate starts on first use. You can call the functions from any thread; calls are serialized.
+**Threading.** The engine's strings are not shared between threads and its registries are built on first use, so every call runs on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares. You can call the functions from any thread; calls are serialized.
 
 ## What C++ it compiles
 

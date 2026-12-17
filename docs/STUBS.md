@@ -116,6 +116,15 @@ The DOM crates' tests pass ([plans/stage1-link.md](plans/stage1-link.md), "The t
 
 | What | Status |
 |---|---|
-| One engine thread per crate | `domtree` (with `markdom` and `svgdom`), `cssparse`, `webnames`, `webdata`, `resload` and `textshape` each run their native calls on their own thread, and each makes it WebKit's main thread. A program that uses `domtree` together with one of the others' Rust APIs gets two such threads: `domtree` stops with a message naming the conflict if another crate's thread became the main thread first, and the others do not check. Removed when the crates share one process-wide engine thread (in `margen-wtf`). |
 | SVG filter primitives without a render layer | `filterEffect()` of an `feBlend`, `feFlood`, ... element is null, and its attribute changes update no effect, when only the DOM crates are linked: the effects are built in the render layer (`SVGFilterEffectBuilder`, `webkit/`), as they were only ever built for a renderer. Designed. Removed for a program when the render layer is in a crate (Stage 3). |
 | The DOM layers the crates leave null (style, render, animation, link loading, cross-origin access control, meta charset parser, editor notifications) | In the DOM crates these give the answers of the null implementations in `domtree`'s `DOMLayerRegistry.cpp`, which are those of a document with no style, renderer or frame. `registerEngineDOMLayers()` registers them in the integrated engine. Removed layer by layer as each layer's crate registers its own (the pattern `markdom` and `svgdom` now follow). |
+
+## One engine thread (2026-12-17)
+
+Every crate's Rust API runs its native calls on `margen-wtf`'s engine thread, so the crates can be used together in one program ([DECISIONS.md](DECISIONS.md), "One engine thread"; the earlier limit, "One engine thread per crate" under "Stage 1 tests", is gone). What remains:
+
+| What | Status |
+|---|---|
+| `htmlparse`'s standalone tokenizer and `markdom` in one program | Both define `WebCore::HTMLParserOptions::HTMLParserOptions()`: `htmlparse`'s shim has a copy (its seam for the tokenizer's default options) and `markdom` owns `HTMLParserOptions.cpp`. A program that calls `htmlparse::tokenize` and links `markdom` fails to link with a duplicate symbol; `engine-tests` leaves `htmlparse::tokenize` out. Removed when the default constructor is defined once: in `htmlparse`, the lower crate (dropping it from `markdom`'s `native/Source/WebCore/html/parser/HTMLParserOptions.cpp`). |
+| Image decoding on one thread | `imgcodec` decodes on the engine thread, one image at a time with all other native work. WebKit's decoders are thread-safe; a decoding pool comes back when a crate above needs it. |
+| The host's own thread as the engine thread | Not offered: the engine thread is always the one `margen-wtf` starts, and a host drives the run loop on it through `engine::run_pending`. |
