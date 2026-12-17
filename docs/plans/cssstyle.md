@@ -48,6 +48,76 @@ Neighbouring crates:
 - G2: resload is "not a crate" (G3-design.md:1211; G4-design.md:540 'this checkout has no crates/resload').
 - G6: textshape and gfxtypes do not exist as crates.
 
+## Status, 2026-12-17 (cssstyle preparation, branch agent/cssstyle-prep)
+
+The source-level cuts are done on main after the source-of-truth move (#71), the
+style composer preparation (#75) and the margen-wtf base (#77). Lower style code (style/ outside style/values,
+style/calc and StyleExtractor, wherever it lives: webkit/Source/WebCore/style or a
+crate's native/Source/WebCore/style) now includes one header from rendering/ and none
+from stylecompose/, page/, animation/ or layout/. Measured by resolving every
+`#include` in those files to the engine directory that holds the header: 29 such
+includes on main (13 animation/, 13 rendering/, 3 page/), 1 after. loader/ headers,
+which belong to resload, went from 24 to 22. The touched files, every .cpp that
+includes a touched header and the unified bundles that contain them were checked
+with the remote syntax checker (scripts/margen-vendor --syntax-check-built --bundles):
+193 of 195 pass. The two failures fail the same way on main: page/LocalFrameView.cpp
+(LocalFrame inline functions not defined) and the platform bundle holding
+RunLoopObserver.cpp (wtf/glib/ActivityObserver.h calls RunLoop functions that the
+host-driven run loop of #76 no longer has).
+
+Done, one commit each:
+
+- Dead page-runtime and render includes: removed (ViewTimeline.h, RenderView.h,
+  NodeRenderStyle.h, RenderElement.h, and the APP_BOUND_DOMAINS branch with its page
+  and frame loader includes). InspectorCSSOMWrappers removed as dead code, including
+  its header in crates/svgdom.
+- Text-control resolvers reach RenderTheme/RenderBlock: cut. The date placeholder
+  colour comes from the existing DOMRenderLayer::formControlTheme() interface instead
+  of a new StyleTheme operation (docs/DECISIONS.md).
+- Custom property registration walks the animation runtime: cut through
+  DOMAnimationLayer::customPropertyRegistrationDidChange() (crates/domtree).
+- Pure render data headers under rendering/: cut. PaintBehavior.h and
+  StylePaginationMode.h are new headers in crates/svgdom, next to the rendering/
+  headers that include them.
+- Keyframe resolution fills an animation-runtime container: cut.
+  Style::ResolvedKeyframes (style/StyleResolvedKeyframes.{h,cpp}, in webkit/: no crate
+  includes it yet); animation/BlendingKeyframes derives from it.
+- Animation data headers: cut. platform/animation/AnimationDataTypes.h is new in
+  crates/svgdom (WebAnimationTypes.h and PropertyCascade.h there include it);
+  KeyframeInterpolation, AnimationMalloc and CompositeOperationParsing moved to
+  webkit/Source/WebCore/platform/animation/.
+- DOM style layer reaches stylecompose: done by the style composer preparation (#75)
+  with StyleComputedValueProvider, before this branch was rebased. This branch's own
+  version of that cut (a UsedValueServices interface) was dropped in the rebase.
+
+What remains, and why:
+
+- Resource model (loader/cache, 22 includes) and font backend (FontCache,
+  FontCascade): wait for the resload and textshape crates, which do not exist yet.
+- Generated UA stylesheet data: belongs in domtree; moving it is a domtree change.
+- Theme installation bootstrap, the cssstyle source list and the crate itself
+  (Cargo.toml, build.rs, shim, tests): wait for resload, textshape and gfxtypes, which
+  cssstyle needs to link. crates/cssstyle is not created.
+- style/StyleScope.h includes rendering/anchors/G4AnchorGeometry.h (found by the
+  same include scan, not in the list above), because Style::DocumentScope stores the
+  anchor maps, which hold render-object pointers (transitional row T-P4-anchor). It
+  needs those maps moved to the render side.
+- platform/animation/KeyframeInterpolation.cpp includes animation/WebAnimationTime.h
+  (its header only declares the class), an include from platform/ up into animation/.
+  WebAnimationTime is plain data and can move to platform/animation/ once the
+  animtimeline preparation, which edits WebAnimationTime.cpp now, has merged.
+- The plumbing assertion that getComputedStyle still returns a used width with the
+  composer installed (First task, step 1c) belongs to #75's provider, and the plumbing
+  targets are outside this work item.
+- docs/cut/G4-cssstyle-sources.txt (read-only here) still lists
+  style/InspectorCSSOMWrappers.cpp, which is deleted.
+
+Crate builds (margen-build, 2026-12-17, on main at #77 and on this branch, same
+results): margen-wtf 16 tests pass, cssparse 18, htmlparse 8, rendertree 16, docshot
+36; domtree, markdom and svgdom build, and their test binaries fail to link on main and
+on this branch with the same 197, 199 and 197 undefined symbols (resource, settings and
+layout code that no crate has yet).
+
 ## Dependencies to cut
 
 ### DOM style layer implementation reaches stylecompose

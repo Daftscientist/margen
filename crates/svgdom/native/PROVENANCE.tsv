@@ -32,6 +32,7 @@ native/Source/WebCore/platform/ScrollView.h	webkit/Source/WebCore/platform/Scrol
 native/Source/WebCore/platform/ScrollableArea.h	webkit/Source/WebCore/platform/ScrollableArea.h	modified	webkit/Source/WebCore/platform/ScrollableArea.h	041b9ded M7 WIP: round 2 compile fixes (dom, page, html, svg, editing, css, platform); bab56f13 Overlay scrollbars rest hidden from page creation; golden rebase; fontconfig rules in preflight; 78272618 G3 Z: include-gate leaves: markup tests SVG tags, image map answers the hit area, ScrollableArea forward-declares the snap offsets (Z34, Z43)
 native/Source/WebCore/platform/Scrollbar.h	webkit/Source/WebCore/platform/Scrollbar.h	identical	-	-
 native/Source/WebCore/platform/ScrollbarTheme.h	webkit/Source/WebCore/platform/ScrollbarTheme.h	identical	-	-
+native/Source/WebCore/platform/animation/AnimationDataTypes.h	webkit/Source/WebCore/platform/animation/AnimationDataTypes.h	new	-	-
 native/Source/WebCore/platform/graphics/DashArray.h	webkit/Source/WebCore/platform/graphics/DashArray.h	identical	-	-
 native/Source/WebCore/platform/graphics/FloatSegment.h	webkit/Source/WebCore/platform/graphics/FloatSegment.h	identical	-	-
 native/Source/WebCore/platform/graphics/GraphicsContext.h	webkit/Source/WebCore/platform/graphics/GraphicsContext.h	modified	webkit/Source/WebCore/platform/graphics/GraphicsContext.h	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures; 6b67d058 G6 P0: install the paint backend from process init outside Engine.cpp; tidy includes; 101a9208 Fix prepared glyph replay dispatch for recording contexts
@@ -41,6 +42,7 @@ native/Source/WebCore/platform/graphics/IntPointHash.h	webkit/Source/WebCore/pla
 native/Source/WebCore/platform/graphics/IntRectHash.h	webkit/Source/WebCore/platform/graphics/IntRectHash.h	identical	-	-
 native/Source/WebCore/platform/graphics/IntSizeHash.h	webkit/Source/WebCore/platform/graphics/IntSizeHash.h	identical	-	-
 native/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	webkit/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	identical	-	-
+native/Source/WebCore/platform/graphics/PaintBehavior.h	webkit/Source/WebCore/platform/graphics/PaintBehavior.h	new	-	-
 native/Source/WebCore/platform/graphics/PathTraversalState.h	webkit/Source/WebCore/platform/graphics/PathTraversalState.h	identical	-	-
 native/Source/WebCore/platform/graphics/Pattern.h	webkit/Source/WebCore/platform/graphics/Pattern.h	modified	webkit/Source/WebCore/platform/graphics/Pattern.h	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
 native/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	webkit/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	identical	-	-
@@ -178,7 +180,6 @@ native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	identical	-	-
 native/Source/WebCore/rendering/svg/legacy/SVGResourcesCache.h	webkit/Source/WebCore/rendering/svg/legacy/SVGResourcesCache.h	identical	-	-
 native/Source/WebCore/style/ElementRuleCollector.h	webkit/Source/WebCore/style/ElementRuleCollector.h	modified	webkit/Source/WebCore/style/ElementRuleCollector.h	f8fa4eb4 D3 caller handoff (mechanical): ElementRuleCollector.h includes StyleRelations.h itself
-native/Source/WebCore/style/InspectorCSSOMWrappers.h	webkit/Source/WebCore/style/InspectorCSSOMWrappers.h	identical	-	-
 native/Source/WebCore/style/MatchResult.h	webkit/Source/WebCore/style/MatchResult.h	identical	-	-
 native/Source/WebCore/style/MatchedDeclarationsCache.h	webkit/Source/WebCore/style/MatchedDeclarationsCache.h	identical	-	-
 native/Source/WebCore/style/PropertyAllowlist.h	webkit/Source/WebCore/style/PropertyAllowlist.h	identical	-	-
@@ -212,6 +213,7 @@ native/Source/WebCore/style/computed/StyleComputedStyle.h	webkit/Source/WebCore/
 native/Source/WebCore/style/computed/StyleComputedStyleBase+GettersInlines.h	webkit/Source/WebCore/style/computed/StyleComputedStyleBase+GettersInlines.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyleBase+GettersInlines.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
 native/Source/WebCore/style/computed/StyleComputedStyleBase.h	webkit/Source/WebCore/style/computed/StyleComputedStyleBase.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyleBase.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
 native/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h	webkit/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h	modified	webkit/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h	1a41941d G4 P6: separate computed values from renderer and inline-run geometry
+native/Source/WebCore/style/computed/StylePaginationMode.h	webkit/Source/WebCore/style/computed/StylePaginationMode.h	new	-	-
 native/Source/WebCore/style/computed/data/StyleAppleColorFilterData.h	webkit/Source/WebCore/style/computed/data/StyleAppleColorFilterData.h	identical	-	-
 native/Source/WebCore/style/computed/data/StyleBackdropFilterData.h	webkit/Source/WebCore/style/computed/data/StyleBackdropFilterData.h	identical	-	-
 native/Source/WebCore/style/computed/data/StyleBackgroundData.h	webkit/Source/WebCore/style/computed/data/StyleBackgroundData.h	identical	-	-

@@ -29,7 +29,7 @@
 #include <WebCore/PseudoElement.h>
 #include <WebCore/PseudoElementIdentifier.h>
 #include <WebCore/RenderStyleConstants.h>
-#include <WebCore/WebAnimationTypes.h>
+#include <WebCore/AnimationDataTypes.h>
 #include <wtf/HashSet.h>
 #include <wtf/HashTraits.h>
 #include <wtf/text/AtomStringHash.h>

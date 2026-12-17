@@ -57,7 +57,7 @@ int margen_mark_set_inner_html(Node* node, const char* markup, size_t length)
 
 void* margen_mark_new_xml_document(const char* url, size_t length, int xhtml)
 {
-    Ref settings = Settings::create(nullptr);
+    Ref settings = Settings::create();
     URL documentURL { fromUTF8(url, length) };
     Ref<Document> document = xhtml ? Ref<Document> { XMLDocument::createXHTML(XMLDocument::HostConstruction { }, nullptr, settings.get(), documentURL) }
                                    : Ref<Document> { XMLDocument::create(XMLDocument::HostConstruction { }, nullptr, settings.get(), documentURL) };

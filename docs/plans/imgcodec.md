@@ -171,3 +171,5 @@ Done when: `margen-build imgcodec` passes (cargo build -p imgcodec && cargo test
 ## Size
 
 About 22 hours; about 18 C++ files.
+
+Stale upstream test: `webkit/Tools/TestWebKitAPI/Tests/WebCore/ImageDecoderTests.cpp` still calls `ImageDecoder::createFrameImageAtIndex`, which this cut removed. Margen does not build it (`ENABLE_TOOLS=OFF`); the imgcodec crate tests replace it.

@@ -31,7 +31,7 @@
 #include "CSSPropertyNames.h"
 #include "CompositeOperation.h"
 #include "IterationCompositeOperation.h"
-#include "WebAnimationTypes.h"
+#include "AnimationDataTypes.h"
 #include <wtf/HashSet.h>
 
 namespace WebCore {

@@ -4296,7 +4296,7 @@ static void checkLayersBeforeAnyPage()
     CHECK(&DOMLayerRegistry::style() != &nullStyle);
     CHECK(&DOMLayerRegistry::render().editingLayout() != &nullEditingLayoutQueries());
 
-    Ref settings = Settings::create(nullptr);
+    Ref settings = Settings::create();
     Ref document = Document::create(settings.get(), URL { "http://app.test/before-any-page"_s });
     CHECK(!document->page());
 
@@ -4438,7 +4438,7 @@ static void checkZ2Layer(Margen::Engine& engine)
     CHECK(&Style::documentScope(std::as_const(*document)) == &scope);
     CHECK(&scope.document() == document.get());
     {
-        Ref settings = Settings::create(nullptr);
+        Ref settings = Settings::create();
         Ref bare = Document::create(settings.get(), URL { "http://app.test/z2-bare"_s });
         CHECK(!bare->hasRenderView() && !bare->hasLivingRenderTree());
         CHECK(!renderViewOf(bare.get()));
