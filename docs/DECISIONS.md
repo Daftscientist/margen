@@ -308,3 +308,10 @@ Decisions from [plans/cssstyle.md](plans/cssstyle.md) (branch `agent/cssstyle-pr
 - **Custom property registration** tells running animations through a new `DOMAnimationLayer::customPropertyRegistrationDidChange()` operation; without an animation layer it does nothing.
 - **getComputedStyle without the composer** is #75's `StyleComputedValueProvider`, not this branch's earlier `UsedValueServices` interface, which was dropped when the branch was rebased onto #75: both cut the same include, and one mechanism is enough.
 - **Removed as dead code:** `Style::InspectorCSSOMWrappers` (filled by every author style sheet append, never read: its only reader had no caller) and the `ENABLE(APP_BOUND_DOMAINS)` branch of `ScopeRuleSets::initializeUserStyle()` (Apple-only; it asked the page's frame loader client whether user style sheets may apply, and Margen never enables the flag).
+
+## 2026-12-17: the vendor stage is a syntax checker, not a regenerator
+
+**Problem.** After the source flip (#71) nothing regenerates crate sources from `webkit/`, but engine files no crate builds yet still need a compiler check, and `webkit/` alone no longer configures.
+
+**Decision.** `scripts/margen-vendor` keeps only the syntax checker. On Depot it rebuilds the old single tree (every `crates/*/native/Source` copied back over `webkit/Source`), configures it, and compiles each named file with `-fsyntax-only` using its own target's command. `--check`, `--print-plan` and the `margen-vendor <crate>` regeneration forms are retired and exit 2 with a message. Pre-existing failures are listed in `scripts/native/syntax-baseline.txt`; remove an entry when its file is fixed (the two RunLoopObserver files wait on a margen-wtf fix).
+
