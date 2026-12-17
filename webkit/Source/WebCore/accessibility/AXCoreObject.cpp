@@ -40,12 +40,11 @@
 #include "HTMLAreaElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "RenderObjectStyle.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "TextDecorationPainter.h"
+#include "TextDecorationStyles.h"
 #include <wtf/Deque.h>
 #include <wtf/text/MakeString.h>
 
@@ -2240,7 +2239,7 @@ LineDecorationStyle::LineDecorationStyle(RenderObject& renderer)
     const CheckedRef style = renderer.style();
     auto decor = style->textDecorationLineInEffect();
     if (decor.containsAny({ Style::TextDecorationLine::Flag::Underline, Style::TextDecorationLine::Flag::LineThrough })) {
-        auto decorationStyles = TextDecorationPainter::stylesForRenderer(renderer, decor);
+        auto decorationStyles = TextDecorationStyles::forRenderer(renderer, decor);
         if (decor.hasUnderline()) {
             hasUnderline = true;
             underlineColor = decorationStyles.underline.color;

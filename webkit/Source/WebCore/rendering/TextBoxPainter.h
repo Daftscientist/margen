@@ -95,13 +95,13 @@ protected:
     struct DecoratingBox {
         InlineIterator::InlineBoxIterator inlineBox;
         const CheckedRef<const Style::ComputedStyle> style;
-        TextDecorationPainter::Styles textDecorationStyles;
+        TextDecorationStyles textDecorationStyles;
         FloatPoint location;
         float contentWidth { 0.f };
     };
     using DecoratingBoxList = Vector<DecoratingBox>;
-    void collectDecoratingBoxesForBackgroundPainting(DecoratingBoxList&, const InlineIterator::TextBoxIterator&, const FloatRect& textBoxRect, const TextDecorationPainter::Styles&);
-    void collectDecoratingBoxesForForegroundPainting(DecoratingBoxList&, const InlineIterator::TextBoxIterator&, const FloatRect& textBoxRect, const TextDecorationPainter::Styles&);
+    void collectDecoratingBoxesForBackgroundPainting(DecoratingBoxList&, const InlineIterator::TextBoxIterator&, const FloatRect& textBoxRect, const TextDecorationStyles&);
+    void collectDecoratingBoxesForForegroundPainting(DecoratingBoxList&, const InlineIterator::TextBoxIterator&, const FloatRect& textBoxRect, const TextDecorationStyles&);
 
     // Applies 'text-decoration-inset' to a decorating box, returning the decoration's adjusted
     // logical origin and inline length. Honors box-decoration-break (via the inline box's closed

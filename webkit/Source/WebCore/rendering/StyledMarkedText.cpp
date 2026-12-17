@@ -38,7 +38,7 @@ namespace WebCore {
 
 static void computeDecorationStylesForPseudoElementStyle(StyledMarkedText::Style& style, const Style::ComputedStyle& pseudoElementStyle, const PaintInfo& paintInfo)
 {
-    auto color = TextDecorationPainter::decorationColor(pseudoElementStyle, paintInfo.paintBehavior);
+    auto color = TextDecorationStyles::decorationColor(pseudoElementStyle, paintInfo.paintBehavior);
     auto decorationStyle = pseudoElementStyle.textDecorationStyle();
     auto thickness = pseudoElementStyle.textDecorationThickness();
     auto decorations = pseudoElementStyle.textDecorationLine();
@@ -172,15 +172,15 @@ static StyledMarkedText resolveStyleForMarkedText(const MarkedText& markedText, 
 StyledMarkedText::Style StyledMarkedText::computeStyleForUnmarkedMarkedText(const RenderText& renderer, const WebCore::Style::ComputedStyle& lineStyle, bool isFirstLine, const PaintInfo& paintInfo)
 {
     StyledMarkedText::Style style;
-    style.textDecorationStyles = TextDecorationPainter::stylesForRenderer(renderer, lineStyle.textDecorationLineInEffect(), isFirstLine, paintInfo.paintBehavior);
+    style.textDecorationStyles = TextDecorationStyles::forRenderer(renderer, lineStyle.textDecorationLineInEffect(), isFirstLine, paintInfo.paintBehavior);
     style.textStyles = computeTextPaintStyle(renderer, lineStyle, paintInfo);
     style.textShadow = paintInfo.forceTextColor() ? WebCore::Style::TextShadows { CSS::Keyword::None { } } : lineStyle.textShadow();
     return style;
 }
 
-static TextDecorationPainter::Styles NODELETE computeStylesForTextDecorations(const TextDecorationPainter::Styles& previousTextDecorationStyles, const TextDecorationPainter::Styles& currentTextDecorationStyles)
+static TextDecorationStyles NODELETE computeStylesForTextDecorations(const TextDecorationStyles& previousTextDecorationStyles, const TextDecorationStyles& currentTextDecorationStyles)
 {
-    auto textDecorations = TextDecorationPainter::textDecorationsInEffectForStyle(currentTextDecorationStyles);
+    auto textDecorations = TextDecorationStyles::decorationsInEffect(currentTextDecorationStyles);
 
     if (textDecorations.isNone())
         return previousTextDecorationStyles;

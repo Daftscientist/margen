@@ -61,7 +61,6 @@
 #include "FindRevealAlgorithms.h"
 #include "FloatRect.h"
 #include "DocumentView.h"
-#include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "HTMLAreaElement.h"
 #include "HTMLButtonElement.h"

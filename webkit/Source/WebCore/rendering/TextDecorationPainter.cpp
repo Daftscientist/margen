@@ -175,15 +175,6 @@ static void strokeWavyTextDecoration(GraphicsContext& context, const FloatRect& 
     context.strokePath(path);
 }
 
-bool TextDecorationPainter::Styles::operator==(const Styles& other) const
-{
-    return underline.color == other.underline.color && overline.color == other.overline.color && linethrough.color == other.linethrough.color
-        && underline.decorationStyle == other.underline.decorationStyle && overline.decorationStyle == other.overline.decorationStyle && linethrough.decorationStyle == other.linethrough.decorationStyle
-        && underline.thickness == other.underline.thickness && overline.thickness == other.overline.thickness && linethrough.thickness == other.linethrough.thickness
-        && underlineOffset == other.underlineOffset
-        && inset == other.inset && boxDecorationBreak == other.boxDecorationBreak;
-}
-
 TextDecorationPainter::TextDecorationPainter(GraphicsContext& context, const FontCascade& font, const Style::TextShadows& shadow, const Style::AppleColorFilter& colorFilter, bool isPrinting, WritingMode writingMode)
     : m_context(context)
     , m_isPrinting(isPrinting)
@@ -321,105 +312,6 @@ void TextDecorationPainter::paintLineThrough(const ForegroundDecorationGeometry&
         strokeWavyTextDecoration(m_context, rect, m_isPrinting, foregroundDecorationGeometry.wavyStrokeParameters, strokeStyle);
     else
         m_context.drawLineForText(rect, m_isPrinting, style == TextDecorationStyle::Double, strokeStyle);
-}
-
-static void collectStylesForRenderer(TextDecorationPainter::Styles& result, const RenderObject& renderer, Style::TextDecorationLine remainingDecorations, bool firstLineStyle, OptionSet<PaintBehavior> paintBehavior, std::optional<PseudoElementType> pseudoElementType)
-{
-    auto extractDecorations = [&] (const Style::ComputedStyle& style, Style::TextDecorationLine decorations) {
-        if (!decorations.containsAny({ Style::TextDecorationLine::Flag::Underline, Style::TextDecorationLine::Flag::Overline, Style::TextDecorationLine::Flag::LineThrough }))
-            return;
-
-        if (!result.inset) {
-            result.inset = style.textDecorationInset();
-            result.boxDecorationBreak = style.boxDecorationBreak();
-        }
-
-        auto color = TextDecorationPainter::decorationColor(style, paintBehavior);
-        auto decorationStyle = style.textDecorationStyle();
-        auto thickness = style.textDecorationThickness();
-
-        if (decorations.hasUnderline()) {
-            remainingDecorations.remove(Style::TextDecorationLine::Flag::Underline);
-            result.underline.color = color;
-            result.underline.decorationStyle = decorationStyle;
-            result.underline.thickness = thickness;
-        }
-        if (decorations.hasOverline()) {
-            remainingDecorations.remove(Style::TextDecorationLine::Flag::Overline);
-            result.overline.color = color;
-            result.overline.decorationStyle = decorationStyle;
-            result.overline.thickness = thickness;
-        }
-        if (decorations.hasLineThrough()) {
-            remainingDecorations.remove(Style::TextDecorationLine::Flag::LineThrough);
-            result.linethrough.color = color;
-            result.linethrough.decorationStyle = decorationStyle;
-            result.linethrough.thickness = thickness;
-        }
-    };
-
-    auto styleForRenderer = [&] (const RenderObject& renderer) -> CheckedRef<const Style::ComputedStyle> {
-        if (pseudoElementType && renderer.style().hasPseudoStyle(*pseudoElementType)) {
-            if (auto textRenderer = dynamicDowncast<RenderText>(renderer))
-                return *textRenderer->lazyPseudoElementStyle({ *pseudoElementType });
-            return *downcast<RenderElement>(renderer).lazyPseudoElementStyle({ *pseudoElementType });
-        }
-        return firstLineStyle ? renderer.firstLineStyle() : CheckedRef { renderer.style() };
-    };
-
-    auto* current = &renderer;
-    do {
-        CheckedRef style = styleForRenderer(*current);
-        extractDecorations(style, style->textDecorationLine());
-
-        if (current->style().display() == Style::DisplayType::RubyText)
-            return;
-
-        current = current->parent();
-
-        if (remainingDecorations.isNone())
-            break;
-
-    } while (current && !is<HTMLAnchorElement>(current->node()));
-
-    // If we bailed out, use the element we bailed out at (typically a <font> or <a> element).
-    if (!remainingDecorations.isNone() && current)
-        extractDecorations(styleForRenderer(*current), remainingDecorations);
-}
-
-Color TextDecorationPainter::decorationColor(const Style::ComputedStyle& style, OptionSet<PaintBehavior> paintBehavior)
-{
-    if (paintBehavior.contains(PaintBehavior::ForceBlackText))
-        return Color::black;
-
-    if (paintBehavior.contains(PaintBehavior::ForceWhiteText))
-        return Color::white;
-
-    return style.visitedDependentTextDecorationColorApplyingColorFilter(paintBehavior);
-}
-
-auto TextDecorationPainter::stylesForRenderer(const RenderObject& renderer, Style::TextDecorationLine requestedDecorations, bool firstLineStyle, OptionSet<PaintBehavior> paintBehavior, std::optional<PseudoElementType> pseudoElementType) -> Styles
-{
-    if (requestedDecorations.isNone())
-        return { };
-
-    Styles result;
-    collectStylesForRenderer(result, renderer, requestedDecorations, false, paintBehavior, pseudoElementType);
-    if (firstLineStyle)
-        collectStylesForRenderer(result, renderer, requestedDecorations, true, paintBehavior, pseudoElementType);
-    return result;
-}
-
-Style::TextDecorationLine TextDecorationPainter::textDecorationsInEffectForStyle(const TextDecorationPainter::Styles& style)
-{
-    OptionSet<Style::TextDecorationLine::Flag> decorations;
-    if (style.underline.color.isValid())
-        decorations.add(Style::TextDecorationLine::Flag::Underline);
-    if (style.overline.color.isValid())
-        decorations.add(Style::TextDecorationLine::Flag::Overline);
-    if (style.linethrough.color.isValid())
-        decorations.add(Style::TextDecorationLine::Flag::LineThrough);
-    return decorations;
 }
 
 } // namespace WebCore

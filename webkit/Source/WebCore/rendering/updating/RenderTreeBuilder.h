@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "RenderTreeMutationScope.h"
 #include "RenderTreePosition.h"
 #include "RenderWidget.h"
 
@@ -132,6 +133,7 @@ private:
     WidgetHierarchyUpdatesSuspensionScope m_widgetHierarchyUpdatesSuspensionScope;
     RenderView& m_view;
     RenderTreeBuilder* m_previous { nullptr };
+    RenderTreeMutationScope m_mutationScope; // published for code that must know a tree change is under way
     static RenderTreeBuilder* s_current;
 
     const UniqueRef<FirstLetter> m_firstLetterBuilder;

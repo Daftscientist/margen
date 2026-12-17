@@ -32,7 +32,6 @@
 #include "CSSProperty.h"
 #include "CSSValueList.h"
 #include "Document.h"
-#include "DocumentPage.h"
 #include "DocumentHost.h"
 #include "DocumentView.h"
 #include "ElementInlines.h"
@@ -42,7 +41,7 @@
 #include "Node.h"
 #include "RenderImage.h"
 #include "RenderStyleConstants.h"
-#include "RenderTreeBuilder.h"
+#include "RenderTreeMutationScope.h"
 #include "SpaceSplitString.h"
 #include "StyleKeyword+Mappings.h"
 #include "StylePropertiesInlines.h"
@@ -87,7 +86,7 @@ const Style::ComputedStyle* safeStyleFrom(Element& element)
 {
     // We cannot resolve style (as computedStyle() does) if we are downstream of an existing render tree
     // update. Otherwise, a RELEASE_ASSERT preventing re-entrancy will be hit inside RenderTreeBuilder.
-    return RenderTreeBuilder::current() ? element.existingComputedStyle() : element.computedStyle();
+    return RenderTreeMutationScope::isActive() ? element.existingComputedStyle() : element.computedStyle();
 }
 
 bool hasARIAAccNameAttribute(Element& element)

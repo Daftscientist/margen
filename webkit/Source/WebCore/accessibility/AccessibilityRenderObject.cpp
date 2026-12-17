@@ -44,12 +44,9 @@
 #include "AccessibilitySpinButton.h"
 #include "BorderShape.h"
 #include "CachedImage.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ComplexTextController.h"
 #include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentPage.h"
 #include "DocumentSVG.h"
 #include "DocumentView.h"
 #include "Editing.h"
@@ -61,7 +58,6 @@
 #include "FocusOptions.h"
 #include "FontCascade.h"
 #include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "HTMLAreaElement.h"
 #include "HTMLBRElement.h"
@@ -132,7 +128,6 @@
 #include "RenderedPosition.h"
 #include "SVGDocument.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGSVGElement.h"
 #include "SelectPopoverElement.h"
 #include "ShadowRootMode.h"
@@ -2587,24 +2582,8 @@ std::optional<AXCoreObject::AccessibilityChildrenVector> AccessibilityRenderObje
     if (children.size())
         return children;
 
-#if ENABLE(IMAGE_ANALYSIS)
-    RefPtr page = this->page();
-    if (!page)
-        return std::nullopt;
-
-    RefPtr element = this->element();
-    if (!element)
-        return std::nullopt;
-
-    page->chrome().client().requestTextRecognition(*element, { }, [](RefPtr<Element>&& imageOverlayHost) {
-        if (!imageOverlayHost)
-            return;
-
-        if (CheckedPtr cache = existingAXObjectCache(protect(imageOverlayHost->document())))
-            cache->postNotification(imageOverlayHost.get(), AXNotification::ImageOverlayChanged);
-    });
-#endif
-
+    // Text recognition for image overlays (Cocoa's ENABLE(IMAGE_ANALYSIS), off in Margen) asked the page's chrome to
+    // recognize text; accessibility does not reach the chrome, so there is nothing to request here (docs/STUBS.md).
     return std::nullopt;
 }
 
@@ -2713,15 +2692,18 @@ AccessibilitySVGObject* AccessibilityRenderObject::remoteSVGRootElement(CreateIf
     if (!cachedImage)
         return nullptr;
 
-    RefPtr svgImage = dynamicDowncast<SVGImage>(cachedImage->image());
-    if (!svgImage)
+    RefPtr image = cachedImage->image();
+    if (!image)
         return nullptr;
 
-    RefPtr frameView = svgImage->frameView();
-    if (!frameView)
+    // Use the AXObjectCache from this object, not the one from the SVG document below.
+    // The SVG document is not connected to the top document of this object, thus it would result in the AX SVG objects to be created in a separate instance of AXObjectCache.
+    CheckedPtr cache = axObjectCache();
+    if (!cache)
         return nullptr;
 
-    RefPtr document = frameView->frame().document();
+    // The SVG image's document is reached through the runtime host: its frame and view belong to the page runtime.
+    RefPtr document = cache->runtimeHost()->svgImageDocument(*image);
     if (!is<SVGDocument>(document))
         return nullptr;
 
@@ -2731,12 +2713,6 @@ AccessibilitySVGObject* AccessibilityRenderObject::remoteSVGRootElement(CreateIf
 
     CheckedPtr rendererRoot = rootElement->renderer();
     if (!rendererRoot)
-        return nullptr;
-
-    // Use the AXObjectCache from this object, not the one from the SVG document above.
-    // The SVG document is not connected to the top document of this object, thus it would result in the AX SVG objects to be created in a separate instance of AXObjectCache.
-    CheckedPtr cache = axObjectCache();
-    if (!cache)
         return nullptr;
 
     RefPtr rootSVGObject = createIfNecessary == CreateIfNecessary::Yes ? cache->getOrCreate(*rendererRoot) : cache->get(rendererRoot.get());
