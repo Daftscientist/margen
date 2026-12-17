@@ -17,6 +17,7 @@ public:
     Ref<GraphicsLayer> createGraphicsLayer(GraphicsLayerType, GraphicsLayerClient&) final;
     Ref<ControlFactory> createControlFactory() final;
     RefPtr<NativeImage> createNativeImage(DecodedFrame&&, std::optional<GainMap>&&) final;
+    void releaseMemory(WTF::Critical) final;
 };
 WEBCORE_EXPORT void installSkiaPaintBackend();
 }

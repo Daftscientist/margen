@@ -40,10 +40,13 @@
 #include "ImmutableStyleProperties.h"
 #include "InlineStyleSheetOwner.h"
 #include "LayoutIntegrationLineLayout.h"
+#include "Editor.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h"
 #include "Logging.h"
 #include "MemoryCache.h"
 #include "Page.h"
+#include "PaintBackend.h"
 #include "PerformanceLogging.h"
 #include "PlatformRenderTheme.h"
 #include "RenderObjectInlines.h"
@@ -229,9 +232,11 @@ void logMemoryStatistics(LogMemoryStatisticsReason reason)
 #endif
 
 #if !PLATFORM(COCOA)
-#if !USE(SKIA)
-void platformReleaseMemory(Critical) { }
-#endif
+void platformReleaseMemory(Critical critical)
+{
+    // The installed paint backend drops its caches (the Skia backend purges Skia's); the page runtime names no rasteriser.
+    releaseBackendMemory(critical);
+}
 void platformReleaseGraphicsMemory(Critical) { }
 void jettisonExpensiveObjectsOnTopLevelNavigation() { }
 void registerMemoryReleaseNotifyCallbacks() { }

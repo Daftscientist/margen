@@ -41,6 +41,11 @@ std::unique_ptr<FilterEffectApplier> createBackendFilterEffectApplier(const Filt
         return backend->createFilterEffectApplier(effect, mode);
     return nullptr;
 }
+void releaseBackendMemory(WTF::Critical critical)
+{
+    if (auto& backend = installedBackend())
+        backend->releaseMemory(critical);
+}
 std::unique_ptr<PaintBackend> uninstallPaintBackendForTesting()
 {
     return std::exchange(installedBackend(), nullptr);
