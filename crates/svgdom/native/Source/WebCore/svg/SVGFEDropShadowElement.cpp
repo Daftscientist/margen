@@ -118,27 +118,6 @@ void SVGFEDropShadowElement::svgAttributeChanged(const QualifiedName& attrName)
     }
 }
 
-bool SVGFEDropShadowElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
-{
-    auto& effect = downcast<FEDropShadow>(filterEffect);
-    switch (attrName.nodeName()) {
-    case AttributeNames::stdDeviationAttr:
-        return effect.setStdDeviationX(stdDeviationX()) || effect.setStdDeviationY(stdDeviationY());
-    case AttributeNames::dxAttr:
-        return effect.setDx(dx());
-    case AttributeNames::dyAttr:
-        return effect.setDy(dy());
-    case AttributeNames::flood_colorAttr:
-        return effect.setShadowColor(DOMLayerRegistry::style().svg().floodColorResolvingCurrentColor(rendererHandle()->computedStyle()));
-    case AttributeNames::flood_opacityAttr:
-        return effect.setShadowOpacity(DOMLayerRegistry::style().svg().floodOpacity(rendererHandle()->computedStyle()));
-    default:
-        break;
-    }
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 bool SVGFEDropShadowElement::isIdentity() const
 {
     return !stdDeviationX() && !stdDeviationY() && !dx() && !dy();
@@ -151,26 +130,6 @@ bool SVGFEDropShadowElement::taintsOrigin() const
     if (!renderer)
         return false;
     return DOMLayerRegistry::style().svg().floodColorContainsCurrentColor(renderer->computedStyle());
-}
-
-IntOutsets SVGFEDropShadowElement::outsets(const FloatRect& targetBoundingBox, SVGUnitTypes::SVGUnitType primitiveUnits) const
-{
-    auto offset = SVGFilterRenderer::calculateResolvedSize({ dx(), dy() }, targetBoundingBox, primitiveUnits);
-    auto stdDeviation = SVGFilterRenderer::calculateResolvedSize({ stdDeviationX(), stdDeviationY() }, targetBoundingBox, primitiveUnits);
-    return FEDropShadow::calculateOutsets(offset, stdDeviation);
-}
-
-RefPtr<FilterEffect> SVGFEDropShadowElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    CheckedPtr renderer = rendererHandle();
-    if (!renderer)
-        return nullptr;
-
-    if (stdDeviationX() < 0 || stdDeviationY() < 0)
-        return nullptr;
-
-    auto& style = renderer->computedStyle();
-    return FEDropShadow::create(stdDeviationX(), stdDeviationY(), dx(), dy(), DOMLayerRegistry::style().svg().floodColorResolvingCurrentColorApplyingColorFilter(style), DOMLayerRegistry::style().svg().floodOpacity(style));
 }
 
 } // namespace WebCore

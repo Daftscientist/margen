@@ -2548,6 +2548,7 @@ page/svgimage/SVGImage.cpp @header:RenderStyleGetters
 svg/graphics/SVGImageCache.cpp
 page/svgimage/SVGImageForContainer.cpp
 svg/graphics/SVGResourceImage.cpp
+svg/graphics/filters/SVGFilterEffectBuilder.cpp
 svg/graphics/filters/SVGFilterPrimitiveGraph.cpp
 svg/graphics/filters/SVGFilterRenderer.cpp
 svg/properties/SVGAnimatedPropertyBase.cpp

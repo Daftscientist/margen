@@ -83,47 +83,6 @@ void SVGFEDiffuseLightingElement::attributeChanged(const QualifiedName& name, co
     SVGFilterPrimitiveStandardAttributes::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 }
 
-bool SVGFEDiffuseLightingElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
-{
-    auto& effect = downcast<FEDiffuseLighting>(filterEffect);
-    auto lightElement = [this] {
-        return SVGFELightElement::findLightElement(this);
-    };
-
-    switch (attrName.nodeName()) {
-    case AttributeNames::lighting_colorAttr:
-        return effect.setLightingColor(DOMLayerRegistry::style().svg().lightingColorResolvingCurrentColorApplyingColorFilter(rendererHandle()->computedStyle()));
-    case AttributeNames::surfaceScaleAttr:
-        return effect.setSurfaceScale(surfaceScale());
-    case AttributeNames::diffuseConstantAttr:
-        return effect.setDiffuseConstant(diffuseConstant());
-    case AttributeNames::azimuthAttr:
-        return effect.lightSource().setAzimuth(lightElement()->azimuth());
-    case AttributeNames::elevationAttr:
-        return effect.lightSource().setElevation(lightElement()->elevation());
-    case AttributeNames::xAttr:
-        return effect.lightSource().setX(lightElement()->x());
-    case AttributeNames::yAttr:
-        return effect.lightSource().setY(lightElement()->y());
-    case AttributeNames::zAttr:
-        return effect.lightSource().setZ(lightElement()->z());
-    case AttributeNames::pointsAtXAttr:
-        return effect.lightSource().setPointsAtX(lightElement()->pointsAtX());
-    case AttributeNames::pointsAtYAttr:
-        return effect.lightSource().setPointsAtY(lightElement()->pointsAtY());
-    case AttributeNames::pointsAtZAttr:
-        return effect.lightSource().setPointsAtZ(lightElement()->pointsAtZ());
-    case AttributeNames::specularExponentAttr:
-        return effect.lightSource().setSpecularExponent(lightElement()->specularExponent());
-    case AttributeNames::limitingConeAngleAttr:
-        return effect.lightSource().setLimitingConeAngle(lightElement()->limitingConeAngle());
-    default:
-        break;
-    }
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 void SVGFEDiffuseLightingElement::svgAttributeChanged(const QualifiedName& attrName)
 {
     switch (attrName.nodeName()) {
@@ -152,20 +111,6 @@ void SVGFEDiffuseLightingElement::lightElementAttributeChanged(const SVGFELightE
 
     // The light element has different attribute names.
     primitiveAttributeChanged(attrName);
-}
-
-RefPtr<FilterEffect> SVGFEDiffuseLightingElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    RefPtr lightElement = SVGFELightElement::findLightElement(this);
-    if (!lightElement)
-        return nullptr;
-
-    CheckedPtr renderer = rendererHandle();
-    if (!renderer)
-        return nullptr;
-
-    Ref lightSource = lightElement->lightSource();
-    return FEDiffuseLighting::create(DOMLayerRegistry::style().svg().lightingColorResolvingCurrentColorApplyingColorFilter(renderer->computedStyle()), surfaceScale(), diffuseConstant(), kernelUnitLengthX(), kernelUnitLengthY(), WTF::move(lightSource));
 }
 
 bool SVGFEDiffuseLightingElement::taintsOrigin() const

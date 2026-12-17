@@ -72,17 +72,7 @@ void SVGFEComponentTransferElement::svgAttributeChanged(const QualifiedName& att
     SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(attrName);
 }
 
-RefPtr<FilterEffect> SVGFEComponentTransferElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    ComponentTransferFunctions functions;
-
-    for (Ref child : childrenOfType<SVGComponentTransferFunctionElement>(*this))
-        functions[child->channel()] = child->transferFunction();
-
-    return FEComponentTransfer::create(WTF::move(functions));
-}
-
-static bool NODELETE isRelevantTransferFunctionElement(const Element& child)
+bool SVGFEComponentTransferElement::isRelevantTransferFunctionElement(const Element& child)
 {
     auto name = child.elementName();
 
@@ -94,38 +84,6 @@ static bool NODELETE isRelevantTransferFunctionElement(const Element& child)
     }
 
     return true;
-}
-
-bool SVGFEComponentTransferElement::setFilterEffectAttributeFromChild(FilterEffect& filterEffect, const Element& childElement, const QualifiedName& attrName)
-{
-    ASSERT(isRelevantTransferFunctionElement(childElement));
-
-    RefPtr child = dynamicDowncast<SVGComponentTransferFunctionElement>(childElement);
-    ASSERT(child);
-    if (!child)
-        return false;
-
-    auto& effect = downcast<FEComponentTransfer>(filterEffect);
-
-    switch (attrName.nodeName()) {
-    case AttributeNames::typeAttr:
-        return effect.setType(child->channel(), child->type());
-    case AttributeNames::slopeAttr:
-        return effect.setSlope(child->channel(), child->slope());
-    case AttributeNames::interceptAttr:
-        return effect.setIntercept(child->channel(), child->intercept());
-    case AttributeNames::amplitudeAttr:
-        return effect.setAmplitude(child->channel(), child->amplitude());
-    case AttributeNames::exponentAttr:
-        return effect.setExponent(child->channel(), child->exponent());
-    case AttributeNames::offsetAttr:
-        return effect.setOffset(child->channel(), child->offset());
-    case AttributeNames::tableValuesAttr:
-        return effect.setTableValues(protect(child)->channel(), child->tableValues());
-    default:
-        break;
-    }
-    return false;
 }
 
 void SVGFEComponentTransferElement::transferFunctionAttributeChanged(SVGComponentTransferFunctionElement& child, const QualifiedName& attrName)

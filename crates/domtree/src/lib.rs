@@ -4,6 +4,9 @@
 //! the DOM asks an upper layer something (is there a renderer, what is the computed style, schedule a style update) it asks the layer
 //! registry, which answers with its null implementation until a composition root registers the real layers.
 //!
+//! The native DOM runs on one thread, the crate's [engine thread](engine); documents and nodes can be used from any
+//! thread, and every operation is carried out there.
+//!
 //! ```
 //! use domtree::Document;
 //! let doc = Document::new("http://example.test/");
@@ -16,7 +19,10 @@
 
 use std::os::raw::{c_char, c_int, c_uint};
 
+pub mod engine;
 pub mod localization;
+
+use engine::NativePtr;
 
 // The native code needs WTF and the css model's lower leaves (names, colours, selectors); make sure their static libraries are part of the link.
 extern crate cssparse;
@@ -66,9 +72,20 @@ extern "C" {
     fn margen_dom_text_control_value(node: *mut RawNode, len: *mut usize) -> *mut c_char;
 }
 
-/// A DOMException code (or `-1` when the operation does not apply to the node's type).
+/// A failed DOM operation: the legacy code of its `DOMException` (`DOMException.code`), or `-1` when the operation
+/// does not apply to the node's type.
+///
+/// The legacy codes are the numbers the DOM standard gives the older exception names: 3 `HierarchyRequestError`,
+/// 5 `InvalidCharacterError`, 8 `NotFoundError`, 12 `SyntaxError`, and so on. A failure that has no legacy code (a
+/// newer name such as `NotAllowedError`, or an ECMAScript `TypeError` or `RangeError`) is reported as
+/// [`DomError::NO_LEGACY_CODE`] plus WebKit's own number for it, which can change between engine versions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DomError(pub i32);
+
+impl DomError {
+    /// The base of the codes given to failures that have no legacy `DOMException` code.
+    pub const NO_LEGACY_CODE: i32 = 1000;
+}
 
 fn check(code: c_int) -> Result<(), DomError> {
     if code == 0 {
@@ -78,6 +95,7 @@ fn check(code: c_int) -> Result<(), DomError> {
     }
 }
 
+/// Copies a string the native side allocated and frees it. Runs on the engine thread, inside the job that got it.
 fn take(ptr: *mut c_char, len: usize) -> String {
     let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
     unsafe { margen_dom_free_string(ptr) };
@@ -95,42 +113,58 @@ pub enum NodeKind {
 }
 
 /// A document with its own (default) settings.
+///
+/// Documents and nodes can be used from any thread: every operation runs on the [engine thread](engine).
 pub struct Document {
     raw: *mut RawDocument,
 }
 
+// SAFETY: the native document is only touched on the engine thread; the handle itself is a plain pointer.
+unsafe impl Send for Document {}
+unsafe impl Sync for Document {}
+
 impl Document {
     pub fn new(url: &str) -> Document {
-        Document { raw: unsafe { margen_dom_document_new(url.as_ptr() as *const c_char, url.len()) } }
+        let raw = engine::run(|| NativePtr::new(unsafe { margen_dom_document_new(url.as_ptr() as *const c_char, url.len()) }));
+        Document { raw: raw.get() }
+    }
+
+    fn ptr(&self) -> NativePtr {
+        NativePtr::new(self.raw)
     }
 
     /// The document as a node (the root of the tree).
     pub fn node(&self) -> Node {
-        Node { raw: unsafe { margen_dom_document_node(self.raw) } }
+        let document = self.ptr();
+        Node::adopt(engine::run(move || NativePtr::new(unsafe { margen_dom_document_node(document.get()) })))
     }
 
     pub fn create_element(&self, name: &str) -> Result<Node, DomError> {
-        let raw = unsafe { margen_dom_create_element(self.raw, name.as_ptr() as *const c_char, name.len()) };
+        let document = self.ptr();
+        let raw = engine::run(move || NativePtr::new(unsafe { margen_dom_create_element(document.get(), name.as_ptr() as *const c_char, name.len()) }));
         if raw.is_null() {
             Err(DomError(5)) // InvalidCharacterError
         } else {
-            Ok(Node { raw })
+            Ok(Node::adopt(raw))
         }
     }
 
     pub fn create_text(&self, data: &str) -> Node {
-        Node { raw: unsafe { margen_dom_create_text(self.raw, data.as_ptr() as *const c_char, data.len()) } }
+        let document = self.ptr();
+        Node::adopt(engine::run(move || NativePtr::new(unsafe { margen_dom_create_text(document.get(), data.as_ptr() as *const c_char, data.len()) })))
     }
 
     /// A `<textarea>`, built with no renderer (the text-control path of the DOM).
     pub fn create_textarea(&self) -> Node {
-        Node { raw: unsafe { margen_dom_create_textarea(self.raw) } }
+        let document = self.ptr();
+        Node::adopt(engine::run(move || NativePtr::new(unsafe { margen_dom_create_textarea(document.get()) })))
     }
 }
 
 impl Drop for Document {
     fn drop(&mut self) {
-        unsafe { margen_dom_release_document(self.raw) };
+        let document = self.ptr();
+        engine::run(move || unsafe { margen_dom_release_document(document.get()) });
     }
 }
 
@@ -139,16 +173,38 @@ pub struct Node {
     raw: *mut RawNode,
 }
 
-fn opt(raw: *mut RawNode) -> Option<Node> {
+// SAFETY: the native node is only touched on the engine thread; the handle itself is a plain pointer.
+unsafe impl Send for Node {}
+unsafe impl Sync for Node {}
+
+fn opt(raw: NativePtr) -> Option<Node> {
     if raw.is_null() {
         None
     } else {
-        Some(Node { raw })
+        Some(Node::adopt(raw))
     }
 }
 
+/// Reads a string result of a native call: `call` fills in the length and returns the malloc'd text, or null for none.
+fn string_result(call: impl FnOnce(&mut usize) -> *mut c_char + Send) -> Option<String> {
+    engine::run(move || {
+        let mut len = 0usize;
+        let ptr = call(&mut len);
+        (!ptr.is_null()).then(|| take(ptr, len))
+    })
+}
+
 impl Node {
+    fn adopt(raw: NativePtr) -> Node {
+        Node { raw: raw.get() }
+    }
+
+    fn ptr(&self) -> NativePtr {
+        NativePtr::new(self.raw)
+    }
+
     /// The native node (`WebCore::Node*`) this handle owns a reference to, for the crates built on the tree (`markdom`, `svgdom`).
+    /// Native code may use it only on the [engine thread](engine), inside an [`engine::run`] job.
     pub fn as_ptr(&self) -> *mut std::ffi::c_void {
         self.raw as *mut std::ffi::c_void
     }
@@ -162,67 +218,76 @@ impl Node {
     }
 
     pub fn append_child(&self, child: &Node) -> Result<(), DomError> {
-        check(unsafe { margen_dom_append_child(self.raw, child.raw) })
+        let (parent, child) = (self.ptr(), child.ptr());
+        check(engine::run(move || unsafe { margen_dom_append_child(parent.get(), child.get()) }))
     }
 
     pub fn insert_before(&self, child: &Node, reference: Option<&Node>) -> Result<(), DomError> {
-        check(unsafe { margen_dom_insert_before(self.raw, child.raw, reference.map_or(std::ptr::null_mut(), |r| r.raw)) })
+        let (parent, child) = (self.ptr(), child.ptr());
+        let reference = NativePtr::new(reference.map_or(std::ptr::null_mut(), |r| r.raw));
+        check(engine::run(move || unsafe { margen_dom_insert_before(parent.get(), child.get(), reference.get()) }))
     }
 
     pub fn remove_child(&self, child: &Node) -> Result<(), DomError> {
-        check(unsafe { margen_dom_remove_child(self.raw, child.raw) })
+        let (parent, child) = (self.ptr(), child.ptr());
+        check(engine::run(move || unsafe { margen_dom_remove_child(parent.get(), child.get()) }))
     }
 
     pub fn replace_child(&self, child: &Node, old: &Node) -> Result<(), DomError> {
-        check(unsafe { margen_dom_replace_child(self.raw, child.raw, old.raw) })
+        let (parent, child, old) = (self.ptr(), child.ptr(), old.ptr());
+        check(engine::run(move || unsafe { margen_dom_replace_child(parent.get(), child.get(), old.get()) }))
     }
 
     pub fn set_attribute(&self, name: &str, value: &str) -> Result<(), DomError> {
-        check(unsafe { margen_dom_set_attribute(self.raw, name.as_ptr() as *const c_char, name.len(), value.as_ptr() as *const c_char, value.len()) })
+        let node = self.ptr();
+        check(engine::run(move || unsafe {
+            margen_dom_set_attribute(node.get(), name.as_ptr() as *const c_char, name.len(), value.as_ptr() as *const c_char, value.len())
+        }))
     }
 
     pub fn remove_attribute(&self, name: &str) -> Result<(), DomError> {
-        check(unsafe { margen_dom_remove_attribute(self.raw, name.as_ptr() as *const c_char, name.len()) })
+        let node = self.ptr();
+        check(engine::run(move || unsafe { margen_dom_remove_attribute(node.get(), name.as_ptr() as *const c_char, name.len()) }))
     }
 
     pub fn attribute(&self, name: &str) -> Option<String> {
-        let mut len = 0usize;
-        let ptr = unsafe { margen_dom_get_attribute(self.raw, name.as_ptr() as *const c_char, name.len(), &mut len) };
-        if ptr.is_null() {
-            None
-        } else {
-            Some(take(ptr, len))
-        }
+        let node = self.ptr();
+        string_result(move |len| unsafe { margen_dom_get_attribute(node.get(), name.as_ptr() as *const c_char, name.len(), len) })
     }
 
     pub fn set_text_content(&self, data: &str) -> Result<(), DomError> {
-        check(unsafe { margen_dom_set_text_content(self.raw, data.as_ptr() as *const c_char, data.len()) })
+        let node = self.ptr();
+        check(engine::run(move || unsafe { margen_dom_set_text_content(node.get(), data.as_ptr() as *const c_char, data.len()) }))
     }
 
     pub fn text_content(&self) -> String {
-        let mut len = 0usize;
-        let ptr = unsafe { margen_dom_text_content(self.raw, &mut len) };
-        take(ptr, len)
+        let node = self.ptr();
+        string_result(move |len| unsafe { margen_dom_text_content(node.get(), len) }).unwrap_or_default()
     }
 
     pub fn clone_node(&self, deep: bool) -> Option<Node> {
-        opt(unsafe { margen_dom_clone(self.raw, deep as c_int) })
+        let node = self.ptr();
+        opt(engine::run(move || NativePtr::new(unsafe { margen_dom_clone(node.get(), deep as c_int) })))
     }
 
     pub fn parent(&self) -> Option<Node> {
-        opt(unsafe { margen_dom_parent(self.raw) })
+        let node = self.ptr();
+        opt(engine::run(move || NativePtr::new(unsafe { margen_dom_parent(node.get()) })))
     }
 
     pub fn first_child(&self) -> Option<Node> {
-        opt(unsafe { margen_dom_first_child(self.raw) })
+        let node = self.ptr();
+        opt(engine::run(move || NativePtr::new(unsafe { margen_dom_first_child(node.get()) })))
     }
 
     pub fn next_sibling(&self) -> Option<Node> {
-        opt(unsafe { margen_dom_next_sibling(self.raw) })
+        let node = self.ptr();
+        opt(engine::run(move || NativePtr::new(unsafe { margen_dom_next_sibling(node.get()) })))
     }
 
     pub fn kind(&self) -> NodeKind {
-        match unsafe { margen_dom_node_type(self.raw) } {
+        let node = self.ptr();
+        match engine::run(move || unsafe { margen_dom_node_type(node.get()) }) {
             1 => NodeKind::Element,
             3 => NodeKind::Text,
             8 => NodeKind::Comment,
@@ -232,68 +297,75 @@ impl Node {
     }
 
     pub fn node_name(&self) -> String {
-        let mut len = 0usize;
-        let ptr = unsafe { margen_dom_node_name(self.raw, &mut len) };
-        take(ptr, len)
+        let node = self.ptr();
+        string_result(move |len| unsafe { margen_dom_node_name(node.get(), len) }).unwrap_or_default()
     }
 
     /// The first element under this node that matches the selector list.
     pub fn query_selector(&self, selectors: &str) -> Result<Option<Node>, DomError> {
-        let mut error = 0;
-        let raw = unsafe { margen_dom_query_selector(self.raw, selectors.as_ptr() as *const c_char, selectors.len(), &mut error) };
+        let node = self.ptr();
+        let (raw, error) = engine::run(move || {
+            let mut error = 0;
+            let raw = unsafe { margen_dom_query_selector(node.get(), selectors.as_ptr() as *const c_char, selectors.len(), &mut error) };
+            (NativePtr::new(raw), error)
+        });
         check(error).map(|_| opt(raw))
     }
 
     pub fn query_selector_all_count(&self, selectors: &str) -> Result<u32, DomError> {
-        let mut error = 0;
-        let count = unsafe { margen_dom_query_selector_all_count(self.raw, selectors.as_ptr() as *const c_char, selectors.len(), &mut error) };
+        let node = self.ptr();
+        let (count, error) = engine::run(move || {
+            let mut error = 0;
+            let count = unsafe { margen_dom_query_selector_all_count(node.get(), selectors.as_ptr() as *const c_char, selectors.len(), &mut error) };
+            (count, error)
+        });
         check(error).map(|_| count)
     }
 
     pub fn matches(&self, selectors: &str) -> Result<bool, DomError> {
-        let mut error = 0;
-        let result = unsafe { margen_dom_matches(self.raw, selectors.as_ptr() as *const c_char, selectors.len(), &mut error) };
+        let node = self.ptr();
+        let (result, error) = engine::run(move || {
+            let mut error = 0;
+            let result = unsafe { margen_dom_matches(node.get(), selectors.as_ptr() as *const c_char, selectors.len(), &mut error) };
+            (result, error)
+        });
         check(error).map(|_| result != 0)
     }
 
     /// The markup of the node's children (the HTML fragment serialisation algorithm).
     pub fn serialize_children(&self) -> String {
-        let mut len = 0usize;
-        let ptr = unsafe { margen_dom_serialize_children(self.raw, &mut len) };
-        take(ptr, len)
+        let node = self.ptr();
+        string_result(move |len| unsafe { margen_dom_serialize_children(node.get(), len) }).unwrap_or_default()
     }
 
     /// The markup of the node and its subtree.
     pub fn serialize_node(&self) -> String {
-        let mut len = 0usize;
-        let ptr = unsafe { margen_dom_serialize_node(self.raw, &mut len) };
-        take(ptr, len)
+        let node = self.ptr();
+        string_result(move |len| unsafe { margen_dom_serialize_node(node.get(), len) }).unwrap_or_default()
     }
 
     /// Text controls: set the value through the element's own setter (it writes the inner text of the shadow tree).
     pub fn set_control_value(&self, value: &str) {
-        unsafe { margen_dom_text_control_set_value(self.raw, value.as_ptr() as *const c_char, value.len()) }
+        let node = self.ptr();
+        engine::run(move || unsafe { margen_dom_text_control_set_value(node.get(), value.as_ptr() as *const c_char, value.len()) })
     }
 
     /// Text controls: `HTMLTextFormControlElement::setInnerTextValue` itself.
     pub fn set_inner_text_value(&self, value: &str) {
-        unsafe { margen_dom_text_control_set_inner_text(self.raw, value.as_ptr() as *const c_char, value.len()) }
+        let node = self.ptr();
+        engine::run(move || unsafe { margen_dom_text_control_set_inner_text(node.get(), value.as_ptr() as *const c_char, value.len()) })
     }
 
     pub fn control_value(&self) -> Option<String> {
-        let mut len = 0usize;
-        let ptr = unsafe { margen_dom_text_control_value(self.raw, &mut len) };
-        if ptr.is_null() {
-            None
-        } else {
-            Some(take(ptr, len))
-        }
+        let node = self.ptr();
+        string_result(move |len| unsafe { margen_dom_text_control_value(node.get(), len) })
     }
 }
 
 impl Drop for Node {
     fn drop(&mut self) {
-        unsafe { margen_dom_release(self.raw) };
+        let node = self.ptr();
+        engine::run(move || unsafe { margen_dom_release(node.get()) });
     }
 }
 

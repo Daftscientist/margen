@@ -37,7 +37,6 @@ class IsolatedSVGDocumentContext;
 class Element;
 class SVGElement;
 class SVGFontFaceElement;
-class SVGResourcesCache;
 class SVGSMILElement;
 class SVGSVGElement;
 class SVGUseElement;
@@ -65,7 +64,14 @@ public:
     void reportWarning(const String&);
     void reportError(const String&);
 
-    SVGResourcesCache& resourcesCache() LIFETIME_BOUND { return m_resourcesCache; }
+    // What the SVG renderers keep per document (the legacy renderers' resources cache, SVGResourcesCache): render-layer state, which the
+    // render layer creates on first use and the SVG DOM never looks into. These extensions own it, so it lives as long as they do.
+    class RendererState {
+    public:
+        virtual ~RendererState() = default;
+    };
+    RendererState* rendererState() const { return m_rendererState.get(); }
+    void setRendererState(std::unique_ptr<RendererState>&& state) { m_rendererState = WTF::move(state); }
 
     void addElementToRebuild(SVGElement&);
     void removeElementToRebuild(SVGElement&);
@@ -86,7 +92,7 @@ private:
     WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;
     WeakHashSet<SVGSVGElement, WeakPtrImplWithEventTargetData> m_timeContainers; // For SVG 1.2 support this will need to be made more general.
     WeakHashSet<SVGFontFaceElement, WeakPtrImplWithEventTargetData> m_svgFontFaceElements;
-    const UniqueRef<SVGResourcesCache> m_resourcesCache;
+    std::unique_ptr<RendererState> m_rendererState;
 
     Vector<Ref<SVGElement>> m_rebuildElements;
     bool m_areAnimationsPaused;

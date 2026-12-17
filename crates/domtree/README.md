@@ -115,22 +115,15 @@ To check that a few files compile without building all 515, set `MARGEN_NATIVE_O
 
 ```bash
 cargo build -p domtree   # compiles
-cargo test -p domtree --test localization   # links and passes
-cargo test -p domtree    # the tree test does not link yet, see Status
+cargo test -p domtree    # links and passes
 ```
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/tree.rs](tests/tree.rs) (5 tests: building and serializing, mutation and its errors, attributes and clones, selectors, the text-control path); [tests/localization.rs](tests/localization.rs) (8 tests: the English and plain-locale defaults, a user-strings provider and a locale provider used by the engine, translated formats with the wrong conversions refused, providers released once, the `<details>` shadow style sheet, and [tests/c/localization_test.c](tests/c/localization_test.c), the same through the C header). The localization tests call the engine through a test-only library ([tests/fixture](tests/fixture)), so they link and pass today.
+Tests: [tests/tree.rs](tests/tree.rs) (5 tests: building and serializing, mutation and its errors, attributes and clones, selectors, the text-control path); [tests/localization.rs](tests/localization.rs) (8 tests: the English and plain-locale defaults, a user-strings provider and a locale provider used by the engine, translated formats with the wrong conversions refused, providers released once, the `<details>` shadow style sheet, and [tests/c/localization_test.c](tests/c/localization_test.c), the same through the C header). The localization tests call the engine through a test-only library ([tests/fixture](tests/fixture)).
 
 ## Status
 
-**Compiles; the localization tests pass, but the `tree` test binary does not link yet.** The C++ in this crate calls 70 functions and data items that no crate provides yet. The count is 70 unique undefined symbols (release profile, `margen-build domtree`, 2026-12-17; the linker lists them all). It was 203 on 2026-12-16 and 153 earlier on 2026-12-17: the URL, origin, MIME type, text decoding, geometry and colour symbols are gone since `webdata`, `gfxtypes` and `webnames` took over those files, the page `Settings` object no longer blocks the link (the DOM reads a page-less settings value that `pagerun` will fill in), and the user-visible strings (46) and the number, date and locale helpers (37) are now in this crate and in `webdata`. What is left, in three groups:
+**Builds and passes its tests on its own** (`margen-build domtree`, 2026-12-17: 15 tests, `tree.rs` 5, `localization.rs` 8 and 2 doctests). No style, layout or painting code is linked.
 
-| Missing piece | Symbols | Future crate |
-|---|---|---|
-| Resource loading and files: the resource cache (`CachedResource`, `CachedImage`, `MemoryCache`), requests and responses, `FormData`, blob URLs, `File`, `FileList` and `FileChooser`, integrity digests, the `@import` fetch, private click measurement | 63 | `resload` |
-| Fonts and scrolling: `FontCascade`, `FontGenericFamilies`, `ScrollAlignment` | 3 | `textshape`; `rendertree` |
-| Small platform pieces: `DragData`, `Icon`, `PlatformKeyboardEvent`, `SleepDisabler` | 4 | none yet (see [STUBS.md](../../docs/STUBS.md)) |
-
-None of them is DOM code. Until those crates exist, the `tree` tests are written but cannot run on their own. The earlier analysis, which was written when the count was 203 and the groups were different, is in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The DOM code itself was tested as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).
+Every native call runs on one engine thread that the crate starts on first use ([src/engine.rs](src/engine.rs)): it makes itself WebKit's main thread and builds the name tables before the first call, because WebKit's atom strings belong to the thread that made them. `markdom` and `svgdom` use the same thread. The Rust APIs of the crates that have their own engine thread (`cssparse`, `webnames`, `webdata`, `resload`, `textshape`) cannot yet be used in the same program ([STUBS.md](../../docs/STUBS.md), "Stage 1 tests"). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").

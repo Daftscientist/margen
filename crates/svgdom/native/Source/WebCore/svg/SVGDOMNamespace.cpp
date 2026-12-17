@@ -240,7 +240,8 @@ public:
 
 } // namespace
 
-// Called once by registerEngineDOMLayers() (G3 O6; no static initialiser).
+// Called by registerEngineDOMLayers() (G3 O6; no static initialiser) and by svgdom's C ABI, which uses the SVG DOM without the rest of
+// the engine. Registering again installs the same provider.
 void registerSVGNamespace()
 {
     static NeverDestroyed<SVGNamespaceProvider> provider;

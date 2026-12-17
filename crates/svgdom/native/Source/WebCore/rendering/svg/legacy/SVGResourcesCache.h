@@ -20,6 +20,7 @@
 #pragma once
 
 #include "RenderStyleConstants.h"
+#include "SVGDocumentExtensions.h"
 #include <memory>
 #include <wtf/HashMap.h>
 #include <wtf/Noncopyable.h>
@@ -38,7 +39,8 @@ class ComputedStyle;
 struct Difference;
 }
 
-class SVGResourcesCache {
+// Owned by the document's SVG extensions as their renderer state, created by the render layer on first use (SVGResourcesCache.cpp).
+class SVGResourcesCache final : public SVGDocumentExtensions::RendererState {
     WTF_MAKE_TZONE_ALLOCATED(SVGResourcesCache);
     WTF_MAKE_NONCOPYABLE(SVGResourcesCache);
 public:

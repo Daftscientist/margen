@@ -59,7 +59,8 @@ public:
     virtual bool isIdentity() const { return false; }
     // §16.3: this element's own configuration introduces taint (e.g. flood-color is currentColor).
     virtual bool taintsOrigin() const { return false; }
-    virtual IntOutsets outsets(const FloatRect&, SVGUnitTypes::SVGUnitType) const { return { }; }
+    // The filter effect of this primitive, built by the render layer on first use (SVGFilterEffectBuilder) and kept until an
+    // attribute change needs a rebuild. Null without a render layer.
     RefPtr<FilterEffect> filterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext);
 
     void primitiveAttributeChanged(const QualifiedName&);
@@ -75,10 +76,6 @@ protected:
     void svgAttributeChanged(const QualifiedName&) override;
     void childrenChanged(const ChildChange&) override;
     void primitiveAttributeOnChildChanged(const Element&, const QualifiedName&);
-
-    virtual bool setFilterEffectAttribute(FilterEffect&, const QualifiedName&) { return false; }
-    virtual bool setFilterEffectAttributeFromChild(FilterEffect&, const Element&, const QualifiedName&) { return false; }
-    virtual RefPtr<FilterEffect> createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const = 0;
 
     // §16.3: combine self-taint with input taint; also wires §16.4 in2-taint on FEDisplacementMap.
     void updateTaintsOrigin(FilterEffect&, const FilterEffectVector& inputs) const;

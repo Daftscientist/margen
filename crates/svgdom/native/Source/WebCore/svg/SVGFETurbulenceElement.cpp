@@ -98,30 +98,6 @@ void SVGFETurbulenceElement::attributeChanged(const QualifiedName& name, const A
     SVGFilterPrimitiveStandardAttributes::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 }
 
-bool SVGFETurbulenceElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
-{
-    auto& effect = downcast<FETurbulence>(filterEffect);
-    switch (attrName.nodeName()) {
-    case AttributeNames::typeAttr:
-        return effect.setType(type());
-    case AttributeNames::stitchTilesAttr:
-        return effect.setStitchTiles(stitchTiles());
-    case AttributeNames::baseFrequencyAttr: {
-        bool baseFrequencyXChanged = effect.setBaseFrequencyX(baseFrequencyX());
-        bool baseFrequencyYChanged = effect.setBaseFrequencyY(baseFrequencyY());
-        return baseFrequencyXChanged || baseFrequencyYChanged;
-    }
-    case AttributeNames::seedAttr:
-        return effect.setSeed(seed());
-    case AttributeNames::numOctavesAttr:
-        return effect.setNumOctaves(numOctaves());
-    default:
-        break;
-    }
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 void SVGFETurbulenceElement::svgAttributeChanged(const QualifiedName& attrName)
 {
     if (PropertyRegistry::isKnownAttribute(attrName)) {
@@ -131,14 +107,6 @@ void SVGFETurbulenceElement::svgAttributeChanged(const QualifiedName& attrName)
     }
 
     SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(attrName);
-}
-
-RefPtr<FilterEffect> SVGFETurbulenceElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    if (baseFrequencyX() < 0 || baseFrequencyY() < 0)
-        return nullptr;
-
-    return FETurbulence::create(type(), baseFrequencyX(), baseFrequencyY(), numOctaves(), seed(), stitchTiles() == SVG_STITCHTYPE_STITCH);
 }
 
 } // namespace WebCore

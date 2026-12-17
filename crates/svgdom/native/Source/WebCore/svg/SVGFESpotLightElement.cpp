@@ -22,7 +22,6 @@
 #include "SVGFESpotLightElement.h"
 
 #include "SVGNames.h"
-#include "SpotLightSource.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -38,11 +37,6 @@ inline SVGFESpotLightElement::SVGFESpotLightElement(const QualifiedName& tagName
 Ref<SVGFESpotLightElement> SVGFESpotLightElement::create(const QualifiedName& tagName, Document& document)
 {
     return adoptRef(*new SVGFESpotLightElement(tagName, document));
-}
-
-Ref<LightSource> SVGFESpotLightElement::lightSource() const
-{
-    return SpotLightSource::create({ x(), y(), z() }, { pointsAtX(), pointsAtY(), pointsAtZ() }, specularExponent(), limitingConeAngle());
 }
 
 } // namespace WebCore

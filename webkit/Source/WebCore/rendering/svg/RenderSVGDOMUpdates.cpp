@@ -7,6 +7,8 @@
 #include "Path.h"
 #include "SVGElement.h"
 #include "SVGElementTypeHelpers.h"
+#include "SVGFilterEffectBuilder.h"
+#include "SVGFilterPrimitiveStandardAttributes.h"
 #include "SVGPathFromElement.h"
 
 #include "ContainerNodeInlines.h"
@@ -181,6 +183,21 @@ bool RenderSVGDOMUpdates::markFilterEffectForRepaint(Element& element, FilterEff
     }
 
     return false;
+}
+
+RefPtr<FilterEffect> RenderSVGDOMUpdates::createFilterEffect(Element& primitive, const Vector<Ref<FilterEffect>>& inputs, const GraphicsContext& destination)
+{
+    return SVGFilterEffectBuilder::createFilterEffect(downcast<SVGFilterPrimitiveStandardAttributes>(primitive), inputs, destination);
+}
+
+bool RenderSVGDOMUpdates::setFilterEffectAttribute(Element& primitive, FilterEffect& effect, const QualifiedName& attribute)
+{
+    return SVGFilterEffectBuilder::setFilterEffectAttribute(downcast<SVGFilterPrimitiveStandardAttributes>(primitive), effect, attribute);
+}
+
+bool RenderSVGDOMUpdates::setFilterEffectAttributeFromChild(Element& primitive, FilterEffect& effect, const Element& child, const QualifiedName& attribute)
+{
+    return SVGFilterEffectBuilder::setFilterEffectAttributeFromChild(downcast<SVGFilterPrimitiveStandardAttributes>(primitive), effect, child, attribute);
 }
 
 void RenderSVGDOMUpdates::setImageResourceCachedImage(Element& element, const Function<RefPtr<CachedImage>()>& cachedImage)

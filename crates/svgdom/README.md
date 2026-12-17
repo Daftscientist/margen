@@ -68,7 +68,7 @@ As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only 
 
 ```bash
 cargo build -p svgdom   # compiles
-cargo test -p svgdom    # does not link yet, see Status
+cargo test -p svgdom    # links and passes
 ```
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
@@ -77,6 +77,6 @@ Tests: [tests/svg.rs](tests/svg.rs) (4 tests: element classes and serialization,
 
 ## Status
 
-**Compiles, but the test binary does not link yet.** It fails on 153 unique undefined symbols (release profile, `margen-build svgdom`, 2026-12-17; it was 203 on 2026-12-16), the same ones as [`domtree`](../domtree/README.md#status), all reached through `domtree`: resource loading and files, user-visible strings, number, date and locale helpers, a few font and platform pieces. They belong to crates that do not exist yet. svgdom adds no missing symbols of its own.
+**Builds and passes its tests on its own** (`margen-build svgdom`, 2026-12-17: 5 tests, `svg.rs` 4 and a doctest). The crate's C functions register the SVG namespace (the SVG element factory and document extensions) before they create an element, and run on `domtree`'s engine thread.
 
-The analysis from when the count was 203 is in [docs/cut/G3-design.md](../../docs/cut/G3-design.md) (search for "what blocks the link"). The SVG DOM was tested as part of the whole-engine CMake build described in the [top-level README](../../README.md#status).
+The SVG filter primitive elements (`feBlend`, `feFlood`, ...) keep their attributes, but their filter effects are built by the render layer, which is not in a crate yet: without it `filterEffect()` is null ([STUBS.md](../../docs/STUBS.md), "Stage 1 tests"). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").

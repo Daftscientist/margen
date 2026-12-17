@@ -84,23 +84,6 @@ void SVGFEDisplacementMapElement::attributeChanged(const QualifiedName& name, co
     SVGFilterPrimitiveStandardAttributes::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 }
 
-bool SVGFEDisplacementMapElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
-{
-    auto& effect = downcast<FEDisplacementMap>(filterEffect);
-    switch (attrName.nodeName()) {
-    case AttributeNames::xChannelSelectorAttr:
-        return effect.setXChannelSelector(xChannelSelector());
-    case AttributeNames::yChannelSelectorAttr:
-        return effect.setYChannelSelector(yChannelSelector());
-    case AttributeNames::scaleAttr:
-        return effect.setScale(scale());
-    default:
-        break;
-    }
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 void SVGFEDisplacementMapElement::svgAttributeChanged(const QualifiedName& attrName)
 {
     switch (attrName.nodeName()) {
@@ -121,19 +104,6 @@ void SVGFEDisplacementMapElement::svgAttributeChanged(const QualifiedName& attrN
         SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(attrName);
         break;
     }
-}
-
-IntOutsets SVGFEDisplacementMapElement::outsets(const FloatRect& targetBoundingBox, SVGUnitTypes::SVGUnitType primitiveUnits) const
-{
-    auto halfScale = std::abs(scale() / 2);
-    auto maxDisplacement = FloatSize { halfScale, halfScale };
-    auto adjustedDisplacement = SVGFilterRenderer::calculateResolvedSize(maxDisplacement, targetBoundingBox, primitiveUnits);
-    return FEDisplacementMap::calculateOutsets(adjustedDisplacement);
-}
-
-RefPtr<FilterEffect> SVGFEDisplacementMapElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    return FEDisplacementMap::create(xChannelSelector(), yChannelSelector(), scale());
 }
 
 } // namespace WebCore

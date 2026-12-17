@@ -26,6 +26,9 @@ public:
 
     bool invalidateMaskResource(Element&) final;
     bool markFilterEffectForRepaint(Element&, FilterEffect*) final;
+    RefPtr<FilterEffect> createFilterEffect(Element& primitive, const Vector<Ref<FilterEffect>>& inputs, const GraphicsContext& destination) final;
+    bool setFilterEffectAttribute(Element& primitive, FilterEffect&, const QualifiedName&) final;
+    bool setFilterEffectAttributeFromChild(Element& primitive, FilterEffect&, const Element& child, const QualifiedName&) final;
     void setImageResourceCachedImage(Element&, const Function<RefPtr<CachedImage>()>&) final;
     ImageViewportChange imageViewportAttributeChanged(Element&) final;
     std::optional<float> shapeTotalLength(const Element&) final;

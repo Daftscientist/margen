@@ -41,18 +41,24 @@ public:
     void transferFunctionAttributeChanged(SVGComponentTransferFunctionElement&, const QualifiedName&);
 
 protected:
-    bool setFilterEffectAttributeFromChild(FilterEffect&, const Element&, const QualifiedName&) final;
+    // Building this element's filter effect. Defined in the render layer (svg/graphics/filters/SVGFilterEffectBuilder.cpp) and
+    // called only by SVGFilterEffectBuilder there, so the SVG DOM links no filter effect code.
+    friend class SVGFilterEffectBuilder;
+    bool setFilterEffectAttributeFromChild(FilterEffect&, const Element&, const QualifiedName&);
 
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGFEComponentTransferElement, SVGFilterPrimitiveStandardAttributes>;
 
 private:
     SVGFEComponentTransferElement(const QualifiedName&, Document&);
 
+    // Whether a change to this transfer function child affects the effect: only the last child of its kind counts.
+    static bool NODELETE isRelevantTransferFunctionElement(const Element&);
+
     void attributeChanged(const QualifiedName&, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason) override;
     void svgAttributeChanged(const QualifiedName&) override;
 
     Vector<AtomString> filterEffectInputsNames() const override { return { AtomString { in1() } }; }
-    RefPtr<FilterEffect> createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const override;
+    RefPtr<FilterEffect> createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const;
 
     const Ref<SVGAnimatedString> m_in1 { SVGAnimatedString::create(this) };
 };

@@ -89,27 +89,6 @@ void SVGFECompositeElement::attributeChanged(const QualifiedName& name, const At
     SVGFilterPrimitiveStandardAttributes::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 }
 
-bool SVGFECompositeElement::setFilterEffectAttribute(FilterEffect& filterEffect, const QualifiedName& attrName)
-{
-    auto& effect = downcast<FEComposite>(filterEffect);
-    switch (attrName.nodeName()) {
-    case AttributeNames::operatorAttr:
-        return effect.setOperation(svgOperator());
-    case AttributeNames::k1Attr:
-        return effect.setK1(k1());
-    case AttributeNames::k2Attr:
-        return effect.setK2(k2());
-    case AttributeNames::k3Attr:
-        return effect.setK3(k3());
-    case AttributeNames::k4Attr:
-        return effect.setK4(k4());
-    default:
-        break;
-    }
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 
 void SVGFECompositeElement::svgAttributeChanged(const QualifiedName& attrName)
 {
@@ -133,11 +112,6 @@ void SVGFECompositeElement::svgAttributeChanged(const QualifiedName& attrName)
         SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(attrName);
         break;
     }
-}
-
-RefPtr<FilterEffect> SVGFECompositeElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    return FEComposite::create(svgOperator(), k1(), k2(), k3(), k4());
 }
 
 } // namespace WebCore

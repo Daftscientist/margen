@@ -32,8 +32,6 @@ public:
 
 private:
     SVGFESpotLightElement(const QualifiedName&, Document&);
-
-    Ref<LightSource> lightSource() const override;
 };
 
 static_assert(sizeof(SVGFESpotLightElement) == sizeof(SVGFELightElement));

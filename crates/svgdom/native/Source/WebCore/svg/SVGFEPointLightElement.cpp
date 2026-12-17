@@ -21,7 +21,6 @@
 #include "config.h"
 #include "SVGFEPointLightElement.h"
 
-#include "PointLightSource.h"
 #include "SVGNames.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -38,11 +37,6 @@ inline SVGFEPointLightElement::SVGFEPointLightElement(const QualifiedName& tagNa
 Ref<SVGFEPointLightElement> SVGFEPointLightElement::create(const QualifiedName& tagName, Document& document)
 {
     return adoptRef(*new SVGFEPointLightElement(tagName, document));
-}
-
-Ref<LightSource> SVGFEPointLightElement::lightSource() const
-{
-    return PointLightSource::create({ x(), y(), z() });
 }
 
 } // namespace WebCore

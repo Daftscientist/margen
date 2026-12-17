@@ -28,6 +28,7 @@
 #include "FilterResults.h"
 #include "GeometryUtilities.h"
 #include "Logging.h"
+#include "SVGFilterEffectBuilder.h"
 #include "SVGFilterEffectGraph.h"
 #include "SVGFilterElement.h"
 #include "SVGFilterPrimitiveGraph.h"
@@ -206,7 +207,7 @@ IntOutsets SVGFilterRenderer::calculateOutsets(SVGFilterElement& filterElement, 
     });
 
     bool result = graph->visit([&](SVGFilterPrimitiveStandardAttributes& primitive, unsigned level) {
-        auto primitiveOutsets = primitive.outsets(targetBoundingBox, filterElement.primitiveUnits());
+        auto primitiveOutsets = SVGFilterEffectBuilder::outsets(primitive, targetBoundingBox, filterElement.primitiveUnits());
         unsigned lastLevel = outsetsStack.isEmpty() ? 0 : outsetsStack.last().second;
 
         // Expand the last outsets of this level with the maximum of the outsets of its children.

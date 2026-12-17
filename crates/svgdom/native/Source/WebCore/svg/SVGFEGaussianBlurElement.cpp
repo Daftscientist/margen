@@ -117,40 +117,9 @@ void SVGFEGaussianBlurElement::svgAttributeChanged(const QualifiedName& attrName
     }
 }
 
-bool SVGFEGaussianBlurElement::setFilterEffectAttribute(FilterEffect& effect, const QualifiedName& attrName)
-{
-    auto& feGaussianBlur = downcast<FEGaussianBlur>(effect);
-
-    if (attrName == SVGNames::stdDeviationAttr) {
-        bool stdDeviationXChanged = feGaussianBlur.setStdDeviationX(stdDeviationX());
-        bool stdDeviationYChanged = feGaussianBlur.setStdDeviationY(stdDeviationY());
-        return stdDeviationXChanged || stdDeviationYChanged;
-    }
-
-    if (attrName == SVGNames::edgeModeAttr)
-        return feGaussianBlur.setEdgeMode(edgeMode());
-
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 bool SVGFEGaussianBlurElement::isIdentity() const
 {
     return !stdDeviationX() && !stdDeviationY();
-}
-
-IntOutsets SVGFEGaussianBlurElement::outsets(const FloatRect& targetBoundingBox, SVGUnitTypes::SVGUnitType primitiveUnits) const
-{
-    auto stdDeviation = SVGFilterRenderer::calculateResolvedSize({ stdDeviationX(), stdDeviationY() }, targetBoundingBox, primitiveUnits);
-    return FEGaussianBlur::calculateOutsets(stdDeviation);
-}
-
-RefPtr<FilterEffect> SVGFEGaussianBlurElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    if (stdDeviationX() < 0 || stdDeviationY() < 0)
-        return nullptr;
-
-    return FEGaussianBlur::create(stdDeviationX(), stdDeviationY(), edgeMode());
 }
 
 } // namespace WebCore

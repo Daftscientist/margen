@@ -17,3 +17,4 @@ domtree = { path = "../domtree" }
 [build-dependencies]
 margen-build = { path = "../margen-build" }
 cc = { version = "1", features = ["parallel"] }
+pkg-config = "0.3"

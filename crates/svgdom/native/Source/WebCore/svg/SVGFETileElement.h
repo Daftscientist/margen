@@ -44,7 +44,10 @@ private:
     void svgAttributeChanged(const QualifiedName&) override;
 
     Vector<AtomString> filterEffectInputsNames() const override { return { AtomString { in1() } }; }
-    RefPtr<FilterEffect> createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const override;
+    // Building this element's filter effect. Defined in the render layer (svg/graphics/filters/SVGFilterEffectBuilder.cpp) and
+    // called only by SVGFilterEffectBuilder there, so the SVG DOM links no filter effect code.
+    friend class SVGFilterEffectBuilder;
+    RefPtr<FilterEffect> createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const;
 
     const Ref<SVGAnimatedString> m_in1 { SVGAnimatedString::create(this) };
 };

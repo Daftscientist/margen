@@ -47,32 +47,6 @@ Ref<SVGFEFloodElement> SVGFEFloodElement::create(const QualifiedName& tagName, D
     return adoptRef(*new SVGFEFloodElement(tagName, document));
 }
 
-bool SVGFEFloodElement::setFilterEffectAttribute(FilterEffect& effect, const QualifiedName& attrName)
-{
-    CheckedPtr renderer = rendererHandle();
-    ASSERT(renderer);
-    auto& style = renderer->computedStyle();
-
-    auto& feFlood = downcast<FEFlood>(effect);
-    if (attrName == SVGNames::flood_colorAttr)
-        return feFlood.setFloodColor(DOMLayerRegistry::style().svg().floodColorResolvingCurrentColor(style));
-    if (attrName == SVGNames::flood_opacityAttr)
-        return feFlood.setFloodOpacity(DOMLayerRegistry::style().svg().floodOpacity(style));
-
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
-RefPtr<FilterEffect> SVGFEFloodElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
-{
-    CheckedPtr renderer = rendererHandle();
-    if (!renderer)
-        return nullptr;
-
-    auto& style = renderer->computedStyle();
-    return FEFlood::create(DOMLayerRegistry::style().svg().floodColorResolvingCurrentColorApplyingColorFilter(style), DOMLayerRegistry::style().svg().floodOpacity(style));
-}
-
 bool SVGFEFloodElement::taintsOrigin() const
 {
     // §16.3: tainted when flood-color depends on currentColor.

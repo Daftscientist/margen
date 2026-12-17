@@ -4,12 +4,14 @@
 // C ABI over WebKit's DOM tree (Document, nodes, attributes, mutation, selectors, serialisation) with no style, render, page-runtime or
 // loader behind it: the upper layers are the null implementations the DOM layer registry holds before any composition root registers.
 // Nodes cross the boundary as owning handles (one reference each); every handle is released with margen_dom_release.
+// Every function runs on the DOM's engine thread, the thread that called margen_dom_engine_initialize (the Rust side's domtree::engine).
 #include "config.h"
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "Element.h"
 #include "ElementInlines.h"
 #include "ExceptionOr.h"
+#include "HTMLDocument.h"
 #include "HTMLElement.h"
 #include "HTMLNames.h"
 #include "HTMLTextAreaElement.h"
@@ -19,11 +21,13 @@
 #include "NodeInlines.h"
 #include "ContainerNode.h"
 #include "ContainerNodeInlines.h"
+#include "DOMException.h"
 #include "Settings.h"
 #include "Text.h"
 #include "markup.h"
 #include <cstdint>
 #include <cstring>
+#include <wtf/MainThread.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/AtomString.h>
 #include <wtf/text/CString.h>
@@ -58,14 +62,46 @@ char* copyOut(const String& string, size_t* length)
 
 Node* leak(Ref<Node>&& node) { return &node.leakRef(); }
 
-// The exception code of a failed ExceptionOr, 0 when it succeeded.
-template<typename T> int code(const ExceptionOr<T>& result) { return result.hasException() ? static_cast<int>(result.exception().code()) : 0; }
+// The number a failed operation reports across the C ABI: the legacy code of its DOMException (DOMException.code: 3 for
+// HierarchyRequestError, 8 for NotFoundError, 12 for SyntaxError), or, for a failure with no legacy code (a newer DOMException name,
+// TypeError, RangeError), noLegacyCodeBase plus WebKit's ExceptionCode value. Never 0, which means success.
+constexpr int noLegacyCodeBase = 1000;
+
+int errorCode(ExceptionCode exceptionCode)
+{
+    if (auto legacyCode = DOMException::description(exceptionCode).legacyCode)
+        return legacyCode;
+    return noLegacyCodeBase + static_cast<int>(exceptionCode);
+}
+
+// The error code of a failed ExceptionOr, 0 when it succeeded.
+template<typename T> int code(const ExceptionOr<T>& result) { return result.hasException() ? errorCode(result.exception().code()) : 0; }
 
 } // namespace
 
 extern "C" {
 
-// The document owns a Settings object that outlives it; both are released by margen_dom_release_document.
+// webnames: WebKit's main thread and the name tables, built in the order the engine does at startup.
+void margen_names_initialize();
+
+// Makes the calling thread the DOM's engine thread, once, before any other call: WebKit's main thread, with the name tables (and the
+// common atom strings) built in its atom table. Returns false when another thread is already WebKit's main thread; the DOM cannot run on
+// this one then.
+bool margen_dom_engine_initialize()
+{
+    margen_names_initialize();
+    return isMainThread();
+}
+
+// The C ABI number of a WebKit ExceptionCode (see errorCode above), for the crates built on the tree.
+int margen_dom_error_code(uint8_t exceptionCode)
+{
+    return errorCode(static_cast<ExceptionCode>(exceptionCode));
+}
+
+// An HTML document (as document.implementation.createHTMLDocument makes one): element names are matched and serialised the HTML way,
+// and a markup layer that registers (markdom) parses it with the HTML parser. It owns a Settings object that outlives it; both are
+// released by margen_dom_release_document.
 struct MargenDocument {
     Ref<Settings> settings;
     Ref<Document> document;
@@ -74,7 +110,7 @@ struct MargenDocument {
 MargenDocument* margen_dom_document_new(const char* url, size_t urlLength)
 {
     Ref settings = Settings::create();
-    Ref document = Document::create(settings.get(), URL { fromUTF8(url, urlLength) });
+    Ref<Document> document = HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, settings.get(), URL { fromUTF8(url, urlLength) });
     return new MargenDocument { WTF::move(settings), WTF::move(document) };
 }
 
@@ -223,7 +259,7 @@ Node* margen_dom_query_selector(Node* node, const char* selectors, size_t length
     }
     auto result = container->querySelector(fromUTF8(selectors, length));
     if (result.hasException()) {
-        *error = static_cast<int>(result.exception().code());
+        *error = errorCode(result.exception().code());
         return nullptr;
     }
     RefPtr<Element> element = result.releaseReturnValue();
@@ -240,7 +276,7 @@ unsigned margen_dom_query_selector_all_count(Node* node, const char* selectors, 
     }
     auto result = container->querySelectorAll(fromUTF8(selectors, length));
     if (result.hasException()) {
-        *error = static_cast<int>(result.exception().code());
+        *error = errorCode(result.exception().code());
         return 0;
     }
     return result.returnValue()->length();
@@ -256,7 +292,7 @@ int margen_dom_matches(Node* node, const char* selectors, size_t length, int* er
     }
     auto result = element->matches(fromUTF8(selectors, length));
     if (result.hasException()) {
-        *error = static_cast<int>(result.exception().code());
+        *error = errorCode(result.exception().code());
         return 0;
     }
     return result.returnValue() ? 1 : 0;

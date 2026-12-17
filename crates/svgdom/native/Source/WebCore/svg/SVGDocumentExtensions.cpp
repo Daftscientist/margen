@@ -34,7 +34,6 @@
 #include "SMILTimeContainer.h"
 #include "SVGElement.h"
 #include "SVGFontFaceElement.h"
-#include "SVGResourcesCache.h"
 #include "SVGSMILElement.h"
 #include "SVGSVGElement.h"
 #include "SVGUseElement.h"
@@ -56,7 +55,6 @@ static bool NODELETE animationsPausedForDocument(Document& document)
 
 SVGDocumentExtensions::SVGDocumentExtensions(Document& document)
     : m_document(document)
-    , m_resourcesCache(makeUniqueRef<SVGResourcesCache>())
     , m_areAnimationsPaused(animationsPausedForDocument(document))
 {
 }

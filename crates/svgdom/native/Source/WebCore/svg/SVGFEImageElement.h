@@ -62,7 +62,10 @@ private:
     std::tuple<RefPtr<ImageBuffer>, FloatRect> imageBufferForEffect(const GraphicsContext& destinationContext) const;
 
     bool taintsOrigin() const final { return renderingTaintsOrigin(); }
-    RefPtr<FilterEffect> createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const override;
+    // Building this element's filter effect. Defined in the render layer (svg/graphics/filters/SVGFilterEffectBuilder.cpp) and
+    // called only by SVGFilterEffectBuilder there, so the SVG DOM links no filter effect code.
+    friend class SVGFilterEffectBuilder;
+    RefPtr<FilterEffect> createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const;
 
     void clearResourceReferences();
     void requestImageResource();

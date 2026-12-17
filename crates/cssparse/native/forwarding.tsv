@@ -139,9 +139,11 @@ WebCore/MediaQueryParserContext.h	Source/WebCore/css/MediaQueryParserContext.h
 WebCore/MotionPathData.h	Source/WebCore/style/values/motion/MotionPathData.h
 WebCore/MutableStyleProperties.h	Source/WebCore/css/MutableStyleProperties.h
 WebCore/OutlineValue.h	Source/WebCore/style/values/outline/OutlineValue.h
+WebCore/PaintBackend.h	Source/WebCore/platform/graphics/PaintBackend.h
 WebCore/Path.h	Source/WebCore/platform/graphics/Path.h
 WebCore/PathImpl.h	Source/WebCore/platform/graphics/PathImpl.h
 WebCore/PathOperation.h	Source/WebCore/style/values/shapes/PathOperation.h
+WebCore/PathStream.h	Source/WebCore/platform/graphics/PathStream.h
 WebCore/PixelBuffer.h	Source/WebCore/platform/graphics/PixelBuffer.h
 WebCore/PixelBufferFormat.h	Source/WebCore/platform/graphics/PixelBufferFormat.h
 WebCore/PlatformColorSpace.h	Source/WebCore/platform/graphics/PlatformColorSpace.h

@@ -60,9 +60,4 @@ Vector<AtomString> SVGFEMergeElement::filterEffectInputsNames() const
     return inputsNames;
 }
 
-RefPtr<FilterEffect> SVGFEMergeElement::createFilterEffect(const FilterEffectVector& inputs, const GraphicsContext&) const
-{
-    return FEMerge::create(inputs.size());
-}
-
 } // namespace WebCore
