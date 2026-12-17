@@ -348,3 +348,11 @@ Decisions from [plans/cssstyle.md](plans/cssstyle.md) (branch `agent/cssstyle-pr
 **Problem.** `CachedResourceRequest` (resload) held the initiating `Element` and updated headers using the page, the frame loader, content security policy and the document's origin, so the resource layer reached up into the DOM and the page.
 
 **Decision.** The request keeps only the initiator's local name (`setInitiator(const AtomString&)`). The three header-update functions and `upgradeInsecureResourceRequestIfNeeded` move unchanged to free functions in `loader/CachedResourceRequestRuntime.{h,cpp}`, which belong to `pagerun`. `updateForAccessControl` stays in the request because style code calls it, and takes a `RequestOrigin&` instead of a `Document&`. `requestCSSImport` takes a `ResourceRequester&`; the host check moved to its one caller. Memory pressure calls a new `CachedResource::destroyDecodedDataForMemoryPressure()` instead of reaching into `CachedImage` through the page.
+
+## 2026-12-17: pagerun reaches accessibility only through the notification sink
+
+- **Decided:** the page, loader and editing code send accessibility notifications only through `AXNotificationSink` (dom/), which the registered accessibility layer implements. The page runtime never constructs or names the accessibility implementation; without a registered layer there are no notifications.
+- **Text in notifications:** the editing commands ask the sink for the text of a range (`accessibilityText`) and pass plain data (`AXTextReplacement`) to it, instead of calling accessibility classes.
+- **AT-SPI root:** the page keeps the AT-SPI bridge's root object only as an opaque weak pointer that the bridge stores and reads; the runtime host interface no longer has an AT-SPI operation.
+- **Removed as dead code:** `Page::accessibilityTreeData` and `Page::clearAccessibilityIsolatedTree` (WebKit-process APIs with no caller here); the sink's `treeData()` gives the same data.
+- **Memory release:** the paint backend drops its own caches (`PaintBackend::releaseMemory`), so the page runtime does not call Skia.
