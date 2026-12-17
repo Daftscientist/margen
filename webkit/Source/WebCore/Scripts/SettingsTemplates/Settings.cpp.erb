@@ -28,8 +28,13 @@
 #include "config.h"
 #include "Settings.h"
 
+// The data half of Settings: default values, construction without a page, copying. Nothing here refers to a page, so
+// the DOM can create and read settings on its own. What reacts to a change of setting (setters with an onChange
+// handler, Settings::create(Page*)) is generated into SettingsPageRuntime.cpp, which belongs to the page runtime.
+
 #include "DeprecatedGlobalSettings.h"
-#include "Page.h"
+#include <wtf/CrossThreadCopier.h>
+#include <wtf/TZoneMallocInlines.h>
 
 // Default values.
 
@@ -65,19 +70,15 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Settings);
 
-Ref<Settings> Settings::create(Page* page)
+Ref<Settings> Settings::create()
 {
-    return adoptRef(*new Settings(page));
+    return adoptRef(*new Settings);
 }
 
-Settings::Settings(Page* page)
-    : SettingsBase(page)
+Settings::Settings()
 {
     m_values.initialize();
-
-    m_page = nullptr; // Page is not yet fully initialized when constructing Settings, so keeping m_page null over initializeDefaultFontFamilies() call.
-    initializeDefaultFontFamilies();
-    m_page = page;
+    initializeDefaultFontFamilies(); // With no page attached yet, as before: the page is not fully initialized at this point.
 }
 
 void SettingsValues::initialize()
@@ -148,97 +149,4 @@ SettingsValues SettingsValues::isolatedCopy() const
 
 Settings::~Settings() = default;
 
-void Settings::disableUnstableFeaturesForModernWebKit()
-{
-<%- for @setting in @unstableFeatures do -%>
-<%-   if @setting.condition -%>
-#if <%= @setting.condition %>
-<%-   end -%>
-    <%= @setting.setterFunctionName %>(false);
-<%-   if @setting.condition -%>
-#endif
-<%-   end -%>
-<%- end -%>
-}
-
-void Settings::disableGlobalUnstableFeaturesForModernWebKit()
-{
-<%- for @setting in @unstableGlobalFeatures do -%>
-<%-   if @setting.condition -%>
-#if <%= @setting.condition %>
-<%-   end -%>
-    <%= @setting.options["webcoreBinding"] %>::<%= @setting.setterFunctionName %>(false);
-<%-   if @setting.condition -%>
-#endif
-<%-   end -%>
-<%- end -%>
-}
-
-void Settings::disableFeaturesForLockdownMode()
-{
-<%- for @setting in @allSettingsSet.settings do -%>
-<%-   if @setting.disableInLockdownMode -%>
-<%-     if @setting.condition -%>
-#if <%= @setting.condition %>
-<%-     end -%>
-    <%= @setting.setterFunctionName %>(false);
-<%-     if @setting.condition -%>
-#endif
-<%-     end -%>
-<%-   end -%>
-<%- end -%>
-}
-
-<%- for @condition in @allSettingsSet.conditions do -%>
-<%- if @condition.settingsWithComplexGettersNeedingImplementation.length != 0 or @condition.settingsWithComplexSettersNeedingImplementation.length != 0 -%>
-<%- if @condition.condition -%>
-#if <%= @condition.condition %>
-<%- end -%>
-<%- for @setting in @condition.settingsWithComplexGettersNeedingImplementation do -%>
-<%= @setting.parameterType %> Settings::<%= @setting.getterFunctionName %>() const
-{
-<%- if @setting.hasInspectorOverride? -%>
-    if (m_values.<%= @setting.name %>InspectorOverride) [[unlikely]] {
-        return m_values.<%= @setting.name %>InspectorOverride.value();
-    }
-<%- end -%>
-    return m_values.<%= @setting.name %>;
-}
-<%- end -%>
-
-<%- for @setting in @condition.settingsWithComplexSettersNeedingImplementation -%>
-void Settings::<%= @setting.setterFunctionName %>(<%= @setting.parameterType %> <%= @setting.name %>)
-{
-    if (m_values.<%= @setting.name %> == <%= @setting.name %>)
-        return;
-    m_values.<%= @setting.name %> = <%= @setting.name %>;
-    <%= @setting.onChange %>();
-}
-<%- end -%>
-<%- if @condition.condition -%>
-#endif
-<%- end -%>
-<%- end -%>
-<%- end -%>
-
-<%- for @setting in @allSettingsSet.inspectorOverrideSettings do -%>
-<%- if @setting.hasComplexSetter? -%>
-void Settings::<%= @setting.setterFunctionName %>InspectorOverride(std::optional<<%= @setting.parameterType %>> <%= @setting.name %>InspectorOverride)
-{
-    if (m_values.<%= @setting.name %>InspectorOverride == <%= @setting.name %>InspectorOverride)
-        return;
-    m_values.<%= @setting.name %>InspectorOverride = <%= @setting.name %>InspectorOverride;
-<%- if @setting.condition -%>
-#if <%= @setting.condition %>
-<%- end -%>
-    <%= @setting.onChange %>();
-<%- if @setting.condition -%>
-<%- if @condition.condition -%>
-#endif
-<%- end -%>
-<%- end -%>
-}
-
-<%- end -%>
-<%- end -%>
 }

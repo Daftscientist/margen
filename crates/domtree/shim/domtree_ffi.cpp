@@ -73,7 +73,7 @@ struct MargenDocument {
 
 MargenDocument* margen_dom_document_new(const char* url, size_t urlLength)
 {
-    Ref settings = Settings::create(nullptr);
+    Ref settings = Settings::create();
     Ref document = Document::create(settings.get(), URL { fromUTF8(url, urlLength) });
     return new MargenDocument { WTF::move(settings), WTF::move(document) };
 }

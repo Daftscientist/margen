@@ -34,6 +34,7 @@
 #include "FontCache.h"
 #include "FrameTree.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
 #include "Page.h"
 #include "RenderObjectInlines.h"
@@ -55,13 +56,9 @@ static void invalidateAfterGenericFamilyChange(Page* page)
         page->setNeedsRecalcStyleInAllFrames();
 }
 
-SettingsBase::SettingsBase(Page* page)
-    : m_page(page)
-    , m_setImageLoadingSettingsTimer(*this, &SettingsBase::imageLoadingSettingsTimerFired)
-{
-}
-
-SettingsBase::~SettingsBase() = default;
+// The constructor and destructor are in dom/SettingsBase.cpp: a settings object is created without a page, and
+// Settings::create(Page*) (generated SettingsPageRuntime.cpp) attaches one. This file holds what reacts to a change
+// of setting on the attached page.
 
 void SettingsBase::setStandardFontFamily(const String& family, UScriptCode script)
 {
@@ -175,7 +172,9 @@ void SettingsBase::imagesEnabledChanged()
     // Starting these loads synchronously is not important. By putting it on a 0-delay, properly closing the Page cancels them
     // before they have a chance to really start.
     // See http://webkit.org/b/60572 for more discussion.
-    m_setImageLoadingSettingsTimer.startOneShot(0_s);
+    if (!m_setImageLoadingSettingsTimer)
+        m_setImageLoadingSettingsTimer = makeUnique<Timer>(*this, &SettingsBase::imageLoadingSettingsTimerFired);
+    m_setImageLoadingSettingsTimer->startOneShot(0_s);
 }
 
 void SettingsBase::imageLoadingSettingsTimerFired()
