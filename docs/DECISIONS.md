@@ -315,3 +315,10 @@ Decisions from [plans/cssstyle.md](plans/cssstyle.md) (branch `agent/cssstyle-pr
 - **Built-in images:** `ImageAdapter::loadPlatformResource` decodes bytes from a provider the program installs (`ImageAdapter::setPlatformResourceProvider`). The GLib file that embeds the generated resource table installs it at startup with a static initialiser, so the integrated engine behaves as before; because a linker may drop that file from a static library, the program's start-up should also call `installEmbeddedPlatformResources()` explicitly (the static initialiser stays as a fallback, and a missing provider logs a warning). A host that composes crates installs its own. Alternative: keep the generated table inside the decoders' crate; rejected because it is a build-tree artefact.
 - **SharedBuffer:** its IPC and persistence code is a separate file (`SharedBufferIPC.cpp`) so byte-holding code does not pull in shared memory, and its header no longer includes Skia. Its two Skia members stay members for now (only forward declarations in the header) because turning them into free functions means editing font and conversion files that other packages own.
 - **Phase 2:** unaffected.
+
+## 2026-12-17: the vendor stage is a syntax checker, not a regenerator
+
+**Problem.** After the source flip (#71) nothing regenerates crate sources from `webkit/`, but engine files no crate builds yet still need a compiler check, and `webkit/` alone no longer configures.
+
+**Decision.** `scripts/margen-vendor` keeps only the syntax checker. On Depot it rebuilds the old single tree (every `crates/*/native/Source` copied back over `webkit/Source`), configures it, and compiles each named file with `-fsyntax-only` using its own target's command. `--check`, `--print-plan` and the `margen-vendor <crate>` regeneration forms are retired and exit 2 with a message. Pre-existing failures are listed in `scripts/native/syntax-baseline.txt`; remove an entry when its file is fixed (the two RunLoopObserver files wait on a margen-wtf fix).
+
