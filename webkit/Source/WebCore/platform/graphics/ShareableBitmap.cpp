@@ -32,6 +32,9 @@
 #include "SharedMemory.h"
 #if USE(SKIA)
 #include "SkiaConversions.h"
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
+#include <skia/core/SkColorSpace.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 #endif
 #include <wtf/DebugHeap.h>
 
