@@ -821,3 +821,15 @@ The backend's upward reaches are cut, each keeping WebKit's behaviour:
 - Drawing host images by reading their pixels. Rejected: `NativeImageBackend` has no pixel access, and adding one is a change to `paintlist`'s interface that no caller needs yet.
 
 **Result.** See the end of this entry's work item in [plans/pixpaint.md](plans/pixpaint.md) ("2026-12-18: package pixpaint-crate").
+
+## 2026-12-18: the G5 gate tools read the crates and can scan a tree that was never built
+
+**Context.** Since #71 a WebCore file lives either in webkit/ or in one crate's native/ directory, and the engine is reassembled from both (scripts/engine_tree.py). The G5 gate tools (scripts/g5-native-includes.py, g5-audit-isolation.py) read only webkit/ and asked for `clang++-20`, so on this checkout they stopped before reporting anything. Their per-file include scan also read Ninja's dependency log, which exists only after a complete engine build; packages may not run that build locally, and Depot's configured tree (scripts/margen-vendor) is never built.
+
+**Decision.**
+- The tools read WebCore files from every directory engine_tree.py names, webkit/ first, and use the first of clang++-20, clang++-18, clang++ and the Rust toolchain scripts/rust-env.sh uses.
+- `g5-native-includes.py --configured` scans a configured tree that was never built: each object's inputs come from its compile command and, for unified bundles, the bundle's includes. Packages run it on Depot with `margen-vendor --exec` to report their per-file include numbers before and after. The link gate (seams and bytes) still needs a complete build and refuses `--configured`.
+
+**Why.** The per-file include numbers are what a G5 package can change and must report; with the configured tree they cost one Depot job instead of an engine build. Seams and bytes are measured on the merged base by whoever runs the engine build.
+
+**Result.** docs/cut/g5/b3-results.md ("G5 gate tooling").

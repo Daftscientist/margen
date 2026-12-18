@@ -1,4 +1,4 @@
-Applied in this package's branch (g5-b3 owns Sources.txt and Headers.cmake).
+Applied in this package's branch (g5-b3 owns Sources.txt, Headers.cmake and webkit/Source/Margen).
 
 WebCore/Sources.txt, alphabetical blocks, additions only:
 layout/algorithms/g5/b3/FloatingObjectsLayout.cpp @no-unify
@@ -6,6 +6,10 @@ layout/algorithms/g5/b3/RenderBlockLayout.cpp @no-unify
 paint/g5/b3/RenderBlockPaint.cpp @no-unify
 
 WebCore/Headers.cmake:
-    rendering/stage/b3/RenderBlockPaintOperations.h
+    rendering/stage/b3/RenderBlockStageClients.h
+    rendering/stage/b3/RenderBlockStageState.h
 
-Margen/CMakeLists.txt: no change (no stage registration and no plumbing test: the typed dispatch is not done, see b3-results.md).
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/b3/RenderBlockStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 B3").

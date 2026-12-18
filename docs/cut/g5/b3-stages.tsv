@@ -1,12 +1,14 @@
 package	path	stage	symbol_regex	evidence
-b3	rendering/RenderBlock.cpp	rendertree	.*	B3: tree, stored geometry, hit testing and selection-gap geometry; layout and paint members moved to their own files (no typed dispatch yet: STUBS G5 B3)
-b3	rendering/RenderBlock.h	rendertree	.*	B3: unchanged; lives in crates/svgdom since #71
-b3	rendering/RenderBlockInlines.h	rendertree	.*	B3: unchanged inline geometry helpers
+b3	rendering/RenderBlock.cpp	rendertree	.*	B3: tree, stored geometry, hit testing and selection-gap geometry; layout and paint members are forwarders to the typed B3 families
+b3	rendering/RenderBlock.h	rendertree	.*	B3: unchanged members; private ...Implementation declarations and the two family friends (lives in crates/svgdom since #71)
+b3	rendering/RenderBlockInlines.h	rendertree	.*	B3: unchanged inline geometry helpers (the line-offset helpers call forwarders)
 b3	rendering/FloatingObjects.cpp	rendertree	.*	B3: float records and the float set; offset queries moved to FloatingObjectsLayout.cpp
 b3	rendering/FloatingObjects.h	rendertree	.*	B3: unchanged; included by RenderBlockFlow
 b3	rendering/PositionedLayoutConstraints.cpp	boxlayout	.*	B3: positioned-layout algorithm as a whole file, not split
 b3	rendering/PositionedLayoutConstraints.h	boxlayout	.*	B3: positioned-layout algorithm as a whole file, not split
-b3	rendering/stage/b3/RenderBlockPaintOperations.h	rendertree	.*	B3: declarations of the selection-gap drawing steps the tree half calls
-b3	layout/algorithms/g5/b3/RenderBlockLayout.cpp	boxlayout	.*	B3: RenderBlock layout members moved unchanged
+b3	rendering/stage/b3/RenderBlockStageClients.h	rendertree	.*	typed B3 output (layout and paint family interfaces)
+b3	rendering/stage/b3/RenderBlockStageState.h	rendertree	.*	typed B3 output (per-context family handles)
+b3	layout/algorithms/g5/b3/RenderBlockLayout.cpp	boxlayout	.*	typed B3 output (RenderBlock layout bodies moved unchanged, integrated layout family)
 b3	layout/algorithms/g5/b3/FloatingObjectsLayout.cpp	boxlayout	.*	B3: FloatingObjects offset queries moved unchanged
-b3	paint/g5/b3/RenderBlockPaint.cpp	paint	.*	B3: RenderBlock paint members moved unchanged, selection-gap drawing steps
+b3	paint/g5/b3/RenderBlockPaint.cpp	paint	.*	typed B3 output (RenderBlock paint bodies moved unchanged, selection-gap drawing steps, integrated paint family)
+b3	paint/g5/b3/RenderBlockStageRegistration.cpp	paint	.*	typed B3 output (integration-only registrar)
