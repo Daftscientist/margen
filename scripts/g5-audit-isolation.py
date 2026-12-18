@@ -144,7 +144,9 @@ def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolcha
     (source / '.cargo').mkdir()
     try:
         for dep in deps:
-            shutil.copytree(root / 'crates' / dep, source / 'crates' / dep,
+            # Symbolic links are copied as links: vendored trees (margen-skia's Skia) hold links into parts
+            # of their upstream that are not vendored, which Cargo never reads.
+            shutil.copytree(root / 'crates' / dep, source / 'crates' / dep, symlinks=True,
                             ignore=shutil.ignore_patterns('target', '.git'))
         for name in ('Cargo.lock', '.cargo/config.toml'):
             if (root / name).is_file():

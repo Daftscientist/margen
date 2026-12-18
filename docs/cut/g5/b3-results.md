@@ -172,9 +172,12 @@ Results:
   pair is `PositionedLayoutConstraints.cpp -> PositionedLayoutConstraints.h` (L): the .cpp is still listed in
   docs/cut/G5-native-rendertree.sources while B3 classifies both files boxlayout (handoff to R below); E's
   RenderReplaced.cpp gains the same pair for the same reason.
-- `scripts/g5-gate.sh` and the link gate (seam counts and plain bytes) need a complete parity build of the engine
-  (build/g1 with libWebCore.a and Ninja's dependency log). This package may not run the whole-engine build, so no seam or
-  byte numbers are claimed; the object check below is the link-level evidence.
+- `scripts/g5-gate.sh --report-only` (exit 2): both self-tests GREEN, then the isolation audit of crates/rendertree
+  stopped copying the workspace at a link in margen-skia's vendored Skia that points outside the vendored tree
+  (`src/ports/fontations/Cargo.toml`); the audit now copies links as links. Past that, the audit builds rendertree and
+  boxlayout with Cargo, which compiles their WebKit C++ locally, and the link gate (seam counts and plain bytes) needs a
+  complete parity build of the engine (build/g1 with libWebCore.a and Ninja's dependency log). This package may run
+  neither, so no seam or byte numbers are claimed; the object check below is the link-level evidence.
 
 ## Handoffs
 
