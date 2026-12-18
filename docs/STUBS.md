@@ -208,7 +208,7 @@ The [inline renderer split](cut/g5/i1-results.md) still needs integrated runtime
 |---|---|
 | Access to line geometry | `RenderInline`, `RenderText` and `RenderLineBreak` still use inline iterators to read the lines for hit testing, selection, caret placement and bounds. Text changes still find the owning block and its existing line layout before dispatch. I2 and L3 need to expose these line facts independently of the layout implementation. |
 | Legacy line lifetime | The tree still unlinks and destroys legacy boxes. I2 owns the legacy text box destructor that removes its glyph cache entry. I2 and G6 need to route that removal through the cache observer while preserving the original box key and timing. The modern display boxes already notify the hook installed by P0. |
-| Deferred combination during intrinsic sizing | The box builder now combines pending text before recording the first box’s content and combination state. The new plumbing regression checks both during intrinsic sizing, before normal layout. It has passed syntax checking and awaits an integrated run. |
+| Deferred text combination | The plumbing checks compare direct width and character index queries against eager combination. They also cover intrinsic sizing and normal layout as separate first uses. An integrated run still needs to confirm that the first layout box contains the original text and the renderer finishes layout clean. |
 | Runtime coverage | The tree-only attachment, deferred measurement, vertical text mutation and detach checks in `margen_g5_plumbing` have passed syntax checking. Run them with the next integrated build. SVG box creation and vertical combined text painting still need runtime coverage. |
 
 ## G5 H (2026-12-18)

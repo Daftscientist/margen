@@ -95,14 +95,6 @@ void RenderText::initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifi
     }
 }
 
-// A direct width query can precede the first layout box. Font fitting clears
-// the pending flag before it calls width() to measure candidate fonts.
-static void resolvePendingCombineIfNeeded(const RenderText& renderer)
-{
-    if (auto* combineText = dynamicDowncast<RenderCombineText>(const_cast<RenderText&>(renderer)))
-        combineText->combineTextIfNeeded();
-}
-
 static inline std::optional<float> NODELETE combineTextWidth(const RenderText& renderer, const FontCascade& fontCascade, const Style::ComputedStyle& style)
 {
     if (style.textCombine() == TextCombine::None)
@@ -144,7 +136,6 @@ inline bool isHangablePunctuationAtLineEnd(char16_t c)
 
 float RenderText::hangablePunctuationStartWidthImplementation(unsigned index) const
 {
-    resolvePendingCombineIfNeeded(*this);
     unsigned length = text().length();
     if (index >= length)
         return 0;
@@ -158,7 +149,6 @@ float RenderText::hangablePunctuationStartWidthImplementation(unsigned index) co
 
 float RenderText::hangablePunctuationEndWidthImplementation(unsigned index) const
 {
-    resolvePendingCombineIfNeeded(*this);
     unsigned length = text().length();
     if (index >= length)
         return 0;
@@ -200,7 +190,6 @@ unsigned RenderText::lastCharacterIndexStrippingSpacesImplementation() const
 
 RenderText::Widths RenderText::trimmedIntrinsicLogicalWidthsImplementation(float leadingWidth, bool& stripFrontSpaces)
 {
-    resolvePendingCombineIfNeeded(*this);
     auto& style = this->style();
     bool collapseWhiteSpace = style.collapseWhiteSpace();
 
@@ -288,7 +277,6 @@ static inline bool NODELETE isSpaceAccordingToStyle(char16_t c, const Style::Com
 
 float RenderText::minLogicalWidthImplementation() const
 {
-    resolvePendingCombineIfNeeded(*this);
     if (hasInvalidContentLogicalWidths() || !m_minWidth)
         const_cast<RenderText*>(this)->computeMinMaxIntrinsicLogicalWidths(0, !hasInvalidContentLogicalWidths());
 
@@ -297,7 +285,6 @@ float RenderText::minLogicalWidthImplementation() const
 
 float RenderText::maxLogicalWidthImplementation() const
 {
-    resolvePendingCombineIfNeeded(*this);
     if (hasInvalidContentLogicalWidths() || !m_maxWidth)
         const_cast<RenderText*>(this)->computeMinMaxIntrinsicLogicalWidths(0, !hasInvalidContentLogicalWidths());
 
@@ -338,7 +325,6 @@ TextBreakIterator::ContentAnalysis mapWordBreakToContentAnalysis(WordBreak wordB
 
 void RenderText::computeMinMaxIntrinsicLogicalWidthsImplementation(float leadingWidth, bool forcedMinMaxWidthComputation)
 {
-    resolvePendingCombineIfNeeded(*this);
     SingleThreadWeakHashSet<const Font> fallbackFonts;
     GlyphOverflow glyphOverflow;
     computeMinMaxIntrinsicLogicalWidths(leadingWidth, fallbackFonts, glyphOverflow, forcedMinMaxWidthComputation);
@@ -633,7 +619,6 @@ void RenderText::computeMinMaxIntrinsicLogicalWidths(float leadingWidth, SingleT
 
 float RenderText::widthImplementation(unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) const
 {
-    resolvePendingCombineIfNeeded(*this);
     if (from >= text().length())
         return 0;
 
@@ -646,10 +631,8 @@ float RenderText::widthImplementation(unsigned from, unsigned len, float xPos, b
 
 float RenderText::widthImplementation(unsigned from, unsigned length, const FontCascade& fontCascade, float xPos, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) const
 {
-    // The caller's range refers to the text before combination replaces it with one character.
     ASSERT(from + length <= text().length());
-    resolvePendingCombineIfNeeded(*this);
-    if (from >= text().length() || !length)
+    if (!text().length() || !length)
         return 0.f;
 
     auto& style = this->style();
@@ -691,6 +674,15 @@ float RenderText::widthImplementation(unsigned from, unsigned length, const Font
 }
 
 class IntegratedInlineRendererLayout final : public InlineRendererLayoutClient, public RefCounted<IntegratedInlineRendererLayout> {
+    // Queries can precede the first layout box. Font fitting clears its pending
+    // flag before calling width() recursively to measure candidate fonts.
+    template<typename T> static T& textForMeasurement(T& renderer)
+    {
+        if (auto* combined = dynamicDowncast<RenderCombineText>(const_cast<RenderText&>(renderer)))
+            combined->combineTextIfNeededImplementation();
+        return renderer;
+    }
+
 public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
@@ -699,16 +691,29 @@ public:
     void willDetachRenderer(RenderObject&) final { }
 
     void initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(RenderText& renderer, const String& textContent) final { renderer.initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(textContent); }
-    float hangablePunctuationStartWidth(const RenderText& renderer, unsigned index) final { return renderer.hangablePunctuationStartWidthImplementation(index); }
-    float hangablePunctuationEndWidth(const RenderText& renderer, unsigned index) final { return renderer.hangablePunctuationEndWidthImplementation(index); }
-    unsigned firstCharacterIndexStrippingSpaces(const RenderText& renderer) final { return renderer.firstCharacterIndexStrippingSpacesImplementation(); }
-    unsigned lastCharacterIndexStrippingSpaces(const RenderText& renderer) final { return renderer.lastCharacterIndexStrippingSpacesImplementation(); }
-    RenderText::Widths trimmedIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool& stripFrontSpaces) final { return renderer.trimmedIntrinsicLogicalWidthsImplementation(leadingWidth, stripFrontSpaces); }
-    float minLogicalWidth(const RenderText& renderer) final { return renderer.minLogicalWidthImplementation(); }
-    float maxLogicalWidth(const RenderText& renderer) final { return renderer.maxLogicalWidthImplementation(); }
-    void computeMinMaxIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool forcedMinMaxWidthComputation) final { renderer.computeMinMaxIntrinsicLogicalWidthsImplementation(leadingWidth, forcedMinMaxWidthComputation); }
-    float width(const RenderText& renderer, unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return renderer.widthImplementation(from, len, xPos, firstLine, fallbackFonts, glyphOverflow); }
-    float width(const RenderText& renderer, unsigned from, unsigned length, const FontCascade& fontCascade, float xPos, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return renderer.widthImplementation(from, length, fontCascade, xPos, fallbackFonts, glyphOverflow); }
+    float hangablePunctuationStartWidth(const RenderText& renderer, unsigned index) final { return textForMeasurement(renderer).hangablePunctuationStartWidthImplementation(index); }
+    float hangablePunctuationEndWidth(const RenderText& renderer, unsigned index) final { return textForMeasurement(renderer).hangablePunctuationEndWidthImplementation(index); }
+    unsigned firstCharacterIndexStrippingSpaces(const RenderText& renderer) final { return textForMeasurement(renderer).firstCharacterIndexStrippingSpacesImplementation(); }
+    unsigned lastCharacterIndexStrippingSpaces(const RenderText& renderer) final { return textForMeasurement(renderer).lastCharacterIndexStrippingSpacesImplementation(); }
+    RenderText::Widths trimmedIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool& stripFrontSpaces) final { return textForMeasurement(renderer).trimmedIntrinsicLogicalWidthsImplementation(leadingWidth, stripFrontSpaces); }
+    float minLogicalWidth(const RenderText& renderer) final { return textForMeasurement(renderer).minLogicalWidthImplementation(); }
+    float maxLogicalWidth(const RenderText& renderer) final { return textForMeasurement(renderer).maxLogicalWidthImplementation(); }
+    void computeMinMaxIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool forcedMinMaxWidthComputation) final { textForMeasurement(renderer).computeMinMaxIntrinsicLogicalWidthsImplementation(leadingWidth, forcedMinMaxWidthComputation); }
+    float width(const RenderText& renderer, unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return textForMeasurement(renderer).widthImplementation(from, len, xPos, firstLine, fallbackFonts, glyphOverflow); }
+    float width(const RenderText& renderer, unsigned from, unsigned length, const FontCascade& fontCascade, float xPos, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final
+    {
+        // The caller supplied a range in the original text. Combination can
+        // replace it with a single character before the checked overload runs.
+        auto originalLength = renderer.length();
+        auto renderedLength = textForMeasurement(renderer).text().length();
+        if (renderedLength < originalLength) {
+            ASSERT(from + length <= originalLength);
+            if (from >= renderedLength)
+                return 0;
+            length = std::min(length, renderedLength - from);
+        }
+        return renderer.widthImplementation(from, length, fontCascade, xPos, fallbackFonts, glyphOverflow);
+    }
     bool mayAffectLayout(const RenderInline& renderer) final { return renderer.mayAffectLayoutImplementation(); }
     RenderObject::RepaintRects computeVisibleRectsUsingPaintOffset(const RenderInline& renderer, const RenderObject::RepaintRects& rects) final { return renderer.computeVisibleRectsUsingPaintOffsetImplementation(rects); }
     std::unique_ptr<LegacyInlineFlowBox> createInlineFlowBox(RenderInline& renderer) final { return renderer.createInlineFlowBoxImplementation(); }

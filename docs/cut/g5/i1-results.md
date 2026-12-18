@@ -41,9 +41,17 @@ cleanup stay in the tree. The clients own no renderer data.
 
 Text attachment can precede layout installation. In a tree with no layout service yet, RenderText leaves
 the three measurement and content flags unset. BoxTreeUpdater computes them when creating the text box.
-RenderCombineText combines immediately if layout is already installed. Otherwise, direct width queries
-resolve pending combination before measuring or reading cached widths. If intrinsic sizing comes first,
-BoxTreeUpdater resolves it before reading `isCombined()` and choosing the first box's text.
+RenderCombineText combines immediately if layout is already installed. Otherwise, the first layout
+operation resolves the pending font update.
+
+- The integrated client prepares the text before measuring widths, checking hanging punctuation or
+  finding the first or last character after stripping spaces. If combination shortens the text, the
+  client clips the caller's range before invoking the explicit-font overload of `width()`.
+- If intrinsic sizing builds the first box, BoxTreeUpdater combines the text before reading
+  `isCombined()` and choosing the box's content.
+- During normal inline layout, B4's `markInlineContentDirtyForLayout` fits the text before checking
+  and clearing dirty flags. A successful fit calls `setNeedsLayout()` and the same pass consumes it.
+
 Explicit layout calls without a service, a missing family on an installed service and calls after
 detachment still fail the capability check.
 
@@ -66,15 +74,17 @@ that removal at destruction avoids a second notification when an I1 list unlinks
 ## Verification
 
 - Compared the moved definitions with `ea5834e8` after removing the Implementation suffix and ignoring blank
-  lines and trailing spaces. All 24 moved member definitions matched before the deferred combination fix.
+  lines and trailing spaces. All 24 moved member definitions match after the deferred combination fixes.
 - Checked all 19 forwarders against the private definitions. The layout header uses the original
   trailing-space template body from `ea5834e8`. The tree header no longer references a layout helper.
 - `margen_g5_plumbing` schedules layout through the integrated parents before attaching and editing plain
   and vertical text with bare services. It checks assertions for missing layout, a missing inline layout
   family and detached layout. After restoring integrated services without another style notification,
-  it compares minimum, maximum and trimmed intrinsic widths and both `width()` overloads with eager results.
+  it compares both character indices, both punctuation widths, minimum, maximum and trimmed intrinsic
+  widths and both `width()` overloads with eager results.
   Each query starts with a fresh deferred renderer. The separate parent sizing check verifies the first
-  box's combined flag and edited content before page layout.
+  box's combined flag and edited content before page layout. A fixed-size block takes a fresh pending
+  renderer directly through page layout. The test checks its box, combined string and cleared dirty flag.
   It also checks the tab-width flag and combined string after layout and instantiates the template outside
   RenderTextLayout.cpp. The test passed syntax checking and awaits an integrated run.
 - `python3 scripts/check-one-owner.py` found no duplicate among 8,610 native files. All 2,119 translation units
@@ -86,11 +96,12 @@ that removal at destruction avoids a second notification when an I1 list unlinks
   checked 3,186 translation units after the plumbing test changes, up from 3,179 at H. It reported zero new
   failures and zero changed bundle memberships. The seven baseline failures were SnapshotSerialize,
   InsertListCommand, FrameDestructionObserver, LocalFrame, MarkedText, RenderLayerFilters and RenderView.
-- `scripts/margen-vendor --syntax-check` passed on all 16 changed or new C++ sources, including the registrar and
+- `scripts/margen-vendor --syntax-check` passed on all 17 changed or new C++ sources, including the registrar and
   the plumbing test. All eight headers passed with the WebCore prelude. Standalone headers
   need `-include config.h`. RenderCombineText.h additionally needs `-include RenderObjectInlines.h
   -include StyleComputedStyle+GettersInlines.h` for the existing node and font accessors. The .cpp checks use
-  their own includes.
+  their own includes. RenderBlockFlowLayout.cpp, RenderTextLayout.cpp and g5_plumbing.cpp also passed
+  with assertions enabled (`-UNDEBUG -DASSERT_ENABLED=1`).
 
 ## G5 gates
 
@@ -98,11 +109,11 @@ Both `python3 scripts/g5-native-includes.py --self-test` and `python3 scripts/g5
 reported GREEN. The candidate manifests contain 517 rendertree and 217 boxlayout inputs. Plain `ownership()`
 still reports the 23 unclassified files listed in [B4 results](b4-results.md). None belongs to I1.
 
-On Depot, `scripts/margen-vendor --exec` supplied the configured tree. Its build context omits docs, so each
-private job read docs/cut from Git. The review run overlaid the working I1 ownership and stage files.
-As in H, the jobs temporarily marked the 23 unclassified inputs as p0/mixed. The include tool ran in
-configured report mode against `/cache/htmlcss` for all packages, including I1. The before scan used
-`ea5834e8`. The new layout header added one scanned file and no forbidden pairs in the review run.
+On Depot, `scripts/margen-vendor --exec` supplied the configured tree. Its build context omits docs, so
+the job read docs/cut from Git and marked the 23 unclassified inputs as p0/mixed in a temporary copy.
+The include tool ran with `--build /cache/htmlcss --configured --report-only` for all packages.
+The before scan used `ea5834e8`. Rerunning the scan after the dispatch and dirty flag fixes reproduced
+the counts below. B4 also stayed at 118 forbidden pairs across 13 files.
 
 | Measure | Before | After |
 |---|---:|---:|

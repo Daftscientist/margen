@@ -838,7 +838,8 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     CHECK(page->loadHTML(
         "<!doctype html>"
         "<div id=plain style='white-space:pre'></div>"
-        "<div id=vertical style='font:16px monospace;writing-mode:vertical-rl;text-combine-upright:all;inline-size:100px'></div>",
+        "<div id=vertical style='font:16px monospace;writing-mode:vertical-rl;text-combine-upright:all;inline-size:100px'></div>"
+        "<div id=normal style='font:16px monospace;writing-mode:vertical-rl;text-combine-upright:all;inline-size:100px;block-size:40px'></div>",
         url));
     page->layout();
     auto document = documentWithURL(url); CHECK(document);
@@ -901,7 +902,7 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
         builder.attach(*verticalParent, WTF::move(eagerRenderer));
         CHECK(eager.isCombined());
 
-        auto checkDirectWidth = [&](auto measure) {
+        auto checkDirectQuery = [&](auto query) {
             auto deferredNode = Text::create(*document, eager.originalText());
             auto renderer = createRenderer<RenderCombineText>(deferredNode.get(), deferredNode->data());
             auto& deferred = *renderer;
@@ -913,17 +914,22 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
             }
             CHECK(integrated->attachRenderer(deferred) == RenderStageStatus::Ok);
             CHECK(!deferred.layoutBox() && !deferred.isCombined());
-            CHECK(measure(deferred) == measure(eager));
+            CHECK(query(deferred) == query(eager));
             CHECK(!deferred.layoutBox() && deferred.isCombined());
             CHECK(deferred.maxLogicalWidth() == eager.maxLogicalWidth());
             CHECK(deferred.minLogicalWidth() == eager.minLogicalWidth());
             builder.destroy(deferred);
         };
-        checkDirectWidth([](auto& renderer) { return renderer.maxLogicalWidth(); });
-        checkDirectWidth([](auto& renderer) { return renderer.minLogicalWidth(); });
-        checkDirectWidth([](auto& renderer) { return renderer.width(0, renderer.length(), 0.f); });
-        checkDirectWidth([](auto& renderer) { return renderer.width(0, renderer.length(), renderer.originalFont(), 0.f); });
-        checkDirectWidth([](auto& renderer) {
+        checkDirectQuery([](auto& renderer) { return renderer.firstCharacterIndexStrippingSpaces(); });
+        checkDirectQuery([](auto& renderer) { return renderer.lastCharacterIndexStrippingSpaces(); });
+        checkDirectQuery([](auto& renderer) { return renderer.hangablePunctuationStartWidth(0); });
+        checkDirectQuery([](auto& renderer) { return renderer.hangablePunctuationEndWidth(0); });
+        checkDirectQuery([](auto& renderer) { return renderer.maxLogicalWidth(); });
+        checkDirectQuery([](auto& renderer) { return renderer.minLogicalWidth(); });
+        checkDirectQuery([](auto& renderer) { return renderer.width(0, renderer.length(), 0.f); });
+        checkDirectQuery([](auto& renderer) { return renderer.width(0, renderer.length(), renderer.originalFont(), 0.f); });
+        checkDirectQuery([](auto& renderer) { return renderer.width(1, renderer.length() - 1, renderer.originalFont(), 0.f); });
+        checkDirectQuery([](auto& renderer) {
             bool stripFrontSpaces = false;
             return renderer.trimmedIntrinsicLogicalWidths(0, stripFrontSpaces).max;
         });
@@ -938,7 +944,27 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     CHECK(combined.layoutBox() && combined.layoutBox()->isCombined());
     CHECK(combined.layoutBox()->content() == "2"_s);
 
+    // A separate fixed-size block takes the normal layout path without an
+    // intrinsic width query. Fitting the text must leave the renderer clean.
+    auto* normalParent = viewBoxRenderer(*document, "normal");
+    normalParent->setChildNeedsLayout();
+    auto normalNode = Text::create(*document, "12"_s);
+    auto normalRenderer = createRenderer<RenderCombineText>(normalNode.get(), normalNode->data());
+    auto& normal = *normalRenderer;
+    integrated->detachRenderer(normal);
+    {
+        auto treeOnly = RenderStageServices::create();
+        RenderStageRendererBinding binding(treeOnly, normal);
+        RenderTreeBuilder builder(*view);
+        builder.attach(*normalParent, WTF::move(normalRenderer));
+    }
+    CHECK(integrated->attachRenderer(normal) == RenderStageStatus::Ok);
+    CHECK(normal.needsLayout() && !normal.layoutBox() && !normal.isCombined());
     page->layout();
+    CHECK(!normal.needsLayout());
+    CHECK(normal.isCombined() && normal.combinedStringForRendering() == "12"_s);
+    CHECK(normal.layoutBox() && normal.layoutBox()->isCombined());
+    CHECK(normal.layoutBox()->content() == "12"_s);
     CHECK(text.canUseSimplifiedTextMeasuring().has_value());
     CHECK(text.hasPositionDependentContentWidth().value_or(false));
     CHECK(text.hasStrongDirectionalityContent().has_value());
@@ -953,6 +979,7 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     }) == 12.f);
 
     RenderTreeBuilder builder(*view);
+    builder.destroy(normal);
     builder.destroy(combined);
     builder.destroy(text);
 }

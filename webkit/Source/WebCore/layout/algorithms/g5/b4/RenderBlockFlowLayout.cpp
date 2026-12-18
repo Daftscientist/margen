@@ -3012,6 +3012,11 @@ RenderBlockFlow::InlineContentStatus RenderBlockFlow::markInlineContentDirtyForL
             }
         }
 
+        // Fitting text attached before layout was installed can set needsLayout().
+        // Account for that change before consuming the dirty flags.
+        if (CheckedPtr renderCombineText = dynamicDowncast<RenderCombineText>(renderer))
+            renderCombineText->combineTextIfNeeded();
+
         // Non inline box inline level elements (e.g. <img>) report self-needs-layout on style change, and RenderText also reports self-needs-layout on content change.
         // Inline boxes report normal-child-needs-layout when their children need (any) layout.
         if (renderer.needsLayout())
@@ -3024,11 +3029,6 @@ RenderBlockFlow::InlineContentStatus RenderBlockFlow::markInlineContentDirtyForL
         if (CheckedPtr cache = protect(document())->axSink())
             cache->onTextRunsChanged(renderer);
 #endif
-
-        if (CheckedPtr renderCombineText = dynamicDowncast<RenderCombineText>(renderer)) {
-            renderCombineText->combineTextIfNeeded();
-            continue;
-        }
     }
     return { hasSimpleOutOfFlowContentOnly, hasDirtyInFlowBlockLevelElement, hasInFlowBlockLevelElement ? contentNeedsNormalChildLayoutOnly : std::nullopt };
 }
