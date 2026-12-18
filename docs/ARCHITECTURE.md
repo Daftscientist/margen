@@ -79,7 +79,7 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 | | `markdom` | HTML and XML tree building into a `domtree` document | yes |
 | | `svgdom` | SVG elements | yes |
 | Style | `cssstyle` | Selector matching, the cascade, computed style, media query evaluation and the DOM's style layer. Without the style composer above it, it drives documents itself and resolves style on demand, measuring a viewport the program gives | yes |
-| | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional) | |
+| | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional). Runs on the time the host gives, with no clock or timer; asks the render tree through an interface whose defaults answer as for an element without a box, so without a render tree it animates style alone (first part) | yes |
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. So far only the contract between the render stages (v0) | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes | |

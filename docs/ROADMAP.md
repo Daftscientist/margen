@@ -17,9 +17,10 @@ The stripped engine (HTML and CSS only) is finished and passes its reference tes
 | `domtree`, `markdom`, `svgdom` | Build and pass their tests on their own (Stage 1, done 2026-12-17): the DOM runs on one engine thread, the crates register the DOM layers they own, and the SVG filter effects are built by the render layer ([plans/stage1-link.md](plans/stage1-link.md)) |
 | `cssstyle` | First part (Stage 2): builds and passes its tests on its own. Computed values by property name for parsed documents with style sheets and a given viewport ([plans/cssstyle.md](plans/cssstyle.md)) |
 | `boxlayout` | First part (Stage 3): builds and passes its tests on its own. Box geometry, text fragments and line boxes for parsed documents with style sheets and a given viewport, laid out without a render tree ([plans/boxlayout.md](plans/boxlayout.md)) |
-| Everything else | Planned (`paintlist`, `pixpaint`, `animtimeline`, `stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
+| `animtimeline` | First part (Stage 5, ahead of the other Stage 5 crates because `stylecompose` follows it): builds and passes its tests on its own. CSS animations, CSS transitions and their Web Animations API objects on parsed documents, stepped by the host's time, without a render tree ([plans/animtimeline.md](plans/animtimeline.md)) |
+| Everything else | Planned (`paintlist`, `pixpaint`, `stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
 
-So 21 crates exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
+So 22 crates exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
 
 ## Stages
 
@@ -64,7 +65,7 @@ Work is done in small work items, each on its own branch with an independent rev
 | textshape, imgcodec, margen-skia | Font values, then the font backend; image decoding; Skia built once for the crates | Merged (#100, #104; #101; #102) |
 | Stage 1 | The DOM crates' last undefined symbols resolved; `CachedImage` moves into `resload`; the DOM test programs link and pass | Merged (#103, #105, #106) |
 
-Stage 1 is done. The next crates follow the stages below: `cssstyle` (Stage 2), `boxlayout` and `stylecompose` (Stage 3), `paintlist`, `pixpaint` and `paintcompose` (Stage 4), `pagerun`, `axtree` and `animtimeline` (Stage 5). The order inside a stage is decided as the previous crates land.
+Stage 1 is done. The next crates follow the stages below: `cssstyle` (Stage 2), `boxlayout` and `stylecompose` (Stage 3), `paintlist`, `pixpaint` and `paintcompose` (Stage 4), `pagerun`, `axtree` and `animtimeline` (Stage 5). The order inside a stage is decided as the previous crates land. `animtimeline` came early (2026-12-18), because the style composer calls into it and so follows it.
 
 ## Decisions
 

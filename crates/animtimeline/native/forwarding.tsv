@@ -20,7 +20,6 @@ WebCore/CompositeOperationOrAuto.h	Source/WebCore/animation/CompositeOperationOr
 WebCore/ComputedEffectTiming.h	Source/WebCore/animation/ComputedEffectTiming.h
 WebCore/CSSAnimationEvent.h	Source/WebCore/animation/CSSAnimationEvent.h
 WebCore/CSSAnimation.h	Source/WebCore/animation/CSSAnimation.h
-WebCore/CSSOMKeywordValue.h	Source/WebCore/dom/cssom/typedom/CSSOMKeywordValue.h
 WebCore/CSSTransitionEvent.h	Source/WebCore/animation/CSSTransitionEvent.h
 WebCore/CSSTransition.h	Source/WebCore/animation/CSSTransition.h
 WebCore/CustomAnimationOptions.h	Source/WebCore/animation/CustomAnimationOptions.h
@@ -30,7 +29,6 @@ WebCore/DocumentTimelineOptions.h	Source/WebCore/animation/DocumentTimelineOptio
 WebCore/EffectTiming.h	Source/WebCore/animation/EffectTiming.h
 WebCore/ElementAnimationRareData.h	Source/WebCore/animation/ElementAnimationRareData.h
 WebCore/FillMode.h	Source/WebCore/animation/FillMode.h
-WebCore/FilterOperations.h	Source/WebCore/platform/graphics/filters/FilterOperations.h
 WebCore/FrameRateAligner.h	Source/WebCore/animation/FrameRateAligner.h
 WebCore/GetAnimationsOptions.h	Source/WebCore/animation/GetAnimationsOptions.h
 WebCore/KeyframeAnimationOptions.h	Source/WebCore/animation/KeyframeAnimationOptions.h
@@ -53,5 +51,4 @@ WebCore/TimelineRangeValue.h	Source/WebCore/animation/TimelineRangeValue.h
 WebCore/ViewTimeline.h	Source/WebCore/animation/ViewTimeline.h
 WebCore/ViewTimelineOptions.h	Source/WebCore/animation/ViewTimelineOptions.h
 WebCore/WebAnimation.h	Source/WebCore/animation/WebAnimation.h
-WebCore/WebAnimationTypes.h	Source/WebCore/animation/WebAnimationTypes.h
 WebCore/WebAnimationUtilities.h	Source/WebCore/animation/WebAnimationUtilities.h

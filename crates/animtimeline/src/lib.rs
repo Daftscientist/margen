@@ -113,10 +113,15 @@ fn time(resolved: c_int, value: f64) -> Option<f64> {
 
 /// The host's rendering update for `document` at `time_ms` milliseconds since the document's time origin.
 ///
-/// First the "update animations and send events" step: the document timeline moves to `time_ms`, animations created
-/// since the last update start (their start time is the time of that update), every animation is updated, and the
-/// pending CSS animation and transition events are dispatched. Then a style change event: the document's style is
-/// resolved, which creates, updates and cancels CSS animations and transitions for the style changes made since.
+/// First the "update animations and send events" step: the document timeline moves to `time_ms`, every animation is
+/// updated, and the pending CSS animation and transition events are dispatched. Then a style change event: the
+/// document's style is resolved, which creates, updates and cancels CSS animations and transitions for the style
+/// changes made since.
+///
+/// An animation that becomes pending (created, played or paused) is ready at an update. One made pending by the style
+/// change event of an update is ready at the next update, with the time of the update that made it as its ready time.
+/// One the host makes pending between updates ([`Animation::play`], [`Animation::pause`]...) is ready at the next
+/// update, with that update's time. A pause holds the current time of its ready time.
 ///
 /// Time should not go back. Until the first update the timeline has no current time and no animation runs.
 pub fn update(document: &Document, time_ms: f64) {

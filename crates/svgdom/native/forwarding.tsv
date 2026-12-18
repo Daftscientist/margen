@@ -255,3 +255,4 @@ WebCore/TextUtil.h	Source/WebCore/layout/formattingContexts/inline/text/TextUtil
 WebCore/VisibleRectContext.h	Source/WebCore/rendering/VisibleRectContext.h
 WebCore/WebAnimationTime.h	Source/WebCore/animation/WebAnimationTime.h
 WebCore/WebAnimationTimePrecision.h	Source/WebCore/animation/WebAnimationTimePrecision.h
+WebCore/WebAnimationTypes.h	Source/WebCore/animation/WebAnimationTypes.h
