@@ -561,6 +561,40 @@ protected:
     std::unique_ptr<RenderBlockFlowRareData> m_rareBlockFlowData;
 
 private:
+    // G5 B4. The original bodies of the members above that RenderBlockFlow executes through its typed layout and
+    // paint families (rendering/stage/b4/RenderBlockFlowStageClients.h). The members keep their signatures and
+    // forward to the family; these bodies are defined in layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp and
+    // paint/g5/b4/RenderBlockFlowPaint.cpp and called only by the integrated families defined there.
+    friend class IntegratedRenderBlockFlowLayout;
+    friend class IntegratedRenderBlockFlowPaint;
+
+    void layoutBlockImplementation(RelayoutChildren relayoutChildren, LayoutUnit pageLogicalHeight);
+    void simplifiedNormalFlowLayoutImplementation();
+    void computeInFlowOverflowImplementation(LayoutRect contentArea, OptionSet<ComputeOverflowOptions> options);
+    void addOverflowFromInFlowChildrenImplementation(OptionSet<ComputeOverflowOptions> options);
+    bool childrenPreventSelfCollapsingImplementation() const;
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    bool isChildEligibleForMarginTrimImplementation(Style::MarginTrimSide marginTrimSide, const RenderBox& child) const;
+    void computeColumnCountAndWidthImplementation();
+    void layoutExcludedChildrenImplementation(RelayoutChildren relayoutChildren);
+    void repaintOverhangingFloatsImplementation(bool paintAllDescendants);
+    LayoutUnit logicalLeftFloatOffsetForLineImplementation(LayoutUnit logicalTop, LayoutUnit fixedOffset, LayoutUnit logicalHeight) const;
+    LayoutUnit logicalRightFloatOffsetForLineImplementation(LayoutUnit logicalTop, LayoutUnit fixedOffset, LayoutUnit logicalHeight) const;
+    void rebuildFloatingObjectSetFromIntrudingFloatsImplementation();
+    BlockPositionAndMargin layoutBlockChildFromInlineLayoutImplementation(RenderBox& child, LayoutUnit contentHeight, MarginInfo marginInfo);
+    void layoutInlineChildrenImplementation(RelayoutChildren relayoutChildren, LayoutUnit previousHeight, LayoutUnit& repaintLogicalTop, LayoutUnit& repaintLogicalBottom);
+    void setStaticInlinePositionForChildImplementation(RenderBox& child, LayoutUnit inlinePosition);
+    LinePaginationAdjustment computeLineAdjustmentForPaginationImplementation(const InlineIterator::LineBoxIterator& lineBox, LayoutUnit delta, LayoutUnit floatMinimumBottom);
+    void updateMinimumPageHeightImplementation(LayoutUnit offset, LayoutUnit minHeight);
+    LayoutUnit pageLogicalTopForOffsetImplementation(LayoutUnit offset) const;
+    void adjustSizeContainmentChildForPaginationImplementation(RenderBox& child, LayoutUnit offset);
+
+    void paintColumnRulesImplementation(PaintInfo& paintInfo, const LayoutPoint& point);
+    void paintFloatsImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset, bool preservePhase);
+    void clipOutFloatingBoxesImplementation(RenderBlock& rootBlock, const PaintInfo* paintInfo, const LayoutPoint& rootBlockPhysicalPosition, const LayoutSize& offsetFromRootBlock);
+    void paintInlineChildrenImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintBlockLevelContentInInlineImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+
     // m_inlineContentCache must be declared before m_lineLayout.
     // m_lineLayout's destructor runs first which requires the cache to still exist.
     std::unique_ptr<Layout::InlineContentCache> m_inlineContentCache;

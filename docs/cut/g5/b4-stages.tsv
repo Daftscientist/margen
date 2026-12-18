@@ -1,0 +1,16 @@
+package	path	stage	symbol_regex	evidence
+b4	rendering/RenderBlockFlow.cpp	rendertree	.*	B4: tree, float list, stored state, hit testing, positions, baselines and selection-gap geometry; layout and paint members are forwarders to the typed B4 families
+b4	rendering/RenderBlockFlow.h	rendertree	.*	B4: unchanged members; private ...Implementation declarations and the two family friends (lives in crates/svgdom since #71)
+b4	rendering/RenderBlockFlowInlines.h	rendertree	.*	B4: unchanged inline accessors of the float list, float geometry and line layout
+b4	rendering/BaselineAlignment.cpp	boxlayout	.*	B4: baseline-sharing groups of flex and grid layout as a whole file, not split
+b4	rendering/BaselineAlignment.h	boxlayout	.*	B4: baseline-sharing groups of flex and grid layout as a whole file, not split
+b4	rendering/BaselineAlignmentInlines.h	boxlayout	.*	B4: baseline-sharing groups of flex and grid layout as a whole file, not split
+b4	rendering/BlockStepSizing.cpp	boxlayout	.*	B4: block-step sizing algorithm as a whole file, not split
+b4	rendering/BlockStepSizing.h	boxlayout	.*	B4: block-step sizing algorithm as a whole file, not split
+b4	rendering/RenderLayoutState.cpp	boxlayout	.*	B4: the state of a legacy layout pass (offsets, clip, pagination, line grids) and its scopes, as a whole file, not split
+b4	rendering/RenderLayoutState.h	boxlayout	.*	B4: the state of a legacy layout pass (offsets, clip, pagination, line grids) and its scopes, as a whole file, not split
+b4	rendering/stage/b4/RenderBlockFlowStageClients.h	rendertree	.*	typed B4 output (layout and paint family interfaces)
+b4	rendering/stage/b4/RenderBlockFlowStageState.h	rendertree	.*	typed B4 output (per-context family handles)
+b4	layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp	boxlayout	.*	typed B4 output (RenderBlockFlow layout bodies moved unchanged, integrated layout family)
+b4	paint/g5/b4/RenderBlockFlowPaint.cpp	paint	.*	typed B4 output (RenderBlockFlow paint bodies moved unchanged, inline selection-gap paint steps, integrated paint family)
+b4	paint/g5/b4/RenderBlockFlowStageRegistration.cpp	paint	.*	typed B4 output (integration-only registrar)
