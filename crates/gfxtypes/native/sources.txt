@@ -66,3 +66,4 @@ native/Source/WebCore/platform/graphics/transforms/TransformOperations.cpp
 native/Source/WebCore/platform/graphics/transforms/TransformState.cpp
 native/Source/WebCore/platform/graphics/transforms/TransformationMatrix.cpp
 native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.cpp
+native/Source/WebCore/platform/adwaita/AdwaitaThemeState.cpp

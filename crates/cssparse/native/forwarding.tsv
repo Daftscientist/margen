@@ -137,7 +137,6 @@ WebCore/ScrollbarMode.h	Source/WebCore/platform/ScrollbarMode.h
 WebCore/ScrollingNodeID.h	Source/WebCore/platform/ScrollingNodeID.h
 WebCore/Settings.h	generated/WebCore/DerivedSources/Settings.h
 WebCore/SettingsBase.h	Source/WebCore/dom/SettingsBase.h
-WebCore/SkiaGPUTypes.h	Source/WebCore/platform/graphics/skia/SkiaGPUTypes.h
 WebCore/StorageBlockingPolicy.h	Source/WebCore/dom/StorageBlockingPolicy.h
 WebCore/StyleAccentColor.h	Source/WebCore/style/values/ui/StyleAccentColor.h
 WebCore/StyleAlignContent.h	Source/WebCore/style/values/align/StyleAlignContent.h

@@ -151,3 +151,25 @@ fn a_run_mixing_scripts_uses_both_fonts() {
     assert!(close(run.width, 40.0 + devanagari.width), "{} != 40 + {}", run.width, devanagari.width);
     assert!(close(ahem.width(&text), run.width));
 }
+
+#[test]
+fn a_text_run_is_drawn_as_glyphs_into_a_graphics_context() {
+    use paintlist::{GraphicsContext, Recorder};
+    let ahem = cascade(&[AHEM], 20.0);
+    // The engine's text painting (FontCascade::drawText) shapes the run and draws its glyphs; a recorder records them
+    // with their font, one glyph run per font.
+    let mut recorder = Recorder::new(100.0, 40.0);
+    recorder.set_fill_color([0, 0, 255, 255]);
+    let width = ahem.draw_text(&mut recorder, "ABC", false, gfxtypes::Point::new(5.0, 30.0));
+    assert!(close(width, 60.0), "{width}");
+    let list = recorder.take();
+    assert_eq!(list.item_names(), ["set-inline-fill-color", "draw-glyphs"]);
+    let item = list.item_text(1);
+    assert!(item.contains("(length 3)"), "{item}");
+    assert!(item.contains("(local-anchor (5,30))"), "{item}");
+
+    // Text in two fonts is two glyph runs.
+    let mut recorder = Recorder::new(200.0, 40.0);
+    ahem.draw_text(&mut recorder, &format!("AB{NAMASTE}"), false, gfxtypes::Point::new(0.0, 30.0));
+    assert_eq!(recorder.take().item_names(), ["draw-glyphs", "draw-glyphs"]);
+}

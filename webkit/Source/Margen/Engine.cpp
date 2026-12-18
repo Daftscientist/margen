@@ -64,6 +64,7 @@
 #include <WebCore/RenderTreeAsText.h>
 #include <WebCore/CachedImage.h>
 #include <WebCore/Image.h>
+#include <WebCore/NativeImage.h>
 #include <WebCore/RenderImage.h>
 #include <WebCore/RenderDescendantIterator.h>
 #include <WebCore/RenderView.h>

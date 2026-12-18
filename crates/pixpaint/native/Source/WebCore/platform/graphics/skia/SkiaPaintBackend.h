@@ -20,4 +20,8 @@ public:
     void releaseMemory(WTF::Critical) final;
 };
 WEBCORE_EXPORT void installSkiaPaintBackend();
+// Makes glyph outlines (Font::pathForGlyph) Skia paths of the font's glyphs; installSkiaPaintBackend() calls it. Defined in FontPaintSkia.cpp.
+void installSkiaGlyphPaths();
+// Whether the installed paint backend is the Skia one (false when none is, or another backend was installed first).
+WEBCORE_EXPORT bool isSkiaPaintBackendInstalled();
 }

@@ -33,6 +33,7 @@
 #include "SkiaConversions.h"
 #include "PixelBuffer.h"
 #include "SkiaSpanExtras.h"
+#include <skia/core/SkColorSpace.h>
 #include <skia/core/SkPixmap.h>
 #include <wtf/TZoneMallocInlines.h>
 

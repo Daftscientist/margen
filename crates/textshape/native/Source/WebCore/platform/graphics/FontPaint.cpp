@@ -28,8 +28,12 @@
  */
 
 // Glyph outlines for painting: Font::pathForGlyph and its cache. They moved here from Font.cpp and GlyphMetricsMap.h,
-// unchanged but for the cache's type, when Font went into the font crate (crates/textshape): an outline is a Path,
-// which is painting code above that crate, so the font holds the cache only as an opaque Font::GlyphPathCache.
+// unchanged but for the cache's type, when Font went into the font crate (crates/textshape), and came back into that
+// crate with the text drawing code once it could use the drawing vocabulary (paintlist), whose Path an outline is.
+// The font holds the cache only as an opaque Font::GlyphPathCache.
+//
+// On the Skia port the outline itself is made by the paint backend (pixpaint's FontPaintSkia.cpp), which builds it as
+// a Skia path; the backend installs the function that does it (setPlatformGlyphPathFunction) when it is installed.
 
 #include "config.h"
 #include "Font.h"
@@ -70,5 +74,24 @@ Path Font::pathForGlyph(Glyph glyph) const
     paths.setMetricsForGlyph(glyph, path);
     return *paths.existingMetricsForGlyph(glyph);
 }
+
+#if USE(SKIA)
+
+static Font::PlatformGlyphPathFunction platformGlyphPathFunction;
+
+void Font::setPlatformGlyphPathFunction(PlatformGlyphPathFunction function)
+{
+    platformGlyphPathFunction = function;
+}
+
+Path Font::platformPathForGlyph(Glyph glyph) const
+{
+    // Without a paint backend there is nothing to draw an outline with, and a glyph has none.
+    if (!platformGlyphPathFunction)
+        return { };
+    return platformGlyphPathFunction(*this, glyph);
+}
+
+#endif // USE(SKIA)
 
 } // namespace WebCore

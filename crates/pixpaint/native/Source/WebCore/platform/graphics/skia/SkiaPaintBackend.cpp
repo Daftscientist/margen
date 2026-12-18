@@ -36,6 +36,7 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkColorSpace.h>
 #include <skia/core/SkImage.h>
 #include <skia/core/SkPixmap.h>
+#include <skia/core/SkShader.h>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 namespace WebCore {
 namespace {
@@ -226,6 +227,9 @@ void SkiaPaintBackend::releaseMemory(WTF::Critical)
     // Moved from page/skia/MemoryReleaseSkia.cpp (platformReleaseMemory), so the page runtime does not reach Skia.
     SkGraphics::PurgeAllCaches();
 }
+// The backend installSkiaPaintBackend() installed, once it has.
+static PaintBackend* installedSkiaBackend;
+
 void installSkiaPaintBackend()
 {
     // Function-local initialization is shared by the static and explicit startup paths.
@@ -233,9 +237,16 @@ void installSkiaPaintBackend()
         std::unique_ptr<PaintBackend> backend(new SkiaPaintBackend);
         auto* pointer = backend.get();
         installPaintBackend(WTF::move(backend));
+        installedSkiaBackend = pointer;
+        installSkiaGlyphPaths();
         return pointer;
     }();
     RELEASE_ASSERT(&paintBackend() == installed);
+}
+
+bool isSkiaPaintBackendInstalled()
+{
+    return installedSkiaBackend && hasPaintBackend() && &paintBackend() == installedSkiaBackend;
 }
 namespace {
 const bool didInstallSkiaPaintBackend = [] { installSkiaPaintBackend(); return true; }();

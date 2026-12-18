@@ -58,7 +58,7 @@ So:
 
 ### Layers
 
-Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 23 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
+Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 24 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -69,10 +69,10 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 | | `webnames` | The tables of HTML, SVG and XML element and attribute names, and event names | yes |
 | Resources | `resload` | Requests and responses, HTTP cache rules, form data, blob data, integrity metadata, and the memory cache of loaded resources, filled through the application's fetch callback. It sits just above Values, because `textshape` and `imgcodec` read bytes through its `SharedBuffer`, and below `cssparse`, whose style sheets carry its loader options. The cached image is here, with the drawable image installed from above; the other cached resources (style sheets, fonts, SVG documents) are with the crates that own those objects | yes |
 | Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw or measure text: CPU raster, fonts through fontconfig and FreeType. Skia only, no WebCore code | yes |
-| | `paintlist` | A drawing vocabulary and display list, with no backend. First part: recording, dumping and replaying lists; glyph drawing and the bitmap image layer are still in the engine tree | yes |
-| | `textshape` | Fonts, font matching, text shaping: the font values, and the font backend (fonts, cascades, the font cache, fallback, shaping with HarfBuzz) on `margen-skia` and fontconfig. Uses `resload` for font data. Glyph drawing stays with the paint layer | yes |
+| | `paintlist` | A drawing vocabulary and display list, with no backend. First part: recording, dumping and replaying lists; the bitmap image layer is still in the engine tree | yes |
+| | `textshape` | Fonts, font matching, text shaping: the font values, and the font backend (fonts, cascades, the font cache, fallback, shaping with HarfBuzz) on `margen-skia` and fontconfig. Uses `resload` for font data. It draws text runs through `paintlist`'s graphics context and records them into display lists; drawing glyphs into pixels is the paint backend's (`pixpaint`) | yes |
 | | `imgcodec` | Image decoding: PNG, JPEG, GIF, WebP, BMP and ICO/CUR files to plain pixels with their size, frames and timing, with no paint backend. It reads bytes through `resload`'s `SharedBuffer`. Turning frames into drawable images (the bitmap-image layer) comes later, with `paintlist` | yes |
-| | `pixpaint` | Turns a display list into pixels with Skia | |
+| | `pixpaint` | Turns a display list into pixels with Skia on the CPU: the Skia paint backend, which installs itself into `paintlist`'s registry. First part: raster surfaces, paths, gradients, images and glyphs, checked pixel by pixel; filters and form controls are compiled but not offered yet | yes |
 | Parsing | `cssparse` | CSS parser and stylesheet model. Today it also holds the style sheet cache entries; it uses `webnames`, `webdata`, `gfxtypes`, `resload`, `paintlist` and `textshape` | yes |
 | | `htmlparse` | HTML tokenizer. Uses `cssparse` only for headers they share (WebCore's configuration and export macros); the name tables come from `webnames` | yes |
 | Document | `domtree` | The DOM | yes |

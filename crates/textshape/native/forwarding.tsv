@@ -1,3 +1,5 @@
+WebCore/BidiContext.h	Source/WebCore/platform/text/BidiContext.h
+WebCore/BidiRunList.h	Source/WebCore/platform/text/BidiRunList.h
 WebCore/ComplexTextController.h	Source/WebCore/platform/graphics/ComplexTextController.h
 WebCore/ComposedCharacterClusterTextIterator.h	Source/WebCore/platform/graphics/ComposedCharacterClusterTextIterator.h
 WebCore/FcUniquePtr.h	Source/WebCore/platform/graphics/freetype/FcUniquePtr.h

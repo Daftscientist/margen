@@ -669,7 +669,6 @@ native/Source/WebCore/platform/graphics/FontFormatSupport.h	webkit/Source/WebCor
 native/Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h	webkit/Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h	modified	webkit/Source/WebCore/platform/graphics/GraphicsLayerContentsDisplayDelegate.h	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
 native/Source/WebCore/platform/graphics/MediaPlayerEnums.h	webkit/Source/WebCore/platform/graphics/MediaPlayerEnums.h	identical	-	-
 native/Source/WebCore/platform/graphics/WrappedImagePtr.h	webkit/Source/WebCore/platform/graphics/WrappedImagePtr.h	added	-	d5ca5295 WIP: g2 z include cuts (conversion split, path operation, filter reference, image size)
-native/Source/WebCore/platform/graphics/skia/SkiaGPUTypes.h	webkit/Source/WebCore/platform/graphics/skia/SkiaGPUTypes.h	added	-	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
 native/Source/WebCore/platform/text/UnicodeBidi.h	webkit/Source/WebCore/platform/text/UnicodeBidi.h	identical	-	-
 native/Source/WebCore/style/calc/StyleCalculationTree+Copy.cpp	webkit/Source/WebCore/style/calc/StyleCalculationTree+Copy.cpp	identical	-	-
 native/Source/WebCore/style/calc/StyleCalculationTree+Copy.h	webkit/Source/WebCore/style/calc/StyleCalculationTree+Copy.h	identical	-	-

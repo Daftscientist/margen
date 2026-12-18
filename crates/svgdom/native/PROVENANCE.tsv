@@ -36,7 +36,6 @@ native/Source/WebCore/platform/Scrollbar.h	webkit/Source/WebCore/platform/Scroll
 native/Source/WebCore/platform/ScrollbarTheme.h	webkit/Source/WebCore/platform/ScrollbarTheme.h	identical	-	-
 native/Source/WebCore/platform/animation/AnimationDataTypes.h	webkit/Source/WebCore/platform/animation/AnimationDataTypes.h	new	-	-
 native/Source/WebCore/platform/graphics/PaintBehavior.h	webkit/Source/WebCore/platform/graphics/PaintBehavior.h	new	-	-
-native/Source/WebCore/platform/text/BidiContext.h	webkit/Source/WebCore/platform/text/BidiContext.h	identical	-	-
 native/Source/WebCore/rendering/CompositingPolicy.h	webkit/Source/WebCore/rendering/CompositingPolicy.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
 native/Source/WebCore/rendering/CompositingTriggerFlags.h	webkit/Source/WebCore/rendering/CompositingTriggerFlags.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
 native/Source/WebCore/rendering/EventRegion.h	webkit/Source/WebCore/rendering/EventRegion.h	modified	webkit/Source/WebCore/rendering/EventRegion.h	b8168fec P5: finish hit-test, image quality and inline geometry service access

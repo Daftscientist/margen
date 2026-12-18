@@ -57,6 +57,7 @@
 #include "StyleResolutionContexts.h"
 #include "StyleResolver.h"
 #include "Styleable.h"
+#include "StyleableInlines.h"
 #include "StyledElement.h"
 #include "ViewTimeline.h"
 #include "WebAnimationTypes.h"

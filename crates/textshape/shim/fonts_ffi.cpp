@@ -18,6 +18,7 @@
 #include "FontCascadeDescription.h"
 #include "FontCascadeInlines.h"
 #include "GlyphBuffer.h"
+#include "GraphicsContext.h"
 #include "TextRun.h"
 #include "WidthIterator.h"
 #include <cstdlib>
@@ -150,6 +151,14 @@ float margen_textshape_cascade_width(const FontCascade* cascade, const char* tex
 {
     TextRun run { fromUTF8(text, length), 0, 0, ExpansionBehavior::defaultBehavior(), rtl ? TextDirection::RTL : TextDirection::LTR };
     return cascade->width(run);
+}
+
+// Draws the text into a graphics context (paintlist's) as the engine paints a run of text, its baseline starting at
+// (x, y); returns the run's width.
+float margen_textshape_cascade_draw_text(const FontCascade* cascade, GraphicsContext* context, const char* text, size_t length, bool rtl, float x, float y)
+{
+    TextRun run { fromUTF8(text, length), 0, 0, ExpansionBehavior::defaultBehavior(), rtl ? TextDirection::RTL : TextDirection::LTR };
+    return cascade->drawText(*context, run, FloatPoint(x, y)).width();
 }
 
 // Shape the text with one of the two shapers: `complex` false runs WidthIterator, true runs ComplexTextController

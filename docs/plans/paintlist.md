@@ -104,6 +104,10 @@ Next part:
 - Replaying into a Skia raster surface and checking pixels, with the `pixpaint` crate.
 - Rust API for image buffers, filters and form controls.
 
+## Status note, 2026-12-18 (package pixpaint-crate)
+
+Two items of "Next part" are done by the `pixpaint` crate ([plans/pixpaint.md](pixpaint.md), status notes): glyph drawing (`FontCascadePaint.cpp` and `FontPaint.cpp` are in `textshape`, whose include check lists `paintlist`; `FontPaintSkia.cpp` is in `pixpaint`) and replaying into a Skia raster surface with pixel checks. `paintlist` itself changed only in its Rust API: `Image::from_raw`, so a backend can hand out its own images. The bitmap image layer and the Rust API for image buffers, filters and form controls remain.
+
 ## Dependencies to cut
 
 ### No gfxtypes crate; cssparse vendors gfxtypes TUs itself
