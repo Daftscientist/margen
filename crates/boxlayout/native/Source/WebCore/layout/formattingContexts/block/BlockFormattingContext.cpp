@@ -155,9 +155,10 @@ void BlockFormattingContext::layoutInFlowContent(const ConstraintsForInFlowConte
             auto establishesBlockFormattingContext = layoutBox->establishesBlockFormattingContext();
             if (establishesBlockFormattingContext) {
                 // Now that we computed the box's height, we can layout the out-of-flow descendants.
-                if (layoutBox->hasChild()) {
-                    downcast<BlockFormattingContext>(*LayoutContext::createFormattingContext(layoutBox, layoutState())).layoutOutOfFlowContent(formattingGeometry().constraintsForOutOfFlowContent(layoutBox));
-                }
+                // (A root with inline content has an inline formatting context for its lines; its out-of-flow
+                // descendants still belong to its block formatting context.)
+                if (layoutBox->hasChild())
+                    BlockFormattingContext { layoutBox, layoutState().ensureBlockFormattingState(layoutBox) }.layoutOutOfFlowContent(formattingGeometry().constraintsForOutOfFlowContent(layoutBox));
             }
             if (!layoutBox->establishesFormattingContext())
                 placeInFlowPositionedChildren(layoutBox, containingBlockConstraints.horizontal());

@@ -45,6 +45,7 @@ class BoxGeometry;
 class FormattingContext;
 class FormattingState;
 class InlineContentCache;
+struct InlineContentLayout;
 class InlineLayoutState;
 class TableFormattingState;
 
@@ -87,6 +88,12 @@ public:
     // destroyInlineContentCache is called for that root (LayoutIntegration::LineLayout does so when it is destroyed).
     InlineContentCache& inlineContentCache(const ElementBox& formattingContextRoot);
     void destroyInlineContentCache(const ElementBox& formattingContextRoot);
+
+    // What the inline formatting context of a root produced when the layout core ran it (InlineFormattingContextAdapter):
+    // its lines and display boxes. The render tree integration keeps its own (LayoutIntegration::InlineContent).
+    void setInlineContentLayout(const ElementBox& formattingContextRoot, std::unique_ptr<InlineContentLayout>);
+    const InlineContentLayout* inlineContentLayout(const ElementBox& formattingContextRoot) const;
+    template<typename Function> void forEachInlineContentLayout(Function&&) const;
 
     BlockFormattingState& ensureBlockFormattingState(const ElementBox& formattingContextRoot) LIFETIME_BOUND;
     TableFormattingState& ensureTableFormattingState(const ElementBox& formattingContextRoot) LIFETIME_BOUND;
@@ -135,6 +142,7 @@ private:
     HashMap<CheckedRef<const ElementBox>, std::unique_ptr<BlockFormattingState>> m_blockFormattingStates;
     HashMap<CheckedRef<const ElementBox>, std::unique_ptr<TableFormattingState>> m_tableFormattingStates;
     HashMap<CheckedRef<const ElementBox>, std::unique_ptr<InlineContentCache>> m_inlineContentCaches;
+    HashMap<CheckedRef<const ElementBox>, std::unique_ptr<InlineContentLayout>> m_inlineContentLayouts;
 
 #ifndef NDEBUG
     HashSet<const FormattingContext*> m_formattingContextList;
@@ -151,6 +159,12 @@ private:
     FormattingContextLogicalHeightFunction m_formattingContextLogicalHeightFunction;
     FormattingContextLayoutForBlockInInlineFunction m_formattingContextLayoutForBlockInInlineFunction;
 };
+
+template<typename Function> void LayoutState::forEachInlineContentLayout(Function&& function) const
+{
+    for (auto& [root, contentLayout] : m_inlineContentLayouts)
+        function(root.get(), *contentLayout);
+}
 
 inline bool LayoutState::hasBoxGeometry(const Box& layoutBox) const
 {

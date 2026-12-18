@@ -298,6 +298,7 @@ WebCore/StylePrimitiveNumeric.h	Source/WebCore/style/values/primitives/StylePrim
 WebCore/StylePrimitiveNumericConcepts.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericConcepts.h
 WebCore/StylePrimitiveNumericOrKeyword.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericOrKeyword.h
 WebCore/StylePrimitiveNumericTypes+Calculation.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+Calculation.h
+WebCore/StylePrimitiveNumericTypes+Evaluation.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+Evaluation.h
 WebCore/StylePrimitiveNumericTypes+Rounding.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes+Rounding.h
 WebCore/StylePrimitiveNumericTypes.h	Source/WebCore/style/values/primitives/StylePrimitiveNumericTypes.h
 WebCore/StyleProgressTimelineAxis.h	Source/WebCore/style/values/scroll-animations/StyleProgressTimelineAxis.h

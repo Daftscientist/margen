@@ -28,11 +28,12 @@
 
 #include "BlockFormattingContext.h"
 #include "BlockFormattingState.h"
+#include "FormattingGeometry.h"
+#include "InlineFormattingContextAdapter.h"
 #include "LayoutBox.h"
 #include "LayoutBoxGeometry.h"
 #include "LayoutElementBox.h"
 #include "LayoutPhase.h"
-#include "LayoutTreeBuilder.h"
 #include "PathOperation.h"
 #include "RenderStyleConstants.h"
 #include "StyleComputedStyle+SettersInlines.h"
@@ -73,7 +74,26 @@ void LayoutContext::layout(const LayoutSize& rootContentBoxSize)
 
 void LayoutContext::layoutFormattingContextSubtree(const ElementBox& formattingContextRoot)
 {
-    UNUSED_PARAM(formattingContextRoot);
+    // Lays out the content of the root, not the root itself: the root's geometry comes from the formatting context it
+    // lives in (for the initial containing block, from layout() above). WebKit 2.54 left this empty, as the engine lays
+    // out through the render tree integration; the body is the layout core's own entry point.
+    RELEASE_ASSERT(formattingContextRoot.establishesFormattingContext());
+    if (!formattingContextRoot.hasChild())
+        return;
+
+    auto formattingContext = createFormattingContext(formattingContextRoot, layoutState());
+    auto& rootGeometry = layoutState().geometryForBox(formattingContextRoot);
+    if (formattingContextRoot.hasInFlowOrFloatingChild())
+        formattingContext->layoutInFlowContent(FormattingGeometry { *formattingContext }.constraintsForInFlowContent(formattingContextRoot));
+
+    if (formattingContextRoot.establishesBlockFormattingContext()) {
+        // Out-of-flow descendants are placed once the root's in-flow content is laid out (their static positions depend on it).
+        auto constraints = ConstraintsForOutOfFlowContent { { rootGeometry.paddingBoxLeft(), rootGeometry.paddingBoxWidth() }, { rootGeometry.paddingBoxTop(), rootGeometry.paddingBoxHeight() }, rootGeometry.contentBoxWidth() };
+        if (auto* blockFormattingContext = dynamicDowncast<BlockFormattingContext>(*formattingContext))
+            blockFormattingContext->layoutOutOfFlowContent(constraints);
+        else
+            BlockFormattingContext { formattingContextRoot, layoutState().ensureBlockFormattingState(formattingContextRoot) }.layoutOutOfFlowContent(constraints);
+    }
 }
 
 LayoutState& LayoutContext::layoutState()
@@ -85,8 +105,12 @@ std::unique_ptr<FormattingContext> LayoutContext::createFormattingContext(const 
 {
     ASSERT(formattingContextRoot.establishesFormattingContext());
 
+    // A block container with inline-level children lays them out in lines, even when it also establishes a block
+    // formatting context for its floats (a float or an inline-block with text).
+    if (formattingContextRoot.establishesInlineFormattingContext())
+        return makeUnique<InlineFormattingContextAdapter>(formattingContextRoot, layoutState);
+
     if (formattingContextRoot.establishesBlockFormattingContext()) {
-        ASSERT(!formattingContextRoot.establishesInlineFormattingContext());
         auto& blockFormattingState = layoutState.ensureBlockFormattingState(formattingContextRoot);
         if (formattingContextRoot.isTableWrapperBox())
             return makeUnique<TableWrapperBlockFormattingContext>(formattingContextRoot, blockFormattingState);
@@ -98,6 +122,7 @@ std::unique_ptr<FormattingContext> LayoutContext::createFormattingContext(const 
         return makeUnique<TableFormattingContext>(formattingContextRoot, tableFormattingState);
     }
 
+    // Flex and grid formatting contexts are laid out through the render tree integration only (see docs/STUBS.md, "boxlayout").
     CRASH();
 }
 

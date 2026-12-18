@@ -28,6 +28,7 @@
 
 #include "BlockFormattingQuirks.h"
 #include "BlockFormattingState.h"
+#include "InlineFormattingContextAdapter.h"
 #include "BorderValue.h"
 #include "LayoutBox.h"
 #include "LayoutContainingBlockChainIterator.h"
@@ -410,14 +411,9 @@ bool BlockMarginCollapse::marginsCollapseThrough(const ElementBox& layoutBox) co
 
     if (layoutBox.establishesFormattingContext()) {
         if (layoutBox.establishesInlineFormattingContext()) {
-            // FIXME: If we get here through margin estimation, we don't necessarily have an actual state for this layout box since
-            // we haven't started laying it out yet.
-            auto isConsideredEmpty = [&] {
-                // FIXME: Check for non-empty inline formatting context if applicable.
-                // FIXME: Any float box in this formatting context prevents collapsing through.
-                return true;
-            };
-            return isConsideredEmpty();
+            // The lines when they are laid out; an estimate from the content when margins are estimated before layout.
+            // FIXME: Any float box in this formatting context prevents collapsing through.
+            return InlineFormattingContextAdapter::isEmptyForMarginCollapsing(layoutBox, layoutState());
         }
 
         // A root of a non-inline formatting context (table, flex etc) with inflow descendants should not collapse through.

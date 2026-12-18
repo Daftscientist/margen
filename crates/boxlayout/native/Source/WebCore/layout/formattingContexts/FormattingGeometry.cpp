@@ -824,8 +824,12 @@ ContentWidthAndMargin FormattingGeometry::floatingNonReplacedContentWidthAndMarg
     auto usedHorizontallMargin = UsedHorizontalMargin { computedHorizontalMargin.start.value_or(0), computedHorizontalMargin.end.value_or(0) };
     // #2
     auto width = overriddenHorizontalValues.width ? overriddenHorizontalValues.width : computedWidth(layoutBox, horizontalConstraints.logicalWidth);
-    if (!width)
-        width = shrinkToFitWidth(layoutBox, horizontalConstraints.logicalWidth);
+    if (!width) {
+        // The available width is what the containing block leaves after the float's margins, borders and padding (10.3.5).
+        auto& boxGeometry = formattingContext().geometryForBox(layoutBox);
+        auto availableWidth = horizontalConstraints.logicalWidth - usedHorizontallMargin.start - usedHorizontallMargin.end - boxGeometry.horizontalBorderAndPadding();
+        width = shrinkToFitWidth(layoutBox, std::max(0_lu, availableWidth));
+    }
 
     LOG_WITH_STREAM(FormattingContextLayout, stream << "[Width][Margin] -> floating non-replaced -> width(" << *width << "px) margin(" << usedHorizontallMargin.start << "px, " << usedHorizontallMargin.end << "px) -> layoutBox(" << &layoutBox << ")");
     return ContentWidthAndMargin { *width, usedHorizontallMargin };

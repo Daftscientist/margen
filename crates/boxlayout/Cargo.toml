@@ -1,0 +1,33 @@
+[package]
+name = "boxlayout"
+description = "WebKit's layout algorithms: the layout box tree, block and inline formatting contexts, floats and line geometry, laying out a styled DOM document without a render tree, page or painter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_boxlayout"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+# The DOM: the documents and nodes that are laid out.
+domtree = { path = "../domtree" }
+# Computed style: every layout box carries its element's computed style, and the document's viewport is the initial
+# containing block.
+cssstyle = { path = "../cssstyle" }
+# The CSS model and the style value types that computed styles hold.
+cssparse = { path = "../cssparse" }
+# Cached images and fonts that computed styles hold.
+resload = { path = "../resload" }
+# Headers of the layout box tree and of the inline display geometry live in svgdom (its render headers include them).
+svgdom = { path = "../svgdom" }
+# Fonts: text is measured with the font cascades of computed styles.
+textshape = { path = "../textshape" }
+
+[dev-dependencies]
+# The tests parse HTML documents into the DOM.
+markdom = { path = "../markdom" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }
