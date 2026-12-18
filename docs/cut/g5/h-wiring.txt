@@ -1,0 +1,16 @@
+Applied in this package's branch (g5-h owns Sources.txt, Headers.cmake and webkit/Source/Margen).
+
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/h/RenderLayerLayout.cpp @no-unify
+paint/g5/h/RenderLayerCompositing.cpp @no-unify
+paint/g5/h/RenderLayerPaint.cpp @no-unify
+paint/g5/h/RenderLayerSVGAdditionsPaint.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/h/RenderLayerStageClients.h
+    rendering/stage/h/RenderLayerStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/h/RenderLayerStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 H").
