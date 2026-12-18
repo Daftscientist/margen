@@ -266,6 +266,10 @@ rendering/ScrollingNodeLayers.h
 rendering/ScrollingNodeRegistry.h
 rendering/SubtreeScrollbarChangesState.cpp
 rendering/SubtreeScrollbarChangesState.h
+# 2026-12-18 (stylecompose-crate): style image realization, moved from stylecompose/ (it answers for renderers).
+rendering/StyleImageEffects.cpp
+rendering/StyleImageRenderer.cpp
+rendering/StyleImageRenderer.h
 rendering/TableLayout.cpp
 rendering/TableLayout.h
 rendering/TextAutoSizing.cpp

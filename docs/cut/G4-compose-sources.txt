@@ -4,6 +4,8 @@
 # style/ComputedStyleSerializer and the remainder becomes stylecompose/StyleUsedValueExtractor*.
 # P8 promoted stylecompose/StyleImageRenderer.{h,cpp} and StyleImageEffects.cpp to the real entries below; StyleImageEffects.h is never created (the filter and
 # crossfade realization are out-of-line definitions of the same StyleImageRenderer class, declared in StyleImageRenderer.h).
+# 2026-12-18 (stylecompose-crate): StyleImageRenderer.{h,cpp} and StyleImageEffects.cpp moved to rendering/ (render tree; see
+# G5-native-rendertree.sources), as WebCore::StyleImageRenderer.
 # Reserved (created by their packages):
 #   stylecompose/StyleAnchorSessionAdapter.cpp
 #   stylecompose/StyleAnchorSessionAdapter.h
@@ -30,9 +32,6 @@ stylecompose/RenderTreeUpdaterViewTransition.cpp
 stylecompose/RenderTreeUpdaterViewTransition.h
 style/StyleExtractor.cpp
 style/StyleExtractor.h
-stylecompose/StyleImageEffects.cpp
-stylecompose/StyleImageRenderer.cpp
-stylecompose/StyleImageRenderer.h
 stylecompose/StyleTreeResolver.cpp
 stylecompose/StyleTreeResolver.h
 stylecompose/StyleTreeResolverInlines.h
