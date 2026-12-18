@@ -278,3 +278,7 @@ Since `rendertree` has no renderers yet, the dependency cuts of the table above 
 - **Part 7: the C ABI and published geometry.** `margen_box_layout_attach/run/read_result/read_fragments/detach` over the render tree, with the tests listed under "Tests to add" (abi.rs, lifecycle.rs, missing_capability.rs, relayout.rs, isolation.rs), after the decision on who owns the inline display content that hit testing and editing read.
 
 The hub note above asked for a check that a painted display box's glyph cache entry is removed when it is destroyed; it needs painting, so it comes with the paint crates, not with this part.
+
+## Status, 2026-12-18 (package g5-b3)
+
+RenderBlock's layout half is in layout/algorithms/g5/b3/RenderBlockLayout.cpp (55 members: block and simplified layout, out-of-flow and percentage-height tracking with their maps, scroll-info transactions, intrinsic widths, fragmentation ranges, definite heights), FloatingObjects' offset queries in layout/algorithms/g5/b3/FloatingObjectsLayout.cpp, and PositionedLayoutConstraints is classified boxlayout as a whole file (docs/cut/g5/b3-results.md). They are not yet reached through typed layout clients (STUBS.md "G5 B3"), so they still compile into the engine as RenderBlock members, not as crate code.

@@ -1,0 +1,11 @@
+Applied in this package's branch (g5-b3 owns Sources.txt and Headers.cmake).
+
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/b3/FloatingObjectsLayout.cpp @no-unify
+layout/algorithms/g5/b3/RenderBlockLayout.cpp @no-unify
+paint/g5/b3/RenderBlockPaint.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/b3/RenderBlockPaintOperations.h
+
+Margen/CMakeLists.txt: no change (no stage registration and no plumbing test: the typed dispatch is not done, see b3-results.md).

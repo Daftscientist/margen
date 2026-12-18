@@ -213,3 +213,12 @@ The `stylecompose` crate does not exist yet: it waits for the render tree's rend
 | Glyph outlines without a backend | Empty: the font layer asks the function the paint backend installs. With `pixpaint` they are Skia paths, as in the engine. |
 | Filters, patterns, shadows and form controls | Compiled and linked (the backend hands out the Skia and software filter appliers and the Adwaita controls), but not offered by the Rust API and not tested yet. Removed when the Rust API offers them, with the tests [plans/pixpaint.md](plans/pixpaint.md) lists (`filters_skia_vs_software`, `pattern_fill`, `shadow_blur`, `adwaita_controls`). |
 | Gradients other than linear, colour spaces other than sRGB | Radial and conic gradients and linear-sRGB buffers are drawn by the same code but not checked by a pixel test yet. |
+
+## G5 B3 (2026-12-18)
+
+RenderBlock's layout and paint member definitions moved out of rendering/RenderBlock.cpp into layout/algorithms/g5/b3/ and paint/g5/b3/, and FloatingObjects' offset queries into layout/algorithms/g5/b3/FloatingObjectsLayout.cpp, unchanged (docs/cut/g5/b3-results.md). Nothing was stubbed; this is what the split leaves for later.
+
+| What | Status |
+|---|---|
+| Typed dispatch for RenderBlock | Not done. The moved members keep their names and are defined directly in the layout and paint files, so the tree half (RenderBlock's vtable and its own calls) still references them at link time: a program can not yet link RenderBlock's tree half without its layout and paint halves. B1 and B2 avoided this with private `...Implementation` members reached through typed layout and paint clients, which needs new private declarations and two friend classes in RenderBlock.h; that header is in `crates/svgdom/native` since #71, outside the B3 package. The older attempt (tag `wip/g5-b3`) has the client interfaces and the header change ready to port. Removed when RenderBlock.h gets those declarations and the forwarders are added. |
+| FloatingObjects queries | Same as above: RenderBlockFlow and the legacy line layout call the moved float queries directly. Removed with B4's dispatch for RenderBlockFlow. |
