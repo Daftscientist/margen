@@ -94,6 +94,14 @@ InlineRendererLayoutClient& inlineRendererLayoutClient(const RenderObject& rende
     return *client;
 }
 
+// Text can be attached and edited before the tree has a layout service. Once
+// installed, layout must remain available to maintain its renderer state.
+bool shouldDeferTextMeasurement(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    return !services || (services->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout && !services->wasDetached(RenderStageKind::Layout));
+}
+
 InlineRendererPaintClient& inlineRendererPaintClient(const RenderObject& renderer)
 {
     auto* services = renderStageServices(renderer);
@@ -410,7 +418,7 @@ LayoutUnit RenderInline::innerPaddingBoxHeight() const
 IntRect RenderInline::linesBoundingBox() const
 {
     if (auto* layout = LayoutIntegration::LineLayout::containing(*this)) {
-        if (!layoutBox() || !layout->contains(*this)) {
+        if (!RenderObject::layoutBox() || !layout->contains(*this)) {
             // Repaint may be issued on subtrees during content mutation with newly inserted renderers
             // (or we just forgot to initiate layout before querying geometry on stale content after moving inline boxes between blocks).
             ASSERT(needsLayout());
@@ -460,7 +468,7 @@ IntRect RenderInline::linesBoundingBox() const
 LayoutRect RenderInline::linesVisualOverflowBoundingBox() const
 {
     if (auto* layout = LayoutIntegration::LineLayout::containing(*this)) {
-        if (!layoutBox()) {
+        if (!RenderObject::layoutBox()) {
             // Repaint may be issued on subtrees during content mutation with newly inserted renderers. 
             ASSERT(needsLayout());
             return { };
@@ -744,7 +752,7 @@ LayoutSize RenderInline::offsetForInFlowPositionedInline(const RenderBox* child)
         inlinePosition = LayoutUnit::fromFloatRound(inlineBox->logicalLeft());
         blockPosition = inlineBox->logicalTop();
     } else if (LayoutIntegration::LineLayout::containing(*this)) {
-        if (!layoutBox()) {
+        if (!RenderObject::layoutBox()) {
             // Repaint may be issued on subtrees during content mutation with newly inserted renderers.
             ASSERT(needsLayout());
             return { };

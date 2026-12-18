@@ -293,4 +293,4 @@ RenderLayer's layout half is in layout/algorithms/g5/h/RenderLayerLayout.cpp: th
 
 ## Status, 2026-12-18 (package g5-i1)
 
-The five files in `layout/algorithms/g5/i1/` cover text measurement, intrinsic widths, vertical text combination, legacy line construction and movement, cached offsets and incremental line updates. The engine installs `InlineRendererLayoutClient` with 20 operations. BreakablePositions already lives in this crate. TextBoxTrimmer and the new layout files still compile with the engine. See [I1 results](../cut/g5/i1-results.md).
+The five files in `layout/algorithms/g5/i1/` cover text measurement, intrinsic widths, vertical text combination, legacy line construction and movement, cached offsets and incremental line updates. The engine installs `InlineRendererLayoutClient` with 20 operations. The first inline layout resolves pending font updates and missing measurement flags for text attached before layout installation. BreakablePositions already lives in this crate. TextBoxTrimmer and the new layout files still compile with the engine. See [I1 results](../cut/g5/i1-results.md).

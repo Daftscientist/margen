@@ -32,7 +32,12 @@
 #include <WebCore/RenderPaintClient.h>
 #include <WebCore/RenderStageServices.h>
 #include <WebCore/RenderBox.h>
+#include "RenderCombineText.h"
+#include "RenderObjectInlines.h"
+#include "RenderTextInlines.h"
 #include <WebCore/RenderView.h>
+#include <wtf/unicode/CharacterNames.h>
+#include "WordTrailingSpace.h"
 #include <wtf/RefCounted.h>
 #include <cstdio>
 #include <cstdlib>
@@ -827,6 +832,69 @@ static void checkRenderBoxStages(Margen::Engine& engine)
     page = nullptr;
 }
 
+static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
+{
+    const char* url = "http://app.test/g5-i1";
+    auto page = engine.createPage("g5-i1", 320, 240); CHECK(page);
+    CHECK(page->loadHTML("<!doctype html><div id=plain></div><div id=vertical style='writing-mode:vertical-rl;text-combine-upright:all'></div>", url));
+    page->layout();
+    auto document = documentWithURL(url); CHECK(document);
+    auto* view = renderViewOf(*document); CHECK(view);
+    auto* integrated = renderStageServices(*document); CHECK(integrated);
+    auto bare = RenderStageServices::create();
+    auto node = Text::create(*document, "1"_s);
+    auto plain = createRenderer<RenderText>(RenderObject::Type::Text, *document, "a\tb"_s);
+    auto vertical = createRenderer<RenderCombineText>(node.get(), node->data());
+    auto& text = *plain;
+    auto& combined = *vertical;
+
+    // Exercise didAttachChild with no layout on either text renderer. The
+    // empty parents have no existing line layout to invalidate.
+    integrated->detachRenderer(text);
+    integrated->detachRenderer(combined);
+    {
+        RenderStageRendererBinding plainBinding(bare, text);
+        RenderStageRendererBinding verticalBinding(bare, combined);
+        RenderTreeBuilder builder(*view);
+        builder.attach(*viewBoxRenderer(*document, "plain"), WTF::move(plain));
+        builder.attach(*viewBoxRenderer(*document, "vertical"), WTF::move(vertical));
+        CHECK(!text.canUseSimplifiedTextMeasuring().has_value());
+        CHECK(!text.hasPositionDependentContentWidth().has_value());
+        CHECK(!text.hasStrongDirectionalityContent().has_value());
+        CHECK(!combined.isCombined());
+        combined.setText("2"_s);
+        CHECK(!combined.isCombined() && combined.text() == "2"_s);
+        CHECK(text.needsLayout() && combined.needsLayout());
+        CHECK(crashesWhen([&] { combined.combineTextIfNeeded(); }));
+        unsigned runs = 0;
+        CHECK(bare->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
+        CHECK(bare->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
+        CHECK(crashesWhen([&] { text.styleDidChange(Style::DifferenceResult::Equal, nullptr); }));
+        CHECK(crashesWhen([&] { combined.setText("3"_s); }));
+    }
+
+    // Restore the real layout service without repeating the style notification.
+    CHECK(integrated->attachRenderer(text) == RenderStageStatus::Ok);
+    CHECK(integrated->attachRenderer(combined) == RenderStageStatus::Ok);
+    page->layout();
+    CHECK(text.canUseSimplifiedTextMeasuring().has_value());
+    CHECK(text.hasPositionDependentContentWidth().value_or(false));
+    CHECK(text.hasStrongDirectionalityContent().has_value());
+    CHECK(combined.isCombined() && combined.combinedStringForRendering() == "2"_s);
+
+    // Instantiate the public template outside RenderTextLayout.cpp.
+    WordTrailingSpace trailingSpace(text.style(), false);
+    SingleThreadWeakHashSet<const Font> fallbackFonts;
+    CHECK(RenderText::measureTextConsideringPossibleTrailingSpace(true, 1, 2, trailingSpace, fallbackFonts, [](unsigned from, unsigned length) {
+        CHECK(from == 1 && length == 2);
+        return 12.f;
+    }) == 12.f);
+
+    RenderTreeBuilder builder(*view);
+    builder.destroy(combined);
+    builder.destroy(text);
+}
+
 int main()
 {
     registerIntegratedRenderStageInstaller(installProbe);
@@ -969,5 +1037,6 @@ int main()
     checkFrameViewStages(*engine);
     checkRenderBoxStages(*engine);
     checkRenderBoxModelStages(*engine);
-    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families");
+    checkTreeOnlyTextAttachment(*engine);
+    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families, tree-only text attachment");
 }

@@ -118,15 +118,9 @@ ALWAYS_INLINE float RenderText::widthFromCache(const FontCascade& fontCascade, u
     return fontCascade.width(run, fallbackFonts, glyphOverflow);
 }
 
-template <typename MeasureTextCallback>
-float RenderText::measureTextConsideringPossibleTrailingSpace(bool currentCharacterIsSpace, unsigned startIndex, unsigned wordLength, WordTrailingSpace& wordTrailingSpace, SingleThreadWeakHashSet<const Font>& fallbackFonts, MeasureTextCallback&& callback)
+std::optional<float> wordTrailingSpaceWidthForMeasurement(WordTrailingSpace& trailingSpace, SingleThreadWeakHashSet<const Font>& fallbackFonts)
 {
-    std::optional<float> wordTrailingSpaceWidth;
-    if (currentCharacterIsSpace)
-        wordTrailingSpaceWidth = wordTrailingSpace.width(fallbackFonts);
-    if (wordTrailingSpaceWidth)
-        return callback(startIndex, wordLength + 1) - wordTrailingSpaceWidth.value();
-    return callback(startIndex, wordLength);
+    return trailingSpace.width(fallbackFonts);
 }
 
 ALWAYS_INLINE float RenderText::widthFromCacheConsideringPossibleTrailingSpace(const Style::ComputedStyle& style, const FontCascade& font, unsigned startIndex, unsigned wordLen, float xPos, bool currentCharacterIsSpace, WordTrailingSpace& wordTrailingSpace, SingleThreadWeakHashSet<const Font>& fallbackFonts, GlyphOverflow& glyphOverflow) const

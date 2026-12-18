@@ -9,7 +9,7 @@ There are 23 rendertree, nine boxlayout and three paint rows, including the inte
 | Original file | What stays in rendering | What moved |
 |---|---|---|
 | RenderText.cpp | Original and transformed text, secure text timers, style, text mutation, dirty flags, direction and width caches, line and selection geometry, bidi positions, caret and offset queries | RenderTextLayout.cpp measures text and computes intrinsic widths. It handles glyph loading for measurement, fallback fonts, glyph overflow, hanging punctuation, whitespace, word fragments, hyphens, tabs, breaking modes and incremental line updates. |
-| RenderTextInlines.h | The two margin queries | The trailing-space measurement template moved next to its only instantiation in RenderTextLayout.cpp. |
+| RenderTextInlines.h | The two margin queries and the public trailing-space callback template | RenderTextLayout.cpp calls WordTrailingSpace::width so the template can forward the measurement without including WordTrailingSpace.h. |
 | RenderInline.cpp | Tree links, style, margins, line bounds and overflow, hit tests, coordinate mapping, repaint geometry and positional offsets read from existing boxes | RenderInlineLayout.cpp tests whether the inline affects line metrics, uses cached layout state for repaint rects and constructs legacy flow boxes. RenderInlinePaint.cpp paints the inline through its containing line layout. |
 | RenderCombineText.cpp | Combined string, style, cached font and metrics | RenderCombineTextLayout.cpp chooses horizontal and compressed fonts and fits the text. RenderCombineTextPaint.cpp centers it at the origin used by TextBoxPainter. |
 | RenderTextLineBoxes.cpp | SVG box list, removal, dirtying and destruction | RenderTextLineBoxesLayout.cpp creates a box through the SVG renderer and appends it to the list. |
@@ -33,11 +33,20 @@ InlineRendererStageRegistration.cpp registers each against its corresponding ser
 InlineRendererStageState.h is held by RenderInline.cpp. On each call the renderer resolves its current context.
 A detached handle cannot execute an operation. A missing required service triggers the same capability assertion as B4.
 
-The 19 forwarding members retain their original signatures and virtual slots. The four class headers gain only
-private declarations generated from the moved definitions and the corresponding friends. No fields changed.
+The 19 forwarding members retain their original signatures and virtual slots. The four class headers gain
+private declarations and the corresponding friends. No fields changed.
 The virtual calls to `createInlineFlowBox` and `computeMinMaxIntrinsicLogicalWidths` still dispatch to overrides.
 The SVG list resolves services through its RenderSVGInlineText argument. Destruction, unlinking and selection
 cleanup stay in the tree. The clients own no renderer data.
+
+Text attachment can precede layout installation. In a tree with no layout service yet, RenderText leaves
+the three measurement and content flags unset. BoxTreeUpdater computes them when creating the text box.
+RenderCombineText records the font update on both attachment and text changes. RenderBlockFlow consumes
+that update before laying out inline content. Explicit layout calls, a missing family on an installed
+service and calls after layout detachment still fail the capability check.
+
+The three RenderInline geometry guards read the stored pointer through `RenderObject::layoutBox()`.
+They only check for a missing box, so they do not need A2's conversion to a Layout::ElementBox.
 
 Three more layout operations cover the points where tree methods used layout directly.
 
@@ -55,11 +64,13 @@ that removal at destruction avoids a second notification when an I1 list unlinks
 ## Verification
 
 - Compared the moved definitions with `ea5834e8` after removing the Implementation suffix and ignoring blank
-  lines and trailing spaces. All 24 moved member definitions from the five .cpp files match, as does the
-  measurement template from RenderTextInlines.h. The edits inside existing functions are the three dispatch
-  sites above, including the change from checked pointers to references for the incremental update.
-- Checked all 19 forwarders against the private definitions and verified that removing the added declaration
-  blocks reproduces the four original class headers byte for byte.
+  lines and trailing spaces. All 24 moved member definitions from the five .cpp files match.
+- Checked all 19 forwarders against the private definitions. The trailing-space template keeps the original
+  callback arguments and subtraction, with the space width supplied by a layout helper.
+- Added a test in `margen_g5_plumbing` that attaches plain and vertical text renderers bound to bare services,
+  edits the vertical text, checks the missing and detached capability assertions, then restores integrated
+  services and requests layout without another style notification. It also instantiates the public template
+  with a callback defined outside RenderTextLayout.cpp. The test was syntax-checked only.
 - `python3 scripts/check-one-owner.py` found no duplicate among 8,610 native files. All 2,119 translation units
   match the partition check. Each new output occurs once in its build file and in i1-wiring.txt.
 - `margen-build` on all 24 workspace crates reported build=OK and test=OK for every crate, 490 tests in total,
@@ -68,9 +79,8 @@ that removal at destruction avoids a second notification when an I1 list unlinks
   checked 3,186 translation units, up from 3,179 at H. It reported zero new failures and zero changed bundle
   memberships. The seven baseline failures were SnapshotSerialize, InsertListCommand, FrameDestructionObserver,
   LocalFrame, MarkedText, RenderLayerFilters and RenderView.
-- `scripts/margen-vendor --syntax-check` passed on all 14 changed or new C++ sources, including the registrar,
-  with assertions enabled and undefined inline functions, undefined internal symbols, missing declarations and
-  unused functions treated as errors. All seven headers passed with the WebCore prelude. Standalone headers
+- `scripts/margen-vendor --syntax-check` passed on all 15 changed or new C++ sources, including the registrar and
+  the plumbing test. All seven headers passed with the WebCore prelude. Standalone headers
   need `-include config.h`. RenderCombineText.h additionally needs `-include RenderObjectInlines.h
   -include StyleComputedStyle+GettersInlines.h` for the existing node and font accessors. The .cpp checks use
   their own includes.
@@ -82,8 +92,7 @@ reported GREEN. The candidate manifests contain 517 rendertree and 217 boxlayout
 still reports the 23 unclassified files listed in [B4 results](b4-results.md). None belongs to I1.
 
 On Depot, `scripts/margen-vendor --exec` supplied the configured tree. Its build context omits docs, so each
-private job read docs/cut from the base commit and the second job overlaid the new I1 stage and ownership
-files. As in H, the jobs temporarily marked the 23 unclassified inputs as p0/mixed. No checkout inventory was
+private job read docs/cut from the base commit with the I1 stage and ownership files present for the after scan. As in H, the jobs temporarily marked the 23 unclassified inputs as p0/mixed. No checkout inventory was
 changed. The include tool ran in configured report mode against `/cache/htmlcss` for I1 and for all packages.
 The before scan used the original sources at `ea5834e8`.
 

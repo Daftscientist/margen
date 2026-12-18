@@ -19,7 +19,7 @@ i1	rendering/RenderText.cpp	rendertree	.*	Text identity, transforms, style, dirt
 i1	rendering/RenderText.h	rendertree	.*	Text identity, transforms, style, dirtiness, selection and hit geometry, measurement forwarders
 i1	rendering/RenderTextFragment.cpp	rendertree	.*	Substring, first-letter state and text mutation
 i1	rendering/RenderTextFragment.h	rendertree	.*	Substring, first-letter state and text mutation
-i1	rendering/RenderTextInlines.h	rendertree	.*	Inline margin queries
+i1	rendering/RenderTextInlines.h	rendertree	.*	Inline margin queries and trailing-space measurement forwarding template
 i1	rendering/RenderTextLineBoxes.cpp	rendertree	.*	SVG line list, teardown, dirtying and construction forwarder
 i1	rendering/RenderTextLineBoxes.h	rendertree	.*	SVG line list, teardown, dirtying and construction forwarder
 i1	rendering/TextBoxTrimmer.cpp	boxlayout	.*	Text-box trim scopes and first and last formatted line selection
