@@ -404,6 +404,72 @@ private:
     bool paddingBoxLogicalHeightChanged(const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle);
     bool scrollbarWidthDidChange(const Style::ComputedStyle&, const Style::ComputedStyle&, ScrollbarOrientation);
 
+    // G5 B3. The original bodies of the members above that RenderBlock executes through its typed layout and paint
+    // families (rendering/stage/b3/RenderBlockStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/b3/RenderBlockLayout.cpp and paint/g5/b3/RenderBlockPaint.cpp
+    // and called only by the integrated families defined there.
+    friend class IntegratedRenderBlockLayout;
+    friend class IntegratedRenderBlockPaint;
+
+    void layoutImplementation();
+    void layoutBlockImplementation(RelayoutChildren relayoutChildren, LayoutUnit pageLogicalHeight);
+    void preparePaginationBeforeBlockLayoutImplementation(RelayoutChildren& relayoutChildren);
+    bool recomputeLogicalWidthImplementation();
+    void computeInFlowOverflowImplementation(LayoutRect contentArea, OptionSet<ComputeOverflowOptions> options);
+    void addOverflowFromOutOfFlowBoxesImplementation();
+    void setLogicalLeftForChildImplementation(RenderBox& child, LayoutUnit logicalLeft, ApplyLayoutDeltaMode applyDelta);
+    void setLogicalTopForChildImplementation(RenderBox& child, LayoutUnit logicalTop, ApplyLayoutDeltaMode applyDelta);
+    void updateBlockChildDirtyBitsBeforeLayoutImplementation(RelayoutChildren relayoutChildren, RenderBox& child);
+    void simplifiedNormalFlowLayoutImplementation();
+    bool canPerformSimplifiedLayoutImplementation() const;
+    bool simplifiedLayoutImplementation();
+    std::pair<LayoutUnit, LayoutUnit> intrinsicLogicalMarginStartAndEndImplementation(const RenderBox& child) const;
+    void layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly);
+    void layoutOutOfFlowBoxesImplementation(RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly);
+    void markOutOfFlowBoxesForLayoutImplementation();
+    void markForPaginationRelayoutIfNeededImplementation();
+    TrackedRendererListHashSet* outOfFlowBoxesImplementation() const;
+    void addOutOfFlowBoxImplementation(RenderBox& outOfFlowBox);
+    static void removeOutOfFlowBoxImplementation(const RenderBox& rendererToRemove);
+    void removeOutOfFlowBoxesImplementation(const RenderBlock* newContainingBlockCandidate, ContainingBlockState containingBlockState);
+    void addPercentHeightDescendantImplementation(RenderBox& descendant);
+    static void removePercentHeightDescendantImplementation(RenderBox& descendant);
+    TrackedRendererListHashSet* percentHeightDescendantsImplementation() const;
+    static void clearPercentHeightDescendantsFromImplementation(RenderBox& parent);
+    bool childrenPreventSelfCollapsingImplementation() const;
+    bool isSelfCollapsingBlockImplementation() const;
+    void beginUpdateScrollInfoAfterLayoutTransactionImplementation();
+    void endAndCommitUpdateScrollInfoAfterLayoutTransactionImplementation();
+    std::optional<ScrollbarUpdateScope> updateScrollInfoAfterLayoutImplementation();
+    static void relayoutRenderBlockForScrollbarChangeImplementation(RenderBlock& block);
+    LayoutUnit adjustLogicalLeftOffsetForLineImplementation(LayoutUnit offsetFromFloats) const;
+    LayoutUnit adjustLogicalRightOffsetForLineImplementation(LayoutUnit offsetFromFloats) const;
+    bool willStretchItemImplementation(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode mode) const;
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    std::pair<LayoutUnit, LayoutUnit> computeBlockIntrinsicLogicalWidthsImplementation() const;
+    std::pair<LayoutUnit, LayoutUnit> computeChildIntrinsicLogicalWidthsImplementation(RenderBox& childBox) const;
+    LayoutUnit offsetFromLogicalTopOfFirstPageImplementation() const;
+    RenderFragmentContainer* fragmentAtBlockOffsetImplementation(LayoutUnit blockOffset) const;
+    bool childBoxIsUnsplittableForFragmentationImplementation(const RenderBox& child) const;
+    void estimateFragmentRangeForBoxChildImplementation(const RenderBox& box) const;
+    bool updateFragmentRangeForBoxChildImplementation(const RenderBox& box) const;
+    bool hasDefiniteLogicalHeightImplementation() const;
+    bool hasDefiniteLogicalHeightForPercentageResolutionFromStyleImplementation() const;
+    std::optional<LayoutUnit> availableLogicalHeightForPercentageComputationImplementation() const;
+    void layoutExcludedChildrenImplementation(RelayoutChildren relayoutChildren);
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsForFieldsetLegendImplementation() const;
+    LayoutSize intrinsicSizeImplementation() const;
+    void updateInFlowDescendantTransformsAfterLayoutImplementation();
+    void updateOutOfFlowDescendantTransformsAfterLayoutImplementation();
+
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintObjectImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintChildrenImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset, PaintInfo& paintInfoForChild, bool usePrintRect);
+    void adjustBorderBoxRectForPaintingImplementation(LayoutRect& paintRect);
+    LayoutRect paintRectToClipOutFromBorderImplementation(const LayoutRect& paintRect);
+    void addVisualOverflowFromThemeImplementation();
+
 private:
     // Used to store state between styleWillChange and styleDidChange
     static bool s_canPropagateFloatIntoSibling;

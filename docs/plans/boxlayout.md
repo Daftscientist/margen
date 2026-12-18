@@ -37,7 +37,7 @@ G5 covers this crate (docs/cut/G5-design.md, G5-packages.md, package N2). crates
 Merged so far:
 - G5 P0 (#22, 8b42fd14): typed stage contracts in rendering/stage/, the ABI header BoxLayoutNativeAPI.h, gate tooling (scripts/g5-gate.sh, g5-native-includes.py, g5-audit-isolation.py) and the candidate manifest docs/cut/G5-native-boxlayout.sources. The manifest has 87 .cpp, all from layout/ plus LayoutScope and RelayoutScopeForScrollbarChange, and is headed "NOT extraction-ready while stages contain mixed".
 - Source packages A1 (#49), V (#57), A2 (#53), B1 (#60) and B2 (#65). They moved about 4.5k lines into layout/algorithms/g5/{a1,a2,b1,b2,v}.
-- B3 is in flight on origin/g5-b3. B4 has only its wiring commit (origin/g5-b4).
+- B3 is done on agent/g5-b3 (see the status at the end of this file). B4 has only its wiring commit (origin/g5-b4).
 
 Not started: I1, I2, F, G, T, M, C1, C2, E, S1A, S1B, S1C, S2A, S2B, L1, L2, L3, H, Q, D, U, then R, N1, N2 and Z. p0-stages.tsv still has 514 files marked mixed.
 
@@ -278,3 +278,7 @@ Since `rendertree` has no renderers yet, the dependency cuts of the table above 
 - **Part 7: the C ABI and published geometry.** `margen_box_layout_attach/run/read_result/read_fragments/detach` over the render tree, with the tests listed under "Tests to add" (abi.rs, lifecycle.rs, missing_capability.rs, relayout.rs, isolation.rs), after the decision on who owns the inline display content that hit testing and editing read.
 
 The hub note above asked for a check that a painted display box's glyph cache entry is removed when it is destroyed; it needs painting, so it comes with the paint crates, not with this part.
+
+## Status, 2026-12-18 (package g5-b3)
+
+RenderBlock's layout half is in layout/algorithms/g5/b3/RenderBlockLayout.cpp (55 members: block and simplified layout, out-of-flow and percentage-height tracking with their maps, scroll-info transactions, intrinsic widths, fragmentation ranges, definite heights), reached through the typed `RenderBlockLayoutClient` family (51 operations) as B1's RenderBox layout is; FloatingObjects' offset queries are in layout/algorithms/g5/b3/FloatingObjectsLayout.cpp and PositionedLayoutConstraints is classified boxlayout as a whole file (docs/cut/g5/b3-results.md). They still compile into the engine, not into this crate; the float queries have no family until B4 (STUBS.md "G5 B3").

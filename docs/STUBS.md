@@ -213,3 +213,13 @@ The `stylecompose` crate does not exist yet: it waits for the render tree's rend
 | Glyph outlines without a backend | Empty: the font layer asks the function the paint backend installs. With `pixpaint` they are Skia paths, as in the engine. |
 | Filters, patterns, shadows and form controls | Compiled and linked (the backend hands out the Skia and software filter appliers and the Adwaita controls), but not offered by the Rust API and not tested yet. Removed when the Rust API offers them, with the tests [plans/pixpaint.md](plans/pixpaint.md) lists (`filters_skia_vs_software`, `pattern_fill`, `shadow_blur`, `adwaita_controls`). |
 | Gradients other than linear, colour spaces other than sRGB | Radial and conic gradients and linear-sRGB buffers are drawn by the same code but not checked by a pixel test yet. |
+
+## G5 B3 (2026-12-18)
+
+RenderBlock's layout and paint bodies are in layout/algorithms/g5/b3/ and paint/g5/b3/, reached through typed families (rendering/stage/b3/RenderBlockStageClients.h), and FloatingObjects' offset queries are in layout/algorithms/g5/b3/FloatingObjectsLayout.cpp (docs/cut/g5/b3-results.md). Nothing was stubbed; this is what the split leaves for later.
+
+| What | Status |
+|---|---|
+| Direct definitions in the halves | `paintChild` and `paintInfoForBlockChildren` (paint) and `hasPercentHeightContainerMap` (layout) are not forwarded: other renderers' code of the same stage calls them (RenderBlockFlow, RenderFlexibleBox, RenderGrid, the inline content painter, B1's layout family), and a forwarder would need a protected type, the paint header or a renderer the static query does not have. They keep their signatures. Removed when those callers are split (B4, F, G) and call them from their own halves. |
+| FloatingObjects queries | No family: RenderBlockFlow and the legacy line layout call the moved float queries directly. Removed with B4's dispatch for RenderBlockFlow. |
+| No B3 plumbing check | margen_g5_plumbing has no check that RenderBlock's operations go through the families (B1 and B2 have one), because this package may not run the whole-engine build such a check needs. Removed by the next package that runs the engine build: add `checkRenderBlockStages` next to B1's. |

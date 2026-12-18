@@ -1,0 +1,6 @@
+layout/algorithms/g5/b3/FloatingObjectsLayout.cpp
+layout/algorithms/g5/b3/RenderBlockLayout.cpp
+paint/g5/b3/RenderBlockPaint.cpp
+paint/g5/b3/RenderBlockStageRegistration.cpp
+rendering/stage/b3/RenderBlockStageClients.h
+rendering/stage/b3/RenderBlockStageState.h
