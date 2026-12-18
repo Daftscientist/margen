@@ -836,14 +836,18 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
 {
     const char* url = "http://app.test/g5-i1";
     auto page = engine.createPage("g5-i1", 320, 240); CHECK(page);
-    CHECK(page->loadHTML("<!doctype html><div id=plain></div><div id=vertical style='writing-mode:vertical-rl;text-combine-upright:all'></div>", url));
+    CHECK(page->loadHTML(
+        "<!doctype html>"
+        "<div id=plain style='white-space:pre'></div>"
+        "<div id=vertical style='font:16px monospace;writing-mode:vertical-rl;text-combine-upright:all;inline-size:100px'></div>",
+        url));
     page->layout();
     auto document = documentWithURL(url); CHECK(document);
     auto* view = renderViewOf(*document); CHECK(view);
     auto* integrated = renderStageServices(*document); CHECK(integrated);
     auto bare = RenderStageServices::create();
     auto node = Text::create(*document, "1"_s);
-    auto plain = createRenderer<RenderText>(RenderObject::Type::Text, *document, "a\tb"_s);
+    auto plain = createRenderer<RenderText>(RenderObject::Type::Text, *document, "ab"_s);
     auto vertical = createRenderer<RenderCombineText>(node.get(), node->data());
     auto& text = *plain;
     auto& combined = *vertical;
@@ -858,16 +862,22 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
         RenderTreeBuilder builder(*view);
         builder.attach(*viewBoxRenderer(*document, "plain"), WTF::move(plain));
         builder.attach(*viewBoxRenderer(*document, "vertical"), WTF::move(vertical));
+        CHECK(renderStageServices(text) == bare.ptr());
+        CHECK(renderStageServices(combined) == bare.ptr());
+        CHECK(bare->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout);
         CHECK(!text.canUseSimplifiedTextMeasuring().has_value());
         CHECK(!text.hasPositionDependentContentWidth().has_value());
         CHECK(!text.hasStrongDirectionalityContent().has_value());
         CHECK(!combined.isCombined());
+        text.setText("a\tb"_s);
+        CHECK(text.text() == "a\tb"_s);
         combined.setText("2"_s);
         CHECK(!combined.isCombined() && combined.text() == "2"_s);
         CHECK(text.needsLayout() && combined.needsLayout());
         CHECK(crashesWhen([&] { combined.combineTextIfNeeded(); }));
         unsigned runs = 0;
         CHECK(bare->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
+        CHECK(crashesWhen([&] { combined.combineTextIfNeeded(); })); // The layout family is absent.
         CHECK(bare->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
         CHECK(crashesWhen([&] { text.styleDidChange(Style::DifferenceResult::Equal, nullptr); }));
         CHECK(crashesWhen([&] { combined.setText("3"_s); }));
