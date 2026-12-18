@@ -767,3 +767,13 @@ The backend's upward reaches are cut, each keeping WebKit's behaviour:
 - Taking the whole render, layout and paint closure into this work item. Rejected: it is the rest of the engine below the page (`rendering/`, the remainder of `layout/`, `paint/`, most of `platform/graphics` with its Skia backend, compositing and scrolling), and its layering needs the decision above.
 
 **Result.** All 22 crates build and pass their tests with the same counts as on `main`. The changed engine files outside the crates pass the remote syntax check. Below the composer, only `rendering/editing/EditingStyle.cpp` still names it; no crate does.
+
+## 2026-12-18: the renderers are split by family, not taken whole
+
+**Context.** The stylecompose package (#115) found that every composer file works on renderers, and that WebKit's renderer classes hold three things at once: the box tree, the layout of each box, and its painting. Linking any renderer pulls in layout, painting, graphics, compositing and scrolling. Two ways forward were recorded: split each renderer family into its tree, layout and paint halves first, or let `rendertree` take the renderer files whole on top of `boxlayout` and `paintlist`.
+
+**Decision.** Keep splitting by family, as the G5 packages already began (#49, #53, #57, #60, #65 moved the layout halves of the base renderers into `layout/algorithms/g5/`). `rendertree` holds the box tree, `boxlayout` the layout halves, `paintlist` the paint halves. The layer table does not change.
+
+**Why.** Taking the renderers whole would put layout and painting under `rendertree`, which every crate above the DOM needs, so a program that only wants layout would link the painter. That breaks the point of the split (any renderer, pieces chosen by the host). The family split is slower but each step leaves a crate that builds and tests on its own.
+
+**Order.** `paintlist` (the display list and the paint halves' target) next, then the remaining renderer families (block flow, inline, replaced, tables, flex, grid, SVG) each moving their tree half to `rendertree`, layout half to `boxlayout` and paint half to `paintlist`, then `stylecompose`, then `boxlayout` part 2.
