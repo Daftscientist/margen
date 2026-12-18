@@ -29,7 +29,7 @@
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 
 class CSSValue;
 class Document;
@@ -37,7 +37,7 @@ class Document;
 namespace Style {
 
 class CursorImage final : public MultiImage {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
     WTF_MAKE_TZONE_ALLOCATED(CursorImage);
 public:
     using HotSpot = SpaceSeparatedPoint<Number<>>;

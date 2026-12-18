@@ -33,11 +33,11 @@
 #include "StyleGeneratedImage.h"
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 namespace Style {
 
 class FilterImage final : public GeneratedImage, private CachedImageClient {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(FilterImage);
 public:
     static Ref<FilterImage> create(RefPtr<Image> image, Filter filter)

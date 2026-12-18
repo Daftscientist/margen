@@ -109,7 +109,7 @@
 #include "StylePrimitiveNumericTypes.h"
 #include "StyleString.h"
 #include "Timer.h"
-namespace WebCore::StyleCompose {
+namespace WebCore {
 
 
 Style::StyleImageInputs StyleImageRenderer::inputsForRenderer(const RenderElement* renderer)
@@ -790,7 +790,7 @@ bool StyleImageRenderer::knownToBeOpaque(const CSSImageValue& value, const Rende
 
 }
 
-namespace WebCore::StyleCompose {
+namespace WebCore {
 bool StyleImageRenderer::hasOpaqueImage(const Style::BackgroundLayer& layer, const RenderElement& renderer)
 {
     RefPtr image = layer.image().tryStyleImage();
@@ -803,12 +803,12 @@ bool StyleImageRenderer::hasOpaqueImage(const Style::BackgroundLayer& layer, con
 
     return layer.blendMode() == BlendMode::Normal
         && layer.composite() == CompositeOperator::SourceOver
-        && StyleCompose::StyleImageRenderer(*image).knownToBeOpaque(renderer);
+        && StyleImageRenderer(*image).knownToBeOpaque(renderer);
 }
 
 }
 
-namespace WebCore::StyleCompose {
+namespace WebCore {
 bool StyleImageRenderer::hasOpaqueImage(const Style::MaskLayer& layer, const RenderElement& renderer)
 {
     RefPtr image = layer.image().tryStyleImage();
@@ -821,7 +821,7 @@ bool StyleImageRenderer::hasOpaqueImage(const Style::MaskLayer& layer, const Ren
 
     return layer.blendMode() == BlendMode::Normal
         && layer.composite() == CompositeOperator::SourceOver
-        && StyleCompose::StyleImageRenderer(*image).knownToBeOpaque(renderer);
+        && StyleImageRenderer(*image).knownToBeOpaque(renderer);
 }
 
 }

@@ -534,7 +534,7 @@ template<typename FillLayers> void RenderElement::updateFillImages(const FillLay
         if (!newLayers)
             return true;
         for (auto& layer : newLayers->usedValues()) {
-            if (RefPtr image = layer.image().tryStyleImage(); image && !StyleCompose::StyleImageRenderer(*image).hasClient(*this))
+            if (RefPtr image = layer.image().tryStyleImage(); image && !StyleImageRenderer(*image).hasClient(*this))
                 return false;
         }
         return true;
@@ -549,13 +549,13 @@ template<typename FillLayers> void RenderElement::updateFillImages(const FillLay
     if (newLayers) {
         for (auto& layer : newLayers->usedValues()) {
             if (RefPtr image = layer.image().tryStyleImage())
-                StyleCompose::StyleImageRenderer(*image).addClient(*this);
+                StyleImageRenderer(*image).addClient(*this);
         }
     }
     if (oldLayers) {
         for (auto& layer : oldLayers->usedValues()) {
             if (RefPtr image = layer.image().tryStyleImage())
-                StyleCompose::StyleImageRenderer(*image).removeClient(*this);
+                StyleImageRenderer(*image).removeClient(*this);
         }
     }
 }
@@ -565,9 +565,9 @@ void RenderElement::updateImage(Style::Image* oldImage, Style::Image* newImage)
     if (oldImage == newImage)
         return;
     if (oldImage)
-        StyleCompose::StyleImageRenderer(*oldImage).removeClient(*this);
+        StyleImageRenderer(*oldImage).removeClient(*this);
     if (newImage)
-        StyleCompose::StyleImageRenderer(*newImage).addClient(*this);
+        StyleImageRenderer(*newImage).addClient(*this);
 }
 
 void RenderElement::updateShapeImage(const Style::ShapeOutside* oldShapeValue, const Style::ShapeOutside* newShapeValue)
@@ -1416,7 +1416,7 @@ void RenderElement::willBeDestroyed()
 
     auto unregisterImage = [this](auto* image) {
         if (image)
-            StyleCompose::StyleImageRenderer(*image).removeClient(*this);
+            StyleImageRenderer(*image).removeClient(*this);
     };
 
     auto unregisterImages = [&](auto& style) {
@@ -1533,7 +1533,7 @@ bool RenderElement::borderImageIsLoadedAndCanBeRendered() const
     ASSERT(style().border().hasBorder());
 
     RefPtr borderImage = style().borderImageSource().tryStyleImage();
-    return borderImage && StyleCompose::StyleImageRenderer(*borderImage).canRender(this, style().usedZoom()) && StyleCompose::StyleImageRenderer(*borderImage).isLoaded(this);
+    return borderImage && StyleImageRenderer(*borderImage).canRender(this, style().usedZoom()) && StyleImageRenderer(*borderImage).isLoaded(this);
 }
 
 bool RenderElement::mayCauseRepaintInsideViewport(const IntRect* optionalViewportRect) const

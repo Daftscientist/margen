@@ -31,14 +31,14 @@
 #include "StyleGeneratedImage.h"
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 
 class CSSVariableData;
 
 namespace Style {
 
 class PaintImage final : public GeneratedImage {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
 public:
     static Ref<PaintImage> create(CustomIdent&& name, Ref<CSSVariableData> arguments)
     {

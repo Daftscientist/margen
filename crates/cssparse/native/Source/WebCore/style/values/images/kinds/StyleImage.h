@@ -36,7 +36,7 @@
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 
 class CachedImage;
 class ResourceRequester;
@@ -51,7 +51,7 @@ namespace Style {
 class ComputedStyle;
 
 class Image : public RefCountedAndCanMakeWeakPtr<Image> {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
 public:
     virtual ~Image() = default;
 

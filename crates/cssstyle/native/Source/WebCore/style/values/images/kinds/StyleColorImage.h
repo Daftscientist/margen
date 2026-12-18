@@ -29,11 +29,11 @@
 #include "StyleGeneratedImage.h"
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 namespace Style {
 
 class ColorImage final : public GeneratedImage {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
 public:
     static Ref<ColorImage> create(Color&& color)
     {

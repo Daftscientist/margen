@@ -32,7 +32,7 @@
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 
 class Document;
 
@@ -50,7 +50,7 @@ struct ImageWithScale {
 };
 
 class MultiImage : public Image {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
     WTF_MAKE_TZONE_ALLOCATED(MultiImage);
 public:
     virtual ~MultiImage();

@@ -228,7 +228,7 @@ static void paintNinePieceImage(const T& ninePieceImage, GraphicsContext& graphi
 {
     auto styleImage = ninePieceImage.source().tryStyleImage();
     ASSERT(styleImage);
-    ASSERT(StyleCompose::StyleImageRenderer(*styleImage).isLoaded(renderer));
+    ASSERT(StyleImageRenderer(*styleImage).isLoaded(renderer));
 
     auto zoom = style.usedZoomForLength();
 
@@ -242,7 +242,7 @@ static void paintNinePieceImage(const T& ninePieceImage, GraphicsContext& graphi
 
     auto tileScales = computeTileScales(destinationRects, sourceRects, ninePieceImage.repeat().horizontalRule(), ninePieceImage.repeat().verticalRule());
 
-    RefPtr image = StyleCompose::StyleImageRenderer(*styleImage).image(renderer, source, graphicsContext);
+    RefPtr image = StyleImageRenderer(*styleImage).image(renderer, source, graphicsContext);
     if (!image)
         return;
 

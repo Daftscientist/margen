@@ -104,7 +104,7 @@
 #include "StylePrimitiveNumericTypes.h"
 #include "StyleString.h"
 #include "Timer.h"
-namespace WebCore::StyleCompose {
+namespace WebCore {
 RefPtr<WebCore::Image> StyleImageRenderer::image(const Style::CrossfadeImage& descriptor, const RenderElement* renderer, const FloatSize& size, const GraphicsContext& destinationContext, bool isForFirstLine)
 {
     if (!renderer)

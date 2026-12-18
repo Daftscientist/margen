@@ -385,7 +385,7 @@ bool RenderBox::backgroundHasOpaqueTopLayer() const
     if (hasNonVisibleOverflow() && topLayer.attachment() == FillAttachment::LocalBackground)
         return false;
 
-    if (StyleCompose::StyleImageRenderer::hasOpaqueImage(topLayer, *this) && topLayer.hasRepeatXY() && StyleCompose::StyleImageRenderer(*topLayer.image().tryStyleImage()).canRender(this, style().usedZoom()))
+    if (StyleImageRenderer::hasOpaqueImage(topLayer, *this) && topLayer.hasRepeatXY() && StyleImageRenderer(*topLayer.image().tryStyleImage()).canRender(this, style().usedZoom()))
         return true;
 
     // If there is only one layer and no image, check whether the background color is opaque.
@@ -438,9 +438,9 @@ void RenderBox::paintMaskImages(const PaintInfo& paintInfo, const LayoutRect& pa
 
         // Don't render a masked element until all the mask images have loaded, to prevent a flash of unmasked content.
         if (RefPtr maskBorder = style().maskBorderSource().tryStyleImage())
-            allMaskImagesLoaded &= StyleCompose::StyleImageRenderer(*maskBorder).isLoaded(this);
+            allMaskImagesLoaded &= StyleImageRenderer(*maskBorder).isLoaded(this);
 
-        allMaskImagesLoaded &= Style::imagesAreLoaded(style().maskLayers(), [this](const Style::Image& image) { return StyleCompose::StyleImageRenderer(image).isLoaded(this); });
+        allMaskImagesLoaded &= Style::imagesAreLoaded(style().maskLayers(), [this](const Style::Image& image) { return StyleImageRenderer(image).isLoaded(this); });
 
         paintInfo.context().setCompositeOperation(CompositeOperator::DestinationIn);
         paintInfo.context().beginTransparencyLayer(1);
@@ -521,7 +521,7 @@ void RenderBox::imageChangedImplementation(WrappedImagePtr image, const IntRect*
     bool isNonEmpty;
     RefPtr styleImage = Style::findLayerUsedImage(style().backgroundLayers(), image, isNonEmpty);
     if (styleImage && isNonEmpty) {
-        incrementVisuallyNonEmptyPixelCountIfNeeded(flooredIntSize(StyleCompose::StyleImageRenderer(*styleImage).imageSize(this, style().usedZoom())));
+        incrementVisuallyNonEmptyPixelCountIfNeeded(flooredIntSize(StyleImageRenderer(*styleImage).imageSize(this, style().usedZoom())));
     }
 
     if (!isComposited())
@@ -550,7 +550,7 @@ bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image, const Layers& l
     RenderBox* layerRenderer = nullptr;
 
     for (auto& layer : layers.usedValues()) {
-        if (RefPtr layerImage = layer.image().tryStyleImage(); layerImage && layerImage->data() == image && (StyleCompose::StyleImageRenderer(*layerImage).isLoaded(this) || StyleCompose::StyleImageRenderer(*layerImage).canRender(this, style().usedZoom()))) {
+        if (RefPtr layerImage = layer.image().tryStyleImage(); layerImage && layerImage->data() == image && (StyleImageRenderer(*layerImage).isLoaded(this) || StyleImageRenderer(*layerImage).canRender(this, style().usedZoom()))) {
             // Now that we know this image is being used, compute the renderer and the rect if we haven't already.
             bool drawingRootBackground = drawingBackground && (isDocumentElementRenderer() || (isBody() && !document().documentElement()->renderer()->hasBackground()));
             if (!layerRenderer) {
