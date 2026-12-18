@@ -123,11 +123,12 @@ RenderBlockFlow (B4) and the legacy line layout (I2) call.
   the two changed rendering files, PositionedLayoutConstraints.cpp and the three unified rendering bundles that held
   them), 0 failed.
 - Whole-engine syntax check, `scripts/margen-vendor --syntax-check-built --bundles webkit/Source/WebCore
-  webkit/Source/Margen` at 525164a6: checked 3173, failed 0 (292 s); the 7 files of scripts/native/syntax-baseline.txt
+  webkit/Source/Margen` at 525164a6: checked 3173, failed 0 (292 s), and again at 155c408f (the last code change is
+  525164a6; only docs changed after it): checked 3173, failed 0 (289 s); the 7 files of scripts/native/syntax-baseline.txt
   fail at the base commit as before (SnapshotSerialize.cpp, InsertListCommand.cpp, FrameDestructionObserver.cpp,
   LocalFrame.cpp, MarkedText.cpp, RenderLayerFilters.cpp, RenderView.cpp). No bundle's member list changed.
-- `margen-build` of all 24 crates: every crate build=OK test=OK, with the same test counts as main (the crates do not
-  compile any file this package changed).
+- `margen-build` of all 24 crates, at 525164a6 and again at 155c408f: every crate build=OK test=OK, with the same test
+  counts as main (the crates do not compile any file this package changed).
 - G5 gate tooling, run as the packages above did:
   - `BUILD_DIR=build/g1 scripts/g5-gate.sh --report-only`: exit 2, `ERROR: [Errno 2] No such file or directory:
     'clang++-20'` (its self-test needs the old build container's compiler; there is no build/g1 here either).
