@@ -13,7 +13,3 @@ webkit/Source/WebCore/page/LocalFrame.cpp
 webkit/Source/WebCore/rendering/MarkedText.cpp
 webkit/Source/WebCore/rendering/RenderLayerFilters.cpp
 webkit/Source/WebCore/rendering/RenderView.cpp
-webkit/Source/WebCore/style/computed/data/StyleNonInheritedRareData.cpp
-webkit/Source/WebCore/style/CustomFunctionRegistry.cpp
-webkit/Source/WebCore/style/StyleChangedAnimatableProperties.cpp
-webkit/Source/WebCore/style/StyleLocalPropertyRegistry.cpp
