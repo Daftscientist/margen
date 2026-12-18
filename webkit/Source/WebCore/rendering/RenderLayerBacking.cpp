@@ -3128,7 +3128,7 @@ static bool canDirectlyCompositeBackgroundBackgroundImage(const RenderElement& r
     if (backgroundLayers.usedLength() > 1)
         return false;
 
-    if (!Style::imagesAreLoaded(backgroundLayers, [&renderer](const Style::Image& image) { return StyleCompose::StyleImageRenderer(image).isLoaded(&renderer); }))
+    if (!Style::imagesAreLoaded(backgroundLayers, [&renderer](const Style::Image& image) { return StyleImageRenderer(image).isLoaded(&renderer); }))
         return false;
 
     auto& layer = backgroundLayers.usedFirst();

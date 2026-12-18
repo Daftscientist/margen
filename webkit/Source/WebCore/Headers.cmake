@@ -1943,6 +1943,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderWidget.h
     rendering/RepaintRectCalculation.h
     rendering/SubtreeScrollbarChangesState.h
+    rendering/StyleImageRenderer.h
     rendering/StyleableRenderAdapter.h
 
     rendering/TextBoxSelectableRange.h
@@ -2465,7 +2466,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/G4StyleServices.h
     stylecompose/StyleAnchorSessionAdapter.h
     animation/StyleAnimationCoordinator.h
-    stylecompose/StyleImageRenderer.h
     stylecompose/StylePipeline.h
     stylecompose/StylePipelineUpdate.h
     stylecompose/StyleResolutionSessionAssembly.h

@@ -270,7 +270,7 @@ Ref<const LayoutShape> makeShapeForShapeOutside(const RenderBox& renderer)
 
             Ref styleImage = shapeImage.image.value;
             auto logicalImageSize = renderer.calculateImageIntrinsicDimensions(styleImage.ptr(), boxSize, RenderImage::ScaleByUsedZoom::Yes);
-            StyleCompose::StyleImageRenderer(styleImage.get()).setContainerContextForRenderer(renderer, logicalImageSize, style.usedZoom());
+            StyleImageRenderer(styleImage.get()).setContainerContextForRenderer(renderer, logicalImageSize, style.usedZoom());
 
             auto logicalMarginRect = shapeImageMarginRect(renderer, boxSize);
             auto* renderImage = dynamicDowncast<RenderImage>(renderer);
@@ -279,7 +279,7 @@ Ref<const LayoutShape> makeShapeForShapeOutside(const RenderBox& renderer)
             ASSERT(!styleImage->isPending());
             auto physicalImageSize = writingMode.isHorizontal() ? logicalImageSize : logicalImageSize.transposedSize();
 
-            RefPtr image = StyleCompose::StyleImageRenderer(styleImage.get()).image(const_cast<RenderBox*>(&renderer), physicalImageSize, NullGraphicsContext());
+            RefPtr image = StyleImageRenderer(styleImage.get()).image(const_cast<RenderBox*>(&renderer), physicalImageSize, NullGraphicsContext());
             return LayoutShape::createRasterShape(image.get(), shapeImageThreshold.value, logicalImageRect, logicalMarginRect, writingMode, logicalMargin);
         },
         [&](const Style::ShapeOutside::ShapeBox&) {

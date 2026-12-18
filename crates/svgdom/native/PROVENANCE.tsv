@@ -333,7 +333,6 @@ native/Source/WebCore/style/values/transitions/StyleTransitions.h	webkit/Source/
 native/Source/WebCore/style/values/view-transitions/StyleViewTransitionClass.h	webkit/Source/WebCore/style/values/view-transitions/StyleViewTransitionClass.h	identical	-	-
 native/Source/WebCore/style/values/view-transitions/StyleViewTransitionName.h	webkit/Source/WebCore/style/values/view-transitions/StyleViewTransitionName.h	identical	-	-
 native/Source/WebCore/style/values/viewport/StyleZoom.h	webkit/Source/WebCore/style/values/viewport/StyleZoom.h	identical	-	-
-native/Source/WebCore/stylecompose/StyleUsedValueExtractor.h	webkit/Source/WebCore/stylecompose/StyleUsedValueExtractor.h	added	-	7de09d49 P0b: P5 upper used-value extractor wiring
 native/Source/WebCore/svg/DocumentSVG.cpp	webkit/Source/WebCore/svg/DocumentSVG.cpp	identical	-	-
 native/Source/WebCore/svg/DocumentSVG.h	webkit/Source/WebCore/svg/DocumentSVG.h	identical	-	-
 native/Source/WebCore/svg/GradientAttributes.h	webkit/Source/WebCore/svg/GradientAttributes.h	identical	-	-

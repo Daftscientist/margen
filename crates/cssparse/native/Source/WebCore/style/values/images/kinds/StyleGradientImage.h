@@ -31,11 +31,11 @@
 #include "StyleGradient.h"
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 namespace Style {
 
 class GradientImage final : public GeneratedImage {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
 public:
     static Ref<GradientImage> create(Gradient gradient)
     {

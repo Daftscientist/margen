@@ -176,3 +176,11 @@ Every crate's Rust API runs its native calls on `margen-wtf`'s engine thread, so
 | Time | Only the host moves the time; `update` is the only rendering update, and the animations made pending between updates are ready at the next one. Nothing tells the host when to call it beyond `needs_update`: the frame rate of animations (`FrameRateAligner`) is not exposed. |
 | Animations made from script (`Element.animate()`, `new Animation()`), and the `ready` and `finished` promises | There is no JavaScript engine; the promises were removed earlier (first table). The Rust API offers the animations style creates, with their state and control. Removed with the bindings (Phase 2). |
 | Settings | The runtime reads the document's `Settings` for its feature switches, as in the browser; the Rust API cannot change them. |
+
+## stylecompose (2026-12-18)
+
+The `stylecompose` crate does not exist yet: it waits for the render tree's renderers ([DECISIONS.md](DECISIONS.md), "The style composer becomes a crate after the render tree has renderers"; the order is in [plans/stylecompose.md](plans/stylecompose.md)). Nothing was stubbed.
+
+| What | Status |
+|---|---|
+| `color-interpolation-filters` of an SVG element without a renderer, in a program without the composer | `SVGElement::colorInterpolation()` asks the DOM's style layer for the resolved value; without the composer's computed-style services the layer answers as for an element without computed style, so the result is `auto`. (Before, `svgdom` called the composer's extractor directly, which no crate defines.) With a renderer the renderer's style is read, as before. Removed when the composer is a crate and registers its computed-style services. |

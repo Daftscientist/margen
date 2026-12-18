@@ -28,7 +28,11 @@ class NamedImage;
 class PaintImage;
 class InvalidImage;
 }
-namespace StyleCompose {
+// Realizes a style image (a Style::Image descriptor resolved by the style layer) for one renderer: whether it is loaded
+// and can be drawn, its size, its intrinsic dimensions and the drawable image, and the renderer's registration as a
+// client of the image. It belongs to the render tree: everything it answers depends on the renderer (its style, its
+// document's device scale factor, the SVG resource renderers it references), and its callers are renderers, layout and
+// paint. (It was StyleCompose::StyleImageRenderer in the style composer, which made the lower layers call up into it.)
 class StyleImageRenderer {
 public:
     explicit StyleImageRenderer(const Style::Image& descriptor) : m_descriptor(descriptor) { }
@@ -100,5 +104,4 @@ private:
     static void setContainerContextForRenderer(const Style::GeneratedImage& descriptor, const RenderElement&, const FloatSize& size, float, const WTF::URL&);
     const Style::Image& m_descriptor;
 };
-}
-}
+} // namespace WebCore

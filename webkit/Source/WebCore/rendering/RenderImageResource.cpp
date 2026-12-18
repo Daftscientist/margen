@@ -57,7 +57,7 @@ void RenderImageResource::initialize(RenderElement& renderer)
 
     m_renderer = renderer;
     if (m_styleImage)
-        StyleCompose::StyleImageRenderer(*protect(m_styleImage)).addClient(renderer);
+        StyleImageRenderer(*protect(m_styleImage)).addClient(renderer);
 }
 
 void RenderImageResource::willBeDestroyed()
@@ -65,7 +65,7 @@ void RenderImageResource::willBeDestroyed()
     RefPtr cachedImage = this->cachedImage();
     Ref image = this->image();
     if (m_styleImage && m_renderer)
-        StyleCompose::StyleImageRenderer(*protect(m_styleImage)).removeClient(*m_renderer);
+        StyleImageRenderer(*protect(m_styleImage)).removeClient(*m_renderer);
     if (image->isAnimated() && cachedImage && !cachedImage->hasRendererClients())
         image->stopAnimation();
 }
@@ -76,7 +76,7 @@ void RenderImageResource::clearCachedImage()
         return;
 
     if (m_renderer)
-        StyleCompose::StyleImageRenderer(*protect(m_styleImage)).removeClient(*m_renderer);
+        StyleImageRenderer(*protect(m_styleImage)).removeClient(*m_renderer);
 
     m_styleImage = nullptr;
 }
@@ -89,7 +89,7 @@ void RenderImageResource::setCachedImage(CachedImage* newImage)
 
     if (m_styleImage && m_renderer) {
         RefPtr styleImage = m_styleImage;
-        StyleCompose::StyleImageRenderer(*styleImage).removeClient(*m_renderer);
+        StyleImageRenderer(*styleImage).removeClient(*m_renderer);
     }
 
     if (!m_renderer) {
@@ -104,7 +104,7 @@ void RenderImageResource::setCachedImage(CachedImage* newImage)
         m_styleImage = Style::CachedImage::create(*newImage);
 
         RefPtr styleImage = m_styleImage;
-        StyleCompose::StyleImageRenderer(*styleImage).addClient(*m_renderer);
+        StyleImageRenderer(*styleImage).addClient(*m_renderer);
 
         if (styleImage->errorOccurred())
             m_renderer->imageChanged(styleImage->cachedImage());
@@ -132,7 +132,7 @@ Ref<Image> RenderImageResource::image(const IntSize& size) const
     if (styleImage->isPending())
         return Image::nullImage();
 
-    RefPtr image = StyleCompose::StyleImageRenderer(styleImage.get()).image(m_renderer.get(), size, NullGraphicsContext());
+    RefPtr image = StyleImageRenderer(styleImage.get()).image(m_renderer.get(), size, NullGraphicsContext());
     if (!image)
         return Image::nullImage();
 
@@ -143,21 +143,21 @@ bool RenderImageResource::currentFrameIsComplete() const
 {
     if (!m_styleImage)
         return false;
-    return StyleCompose::StyleImageRenderer(*protect(m_styleImage)).currentFrameIsComplete(m_renderer.get());
+    return StyleImageRenderer(*protect(m_styleImage)).currentFrameIsComplete(m_renderer.get());
 }
 
 void RenderImageResource::setContainerContext(const IntSize& imageContainerSize, const URL& url)
 {
     if (!m_styleImage || !m_renderer)
         return;
-    StyleCompose::StyleImageRenderer(*protect(m_styleImage)).setContainerContextForRenderer(*m_renderer, imageContainerSize, m_renderer->style().usedZoom(), url);
+    StyleImageRenderer(*protect(m_styleImage)).setContainerContextForRenderer(*m_renderer, imageContainerSize, m_renderer->style().usedZoom(), url);
 }
 
 LayoutSize RenderImageResource::imageSize(float multiplier, CachedImage::SizeType type) const
 {
     if (!m_styleImage)
         return { };
-    return LayoutSize(StyleCompose::StyleImageRenderer(*protect(m_styleImage)).imageSize(m_renderer.get(), multiplier, type));
+    return LayoutSize(StyleImageRenderer(*protect(m_styleImage)).imageSize(m_renderer.get(), multiplier, type));
 }
 
 } // namespace WebCore

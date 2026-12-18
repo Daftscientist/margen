@@ -163,19 +163,19 @@ static void checkFactsAndRealization(Document& document)
     auto& renderer = rendererFor(document, "gradient");
     auto descriptor = background(renderer);
     CHECK(descriptor->isGradientImage());
-    auto inputs = StyleCompose::StyleImageRenderer::inputsForRenderer(&renderer);
+    auto inputs = StyleImageRenderer::inputsForRenderer(&renderer);
     CHECK(inputs.style == &renderer.style());
     CHECK(inputs.firstLineStyle == &renderer.firstLineStyle());
     // Realization facts never create the renderer's image client: its identifier is asked for separately, on demand.
     CHECK(!inputs.client);
-    CHECK(StyleCompose::StyleImageRenderer::clientIdentifierForRenderer(renderer) == renderer.styleImageClient().identifier());
+    CHECK(StyleImageRenderer::clientIdentifierForRenderer(renderer) == renderer.styleImageClient().identifier());
     CHECK(inputs.currentColor == distinctiveColor(17, 83, 149));
     CHECK(inputs.scaleFactor == 2);
     CHECK(inputs.firstLineStyle->color() == distinctiveColor(191, 37, 61));
-    auto detached = StyleCompose::StyleImageRenderer::inputsForRenderer(nullptr);
+    auto detached = StyleImageRenderer::inputsForRenderer(nullptr);
     CHECK(!detached.style && !detached.firstLineStyle);
     CHECK(detached.scaleFactor == 1);
-    auto realize = StyleCompose::StyleImageRenderer(descriptor);
+    auto realize = StyleImageRenderer(descriptor);
     auto normal = realize.image(&renderer, { 41, 23 }, NullGraphicsContext(), false);
     auto first = realize.image(&renderer, { 41, 23 }, NullGraphicsContext(), true);
     CHECK(normal && first);
@@ -195,28 +195,28 @@ static void checkFactsAndRealization(Document& document)
     CHECK(set->isImageSet());
     CHECK(set->selectedImage() && set->selectedImage()->isCachedImage());
     CHECK(set->imageScaleFactor() == 2);
-    CHECK(StyleCompose::StyleImageRenderer(set).imageSize(&cachedRenderer, 1) == FloatSize(13, 7));
+    CHECK(StyleImageRenderer(set).imageSize(&cachedRenderer, 1) == FloatSize(13, 7));
     auto& crossRenderer = rendererFor(document, "cross");
     auto cross = background(crossRenderer);
     CHECK(cross->isCrossfadeImage());
-    auto crossRealization = StyleCompose::StyleImageRenderer(cross);
+    auto crossRealization = StyleImageRenderer(cross);
     CHECK(crossRealization.imageSize(&crossRenderer, 1) == FloatSize(17, 10));
     CHECK(crossRealization.imageSize(&crossRenderer, 2) == FloatSize(34, 20));
     CHECK(crossRealization.image(&crossRenderer, { 51, 30 }, NullGraphicsContext()));
     auto& filterRenderer = rendererFor(document, "filter");
     auto filter = background(filterRenderer);
     CHECK(filter->isFilterImage());
-    CHECK(StyleCompose::StyleImageRenderer(filter).image(&filterRenderer, { 13, 7 }, NullGraphicsContext()));
+    CHECK(StyleImageRenderer(filter).image(&filterRenderer, { 13, 7 }, NullGraphicsContext()));
     auto& brokenRenderer = rendererFor(document, "broken");
     auto broken = background(brokenRenderer);
     CHECK(broken->errorOccurred());
-    CHECK(!StyleCompose::StyleImageRenderer(broken).canRender(&brokenRenderer, 1));
+    CHECK(!StyleImageRenderer(broken).canRender(&brokenRenderer, 1));
     auto invalid = Style::InvalidImage::create();
-    CHECK(!StyleCompose::StyleImageRenderer(invalid).canRender(&renderer, 1));
-    CHECK(StyleCompose::StyleImageRenderer(invalid).image(&renderer, { 10, 10 }, NullGraphicsContext())->isNull());
+    CHECK(!StyleImageRenderer(invalid).canRender(&renderer, 1));
+    CHECK(StyleImageRenderer(invalid).image(&renderer, { 10, 10 }, NullGraphicsContext())->isNull());
     auto& plainRenderer = rendererFor(document, "plain");
     auto plain = background(plainRenderer);
-    auto cachedRealization = StyleCompose::StyleImageRenderer(plain);
+    auto cachedRealization = StyleImageRenderer(plain);
     cachedRealization.setContainerContextForRenderer(plainRenderer, { 37, 11 }, 1.75f);
     cachedRealization.setContainerContextForRenderer(renderer, { 19, 31 }, 2.25f);
     auto plainContextImage = cachedRealization.image(&plainRenderer, { 37, 11 }, NullGraphicsContext());
@@ -295,23 +295,23 @@ static void checkNoWastedAllocation(Document& document)
     auto gradient = background(gradientRenderer);
     auto color = Style::ColorImage::create(Style::Color { distinctiveColor(71, 13, 223) });
     auto crossfade = background(rendererFor(document, "cross"));
-    auto realizeGradient = StyleCompose::StyleImageRenderer(gradient);
+    auto realizeGradient = StyleImageRenderer(gradient);
     unsigned created = G4StyleImageClient::createdCount();
     CHECK(!bare.style().backgroundLayers().computedFirst().image().tryStyleImage());
     auto first = realizeGradient.image(&bare, { 41, 23 }, NullGraphicsContext(), false);
     auto firstLine = realizeGradient.image(&bare, { 41, 23 }, NullGraphicsContext(), true);
     CHECK(first && firstLine);
-    auto colorImage = StyleCompose::StyleImageRenderer(color).image(&bare, { 9, 5 }, NullGraphicsContext());
+    auto colorImage = StyleImageRenderer(color).image(&bare, { 9, 5 }, NullGraphicsContext());
     CHECK(colorImage && colorImage->size() == FloatSize(9, 5));
-    (void)StyleCompose::StyleImageRenderer(color).knownToBeOpaque(bare);
+    (void)StyleImageRenderer(color).knownToBeOpaque(bare);
     // Fixed-size generated image with a multiplier other than 1 reads the device scale factor only.
-    auto unit = StyleCompose::StyleImageRenderer(crossfade).imageSize(&bare, 1);
-    CHECK(StyleCompose::StyleImageRenderer(crossfade).imageSize(&bare, 2) == unit * 2);
-    auto inputs = StyleCompose::StyleImageRenderer::inputsForRenderer(&bare);
+    auto unit = StyleImageRenderer(crossfade).imageSize(&bare, 1);
+    CHECK(StyleImageRenderer(crossfade).imageSize(&bare, 2) == unit * 2);
+    auto inputs = StyleImageRenderer::inputsForRenderer(&bare);
     CHECK(inputs.style == &bare.style() && !inputs.client);
     CHECK(G4StyleImageClient::createdCount() == created);
     // The client is created only when a consumer asks for it.
-    auto identifier = StyleCompose::StyleImageRenderer::clientIdentifierForRenderer(bare);
+    auto identifier = StyleImageRenderer::clientIdentifierForRenderer(bare);
     CHECK(G4StyleImageClient::createdCount() == created + 1);
     CHECK(identifier == bare.styleImageClient().identifier());
     CHECK(G4StyleImageClient::createdCount() == created + 1);
@@ -319,7 +319,7 @@ static void checkNoWastedAllocation(Document& document)
     auto resource = background(rendererFor(document, "plain"))->cachedImage();
     CHECK(resource);
     Ref<Style::Image> pristine = Style::CachedImage::create(*resource);
-    auto probe = StyleCompose::StyleImageRenderer(pristine);
+    auto probe = StyleImageRenderer(pristine);
     CHECK(!pristine->attachment());
     CHECK(probe.canRender(&bare, 1));
     CHECK(probe.isLoaded(&bare));
@@ -330,8 +330,8 @@ static void checkNoWastedAllocation(Document& document)
     probe.computeIntrinsicDimensions(&bare, width, height, ratio);
     CHECK(width == 13 && height == 7);
     CHECK(probe.image(&bare, { 13, 7 }, NullGraphicsContext()));
-    CHECK(!StyleCompose::StyleImageRenderer::renderSVGResource(downcast<Style::CachedImage>(pristine.get()), &bare));
-    CHECK(!StyleCompose::StyleImageRenderer::legacyRenderSVGResource(downcast<Style::CachedImage>(pristine.get()), &bare));
+    CHECK(!StyleImageRenderer::renderSVGResource(downcast<Style::CachedImage>(pristine.get()), &bare));
+    CHECK(!StyleImageRenderer::legacyRenderSVGResource(downcast<Style::CachedImage>(pristine.get()), &bare));
     CHECK(!pristine->attachment());
     std::puts("P8 allocation: no renderer client from realization facts, no attachment from non-SVG cached probes OK");
 }
@@ -349,13 +349,13 @@ static void checkCursorRealization(Document& document)
     CHECK(resource && resource->image());
     Ref<Style::Image> selected = *image->selectedImage();
     CHECK(!selected->attachment());
-    StyleCompose::StyleImageRenderer(image).setContainerContextForRenderer(renderer, { 43, 17 }, 1.5f);
+    StyleImageRenderer(image).setContainerContextForRenderer(renderer, { 43, 17 }, 1.5f);
     RefPtr container = resource->imageForRenderer(&renderer);
     CHECK(container && container->size() == FloatSize(43, 17));
     // The cursor image keeps no used-size state in the selected image's cache.
     CHECK(!selected->attachment());
     // An explicit URL replaces the original one; the container size still reaches the resource.
-    StyleCompose::StyleImageRenderer(image).setContainerContextForRenderer(renderer, { 29, 31 }, 1.5f, URL { String::fromUTF8("http://app.test/lo.svg#frag") });
+    StyleImageRenderer(image).setContainerContextForRenderer(renderer, { 29, 31 }, 1.5f, URL { String::fromUTF8("http://app.test/lo.svg#frag") });
     container = resource->imageForRenderer(&renderer);
     CHECK(container && container->size() == FloatSize(29, 31));
     CHECK(!selected->attachment());
@@ -369,10 +369,10 @@ static void checkSVGMaskImage(Document& document, auto& page)
     auto maskDescriptor = maskImageOf(masked);
     CHECK(maskDescriptor->isCachedImage());
     auto& mask = downcast<Style::CachedImage>(maskDescriptor.get());
-    auto* resource = StyleCompose::StyleImageRenderer::renderSVGResource(mask, &masked);
-    auto* legacyResource = StyleCompose::StyleImageRenderer::legacyRenderSVGResource(mask, &masked);
+    auto* resource = StyleImageRenderer::renderSVGResource(mask, &masked);
+    auto* legacyResource = StyleImageRenderer::legacyRenderSVGResource(mask, &masked);
     CHECK(resource || legacyResource);
-    auto realize = StyleCompose::StyleImageRenderer(maskDescriptor);
+    auto realize = StyleImageRenderer(maskDescriptor);
     CHECK(realize.canRender(&masked, 1));
     CHECK(realize.isLoaded(&masked));
     auto resourceImage = realize.image(&masked, { 31, 14 }, NullGraphicsContext());
@@ -390,24 +390,24 @@ static void checkSVGMaskImage(Document& document, auto& page)
     auto absentDescriptor = maskImageOf(absent);
     CHECK(absentDescriptor->isCachedImage());
     auto& absentMask = downcast<Style::CachedImage>(absentDescriptor.get());
-    CHECK(!StyleCompose::StyleImageRenderer::renderSVGResource(absentMask, &absent));
-    CHECK(!StyleCompose::StyleImageRenderer::legacyRenderSVGResource(absentMask, &absent));
-    CHECK(!StyleCompose::StyleImageRenderer(absentDescriptor).canRender(&absent, 1));
-    CHECK(!StyleCompose::StyleImageRenderer(absentDescriptor).isLoaded(&absent));
+    CHECK(!StyleImageRenderer::renderSVGResource(absentMask, &absent));
+    CHECK(!StyleImageRenderer::legacyRenderSVGResource(absentMask, &absent));
+    CHECK(!StyleImageRenderer(absentDescriptor).canRender(&absent, 1));
+    CHECK(!StyleImageRenderer(absentDescriptor).isLoaded(&absent));
 
     auto& late = rendererFor(document, "late");
     auto lateDescriptor = maskImageOf(late);
     auto& lateMask = downcast<Style::CachedImage>(lateDescriptor.get());
-    CHECK(!StyleCompose::StyleImageRenderer::renderSVGResource(lateMask, &late));
-    CHECK(!StyleCompose::StyleImageRenderer::legacyRenderSVGResource(lateMask, &late));
+    CHECK(!StyleImageRenderer::renderSVGResource(lateMask, &late));
+    CHECK(!StyleImageRenderer::legacyRenderSVGResource(lateMask, &late));
     auto spare = document.getElementById(AtomString { "spare"_s });
     CHECK(spare);
     spare->setAttributeWithoutSynchronization(HTMLNames::idAttr, AtomString { "later"_s });
     page.layout();
     CHECK(document.getElementById(AtomString { "later"_s }));
-    CHECK(!StyleCompose::StyleImageRenderer::renderSVGResource(lateMask, &late));
-    CHECK(!StyleCompose::StyleImageRenderer::legacyRenderSVGResource(lateMask, &late));
-    CHECK(!StyleCompose::StyleImageRenderer(lateDescriptor).canRender(&late, 1));
+    CHECK(!StyleImageRenderer::renderSVGResource(lateMask, &late));
+    CHECK(!StyleImageRenderer::legacyRenderSVGResource(lateMask, &late));
+    CHECK(!StyleImageRenderer(lateDescriptor).canRender(&late, 1));
     std::puts("P8 SVG mask image: fragment resource, container-size branches, remembered negative lookup OK");
 }
 
@@ -417,7 +417,7 @@ static void checkGradientCache(Document& document)
     auto& renderer = rendererFor(document, "cached");
     auto descriptor = background(renderer);
     CHECK(descriptor->isGradientImage());
-    auto realize = StyleCompose::StyleImageRenderer(descriptor);
+    auto realize = StyleImageRenderer(descriptor);
     CHECK(!descriptor->attachment());
     RefPtr first = realize.image(&renderer, { 41, 23 }, NullGraphicsContext());
     CHECK(first);
@@ -430,7 +430,7 @@ static void checkGradientCache(Document& document)
     CHECK(first->refCount() == 3);
     // A gradient that depends on currentColor is not cacheable: every call builds an image.
     auto& dynamic = rendererFor(document, "gradient");
-    auto dynamicRealize = StyleCompose::StyleImageRenderer(background(dynamic));
+    auto dynamicRealize = StyleImageRenderer(background(dynamic));
     RefPtr one = dynamicRealize.image(&dynamic, { 41, 23 }, NullGraphicsContext());
     RefPtr two = dynamicRealize.image(&dynamic, { 41, 23 }, NullGraphicsContext());
     CHECK(one && two && one.get() != two.get());

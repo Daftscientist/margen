@@ -149,7 +149,7 @@ template<typename FillLayers> static bool mustRepaintFillLayers(const RenderElem
 
     // Make sure we have a valid image.
     RefPtr image = layer.image().tryStyleImage();
-    if (!image || !StyleCompose::StyleImageRenderer(*image).canRender(&renderer, renderer.style().usedZoom()))
+    if (!image || !StyleImageRenderer(*image).canRender(&renderer, renderer.style().usedZoom()))
         return false;
 
     if (!layer.positionX().isKnownZero() || !layer.positionY().isKnownZero())

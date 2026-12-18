@@ -31,7 +31,7 @@
 #include <wtf/WeakHashCountedSet.h>
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 
 class CSSValue;
 class CachedImage;
@@ -42,7 +42,7 @@ struct ResourceLoaderOptions;
 namespace Style {
 
 class GeneratedImage : public Image {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
 public:
     const SingleThreadWeakHashCountedSet<StyleImageClient>& clients() const LIFETIME_BOUND { return m_clients; }
 

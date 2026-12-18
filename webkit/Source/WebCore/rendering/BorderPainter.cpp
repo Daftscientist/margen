@@ -216,10 +216,10 @@ void BorderPainter::paintBorder(const LayoutRect& rect, const Style::ComputedSty
         if (!image)
             return false;
 
-        if (!StyleCompose::StyleImageRenderer(protect(image->value).get()).isLoaded(m_renderer.ptr()))
+        if (!StyleImageRenderer(protect(image->value).get()).isLoaded(m_renderer.ptr()))
             return false;
 
-        if (!StyleCompose::StyleImageRenderer(protect(image->value).get()).canRender(m_renderer.ptr(), style.usedZoom()))
+        if (!StyleImageRenderer(protect(image->value).get()).canRender(m_renderer.ptr(), style.usedZoom()))
             return false;
 
         auto rectWithOutsets = rect;
@@ -431,10 +431,10 @@ bool BorderPainter::paintNinePieceImageImpl(const LayoutRect& rect, const Style:
     if (!image)
         return false;
 
-    if (!StyleCompose::StyleImageRenderer(*image).isLoaded(m_renderer.ptr()))
+    if (!StyleImageRenderer(*image).isLoaded(m_renderer.ptr()))
         return true; // Never paint a nine-piece image incrementally, but don't paint the fallback borders either.
 
-    if (!StyleCompose::StyleImageRenderer(*image).canRender(m_renderer.ptr(), style.usedZoom()))
+    if (!StyleImageRenderer(*image).canRender(m_renderer.ptr(), style.usedZoom()))
         return false;
 
     CheckedPtr modelObject = dynamicDowncast<RenderBoxModelObject>(m_renderer);
@@ -459,7 +459,7 @@ bool BorderPainter::paintNinePieceImageImpl(const LayoutRect& rect, const Style:
     auto source = modelObject->calculateImageIntrinsicDimensions(image.get(), destination.size(), RenderBoxModelObject::ScaleByUsedZoom::No);
 
     // If both values are ‘auto’ then the intrinsic width and/or height of the image should be used, if any.
-    StyleCompose::StyleImageRenderer(*image).setContainerContextForRenderer(m_renderer, source, style.usedZoom());
+    StyleImageRenderer(*image).setContainerContextForRenderer(m_renderer, source, style.usedZoom());
 
     NinePieceImagePainter::paint(ninePieceImage, m_paintInfo.context(), m_renderer.ptr(), style, destination, source, deviceScaleFactor, options);
     return true;

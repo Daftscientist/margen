@@ -1788,6 +1788,8 @@ rendering/RenderWidget.cpp @header:RenderStyleGetters
 rendering/RenderedPosition.cpp @header:RenderStyleGetters
 rendering/SubtreeScrollbarChangesState.cpp
 rendering/StyledMarkedText.cpp @header:RenderStyleGetters
+rendering/StyleImageEffects.cpp @no-unify
+rendering/StyleImageRenderer.cpp @no-unify
 rendering/StyleableRenderAdapter.cpp @no-unify
 rendering/TableLayout.cpp @header:RenderStyleGetters
 rendering/TextBoxPainter.cpp @header:RenderStyleGetters
@@ -2405,8 +2407,6 @@ stylecompose/RenderTreeUpdaterViewTransition.cpp @no-unify
 stylecompose/StyleAnchorSessionAdapter.cpp
 animation/StyleAnimationCoordinator.cpp @no-unify
 stylecompose/StyleComputedStyleServices.cpp @no-unify
-stylecompose/StyleImageEffects.cpp @no-unify
-stylecompose/StyleImageRenderer.cpp @no-unify
 stylecompose/StylePipeline.cpp @no-unify
 stylecompose/StylePipelineUpdate.cpp @no-unify
 stylecompose/StyleResolutionSessionAssembly.cpp @no-unify

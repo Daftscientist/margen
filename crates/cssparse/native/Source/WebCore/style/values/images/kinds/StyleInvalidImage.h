@@ -29,14 +29,14 @@
 #include "StyleGeneratedImage.h"
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 
 class CSSInvalidImageValue;
 
 namespace Style {
 
 class InvalidImage final : public GeneratedImage {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
 public:
     static Ref<InvalidImage> create();
 

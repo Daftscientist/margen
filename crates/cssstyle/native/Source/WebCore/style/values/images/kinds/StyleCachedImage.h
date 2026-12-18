@@ -30,7 +30,7 @@
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
-namespace StyleCompose { class StyleImageRenderer; }
+class StyleImageRenderer;
 
 class CSSValue;
 class CSSImageValue;
@@ -41,7 +41,7 @@ class TreeScope;
 namespace Style {
 
 class CachedImage final : public Image {
-    friend class StyleCompose::StyleImageRenderer;
+    friend class WebCore::StyleImageRenderer;
     WTF_MAKE_TZONE_ALLOCATED(CachedImage);
 public:
     static Ref<CachedImage> create(URL&&, Ref<CSSImageValue>&&, float scaleFactor = 1);
