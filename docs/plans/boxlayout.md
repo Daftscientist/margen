@@ -290,3 +290,7 @@ RenderBlockFlow's layout half is in layout/algorithms/g5/b4/RenderBlockFlowLayou
 ## Status, 2026-12-18 (package g5-h)
 
 RenderLayer's layout half is in layout/algorithms/g5/h/RenderLayerLayout.cpp: the layer position update that follows layout, style change and scrolling (positions, pagination, the ancestor-dependent flags it propagates), reached through the typed `RenderLayerLayoutClient` family (4 operations) (docs/cut/g5/h-results.md). It still compiles into the engine, not into this crate, and still sets the compositor's dirty flags directly (STUBS.md "G5 H").
+
+## Status, 2026-12-18 (package g5-i1)
+
+The five files in `layout/algorithms/g5/i1/` cover text measurement, intrinsic widths, vertical text combination, legacy line construction and movement, cached offsets and incremental line updates. The engine installs `InlineRendererLayoutClient` with 20 operations. BreakablePositions already lives in this crate. TextBoxTrimmer and the new layout files still compile with the engine. See [I1 results](../cut/g5/i1-results.md).

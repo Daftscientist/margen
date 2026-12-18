@@ -1,0 +1,17 @@
+Applied in g5-i1. The registrar is part of margen_COMMON_SOURCES.
+
+WebCore/Sources.txt
+layout/algorithms/g5/i1/RenderCombineTextLayout.cpp @no-unify
+layout/algorithms/g5/i1/RenderInlineLayout.cpp @no-unify
+layout/algorithms/g5/i1/RenderLineBoxListLayout.cpp @no-unify
+layout/algorithms/g5/i1/RenderTextLayout.cpp @no-unify
+layout/algorithms/g5/i1/RenderTextLineBoxesLayout.cpp @no-unify
+paint/g5/i1/RenderCombineTextPaint.cpp @no-unify
+paint/g5/i1/RenderInlinePaint.cpp @no-unify
+
+WebCore/Headers.cmake
+    rendering/stage/i1/InlineRendererStageClients.h
+    rendering/stage/i1/InlineRendererStageState.h
+
+Margen/CMakeLists.txt
+    ../WebCore/paint/g5/i1/InlineRendererStageRegistration.cpp

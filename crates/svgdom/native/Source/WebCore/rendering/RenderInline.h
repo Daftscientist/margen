@@ -98,6 +98,15 @@ protected:
     void updateFromStyle() override;
 
 private:
+    // G5 I1. Only the integrated stage clients call the original bodies.
+    friend class IntegratedInlineRendererLayout;
+    friend class IntegratedInlineRendererPaint;
+    bool mayAffectLayoutImplementation() const;
+    RepaintRects computeVisibleRectsUsingPaintOffsetImplementation(const RepaintRects& rects) const;
+    std::unique_ptr<LegacyInlineFlowBox> createInlineFlowBoxImplementation();
+    LegacyInlineFlowBox* createAndAppendInlineFlowBoxImplementation();
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+
     ASCIILiteral renderName() const override;
 
     bool canHaveChildren() const final { return true; }

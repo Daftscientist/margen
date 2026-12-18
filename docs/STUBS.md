@@ -200,6 +200,16 @@ The `stylecompose` crate does not exist yet: it waits for the render tree's rend
 | Form controls, filters and image buffers | The models and the filter graph are here, and image buffers record display lists with the null backend, but the Rust API does not offer them yet, and their painting (Adwaita controls, Skia filter appliers, Skia image buffers) is `pixpaint`'s. |
 
 
+## G5 I1 (2026-12-18)
+
+The [inline renderer split](cut/g5/i1-results.md) keeps the existing rendering behavior. The remaining work concerns ownership and verification.
+
+| What | Status |
+|---|---|
+| Access to line geometry | `RenderInline`, `RenderText` and `RenderLineBreak` still use inline iterators to read the lines for hit testing, selection, caret placement and bounds. Text changes still find the owning block and its existing line layout before dispatch. I2 and L3 need to expose these line facts independently of the layout implementation. |
+| Legacy line lifetime | The tree still unlinks and destroys legacy boxes. I2 owns the legacy text box destructor that removes its glyph cache entry. I2 and G6 need to route that removal through the cache observer while preserving the original box key and timing. The modern display boxes already notify the hook installed by P0. |
+| Runtime coverage | The engine still builds the new files. The next package running the integrated tools should check I1 dispatch and detach in `margen_g5_plumbing`, including SVG box creation, text measurement after mutation and vertical combined text painting. |
+
 ## G5 H (2026-12-18)
 
 RenderLayer's layout, paint and compositing bodies are in layout/algorithms/g5/h/ and paint/g5/h/, reached through typed families (rendering/stage/h/RenderLayerStageClients.h); compositing is its own stage ([DECISIONS.md](DECISIONS.md), "compositing is a stage of its own"; docs/cut/g5/h-results.md). Nothing was stubbed; this is what the split leaves for later.

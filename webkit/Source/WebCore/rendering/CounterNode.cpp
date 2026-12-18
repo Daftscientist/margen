@@ -22,7 +22,6 @@
 #include "config.h"
 #include "CounterNode.h"
 
-#include "LayoutIntegrationLineLayout.h"
 #include "RenderCounter.h"
 #include "RenderElement.h"
 #include "RenderObjectDocument.h"

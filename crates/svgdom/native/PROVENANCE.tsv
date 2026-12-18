@@ -66,7 +66,7 @@ native/Source/WebCore/rendering/RenderChildIterator.h	webkit/Source/WebCore/rend
 native/Source/WebCore/rendering/RenderElement.h	webkit/Source/WebCore/rendering/RenderElement.h	modified	webkit/Source/WebCore/rendering/RenderElement.h	891caed1 G3 N1: Element and its rare data behind the dom layer interfaces; aba8fba6 G5 A2: split RenderElement and RenderLayerModelObject execution into typed stage families; f7bb580f G5 A2: families drop the cached stage handles when a renderer detaches; f4264c91 G5 A2: keep the cached stage handles beside the renderers, not in them; +2 more commits
 native/Source/WebCore/rendering/RenderElementInlines.h	webkit/Source/WebCore/rendering/RenderElementInlines.h	identical	-	-
 native/Source/WebCore/rendering/RenderHighlight.h	webkit/Source/WebCore/rendering/RenderHighlight.h	identical	-	-
-native/Source/WebCore/rendering/RenderInline.h	webkit/Source/WebCore/rendering/RenderInline.h	identical	-	-
+native/Source/WebCore/rendering/RenderInline.h	webkit/Source/WebCore/rendering/RenderInline.h	modified	webkit/Source/WebCore/rendering/RenderInline.h	G5 I1: private declarations for typed inline renderer dispatch
 native/Source/WebCore/rendering/RenderIterator.h	webkit/Source/WebCore/rendering/RenderIterator.h	identical	-	-
 native/Source/WebCore/rendering/RenderLayerModelObject.h	webkit/Source/WebCore/rendering/RenderLayerModelObject.h	modified	webkit/Source/WebCore/rendering/RenderLayerModelObject.h	aba8fba6 G5 A2: split RenderElement and RenderLayerModelObject execution into typed stage families
 native/Source/WebCore/rendering/RenderLineBoxList.h	webkit/Source/WebCore/rendering/RenderLineBoxList.h	identical	-	-
@@ -80,8 +80,8 @@ native/Source/WebCore/rendering/RenderOverflow.h	webkit/Source/WebCore/rendering
 native/Source/WebCore/rendering/RenderReplaced.h	webkit/Source/WebCore/rendering/RenderReplaced.h	identical	-	-
 native/Source/WebCore/rendering/RenderSelection.h	webkit/Source/WebCore/rendering/RenderSelection.h	identical	-	-
 native/Source/WebCore/rendering/RenderSelectionGeometry.h	webkit/Source/WebCore/rendering/RenderSelectionGeometry.h	identical	-	-
-native/Source/WebCore/rendering/RenderText.h	webkit/Source/WebCore/rendering/RenderText.h	identical	-	-
-native/Source/WebCore/rendering/RenderTextLineBoxes.h	webkit/Source/WebCore/rendering/RenderTextLineBoxes.h	identical	-	-
+native/Source/WebCore/rendering/RenderText.h	webkit/Source/WebCore/rendering/RenderText.h	modified	webkit/Source/WebCore/rendering/RenderText.h	G5 I1: private declarations for typed inline renderer dispatch
+native/Source/WebCore/rendering/RenderTextLineBoxes.h	webkit/Source/WebCore/rendering/RenderTextLineBoxes.h	modified	webkit/Source/WebCore/rendering/RenderTextLineBoxes.h	G5 I1: private declarations for typed inline renderer dispatch
 native/Source/WebCore/rendering/RenderView.h	webkit/Source/WebCore/rendering/RenderView.h	modified	webkit/Source/WebCore/rendering/RenderView.h	6c6341e8 P6: retain rendering base views through compositing and scrolling; 755db126 G5 V: RenderView, LocalFrameViewBase and the layout context forward through the typed clients; 5eee5476 G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h
 native/Source/WebCore/rendering/RenderViewOf.h	webkit/Source/WebCore/rendering/RenderViewOf.h	added	-	5eee5476 G3 Z2 (Z36): the editing declaration split; Document::renderView()/styleScope() leave Document.h
 native/Source/WebCore/rendering/RenderWidget.h	webkit/Source/WebCore/rendering/RenderWidget.h	modified	webkit/Source/WebCore/rendering/RenderWidget.h	f4740c11 P5: use rendering view bases for widgets and contentful paint checks; 9c77ce5d P6-callers: retain base views in deferred widget parenting; c2bdcdfd P0b: widget hierarchy updates scope and the visibility-adjustment host fact

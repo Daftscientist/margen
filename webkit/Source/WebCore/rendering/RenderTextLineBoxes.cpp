@@ -28,11 +28,10 @@
 
 #include "LegacyInlineTextBox.h"
 #include "LegacyRootInlineBox.h"
-#include "RenderBlock.h"
 #include "RenderSVGInlineText.h"
-#include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "VisiblePosition.h"
+#include <WebCore/InlineRendererStageClients.h>
+#include <WebCore/InlineRendererStageState.h>
 
 namespace WebCore {
 
@@ -40,16 +39,7 @@ RenderTextLineBoxes::RenderTextLineBoxes() = default;
 
 LegacyInlineTextBox* RenderTextLineBoxes::createAndAppendLineBox(RenderSVGInlineText& renderText)
 {
-    auto textBox = renderText.createTextBox();
-    if (!m_first) {
-        m_first = textBox.get();
-        m_last = textBox.get();
-    } else {
-        m_last->setNextTextBox(textBox.get());
-        textBox->setPreviousTextBox(m_last);
-        m_last = textBox.get();
-    }
-    return textBox.release();
+    return inlineRendererLayoutClient(renderText).createAndAppendLineBox(*this, renderText);
 }
 
 void RenderTextLineBoxes::remove(LegacyInlineTextBox& box)

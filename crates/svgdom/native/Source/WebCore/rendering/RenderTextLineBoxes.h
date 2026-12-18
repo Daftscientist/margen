@@ -58,6 +58,10 @@ public:
 #endif
 
 private:
+    // G5 I1. Only the integrated stage clients call the original bodies.
+    friend class IntegratedInlineRendererLayout;
+    LegacyInlineTextBox* createAndAppendLineBoxImplementation(RenderSVGInlineText& renderText);
+
     void NODELETE checkConsistency() const;
 
     LegacyInlineTextBox* m_first { nullptr };

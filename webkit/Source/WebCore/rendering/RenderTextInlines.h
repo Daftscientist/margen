@@ -24,22 +24,10 @@
 #include "RenderText.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
-#include "WordTrailingSpace.h"
 
 namespace WebCore {
 
 inline LayoutUnit RenderText::marginLeft() const { return Style::evaluateMinimum<LayoutUnit>(style().marginLeft(), 0_lu, style().usedZoomForLength()); }
 inline LayoutUnit RenderText::marginRight() const { return Style::evaluateMinimum<LayoutUnit>(style().marginRight(), 0_lu, style().usedZoomForLength()); }
-
-template <typename MeasureTextCallback>
-float RenderText::measureTextConsideringPossibleTrailingSpace(bool currentCharacterIsSpace, unsigned startIndex, unsigned wordLength, WordTrailingSpace& wordTrailingSpace, SingleThreadWeakHashSet<const Font>& fallbackFonts, MeasureTextCallback&& callback)
-{
-    std::optional<float> wordTrailingSpaceWidth;
-    if (currentCharacterIsSpace)
-        wordTrailingSpaceWidth = wordTrailingSpace.width(fallbackFonts);
-    if (wordTrailingSpaceWidth)
-        return callback(startIndex, wordLength + 1) - wordTrailingSpaceWidth.value();
-    return callback(startIndex, wordLength);
-}
 
 } // namespace WebCore

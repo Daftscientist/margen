@@ -202,6 +202,20 @@ protected:
     virtual void setTextInternal(const String&, bool force);
 
 private:
+    // G5 I1. Only the integrated stage clients call the original bodies.
+    friend class IntegratedInlineRendererLayout;
+    void initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(const String& textContent);
+    float hangablePunctuationStartWidthImplementation(unsigned index) const;
+    float hangablePunctuationEndWidthImplementation(unsigned index) const;
+    unsigned firstCharacterIndexStrippingSpacesImplementation() const;
+    unsigned lastCharacterIndexStrippingSpacesImplementation() const;
+    Widths trimmedIntrinsicLogicalWidthsImplementation(float leadingWidth, bool& stripFrontSpaces);
+    float minLogicalWidthImplementation() const;
+    float maxLogicalWidthImplementation() const;
+    void computeMinMaxIntrinsicLogicalWidthsImplementation(float leadingWidth, bool forcedMinMaxWidthComputation);
+    float widthImplementation(unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) const;
+    float widthImplementation(unsigned from, unsigned length, const FontCascade& fontCascade, float xPos, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) const;
+
     void updateRenderedText();
     void updateRenderedText(const String&);
 
