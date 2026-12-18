@@ -51,7 +51,6 @@ native/Source/WebCore/platform/graphics/GlyphBuffer.h	webkit/Source/WebCore/plat
 native/Source/WebCore/platform/graphics/GlyphMetricsMap.h	webkit/Source/WebCore/platform/graphics/GlyphMetricsMap.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphPage.h	webkit/Source/WebCore/platform/graphics/GlyphPage.h	identical	-	-
 native/Source/WebCore/platform/graphics/Latin1TextIterator.h	webkit/Source/WebCore/platform/graphics/Latin1TextIterator.h	identical	-	-
-native/Source/WebCore/platform/graphics/PaintFont.h	webkit/Source/WebCore/platform/graphics/PaintFont.h	added	-	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures
 native/Source/WebCore/platform/graphics/RangeZoomOptions.h	-	added	-	-
 native/Source/WebCore/platform/graphics/ShouldLocalizeAxisNames.h	webkit/Source/WebCore/platform/graphics/ShouldLocalizeAxisNames.h	identical	-	-
 native/Source/WebCore/platform/graphics/StringTruncator.cpp	webkit/Source/WebCore/platform/graphics/StringTruncator.cpp	identical	-	-

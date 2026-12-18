@@ -27,11 +27,40 @@
 #include "ShareableBitmap.h"
 
 #include "GraphicsContext.h"
+#include "Image.h"
 #include "NativeImage.h"
 #include "SharedMemory.h"
+#if USE(SKIA)
+#include "SkiaConversions.h"
+#endif
 #include <wtf/DebugHeap.h>
 
 namespace WebCore {
+
+// Image's conversions from and to a shareable bitmap (declared in Image.h, in the paint crate), defined with the bitmap.
+std::optional<Ref<Image>> Image::create(RefPtr<ShareableBitmap>&& bitmap)
+{
+    if (!bitmap)
+        return std::nullopt;
+    RefPtr image = bitmap->createImage();
+    if (!image)
+        return std::nullopt;
+    return image.releaseNonNull();
+}
+
+RefPtr<ShareableBitmap> Image::toShareableBitmap() const
+{
+    RefPtr bitmap = ShareableBitmap::create({ IntSize(size()) });
+    if (!bitmap)
+        return nullptr;
+    std::unique_ptr graphicsContext = bitmap->createGraphicsContext();
+    if (!graphicsContext)
+        return nullptr;
+
+    graphicsContext->drawImage(const_cast<Image&>(*this), IntPoint());
+    return bitmap;
+}
+
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER_AND_EXPORT(ShareableBitmap, WTF_INTERNAL);
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(ShareableBitmap);
@@ -48,7 +77,7 @@ ShareableBitmapConfiguration::ShareableBitmapConfiguration(const IntSize& size, 
     , m_bitmapInfo(calculateBitmapInfo(this->colorSpace(), isOpaque))
 #endif
 #if USE(SKIA)
-    , m_imageInfo(SkImageInfo::MakeN32Premul(size.width(), size.height(), this->colorSpace().platformColorSpace()))
+    , m_imageInfo(SkImageInfo::MakeN32Premul(size.width(), size.height(), skiaColorSpace(this->colorSpace())))
 #endif
 {
     ASSERT(!m_size.isEmpty());
@@ -73,7 +102,7 @@ ShareableBitmapConfiguration::ShareableBitmapConfiguration(const IntSize& size, 
     , m_shareableGainMap(WTF::move(shareableGainMap))
 #endif
 #if USE(SKIA)
-    , m_imageInfo(SkImageInfo::MakeN32Premul(size.width(), size.height(), this->colorSpace().platformColorSpace()))
+    , m_imageInfo(SkImageInfo::MakeN32Premul(size.width(), size.height(), skiaColorSpace(this->colorSpace())))
 #endif
 {
     // This constructor is called when decoding ShareableBitmapConfiguration. So this constructor

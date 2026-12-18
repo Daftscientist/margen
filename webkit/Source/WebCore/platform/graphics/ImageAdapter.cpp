@@ -27,11 +27,29 @@
 #include "ImageAdapter.h"
 
 #include "BitmapImage.h"
+#include "Image.h"
 #include "SharedBuffer.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
+
+// Image's adapter (declared in Image.h, in the paint crate), defined here so that the drawing vocabulary does not depend on
+// the platform image conversions.
+ImageAdapter& Image::adapter()
+{
+    if (!m_adapter)
+        m_adapter = { new ImageAdapter(*this), [](ImageAdapter* adapter) { delete adapter; } };
+    return *m_adapter;
+}
+
+void Image::invalidateAdapter()
+{
+    if (!m_adapter)
+        return;
+    m_adapter->invalidate();
+}
+
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ImageAdapter);
 

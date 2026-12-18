@@ -1,0 +1,28 @@
+[package]
+name = "paintlist"
+description = "WebKit's drawing vocabulary with no rasteriser: the abstract GraphicsContext and its state, paths, gradients, patterns, images as backend handles, filters, and the display list that records drawing and replays it into any context"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_paintlist"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+# Geometry, colours, colour spaces, transforms, path segments and the drawing value enums.
+gfxtypes = { path = "../gfxtypes" }
+# Logging channels, NotImplemented and MIME types that the drawing code names.
+webdata = { path = "../webdata" }
+# SharedBuffer (image data, filter and display list resources) and ImageObserver, which an Image reports to.
+resload = { path = "../resload" }
+
+[dev-dependencies]
+# The text test shapes a string with the font layer (Ahem) and records its glyphs.
+textshape = { path = "../textshape" }
+# The image test decodes a PNG and records a drawing of it.
+imgcodec = { path = "../imgcodec" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }

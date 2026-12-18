@@ -23,6 +23,7 @@
 extern crate gfxtypes;
 extern crate margen_skia;
 extern crate margen_wtf;
+extern crate paintlist;
 extern crate resload;
 extern crate webnames;
 

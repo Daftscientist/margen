@@ -1,0 +1,11 @@
+
+(save)
+(translate
+  (x 10.00)
+  (y 10.00))
+(set-inline-fill-color
+  (color #FF0000))
+(fill-rect
+  (rect at (0,0) size 20x20)
+  (requiresClipToRect 1))
+(restore)

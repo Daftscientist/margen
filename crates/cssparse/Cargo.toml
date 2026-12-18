@@ -18,6 +18,9 @@ webdata = { path = "../webdata" }
 gfxtypes = { path = "../gfxtypes" }
 # Resource loading values: loader options and cache policies that style sheets and CSS URL values carry.
 resload = { path = "../resload" }
+# The drawing vocabulary: paths, gradients, drawable images and the graphics context (Path in shapes and clip paths,
+# Gradient and Image in style images, ControlPart in the theme).
+paintlist = { path = "../paintlist" }
 # The font values: font descriptions, families, font feature settings, text flags and text spacing.
 textshape = { path = "../textshape" }
 

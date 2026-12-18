@@ -26,6 +26,7 @@
 #pragma once
 
 #include <WebCore/GraphicsClient.h>
+#include <WebCore/PlatformScreen.h>
 #include <WebCore/Widget.h>
 #include <wtf/Platform.h>
 #include <wtf/TZoneMallocInlines.h>

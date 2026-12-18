@@ -168,7 +168,7 @@ bool SkiaPaintBackend::convertImagePixels(const ConstPixelBufferConversionView& 
         destinationSize.height(),
         *sourceSkiaColorType,
         toSkiaAlphaType(source.format.alphaFormat),
-        source.format.colorSpace.platformColorSpace()
+        skiaColorSpace(source.format.colorSpace)
     );
     auto destinationSkiaColorType = toSkiaColorType(destination.format.pixelFormat);
     if (!destinationSkiaColorType)
@@ -180,7 +180,7 @@ bool SkiaPaintBackend::convertImagePixels(const ConstPixelBufferConversionView& 
         destinationSize.height(),
         *destinationSkiaColorType,
         toSkiaAlphaType(destination.format.alphaFormat),
-        destination.format.colorSpace.platformColorSpace()
+        skiaColorSpace(destination.format.colorSpace)
     );
     // Read pixels from source to destination and convert pixels if necessary.
     sourcePixmap.readPixels(destinationImageInfo, destination.rows.data(), destination.bytesPerRow);

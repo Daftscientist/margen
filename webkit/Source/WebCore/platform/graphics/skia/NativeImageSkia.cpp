@@ -27,7 +27,12 @@
 #include "NativeImage.h"
 
 #if USE(SKIA)
+#include "Color.h"
+#include "DestinationColorSpace.h"
 #include "GraphicsContextSkia.h"
+#include "IntSize.h"
+#include "NativeImageBackend.h"
+#include "PlatformImage.h"
 #include "SkiaConversions.h"
 #if USE(MARGEN_GPU)
 #include "GLContext.h"
@@ -35,15 +40,107 @@
 #endif
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN // GLib/Win ports
 #include <skia/core/SkPixmap.h>
+#include <wtf/NeverDestroyed.h>
+#include <wtf/TZoneMallocInlines.h>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
 namespace WebCore {
+
+namespace {
+
+// The Skia half of a NativeImage: the SkImage, and the GPU context that owns it when it is texture backed. NativeImage (paintlist)
+// asks it for its size, alpha, colour space and solid colour; the Skia code reads the SkImage through NativeImage::platformImage().
+class SkiaNativeImageBackend final : public NativeImageBackend {
+    WTF_MAKE_TZONE_ALLOCATED_INLINE(SkiaNativeImageBackend);
+public:
+    SkiaNativeImageBackend(PlatformImagePtr&& image, GrDirectContext* grContext)
+        : m_image(WTF::move(image))
+        , m_grContext(grContext)
+    {
+        ASSERT(!m_image->isTextureBacked() || m_grContext);
+    }
+
+    const PlatformImagePtr& image() const { return m_image; }
+
+    bool holdsPlatformImage() const final { return true; }
+
+    IntSize size() const final
+    {
+        return m_image ? IntSize(m_image->width(), m_image->height()) : IntSize();
+    }
+
+    bool hasAlpha() const final
+    {
+        switch (m_image->imageInfo().alphaType()) {
+        case kUnknown_SkAlphaType:
+        case kOpaque_SkAlphaType:
+            return false;
+        case kPremul_SkAlphaType:
+        case kUnpremul_SkAlphaType:
+            return true;
+        }
+        return false;
+    }
+
+    DestinationColorSpace colorSpace() const final
+    {
+        if (auto colorSpace = m_image->refColorSpace())
+            return destinationColorSpace(colorSpace.get());
+        // No color space means the default - SRGB.
+        return DestinationColorSpace::SRGB();
+    }
+
+    std::optional<Color> singlePixelSolidColor() const final
+    {
+        if (size() != IntSize(1, 1))
+            return std::nullopt;
+
+#if USE(MARGEN_GPU)
+        if (m_image->isTextureBacked()) {
+            if (!PlatformDisplay::sharedDisplay().skiaGLContext()->makeContextCurrent())
+                return std::nullopt;
+
+            ASSERT(m_grContext);
+            const auto& imageInfo = m_image->imageInfo();
+            uint32_t pixel;
+            SkPixmap pixmap(imageInfo, &pixel, imageInfo.minRowBytes());
+            if (!m_image->readPixels(m_grContext, pixmap, 0, 0))
+                return std::nullopt;
+
+            return colorFromSkColor(pixmap.getColor(0, 0));
+        }
+#endif
+
+        SkPixmap pixmap;
+        if (!m_image->peekPixels(&pixmap))
+            return std::nullopt;
+
+        return colorFromSkColor(pixmap.getColor(0, 0));
+    }
+
+    size_t sizeInBytes() const final { return size().area() * sizeof(uint32_t); }
+
+    uint64_t uniqueID() const final
+    {
+        return m_image ? m_image->uniqueID() : 0;
+    }
+
+    Headroom headroom() const final { return Headroom::None; }
+
+    void clearSubimages() final { }
+
+private:
+    PlatformImagePtr m_image;
+    GrDirectContext* m_grContext { nullptr };
+};
+
+} // namespace
 
 RefPtr<NativeImage> NativeImage::create(PlatformImagePtr&& platformImage, std::optional<GainMap>&& gainMap, GrDirectContext* grContext)
 {
     if (!platformImage)
         return nullptr;
-    return adoptRef(*new NativeImage(WTF::move(platformImage), WTF::move(gainMap), grContext));
+    return create(makeUnique<SkiaNativeImageBackend>(WTF::move(platformImage), grContext), WTF::move(gainMap), grContext);
 }
 
 RefPtr<NativeImage> NativeImage::create(PlatformImagePtr&& platformImage, GrDirectContext* grContext)
@@ -56,79 +153,20 @@ RefPtr<NativeImage> NativeImage::createTransient(PlatformImagePtr&& platformImag
     return create(WTF::move(platformImage), grContext);
 }
 
-NativeImage::NativeImage(PlatformImagePtr&& platformImage, std::optional<GainMap>&& gainMap, GrDirectContext* grContext)
-    : m_platformImage(WTF::move(platformImage))
-    , m_gainMap(WTF::move(gainMap))
-    , m_grContext(grContext)
+const PlatformImagePtr& NativeImage::platformImage() const
 {
-    ASSERT(!m_platformImage->isTextureBacked() || m_grContext);
+    if (!m_backend->holdsPlatformImage()) {
+        static NeverDestroyed<PlatformImagePtr> noImage;
+        return noImage.get();
+    }
+    return static_cast<const SkiaNativeImageBackend&>(*m_backend).image();
+}
+
+void NativeImage::replacePlatformImage(PlatformImagePtr&& platformImage) const
+{
+    ASSERT(platformImage);
+    m_backend = makeUnique<SkiaNativeImageBackend>(WTF::move(platformImage), m_grContext);
     computeHeadroom();
-}
-
-IntSize NativeImage::size() const
-{
-    return m_platformImage ? IntSize(m_platformImage->width(), m_platformImage->height()) : IntSize();
-}
-
-bool NativeImage::hasAlpha() const
-{
-    switch (m_platformImage->imageInfo().alphaType()) {
-    case kUnknown_SkAlphaType:
-    case kOpaque_SkAlphaType:
-        return false;
-    case kPremul_SkAlphaType:
-    case kUnpremul_SkAlphaType:
-        return true;
-    }
-    return false;
-}
-
-DestinationColorSpace NativeImage::colorSpace() const
-{
-    if (auto colorSpace = platformImage()->refColorSpace())
-        return DestinationColorSpace(colorSpace);
-    // No color space means the default - SRGB.
-    return DestinationColorSpace::SRGB();
-}
-
-std::optional<Color> NativeImage::singlePixelSolidColor() const
-{
-    if (size() != IntSize(1, 1))
-        return std::nullopt;
-
-    auto platformImage = this->platformImage();
-#if USE(MARGEN_GPU)
-    if (platformImage->isTextureBacked()) {
-        if (!PlatformDisplay::sharedDisplay().skiaGLContext()->makeContextCurrent())
-            return std::nullopt;
-
-        ASSERT(m_grContext);
-        const auto& imageInfo = platformImage->imageInfo();
-        uint32_t pixel;
-        SkPixmap pixmap(imageInfo, &pixel, imageInfo.minRowBytes());
-        if (!platformImage->readPixels(m_grContext, pixmap, 0, 0))
-            return std::nullopt;
-
-        return colorFromSkColor(pixmap.getColor(0, 0));
-    }
-#endif
-
-    SkPixmap pixmap;
-    if (!platformImage->peekPixels(&pixmap))
-        return std::nullopt;
-
-    return colorFromSkColor(pixmap.getColor(0, 0));
-}
-
-void NativeImage::clearSubimages()
-{
-}
-
-uint64_t NativeImage::uniqueID() const
-{
-    if (auto& image = platformImage())
-        return image->uniqueID();
-    return 0;
 }
 
 } // namespace WebCore

@@ -52,6 +52,8 @@ native/Source/WebCore/platform/graphics/CornerRadii.h	webkit/Source/WebCore/plat
 native/Source/WebCore/platform/graphics/Damage.h	webkit/Source/WebCore/platform/graphics/Damage.h	identical	-	-
 native/Source/WebCore/platform/graphics/DashArray.h	webkit/Source/WebCore/platform/graphics/DashArray.h	identical	-	-
 native/Source/WebCore/platform/graphics/DecodingOptions.h	webkit/Source/WebCore/platform/graphics/DecodingOptions.h	identical	-	-
+native/Source/WebCore/platform/graphics/DestinationColorSpace.cpp	webkit/Source/WebCore/platform/graphics/DestinationColorSpace.cpp	modified	webkit/Source/WebCore/platform/graphics/DestinationColorSpace.cpp	b0d5a29e gfxtypes: the graphics value types crate (#95)
+native/Source/WebCore/platform/graphics/DestinationColorSpace.h	webkit/Source/WebCore/platform/graphics/DestinationColorSpace.h	identical	-	-
 native/Source/WebCore/platform/graphics/DisplayUpdate.cpp	webkit/Source/WebCore/platform/graphics/DisplayUpdate.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/DisplayUpdate.h	webkit/Source/WebCore/platform/graphics/DisplayUpdate.h	identical	-	-
 native/Source/WebCore/platform/graphics/DoublePoint.cpp	webkit/Source/WebCore/platform/graphics/DoublePoint.cpp	modified	webkit/Source/WebCore/platform/graphics/DoublePoint.cpp	bff3eec6 M7 WIP: restore JSONValues includes, drop generated JS sources from Sources.txt; e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes)
@@ -117,13 +119,16 @@ native/Source/WebCore/platform/graphics/LayoutRoundedRect.cpp	webkit/Source/WebC
 native/Source/WebCore/platform/graphics/LayoutRoundedRect.h	webkit/Source/WebCore/platform/graphics/LayoutRoundedRect.h	identical	-	-
 native/Source/WebCore/platform/graphics/LayoutSize.cpp	webkit/Source/WebCore/platform/graphics/LayoutSize.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/LayoutSize.h	webkit/Source/WebCore/platform/graphics/LayoutSize.h	identical	-	-
+native/Source/WebCore/platform/graphics/PaintFont.h	webkit/Source/WebCore/platform/graphics/PaintFont.h	added	-	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures
 native/Source/WebCore/platform/graphics/PathElement.h	webkit/Source/WebCore/platform/graphics/PathElement.h	identical	-	-
 native/Source/WebCore/platform/graphics/PathSegment.cpp	webkit/Source/WebCore/platform/graphics/PathSegment.cpp	modified	webkit/Source/WebCore/platform/graphics/PathSegment.cpp	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
 native/Source/WebCore/platform/graphics/PathSegment.h	webkit/Source/WebCore/platform/graphics/PathSegment.h	identical	-	-
 native/Source/WebCore/platform/graphics/PathSegmentData.cpp	webkit/Source/WebCore/platform/graphics/PathSegmentData.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/PathSegmentData.h	webkit/Source/WebCore/platform/graphics/PathSegmentData.h	identical	-	-
+native/Source/WebCore/platform/graphics/PixelBufferFormat.h	webkit/Source/WebCore/platform/graphics/PixelBufferFormat.h	identical	-	-
 native/Source/WebCore/platform/graphics/PixelFormat.cpp	webkit/Source/WebCore/platform/graphics/PixelFormat.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/PixelFormat.h	webkit/Source/WebCore/platform/graphics/PixelFormat.h	identical	-	-
+native/Source/WebCore/platform/graphics/PlatformColorSpace.h	webkit/Source/WebCore/platform/graphics/PlatformColorSpace.h	identical	-	-
 native/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.cpp	webkit/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.h	webkit/Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.h	identical	-	-
 native/Source/WebCore/platform/graphics/Polygon4D.cpp	webkit/Source/WebCore/platform/graphics/Polygon4D.cpp	identical	-	-

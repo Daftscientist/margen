@@ -36,6 +36,7 @@
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkColor.h>
 #include <skia/core/SkScalar.h>
+#include <skia/core/SkShader.h>
 #include <skia/effects/SkGradient.h>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 

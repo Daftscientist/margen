@@ -35,41 +35,7 @@ native/Source/WebCore/platform/ScrollableArea.h	webkit/Source/WebCore/platform/S
 native/Source/WebCore/platform/Scrollbar.h	webkit/Source/WebCore/platform/Scrollbar.h	identical	-	-
 native/Source/WebCore/platform/ScrollbarTheme.h	webkit/Source/WebCore/platform/ScrollbarTheme.h	identical	-	-
 native/Source/WebCore/platform/animation/AnimationDataTypes.h	webkit/Source/WebCore/platform/animation/AnimationDataTypes.h	new	-	-
-native/Source/WebCore/platform/graphics/GraphicsContext.h	webkit/Source/WebCore/platform/graphics/GraphicsContext.h	modified	webkit/Source/WebCore/platform/graphics/GraphicsContext.h	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures; 6b67d058 G6 P0: install the paint backend from process init outside Engine.cpp; tidy includes; 101a9208 Fix prepared glyph replay dispatch for recording contexts
-native/Source/WebCore/platform/graphics/GraphicsContextState.h	webkit/Source/WebCore/platform/graphics/GraphicsContextState.h	identical	-	-
-native/Source/WebCore/platform/graphics/GraphicsContextStateSaver.h	webkit/Source/WebCore/platform/graphics/GraphicsContextStateSaver.h	identical	-	-
-native/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	webkit/Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h	identical	-	-
 native/Source/WebCore/platform/graphics/PaintBehavior.h	webkit/Source/WebCore/platform/graphics/PaintBehavior.h	new	-	-
-native/Source/WebCore/platform/graphics/Pattern.h	webkit/Source/WebCore/platform/graphics/Pattern.h	modified	webkit/Source/WebCore/platform/graphics/Pattern.h	ffc500f8 build: core profile drops Skia Ganesh, image encoders and compositing (D13)
-native/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	webkit/Source/WebCore/platform/graphics/PlatformGraphicsContext.h	identical	-	-
-native/Source/WebCore/platform/graphics/SourceBrush.h	webkit/Source/WebCore/platform/graphics/SourceBrush.h	identical	-	-
-native/Source/WebCore/platform/graphics/SourceBrushLogicalGradient.h	webkit/Source/WebCore/platform/graphics/SourceBrushLogicalGradient.h	identical	-	-
-native/Source/WebCore/platform/graphics/SourceImage.h	webkit/Source/WebCore/platform/graphics/SourceImage.h	identical	-	-
-native/Source/WebCore/platform/graphics/controls/ControlFactory.h	webkit/Source/WebCore/platform/graphics/controls/ControlFactory.h	identical	-	-
-native/Source/WebCore/platform/graphics/controls/ControlPart.h	webkit/Source/WebCore/platform/graphics/controls/ControlPart.h	identical	-	-
-native/Source/WebCore/platform/graphics/controls/ControlStyle.h	webkit/Source/WebCore/platform/graphics/controls/ControlStyle.h	identical	-	-
-native/Source/WebCore/platform/graphics/controls/PlatformControl.h	webkit/Source/WebCore/platform/graphics/controls/PlatformControl.h	identical	-	-
-native/Source/WebCore/platform/graphics/filters/DistantLightSource.h	webkit/Source/WebCore/platform/graphics/filters/DistantLightSource.h	identical	-	-
-native/Source/WebCore/platform/graphics/filters/FEBlend.h	webkit/Source/WebCore/platform/graphics/filters/FEBlend.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEBlend.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FEComponentTransfer.h	webkit/Source/WebCore/platform/graphics/filters/FEComponentTransfer.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEComponentTransfer.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FEComposite.h	webkit/Source/WebCore/platform/graphics/filters/FEComposite.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEComposite.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FEDiffuseLighting.h	webkit/Source/WebCore/platform/graphics/filters/FEDiffuseLighting.h	identical	-	-
-native/Source/WebCore/platform/graphics/filters/FEDisplacementMap.h	webkit/Source/WebCore/platform/graphics/filters/FEDisplacementMap.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEDisplacementMap.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FEFlood.h	webkit/Source/WebCore/platform/graphics/filters/FEFlood.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEFlood.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FEImage.h	webkit/Source/WebCore/platform/graphics/filters/FEImage.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEImage.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FELighting.h	webkit/Source/WebCore/platform/graphics/filters/FELighting.h	modified	webkit/Source/WebCore/platform/graphics/filters/FELighting.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FEMerge.h	webkit/Source/WebCore/platform/graphics/filters/FEMerge.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEMerge.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FEMorphology.h	webkit/Source/WebCore/platform/graphics/filters/FEMorphology.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEMorphology.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FEOffset.h	webkit/Source/WebCore/platform/graphics/filters/FEOffset.h	modified	webkit/Source/WebCore/platform/graphics/filters/FEOffset.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FESpecularLighting.h	webkit/Source/WebCore/platform/graphics/filters/FESpecularLighting.h	identical	-	-
-native/Source/WebCore/platform/graphics/filters/FETile.h	webkit/Source/WebCore/platform/graphics/filters/FETile.h	modified	webkit/Source/WebCore/platform/graphics/filters/FETile.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/FETurbulence.h	webkit/Source/WebCore/platform/graphics/filters/FETurbulence.h	modified	webkit/Source/WebCore/platform/graphics/filters/FETurbulence.h	a09a7f4a G3 Z2 (G6 P9, S8): the filter effects create their appliers through the paint backend
-native/Source/WebCore/platform/graphics/filters/Filter.h	webkit/Source/WebCore/platform/graphics/filters/Filter.h	modified	webkit/Source/WebCore/platform/graphics/filters/Filter.h	1032ac71 P0b: expose checked renderer handles and supplied filter paint operations
-native/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	webkit/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	identical	-	-
-native/Source/WebCore/platform/graphics/filters/FilterResults.h	webkit/Source/WebCore/platform/graphics/filters/FilterResults.h	identical	-	-
-native/Source/WebCore/platform/graphics/filters/LightSource.h	webkit/Source/WebCore/platform/graphics/filters/LightSource.h	identical	-	-
-native/Source/WebCore/platform/graphics/filters/PointLightSource.h	webkit/Source/WebCore/platform/graphics/filters/PointLightSource.h	identical	-	-
-native/Source/WebCore/platform/graphics/filters/SpotLightSource.h	webkit/Source/WebCore/platform/graphics/filters/SpotLightSource.h	identical	-	-
 native/Source/WebCore/platform/text/BidiContext.h	webkit/Source/WebCore/platform/text/BidiContext.h	identical	-	-
 native/Source/WebCore/rendering/CompositingPolicy.h	webkit/Source/WebCore/rendering/CompositingPolicy.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider
 native/Source/WebCore/rendering/CompositingTriggerFlags.h	webkit/Source/WebCore/rendering/CompositingTriggerFlags.h	added	-	eee8bb36 Define lower-layer G1 service interfaces and null provider

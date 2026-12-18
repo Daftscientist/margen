@@ -41,7 +41,6 @@ WebCore/OpenTypeMathData.h	Source/WebCore/platform/graphics/opentype/OpenTypeMat
 WebCore/OpenTypeTypes.h	Source/WebCore/platform/graphics/opentype/OpenTypeTypes.h
 WebCore/OpenTypeUtilities.h	Source/WebCore/platform/graphics/opentype/OpenTypeUtilities.h
 WebCore/OpenTypeVerticalData.h	Source/WebCore/platform/graphics/opentype/OpenTypeVerticalData.h
-WebCore/PaintFont.h	Source/WebCore/platform/graphics/PaintFont.h
 WebCore/RangeZoomOptions.h	Source/WebCore/platform/graphics/RangeZoomOptions.h
 WebCore/RefPtrFontconfig.h	Source/WebCore/platform/graphics/freetype/RefPtrFontconfig.h
 WebCore/ShouldLocalizeAxisNames.h	Source/WebCore/platform/graphics/ShouldLocalizeAxisNames.h

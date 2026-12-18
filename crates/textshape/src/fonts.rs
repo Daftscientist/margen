@@ -32,6 +32,7 @@ extern "C" {
     fn margen_textshape_cascade_new(description: *const std::ffi::c_void) -> *mut std::ffi::c_void;
     fn margen_textshape_cascade_free(cascade: *mut std::ffi::c_void);
     fn margen_textshape_cascade_primary_font(cascade: *const std::ffi::c_void, info: *mut RawFontInfo, family_len: *mut usize) -> *mut c_char;
+    fn margen_textshape_cascade_primary_paint_font(cascade: *const std::ffi::c_void) -> *const std::ffi::c_void;
     fn margen_textshape_cascade_glyph(cascade: *const std::ffi::c_void, character: u32, glyph: *mut u16, family_len: *mut usize) -> *mut c_char;
     fn margen_textshape_cascade_code_path(cascade: *const std::ffi::c_void, text: *const c_char, len: usize) -> u8;
     fn margen_textshape_cascade_width(cascade: *const std::ffi::c_void, text: *const c_char, len: usize, rtl: bool) -> f32;
@@ -95,6 +96,15 @@ pub struct ShapedRun {
     pub width: f32,
 }
 
+/// A font pointer carried out of an engine-thread job (raw pointers are not `Send`).
+struct PaintFontPtr(*const std::ffi::c_void);
+// SAFETY: the font is only used on the engine thread; paintlist::PaintFont makes its calls there.
+unsafe impl Send for PaintFontPtr {}
+
+fn paintlist_font(font: *const std::ffi::c_void) -> PaintFontPtr {
+    PaintFontPtr(font)
+}
+
 /// A font description resolved to fonts: the families of its list that are installed, in order, then the fonts
 /// fontconfig offers for characters none of them has. No web fonts take part.
 ///
@@ -122,6 +132,15 @@ impl FontCascade {
     pub fn new(description: &FontDescription) -> Self {
         let description = description.native();
         Self { native: on_engine_thread(move || Native(unsafe { margen_textshape_cascade_new(description.ptr()) })) }
+    }
+
+    /// The primary font as a font to draw with: a graphics context (paintlist) draws glyphs of it, and a display list
+    /// that records them keeps it alive.
+    pub fn primary_paint_font(&self) -> paintlist::PaintFont {
+        let native = self.native;
+        let font = on_engine_thread(move || paintlist_font(unsafe { margen_textshape_cascade_primary_paint_font(native.ptr()) }));
+        // SAFETY: the shim took a reference for us, which the PaintFont now owns.
+        unsafe { paintlist::PaintFont::from_raw(font.0) }
     }
 
     /// The primary font: the first family of the list that is installed, else the font cache's last resort font.

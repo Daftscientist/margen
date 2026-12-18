@@ -14,6 +14,7 @@ native/Source/WebCore/platform/graphics/ColorSpace.cpp
 native/Source/WebCore/platform/graphics/ColorUtilities.cpp
 native/Source/WebCore/platform/graphics/ContentsFormat.cpp
 native/Source/WebCore/platform/graphics/CornerRadii.cpp
+native/Source/WebCore/platform/graphics/DestinationColorSpace.cpp
 native/Source/WebCore/platform/graphics/DisplayUpdate.cpp
 native/Source/WebCore/platform/graphics/DoublePoint.cpp
 native/Source/WebCore/platform/graphics/DoubleRect.cpp

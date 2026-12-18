@@ -119,6 +119,15 @@ char* margen_textshape_cascade_primary_font(const FontCascade* cascade, MargenFo
     return copyOut(familyOf(font), familyLength);
 }
 
+// The primary font as the drawing vocabulary sees it (a WebCore::PaintFont), with a reference taken for the caller, who
+// draws glyphs with it and drops the reference through paintlist.
+const PaintFont* margen_textshape_cascade_primary_paint_font(const FontCascade* cascade)
+{
+    const Font& font = cascade->primaryFont();
+    font.ref();
+    return &font;
+}
+
 // The glyph the cascade draws `character` with: the first font of the family list that has it, else a system
 // fallback font from fontconfig. Returns the font's family name, or null when no installed font has the character.
 char* margen_textshape_cascade_glyph(const FontCascade* cascade, uint32_t character, uint16_t* glyph, size_t* familyLength)

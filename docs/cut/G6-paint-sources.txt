@@ -4,16 +4,20 @@ gfxtypes	platform/BoxExtents.cpp
 gfxtypes	platform/BoxExtents.h
 gfxtypes	platform/BoxSides.h
 gfxtypes	platform/FloatConversion.h
+paintlist	platform/GraphicsClient.h	# the interface image buffers are created through; HostWindow (domtree) implements it
 gfxtypes	platform/LayoutUnit.cpp
 gfxtypes	platform/LayoutUnit.h
 gfxtypes	platform/PODInterval.h
 gfxtypes	platform/PODIntervalTree.h
 gfxtypes	platform/PODRedBlackTree.h
 gfxtypes	platform/PlatformExportMacros.h	# in margen-wtf, which every crate depends on
+paintlist	platform/ProcessIdentity.h	# the process an image buffer is attributed to
 gfxtypes	platform/RectCorners.h
 gfxtypes	platform/RectEdges.h
 paintlist	platform/SharedBuffer.cpp	# in crates/resload since #98; imgcodec reads its input through it
 paintlist	platform/SharedBuffer.h	# in crates/resload since #98; imgcodec reads its input through it
+paintlist	platform/StyleAppearance.cpp	# the appearance values ControlPart models
+paintlist	platform/StyleAppearance.h	# the appearance values ControlPart models
 gfxtypes	platform/animation/AnimationUtilities.h
 gfxtypes	platform/animation/IterationCompositeOperation.h
 gfxtypes	platform/graphics/AlphaPremultiplication.cpp
@@ -81,8 +85,8 @@ gfxtypes	platform/graphics/Damage.h
 gfxtypes	platform/graphics/DashArray.h
 imgcodec	platform/graphics/DecodedFrame.h
 gfxtypes	platform/graphics/DecodingOptions.h
-gfxtypes	platform/graphics/DestinationColorSpace.cpp	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
-gfxtypes	platform/graphics/DestinationColorSpace.h	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
+gfxtypes	platform/graphics/DestinationColorSpace.cpp	# in crates/gfxtypes since the paintlist crate (2026-12-18): a backend-neutral value, with Skia colour spaces as custom ones (DECISIONS.md)
+gfxtypes	platform/graphics/DestinationColorSpace.h	# in crates/gfxtypes since the paintlist crate (2026-12-18): a backend-neutral value, with Skia colour spaces as custom ones (DECISIONS.md)
 pixpaint-gpu	platform/graphics/DisplayRefreshMonitor.cpp
 pixpaint-gpu	platform/graphics/DisplayRefreshMonitor.h
 pixpaint-gpu	platform/graphics/DisplayRefreshMonitorClient.cpp
@@ -221,7 +225,7 @@ pixpaint-gpu	platform/graphics/GraphicsLayerTransform.h
 pixpaint-gpu	platform/graphics/GraphicsLayerTransformAnimationValue.h
 paintlist	platform/graphics/GraphicsStyle.cpp
 paintlist	platform/graphics/GraphicsStyle.h
-paintlist	platform/graphics/GraphicsTZoneImpls.cpp
+pixpaint-gpu	platform/graphics/GraphicsTZoneImpls.cpp	# holds only GraphicsLayerAnimationValue and TiledBacking, both compositing (paintlist-prep)
 gfxtypes	platform/graphics/GraphicsTypes.cpp
 gfxtypes	platform/graphics/GraphicsTypes.h
 paintlist	platform/graphics/GraphicsTypesGL.h
@@ -239,7 +243,7 @@ paintlist	platform/graphics/ImageBufferAllocator.cpp
 paintlist	platform/graphics/ImageBufferAllocator.h
 paintlist	platform/graphics/ImageBufferBackend.cpp
 paintlist	platform/graphics/ImageBufferBackend.h
-gfxtypes	platform/graphics/ImageBufferBackendParameters.h	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
+paintlist	platform/graphics/ImageBufferBackendParameters.h	# in crates/paintlist: an image buffer type, which gfxtypes keeps out (its tests/boundary.rs)
 paintlist	platform/graphics/ImageBufferContextSwitcher.cpp
 paintlist	platform/graphics/ImageBufferContextSwitcher.h
 paintlist	platform/graphics/ImageBufferDisplayListBackend.cpp
@@ -267,8 +271,8 @@ gfxtypes	platform/graphics/ImageResolution.h
 imgcodec	platform/graphics/ImageSource.cpp
 imgcodec	platform/graphics/ImageSource.h
 gfxtypes	platform/graphics/ImageTypes.h
-paintlist	platform/graphics/ImageUtilities.cpp
-paintlist	platform/graphics/ImageUtilities.h
+pixpaint	platform/graphics/ImageUtilities.cpp	# image encoding with Skia (paintlist-prep)
+pixpaint	platform/graphics/ImageUtilities.h	# image encoding with Skia (paintlist-prep)
 gfxtypes	platform/graphics/IntDegrees.h
 gfxtypes	platform/graphics/IntPoint.cpp
 gfxtypes	platform/graphics/IntPoint.h
@@ -307,7 +311,7 @@ paintlist	platform/graphics/NullPaintBackend.cpp
 paintlist	platform/graphics/NullPaintBackend.h
 paintlist	platform/graphics/PaintBackend.cpp
 paintlist	platform/graphics/PaintBackend.h
-textshape	platform/graphics/PaintFont.h	# Font's base class, so with Font in crates/textshape (2026-12-17, the font backend); paintlist names it downward
+gfxtypes	platform/graphics/PaintFont.h	# in crates/gfxtypes since the paintlist crate (2026-12-18): Font (textshape) derives from it and paintlist draws with it, so it sits below both
 paintlist	platform/graphics/Path.cpp
 paintlist	platform/graphics/Path.h
 gfxtypes	platform/graphics/PathElement.h
@@ -327,23 +331,23 @@ paintlist	platform/graphics/Pattern.cpp
 paintlist	platform/graphics/Pattern.h
 paintlist	platform/graphics/PixelBuffer.cpp
 paintlist	platform/graphics/PixelBuffer.h
-pixpaint	platform/graphics/PixelBufferConversion.cpp
-pixpaint	platform/graphics/PixelBufferConversion.h
+paintlist	platform/graphics/PixelBufferConversion.cpp	# backend-neutral since paintlist-prep: the Skia fast path is SkiaPaintBackend::convertImagePixels
+paintlist	platform/graphics/PixelBufferConversion.h	# backend-neutral since paintlist-prep: the Skia fast path is SkiaPaintBackend::convertImagePixels
 gfxtypes	platform/graphics/PixelBufferFormat.cpp	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
-gfxtypes	platform/graphics/PixelBufferFormat.h	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
+gfxtypes	platform/graphics/PixelBufferFormat.h	# in crates/gfxtypes since the paintlist crate (2026-12-18)
 gfxtypes	platform/graphics/PixelFormat.cpp
 gfxtypes	platform/graphics/PixelFormat.h
-gfxtypes	platform/graphics/PlatformColorSpace.h	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
+gfxtypes	platform/graphics/PlatformColorSpace.h	# in crates/gfxtypes since the paintlist crate (2026-12-18)
 pixpaint-gpu	platform/graphics/PlatformDisplay.cpp
 pixpaint-gpu	platform/graphics/PlatformDisplay.h
 gfxtypes	platform/graphics/PlatformDynamicRangeLimit.cpp
 gfxtypes	platform/graphics/PlatformDynamicRangeLimit.h
 paintlist	platform/graphics/PlatformGraphicsContext.h
-paintlist	platform/graphics/PlatformImage.h
+pixpaint	platform/graphics/PlatformImage.h	# the Skia image type; paintlist forward-declares it in NativeImage.h
 paintlist	platform/graphics/PlatformLayer.h
 paintlist	platform/graphics/PlatformLayerIdentifier.h
 paintlist	platform/graphics/PlatformPath.h
-paintlist	platform/graphics/PlatformPathImpl.h
+pixpaint	platform/graphics/PlatformPathImpl.h	# selects the Skia path implementation
 gfxtypes	platform/graphics/Polygon4D.cpp
 gfxtypes	platform/graphics/Polygon4D.h
 paintlist	platform/graphics/PreparedGlyphRun.h
@@ -362,10 +366,10 @@ paintlist	platform/graphics/SampledGradientBuilder.h
 paintlist	platform/graphics/ScreenDataOverrides.h
 pixpaint	platform/graphics/ShadowBlur.cpp
 pixpaint	platform/graphics/ShadowBlur.h
-paintlist	platform/graphics/ShareableBitmap.cpp
-paintlist	platform/graphics/ShareableBitmap.h
-paintlist	platform/graphics/ShareableBitmapHandle.cpp
-paintlist	platform/graphics/ShareableBitmapHandle.h
+pixpaint	platform/graphics/ShareableBitmap.cpp	# a Skia surface over shared memory; also defines Image::create(ShareableBitmap) and Image::toShareableBitmap
+pixpaint	platform/graphics/ShareableBitmap.h	# a Skia surface over shared memory
+pixpaint	platform/graphics/ShareableBitmapHandle.cpp	# shared memory handles (IPC), with ShareableBitmap
+pixpaint	platform/graphics/ShareableBitmapHandle.h	# shared memory handles (IPC), with ShareableBitmap
 textshape	platform/graphics/ShouldLocalizeAxisNames.h
 paintlist	platform/graphics/SnapshotIdentifier.h
 paintlist	platform/graphics/SourceBrush.cpp

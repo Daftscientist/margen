@@ -30,6 +30,8 @@
 #include "AffineTransform.h"
 #include "FloatRect.h"
 #include "FloatRoundedRect.h"
+#include "Font.h"
+#include "FontCascade.h"
 #include "FontRenderOptions.h"
 #include "ImageBuffer.h"
 #include "IntRect.h"
@@ -1307,8 +1309,8 @@ void GraphicsContextSkia::trackAcceleratedRenderingFenceIfNeeded(Pattern& patter
 
 void GraphicsContextSkia::drawGlyphs(const PaintFont& paintFont, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& anchor, FontSmoothingMode smoothing)
 {
-    // The base class takes the backend-neutral PaintFont, so no downcast to the text-shaping Font is needed here.
-    GraphicsContext::drawGlyphs(paintFont, glyphs, advances, anchor, smoothing);
+    // GraphicsContext::drawGlyphs is abstract (the drawing vocabulary names no font); the Skia glyph drawing is the font painting code's.
+    FontCascade::drawGlyphs(*this, downcast<Font>(paintFont), glyphs, advances, anchor, smoothing);
 }
 
 void GraphicsContextSkia::drawPreparedGlyphRun(const PreparedGlyphRun& run, const FloatPoint& anchor)

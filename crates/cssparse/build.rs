@@ -5,7 +5,7 @@ fn main() {
     let native = manifest.join("native");
 
     let mut build = cc::Build::new();
-    margen_build::Native::new().root(&native).dep("margen_textshape").dep("margen_webnames").dep("margen_resload").dep("margen_webdata").dep("margen_gfxtypes").dep("margen_wtf").configure(&mut build);
+    margen_build::Native::new().root(&native).dep("margen_textshape").dep("margen_paintlist").dep("margen_webnames").dep("margen_resload").dep("margen_webdata").dep("margen_gfxtypes").dep("margen_wtf").configure(&mut build);
     build.define("BUILDING_WebCore", None);
     // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`). Skia's headers and the definitions
     // they need come from margen-skia, through textshape (see `Native::headers`); this crate links no Skia itself.
@@ -25,6 +25,11 @@ fn main() {
     let webnames = std::env::var("DEP_MARGEN_WEBNAMES_LIB_DIR").expect("webnames publishes its library directory");
     println!("cargo:rustc-link-search=native={webnames}");
     println!("cargo:rustc-link-lib=static:-bundle=margen_webnames");
+    // The same for paintlist (the drawing vocabulary: paths, gradients, images as handles, the graphics context that
+    // the theme and style image values draw through). It is linked before the crates it calls.
+    let paintlist = std::env::var("DEP_MARGEN_PAINTLIST_LIB_DIR").expect("paintlist publishes its library directory");
+    println!("cargo:rustc-link-search=native={paintlist}");
+    println!("cargo:rustc-link-lib=static:-bundle=margen_paintlist");
     // The same for resload (resource requests and loader options, the cached resources style sheets load through). It
     // is linked before webdata and gfxtypes, which it calls.
     let resload = std::env::var("DEP_MARGEN_RESLOAD_LIB_DIR").expect("resload publishes its library directory");
