@@ -16,9 +16,10 @@ The stripped engine (HTML and CSS only) is finished and passes its reference tes
 | `margen-abi`, `margen-bindgen` | The C ABI runtime and the WebIDL-to-C/C++/Rust generator, with tests. Not yet connected to the engine crates |
 | `domtree`, `markdom`, `svgdom` | Build and pass their tests on their own (Stage 1, done 2026-12-17): the DOM runs on one engine thread, the crates register the DOM layers they own, and the SVG filter effects are built by the render layer ([plans/stage1-link.md](plans/stage1-link.md)) |
 | `cssstyle` | First part (Stage 2): builds and passes its tests on its own. Computed values by property name for parsed documents with style sheets and a given viewport ([plans/cssstyle.md](plans/cssstyle.md)) |
-| Everything else | Planned (`paintlist`, `pixpaint`, `animtimeline`, `boxlayout`, `stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
+| `boxlayout` | First part (Stage 3): builds and passes its tests on its own. Box geometry, text fragments and line boxes for parsed documents with style sheets and a given viewport, laid out without a render tree ([plans/boxlayout.md](plans/boxlayout.md)) |
+| Everything else | Planned (`paintlist`, `pixpaint`, `animtimeline`, `stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
 
-So 20 crates exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
+So 21 crates exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
 
 ## Stages
 
@@ -28,7 +29,7 @@ Each stage is something a person can use. (They are numbered Stage 1 to 5 so the
 |---|---|---|---|
 | Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | Done (2026-12-17). `gfxtypes`, `webdata`, `webnames`, `resload`, `imgcodec` and `textshape`; the `domtree`, `markdom` and `svgdom` test programs link and pass ([plans/stage1-link.md](plans/stage1-link.md)) |
 | Stage 2 | **Computed styles** | Get the computed style of every element for given stylesheets and viewport | First part done (2026-12-17): `cssstyle` builds and its tests pass (display, colours, font sizes and families, relative and viewport units, inheritance, the cascade, pseudo-classes, media queries on the width, custom properties). The rest is in [plans/cssstyle.md](plans/cssstyle.md) |
-| Stage 3 | **Layout** | Get the position and size of every box and text line | `rendertree`, `boxlayout`, `stylecompose` |
+| Stage 3 | **Layout** | Get the position and size of every box and text line | First part done (2026-12-18): `boxlayout` builds and its tests pass, laying out documents without a render tree (block layout with margin collapsing, padding, borders and widths; inline layout with line breaking, measured with the Ahem font; floats and clearance). The rest needs `rendertree` with renderers and `stylecompose`, and is in [plans/boxlayout.md](plans/boxlayout.md) |
 | Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | `paintlist`, `pixpaint`, `paintcompose` (`imgcodec` and `margen-skia` exist) |
 | Stage 5 | **Interactive** | Events, focus, selection, editing, scrolling, observers, accessibility | `pagerun`, `axtree`, `animtimeline` |
 
