@@ -59,14 +59,14 @@ void RenderCombineText::styleDidChange(Style::Difference diff, const Style::Comp
         m_isCombined = false;
     }
 
-    updateCombineFont();
+    setNeedsFontUpdate();
 }
 
 void RenderCombineText::setRenderedText(const String& text)
 {
     RenderText::setRenderedText(text);
 
-    updateCombineFont();
+    setNeedsFontUpdate();
 }
 
 std::optional<FloatPoint> RenderCombineText::computeTextOrigin(const FloatRect& boxRect) const
@@ -85,12 +85,12 @@ String RenderCombineText::combinedStringForRendering() const
     return { };
 }
 
-void RenderCombineText::updateCombineFont()
+void RenderCombineText::setNeedsFontUpdate()
 {
-    // Only text attached or edited before layout installation can wait
-    // until box creation or inline layout.
     m_needsFontUpdate = true;
-    if (!shouldDeferTextMeasurement(*this))
+    // Fitting measures the text, which is layout's work. A tree with no layout engine keeps the
+    // flag, and layout fits the text before it first uses it.
+    if (!layoutServiceNeverInstalled(*this))
         combineTextIfNeeded();
 }
 

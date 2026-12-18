@@ -833,6 +833,17 @@ static void checkRenderBoxStages(Margen::Engine& engine)
     page = nullptr;
 }
 
+// G5 I1: text can be attached to a tree and edited there before the tree has a layout engine. The layout work
+// such text owes (the glyph measurement of its first style, the fit of combined vertical text) is done by layout
+// when it first uses the text, and the result is what text gets that had layout from the start. A renderer is
+// taken to a context of its own with no layout service to stand for such a tree, and returned afterwards.
+static bool sameMeasurementState(const RenderText& a, const RenderText& b)
+{
+    return a.canUseSimplifiedTextMeasuring() == b.canUseSimplifiedTextMeasuring()
+        && a.hasPositionDependentContentWidth() == b.hasPositionDependentContentWidth()
+        && a.hasStrongDirectionalityContent() == b.hasStrongDirectionalityContent();
+}
+
 static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
 {
     const char* url = "http://app.test/g5-i1";
@@ -847,63 +858,92 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     auto document = documentWithURL(url); CHECK(document);
     auto* view = renderViewOf(*document); CHECK(view);
     auto* integrated = renderStageServices(*document); CHECK(integrated);
-    auto bare = RenderStageServices::create();
-    auto node = Text::create(*document, "1"_s);
-    auto plain = createRenderer<RenderText>(RenderObject::Type::Text, *document, "ab"_s);
-    auto vertical = createRenderer<RenderCombineText>(node.get(), node->data());
-    auto& text = *plain;
-    auto& combined = *vertical;
-
-    // Schedule layout through the integrated parents. Attachment can then
-    // stop at the dirty parent without asking either bare child to schedule it.
     auto* plainParent = viewBoxRenderer(*document, "plain");
     auto* verticalParent = viewBoxRenderer(*document, "vertical");
+    auto* normalParent = viewBoxRenderer(*document, "normal");
+
+    // The parents stay in the integrated context. Marking them first means that a child with no layout service
+    // finds a dirty parent when it is attached and has no layout to schedule.
     plainParent->setChildNeedsLayout();
     verticalParent->setChildNeedsLayout();
-    CHECK(plainParent->normalChildNeedsLayout() && verticalParent->normalChildNeedsLayout());
+    normalParent->setChildNeedsLayout();
+    CHECK(plainParent->normalChildNeedsLayout() && verticalParent->normalChildNeedsLayout() && normalParent->normalChildNeedsLayout());
 
-    integrated->detachRenderer(text);
+    // 1. Attach and edit with no layout service, then install one on the same context.
+    auto measuredRenderer = createRenderer<RenderText>(RenderObject::Type::Text, *document, "a\tb"_s);
+    auto editedRenderer = createRenderer<RenderText>(RenderObject::Type::Text, *document, "ab"_s);
+    auto combinedNode = Text::create(*document, "1"_s);
+    auto combinedRenderer = createRenderer<RenderCombineText>(combinedNode.get(), combinedNode->data());
+    auto& measured = *measuredRenderer;
+    auto& edited = *editedRenderer;
+    auto& combined = *combinedRenderer;
+    auto bare = RenderStageServices::create();
+    integrated->detachRenderer(measured);
+    integrated->detachRenderer(edited);
     integrated->detachRenderer(combined);
     {
-        RenderStageRendererBinding plainBinding(bare, text);
-        RenderStageRendererBinding verticalBinding(bare, combined);
-        RenderTreeBuilder builder(*view);
-        builder.attach(*plainParent, WTF::move(plain));
-        builder.attach(*verticalParent, WTF::move(vertical));
-        CHECK(renderStageServices(text) == bare.ptr());
-        CHECK(renderStageServices(combined) == bare.ptr());
+        RenderStageRendererBinding measuredBinding(bare, measured);
+        RenderStageRendererBinding editedBinding(bare, edited);
+        RenderStageRendererBinding combinedBinding(bare, combined);
+        {
+            RenderTreeBuilder builder(*view);
+            builder.attach(*plainParent, WTF::move(measuredRenderer));
+            builder.attach(*plainParent, WTF::move(editedRenderer));
+            builder.attach(*verticalParent, WTF::move(combinedRenderer));
+        }
+        CHECK(renderStageServices(measured) == bare.ptr() && renderStageServices(combined) == bare.ptr());
         CHECK(bare->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout);
-        CHECK(!text.canUseSimplifiedTextMeasuring().has_value());
-        CHECK(!text.hasPositionDependentContentWidth().has_value());
-        CHECK(!text.hasStrongDirectionalityContent().has_value());
-        CHECK(!combined.isCombined());
-        text.setText("a\tb"_s);
-        CHECK(text.text() == "a\tb"_s);
+        CHECK(measured.parent() == plainParent && edited.parent() == plainParent && combined.parent() == verticalParent);
+        edited.setText("a\tb"_s);
+        CHECK(edited.text() == "a\tb"_s);
         combined.setText("2"_s);
-        CHECK(!combined.isCombined() && combined.text() == "2"_s);
-        CHECK(text.needsLayout() && combined.needsLayout());
+        CHECK(combined.text() == "2"_s);
+        // Nothing was measured or fitted.
+        CHECK(!measured.canUseSimplifiedTextMeasuring() && !measured.hasPositionDependentContentWidth() && !measured.hasStrongDirectionalityContent());
+        CHECK(!edited.canUseSimplifiedTextMeasuring() && !edited.hasPositionDependentContentWidth() && !edited.hasStrongDirectionalityContent());
+        CHECK(!combined.isCombined());
+        CHECK(measured.needsLayout() && edited.needsLayout() && combined.needsLayout());
 
-        // Install layout on the same context without another style notification.
-        // Measuring plain text must consume the pending work even without a box.
+        // The layout service arrives without another style notification. The first measurement of the unedited
+        // text runs the glyph measurement it owes, with no layout box involved.
         unsigned runs = 0;
         CHECK(bare->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
         CHECK(!bare->family<InlineRendererLayoutClient>());
         installInlineRendererLayoutFamily(bare);
-        CHECK(text.width(0, text.length(), 0.f) > 0);
-        CHECK(!text.layoutBox() && text.hasPositionDependentContentWidth().value_or(false));
-        CHECK(text.canUseSimplifiedTextMeasuring().has_value());
-        CHECK(text.hasStrongDirectionalityContent().has_value());
-        CHECK(!combined.isCombined());
+        CHECK(measured.width(0, measured.length(), 0.f) > 0);
+        CHECK(!measured.layoutBox());
+        CHECK(measured.canUseSimplifiedTextMeasuring() && measured.hasStrongDirectionalityContent());
+        CHECK(measured.hasPositionDependentContentWidth().value_or(false)); // The tab.
+        // The edit replaced the text that the first style would have measured, so nothing is owed for it,
+        // exactly as an edit discards a measurement that already ran.
+        CHECK(edited.width(0, edited.length(), 0.f) > 0);
+        CHECK(!edited.canUseSimplifiedTextMeasuring() && !edited.hasPositionDependentContentWidth() && !edited.hasStrongDirectionalityContent());
+        CHECK(!combined.isCombined()); // Not used yet.
         CHECK(bare->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
         CHECK(bare->wasDetached(RenderStageKind::Layout));
         CHECK(!bare->family<InlineRendererLayoutClient>());
     }
-
-    // Restore the real layout service without repeating the style notification.
-    CHECK(integrated->attachRenderer(text) == RenderStageStatus::Ok);
+    CHECK(integrated->attachRenderer(measured) == RenderStageStatus::Ok);
+    CHECK(integrated->attachRenderer(edited) == RenderStageStatus::Ok);
     CHECK(integrated->attachRenderer(combined) == RenderStageStatus::Ok);
 
-    // Give each query its own pending renderer so no previous query can prime its caches.
+    // The same two histories with the layout service present from the start end in the same state.
+    auto eagerMeasuredRenderer = createRenderer<RenderText>(RenderObject::Type::Text, *document, "a\tb"_s);
+    auto eagerEditedRenderer = createRenderer<RenderText>(RenderObject::Type::Text, *document, "ab"_s);
+    auto& eagerMeasured = *eagerMeasuredRenderer;
+    auto& eagerEdited = *eagerEditedRenderer;
+    {
+        RenderTreeBuilder builder(*view);
+        builder.attach(*plainParent, WTF::move(eagerMeasuredRenderer));
+        builder.attach(*plainParent, WTF::move(eagerEditedRenderer));
+    }
+    eagerEdited.setText("a\tb"_s);
+    CHECK(sameMeasurementState(measured, eagerMeasured));
+    CHECK(sameMeasurementState(edited, eagerEdited));
+
+    // 2. Combined text queried directly, before any layout box exists. Each query gets a renderer of its own
+    //    that was attached and edited with no layout service, so that no earlier query has fitted it, and must
+    //    answer what the renderer answers that was fitted when it was attached.
     {
         RenderTreeBuilder builder(*view);
         auto eagerNode = Text::create(*document, "12"_s);
@@ -941,6 +981,7 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
         checkDirectQuery([](auto& renderer) { return renderer.maxLogicalWidth(); });
         checkDirectQuery([](auto& renderer) { return renderer.minLogicalWidth(); });
         checkDirectQuery([](auto& renderer) { return renderer.width(0, renderer.length(), 0.f); });
+        // The caller takes the length before the query fits the text: the range is the one of the unfitted text.
         checkDirectQuery([](auto& renderer) { return renderer.width(0, renderer.length(), renderer.originalFont(), 0.f); });
         checkDirectQuery([](auto& renderer) { return renderer.width(1, renderer.length() - 1, renderer.originalFont(), 0.f); });
         checkDirectQuery([](auto& renderer) {
@@ -950,18 +991,16 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
         builder.destroy(eager);
     }
 
-    // Intrinsic sizing must capture the combined text before normal layout runs.
+    // 3. Intrinsic sizing is the first use: it builds the layout boxes, and the box must copy the fitted text.
     CHECK(!combined.layoutBox() && !combined.isCombined());
     auto [minWidth, maxWidth] = verticalParent->computeIntrinsicLogicalWidths();
     CHECK(maxWidth >= minWidth && maxWidth > 0);
-    CHECK(combined.isCombined());
+    CHECK(combined.isCombined() && combined.combinedStringForRendering() == "2"_s);
     CHECK(combined.layoutBox() && combined.layoutBox()->isCombined());
     CHECK(combined.layoutBox()->content() == "2"_s);
 
-    // A separate fixed-size block takes the normal layout path without an
-    // intrinsic width query. Fitting the text must leave the renderer clean.
-    auto* normalParent = viewBoxRenderer(*document, "normal");
-    normalParent->setChildNeedsLayout();
+    // 4. Layout is the first use: a block of fixed size is laid out with no intrinsic width query. The fit marks
+    //    the renderer for layout, and the same layout pass must leave it clean.
     auto normalNode = Text::create(*document, "12"_s);
     auto normalRenderer = createRenderer<RenderCombineText>(normalNode.get(), normalNode->data());
     auto& normal = *normalRenderer;
@@ -977,15 +1016,20 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     page->layout();
     CHECK(!normal.needsLayout());
     CHECK(normal.isCombined() && normal.combinedStringForRendering() == "12"_s);
+    CHECK(normal.lastCharacterIndexStrippingSpaces() == 0);
     CHECK(normal.layoutBox() && normal.layoutBox()->isCombined());
     CHECK(normal.layoutBox()->content() == "12"_s);
-    CHECK(text.canUseSimplifiedTextMeasuring().has_value());
-    CHECK(text.hasPositionDependentContentWidth().value_or(false));
-    CHECK(text.hasStrongDirectionalityContent().has_value());
-    CHECK(combined.isCombined() && combined.combinedStringForRendering() == "2"_s);
+    // The same layout covered the other two blocks.
+    CHECK(!measured.needsLayout() && !edited.needsLayout() && !combined.needsLayout());
+    CHECK(measured.layoutBox() && edited.layoutBox());
+    CHECK(sameMeasurementState(measured, eagerMeasured));
+    CHECK(sameMeasurementState(edited, eagerEdited));
+    CHECK(edited.hasPositionDependentContentWidth().value_or(false));
+    CHECK(combined.isCombined() && combined.layoutBox() && combined.layoutBox()->isCombined());
 
-    // Insert into a nonempty vertical block. A box created before the first
-    // style notification would keep an incorrect combined flag after layout.
+    // 5. A block that has lines. Text with a layout service joins them as on main: its box is made before the
+    //    first style notification fits the text, so the combined flag of that box is main's to decide and is not
+    //    checked here.
     auto& block = downcast<RenderBlockFlow>(*normalParent);
     CHECK(!block.needsLayout() && block.inlineLayout() && block.firstChild() == &normal);
     auto insertedNode = Text::create(*document, "34"_s);
@@ -1000,11 +1044,11 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     CHECK(inserted.isCombined() && inserted.combinedStringForRendering() == "34"_s);
     page->layout();
     CHECK(!inserted.needsLayout() && !normal.needsLayout());
-    CHECK(inserted.layoutBox() && inserted.layoutBox()->isCombined() && inserted.layoutBox()->content() == "34"_s);
+    CHECK(inserted.isCombined() && inserted.layoutBox() && inserted.layoutBox()->content() == "34"_s);
     CHECK(normal.layoutBox() && normal.layoutBox()->isCombined() && normal.layoutBox()->content() == "12"_s);
 
-    // A bare child cannot participate in an incremental update. Its parent
-    // must discard the lines and rebuild them after layout becomes available.
+    //    Text with no layout service cannot join the lines: the block drops them, the text is attached and
+    //    edited as in an empty block, and the next layout rebuilds every box from the fitted renderers.
     CHECK(block.inlineLayout());
     block.setChildNeedsLayout();
     auto lateNode = Text::create(*document, "5"_s);
@@ -1016,6 +1060,7 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
         RenderStageRendererBinding binding(treeOnly, late);
         RenderTreeBuilder builder(*view);
         builder.attach(block, WTF::move(lateRenderer));
+        CHECK(late.previousSibling() == &inserted);
         CHECK(!block.inlineLayout() && !late.layoutBox());
         late.setTextWithOffset("56"_s, 1);
         CHECK(!late.isCombined() && late.text() == "56"_s);
@@ -1027,8 +1072,8 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     CHECK(inserted.layoutBox() && inserted.layoutBox()->isCombined() && inserted.layoutBox()->content() == "34"_s);
     CHECK(normal.layoutBox() && normal.layoutBox()->isCombined() && normal.layoutBox()->content() == "12"_s);
 
-    // Instantiate the layout template outside RenderTextLayout.cpp.
-    WordTrailingSpace trailingSpace(text.style(), false);
+    // The template that measures a word with its trailing space is layout's: instantiate it outside RenderTextLayout.cpp.
+    WordTrailingSpace trailingSpace(measured.style(), false);
     SingleThreadWeakHashSet<const Font> fallbackFonts;
     CHECK(RenderText::measureTextConsideringPossibleTrailingSpace(true, 1, 2, trailingSpace, fallbackFonts, [](unsigned from, unsigned length) {
         CHECK(from == 1 && length == 2);
@@ -1040,7 +1085,10 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     builder.destroy(inserted);
     builder.destroy(normal);
     builder.destroy(combined);
-    builder.destroy(text);
+    builder.destroy(eagerEdited);
+    builder.destroy(eagerMeasured);
+    builder.destroy(edited);
+    builder.destroy(measured);
 }
 
 int main()

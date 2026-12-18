@@ -14,7 +14,6 @@ namespace WebCore {
 
 class InlineRendererLayoutClient;
 class InlineRendererPaintClient;
-class RenderText;
 
 struct InlineRendererStageBundle {
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(InlineRendererStageBundle);
@@ -24,8 +23,11 @@ struct InlineRendererStageBundle {
     RenderStageFamilyHandle<InlineRendererPaintClient> paint;
 };
 
-bool shouldDeferTextMeasurement(const RenderObject&);
-bool takePendingTextMeasurement(const RenderText&);
+// True while the renderer's context has never had a layout service: a tree that is only built and
+// edited. Text then records the layout work it owes instead of asking for it, and no block has lines.
+// False once a layout service was installed, also after it was detached: from then on layout keeps
+// state in the renderers, and an operation that needs it without the service stops.
+bool layoutServiceNeverInstalled(const RenderObject&);
 InlineRendererLayoutClient& inlineRendererLayoutClient(const RenderObject&);
 InlineRendererPaintClient& inlineRendererPaintClient(const RenderObject&);
 

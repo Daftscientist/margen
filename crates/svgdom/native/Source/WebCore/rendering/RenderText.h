@@ -278,6 +278,9 @@ private:
     unsigned m_originalTextDiffersFromRendered : 1 { false };
     unsigned m_hasInlineWrapperForDisplayContents : 1 { false };
     unsigned m_hasSecureTextTimer : 1 { false };
+    // G5 I1. Set when the first style arrives before any layout service exists: the glyph
+    // measurement that normally runs then is still owed. Layout runs it before it first uses the text.
+    unsigned m_hasPendingGlyphMeasurement : 1 { false };
     FontCascade::CodePath m_fontCodePath : 2;
 };
 

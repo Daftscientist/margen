@@ -95,7 +95,7 @@ struct SameSizeAsRenderText : public RenderObject {
     std::optional<bool> canUseSimplifiedTextMeasuring;
     std::optional<bool> hasPositionDependentContentWidth;
     std::optional<bool> m_hasStrongDirectionalityContent;
-    uint32_t bitfields : 14;
+    uint32_t bitfields : 15;
 };
 
 static_assert(sizeof(RenderText) == sizeof(SameSizeAsRenderText), "RenderText should stay small");
@@ -465,19 +465,6 @@ bool RenderText::computeUseBackslashAsYenSymbol() const
     return false;
 }
 
-// Keep the pending flag only for renderers attached before layout was installed.
-// A weak key survives a change of services without extending the renderer's life.
-static SingleThreadWeakHashSet<const RenderText>& pendingTextMeasurements()
-{
-    static NeverDestroyed<SingleThreadWeakHashSet<const RenderText>> pending;
-    return pending;
-}
-
-bool takePendingTextMeasurement(const RenderText& renderer)
-{
-    return pendingTextMeasurements().remove(renderer);
-}
-
 void RenderText::initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(const String& textContent)
 {
     inlineRendererLayoutClient(*this).initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(*this, textContent);
@@ -496,12 +483,10 @@ void RenderText::styleDidChange(Style::Difference diff, const Style::ComputedSty
 
     const Style::ComputedStyle& newStyle = style();
     if (!oldStyle) {
-        if (shouldDeferTextMeasurement(*this)) {
-            pendingTextMeasurements().add(*this);
-            m_canUseSimplifiedTextMeasuring = { };
-            m_hasPositionDependentContentWidth = { };
-            m_hasStrongDirectionalityContent = { };
-        } else
+        // A tree with no layout engine only notes that the measurement is owed.
+        if (layoutServiceNeverInstalled(*this))
+            m_hasPendingGlyphMeasurement = true;
+        else
             initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(m_text);
         m_useBackslashAsYenSymbol = computeUseBackslashAsYenSymbol();
     } else if (oldStyle->fontCascade().useBackslashAsYenSymbol() != newStyle.fontCascade().useBackslashAsYenSymbol())
@@ -1322,6 +1307,8 @@ void RenderText::setRenderedText(const String& newText)
     m_canUseSimplifiedTextMeasuring = { };
     m_hasPositionDependentContentWidth = { };
     m_hasStrongDirectionalityContent = { };
+    // New text discards the measurement of the old text, whether it already ran or is still owed.
+    m_hasPendingGlyphMeasurement = false;
 
     if (m_text != originalText) {
         originalTextMap().set(*this, originalText);
@@ -1367,8 +1354,10 @@ void RenderText::secureText(char16_t maskingCharacter)
 
 static void invalidateLineLayoutPathOnContentChangeIfNeeded(RenderText& renderer, std::optional<size_t> offset, size_t oldLength)
 {
-    if (!shouldDeferTextMeasurement(renderer))
-        inlineRendererLayoutClient(renderer).updateTextContent(renderer, offset, oldLength);
+    // A block has lines only once a layout service has built them.
+    if (layoutServiceNeverInstalled(renderer))
+        return;
+    inlineRendererLayoutClient(renderer).updateTextContent(renderer, offset, oldLength);
 }
 
 void RenderText::setTextInternal(const String& text, bool force)
@@ -1400,8 +1389,10 @@ void RenderText::updateRenderedText(const String& text)
 void RenderText::updateRenderedText()
 {
     updateRenderedText(originalText());
-    if (!shouldDeferTextMeasurement(*this))
-        inlineRendererLayoutClient(*this).invalidateLineLayout(*this);
+    // A block has lines only once a layout service has built them.
+    if (layoutServiceNeverInstalled(*this))
+        return;
+    inlineRendererLayoutClient(*this).invalidateLineLayout(*this);
 }
 
 void RenderText::setText(const String& newContent, bool force)

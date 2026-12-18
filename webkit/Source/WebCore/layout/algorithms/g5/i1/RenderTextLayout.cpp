@@ -42,7 +42,6 @@
 #include "RenderView.h"
 #include "TextUtil.h"
 #include <WebCore/InlineRendererStageClients.h>
-#include <WebCore/InlineRendererStageState.h>
 #include <wtf/BitSet.h>
 #include <wtf/RefCounted.h>
 #include <wtf/text/CharacterProperties.h>
@@ -675,23 +674,6 @@ float RenderText::widthImplementation(unsigned from, unsigned length, const Font
 }
 
 class IntegratedInlineRendererLayout final : public InlineRendererLayoutClient, public RefCounted<IntegratedInlineRendererLayout> {
-    // Font fitting calls width() recursively. Consume the measurement flag
-    // first. The fitting algorithm clears its own flag before measuring.
-    void resolvePendingTextLayoutWork(const RenderText& text) final
-    {
-        auto& renderer = const_cast<RenderText&>(text);
-        if (takePendingTextMeasurement(renderer))
-            renderer.initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(renderer.text());
-        if (auto* combined = dynamicDowncast<RenderCombineText>(renderer))
-            combined->combineTextIfNeededImplementation();
-    }
-
-    template<typename T> T& preparedText(T& renderer)
-    {
-        resolvePendingTextLayoutWork(renderer);
-        return renderer;
-    }
-
 public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
@@ -699,27 +681,44 @@ public:
     // The family holds no per-renderer state.
     void willDetachRenderer(RenderObject&) final { }
 
-    void initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(RenderText& renderer, const String& textContent) final { preparedText(renderer).initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(textContent); }
-    float hangablePunctuationStartWidth(const RenderText& renderer, unsigned index) final { return preparedText(renderer).hangablePunctuationStartWidthImplementation(index); }
-    float hangablePunctuationEndWidth(const RenderText& renderer, unsigned index) final { return preparedText(renderer).hangablePunctuationEndWidthImplementation(index); }
-    unsigned firstCharacterIndexStrippingSpaces(const RenderText& renderer) final { return preparedText(renderer).firstCharacterIndexStrippingSpacesImplementation(); }
-    unsigned lastCharacterIndexStrippingSpaces(const RenderText& renderer) final { return preparedText(renderer).lastCharacterIndexStrippingSpacesImplementation(); }
-    RenderText::Widths trimmedIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool& stripFrontSpaces) final { return preparedText(renderer).trimmedIntrinsicLogicalWidthsImplementation(leadingWidth, stripFrontSpaces); }
-    float minLogicalWidth(const RenderText& renderer) final { return preparedText(renderer).minLogicalWidthImplementation(); }
-    float maxLogicalWidth(const RenderText& renderer) final { return preparedText(renderer).maxLogicalWidthImplementation(); }
-    void computeMinMaxIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool forcedMinMaxWidthComputation) final { preparedText(renderer).computeMinMaxIntrinsicLogicalWidthsImplementation(leadingWidth, forcedMinMaxWidthComputation); }
-    float width(const RenderText& renderer, unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return preparedText(renderer).widthImplementation(from, len, xPos, firstLine, fallbackFonts, glyphOverflow); }
+    // Text attached or edited in a tree with no layout engine owes the work that a style change or an
+    // edit otherwise does at once: the first-style glyph measurement and the fit of combined text.
+    // This is the one place that does that work. Every text operation below starts with it, and so do
+    // the box tree updater before it copies the text and block layout before it clears the dirty bits.
+    // With a layout service present from the start nothing is ever owed, and this does nothing.
+    void resolvePendingTextLayoutWork(const RenderText& text) final
+    {
+        auto& renderer = const_cast<RenderText&>(text);
+        if (renderer.m_hasPendingGlyphMeasurement) {
+            renderer.m_hasPendingGlyphMeasurement = false;
+            renderer.initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(renderer.text());
+        }
+        // The fit clears its own flag before it measures, so the width() calls it makes end here.
+        if (auto* combineText = dynamicDowncast<RenderCombineText>(renderer))
+            combineText->combineTextIfNeededImplementation();
+    }
+
+    void initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(RenderText& renderer, const String& textContent) final { upToDate(renderer).initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(textContent); }
+    float hangablePunctuationStartWidth(const RenderText& renderer, unsigned index) final { return upToDate(renderer).hangablePunctuationStartWidthImplementation(index); }
+    float hangablePunctuationEndWidth(const RenderText& renderer, unsigned index) final { return upToDate(renderer).hangablePunctuationEndWidthImplementation(index); }
+    unsigned firstCharacterIndexStrippingSpaces(const RenderText& renderer) final { return upToDate(renderer).firstCharacterIndexStrippingSpacesImplementation(); }
+    unsigned lastCharacterIndexStrippingSpaces(const RenderText& renderer) final { return upToDate(renderer).lastCharacterIndexStrippingSpacesImplementation(); }
+    RenderText::Widths trimmedIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool& stripFrontSpaces) final { return upToDate(renderer).trimmedIntrinsicLogicalWidthsImplementation(leadingWidth, stripFrontSpaces); }
+    float minLogicalWidth(const RenderText& renderer) final { return upToDate(renderer).minLogicalWidthImplementation(); }
+    float maxLogicalWidth(const RenderText& renderer) final { return upToDate(renderer).maxLogicalWidthImplementation(); }
+    void computeMinMaxIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool forcedMinMaxWidthComputation) final { upToDate(renderer).computeMinMaxIntrinsicLogicalWidthsImplementation(leadingWidth, forcedMinMaxWidthComputation); }
+    float width(const RenderText& renderer, unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return upToDate(renderer).widthImplementation(from, len, xPos, firstLine, fallbackFonts, glyphOverflow); }
     float width(const RenderText& renderer, unsigned from, unsigned length, const FontCascade& fontCascade, float xPos, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final
     {
-        // The caller supplied a range in the original text. Combination can
-        // replace it with a single character before the checked overload runs.
-        auto originalLength = renderer.length();
-        auto renderedLength = preparedText(renderer).text().length();
-        if (renderedLength < originalLength) {
-            ASSERT(from + length <= originalLength);
-            if (from >= renderedLength)
+        // A fit that was still owed can replace the text with a single character after the caller
+        // chose its range. Clip the range the way the other overload does, so that the original
+        // body, which requires a range inside the text, gets one.
+        auto lengthBefore = renderer.text().length();
+        auto lengthNow = upToDate(renderer).text().length();
+        if (lengthNow < lengthBefore) {
+            if (from >= lengthNow)
                 return 0;
-            length = std::min(length, renderedLength - from);
+            length = std::min(length, lengthNow - from);
         }
         return renderer.widthImplementation(from, length, fontCascade, xPos, fallbackFonts, glyphOverflow);
     }
@@ -727,9 +726,12 @@ public:
     RenderObject::RepaintRects computeVisibleRectsUsingPaintOffset(const RenderInline& renderer, const RenderObject::RepaintRects& rects) final { return renderer.computeVisibleRectsUsingPaintOffsetImplementation(rects); }
     std::unique_ptr<LegacyInlineFlowBox> createInlineFlowBox(RenderInline& renderer) final { return renderer.createInlineFlowBoxImplementation(); }
     LegacyInlineFlowBox* createAndAppendInlineFlowBox(RenderInline& renderer) final { return renderer.createAndAppendInlineFlowBoxImplementation(); }
-    LegacyInlineTextBox* createAndAppendLineBox(RenderTextLineBoxes& boxes, RenderSVGInlineText& renderText) final { return boxes.createAndAppendLineBoxImplementation(preparedText(renderText)); }
+    LegacyInlineTextBox* createAndAppendLineBox(RenderTextLineBoxes& boxes, RenderSVGInlineText& renderText) final { return boxes.createAndAppendLineBoxImplementation(upToDate(renderText)); }
     LayoutSize cachedPaintOffset(const RenderInline& renderer) final { return renderer.view().frameView().layoutContext().layoutState()->paintOffset(); }
-    void updateLineStyle(RenderText& renderer) final { LayoutIntegration::LineLayout::updateStyle(preparedText(renderer)); }
+    void updateLineStyle(RenderText& renderer) final { LayoutIntegration::LineLayout::updateStyle(upToDate(renderer)); }
+
+    // The two operations below are the line updates RenderText.cpp made itself after a text change,
+    // with their original conditions.
     void invalidateLineLayout(RenderText& renderer) final
     {
         resolvePendingTextLayoutWork(renderer);
@@ -750,9 +752,20 @@ public:
         if (!inlineLayout)
             return;
 
-        if (LayoutIntegration::LineLayout::shouldInvalidateLineLayoutAfterContentChange(*container, renderer, *inlineLayout)
-            || !inlineLayout->updateTextContent(renderer, offset, oldLength))
+        if (LayoutIntegration::LineLayout::shouldInvalidateLineLayoutAfterContentChange(*container, renderer, *inlineLayout)) {
             container->invalidateLineLayout(RenderBlockFlow::InvalidationReason::ContentChange);
+            return;
+        }
+
+        if (!inlineLayout->updateTextContent(renderer, offset, oldLength))
+            container->invalidateLineLayout(RenderBlockFlow::InvalidationReason::ContentChange);
+    }
+
+private:
+    template<typename Text> Text& upToDate(Text& renderer)
+    {
+        resolvePendingTextLayoutWork(renderer);
+        return renderer;
     }
 };
 

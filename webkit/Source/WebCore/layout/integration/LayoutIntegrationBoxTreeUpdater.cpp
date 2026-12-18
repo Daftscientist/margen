@@ -250,6 +250,8 @@ UniqueRef<Layout::Box> BoxTreeUpdater::createLayoutBox(RenderObject& renderer)
     std::unique_ptr<Style::ComputedStyle> firstLineStyle = firstLineStyleFor(renderer);
 
     if (auto* textRenderer = dynamicDowncast<RenderText>(renderer)) {
+        // The box copies the text and its combined state. Text attached before a layout service
+        // existed is measured and fitted first (this can be the first use, as in intrinsic sizing).
         inlineRendererLayoutClient(*textRenderer).resolvePendingTextLayoutWork(*textRenderer);
         auto style = Style::ComputedStyle::createAnonymousStyleWithDisplay(textRenderer->style(), Style::DisplayType::InlineFlow);
         auto isCombinedText = [&] {
@@ -407,6 +409,7 @@ void BoxTreeUpdater::updateStyle(const RenderObject& renderer)
 
 void BoxTreeUpdater::updateContent(const RenderText& textRenderer)
 {
+    // As in createLayoutBox: the copy below must see the measured and fitted text.
     inlineRendererLayoutClient(textRenderer).resolvePendingTextLayoutWork(textRenderer);
     CheckedRef inlineTextBox = const_cast<Layout::InlineTextBox&>(*textRenderer.layoutBox());
     CheckedRef style = inlineTextBox->style();

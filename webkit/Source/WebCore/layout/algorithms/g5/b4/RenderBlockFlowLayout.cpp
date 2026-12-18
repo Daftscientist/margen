@@ -3003,7 +3003,8 @@ RenderBlockFlow::InlineContentStatus RenderBlockFlow::markInlineContentDirtyForL
             continue;
 
         if (auto* renderText = dynamicDowncast<RenderText>(renderer)) {
-            // Fitting deferred text can set needsLayout(). Consume it in this pass.
+            // Text attached before a layout service existed may still owe its fit, and a fit marks
+            // the renderer for layout. Do it here, before the dirty bits are read and cleared below.
             inlineRendererLayoutClient(*renderText).resolvePendingTextLayoutWork(*renderText);
             setFullRepaintOnParentInlineBoxLayerIfNeeded(*renderText);
         }
@@ -3029,6 +3030,11 @@ RenderBlockFlow::InlineContentStatus RenderBlockFlow::markInlineContentDirtyForL
         if (CheckedPtr cache = protect(document())->axSink())
             cache->onTextRunsChanged(renderer);
 #endif
+
+        if (CheckedPtr renderCombineText = dynamicDowncast<RenderCombineText>(renderer)) {
+            renderCombineText->combineTextIfNeeded();
+            continue;
+        }
     }
     return { hasSimpleOutOfFlowContentOnly, hasDirtyInFlowBlockLevelElement, hasInFlowBlockLevelElement ? contentNeedsNormalChildLayoutOnly : std::nullopt };
 }

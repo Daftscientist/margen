@@ -98,9 +98,10 @@ static void invalidateLineLayout(RenderObject& renderer, IsRemoval isRemoval)
     }
 
     auto shouldInvalidateLineLayout = [&](auto& inlineLayout) {
-        // A child bound to a tree-only context cannot join the existing line
-        // layout yet. Rebuild it when the child has layout services.
-        if (isRemoval == IsRemoval::No && is<RenderText>(renderer) && shouldDeferTextMeasurement(renderer))
+        // Text that has never had a layout service cannot join existing lines: a box made for it now
+        // would miss its later edits and the layout work it still owes. The block rebuilds its lines
+        // in the next layout instead.
+        if (isRemoval == IsRemoval::No && is<RenderText>(renderer) && layoutServiceNeverInstalled(renderer))
             return true;
         if (LayoutIntegration::LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(*container, renderer, inlineLayout, isRemoval == IsRemoval::Yes))
             return true;
@@ -428,16 +429,11 @@ void RenderTreeBuilder::attachToRenderElement(RenderElement& parent, RenderPtr<R
         return;
     }
     auto& newChild = *child.get();
-    // Incremental insertion snapshots isCombined() when it creates the box.
-    // Let didAttachChild initialize the combine font and fit the text first.
-    auto deferUpdate = newChild.isRenderCombineText() ? DeferLineLayoutUpdate::Yes : DeferLineLayoutUpdate::No;
-    attachToRenderElementInternal(parent, WTF::move(child), beforeChild, deferUpdate);
+    attachToRenderElementInternal(parent, WTF::move(child), beforeChild);
     parent.didAttachChild(newChild, beforeChild);
-    if (deferUpdate == DeferLineLayoutUpdate::Yes)
-        invalidateLineLayout(newChild, IsRemoval::No);
 }
 
-void RenderTreeBuilder::attachToRenderElementInternal(RenderElement& parent, RenderPtr<RenderObject> child, RenderObject* beforeChild, DeferLineLayoutUpdate deferUpdate)
+void RenderTreeBuilder::attachToRenderElementInternal(RenderElement& parent, RenderPtr<RenderObject> child, RenderObject* beforeChild)
 {
     RELEASE_ASSERT_WITH_MESSAGE(!parent.view().frameView().layoutContext().layoutState(), "Layout must not mutate render tree");
     ASSERT(parent.canHaveChildren() || parent.canHaveGeneratedChildren());
@@ -464,8 +460,7 @@ void RenderTreeBuilder::attachToRenderElementInternal(RenderElement& parent, Ren
     }
 
     newChild->insertedIntoTree();
-    if (deferUpdate == DeferLineLayoutUpdate::No)
-        invalidateLineLayout(*newChild, IsRemoval::No);
+    invalidateLineLayout(*newChild, IsRemoval::No);
 
     if (m_internalMovesType == IsInternalMove::No) {
         newChild->initializeFragmentedFlowStateOnInsertion();
