@@ -26,6 +26,9 @@
 // percentage-height descendant tracking, intrinsic widths, fragmentation ranges and
 // definite-height resolution. These are RenderBlock member definitions moved here
 // unchanged from rendering/RenderBlock.cpp, which keeps the tree and geometry half.
+// The members RenderBlock.cpp forwards are defined here as RenderBlock::<name>Implementation
+// and reached through IntegratedRenderBlockLayout (end of file); the ones only this file
+// calls keep their names.
 
 #include "config.h"
 
@@ -87,6 +90,7 @@
 #include "TransformState.h"
 #include "VisibleSelection.h"
 #include <WebCore/G4AnchorScrollSnapshots.h>
+#include <WebCore/RenderBlockStageClients.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
@@ -242,7 +246,7 @@ static OutOfFlowDescendantsMap& NODELETE outOfFlowDescendantsMap()
     return mapForOutOfFlowDescendants;
 }
 
-bool RenderBlock::childrenPreventSelfCollapsing() const
+bool RenderBlock::childrenPreventSelfCollapsingImplementation() const
 {
     // Whether or not we collapse is dependent on whether all our normal flow children
     // are also self-collapsing.
@@ -255,7 +259,7 @@ bool RenderBlock::childrenPreventSelfCollapsing() const
     return false;
 }
 
-bool RenderBlock::isSelfCollapsingBlock() const
+bool RenderBlock::isSelfCollapsingBlockImplementation() const
 {
     // We are not self-collapsing if we
     // (a) have a non-zero height according to layout (an optimization to avoid wasting time)
@@ -344,12 +348,12 @@ bool RenderBlock::isSelfCollapsingBlock() const
     return false;
 }
 
-void RenderBlock::beginUpdateScrollInfoAfterLayoutTransaction()
+void RenderBlock::beginUpdateScrollInfoAfterLayoutTransactionImplementation()
 {
     ++view().frameView().layoutContext().updateScrollInfoAfterLayoutTransaction().nestedCount;
 }
 
-void RenderBlock::endAndCommitUpdateScrollInfoAfterLayoutTransaction()
+void RenderBlock::endAndCommitUpdateScrollInfoAfterLayoutTransactionImplementation()
 {
     auto* transaction = view().frameView().layoutContext().updateScrollInfoAfterLayoutTransactionIfExists();
     ASSERT(transaction);
@@ -391,7 +395,7 @@ static inline bool NODELETE isDelayingUpdateScrollInfoAfterLayout(const RenderBl
     return transaction && transaction->nestedCount && !renderer.writingMode().isBlockFlipped();
 };
 
-std::optional<ScrollbarUpdateScope> RenderBlock::updateScrollInfoAfterLayout()
+std::optional<ScrollbarUpdateScope> RenderBlock::updateScrollInfoAfterLayoutImplementation()
 {
     auto hasNonVisibleOverflow = this->hasNonVisibleOverflow();
 
@@ -409,7 +413,7 @@ std::optional<ScrollbarUpdateScope> RenderBlock::updateScrollInfoAfterLayout()
     return { };
 }
 
-void RenderBlock::relayoutRenderBlockForScrollbarChange(RenderBlock& block)
+void RenderBlock::relayoutRenderBlockForScrollbarChangeImplementation(RenderBlock& block)
 {
     if (block.sizesLogicalWidthToFitContent())
         block.invalidateContentLogicalWidths();
@@ -455,7 +459,7 @@ static bool canContainDescendantScrollbarChanges(const RenderBlock& renderBlock,
     return layoutContext.subtreeScrollbarChangesState().has_value() && renderBlock.style().logicalWidth().isFixed();
 }
 
-void RenderBlock::layout()
+void RenderBlock::layoutImplementation()
 {
     StackStats::LayoutCheckPoint layoutCheckPoint;
 
@@ -483,14 +487,14 @@ void RenderBlock::layout()
     invalidateBackgroundObscurationStatus();
 }
 
-void RenderBlock::preparePaginationBeforeBlockLayout(RelayoutChildren& relayoutChildren)
+void RenderBlock::preparePaginationBeforeBlockLayoutImplementation(RelayoutChildren& relayoutChildren)
 {
     // Fragments changing widths can force us to relayout our children.
     if (CheckedPtr fragmentedFlow = enclosingFragmentedFlow())
         fragmentedFlow->logicalWidthChangedInFragmentsForBlock(*this, relayoutChildren);
 }
 
-bool RenderBlock::recomputeLogicalWidth()
+bool RenderBlock::recomputeLogicalWidthImplementation()
 {
     LayoutUnit oldWidth = logicalWidth();
 
@@ -502,14 +506,14 @@ bool RenderBlock::recomputeLogicalWidth()
     return oldWidth != logicalWidth() || hasBorderOrPaddingLogicalWidthChanged;
 }
 
-void RenderBlock::layoutBlock(RelayoutChildren, LayoutUnit)
+void RenderBlock::layoutBlockImplementation(RelayoutChildren, LayoutUnit)
 {
     ASSERT_NOT_REACHED();
 }
 
 // Overflow is always relative to the border-box of the element in question.
 // Therefore, if the element has a vertical scrollbar placed on the left, an overflow rect at x=2px would conceptually intersect the scrollbar.
-void RenderBlock::computeInFlowOverflow(LayoutRect contentArea, OptionSet<ComputeOverflowOptions> options)
+void RenderBlock::computeInFlowOverflowImplementation(LayoutRect contentArea, OptionSet<ComputeOverflowOptions> options)
 {
     clearOverflow();
     addOverflowFromInFlowChildren(options);
@@ -530,7 +534,7 @@ void RenderBlock::computeInFlowOverflow(LayoutRect contentArea, OptionSet<Comput
     addVisualOverflowFromTheme();
 }
 
-void RenderBlock::addOverflowFromOutOfFlowBoxes()
+void RenderBlock::addOverflowFromOutOfFlowBoxesImplementation()
 {
     TrackedRendererListHashSet* outOfFlowDescendants = outOfFlowBoxes();
     if (!outOfFlowDescendants)
@@ -543,7 +547,7 @@ void RenderBlock::addOverflowFromOutOfFlowBoxes()
     }
 }
 
-void RenderBlock::setLogicalLeftForChild(RenderBox& child, LayoutUnit logicalLeft, ApplyLayoutDeltaMode applyDelta)
+void RenderBlock::setLogicalLeftForChildImplementation(RenderBox& child, LayoutUnit logicalLeft, ApplyLayoutDeltaMode applyDelta)
 {
     if (isHorizontalWritingMode()) {
         if (applyDelta == ApplyLayoutDelta)
@@ -556,7 +560,7 @@ void RenderBlock::setLogicalLeftForChild(RenderBox& child, LayoutUnit logicalLef
     }
 }
 
-void RenderBlock::setLogicalTopForChild(RenderBox& child, LayoutUnit logicalTop, ApplyLayoutDeltaMode applyDelta)
+void RenderBlock::setLogicalTopForChildImplementation(RenderBox& child, LayoutUnit logicalTop, ApplyLayoutDeltaMode applyDelta)
 {
     if (isHorizontalWritingMode()) {
         if (applyDelta == ApplyLayoutDelta)
@@ -569,7 +573,7 @@ void RenderBlock::setLogicalTopForChild(RenderBox& child, LayoutUnit logicalTop,
     }
 }
 
-void RenderBlock::updateBlockChildDirtyBitsBeforeLayout(RelayoutChildren relayoutChildren, RenderBox& child)
+void RenderBlock::updateBlockChildDirtyBitsBeforeLayoutImplementation(RelayoutChildren relayoutChildren, RenderBox& child)
 {
     if (child.isOutOfFlowPositioned())
         return;
@@ -588,7 +592,7 @@ void RenderBlock::updateBlockChildDirtyBitsBeforeLayout(RelayoutChildren relayou
         child.invalidateContentLogicalWidths(MarkingBehavior::MarkOnlyThis);
 }
 
-void RenderBlock::simplifiedNormalFlowLayout()
+void RenderBlock::simplifiedNormalFlowLayoutImplementation()
 {
     ASSERT(!childrenInline());
 
@@ -598,7 +602,7 @@ void RenderBlock::simplifiedNormalFlowLayout()
     }
 }
 
-bool RenderBlock::canPerformSimplifiedLayout() const
+bool RenderBlock::canPerformSimplifiedLayoutImplementation() const
 {
     if (selfNeedsLayout() || normalChildNeedsLayout() || outOfFlowChildNeedsStaticPositionLayout())
         return false;
@@ -611,7 +615,7 @@ bool RenderBlock::canPerformSimplifiedLayout() const
     return outOfFlowChildNeedsLayout() || needsSimplifiedNormalFlowLayout();
 }
 
-bool RenderBlock::simplifiedLayout()
+bool RenderBlock::simplifiedLayoutImplementation()
 {
     if (!canPerformSimplifiedLayout())
         return false;
@@ -691,7 +695,7 @@ void RenderBlock::markFixedPositionBoxForLayoutIfNeeded(RenderBox& positionedChi
     }
 }
 
-std::pair<LayoutUnit, LayoutUnit> RenderBlock::intrinsicLogicalMarginStartAndEnd(const RenderBox& child) const
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::intrinsicLogicalMarginStartAndEndImplementation(const RenderBox& child) const
 {
     // A margin has three types: fixed, percentage, and auto (variable).
     // Auto and percentage margins become 0 when computing min/max width.
@@ -709,7 +713,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlock::intrinsicLogicalMarginStartAndEnd
     return { startValue, endValue };
 }
 
-void RenderBlock::layoutOutOfFlowBox(RenderBox& outOfFlowBox, RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly)
+void RenderBlock::layoutOutOfFlowBoxImplementation(RenderBox& outOfFlowBox, RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly)
 {
     ASSERT(outOfFlowBox.isOutOfFlowPositioned());
 
@@ -806,7 +810,7 @@ void RenderBlock::layoutOutOfFlowBox(RenderBox& outOfFlowBox, RelayoutChildren r
     }
 }
 
-void RenderBlock::layoutOutOfFlowBoxes(RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly)
+void RenderBlock::layoutOutOfFlowBoxesImplementation(RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly)
 {
     auto* outOfFlowDescendants = outOfFlowBoxes();
     if (!outOfFlowDescendants)
@@ -819,7 +823,7 @@ void RenderBlock::layoutOutOfFlowBoxes(RelayoutChildren relayoutChildren, bool f
     setOutOfFlowChildNeedsLayoutBit(false);
 }
 
-void RenderBlock::markOutOfFlowBoxesForLayout()
+void RenderBlock::markOutOfFlowBoxesForLayoutImplementation()
 {
     auto* outOfFlowDescendants = outOfFlowBoxes();
     if (!outOfFlowDescendants)
@@ -829,7 +833,7 @@ void RenderBlock::markOutOfFlowBoxesForLayout()
         descendant.setChildNeedsLayout();
 }
 
-void RenderBlock::markForPaginationRelayoutIfNeeded()
+void RenderBlock::markForPaginationRelayoutIfNeededImplementation()
 {
     auto* layoutState = view().frameView().layoutContext().layoutState();
     if (needsLayout() || !layoutState || !layoutState->isPaginated())
@@ -839,12 +843,12 @@ void RenderBlock::markForPaginationRelayoutIfNeeded()
         setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
 }
 
-TrackedRendererListHashSet* RenderBlock::outOfFlowBoxes() const
+TrackedRendererListHashSet* RenderBlock::outOfFlowBoxesImplementation() const
 {
     return outOfFlowDescendantsMap().positionedRenderers(*this);
 }
 
-void RenderBlock::addOutOfFlowBox(RenderBox& outOfFlowBox)
+void RenderBlock::addOutOfFlowBoxImplementation(RenderBox& outOfFlowBox)
 {
     ASSERT(outOfFlowBox.isOutOfFlowPositioned());
     ASSERT(!isAnonymousBlock());
@@ -862,7 +866,7 @@ void RenderBlock::addOutOfFlowBox(RenderBox& outOfFlowBox)
     outOfFlowDescendantsMap().addDescendant(*this, outOfFlowBox);
 }
 
-void RenderBlock::removeOutOfFlowBox(const RenderBox& rendererToRemove)
+void RenderBlock::removeOutOfFlowBoxImplementation(const RenderBox& rendererToRemove)
 {
     outOfFlowDescendantsMap().removeDescendant(rendererToRemove);
 }
@@ -881,7 +885,7 @@ static inline void markRendererAndParentForLayout(RenderBox& renderer)
     parentBlock->setChildNeedsLayout();
 }
 
-void RenderBlock::removeOutOfFlowBoxes(const RenderBlock* newContainingBlockCandidate, ContainingBlockState containingBlockState)
+void RenderBlock::removeOutOfFlowBoxesImplementation(const RenderBlock* newContainingBlockCandidate, ContainingBlockState containingBlockState)
 {
     auto* outOfFlowDescendants = outOfFlowBoxes();
     if (!outOfFlowDescendants)
@@ -919,12 +923,12 @@ void RenderBlock::removeOutOfFlowBoxes(const RenderBlock* newContainingBlockCand
         removeOutOfFlowBox(renderer);
 }
 
-void RenderBlock::addPercentHeightDescendant(RenderBox& descendant)
+void RenderBlock::addPercentHeightDescendantImplementation(RenderBox& descendant)
 {
     insertIntoTrackedRendererMaps(*this, descendant);
 }
 
-void RenderBlock::removePercentHeightDescendant(RenderBox& descendant)
+void RenderBlock::removePercentHeightDescendantImplementation(RenderBox& descendant)
 {
     // We query the map directly, rather than looking at style's
     // logicalHeight()/logicalMinHeight()/logicalMaxHeight() since those
@@ -932,7 +936,7 @@ void RenderBlock::removePercentHeightDescendant(RenderBox& descendant)
     removeFromTrackedRendererMaps(descendant);
 }
 
-TrackedRendererListHashSet* RenderBlock::percentHeightDescendants() const
+TrackedRendererListHashSet* RenderBlock::percentHeightDescendantsImplementation() const
 {
     return percentHeightDescendantsMap ? percentHeightDescendantsMap->get(*this) : nullptr;
 }
@@ -942,7 +946,7 @@ bool RenderBlock::hasPercentHeightContainerMap()
     return percentHeightContainerMap;
 }
 
-void RenderBlock::clearPercentHeightDescendantsFrom(RenderBox& parent)
+void RenderBlock::clearPercentHeightDescendantsFromImplementation(RenderBox& parent)
 {
     if (!percentHeightContainerMap)
         return;
@@ -953,7 +957,7 @@ void RenderBlock::clearPercentHeightDescendantsFrom(RenderBox& parent)
     }
 }
 
-LayoutUnit RenderBlock::adjustLogicalLeftOffsetForLine(LayoutUnit offsetFromFloats) const
+LayoutUnit RenderBlock::adjustLogicalLeftOffsetForLineImplementation(LayoutUnit offsetFromFloats) const
 {
     LayoutUnit left = offsetFromFloats;
 
@@ -990,7 +994,7 @@ LayoutUnit RenderBlock::adjustLogicalLeftOffsetForLine(LayoutUnit offsetFromFloa
     return left;
 }
 
-LayoutUnit RenderBlock::adjustLogicalRightOffsetForLine(LayoutUnit offsetFromFloats) const
+LayoutUnit RenderBlock::adjustLogicalRightOffsetForLineImplementation(LayoutUnit offsetFromFloats) const
 {
     LayoutUnit right = offsetFromFloats;
 
@@ -1027,7 +1031,7 @@ LayoutUnit RenderBlock::adjustLogicalRightOffsetForLine(LayoutUnit offsetFromFlo
     return right;
 }
 
-bool RenderBlock::willStretchItem(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode mode) const
+bool RenderBlock::willStretchItemImplementation(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode mode) const
 {
     UNUSED_PARAM(item);
     UNUSED_PARAM(containingAxis);
@@ -1035,7 +1039,7 @@ bool RenderBlock::willStretchItem(const RenderBox& item, LogicalBoxAxis containi
     return false;
 }
 
-std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeIntrinsicLogicalWidths() const
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeIntrinsicLogicalWidthsImplementation() const
 {
     ASSERT(!childrenInline());
 
@@ -1056,7 +1060,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeIntrinsicLogicalWidths() c
     return { minLogicalWidth + scrollbarWidth, maxLogicalWidth + scrollbarWidth };
 }
 
-void RenderBlock::computeIntrinsicLogicalWidthContributions()
+void RenderBlock::computeIntrinsicLogicalWidthContributionsImplementation()
 {
     ASSERT(hasInvalidContentLogicalWidths());
 
@@ -1083,7 +1087,7 @@ void RenderBlock::computeIntrinsicLogicalWidthContributions()
     clearContentLogicalWidthsInvalidation();
 }
 
-std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeBlockIntrinsicLogicalWidths() const
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeBlockIntrinsicLogicalWidthsImplementation() const
 {
     ASSERT(!shouldApplyInlineSizeContainment());
     auto* containingBlock = this->containingBlock();
@@ -1169,7 +1173,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeBlockIntrinsicLogicalWidth
     return { minLogicalWidth, maxLogicalWidth };
 }
 
-std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeChildIntrinsicLogicalWidths(RenderBox& childBox) const
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeChildIntrinsicLogicalWidthsImplementation(RenderBox& childBox) const
 {
     if (childBox.isHorizontalWritingMode() != isHorizontalWritingMode()) {
         // If the child is an orthogonal flow, child's height determines the width,
@@ -1229,7 +1233,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeChildIntrinsicLogicalWidth
     return { minLogicalWidth, maxLogicalWidth };
 }
 
-LayoutUnit RenderBlock::offsetFromLogicalTopOfFirstPage() const
+LayoutUnit RenderBlock::offsetFromLogicalTopOfFirstPageImplementation() const
 {
     auto* layoutState = view().frameView().layoutContext().layoutState();
     if (layoutState && !layoutState->isPaginated())
@@ -1249,7 +1253,7 @@ LayoutUnit RenderBlock::offsetFromLogicalTopOfFirstPage() const
     return 0;
 }
 
-RenderFragmentContainer* RenderBlock::fragmentAtBlockOffset(LayoutUnit blockOffset) const
+RenderFragmentContainer* RenderBlock::fragmentAtBlockOffsetImplementation(LayoutUnit blockOffset) const
 {
     if (CheckedPtr fragmentedFlow = enclosingFragmentedFlow(); fragmentedFlow && fragmentedFlow->hasValidFragmentInfo())
         return fragmentedFlow->fragmentAtBlockOffset(this, offsetFromLogicalTopOfFirstPage() + blockOffset, true);
@@ -1268,7 +1272,7 @@ static bool canComputeFragmentRangeForBox(const RenderBlock& parentBlock, const 
     return enclosingFragmentedFlow.hasCachedFragmentRangeForBox(parentBlock);
 }
 
-bool RenderBlock::childBoxIsUnsplittableForFragmentation(const RenderBox& child) const
+bool RenderBlock::childBoxIsUnsplittableForFragmentationImplementation(const RenderBox& child) const
 {
     CheckedPtr fragmentedFlow = enclosingFragmentedFlow();
     bool checkColumnBreaks = fragmentedFlow && fragmentedFlow->shouldCheckColumnBreaks();
@@ -1297,7 +1301,7 @@ void RenderBlock::computeFragmentRangeForBoxChild(const RenderBox& box) const
     fragmentedFlow->setFragmentRangeForBox(box, startFragment, endFragment);
 }
 
-void RenderBlock::estimateFragmentRangeForBoxChild(const RenderBox& box) const
+void RenderBlock::estimateFragmentRangeForBoxChildImplementation(const RenderBox& box) const
 {
     CheckedPtr fragmentedFlow = enclosingFragmentedFlow();
     if (!fragmentedFlow || box.fragmentedFlowState() == FragmentedFlowState::NotInsideFlow || !canComputeFragmentRangeForBox(*this, box, *fragmentedFlow))
@@ -1316,7 +1320,7 @@ void RenderBlock::estimateFragmentRangeForBoxChild(const RenderBox& box) const
     fragmentedFlow->setFragmentRangeForBox(box, startFragment, endFragment);
 }
 
-bool RenderBlock::updateFragmentRangeForBoxChild(const RenderBox& box) const
+bool RenderBlock::updateFragmentRangeForBoxChildImplementation(const RenderBox& box) const
 {
     CheckedPtr fragmentedFlow = enclosingFragmentedFlow();
     if (!fragmentedFlow || box.fragmentedFlowState() == FragmentedFlowState::NotInsideFlow || !canComputeFragmentRangeForBox(*this, box, *fragmentedFlow))
@@ -1345,12 +1349,12 @@ bool RenderBlock::updateFragmentRangeForBoxChild(const RenderBox& box) const
     return false;
 }
 
-bool RenderBlock::hasDefiniteLogicalHeight() const
+bool RenderBlock::hasDefiniteLogicalHeightImplementation() const
 {
     return (bool)availableLogicalHeightForPercentageComputation();
 }
 
-bool RenderBlock::hasDefiniteLogicalHeightForPercentageResolutionFromStyle() const
+bool RenderBlock::hasDefiniteLogicalHeightForPercentageResolutionFromStyleImplementation() const
 {
     // Whether a percentage or stretch block-size on a descendant resolves to a definite value against this
     // block, from style alone - no transient flex/grid overriding sizes, and no percent-height descendant
@@ -1421,7 +1425,7 @@ bool RenderBlock::hasDefiniteLogicalHeightForPercentageResolutionFromStyle() con
     return !logicalHeight.isAuto() && !logicalHeight.isIntrinsic();
 }
 
-std::optional<LayoutUnit> RenderBlock::availableLogicalHeightForPercentageComputation() const
+std::optional<LayoutUnit> RenderBlock::availableLogicalHeightForPercentageComputationImplementation() const
 {
     // For anonymous blocks that are skipped during percentage height calculation,
     // we consider them to have an indefinite height.
@@ -1501,7 +1505,7 @@ std::optional<LayoutUnit> RenderBlock::availableLogicalHeightForPercentageComput
     return availableHeight();
 }
     
-void RenderBlock::layoutExcludedChildren(RelayoutChildren relayoutChildren)
+void RenderBlock::layoutExcludedChildrenImplementation(RelayoutChildren relayoutChildren)
 {
     if (!isFieldset())
         return;
@@ -1584,7 +1588,7 @@ void RenderBlock::layoutExcludedChildren(RelayoutChildren relayoutChildren)
     setLogicalHeight(borderAndPaddingBefore());
 }
 
-std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeIntrinsicLogicalWidthsForFieldsetLegend() const
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeIntrinsicLogicalWidthsForFieldsetLegendImplementation() const
 {
     if (!isFieldset())
         return { };
@@ -1603,7 +1607,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeIntrinsicLogicalWidthsForF
     return { minLogicalWidth - scrollbarWidth + margin, maxLogicalWidth - scrollbarWidth + margin };
 }
 
-LayoutSize RenderBlock::intrinsicSize() const
+LayoutSize RenderBlock::intrinsicSizeImplementation() const
 {
     if (!style().hasUsedAppearance())
         return { };
@@ -1637,7 +1641,7 @@ LayoutUnit RenderBlock::layoutOverflowLogicalBottom(const RenderBlock& renderer)
     return std::max(renderer.paddingBoxLogicalBottom(), maxChildLogicalBottom + renderer.paddingAfter());
 }
 
-void RenderBlock::updateInFlowDescendantTransformsAfterLayout()
+void RenderBlock::updateInFlowDescendantTransformsAfterLayoutImplementation()
 {
     auto boxes = view().frameView().layoutContext().takeBoxesNeedingTransformUpdateAfterContainerLayout(*this);
     for (auto& box : boxes) {
@@ -1646,13 +1650,80 @@ void RenderBlock::updateInFlowDescendantTransformsAfterLayout()
     }
 }
 
-void RenderBlock::updateOutOfFlowDescendantTransformsAfterLayout()
+void RenderBlock::updateOutOfFlowDescendantTransformsAfterLayoutImplementation()
 {
     auto boxes = view().frameView().layoutContext().takeBoxesNeedingTransformUpdateAfterContainerLayout(*this);
     for (auto& box : boxes) {
         if (box && box->hasLayer() && box->isOutOfFlowPositioned())
             protect(box.get())->layer()->updateTransform();
     }
+}
+
+// The integrated layout family: each operation runs the original body.
+class IntegratedRenderBlockLayout final : public RenderBlockLayoutClient, public RefCounted<IntegratedRenderBlockLayout> {
+public:
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+
+    // The typed handles are shared by the renderers of the context, so a renderer holds no state to release.
+    void willDetachRenderer(RenderObject&) final { }
+
+    void layout(RenderBlock& renderer) final { renderer.layoutImplementation(); }
+    void layoutBlock(RenderBlock& renderer, RelayoutChildren relayoutChildren, LayoutUnit pageLogicalHeight) final { renderer.layoutBlockImplementation(relayoutChildren, pageLogicalHeight); }
+    void preparePaginationBeforeBlockLayout(RenderBlock& renderer, RelayoutChildren& relayoutChildren) final { renderer.preparePaginationBeforeBlockLayoutImplementation(relayoutChildren); }
+    bool recomputeLogicalWidth(RenderBlock& renderer) final { return renderer.recomputeLogicalWidthImplementation(); }
+    void computeInFlowOverflow(RenderBlock& renderer, LayoutRect contentArea, OptionSet<RenderBlock::ComputeOverflowOptions> options) final { renderer.computeInFlowOverflowImplementation(contentArea, options); }
+    void addOverflowFromOutOfFlowBoxes(RenderBlock& renderer) final { renderer.addOverflowFromOutOfFlowBoxesImplementation(); }
+    void setLogicalLeftForChild(RenderBlock& renderer, RenderBox& child, LayoutUnit logicalLeft, RenderBlock::ApplyLayoutDeltaMode applyDelta) final { renderer.setLogicalLeftForChildImplementation(child, logicalLeft, applyDelta); }
+    void setLogicalTopForChild(RenderBlock& renderer, RenderBox& child, LayoutUnit logicalTop, RenderBlock::ApplyLayoutDeltaMode applyDelta) final { renderer.setLogicalTopForChildImplementation(child, logicalTop, applyDelta); }
+    void updateBlockChildDirtyBitsBeforeLayout(RenderBlock& renderer, RelayoutChildren relayoutChildren, RenderBox& child) final { renderer.updateBlockChildDirtyBitsBeforeLayoutImplementation(relayoutChildren, child); }
+    void simplifiedNormalFlowLayout(RenderBlock& renderer) final { renderer.simplifiedNormalFlowLayoutImplementation(); }
+    bool canPerformSimplifiedLayout(const RenderBlock& renderer) final { return renderer.canPerformSimplifiedLayoutImplementation(); }
+    bool simplifiedLayout(RenderBlock& renderer) final { return renderer.simplifiedLayoutImplementation(); }
+    std::pair<LayoutUnit, LayoutUnit> intrinsicLogicalMarginStartAndEnd(const RenderBlock& renderer, const RenderBox& child) final { return renderer.intrinsicLogicalMarginStartAndEndImplementation(child); }
+    void layoutOutOfFlowBox(RenderBlock& renderer, RenderBox& outOfFlowBox, RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly) final { renderer.layoutOutOfFlowBoxImplementation(outOfFlowBox, relayoutChildren, fixedPositionObjectsOnly); }
+    void layoutOutOfFlowBoxes(RenderBlock& renderer, RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly) final { renderer.layoutOutOfFlowBoxesImplementation(relayoutChildren, fixedPositionObjectsOnly); }
+    void markOutOfFlowBoxesForLayout(RenderBlock& renderer) final { renderer.markOutOfFlowBoxesForLayoutImplementation(); }
+    void markForPaginationRelayoutIfNeeded(RenderBlock& renderer) final { renderer.markForPaginationRelayoutIfNeededImplementation(); }
+    TrackedRendererListHashSet* outOfFlowBoxes(const RenderBlock& renderer) final { return renderer.outOfFlowBoxesImplementation(); }
+    void addOutOfFlowBox(RenderBlock& renderer, RenderBox& outOfFlowBox) final { renderer.addOutOfFlowBoxImplementation(outOfFlowBox); }
+    void removeOutOfFlowBox(const RenderBox& rendererToRemove) final { RenderBlock::removeOutOfFlowBoxImplementation(rendererToRemove); }
+    void removeOutOfFlowBoxes(RenderBlock& renderer, const RenderBlock* newContainingBlockCandidate, RenderBlock::ContainingBlockState containingBlockState) final { renderer.removeOutOfFlowBoxesImplementation(newContainingBlockCandidate, containingBlockState); }
+    void addPercentHeightDescendant(RenderBlock& renderer, RenderBox& descendant) final { renderer.addPercentHeightDescendantImplementation(descendant); }
+    void removePercentHeightDescendant(RenderBox& descendant) final { RenderBlock::removePercentHeightDescendantImplementation(descendant); }
+    TrackedRendererListHashSet* percentHeightDescendants(const RenderBlock& renderer) final { return renderer.percentHeightDescendantsImplementation(); }
+    void clearPercentHeightDescendantsFrom(RenderBox& parent) final { RenderBlock::clearPercentHeightDescendantsFromImplementation(parent); }
+    bool childrenPreventSelfCollapsing(const RenderBlock& renderer) final { return renderer.childrenPreventSelfCollapsingImplementation(); }
+    bool isSelfCollapsingBlock(const RenderBlock& renderer) final { return renderer.isSelfCollapsingBlockImplementation(); }
+    void beginUpdateScrollInfoAfterLayoutTransaction(RenderBlock& renderer) final { renderer.beginUpdateScrollInfoAfterLayoutTransactionImplementation(); }
+    void endAndCommitUpdateScrollInfoAfterLayoutTransaction(RenderBlock& renderer) final { renderer.endAndCommitUpdateScrollInfoAfterLayoutTransactionImplementation(); }
+    std::optional<ScrollbarUpdateScope> updateScrollInfoAfterLayout(RenderBlock& renderer) final { return renderer.updateScrollInfoAfterLayoutImplementation(); }
+    void relayoutRenderBlockForScrollbarChange(RenderBlock& block) final { RenderBlock::relayoutRenderBlockForScrollbarChangeImplementation(block); }
+    LayoutUnit adjustLogicalLeftOffsetForLine(const RenderBlock& renderer, LayoutUnit offsetFromFloats) final { return renderer.adjustLogicalLeftOffsetForLineImplementation(offsetFromFloats); }
+    LayoutUnit adjustLogicalRightOffsetForLine(const RenderBlock& renderer, LayoutUnit offsetFromFloats) final { return renderer.adjustLogicalRightOffsetForLineImplementation(offsetFromFloats); }
+    bool willStretchItem(const RenderBlock& renderer, const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode mode) final { return renderer.willStretchItemImplementation(item, containingAxis, mode); }
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidths(const RenderBlock& renderer) final { return renderer.computeIntrinsicLogicalWidthsImplementation(); }
+    void computeIntrinsicLogicalWidthContributions(RenderBlock& renderer) final { renderer.computeIntrinsicLogicalWidthContributionsImplementation(); }
+    std::pair<LayoutUnit, LayoutUnit> computeBlockIntrinsicLogicalWidths(const RenderBlock& renderer) final { return renderer.computeBlockIntrinsicLogicalWidthsImplementation(); }
+    std::pair<LayoutUnit, LayoutUnit> computeChildIntrinsicLogicalWidths(const RenderBlock& renderer, RenderBox& childBox) final { return renderer.computeChildIntrinsicLogicalWidthsImplementation(childBox); }
+    LayoutUnit offsetFromLogicalTopOfFirstPage(const RenderBlock& renderer) final { return renderer.offsetFromLogicalTopOfFirstPageImplementation(); }
+    RenderFragmentContainer* fragmentAtBlockOffset(const RenderBlock& renderer, LayoutUnit blockOffset) final { return renderer.fragmentAtBlockOffsetImplementation(blockOffset); }
+    bool childBoxIsUnsplittableForFragmentation(const RenderBlock& renderer, const RenderBox& child) final { return renderer.childBoxIsUnsplittableForFragmentationImplementation(child); }
+    void estimateFragmentRangeForBoxChild(const RenderBlock& renderer, const RenderBox& box) final { renderer.estimateFragmentRangeForBoxChildImplementation(box); }
+    bool updateFragmentRangeForBoxChild(const RenderBlock& renderer, const RenderBox& box) final { return renderer.updateFragmentRangeForBoxChildImplementation(box); }
+    bool hasDefiniteLogicalHeight(const RenderBlock& renderer) final { return renderer.hasDefiniteLogicalHeightImplementation(); }
+    bool hasDefiniteLogicalHeightForPercentageResolutionFromStyle(const RenderBlock& renderer) final { return renderer.hasDefiniteLogicalHeightForPercentageResolutionFromStyleImplementation(); }
+    std::optional<LayoutUnit> availableLogicalHeightForPercentageComputation(const RenderBlock& renderer) final { return renderer.availableLogicalHeightForPercentageComputationImplementation(); }
+    void layoutExcludedChildren(RenderBlock& renderer, RelayoutChildren relayoutChildren) final { renderer.layoutExcludedChildrenImplementation(relayoutChildren); }
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsForFieldsetLegend(const RenderBlock& renderer) final { return renderer.computeIntrinsicLogicalWidthsForFieldsetLegendImplementation(); }
+    LayoutSize intrinsicSize(const RenderBlock& renderer) final { return renderer.intrinsicSizeImplementation(); }
+    void updateInFlowDescendantTransformsAfterLayout(RenderBlock& renderer) final { renderer.updateInFlowDescendantTransformsAfterLayoutImplementation(); }
+    void updateOutOfFlowDescendantTransformsAfterLayout(RenderBlock& renderer) final { renderer.updateOutOfFlowDescendantTransformsAfterLayoutImplementation(); }
+};
+
+void installRenderBlockLayoutFamily(RenderStageServices& services)
+{
+    RELEASE_ASSERT(services.installFamily<RenderBlockLayoutClient>(adoptRef(*new IntegratedRenderBlockLayout), RenderStageKind::Layout) == RenderStageStatus::Ok);
 }
 
 } // namespace WebCore

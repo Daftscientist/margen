@@ -65,6 +65,7 @@
 #include "RenderTreeBuilder.h"
 #include "RenderTreePosition.h"
 #include "RenderView.h"
+#include "ScrollbarUpdateScope.h"
 #include "ShadowRoot.h"
 #include "ShapeOutsideInfo.h"
 #include "StyleContainmentCheckerInlines.h"
@@ -72,7 +73,9 @@
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "TransformState.h"
 #include "VisibleSelection.h"
-#include <WebCore/RenderBlockPaintOperations.h>
+#include <WebCore/RenderBlockStageClients.h>
+#include <WebCore/RenderBlockStageState.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
 
@@ -128,6 +131,376 @@ RenderBlock::~RenderBlock()
         gRareDataMap->remove(*this);
 
     // Do not add any more code here. Add it to willBeDestroyed() instead.
+}
+
+RenderBlockStageBundle::RenderBlockStageBundle(RenderStageServices& services)
+    : context(services)
+    , layout(services.family<RenderBlockLayoutClient>())
+    , paint(services.family<RenderBlockPaintClient>())
+{
+}
+
+// The typed clients are shared by the renderers of a services context (a few bundles at most, the last
+// used one is remembered): a request resolves the renderer's services, then the bundle of those, then
+// asks the handle, which yields no client once its service was detached, shut down or replaced.
+// Executing a family operation without its service stops explicitly: a required layout or paint
+// operation is never replaced by a silent default.
+static RenderBlockStageBundle& renderBlockStageBundle(RenderStageServices& services)
+{
+    static NeverDestroyed<Vector<std::unique_ptr<RenderBlockStageBundle>>> bundles;
+    static RenderBlockStageBundle* last = nullptr;
+    if (last && last->context.get() == &services)
+        return *last;
+    last = nullptr;
+    bundles->removeAllMatching([](auto& bundle) { return !bundle->context; });
+    for (auto& bundle : bundles.get()) {
+        if (bundle->context.get() == &services) {
+            last = bundle.get();
+            return *last;
+        }
+    }
+    bundles->append(makeUnique<RenderBlockStageBundle>(services));
+    last = bundles->last().get();
+    return *last;
+}
+
+// The static members (removeOutOfFlowBox, removePercentHeightDescendant, clearPercentHeightDescendantsFrom,
+// relayoutRenderBlockForScrollbarChange) have no block of their own, so every lookup takes the renderer whose
+// services it resolves.
+static RenderBlockLayoutClient* renderBlockLayoutClientIfAvailable(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    return services ? renderBlockStageBundle(*services).layout.get() : nullptr;
+}
+
+static RenderBlockLayoutClient& renderBlockLayoutClient(const RenderObject& renderer)
+{
+    auto* client = renderBlockLayoutClientIfAvailable(renderer);
+    RELEASE_ASSERT_WITH_MESSAGE(client, "RenderBlock layout capability is unavailable");
+    return *client;
+}
+
+static RenderBlockPaintClient& renderBlockPaintClient(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    auto* client = services ? renderBlockStageBundle(*services).paint.get() : nullptr;
+    RELEASE_ASSERT_WITH_MESSAGE(client, "RenderBlock paint capability is unavailable");
+    return *client;
+}
+
+// The out-of-flow and percentage-height descendant lists are layout state: they exist only where a layout
+// service has run. In a context that never had a layout service there are no such lists, so the queries
+// (outOfFlowBoxes, percentHeightDescendants) truthfully answer "none" and the removals (removeOutOfFlowBox,
+// removePercentHeightDescendant, clearPercentHeightDescendantsFrom) have nothing to remove. A context whose
+// layout service was detached while the tree lives can still hold the renderer in those lists and nothing is
+// left that can read or update them: that is a lifetime violation (a layout service must outlive the renderers
+// it laid out), and it stops instead of answering wrongly. A renderer that left its context cannot be told
+// apart from one that never had one; that happens only while the tree itself is being destroyed.
+static void assertNoDetachedRenderBlockLayoutService(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    RELEASE_ASSERT_WITH_MESSAGE(!services || !services->wasDetached(RenderStageKind::Layout), "RenderBlock descendant lists need the layout service that was detached");
+}
+
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the two
+// halves); the bodies are RenderBlock::<name>Implementation in layout/algorithms/g5/b3/RenderBlockLayout.cpp
+// and paint/g5/b3/RenderBlockPaint.cpp.
+
+void RenderBlock::layout()
+{
+    renderBlockLayoutClient(*this).layout(*this);
+}
+
+void RenderBlock::layoutBlock(RelayoutChildren relayoutChildren, LayoutUnit pageLogicalHeight)
+{
+    renderBlockLayoutClient(*this).layoutBlock(*this, relayoutChildren, pageLogicalHeight);
+}
+
+void RenderBlock::preparePaginationBeforeBlockLayout(RelayoutChildren& relayoutChildren)
+{
+    renderBlockLayoutClient(*this).preparePaginationBeforeBlockLayout(*this, relayoutChildren);
+}
+
+bool RenderBlock::recomputeLogicalWidth()
+{
+    return renderBlockLayoutClient(*this).recomputeLogicalWidth(*this);
+}
+
+void RenderBlock::computeInFlowOverflow(LayoutRect contentArea, OptionSet<ComputeOverflowOptions> options)
+{
+    renderBlockLayoutClient(*this).computeInFlowOverflow(*this, contentArea, options);
+}
+
+void RenderBlock::addOverflowFromOutOfFlowBoxes()
+{
+    renderBlockLayoutClient(*this).addOverflowFromOutOfFlowBoxes(*this);
+}
+
+void RenderBlock::setLogicalLeftForChild(RenderBox& child, LayoutUnit logicalLeft, ApplyLayoutDeltaMode applyDelta)
+{
+    renderBlockLayoutClient(*this).setLogicalLeftForChild(*this, child, logicalLeft, applyDelta);
+}
+
+void RenderBlock::setLogicalTopForChild(RenderBox& child, LayoutUnit logicalTop, ApplyLayoutDeltaMode applyDelta)
+{
+    renderBlockLayoutClient(*this).setLogicalTopForChild(*this, child, logicalTop, applyDelta);
+}
+
+void RenderBlock::updateBlockChildDirtyBitsBeforeLayout(RelayoutChildren relayoutChildren, RenderBox& child)
+{
+    renderBlockLayoutClient(*this).updateBlockChildDirtyBitsBeforeLayout(*this, relayoutChildren, child);
+}
+
+void RenderBlock::simplifiedNormalFlowLayout()
+{
+    renderBlockLayoutClient(*this).simplifiedNormalFlowLayout(*this);
+}
+
+bool RenderBlock::canPerformSimplifiedLayout() const
+{
+    return renderBlockLayoutClient(*this).canPerformSimplifiedLayout(*this);
+}
+
+bool RenderBlock::simplifiedLayout()
+{
+    return renderBlockLayoutClient(*this).simplifiedLayout(*this);
+}
+
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::intrinsicLogicalMarginStartAndEnd(const RenderBox& child) const
+{
+    return renderBlockLayoutClient(*this).intrinsicLogicalMarginStartAndEnd(*this, child);
+}
+
+void RenderBlock::layoutOutOfFlowBox(RenderBox& outOfFlowBox, RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly)
+{
+    renderBlockLayoutClient(*this).layoutOutOfFlowBox(*this, outOfFlowBox, relayoutChildren, fixedPositionObjectsOnly);
+}
+
+void RenderBlock::layoutOutOfFlowBoxes(RelayoutChildren relayoutChildren, bool fixedPositionObjectsOnly)
+{
+    renderBlockLayoutClient(*this).layoutOutOfFlowBoxes(*this, relayoutChildren, fixedPositionObjectsOnly);
+}
+
+void RenderBlock::markOutOfFlowBoxesForLayout()
+{
+    renderBlockLayoutClient(*this).markOutOfFlowBoxesForLayout(*this);
+}
+
+void RenderBlock::markForPaginationRelayoutIfNeeded()
+{
+    renderBlockLayoutClient(*this).markForPaginationRelayoutIfNeeded(*this);
+}
+
+TrackedRendererListHashSet* RenderBlock::outOfFlowBoxes() const
+{
+    if (auto* client = renderBlockLayoutClientIfAvailable(*this))
+        return client->outOfFlowBoxes(*this);
+    assertNoDetachedRenderBlockLayoutService(*this);
+    return nullptr;
+}
+
+void RenderBlock::addOutOfFlowBox(RenderBox& outOfFlowBox)
+{
+    renderBlockLayoutClient(*this).addOutOfFlowBox(*this, outOfFlowBox);
+}
+
+void RenderBlock::removeOutOfFlowBox(const RenderBox& rendererToRemove)
+{
+    if (auto* client = renderBlockLayoutClientIfAvailable(rendererToRemove))
+        return client->removeOutOfFlowBox(rendererToRemove);
+    assertNoDetachedRenderBlockLayoutService(rendererToRemove);
+}
+
+void RenderBlock::removeOutOfFlowBoxes(const RenderBlock* newContainingBlockCandidate, ContainingBlockState containingBlockState)
+{
+    renderBlockLayoutClient(*this).removeOutOfFlowBoxes(*this, newContainingBlockCandidate, containingBlockState);
+}
+
+void RenderBlock::addPercentHeightDescendant(RenderBox& descendant)
+{
+    renderBlockLayoutClient(*this).addPercentHeightDescendant(*this, descendant);
+}
+
+void RenderBlock::removePercentHeightDescendant(RenderBox& descendant)
+{
+    if (auto* client = renderBlockLayoutClientIfAvailable(descendant))
+        return client->removePercentHeightDescendant(descendant);
+    assertNoDetachedRenderBlockLayoutService(descendant);
+}
+
+TrackedRendererListHashSet* RenderBlock::percentHeightDescendants() const
+{
+    if (auto* client = renderBlockLayoutClientIfAvailable(*this))
+        return client->percentHeightDescendants(*this);
+    assertNoDetachedRenderBlockLayoutService(*this);
+    return nullptr;
+}
+
+void RenderBlock::clearPercentHeightDescendantsFrom(RenderBox& parent)
+{
+    if (auto* client = renderBlockLayoutClientIfAvailable(parent))
+        return client->clearPercentHeightDescendantsFrom(parent);
+    assertNoDetachedRenderBlockLayoutService(parent);
+}
+
+bool RenderBlock::childrenPreventSelfCollapsing() const
+{
+    return renderBlockLayoutClient(*this).childrenPreventSelfCollapsing(*this);
+}
+
+bool RenderBlock::isSelfCollapsingBlock() const
+{
+    return renderBlockLayoutClient(*this).isSelfCollapsingBlock(*this);
+}
+
+void RenderBlock::beginUpdateScrollInfoAfterLayoutTransaction()
+{
+    renderBlockLayoutClient(*this).beginUpdateScrollInfoAfterLayoutTransaction(*this);
+}
+
+void RenderBlock::endAndCommitUpdateScrollInfoAfterLayoutTransaction()
+{
+    renderBlockLayoutClient(*this).endAndCommitUpdateScrollInfoAfterLayoutTransaction(*this);
+}
+
+std::optional<ScrollbarUpdateScope> RenderBlock::updateScrollInfoAfterLayout()
+{
+    return renderBlockLayoutClient(*this).updateScrollInfoAfterLayout(*this);
+}
+
+void RenderBlock::relayoutRenderBlockForScrollbarChange(RenderBlock& block)
+{
+    renderBlockLayoutClient(block).relayoutRenderBlockForScrollbarChange(block);
+}
+
+LayoutUnit RenderBlock::adjustLogicalLeftOffsetForLine(LayoutUnit offsetFromFloats) const
+{
+    return renderBlockLayoutClient(*this).adjustLogicalLeftOffsetForLine(*this, offsetFromFloats);
+}
+
+LayoutUnit RenderBlock::adjustLogicalRightOffsetForLine(LayoutUnit offsetFromFloats) const
+{
+    return renderBlockLayoutClient(*this).adjustLogicalRightOffsetForLine(*this, offsetFromFloats);
+}
+
+bool RenderBlock::willStretchItem(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode mode) const
+{
+    return renderBlockLayoutClient(*this).willStretchItem(*this, item, containingAxis, mode);
+}
+
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeIntrinsicLogicalWidths() const
+{
+    return renderBlockLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
+}
+
+void RenderBlock::computeIntrinsicLogicalWidthContributions()
+{
+    renderBlockLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
+}
+
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeBlockIntrinsicLogicalWidths() const
+{
+    return renderBlockLayoutClient(*this).computeBlockIntrinsicLogicalWidths(*this);
+}
+
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeChildIntrinsicLogicalWidths(RenderBox& childBox) const
+{
+    return renderBlockLayoutClient(*this).computeChildIntrinsicLogicalWidths(*this, childBox);
+}
+
+LayoutUnit RenderBlock::offsetFromLogicalTopOfFirstPage() const
+{
+    return renderBlockLayoutClient(*this).offsetFromLogicalTopOfFirstPage(*this);
+}
+
+RenderFragmentContainer* RenderBlock::fragmentAtBlockOffset(LayoutUnit blockOffset) const
+{
+    return renderBlockLayoutClient(*this).fragmentAtBlockOffset(*this, blockOffset);
+}
+
+bool RenderBlock::childBoxIsUnsplittableForFragmentation(const RenderBox& child) const
+{
+    return renderBlockLayoutClient(*this).childBoxIsUnsplittableForFragmentation(*this, child);
+}
+
+void RenderBlock::estimateFragmentRangeForBoxChild(const RenderBox& box) const
+{
+    renderBlockLayoutClient(*this).estimateFragmentRangeForBoxChild(*this, box);
+}
+
+bool RenderBlock::updateFragmentRangeForBoxChild(const RenderBox& box) const
+{
+    return renderBlockLayoutClient(*this).updateFragmentRangeForBoxChild(*this, box);
+}
+
+bool RenderBlock::hasDefiniteLogicalHeight() const
+{
+    return renderBlockLayoutClient(*this).hasDefiniteLogicalHeight(*this);
+}
+
+bool RenderBlock::hasDefiniteLogicalHeightForPercentageResolutionFromStyle() const
+{
+    return renderBlockLayoutClient(*this).hasDefiniteLogicalHeightForPercentageResolutionFromStyle(*this);
+}
+
+std::optional<LayoutUnit> RenderBlock::availableLogicalHeightForPercentageComputation() const
+{
+    return renderBlockLayoutClient(*this).availableLogicalHeightForPercentageComputation(*this);
+}
+
+void RenderBlock::layoutExcludedChildren(RelayoutChildren relayoutChildren)
+{
+    renderBlockLayoutClient(*this).layoutExcludedChildren(*this, relayoutChildren);
+}
+
+std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeIntrinsicLogicalWidthsForFieldsetLegend() const
+{
+    return renderBlockLayoutClient(*this).computeIntrinsicLogicalWidthsForFieldsetLegend(*this);
+}
+
+LayoutSize RenderBlock::intrinsicSize() const
+{
+    return renderBlockLayoutClient(*this).intrinsicSize(*this);
+}
+
+void RenderBlock::updateInFlowDescendantTransformsAfterLayout()
+{
+    renderBlockLayoutClient(*this).updateInFlowDescendantTransformsAfterLayout(*this);
+}
+
+void RenderBlock::updateOutOfFlowDescendantTransformsAfterLayout()
+{
+    renderBlockLayoutClient(*this).updateOutOfFlowDescendantTransformsAfterLayout(*this);
+}
+
+void RenderBlock::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderBlockPaintClient(*this).paint(*this, paintInfo, paintOffset);
+}
+
+void RenderBlock::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderBlockPaintClient(*this).paintObject(*this, paintInfo, paintOffset);
+}
+
+void RenderBlock::paintChildren(PaintInfo& paintInfo, const LayoutPoint& paintOffset, PaintInfo& paintInfoForChild, bool usePrintRect)
+{
+    renderBlockPaintClient(*this).paintChildren(*this, paintInfo, paintOffset, paintInfoForChild, usePrintRect);
+}
+
+void RenderBlock::adjustBorderBoxRectForPainting(LayoutRect& paintRect)
+{
+    renderBlockPaintClient(*this).adjustBorderBoxRectForPainting(*this, paintRect);
+}
+
+LayoutRect RenderBlock::paintRectToClipOutFromBorder(const LayoutRect& paintRect)
+{
+    return renderBlockPaintClient(*this).paintRectToClipOutFromBorder(*this, paintRect);
+}
+
+void RenderBlock::addVisualOverflowFromTheme()
+{
+    renderBlockPaintClient(*this).addVisualOverflowFromTheme(*this);
 }
 
 void RenderBlock::styleWillChange(Style::Difference diff, const Style::ComputedStyle& newStyle)
@@ -382,10 +755,10 @@ GapRects RenderBlock::selectionGaps(RenderBlock& rootBlock, const LayoutPoint& r
         LayoutRect flippedBlockRect(offsetFromRootBlock.width(), offsetFromRootBlock.height(), borderBoxWidth(), borderBoxHeight());
         rootBlock.flipForWritingMode(flippedBlockRect);
         flippedBlockRect.moveBy(rootBlockPhysicalPosition);
-        clipOutOutOfFlowBoxes(paintInfo, flippedBlockRect.location(), outOfFlowBoxes());
+        renderBlockPaintClient(*this).clipOutOutOfFlowBoxes(*paintInfo, flippedBlockRect.location(), outOfFlowBoxes());
         if (isBody() || isDocumentElementRenderer()) { // The <body> must make sure to examine its containingBlock's positioned objects.
             for (auto* ancestor = containingBlock(); ancestor && !is<RenderView>(*ancestor); ancestor = ancestor->containingBlock())
-                clipOutOutOfFlowBoxes(paintInfo, LayoutPoint(ancestor->x(), ancestor->y()), ancestor->outOfFlowBoxes()); // FIXME: Not right for flipped writing modes.
+                renderBlockPaintClient(*this).clipOutOutOfFlowBoxes(*paintInfo, LayoutPoint(ancestor->x(), ancestor->y()), ancestor->outOfFlowBoxes()); // FIXME: Not right for flipped writing modes.
         }
         clipOutFloatingBoxes(rootBlock, paintInfo, rootBlockPhysicalPosition, offsetFromRootBlock);
     }
@@ -526,7 +899,7 @@ LayoutRect RenderBlock::blockSelectionGap(RenderBlock& rootBlock, const LayoutPo
 
     LayoutRect gapRect = rootBlock.logicalRectToPhysicalRect(rootBlockPhysicalPosition, LayoutRect(logicalLeft, logicalTop, logicalWidth, logicalHeight));
     if (paintInfo)
-        fillSelectionGap(*paintInfo, gapRect, *this, *this);
+        renderBlockPaintClient(*this).fillSelectionGap(*this, *paintInfo, gapRect, *this);
     return gapRect;
 }
 
@@ -542,7 +915,7 @@ LayoutRect RenderBlock::logicalLeftSelectionGap(RenderBlock& rootBlock, const La
 
     LayoutRect gapRect = rootBlock.logicalRectToPhysicalRect(rootBlockPhysicalPosition, LayoutRect(rootBlockLogicalLeft, rootBlockLogicalTop, rootBlockLogicalWidth, logicalHeight));
     if (paintInfo)
-        fillSelectionGap(*paintInfo, gapRect, *this, *selObj);
+        renderBlockPaintClient(*this).fillSelectionGap(*this, *paintInfo, gapRect, *selObj);
     return gapRect;
 }
 
@@ -558,7 +931,7 @@ LayoutRect RenderBlock::logicalRightSelectionGap(RenderBlock& rootBlock, const L
 
     LayoutRect gapRect = rootBlock.logicalRectToPhysicalRect(rootBlockPhysicalPosition, LayoutRect(rootBlockLogicalLeft, rootBlockLogicalTop, rootBlockLogicalWidth, logicalHeight));
     if (paintInfo)
-        fillSelectionGap(*paintInfo, gapRect, *this, *selObj);
+        renderBlockPaintClient(*this).fillSelectionGap(*this, *paintInfo, gapRect, *selObj);
     return gapRect;
 }
 

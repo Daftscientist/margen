@@ -26,6 +26,9 @@
 // selection and the fieldset border, plus the drawing operations of the selection-gap
 // geometry. These are RenderBlock member definitions moved here unchanged from
 // rendering/RenderBlock.cpp, which keeps the tree and geometry half.
+// The members RenderBlock.cpp forwards are defined here as RenderBlock::<name>Implementation
+// and reached through IntegratedRenderBlockPaint (end of file); the ones only this file
+// calls keep their names.
 
 #include "config.h"
 
@@ -89,7 +92,7 @@
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "TransformState.h"
 #include "VisibleSelection.h"
-#include <WebCore/RenderBlockPaintOperations.h>
+#include <WebCore/RenderBlockStageClients.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -97,7 +100,7 @@
 
 namespace WebCore {
 
-void RenderBlock::addVisualOverflowFromTheme()
+void RenderBlock::addVisualOverflowFromThemeImplementation()
 {
     if (!style().hasUsedAppearance())
         return;
@@ -118,7 +121,7 @@ void RenderBlock::paintCarets(PaintInfo& paintInfo, const LayoutPoint& paintOffs
     }
 }
 
-void RenderBlock::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+void RenderBlock::paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
     auto adjustedPaintOffset = paintOffset + location();
     PaintPhase phase = paintInfo.phase;
@@ -196,7 +199,7 @@ void RenderBlock::paintContents(PaintInfo& paintInfo, const LayoutPoint& paintOf
     }
 }
 
-void RenderBlock::paintChildren(PaintInfo& paintInfo, const LayoutPoint& paintOffset, PaintInfo& paintInfoForChild, bool usePrintRect)
+void RenderBlock::paintChildrenImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset, PaintInfo& paintInfoForChild, bool usePrintRect)
 {
     ASSERT(!isSkippedContentRoot(*this));
 
@@ -316,7 +319,7 @@ void RenderBlock::paintDebugBoxShadowIfApplicable(GraphicsContext& context, cons
     context.fillRect(shadowRect, Color::black);
 }
 
-void RenderBlock::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+void RenderBlock::paintObjectImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
     PaintPhase paintPhase = paintInfo.phase;
     auto shouldPaintContent = !isSkippedContentRoot(*this);
@@ -474,7 +477,7 @@ void RenderBlock::paintSelection(PaintInfo& paintInfo, const LayoutPoint& paintO
 #endif
 }
 
-void clipOutOutOfFlowBoxes(const PaintInfo* paintInfo, const LayoutPoint& offset, TrackedRendererListHashSet* outOfFlowBoxes)
+static void clipOutOutOfFlowBoxes(const PaintInfo* paintInfo, const LayoutPoint& offset, TrackedRendererListHashSet* outOfFlowBoxes)
 {
     if (!outOfFlowBoxes)
         return;
@@ -483,12 +486,14 @@ void clipOutOutOfFlowBoxes(const PaintInfo* paintInfo, const LayoutPoint& offset
         paintInfo->context().clipOut(IntRect(offset.x() + renderer.x(), offset.y() + renderer.y(), renderer.borderBoxWidth(), renderer.borderBoxHeight()));
 }
 
-void fillSelectionGap(const PaintInfo& paintInfo, const LayoutRect& gapRect, RenderBlock& block, RenderElement& selectionRenderer)
+// The fill of one selection gap, the same in RenderBlock::blockSelectionGap, logicalLeftSelectionGap and
+// logicalRightSelectionGap.
+static void fillSelectionGap(const PaintInfo& paintInfo, const LayoutRect& gapRect, RenderBlock& block, RenderElement& selectionRenderer)
 {
     paintInfo.context().fillRect(snapRectToDevicePixels(gapRect, protect(block.document())->deviceScaleFactor()), selectionRenderer.selectionBackgroundColor());
 }
 
-void RenderBlock::adjustBorderBoxRectForPainting(LayoutRect& paintRect)
+void RenderBlock::adjustBorderBoxRectForPaintingImplementation(LayoutRect& paintRect)
 {
     if (!isFieldset() || !intrinsicBorderForFieldset())
         return;
@@ -510,7 +515,7 @@ void RenderBlock::adjustBorderBoxRectForPainting(LayoutRect& paintRect)
     }
 }
 
-LayoutRect RenderBlock::paintRectToClipOutFromBorder(const LayoutRect& paintRect)
+LayoutRect RenderBlock::paintRectToClipOutFromBorderImplementation(const LayoutRect& paintRect)
 {
     LayoutRect clipRect;
     if (!isFieldset())
@@ -558,6 +563,30 @@ void RenderBlock::paintExcludedChildrenInBorder(PaintInfo& paintInfo, const Layo
     
     LayoutPoint childPoint = flipForWritingModeForChild(*box, paintOffset);
     box->paintAsInlineBlock(paintInfo, childPoint);
+}
+
+// The integrated paint family: each operation runs the original body.
+class IntegratedRenderBlockPaint final : public RenderBlockPaintClient, public RefCounted<IntegratedRenderBlockPaint> {
+public:
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+
+    // The typed handles are shared by the renderers of the context, so a renderer holds no state to release.
+    void willDetachRenderer(RenderObject&) final { }
+
+    void paint(RenderBlock& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) final { renderer.paintImplementation(paintInfo, paintOffset); }
+    void paintObject(RenderBlock& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) final { renderer.paintObjectImplementation(paintInfo, paintOffset); }
+    void paintChildren(RenderBlock& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset, PaintInfo& paintInfoForChild, bool usePrintRect) final { renderer.paintChildrenImplementation(paintInfo, paintOffset, paintInfoForChild, usePrintRect); }
+    void adjustBorderBoxRectForPainting(RenderBlock& renderer, LayoutRect& paintRect) final { renderer.adjustBorderBoxRectForPaintingImplementation(paintRect); }
+    LayoutRect paintRectToClipOutFromBorder(RenderBlock& renderer, const LayoutRect& paintRect) final { return renderer.paintRectToClipOutFromBorderImplementation(paintRect); }
+    void addVisualOverflowFromTheme(RenderBlock& renderer) final { renderer.addVisualOverflowFromThemeImplementation(); }
+    void clipOutOutOfFlowBoxes(const PaintInfo& paintInfo, const LayoutPoint& offset, TrackedRendererListHashSet* outOfFlowBoxes) final { WebCore::clipOutOutOfFlowBoxes(&paintInfo, offset, outOfFlowBoxes); }
+    void fillSelectionGap(RenderBlock& block, const PaintInfo& paintInfo, const LayoutRect& gapRect, RenderElement& selectionRenderer) final { WebCore::fillSelectionGap(paintInfo, gapRect, block, selectionRenderer); }
+};
+
+void installRenderBlockPaintFamily(RenderStageServices& services)
+{
+    RELEASE_ASSERT(services.installFamily<RenderBlockPaintClient>(adoptRef(*new IntegratedRenderBlockPaint), RenderStageKind::Paint) == RenderStageStatus::Ok);
 }
 
 } // namespace WebCore
