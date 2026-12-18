@@ -131,7 +131,6 @@ WebCore/FormController.h	Source/WebCore/html/FormController.h
 WebCore/FormListedElement.h	Source/WebCore/html/FormListedElement.h
 WebCore/FragmentDirectiveParser.h	Source/WebCore/dom/FragmentDirectiveParser.h
 WebCore/GCReachableRef.h	Source/WebCore/dom/GCReachableRef.h
-WebCore/GraphicsClient.h	Source/WebCore/platform/GraphicsClient.h
 WebCore/Highlight.h	Source/WebCore/Modules/highlight/Highlight.h
 WebCore/HighlightRegistry.h	Source/WebCore/Modules/highlight/HighlightRegistry.h
 WebCore/HighlightVisibility.h	Source/WebCore/Modules/highlight/HighlightVisibility.h
@@ -158,7 +157,6 @@ WebCore/HTMLTablePartElement.h	Source/WebCore/html/HTMLTablePartElement.h
 WebCore/HTMLTextFormControlElement.h	Source/WebCore/html/HTMLTextFormControlElement.h
 WebCore/ImageAdapter.h	Source/WebCore/platform/graphics/ImageAdapter.h
 WebCore/ImageFrame.h	Source/WebCore/platform/graphics/ImageFrame.h
-WebCore/Image.h	Source/WebCore/platform/graphics/Image.h
 WebCore/ImageSource.h	Source/WebCore/platform/graphics/ImageSource.h
 WebCore/InlineStyleSheetOwner.h	Source/WebCore/dom/InlineStyleSheetOwner.h
 WebCore/InputMode.h	Source/WebCore/html/InputMode.h
@@ -182,7 +180,6 @@ WebCore/MouseEventInit.h	Source/WebCore/dom/MouseEventInit.h
 WebCore/MouseEventTypes.h	Source/WebCore/dom/MouseEventTypes.h
 WebCore/MouseRelatedEvent.h	Source/WebCore/dom/MouseRelatedEvent.h
 WebCore/MutationObserverOptions.h	Source/WebCore/dom/MutationObserverOptions.h
-WebCore/NativeImage.h	Source/WebCore/platform/graphics/NativeImage.h
 WebCore/NodeDocument.h	Source/WebCore/dom/NodeDocument.h
 WebCore/NodeFilterCondition.h	Source/WebCore/dom/NodeFilterCondition.h
 WebCore/NodeFilter.h	Source/WebCore/dom/NodeFilter.h
@@ -202,8 +199,6 @@ WebCore/PasteboardCustomData.h	Source/WebCore/platform/PasteboardCustomData.h
 WebCore/PasteboardItemInfo.h	Source/WebCore/platform/PasteboardItemInfo.h
 WebCore/PermissionsPolicy.h	Source/WebCore/html/PermissionsPolicy.h
 WebCore/PlatformEvent.h	Source/WebCore/platform/PlatformEvent.h
-WebCore/PlatformImage.h	Source/WebCore/platform/graphics/PlatformImage.h
-WebCore/PlatformLayerIdentifier.h	Source/WebCore/platform/graphics/PlatformLayerIdentifier.h
 WebCore/PlatformMouseEvent.h	Source/WebCore/platform/PlatformMouseEvent.h
 WebCore/PlatformWheelEvent.h	Source/WebCore/platform/PlatformWheelEvent.h
 WebCore/PointerCharacteristics.h	Source/WebCore/dom/PointerCharacteristics.h
@@ -265,7 +260,6 @@ WebCore/TextAffinity.h	Source/WebCore/dom/editing/TextAffinity.h
 WebCore/TextEventInputType.h	Source/WebCore/dom/TextEventInputType.h
 WebCore/TextGranularity.h	Source/WebCore/dom/editing/TextGranularity.h
 WebCore/Text.h	Source/WebCore/dom/Text.h
-WebCore/TextIndicator.h	Source/WebCore/platform/graphics/TextIndicator.h
 WebCore/TextIteratorBehavior.h	Source/WebCore/dom/editing/TextIteratorBehavior.h
 WebCore/Traversal.h	Source/WebCore/dom/Traversal.h
 WebCore/TreeScope.h	Source/WebCore/dom/TreeScope.h

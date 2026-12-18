@@ -85,6 +85,25 @@ What remains, and why:
 - **Theme::drawNamedImage is now unused** (platform/Theme.{h,cpp}); it should be deleted, which this package could not do because those files are not in its list.
 - **Vendoring needs the engine build tree.** Superseded: the crates are the source since #71, and scripts/margen-vendor reassembles the engine tree for syntax checks.
 
+## Status note, 2026-12-18 (package paintlist-crate, first part)
+
+The crate exists: `crates/paintlist`, 216 files (83 translation units) from the `paintlist` rows of [docs/cut/G6-paint-sources.txt](../cut/G6-paint-sources.txt), moved with their records from `cssparse`, `svgdom`, `domtree` and `webkit/`. It builds with only `resload`, `webdata`, `gfxtypes` and `margen-wtf` below it, links no Skia, and passes 25 tests: rectangles, state, transforms, clips, paths, gradients, text shaped by `textshape` (Ahem), an image decoded by `imgcodec`, replay, the null backend, the include boundary and the linked symbols. Decisions: [DECISIONS.md](../DECISIONS.md), 2026-12-18 "paintlist, the drawing vocabulary without a rasteriser"; limits: [STUBS.md](../STUBS.md), "paintlist".
+
+Done, against the sections below:
+- "DestinationColorSpace and Color reach Skia": the colour space is backend neutral and lives in `gfxtypes` with `PlatformColorSpace` and `PixelBufferFormat`; ICC colour spaces are custom objects the Skia backend makes.
+- "NativeImage wraps SkImage": `NativeImage` holds a `NativeImageBackend`; the Skia one is in `skia/NativeImageSkia.cpp`.
+- "Text in the vocabulary": `GraphicsContext.h` no longer includes `FontCascade.h`; text runs are drawn by `FontCascadePaint.cpp`, the display list holds a `PaintFont` or a backend's `PreparedGlyphRun` (`DrawPreparedGlyphRun` replaces `DrawTextBlob`), and `PaintFont.h` is in `gfxtypes`.
+- "Gradient and Pattern hold Skia shaders": the headers forward-declare the Skia types; the members that make shaders are defined in `GradientSkia.cpp` and `PatternSkia.cpp`, for `pixpaint`.
+- "Image and generated images reach imgcodec ...": `Image::adapter()` is defined with `ImageAdapter`, the `ShareableBitmap` conversions with `ShareableBitmap` (which stays for `pixpaint`), `ImageBuffer::layerContentsDisplayDelegate()` with the compositing code.
+- "SharedBuffer is classified paintlist": it is `resload`'s (since the resload crate); `paintlist` uses it from there.
+- "No gfxtypes crate" and "Vendoring needs the engine build tree": both gone (gfxtypes exists; crates are the source of truth).
+
+Next part:
+- Glyph drawing: `FontCascadePaint.cpp` to `textshape` (its include check must list `paintlist`), `FontPaintSkia.cpp` to `pixpaint`.
+- The bitmap image layer (`BitmapImage`, `BitmapImageSource`, `ImageDecoderNativeImage`, `DrawableImageContent`) needs an owner above `imgcodec` and `paintlist`; then the null backend can wrap decoded frames.
+- Replaying into a Skia raster surface and checking pixels, with the `pixpaint` crate.
+- Rust API for image buffers, filters and form controls.
+
 ## Dependencies to cut
 
 ### No gfxtypes crate; cssparse vendors gfxtypes TUs itself

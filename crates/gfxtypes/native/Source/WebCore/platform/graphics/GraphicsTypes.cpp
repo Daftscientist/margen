@@ -265,4 +265,15 @@ TextStream& operator<<(TextStream& ts, TextDrawingMode textDrawingMode)
     return ts;
 }
 
+TextStream& operator<<(TextStream& ts, FontSmoothingMode mode)
+{
+    switch (mode) {
+    case FontSmoothingMode::Auto: ts << "auto"_s; break;
+    case FontSmoothingMode::None: ts << "none"_s; break;
+    case FontSmoothingMode::Antialiased: ts << "antialiased"_s; break;
+    case FontSmoothingMode::SubpixelAntialiased: ts << "subpixel-antialiased"_s; break;
+    }
+    return ts;
+}
+
 } // namespace WebCore

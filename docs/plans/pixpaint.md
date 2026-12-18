@@ -70,6 +70,10 @@ Remains, and why:
 - Latent break, not built in Margen: cairo/GraphicsContextCairo.cpp and cairo/CairoOperationRecorder.cpp call Adwaita::paintFocus through Adwaita.h. USE_CAIRO is 0 in every Margen configuration, so nothing breaks today; if Cairo is ever built they need `#include "AdwaitaPainting.h"`.
 - Duplicate native code with cssparse: waits for gfxtypes (G6-O2).
 
+### 2026-12-18: package paintlist-crate
+
+`crates/paintlist` exists, so `pixpaint` has a crate to depend on. That package left the Skia backend here: `SkiaPaintBackend`, `GraphicsContextSkia`, `NativeImageSkia` (now `SkiaNativeImageBackend`, a `NativeImageBackend`), `GradientSkia`, `PatternSkia`, `SkiaConversions` (now also `skiaColorSpace()` and `destinationColorSpace()`, since `DestinationColorSpace` no longer holds an `SkColorSpace`), the Skia image buffers, `ShareableBitmap` (which now also defines `Image::create(ShareableBitmap)` and `Image::toShareableBitmap()`), `PlatformImage.h`, `PlatformPathImpl.h` and `ImageUtilities`. `GraphicsContextSkia::drawGlyphs` draws through `FontCascade::drawGlyphs`, and text runs are drawn by `FontCascadePaint.cpp`. The pixel tests that replay `paintlist` lists into a raster surface belong to this crate ([STUBS.md](../STUBS.md), "paintlist").
+
 ## Dependencies to cut
 
 ### pixpaint -> textshape (Font)

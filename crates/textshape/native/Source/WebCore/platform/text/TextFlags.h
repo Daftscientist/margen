@@ -26,6 +26,8 @@
 #pragma once
 
 #include <WebCore/FontTaggedSettings.h>
+// FontSmoothingMode, a drawing value (gfxtypes).
+#include <WebCore/GraphicsTypes.h>
 #include <wtf/Markable.h>
 #include <wtf/text/WTFString.h>
 
@@ -45,15 +47,6 @@ enum class TextRenderingMode : uint8_t {
 };
 
 WTF::TextStream& operator<<(WTF::TextStream&, TextRenderingMode);
-
-enum class FontSmoothingMode : uint8_t {
-    Auto,
-    None,
-    Antialiased,
-    SubpixelAntialiased
-};
-
-WEBCORE_EXPORT WTF::TextStream& operator<<(WTF::TextStream&, FontSmoothingMode);
 
 enum class FontOrientation : bool {
     Horizontal,

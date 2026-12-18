@@ -22,6 +22,7 @@ WebCore/CopyImageOptions.h	Source/WebCore/platform/graphics/CopyImageOptions.h
 WebCore/CornerRadii.h	Source/WebCore/platform/graphics/CornerRadii.h
 WebCore/DashArray.h	Source/WebCore/platform/graphics/DashArray.h
 WebCore/DecodingOptions.h	Source/WebCore/platform/graphics/DecodingOptions.h
+WebCore/DestinationColorSpace.h	Source/WebCore/platform/graphics/DestinationColorSpace.h
 WebCore/DisplayUpdate.h	Source/WebCore/platform/graphics/DisplayUpdate.h
 WebCore/DoublePoint.h	Source/WebCore/platform/graphics/DoublePoint.h
 WebCore/DoubleSize.h	Source/WebCore/platform/graphics/DoubleSize.h
@@ -63,10 +64,13 @@ WebCore/LayoutUnit.h	Source/WebCore/platform/LayoutUnit.h
 WebCore/PODInterval.h	Source/WebCore/platform/PODInterval.h
 WebCore/PODIntervalTree.h	Source/WebCore/platform/PODIntervalTree.h
 WebCore/PODRedBlackTree.h	Source/WebCore/platform/PODRedBlackTree.h
+WebCore/PaintFont.h	Source/WebCore/platform/graphics/PaintFont.h
 WebCore/PathElement.h	Source/WebCore/platform/graphics/PathElement.h
 WebCore/PathSegment.h	Source/WebCore/platform/graphics/PathSegment.h
 WebCore/PathSegmentData.h	Source/WebCore/platform/graphics/PathSegmentData.h
+WebCore/PixelBufferFormat.h	Source/WebCore/platform/graphics/PixelBufferFormat.h
 WebCore/PixelFormat.h	Source/WebCore/platform/graphics/PixelFormat.h
+WebCore/PlatformColorSpace.h	Source/WebCore/platform/graphics/PlatformColorSpace.h
 WebCore/PlatformDynamicRangeLimit.h	Source/WebCore/platform/graphics/PlatformDynamicRangeLimit.h
 WebCore/PreserveAspectRatio.h	Source/WebCore/platform/graphics/PreserveAspectRatio.h
 WebCore/Quaternion.h	Source/WebCore/platform/graphics/transforms/Quaternion.h

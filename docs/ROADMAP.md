@@ -18,10 +18,11 @@ The stripped engine (HTML and CSS only) is finished and passes its reference tes
 | `cssstyle` | First part (Stage 2): builds and passes its tests on its own. Computed values by property name for parsed documents with style sheets and a given viewport ([plans/cssstyle.md](plans/cssstyle.md)) |
 | `boxlayout` | First part (Stage 3): builds and passes its tests on its own. Box geometry, text fragments and line boxes for parsed documents with style sheets and a given viewport, laid out without a render tree ([plans/boxlayout.md](plans/boxlayout.md)) |
 | `animtimeline` | First part (Stage 5, ahead of the other Stage 5 crates because `stylecompose` follows it): builds and passes its tests on its own. CSS animations, CSS transitions and their Web Animations API objects on parsed documents, stepped by the host's time, without a render tree ([plans/animtimeline.md](plans/animtimeline.md)) |
-| Everything else | Planned (`paintlist`, `pixpaint`, `stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
+| `paintlist` | First part (Stage 4): builds and passes its tests on its own. The drawing vocabulary (`GraphicsContext`, paths, gradients, images as handles) and the display list, recorded, dumped and replayed with no rasteriser; text shaped by `textshape` and images decoded by `imgcodec` record into it ([plans/paintlist.md](plans/paintlist.md)) |
+| Everything else | Planned (`pixpaint`, `stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
 | `stylecompose` | Not a crate yet: it builds and updates renderers, so it follows `rendertree` with renderers. Its second set of boundary cuts is done (2026-12-18); the order of the work before it is in [plans/stylecompose.md](plans/stylecompose.md) |
 
-So 22 crates exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
+So 23 crates exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
 
 ## Stages
 
@@ -32,7 +33,7 @@ Each stage is something a person can use. (They are numbered Stage 1 to 5 so the
 | Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | Done (2026-12-17). `gfxtypes`, `webdata`, `webnames`, `resload`, `imgcodec` and `textshape`; the `domtree`, `markdom` and `svgdom` test programs link and pass ([plans/stage1-link.md](plans/stage1-link.md)) |
 | Stage 2 | **Computed styles** | Get the computed style of every element for given stylesheets and viewport | First part done (2026-12-17): `cssstyle` builds and its tests pass (display, colours, font sizes and families, relative and viewport units, inheritance, the cascade, pseudo-classes, media queries on the width, custom properties). The rest is in [plans/cssstyle.md](plans/cssstyle.md) |
 | Stage 3 | **Layout** | Get the position and size of every box and text line | First part done (2026-12-18): `boxlayout` builds and its tests pass, laying out documents without a render tree (block layout with margin collapsing, padding, borders and widths; inline layout with line breaking, measured with the Ahem font; floats and clearance). The rest needs `rendertree` with renderers and `stylecompose`, and is in [plans/boxlayout.md](plans/boxlayout.md). `rendertree` with renderers comes first; its prerequisites are listed in [plans/stylecompose.md](plans/stylecompose.md) |
-| Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | `paintlist`, `pixpaint`, `paintcompose` (`imgcodec` and `margen-skia` exist) |
+| Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | `pixpaint`, `paintcompose` (`imgcodec`, `margen-skia` and the first part of `paintlist` exist) |
 | Stage 5 | **Interactive** | Events, focus, selection, editing, scrolling, observers, accessibility | `pagerun`, `axtree`, `animtimeline` |
 
 Bindings run alongside, starting once Stage 1 lands:

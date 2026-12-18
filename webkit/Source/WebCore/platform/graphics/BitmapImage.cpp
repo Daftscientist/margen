@@ -35,6 +35,7 @@
 #include "ImageObserver.h"
 #include "MIMETypeRegistry.h"
 #include "NativeImageSource.h"
+#include "SharedBuffer.h"
 #include <atomic>
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>

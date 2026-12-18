@@ -261,11 +261,6 @@ native/Source/WebCore/css/values/shapes/path-data/SVGPathParser.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathStringBuilder.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathStringViewSource.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathUtilities.cpp
-native/Source/WebCore/platform/graphics/PaintBackend.cpp
-native/Source/WebCore/platform/graphics/Path.cpp
-native/Source/WebCore/platform/graphics/PathImpl.cpp
-native/Source/WebCore/platform/graphics/PathStream.cpp
-native/Source/WebCore/platform/graphics/PathTraversalState.cpp
 native/Source/WebCore/style/calc/StyleCalculationTree+Copy.cpp
 native/Source/WebCore/style/calc/StyleCalculationTree+Evaluation.cpp
 native/Source/WebCore/style/calc/StyleCalculationTree.cpp

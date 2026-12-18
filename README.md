@@ -11,7 +11,7 @@ Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no
 
 On top of the crates, Margen will expose the **standard web APIs** (DOM, CSSOM, events, selection, observers and so on) with the same names and behaviour they have in JavaScript, generated as a C ABI, so you can call them from Rust, Python, Go, C#, Swift, Node or anything else that can call C.
 
-> **Status: early, not released.** The engine is being split into the crates below, from the bottom up. 22 crates exist and pass their tests, the DOM crates included (Stage 1: parse, query, change and serialize HTML with no style or layout code), with the first parts of style (Stage 2: computed styles), layout (Stage 3: box positions and sizes, for documents without a render tree) and animation (CSS animations and transitions, stepped by the time the program gives); painting and everything above it is still planned. The binding generator and the language packages in [`bindings/`](bindings/README.md) exist, but they have only run against a test double, not against the engine crates. See [Status](#status).
+> **Status: early, not released.** The engine is being split into the crates below, from the bottom up. 23 crates exist and pass their tests, the DOM crates included (Stage 1: parse, query, change and serialize HTML with no style or layout code), with the first parts of style (Stage 2: computed styles), layout (Stage 3: box positions and sizes, for documents without a render tree) and animation (CSS animations and transitions, stepped by the time the program gives), and the drawing vocabulary (display lists recorded, dumped and replayed, with no rasteriser yet); painting pages to pixels and everything above it is still planned. The binding generator and the language packages in [`bindings/`](bindings/README.md) exist, but they have only run against a test double, not against the engine crates. See [Status](#status).
 
 ---
 
@@ -149,18 +149,18 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 
 ## Status
 
-22 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
+23 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
 
 | State | Crates |
 |---|---|
-| Build and pass their tests on their own | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `textshape`, `imgcodec`, `margen-skia`, `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `cssstyle` (first part), `rendertree` (the render-stage contract only: v0), `boxlayout` (first part: layout without a render tree), `animtimeline` (first part: animations and transitions on host time, without a render tree), `docshot`, `margen-abi`, `margen-bindgen`, `margen-build`, `engine-tests` |
-| Planned | `paintlist`, `pixpaint`, `stylecompose`, `paintcompose`, `axtree`, `pagerun` |
+| Build and pass their tests on their own | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `textshape`, `imgcodec`, `margen-skia`, `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `cssstyle` (first part), `rendertree` (the render-stage contract only: v0), `boxlayout` (first part: layout without a render tree), `animtimeline` (first part: animations and transitions on host time, without a render tree), `paintlist` (first part: display lists recorded and replayed, with no rasteriser), `docshot`, `margen-abi`, `margen-bindgen`, `margen-build`, `engine-tests` |
+| Planned | `pixpaint`, `stylecompose`, `paintcompose`, `axtree`, `pagerun` |
 
 What the crates are, in the order of the tables above:
 
 - **Base and values:** `margen-build` (build helper), `margen-wtf` (WTF, PAL, per-thread state, timers, logging, text codecs, SHA-2, and the run loop the host drives), `webnames` (name tables), `webdata` (URLs, origins, MIME types, HTTP values, text decoding, form-control numbers and dates), `gfxtypes` (geometry, colour, transforms, path segments).
 - **Resources:** `resload` (requests, responses, HTTP cache rules, form data, the memory cache; images are cached here, drawn above).
-- **Graphics and text:** `margen-skia` (Skia, built once), `textshape` (fonts, matching, shaping), `imgcodec` (image decoding).
+- **Graphics and text:** `margen-skia` (Skia, built once), `textshape` (fonts, matching, shaping), `imgcodec` (image decoding), `paintlist` (the drawing calls and the display list that records and replays them).
 - **Parsing and document:** `cssparse` (it uses `resload` and `textshape`), `htmlparse`, `domtree`, `markdom`, `svgdom`.
 - **Style:** `cssstyle` (selector matching, the cascade and computed style, measured against a viewport you give).
 - **Render:** `rendertree` so far has only the contract between the render stages; `boxlayout` (block and inline layout, floats and line breaking) so far lays out documents that have no render tree, from the DOM and computed style.

@@ -12,10 +12,11 @@ fn main() {
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
 
     // The font layer is WebCore code that needs only what is below it: WTF and WebCore's config.h (margen-wtf), the
-    // graphics value types (gfxtypes), the generic family names (webnames), SharedBuffer for font bytes (resload, which
-    // brings webdata's roots) and Skia's headers (margen-skia, published outside the native-root scheme and forwarded by
-    // this crate to the ones above, which see Skia's types through its font headers). No CSS, DOM,
-    // style, rendering or painting header is on the include path, so a source that reaches one of them fails here.
+    // graphics value types (gfxtypes, which also holds PaintFont, the handle a Font is drawn by), the generic family names
+    // (webnames), SharedBuffer for font bytes (resload, which brings webdata's roots) and Skia's headers (margen-skia,
+    // published outside the native-root scheme and forwarded by this crate to the ones above, which see Skia's types
+    // through its font headers). No CSS, DOM, style, rendering or painting header is on the include path, so a source
+    // that reaches one of them fails here.
     let mut build = cc::Build::new();
     margen_build::Native::new()
         .root(&native)

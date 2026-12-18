@@ -25,6 +25,8 @@
 
 #include "config.h"
 #include "GraphicsLayerContentsDisplayDelegate.h"
+#include "ImageBuffer.h"
+#include "ImageBufferBackend.h"
 
 #if USE(CA)
 #include "GraphicsLayerCA.h"
@@ -56,5 +58,13 @@ const sk_sp<GrContextThreadSafeProxy>& GraphicsLayerContentsDisplayDelegate::thr
     return m_threadSafeGrContext;
 }
 #endif
+
+// Declared in ImageBuffer.h (paint crate); defined with the compositing code, so the drawing vocabulary needs no compositing type.
+RefPtr<GraphicsLayerContentsDisplayDelegate> ImageBuffer::layerContentsDisplayDelegate()
+{
+    if (auto* backend = ensureBackend())
+        return backend->layerContentsDisplayDelegate();
+    return nullptr;
+}
 
 } // namespace WebCore

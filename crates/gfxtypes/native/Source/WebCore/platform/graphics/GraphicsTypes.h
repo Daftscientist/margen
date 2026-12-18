@@ -171,6 +171,15 @@ enum TextAlign {
     RightTextAlign
 };
 
+// How glyphs are antialiased (CSS -webkit-font-smoothing). A value the drawing vocabulary carries with every glyph run, so it lives
+// here rather than with the fonts.
+enum class FontSmoothingMode : uint8_t {
+    Auto,
+    None,
+    Antialiased,
+    SubpixelAntialiased
+};
+
 String compositeOperatorName(WebCore::CompositeOperator, WebCore::BlendMode);
 String blendModeName(WebCore::BlendMode);
 bool NODELETE parseBlendMode(const String&, WebCore::BlendMode&);
@@ -186,5 +195,6 @@ WEBCORE_EXPORT WTF::TextStream& operator<<(WTF::TextStream&, LineJoin);
 WEBCORE_EXPORT WTF::TextStream& operator<<(WTF::TextStream&, StrokeStyle);
 WEBCORE_EXPORT WTF::TextStream& operator<<(WTF::TextStream&, TextDrawingMode);
 WEBCORE_EXPORT WTF::TextStream& operator<<(WTF::TextStream&, WindRule);
+WEBCORE_EXPORT WTF::TextStream& operator<<(WTF::TextStream&, FontSmoothingMode);
 
 } // namespace WebCore

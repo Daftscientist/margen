@@ -50,12 +50,12 @@ CheckedUint32 ShareableBitmapConfiguration::calculateBitsPerComponent(const Dest
 
 CheckedUint32 ShareableBitmapConfiguration::calculateBytesPerPixel(const DestinationColorSpace& colorSpace)
 {
-    return SkImageInfo::MakeN32Premul(1, 1, colorSpace.platformColorSpace()).bytesPerPixel();
+    return SkImageInfo::MakeN32Premul(1, 1, skiaColorSpace(colorSpace)).bytesPerPixel();
 }
 
 CheckedUint32 ShareableBitmapConfiguration::calculateBytesPerRow(const IntSize& size, const DestinationColorSpace& colorSpace)
 {
-    return SkImageInfo::MakeN32Premul(size.width(), size.height(), colorSpace.platformColorSpace()).minRowBytes();
+    return SkImageInfo::MakeN32Premul(size.width(), size.height(), skiaColorSpace(colorSpace)).minRowBytes();
 }
 
 sk_sp<SkSurface> ShareableBitmap::createSurface()

@@ -40,10 +40,71 @@
 #include "GraphicsContext.h"
 #include "Path.h"
 #include "TextRun.h"
+#include "TextRunIterator.h"
+#include "BidiResolver.h"
 #include <unicode/uchar.h>
 #include <unicode/utf16.h>
 
 namespace WebCore {
+
+// GraphicsContext's text entry points (declared in GraphicsContext.h, in paintlist). They shape through the font layer, so they live here,
+// with the rest of the font painting code, rather than with the drawing vocabulary. A context that skips text drawing (the null context)
+// gets nothing drawn and an empty advance, as its own overrides answered before these became non-virtual.
+
+FloatSize GraphicsContext::drawText(const FontCascade& font, const TextRun& run, const FloatPoint& point, unsigned from, std::optional<unsigned> to)
+{
+    if (skipsTextDrawing())
+        return { };
+    // Display list recording for text content is done at glyphs level. See GraphicsContext::drawGlyphs.
+    return font.drawText(*this, run, point, from, to);
+}
+
+void GraphicsContext::drawEmphasisMarks(const FontCascade& font, const TextRun& run, const AtomString& mark, const FloatPoint& point, unsigned from, std::optional<unsigned> to)
+{
+    if (skipsTextDrawing())
+        return;
+    font.drawEmphasisMarks(*this, run, mark, point, from, to);
+}
+
+void GraphicsContext::drawBidiText(const FontCascade& font, const TextRun& run, const FloatPoint& point)
+{
+    drawBidiText(font, run, point, FontCascade::CustomFontNotReadyAction::DoNotPaintIfFontNotReady);
+}
+
+void GraphicsContext::drawBidiText(const FontCascade& font, const TextRun& run, const FloatPoint& point, FontCascade::CustomFontNotReadyAction customFontNotReadyAction)
+{
+    if (skipsTextDrawing())
+        return;
+    BidiResolver<TextRunIterator, SimpleBidiCharacterRun> bidiResolver;
+    bidiResolver.setStatus(BidiStatus(run.direction(), run.directionalOverride()));
+    bidiResolver.setPositionIgnoringNestedIsolates(TextRunIterator(&run, 0));
+
+    // FIXME: This ownership should be reversed. We should pass BidiRunList
+    // to BidiResolver in createBidiRunsForLine.
+    auto& bidiRuns = bidiResolver.runs();
+    bidiResolver.createBidiRunsForLine(TextRunIterator(&run, run.length()));
+
+    if (!bidiRuns.runCount())
+        return;
+
+    FloatPoint currPoint = point;
+    auto* bidiRun = bidiRuns.firstRun();
+    while (bidiRun) {
+        TextRun subrun = run.subRun(bidiRun->start(), bidiRun->stop() - bidiRun->start());
+        bool isRTL = bidiRun->level() % 2;
+        subrun.setDirection(isRTL ? TextDirection::RTL : TextDirection::LTR);
+        subrun.setDirectionalOverride(bidiRun->dirOverride(false));
+
+        auto advance = font.drawText(*this, subrun, currPoint, 0, std::nullopt, customFontNotReadyAction);
+        currPoint.move(advance);
+
+        bidiRun = bidiRun->next();
+    }
+
+    bidiRuns.clear();
+}
+
+
 
 FloatSize FontCascade::drawText(GraphicsContext& context, const TextRun& run, const FloatPoint& point, unsigned from, std::optional<unsigned> to, CustomFontNotReadyAction customFontNotReadyAction) const
 {

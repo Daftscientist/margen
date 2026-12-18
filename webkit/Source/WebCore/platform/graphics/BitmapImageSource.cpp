@@ -35,6 +35,7 @@
 #include "ImageFrameAnimator.h"
 #include "ImageObserver.h"
 #include "Logging.h"
+#include "SharedBuffer.h"
 
 namespace WebCore {
 
