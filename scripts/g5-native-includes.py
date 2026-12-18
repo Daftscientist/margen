@@ -25,7 +25,23 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
+# WebCore's files live once each: in a crate's native/Source/WebCore when a crate owns them, else in webkit/Source/WebCore
+# (scripts/engine_tree.py). CORE is webkit/'s copy, which is also the whole tree where scripts/margen-vendor reassembles it
+# (there the crates' files are in both places, so webkit/ comes first and wins); CORE_DIRS lists every directory that holds
+# WebCore files, and the helpers below (core_path, core_files, source_name) look through all of them.
 CORE = ROOT / 'webkit/Source/WebCore'
+
+
+def engine_core_dirs(root=ROOT):
+    spec = importlib.util.spec_from_file_location('g5_engine_tree', root / 'scripts/engine_tree.py')
+    engine_tree = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(engine_tree)
+    dirs = engine_tree.upstream_dirs(root, 'Source/WebCore')
+    webkit = root / 'webkit/Source/WebCore'
+    return [webkit] + [d for d in dirs if d != webkit]
+
+
+CORE_DIRS = engine_core_dirs()
 DOC = ROOT / 'docs/cut'
 OUT = ROOT / 'build/closure/g5'
 SOURCES = {s: DOC / f'G5-native-{s}.sources' for s in ('rendertree', 'boxlayout')}
@@ -40,6 +56,20 @@ def run(cmd, **kwargs):
     if p.returncode:
         raise ValueError(f'command failed ({p.returncode}): {shlex.join([str(x) for x in cmd])}: {p.stderr[-1800:]}')
     return p.stdout
+
+
+def core_path(rel):
+    """The file for a WebCore-relative path (e.g. 'rendering/RenderBlock.cpp') in the first of CORE_DIRS that has it, or None."""
+    for d in CORE_DIRS:
+        if (d / rel).is_file():
+            return d / rel
+    return None
+
+
+def core_files(top, suffixes):
+    """WebCore-relative paths of the files with one of `suffixes` below `top` in any of CORE_DIRS."""
+    return {p.relative_to(d).as_posix() for d in CORE_DIRS for p in (d / top).rglob('*')
+            if p.is_file() and p.suffix in suffixes}
 
 
 def write_json(path, value):
@@ -71,7 +101,7 @@ def manifests():
             raise ValueError(f'duplicate entries: {path}')
         for entry in entries:
             p = Path(entry)
-            if p.is_absolute() or '..' in p.parts or not (CORE / p).is_file():
+            if p.is_absolute() or '..' in p.parts or not core_path(entry):
                 raise ValueError(f'invalid/missing native input: {entry}')
             if entry.startswith(('paint/', 'compose/')) or p.name == 'G5IntegratedStageRegistration.cpp':
                 raise ValueError(f'upper implementation in native manifest: {entry}')
@@ -104,7 +134,7 @@ def reserved_owner(path, patterns=None):
     return None
 
 
-def declared_outputs(owners, doc=DOC, core=CORE):
+def declared_outputs(owners, doc=DOC):
     """Packages add only their own namespaced outputs; base rows stay exclusive."""
     result = {}
     packages = {owner.lower() for owner in owners.values()}
@@ -121,8 +151,8 @@ def declared_outputs(owners, doc=DOC, core=CORE):
         for entry in entries:
             path = Path(entry)
             if (path.is_absolute() or '..' in path.parts or path.as_posix() != entry
-                    or not entry.startswith(prefixes) or not (core / path).is_file()
-                    or not (core / path).resolve().is_relative_to(core.resolve())):
+                    or not entry.startswith(prefixes) or not core_path(entry)
+                    or not any(core_path(entry).resolve().is_relative_to(d.resolve()) for d in CORE_DIRS)):
                 raise ValueError(f'invalid/foreign package output: {package}: {entry}')
             if entry in owners or entry in result:
                 raise ValueError('duplicate output ownership: ' + entry)
@@ -137,7 +167,7 @@ def ownership():
         if row['path'] in owners:
             raise ValueError('duplicate ownership: ' + row['path'])
         owners[row['path']] = row['owner']
-    outputs = declared_outputs(owners, DOC, CORE)
+    outputs = declared_outputs(owners, DOC)
     owners.update(outputs)
     stages = {}
     for path in sorted((DOC / 'g5').glob('*-stages.tsv')):
@@ -159,9 +189,7 @@ def ownership():
             if p not in stages or fragment != 'p0':
                 # Only the exclusive owner's fragment can replace the baseline.
                 stages[p] = row
-    current = {p.relative_to(CORE).as_posix()
-               for top in ('rendering', 'layout', 'paint/g5')
-               for p in (CORE / top).rglob('*') if p.is_file() and p.suffix in CPP | {'.h'}}
+    current = {p for top in ('rendering', 'layout', 'paint/g5') for p in core_files(top, CPP | {'.h'})}
     missing = {p for p in current - owners.keys() if not reserved_owner(p)}
     if missing:
         raise ValueError('unclassified rendering/layout files: ' + ', '.join(sorted(missing)))
@@ -206,16 +234,59 @@ def ninja_records(build):
     return records
 
 
+def configured_records(build):
+    """Like ninja_records, for a configured tree that was never built (scripts/margen-vendor's): Ninja's dependency log is
+    empty there, so each object's C++ inputs come from the compile commands instead (records_from_compdb). Headers are not
+    recorded; only the C++ inputs matter to compiled_ownership."""
+    if not (build / 'build.ninja').is_file():
+        raise ValueError('missing configured build graph: ' + str(build))
+    return records_from_compdb(json.loads(run(['ninja', '-C', build, '-t', 'compdb'])))
+
+
+def records_from_compdb(entries):
+    """{object: [C++ inputs]} from compile-database entries: the compiled file, and for one of WebCore's unified bundles
+    (WebCore/DerivedSources/unified-sources/UnifiedSource-*.cpp) every source it includes: a WebCore source from CORE_DIRS,
+    or a generated one from the bundle's DerivedSources directory. A member in neither is an error, as is a missing bundle
+    or an empty database."""
+    records = {}
+    for entry in entries:
+        obj = entry.get('output', '')
+        if not obj.endswith('.o'):
+            continue
+        source = Path(entry['file'])
+        source = (source if source.is_absolute() else Path(entry['directory']) / source).resolve()
+        inputs = [source]
+        if source.name.startswith('UnifiedSource-') and source.parent.match('WebCore/DerivedSources/unified-sources'):
+            if not source.is_file():
+                raise ValueError('missing generated unified bundle (run the generate step first): ' + str(source))
+            for line in source.read_text().splitlines():
+                member = re.match(r'\s*#include\s+"([^"]+)"', line)
+                if member:
+                    path = core_path(member[1])
+                    if path is None and (source.parent.parent / member[1]).is_file():
+                        path = source.parent.parent / member[1]
+                    if path is None:
+                        raise ValueError(f'unresolved unified bundle member: {source.name}: {member[1]}')
+                    inputs.append(path.resolve())
+        records[obj] = inputs
+    if not records:
+        raise ValueError('empty compile commands')
+    return records
+
+
 def source_name(path):
-    return resolved_source_name(path, CORE)
+    return resolved_source_name(path, tuple(CORE_DIRS))
 
 
 @functools.lru_cache(maxsize=None)
-def resolved_source_name(path, core):
-    try:
-        return path.resolve().relative_to(core).as_posix()
-    except ValueError:
-        return None
+def resolved_source_name(path, cores):
+    resolved = path.resolve()
+    for core in cores:
+        try:
+            return resolved.relative_to(core.resolve()).as_posix()
+        except ValueError:
+            pass
+    return None
 
 
 def compiled_ownership(build, owners, stages, records):
@@ -267,7 +338,8 @@ def compiler_flags(build):
 
 def header_mapper(build):
     by_base = collections.defaultdict(list)
-    for p in CORE.rglob('*.h'): by_base[p.name].append(p)
+    for d in CORE_DIRS:
+        for p in d.rglob('*.h'): by_base[p.name].append((p, p.relative_to(d).as_posix()))
     cache = {}
     def mapped(path):
         path = (path if path.is_absolute() else build / path).resolve()
@@ -277,7 +349,7 @@ def header_mapper(build):
         if direct: return [direct]
         if path.is_relative_to(build / 'WebCore/PrivateHeaders'):
             if path not in cache:
-                matches = [p.relative_to(CORE).as_posix() for p in by_base[path.name] if digest(p) == digest(path)]
+                matches = sorted({rel for p, rel in by_base[path.name] if digest(p) == digest(path)})
                 if not matches: raise ValueError('unmapped copied forwarding header: ' + str(path))
                 cache[path] = matches
             return cache[path]
@@ -289,7 +361,7 @@ def includes(args, mf=None, own=None, records=None):
     mf = mf or manifests()
     owners, stages = own or ownership()
     build = (ROOT / args.build).resolve()
-    records = records or ninja_records(build)
+    records = records or (configured_records(build) if args.configured else ninja_records(build))
     coverage = compiled_ownership(build, owners, stages, records)
     flags = compiler_flags(build)
     mapper = header_mapper(build)
@@ -307,7 +379,7 @@ def includes(args, mf=None, own=None, records=None):
     def scan(item):
         stage, file = item
         extra = ['-include','config.h'] if Path(file).suffix not in CPP else []
-        output = run(flags + extra + ['-MM','-MG','-w','-x','c++',CORE/file], cwd=build)
+        output = run(flags + extra + ['-MM','-MG','-w','-x','c++',core_path(file)], cwd=build)
         if ':' not in output: raise ValueError('incomplete dependency scan: '+file)
         deps = shlex.split(output.replace('\\\n',' ').split(':',1)[1])
         if not deps: raise ValueError('empty dependency scan: '+file)
@@ -411,9 +483,8 @@ def isolation_evidence(crate):
 
 def rust_runtime_members(members):
     """Prove shared support objects by exact membership in this Rust sysroot."""
-    toolchain = ROOT / 'third_party/rust'
-    cargo_home = toolchain / 'cargo'
-    env = dict(os.environ, CARGO_HOME=str(cargo_home), RUSTUP_HOME=str(toolchain / 'rustup'),
+    cargo_home, rustup_home = isolation_module().rust_toolchain(ROOT)
+    env = dict(os.environ, CARGO_HOME=str(cargo_home), RUSTUP_HOME=str(rustup_home),
                PATH=str(cargo_home / 'bin') + os.pathsep + os.environ.get('PATH', ''))
     directory = Path(run([cargo_home / 'bin/rustc', '--print', 'target-libdir'], env=env).strip())
     result = {}
@@ -692,8 +763,12 @@ def link_gate(args):
     return 1 if failed and not args.report_only else 0
 
 
+def isolation_module():
+    return load_module(ROOT / 'scripts/g5-audit-isolation.py', 'g5_isolation_tools')
+
+
 def self_test():
-    global DOC, CORE, OUT
+    global DOC, CORE, OUT, CORE_DIRS
     # Critical fail-closed paths use tiny graphs and real compiler-owned shapes.
     g={'node_obj':[0,1,1], 'node_size':[4,8,16], 'edges':{0:[1]}, 'defs':{}, 'obj_init':{1:[2]}}
     assert traverse(g,[0])['bytes']==12
@@ -751,19 +826,25 @@ def self_test():
     # Real package-owned declarations work without changing the central table.
     with tempfile.TemporaryDirectory(prefix='g5-owned-test-') as tmp:
         tmp = Path(tmp)
-        saved_doc, saved_core = DOC, CORE
+        saved_doc, saved_core, saved_dirs = DOC, CORE, CORE_DIRS
         try:
             DOC, CORE = tmp / 'docs', tmp / 'WebCore'
+            # A second directory stands for a crate's native/Source/WebCore: its files count as WebCore's too.
+            crate_core = tmp / 'crate/native/Source/WebCore'
+            CORE_DIRS = [CORE, crate_core]
             (DOC / 'g5/owned').mkdir(parents=True)
             (CORE / 'rendering').mkdir(parents=True)
             (CORE / 'rendering/A.cpp').write_text('int a;')
+            (crate_core / 'rendering').mkdir(parents=True)
+            (crate_core / 'rendering/A.h').write_text('int a();')
             new = 'layout/algorithms/g5/b1/RenderBoxLayout.cpp'
             (CORE / new).parent.mkdir(parents=True)
             (CORE / new).write_text('int b;')
-            (DOC / 'G5-ownership.tsv').write_text('owner\tpath\nb1\trendering/A.cpp\n')
+            (DOC / 'G5-ownership.tsv').write_text('owner\tpath\nb1\trendering/A.cpp\nb1\trendering/A.h\n')
             (DOC / 'g5/p0-reservations.json').write_text('{"G3": ["dom/"]}')
             header = 'package\tpath\tstage\tsymbol_regex\tevidence\n'
-            (DOC / 'g5/p0-stages.tsv').write_text(header + 'b1\trendering/A.cpp\tmixed\t.*\tbaseline\n')
+            (DOC / 'g5/p0-stages.tsv').write_text(header + 'b1\trendering/A.cpp\tmixed\t.*\tbaseline\n'
+                                                  + 'b1\trendering/A.h\tmixed\t.*\tbaseline\n')
             manifest = DOC / 'g5/owned/b1.txt'
             fragment = DOC / 'g5/b1-stages.tsv'
             manifest.write_text(new + '\n')
@@ -773,6 +854,27 @@ def self_test():
             assert include_inputs({'rendertree': ['rendering/A.cpp']}, owners, stages, 'b1') == [
                 ('boxlayout', new), ('rendertree', 'rendering/A.cpp')]
             assert compiled_ownership(tmp, owners, stages, {'new.o': [CORE / new]})['compiled_sources'] == 1
+            assert source_name(crate_core / 'rendering/A.h') == 'rendering/A.h' and core_path('rendering/A.h') == crate_core / 'rendering/A.h'
+            (crate_core / 'rendering/Unclassified.h').write_text('')
+            expect_error(ownership, 'unclassified file in a crate directory')
+            (crate_core / 'rendering/Unclassified.h').unlink()
+            # A configured, never built tree: inputs from the compile commands and the unified bundles' includes.
+            bundle = tmp / 'build/WebCore/DerivedSources/unified-sources/UnifiedSource-rendering-1.cpp'
+            bundle.parent.mkdir(parents=True)
+            bundle.write_text('#include "rendering/A.cpp"\n#include "' + new + '"\n#include "Generated.cpp"\n')
+            (bundle.parent.parent / 'Generated.cpp').write_text('int g;')
+            entries = [{'directory': str(tmp / 'build'), 'file': str(bundle), 'output': 'u1.o'},
+                       {'directory': str(tmp / 'build'), 'file': str(CORE / new), 'output': 'n.o'},
+                       {'directory': str(tmp / 'build'), 'file': 'gen.cpp', 'output': 'gen.h'}]
+            records = records_from_compdb(entries)
+            assert sorted(records) == ['n.o', 'u1.o'] and records['u1.o'][1:] == [
+                (CORE / 'rendering/A.cpp').resolve(), (CORE / new).resolve(), (bundle.parent.parent / 'Generated.cpp').resolve()]
+            assert compiled_ownership(tmp, owners, stages, records)['compiled_sources'] == 2
+            bundle.write_text('#include "rendering/Missing.cpp"\n')
+            expect_error(lambda: records_from_compdb(entries), 'unresolved unified bundle member')
+            bundle.unlink()
+            expect_error(lambda: records_from_compdb(entries), 'missing unified bundle')
+            expect_error(lambda: records_from_compdb([]), 'empty compile commands')
             fragment.unlink()
             expect_error(ownership, 'declared output without family stage')
             fragment.write_text(header + f'b1\t{new}\tboxlayout\t.*\toutput\n' * 2)
@@ -787,7 +889,7 @@ def self_test():
             manifest.write_text('rendering/A.cpp\n')
             expect_error(ownership, 'central ownership override')
         finally:
-            DOC, CORE = saved_doc, saved_core
+            DOC, CORE, CORE_DIRS = saved_doc, saved_core, saved_dirs
 
     # Native-present path: these C ABI exports exist only in a Cargo-style
     # native archive, never in the integrated libWebCore graph.
@@ -802,7 +904,7 @@ def self_test():
             source.write_text('\n'.join('extern "C" int margen_render_tree_' + name
                                          + '() { return 7; }'
                                          for name in ('create', 'update_style', 'inspect', 'release', 'extra')))
-            run(['clang++-20', '-ffunction-sections', '-fdata-sections', '-c', source, '-o', obj])
+            run([isolation_module().clang_cxx(), '-ffunction-sections', '-fdata-sections', '-c', source, '-o', obj])
             run(['ar', 'rcs', archive, obj])
             audit = {'archive_sha256': {str(archive): digest(archive)},
                      'archive_owners': {str(archive): 'rendertree'},
@@ -891,6 +993,7 @@ def self_test():
     print('G5 tooling unit checks GREEN: empty/missing/forbidden roots, init-only upper edge, cap exhaustion, '
           'stale graph, mixed unified inputs, foreign file in a stage bundle, empty/upper/duplicate/escaping manifests, '
           'package output declarations, include/compiled coverage, foreign/duplicate/missing-stage claims, '
+          'files in crate directories, configured-tree compile records, '
           'native Cargo-archive exports outside libWebCore, native ownership/cache/stale evidence, dependent Cargo staticlibs in per-package output layout')
 
 
@@ -899,11 +1002,14 @@ def main():
     ap.add_argument('--build',default=os.environ.get('BUILD_DIR','build/g1'))
     ap.add_argument('--package')
     ap.add_argument('--report-only',action='store_true')
+    ap.add_argument('--configured',action='store_true',
+                    help='per-TU scan of a configured tree that was never built (no Ninja dependency log); not for the link gate')
     ap.add_argument('--link-gate',action='store_true',help=argparse.SUPPRESS)
     ap.add_argument('--self-test',action='store_true')
     args=ap.parse_args()
     try:
         if args.self_test:self_test();return 0
+        if args.link_gate and args.configured:raise ValueError('the link gate needs a built tree, not --configured')
         if args.link_gate:return link_gate(args)
         _,failed=includes(args)
         return 1 if failed and not args.report_only else 0

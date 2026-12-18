@@ -37,6 +37,15 @@ LAYOUT = r'WebCore::(Layout|LayoutIntegration|InlineDisplay)::'
 UPPER_BUILD = re.compile(r'webkit/|build/g1|libWebCore|WebCore\.a|rustc-link-lib=[^\n]*(skia|Skia|WebCore)')
 
 
+def clang_cxx():
+    """The C++ compiler for the self-test fixtures: the first of clang++-20, clang++-18, clang++ on PATH (the build container
+    has clang++-20, a developer machine often only clang++-18 or an unversioned clang++)."""
+    for name in ('clang++-20', 'clang++-18', 'clang++'):
+        if shutil.which(name):
+            return name
+    raise ValueError('no clang++ (looked for clang++-20, clang++-18, clang++)')
+
+
 def ere(python_rx):
     # check-isolation.sh greps with ERE: drop non-capturing group markers.
     return python_rx.replace('(?:', '(')
@@ -108,15 +117,27 @@ def input_fingerprint(deps, root=ROOT):
     return {str(p.relative_to(root)): sha(p) for p in files if p.is_file()}
 
 
+def rust_toolchain(toolchain_root):
+    """(CARGO_HOME, RUSTUP_HOME) chosen as scripts/rust-env.sh does: the project-local toolchain in third_party/rust,
+    else the user's rustup install (~/.cargo, ~/.rustup)."""
+    local = toolchain_root / 'third_party/rust'
+    if (local / 'rustup/toolchains').is_dir() and os.access(local / 'cargo/bin/cargo', os.X_OK):
+        return local / 'cargo', local / 'rustup'
+    home = Path.home()
+    if (home / '.rustup/toolchains').is_dir() and os.access(home / '.cargo/bin/cargo', os.X_OK):
+        return home / '.cargo', home / '.rustup'
+    raise ValueError('no Rust toolchain (third_party/rust or ~/.rustup)')
+
+
 def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolchain_root=None, archive_kinds=None):
     """Cargo identifies the exact current binaries, including fresh cache hits."""
     toolchain_root = toolchain_root or root
     archive_kinds = archive_kinds if archive_kinds is not None else {}
-    cargo_home = toolchain_root / 'third_party/rust/cargo'
+    cargo_home, rustup_home = rust_toolchain(toolchain_root)
     cargo = cargo_home / 'bin/cargo'
     env = dict(os.environ, CARGO_HOME=str(cargo_home),
                PATH=str(cargo_home / 'bin') + os.pathsep + os.environ.get('PATH', ''),
-               RUSTUP_HOME=str(toolchain_root / 'third_party/rust/rustup'),
+               RUSTUP_HOME=str(rustup_home),
                CARGO_TARGET_DIR=str(target))
     shutil.rmtree(source, ignore_errors=True)
     (source / 'crates').mkdir(parents=True)
@@ -265,7 +286,7 @@ def self_test():
         def compile_binary(name, source):
             cpp, binary = tmp / (name + '.cpp'), tmp / name
             cpp.write_text(source)
-            subprocess.run(['clang++-20', cpp, '-o', binary], check=True, capture_output=True)
+            subprocess.run([clang_cxx(), cpp, '-o', binary], check=True, capture_output=True)
             return binary
         clean = compile_binary('clean', 'int main() { return 0; }')
         forbidden = compile_binary('rendertree-current', """
