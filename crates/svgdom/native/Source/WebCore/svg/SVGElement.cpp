@@ -75,7 +75,6 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleUsedValueExtractor.h"
 #include "StyleKeyword+Mappings.h"
 #include "StyleResolver.h"
 #include "XMLNames.h"
@@ -704,8 +703,11 @@ ColorInterpolation SVGElement::colorInterpolation() const
     if (auto renderer = this->renderer())
         return renderer->style().colorInterpolationFilters();
 
-    // Try to determine the property value from the computed style.
-    if (auto value = StyleCompose::StyleUsedValueExtractor(const_cast<SVGElement*>(this)).propertyValue(CSSPropertyColorInterpolationFilters, StyleCompose::StyleUsedValueExtractor::UpdateLayout::No))
+    // Try to determine the property value from the computed style, through the style layer (getComputedStyle()'s read,
+    // without updating layout). Without a style composer the style layer answers as for an element without computed style.
+    std::optional<Style::PseudoElementIdentifier> noPseudoElement;
+    DOMStyleLayer::ComputedStyleTarget target { const_cast<SVGElement&>(*this), false, noPseudoElement };
+    if (auto value = DOMLayerRegistry::style().computedPropertyValue(target, CSSPropertyColorInterpolationFilters, DOMStyleLayer::ComputedStyleLayout::No, DOMStyleLayer::ComputedStyleValueType::Resolved))
         return fromCSSValue<ColorInterpolation>(*value);
 
     return ColorInterpolation::Auto;
