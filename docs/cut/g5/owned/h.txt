@@ -1,0 +1,7 @@
+layout/algorithms/g5/h/RenderLayerLayout.cpp
+paint/g5/h/RenderLayerCompositing.cpp
+paint/g5/h/RenderLayerPaint.cpp
+paint/g5/h/RenderLayerSVGAdditionsPaint.cpp
+paint/g5/h/RenderLayerStageRegistration.cpp
+rendering/stage/h/RenderLayerStageClients.h
+rendering/stage/h/RenderLayerStageState.h

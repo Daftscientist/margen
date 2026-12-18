@@ -1,0 +1,18 @@
+package	path	stage	symbol_regex	evidence
+h	rendering/RenderLayer.cpp	rendertree	.*	H: layer tree, z-order and normal-flow lists, stacking contexts, dirty bits, transforms, clip rects, bounding boxes, repaint rects, hit testing, reflections, filters, scrollable area, event regions and tree dumps; layout, paint and compositing members are forwarders to the typed H families
+h	rendering/RenderLayer.h	rendertree	.*	H: unchanged members; private ...Implementation declarations and the three family friends
+h	rendering/RenderLayerInlines.h	rendertree	.*	H: unchanged inline accessors (canPaintTransparencyWithSetOpacity reaches isBitmapOnly through its forwarder)
+h	rendering/RenderLayerSVGAdditions.cpp	rendertree	.*	H: SVG layer state, DOM-order child lists, segmentation and SVG hit testing; the SVG paint members moved to paint/g5/h/RenderLayerSVGAdditionsPaint.cpp
+h	rendering/RenderLayerSVGAdditions.h	rendertree	.*	H: the SVG layer data a layer holds, as a whole file
+h	rendering/RenderLayerSVGAdditionsInlines.h	rendertree	.*	H: inline SVG layer accessors, as a whole file
+h	rendering/OverlapTestRequestClient.h	rendertree	.*	H: interface renderers (RenderWidget) implement; the overlap tests that call it run in the paint half
+h	rendering/PaintFrequencyTracker.h	rendertree	.*	H: value state a layer holds (paint timestamps), no drawing; only compositing reads it
+h	rendering/LayerOverlapMap.cpp	paint	.*	H: stage compositing (no crate owner yet; the gate tool has no compositing stage, so it is counted as paint): the overlap map of RenderLayerCompositor, as a whole file
+h	rendering/LayerOverlapMap.h	paint	.*	H: stage compositing (no crate owner yet; the gate tool has no compositing stage, so it is counted as paint): the overlap map of RenderLayerCompositor, as a whole file
+h	rendering/stage/h/RenderLayerStageClients.h	rendertree	.*	typed H output (layout, paint and compositing family interfaces; the two tree-half helpers the halves share)
+h	rendering/stage/h/RenderLayerStageState.h	rendertree	.*	typed H output (per-context family handles)
+h	layout/algorithms/g5/h/RenderLayerLayout.cpp	boxlayout	.*	typed H output (RenderLayer layer position update moved unchanged, integrated layout family)
+h	paint/g5/h/RenderLayerPaint.cpp	paint	.*	typed H output (RenderLayer paint bodies moved unchanged, integrated paint family)
+h	paint/g5/h/RenderLayerSVGAdditionsPaint.cpp	paint	.*	typed H output (RenderLayer SVG paint-order and resource-layer paint bodies moved unchanged)
+h	paint/g5/h/RenderLayerCompositing.cpp	paint	.*	typed H output, stage compositing (no crate owner yet; the gate tool has no compositing stage, so it is counted as paint): backing creation and destruction, compositor notifications, backing repaints, integrated compositing family
+h	paint/g5/h/RenderLayerStageRegistration.cpp	paint	.*	typed H output (integration-only registrar)

@@ -1025,6 +1025,39 @@ public:
     };
 
 private:
+    // G5 H: the original bodies of the forwarding members above. They are defined in
+    // layout/algorithms/g5/h/RenderLayerLayout.cpp, paint/g5/h/RenderLayerPaint.cpp,
+    // paint/g5/h/RenderLayerSVGAdditionsPaint.cpp and paint/g5/h/RenderLayerCompositing.cpp, and called only by
+    // the integrated families there (rendering/stage/h/RenderLayerStageClients.h).
+    friend class IntegratedRenderLayerLayout;
+    friend class IntegratedRenderLayerPaint;
+    friend class IntegratedRenderLayerCompositing;
+    void updateLayerPositionsAfterStyleChangeImplementation(bool environmentChanged);
+    void updateLayerPositionsAfterLayoutImplementation(bool didFullRepaint, bool environmentChanged);
+    void updateLayerPositionsAfterOverflowScrollImplementation();
+    void updateLayerPositionsAfterDocumentScrollImplementation();
+    void paintImplementation(GraphicsContext&, const LayoutRect& damageRect, const LayoutSize& subpixelOffset, OptionSet<PaintBehavior>, RenderObject* subtreePaintRoot, OptionSet<PaintLayerFlag>, SecurityOriginPaintPolicy, RegionContext*);
+    void paintLayerImplementation(GraphicsContext&, const LayerPaintingInfo&, OptionSet<PaintLayerFlag>);
+    void paintLayerWithEffectsImplementation(GraphicsContext&, const LayerPaintingInfo&, OptionSet<PaintLayerFlag>);
+    void paintLayerByApplyingTransformImplementation(GraphicsContext&, const LayerPaintingInfo&, OptionSet<PaintLayerFlag>, const LayoutSize& translationOffset);
+    void paintLayerContentsImplementation(GraphicsContext&, const LayerPaintingInfo&, OptionSet<PaintLayerFlag>, std::optional<WTF::Range<unsigned>> svgPaintOrderItemRange);
+    void paintResourceLayerForSVGImplementation(GraphicsContext&, const AffineTransform&);
+    RenderLayerBacking* ensureBackingImplementation() LIFETIME_BOUND;
+    void clearBackingImplementation(OptionSet<UpdateBackingSharingFlags>, bool layerBeingDestroyed);
+    void removeSelfFromCompositorImplementation();
+    void removeDescendantsFromCompositorImplementation();
+    void disconnectFromBackingProviderLayerImplementation(OptionSet<UpdateBackingSharingFlags>);
+    void contentChangedImplementation(ContentChangeType, const std::optional<FloatRect>&);
+    void setBackingNeedsRepaintImplementation(GraphicsLayerShouldClipToLayer);
+    void setBackingNeedsRepaintInRectImplementation(const LayoutRect&, GraphicsLayerShouldClipToLayer);
+    bool canRender3DTransformsImplementation() const;
+    bool willCompositeClipPathImplementation() const;
+    bool NODELETE hasCompositedMaskImplementation() const;
+    bool isBitmapOnlyImplementation() const;
+#if ENABLE(RE_DYNAMIC_CONTENT_SCALING)
+    bool allowsDynamicContentScalingImplementation() const;
+#endif
+
     enum class RepaintRectsUpdate : bool { Recompute, Discard };
     void updateRepaintRectsIncludingDescendants(RepaintRectsUpdate);
 

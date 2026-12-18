@@ -286,3 +286,7 @@ RenderBlock's layout half is in layout/algorithms/g5/b3/RenderBlockLayout.cpp (5
 ## Status, 2026-12-18 (package g5-b4)
 
 RenderBlockFlow's layout half is in layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp (79 members: block-flow layout, margin collapsing and clearance, float placement and the float offsets for lines, pagination, the selection and execution of inline layout through `LayoutIntegration::LineLayout`, line clamp, columns, overflow and intrinsic widths), reached through the typed `RenderBlockFlowLayoutClient` family (20 operations); B3's float queries are now called only from it. BaselineAlignment, BlockStepSizing and RenderLayoutState are classified boxlayout as whole files (docs/cut/g5/b4-results.md); they are still listed in G5-native-rendertree.sources, a handoff to R. All of this still compiles into the engine, not into this crate.
+
+## Status, 2026-12-18 (package g5-h)
+
+RenderLayer's layout half is in layout/algorithms/g5/h/RenderLayerLayout.cpp: the layer position update that follows layout, style change and scrolling (positions, pagination, the ancestor-dependent flags it propagates), reached through the typed `RenderLayerLayoutClient` family (4 operations) (docs/cut/g5/h-results.md). It still compiles into the engine, not into this crate, and still sets the compositor's dirty flags directly (STUBS.md "G5 H").
