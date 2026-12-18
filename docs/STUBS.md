@@ -200,6 +200,17 @@ The `stylecompose` crate does not exist yet: it waits for the render tree's rend
 | Form controls, filters and image buffers | The models and the filter graph are here, and image buffers record display lists with the null backend, but the Rust API does not offer them yet, and their painting (Adwaita controls, Skia filter appliers, Skia image buffers) is `pixpaint`'s. |
 
 
+## G5 B4 (2026-12-18)
+
+RenderBlockFlow's layout and paint bodies are in layout/algorithms/g5/b4/ and paint/g5/b4/, reached through typed families (rendering/stage/b4/RenderBlockFlowStageClients.h); BaselineAlignment, BlockStepSizing and RenderLayoutState are classified boxlayout as whole files (docs/cut/g5/b4-results.md). Nothing was stubbed; this is what the split leaves for later.
+
+| What | Status |
+|---|---|
+| The renderer owns its inline layout | RenderBlockFlow keeps `m_lineLayout` (a `LayoutIntegration::LineLayout` or the legacy line layout of SVG text) and `m_inlineContentCache`, so the tree half needs their definitions to destroy them, and its line queries, hit testing, positions and baselines read the laid-out lines through `inlineLayout()` and the inline iterators. That is most of RenderBlockFlow.cpp's 64 L pairs in the per-file include scan. Removed when the inline layout state moves behind the layout service (I2/L3 and the boxlayout crate's part 2, plans/boxlayout.md), with the line queries answered through a layout family. |
+| RenderLayoutState is not split | The old wiring attempt (tag `wip/g5-b4`) planned a `RenderLayoutStateClient` that would compute the state's values in boxlayout and keep the values low. B4 classifies the whole file boxlayout instead: every user is layout code, most of it in renderers other packages have not split yet (the handoffs in b4-results.md). Removed when those packages move their layout code; if a rendertree file still needs the values then, add the client. |
+| No B4 plumbing check | margen_g5_plumbing has no check that RenderBlockFlow's operations go through the families (B1 and B2 have one), because this package may not run the whole-engine build such a check needs. Removed by the next package that runs the engine build: add `checkRenderBlockFlowStages` next to B1's. |
+| Text autosizing stays in the tree half | `adjustComputedFontSizes` and its helpers are compiled only with `ENABLE(TEXT_AUTOSIZING)`, which is off on this port; they stay unchanged in RenderBlockFlow.cpp. |
+
 ## pixpaint (2026-12-18)
 
 `pixpaint` turns display lists into pixels with Skia on the CPU ([DECISIONS.md](DECISIONS.md), "pixpaint, the Skia rasteriser behind paintlist"). Nothing was stubbed to make it link or pass; these are the limits of the first part. It removes two rows of the "paintlist" table above: pixels (replay into a Skia surface, checked pixel by pixel) and glyph drawing (`FontCascadePaint.cpp` is in `textshape`, `FontPaintSkia` here).
@@ -220,6 +231,6 @@ RenderBlock's layout and paint bodies are in layout/algorithms/g5/b3/ and paint/
 
 | What | Status |
 |---|---|
-| Direct definitions in the halves | `paintChild` and `paintInfoForBlockChildren` (paint) and `hasPercentHeightContainerMap` (layout) are not forwarded: other renderers' code of the same stage calls them (RenderBlockFlow, RenderFlexibleBox, RenderGrid, the inline content painter, B1's layout family), and a forwarder would need a protected type, the paint header or a renderer the static query does not have. They keep their signatures. Removed when those callers are split (B4, F, G) and call them from their own halves. |
-| FloatingObjects queries | No family: RenderBlockFlow and the legacy line layout call the moved float queries directly. Removed with B4's dispatch for RenderBlockFlow. |
+| Direct definitions in the halves | `paintChild` and `paintInfoForBlockChildren` (paint) and `hasPercentHeightContainerMap` (layout) are not forwarded: other renderers' code of the same stage calls them (RenderBlockFlow, RenderFlexibleBox, RenderGrid, the inline content painter, B1's layout family), and a forwarder would need a protected type, the paint header or a renderer the static query does not have. They keep their signatures. Removed when those callers are split (B4, F, G) and call them from their own halves; B4 did so for RenderBlockFlow (2026-12-18). |
+| FloatingObjects queries | Done by G5 B4 (2026-12-18): every caller of the moved float queries is in RenderBlockFlow's layout half, and RenderBlockFlow.cpp reaches them only through the B4 layout family (docs/cut/g5/b4-results.md). |
 | No B3 plumbing check | margen_g5_plumbing has no check that RenderBlock's operations go through the families (B1 and B2 have one), because this package may not run the whole-engine build such a check needs. Removed by the next package that runs the engine build: add `checkRenderBlockStages` next to B1's. |

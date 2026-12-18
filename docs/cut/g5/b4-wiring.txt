@@ -1,0 +1,14 @@
+Applied in this package's branch (g5-b4 owns Sources.txt, Headers.cmake and webkit/Source/Margen).
+
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp @no-unify
+paint/g5/b4/RenderBlockFlowPaint.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/b4/RenderBlockFlowStageClients.h
+    rendering/stage/b4/RenderBlockFlowStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/b4/RenderBlockFlowStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 B4").
