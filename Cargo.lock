@@ -3,6 +3,22 @@
 version = 4
 
 [[package]]
+name = "boxlayout"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "cssparse",
+ "cssstyle",
+ "domtree",
+ "margen-build",
+ "margen-wtf",
+ "markdom",
+ "resload",
+ "svgdom",
+ "textshape",
+]
+
+[[package]]
 name = "cc"
 version = "1.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
