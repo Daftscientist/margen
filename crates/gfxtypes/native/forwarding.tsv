@@ -1,3 +1,5 @@
+WebCore/Adwaita.h	Source/WebCore/platform/graphics/adwaita/Adwaita.h
+WebCore/AdwaitaThemeState.h	Source/WebCore/platform/adwaita/AdwaitaThemeState.h
 WebCore/AffineTransform.h	Source/WebCore/platform/graphics/transforms/AffineTransform.h
 WebCore/AlphaPremultiplication.h	Source/WebCore/platform/graphics/AlphaPremultiplication.h
 WebCore/AnimationFrameRate.h	Source/WebCore/platform/graphics/AnimationFrameRate.h

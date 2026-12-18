@@ -10,6 +10,8 @@ native/Source/WebCore/platform/PODIntervalTree.h	webkit/Source/WebCore/platform/
 native/Source/WebCore/platform/PODRedBlackTree.h	webkit/Source/WebCore/platform/PODRedBlackTree.h	identical	-	-
 native/Source/WebCore/platform/RectCorners.h	webkit/Source/WebCore/platform/RectCorners.h	identical	-	-
 native/Source/WebCore/platform/RectEdges.h	webkit/Source/WebCore/platform/RectEdges.h	identical	-	-
+native/Source/WebCore/platform/adwaita/AdwaitaThemeState.cpp	webkit/Source/WebCore/platform/adwaita/AdwaitaThemeState.cpp	added	-	dd8ccdab P0b: share Adwaita accent state below both style and painting
+native/Source/WebCore/platform/adwaita/AdwaitaThemeState.h	webkit/Source/WebCore/platform/adwaita/AdwaitaThemeState.h	added	-	dd8ccdab P0b: share Adwaita accent state below both style and painting
 native/Source/WebCore/platform/animation/AnimationUtilities.h	webkit/Source/WebCore/platform/animation/AnimationUtilities.h	identical	-	-
 native/Source/WebCore/platform/animation/IterationCompositeOperation.h	webkit/Source/WebCore/platform/animation/IterationCompositeOperation.h	moved	webkit/Source/WebCore/animation/IterationCompositeOperation.h	1ccc63de G2 Z: data headers below the model (git mv, same basenames) and header trims
 native/Source/WebCore/platform/graphics/AlphaPremultiplication.cpp	webkit/Source/WebCore/platform/graphics/AlphaPremultiplication.cpp	identical	-	-
@@ -150,6 +152,7 @@ native/Source/WebCore/platform/graphics/UnitBezier.h	webkit/Source/WebCore/platf
 native/Source/WebCore/platform/graphics/VelocityData.cpp	webkit/Source/WebCore/platform/graphics/VelocityData.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/VelocityData.h	webkit/Source/WebCore/platform/graphics/VelocityData.h	identical	-	-
 native/Source/WebCore/platform/graphics/WindRule.h	webkit/Source/WebCore/platform/graphics/WindRule.h	identical	-	-
+native/Source/WebCore/platform/graphics/adwaita/Adwaita.h	webkit/Source/WebCore/platform/graphics/adwaita/Adwaita.h	modified	webkit/Source/WebCore/platform/graphics/adwaita/Adwaita.h	e77e0618 pixpaint preparation: Adwaita painting split, no Font or MIMETypeRegistry in the painter (#73)
 native/Source/WebCore/platform/graphics/transforms/AffineTransform.cpp	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/transforms/AffineTransform.h	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.h	modified	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.h	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
 native/Source/WebCore/platform/graphics/transforms/IdentityTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/IdentityTransformOperation.cpp	identical	-	-

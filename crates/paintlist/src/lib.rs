@@ -388,6 +388,16 @@ impl Image {
         Some(Image { native })
     }
 
+    /// Takes over one reference to the native `WebCore::NativeImage` at `image`: how a paint backend hands out the
+    /// images it makes itself (the Skia backend's hold an `SkImage`, which only its own contexts can draw).
+    ///
+    /// # Safety
+    /// `image` must point to a live `WebCore::NativeImage` that the caller holds a reference to, which this value now
+    /// owns.
+    pub unsafe fn from_raw(image: *mut c_void) -> Image {
+        Image { native: NativePtr::new(image) }
+    }
+
     pub fn size(&self) -> (u32, u32) {
         let native = self.native;
         run(move || {

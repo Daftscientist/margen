@@ -39,6 +39,7 @@
 #include "PlatformDisplay.h"
 #endif
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN // GLib/Win ports
+#include <skia/core/SkColorSpace.h>
 #include <skia/core/SkPixmap.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>

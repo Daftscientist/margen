@@ -1,7 +1,6 @@
 native/Source/WebCore/loader/cache/CachedFont.cpp
 native/Source/WebCore/loader/cache/CachedResourceSlot.cpp
 native/Source/WebCore/loader/cache/CachedSVGDocumentReference.cpp
-native/Source/WebCore/platform/adwaita/AdwaitaThemeState.cpp
 native/Source/WebCore/platform/adwaita/ThemeAdwaita.cpp
 native/Source/WebCore/platform/animation/AnimationMalloc.cpp
 native/Source/WebCore/platform/animation/CompositeOperation.cpp

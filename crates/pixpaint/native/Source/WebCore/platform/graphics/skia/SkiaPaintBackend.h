@@ -20,4 +20,6 @@ public:
     void releaseMemory(WTF::Critical) final;
 };
 WEBCORE_EXPORT void installSkiaPaintBackend();
+// Whether the installed paint backend is the Skia one (false when none is, or another backend was installed first).
+WEBCORE_EXPORT bool isSkiaPaintBackendInstalled();
 }
