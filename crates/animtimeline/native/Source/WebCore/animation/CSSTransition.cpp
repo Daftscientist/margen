@@ -37,19 +37,19 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(CSSTransition);
 
-Ref<CSSTransition> CSSTransition::create(const Styleable& owningElement, const AnimatableCSSProperty& property, MonotonicTime generationTime, const Style::Transition& backingStyleTransition, const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle, Seconds delay, Seconds duration, const Style::ComputedStyle& reversingAdjustedStartStyle, double reversingShorteningFactor)
+Ref<CSSTransition> CSSTransition::create(const Styleable& owningElement, const AnimatableCSSProperty& property, uint64_t generation, const Style::Transition& backingStyleTransition, const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle, Seconds delay, Seconds duration, const Style::ComputedStyle& reversingAdjustedStartStyle, double reversingShorteningFactor)
 {
-    auto result = adoptRef(*new CSSTransition(owningElement, property, generationTime, backingStyleTransition, newStyle, reversingAdjustedStartStyle, reversingShorteningFactor));
+    auto result = adoptRef(*new CSSTransition(owningElement, property, generation, backingStyleTransition, newStyle, reversingAdjustedStartStyle, reversingShorteningFactor));
     result->initialize(&oldStyle, newStyle, { nullptr });
     result->setTimingProperties(delay, duration);
 
     return result;
 }
 
-CSSTransition::CSSTransition(const Styleable& styleable, const AnimatableCSSProperty& property, MonotonicTime generationTime, const Style::Transition& backingStyleTransition, const Style::ComputedStyle& targetStyle, const Style::ComputedStyle& reversingAdjustedStartStyle, double reversingShorteningFactor)
+CSSTransition::CSSTransition(const Styleable& styleable, const AnimatableCSSProperty& property, uint64_t generation, const Style::Transition& backingStyleTransition, const Style::ComputedStyle& targetStyle, const Style::ComputedStyle& reversingAdjustedStartStyle, double reversingShorteningFactor)
     : StyleOriginatedAnimation(styleable)
     , m_property(property)
-    , m_generationTime(generationTime)
+    , m_generation(generation)
     , m_targetStyle(Style::ComputedStyle::clonePtr(targetStyle))
     , m_reversingAdjustedStartStyle(Style::ComputedStyle::clonePtr(reversingAdjustedStartStyle))
     , m_reversingShorteningFactor(reversingShorteningFactor)
@@ -64,7 +64,7 @@ void CSSTransition::animationDidFinish()
     StyleOriginatedAnimation::animationDidFinish();
 
     if (auto owningElement = this->owningElement())
-        StyleCompose::StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement, *this);
+        StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement, *this);
 }
 
 void CSSTransition::setTimingProperties(Seconds delay, Seconds duration)

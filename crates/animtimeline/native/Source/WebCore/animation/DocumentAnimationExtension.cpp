@@ -5,6 +5,7 @@
 #include "DocumentAnimationExtension.h"
 
 #include "AnimationEffect.h"
+#include "AnimationRenderServices.h"
 #include "AnimationTimelinesController.h"
 #include "CSSAnimation.h"
 #include "ContainerNodeInlines.h"
@@ -17,19 +18,21 @@
 #include "HTMLFrameOwnerElement.h"
 #include "KeyframeEffect.h"
 #include "KeyframeEffectStack.h"
-#include "RenderBlockFlow.h"
-#include "RenderElement.h"
 #include "ScrollTimeline.h"
 #include "ShadowRoot.h"
+#include "StyleAdjuster.h"
 #include "StyleAnimationCoordinator.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleComputedStyleBase+SettersInlines.h"
 #include "StyleOriginatedAnimation.h"
 #include "StyleOriginatedTimelinesController.h"
+#include "StyleResolver.h"
 #include "Styleable.h"
 #include "StyleableInlines.h"
-#include "StyleableRenderAdapter.h"
 #include "WebAnimation.h"
 #include "WebAnimationUtilities.h"
 #include <wtf/NeverDestroyed.h>
+#include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -169,6 +172,19 @@ ElementAnimationRareData& ElementAnimationExtension::ensureAnimationRareData(con
     return *result.iterator->value.get();
 }
 
+std::unique_ptr<const Style::ComputedStyle> ElementAnimationExtension::takeRendererFreeStyle(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
+{
+    return m_rendererFreeStyles.take(pseudoElementIdentifier);
+}
+
+void ElementAnimationExtension::setRendererFreeStyle(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, std::unique_ptr<const Style::ComputedStyle>&& style)
+{
+    if (style)
+        m_rendererFreeStyles.set(pseudoElementIdentifier, WTF::move(style));
+    else
+        m_rendererFreeStyles.remove(pseudoElementIdentifier);
+}
+
 void ElementAnimationExtension::setResolver(Resolver resolver)
 {
     ASSERT(resolver);
@@ -294,7 +310,7 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
 
 void DocumentAnimationLayer::elementWasRemoved(Element& element)
 {
-    StyleCompose::StyleAnimationCoordinator::elementWasRemoved(Styleable::fromElement(element));
+    StyleAnimationCoordinator::elementWasRemoved(Styleable::fromElement(element));
 }
 
 void DocumentAnimationLayer::detachFromDocument(Document& document)
@@ -347,12 +363,8 @@ void DocumentAnimationLayer::keyframesRuleDidChange(Document& document, const St
 // The backdrop half of Element::removeFromTopLayer, run while `element` is still in the top layer list.
 void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 {
-    if (CheckedPtr renderer = element.renderer()) {
-        if (CheckedPtr backdrop = renderer->pseudoElementRenderer(PseudoElementType::Backdrop).get()) {
-            if (auto styleable = StyleableRenderAdapter::fromRenderer(*backdrop))
-                StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
-        }
-    }
+    if (AnimationRenderServices::singleton().hasBackdropBox(element))
+        StyleAnimationCoordinator::cancelStyleOriginatedAnimations(Styleable { element, Style::PseudoElementIdentifier { PseudoElementType::Backdrop } });
 }
 
 // P0b (G4 P9): Styleable::viewportSizeDidChange as it was, over the element animation extension.
@@ -403,6 +415,120 @@ void DocumentAnimationLayer::customPropertyRegistrationDidChange(Document& docum
             }
         }
     }
+}
+
+static unsigned rendererFreeStyleAnimationDepth;
+
+bool DocumentAnimationLayer::isAnimatingRendererFreeStyle()
+{
+    return rendererFreeStyleAnimationDepth;
+}
+
+// The animation steps of TreeResolver::createAnimatedElementUpdate (the style composer) for a style resolved without a
+// render tree, in the same order: CSS transitions and timelines, then CSS animations, then every animation applied to
+// a copy of the style. The before-change style is the style this function returned last time for the same element (a
+// renderer's style otherwise). Not done here (docs/STUBS.md): starting styles (@starting-style), the cascade applied
+// again after the animations (properties the cascade overrides, such as !important ones, stay animated), and the
+// anchor positioning deferral (there is no layout).
+ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, ComputedStyleHandle&& resolvedStyleHandle, const Style::ResolutionContext& resolutionContext)
+{
+    std::unique_ptr<Style::ComputedStyle> resolvedStyle { resolvedStyleHandle.release() };
+    if (!resolvedStyle)
+        return { };
+
+    SetForScope animating(rendererFreeStyleAnimationDepth, rendererFreeStyleAnimationDepth + 1);
+
+    Ref document = element.document();
+    Styleable styleable { element, pseudoElementIdentifier };
+    auto& extension = static_cast<ElementAnimationExtension&>(element.ensureElementExtension(ElementExtensionSlot::Animation));
+    // The style of the previous style change event: this one replaces it.
+    auto oldStyle = extension.takeRendererFreeStyle(pseudoElementIdentifier);
+
+    // An element in a display: none subtree (a pseudo-element's element counts) keeps no CSS animations.
+    auto isInDisplayNoneTree = [&] {
+        for (RefPtr ancestor = pseudoElementIdentifier ? &element : element.parentElementInComposedTree(); ancestor; ancestor = ancestor->parentElementInComposedTree()) {
+            CheckedPtr ancestorStyle = ancestor->existingComputedStyle();
+            if (ancestorStyle && ancestorStyle->display() == Style::DisplayType::None)
+                return Style::IsInDisplayNoneTree::Yes;
+        }
+        return Style::IsInDisplayNoneTree::No;
+    }();
+
+    auto unanimatedDisplay = resolvedStyle->display();
+    WeakStyleOriginatedAnimations newStyleOriginatedAnimations;
+    bool updatesAnimations = document->backForwardCacheState() == Document::NotInBackForwardCache;
+
+    // First, CSS transitions and timelines (not when printing).
+    if (updatesAnimations && !document->printing()) {
+        if (oldStyle && (!oldStyle->transitions().isInitial() || !resolvedStyle->transitions().isInitial()))
+            StyleAnimationCoordinator::updateCSSTransitions(styleable, *oldStyle, *resolvedStyle, newStyleOriginatedAnimations);
+
+        if ((oldStyle && !oldStyle->scrollTimelines().isInitial()) || !resolvedStyle->scrollTimelines().isInitial())
+            StyleAnimationCoordinator::updateCSSScrollTimelines(styleable, oldStyle.get(), *resolvedStyle);
+
+        if ((oldStyle && !oldStyle->viewTimelines().isInitial()) || !resolvedStyle->viewTimelines().isInitial())
+            StyleAnimationCoordinator::updateCSSViewTimelines(styleable, oldStyle.get(), *resolvedStyle);
+
+        if ((oldStyle && oldStyle->timelineScope().type != Style::NameScope::Type::None) || resolvedStyle->timelineScope().type != Style::NameScope::Type::None)
+            DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(document.get()).updateNamedTimelineMapForTimelineScope(resolvedStyle->timelineScope(), styleable);
+    }
+
+    // Then CSS animations, which CSS transitions read as they were at the previous style change event.
+    if (updatesAnimations) {
+        if ((oldStyle && !oldStyle->animations().isInitial()) || !resolvedStyle->animations().isInitial())
+            StyleAnimationCoordinator::updateCSSAnimations(styleable, oldStyle.get(), *resolvedStyle, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
+    }
+
+    // Now every animation of the element, CSS animations and transitions included, applies to the style.
+    auto animatedStyle = [&]() -> std::unique_ptr<Style::ComputedStyle> {
+        if (!styleable.hasKeyframeEffects()) {
+            styleable.setLastStyleChangeEventStyle(nullptr);
+            styleable.setHasPropertiesOverridenAfterAnimation(false);
+            return WTF::move(resolvedStyle);
+        }
+
+        auto previousLastStyleChangeEventStyle = styleable.lastStyleChangeEventStyle() ? Style::ComputedStyle::clonePtr(*styleable.lastStyleChangeEventStyle()) : nullptr;
+        // Record the style prior to applying animations for this style change event.
+        styleable.setLastStyleChangeEventStyle(Style::ComputedStyle::clonePtr(*resolvedStyle));
+
+        HashSet<AnimatableCSSProperty> animatedProperties;
+        auto animatedStyle = Style::ComputedStyle::clonePtr(*resolvedStyle);
+        auto animationImpact = StyleAnimationCoordinator::applyKeyframeEffects(styleable, *animatedStyle, animatedProperties, previousLastStyleChangeEventStyle.get(), resolutionContext);
+
+        if (*resolvedStyle == *animatedStyle && animationImpact.isEmpty() && previousLastStyleChangeEventStyle)
+            return WTF::move(resolvedStyle);
+
+        auto& parentStyle = resolutionContext.parentStyle ? *resolutionContext.parentStyle : Style::ComputedStyle::defaultStyleSingleton();
+        Style::Adjuster adjuster(document, parentStyle, resolutionContext.parentBoxStyle, !pseudoElementIdentifier ? &element : nullptr, resolutionContext.session);
+        adjuster.adjustAnimatedStyle(*animatedStyle, animationImpact);
+        return animatedStyle;
+    }();
+
+    bool animationsAffectedDisplay = [&] {
+        auto* keyframeEffectStack = styleable.keyframeEffectStack();
+        if (!keyframeEffectStack)
+            return false;
+        if (unanimatedDisplay != animatedStyle->display())
+            return true;
+        return keyframeEffectStack->containsProperty(CSSPropertyDisplay);
+    }();
+
+    // An element that is not rendered (display: none, and it was not rendered before either) keeps no style-originated
+    // animations: the ones created by this style change event are cancelled silently, as if never created.
+    bool affectsRenderedSubtree = animatedStyle->display() != Style::DisplayType::None || (oldStyle && oldStyle->display() != Style::DisplayType::None) || element.rendererIsNeeded(*animatedStyle);
+    if (!affectsRenderedSubtree && !animationsAffectedDisplay)
+        StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable, newStyleOriginatedAnimations);
+    else if (!newStyleOriginatedAnimations.isEmpty()) {
+        // Animation scheduling was paused for the animations created by this style change event: tell the timeline.
+        if (RefPtr timeline = DocumentAnimationExtension::existingTimeline(document.get()))
+            timeline->styleOriginatedAnimationsWereCreated();
+    }
+
+    if (animationsAffectedDisplay)
+        animatedStyle->setHasDisplayAffectedByAnimations();
+
+    extension.setRendererFreeStyle(pseudoElementIdentifier, Style::ComputedStyle::clonePtr(*animatedStyle));
+    return ComputedStyleHandle { animatedStyle.release() };
 }
 
 // G3 D1/O6: called by registerEngineDOMLayers() (Page::Page). Replaces P0's no-op of the same name.

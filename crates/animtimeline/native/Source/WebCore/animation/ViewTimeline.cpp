@@ -26,6 +26,7 @@
 #include "config.h"
 #include "ViewTimeline.h"
 
+#include "AnimationRenderServices.h"
 #include "AnimationTimelinesController.h"
 #include "CSSKeywordValueInlines.h"
 #include "CSSNumericFactory.h"
@@ -34,17 +35,9 @@
 #include "Document.h"
 #include "DocumentAnimationExtension.h"
 #include "Element.h"
-#include "FloatQuad.h"
-#include "LegacyRenderSVGModelObject.h"
-#include "RenderBlock.h"
-#include "RenderBoxModelObject.h"
-#include "RenderElementInlines.h"
-#include "RenderLayerScrollableArea.h"
-#include "RenderSVGModelObject.h"
-#include "ScrollAnchoringController.h"
-#include "ScrollingConstraints.h"
 #include "StyleableInlines.h"
 #include "StyleBuilderState.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "StyleKeyword+Logging.h"
 #include "StylePrimitiveNumericOrKeyword+CSSValueConversion.h"
 #include "StylePrimitiveNumericOrKeyword+DeprecatedCSSValueConversion.h"
@@ -53,7 +46,6 @@
 #include "StyleResolutionContexts.h"
 #include "StyleScrollPadding.h"
 #include "StyleSingleAnimationRange.h"
-#include "StyleableRenderAdapter.h"
 #include "WebAnimation.h"
 
 namespace WebCore {
@@ -214,7 +206,7 @@ AnimationTimelinesController* ViewTimeline::controller() const
     return nullptr;
 }
 
-StickinessAdjustmentData StickinessAdjustmentData::computeStickinessAdjustmentData(const StickyPositionViewportConstraints& constraints, ScrollTimeline::ResolvedScrollDirection scrollDirection, float scrollContainerSize, float subjectSize, float subjectOffset)
+StickinessAdjustmentData StickinessAdjustmentData::computeStickinessAdjustmentData(const AnimationStickyConstraints& constraints, ScrollTimeline::ResolvedScrollDirection scrollDirection, float scrollContainerSize, float subjectSize, float subjectOffset)
 {
     // For a sticky container, determine the amount of adjustment that is possible, which is the distance from the edge of the sticky container
     // to the edge of its containing block. We also need to determine where the subject element is relative to the scroller when the stickiness
@@ -238,22 +230,22 @@ StickinessAdjustmentData StickinessAdjustmentData::computeStickinessAdjustmentDa
     };
 
     if (scrollDirection.isVertical) {
-        if (constraints.hasAnchorEdge(ViewportConstraints::AnchorEdgeTop)) {
-            data.stickyTopOrLeftAdjustment = constraints.containingBlockRect().maxY() - constraints.stickyBoxRect().maxY();
-            data.topOrLeftAdjustmentLocation = computeSubjectStickinessLocation(constraints.topOffset(), constraints.stickyBoxRect().y(), scrollContainerSize, subjectSize, subjectOffset);
+        if (constraints.anchorsTop) {
+            data.stickyTopOrLeftAdjustment = constraints.containingBlockRect.maxY() - constraints.stickyBoxRect.maxY();
+            data.topOrLeftAdjustmentLocation = computeSubjectStickinessLocation(constraints.topOffset, constraints.stickyBoxRect.y(), scrollContainerSize, subjectSize, subjectOffset);
         }
-        if (constraints.hasAnchorEdge(ViewportConstraints::AnchorEdgeBottom)) {
-            data.stickyBottomOrRightAdjustment = constraints.containingBlockRect().y() - constraints.stickyBoxRect().y();
-            data.bottomOrRightAdjustmentLocation = computeSubjectStickinessLocation(scrollContainerSize - constraints.bottomOffset() - constraints.stickyBoxRect().height(), constraints.stickyBoxRect().y(), scrollContainerSize, subjectSize, subjectOffset);
+        if (constraints.anchorsBottom) {
+            data.stickyBottomOrRightAdjustment = constraints.containingBlockRect.y() - constraints.stickyBoxRect.y();
+            data.bottomOrRightAdjustmentLocation = computeSubjectStickinessLocation(scrollContainerSize - constraints.bottomOffset - constraints.stickyBoxRect.height(), constraints.stickyBoxRect.y(), scrollContainerSize, subjectSize, subjectOffset);
         }
     } else {
-        if (constraints.hasAnchorEdge(ViewportConstraints::AnchorEdgeLeft)) {
-            data.stickyTopOrLeftAdjustment = constraints.containingBlockRect().maxX() - constraints.stickyBoxRect().maxX();
-            data.topOrLeftAdjustmentLocation = computeSubjectStickinessLocation(constraints.leftOffset(), constraints.stickyBoxRect().x(), scrollContainerSize, subjectSize, subjectOffset);
+        if (constraints.anchorsLeft) {
+            data.stickyTopOrLeftAdjustment = constraints.containingBlockRect.maxX() - constraints.stickyBoxRect.maxX();
+            data.topOrLeftAdjustmentLocation = computeSubjectStickinessLocation(constraints.leftOffset, constraints.stickyBoxRect.x(), scrollContainerSize, subjectSize, subjectOffset);
         }
-        if (constraints.hasAnchorEdge(ViewportConstraints::AnchorEdgeRight)) {
-            data.stickyBottomOrRightAdjustment = constraints.containingBlockRect().x() - constraints.stickyBoxRect().x();
-            data.bottomOrRightAdjustmentLocation = computeSubjectStickinessLocation(scrollContainerSize - constraints.rightOffset() - constraints.stickyBoxRect().width(), constraints.stickyBoxRect().x(), scrollContainerSize, subjectSize, subjectOffset);
+        if (constraints.anchorsRight) {
+            data.stickyBottomOrRightAdjustment = constraints.containingBlockRect.x() - constraints.stickyBoxRect.x();
+            data.bottomOrRightAdjustmentLocation = computeSubjectStickinessLocation(scrollContainerSize - constraints.rightOffset - constraints.stickyBoxRect.width(), constraints.stickyBoxRect.x(), scrollContainerSize, subjectSize, subjectOffset);
         }
     }
     return data;
@@ -303,61 +295,23 @@ void ViewTimeline::cacheCurrentTime()
 {
     auto previousCurrentTimeData = m_cachedCurrentTimeData;
 
-    auto pointForLocalToContainer = [](const ScrollableArea& area) -> FloatPoint {
-        // For subscrollers we need to ajust the point fed into localToContainerPoint as
-        // the returned value can be outside of the scroller.
-        if (is<RenderLayerScrollableArea>(area))
-            return area.scrollOffset();
-        return { };
-    };
-
     m_cachedCurrentTimeData = [&] -> CurrentTimeData {
         auto subject = m_subject.styleable();
         if (!subject)
             return { };
 
-        CheckedPtr subjectRenderer = StyleableRenderAdapter::renderer(*subject);
-        if (!subjectRenderer)
-            return { };
-
-        CheckedPtr sourceRenderer = sourceScrollerRenderer();
-        CheckedPtr sourceScrollableArea = scrollableAreaForSourceRenderer(sourceRenderer.get(), protect(subject->element.document()));
-        if (!sourceScrollableArea)
-            return { };
-
+        // The render tree measures the subject and its scroll container (AnimationRenderServices): without one there is
+        // no scroll container and the timeline stays inactive.
         auto scrollDirection = resolvedScrollDirection();
-        float scrollOffset = scrollDirection.isVertical ? sourceScrollableArea->scrollOffset().y() : sourceScrollableArea->scrollOffset().x();
-        float maxScrollOffset = scrollDirection.isVertical ? sourceScrollableArea->maximumScrollOffset().y() : sourceScrollableArea->maximumScrollOffset().x();
-        float scrollContainerSize = scrollDirection.isVertical ? sourceScrollableArea->visibleHeight() : sourceScrollableArea->visibleWidth();
-
-        // https://drafts.csswg.org/scroll-animations-1/#view-timelines-ranges
-        // Transforms and sticky position offsets are ignored, but relative and absolute positioning are accounted for.
-        OptionSet<MapCoordinatesMode> options { MapCoordinatesMode::IgnoreStickyOffsets };
-        auto subjectOffsetFromSource = subjectRenderer->localToContainerPoint(pointForLocalToContainer(*sourceScrollableArea), sourceRenderer.get(), options);
-        float subjectOffset = scrollDirection.isVertical ? subjectOffsetFromSource.y() : subjectOffsetFromSource.x();
-
-        // Ensure borders are subtracted.
-        auto scrollerPaddingBoxOrigin = sourceRenderer->paddingBoxRect().location();
-        subjectOffset -= scrollDirection.isVertical ? scrollerPaddingBoxOrigin.y() : scrollerPaddingBoxOrigin.x();
-
-        auto subjectBounds = [&] -> FloatSize {
-            // For an SVG subject, map its local box through the SVG transform chain so the size stays
-            // consistent with the (already transform-aware) offset, e.g. a rotated <foreignObject>.
-            auto svgLocalBounds = [&]() -> std::optional<FloatRect> {
-                if (auto* subjectRenderSVGModelObject = dynamicDowncast<RenderSVGModelObject>(subjectRenderer.get()))
-                    return subjectRenderSVGModelObject->borderBoxRectEquivalent();
-                if (subjectRenderer->isRenderOrLegacyRenderSVGForeignObject() || is<LegacyRenderSVGModelObject>(subjectRenderer.get()))
-                    return subjectRenderer->objectBoundingBox();
-                return std::nullopt;
-            }();
-            if (svgLocalBounds)
-                return subjectRenderer->localToContainerQuad(FloatQuad { *svgLocalBounds }, sourceRenderer.get(), options).boundingBox().size();
-            if (CheckedPtr subjectRenderBoxModelObject = dynamicDowncast<RenderBoxModelObject>(subjectRenderer.get()))
-                return subjectRenderBoxModelObject->borderBoundingBox().size();
+        auto geometry = AnimationRenderServices::singleton().viewTimelineSubjectGeometry(*subject, scrollDirection.isVertical);
+        if (!geometry || !geometry->scrollContainerStyle)
             return { };
-        }();
 
-        auto subjectSize = scrollDirection.isVertical ? subjectBounds.height() : subjectBounds.width();
+        float scrollOffset = geometry->scrollOffset;
+        float maxScrollOffset = geometry->maximumScrollOffset;
+        float scrollContainerSize = geometry->scrollContainerSize;
+        float subjectOffset = geometry->subjectOffset;
+        float subjectSize = geometry->subjectSize;
 
         if (m_specifiedInsets) {
             auto conversionData = Style::tryCreateConversionDataForNonStyleBuildingResolution(subject->element);
@@ -392,12 +346,12 @@ void ViewTimeline::cacheCurrentTime()
 
         enum class PaddingEdge : bool { Start, End };
         auto scrollPadding = [&](PaddingEdge edge) {
-            auto& style = sourceRenderer->style();
+            auto& style = *geometry->scrollContainerStyle;
             if (edge == PaddingEdge::Start)
                 return scrollDirection.isVertical ? style.scrollPaddingTop() : style.scrollPaddingLeft();
             return scrollDirection.isVertical ? style.scrollPaddingBottom() : style.scrollPaddingRight();
         };
-        auto zoom = sourceRenderer->style().usedZoomForLength();
+        auto zoom = geometry->scrollContainerStyle->usedZoomForLength();
 
         float insetStart = 0;
         float insetEnd = 0;
@@ -413,12 +367,8 @@ void ViewTimeline::cacheCurrentTime()
             insetEnd = Style::evaluate<float>(m_insets.end(), scrollContainerSize, Style::ZoomNeeded { });
 
         StickinessAdjustmentData stickyData;
-        if (CheckedPtr stickyContainer = dynamicDowncast<RenderBoxModelObject>(this->stickyContainer().get())) {
-            FloatRect constrainingRect = stickyContainer->constrainingRectForStickyPosition();
-            StickyPositionViewportConstraints constraints;
-            stickyContainer->computeStickyPositionConstraints(constraints, constrainingRect);
-            stickyData = StickinessAdjustmentData::computeStickinessAdjustmentData(constraints, scrollDirection, scrollContainerSize, subjectSize, subjectOffset);
-        }
+        if (geometry->stickyConstraints)
+            stickyData = StickinessAdjustmentData::computeStickinessAdjustmentData(*geometry->stickyConstraints, scrollDirection, scrollContainerSize, subjectSize, subjectOffset);
 
         return {
             scrollOffset,
@@ -476,40 +426,10 @@ RefPtr<Element> ViewTimeline::bindingsSource() const
 
 RefPtr<Element> ViewTimeline::source() const
 {
-    if (CheckedPtr sourceRender = sourceScrollerRenderer())
-        return sourceRender->element();
-    return nullptr;
-}
-
-const RenderBox* ViewTimeline::sourceScrollerRenderer() const
-{
-    auto subject = m_subject.styleable();
-    if (!subject)
-        return nullptr;
-
-    CheckedPtr subjectRenderer = StyleableRenderAdapter::renderer(*subject);
-    if (!subjectRenderer)
-        return { };
-
     // https://drafts.csswg.org/scroll-animations-1/#dom-scrolltimeline-source
-    // Determine source renderer by looking for the nearest ancestor that establishes a scroll container
-    return subjectRenderer->enclosingScrollableContainer();
-}
-
-CheckedPtr<const RenderElement> ViewTimeline::stickyContainer() const
-{
-    auto subject = m_subject.styleable();
-    if (!subject)
-        return nullptr;
-
-    CheckedPtr renderer = StyleableRenderAdapter::renderer(*subject);
-
-    CheckedPtr scrollerRenderer = sourceScrollerRenderer();
-    while (renderer && renderer.get() != scrollerRenderer) {
-        if (renderer->isStickilyPositioned())
-            return renderer;
-        renderer = renderer->containingBlock();
-    }
+    // The source is the nearest ancestor that establishes a scroll container.
+    if (auto subject = m_subject.styleable())
+        return AnimationRenderServices::singleton().nearestScrollContainer(*subject);
     return nullptr;
 }
 

@@ -862,13 +862,13 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
             return;
 
         if (oldStyle && (!oldStyle->transitions().isInitial() || !resolvedStyle.style->transitions().isInitial()))
-            StyleCompose::StyleAnimationCoordinator::updateCSSTransitions(styleable, *oldStyle, *resolvedStyle.style, newStyleOriginatedAnimations);
+            StyleAnimationCoordinator::updateCSSTransitions(styleable, *oldStyle, *resolvedStyle.style, newStyleOriginatedAnimations);
 
         if ((oldStyle && !oldStyle->scrollTimelines().isInitial()) || !resolvedStyle.style->scrollTimelines().isInitial())
-            StyleCompose::StyleAnimationCoordinator::updateCSSScrollTimelines(styleable, oldStyle, *resolvedStyle.style);
+            StyleAnimationCoordinator::updateCSSScrollTimelines(styleable, oldStyle, *resolvedStyle.style);
 
         if ((oldStyle && !oldStyle->viewTimelines().isInitial()) || !resolvedStyle.style->viewTimelines().isInitial())
-            StyleCompose::StyleAnimationCoordinator::updateCSSViewTimelines(styleable, oldStyle, *resolvedStyle.style);
+            StyleAnimationCoordinator::updateCSSViewTimelines(styleable, oldStyle, *resolvedStyle.style);
 
         if ((oldStyle && oldStyle->timelineScope().type != NameScope::Type::None) || resolvedStyle.style->timelineScope().type != NameScope::Type::None) {
             CheckedRef styleOriginatedTimelinesController = DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(protect(element->document()).get());
@@ -908,7 +908,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
         HashSet<AnimatableCSSProperty> animatedProperties;
         auto animatedStyle = Style::ComputedStyle::clonePtr(*resolvedStyle.style);
 
-        auto animationImpact = StyleCompose::StyleAnimationCoordinator::applyKeyframeEffects(styleable, *animatedStyle, animatedProperties, previousLastStyleChangeEventStyle.get(), resolutionContext);
+        auto animationImpact = StyleAnimationCoordinator::applyKeyframeEffects(styleable, *animatedStyle, animatedProperties, previousLastStyleChangeEventStyle.get(), resolutionContext);
 
         if (*resolvedStyle.style == *animatedStyle && animationImpact.isEmpty() && previousLastStyleChangeEventStyle)
             return { WTF::move(resolvedStyle.style), animationImpact };
@@ -941,7 +941,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
     // such that when CSS Transitions are updated the CSS Animations data is the same as during the previous style change event.
     if (document->backForwardCacheState() == Document::NotInBackForwardCache && !skipAnimationForAnchorPosition) {
         if ((oldStyle && !oldStyle->animations().isInitial()) || !resolvedStyle.style->animations().isInitial())
-            StyleCompose::StyleAnimationCoordinator::updateCSSAnimations(styleable, oldStyle, *resolvedStyle.style, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
+            StyleAnimationCoordinator::updateCSSAnimations(styleable, oldStyle, *resolvedStyle.style, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
     }
 
     // Now we can update all Web animations, which will include CSS Animations as well
@@ -974,7 +974,7 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
         // and the update did not change the "display" value then we should cancel all
         // style-originated animations while ensuring that the new ones are canceled silently,
         // as if they hadn't been created.
-        StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable, newStyleOriginatedAnimations);
+        StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable, newStyleOriginatedAnimations);
     } else if (!newStyleOriginatedAnimations.isEmpty()) {
         // If style-originated animations were not canceled, then we should make sure that
         // the creation of new style-originated animations during this update is known to the

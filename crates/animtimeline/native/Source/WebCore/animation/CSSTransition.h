@@ -31,7 +31,7 @@
 #include "Styleable.h"
 #include "WebAnimationTypes.h"
 #include <wtf/Markable.h>
-#include <wtf/MonotonicTime.h>
+#include <wtf/Seconds.h>
 #include <wtf/Ref.h>
 #include <wtf/Seconds.h>
 
@@ -45,13 +45,15 @@ class CSSTransition final : public StyleOriginatedAnimation {
     WTF_MAKE_TZONE_ALLOCATED(CSSTransition);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(CSSTransition);
 public:
-    static Ref<CSSTransition> create(const Styleable&, const AnimatableCSSProperty&, MonotonicTime generationTime, const Style::Transition&, const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle, Seconds delay, Seconds duration, const Style::ComputedStyle& reversingAdjustedStartStyle, double);
+    static Ref<CSSTransition> create(const Styleable&, const AnimatableCSSProperty&, uint64_t generation, const Style::Transition&, const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle, Seconds delay, Seconds duration, const Style::ComputedStyle& reversingAdjustedStartStyle, double);
 
     virtual ~CSSTransition();
 
     const AtomString transitionProperty() const;
     AnimatableCSSProperty property() const { return m_property; }
-    MonotonicTime generationTime() const { return m_generationTime; }
+    // The transition generation (CSS Transitions 2): which style change event created this transition. Transitions of
+    // one owning element sort by it; it counts style change events and reads no clock.
+    uint64_t generation() const { return m_generation; }
     const Style::ComputedStyle& targetStyle() const LIFETIME_BOUND { return *m_targetStyle; }
     const Style::ComputedStyle& reversingAdjustedStartStyle() const LIFETIME_BOUND { return *m_reversingAdjustedStartStyle; }
     double reversingShorteningFactor() const { return m_reversingShorteningFactor; }
@@ -59,7 +61,7 @@ public:
     const Style::Transition& backingStyleTransition() const LIFETIME_BOUND { return m_backingStyleTransition; }
 
 private:
-    CSSTransition(const Styleable&, const AnimatableCSSProperty&, MonotonicTime generationTime, const Style::Transition&, const Style::ComputedStyle& targetStyle, const Style::ComputedStyle& reversingAdjustedStartStyle, double);
+    CSSTransition(const Styleable&, const AnimatableCSSProperty&, uint64_t generation, const Style::Transition&, const Style::ComputedStyle& targetStyle, const Style::ComputedStyle& reversingAdjustedStartStyle, double);
     void setTimingProperties(Seconds delay, Seconds duration);
     Ref<StyleOriginatedAnimationEvent> createEvent(const AtomString& eventType, std::optional<Seconds> scheduledTime, double elapsedTime, const std::optional<Style::PseudoElementIdentifier>&) final;
     void animationDidFinish() final;
@@ -69,7 +71,7 @@ private:
     TimingFunction* backingAnimationTimingFunction() const final;
 
     AnimatableCSSProperty m_property;
-    MonotonicTime m_generationTime;
+    uint64_t m_generation;
     std::unique_ptr<Style::ComputedStyle> m_targetStyle;
     std::unique_ptr<Style::ComputedStyle> m_reversingAdjustedStartStyle;
     double m_reversingShorteningFactor;

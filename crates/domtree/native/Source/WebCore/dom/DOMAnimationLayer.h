@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include "ComputedStyleHandle.h"
 #include <memory>
 #include <optional>
 #include <wtf/Forward.h>
@@ -19,6 +20,7 @@ struct GetAnimationsOptions;
 
 namespace Style {
 struct PseudoElementIdentifier;
+struct ResolutionContext;
 }
 
 // G3 D12: animation as a document extension (AN implements it in animation/DocumentAnimationExtension.cpp).
@@ -82,6 +84,16 @@ public:
     // its keyframes with the new syntax. Without animations there is nothing to tell: the null layer and any layer
     // that has no animations keep this default, which does nothing.
     virtual void customPropertyRegistrationDidChange(Document&, const AtomString& /* name */) { }
+
+    // Style resolution without a render tree (the style crate's renderer-free update driver) has no style tree resolver
+    // to run the animation steps of a style change event. It hands every style it resolves for an element, or one of
+    // its pseudo-elements, here with the context it resolved it in, and keeps the style returned: the layer updates the
+    // CSS transitions and CSS animations of the element and applies its animations to the style. Without animations
+    // (the null layer) the style is returned unchanged.
+    virtual ComputedStyleHandle animateRendererFreeStyle(Element&, const std::optional<Style::PseudoElementIdentifier>&, ComputedStyleHandle&& style, const Style::ResolutionContext&)
+    {
+        return ComputedStyleHandle { style.release() };
+    }
 };
 
 } // namespace WebCore

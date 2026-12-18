@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/FrameRateAligner.h>
-#include <WebCore/GraphicsLayer.h>
 #include <WebCore/Timer.h>
 #include <WebCore/WebAnimationTypes.h>
 #include <wtf/CancellableTask.h>
@@ -62,6 +61,21 @@ public:
     void removeTimeline(AnimationTimeline&);
     void detachFromDocument();
     void updateAnimationsAndSendEvents(ReducedResolutionSeconds);
+    // The host's "update animations and send events" step for a document without a window (every document the crates
+    // create): `timestamp` becomes the current time of the document's timelines (seconds since the time origin), the
+    // animations made ready since the last step get their start time, every timeline that has animations is updated,
+    // and the pending animation events are dispatched. Time never advances by itself: it is the last timestamp the host
+    // gave, and no timer runs for such a document.
+    void updateAnimationsAndSendEventsFromHost(ReducedResolutionSeconds timestamp);
+    // The end of the host's rendering update, after its style change event: the animations that event created or changed
+    // get the update's time as their pending start time, and become ready at the next update.
+    void runPendingAnimationsTaskFromHost();
+    // Whether the animations of a document without a window need another update from the host (they are running, or
+    // have events to send).
+    bool needsUpdateFromHost() const;
+    // Whether the host drives the time of this document (it has given it a time with updateAnimationsAndSendEventsFromHost).
+    // Such a host renders the document's frames itself, so it stands in for the browsing context the animations need.
+    bool isDrivenByHost() const { return !!m_hostCurrentTime; }
     void updateStaleScrollTimelines();
     bool hasProgressBasedScrollDrivenAnimation() const;
     void addPendingAnimation(WebAnimation&);
@@ -80,11 +94,11 @@ public:
     void runPostRenderingUpdateTasks();
 #endif
 
-    WEBCORE_EXPORT Vector<GraphicsLayer::AcceleratedAnimationForTesting> acceleratedAnimationsForElement(const Element&) const;
-
 private:
 
-    ReducedResolutionSeconds liveCurrentTime() const;
+    // The time now: the window's clock when the document has a window, otherwise the last time the host supplied
+    // (none before the first update, which leaves the timelines inactive).
+    std::optional<ReducedResolutionSeconds> liveCurrentTime() const;
     void cacheCurrentTime(ReducedResolutionSeconds);
     void NODELETE clearCachedCurrentTime();
     void processPendingAnimations();
@@ -104,6 +118,7 @@ private:
     WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;
     FrameRateAligner m_frameRateAligner;
     Markable<ReducedResolutionSeconds> m_cachedCurrentTime;
+    Markable<ReducedResolutionSeconds> m_hostCurrentTime;
     bool m_isSuspended { false };
 };
 

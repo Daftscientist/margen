@@ -35,12 +35,12 @@ namespace Style {
 struct ResolutionContext;
 }
 
-namespace StyleCompose {
-
-// G4 P9: animation scheduling, list management and style-originated animation updates for a Styleable. Styleable
-// (cssstyle) keeps only identity and the element's animation-state accessors; the operations that create, update,
-// cancel and query animations, transitions and named timelines live here, above style. Document timeline state
-// is reached through G3's DocumentAnimationExtension. Bodies moved unchanged from Styleable.cpp.
+// Animation scheduling, list management and style-originated animation updates for a Styleable. Styleable (cssstyle)
+// keeps only identity and the element's animation-state accessors; the operations that create, update, cancel and
+// query animations, transitions and named timelines live here, in the animation runtime, above style. Document
+// timeline state is reached through DocumentAnimationExtension. The bodies came unchanged from Styleable.cpp. The style
+// tree resolver (stylecompose) calls these while it resolves style, and without it the animation layer does
+// (DocumentAnimationLayer::animateRendererFreeStyle).
 class StyleAnimationCoordinator {
 public:
     static std::unique_ptr<Style::ComputedStyle> computeAnimatedStyle(const Styleable& styleable);
@@ -62,5 +62,4 @@ public:
     static void updateCSSViewTimelines(const Styleable& styleable, const Style::ComputedStyle* currentStyle, const Style::ComputedStyle& afterChangeStyle);
 };
 
-} // namespace StyleCompose
 } // namespace WebCore

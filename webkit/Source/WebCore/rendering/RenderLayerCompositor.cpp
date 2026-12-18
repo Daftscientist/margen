@@ -3792,7 +3792,7 @@ bool RenderLayerCompositor::requiresCompositingForAnimation(RenderLayerModelObje
         return false;
 
     if (auto styleable = StyleableRenderAdapter::fromRenderer(renderer)) {
-        if (StyleCompose::StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable))
+        if (StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable))
             return true;
         if (auto* effectsStack = styleable->keyframeEffectStack()) {
             return (effectsStack->isCurrentlyAffectingProperty(CSSPropertyOpacity) && (usesCompositing() || (m_compositingTriggers & AnimatedOpacityTrigger)))

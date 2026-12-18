@@ -968,6 +968,7 @@ protected:
 private:
     friend class RenderDOMServices; // G3 IR: the moved scroll bodies call the private setHasEverHadSmoothScroll
     friend class StyleDOMServices; // G3 N1 (P0b): the style resolution bodies moved from resolveComputedStyle()
+    friend class DocumentAnimationLayer; // keeps the before-change styles of a document without a render tree in the element's animation extension
     Element(ClangVTableWorkaroundTag, const QualifiedName&, Document&);
 
     void hideNonceSlow();

@@ -53,7 +53,7 @@
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
 
 using namespace WebCore;
-using StyleCompose::StyleAnimationCoordinator;
+using WebCore::StyleAnimationCoordinator;
 
 static Document* documentForURL(const char* url)
 {

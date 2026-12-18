@@ -45,7 +45,10 @@ class ComputedStyle;
 template<typename> struct CoordinatedValueList;
 struct Animation;
 using Animations = CoordinatedValueList<Animation>;
-enum class IsInDisplayNoneTree : bool;
+// Whether an element is in a display: none subtree while its style is resolved. Defined here, with the styleable
+// operations that take it, so that the animation runtime (which updates CSS animations from resolved styles) and the
+// style tree resolver above it share one definition.
+enum class IsInDisplayNoneTree : bool { No, Yes };
 }
 
 struct Styleable {

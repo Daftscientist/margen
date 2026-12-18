@@ -6,6 +6,7 @@
 
 #include "CaretPosition.h"
 #include "CaretPositionFromPointOptions.h"
+#include "DOMAnimationLayer.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "Element.h"
@@ -47,6 +48,9 @@ Document::UpdateLayoutResult RendererFreeDocumentUpdateDriver::updateLayoutIgnor
 // relations go to the styles the elements already have (only display: contents elements have one; no element has a
 // renderer). The root element's style (what rem units and the root's inherited values read) is its computed style, as
 // there is no renderer to hold it: the caller resolves ancestors first, so it is up to date.
+// Each style is a style change event for the element's animations: the animation layer updates its CSS transitions and
+// animations and applies its animations to the style (DOMAnimationLayer::animateRendererFreeStyle), as the style tree
+// resolver does for a document with a render tree.
 ComputedStyleHandle RendererFreeDocumentUpdateDriver::styleForElementIgnoringPendingStylesheets(Element& element, const Style::ComputedStyle* parentStyle, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
 {
     ASSERT(!element.isPseudoElement() || !pseudoElementIdentifier);
@@ -60,16 +64,18 @@ ComputedStyleHandle RendererFreeDocumentUpdateDriver::styleForElementIgnoringPen
     if (RefPtr documentElement = document->documentElement(); documentElement && documentElement != &element)
         documentElementStyle = documentElement->existingComputedStyle();
 
-    auto elementStyle = resolver->styleForElement(element, { parentStyle, nullptr, documentElementStyle });
+    Style::ResolutionContext resolutionContext { parentStyle, nullptr, documentElementStyle };
+    auto& animation = DOMLayerRegistry::animation();
+    auto elementStyle = resolver->styleForElement(element, resolutionContext);
     if (pseudoElementIdentifier) {
         auto type = pseudoElementIdentifier->type;
         if ((type == PseudoElementType::FirstLetter || type == PseudoElementType::FirstLine) && elementStyle.style && !Style::supportsFirstLineAndLetterPseudoElement(*elementStyle.style))
             return { };
 
-        auto style = resolver->styleForPseudoElement(element, { *pseudoElementIdentifier }, { parentStyle, nullptr, documentElementStyle });
+        auto style = resolver->styleForPseudoElement(element, { *pseudoElementIdentifier }, resolutionContext);
         if (!style)
             return { };
-        return ComputedStyleHandle(style->style.release());
+        return animation.animateRendererFreeStyle(element, pseudoElementIdentifier, ComputedStyleHandle(style->style.release()), resolutionContext);
     }
 
     if (elementStyle.relations) {
@@ -78,7 +84,7 @@ ComputedStyleHandle RendererFreeDocumentUpdateDriver::styleForElementIgnoringPen
         });
     }
 
-    return ComputedStyleHandle(elementStyle.style.release());
+    return animation.animateRendererFreeStyle(element, std::nullopt, ComputedStyleHandle(elementStyle.style.release()), resolutionContext);
 }
 
 CompositeOperator RendererFreeDocumentUpdateDriver::compositeOperatorForBackgroundColor(const Color&, const RenderElement&) const

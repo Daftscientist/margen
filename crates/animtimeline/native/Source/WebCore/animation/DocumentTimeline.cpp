@@ -27,6 +27,7 @@
 #include "DocumentTimeline.h"
 
 #include "AnimationEventBase.h"
+#include "AnimationRenderServices.h"
 #include "AnimationTimelinesController.h"
 #include "CSSProperty.h"
 #include "CSSTransition.h"
@@ -38,11 +39,9 @@
 #include "KeyframeEffectStack.h"
 #include "Logging.h"
 #include "Node.h"
-#include "RenderElement.h"
-#include "RenderObjectInlines.h"
 #include "Settings.h"
 #include "StyleOriginatedAnimation.h"
-#include "StyleableRenderAdapter.h"
+#include "Styleable.h"
 #include "WebAnimationTypes.h"
 #include <ranges>
 
@@ -157,7 +156,7 @@ void DocumentTimeline::removeAnimation(WebAnimation& animation)
 
 void DocumentTimeline::scheduleAnimationResolution()
 {
-    if (animationsAreSuspended() || m_animationResolutionScheduled || !m_document || !m_document->host())
+    if (animationsAreSuspended() || m_animationResolutionScheduled || !m_document)
         return;
 
     bool havePendingActivity = shouldRunUpdateAnimationsAndSendEventsIgnoringSuspensionState();
@@ -167,7 +166,10 @@ void DocumentTimeline::scheduleAnimationResolution()
     if (!havePendingActivity)
         return;
 
-    protect(m_document->host())->scheduleRenderingUpdate(RenderingUpdateStep::Animations);
+    // A document without a host page is updated by the program that drives it, which asks whether it needs to
+    // (AnimationTimelinesController::needsUpdateFromHost).
+    if (RefPtr host = m_document->host())
+        host->scheduleRenderingUpdate(RenderingUpdateStep::Animations);
     m_animationResolutionScheduled = true;
 }
 
@@ -251,8 +253,8 @@ bool DocumentTimeline::animationCanBeRemoved(WebAnimation& animation)
 
 IGNORE_GCC_WARNINGS_BEGIN("dangling-reference")
     CheckedRef style = [&]() -> const Style::ComputedStyle& {
-        if (auto* renderer = StyleableRenderAdapter::renderer(*target))
-            return renderer->style();
+        if (auto* boxStyle = AnimationRenderServices::singleton().boxStyle(*target))
+            return *boxStyle;
         return Style::ComputedStyle::defaultStyleSingleton();
     }();
 IGNORE_GCC_WARNINGS_END
@@ -317,8 +319,10 @@ void DocumentTimeline::removeReplacedAnimations()
         //    Otherwise, queue a task to dispatch removeEvent at animation. The task source for this task is the DOM manipulation task source.
         auto scheduledTime = [&]() -> std::optional<Seconds> {
             if (RefPtr documentTimeline = dynamicDowncast<DocumentTimeline>(animation->timeline())) {
-                auto currentTime = MonotonicTime::now().secondsSinceEpoch();
-                return documentTimeline->convertTimelineTimeToOriginRelativeTime(currentTime);
+                if (auto timelineTime = documentTimeline->currentTime()) {
+                    if (auto seconds = timelineTime->time())
+                        return documentTimeline->convertTimelineTimeToOriginRelativeTime(*seconds);
+                }
             }
             return std::nullopt;
         }();
