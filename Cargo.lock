@@ -60,6 +60,7 @@ dependencies = [
  "gfxtypes",
  "margen-build",
  "margen-wtf",
+ "paintlist",
  "resload",
  "textshape",
  "webdata",
@@ -235,6 +236,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "paintlist"
+version = "0.0.1"
+dependencies = [
+ "cc",
+ "gfxtypes",
+ "imgcodec",
+ "margen-build",
+ "margen-wtf",
+ "resload",
+ "textshape",
+ "webdata",
+]
+
+[[package]]
 name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -295,6 +310,7 @@ dependencies = [
  "margen-build",
  "margen-skia",
  "margen-wtf",
+ "paintlist",
  "pkg-config",
  "resload",
  "webnames",
