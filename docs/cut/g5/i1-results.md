@@ -41,10 +41,11 @@ cleanup stay in the tree. The clients own no renderer data.
 
 Text attachment can precede layout installation. In a tree with no layout service yet, RenderText leaves
 the three measurement and content flags unset. BoxTreeUpdater computes them when creating the text box.
-RenderCombineText combines immediately when layout is installed. If attachment or an edit came first,
-BoxTreeUpdater resolves pending combination before reading `isCombined()` and choosing the first box's text.
-This also covers intrinsic sizing before the normal inline layout pass. Explicit layout calls without a
-service, a missing family on an installed service and calls after detachment still fail the capability check.
+RenderCombineText combines immediately if layout is already installed. Otherwise, direct width queries
+resolve pending combination before measuring or reading cached widths. If intrinsic sizing comes first,
+BoxTreeUpdater resolves it before reading `isCombined()` and choosing the first box's text.
+Explicit layout calls without a service, a missing family on an installed service and calls after
+detachment still fail the capability check.
 
 The three RenderInline geometry guards read the stored pointer through `RenderObject::layoutBox()`.
 They only check for a missing box, so they do not need A2's conversion to a Layout::ElementBox.
@@ -65,13 +66,15 @@ that removal at destruction avoids a second notification when an I1 list unlinks
 ## Verification
 
 - Compared the moved definitions with `ea5834e8` after removing the Implementation suffix and ignoring blank
-  lines and trailing spaces. All 24 moved member definitions from the five .cpp files match.
+  lines and trailing spaces. All 24 moved member definitions matched before the deferred combination fix.
 - Checked all 19 forwarders against the private definitions. The layout header uses the original
   trailing-space template body from `ea5834e8`. The tree header no longer references a layout helper.
 - `margen_g5_plumbing` schedules layout through the integrated parents before attaching and editing plain
   and vertical text with bare services. It checks assertions for missing layout, a missing inline layout
   family and detached layout. After restoring integrated services without another style notification,
-  it requests intrinsic widths and checks the first box's combined flag and edited content before page layout.
+  it compares minimum, maximum and trimmed intrinsic widths and both `width()` overloads with eager results.
+  Each query starts with a fresh deferred renderer. The separate parent sizing check verifies the first
+  box's combined flag and edited content before page layout.
   It also checks the tab-width flag and combined string after layout and instantiates the template outside
   RenderTextLayout.cpp. The test passed syntax checking and awaits an integrated run.
 - `python3 scripts/check-one-owner.py` found no duplicate among 8,610 native files. All 2,119 translation units
@@ -150,7 +153,7 @@ On Depot, compiled the 12 original I1 translation units, the eight new ones and 
 RenderElementLayout.cpp individually with WebCore's configured flags. Compared each object's undefined
 symbols with the externally defined strong symbols in each of the other stages using `nm -g`.
 
-| From | To | Symbol references |
+| From | To | Distinct symbols |
 |---|---|---:|
 | Tree | I1 layout or paint | 0 |
 | RenderInline | A2 RenderElementLayout | 0 |
@@ -159,9 +162,11 @@ symbols with the externally defined strong symbols in each of the other stages u
 | Layout | I1 tree | 8 |
 | Registrar | Layout and paint | 1 each |
 
-RenderInline has eight remaining `LayoutIntegration::LineLayout` references for line lookup, bounds, hit
-testing and box data. RenderText references five for block lookup, ellipsis, the formatting root and box data.
-RenderLineBreak references two for the formatting root and box data. These are the line model dependencies
+RenderInline references eight `LayoutIntegration::LineLayout` symbols for line lookup, bounds and hit
+testing. RenderText's only `LineLayout` reference is `blockContainer`. RenderLineBreak has none.
+All three reference `Layout::Box::rareData`. RenderText also uses `Layout::Box::rendererForIntegration`
+and `InlineDisplay::Content::lineEllipsis`. RenderText and RenderLineBreak both use
+`LayoutIntegration::InlineContent::formattingContextRoot`. These are the line model dependencies
 described in [G5 I1](../../STUBS.md#g5-i1-2026-12-18).
 
 ## Handoffs

@@ -892,6 +892,44 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     CHECK(integrated->attachRenderer(text) == RenderStageStatus::Ok);
     CHECK(integrated->attachRenderer(combined) == RenderStageStatus::Ok);
 
+    // Give each query its own pending renderer so no previous query can prime its caches.
+    {
+        RenderTreeBuilder builder(*view);
+        auto eagerNode = Text::create(*document, "12"_s);
+        auto eagerRenderer = createRenderer<RenderCombineText>(eagerNode.get(), eagerNode->data());
+        auto& eager = *eagerRenderer;
+        builder.attach(*verticalParent, WTF::move(eagerRenderer));
+        CHECK(eager.isCombined());
+
+        auto checkDirectWidth = [&](auto measure) {
+            auto deferredNode = Text::create(*document, eager.originalText());
+            auto renderer = createRenderer<RenderCombineText>(deferredNode.get(), deferredNode->data());
+            auto& deferred = *renderer;
+            auto treeOnly = RenderStageServices::create();
+            integrated->detachRenderer(deferred);
+            {
+                RenderStageRendererBinding binding(treeOnly, deferred);
+                builder.attach(*verticalParent, WTF::move(renderer));
+            }
+            CHECK(integrated->attachRenderer(deferred) == RenderStageStatus::Ok);
+            CHECK(!deferred.layoutBox() && !deferred.isCombined());
+            CHECK(measure(deferred) == measure(eager));
+            CHECK(!deferred.layoutBox() && deferred.isCombined());
+            CHECK(deferred.maxLogicalWidth() == eager.maxLogicalWidth());
+            CHECK(deferred.minLogicalWidth() == eager.minLogicalWidth());
+            builder.destroy(deferred);
+        };
+        checkDirectWidth([](auto& renderer) { return renderer.maxLogicalWidth(); });
+        checkDirectWidth([](auto& renderer) { return renderer.minLogicalWidth(); });
+        checkDirectWidth([](auto& renderer) { return renderer.width(0, renderer.length(), 0.f); });
+        checkDirectWidth([](auto& renderer) { return renderer.width(0, renderer.length(), renderer.originalFont(), 0.f); });
+        checkDirectWidth([](auto& renderer) {
+            bool stripFrontSpaces = false;
+            return renderer.trimmedIntrinsicLogicalWidths(0, stripFrontSpaces).max;
+        });
+        builder.destroy(eager);
+    }
+
     // Intrinsic sizing must capture the combined text before normal layout runs.
     CHECK(!combined.layoutBox() && !combined.isCombined());
     auto [minWidth, maxWidth] = verticalParent->computeIntrinsicLogicalWidths();
