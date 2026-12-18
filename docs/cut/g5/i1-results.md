@@ -28,7 +28,7 @@ CounterNode.cpp lost an unused include of LayoutIntegrationLineLayout.h.
 ## Dispatch and lifetime
 
 `rendering/stage/i1/InlineRendererStageClients.h` declares two families. The integrated layout client in
-RenderTextLayout.cpp has 20 operations and the paint client in RenderInlinePaint.cpp has two. The installer in
+RenderTextLayout.cpp has 21 operations and the paint client in RenderInlinePaint.cpp has two. The installer in
 InlineRendererStageRegistration.cpp registers each against its corresponding service. The per-context bundle in
 InlineRendererStageState.h is held by RenderInline.cpp. On each call the renderer resolves its current context.
 A detached handle cannot execute an operation. A missing required service triggers the same capability assertion as B4.
@@ -39,18 +39,25 @@ The virtual calls to `createInlineFlowBox` and `computeMinMaxIntrinsicLogicalWid
 The SVG list resolves services through its RenderSVGInlineText argument. Destruction, unlinking and selection
 cleanup stay in the tree. The clients own no renderer data.
 
-Text attachment can precede layout installation. In a tree with no layout service yet, RenderText leaves
-the three measurement and content flags unset. BoxTreeUpdater computes them when creating the text box.
-RenderCombineText combines immediately if layout is already installed. Otherwise, the first layout
-operation resolves the pending font update.
+Text can be attached and edited before the tree has a layout service. RenderText records
+pending glyph measurement in a weak set keyed by renderer, so the flag survives rebinding and
+does not keep a renderer alive. RenderCombineText keeps its existing `m_needsFontUpdate` bit.
+With layout installed, style changes and edits still fit combined text immediately.
 
-- The integrated client prepares the text before measuring widths, checking hanging punctuation or
-  finding the first or last character after stripping spaces. If combination shortens the text, the
-  client clips the caller's range before invoking the explicit-font overload of `width()`.
-- If intrinsic sizing builds the first box, BoxTreeUpdater combines the text before reading
-  `isCombined()` and choosing the box's content.
-- During normal inline layout, B4's `markInlineContentDirtyForLayout` fits the text before checking
-  and clearing dirty flags. A successful fit calls `setNeedsLayout()` and the same pass consumes it.
+The integrated client's `resolvePendingTextLayoutWork` runs before every text operation. It
+consumes the pending measurement flag, loads glyphs for the current text and runs any pending
+font fit. Fitting clears its bit before it calls `width()` recursively. If fitting replaces
+several characters with one, the client clips an explicit-font range supplied before the fit.
+The original measurement bodies see the final text length.
+
+- BoxTreeUpdater calls the same resolver before reading the combined flag or copying content,
+  including when intrinsic sizing creates the first box.
+- B4 calls it before checking and clearing the child's dirty flags. A successful fit calls
+  `setNeedsLayout()` and the same pass consumes it.
+- When a block already has lines, RenderTreeBuilder waits for the combined child's first style
+  notification before incremental insertion. The layout service can then fit the text before
+  the new box stores its combined flag. If the child is still bound to a tree-only context, the
+  block discards its existing lines and rebuilds them after layout becomes available.
 
 Explicit layout calls without a service, a missing family on an installed service and calls after
 detachment still fail the capability check.
@@ -58,14 +65,16 @@ detachment still fail the capability check.
 The three RenderInline geometry guards read the stored pointer through `RenderObject::layoutBox()`.
 They only check for a missing box, so they do not need A2's conversion to a Layout::ElementBox.
 
-Three more layout operations cover the points where tree methods used layout directly.
+Four more layout operations cover the points where tree methods used layout directly.
 
 - `cachedPaintOffset` reads RenderLayoutState for the root-relative fast path of `mapLocalToContainer`.
   The layer offset, transform and ordinary coordinate mapping remain in the tree.
 - `updateLineStyle` updates an existing layout box under the original style-change condition.
-- `updateTextContent` receives the block and its existing line layout after the original null checks.
-  The client invalidates the layout if required or if the incremental update fails. It receives the same
-  offset and old length, including on the path through `setTextWithOffset`.
+- `invalidateLineLayout` finds the block and invalidates its existing lines after a rendered
+  text update.
+- `updateTextContent` finds the block and checks for existing lines before attempting an
+  incremental edit. It preserves the offset and old length from `setTextWithOffset` and
+  invalidates the lines if required or if the update fails.
 
 No I1 source calls the glyph display-list cache directly. P0 installs the removal hook for modern display boxes
 in G5IntegratedStageRegistration.cpp. The legacy box destructor in I2 still calls G6's removal function. Keeping
@@ -77,16 +86,15 @@ that removal at destruction avoids a second notification when an I1 list unlinks
   lines and trailing spaces. All 24 moved member definitions match after the deferred combination fixes.
 - Checked all 19 forwarders against the private definitions. The layout header uses the original
   trailing-space template body from `ea5834e8`. The tree header no longer references a layout helper.
-- `margen_g5_plumbing` schedules layout through the integrated parents before attaching and editing plain
-  and vertical text with bare services. It checks assertions for missing layout, a missing inline layout
-  family and detached layout. After restoring integrated services without another style notification,
-  it compares both character indices, both punctuation widths, minimum, maximum and trimmed intrinsic
-  widths and both `width()` overloads with eager results.
-  Each query starts with a fresh deferred renderer. The separate parent sizing check verifies the first
-  box's combined flag and edited content before page layout. A fixed-size block takes a fresh pending
-  renderer directly through page layout. The test checks its box, combined string and cleared dirty flag.
-  It also checks the tab-width flag and combined string after layout and instantiates the template outside
-  RenderTextLayout.cpp. The test passed syntax checking and awaits an integrated run.
+- `margen_g5_plumbing` attaches and edits plain and vertical text in a context without layout.
+  It installs the layout family late and checks the tab and measurement flags before box creation.
+  Each direct query compares a fresh deferred renderer with an eager renderer for `12`. These
+  checks cover both character indices, both punctuation widths, minimum, maximum and trimmed
+  intrinsic widths and both `width()` overloads. The last non-space index must be zero.
+  Separate checks cover intrinsic sizing and page layout as the first use. A nonempty vertical
+  block receives an integrated child and then a tree-only child. The checks cover renderer
+  dirtiness, box content and the combined flag on both existing and inserted boxes.
+  The plumbing source passed syntax checking and awaits an integrated run.
 - `python3 scripts/check-one-owner.py` found no duplicate among 8,610 native files. All 2,119 translation units
   match the partition check. The measurement header is included directly and requires no build registration.
 - The review rerun of `margen-build` on all 24 workspace crates reported build=OK and test=OK for every crate,
@@ -96,8 +104,8 @@ that removal at destruction avoids a second notification when an I1 list unlinks
   checked 3,186 translation units after the plumbing test changes, up from 3,179 at H. It reported zero new
   failures and zero changed bundle memberships. The seven baseline failures were SnapshotSerialize,
   InsertListCommand, FrameDestructionObserver, LocalFrame, MarkedText, RenderLayerFilters and RenderView.
-- `scripts/margen-vendor --syntax-check` passed on all 17 changed or new C++ sources, including the registrar and
-  the plumbing test. All eight headers passed with the WebCore prelude. Standalone headers
+- `scripts/margen-vendor --syntax-check` passed on all 18 changed or new C++ sources, including the registrar and
+  the plumbing test. All nine headers passed with the WebCore prelude. Standalone headers
   need `-include config.h`. RenderCombineText.h additionally needs `-include RenderObjectInlines.h
   -include StyleComputedStyle+GettersInlines.h` for the existing node and font accessors. The .cpp checks use
   their own includes. RenderBlockFlowLayout.cpp, RenderTextLayout.cpp and g5_plumbing.cpp also passed
@@ -174,7 +182,8 @@ symbols with the externally defined strong symbols in each of the other stages u
 | Registrar | Layout and paint | 1 each |
 
 RenderInline references eight `LayoutIntegration::LineLayout` symbols for line lookup, bounds and hit
-testing. RenderText's only `LineLayout` reference is `blockContainer`. RenderLineBreak has none.
+testing. RenderText and RenderLineBreak have no `LineLayout` references. Container lookup and
+line invalidation for text edits now run in RenderTextLayout.
 All three reference `Layout::Box::rareData`. RenderText also uses `Layout::Box::rendererForIntegration`
 and `InlineDisplay::Content::lineEllipsis`. RenderText and RenderLineBreak both use
 `LayoutIntegration::InlineContent::formattingContextRoot`. These are the line model dependencies

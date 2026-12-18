@@ -36,6 +36,8 @@
 #include "RenderButton.h"
 #include "RenderChildIterator.h"
 #include "RenderCombineText.h"
+#include <WebCore/InlineRendererStageClients.h>
+#include <WebCore/InlineRendererStageState.h>
 #include "RenderCounter.h"
 #include "RenderElementInlines.h"
 #include "RenderFlexibleBox.h"
@@ -248,15 +250,11 @@ UniqueRef<Layout::Box> BoxTreeUpdater::createLayoutBox(RenderObject& renderer)
     std::unique_ptr<Style::ComputedStyle> firstLineStyle = firstLineStyleFor(renderer);
 
     if (auto* textRenderer = dynamicDowncast<RenderText>(renderer)) {
+        inlineRendererLayoutClient(*textRenderer).resolvePendingTextLayoutWork(*textRenderer);
         auto style = Style::ComputedStyle::createAnonymousStyleWithDisplay(textRenderer->style(), Style::DisplayType::InlineFlow);
         auto isCombinedText = [&] {
             auto* combineTextRenderer = dynamicDowncast<RenderCombineText>(*textRenderer);
-            if (!combineTextRenderer)
-                return false;
-            // Intrinsic sizing can build the first box before inline layout
-            // processes text attached without a layout service.
-            combineTextRenderer->combineTextIfNeeded();
-            return combineTextRenderer->isCombined();
+            return combineTextRenderer && combineTextRenderer->isCombined();
         }();
         auto text = style.textSecurity() == TextSecurity::None
             ? (isCombinedText ? textRenderer->originalText() : textRenderer->text())
@@ -409,6 +407,7 @@ void BoxTreeUpdater::updateStyle(const RenderObject& renderer)
 
 void BoxTreeUpdater::updateContent(const RenderText& textRenderer)
 {
+    inlineRendererLayoutClient(textRenderer).resolvePendingTextLayoutWork(textRenderer);
     CheckedRef inlineTextBox = const_cast<Layout::InlineTextBox&>(*textRenderer.layoutBox());
     CheckedRef style = inlineTextBox->style();
     auto isCombinedText = [&] {

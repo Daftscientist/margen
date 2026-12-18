@@ -33,7 +33,9 @@
 #include <WebCore/RenderPaintClient.h>
 #include <WebCore/RenderStageServices.h>
 #include <WebCore/RenderBox.h>
+#include "RenderBlockFlowInlines.h"
 #include "RenderCombineText.h"
+#include <WebCore/InlineRendererStageClients.h>
 #include "RenderObjectInlines.h"
 #include "../WebCore/layout/algorithms/g5/i1/RenderTextLayoutInlines.h"
 #include <WebCore/RenderView.h>
@@ -880,13 +882,21 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
         combined.setText("2"_s);
         CHECK(!combined.isCombined() && combined.text() == "2"_s);
         CHECK(text.needsLayout() && combined.needsLayout());
-        CHECK(crashesWhen([&] { combined.combineTextIfNeeded(); }));
+
+        // Install layout on the same context without another style notification.
+        // Measuring plain text must consume the pending work even without a box.
         unsigned runs = 0;
         CHECK(bare->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
-        CHECK(crashesWhen([&] { combined.combineTextIfNeeded(); })); // The layout family is absent.
+        CHECK(!bare->family<InlineRendererLayoutClient>());
+        installInlineRendererLayoutFamily(bare);
+        CHECK(text.width(0, text.length(), 0.f) > 0);
+        CHECK(!text.layoutBox() && text.hasPositionDependentContentWidth().value_or(false));
+        CHECK(text.canUseSimplifiedTextMeasuring().has_value());
+        CHECK(text.hasStrongDirectionalityContent().has_value());
+        CHECK(!combined.isCombined());
         CHECK(bare->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
-        CHECK(crashesWhen([&] { text.styleDidChange(Style::DifferenceResult::Equal, nullptr); }));
-        CHECK(crashesWhen([&] { combined.setText("3"_s); }));
+        CHECK(bare->wasDetached(RenderStageKind::Layout));
+        CHECK(!bare->family<InlineRendererLayoutClient>());
     }
 
     // Restore the real layout service without repeating the style notification.
@@ -900,10 +910,11 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
         auto eagerRenderer = createRenderer<RenderCombineText>(eagerNode.get(), eagerNode->data());
         auto& eager = *eagerRenderer;
         builder.attach(*verticalParent, WTF::move(eagerRenderer));
-        CHECK(eager.isCombined());
+        CHECK(eager.isCombined() && eager.length() == 1);
+        CHECK(eager.lastCharacterIndexStrippingSpaces() == 0);
 
         auto checkDirectQuery = [&](auto query) {
-            auto deferredNode = Text::create(*document, eager.originalText());
+            auto deferredNode = Text::create(*document, "1"_s);
             auto renderer = createRenderer<RenderCombineText>(deferredNode.get(), deferredNode->data());
             auto& deferred = *renderer;
             auto treeOnly = RenderStageServices::create();
@@ -911,11 +922,14 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
             {
                 RenderStageRendererBinding binding(treeOnly, deferred);
                 builder.attach(*verticalParent, WTF::move(renderer));
+                deferred.setTextWithOffset("12"_s, 1);
+                CHECK(!deferred.isCombined() && deferred.text() == "12"_s);
             }
             CHECK(integrated->attachRenderer(deferred) == RenderStageStatus::Ok);
             CHECK(!deferred.layoutBox() && !deferred.isCombined());
             CHECK(query(deferred) == query(eager));
             CHECK(!deferred.layoutBox() && deferred.isCombined());
+            CHECK(deferred.length() == 1 && deferred.combinedStringForRendering() == "12"_s);
             CHECK(deferred.maxLogicalWidth() == eager.maxLogicalWidth());
             CHECK(deferred.minLogicalWidth() == eager.minLogicalWidth());
             builder.destroy(deferred);
@@ -970,6 +984,49 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     CHECK(text.hasStrongDirectionalityContent().has_value());
     CHECK(combined.isCombined() && combined.combinedStringForRendering() == "2"_s);
 
+    // Insert into a nonempty vertical block. A box created before the first
+    // style notification would keep an incorrect combined flag after layout.
+    auto& block = downcast<RenderBlockFlow>(*normalParent);
+    CHECK(!block.needsLayout() && block.inlineLayout() && block.firstChild() == &normal);
+    auto insertedNode = Text::create(*document, "34"_s);
+    auto insertedRenderer = createRenderer<RenderCombineText>(insertedNode.get(), insertedNode->data());
+    auto& inserted = *insertedRenderer;
+    CHECK(renderStageServices(inserted) == integrated);
+    {
+        RenderTreeBuilder builder(*view);
+        builder.attach(block, WTF::move(insertedRenderer));
+    }
+    CHECK(inserted.previousSibling() == &normal && inserted.needsLayout());
+    CHECK(inserted.isCombined() && inserted.combinedStringForRendering() == "34"_s);
+    page->layout();
+    CHECK(!inserted.needsLayout() && !normal.needsLayout());
+    CHECK(inserted.layoutBox() && inserted.layoutBox()->isCombined() && inserted.layoutBox()->content() == "34"_s);
+    CHECK(normal.layoutBox() && normal.layoutBox()->isCombined() && normal.layoutBox()->content() == "12"_s);
+
+    // A bare child cannot participate in an incremental update. Its parent
+    // must discard the lines and rebuild them after layout becomes available.
+    CHECK(block.inlineLayout());
+    block.setChildNeedsLayout();
+    auto lateNode = Text::create(*document, "5"_s);
+    auto lateRenderer = createRenderer<RenderCombineText>(lateNode.get(), lateNode->data());
+    auto& late = *lateRenderer;
+    integrated->detachRenderer(late);
+    {
+        auto treeOnly = RenderStageServices::create();
+        RenderStageRendererBinding binding(treeOnly, late);
+        RenderTreeBuilder builder(*view);
+        builder.attach(block, WTF::move(lateRenderer));
+        CHECK(!block.inlineLayout() && !late.layoutBox());
+        late.setTextWithOffset("56"_s, 1);
+        CHECK(!late.isCombined() && late.text() == "56"_s);
+    }
+    CHECK(integrated->attachRenderer(late) == RenderStageStatus::Ok);
+    page->layout();
+    CHECK(!late.needsLayout() && late.isCombined() && late.combinedStringForRendering() == "56"_s);
+    CHECK(late.layoutBox() && late.layoutBox()->isCombined() && late.layoutBox()->content() == "56"_s);
+    CHECK(inserted.layoutBox() && inserted.layoutBox()->isCombined() && inserted.layoutBox()->content() == "34"_s);
+    CHECK(normal.layoutBox() && normal.layoutBox()->isCombined() && normal.layoutBox()->content() == "12"_s);
+
     // Instantiate the layout template outside RenderTextLayout.cpp.
     WordTrailingSpace trailingSpace(text.style(), false);
     SingleThreadWeakHashSet<const Font> fallbackFonts;
@@ -979,6 +1036,8 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     }) == 12.f);
 
     RenderTreeBuilder builder(*view);
+    builder.destroy(late);
+    builder.destroy(inserted);
     builder.destroy(normal);
     builder.destroy(combined);
     builder.destroy(text);

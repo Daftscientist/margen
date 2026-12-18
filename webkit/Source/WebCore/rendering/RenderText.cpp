@@ -37,13 +37,11 @@
 #include "InlineIteratorTextBoxInlines.h"
 #include "InlineRunAndOffset.h"
 #include "LayoutInlineTextBox.h"
-#include "LayoutIntegrationLineLayout.h"
 #include "LogicalSelectionOffsetCachesInlines.h"
 #include "LineSelection.h"
 #include "LocalFrameViewBase.h"
 #include "Range.h"
 #include "RenderBlock.h"
-#include "RenderBlockFlowInlines.h"
 #include "RenderInline.h"
 #include "RenderObjectInlines.h"
 #include "RenderTextInlines.h"
@@ -467,6 +465,19 @@ bool RenderText::computeUseBackslashAsYenSymbol() const
     return false;
 }
 
+// Keep the pending flag only for renderers attached before layout was installed.
+// A weak key survives a change of services without extending the renderer's life.
+static SingleThreadWeakHashSet<const RenderText>& pendingTextMeasurements()
+{
+    static NeverDestroyed<SingleThreadWeakHashSet<const RenderText>> pending;
+    return pending;
+}
+
+bool takePendingTextMeasurement(const RenderText& renderer)
+{
+    return pendingTextMeasurements().remove(renderer);
+}
+
 void RenderText::initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(const String& textContent)
 {
     inlineRendererLayoutClient(*this).initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(*this, textContent);
@@ -486,7 +497,7 @@ void RenderText::styleDidChange(Style::Difference diff, const Style::ComputedSty
     const Style::ComputedStyle& newStyle = style();
     if (!oldStyle) {
         if (shouldDeferTextMeasurement(*this)) {
-            // BoxTreeUpdater computes missing values when it builds the first text box.
+            pendingTextMeasurements().add(*this);
             m_canUseSimplifiedTextMeasuring = { };
             m_hasPositionDependentContentWidth = { };
             m_hasStrongDirectionalityContent = { };
@@ -1356,15 +1367,8 @@ void RenderText::secureText(char16_t maskingCharacter)
 
 static void invalidateLineLayoutPathOnContentChangeIfNeeded(RenderText& renderer, std::optional<size_t> offset, size_t oldLength)
 {
-    auto* container = LayoutIntegration::LineLayout::blockContainer(renderer);
-    if (!container)
-        return;
-
-    auto* inlineLayout = container->inlineLayout();
-    if (!inlineLayout)
-        return;
-
-    inlineRendererLayoutClient(renderer).updateTextContent(renderer, *container, *inlineLayout, offset, oldLength);
+    if (!shouldDeferTextMeasurement(renderer))
+        inlineRendererLayoutClient(renderer).updateTextContent(renderer, offset, oldLength);
 }
 
 void RenderText::setTextInternal(const String& text, bool force)
@@ -1396,13 +1400,8 @@ void RenderText::updateRenderedText(const String& text)
 void RenderText::updateRenderedText()
 {
     updateRenderedText(originalText());
-    auto invalidateLineLayoutIfNeeded = [&] {
-        CheckedPtr container = LayoutIntegration::LineLayout::blockContainer(*this);
-        if (!container || !container->inlineLayout())
-            return;
-        container->invalidateLineLayout(RenderBlockFlow::InvalidationReason::ContentChange);
-    };
-    invalidateLineLayoutIfNeeded();
+    if (!shouldDeferTextMeasurement(*this))
+        inlineRendererLayoutClient(*this).invalidateLineLayout(*this);
 }
 
 void RenderText::setText(const String& newContent, bool force)

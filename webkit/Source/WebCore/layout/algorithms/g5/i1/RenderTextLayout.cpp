@@ -32,7 +32,7 @@
 #include "Hyphenation.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "LegacyInlineFlowBox.h"
-#include "RenderBlockFlow.h"
+#include "RenderBlockFlowInlines.h"
 #include "RenderCombineText.h"
 #include "RenderInline.h"
 #include "RenderLayoutState.h"
@@ -42,6 +42,7 @@
 #include "RenderView.h"
 #include "TextUtil.h"
 #include <WebCore/InlineRendererStageClients.h>
+#include <WebCore/InlineRendererStageState.h>
 #include <wtf/BitSet.h>
 #include <wtf/RefCounted.h>
 #include <wtf/text/CharacterProperties.h>
@@ -674,12 +675,20 @@ float RenderText::widthImplementation(unsigned from, unsigned length, const Font
 }
 
 class IntegratedInlineRendererLayout final : public InlineRendererLayoutClient, public RefCounted<IntegratedInlineRendererLayout> {
-    // Queries can precede the first layout box. Font fitting clears its pending
-    // flag before calling width() recursively to measure candidate fonts.
-    template<typename T> static T& textForMeasurement(T& renderer)
+    // Font fitting calls width() recursively. Consume the measurement flag
+    // first. The fitting algorithm clears its own flag before measuring.
+    void resolvePendingTextLayoutWork(const RenderText& text) final
     {
-        if (auto* combined = dynamicDowncast<RenderCombineText>(const_cast<RenderText&>(renderer)))
+        auto& renderer = const_cast<RenderText&>(text);
+        if (takePendingTextMeasurement(renderer))
+            renderer.initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(renderer.text());
+        if (auto* combined = dynamicDowncast<RenderCombineText>(renderer))
             combined->combineTextIfNeededImplementation();
+    }
+
+    template<typename T> T& preparedText(T& renderer)
+    {
+        resolvePendingTextLayoutWork(renderer);
         return renderer;
     }
 
@@ -690,22 +699,22 @@ public:
     // The family holds no per-renderer state.
     void willDetachRenderer(RenderObject&) final { }
 
-    void initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(RenderText& renderer, const String& textContent) final { renderer.initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(textContent); }
-    float hangablePunctuationStartWidth(const RenderText& renderer, unsigned index) final { return textForMeasurement(renderer).hangablePunctuationStartWidthImplementation(index); }
-    float hangablePunctuationEndWidth(const RenderText& renderer, unsigned index) final { return textForMeasurement(renderer).hangablePunctuationEndWidthImplementation(index); }
-    unsigned firstCharacterIndexStrippingSpaces(const RenderText& renderer) final { return textForMeasurement(renderer).firstCharacterIndexStrippingSpacesImplementation(); }
-    unsigned lastCharacterIndexStrippingSpaces(const RenderText& renderer) final { return textForMeasurement(renderer).lastCharacterIndexStrippingSpacesImplementation(); }
-    RenderText::Widths trimmedIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool& stripFrontSpaces) final { return textForMeasurement(renderer).trimmedIntrinsicLogicalWidthsImplementation(leadingWidth, stripFrontSpaces); }
-    float minLogicalWidth(const RenderText& renderer) final { return textForMeasurement(renderer).minLogicalWidthImplementation(); }
-    float maxLogicalWidth(const RenderText& renderer) final { return textForMeasurement(renderer).maxLogicalWidthImplementation(); }
-    void computeMinMaxIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool forcedMinMaxWidthComputation) final { textForMeasurement(renderer).computeMinMaxIntrinsicLogicalWidthsImplementation(leadingWidth, forcedMinMaxWidthComputation); }
-    float width(const RenderText& renderer, unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return textForMeasurement(renderer).widthImplementation(from, len, xPos, firstLine, fallbackFonts, glyphOverflow); }
+    void initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(RenderText& renderer, const String& textContent) final { preparedText(renderer).initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(textContent); }
+    float hangablePunctuationStartWidth(const RenderText& renderer, unsigned index) final { return preparedText(renderer).hangablePunctuationStartWidthImplementation(index); }
+    float hangablePunctuationEndWidth(const RenderText& renderer, unsigned index) final { return preparedText(renderer).hangablePunctuationEndWidthImplementation(index); }
+    unsigned firstCharacterIndexStrippingSpaces(const RenderText& renderer) final { return preparedText(renderer).firstCharacterIndexStrippingSpacesImplementation(); }
+    unsigned lastCharacterIndexStrippingSpaces(const RenderText& renderer) final { return preparedText(renderer).lastCharacterIndexStrippingSpacesImplementation(); }
+    RenderText::Widths trimmedIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool& stripFrontSpaces) final { return preparedText(renderer).trimmedIntrinsicLogicalWidthsImplementation(leadingWidth, stripFrontSpaces); }
+    float minLogicalWidth(const RenderText& renderer) final { return preparedText(renderer).minLogicalWidthImplementation(); }
+    float maxLogicalWidth(const RenderText& renderer) final { return preparedText(renderer).maxLogicalWidthImplementation(); }
+    void computeMinMaxIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool forcedMinMaxWidthComputation) final { preparedText(renderer).computeMinMaxIntrinsicLogicalWidthsImplementation(leadingWidth, forcedMinMaxWidthComputation); }
+    float width(const RenderText& renderer, unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return preparedText(renderer).widthImplementation(from, len, xPos, firstLine, fallbackFonts, glyphOverflow); }
     float width(const RenderText& renderer, unsigned from, unsigned length, const FontCascade& fontCascade, float xPos, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final
     {
         // The caller supplied a range in the original text. Combination can
         // replace it with a single character before the checked overload runs.
         auto originalLength = renderer.length();
-        auto renderedLength = textForMeasurement(renderer).text().length();
+        auto renderedLength = preparedText(renderer).text().length();
         if (renderedLength < originalLength) {
             ASSERT(from + length <= originalLength);
             if (from >= renderedLength)
@@ -718,19 +727,32 @@ public:
     RenderObject::RepaintRects computeVisibleRectsUsingPaintOffset(const RenderInline& renderer, const RenderObject::RepaintRects& rects) final { return renderer.computeVisibleRectsUsingPaintOffsetImplementation(rects); }
     std::unique_ptr<LegacyInlineFlowBox> createInlineFlowBox(RenderInline& renderer) final { return renderer.createInlineFlowBoxImplementation(); }
     LegacyInlineFlowBox* createAndAppendInlineFlowBox(RenderInline& renderer) final { return renderer.createAndAppendInlineFlowBoxImplementation(); }
-    void combineTextIfNeeded(RenderCombineText& renderer) final { renderer.combineTextIfNeededImplementation(); }
-    LegacyInlineTextBox* createAndAppendLineBox(RenderTextLineBoxes& boxes, RenderSVGInlineText& renderText) final { return boxes.createAndAppendLineBoxImplementation(renderText); }
+    LegacyInlineTextBox* createAndAppendLineBox(RenderTextLineBoxes& boxes, RenderSVGInlineText& renderText) final { return boxes.createAndAppendLineBoxImplementation(preparedText(renderText)); }
     LayoutSize cachedPaintOffset(const RenderInline& renderer) final { return renderer.view().frameView().layoutContext().layoutState()->paintOffset(); }
-    void updateLineStyle(RenderText& renderer) final { LayoutIntegration::LineLayout::updateStyle(renderer); }
-    void updateTextContent(RenderText& renderer, RenderBlockFlow& container, LayoutIntegration::LineLayout& inlineLayout, std::optional<size_t> offset, size_t oldLength) final
+    void updateLineStyle(RenderText& renderer) final { LayoutIntegration::LineLayout::updateStyle(preparedText(renderer)); }
+    void invalidateLineLayout(RenderText& renderer) final
     {
-        if (LayoutIntegration::LineLayout::shouldInvalidateLineLayoutAfterContentChange(container, renderer, inlineLayout)) {
-            container.invalidateLineLayout(RenderBlockFlow::InvalidationReason::ContentChange);
+        resolvePendingTextLayoutWork(renderer);
+        CheckedPtr container = LayoutIntegration::LineLayout::blockContainer(renderer);
+        if (!container || !container->inlineLayout())
             return;
-        }
+        container->invalidateLineLayout(RenderBlockFlow::InvalidationReason::ContentChange);
+    }
 
-        if (!inlineLayout.updateTextContent(renderer, offset, oldLength))
-            container.invalidateLineLayout(RenderBlockFlow::InvalidationReason::ContentChange);
+    void updateTextContent(RenderText& renderer, std::optional<size_t> offset, size_t oldLength) final
+    {
+        resolvePendingTextLayoutWork(renderer);
+        auto* container = LayoutIntegration::LineLayout::blockContainer(renderer);
+        if (!container)
+            return;
+
+        auto* inlineLayout = container->inlineLayout();
+        if (!inlineLayout)
+            return;
+
+        if (LayoutIntegration::LineLayout::shouldInvalidateLineLayoutAfterContentChange(*container, renderer, *inlineLayout)
+            || !inlineLayout->updateTextContent(renderer, offset, oldLength))
+            container->invalidateLineLayout(RenderBlockFlow::InvalidationReason::ContentChange);
     }
 };
 

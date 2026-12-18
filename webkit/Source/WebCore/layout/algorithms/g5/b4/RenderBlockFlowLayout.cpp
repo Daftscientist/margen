@@ -62,6 +62,8 @@
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderCombineText.h"
+#include <WebCore/InlineRendererStageClients.h>
+#include <WebCore/InlineRendererStageState.h>
 #include "RenderCounter.h"
 #include "RenderDeprecatedFlexibleBox.h"
 #include "RenderElementStyleInlines.h"
@@ -3000,8 +3002,11 @@ RenderBlockFlow::InlineContentStatus RenderBlockFlow::markInlineContentDirtyForL
         if (!renderer.needsLayout() && !renderer.hasInvalidContentLogicalWidths())
             continue;
 
-        if (auto* renderText = dynamicDowncast<RenderText>(renderer))
+        if (auto* renderText = dynamicDowncast<RenderText>(renderer)) {
+            // Fitting deferred text can set needsLayout(). Consume it in this pass.
+            inlineRendererLayoutClient(*renderText).resolvePendingTextLayoutWork(*renderText);
             setFullRepaintOnParentInlineBoxLayerIfNeeded(*renderText);
+        }
 
         if (auto* inlineLevelBox = dynamicDowncast<RenderBox>(renderer)) {
             // FIXME: Move this to where the actual content change happens and call it on the parent IFC.
@@ -3011,11 +3016,6 @@ RenderBlockFlow::InlineContentStatus RenderBlockFlow::markInlineContentDirtyForL
                 contentNeedsNormalChildLayoutOnly = false;
             }
         }
-
-        // Fitting text attached before layout was installed can set needsLayout().
-        // Account for that change before consuming the dirty flags.
-        if (CheckedPtr renderCombineText = dynamicDowncast<RenderCombineText>(renderer))
-            renderCombineText->combineTextIfNeeded();
 
         // Non inline box inline level elements (e.g. <img>) report self-needs-layout on style change, and RenderText also reports self-needs-layout on content change.
         // Inline boxes report normal-child-needs-layout when their children need (any) layout.

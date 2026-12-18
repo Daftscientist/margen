@@ -34,11 +34,12 @@ public:
     virtual RenderObject::RepaintRects computeVisibleRectsUsingPaintOffset(const RenderInline& renderer, const RenderObject::RepaintRects& rects) = 0;
     virtual std::unique_ptr<LegacyInlineFlowBox> createInlineFlowBox(RenderInline& renderer) = 0;
     virtual LegacyInlineFlowBox* createAndAppendInlineFlowBox(RenderInline& renderer) = 0;
-    virtual void combineTextIfNeeded(RenderCombineText& renderer) = 0;
+    virtual void resolvePendingTextLayoutWork(const RenderText& renderer) = 0;
     virtual LegacyInlineTextBox* createAndAppendLineBox(RenderTextLineBoxes& boxes, RenderSVGInlineText& renderText) = 0;
     virtual LayoutSize cachedPaintOffset(const RenderInline& renderer) = 0;
     virtual void updateLineStyle(RenderText& renderer) = 0;
-    virtual void updateTextContent(RenderText& renderer, RenderBlockFlow& container, LayoutIntegration::LineLayout& inlineLayout, std::optional<size_t> offset, size_t oldLength) = 0;
+    virtual void invalidateLineLayout(RenderText& renderer) = 0;
+    virtual void updateTextContent(RenderText& renderer, std::optional<size_t> offset, size_t oldLength) = 0;
 };
 
 class InlineRendererPaintClient : public RenderStageClient, public RenderStageFamilyLifecycle {

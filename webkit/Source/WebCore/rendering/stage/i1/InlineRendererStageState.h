@@ -14,6 +14,7 @@ namespace WebCore {
 
 class InlineRendererLayoutClient;
 class InlineRendererPaintClient;
+class RenderText;
 
 struct InlineRendererStageBundle {
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(InlineRendererStageBundle);
@@ -24,6 +25,7 @@ struct InlineRendererStageBundle {
 };
 
 bool shouldDeferTextMeasurement(const RenderObject&);
+bool takePendingTextMeasurement(const RenderText&);
 InlineRendererLayoutClient& inlineRendererLayoutClient(const RenderObject&);
 InlineRendererPaintClient& inlineRendererPaintClient(const RenderObject&);
 

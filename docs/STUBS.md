@@ -206,10 +206,10 @@ The [inline renderer split](cut/g5/i1-results.md) still needs integrated runtime
 
 | What | Status |
 |---|---|
-| Access to line geometry | `RenderInline`, `RenderText` and `RenderLineBreak` still use inline iterators to read the lines for hit testing, selection, caret placement and bounds. Text changes still find the owning block and its existing line layout before dispatch. I2 and L3 need to expose these line facts independently of the layout implementation. |
+| Access to line geometry | `RenderInline`, `RenderText` and `RenderLineBreak` still use inline iterators to read the lines for hit testing, selection, caret placement and bounds. The layout client now finds the owning block and updates or invalidates its lines on text changes. I2 and L3 need to expose these line facts independently of the layout implementation. |
 | Legacy line lifetime | The tree still unlinks and destroys legacy boxes. I2 owns the legacy text box destructor that removes its glyph cache entry. I2 and G6 need to route that removal through the cache observer while preserving the original box key and timing. The modern display boxes already notify the hook installed by P0. |
-| Deferred text combination | The plumbing checks compare direct width and character index queries against eager combination. They also cover intrinsic sizing and normal layout as separate first uses. An integrated run still needs to confirm that the first layout box contains the original text and the renderer finishes layout clean. |
-| Runtime coverage | The tree-only attachment, deferred measurement, vertical text mutation and detach checks in `margen_g5_plumbing` have passed syntax checking. Run them with the next integrated build. SVG box creation and vertical combined text painting still need runtime coverage. |
+| Deferred text measurement | Text attached or edited before layout installation keeps pending work. The layout client resolves it before queries, box snapshots and dirty flag clearing. Incremental insertion waits for the combined child's style. A child without layout services forces the block to rebuild its lines after installation. |
+| Runtime coverage | The plumbing checks cover tree-only edits, late installation, measurement parity with eager combination, intrinsic sizing, normal layout and insertion into a nonempty vertical block. They passed syntax checking. Run them with the next integrated build to confirm the box flags, content and dirty state. SVG box creation and vertical combined text painting still need runtime coverage. |
 
 ## G5 H (2026-12-18)
 

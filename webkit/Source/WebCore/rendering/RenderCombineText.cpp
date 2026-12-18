@@ -96,7 +96,7 @@ void RenderCombineText::updateCombineFont()
 
 void RenderCombineText::combineTextIfNeeded()
 {
-    inlineRendererLayoutClient(*this).combineTextIfNeeded(*this);
+    inlineRendererLayoutClient(*this).resolvePendingTextLayoutWork(*this);
 }
 
 } // namespace WebCore
