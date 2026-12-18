@@ -251,7 +251,12 @@ UniqueRef<Layout::Box> BoxTreeUpdater::createLayoutBox(RenderObject& renderer)
         auto style = Style::ComputedStyle::createAnonymousStyleWithDisplay(textRenderer->style(), Style::DisplayType::InlineFlow);
         auto isCombinedText = [&] {
             auto* combineTextRenderer = dynamicDowncast<RenderCombineText>(*textRenderer);
-            return combineTextRenderer && combineTextRenderer->isCombined();
+            if (!combineTextRenderer)
+                return false;
+            // Intrinsic sizing can build the first box before inline layout
+            // processes text attached without a layout service.
+            combineTextRenderer->combineTextIfNeeded();
+            return combineTextRenderer->isCombined();
         }();
         auto text = style.textSecurity() == TextSecurity::None
             ? (isCombinedText ? textRenderer->originalText() : textRenderer->text())

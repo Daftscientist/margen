@@ -485,7 +485,13 @@ void RenderText::styleDidChange(Style::Difference diff, const Style::ComputedSty
 
     const Style::ComputedStyle& newStyle = style();
     if (!oldStyle) {
-        initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(m_text);
+        if (shouldDeferTextMeasurement(*this)) {
+            // BoxTreeUpdater computes missing values when it builds the first text box.
+            m_canUseSimplifiedTextMeasuring = { };
+            m_hasPositionDependentContentWidth = { };
+            m_hasStrongDirectionalityContent = { };
+        } else
+            initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(m_text);
         m_useBackslashAsYenSymbol = computeUseBackslashAsYenSymbol();
     } else if (oldStyle->fontCascade().useBackslashAsYenSymbol() != newStyle.fontCascade().useBackslashAsYenSymbol())
         m_useBackslashAsYenSymbol = computeUseBackslashAsYenSymbol();

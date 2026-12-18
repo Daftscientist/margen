@@ -674,6 +674,15 @@ float RenderText::widthImplementation(unsigned from, unsigned length, const Font
 }
 
 class IntegratedInlineRendererLayout final : public InlineRendererLayoutClient, public RefCounted<IntegratedInlineRendererLayout> {
+    // Queries can precede the first layout box. Font fitting clears its pending
+    // flag before calling width() recursively to measure candidate fonts.
+    template<typename T> static T& textForMeasurement(T& renderer)
+    {
+        if (auto* combined = dynamicDowncast<RenderCombineText>(const_cast<RenderText&>(renderer)))
+            combined->combineTextIfNeededImplementation();
+        return renderer;
+    }
+
 public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
@@ -682,16 +691,29 @@ public:
     void willDetachRenderer(RenderObject&) final { }
 
     void initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuring(RenderText& renderer, const String& textContent) final { renderer.initiateFontLoadingByAccessingGlyphDataAndComputeCanUseSimplifiedTextMeasuringImplementation(textContent); }
-    float hangablePunctuationStartWidth(const RenderText& renderer, unsigned index) final { return renderer.hangablePunctuationStartWidthImplementation(index); }
-    float hangablePunctuationEndWidth(const RenderText& renderer, unsigned index) final { return renderer.hangablePunctuationEndWidthImplementation(index); }
-    unsigned firstCharacterIndexStrippingSpaces(const RenderText& renderer) final { return renderer.firstCharacterIndexStrippingSpacesImplementation(); }
-    unsigned lastCharacterIndexStrippingSpaces(const RenderText& renderer) final { return renderer.lastCharacterIndexStrippingSpacesImplementation(); }
-    RenderText::Widths trimmedIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool& stripFrontSpaces) final { return renderer.trimmedIntrinsicLogicalWidthsImplementation(leadingWidth, stripFrontSpaces); }
-    float minLogicalWidth(const RenderText& renderer) final { return renderer.minLogicalWidthImplementation(); }
-    float maxLogicalWidth(const RenderText& renderer) final { return renderer.maxLogicalWidthImplementation(); }
-    void computeMinMaxIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool forcedMinMaxWidthComputation) final { renderer.computeMinMaxIntrinsicLogicalWidthsImplementation(leadingWidth, forcedMinMaxWidthComputation); }
-    float width(const RenderText& renderer, unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return renderer.widthImplementation(from, len, xPos, firstLine, fallbackFonts, glyphOverflow); }
-    float width(const RenderText& renderer, unsigned from, unsigned length, const FontCascade& fontCascade, float xPos, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return renderer.widthImplementation(from, length, fontCascade, xPos, fallbackFonts, glyphOverflow); }
+    float hangablePunctuationStartWidth(const RenderText& renderer, unsigned index) final { return textForMeasurement(renderer).hangablePunctuationStartWidthImplementation(index); }
+    float hangablePunctuationEndWidth(const RenderText& renderer, unsigned index) final { return textForMeasurement(renderer).hangablePunctuationEndWidthImplementation(index); }
+    unsigned firstCharacterIndexStrippingSpaces(const RenderText& renderer) final { return textForMeasurement(renderer).firstCharacterIndexStrippingSpacesImplementation(); }
+    unsigned lastCharacterIndexStrippingSpaces(const RenderText& renderer) final { return textForMeasurement(renderer).lastCharacterIndexStrippingSpacesImplementation(); }
+    RenderText::Widths trimmedIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool& stripFrontSpaces) final { return textForMeasurement(renderer).trimmedIntrinsicLogicalWidthsImplementation(leadingWidth, stripFrontSpaces); }
+    float minLogicalWidth(const RenderText& renderer) final { return textForMeasurement(renderer).minLogicalWidthImplementation(); }
+    float maxLogicalWidth(const RenderText& renderer) final { return textForMeasurement(renderer).maxLogicalWidthImplementation(); }
+    void computeMinMaxIntrinsicLogicalWidths(RenderText& renderer, float leadingWidth, bool forcedMinMaxWidthComputation) final { textForMeasurement(renderer).computeMinMaxIntrinsicLogicalWidthsImplementation(leadingWidth, forcedMinMaxWidthComputation); }
+    float width(const RenderText& renderer, unsigned from, unsigned len, float xPos, bool firstLine, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final { return textForMeasurement(renderer).widthImplementation(from, len, xPos, firstLine, fallbackFonts, glyphOverflow); }
+    float width(const RenderText& renderer, unsigned from, unsigned length, const FontCascade& fontCascade, float xPos, SingleThreadWeakHashSet<const Font>* fallbackFonts, GlyphOverflow* glyphOverflow) final
+    {
+        // The caller supplied a range in the original text. Combination can
+        // replace it with a single character before the checked overload runs.
+        auto originalLength = renderer.length();
+        auto renderedLength = textForMeasurement(renderer).text().length();
+        if (renderedLength < originalLength) {
+            ASSERT(from + length <= originalLength);
+            if (from >= renderedLength)
+                return 0;
+            length = std::min(length, renderedLength - from);
+        }
+        return renderer.widthImplementation(from, length, fontCascade, xPos, fallbackFonts, glyphOverflow);
+    }
     bool mayAffectLayout(const RenderInline& renderer) final { return renderer.mayAffectLayoutImplementation(); }
     RenderObject::RepaintRects computeVisibleRectsUsingPaintOffset(const RenderInline& renderer, const RenderObject::RepaintRects& rects) final { return renderer.computeVisibleRectsUsingPaintOffsetImplementation(rects); }
     std::unique_ptr<LegacyInlineFlowBox> createInlineFlowBox(RenderInline& renderer) final { return renderer.createInlineFlowBoxImplementation(); }
