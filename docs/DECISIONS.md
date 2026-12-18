@@ -848,3 +848,7 @@ The backend's upward reaches are cut, each keeping WebKit's behaviour:
 - Replacing the layer's backing with an opaque attachment now (G5-design S4). Not done in this package: the tree half's queries over the backing (`isComposited()` and the event-region and backing-sharing facts) and its compositor notifications need answers for "compositing off" chosen one by one; recorded in STUBS.md ("G5 H").
 
 **Result.** docs/cut/g5/h-results.md.
+
+## 2026-12-18 — Text attachment requires layout (G5 I1)
+
+Attaching text runs the initial style notification, which measures glyphs and fits combined text in vertical writing. Install the layout service and its inline renderer family before attachment. A missing capability triggers an assertion. Delaying combination until a later query could give the box builder and the caller different text lengths.

@@ -55,7 +55,6 @@ private:
     ASCIILiteral renderName() const override { return "RenderCombineText"_s; }
     void styleDidChange(Style::Difference, const Style::ComputedStyle* oldStyle) override;
     void setRenderedText(const String&) override;
-    void updateCombineFont();
 
     std::unique_ptr<Style::ComputedStyle> m_combineFontStyle;
     float m_combinedTextWidth { 0 };

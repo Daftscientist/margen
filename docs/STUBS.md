@@ -208,8 +208,8 @@ The [inline renderer split](cut/g5/i1-results.md) still needs integrated runtime
 |---|---|
 | Access to line geometry | `RenderInline`, `RenderText` and `RenderLineBreak` still use inline iterators to read the lines for hit testing, selection, caret placement and bounds. Text changes still find the owning block and its existing line layout before dispatch. I2 and L3 need to expose these line facts independently of the layout implementation. |
 | Legacy line lifetime | The tree still unlinks and destroys legacy boxes. I2 owns the legacy text box destructor that removes its glyph cache entry. I2 and G6 need to route that removal through the cache observer while preserving the original box key and timing. The modern display boxes already notify the hook installed by P0. |
-| Deferred text combination | The plumbing checks compare direct width and character index queries against eager combination. They also cover intrinsic sizing and normal layout as separate first uses. An integrated run still needs to confirm that the first layout box contains the original text and the renderer finishes layout clean. |
-| Runtime coverage | The tree-only attachment, deferred measurement, vertical text mutation and detach checks in `margen_g5_plumbing` have passed syntax checking. Run them with the next integrated build. SVG box creation and vertical combined text painting still need runtime coverage. |
+| Text attachment | Attaching text to a tree without layout is unsupported. Initial measurement and vertical text combination require the layout service and its inline renderer family. The capability assertion also applies to a tree that has never had layout. See [the decision](DECISIONS.md#2026-12-18--text-attachment-requires-layout-g5-i1). |
+| Runtime coverage | Run the integrated attachment, editing, measurement, capability and incremental insertion checks in `margen_g5_plumbing` with the next engine build. SVG box creation and vertical combined text painting still need runtime coverage. |
 
 ## G5 H (2026-12-18)
 

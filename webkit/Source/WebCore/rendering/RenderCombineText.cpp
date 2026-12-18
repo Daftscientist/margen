@@ -59,14 +59,16 @@ void RenderCombineText::styleDidChange(Style::Difference diff, const Style::Comp
         m_isCombined = false;
     }
 
-    updateCombineFont();
+    m_needsFontUpdate = true;
+    combineTextIfNeeded();
 }
 
 void RenderCombineText::setRenderedText(const String& text)
 {
     RenderText::setRenderedText(text);
 
-    updateCombineFont();
+    m_needsFontUpdate = true;
+    combineTextIfNeeded();
 }
 
 std::optional<FloatPoint> RenderCombineText::computeTextOrigin(const FloatRect& boxRect) const
@@ -83,15 +85,6 @@ String RenderCombineText::combinedStringForRendering() const
     }
  
     return { };
-}
-
-void RenderCombineText::updateCombineFont()
-{
-    // Only text attached or edited before layout installation can wait
-    // until box creation or inline layout.
-    m_needsFontUpdate = true;
-    if (!shouldDeferTextMeasurement(*this))
-        combineTextIfNeeded();
 }
 
 void RenderCombineText::combineTextIfNeeded()

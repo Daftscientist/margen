@@ -23,7 +23,6 @@ struct InlineRendererStageBundle {
     RenderStageFamilyHandle<InlineRendererPaintClient> paint;
 };
 
-bool shouldDeferTextMeasurement(const RenderObject&);
 InlineRendererLayoutClient& inlineRendererLayoutClient(const RenderObject&);
 InlineRendererPaintClient& inlineRendererPaintClient(const RenderObject&);
 

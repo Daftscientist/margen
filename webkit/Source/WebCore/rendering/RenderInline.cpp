@@ -94,14 +94,6 @@ InlineRendererLayoutClient& inlineRendererLayoutClient(const RenderObject& rende
     return *client;
 }
 
-// Text can be attached and edited before the tree has a layout service. Once
-// installed, layout must remain available to maintain its renderer state.
-bool shouldDeferTextMeasurement(const RenderObject& renderer)
-{
-    auto* services = renderStageServices(renderer);
-    return !services || (services->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout && !services->wasDetached(RenderStageKind::Layout));
-}
-
 InlineRendererPaintClient& inlineRendererPaintClient(const RenderObject& renderer)
 {
     auto* services = renderStageServices(renderer);

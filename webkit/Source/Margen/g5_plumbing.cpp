@@ -831,7 +831,7 @@ static void checkRenderBoxStages(Margen::Engine& engine)
     page = nullptr;
 }
 
-static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
+static void checkInlineRendererStages(Margen::Engine& engine)
 {
     const char* url = "http://app.test/g5-i1";
     auto page = engine.createPage("g5-i1", 320, 240); CHECK(page);
@@ -845,41 +845,44 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     auto document = documentWithURL(url); CHECK(document);
     auto* view = renderViewOf(*document); CHECK(view);
     auto* integrated = renderStageServices(*document); CHECK(integrated);
-    auto bare = RenderStageServices::create();
+    CHECK(integrated->require(RenderStageKind::Layout) == RenderStageStatus::Ok);
+    CHECK(integrated->require(RenderStageKind::Paint) == RenderStageStatus::Ok);
+    auto* plainParent = viewBoxRenderer(*document, "plain");
+    auto* verticalParent = viewBoxRenderer(*document, "vertical");
     auto node = Text::create(*document, "1"_s);
     auto plain = createRenderer<RenderText>(RenderObject::Type::Text, *document, "ab"_s);
     auto vertical = createRenderer<RenderCombineText>(node.get(), node->data());
     auto& text = *plain;
     auto& combined = *vertical;
-
-    // Schedule layout through the integrated parents. Attachment can then
-    // stop at the dirty parent without asking either bare child to schedule it.
-    auto* plainParent = viewBoxRenderer(*document, "plain");
-    auto* verticalParent = viewBoxRenderer(*document, "vertical");
-    plainParent->setChildNeedsLayout();
-    verticalParent->setChildNeedsLayout();
-    CHECK(plainParent->normalChildNeedsLayout() && verticalParent->normalChildNeedsLayout());
-
-    integrated->detachRenderer(text);
-    integrated->detachRenderer(combined);
+    CHECK(renderStageServices(text) == integrated);
+    CHECK(renderStageServices(combined) == integrated);
     {
-        RenderStageRendererBinding plainBinding(bare, text);
-        RenderStageRendererBinding verticalBinding(bare, combined);
         RenderTreeBuilder builder(*view);
         builder.attach(*plainParent, WTF::move(plain));
         builder.attach(*verticalParent, WTF::move(vertical));
+    }
+    CHECK(plainParent->normalChildNeedsLayout() && verticalParent->normalChildNeedsLayout());
+    CHECK(text.canUseSimplifiedTextMeasuring().has_value());
+    CHECK(text.hasPositionDependentContentWidth() == false);
+    CHECK(text.hasStrongDirectionalityContent().has_value());
+    CHECK(combined.isCombined() && combined.combinedStringForRendering() == "1"_s);
+    text.setText("a\tb"_s);
+    CHECK(text.text() == "a\tb"_s);
+    combined.setText("2"_s);
+    CHECK(combined.isCombined() && combined.combinedStringForRendering() == "2"_s);
+    CHECK(text.needsLayout() && combined.needsLayout());
+
+    // Exercise missing capabilities only after the integrated attachment and edit.
+    integrated->detachRenderer(text);
+    integrated->detachRenderer(combined);
+    {
+        auto bare = RenderStageServices::create();
+        RenderStageRendererBinding plainBinding(bare, text);
+        RenderStageRendererBinding verticalBinding(bare, combined);
         CHECK(renderStageServices(text) == bare.ptr());
         CHECK(renderStageServices(combined) == bare.ptr());
         CHECK(bare->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout);
-        CHECK(!text.canUseSimplifiedTextMeasuring().has_value());
-        CHECK(!text.hasPositionDependentContentWidth().has_value());
-        CHECK(!text.hasStrongDirectionalityContent().has_value());
-        CHECK(!combined.isCombined());
-        text.setText("a\tb"_s);
-        CHECK(text.text() == "a\tb"_s);
-        combined.setText("2"_s);
-        CHECK(!combined.isCombined() && combined.text() == "2"_s);
-        CHECK(text.needsLayout() && combined.needsLayout());
+        CHECK(crashesWhen([&] { text.styleDidChange(Style::DifferenceResult::Equal, nullptr); }));
         CHECK(crashesWhen([&] { combined.combineTextIfNeeded(); }));
         unsigned runs = 0;
         CHECK(bare->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
@@ -889,11 +892,10 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
         CHECK(crashesWhen([&] { combined.setText("3"_s); }));
     }
 
-    // Restore the real layout service without repeating the style notification.
     CHECK(integrated->attachRenderer(text) == RenderStageStatus::Ok);
     CHECK(integrated->attachRenderer(combined) == RenderStageStatus::Ok);
 
-    // Give each query its own pending renderer so no previous query can prime its caches.
+    // Compare each first query after a text edit with a fresh attachment of the same text.
     {
         RenderTreeBuilder builder(*view);
         auto eagerNode = Text::create(*document, "12"_s);
@@ -903,22 +905,18 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
         CHECK(eager.isCombined());
 
         auto checkDirectQuery = [&](auto query) {
-            auto deferredNode = Text::create(*document, eager.originalText());
-            auto renderer = createRenderer<RenderCombineText>(deferredNode.get(), deferredNode->data());
-            auto& deferred = *renderer;
-            auto treeOnly = RenderStageServices::create();
-            integrated->detachRenderer(deferred);
-            {
-                RenderStageRendererBinding binding(treeOnly, deferred);
-                builder.attach(*verticalParent, WTF::move(renderer));
-            }
-            CHECK(integrated->attachRenderer(deferred) == RenderStageStatus::Ok);
-            CHECK(!deferred.layoutBox() && !deferred.isCombined());
-            CHECK(query(deferred) == query(eager));
-            CHECK(!deferred.layoutBox() && deferred.isCombined());
-            CHECK(deferred.maxLogicalWidth() == eager.maxLogicalWidth());
-            CHECK(deferred.minLogicalWidth() == eager.minLogicalWidth());
-            builder.destroy(deferred);
+            auto editedNode = Text::create(*document, "1"_s);
+            auto renderer = createRenderer<RenderCombineText>(editedNode.get(), editedNode->data());
+            auto& edited = *renderer;
+            builder.attach(*verticalParent, WTF::move(renderer));
+            edited.setText(eager.originalText());
+            CHECK(!edited.layoutBox() && edited.isCombined());
+            CHECK(edited.length() == 1 && edited.combinedStringForRendering() == "12"_s);
+            CHECK(query(edited) == query(eager));
+            CHECK(!edited.layoutBox() && edited.isCombined());
+            CHECK(edited.maxLogicalWidth() == eager.maxLogicalWidth());
+            CHECK(edited.minLogicalWidth() == eager.minLogicalWidth());
+            builder.destroy(edited);
         };
         checkDirectQuery([](auto& renderer) { return renderer.firstCharacterIndexStrippingSpaces(); });
         checkDirectQuery([](auto& renderer) { return renderer.lastCharacterIndexStrippingSpaces(); });
@@ -937,7 +935,7 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     }
 
     // Intrinsic sizing must capture the combined text before normal layout runs.
-    CHECK(!combined.layoutBox() && !combined.isCombined());
+    CHECK(!combined.layoutBox() && combined.isCombined());
     auto [minWidth, maxWidth] = verticalParent->computeIntrinsicLogicalWidths();
     CHECK(maxWidth >= minWidth && maxWidth > 0);
     CHECK(combined.isCombined());
@@ -947,19 +945,15 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     // A separate fixed-size block takes the normal layout path without an
     // intrinsic width query. Fitting the text must leave the renderer clean.
     auto* normalParent = viewBoxRenderer(*document, "normal");
-    normalParent->setChildNeedsLayout();
     auto normalNode = Text::create(*document, "12"_s);
     auto normalRenderer = createRenderer<RenderCombineText>(normalNode.get(), normalNode->data());
     auto& normal = *normalRenderer;
-    integrated->detachRenderer(normal);
+    CHECK(renderStageServices(normal) == integrated);
     {
-        auto treeOnly = RenderStageServices::create();
-        RenderStageRendererBinding binding(treeOnly, normal);
         RenderTreeBuilder builder(*view);
         builder.attach(*normalParent, WTF::move(normalRenderer));
     }
-    CHECK(integrated->attachRenderer(normal) == RenderStageStatus::Ok);
-    CHECK(normal.needsLayout() && !normal.layoutBox() && !normal.isCombined());
+    CHECK(normal.needsLayout() && !normal.layoutBox() && normal.isCombined());
     page->layout();
     CHECK(!normal.needsLayout());
     CHECK(normal.isCombined() && normal.combinedStringForRendering() == "12"_s);
@@ -970,6 +964,24 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     CHECK(text.hasStrongDirectionalityContent().has_value());
     CHECK(combined.isCombined() && combined.combinedStringForRendering() == "2"_s);
 
+    // Insert into a nonempty vertical block with an existing line layout.
+    // The box tree can see the new renderer before its first style notification.
+    CHECK(!normalParent->needsLayout() && normalParent->firstChild() == &normal);
+    auto insertedNode = Text::create(*document, "34"_s);
+    auto insertedRenderer = createRenderer<RenderCombineText>(insertedNode.get(), insertedNode->data());
+    auto& inserted = *insertedRenderer;
+    CHECK(renderStageServices(inserted) == integrated);
+    {
+        RenderTreeBuilder builder(*view);
+        builder.attach(*normalParent, WTF::move(insertedRenderer));
+    }
+    CHECK(inserted.previousSibling() == &normal && inserted.needsLayout());
+    CHECK(inserted.isCombined() && inserted.combinedStringForRendering() == "34"_s);
+    page->layout();
+    CHECK(!inserted.needsLayout() && !normal.needsLayout());
+    CHECK(inserted.layoutBox() && inserted.layoutBox()->content() == "34"_s);
+    CHECK(normal.layoutBox() && normal.layoutBox()->content() == "12"_s);
+
     // Instantiate the layout template outside RenderTextLayout.cpp.
     WordTrailingSpace trailingSpace(text.style(), false);
     SingleThreadWeakHashSet<const Font> fallbackFonts;
@@ -979,6 +991,7 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     }) == 12.f);
 
     RenderTreeBuilder builder(*view);
+    builder.destroy(inserted);
     builder.destroy(normal);
     builder.destroy(combined);
     builder.destroy(text);
@@ -1126,6 +1139,6 @@ int main()
     checkFrameViewStages(*engine);
     checkRenderBoxStages(*engine);
     checkRenderBoxModelStages(*engine);
-    checkTreeOnlyTextAttachment(*engine);
-    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families, tree-only text attachment");
+    checkInlineRendererStages(*engine);
+    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families, inline renderer stage families");
 }
