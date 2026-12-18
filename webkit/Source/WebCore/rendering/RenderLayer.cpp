@@ -47,8 +47,6 @@
 #include "config.h"
 #include "RenderLayer.h"
 
-#include "AccessibilityRegionContext.h"
-#include "BitmapImage.h"
 #include "BorderShape.h"
 #include "BoxLayoutShape.h"
 #include "CSSFilterRenderer.h"
@@ -67,8 +65,6 @@
 #include "FloatRect.h"
 #include "FloatRoundedRect.h"
 #include "Gradient.h"
-#include "GraphicsContext.h"
-#include "GraphicsLayer.h"
 #include "HTMLFormControlElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLNames.h"
@@ -83,7 +79,6 @@
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "NodeRendererInlines.h"
-#include "OverlapTestRequestClient.h"
 #include "PlatformMouseEvent.h"
 #include "ReferencedSVGResources.h"
 #include "RenderAncestorIterator.h"
@@ -148,13 +143,15 @@
 #include "Styleable.h"
 #include "StyleableRenderAdapter.h"
 #include "TransformOperationData.h"
-#include "TransformPaintScope.h"
 #include "TransformationMatrix.h"
 #include "ViewTransition.h"
+#include <WebCore/RenderLayerStageClients.h>
+#include <WebCore/RenderLayerStageState.h>
 #include <ranges>
 #include <stdio.h>
 #include <wtf/HexNumber.h>
 #include <wtf/MonotonicTime.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/CString.h>
@@ -301,7 +298,7 @@ static TextStream& operator<<(TextStream& ts, const ClipRects& clipRects)
 
 #endif
 
-static ScrollingScope NODELETE nextScrollingScope()
+ScrollingScope NODELETE nextScrollingScope()
 {
     static ScrollingScope currentScope = 0;
     return ++currentScope;
@@ -409,6 +406,186 @@ RenderLayer::~RenderLayer()
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(renderer().renderTreeBeingDestroyed() || !parent());
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(renderer().renderTreeBeingDestroyed() || !firstChild());
 }
+
+RenderLayerStageBundle::RenderLayerStageBundle(RenderStageServices& services)
+    : context(services)
+    , layout(services.family<RenderLayerLayoutClient>())
+    , paint(services.family<RenderLayerPaintClient>())
+    , compositing(services.family<RenderLayerCompositingClient>())
+{
+}
+
+// The typed clients are shared by the layers of a services context (a few bundles at most, the last used one
+// is remembered): a request resolves the services of the layer's renderer, then the bundle of those, then asks
+// the handle, which yields no client once its service was detached, shut down or replaced. Executing a family
+// operation without its service stops explicitly: a required layout, paint or compositing operation is never
+// replaced by a silent default. A layer lives from its renderer's layer creation to
+// RenderLayerModelObject::willBeDestroyed, which destroys it before the renderer leaves its services, so even
+// the destructor's clearBacking has its service.
+static RenderLayerStageBundle& renderLayerStageBundle(RenderStageServices& services)
+{
+    static NeverDestroyed<Vector<std::unique_ptr<RenderLayerStageBundle>>> bundles;
+    static RenderLayerStageBundle* last = nullptr;
+    if (last && last->context.get() == &services)
+        return *last;
+    last = nullptr;
+    bundles->removeAllMatching([](auto& bundle) { return !bundle->context; });
+    for (auto& bundle : bundles.get()) {
+        if (bundle->context.get() == &services) {
+            last = bundle.get();
+            return *last;
+        }
+    }
+    bundles->append(makeUnique<RenderLayerStageBundle>(services));
+    last = bundles->last().get();
+    return *last;
+}
+
+static RenderLayerLayoutClient& renderLayerLayoutClient(const RenderLayer& layer)
+{
+    auto* services = renderStageServices(layer.renderer());
+    auto* client = services ? renderLayerStageBundle(*services).layout.get() : nullptr;
+    RELEASE_ASSERT_WITH_MESSAGE(client, "RenderLayer layout capability is unavailable");
+    return *client;
+}
+
+static RenderLayerPaintClient& renderLayerPaintClient(const RenderLayer& layer)
+{
+    auto* services = renderStageServices(layer.renderer());
+    auto* client = services ? renderLayerStageBundle(*services).paint.get() : nullptr;
+    RELEASE_ASSERT_WITH_MESSAGE(client, "RenderLayer paint capability is unavailable");
+    return *client;
+}
+
+static RenderLayerCompositingClient& renderLayerCompositingClient(const RenderLayer& layer)
+{
+    auto* services = renderStageServices(layer.renderer());
+    auto* client = services ? renderLayerStageBundle(*services).compositing.get() : nullptr;
+    RELEASE_ASSERT_WITH_MESSAGE(client, "RenderLayer compositing capability is unavailable");
+    return *client;
+}
+
+// Forwarding members: the original signatures stay here (every caller outside the halves); the bodies are
+// RenderLayer::<name>Implementation in layout/algorithms/g5/h/RenderLayerLayout.cpp,
+// paint/g5/h/RenderLayerPaint.cpp, paint/g5/h/RenderLayerSVGAdditionsPaint.cpp and
+// paint/g5/h/RenderLayerCompositing.cpp.
+
+void RenderLayer::updateLayerPositionsAfterStyleChange(bool environmentChanged)
+{
+    renderLayerLayoutClient(*this).updateLayerPositionsAfterStyleChange(*this, environmentChanged);
+}
+
+void RenderLayer::updateLayerPositionsAfterLayout(bool didFullRepaint, bool environmentChanged)
+{
+    renderLayerLayoutClient(*this).updateLayerPositionsAfterLayout(*this, didFullRepaint, environmentChanged);
+}
+
+void RenderLayer::updateLayerPositionsAfterOverflowScroll()
+{
+    renderLayerLayoutClient(*this).updateLayerPositionsAfterOverflowScroll(*this);
+}
+
+void RenderLayer::updateLayerPositionsAfterDocumentScroll()
+{
+    renderLayerLayoutClient(*this).updateLayerPositionsAfterDocumentScroll(*this);
+}
+
+void RenderLayer::paint(GraphicsContext& context, const LayoutRect& damageRect, const LayoutSize& subpixelOffset, OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRoot, OptionSet<PaintLayerFlag> paintFlags, SecurityOriginPaintPolicy paintPolicy, RegionContext* regionContext)
+{
+    renderLayerPaintClient(*this).paint(*this, context, damageRect, subpixelOffset, paintBehavior, subtreePaintRoot, paintFlags, paintPolicy, regionContext);
+}
+
+void RenderLayer::paintLayer(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags)
+{
+    renderLayerPaintClient(*this).paintLayer(*this, context, paintingInfo, paintFlags);
+}
+
+void RenderLayer::paintLayerWithEffects(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags)
+{
+    renderLayerPaintClient(*this).paintLayerWithEffects(*this, context, paintingInfo, paintFlags);
+}
+
+void RenderLayer::paintLayerByApplyingTransform(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags, const LayoutSize& translationOffset)
+{
+    renderLayerPaintClient(*this).paintLayerByApplyingTransform(*this, context, paintingInfo, paintFlags, translationOffset);
+}
+
+void RenderLayer::paintLayerContents(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags, std::optional<WTF::Range<unsigned>> svgPaintOrderItemRange)
+{
+    renderLayerPaintClient(*this).paintLayerContents(*this, context, paintingInfo, paintFlags, svgPaintOrderItemRange);
+}
+
+void RenderLayer::paintResourceLayerForSVG(GraphicsContext& context, const AffineTransform& layerContentTransform)
+{
+    renderLayerPaintClient(*this).paintResourceLayerForSVG(*this, context, layerContentTransform);
+}
+
+RenderLayerBacking* RenderLayer::ensureBacking()
+{
+    return renderLayerCompositingClient(*this).ensureBacking(*this);
+}
+
+void RenderLayer::clearBacking(OptionSet<UpdateBackingSharingFlags> flags, bool layerBeingDestroyed)
+{
+    renderLayerCompositingClient(*this).clearBacking(*this, flags, layerBeingDestroyed);
+}
+
+void RenderLayer::removeSelfFromCompositor()
+{
+    renderLayerCompositingClient(*this).removeSelfFromCompositor(*this);
+}
+
+void RenderLayer::removeDescendantsFromCompositor()
+{
+    renderLayerCompositingClient(*this).removeDescendantsFromCompositor(*this);
+}
+
+void RenderLayer::disconnectFromBackingProviderLayer(OptionSet<UpdateBackingSharingFlags> flags)
+{
+    renderLayerCompositingClient(*this).disconnectFromBackingProviderLayer(*this, flags);
+}
+
+void RenderLayer::contentChanged(ContentChangeType changeType, const std::optional<FloatRect>& dirtyRect)
+{
+    renderLayerCompositingClient(*this).contentChanged(*this, changeType, dirtyRect);
+}
+
+void RenderLayer::setBackingNeedsRepaint(GraphicsLayerShouldClipToLayer shouldClip)
+{
+    renderLayerCompositingClient(*this).setBackingNeedsRepaint(*this, shouldClip);
+}
+
+void RenderLayer::setBackingNeedsRepaintInRect(const LayoutRect& rect, GraphicsLayerShouldClipToLayer shouldClip)
+{
+    renderLayerCompositingClient(*this).setBackingNeedsRepaintInRect(*this, rect, shouldClip);
+}
+
+bool RenderLayer::canRender3DTransforms() const
+{
+    return renderLayerCompositingClient(*this).canRender3DTransforms(*this);
+}
+
+bool RenderLayer::willCompositeClipPath() const
+{
+    return renderLayerCompositingClient(*this).willCompositeClipPath(*this);
+}
+
+bool RenderLayer::hasCompositedMask() const
+{
+    return renderLayerCompositingClient(*this).hasCompositedMask(*this);
+}
+
+bool RenderLayer::isBitmapOnly() const
+{
+    return renderLayerCompositingClient(*this).isBitmapOnly(*this);
+}
+
+#if ENABLE(RE_DYNAMIC_CONTENT_SCALING)
+bool RenderLayer::allowsDynamicContentScaling() const
+{
+    return renderLayerCompositingClient(*this).allowsDynamicContentScaling(*this);
+}
+#endif
 
 void RenderLayer::removeClipperClientIfNeeded() const
 {
@@ -760,20 +937,6 @@ void RenderLayer::dirtyHiddenStackingContextAncestorZOrderLists()
     }
 }
 
-bool RenderLayer::willCompositeClipPath() const
-{
-    if (!isComposited())
-        return false;
-
-    if (!renderer().hasClipPath())
-        return false;
-
-    if (renderer().hasMask())
-        return false;
-
-    return GraphicsLayer::supportsLayerType(GraphicsLayer::Type::Shape);
-}
-
 void RenderLayer::dirtyNormalFlowList()
 {
     ASSERT(layerListMutationAllowed());
@@ -879,21 +1042,6 @@ void RenderLayer::rebuildZOrderLists(std::unique_ptr<Vector<RenderLayer*>>& posZ
                 posZOrderList = makeUnique<Vector<RenderLayer*>>();
             posZOrderList->append(viewTransitionContainingBlock->layer());
         }
-    }
-}
-
-void RenderLayer::removeSelfFromCompositor()
-{
-    if (parent())
-        compositor().layerWillBeRemoved(*parent(), *this);
-    clearBacking({ });
-}
-
-void RenderLayer::removeDescendantsFromCompositor()
-{
-    for (RenderLayer* child = firstChild(); child; child = child->nextSibling()) {
-        child->removeSelfFromCompositor();
-        child->removeDescendantsFromCompositor();
     }
 }
 
@@ -1018,22 +1166,6 @@ String RenderLayer::name() const
     return makeString(renderer().debugDescription(), " (reflection)"_s);
 }
 
-void RenderLayer::contentChanged(ContentChangeType changeType, const std::optional<FloatRect>& dirtyRect)
-{
-    if (changeType == ContentChangeType::Canvas || changeType == ContentChangeType::Video || changeType == ContentChangeType::FullScreen || changeType == ContentChangeType::Model || changeType == ContentChangeType::HDRImage) {
-        setNeedsPostLayoutCompositingUpdate();
-        setNeedsCompositingConfigurationUpdate();
-    }
-
-    if (auto* backing = this->backing())
-        backing->contentChanged(changeType, dirtyRect);
-}
-
-bool RenderLayer::canRender3DTransforms() const
-{
-    return compositor().canRender3DTransforms();
-}
-
 bool RenderLayer::shouldPaintWithFilters(OptionSet<PaintBehavior> paintBehavior) const
 {
     return shouldPaintWithFilters(renderer().style().filter(), paintBehavior);
@@ -1070,359 +1202,6 @@ bool RenderLayer::requiresFullLayerImageForFilters(const Style::Filter& filter) 
         return false;
 
     return filter.hasFilterThatMovesPixels();
-}
-
-OptionSet<RenderLayer::UpdateLayerPositionsFlag> RenderLayer::flagsForUpdateLayerPositions(RenderLayer& startingLayer)
-{
-    OptionSet<UpdateLayerPositionsFlag> flags = { CheckForRepaint };
-
-    if (auto* parent = startingLayer.parent()) {
-        if (parent->hasFixedContainingBlockAncestor() || (!parent->isRenderViewLayer() && parent->renderer().canContainFixedPositionObjects()))
-            flags.add(SeenFixedContainingBlockLayer);
-
-        if (parent->hasTransformedAncestor() || parent->transform())
-            flags.add(SeenTransformedLayer);
-
-        if (parent->has3DTransformedAncestor() || (parent->transform() && !parent->transform()->isAffine()))
-            flags.add(Seen3DTransformedLayer);
-
-        if (parent->behavesAsFixed() || (parent->renderer().isFixedPositioned() && !parent->hasFixedContainingBlockAncestor()))
-            flags.add(SeenFixedLayer);
-
-        if (parent->renderer().isStickilyPositioned())
-            flags.add(SeenStickyLayer);
-
-        if (parent->hasCompositedScrollingAncestor() || parent->hasCompositedScrollableOverflow())
-            flags.add(SeenCompositedScrollingLayer);
-    }
-
-    return flags;
-}
-
-void RenderLayer::willUpdateLayerPositions()
-{
-    if (CheckedPtr markers = renderer().document().markersIfExists())
-        markers->invalidateRectsForAllMarkers();
-}
-
-#if ENABLE(TREE_DEBUGGING)
-static inline bool compositingLogEnabledRenderLayer()
-{
-    return LogCompositing.state == WTFLogChannelState::On;
-}
-#endif
-
-void RenderLayer::updateLayerPositionsAfterStyleChange(bool environmentChanged)
-{
-    LOG(Compositing, "RenderLayer %p updateLayerPositionsAfterStyleChange - before", this);
-#if ENABLE(TREE_DEBUGGING)
-    if (compositingLogEnabledRenderLayer())
-        showLayerPositionTree(this);
-#endif
-
-    auto updateLayerPositionFlags = [&](bool environmentChanged) {
-        auto flags = flagsForUpdateLayerPositions(*this);
-        if (environmentChanged)
-            flags.add(RenderLayer::EnvironmentChanged);
-        return flags;
-    };
-
-    if (environmentChanged)
-        setSelfAndDescendantsNeedPositionUpdate();
-
-    willUpdateLayerPositions();
-    recursiveUpdateLayerPositions(updateLayerPositionFlags(environmentChanged));
-
-    LOG(Compositing, "RenderLayer %p updateLayerPositionsAfterStyleChange - after", this);
-#if ENABLE(TREE_DEBUGGING)
-    if (compositingLogEnabledRenderLayer())
-        showLayerPositionTree(this);
-#endif
-}
-
-#if ASSERT_ENABLED
-uint32_t gUpdatePositionsCount = 0;
-uint32_t gVerifyPositionsCount = 0;
-uint32_t gVisitedPositionsCount = 0;
-#endif
-
-void RenderLayer::updateLayerPositionsAfterLayout(bool didFullRepaint, bool environmentChanged)
-{
-    ASSERT(isRenderViewLayer());
-
-    auto updateLayerPositionFlags = [&](bool didFullRepaint, bool environmentChanged) {
-        auto flags = flagsForUpdateLayerPositions(*this);
-        if (didFullRepaint) {
-            flags.remove(RenderLayer::CheckForRepaint);
-            flags.add(RenderLayer::NeedsFullRepaintInBacking);
-        }
-        if (environmentChanged)
-            flags.add(RenderLayer::EnvironmentChanged);
-        return flags;
-    };
-
-#if ASSERT_ENABLED
-    gUpdatePositionsCount = 0;
-    gVerifyPositionsCount = 0;
-    gVisitedPositionsCount = 0;
-#endif
-
-    LOG_WITH_STREAM(Compositing, stream << "RenderLayer " << this << " updateLayerPositionsAfterLayout (environment changed " << environmentChanged << " - before");
-#if ENABLE(TREE_DEBUGGING)
-    if (compositingLogEnabledRenderLayer())
-        showLayerPositionTree(root());
-#endif
-
-    if (environmentChanged)
-        setSelfAndDescendantsNeedPositionUpdate();
-
-    willUpdateLayerPositions();
-
-    recursiveUpdateLayerPositions(updateLayerPositionFlags(didFullRepaint, environmentChanged));
-
-    LOG(Compositing, "RenderLayer %p updateLayerPositionsAfterLayout - after", this);
-#if ASSERT_ENABLED
-    LOG_WITH_STREAM(Compositing, stream << "Visited " << gVisitedPositionsCount << ", updated " << gUpdatePositionsCount << " layers, and verified " << gVerifyPositionsCount << " layers");
-#endif
-#if ENABLE(TREE_DEBUGGING)
-    if (compositingLogEnabledRenderLayer())
-        showLayerPositionTree(root());
-#endif
-}
-
-bool RenderLayer::ancestorLayerPositionStateChanged(OptionSet<UpdateLayerPositionsFlag> flags)
-{
-    return m_hasFixedContainingBlockAncestor != flags.contains(SeenFixedContainingBlockLayer)
-        || m_hasTransformedAncestor != flags.contains(SeenTransformedLayer)
-        || m_has3DTransformedAncestor != flags.contains(Seen3DTransformedLayer)
-        || m_hasFixedAncestor != flags.contains(SeenFixedLayer)
-        || m_hasPaginatedAncestor != flags.contains(UpdatePagination)
-        || m_hasCompositedScrollingAncestor != flags.contains(SeenCompositedScrollingLayer)
-        || m_hasStickyAncestor != flags.contains(SeenStickyLayer);
-}
-
-#define LAYER_POSITIONS_ASSERT_ENABLED ASSERT_ENABLED || ENABLE(CONJECTURE_ASSERT)
-#if ASSERT_ENABLED
-#if ENABLE(TREE_DEBUGGING)
-#define LAYER_POSITIONS_ASSERT(assertion, ...) do { \
-    if (!(assertion)) [[unlikely]] \
-        showLayerPositionTree(root(), this); \
-    ASSERT(assertion, __VA_ARGS__); \
-} while (0)
-#define LAYER_POSITIONS_ASSERT_IMPLIES(condition, assertion) do { \
-    if (condition && !(assertion)) [[unlikely]] \
-        showLayerPositionTree(root(), this); \
-    ASSERT_IMPLIES(condition, assertion); \
-} while (0)
-#else
-#define LAYER_POSITIONS_ASSERT(assertion, ...) ASSERT(assertion, __VA_ARGS__)
-#define LAYER_POSITIONS_ASSERT_IMPLIES(condition, assertion) ASSERT_IMPLIES(condition, assertion)
-#endif // ENABLE(TREE_DEBUGGING)
-#elif ENABLE(CONJECTURE_ASSERT)
-#define LAYER_POSITIONS_ASSERT(assertion, ...) CONJECTURE_ASSERT(assertion, __VAR_ARGS__)
-#define LAYER_POSITIONS_ASSERT_IMPLIES(condition, assertion) CONJECTURE_ASSERT_IMPLIES(condition, assertion)
-#else
-#define LAYER_POSITIONS_ASSERT(assertion, ...) ((void)0)
-#define LAYER_POSITIONS_ASSERT_IMPLIES(condition, assertion) ((void)0)
-#endif
-
-template<RenderLayer::UpdateLayerPositionsMode mode>
-void RenderLayer::recursiveUpdateLayerPositions(OptionSet<UpdateLayerPositionsFlag> flags)
-{
-#if ASSERT_ENABLED
-    if (mode == Write)
-        gVisitedPositionsCount++;
-#endif
-
-    if (ancestorLayerPositionStateChanged(flags))
-        flags.add(SubtreeNeedsUpdate);
-
-    if (mode == Write && !needsPositionUpdate() && !flags.containsAny(invalidationLayerPositionsFlags())) {
-#if LAYER_POSITIONS_ASSERT_ENABLED
-        recursiveUpdateLayerPositions<Verify>(flags);
-#endif
-        return;
-    }
-
-    if (m_layerPositionDirtyBits.contains(LayerPositionUpdates::AllDescendantsNeedPositionUpdate)) {
-        LAYER_POSITIONS_ASSERT(mode != Verify);
-        flags.add(SubtreeNeedsUpdate);
-    }
-
-    if (updateLayerPosition(&flags, mode))
-        flags.add(SubtreeNeedsUpdate);
-
-#if ASSERT_ENABLED
-    if (mode == Write)
-        gUpdatePositionsCount++;
-    else
-        gVerifyPositionsCount++;
-#endif
-
-    if (m_scrollableArea) {
-        LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, !m_scrollableArea->hasPostLayoutScrollPosition());
-        m_scrollableArea->applyPostLayoutScrollPositionIfNeeded();
-    }
-
-    // Clear our cached clip rect information.
-    if (mode == Write)
-        clearClipRects();
-    else
-        verifyClipRects();
-
-    if (mode == Write && m_scrollableArea && m_scrollableArea->hasOverflowControls()) {
-        // FIXME: It looks suspicious to call convertToLayerCoords here
-        // as canUseOffsetFromAncestor may be true for an ancestor layer.
-        auto offsetFromRoot = offsetFromAncestor(root());
-#if LAYER_POSITIONS_ASSERT_ENABLED
-        bool changed =
-#endif
-        m_scrollableArea->positionOverflowControls(roundedIntSize(offsetFromRoot));
-        LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, !changed);
-    }
-
-    if (mode == Write)
-        updateLayerListsIfNeeded();
-    else {
-        LAYER_POSITIONS_ASSERT(!m_visibleDescendantStatusDirty);
-        LAYER_POSITIONS_ASSERT(!m_hasSelfPaintingLayerDescendantDirty);
-        LAYER_POSITIONS_ASSERT(!m_hasViewportConstrainedDescendantStatusDirty);
-        LAYER_POSITIONS_ASSERT(!hasNotIsolatedBlendingDescendantsStatusDirty());
-        LAYER_POSITIONS_ASSERT(!m_visibleContentStatusDirty);
-    }
-
-    if (flags & UpdatePagination) {
-#if LAYER_POSITIONS_ASSERT_ENABLED
-        CheckedPtr oldEnclosingPaginationLayer = m_enclosingPaginationLayer.get();
-#endif
-        updatePagination();
-        LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, m_enclosingPaginationLayer.get() ==  oldEnclosingPaginationLayer);
-    } else if (renderer().isRenderFragmentedFlow()) {
-        LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, m_enclosingPaginationLayer.get() == this);
-        m_enclosingPaginationLayer = *this;
-        flags.add(UpdatePagination);
-    } else {
-        LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, !m_enclosingPaginationLayer.get());
-        m_enclosingPaginationLayer = nullptr;
-    }
-
-    if (m_svgData) {
-        if (!is<RenderSVGRoot>(renderer())) {
-            ASSERT(!renderer().isFixedPositioned());
-            if (mode == Write)
-                m_repaintStatus = RepaintStatus::NeedsFullRepaint;
-        }
-
-        // Only the outermost <svg> and / <foreignObject> are potentially scrollable.
-        // An SVG renderer reused as the document element (e.g. after replaceChild) can
-        // scroll via normal block layout, so exclude that case.
-        ASSERT_IMPLIES((is<RenderSVGModelObject>(renderer()) || is<RenderSVGText>(renderer()) || is<RenderSVGInline>(renderer())) && !renderer().isDocumentElementRenderer(), !m_scrollableArea);
-    }
-
-    auto repaintIfNecessary = [&](bool checkForRepaint) {
-        if (mode == Verify) {
-            WeakPtr repaintContainer = renderer().containerForRepaint().renderer.get();
-            LAYER_POSITIONS_ASSERT(repaintRects() || (isSubtreeVisibilityHiddenOrOpacityZero() || !isSelfPaintingLayer()));
-            LAYER_POSITIONS_ASSERT(m_repaintContainer == repaintContainer);
-            LAYER_POSITIONS_ASSERT_IMPLIES(repaintRects(), *repaintRects() == renderer().rectsForRepaintingAfterLayout(repaintContainer.get(), RepaintOutlineBounds::Yes));
-            return;
-        }
-
-        // FIXME: Paint offset cache does not work with RenderLayers as there is not a 1-to-1
-        // mapping between them and the RenderObjects. It would be neat to enable
-        // LayoutState outside the layout() phase and use it here.
-        ASSERT(!renderer().view().frameView().layoutContext().isPaintOffsetCacheEnabled());
-
-        WeakPtr repaintContainer = renderer().containerForRepaint().renderer.get();
-
-        auto oldRects = repaintRects();
-        computeRepaintRects(repaintContainer.get());
-        auto newRects = repaintRects();
-
-        if (checkForRepaint && shouldRepaintAfterLayout() && newRects) {
-            auto needsFullRepaint = repaintStatus() == RepaintStatus::NeedsFullRepaint ? RequiresFullRepaint::Yes : RequiresFullRepaint::No;
-            auto resolvedOldRects = valueOrDefault(oldRects);
-            renderer().repaintAfterLayoutIfNeeded(WTF::move(repaintContainer), needsFullRepaint, resolvedOldRects, *newRects);
-        }
-    };
-
-    repaintIfNecessary(flags.contains(CheckForRepaint));
-
-#define UPDATE_OR_VERIFY_STATE_BIT(dest, source) \
-    if (mode == Write) \
-        dest = source; \
-    else \
-        LAYER_POSITIONS_ASSERT(dest == source);
-    UPDATE_OR_VERIFY_STATE_BIT(this->m_repaintStatus, RepaintStatus::NeedsNormalRepaint);
-    UPDATE_OR_VERIFY_STATE_BIT(m_hasFixedContainingBlockAncestor, flags.contains(SeenFixedContainingBlockLayer));
-    UPDATE_OR_VERIFY_STATE_BIT(m_hasTransformedAncestor, flags.contains(SeenTransformedLayer));
-    UPDATE_OR_VERIFY_STATE_BIT(m_has3DTransformedAncestor, flags.contains(Seen3DTransformedLayer));
-    UPDATE_OR_VERIFY_STATE_BIT(m_hasFixedAncestor, flags.contains(SeenFixedLayer));
-    UPDATE_OR_VERIFY_STATE_BIT(m_hasStickyAncestor, flags.contains(SeenStickyLayer))
-    UPDATE_OR_VERIFY_STATE_BIT(m_hasPaginatedAncestor, flags.contains(UpdatePagination));
-    UPDATE_OR_VERIFY_STATE_BIT(m_hasCompositedScrollingAncestor, flags.contains(SeenCompositedScrollingLayer));
-#undef UPDATE_OR_VERIFY_STATE_BIT
-
-    // Update the reflection's position and size.
-    if (m_reflection) {
-        if (mode == Write)
-            m_reflection->layout();
-        else
-            LAYER_POSITIONS_ASSERT(!m_reflection->needsLayout());
-
-    }
-
-    if (!isRenderViewLayer()) {
-        if (renderer().canContainFixedPositionObjects())
-            flags.add(SeenFixedContainingBlockLayer);
-
-        if (transform()) {
-            flags.add(SeenTransformedLayer);
-            if (!transform()->isAffine())
-                flags.add(Seen3DTransformedLayer);
-        }
-    }
-
-    // Fixed inside transform behaves like absolute (per spec).
-    if (m_hasFixedAncestor || (renderer().isFixedPositioned() && !m_hasFixedContainingBlockAncestor)) {
-        LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, behavesAsFixed());
-        setBehavesAsFixed(true);
-        flags.add(SeenFixedLayer);
-    }
-
-    if (m_hasStickyAncestor || renderer().isStickilyPositioned())
-        flags.add(SeenStickyLayer);
-
-    if (hasCompositedScrollableOverflow())
-        flags.add(SeenCompositedScrollingLayer);
-
-    if (flags.containsAny(invalidationLayerPositionsFlags()) || m_layerPositionDirtyBits.contains(LayerPositionUpdates::DescendantNeedsPositionUpdate)) {
-        for (RenderLayer* child = firstChild(); child; child = child->nextSibling())
-            child->recursiveUpdateLayerPositions<mode>(flags);
-    } else {
-#if LAYER_POSITIONS_ASSERT_ENABLED
-        for (RenderLayer* child = firstChild(); child; child = child->nextSibling())
-            child->recursiveUpdateLayerPositions<Verify>(flags);
-#endif
-    }
-
-    if (renderer().isFixedPositioned() && renderer().settings().acceleratedCompositingForFixedPositionEnabled()) {
-        bool intersectsViewport = compositor().fixedLayerIntersectsViewport(*this);
-        LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, intersectsViewport == m_isFixedIntersectingViewport);
-        if (intersectsViewport != m_isFixedIntersectingViewport) {
-            m_isFixedIntersectingViewport = intersectsViewport;
-            setNeedsPostLayoutCompositingUpdate();
-        }
-    }
-
-    LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, !flags.contains(ContainingClippingLayerChangedSize));
-    LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, !flags.contains(NeedsFullRepaintInBacking));
-    if (mode == Write && isComposited())
-        backing()->updateAfterLayout(flags.contains(ContainingClippingLayerChangedSize), flags.contains(NeedsFullRepaintInBacking));
-
-    LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, m_layerPositionDirtyBits.isEmpty());
-    ASSERT(m_backingProviderLayer == m_backingProviderLayerAtEndOfCompositingUpdate);
-    clearLayerPositionDirtyBits();
 }
 
 LayoutRect RenderLayer::repaintRectIncludingNonCompositingDescendants() const
@@ -1550,62 +1329,6 @@ void RenderLayer::setRepaintRects(const RenderObject::RepaintRects& rects)
 void RenderLayer::clearRepaintRects()
 {
     m_repaintRectsValid = false;
-}
-
-void RenderLayer::updateLayerPositionsAfterOverflowScroll()
-{
-    willUpdateLayerPositions();
-
-    // FIXME: why is it OK to not check the ancestors of this layer in order to
-    // initialize the HasSeenViewportConstrainedAncestor and HasSeenAncestorWithOverflowClip flags?
-    recursiveUpdateLayerPositionsAfterScroll(RenderLayer::IsOverflowScroll);
-}
-
-void RenderLayer::updateLayerPositionsAfterDocumentScroll()
-{
-    ASSERT(isRenderViewLayer());
-    LOG(Scrolling, "RenderLayer::updateLayerPositionsAfterDocumentScroll");
-
-    willUpdateLayerPositions();
-    recursiveUpdateLayerPositionsAfterScroll();
-}
-
-void RenderLayer::recursiveUpdateLayerPositionsAfterScroll(OptionSet<UpdateLayerPositionsAfterScrollFlag> flags)
-{
-    // FIXME: This shouldn't be needed, but there are some corner cases where
-    // these flags are still dirty. Update so that the check below is valid.
-    updateDescendantDependentFlags();
-
-    // If we have no visible content and no visible descendants, there is no point recomputing
-    // our rectangles as they will be empty. If our visibility changes, we are expected to
-    // recompute all our positions anyway.
-    if (!m_hasVisibleDescendant && !m_hasVisibleContent)
-        return;
-
-    bool positionChanged = updateLayerPosition();
-    if (positionChanged)
-        flags.add(HasChangedAncestor);
-
-    if (flags.containsAny({ HasChangedAncestor, HasSeenViewportConstrainedAncestor, IsOverflowScroll }))
-        clearClipRects();
-
-    if (renderer().style().hasViewportConstrainedPosition())
-        flags.add(HasSeenViewportConstrainedAncestor);
-
-    if (renderer().hasNonVisibleOverflow())
-        flags.add(HasSeenAncestorWithOverflowClip);
-    
-    bool shouldComputeRepaintRects = (flags.contains(HasSeenViewportConstrainedAncestor) || flags.containsAll({ IsOverflowScroll, HasSeenAncestorWithOverflowClip })) && isSelfPaintingLayer();
-    // FIXME: We could track the repaint container as we walk down the tree.
-    if (shouldComputeRepaintRects)
-        computeRepaintRects(renderer().containerForRepaint().renderer.get());
-
-    for (auto* child = firstChild(); child; child = child->nextSibling())
-        child->recursiveUpdateLayerPositionsAfterScroll(flags);
-
-    // We don't update our reflection as scrolling is a translation which does not change the size()
-    // of an object, thus RenderReplica will still repaint itself properly as the layer position was
-    // updated above.
 }
 
 void RenderLayer::updateBlendMode()
@@ -1868,49 +1591,6 @@ bool RenderLayer::hasCompositedLayerInEnclosingPaginationChain() const
     return false;
 }
 
-void RenderLayer::updatePagination()
-{
-    m_enclosingPaginationLayer = nullptr;
-    
-    if (!parent())
-        return;
-    
-    // Each layer that is inside a multicolumn flow thread has to be checked individually and
-    // genuinely know if it is going to have to split itself up when painting only its contents (and not any other descendant
-    // layers). We track an enclosingPaginationLayer instead of using a simple bit, since we want to be able to get back
-    // to that layer easily.
-    if (renderer().isRenderFragmentedFlow()) {
-        m_enclosingPaginationLayer = *this;
-        return;
-    }
-
-    if (isNormalFlowOnly()) {
-        // Content inside a transform is not considered to be paginated, since we simply
-        // paint the transform multiple times in each column, so we don't have to use
-        // fragments for the transformed content.
-        if (parent()->isTransformed())
-            m_enclosingPaginationLayer = nullptr;
-        else
-            m_enclosingPaginationLayer = parent()->enclosingPaginationLayer(IncludeCompositedPaginatedLayers);
-        return;
-    }
-
-    // For the new columns code, we want to walk up our containing block chain looking for an enclosing layer. Once
-    // we find one, then we just check its pagination status.
-    for (const auto* containingBlock = renderer().containingBlock(); containingBlock && !is<RenderView>(*containingBlock); containingBlock = containingBlock->containingBlock()) {
-        if (containingBlock->hasLayer()) {
-            // Content inside a transform is not considered to be paginated, since we simply
-            // paint the transform multiple times in each column, so we don't have to use
-            // fragments for the transformed content.
-            if (containingBlock->layer()->isTransformed())
-                m_enclosingPaginationLayer = nullptr;
-            else
-                m_enclosingPaginationLayer = containingBlock->layer()->enclosingPaginationLayer(IncludeCompositedPaginatedLayers);
-            return;
-        }
-    }
-}
-
 void RenderLayer::setBehavesAsFixed(bool behavesAsFixed)
 {
     if (m_behavesAsFixed != behavesAsFixed && renderer().isFixedPositioned())
@@ -2077,25 +1757,6 @@ bool RenderLayer::computeHasVisibleContent() const
     return false;
 }
 
-static LayoutRect computeLayerPositionAndIntegralSize(const RenderLayerModelObject& renderer)
-{
-    if (auto* inlineRenderer = dynamicDowncast<RenderInline>(renderer); inlineRenderer && inlineRenderer->isInline())
-        return { LayoutPoint(), inlineRenderer->linesBoundingBox().size() };
-
-    if (auto* boxRenderer = dynamicDowncast<RenderBox>(renderer)) {
-        const auto& borderBox = boxRenderer->borderBoxRectInContainer();
-        return { boxRenderer->topLeftLocation(), snappedIntSize(borderBox.size(), borderBox.location()) };
-    }
-
-    if (auto* svgModelObjectRenderer = dynamicDowncast<RenderSVGModelObject>(renderer)) {
-        const auto& frameRect = svgModelObjectRenderer->frameRectEquivalent();
-        return { svgModelObjectRenderer->topLeftLocationEquivalent(), enclosingIntRect(frameRect).size() };
-    }
-
-    ASSERT_NOT_REACHED();
-    return { };
-}
-
 void RenderLayer::dirty3DTransformedDescendantStatus()
 {
     RenderLayer* curr = stackingContext();
@@ -2136,107 +1797,6 @@ bool RenderLayer::update3DTransformedDescendantStatus()
         return has3DTransform() || m_has3DTransformedDescendant;
 
     return has3DTransform();
-}
-
-bool RenderLayer::updateLayerPosition(OptionSet<UpdateLayerPositionsFlag>* flags, UpdateLayerPositionsMode mode)
-{
-    auto layerRect = computeLayerPositionAndIntegralSize(renderer());
-    auto localPoint = layerRect.location();
-
-    bool geometryChanged = false;
-    if (IntSize newSize(layerRect.width().toInt(), layerRect.height().toInt()); newSize != size()) {
-        geometryChanged = true;
-        setSize(newSize);
-
-#if LAYER_POSITIONS_ASSERT_ENABLED
-        LAYER_POSITIONS_ASSERT(mode == Write);
-#else
-        UNUSED_PARAM(mode);
-#endif
-
-        if (flags && renderer().hasNonVisibleOverflow())
-            flags->add(ContainingClippingLayerChangedSize);
-
-        // Trigger RenderLayerCompositor::requiresCompositingForFrame() which depends on the contentBoxRect size.
-        if (compositor().hasCompositedWidgetContents(renderer()))
-            setNeedsPostLayoutCompositingUpdate();
-    }
-
-    if (!renderer().isOutOfFlowPositioned()) {
-        auto* ancestor = renderer().parent();
-        // We must adjust our position by walking up the render tree looking for the
-        // nearest enclosing object with a layer.
-        while (ancestor && !ancestor->hasLayer()) {
-            if (auto* boxRenderer = dynamicDowncast<RenderBox>(ancestor))
-                localPoint += boxRenderer->topLeftLocationOffset();
-            else if (auto* svgModelObject = dynamicDowncast<RenderSVGModelObject>(ancestor))
-                localPoint += svgModelObject->locationOffsetEquivalent();
-            ancestor = ancestor->parent();
-        }
-    }
-    
-    // Subtract our parent's scroll offset.
-#if LAYER_POSITIONS_ASSERT_ENABLED
-    std::optional<ScrollingScope> oldBoxScrollingScope = m_boxScrollingScope;
-    std::optional<ScrollingScope> oldContentsScrollingScope = m_contentsScrollingScope;
-#endif
-    RenderLayer* positionedParent;
-    if (renderer().isOutOfFlowPositioned() && (positionedParent = enclosingAncestorForPosition(renderer().style().position()))) {
-        // For positioned layers, we subtract out the enclosing positioned layer's scroll offset.
-        if (positionedParent->renderer().hasNonVisibleOverflow()) {
-            if (auto* positionedParentScrollableArea = positionedParent->scrollableArea())
-                localPoint -= toLayoutSize(positionedParentScrollableArea->scrollPosition());
-        }
-        if (positionedParent->renderer().isInFlowPositioned()) {
-            if (auto* inlinePositionedParent = dynamicDowncast<RenderInline>(positionedParent->renderer()))
-                localPoint += inlinePositionedParent->offsetForInFlowPositionedInline(renderBox());
-        }
-
-        ASSERT(positionedParent->contentsScrollingScope());
-        m_boxScrollingScope = positionedParent->contentsScrollingScope();
-    } else if (auto* parentLayer = parent()) {
-        if (parentLayer->renderer().hasNonVisibleOverflow()) {
-            if (auto* parentLayerScrollableArea = parentLayer->scrollableArea())
-                localPoint -= toLayoutSize(parentLayerScrollableArea->scrollPosition());
-        }
-
-        ASSERT(parentLayer->contentsScrollingScope());
-        m_boxScrollingScope = parentLayer->contentsScrollingScope();
-    }
-
-    if (hasCompositedScrollableOverflow()) {
-        if (!m_contentsScrollingScope || m_contentsScrollingScope == m_boxScrollingScope)
-            m_contentsScrollingScope = nextScrollingScope();
-    } else if (!m_contentsScrollingScope || m_contentsScrollingScope != m_boxScrollingScope)
-        m_contentsScrollingScope = m_boxScrollingScope;
-
-    if (renderer().isInFlowPositioned()) {
-        if (auto* boxModelObject = dynamicDowncast<RenderBoxModelObject>(renderer())) {
-            auto newOffset = boxModelObject->offsetForInFlowPosition();
-            geometryChanged |= newOffset != m_offsetForPosition;
-            m_offsetForPosition = newOffset;
-            localPoint.move(m_offsetForPosition);
-        }
-    }
-
-    geometryChanged |= location() != localPoint;
-    LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, !geometryChanged);
-    LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, oldBoxScrollingScope == m_boxScrollingScope);
-    LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, oldContentsScrollingScope == m_contentsScrollingScope);
-    setLocation(localPoint);
-    
-    if (geometryChanged && compositor().hasContentCompositingLayers()) {
-        if (isComposited())
-            setNeedsCompositingGeometryUpdate();
-        // This layer's footprint can affect the location of a composited descendant (which may be a sibling in z-order),
-        // so trigger a descendant walk from the enclosing stacking context.
-        if (auto* sc = stackingContext()) {
-            sc->setDescendantsNeedCompositingRequirementsTraversal();
-            sc->setDescendantsNeedUpdateBackingAndHierarchyTraversal();
-        }
-    }
-
-    return geometryChanged;
 }
 
 TransformationMatrix RenderLayer::perspectiveTransform() const
@@ -2440,16 +2000,6 @@ void RenderLayer::setBackingProviderLayer(RenderLayer* backingProvider, OptionSe
         m_backingProviderLayerAtEndOfCompositingUpdate = backingProvider;
 }
 
-void RenderLayer::disconnectFromBackingProviderLayer(OptionSet<UpdateBackingSharingFlags> flags)
-{
-    if (!m_backingProviderLayer)
-        return;
-    
-    ASSERT(m_backingProviderLayer->isComposited());
-    if (m_backingProviderLayer->isComposited())
-        m_backingProviderLayer->backing()->removeBackingSharingLayer(*this, flags);
-}
-
 bool compositedWithOwnBackingStore(const RenderLayer& layer)
 {
     return layer.isComposited() && !layer.backing()->paintsIntoCompositedAncestor();
@@ -2613,35 +2163,6 @@ bool RenderLayer::cannotBlitToWindow() const
     return parent()->cannotBlitToWindow();
 }
 
-RenderLayer* RenderLayer::transparentPaintingAncestor(const LayerPaintingInfo& info)
-{
-    if (this == info.rootLayer || isComposited() || paintsIntoProvidedBacking())
-        return nullptr;
-    for (auto* ancestor = parent(); ancestor; ancestor = ancestor->parent()) {
-        if (ancestor->isStackingContext()) {
-            if (ancestor->isComposited() || ancestor->paintsIntoProvidedBacking())
-                return nullptr;
-            if (ancestor->isTransparent())
-                return ancestor;
-        }
-        if (ancestor == info.rootLayer)
-            return nullptr;
-    }
-    return nullptr;
-}
-
-enum TransparencyClipBoxBehavior {
-    PaintingTransparencyClipBox,
-    HitTestingTransparencyClipBox
-};
-
-enum TransparencyClipBoxMode {
-    DescendantsOfTransparencyClipBox,
-    RootOfTransparencyClipBox
-};
-
-static LayoutRect transparencyClipBox(const RenderLayer&, const RenderLayer* rootLayer, TransparencyClipBoxBehavior, TransparencyClipBoxMode, OptionSet<PaintBehavior> = { }, const LayoutRect* paintDirtyRect = nullptr);
-
 static void expandClipRectForDescendantsAndReflection(LayoutRect& clipRect, const RenderLayer& layer, const RenderLayer* rootLayer,
     TransparencyClipBoxBehavior transparencyBehavior, OptionSet<PaintBehavior> paintBehavior, const LayoutRect* paintDirtyRect)
 {
@@ -2668,7 +2189,7 @@ static void expandClipRectForDescendantsAndReflection(LayoutRect& clipRect, cons
     }
 }
 
-static LayoutRect transparencyClipBox(const RenderLayer& layer, const RenderLayer* rootLayer, TransparencyClipBoxBehavior transparencyBehavior,
+LayoutRect transparencyClipBox(const RenderLayer& layer, const RenderLayer* rootLayer, TransparencyClipBoxBehavior transparencyBehavior,
     TransparencyClipBoxMode transparencyMode, OptionSet<PaintBehavior> paintBehavior, const LayoutRect* paintDirtyRect)
 {
     // FIXME: Although this function completely ignores CSS-imposed clipping, we did already intersect with the
@@ -2721,44 +2242,6 @@ static LayoutRect transparencyClipBox(const RenderLayer& layer, const RenderLaye
         clipRect = intersection(clipRect, *paintDirtyRect);
 
     return clipRect;
-}
-
-void RenderLayer::beginTransparencyLayers(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, const LayoutRect& dirtyRect)
-{
-    if (context.paintingDisabled() || (paintsWithTransparency(paintingInfo.paintBehavior) && m_usedTransparency))
-        return;
-
-    if (auto* ancestor = transparentPaintingAncestor(paintingInfo))
-        ancestor->beginTransparencyLayers(context, paintingInfo, dirtyRect);
-
-    if (paintsWithTransparency(paintingInfo.paintBehavior)) {
-        ASSERT(isStackingContext());
-        m_usedTransparency = true;
-        if (canPaintTransparencyWithSetOpacity()) {
-            m_savedAlphaForTransparency = context.alpha();
-            context.setAlpha(context.alpha() * renderer().opacity());
-            return;
-        }
-        context.save();
-        LayoutRect adjustedClipRect = transparencyClipBox(*this, paintingInfo.rootLayer, PaintingTransparencyClipBox, RootOfTransparencyClipBox, paintingInfo.paintBehavior, &dirtyRect);
-        adjustedClipRect.move(paintingInfo.subpixelOffset);
-        auto snappedClipRect = snapRectToDevicePixelsIfNeeded(adjustedClipRect, renderer());
-        context.clip(snappedClipRect);
-
-        bool usesCompositeOperation = hasBlendMode() && !(renderer().isLegacyRenderSVGRoot() && parent() && parent()->isRenderViewLayer());
-        if (usesCompositeOperation)
-            context.setCompositeOperation(context.compositeOperation(), blendMode());
-
-        context.beginTransparencyLayer(renderer().opacity());
-
-        if (usesCompositeOperation)
-            context.setCompositeOperation(context.compositeOperation(), BlendMode::Normal);
-
-#ifdef REVEAL_TRANSPARENCY_LAYERS
-        context.setFillColor(SRGBA<uint8_t> { 0, 0, 128, 51 });
-        context.fillRect(pixelSnappedClipRect);
-#endif
-    }
 }
 
 bool RenderLayer::isDescendantOf(const RenderLayer& layer) const
@@ -3221,278 +2704,6 @@ bool RenderLayer::isPointInResizeControl(IntPoint localPoint) const
     return overflowControlsRects().resizer.contains(localPoint);
 }
 
-void RenderLayer::paint(GraphicsContext& context, const LayoutRect& damageRect, const LayoutSize& subpixelOffset, OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRoot, OptionSet<PaintLayerFlag> paintFlags, SecurityOriginPaintPolicy paintPolicy, RegionContext* regionContext)
-{
-    OverlapTestRequestMap overlapTestRequests;
-
-    LayerPaintingInfo paintingInfo(this, enclosingIntRect(damageRect), paintBehavior, subpixelOffset, subtreePaintRoot, &overlapTestRequests, paintPolicy == SecurityOriginPaintPolicy::AccessibleOriginOnly);
-    if (regionContext) {
-        paintingInfo.regionContext = regionContext;
-        if (is<EventRegionContext>(regionContext))
-            paintFlags.add(RenderLayer::PaintLayerFlag::CollectingEventRegion);
-    }
-    paintLayer(context, paintingInfo, paintFlags);
-
-    for (auto& widget : overlapTestRequests.keys())
-        widget->setOverlapTestResult(false);
-}
-
-void RenderLayer::clipToRect(GraphicsContext& context, GraphicsContextStateSaver& stateSaver, RegionContextStateSaver& regionContextStateSaver, const LayerPaintingInfo& paintingInfo, OptionSet<PaintBehavior> paintBehavior, const ClipRect& clipRect, BorderRadiusClippingRule rule)
-{
-    bool needsClipping = !clipRect.isInfinite() && clipRect.rect() != paintingInfo.paintDirtyRect;
-    if (needsClipping || clipRect.affectedByRadius())
-        stateSaver.save();
-
-    if (needsClipping) {
-        LayoutRect adjustedClipRect = clipRect.rect();
-        adjustedClipRect.move(paintingInfo.subpixelOffset);
-        auto snappedClipRect = snapRectToDevicePixelsIfNeeded(adjustedClipRect, renderer());
-        context.clip(snappedClipRect);
-        regionContextStateSaver.pushClip(enclosingIntRect(snappedClipRect));
-    }
-
-    if (clipRect.affectedByRadius())
-        applyAncestorClippingForBorderRadius(context, paintingInfo, paintBehavior, rule);
-}
-
-void RenderLayer::applyAncestorClippingForBorderRadius(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintBehavior> paintBehavior, BorderRadiusClippingRule rule)
-{
-    float deviceScaleFactor = renderer().document().deviceScaleFactor();
-
-    // If the clip rect has been tainted by a border radius, then we have to walk up our layer chain applying the clips from
-    // any layers with overflow. The condition for being able to apply these clips is that the overflow object be in our
-    // containing block chain so we check that also.
-    for (RenderLayer* layer = rule == IncludeSelfForBorderRadius ? this : parent(); layer; layer = layer->parent()) {
-        if (paintBehavior.contains(PaintBehavior::CompositedOverflowScrollContent) && layer->usesCompositedScrolling())
-            break;
-
-        if (layer->renderer().hasNonVisibleOverflow() && layer->renderer().style().border().hasBorderRadius() && ancestorLayerIsInContainingBlockChain(*layer)) {
-            auto adjustedClipRect = LayoutRect { LayoutPoint { layer->offsetFromAncestor(paintingInfo.rootLayer, AdjustForColumns) }, layer->rendererBorderBoxRect().size() };
-            adjustedClipRect.move(paintingInfo.subpixelOffset);
-            auto borderShape = BorderShape::shapeForBorderRect(layer->renderer().style(), adjustedClipRect);
-            if (borderShape.innerShapeContains(paintingInfo.paintDirtyRect))
-                context.clip(snapRectToDevicePixels(intersection(paintingInfo.paintDirtyRect, adjustedClipRect), deviceScaleFactor));
-            else
-                borderShape.clipToInnerShape(context, deviceScaleFactor);
-        }
-
-        if (layer == paintingInfo.rootLayer)
-            break;
-    }
-}
-
-static void performOverlapTests(OverlapTestRequestMap& overlapTestRequests, const RenderLayer* rootLayer, const RenderLayer* layer)
-{
-    if (overlapTestRequests.isEmpty())
-        return;
-
-    Vector<OverlapTestRequestClient*> overlappedRequestClients;
-    LayoutRect boundingBox = layer->boundingBox(rootLayer, layer->offsetFromAncestor(rootLayer));
-    for (auto& request : overlapTestRequests) {
-        if (!boundingBox.intersects(request.value))
-            continue;
-
-        request.key->setOverlapTestResult(true);
-        overlappedRequestClients.append(request.key);
-    }
-    for (auto* client : overlappedRequestClients)
-        overlapTestRequests.remove(client);
-}
-
-static inline bool NODELETE shouldDoSoftwarePaint(const RenderLayer* layer, bool paintingReflection)
-{
-    return paintingReflection && !layer->has3DTransform();
-}
-
-static inline bool NODELETE shouldSuppressPaintingLayer(RenderLayer* layer)
-{
-    // Avoid painting all layers if the document is in a state where visual updates aren't allowed.
-    // A full repaint will occur in Document::setVisualUpdatesAllowed(bool) if painting is suppressed here.
-    if (!layer->renderer().document().visualUpdatesAllowed())
-        return true;
-
-    return false;
-}
-
-static inline bool NODELETE paintForFixedRootBackground(const RenderLayer* layer, OptionSet<RenderLayer::PaintLayerFlag> paintFlags)
-{
-    return layer->renderer().isDocumentElementRenderer() && (paintFlags & RenderLayer::PaintLayerFlag::PaintingRootBackgroundOnly);
-}
-
-void RenderLayer::paintLayer(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags)
-{
-    auto shouldContinuePaint = [&] () {
-        return backing()->paintsIntoWindow()
-            || backing()->paintsIntoCompositedAncestor()
-            || shouldDoSoftwarePaint(this, paintFlags.contains(PaintLayerFlag::PaintingReflection))
-            || paintForFixedRootBackground(this, paintFlags);
-    };
-
-    auto paintsIntoDifferentCompositedDestination = [&]() {
-        if (paintsIntoProvidedBacking())
-            return true;
-    
-        if (isComposited() && !shouldContinuePaint())
-            return true;
-
-        return false;
-    };
-    
-    if (paintsIntoDifferentCompositedDestination()) {
-        if (!context.performingPaintInvalidation() && !(paintingInfo.paintBehavior & PaintBehavior::FlattenCompositingLayers))
-            return;
-
-        paintFlags.add(PaintLayerFlag::TemporaryClipRects);
-    }
-
-    if (viewportConstrainedNotCompositedReason() == NotCompositedForBoundsOutOfView && !(paintingInfo.paintBehavior & PaintBehavior::Snapshotting)) {
-        // Don't paint out-of-view viewport constrained layers (when doing prepainting) because they will never be visible
-        // unless their position or viewport size is changed.
-        ASSERT(renderer().isFixedPositioned());
-        return;
-    }
-
-    paintLayerWithEffects(context, paintingInfo, paintFlags);
-}
-
-void RenderLayer::paintLayerWithEffects(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags)
-{
-    // Non self-painting leaf layers don't need to be painted as their renderer() should properly paint itself.
-    if (!isSelfPaintingLayer() && !hasSelfPaintingLayerDescendant())
-        return;
-
-    if (shouldSuppressPaintingLayer(this))
-        return;
-
-    // If this layer is totally invisible then there is nothing to paint.
-    if (!renderer().opacity()
-        && !is<AccessibilityRegionContext>(paintingInfo.regionContext)
-        && !paintFlags.contains(PaintLayerFlag::CollectingEventRegion)) {
-        // However, we do want to continue painting for accessibility paints, as we still need accurate
-        // geometry for opacity:0 things. It's very common to make form controls "screenreader-only" via
-        // CSS, often involving opacity:0, while positioning some other visual-only / mouse-only control in
-        // its place. Having the correct geometry is vital for ensuring VoiceOver can still press these
-        // controls. We need to paint if we are collecting event regions as well to ensure that elements
-        // with opacity:0 are included.
-        return;
-    }
-
-    if (paintsWithTransparency(paintingInfo.paintBehavior))
-        paintFlags.add(PaintLayerFlag::HaveTransparency);
-
-    // PaintLayerFlag::AppliedTransform is used in RenderReplica, to avoid applying the transform twice.
-    if (paintsWithTransform(paintingInfo.paintBehavior) && !(paintFlags & PaintLayerFlag::AppliedTransform)) {
-        TransformationMatrix layerTransform = renderableTransform(paintingInfo.paintBehavior);
-        // If the transform can't be inverted, then don't paint anything.
-        if (!layerTransform.isInvertible())
-            return;
-
-        // If we have a transparency layer enclosing us and we are the root of a transform, then we need to establish the transparency
-        // layer from the parent now, assuming there is a parent
-        if (paintFlags & PaintLayerFlag::HaveTransparency) {
-            if (this != paintingInfo.rootLayer && parent())
-                parent()->beginTransparencyLayers(context, paintingInfo, paintingInfo.paintDirtyRect);
-            else
-                beginTransparencyLayers(context, paintingInfo, paintingInfo.paintDirtyRect);
-        }
-
-        if (enclosingPaginationLayer(ExcludeCompositedPaginatedLayers)) {
-            paintTransformedLayerIntoFragments(context, paintingInfo, paintFlags);
-            return;
-        }
-
-        // Make sure the parent's clip rects have been calculated.
-        ClipRect clipRect = paintingInfo.paintDirtyRect;
-        GraphicsContextStateSaver stateSaver(context, false);
-        RegionContextStateSaver regionContextStateSaver(paintingInfo.regionContext);
-        if (parent()) {
-            auto options = paintFlags.contains(PaintLayerFlag::PaintingOverflowContents) ? clipRectOptionsForPaintingOverflowContents : clipRectDefaultOptions;
-            if (shouldHaveFiltersForPainting(context, paintFlags, paintingInfo.paintBehavior))
-                options.add(ClipRectsOption::OutsideFilter);
-            if (paintFlags & PaintLayerFlag::TemporaryClipRects)
-                options.add(ClipRectsOption::Temporary);
-            auto clipRectsContext = ClipRectsContext(paintingInfo.rootLayer, PaintingClipRects, options);
-            clipRect = backgroundClipRect(clipRectsContext);
-            clipRect.intersect(paintingInfo.paintDirtyRect);
-        
-            OptionSet<PaintBehavior> paintBehavior = PaintBehavior::Normal;
-            if (paintFlags.contains(PaintLayerFlag::PaintingOverflowContents))
-                paintBehavior.add(PaintBehavior::CompositedOverflowScrollContent);
-
-            // Always apply SVG viewport clipping in coordinate system before the SVG viewBox transformation is applied.
-            if (CheckedPtr svgRoot = dynamicDowncast<RenderSVGRoot>(renderer())) {
-                if (svgRoot->shouldApplyViewportClip()) {
-                    auto newRect = svgRoot->borderBoxRect();
-
-                    auto offsetFromParent = offsetFromAncestor(clipRectsContext.rootLayer);
-                    auto offsetForThisLayer = offsetFromParent + paintingInfo.subpixelOffset;
-                    auto devicePixelSnappedOffsetForThisLayer = toFloatSize(roundPointToDevicePixels(toLayoutPoint(offsetForThisLayer), renderer().document().deviceScaleFactor()));
-                    newRect.move(devicePixelSnappedOffsetForThisLayer.width(), devicePixelSnappedOffsetForThisLayer.height());
-
-                    clipRect.intersect(newRect);
-                }
-            }
-
-            // Push the parent coordinate space's clip.
-            parent()->clipToRect(context, stateSaver, regionContextStateSaver, paintingInfo, paintBehavior, clipRect);
-        }
-
-        paintLayerByApplyingTransform(context, paintingInfo, paintFlags);
-        return;
-    }
-    
-    paintLayerContentsAndReflection(context, paintingInfo, paintFlags);
-}
-
-void RenderLayer::paintLayerContentsAndReflection(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags)
-{
-    ASSERT(isSelfPaintingLayer() || hasSelfPaintingLayerDescendant());
-
-    auto localPaintFlags = paintFlags - OptionSet<PaintLayerFlag> { PaintLayerFlag::AppliedTransform, PaintLayerFlag::PaintingOverflowContentsRoot };
-
-    // Paint the reflection first if we have one.
-    if (m_reflection && !m_paintingInsideReflection) {
-        // Mark that we are now inside replica painting.
-        m_paintingInsideReflection = true;
-        reflectionLayer()->paintLayer(context, paintingInfo, localPaintFlags | PaintLayerFlag::PaintingReflection);
-        m_paintingInsideReflection = false;
-    }
-
-    localPaintFlags.add(paintLayerPaintingCompositingAllPhasesFlags());
-    paintLayerContents(context, paintingInfo, localPaintFlags);
-}
-
-bool RenderLayer::setupFontSubpixelQuantization(GraphicsContext& context, bool& didQuantizeFonts)
-{
-    if (context.paintingDisabled())
-        return false;
-
-    CheckedPtr box = dynamicDowncast<RenderBox>(renderer());
-    if (!box)
-        return false;
-
-    bool documentScrollsOnMainThread = [&]() {
-        CheckedRef frameView = renderer().view().frameView();
-#if ENABLE(ASYNC_SCROLLING)
-        if (auto* scrollingCoordinator = viewHost().scrollingNodeRegistry())
-            return scrollingCoordinator->shouldUpdateScrollLayerPositionSynchronously(frameView);
-#endif
-        if (frameView->isScrollableOrRubberbandable())
-            return true;
-
-        return false;
-    }();
-
-    bool contentScrollsByPainting = box->hasScrollableOverflow() && !usesCompositedScrolling();
-    bool isZooming = !viewHost().hasStablePageScaleFactor();
-    if (documentScrollsOnMainThread || contentScrollsByPainting || isZooming) {
-        didQuantizeFonts = context.shouldSubpixelQuantizeFonts();
-        context.setShouldSubpixelQuantizeFonts(false);
-        return true;
-    }
-    return false;
-}
-
 std::pair<Path, WindRule> RenderLayer::computeClipPath(const LayoutSize& offsetFromRoot, const LayoutRect& rootRelativeBoundsForNonBoxes) const
 {
     auto& style = renderer().style();
@@ -3518,546 +2729,10 @@ std::pair<Path, WindRule> RenderLayer::computeClipPath(const LayoutSize& offsetF
     );
 }
 
-void RenderLayer::setupClipPath(GraphicsContext& context, GraphicsContextStateSaver& stateSaver, RegionContextStateSaver& regionContextStateSaver, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag>& paintFlags, const LayoutSize& offsetFromRoot)
-{
-    bool isCollectingEventRegion = paintFlags.contains(PaintLayerFlag::CollectingEventRegion);
-    if (!renderer().hasClipPath() || (context.paintingDisabled() && !isCollectingEventRegion) || paintingInfo.paintDirtyRect.isEmpty())
-        return;
-
-    if (m_svgData && setupClipPathIfNeededForSVG(paintFlags))
-        return;
-
-    auto clippedContentBounds = calculateLayerBounds(paintingInfo.rootLayer, offsetFromRoot, { UseLocalClipRectIfPossible });
-
-    auto& style = renderer().style();
-    LayoutSize paintingOffsetFromRoot = LayoutSize(snapSizeToDevicePixel(offsetFromRoot + paintingInfo.subpixelOffset, LayoutPoint(), renderer().document().deviceScaleFactor()));
-    ASSERT(!WTF::holdsAlternative<CSS::Keyword::None>(style.clipPath()));
-    if (WTF::holdsAlternative<Style::BasicShapePath>(style.clipPath()) || (WTF::holdsAlternative<Style::BoxPath>(style.clipPath()) && is<RenderBox>(renderer()))) {
-        // clippedContentBounds is used as the reference box for inlines, which is also poorly specified: https://github.com/w3c/csswg-drafts/issues/6383.
-        auto [path, windRule] = computeClipPath(paintingOffsetFromRoot, clippedContentBounds);
-
-        if (isCollectingEventRegion) {
-            regionContextStateSaver.pushClip(path);
-            return;
-        }
-
-        stateSaver.save();
-        context.clipPath(path, windRule);
-        return;
-    }
-
-    if (auto* svgClipper = renderer().svgClipperResourceFromStyle()) {
-        RefPtr graphicsElement = svgClipper->shouldApplyPathClipping();
-        if (!graphicsElement) {
-            paintFlags.add(PaintLayerFlag::PaintingSVGClippingMask);
-            return;
-        }
-
-        stateSaver.save();
-        FloatRect svgReferenceBox;
-        FloatSize coordinateSystemOriginTranslation;
-        if (renderer().isSVGLayerAwareRenderer()) {
-            ASSERT(paintingInfo.subpixelOffset.isZero());
-            auto boundingBoxTopLeftCorner = renderer().nominalSVGLayoutLocation();
-            svgReferenceBox = renderer().objectBoundingBox();
-            coordinateSystemOriginTranslation = toLayoutPoint(offsetFromRoot) - boundingBoxTopLeftCorner;
-        } else {
-            auto clipPathObjectBoundingBox = referenceBoxRectForClipPath(CSSBoxType::BorderBox, offsetFromRoot, clippedContentBounds);
-            svgReferenceBox = snapRectToDevicePixels(LayoutRect(clipPathObjectBoundingBox), renderer().document().deviceScaleFactor());
-        }
-
-        if (!coordinateSystemOriginTranslation.isZero())
-            context.translate(coordinateSystemOriginTranslation);
-
-        svgClipper->applyPathClipping(context, renderer(), svgReferenceBox, *graphicsElement);
-
-        if (!coordinateSystemOriginTranslation.isZero())
-            context.translate(-coordinateSystemOriginTranslation);
-        return;
-    }
-
-    if (auto* svgClipper = renderer().legacySVGClipperResourceFromStyle()) {
-        // Use the border box as the reference box, even though this is not clearly specified: https://github.com/w3c/csswg-drafts/issues/5786.
-        // clippedContentBounds is used as the reference box for inlines, which is also poorly specified: https://github.com/w3c/csswg-drafts/issues/6383.
-        auto referenceBox = referenceBoxRectForClipPath(CSSBoxType::BorderBox, offsetFromRoot, clippedContentBounds);
-        auto snappedReferenceBox = snapRectToDevicePixelsIfNeeded(referenceBox, renderer());
-        auto offset = snappedReferenceBox.location();
-
-        auto snappedClippingBounds = snapRectToDevicePixelsIfNeeded(clippedContentBounds, renderer());
-        snappedClippingBounds.moveBy(-offset);
-
-        stateSaver.save();
-        context.translate(offset);
-        svgClipper->applyClippingToContext(context, renderer(), { { }, referenceBox.size() }, snappedClippingBounds, renderer().style().usedZoom());
-        context.translate(-offset);
-
-        // FIXME: Support event regions.
-    }
-}
-
 void RenderLayer::clearLayerClipPath()
 {
     if (auto* svgClipper = renderer().legacySVGClipperResourceFromStyle())
         svgClipper->removeClientFromCache(renderer());
-}
-
-bool RenderLayer::shouldHaveFiltersForPainting(GraphicsContext& context, OptionSet<PaintLayerFlag> paintFlags, OptionSet<PaintBehavior> paintBehavior) const
-{
-    if (context.paintingDisabled())
-        return false;
-
-    if (paintFlags & PaintLayerFlag::PaintingOverlayScrollbars)
-        return false;
-
-    if (!shouldPaintWithFilters(paintBehavior))
-        return false;
-
-    return true;
-}
-
-RenderLayerFilters* RenderLayer::filtersForPainting(GraphicsContext& context, OptionSet<PaintLayerFlag> paintFlags, OptionSet<PaintBehavior> paintBehavior)
-{
-    if (!shouldHaveFiltersForPainting(context, paintFlags, paintBehavior))
-        return nullptr;
-
-    return &ensureLayerFilters();
-}
-
-GraphicsContext* RenderLayer::setupFilters(GraphicsContext& destinationContext, LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag>& paintFlags, const LayoutSize& offsetFromRoot, const ClipRect& backgroundRect)
-{
-    auto* paintingFilters = filtersForPainting(destinationContext, paintFlags, paintingInfo.paintBehavior);
-    if (!paintingFilters)
-        return nullptr;
-
-    LayoutRect filterRepaintRect = paintingFilters->dirtySourceRect();
-    filterRepaintRect.move(offsetFromRoot);
-
-    auto rootRelativeBounds = calculateLayerBounds(paintingInfo.rootLayer, offsetFromRoot, { });
-
-    // When the filter is applied via a transparency layer directly on the destination context (e.g. CG drop-shadow),
-    // the switcher doesn't consult applyFilters's clipToRect path, so the ancestor border-radius clip would be lost.
-    // Provide a callback that applies that rounded clip on the destination before the transparency layer begins.
-    Function<void(GraphicsContext&)> applyAdditionalDestinationClip;
-    if (backgroundRect.affectedByRadius()) {
-        applyAdditionalDestinationClip = [checkedThis = CheckedPtr { this }, &paintingInfo](GraphicsContext& context) {
-            checkedThis->applyAncestorClippingForBorderRadius(context, paintingInfo, paintingInfo.paintBehavior);
-        };
-    }
-
-    GraphicsContext* filterContext = paintingFilters->beginFilterEffect(renderer(), destinationContext, paintingInfo.paintBehavior, enclosingIntRect(rootRelativeBounds), enclosingIntRect(paintingInfo.paintDirtyRect), enclosingIntRect(filterRepaintRect),
-        backgroundRect.rect(), applyAdditionalDestinationClip);
-    if (!filterContext)
-        return nullptr;
-
-    paintingInfo.paintDirtyRect = paintingFilters->repaintRect();
-    if (paintingFilters->hasFilterThatMovesPixels()) {
-        m_suppressAncestorClippingInsideFilter = true;
-        paintFlags.add(PaintLayerFlag::TemporaryClipRects);
-    }
-    paintingInfo.requireSecurityOriginAccessForWidgets = paintingFilters->hasFilterThatShouldBeRestrictedBySecurityOrigin();
-
-    return filterContext;
-}
-
-void RenderLayer::applyFilters(GraphicsContext& originalContext, const LayerPaintingInfo& paintingInfo, OptionSet<PaintBehavior> behavior, const ClipRect& backgroundRect)
-{
-    GraphicsContextStateSaver stateSaver(originalContext, false);
-    bool needsClipping = m_filters->hasSourceImage();
-
-    m_suppressAncestorClippingInsideFilter = false;
-
-    if (needsClipping) {
-        RegionContextStateSaver regionContextStateSaver(paintingInfo.regionContext);
-
-        clipToRect(originalContext, stateSaver, regionContextStateSaver, paintingInfo, behavior, backgroundRect);
-    }
-
-    m_filters->applyFilterEffect(originalContext);
-}
-
-void RenderLayer::paintLayerContents(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags, std::optional<WTF::Range<unsigned>> svgPaintOrderItemRange)
-{
-    ASSERT(isSelfPaintingLayer() || hasSelfPaintingLayerDescendant());
-
-    if (context.detectingContentfulPaint() && context.contentfulPaintDetected())
-        return;
-
-    auto localPaintFlags = paintFlags - PaintLayerFlag::AppliedTransform;
-
-    bool haveTransparency = localPaintFlags.contains(PaintLayerFlag::HaveTransparency);
-    bool isPaintingOverlayScrollbars = localPaintFlags.contains(PaintLayerFlag::PaintingOverlayScrollbars);
-    bool isPaintingCompositedForeground = localPaintFlags.contains(PaintLayerFlag::PaintingCompositingForegroundPhase);
-    bool isPaintingCompositedBackground = localPaintFlags.contains(PaintLayerFlag::PaintingCompositingBackgroundPhase);
-    // This SVG container layer is painting an overlay paint-order segment, so it paints only its
-    // flat-list slice. The container's own foreground and outline belong to the primary segment (the primary layer).
-    bool isPaintingOverlaySVGSegment = svgPaintOrderItemRange && paintingInfo.rootLayer == this && svgPaintOrderItemRange->begin();
-    bool isPaintingOverflowContents = localPaintFlags.contains(PaintLayerFlag::PaintingOverflowContents);
-    bool isCollectingEventRegion = localPaintFlags.contains(PaintLayerFlag::CollectingEventRegion);
-    bool isCollectingAccessibilityRegion = is<AccessibilityRegionContext>(paintingInfo.regionContext);
-
-    bool isSelfPaintingLayer = this->isSelfPaintingLayer();
-    bool isInsideSkippedSubtree = renderer().isSkippedContent();
-
-    auto shouldSkipNonFixedTopDocumentContent = [&] {
-        if (!paintingInfo.paintBehavior.contains(PaintBehavior::FixedAndStickyLayersOnly))
-            return false;
-
-        if (hasFixedAncestor() || m_hasStickyAncestor)
-            return false;
-
-        if (isViewportConstrained())
-            return false;
-
-        if (!m_renderer->viewHost().isMainFrame())
-            return false;
-
-        return true;
-    };
-
-    bool shouldPaintContent = !isInsideSkippedSubtree
-        && hasVisibleContentForPainting()
-        && isSelfPaintingLayer
-        && !isPaintingOverlayScrollbars
-        && !isCollectingEventRegion
-        && !isCollectingAccessibilityRegion
-        && !shouldSkipNonFixedTopDocumentContent();
-
-    bool shouldPaintNegativeZIndexChildren = [&]() {
-        if (localPaintFlags.contains(PaintLayerFlag::PaintingOverflowContainer))
-            return false;
-
-        if (localPaintFlags.contains(PaintLayerFlag::PaintingOverflowContents)) {
-            // Overflow contents has the "PaintingCompositingForegroundPhase" phase,
-            // but we need to paint negative z-index layers here so they scroll with the content.
-            return true;
-        }
-
-        return isPaintingCompositedBackground;
-    }();
-
-    auto shouldExcludeBasedOnContainingBlock = [&]() {
-        if (CheckedPtr rootAsBlock = dynamicDowncast<RenderBlock>(paintingInfo.subtreePaintRoot))
-            return !rootAsBlock->isContainingBlockAncestorFor(renderer());
-        return false;
-    };
-
-    if (paintingInfo.paintBehavior.contains(PaintBehavior::DraggableSnapshot) && paintingInfo.subtreePaintRoot) {
-        if (paintingInfo.subtreePaintRoot->hasLayer()) {
-            CheckedPtr subtreeRootLayer = paintingInfo.subtreePaintRoot->enclosingLayer();
-            bool isLayerInSubtree = (this == subtreeRootLayer) || isDescendantOf(*subtreeRootLayer);
-
-            if (!isLayerInSubtree || (paintingInfo.subtreePaintRoot != &renderer() && shouldExcludeBasedOnContainingBlock()))
-                shouldPaintContent = false;
-        } else if (renderer().isAbsolutelyPositioned() && paintingInfo.subtreePaintRoot != &renderer() && shouldExcludeBasedOnContainingBlock()) {
-            shouldPaintContent = false;
-        }
-    }
-
-    if (localPaintFlags.contains(PaintLayerFlag::PaintingRootBackgroundOnly) && !renderer().isRenderView() && !renderer().isDocumentElementRenderer()) {
-        // If beginTransparencyLayers was called prior to this, ensure the transparency state is cleaned up before returning.
-        if (haveTransparency && m_usedTransparency && !m_paintingInsideReflection) {
-            if (m_savedAlphaForTransparency) {
-                context.setAlpha(*m_savedAlphaForTransparency);
-                m_savedAlphaForTransparency = std::nullopt;
-            } else {
-                context.endTransparencyLayer();
-                context.restore();
-            }
-            m_usedTransparency = false;
-        }
-
-        return;
-    }
-
-    updateLayerListsIfNeeded();
-
-    LayoutSize offsetFromRoot = offsetFromAncestor(paintingInfo.rootLayer);
-
-    // FIXME: We shouldn't have to disable subpixel quantization for overflow clips or subframes once we scroll those
-    // things on the scrolling thread.
-    bool didQuantizeFonts = true;
-    bool needToAdjustSubpixelQuantization = setupFontSubpixelQuantization(context, didQuantizeFonts);
-
-    // Apply clip-path to context.
-    LayoutSize columnAwareOffsetFromRoot = offsetFromRoot;
-    if (renderer().enclosingFragmentedFlow() && (renderer().hasClipPath() || shouldHaveFiltersForPainting(context, paintFlags, paintingInfo.paintBehavior)))
-        columnAwareOffsetFromRoot = toLayoutSize(convertToLayerCoords(paintingInfo.rootLayer, LayoutPoint(), AdjustForColumns));
-
-    GraphicsContextStateSaver stateSaver(context, false);
-    RegionContextStateSaver regionContextStateSaver(paintingInfo.regionContext);
-
-    if (shouldApplyClipPath(paintingInfo.paintBehavior, localPaintFlags))
-        setupClipPath(context, stateSaver, regionContextStateSaver, paintingInfo, localPaintFlags, columnAwareOffsetFromRoot);
-
-    bool applySVGClippingMask = localPaintFlags.contains(PaintLayerFlag::PaintingSVGClippingMask);
-    if (applySVGClippingMask)
-        localPaintFlags.remove(PaintLayerFlag::PaintingSVGClippingMask);
-
-    bool selectionAndBackgroundsOnly = paintingInfo.paintBehavior.contains(PaintBehavior::SelectionAndBackgroundsOnly);
-    bool selectionOnly = paintingInfo.paintBehavior.contains(PaintBehavior::SelectionOnly);
-
-    m_paintFrequencyTracker.track(viewHost().lastRenderingUpdateTimestamp());
-
-    LayerFragments layerFragments;
-    RenderObject* subtreePaintRootForRenderer = nullptr;
-
-    auto paintBehavior = [&]() {
-        static constexpr OptionSet flagsToCopy {
-            PaintBehavior::FlattenCompositingLayers,
-            PaintBehavior::Snapshotting,
-            PaintBehavior::ExcludeSelection,
-            PaintBehavior::ExcludeReplacedContentExceptForIFrames,
-            PaintBehavior::ExcludeText,
-            PaintBehavior::FixedAndStickyLayersOnly,
-            PaintBehavior::DrawsHDRContent,
-            PaintBehavior::IncludeDocumentMarkers,
-        };
-        OptionSet<PaintBehavior> paintBehavior = paintingInfo.paintBehavior & flagsToCopy;
-
-        if (localPaintFlags.contains(PaintLayerFlag::PaintingSkipRootBackground))
-            paintBehavior.add(PaintBehavior::SkipRootBackground);
-        else if (localPaintFlags.contains(PaintLayerFlag::PaintingRootBackgroundOnly))
-            paintBehavior.add(PaintBehavior::RootBackgroundOnly);
-
-        // FIXME: This seems wrong. We should retain the DefaultAsynchronousImageDecode flag for all RenderLayers painted into the root tile cache.
-        if ((paintingInfo.paintBehavior & PaintBehavior::DefaultAsynchronousImageDecode) && isRenderViewLayer())
-            paintBehavior.add(PaintBehavior::DefaultAsynchronousImageDecode);
-
-        if (isPaintingOverflowContents)
-            paintBehavior.add(PaintBehavior::CompositedOverflowScrollContent);
-
-        if (isCollectingEventRegion) {
-            paintBehavior = paintBehavior & PaintBehavior::CompositedOverflowScrollContent;
-            if (isPaintingCompositedForeground)
-                paintBehavior.add(PaintBehavior::EventRegionIncludeForeground);
-            if (isPaintingCompositedBackground)
-                paintBehavior.add(PaintBehavior::EventRegionIncludeBackground);
-        }
-
-        return paintBehavior;
-    }();
-
-    { // Scope for filter-related state changes.
-        ClipRect backgroundRect;
-
-        if (shouldHaveFiltersForPainting(context, paintFlags, paintBehavior)) {
-            // When we called collectFragments() last time, paintDirtyRect was reset to represent the filter bounds.
-            // Now we need to compute the backgroundRect uncontaminated by filters, in order to clip the filtered result.
-            // Note that we also use paintingInfo here, not localPaintingInfo which filters also contaminated.
-            LayerFragments layerFragments;
-            auto clipRectOptions = isPaintingOverflowContents ? clipRectOptionsForPaintingOverflowContents : clipRectDefaultOptions;
-            clipRectOptions.add(ClipRectsOption::OutsideFilter);
-            if (localPaintFlags & PaintLayerFlag::TemporaryClipRects)
-                clipRectOptions.add(ClipRectsOption::Temporary);
-            collectFragments(layerFragments, paintingInfo.rootLayer, paintingInfo.paintDirtyRect, ExcludeCompositedPaginatedLayers, PaintingClipRects, clipRectOptions, offsetFromRoot);
-            updatePaintingInfoForFragments(layerFragments, paintingInfo, localPaintFlags, shouldPaintContent, offsetFromRoot);
-
-            // FIXME: Handle more than one fragment.
-            backgroundRect = layerFragments.isEmpty() ? ClipRect() : layerFragments[0].backgroundRect();
-
-            if (haveTransparency) {
-                // If we have a filter and transparency, we have to eagerly start a transparency layer here, rather than risk a child layer lazily starts one with the wrong context.
-                beginTransparencyLayers(context, paintingInfo, paintingInfo.paintDirtyRect);
-            }
-        }
-
-        LayerPaintingInfo localPaintingInfo(paintingInfo);
-        GraphicsContext* filterContext = setupFilters(context, localPaintingInfo, localPaintFlags, columnAwareOffsetFromRoot, backgroundRect);
-        GraphicsContext& currentContext = filterContext ? *filterContext : context;
-
-        if (filterContext)
-            localPaintingInfo.paintBehavior.add(PaintBehavior::DontShowVisitedLinks);
-        else if (m_svgData && hasFailedFilterForSVG()) {
-            shouldPaintContent = false;
-            isPaintingCompositedForeground = false;
-        }
-
-        bool shouldPaintOutline = [&]() {
-            if (!isSelfPaintingLayer)
-                return false;
-
-            if (!shouldPaintContent)
-                return false;
-
-            if (isPaintingOverlayScrollbars || isCollectingEventRegion || isCollectingAccessibilityRegion)
-                return false;
-
-            // For the current layer, the outline has been painted by the primary GraphicsLayer.
-            if (localPaintFlags.contains(PaintLayerFlag::PaintingOverflowContentsRoot))
-                return false;
-
-            // An overlay SVG paint-order segment paints only its child slice. The container's own
-            // outline is painted once by the primary graphics layer (the primary segment).
-            if (isPaintingOverlaySVGSegment)
-                return false;
-
-            // Paint outlines in the background phase for a scroll container so that they don't scroll with the content.
-            // FIXME: inset outlines will have the wrong z-ordering with scrolled content. See also webkit.org/b/249457.
-            if (localPaintFlags.contains(PaintLayerFlag::PaintingOverflowContainer))
-                return isPaintingCompositedBackground;
-
-            return isPaintingCompositedForeground;
-        }();
-
-        // If this layer's renderer is a child of the subtreePaintRoot, we render unconditionally, which
-        // is done by passing a nil subtreePaintRoot down to our renderer (as if no subtreePaintRoot was ever set).
-        // Otherwise, our renderer tree may or may not contain the subtreePaintRoot root, so we pass that root along
-        // so it will be tested against as we descend through the renderers.
-        if (localPaintingInfo.subtreePaintRoot && !renderer().isDescendantOf(localPaintingInfo.subtreePaintRoot))
-            subtreePaintRootForRenderer = localPaintingInfo.subtreePaintRoot;
-
-        if (localPaintingInfo.overlapTestRequests && isSelfPaintingLayer)
-            performOverlapTests(*localPaintingInfo.overlapTestRequests, localPaintingInfo.rootLayer, this);
-
-        LayoutRect paintDirtyRect = localPaintingInfo.paintDirtyRect;
-        if (shouldPaintContent || shouldPaintOutline || isPaintingOverlayScrollbars || isCollectingEventRegion || isCollectingAccessibilityRegion) {
-            // Collect the fragments. This will compute the clip rectangles and paint offsets for each layer fragment, as well as whether or not the content of each
-            // fragment should paint.
-            auto clipRectOptions = isPaintingOverflowContents ? clipRectOptionsForPaintingOverflowContents : clipRectDefaultOptions;
-            if (localPaintFlags & PaintLayerFlag::TemporaryClipRects)
-                clipRectOptions.add(ClipRectsOption::Temporary);
-            collectFragments(layerFragments, localPaintingInfo.rootLayer, paintDirtyRect, ExcludeCompositedPaginatedLayers, PaintingClipRects, clipRectOptions, offsetFromRoot);
-            updatePaintingInfoForFragments(layerFragments, localPaintingInfo, localPaintFlags, shouldPaintContent, offsetFromRoot);
-        }
-        
-        if (isPaintingCompositedBackground) {
-            // Paint only the backgrounds for all of the fragments of the layer.
-            if (shouldPaintContent && !selectionOnly) {
-                paintBackgroundForFragments(layerFragments, currentContext, context, paintingInfo.paintDirtyRect, haveTransparency,
-                    localPaintingInfo, paintBehavior, subtreePaintRootForRenderer);
-            }
-        }
-
-        if (shouldPaintNegativeZIndexChildren) {
-            if (m_svgData)
-                paintNegativeZOrderChildrenForSVG(currentContext, paintingInfo, localPaintFlags);
-            else {
-                // Now walk the sorted list of children with negative z-indices.
-                paintList(negativeZOrderLayers(), currentContext, paintingInfo, localPaintFlags);
-            }
-        }
-
-        if (isPaintingCompositedForeground && shouldPaintContent && !isPaintingOverlaySVGSegment)
-            paintForegroundForFragments(layerFragments, currentContext, context, paintingInfo.paintDirtyRect, haveTransparency, localPaintingInfo, paintBehavior, subtreePaintRootForRenderer);
-
-        if (isCollectingEventRegion && !isInsideSkippedSubtree)
-            collectEventRegionForFragments(layerFragments, currentContext, localPaintingInfo, paintBehavior);
-
-        if (isCollectingAccessibilityRegion)
-            collectAccessibilityRegionsForFragments(layerFragments, currentContext, localPaintingInfo, paintBehavior);
-
-        if (shouldPaintOutline)
-            paintOutlineForFragments(layerFragments, currentContext, localPaintingInfo, paintBehavior, subtreePaintRootForRenderer);
-
-        if (isPaintingCompositedForeground) {
-            if (m_svgData)
-                paintForegroundChildrenForSVG(currentContext, paintingInfo, localPaintingInfo, localPaintFlags, layerFragments, paintBehavior, subtreePaintRootForRenderer, svgPaintOrderItemRange);
-            else {
-                // Paint any child layers that have overflow.
-                paintList(normalFlowLayers(), currentContext, paintingInfo, localPaintFlags);
-
-                // Now walk the sorted list of children with positive z-indices.
-                paintList(positiveZOrderLayers(), currentContext, localPaintingInfo, localPaintFlags);
-            }
-        }
-
-        if (m_scrollableArea) {
-            if (isPaintingOverlayScrollbars && m_scrollableArea->hasScrollbars())
-                paintOverflowControlsForFragments(layerFragments, currentContext, localPaintingInfo);
-        }
-
-        if (filterContext) {
-            applyFilters(context, paintingInfo, paintBehavior, backgroundRect);
-            // Painting a snapshot might have temporarily overriden the filter painting strategy,
-            // make sure it gets reset.
-            updateFilterPaintingStrategy();
-        }
-    }
-    
-    if (shouldPaintContent && !(selectionOnly || selectionAndBackgroundsOnly)) {
-        if (shouldPaintMask(paintingInfo.paintBehavior, localPaintFlags)) {
-            // Paint the mask for the fragments.
-            paintMaskForFragments(layerFragments, context, paintingInfo, paintBehavior, subtreePaintRootForRenderer);
-        }
-
-        if (applySVGClippingMask || (!(paintFlags & PaintLayerFlag::PaintingCompositingMaskPhase) && (paintFlags & PaintLayerFlag::PaintingCompositingClipPathPhase))) {
-            // Re-use paintChildClippingMaskForFragments to paint black for the compositing clipping mask.
-            paintChildClippingMaskForFragments(layerFragments, context, paintingInfo, paintBehavior, subtreePaintRootForRenderer);
-        }
-
-        if (localPaintFlags & PaintLayerFlag::PaintingChildClippingMaskPhase) {
-            // Paint the border radius mask for the fragments.
-            paintChildClippingMaskForFragments(layerFragments, context, paintingInfo, paintBehavior, subtreePaintRootForRenderer);
-        }
-    }
-
-    // End our transparency layer
-    if (haveTransparency && m_usedTransparency && !m_paintingInsideReflection) {
-        if (m_savedAlphaForTransparency) {
-            context.setAlpha(*m_savedAlphaForTransparency);
-            m_savedAlphaForTransparency = std::nullopt;
-        } else {
-            context.endTransparencyLayer();
-            context.restore();
-        }
-        m_usedTransparency = false;
-    }
-
-    // Re-set this to whatever it was before we painted the layer.
-    if (needToAdjustSubpixelQuantization)
-        context.setShouldSubpixelQuantizeFonts(didQuantizeFonts);
-}
-
-void RenderLayer::paintLayerByApplyingTransform(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags, const LayoutSize& translationOffset)
-{
-    // This involves subtracting out the position of the layer in our current coordinate space, but preserving
-    // the accumulated error for sub-pixel layout.
-    // Note: The pixel-snapping logic is disabled for the whole SVG render tree, except the outermost <svg>.
-    float deviceScaleFactor = renderer().document().deviceScaleFactor();
-    LayoutSize offsetFromParent = offsetFromAncestor(paintingInfo.rootLayer);
-    offsetFromParent += translationOffset;
-    TransformationMatrix transform(renderableTransform(paintingInfo.paintBehavior));
-    // Add the subpixel accumulation to the current layer's offset so that we can always snap the translateRight value to where the renderer() is supposed to be painting.
-    LayoutSize offsetForThisLayer = offsetFromParent + paintingInfo.subpixelOffset;
-    FloatSize alignedOffsetForThisLayer = rendererNeedsPixelSnapping(renderer()) ? toFloatSize(roundPointToDevicePixels(toLayoutPoint(offsetForThisLayer), deviceScaleFactor)) : offsetForThisLayer;
-    // We handle accumulated subpixels through nested layers here. Since the context gets translated to device pixels,
-    // all we need to do is add the delta to the accumulated pixels coming from ancestor layers.
-    // Translate the graphics context to the snapping position to avoid off-device-pixel positing.
-    transform.translateRight(alignedOffsetForThisLayer.width(), alignedOffsetForThisLayer.height());
-    // Only propagate the subpixel offsets to the descendant layers, if we're not the root
-    // of a SVG subtree, where no pixel snapping is applied -- only the outermost <svg> layer
-    // is pixel-snapped "as whole", if it's part of a compound document, e.g. inline SVG in HTML.
-    LayoutSize adjustedSubpixelOffset;
-    if (rendererNeedsPixelSnapping(renderer()) && !renderer().isRenderSVGRoot())
-        adjustedSubpixelOffset = offsetForThisLayer - LayoutSize(alignedOffsetForThisLayer);
-
-    TransformPaintScope scope(context, paintingInfo, transform, deviceScaleFactor, adjustedSubpixelOffset, this);
-
-    paintFlags.remove(PaintLayerFlag::PaintingOverflowContents);
-    paintLayerContentsAndReflection(context, scope.transformedPaintingInfo(), paintFlags);
-}
-
-void RenderLayer::paintList(LayerList layerIterator, GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags)
-{
-    if (layerIterator.begin() == layerIterator.end())
-        return;
-
-    if (!hasSelfPaintingLayerDescendant())
-        return;
-
-#if ASSERT_ENABLED
-    LayerListMutationDetector mutationChecker(*this);
-#endif
-
-    for (auto* childLayer : layerIterator) {
-        if (paintFlags.contains(PaintLayerFlag::PaintingSkipDescendantViewTransition)) {
-            if (childLayer->renderer().effectiveCapturedInViewTransition())
-                continue;
-            if (childLayer->renderer().isViewTransitionPseudo())
-                continue;
-        }
-        childLayer->paintLayer(context, paintingInfo, paintFlags);
-    }
 }
 
 RenderLayer* RenderLayer::enclosingPaginationLayerInSubtree(const RenderLayer* rootLayer, PaginationInclusionMode mode) const
@@ -4207,265 +2882,6 @@ void RenderLayer::collectFragments(LayerFragments& fragments, const RenderLayer*
 
         if (applyRootOffsetToFragments == ApplyRootOffsetToFragments)
             fragment.paginationOffset = fragment.paginationOffset + offsetOfPaginationLayerFromRoot;
-    }
-}
-
-void RenderLayer::updatePaintingInfoForFragments(LayerFragments& fragments, const LayerPaintingInfo& localPaintingInfo, OptionSet<PaintLayerFlag> localPaintFlags,
-    bool shouldPaintContent, const LayoutSize& offsetFromRoot)
-{
-    for (auto& fragment : fragments) {
-        fragment.shouldPaintContent = shouldPaintContent;
-        if (this != localPaintingInfo.rootLayer || !(localPaintFlags & PaintLayerFlag::PaintingOverflowContents)) {
-            LayoutSize newOffsetFromRoot = offsetFromRoot + fragment.paginationOffset;
-            fragment.shouldPaintContent &= intersectsDamageRect(fragment.layerBounds(), fragment.dirtyBackgroundRect().rect(), localPaintingInfo.rootLayer, newOffsetFromRoot, fragment.boundingBox());
-        }
-    }
-}
-
-void RenderLayer::paintTransformedLayerIntoFragments(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags)
-{
-    LayerFragments enclosingPaginationFragments;
-    LayoutSize offsetOfPaginationLayerFromRoot;
-    RenderLayer* paginatedLayer = enclosingPaginationLayer(ExcludeCompositedPaginatedLayers);
-    LayoutRect transformedExtent = transparencyClipBox(*this, paginatedLayer, PaintingTransparencyClipBox, RootOfTransparencyClipBox, paintingInfo.paintBehavior);
-
-    auto clipRectOptions = paintFlags.contains(PaintLayerFlag::PaintingOverflowContents) ? clipRectOptionsForPaintingOverflowContents : clipRectDefaultOptions;
-    if (shouldHaveFiltersForPainting(context, paintFlags, paintingInfo.paintBehavior))
-        clipRectOptions.add(ClipRectsOption::OutsideFilter);
-    if (paintFlags & PaintLayerFlag::TemporaryClipRects)
-        clipRectOptions.add(ClipRectsOption::Temporary);
-    paginatedLayer->collectFragments(enclosingPaginationFragments, paintingInfo.rootLayer, paintingInfo.paintDirtyRect, ExcludeCompositedPaginatedLayers, PaintingClipRects, clipRectOptions, offsetOfPaginationLayerFromRoot, &transformedExtent);
-
-    for (const auto& fragment : enclosingPaginationFragments) {
-        // Apply the page/column clip for this fragment, as well as any clips established by layers in between us and
-        // the enclosing pagination layer.
-        LayoutRect clipRect = fragment.dirtyBackgroundRect().rect();
-        
-        // Now compute the clips within a given fragment
-        if (parent() != paginatedLayer) {
-            offsetOfPaginationLayerFromRoot = toLayoutSize(paginatedLayer->convertToLayerCoords(paintingInfo.rootLayer, toLayoutPoint(offsetOfPaginationLayerFromRoot)));
-
-            auto clipRectsContext = ClipRectsContext(paginatedLayer, PaintingClipRects, clipRectOptions);
-            LayoutRect parentClipRect = backgroundClipRect(clipRectsContext).rect();
-            parentClipRect.move(fragment.paginationOffset + offsetOfPaginationLayerFromRoot);
-            clipRect.intersect(parentClipRect);
-        }
-
-        OptionSet<PaintBehavior> paintBehavior = PaintBehavior::Normal;
-        if (paintFlags.contains(PaintLayerFlag::PaintingOverflowContents))
-            paintBehavior.add(PaintBehavior::CompositedOverflowScrollContent);
-
-        GraphicsContextStateSaver stateSaver(context, false);
-        RegionContextStateSaver regionContextStateSaver(paintingInfo.regionContext);
-
-        parent()->clipToRect(context, stateSaver, regionContextStateSaver, paintingInfo, paintBehavior, clipRect);
-        paintLayerByApplyingTransform(context, paintingInfo, paintFlags, fragment.paginationOffset);
-    }
-}
-
-void RenderLayer::paintBackgroundForFragments(const LayerFragments& layerFragments, GraphicsContext& context, GraphicsContext& contextForTransparencyLayer,
-    const LayoutRect& transparencyPaintDirtyRect, bool haveTransparency, const LayerPaintingInfo& localPaintingInfo, OptionSet<PaintBehavior> paintBehavior,
-    RenderObject* subtreePaintRootForRenderer)
-{
-    for (const auto& fragment : layerFragments) {
-        if (!fragment.shouldPaintContent)
-            continue;
-
-        // Begin transparency layers lazily now that we know we have to paint something.
-        if (haveTransparency)
-            beginTransparencyLayers(contextForTransparencyLayer, localPaintingInfo, transparencyPaintDirtyRect);
-    
-        GraphicsContextStateSaver stateSaver(context, false);
-        RegionContextStateSaver regionContextStateSaver(localPaintingInfo.regionContext);
-
-        // Paint our background first, before painting any child layers.
-        // Establish the clip used to paint our background.
-        clipToRect(context, stateSaver, regionContextStateSaver, localPaintingInfo, paintBehavior, fragment.dirtyBackgroundRect(), DoNotIncludeSelfForBorderRadius); // Background painting will handle clipping to self.
-
-        // Paint the background.
-        // FIXME: Eventually we will collect the region from the fragment itself instead of just from the paint info.
-        PaintInfo paintInfo(context, fragment.dirtyBackgroundRect().rect(), PaintPhase::BlockBackground, paintBehavior, subtreePaintRootForRenderer, nullptr, nullptr, &localPaintingInfo.rootLayer->renderer(), this);
-        renderer().paint(paintInfo, paintOffsetForRenderer(fragment, localPaintingInfo));
-    }
-}
-
-void RenderLayer::paintForegroundForFragments(const LayerFragments& layerFragments, GraphicsContext& context, GraphicsContext& contextForTransparencyLayer,
-    const LayoutRect& transparencyPaintDirtyRect, bool haveTransparency, const LayerPaintingInfo& localPaintingInfo, OptionSet<PaintBehavior> paintBehavior,
-    RenderObject* subtreePaintRootForRenderer)
-{
-    // Begin transparency if we have something to paint.
-    if (haveTransparency) {
-        for (const auto& fragment : layerFragments) {
-            if (fragment.shouldPaintContent && !fragment.dirtyForegroundRect().isEmpty()) {
-                beginTransparencyLayers(contextForTransparencyLayer, localPaintingInfo, transparencyPaintDirtyRect);
-                break;
-            }
-        }
-    }
-
-    OptionSet<PaintBehavior> localPaintBehavior;
-    if (localPaintingInfo.paintBehavior & PaintBehavior::ForceBlackText)
-        localPaintBehavior = PaintBehavior::ForceBlackText;
-    else if (localPaintingInfo.paintBehavior & PaintBehavior::ForceWhiteText)
-        localPaintBehavior = PaintBehavior::ForceWhiteText;
-    else
-        localPaintBehavior = paintBehavior;
-
-    // FIXME: It's unclear if this flag copying is necessary.
-    static constexpr OptionSet flagsToCopy {
-        PaintBehavior::ExcludeSelection,
-        PaintBehavior::Snapshotting,
-        PaintBehavior::DefaultAsynchronousImageDecode,
-        PaintBehavior::CompositedOverflowScrollContent,
-        PaintBehavior::ForceSynchronousImageDecode,
-        PaintBehavior::ExcludeReplacedContentExceptForIFrames,
-        PaintBehavior::ExcludeText,
-        PaintBehavior::FixedAndStickyLayersOnly,
-        PaintBehavior::DontShowVisitedLinks,
-        PaintBehavior::DrawsHDRContent,
-    };
-    localPaintBehavior.add(localPaintingInfo.paintBehavior & flagsToCopy);
-
-    GraphicsContextStateSaver stateSaver(context, false);
-    RegionContextStateSaver regionContextStateSaver(localPaintingInfo.regionContext);
-
-    // Optimize clipping for the single fragment case.
-    bool shouldClip = layerFragments.size() == 1 && layerFragments[0].shouldPaintContent && !layerFragments[0].dirtyForegroundRect().isEmpty();
-    if (shouldClip)
-        clipToRect(context, stateSaver, regionContextStateSaver, localPaintingInfo, localPaintBehavior, layerFragments[0].dirtyForegroundRect());
-
-    // We have to loop through every fragment multiple times, since we have to repaint in each specific phase in order for
-    // interleaving of the fragments to work properly.
-    bool selectionOnly = localPaintingInfo.paintBehavior.contains(PaintBehavior::SelectionOnly);
-    bool selectionAndBackgroundsOnly = localPaintingInfo.paintBehavior.contains(PaintBehavior::SelectionAndBackgroundsOnly);
-
-    if (m_svgData && paintForegroundForFragmentsForSVG(layerFragments, context, localPaintingInfo, localPaintBehavior, subtreePaintRootForRenderer))
-        return;
-
-    if (!selectionOnly)
-        paintForegroundForFragmentsWithPhase(PaintPhase::ChildBlockBackgrounds, layerFragments, context, localPaintingInfo, localPaintBehavior, subtreePaintRootForRenderer);
-
-    if (selectionOnly || selectionAndBackgroundsOnly)
-        paintForegroundForFragmentsWithPhase(PaintPhase::Selection, layerFragments, context, localPaintingInfo, localPaintBehavior, subtreePaintRootForRenderer);
-    else {
-        paintForegroundForFragmentsWithPhase(PaintPhase::Float, layerFragments, context, localPaintingInfo, localPaintBehavior, subtreePaintRootForRenderer);
-        paintForegroundForFragmentsWithPhase(PaintPhase::Foreground, layerFragments, context, localPaintingInfo, localPaintBehavior, subtreePaintRootForRenderer);
-        paintForegroundForFragmentsWithPhase(PaintPhase::ChildOutlines, layerFragments, context, localPaintingInfo, localPaintBehavior, subtreePaintRootForRenderer);
-    }
-}
-
-void RenderLayer::paintForegroundForFragmentsWithPhase(PaintPhase phase, const LayerFragments& layerFragments, GraphicsContext& context,
-    const LayerPaintingInfo& localPaintingInfo, OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRootForRenderer)
-{
-    bool shouldClip = layerFragments.size() > 1;
-
-    for (const auto& fragment : layerFragments) {
-        if (!fragment.shouldPaintContent || fragment.dirtyForegroundRect().isEmpty())
-            continue;
-
-        GraphicsContextStateSaver stateSaver(context, false);
-        RegionContextStateSaver regionContextStateSaver(localPaintingInfo.regionContext);
-
-        if (shouldClip)
-            clipToRect(context, stateSaver, regionContextStateSaver, localPaintingInfo, paintBehavior, fragment.dirtyForegroundRect());
-
-        PaintInfo paintInfo(context, fragment.dirtyForegroundRect().rect(), phase, paintBehavior, subtreePaintRootForRenderer, nullptr, nullptr, &localPaintingInfo.rootLayer->renderer(), this, localPaintingInfo.requireSecurityOriginAccessForWidgets);
-        if (phase == PaintPhase::Foreground)
-            paintInfo.overlapTestRequests = localPaintingInfo.overlapTestRequests;
-        renderer().paint(paintInfo, paintOffsetForRenderer(fragment, localPaintingInfo));
-    }
-}
-
-void RenderLayer::paintOutlineForFragments(const LayerFragments& layerFragments, GraphicsContext& context, const LayerPaintingInfo& localPaintingInfo,
-    OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRootForRenderer)
-{
-    for (const auto& fragment : layerFragments) {
-        if (fragment.dirtyBackgroundRect().isEmpty())
-            continue;
-
-        // Paint our own outline
-        PaintInfo paintInfo(context, fragment.dirtyBackgroundRect().rect(), PaintPhase::SelfOutline, paintBehavior, subtreePaintRootForRenderer, nullptr, nullptr, &localPaintingInfo.rootLayer->renderer(), this);
-
-        GraphicsContextStateSaver stateSaver(context, false);
-        RegionContextStateSaver regionContextStateSaver(localPaintingInfo.regionContext);
-
-        clipToRect(context, stateSaver, regionContextStateSaver, localPaintingInfo, paintBehavior, fragment.dirtyBackgroundRect(), DoNotIncludeSelfForBorderRadius);
-        renderer().paint(paintInfo, paintOffsetForRenderer(fragment, localPaintingInfo));
-    }
-}
-
-void RenderLayer::paintMaskForFragments(const LayerFragments& layerFragments, GraphicsContext& context, const LayerPaintingInfo& localPaintingInfo,
-    OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRootForRenderer)
-{
-    for (const auto& fragment : layerFragments) {
-        if (!fragment.shouldPaintContent)
-            continue;
-
-        GraphicsContextStateSaver stateSaver(context, false);
-        RegionContextStateSaver regionContextStateSaver(localPaintingInfo.regionContext);
-
-        clipToRect(context, stateSaver, regionContextStateSaver, localPaintingInfo, paintBehavior, fragment.dirtyBackgroundRect(), DoNotIncludeSelfForBorderRadius); // Mask painting will handle clipping to self.
-
-        // Paint the mask.
-        // FIXME: Eventually we will collect the region from the fragment itself instead of just from the paint info.
-        PaintInfo paintInfo(context, fragment.dirtyBackgroundRect().rect(), PaintPhase::Mask, paintBehavior, subtreePaintRootForRenderer, nullptr, nullptr, &localPaintingInfo.rootLayer->renderer(), this);
-        renderer().paint(paintInfo, paintOffsetForRenderer(fragment, localPaintingInfo));
-    }
-}
-
-void RenderLayer::paintChildClippingMaskForFragments(const LayerFragments& layerFragments, GraphicsContext& context, const LayerPaintingInfo& localPaintingInfo, OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRootForRenderer)
-{
-    for (const auto& fragment : layerFragments) {
-        if (!fragment.shouldPaintContent)
-            continue;
-
-        GraphicsContextStateSaver stateSaver(context, false);
-        RegionContextStateSaver regionContextStateSaver(localPaintingInfo.regionContext);
-
-        clipToRect(context, stateSaver, regionContextStateSaver, localPaintingInfo, paintBehavior, fragment.dirtyForegroundRect(), IncludeSelfForBorderRadius); // Child clipping mask painting will handle clipping to self.
-
-        // Paint the clipped mask.
-        PaintInfo paintInfo(context, fragment.dirtyBackgroundRect().rect(), PaintPhase::ClippingMask, paintBehavior, subtreePaintRootForRenderer, nullptr, nullptr, &localPaintingInfo.rootLayer->renderer(), this);
-        renderer().paint(paintInfo, paintOffsetForRenderer(fragment, localPaintingInfo));
-    }
-}
-
-void RenderLayer::paintOverflowControlsForFragments(const LayerFragments& layerFragments, GraphicsContext& context, const LayerPaintingInfo& localPaintingInfo)
-{
-    ASSERT(m_scrollableArea);
-
-    for (const auto& fragment : layerFragments) {
-        if (fragment.dirtyBackgroundRect().isEmpty())
-            continue;
-
-        GraphicsContextStateSaver stateSaver(context, false);
-        RegionContextStateSaver regionContextStateSaver(localPaintingInfo.regionContext);
-
-        clipToRect(context, stateSaver, regionContextStateSaver, localPaintingInfo, { }, fragment.dirtyBackgroundRect());
-        m_scrollableArea->paintOverflowControls(context, localPaintingInfo.paintBehavior, roundedIntPoint(paintOffsetForRenderer(fragment, localPaintingInfo)), snappedIntRect(fragment.dirtyBackgroundRect().rect()), true);
-    }
-}
-
-void RenderLayer::collectEventRegionForFragments(const LayerFragments& layerFragments, GraphicsContext& context, const LayerPaintingInfo& localPaintingInfo, OptionSet<PaintBehavior> paintBehavior)
-{
-    ASSERT(is<EventRegionContext>(localPaintingInfo.regionContext));
-    for (const auto& fragment : layerFragments) {
-        PaintInfo paintInfo(context, fragment.dirtyForegroundRect().rect(), PaintPhase::EventRegion, paintBehavior);
-        paintInfo.regionContext = localPaintingInfo.regionContext;
-        paintInfo.regionContext->pushClip(enclosingIntRect(fragment.dirtyBackgroundRect().rect()));
-
-        renderer().paint(paintInfo, paintOffsetForRenderer(fragment, localPaintingInfo));
-        paintInfo.regionContext->popClip();
-    }
-}
-
-void RenderLayer::collectAccessibilityRegionsForFragments(const LayerFragments& layerFragments, GraphicsContext& context, const LayerPaintingInfo& localPaintingInfo, OptionSet<PaintBehavior> paintBehavior)
-{
-    ASSERT(is<AccessibilityRegionContext>(localPaintingInfo.regionContext));
-    for (const auto& fragment : layerFragments) {
-        PaintInfo paintInfo(context, fragment.dirtyForegroundRect().rect(), PaintPhase::Accessibility, paintBehavior);
-        paintInfo.regionContext = localPaintingInfo.regionContext;
-        renderer().paint(paintInfo, paintOffsetForRenderer(fragment, localPaintingInfo));
     }
 }
 
@@ -5135,7 +3551,6 @@ void RenderLayer::verifyClipRect(const ClipRectsContext& clipRectsContext)
 #endif
 }
 
-
 Ref<ClipRects> RenderLayer::updateClipRects(const ClipRectsContext& clipRectsContext)
 {
     ClipRectsType clipRectsType = clipRectsContext.clipRectsType;
@@ -5774,37 +4189,6 @@ void RenderLayer::clearClipRects(ClipRectsType typeToClear)
     }
 }
 
-RenderLayerBacking* RenderLayer::ensureBacking()
-{
-    if (!m_backing) {
-        m_backing = makeUnique<RenderLayerBacking>(*this);
-        compositor().layerBecameComposited(*this);
-
-        updateFilterPaintingStrategy();
-    }
-    return m_backing.get();
-}
-
-void RenderLayer::clearBacking(OptionSet<UpdateBackingSharingFlags> flags, bool layerBeingDestroyed)
-{
-    if (!m_backing)
-        return;
-
-    if (!renderer().renderTreeBeingDestroyed())
-        compositor().layerBecameNonComposited(*this);
-    
-    m_backing->willBeDestroyed(flags);
-    m_backing = nullptr;
-
-    if (!layerBeingDestroyed)
-        updateFilterPaintingStrategy();
-}
-
-bool RenderLayer::hasCompositedMask() const
-{
-    return m_backing && m_backing->hasMaskLayer();
-}
-
 bool RenderLayer::paintsWithTransform(OptionSet<PaintBehavior> paintBehavior) const
 {
     bool paintsToWindow = !isComposited() || backing()->paintsIntoWindow();
@@ -5925,33 +4309,6 @@ bool RenderLayer::canUseOffsetFromAncestor(const RenderLayer& ancestor) const
             return false;
     }
     return true;
-}
-
-void RenderLayer::setBackingNeedsRepaint(GraphicsLayer::ShouldClipToLayer shouldClip)
-{
-    ASSERT(isComposited());
-    if (backing()->paintsIntoWindow()) {
-        // If we're trying to repaint the placeholder document layer, propagate the
-        // repaint to the native view system.
-        renderer().view().repaintViewRectangle(absoluteBoundingBox());
-    } else
-        backing()->setContentsNeedDisplay(shouldClip);
-}
-
-void RenderLayer::setBackingNeedsRepaintInRect(const LayoutRect& r, GraphicsLayerShouldClipToLayer shouldClip)
-{
-    // https://bugs.webkit.org/show_bug.cgi?id=61159 describes an unreproducible crash here,
-    // so assert but check that the layer is composited.
-    ASSERT(isComposited());
-    if (!isComposited() || backing()->paintsIntoWindow()) {
-        // If we're trying to repaint the placeholder document layer, propagate the
-        // repaint to the native view system.
-        LayoutRect absRect(r);
-        absRect.move(offsetFromAncestor(root()));
-
-        renderer().view().repaintViewRectangle(absRect);
-    } else
-        backing()->setContentsNeedDisplayInRect(r, shouldClip);
 }
 
 // Since we're only painting non-composited layers, we know that they all share the same repaintContainer.
@@ -6533,56 +4890,6 @@ bool RenderLayer::isTransparentRespectingParentFrames() const
     return false;
 }
 
-#if ENABLE(RE_DYNAMIC_CONTENT_SCALING)
-bool RenderLayer::allowsDynamicContentScaling() const
-{
-    if (isBitmapOnly())
-        return false;
-
-    return true;
-}
-#endif
-
-bool RenderLayer::isBitmapOnly() const
-{
-    if (hasVisibleBoxDecorationsOrBackground())
-        return false;
-
-    if (CheckedPtr imageRenderer = dynamicDowncast<RenderImage>(renderer())) {
-        if (auto* cachedImage = imageRenderer->cachedImage()) {
-            if (!cachedImage->hasImage())
-                return false;
-            return is<BitmapImage>(cachedImage->imageForRenderer(imageRenderer.get()));
-        }
-        return false;
-    }
-
-    return false;
-}
-
-void RenderLayer::simulateFrequentPaint()
-{
-    m_paintFrequencyTracker.track(viewHost().lastRenderingUpdateTimestamp());
-}
-
-void RenderLayer::purgeFrontBufferForTesting()
-{
-    if (backing())
-        backing()->purgeFrontBufferForTesting();
-}
-
-void RenderLayer::purgeBackBufferForTesting()
-{
-    if (backing())
-        backing()->purgeBackBufferForTesting();
-}
-
-void RenderLayer::markFrontBufferVolatileForTesting()
-{
-    if (backing())
-        backing()->markFrontBufferVolatileForTesting();
-}
-
 RenderLayerScrollableArea* RenderLayer::scrollableArea() const
 {
     return m_scrollableArea.get();
@@ -6767,11 +5074,6 @@ TextStream& operator<<(TextStream& ts, RenderLayer::PaintLayerFlag flag)
 
     return ts;
 }
-
-
-#undef LAYER_POSITIONS_ASSERT_ENABLED
-#undef LAYER_POSITIONS_ASSERT
-#undef LAYER_POSITIONS_ASSERT_IMPLIES
 
 } // namespace WebCore
 
