@@ -3,6 +3,12 @@
 Package g5-b3, branch `agent/g5-b3`, base `main` 2a5ef462 (after the crate split, #71). The older attempt from before the
 split (tag `wip/g5-b3`) was read for its method classification; its code was not merged (see "What is not done").
 
+**Status: partial, first step.** The source split is done; the typed layout and paint dispatch that B1 and B2 have is
+not, because it needs RenderBlock.h, which this package does not own since #71 (see "What is not done"). So the first
+done criterion of g5-b3 is met only for the move of the bodies, and RenderBlock is not yet split "like B1/B2". The
+dispatch needs a follow-up package that owns crates/svgdom/native/Source/WebCore/rendering/RenderBlock.h (or a wider
+g5-b3); until it lands, g5-b3 should not be counted as complete.
+
 ## What moved
 
 RenderBlock, FloatingObjects and PositionedLayoutConstraints are split by responsibility, the way B1 and B2 split
