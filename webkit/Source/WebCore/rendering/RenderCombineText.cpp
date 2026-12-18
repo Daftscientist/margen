@@ -87,8 +87,8 @@ String RenderCombineText::combinedStringForRendering() const
 
 void RenderCombineText::updateCombineFont()
 {
-    // Block layout also calls combineTextIfNeeded, so leave the update pending
-    // when style or text changes before layout is installed.
+    // Only text attached or edited before layout installation can wait
+    // until box creation or inline layout.
     m_needsFontUpdate = true;
     if (!shouldDeferTextMeasurement(*this))
         combineTextIfNeeded();

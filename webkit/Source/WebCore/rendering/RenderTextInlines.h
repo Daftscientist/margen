@@ -30,19 +30,4 @@ namespace WebCore {
 inline LayoutUnit RenderText::marginLeft() const { return Style::evaluateMinimum<LayoutUnit>(style().marginLeft(), 0_lu, style().usedZoomForLength()); }
 inline LayoutUnit RenderText::marginRight() const { return Style::evaluateMinimum<LayoutUnit>(style().marginRight(), 0_lu, style().usedZoomForLength()); }
 
-// Keep the callback visible to the caller. Only layout needs the definition
-// of WordTrailingSpace and the font measurement it performs.
-std::optional<float> wordTrailingSpaceWidthForMeasurement(WordTrailingSpace&, SingleThreadWeakHashSet<const Font>&);
-
-template <typename MeasureTextCallback>
-float RenderText::measureTextConsideringPossibleTrailingSpace(bool currentCharacterIsSpace, unsigned startIndex, unsigned wordLength, WordTrailingSpace& wordTrailingSpace, SingleThreadWeakHashSet<const Font>& fallbackFonts, MeasureTextCallback&& callback)
-{
-    std::optional<float> wordTrailingSpaceWidth;
-    if (currentCharacterIsSpace)
-        wordTrailingSpaceWidth = wordTrailingSpaceWidthForMeasurement(wordTrailingSpace, fallbackFonts);
-    if (wordTrailingSpaceWidth)
-        return callback(startIndex, wordLength + 1) - wordTrailingSpaceWidth.value();
-    return callback(startIndex, wordLength);
-}
-
 } // namespace WebCore

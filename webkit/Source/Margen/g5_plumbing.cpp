@@ -27,6 +27,7 @@
 #include "LayoutInitialContainingBlock.h"
 #include "LayoutState.h"
 #include "LayoutElementBox.h"
+#include "LayoutInlineTextBox.h"
 #include "LayoutIntegrationCoverage.h"
 #include <WebCore/Settings.h>
 #include <WebCore/RenderPaintClient.h>
@@ -34,10 +35,8 @@
 #include <WebCore/RenderBox.h>
 #include "RenderCombineText.h"
 #include "RenderObjectInlines.h"
-#include "RenderTextInlines.h"
+#include "../WebCore/layout/algorithms/g5/i1/RenderTextLayoutInlines.h"
 #include <WebCore/RenderView.h>
-#include <wtf/unicode/CharacterNames.h>
-#include "WordTrailingSpace.h"
 #include <wtf/RefCounted.h>
 #include <cstdio>
 #include <cstdlib>
@@ -852,16 +851,22 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     auto& text = *plain;
     auto& combined = *vertical;
 
-    // Exercise didAttachChild with no layout on either text renderer. The
-    // empty parents have no existing line layout to invalidate.
+    // Schedule layout through the integrated parents. Attachment can then
+    // stop at the dirty parent without asking either bare child to schedule it.
+    auto* plainParent = viewBoxRenderer(*document, "plain");
+    auto* verticalParent = viewBoxRenderer(*document, "vertical");
+    plainParent->setChildNeedsLayout();
+    verticalParent->setChildNeedsLayout();
+    CHECK(plainParent->normalChildNeedsLayout() && verticalParent->normalChildNeedsLayout());
+
     integrated->detachRenderer(text);
     integrated->detachRenderer(combined);
     {
         RenderStageRendererBinding plainBinding(bare, text);
         RenderStageRendererBinding verticalBinding(bare, combined);
         RenderTreeBuilder builder(*view);
-        builder.attach(*viewBoxRenderer(*document, "plain"), WTF::move(plain));
-        builder.attach(*viewBoxRenderer(*document, "vertical"), WTF::move(vertical));
+        builder.attach(*plainParent, WTF::move(plain));
+        builder.attach(*verticalParent, WTF::move(vertical));
         CHECK(renderStageServices(text) == bare.ptr());
         CHECK(renderStageServices(combined) == bare.ptr());
         CHECK(bare->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout);
@@ -886,13 +891,22 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     // Restore the real layout service without repeating the style notification.
     CHECK(integrated->attachRenderer(text) == RenderStageStatus::Ok);
     CHECK(integrated->attachRenderer(combined) == RenderStageStatus::Ok);
+
+    // Intrinsic sizing must capture the combined text before normal layout runs.
+    CHECK(!combined.layoutBox() && !combined.isCombined());
+    auto [minWidth, maxWidth] = verticalParent->computeIntrinsicLogicalWidths();
+    CHECK(maxWidth >= minWidth && maxWidth > 0);
+    CHECK(combined.isCombined());
+    CHECK(combined.layoutBox() && combined.layoutBox()->isCombined());
+    CHECK(combined.layoutBox()->content() == "2"_s);
+
     page->layout();
     CHECK(text.canUseSimplifiedTextMeasuring().has_value());
     CHECK(text.hasPositionDependentContentWidth().value_or(false));
     CHECK(text.hasStrongDirectionalityContent().has_value());
     CHECK(combined.isCombined() && combined.combinedStringForRendering() == "2"_s);
 
-    // Instantiate the public template outside RenderTextLayout.cpp.
+    // Instantiate the layout template outside RenderTextLayout.cpp.
     WordTrailingSpace trailingSpace(text.style(), false);
     SingleThreadWeakHashSet<const Font> fallbackFonts;
     CHECK(RenderText::measureTextConsideringPossibleTrailingSpace(true, 1, 2, trailingSpace, fallbackFonts, [](unsigned from, unsigned length) {

@@ -38,10 +38,9 @@
 #include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGInlineText.h"
-#include "RenderTextInlines.h"
+#include "RenderTextLayoutInlines.h"
 #include "RenderView.h"
 #include "TextUtil.h"
-#include "WordTrailingSpace.h"
 #include <WebCore/InlineRendererStageClients.h>
 #include <wtf/BitSet.h>
 #include <wtf/RefCounted.h>
@@ -116,11 +115,6 @@ ALWAYS_INLINE float RenderText::widthFromCache(const FontCascade& fontCascade, u
     run.setTabSize(!style.collapseWhiteSpace(), Style::toPlatform(style.tabSize(), style.usedZoomForLength()));
     run.setXPos(xPos);
     return fontCascade.width(run, fallbackFonts, glyphOverflow);
-}
-
-std::optional<float> wordTrailingSpaceWidthForMeasurement(WordTrailingSpace& trailingSpace, SingleThreadWeakHashSet<const Font>& fallbackFonts)
-{
-    return trailingSpace.width(fallbackFonts);
 }
 
 ALWAYS_INLINE float RenderText::widthFromCacheConsideringPossibleTrailingSpace(const Style::ComputedStyle& style, const FontCascade& font, unsigned startIndex, unsigned wordLen, float xPos, bool currentCharacterIsSpace, WordTrailingSpace& wordTrailingSpace, SingleThreadWeakHashSet<const Font>& fallbackFonts, GlyphOverflow& glyphOverflow) const

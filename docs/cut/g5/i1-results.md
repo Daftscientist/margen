@@ -1,21 +1,21 @@
 # G5 I1 — inline renderers, text and generated content
 
 Based on `ea5834e8` (H, #120) on `agent/g5-i1`. I1 follows the typed family split in B3, B4 and H.
-The [stage map](i1-stages.tsv) covers the 25 original I1 files and [10 new outputs](owned/i1.txt).
-There are 23 rendertree, nine boxlayout and three paint rows, including the integration registrar in paint.
+The [stage map](i1-stages.tsv) covers the 25 original I1 files and [11 new outputs](owned/i1.txt).
+There are 23 rendertree, ten boxlayout and three paint rows, including the integration registrar in paint.
 
 ## What moved
 
 | Original file | What stays in rendering | What moved |
 |---|---|---|
 | RenderText.cpp | Original and transformed text, secure text timers, style, text mutation, dirty flags, direction and width caches, line and selection geometry, bidi positions, caret and offset queries | RenderTextLayout.cpp measures text and computes intrinsic widths. It handles glyph loading for measurement, fallback fonts, glyph overflow, hanging punctuation, whitespace, word fragments, hyphens, tabs, breaking modes and incremental line updates. |
-| RenderTextInlines.h | The two margin queries and the public trailing-space callback template | RenderTextLayout.cpp calls WordTrailingSpace::width so the template can forward the measurement without including WordTrailingSpace.h. |
+| RenderTextInlines.h | The two margin queries | RenderTextLayoutInlines.h defines the callback template that measures a word with a possible trailing space. Only layout and its plumbing test include it. |
 | RenderInline.cpp | Tree links, style, margins, line bounds and overflow, hit tests, coordinate mapping, repaint geometry and positional offsets read from existing boxes | RenderInlineLayout.cpp tests whether the inline affects line metrics, uses cached layout state for repaint rects and constructs legacy flow boxes. RenderInlinePaint.cpp paints the inline through its containing line layout. |
 | RenderCombineText.cpp | Combined string, style, cached font and metrics | RenderCombineTextLayout.cpp chooses horizontal and compressed fonts and fits the text. RenderCombineTextPaint.cpp centers it at the origin used by TextBoxPainter. |
 | RenderTextLineBoxes.cpp | SVG box list, removal, dirtying and destruction | RenderTextLineBoxesLayout.cpp creates a box through the SVG renderer and appends it to the list. |
 | RenderLineBoxList.cpp | Line links, insertion, removal, teardown and dirty propagation | RenderLineBoxListLayout.cpp shifts the lines. This nonvirtual operation has no renderer argument and no callers in the checkout. |
 
-The five layout files live in `layout/algorithms/g5/i1/` and both paint files in `paint/g5/i1/`.
+The five layout sources and the measurement header live in `layout/algorithms/g5/i1/` and both paint files in `paint/g5/i1/`.
 The [wiring](i1-wiring.txt) adds seven non-unified sources to WebCore, two private headers and one registrar
 compiled directly into the Margen tools. The engine still builds the new files.
 
@@ -41,9 +41,10 @@ cleanup stay in the tree. The clients own no renderer data.
 
 Text attachment can precede layout installation. In a tree with no layout service yet, RenderText leaves
 the three measurement and content flags unset. BoxTreeUpdater computes them when creating the text box.
-RenderCombineText records the font update on both attachment and text changes. RenderBlockFlow consumes
-that update in the normal inline layout pass. Explicit layout calls, a missing family on an installed
-service and calls after layout detachment still fail the capability check.
+RenderCombineText combines immediately when layout is installed. If attachment or an edit came first,
+BoxTreeUpdater resolves pending combination before reading `isCombined()` and choosing the first box's text.
+This also covers intrinsic sizing before the normal inline layout pass. Explicit layout calls without a
+service, a missing family on an installed service and calls after detachment still fail the capability check.
 
 The three RenderInline geometry guards read the stored pointer through `RenderObject::layoutBox()`.
 They only check for a missing box, so they do not need A2's conversion to a Layout::ElementBox.
@@ -65,15 +66,16 @@ that removal at destruction avoids a second notification when an I1 list unlinks
 
 - Compared the moved definitions with `ea5834e8` after removing the Implementation suffix and ignoring blank
   lines and trailing spaces. All 24 moved member definitions from the five .cpp files match.
-- Checked all 19 forwarders against the private definitions. The trailing-space template keeps the original
-  callback arguments and subtraction, with the space width supplied by a layout helper.
-- `margen_g5_plumbing` attaches plain and vertical text renderers bound to bare services, edits both renderers,
-  checks the assertions for missing layout, a missing inline layout family and detached layout, then
-  restores integrated services and requests layout without another style notification. It checks the
-  resulting tab-width flag and combined string, and instantiates the public template with a callback
-  defined outside RenderTextLayout.cpp. The test passed syntax checking and awaits an integrated run.
+- Checked all 19 forwarders against the private definitions. The layout header uses the original
+  trailing-space template body from `ea5834e8`. The tree header no longer references a layout helper.
+- `margen_g5_plumbing` schedules layout through the integrated parents before attaching and editing plain
+  and vertical text with bare services. It checks assertions for missing layout, a missing inline layout
+  family and detached layout. After restoring integrated services without another style notification,
+  it requests intrinsic widths and checks the first box's combined flag and edited content before page layout.
+  It also checks the tab-width flag and combined string after layout and instantiates the template outside
+  RenderTextLayout.cpp. The test passed syntax checking and awaits an integrated run.
 - `python3 scripts/check-one-owner.py` found no duplicate among 8,610 native files. All 2,119 translation units
-  match the partition check. Each new output occurs once in its build file and in i1-wiring.txt.
+  match the partition check. The measurement header is included directly and requires no build registration.
 - The review rerun of `margen-build` on all 24 workspace crates reported build=OK and test=OK for every crate,
   490 tests in total, matching H. The svgdom build exercises its header changes. The new translation units
   still compile into the engine.
@@ -81,8 +83,8 @@ that removal at destruction avoids a second notification when an I1 list unlinks
   checked 3,186 translation units after the plumbing test changes, up from 3,179 at H. It reported zero new
   failures and zero changed bundle memberships. The seven baseline failures were SnapshotSerialize,
   InsertListCommand, FrameDestructionObserver, LocalFrame, MarkedText, RenderLayerFilters and RenderView.
-- `scripts/margen-vendor --syntax-check` passed on all 15 changed or new C++ sources, including the registrar and
-  the plumbing test. All seven headers passed with the WebCore prelude. Standalone headers
+- `scripts/margen-vendor --syntax-check` passed on all 16 changed or new C++ sources, including the registrar and
+  the plumbing test. All eight headers passed with the WebCore prelude. Standalone headers
   need `-include config.h`. RenderCombineText.h additionally needs `-include RenderObjectInlines.h
   -include StyleComputedStyle+GettersInlines.h` for the existing node and font accessors. The .cpp checks use
   their own includes.
@@ -94,20 +96,20 @@ reported GREEN. The candidate manifests contain 517 rendertree and 217 boxlayout
 still reports the 23 unclassified files listed in [B4 results](b4-results.md). None belongs to I1.
 
 On Depot, `scripts/margen-vendor --exec` supplied the configured tree. Its build context omits docs, so each
-private job read docs/cut from the commit used for the scan. As in H, the jobs temporarily marked the
-23 unclassified inputs as p0/mixed. The include tool ran in configured report mode against
-`/cache/htmlcss` for all packages, including I1. The before scan used `ea5834e8`. The review rerun
-reproduced the after counts below.
+private job read docs/cut from Git. The review run overlaid the working I1 ownership and stage files.
+As in H, the jobs temporarily marked the 23 unclassified inputs as p0/mixed. The include tool ran in
+configured report mode against `/cache/htmlcss` for all packages, including I1. The before scan used
+`ea5834e8`. The new layout header added one scanned file and no forbidden pairs in the review run.
 
 | Measure | Before | After |
 |---|---:|---:|
-| I1 files scanned | 25 | 32 |
+| I1 files scanned | 25 | 33 |
 | I1 mixed inputs | 25 | 0 |
 | I1 forbidden file/header pairs | 291 | 252 |
 | I1 layout pairs (L) | 221 | 169 |
 | I1 backend pairs (B) | 70 | 83 |
 | I1 hidden .cpp inputs | 0 | 0 |
-| All packages, files scanned | 763 | 770 |
+| All packages, files scanned | 763 | 771 |
 | All packages, mixed inputs | 428 | 403 |
 | All packages, forbidden pairs | 4,363 | 4,328 |
 
@@ -170,9 +172,5 @@ described in [G5 I1](../../STUBS.md#g5-i1-2026-12-18).
 - I2 — reclassifying BreakablePositions.h exposes four additional L pairs in LegacyInlineTextBox.cpp,
   LegacyLineLayout.cpp, BreakingContext.h and LineBreaker.cpp. Keep the line breaking work in layout.
 - I2, L3 and G6 — separate access to the published line model and finish the legacy cache removal hook.
-- L3 — `LayoutIntegrationBoxTreeUpdater.cpp` creates the text box using the renderer's
-  current combination state. Modern intrinsic sizing can create this box before the normal inline pass
-  consumes the deferred combination. Resolve pending combination before the first layout box snapshots
-  the state, and cover intrinsic sizing as the first operation after layout installation.
 - Integration — the full link gate, seam and byte measurements, plumbing and rendering comparisons require
   a built engine. This package used a configured tree and remote crate tests. No runtime parity result is claimed.
