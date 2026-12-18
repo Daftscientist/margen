@@ -36,7 +36,7 @@ Owns style composition: Style::TreeResolver, Style::Update, the StyleCompose::St
 - domtree
 - cssstyle (does not exist yet: G4 P12)
 - rendertree (does not exist yet: G5 N1)
-- owner of webkit/Source/WebCore/animation/ (unassigned: no crate manifest lists animation/*.cpp)
+- animtimeline (exists since 2026-12-18, first part; it owns `animation/` and `StyleAnimationCoordinator`, which moved there from `stylecompose/` and lost the `StyleCompose` namespace, so the composer's tree resolver, the render tree and paint call `WebCore::StyleAnimationCoordinator` from that crate; see [DECISIONS.md](../DECISIONS.md), "The animtimeline crate runs animations on host time")
 - dev-dependency only: markdom (parse test input), boxlayout (layout parity tests)
 
 ## Where its code comes from

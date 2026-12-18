@@ -1,6 +1,18 @@
 # Plan: `animtimeline`
 
-> Written on 2026-12-17 from the tree after the crates became the source (#71) and after the style preparation (#80); file names and line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. The crate does not exist yet: the crate it sits on, `cssstyle`, is not built. This plan records what was cut already, what is left, and how to create the crate once `cssstyle` exists.
+> Written on 2026-12-17 from the tree after the crates became the source (#71) and after the style preparation (#80); file names and line numbers refer to that tree. Later decisions in [ROADMAP.md](../ROADMAP.md) and [DECISIONS.md](../DECISIONS.md) take precedence. The crate exists since 2026-12-18 (see the status below). This plan recorded what was cut already, what is left, and how to create the crate once `cssstyle` exists.
+
+## Status 2026-12-18: first part built
+
+The crate exists (`crates/animtimeline`) and passes its tests on its own (`margen-build animtimeline`: 3 tests in `tests/animations.rs` and a doctest). What was done, against the sections below ([DECISIONS.md](../DECISIONS.md), "The animtimeline crate runs animations on host time"):
+
+- **The runtime files moved** (`git mv`): all of `animation/` (32 `.cpp`, 46 `.h`, 34 `.idl`), the compositor group from `platform/animation/` (`AcceleratedEffect`, `AcceleratedEffectStack`, `AcceleratedEffectValues`, `AcceleratedTimeline`, `TimelineIdentifier.h`, `ProgressResolutionData.h`) with three `.idl` files, and `StyleAnimationCoordinator` from `stylecompose/` (it is the runtime's bookkeeping of style-originated animations; it lost the `StyleCompose` namespace). The compositor group is owned here ("Compositor files" below: moved, not removed); with threaded animations off in this port it compiles to little.
+- **Link 3 is cut.** The render tree, the frame view and the page are reached through `AnimationRenderServices` (in the crate), whose defaults answer as for an element without a box; `rendering/RenderAnimationServices.cpp` in `webkit/` implements it with the renderer code that was in the runtime, and the composition root registers it. `StyleUsedValueExtractor` is replaced by `ComputedStyleSerializer` (in `cssstyle`) through `serializeComputedValue`, which is what the extractor does for an element without a renderer. The code that reaches the page or layers for threaded animations is inside `ENABLE(THREADED_ANIMATIONS)`, which this port does not build.
+- **Link 5 is cut for the clock.** A document without a window takes its time from the host (`AnimationTimelinesController::updateAnimationsAndSendEventsFromHost`); no timer runs for it and nothing reads the wall clock (`DocumentTimeline::removeReplacedAnimations` and `CSSTransition`'s ordering used `MonotonicTime::now()`). The `Settings` reads remain: `domtree` documents have their own settings object, so they are not an upward edge; making them crate options is left.
+- **Without a render tree**, `cssstyle`'s renderer-free driver hands each resolved style to the animation layer (`DOMAnimationLayer::animateRendererFreeStyle`), which runs the style change event the composer's tree resolver runs.
+- **Link 4** (upper crates calling the runtime directly) is unchanged: those callers are in `webkit/` above the crate and call down, which is allowed.
+
+Not done yet, from "Tests to add": implicit keyframes, custom property registration during an animation, and the test without the crate. Scope left out of the first part is in [STUBS.md](../STUBS.md) ("animtimeline").
 
 ## Purpose
 

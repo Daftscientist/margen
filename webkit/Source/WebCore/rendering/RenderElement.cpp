@@ -2265,7 +2265,7 @@ std::unique_ptr<Style::ComputedStyle> RenderElement::animatedStyle()
     std::unique_ptr<Style::ComputedStyle> result;
 
     if (auto styleable = StyleableRenderAdapter::fromRenderer(*this))
-        result = StyleCompose::StyleAnimationCoordinator::computeAnimatedStyle(*styleable);
+        result = StyleAnimationCoordinator::computeAnimatedStyle(*styleable);
 
     if (!result)
         result = Style::ComputedStyle::clonePtr(style());

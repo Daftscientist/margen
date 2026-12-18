@@ -63,6 +63,10 @@ namespace WebCore {
 
 CSSParserContext makeCSSParserContext(const Settings& settings)
 {
+    // The keyword, colour and small-number values the parser hands out live in the static value pool. The mode
+    // constructor of CSSParserContext constructs it; a document's context is built here instead, so this does too
+    // (a style sheet can be parsed before any other context exists, and a released keyword value would be freed).
+    StaticCSSValuePool::init();
     CSSParserContext result;
     result.mode = HTMLStandardMode;
     result.useSystemAppearance = settings.useSystemAppearance();

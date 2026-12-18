@@ -1,0 +1,33 @@
+[package]
+name = "animtimeline"
+description = "WebKit's animation runtime: CSS animations, CSS transitions and the Web Animations API (animations, keyframe effects, the document timeline) on a styled DOM document, with time supplied by the host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_animtimeline"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+# The DOM: documents and elements carry the animation state, and the animation layer registers with its layer registry.
+domtree = { path = "../domtree" }
+# Computed style, the cascade that resolves keyframes, and the interpolation of style values.
+cssstyle = { path = "../cssstyle" }
+# The CSS model: parsed @keyframes rules, animation and transition values, easing functions.
+cssparse = { path = "../cssparse" }
+# Cached images and fonts that computed styles hold.
+resload = { path = "../resload" }
+# The animation data and time headers (WebAnimationTime, WebAnimationTypes) that svgdom, the lowest crate that includes
+# them, holds.
+svgdom = { path = "../svgdom" }
+# Fonts that computed styles hold (font-size and other font properties animate).
+textshape = { path = "../textshape" }
+
+[dev-dependencies]
+# The tests parse HTML documents into the DOM.
+markdom = { path = "../markdom" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }

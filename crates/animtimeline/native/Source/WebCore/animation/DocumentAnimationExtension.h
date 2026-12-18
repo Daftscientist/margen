@@ -88,8 +88,15 @@ public:
     static void setResolver(Resolver);
     static ElementAnimationExtension* resolve(const Element&);
 
+    // Without a render tree, the style the animation layer last produced for the element or one of its pseudo-elements
+    // (animations applied): the before-change style of its next style change event, which a renderer holds otherwise.
+    // Kept apart from the animation data so that an element without animations does not look as if it may have some.
+    std::unique_ptr<const Style::ComputedStyle> takeRendererFreeStyle(const std::optional<Style::PseudoElementIdentifier>&);
+    void setRendererFreeStyle(const std::optional<Style::PseudoElementIdentifier>&, std::unique_ptr<const Style::ComputedStyle>&&);
+
 private:
     HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<ElementAnimationRareData>> m_animationRareData;
+    HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<const Style::ComputedStyle>> m_rendererFreeStyles;
 };
 
 // G3 D12: the animation layer as dom sees it (DOMLayerRegistry::animation()). Every operation is the code
@@ -114,6 +121,11 @@ public:
     bool viewportSizeDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final;
     void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final;
     void customPropertyRegistrationDidChange(Document&, const AtomString& name) final;
+    ComputedStyleHandle animateRendererFreeStyle(Element&, const std::optional<Style::PseudoElementIdentifier>&, ComputedStyleHandle&&, const Style::ResolutionContext&) final;
+
+    // Whether a style without a render tree is being animated (animateRendererFreeStyle): the animations it creates or
+    // updates must not discard the computed styles being resolved.
+    static bool isAnimatingRendererFreeStyle();
 };
 
 } // namespace WebCore

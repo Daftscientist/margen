@@ -26,35 +26,33 @@
 #include "config.h"
 #include "ScrollTimeline.h"
 
+#include "AnimationRenderServices.h"
 #include "AnimationTimelinesController.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "DocumentAnimationExtension.h"
 #include "Element.h"
 #include "KeyframeEffect.h"
-#include "RenderElementInlines.h"
-#include "RenderLayer.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerModelObject.h"
-#include "RenderLayerScrollableArea.h"
-#include "RenderObjectInlines.h"
-#include "RenderView.h"
 #include "StyleableInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleSingleAnimationRange.h"
-#include "StyleableRenderAdapter.h"
 #include "WebAnimation.h"
 
 #if ENABLE(THREADED_ANIMATIONS)
 #include "AcceleratedEffectStackUpdater.h"
+#include "RenderLayer.h"
+#include "RenderLayerScrollableArea.h"
+#include "RenderView.h"
 #endif
 
 #ifndef NDEBUG
 #include "Settings.h"
 #endif
 
+#if ENABLE(THREADED_ANIMATIONS)
 #include "LocalFrameViewBase.h"
+#endif
 
 namespace WebCore {
 
@@ -143,20 +141,16 @@ RefPtr<Element> ScrollTimeline::source() const
 
     switch (m_scroller) {
     case Scroller::Nearest: {
-        if (CheckedPtr subjectRenderer = StyleableRenderAdapter::renderer(*source)) {
-            if (CheckedPtr nearestScrollableContainer = subjectRenderer->enclosingScrollableContainer()) {
-                if (RefPtr nearestSource = nearestScrollableContainer->element()) {
-                    Ref document = nearestSource->document();
-                    RefPtr documentElement = document->documentElement();
-                    if (nearestSource != documentElement)
-                        return nearestSource;
-                    // RenderObject::enclosingScrollableContainer() will return the document element even in
-                    // quirks mode, but the scrolling element in that case is the <body> element, so we must
-                    // make sure to return Document::scrollingElement() in case the document element is
-                    // returned by enclosingScrollableContainer() but it was not explicitly set as the source.
-                    return &source->element == documentElement ? nearestSource : document->scrollingElement();
-                }
-            }
+        if (RefPtr nearestSource = AnimationRenderServices::singleton().nearestScrollContainer(*source)) {
+            Ref document = nearestSource->document();
+            RefPtr documentElement = document->documentElement();
+            if (nearestSource != documentElement)
+                return nearestSource;
+            // The nearest scroll container is the document element even in quirks mode, but the scrolling
+            // element in that case is the <body> element, so we must make sure to return
+            // Document::scrollingElement() in case the document element is the nearest scroll container
+            // but it was not explicitly set as the source.
+            return &source->element == documentElement ? nearestSource : document->scrollingElement();
         }
         return nullptr;
     }
@@ -215,8 +209,8 @@ ScrollTimeline::ResolvedScrollDirection ScrollTimeline::resolvedScrollDirection(
 {
     auto writingMode = [&] -> WritingMode {
         if (RefPtr source = this->source()) {
-            if (auto* renderer = source->renderer())
-                return renderer->style().writingMode();
+            if (auto* boxStyle = AnimationRenderServices::singleton().boxStyle(Styleable::fromElement(*source)))
+                return boxStyle->writingMode();
         }
 
         return { Style::ComputedStyle::initialWritingMode(), Style::ComputedStyle::initialDirection(), Style::ComputedStyle::initialTextOrientation() };
@@ -261,12 +255,13 @@ auto ScrollTimeline::computeCurrentTimeData() const -> CurrentTimeData
     RefPtr source = this->source();
     if (!source)
         return { };
-    CheckedPtr sourceScrollableArea = scrollableAreaForSourceRenderer(source->renderer(), protect(source->document()));
-    if (!sourceScrollableArea)
+    // Without a render tree nothing is a scroll container and the timeline stays inactive (AnimationRenderServices).
+    auto offsets = AnimationRenderServices::singleton().scrollOffsets(*source);
+    if (!offsets)
         return { };
     auto scrollDirection = resolvedScrollDirection();
-    float scrollOffset = scrollDirection.isVertical ? sourceScrollableArea->scrollOffset().y() : sourceScrollableArea->scrollOffset().x();
-    float maxScrollOffset = scrollDirection.isVertical ? sourceScrollableArea->maximumScrollOffset().y() : sourceScrollableArea->maximumScrollOffset().x();
+    float scrollOffset = scrollDirection.isVertical ? offsets->scrollOffset.y() : offsets->scrollOffset.x();
+    float maxScrollOffset = scrollDirection.isVertical ? offsets->maximumScrollOffset.y() : offsets->maximumScrollOffset.x();
     // Chrome appears to clip the current time of a scroll timeline in the [0-100] range.
     // We match this behavior for compatibility reasons, see https://github.com/w3c/csswg-drafts/issues/11033.
     if (maxScrollOffset > 0)
@@ -335,6 +330,8 @@ void ScrollTimeline::setTimelineScopeElement(const Element& element)
     m_timelineScopeElement = WeakPtr { &element };
 }
 
+#if ENABLE(THREADED_ANIMATIONS)
+// The scrolling node of an accelerated scroll timeline's source; threaded animations are disabled in this build.
 ScrollableArea* ScrollTimeline::scrollableAreaForSourceRenderer(const RenderElement* renderer, Document& document)
 {
     CheckedPtr renderBox = dynamicDowncast<RenderBox>(renderer);
@@ -346,6 +343,7 @@ ScrollableArea* ScrollTimeline::scrollableAreaForSourceRenderer(const RenderElem
 
     return renderBox->hasLayer() ? renderBox->layer()->scrollableArea() : nullptr;
 }
+#endif
 
 Style::SingleAnimationRange ScrollTimeline::defaultRange() const
 {

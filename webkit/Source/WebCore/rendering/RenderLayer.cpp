@@ -1787,7 +1787,7 @@ TransformationMatrix RenderLayer::currentTransform(OptionSet<Style::TransformRes
 
     // Query the animatedStyle() to obtain the current transformation, when accelerated transform animations are running.
     auto styleable = StyleableRenderAdapter::fromRenderer(renderer());
-    if ((styleable && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable)) || !options.contains(Style::TransformResolverOption::TransformOrigin)) {
+    if ((styleable && StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable)) || !options.contains(Style::TransformResolverOption::TransformOrigin)) {
         std::unique_ptr<Style::ComputedStyle> animatedStyle = renderer().animatedStyle();
 
         TransformationMatrix transform;
@@ -5593,7 +5593,7 @@ bool RenderLayer::getOverlapBoundsIncludingChildrenAccountingForTransformAnimati
 
     LayoutRect animatedBounds = bounds;
     if (auto styleable = StyleableRenderAdapter::fromRenderer(renderer())) {
-        if (StyleCompose::StyleAnimationCoordinator::computeAnimationExtent(*styleable, animatedBounds)) {
+        if (StyleAnimationCoordinator::computeAnimationExtent(*styleable, animatedBounds)) {
             bounds = animatedBounds;
             return true;
         }

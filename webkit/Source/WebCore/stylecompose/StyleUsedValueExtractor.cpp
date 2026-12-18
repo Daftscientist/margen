@@ -216,7 +216,7 @@ static inline const Style::ComputedStyle* computeRenderStyleForProperty(Element&
 {
     if (Style::Interpolation::isAccelerated(propertyID, element.document().settings())) {
         Styleable styleable(element, pseudoElementIdentifier);
-        if (StyleableRenderAdapter::renderer(styleable) && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedAnimationOfProperty(styleable, propertyID)) {
+        if (StyleableRenderAdapter::renderer(styleable) && StyleAnimationCoordinator::isRunningAcceleratedAnimationOfProperty(styleable, propertyID)) {
             ownedStyle = StyleableRenderAdapter::renderer(styleable)->animatedStyle();
             return ownedStyle.get();
         }

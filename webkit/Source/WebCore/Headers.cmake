@@ -183,6 +183,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/AnimationEventBase.h
     animation/AnimationFrameRatePreset.h
     animation/AnimationPlaybackEventInit.h
+    animation/AnimationRenderServices.h
     animation/AnimationTimeline.h
     animation/AnimationTimelinesController.h
     animation/BasicEffectTiming.h
@@ -2463,7 +2464,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     stylecompose/G4StyleServices.h
     stylecompose/StyleAnchorSessionAdapter.h
-    stylecompose/StyleAnimationCoordinator.h
+    animation/StyleAnimationCoordinator.h
     stylecompose/StyleImageRenderer.h
     stylecompose/StylePipeline.h
     stylecompose/StylePipelineUpdate.h

@@ -12,6 +12,7 @@ WebCore/BlobBuilder.h	Source/WebCore/fileapi/BlobBuilder.h
 WebCore/Blob.h	Source/WebCore/fileapi/Blob.h
 WebCore/BoundaryPoint.h	Source/WebCore/dom/BoundaryPoint.h
 WebCore/BrowsingContext.h	Source/WebCore/dom/BrowsingContext.h
+WebCore/CSSOMKeywordValue.h	Source/WebCore/dom/cssom/typedom/CSSOMKeywordValue.h
 WebCore/CachedHTMLCollection.h	Source/WebCore/html/CachedHTMLCollection.h
 WebCore/CachedHTMLCollectionInlines.h	Source/WebCore/html/CachedHTMLCollectionInlines.h
 WebCore/CachedSVGDocument.h	Source/WebCore/loader/cache/CachedSVGDocument.h

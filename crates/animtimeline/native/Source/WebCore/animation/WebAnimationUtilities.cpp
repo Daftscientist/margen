@@ -34,8 +34,11 @@
 #include "CSSParserContextForDocument.h"
 #include "CSSPropertyNames.h"
 #include "CSSSelectorParser.h"
+#include "CSSSerializationContext.h"
 #include "CSSTransition.h"
 #include "CSSTransitionEvent.h"
+#include "CSSValuePool.h"
+#include "ComputedStyleSerializer.h"
 #include "Element.h"
 #include "EventTargetInlines.h"
 #include "KeyframeEffectStack.h"
@@ -43,6 +46,7 @@
 #include "ScriptExecutionContext.h"
 #include "StyleAnimations.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "StyleExtractorState.h"
 #include "StyleOriginatedAnimation.h"
 #include "ViewTransition.h"
 #include "WebAnimation.h"
@@ -150,8 +154,8 @@ static bool compareCSSTransitions(const CSSTransition& a, const CSSTransition& b
         return compareStyleOriginatedAnimationOwningElementPositionsInDocumentTreeOrder(*aOwningElement, *bOwningElement);
 
     // Otherwise, if A and B have different transition generation values, sort by their corresponding transition generation in ascending order.
-    if (a.generationTime() != b.generationTime())
-        return a.generationTime() < b.generationTime();
+    if (a.generation() != b.generation())
+        return a.generation() < b.generation();
 
     // Otherwise, sort A and B in ascending order by the Unicode codepoints that make up the expanded transition property name of each transition
     // (i.e. without attempting case conversion and such that ‘-moz-column-width’ sorts before ‘column-width’).
@@ -451,6 +455,21 @@ bool animatablePropertiesContainTransformRelatedProperty(const HashSet<Animatabl
         || properties.contains(CSSPropertyScale)
         || properties.contains(CSSPropertyRotate)
         || properties.contains(CSSPropertyTransform);
+}
+
+String serializeComputedValue(const Style::ComputedStyle& style, CSSPropertyID property, Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
+{
+    Style::ExtractorState state {
+        .valueType = Style::ExtractorState::PropertyValueType::Computed,
+        .style = style,
+        .isDocumentElement = !pseudoElementIdentifier && &element == element.document().documentElement(),
+        .allowVisitedStyle = false,
+        .pool = CSSValuePool::singleton(),
+    };
+    // The background and mask shorthands list their layers as the element's own computed style has them.
+    if (property == CSSPropertyBackground || property == CSSPropertyMask)
+        state.fillLayerStyle = element.computedStyle(pseudoElementIdentifier);
+    return Style::ComputedStyleSerializer::propertyValueSerialization(state, property, CSS::defaultSerializationContext());
 }
 
 } // namespace WebCore

@@ -56,5 +56,10 @@ bool animatablePropertiesContainTransformRelatedProperty(const HashSet<Animatabl
 // Determines whether a Style::ComputedStyle specifies a transition on `display` property.
 bool styleHasDisplayTransition(const Style::ComputedStyle&, const Element&);
 
+// The computed value of `property` in `style`, a style of `element` (or of its pseudo-element), serialized as
+// getComputedStyle() serializes computed values. This is how keyframes (getKeyframes()) and commitStyles() write
+// values out; it needs no layout (no used values).
+String serializeComputedValue(const Style::ComputedStyle&, CSSPropertyID, Element&, const std::optional<Style::PseudoElementIdentifier>&);
+
 } // namespace WebCore
 

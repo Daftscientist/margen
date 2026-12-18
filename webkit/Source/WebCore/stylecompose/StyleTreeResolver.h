@@ -60,7 +60,7 @@ struct PseudoElementIdentifier;
 struct ResolutionContext;
 struct ResolvedStyle;
 
-enum class IsInDisplayNoneTree : bool { No, Yes };
+// IsInDisplayNoneTree is defined in Styleable.h (cssstyle).
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(TreeResolverScope);
 class TreeResolver {

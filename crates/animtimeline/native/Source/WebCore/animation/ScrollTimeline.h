@@ -107,7 +107,9 @@ protected:
     };
     virtual Data computeTimelineData(UseCachedCurrentTime = UseCachedCurrentTime::Yes) const;
 
+#if ENABLE(THREADED_ANIMATIONS)
     static ScrollableArea* scrollableAreaForSourceRenderer(const RenderElement*, Document&);
+#endif
     ResolvedScrollDirection resolvedScrollDirection() const;
     void sourceMetricsDidChange();
     bool isStyleOriginated() const { return m_isStyleOriginated; }

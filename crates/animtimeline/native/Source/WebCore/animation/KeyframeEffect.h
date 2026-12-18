@@ -49,7 +49,6 @@ namespace WebCore {
 
 class Element;
 class FilterOperations;
-class GraphicsLayerAnimation;
 class MutableStyleProperties;
 
 #if ENABLE(THREADED_ANIMATIONS)
@@ -127,7 +126,6 @@ public:
     void willChangeRenderer();
 
     Document* document() const final;
-    RenderElement* renderer() const;
     const Style::ComputedStyle& currentStyle() const LIFETIME_BOUND final;
     bool triggersStackingContext() const { return m_triggersStackingContext; }
     bool isRunningAccelerated() const;
@@ -209,7 +207,6 @@ private:
     void setAnimatedPropertiesInStyle(Style::ComputedStyle&, const ComputedEffectTiming&) const;
     const TimingFunction* timingFunctionForKeyframeAtIndex(size_t) const;
     const TimingFunction* timingFunctionForBlendingKeyframe(const BlendingKeyframe&) const;
-    Ref<const GraphicsLayerAnimation> backingAnimationForCompositedRenderer();
     void computedNeedsForcedLayout();
     void computeStackingContextImpact();
     void computeSomeKeyframesUseStepsOrLinearTimingFunctionWithPoints();

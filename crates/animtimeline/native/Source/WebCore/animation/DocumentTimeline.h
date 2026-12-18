@@ -39,8 +39,6 @@ class AnimationEventBase;
 class Document;
 class AnimationTimelinesController;
 class Element;
-class RenderBoxModelObject;
-class RenderElement;
 class WeakPtrImplWithEventTargetData;
 class WebAnimation;
 
@@ -88,6 +86,12 @@ public:
     void scheduleAcceleratedEffectStackUpdate();
 #endif
 
+    // Asks for the "update animations and send events" procedure to run, if any animation or event needs it: through
+    // the document's host page, or, for a document without one, by marking it scheduled for the host's next update
+    // (AnimationTimelinesController::updateAnimationsAndSendEventsFromHost).
+    void scheduleAnimationResolution();
+    bool animationResolutionIsScheduled() const { return m_animationResolutionScheduled; }
+
 private:
     DocumentTimeline(Document&, Seconds);
 
@@ -101,7 +105,6 @@ private:
 
     void applyPendingAcceleratedAnimations();
     void scheduleInvalidationTaskIfNeeded();
-    void scheduleAnimationResolution();
     void clearTickScheduleTimer();
     void internalUpdateAnimationsAndSendEvents();
     void scheduleNextTick();

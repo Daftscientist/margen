@@ -43,7 +43,7 @@ enum class SingleAnimationRangeName : uint8_t;
 }
 
 class Element;
-class StickyPositionViewportConstraints;
+struct AnimationStickyConstraints;
 
 struct StickinessAdjustmentData {
     bool operator==(const StickinessAdjustmentData& other) const = default;
@@ -62,7 +62,7 @@ struct StickinessAdjustmentData {
     float NODELETE rangeStartAdjustment() const;
     float NODELETE rangeEndAdjustment() const;
 
-    static StickinessAdjustmentData computeStickinessAdjustmentData(const StickyPositionViewportConstraints&, ScrollTimeline::ResolvedScrollDirection, float scrollContainerSize, float subjectSize, float subjectOffset);
+    static StickinessAdjustmentData computeStickinessAdjustmentData(const AnimationStickyConstraints&, ScrollTimeline::ResolvedScrollDirection, float scrollContainerSize, float subjectSize, float subjectOffset);
 
     float stickyTopOrLeftAdjustment { 0 };
     StickinessLocation topOrLeftAdjustmentLocation { StickinessLocation::WhileContained };
@@ -89,8 +89,6 @@ public:
     AnimationTimeline::ShouldUpdateAnimationsAndSendEvents documentWillUpdateAnimationsAndSendEvents() override;
     AnimationTimelinesController* controller() const override;
 
-    const RenderBox* sourceScrollerRenderer() const;
-    CheckedPtr<const RenderElement> stickyContainer() const;
     RefPtr<Element> bindingsSource() const override;
     RefPtr<Element> source() const override;
     Style::SingleAnimationRange defaultRange() const final;

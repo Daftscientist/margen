@@ -58,7 +58,7 @@ So:
 
 ### Layers
 
-Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 21 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
+Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 22 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 | | `markdom` | HTML and XML tree building into a `domtree` document | yes |
 | | `svgdom` | SVG elements | yes |
 | Style | `cssstyle` | Selector matching, the cascade, computed style, media query evaluation and the DOM's style layer. Without the style composer above it, it drives documents itself and resolves style on demand, measuring a viewport the program gives | yes |
-| | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional) | |
+| | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional). Runs on the time the host gives, with no clock or timer; asks the render tree through an interface whose defaults answer as for an element without a box, so without a render tree it animates style alone (first part) | yes |
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. So far only the contract between the render stages (v0) | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes | |
@@ -97,7 +97,7 @@ Outside the layers:
 
 Two areas cross layers and are split along them:
 
-- **Animation.** Parsing `@keyframes` and `transition` is in `cssparse`; the maths of blending one value into another is in `cssstyle`. The running part (clocks, timelines, play and pause, events, the Web Animations API) needs the box tree, so it is its own optional crate, `animtimeline`. A program that renders still pages can leave it out.
+- **Animation.** Parsing `@keyframes` and `transition` is in `cssparse`; the maths of blending one value into another is in `cssstyle`. The running part (clocks, timelines, play and pause, events, the Web Animations API) is its own optional crate, `animtimeline`. Time moves only when the host drives it. It asks the box tree for what it needs (whether an element has a box, compositing, scroll containers) through an interface, `AnimationRenderServices`, whose defaults answer as for an element with no box, so it also runs on documents without a render tree. A program that renders still pages can leave it out.
 - **Scrolling.** Scroll offsets and limits are state of the box tree (`rendertree`), drawing scrollbars is painting (`paintcompose`), and responding to wheel and keyboard input is interaction (`pagerun`).
 
 ## Any renderer

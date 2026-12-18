@@ -50,13 +50,11 @@
 #include "StylePropertyShorthand.h"
 #include "StyleResolver.h"
 #include "StyleScope.h"
-#include "StyleTreeResolver.h"
 #include "WebAnimation.h"
 #include "WebAnimationUtilities.h"
 #include <ranges>
 
 namespace WebCore {
-namespace StyleCompose {
 
 std::unique_ptr<Style::ComputedStyle> StyleAnimationCoordinator::computeAnimatedStyle(const Styleable& styleable)
 {
@@ -414,7 +412,7 @@ static void compileTransitionPropertiesInStyle(const Style::ComputedStyle& style
     }
 }
 
-static void updateCSSTransitionsForStyleableAndProperty(const Styleable& styleable, const AnimatableCSSProperty& property, const Style::ComputedStyle& currentStyle, const Style::ComputedStyle& newStyle, const MonotonicTime generationTime, WeakStyleOriginatedAnimations& newStyleOriginatedAnimations)
+static void updateCSSTransitionsForStyleableAndProperty(const Styleable& styleable, const AnimatableCSSProperty& property, const Style::ComputedStyle& currentStyle, const Style::ComputedStyle& newStyle, uint64_t generation, WeakStyleOriginatedAnimations& newStyleOriginatedAnimations)
 {
     RefPtr keyframeEffect = keyframeEffectForElementAndProperty(styleable, property);
     RefPtr animation = keyframeEffect ? keyframeEffect->animation() : nullptr;
@@ -485,7 +483,7 @@ static void updateCSSTransitionsForStyleableAndProperty(const Styleable& styleab
     };
 
     auto createCSSTransition = [&](const Style::ComputedStyle& oldStyle, Seconds delay, Seconds duration, const Style::ComputedStyle& reversingAdjustedStartStyle, double reversingShorteningFactor) {
-        auto cssTransition = CSSTransition::create(styleable, property, generationTime, *matchingTransition, oldStyle, afterChangeStyle, delay, duration, reversingAdjustedStartStyle, reversingShorteningFactor);
+        auto cssTransition = CSSTransition::create(styleable, property, generation, *matchingTransition, oldStyle, afterChangeStyle, delay, duration, reversingAdjustedStartStyle, reversingShorteningFactor);
         newStyleOriginatedAnimations.append(cssTransition.ptr());
         styleable.ensureRunningTransitionsByProperty().set(property, WTF::move(cssTransition));
     };
@@ -625,7 +623,11 @@ void StyleAnimationCoordinator::updateCSSTransitions(const Styleable& styleable,
     // Section 3 "Starting of transitions" from the CSS Transitions Level 1 specification.
     // https://drafts.csswg.org/css-transitions-1/#starting
 
-    auto generationTime = MonotonicTime::now();
+    // The transition generation of the transitions this style change event creates: one more than the last event's.
+    // Only its order matters (transitions of an owning element sort by it), so it is a count, not a time read from a
+    // clock. Style is resolved on the engine thread only.
+    static uint64_t lastTransitionGeneration;
+    auto generation = ++lastTransitionGeneration;
 
     // First, let's compile the list of all CSS properties found in the current style and the after-change style.
     bool transitionPropertiesContainAll = false;
@@ -701,10 +703,10 @@ void StyleAnimationCoordinator::updateCSSTransitions(const Styleable& styleable,
         CSSPropertyID propertyId = static_cast<CSSPropertyID>(index);
         if (isShorthand(propertyId))
             return;
-        updateCSSTransitionsForStyleableAndProperty(styleable, propertyId, currentStyle, newStyle, generationTime, newStyleOriginatedAnimations);
+        updateCSSTransitionsForStyleableAndProperty(styleable, propertyId, currentStyle, newStyle, generation, newStyleOriginatedAnimations);
     });
     for (auto& customProperty : transitionCustomProperties)
-        updateCSSTransitionsForStyleableAndProperty(styleable, customProperty, currentStyle, newStyle, generationTime, newStyleOriginatedAnimations);
+        updateCSSTransitionsForStyleableAndProperty(styleable, customProperty, currentStyle, newStyle, generation, newStyleOriginatedAnimations);
 }
 
 void StyleAnimationCoordinator::updateCSSScrollTimelines(const Styleable& styleable, const Style::ComputedStyle* currentStyle, const Style::ComputedStyle& afterChangeStyle)
@@ -781,5 +783,4 @@ void StyleAnimationCoordinator::updateCSSViewTimelines(const Styleable& styleabl
     }
 };
 
-} // namespace StyleCompose
 } // namespace WebCore

@@ -114,6 +114,7 @@ WebCore/FilterFunction.h	Source/WebCore/platform/graphics/filters/FilterFunction
 WebCore/FilterImage.h	Source/WebCore/platform/graphics/filters/FilterImage.h
 WebCore/FilterImageVector.h	Source/WebCore/platform/graphics/filters/FilterImageVector.h
 WebCore/FilterOperation.h	Source/WebCore/platform/graphics/filters/FilterOperation.h
+WebCore/FilterOperations.h	Source/WebCore/platform/graphics/filters/FilterOperations.h
 WebCore/FilterRenderingMode.h	Source/WebCore/platform/graphics/filters/FilterRenderingMode.h
 WebCore/FilterStyle.h	Source/WebCore/platform/graphics/filters/FilterStyle.h
 WebCore/FontLoadTimingOverride.h	Source/WebCore/dom/FontLoadTimingOverride.h

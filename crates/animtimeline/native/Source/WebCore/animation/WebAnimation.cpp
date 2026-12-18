@@ -28,6 +28,7 @@
 
 #include "AnimationEffect.h"
 #include "AnimationPlaybackEvent.h"
+#include "AnimationRenderServices.h"
 #include "AnimationTimeline.h"
 #include "CSSAnimationEvent.h"
 #include "CSSSerializationContext.h"
@@ -35,6 +36,7 @@
 #include "CSSTransitionEvent.h"
 #include "CSSUnitValue.h"
 #include "CSSUnits.h"
+#include "ComputedStyleSerializer.h"
 #include "CSSValuePool.h"
 #include "ContainerNodeInlines.h"
 #include "ContextDestructionObserverInlines.h"
@@ -47,16 +49,14 @@
 #include "KeyframeEffect.h"
 #include "KeyframeEffectStack.h"
 #include "Logging.h"
-#include "RenderElement.h"
 #include "ScrollTimeline.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleBuilderState.h"
-#include "StyleUsedValueExtractor.h"
 #include "StyleOriginatedAnimation.h"
 #include "StylePropertyShorthand.h"
 #include "StyleResolutionContexts.h"
 #include "StyleResolver.h"
-#include "StyleableRenderAdapter.h"
+#include "Styleable.h"
 #include "StyledElement.h"
 #include "ViewTimeline.h"
 #include "WebAnimationTypes.h"
@@ -232,13 +232,13 @@ void WebAnimation::setEffectInternal(RefPtr<AnimationEffect>&& newEffect, bool d
     if (oldEffect) {
         oldEffect->setAnimation(nullptr);
         if (!doNotRemoveFromTimeline && previousTarget && previousTarget != newTarget)
-            StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
+            StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
     }
 
     if (m_effect) {
         protect(m_effect)->setAnimation(this);
         if (newTarget && previousTarget != newTarget)
-            StyleCompose::StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
+            StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
     }
 }
 
@@ -304,8 +304,8 @@ void WebAnimation::setTimeline(RefPtr<AnimationTimeline>&& timeline)
             // while the timeline was set via the API, the element still has a transition or animation set up and we must
             // not break the relationship.
             if (!isStyleOriginatedAnimation())
-                StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*target, *this);
-            StyleCompose::StyleAnimationCoordinator::animationWasAdded(*target, *this);
+                StyleAnimationCoordinator::animationWasRemoved(*target, *this);
+            StyleAnimationCoordinator::animationWasAdded(*target, *this);
         }
     }
 
@@ -384,10 +384,10 @@ void WebAnimation::effectTargetDidChange(const std::optional<const Styleable>& p
 {
     if (m_timeline) {
         if (previousTarget)
-            StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
+            StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
 
         if (newTarget)
-            StyleCompose::StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
+            StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
 
         // This could have changed whether we have replaced animations, so we may need to schedule an update.
         protect(m_timeline)->animationTimingDidChange(*this);
@@ -1748,24 +1748,23 @@ ExceptionOr<void> WebAnimation::commitStyles()
 
     // 2.2 If, after applying any pending style changes, target is not being rendered, throw an "InvalidStateError" DOMException and abort these steps.
     protect(styledElement->document())->updateStyleIfNeeded();
-    CheckedPtr renderer = styledElement->renderer();
-    if (!renderer)
+    auto& renderServices = AnimationRenderServices::singleton();
+    auto target = Styleable::fromElement(*styledElement);
+    if (!renderServices.isBeingRendered(target))
         return Exception { ExceptionCode::InvalidStateError };
 
     // 2.3 Let inline style be the result of getting the CSS declaration block corresponding to target’s style attribute. If target does not have a style
     // attribute, let inline style be a new empty CSS declaration block with the readonly flag unset and owner node set to target.
 
     auto unanimatedStyle = [&]() {
-        if (auto styleable = StyleableRenderAdapter::fromRenderer(*renderer)) {
-            if (auto* lastStyleChangeEventStyle = styleable->lastStyleChangeEventStyle())
-                return Style::ComputedStyle::clone(*lastStyleChangeEventStyle);
-        }
+        if (auto* lastStyleChangeEventStyle = target.lastStyleChangeEventStyle())
+            return Style::ComputedStyle::clone(*lastStyleChangeEventStyle);
         // If we don't have a style for the last style change event, then the
-        // current renderer style cannot be animated.
-        return Style::ComputedStyle::clone(renderer->style());
+        // current style cannot be animated.
+        if (auto* boxStyle = renderServices.boxStyle(target))
+            return Style::ComputedStyle::clone(*boxStyle);
+        return Style::ComputedStyle::clone(*styledElement->computedStyle());
     }();
-
-    StyleCompose::StyleUsedValueExtractor computedStyleExtractor { styledElement.get() };
 
     auto inlineStyle = [&]() {
         if (RefPtr existinInlineStyle = styledElement->inlineStyle())
@@ -1819,14 +1818,14 @@ ExceptionOr<void> WebAnimation::commitStyles()
             protect(effect->animation())->resolve(*animatedStyle, { nullptr }, EndpointInclusiveActiveInterval::Yes);
         return WTF::switchOn(property,
             [&](CSSPropertyID propertyId) {
-                auto string = computedStyleExtractor.propertyValueSerializationInStyle(*animatedStyle, propertyId, CSS::defaultSerializationContext(), CSSValuePool::singleton(), nullptr, Style::ExtractorState::PropertyValueType::Computed);
+                auto string = serializeComputedValue(*animatedStyle, propertyId, *styledElement, std::nullopt);
                 if (string.isEmpty())
                     return false;
                 auto resolvedCSSProperty = CSSProperty::resolveDirectionAwareProperty(propertyId, animatedStyle->writingMode());
                 return inlineStyle->setProperty(resolvedCSSProperty, WTF::move(string), styledElement->document().cssParserContext());
             },
             [&](const AtomString& customProperty) {
-                auto string = computedStyleExtractor.customPropertyValueSerializationInStyle(*animatedStyle, customProperty, CSS::defaultSerializationContext());
+                auto string = Style::ComputedStyleSerializer::customPropertyValueSerialization(*animatedStyle, customProperty, CSS::defaultSerializationContext());
                 if (!string.isEmpty())
                     return inlineStyle->setCustomProperty(customProperty, WTF::move(string), styledElement->document().cssParserContext());
                 return false;
@@ -1891,7 +1890,7 @@ bool WebAnimation::isSkippedContentAnimation() const
         return false;
     if (auto animation = dynamicDowncast<StyleOriginatedAnimation>(this)) {
         if (auto element = animation->owningElement())
-            return element->element.renderer() && element->element.renderer()->isSkippedContent();
+            return AnimationRenderServices::singleton().isSkippedContent(element->element);
     }
     return false;
 }

@@ -11,6 +11,7 @@
 #include "HTMLMetaCharsetParser.h"
 #include "ImageDecoder.h"
 #include "ProcessWarming.h"
+#include "RenderAnimationServices.h"
 #include "RenderEditingNotifications.h"
 #include "SecurityOrigin.h"
 #include "ThreadableBlobRegistry.h"
@@ -52,6 +53,8 @@ void registerEngineDOMLayers()
         registerStyleLayer();
         registerRenderLayer();
         registerAnimationLayer();
+        // What the animation runtime asks of the render tree (box styles, layout, compositing, scroll geometry).
+        registerRenderAnimationServices();
         registerMarkupLayer();
         registerLinkLoading();
         registerCrossOriginAccessControl();

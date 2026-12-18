@@ -35,13 +35,8 @@
 #include "DocumentTimeline.h"
 #include "ElementInlines.h"
 #include "EventLoop.h"
-#include "GraphicsLayer.h"
 #include "KeyframeEffect.h"
 #include "Logging.h"
-#include "RenderBoxModelObject.h"
-#include "RenderLayer.h"
-#include "RenderLayerBacking.h"
-#include "RenderObject.h"
 #include "ScrollTimeline.h"
 #include "Settings.h"
 #include "StyleOriginatedTimelinesController.h"
@@ -305,8 +300,10 @@ void AnimationTimelinesController::suspendAnimations()
     if (m_isSuspended)
         return;
 
-    if (!m_cachedCurrentTime)
-        m_cachedCurrentTime = liveCurrentTime();
+    if (!m_cachedCurrentTime) {
+        if (auto now = liveCurrentTime())
+            m_cachedCurrentTime = *now;
+    }
 
     m_cachedCurrentTimeClearanceTimer.stop();
 
@@ -329,23 +326,71 @@ void AnimationTimelinesController::resumeAnimations()
         timeline->resumeAnimations();
 }
 
-ReducedResolutionSeconds AnimationTimelinesController::liveCurrentTime() const
+std::optional<ReducedResolutionSeconds> AnimationTimelinesController::liveCurrentTime() const
 {
-    return protect(document().windowServices())->nowTimestamp();
+    if (RefPtr windowServices = document().windowServices())
+        return windowServices->nowTimestamp();
+    if (m_hostCurrentTime)
+        return *m_hostCurrentTime;
+    return std::nullopt;
 }
 
 std::optional<ReducedResolutionSeconds> AnimationTimelinesController::currentTime(UseCachedCurrentTime useCachedCurrentTime)
 {
-    if (!m_document->windowServices())
+    auto now = liveCurrentTime();
+    if (!now)
         return std::nullopt;
 
     if (useCachedCurrentTime == UseCachedCurrentTime::No && !m_isSuspended)
-        return liveCurrentTime();
+        return now;
 
     if (!m_cachedCurrentTime)
-        cacheCurrentTime(liveCurrentTime());
+        cacheCurrentTime(*now);
 
     return *m_cachedCurrentTime;
+}
+
+void AnimationTimelinesController::updateAnimationsAndSendEventsFromHost(ReducedResolutionSeconds timestamp)
+{
+    ASSERT(!m_document->windowServices());
+
+    m_hostCurrentTime = timestamp;
+
+    // The animations made pending since the last update (the host played, paused or created them in between, as a task
+    // of the event loop would) become ready at this one: their pending start time is its time.
+    if (!m_isSuspended) {
+        cacheCurrentTime(timestamp);
+        runPendingAnimationsTaskFromHost();
+    }
+
+    // A document without a host page schedules no rendering update: each step of the host is one.
+    for (Ref timeline : copyToVectorOf<Ref<AnimationTimeline>>(m_timelines)) {
+        if (RefPtr documentTimeline = dynamicDowncast<DocumentTimeline>(timeline))
+            documentTimeline->scheduleAnimationResolution();
+    }
+
+    updateAnimationsAndSendEvents(timestamp);
+}
+
+void AnimationTimelinesController::runPendingAnimationsTaskFromHost()
+{
+    // In the event loop, the task queued when the time was cached runs right after the rendering update, so the
+    // animations made pending during it (by its style change event) get its time. The host runs no event loop.
+    if (m_isSuspended || !m_cachedCurrentTime)
+        return;
+    m_pendingAnimationsProcessingTaskCancellationGroup.cancel();
+    processPendingAnimations();
+}
+
+bool AnimationTimelinesController::needsUpdateFromHost() const
+{
+    if (m_pendingAnimationsProcessingTaskCancellationGroup.hasPendingTask() || !m_pendingAnimations.isEmptyIgnoringNullReferences())
+        return true;
+    for (Ref timeline : m_timelines) {
+        if (RefPtr documentTimeline = dynamicDowncast<DocumentTimeline>(timeline); documentTimeline && documentTimeline->animationResolutionIsScheduled())
+            return true;
+    }
+    return false;
 }
 
 void AnimationTimelinesController::cacheCurrentTime(ReducedResolutionSeconds newCurrentTime)
@@ -374,7 +419,8 @@ void AnimationTimelinesController::cacheCurrentTime(ReducedResolutionSeconds new
         protect(protect(document())->eventLoop())->queueTask(TaskSource::InternalAsyncTask, WTF::move(task));
     }
 
-    if (!m_isSuspended) {
+    // A document without a window has no clock to go stale: its time is the host's, which only the host changes.
+    if (!m_isSuspended && m_document->windowServices()) {
         // In order to not have a stale cached current time, we schedule a timer to reset it
         // in the time it would take an animation frame to run under normal circumstances.
         RefPtr host = m_document->host();
@@ -420,17 +466,6 @@ void AnimationTimelinesController::scheduleAcceleratedEffectStackUpdateForTarget
         documentTimeline->scheduleAcceleratedEffectStackUpdate();
 }
 #endif
-
-Vector<GraphicsLayer::AcceleratedAnimationForTesting> AnimationTimelinesController::acceleratedAnimationsForElement(const Element& element) const
-{
-    CheckedPtr renderer = element.renderer();
-    if (renderer && renderer->isComposited()) {
-        CheckedPtr compositedRenderer = downcast<RenderBoxModelObject>(renderer.get());
-        if (RefPtr graphicsLayer = compositedRenderer->layer()->backing()->graphicsLayer())
-            return graphicsLayer->acceleratedAnimationsForTesting();
-    }
-    return { };
-}
 
 } // namespace WebCore
 

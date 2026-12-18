@@ -1451,7 +1451,7 @@ void RenderLayerBacking::updateGeometry(const RenderLayer* compositedAncestor)
     const auto deviceScaleFactor = this->deviceScaleFactor();
 
     auto styleable = StyleableRenderAdapter::fromRenderer(renderer());
-    bool isRunningAcceleratedTransformAnimation = styleable && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable);
+    bool isRunningAcceleratedTransformAnimation = styleable && StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable);
 
     updateTransform(style);
     updateOpacity(style);

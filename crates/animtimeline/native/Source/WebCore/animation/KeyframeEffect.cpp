@@ -24,9 +24,9 @@
  */
 
 #include "config.h"
-#include "StyleRenderValueOverloads.h"
 #include "KeyframeEffect.h"
 
+#include "AnimationRenderServices.h"
 #include "AnimationTimelinesController.h"
 #include "CSSAnimation.h"
 #include "CSSKeyframeRule.h"
@@ -34,6 +34,7 @@
 #include "CSSParserContext.h"
 #include "CSSPropertyNames.h"
 #include "CompositeOperationParsing.h"
+#include "ComputedStyleSerializer.h"
 #include "CSSPropertyParser.h"
 #include "CSSPropertyParserConsumer+Animations.h"
 #include "CSSPropertyParserConsumer+Easing.h"
@@ -52,24 +53,17 @@
 #include "EventLoop.h"
 #include "FontCascade.h"
 #include "GeometryUtilities.h"
-#include "GraphicsLayerAnimation.h"
 #include "KeyframeEffectStack.h"
 #include "Logging.h"
+#include "NodeDocument.h"
 #include "MutableStyleProperties.h"
 #include "PropertyAllowlist.h"
-#include "RenderBox.h"
-#include "RenderBoxModelObject.h"
-#include "RenderElement.h"
-#include "RenderLayer.h"
-#include "RenderLayerScrollableArea.h"
-#include "RenderObjectInlines.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollTimeline.h"
 #include "Settings.h"
 #include "StyleAdjuster.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleEasingFunction.h"
-#include "StyleUsedValueExtractor.h"
 #include "StyleInterpolation.h"
 #include "StylePendingResources.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -82,7 +76,6 @@
 #include "StyleSingleAnimationRange.h"
 #include "StyleTransformResolver.h"
 #include "StyleWillChange.h"
-#include "StyleableRenderAdapter.h"
 #include "StyledElement.h"
 #include "TimelineRangeOffset.h"
 #include "TimingFunction.h"
@@ -99,9 +92,6 @@
 #include "AcceleratedEffect.h"
 #endif
 
-#include "LocalFrameViewBase.h"
-
-#include "FrameViewHost.h"
 
 namespace WebCore {
 
@@ -132,8 +122,14 @@ static inline void invalidateElement(const std::optional<const Styleable>& style
         return;
 
     Ref element = styleable->element;
-    if (!element->document().inStyleRecalc())
-        element->invalidateStyleForAnimation();
+    if (element->document().inStyleRecalc())
+        return;
+    element->invalidateStyleForAnimation();
+    // Without a render tree no style update follows the invalidation: the computed styles of the element and its
+    // descendants are discarded instead, so that the next read resolves them with the new animated values. Not while
+    // such a style is being animated: the effect is then applied to the style being resolved.
+    if (!element->document().hasLivingRenderTree() && !DocumentAnimationLayer::isAnimatingRendererFreeStyle())
+        element->resetComputedStyle();
 }
 
 String KeyframeEffect::CSSPropertyIDToIDLAttributeName(CSSPropertyID property)
@@ -348,7 +344,6 @@ auto KeyframeEffect::getKeyframes() -> Vector<ComputedKeyframe>
     CheckedPtr lastStyleChangeEventStyle = targetStyleable()->lastStyleChangeEventStyle();
     CheckedRef elementStyle = lastStyleChangeEventStyle ? *lastStyleChangeEventStyle : currentStyle();
 
-    StyleCompose::StyleUsedValueExtractor computedStyleExtractor { target.get(), false, m_pseudoElementIdentifier };
 
     BlendingKeyframes computedBlendingKeyframes(m_blendingKeyframes.identifier());
     computedBlendingKeyframes.copyKeyframes(m_blendingKeyframes);
@@ -469,7 +464,7 @@ auto KeyframeEffect::getKeyframes() -> Vector<ComputedKeyframe>
                 }
             }
             if (styleString.isEmpty())
-                styleString = computedStyleExtractor.propertyValueSerializationInStyle(style, cssPropertyId, CSS::defaultSerializationContext(), CSSValuePool::singleton(), nullptr, Style::ExtractorState::PropertyValueType::Computed);
+                styleString = serializeComputedValue(style, cssPropertyId, *target, m_pseudoElementIdentifier);
             computedKeyframe.styleStrings.set(cssPropertyId, styleString);
         };
 
@@ -637,16 +632,8 @@ bool KeyframeEffect::forceLayoutIfNeeded()
     if (!m_needsForcedLayout || !m_target)
         return false;
 
-    if (CheckedPtr renderer = this->renderer(); !renderer || !renderer->parent())
-        return false;
-
-    ASSERT(document());
-    RefPtr frameView = document()->frameView();
-    if (!frameView)
-        return false;
-
-    frameView->host().forceLayout();
-    return true;
+    auto target = targetStyleable();
+    return target && AnimationRenderServices::singleton().forceLayout(*target);
 }
 
 
@@ -1133,7 +1120,9 @@ void KeyframeEffect::computeSomeKeyframesUseStepsOrLinearTimingFunctionWithPoint
 
 void KeyframeEffect::getAnimatedStyle(std::unique_ptr<Style::ComputedStyle>& animatedStyle)
 {
-    if (!renderer() || !animation())
+    auto target = targetStyleable();
+    CheckedPtr boxStyle = target ? AnimationRenderServices::singleton().boxStyle(*target) : nullptr;
+    if (!boxStyle || !animation())
         return;
 
     // In case we are running accelerated, we want to use a live, non-cached current time so that any geometry
@@ -1147,10 +1136,10 @@ void KeyframeEffect::getAnimatedStyle(std::unique_ptr<Style::ComputedStyle>& ani
         return;
 
     if (!animatedStyle) {
-        if (CheckedPtr style = targetStyleable()->lastStyleChangeEventStyle())
+        if (CheckedPtr style = target->lastStyleChangeEventStyle())
             animatedStyle = Style::ComputedStyle::clonePtr(*style);
         else
-            animatedStyle = Style::ComputedStyle::clonePtr(renderer()->style());
+            animatedStyle = Style::ComputedStyle::clonePtr(*boxStyle);
     }
 
     ASSERT(computedTiming.currentIteration);
@@ -1384,8 +1373,8 @@ void KeyframeEffect::updateAcceleratedActions()
         return;
 #endif
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer || !renderer->isComposited())
+    auto target = targetStyleable();
+    if (!target || !AnimationRenderServices::singleton().isComposited(*target))
         return;
 
     if (!canBeAccelerated())
@@ -1525,14 +1514,8 @@ void KeyframeEffect::animationDidFinish()
     // scrolled, since otherwise there is nothing to re-clamp and forcing layout would needlessly repaint every composited
     // transform animation on completion. webkit.org/b/318289.
     if (animatablePropertiesContainTransformRelatedProperty(animatedProperties())) {
-        if (CheckedPtr renderer = this->renderer()) {
-            if (CheckedPtr scrollContainer = renderer->enclosingScrollableContainer()) {
-                CheckedPtr layer = scrollContainer->layer();
-                CheckedPtr scrollableArea = layer ? layer->scrollableArea() : nullptr;
-                if (scrollableArea && !scrollableArea->scrollOffset().isZero())
-                    renderer->setNeedsLayoutForOverflowChange();
-            }
-        }
+        if (auto target = targetStyleable())
+            AnimationRenderServices::singleton().transformAnimationDidFinish(*target);
     }
 }
 
@@ -1753,8 +1736,9 @@ void KeyframeEffect::applyPendingAcceleratedActions()
     if (!animation())
         return;
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer || !renderer->isComposited()) {
+    auto& renderServices = AnimationRenderServices::singleton();
+    auto target = targetStyleable();
+    if (!target || !renderServices.isComposited(*target)) {
         // The renderer may no longer be composited because the accelerated animation ended before we had a chance to update it,
         // in which case if we asked for the animation to stop, we can discard the current set of accelerated actions.
         if (m_lastRecordedAcceleratedAction == AcceleratedAction::Stop) {
@@ -1776,7 +1760,7 @@ void KeyframeEffect::applyPendingAcceleratedActions()
 
     auto startAnimation = [&]() -> RunningAccelerated {
         if (isRunningAccelerated())
-            renderer->animationFinished(m_blendingKeyframes);
+            renderServices.endAcceleratedAnimation(*target, m_blendingKeyframes);
 
         ASSERT(m_target);
         auto* effectStack = m_target->keyframeEffectStack(m_pseudoElementIdentifier);
@@ -1790,14 +1774,14 @@ void KeyframeEffect::applyPendingAcceleratedActions()
             return RunningAccelerated::Prevented;
 
         if (!m_hasImplicitKeyframeForAcceleratedProperty)
-            return renderer->startAnimation(timeOffset(), backingAnimationForCompositedRenderer(), m_blendingKeyframes) ? RunningAccelerated::Yes : RunningAccelerated::Failed;
+            return renderServices.startAcceleratedAnimation(*target, timeOffset(), *this, m_blendingKeyframes) ? RunningAccelerated::Yes : RunningAccelerated::Failed;
 
         // We need to resolve all animations up to this point to ensure any forward-filling
         // effect is accounted for when computing the "from" value for the accelerated animation.
         auto underlyingStyle = [&]() {
             if (CheckedPtr lastStyleChangeEventStyle = m_target->lastStyleChangeEventStyle(m_pseudoElementIdentifier))
                 return Style::ComputedStyle::clonePtr(*lastStyleChangeEventStyle);
-            return Style::ComputedStyle::clonePtr(renderer->style());
+            return Style::ComputedStyle::clonePtr(currentStyle());
         }();
 
         for (const auto& effect : effectStack->sortedEffects()) {
@@ -1811,7 +1795,7 @@ void KeyframeEffect::applyPendingAcceleratedActions()
         BlendingKeyframes explicitKeyframes(m_blendingKeyframes.identifier());
         explicitKeyframes.copyKeyframes(m_blendingKeyframes);
         explicitKeyframes.fillImplicitKeyframes(*this, *underlyingStyle);
-        return renderer->startAnimation(timeOffset(), backingAnimationForCompositedRenderer(), explicitKeyframes) ? RunningAccelerated::Yes : RunningAccelerated::Failed;
+        return renderServices.startAcceleratedAnimation(*target, timeOffset(), *this, explicitKeyframes) ? RunningAccelerated::Yes : RunningAccelerated::Failed;
     };
 
     for (const auto& action : pendingAcceleratedActions) {
@@ -1825,80 +1809,26 @@ void KeyframeEffect::applyPendingAcceleratedActions()
             }
             break;
         case AcceleratedAction::Pause:
-            renderer->animationPaused(timeOffset(), m_blendingKeyframes);
+            renderServices.pauseAcceleratedAnimation(*target, timeOffset(), m_blendingKeyframes);
             break;
         case AcceleratedAction::UpdateProperties:
             m_runningAccelerated = startAnimation();
             LOG_WITH_STREAM(Animations, stream << "KeyframeEffect " << this << " applyPendingAcceleratedActions " << m_blendingKeyframes.acceleratedAnimationName() << " UpdateProperties, started accelerated: " << isRunningAccelerated());
             if (protect(animation())->playState() == WebAnimation::PlayState::Paused)
-                renderer->animationPaused(timeOffset(), m_blendingKeyframes);
+                renderServices.pauseAcceleratedAnimation(*target, timeOffset(), m_blendingKeyframes);
             break;
         case AcceleratedAction::Stop:
             ASSERT(document());
-            renderer->animationFinished(m_blendingKeyframes);
+            renderServices.endAcceleratedAnimation(*target, m_blendingKeyframes);
             if (!document()->renderTreeBeingDestroyed())
                 protect(m_target)->invalidateStyleAndLayerComposition();
             m_runningAccelerated = canBeAccelerated() ? RunningAccelerated::NotStarted : RunningAccelerated::Prevented;
             break;
         case AcceleratedAction::TransformChange:
-            renderer->transformRelatedPropertyDidChange();
+            renderServices.transformRelatedPropertyDidChange(*target);
             break;
         }
     }
-}
-
-Ref<const GraphicsLayerAnimation> KeyframeEffect::backingAnimationForCompositedRenderer()
-{
-    Ref effectAnimation = *animation();
-
-    // FIXME: The iterationStart and endDelay AnimationEffectTiming properties do not have
-    // corresponding GraphicsLayerAnimation properties.
-    auto animation = GraphicsLayerAnimation::create();
-    animation->setDuration(iterationDuration().time()->seconds());
-    animation->setDelay(delay().time()->seconds());
-    animation->setIterationCount(iterations());
-    animation->setTimingFunction(protect(timingFunction())->clone());
-    animation->setPlaybackRate(effectAnimation->playbackRate());
-    animation->setCompositeOperation(m_compositeOperation);
-
-    switch (fill()) {
-    case FillMode::None:
-    case FillMode::Auto:
-        animation->setFillMode(GraphicsLayerAnimation::FillMode::None);
-        break;
-    case FillMode::Backwards:
-        animation->setFillMode(GraphicsLayerAnimation::FillMode::Backwards);
-        break;
-    case FillMode::Forwards:
-        animation->setFillMode(GraphicsLayerAnimation::FillMode::Forwards);
-        break;
-    case FillMode::Both:
-        animation->setFillMode(GraphicsLayerAnimation::FillMode::Both);
-        break;
-    }
-
-    switch (direction()) {
-    case PlaybackDirection::Normal:
-        animation->setDirection(GraphicsLayerAnimation::Direction::Normal);
-        break;
-    case PlaybackDirection::Alternate:
-        animation->setDirection(GraphicsLayerAnimation::Direction::Alternate);
-        break;
-    case PlaybackDirection::Reverse:
-        animation->setDirection(GraphicsLayerAnimation::Direction::Reverse);
-        break;
-    case PlaybackDirection::AlternateReverse:
-        animation->setDirection(GraphicsLayerAnimation::Direction::AlternateReverse);
-        break;
-    }
-
-    // In the case of CSS Animations, we must set the default timing function for keyframes to match
-    // the current value set for animation-timing-function on the target element which affects only
-    // keyframes and not the animation-wide timing.
-    if (RefPtr cssAnimation = dynamicDowncast<CSSAnimation>(effectAnimation))
-        animation->setDefaultTimingFunctionForKeyframes(cssAnimation->backingStyleAnimation().timingFunction().value.ptr());
-
-    return animation;
 }
 
 Document* KeyframeEffect::document() const
@@ -1908,26 +1838,30 @@ Document* KeyframeEffect::document() const
     return m_target ? &m_target->document() : nullptr;
 }
 
-RenderElement* KeyframeEffect::renderer() const
-{
-    if (auto target = targetStyleable())
-        return StyleableRenderAdapter::renderer(*target);
-    return nullptr;
-}
-
 // G4 D8: the reference box Interpolation::Client consumers (transform blending) read, as the border box of the target's
 // renderer; no box is the empty size.
 std::optional<LayoutSize> KeyframeEffect::referenceBoxSize() const
 {
-    if (CheckedPtr renderBox = dynamicDowncast<RenderBox>(renderer()))
-        return renderBox->borderBoxSize();
+    if (auto target = targetStyleable())
+        return AnimationRenderServices::singleton().borderBoxSize(*target);
     return std::nullopt;
 }
 
 const Style::ComputedStyle& KeyframeEffect::currentStyle() const
 {
-    if (auto* renderer = this->renderer())
-        return renderer->style();
+    if (auto target = targetStyleable()) {
+        if (auto* boxStyle = AnimationRenderServices::singleton().boxStyle(*target))
+            return *boxStyle;
+        // Without a render tree the style of the target is its computed style, when it has been resolved.
+        if (!target->element.document().hasLivingRenderTree()) {
+            if (auto* style = target->element.existingComputedStyle()) {
+                if (!target->pseudoElementIdentifier)
+                    return *style;
+                if (auto* pseudoElementStyle = style->pseudoElementStyle(*target->pseudoElementIdentifier))
+                    return *pseudoElementStyle;
+            }
+        }
+    }
     return Style::ComputedStyle::defaultStyleSingleton();
 }
 
@@ -1935,30 +1869,30 @@ bool KeyframeEffect::computeExtentOfTransformAnimation(LayoutRect& bounds) const
 {
     ASSERT(animatablePropertiesContainTransformRelatedProperty(m_blendingKeyframes.properties()));
 
-    CheckedPtr box = dynamicDowncast<RenderBox>(renderer());
-    if (!box)
+    auto target = targetStyleable();
+    auto& renderServices = AnimationRenderServices::singleton();
+    auto transformOperationData = target ? renderServices.transformOperationData(*target) : std::nullopt;
+    if (!transformOperationData)
         return true; // Non-boxes don't get transformed;
 
     // FIXME: add extent computation for animated CSS Motion Path properties.
     if (animatesMotionPath())
         return true;
 
-    auto rendererBox = snapRectToDevicePixels(box->borderBoxRect(), protect(box->document())->deviceScaleFactor());
-    auto transformOperationData = Style::transformOperationData(rendererBox, renderer());
     LayoutRect cumulativeBounds;
 
     CheckedPtr unanimatedStyle = [&]() {
-        if (auto target = targetStyleable()) {
-            if (auto* lastStyleChangeEventStyle = target->lastStyleChangeEventStyle())
-                return lastStyleChangeEventStyle;
-        }
-        return &box->style();
+        if (auto* lastStyleChangeEventStyle = target->lastStyleChangeEventStyle())
+            return lastStyleChangeEventStyle;
+        return renderServices.boxStyle(*target);
     }();
+    if (!unanimatedStyle)
+        return true;
 
     auto addStyleToCumulativeBounds = [&](const Style::ComputedStyle& style) {
         auto keyframeBounds = bounds;
 
-        auto transform = Style::TransformResolver::computeTransform(style, transformOperationData);
+        auto transform = Style::TransformResolver::computeTransform(style, *transformOperationData);
         if (!transform.isAffine())
             return false;
 
@@ -2089,7 +2023,11 @@ bool KeyframeEffect::ticksContinuouslyWhileActive() const
     auto targetHasDisplayContents = [&]() {
         return m_target && !m_pseudoElementIdentifier && m_target->hasDisplayContents();
     };
-    if (!renderer() && !m_blendingKeyframes.properties().contains(CSSPropertyDisplay) && !targetHasDisplayContents())
+    auto targetHasBox = [&]() {
+        auto target = targetStyleable();
+        return target && AnimationRenderServices::singleton().hasBox(*target);
+    };
+    if (!targetHasBox() && !m_blendingKeyframes.properties().contains(CSSPropertyDisplay) && !targetHasDisplayContents())
         return false;
 
     if (isCompletelyAccelerated() && isRunningAccelerated()) {
@@ -2368,18 +2306,7 @@ void KeyframeEffect::computeAnimationIsAcceleratedAndAffectsAnchorGeometry()
             if (!target)
                 return false;
 
-            CheckedPtr<const RenderObject> targetRenderer = StyleableRenderAdapter::renderer(*target);
-            if (!targetRenderer)
-                return false;
-
-            // FIXME: could optimize this loop?
-            CheckedRef view = targetRenderer->view();
-            for (CheckedRef anchor : view->anchors()) {
-                if (targetRenderer->isAncestorContainerOfRenderer(anchor))
-                    return true;
-            }
-
-            return false;
+            return AnimationRenderServices::singleton().isAncestorContainerOfAnchors(*target);
         }();
 
         return targetIsAncestorContainerOfAnchors;
@@ -2580,7 +2507,12 @@ bool KeyframeEffect::preventsAnimationReadiness() const
     // https://drafts.csswg.org/web-animations-1/#ready
     // An animation cannot be ready if it's associated with a document that does not have a browsing
     // context since this will prevent the first frame of the animmation from being rendered.
-    return document() && !document()->hasBrowsingContext();
+    // Without a window, the host that drives the document's time renders its frames: it counts as that browsing context.
+    RefPtr document = this->document();
+    if (!document || document->hasBrowsingContext())
+        return false;
+    CheckedPtr controller = DocumentAnimationExtension::timelinesController(*document);
+    return !controller || !controller->isDrivenByHost();
 }
 
 #if ENABLE(THREADED_ANIMATIONS)

@@ -74,6 +74,7 @@ animation/AnimationEffectTiming.cpp
 animation/AnimationEventBase.cpp
 platform/animation/AnimationMalloc.cpp
 animation/AnimationPlaybackEvent.cpp
+animation/AnimationRenderServices.cpp
 animation/AnimationTimeline.cpp
 animation/AnimationTimelinesController.cpp
 animation/BlendingKeyframes.cpp @header:RenderStyleGetters
@@ -1705,6 +1706,7 @@ rendering/PointerEventsHitRules.cpp
 rendering/PositionedLayoutConstraints.cpp @header:RenderStyleGetters @cost:6
 rendering/ReferencedSVGResources.cpp @header:RenderStyleGetters @cost:6
 rendering/RegionContext.cpp
+rendering/RenderAnimationServices.cpp @no-unify
 rendering/RenderBlock.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderBlockFlow.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderBox.cpp @header:RenderStyleGetters @cost:10
@@ -2401,7 +2403,7 @@ stylecompose/RenderTreeUpdater.cpp @no-unify
 stylecompose/RenderTreeUpdaterGeneratedContent.cpp @no-unify
 stylecompose/RenderTreeUpdaterViewTransition.cpp @no-unify
 stylecompose/StyleAnchorSessionAdapter.cpp
-stylecompose/StyleAnimationCoordinator.cpp @no-unify
+animation/StyleAnimationCoordinator.cpp @no-unify
 stylecompose/StyleComputedStyleServices.cpp @no-unify
 stylecompose/StyleImageEffects.cpp @no-unify
 stylecompose/StyleImageRenderer.cpp @no-unify

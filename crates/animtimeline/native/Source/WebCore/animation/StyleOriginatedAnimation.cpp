@@ -95,7 +95,7 @@ void StyleOriginatedAnimation::disassociateFromOwningElement()
     if (!m_owningElement)
         return;
 
-    StyleCompose::StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement(), *this);
+    StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement(), *this);
     m_owningElement = nullptr;
 }
 
