@@ -74,6 +74,25 @@ Remains, and why:
 
 `crates/paintlist` exists, so `pixpaint` has a crate to depend on. That package left the Skia backend here: `SkiaPaintBackend`, `GraphicsContextSkia`, `NativeImageSkia` (now `SkiaNativeImageBackend`, a `NativeImageBackend`), `GradientSkia`, `PatternSkia`, `SkiaConversions` (now also `skiaColorSpace()` and `destinationColorSpace()`, since `DestinationColorSpace` no longer holds an `SkColorSpace`), the Skia image buffers, `ShareableBitmap` (which now also defines `Image::create(ShareableBitmap)` and `Image::toShareableBitmap()`), `PlatformImage.h`, `PlatformPathImpl.h` and `ImageUtilities`. `GraphicsContextSkia::drawGlyphs` draws through `FontCascade::drawGlyphs`, and text runs are drawn by `FontCascadePaint.cpp`. The pixel tests that replay `paintlist` lists into a raster surface belong to this crate ([STUBS.md](../STUBS.md), "paintlist").
 
+### 2026-12-18: package pixpaint-crate (first part)
+
+The crate exists: `crates/pixpaint`, 121 files (61 translation units) git-moved with their records, as [DECISIONS.md](../DECISIONS.md) ("pixpaint, the Skia rasteriser behind paintlist") lists them; limits in [STUBS.md](../STUBS.md), "pixpaint". It depends on `paintlist`, `textshape`, `gfxtypes`, `margen-wtf`, `margen-skia`, and on `imgcodec` for the `DecodedFrame` header only. The Skia backend installs itself into `paintlist`'s registry; the Rust API offers `install`, `Surface` (a raster image buffer that is a `paintlist::GraphicsContext`, with its pixels read back) and `image_from_bgra`. 21 tests replay display lists into a surface and check pixels (rectangles, paths, a linear gradient, transforms, clips, an `imgcodec` PNG drawn scaled, Ahem glyphs and a text run painted by `textshape`), check the backend's registration and paths, and check the boundary (records, includes, and with `nm` that a drawing program links no GPU, compositing or upper-layer code). One scene is written as `target/tmp/pixpaint/scene.png` for people to look at.
+
+Against the sections below:
+- "pixpaint -> textshape (Font)": not cut. This crate depends on `textshape`, as G6's crate table has it: `SkiaPaintBackend` builds prepared glyph runs from a `Font` and `FontPaintSkia` draws them. The other direction is cut: glyph outlines (`Font::platformPathForGlyph`) are made by a function the backend installs into the font layer, so `textshape` does not reach `pixpaint`.
+- "pixpaint -> textshape (FontRenderOptions surface props)": not cut, for the same reason; the dependency points down.
+- "pixpaint -> imgcodec": `ShareableBitmapSkia.cpp` stays in `webkit/` with `ShareableBitmap`; the crate uses `imgcodec` only for `DecodedFrame.h`.
+- "Link-time-selected members": the conversions are `SkiaConversions.h` free functions (since `gfxtypes`), and `NativeImage`, `Gradient` and `Pattern` reach the backend through `paintlist`'s interfaces; what remains of this kind is in the crate itself (`NativeImage::platformImage`, `Gradient`'s and `Pattern`'s shader members, `FontCascade::drawGlyphs`), defined here for classes of the crates below, which only this backend's code calls.
+- "paintlist -> pixpaint include edges": gone (paintlist-crate).
+- "GPU and compositing reached from raster code": the GPU and compositing files stay in `webkit/`; `USE(MARGEN_GPU)` is off, and the boundary test checks that no GPU or compositing code is linked.
+- "Upper layers include a pixpaint header (Adwaita)": `Adwaita.h` and `AdwaitaThemeState` are in `gfxtypes`; `AdwaitaPainting.h` is here.
+- `FilterEffectApplierFactory`, `AdwaitaPainting.h`: here, as the first task asked.
+
+Next part:
+- The Rust API and tests for filters (Skia against software appliers), patterns, shadows, radial and conic gradients, colour spaces and the Adwaita controls ("Tests to add").
+- Image encoding needs `margen-skia`'s encoders (an `encoders` feature).
+- The `gpu` feature.
+
 ## Dependencies to cut
 
 ### pixpaint -> textshape (Font)
