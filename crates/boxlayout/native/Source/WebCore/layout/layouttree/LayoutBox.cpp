@@ -150,6 +150,10 @@ bool Box::establishesBlockFormattingContext() const
     if (isBlockBox() && !isOverflowVisible())
         return true;
 
+    // CSS Display 3: a flow-root box establishes a new block formatting context.
+    if (isBlockBox() && m_style.display() == Style::DisplayType::BlockFlowRoot)
+        return true;
+
     return false;
 }
 
@@ -172,7 +176,11 @@ bool Box::establishesInlineFormattingContext() const
         return false;
 
     // It's enough to check the first in-flow child since we can't have both block and inline level sibling boxes.
-    return elementBox->firstInFlowChild()->isInlineLevelBox();
+    // Text is inline-level content too (isInlineLevelBox() answers for element boxes only). Under the render tree
+    // integration every root of inline content is an inline integration root (see above), so only the layout core's
+    // own tree building reaches this with a text child.
+    auto& firstInFlowChild = *elementBox->firstInFlowChild();
+    return firstInFlowChild.isInlineLevelBox() || firstInFlowChild.isInlineTextBox();
 }
 
 bool Box::establishesTableFormattingContext() const
@@ -315,10 +323,13 @@ bool Box::isGridItem() const
 bool Box::isBlockContainer() const
 {
     auto display = m_style.display();
+    // An inline-block is a block container too (CSS 2, 9.2.2; RenderElement::isBlockContainer agrees), unless it is
+    // replaced content.
     return display == Style::DisplayType::BlockFlow
         || display == Style::DisplayType::BlockFlowRoot
         || display == Style::DisplayType::BlockFlowListItem
         || display == Style::DisplayType::BlockRuby
+        || (display == Style::DisplayType::InlineFlowRoot && !isReplacedBox())
         || isTableCell()
         || isTableCaption(); // TODO && !replaced element
 }

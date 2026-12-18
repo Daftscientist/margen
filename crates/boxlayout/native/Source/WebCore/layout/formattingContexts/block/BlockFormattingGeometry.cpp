@@ -79,11 +79,8 @@ ContentHeightAndMargin BlockFormattingGeometry::inFlowNonReplacedContentHeightAn
             return { 0, nonCollapsedMargin };
 
         // 1. the bottom edge of the last line box, if the box establishes a inline formatting context with one or more lines
-        if (layoutBox.establishesInlineFormattingContext()) {
-            // FIXME: Need access to display content.
-            ASSERT_NOT_IMPLEMENTED_YET();
-            return { };
-        }
+        if (layoutBox.establishesInlineFormattingContext())
+            return { contentHeightForFormattingContextRoot(layoutBox), nonCollapsedMargin };
 
         // 2. the bottom edge of the bottom (possibly collapsed) margin of its last in-flow child, if the child's bottom margin...
         auto marginCollapse = BlockMarginCollapse { layoutState(), formattingContext().formattingState() };
@@ -109,7 +106,8 @@ ContentHeightAndMargin BlockFormattingGeometry::inFlowNonReplacedContentHeightAn
 
     // 10.6.7 'Auto' heights for block-level formatting context boxes.
     auto isAutoHeight = !overriddenVerticalValues.height && !computedHeight(layoutBox);
-    if (isAutoHeight && (layoutBox.establishesFormattingContext() && !layoutBox.establishesInlineFormattingContext()))
+    // An inline formatting context root's content height is the height of its lines (InlineFormattingContextAdapter keeps them).
+    if (isAutoHeight && layoutBox.establishesFormattingContext())
         return compute( OverriddenVerticalValues { contentHeightForFormattingContextRoot(layoutBox) });
     return compute(overriddenVerticalValues);
 }

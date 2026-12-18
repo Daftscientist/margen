@@ -68,7 +68,9 @@ PlacedFloats::PlacedFloats(const ElementBox& blockFormattingContextRoot)
     : m_blockFormattingContextRoot(blockFormattingContextRoot)
     , m_writingMode(blockFormattingContextRoot.writingMode())
 {
-    ASSERT(blockFormattingContextRoot.establishesBlockFormattingContext());
+    // The floats of a block formatting context, or those an inline formatting context root sees (the floats of its
+    // enclosing block formatting context moved into its coordinates, see InlineFormattingContextAdapter).
+    ASSERT(blockFormattingContextRoot.establishesBlockFormattingContext() || blockFormattingContextRoot.establishesInlineFormattingContext());
 }
 
 void PlacedFloats::add(Item newFloatItem)

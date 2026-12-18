@@ -28,6 +28,8 @@
 
 #include "BlockFormattingState.h"
 #include "InlineContentCache.h"
+#include "InlineFormattingContext.h"
+#include "InlineFormattingContextAdapter.h"
 #include "LayoutBox.h"
 #include "LayoutBoxGeometry.h"
 #include "LayoutContainingBlockChainIterator.h"
@@ -121,6 +123,18 @@ void LayoutState::destroyInlineContentCache(const ElementBox& formattingContextR
 {
     bool removed = m_inlineContentCaches.remove(formattingContextRoot);
     ASSERT_UNUSED(removed, removed);
+}
+
+void LayoutState::setInlineContentLayout(const ElementBox& formattingContextRoot, std::unique_ptr<InlineContentLayout> contentLayout)
+{
+    ASSERT(formattingContextRoot.establishesInlineFormattingContext());
+    m_inlineContentLayouts.set(formattingContextRoot, WTF::move(contentLayout));
+}
+
+const InlineContentLayout* LayoutState::inlineContentLayout(const ElementBox& formattingContextRoot) const
+{
+    auto iterator = m_inlineContentLayouts.find(formattingContextRoot);
+    return iterator == m_inlineContentLayouts.end() ? nullptr : iterator->value.get();
 }
 
 BlockFormattingState& LayoutState::ensureBlockFormattingState(const ElementBox& formattingContextRoot)

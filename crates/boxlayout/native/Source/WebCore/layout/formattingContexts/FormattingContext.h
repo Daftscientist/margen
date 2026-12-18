@@ -71,7 +71,11 @@ public:
     const BoxGeometry& geometryForBox(const Box&, std::optional<EscapeReason> = std::nullopt) const LIFETIME_BOUND;
     BoxGeometry& geometryForBox(const Box&, std::optional<EscapeReason> = std::nullopt) LIFETIME_BOUND;
 
-    bool isBlockFormattingContext() const { return root().establishesBlockFormattingContext(); }
+    // A block container whose in-flow children are inline-level gets an inline formatting context, even when it also
+    // establishes a block formatting context (a float or an inline-block with text): LayoutContext::createFormattingContext
+    // creates an InlineFormattingContextAdapter for it.
+    bool isInlineFormattingContext() const { return root().establishesInlineFormattingContext(); }
+    bool isBlockFormattingContext() const { return root().establishesBlockFormattingContext() && !isInlineFormattingContext(); }
     bool isTableFormattingContext() const { return root().establishesTableFormattingContext(); }
     bool isTableWrapperBlockFormattingContext() const { return isBlockFormattingContext() && root().isTableWrapperBox(); }
     bool isFlexFormattingContext() const { return root().establishesFlexFormattingContext(); }
