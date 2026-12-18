@@ -238,6 +238,7 @@ void installSkiaPaintBackend()
         auto* pointer = backend.get();
         installPaintBackend(WTF::move(backend));
         installedSkiaBackend = pointer;
+        installSkiaGlyphPaths();
         return pointer;
     }();
     RELEASE_ASSERT(&paintBackend() == installed);

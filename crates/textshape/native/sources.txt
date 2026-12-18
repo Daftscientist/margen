@@ -6,10 +6,12 @@ native/Source/WebCore/platform/graphics/FontCascade.cpp
 native/Source/WebCore/platform/graphics/FontCascadeCache.cpp
 native/Source/WebCore/platform/graphics/FontCascadeDescription.cpp
 native/Source/WebCore/platform/graphics/FontCascadeFonts.cpp
+native/Source/WebCore/platform/graphics/FontCascadePaint.cpp
 native/Source/WebCore/platform/graphics/FontDescription.cpp
 native/Source/WebCore/platform/graphics/FontFamilySpecificationNull.cpp
 native/Source/WebCore/platform/graphics/FontFeatureValues.cpp
 native/Source/WebCore/platform/graphics/FontGenericFamilies.cpp
+native/Source/WebCore/platform/graphics/FontPaint.cpp
 native/Source/WebCore/platform/graphics/FontPlatformData.cpp
 native/Source/WebCore/platform/graphics/FontRanges.cpp
 native/Source/WebCore/platform/graphics/FontRenderOptions.cpp
@@ -39,6 +41,7 @@ native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.cpp
 native/Source/WebCore/platform/skia/SharedBufferSkia.cpp
+native/Source/WebCore/platform/text/BidiContext.cpp
 native/Source/WebCore/platform/text/LocaleToScriptMapping.cpp
 native/Source/WebCore/platform/text/TextFlags.cpp
 native/Source/WebCore/platform/text/TextSpacing.cpp

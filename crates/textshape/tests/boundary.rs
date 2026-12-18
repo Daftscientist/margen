@@ -1,8 +1,9 @@
 //! The crate's boundary: what its native sources are and what they may include. textshape sits on margen-wtf,
-//! gfxtypes, webnames and resload (with webdata below it), so every engine header its code includes must be its own
-//! or one of theirs: nothing from the CSS parser, the DOM, style, rendering or the paint layers. Of the system
-//! libraries it uses Skia's fonts (published by margen-skia), HarfBuzz, fontconfig and FreeType, but none of Skia's
-//! drawing or GPU headers: the crate measures and shapes text and draws nothing.
+//! gfxtypes, webnames, resload (with webdata below it) and the drawing vocabulary (paintlist, which its text drawing
+//! code records and draws glyphs through), so every engine header its code includes must be its own or one of
+//! theirs: nothing from the CSS parser, the DOM, style, rendering or a paint backend. Of the system libraries it uses
+//! Skia's fonts (published by margen-skia), HarfBuzz, fontconfig and FreeType, but none of Skia's drawing or GPU
+//! headers: the crate measures and shapes text, and draws it only through a graphics context, never with Skia.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -78,7 +79,7 @@ fn header_names(crate_dir: &Path) -> BTreeSet<String> {
 fn includes_stay_inside_the_crate_and_below_it() {
     let crates = crate_dir().parent().unwrap().to_path_buf();
     let mut allowed = header_names(&crate_dir());
-    for below in ["margen-wtf", "gfxtypes", "webnames", "resload", "webdata"] {
+    for below in ["margen-wtf", "gfxtypes", "webnames", "resload", "webdata", "paintlist"] {
         allowed.extend(header_names(&crates.join(below)));
     }
     let mut problems = Vec::new();

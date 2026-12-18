@@ -36,6 +36,7 @@ extern "C" {
     fn margen_textshape_cascade_glyph(cascade: *const std::ffi::c_void, character: u32, glyph: *mut u16, family_len: *mut usize) -> *mut c_char;
     fn margen_textshape_cascade_code_path(cascade: *const std::ffi::c_void, text: *const c_char, len: usize) -> u8;
     fn margen_textshape_cascade_width(cascade: *const std::ffi::c_void, text: *const c_char, len: usize, rtl: bool) -> f32;
+    fn margen_textshape_cascade_draw_text(cascade: *const std::ffi::c_void, context: *mut std::ffi::c_void, text: *const c_char, len: usize, rtl: bool, x: f32, y: f32) -> f32;
     fn margen_textshape_cascade_shape(cascade: *const std::ffi::c_void, text: *const c_char, len: usize, rtl: bool, complex: bool) -> *mut std::ffi::c_void;
     fn margen_textshape_shaped_run_count(run: *const std::ffi::c_void) -> usize;
     fn margen_textshape_shaped_run_width(run: *const std::ffi::c_void) -> f32;
@@ -194,6 +195,20 @@ impl FontCascade {
         let native = self.native;
         let text = text.to_owned();
         on_engine_thread(move || unsafe { margen_textshape_cascade_width(native.ptr(), text.as_ptr().cast(), text.len(), rtl) })
+    }
+
+    /// Draws `text` into `context` as the engine paints a run of text (`FontCascade::drawText`): shaped by the shaper
+    /// the engine picks, laid out right to left when `rtl` is true, its baseline starting at `origin`, in the
+    /// context's fill colour. A recorder records the glyphs; a rasterising context (pixpaint's) draws them. Returns
+    /// the run's width.
+    pub fn draw_text(&self, context: &mut dyn paintlist::GraphicsContext, text: &str, rtl: bool, origin: gfxtypes::Point) -> f32 {
+        let native = self.native;
+        let context = context.native_context();
+        let text = text.to_owned();
+        // SAFETY: the cascade and the context are alive for the call.
+        on_engine_thread(move || unsafe {
+            margen_textshape_cascade_draw_text(native.ptr(), context.get(), text.as_ptr().cast(), text.len(), rtl, origin.x, origin.y)
+        })
     }
 
     /// Shape `text` with the given shaper (the simple shaper for [`Shaper::SimpleWithGlyphOverflow`]), laid out

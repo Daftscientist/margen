@@ -88,3 +88,24 @@ fn glyphs_drawn_directly_follow_the_transform() {
     surface.restore();
     assert_boxes(&surface, &[(5, 2, 25, 12)], [0, 128, 0, 255]);
 }
+
+#[test]
+fn a_text_run_painted_by_the_font_layer_is_drawn_by_skia() {
+    let cascade = ahem(20.0);
+    // The engine's text painting (FontCascade::drawText, in textshape) shapes "X X" and draws its glyphs into the
+    // Skia context: boxes at x 10..30 and 50..70, from 16 pixels above the baseline y = 30 to 4 below it.
+    let mut surface = Surface::new(80, 40).unwrap();
+    surface.set_fill_color(BLUE);
+    let width = cascade.draw_text(&mut surface, "X X", false, Point::new(10.0, 30.0));
+    // Three advances of one em, up to the font backend's float rounding.
+    assert!((width - 60.0).abs() <= 0.01, "{width}");
+    assert_boxes(&surface, &[(10, 14, 30, 34), (50, 14, 70, 34)], BLUE);
+
+    // Recorded first and replayed, the same text gives the same pixels.
+    let mut recorder = Recorder::new(80.0, 40.0);
+    recorder.set_fill_color(BLUE);
+    cascade.draw_text(&mut recorder, "X X", false, Point::new(10.0, 30.0));
+    let mut replayed = Surface::new(80, 40).unwrap();
+    recorder.take().replay(&mut replayed);
+    assert_eq!(replayed.pixels(), surface.pixels());
+}

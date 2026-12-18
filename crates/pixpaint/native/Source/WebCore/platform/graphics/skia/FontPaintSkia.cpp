@@ -24,8 +24,10 @@
  */
 
 // The Skia painting half of Font and FontCascade: glyph outlines as Skia paths and drawing glyphs through
-// GraphicsContextSkia. They moved here unchanged from FontSkia.cpp and FontCascadeSkia.cpp when those went into the
-// font crate (crates/textshape), which draws nothing; PathSkia and GraphicsContextSkia are painting code above it.
+// GraphicsContextSkia. They moved here from FontSkia.cpp and FontCascadeSkia.cpp when those went into the font crate
+// (crates/textshape), which draws nothing; PathSkia and GraphicsContextSkia are painting code above it. The outline
+// function was Font::platformPathForGlyph; the font crate now defines that and asks the function the Skia backend
+// installs (installSkiaGlyphPaths, called by installSkiaPaintBackend).
 
 #include "config.h"
 #include "FontCascade.h"
@@ -35,17 +37,23 @@
 #include "GraphicsContextSkia.h"
 #include "Path.h"
 #include "PathSkia.h"
+#include "SkiaPaintBackend.h"
 #include <skia/core/SkFont.h>
 
 namespace WebCore {
 
-Path Font::platformPathForGlyph(Glyph glyph) const
+static Path skiaPathForGlyph(const Font& font, Glyph glyph)
 {
-    const auto& font = m_platformData.skFont();
-    if (auto skPath = font.getPath(glyph))
+    const auto& skFont = font.platformData().skFont();
+    if (auto skPath = skFont.getPath(glyph))
         return { PathSkia::create(WTF::move(*skPath)) };
 
     return { };
+}
+
+void installSkiaGlyphPaths()
+{
+    Font::setPlatformGlyphPathFunction(skiaPathForGlyph);
 }
 
 void FontCascade::drawGlyphs(GraphicsContext& graphicsContext, const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& position, FontSmoothingMode smoothingMode)

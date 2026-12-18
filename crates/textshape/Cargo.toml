@@ -15,7 +15,8 @@ gfxtypes = { path = "../gfxtypes" }
 # The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).
 webnames = { path = "../webnames" }
 # The drawing vocabulary: FontCascade::primary_paint_font() hands out a Font as the paintlist::PaintFont that graphics
-# contexts draw glyphs of. The native code does not include paintlist's headers (PaintFont.h is gfxtypes').
+# contexts draw glyphs of, and the text drawing code (FontCascadePaint.cpp: drawText, emphasis marks, the glyph display
+# lists) draws through paintlist's GraphicsContext and records with its display list recorder; glyph outlines are its Paths.
 paintlist = { path = "../paintlist" }
 # Skia's fonts: typefaces found through fontconfig and loaded with FreeType, which the font backend measures and shapes.
 margen-skia = { path = "../margen-skia" }

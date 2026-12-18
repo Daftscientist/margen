@@ -188,9 +188,14 @@ public:
 
     float widthForGlyph(Glyph, SyntheticBoldInclusion = SyntheticBoldInclusion::Incorporate) const;
 
-    // Glyph outlines are painting code: pathForGlyph and platformPathForGlyph are defined with the painting code
-    // (FontPaint.cpp and skia/FontPaintSkia.cpp in webkit/), not in the font crate.
+    // Glyph outlines (FontPaint.cpp). A Path is the drawing vocabulary's (paintlist); on the Skia port the outline of a
+    // glyph is made by the paint backend, which installs the function that makes it (pixpaint's FontPaintSkia.cpp):
+    // until one is installed a glyph has an empty outline.
     Path pathForGlyph(Glyph) const;
+#if USE(SKIA)
+    using PlatformGlyphPathFunction = Path (*)(const Font&, Glyph);
+    WEBCORE_EXPORT static void setPlatformGlyphPathFunction(PlatformGlyphPathFunction);
+#endif
 
     // The cache behind pathForGlyph, opaque here; FontPaint.cpp derives the real cache from it.
     class GlyphPathCache {

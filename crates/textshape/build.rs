@@ -13,13 +13,15 @@ fn main() {
 
     // The font layer is WebCore code that needs only what is below it: WTF and WebCore's config.h (margen-wtf), the
     // graphics value types (gfxtypes, which also holds PaintFont, the handle a Font is drawn by), the generic family names
-    // (webnames), SharedBuffer for font bytes (resload, which brings webdata's roots) and Skia's headers (margen-skia,
-    // published outside the native-root scheme and forwarded by this crate to the ones above, which see Skia's types
-    // through its font headers). No CSS, DOM, style, rendering or painting header is on the include path, so a source
-    // that reaches one of them fails here.
+    // (webnames), SharedBuffer for font bytes (resload, which brings webdata's roots), the drawing vocabulary its text
+    // drawing code draws glyphs through (paintlist: GraphicsContext, the display list recorder, Path) and Skia's headers
+    // (margen-skia, published outside the native-root scheme and forwarded by this crate to the ones above, which see
+    // Skia's types through its font headers). No CSS, DOM, style, rendering or paint backend header is on the include
+    // path, so a source that reaches one of them fails here.
     let mut build = cc::Build::new();
     margen_build::Native::new()
         .root(&native)
+        .dep("margen_paintlist")
         .dep("margen_resload")
         .dep("margen_webnames")
         .dep("margen_gfxtypes")
