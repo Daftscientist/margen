@@ -833,3 +833,18 @@ The backend's upward reaches are cut, each keeping WebKit's behaviour:
 **Why.** The per-file include numbers are what a G5 package can change and must report; with the configured tree they cost one Depot job instead of an engine build. Seams and bytes are measured on the merged base by whoever runs the engine build.
 
 **Result.** docs/cut/g5/b3-results.md ("G5 gate tooling").
+
+## 2026-12-18: compositing is a stage of its own, below no crate yet
+
+**Context.** The renderer family split (above) gives each renderer a tree half (`rendertree`), a layout half (`boxlayout`) and a paint half (`paintlist`'s paint bodies). RenderLayer, split by G5 H, also creates and destroys its layer backing, tells the compositor about removals and content changes, repaints backings and answers the compositor's questions (3D transforms, composited clip paths and masks, bitmap-only content). That code calls `RenderLayerBacking`, `RenderLayerCompositor` and `GraphicsLayer`, the GPU layer machinery the integrated engine never turns on (accelerated compositing is off). G5-design D3 puts it above `boxlayout` but does not say whether it is paint.
+
+**Decision.**
+- **Compositing is its own stage, not paint.** RenderLayer's compositing bodies go to their own translation unit (paint/g5/h/RenderLayerCompositing.cpp) behind their own typed family (`RenderLayerCompositingClient`), apart from the paint half. LayerOverlapMap (the compositor's overlap map) is classified with it. A program that paints without compositing will be able to leave it out; the paint half does not call the compositing half directly (an object check of the four halves shows no references between them).
+- **Until compositing has an owner,** the files stay in `webkit/` with the compositor, and the stage map counts them as `paint` (the G5 gate tool has no `compositing` stage; the rows say "stage compositing"). The owner planned in [plans/paintcompose.md](plans/paintcompose.md) is the `compositing` feature of the paint crate, next to `IntegratedCompositing.cpp`.
+- **The family is gated on the paint service.** It is installed with `RenderStageKind::Paint`: the integrated engine installs no `RenderCompositingClient` (margen_g5_plumbing checks that), and a compositor needs the paint service of the same context (the G5 B2 rule).
+
+**Alternatives.**
+- Counting compositing as paint, like the rest of G6's B class. Rejected: the paint half would then carry the GPU layer code into every program that paints, which is what paintcompose's `PaintCompositingClient` cut out of the other paint bodies.
+- Replacing the layer's backing with an opaque attachment now (G5-design S4). Not done in this package: the tree half's queries over the backing (`isComposited()` and the event-region and backing-sharing facts) and its compositor notifications need answers for "compositing off" chosen one by one; recorded in STUBS.md ("G5 H").
+
+**Result.** docs/cut/g5/h-results.md.
