@@ -34,6 +34,9 @@ public:
     virtual RenderObject::RepaintRects computeVisibleRectsUsingPaintOffset(const RenderInline& renderer, const RenderObject::RepaintRects& rects) = 0;
     virtual std::unique_ptr<LegacyInlineFlowBox> createInlineFlowBox(RenderInline& renderer) = 0;
     virtual LegacyInlineFlowBox* createAndAppendInlineFlowBox(RenderInline& renderer) = 0;
+    // Does the layout work that text owes because it was attached or edited while its tree had no
+    // layout engine: the glyph measurement of its first style and the fit of combined text. Layout
+    // calls this before it first reads the text; it does nothing for text that owes nothing.
     virtual void resolvePendingTextLayoutWork(const RenderText& renderer) = 0;
     virtual LegacyInlineTextBox* createAndAppendLineBox(RenderTextLineBoxes& boxes, RenderSVGInlineText& renderText) = 0;
     virtual LayoutSize cachedPaintOffset(const RenderInline& renderer) = 0;

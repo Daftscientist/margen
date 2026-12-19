@@ -34,30 +34,52 @@ InlineRendererStageState.h is held by RenderInline.cpp. On each call the rendere
 A detached handle cannot execute an operation. A missing required service triggers the same capability assertion as B4.
 
 The 19 forwarding members retain their original signatures and virtual slots. The four class headers gain
-private declarations and the corresponding friends. No fields changed.
+private declarations and the corresponding friends. RenderText gains one bit in its existing bit field
+(its size is unchanged) and RenderCombineText one private helper. No other field changed.
 The virtual calls to `createInlineFlowBox` and `computeMinMaxIntrinsicLogicalWidths` still dispatch to overrides.
 The SVG list resolves services through its RenderSVGInlineText argument. Destruction, unlinking and selection
 cleanup stay in the tree. The clients own no renderer data.
 
-Text can be attached and edited before the tree has a layout service. RenderText records
-pending glyph measurement in a weak set keyed by renderer, so the flag survives rebinding and
-does not keep a renderer alive. RenderCombineText keeps its existing `m_needsFontUpdate` bit.
-With layout installed, style changes and edits still fit combined text immediately.
+### Text in a tree with no layout engine
 
-The integrated client's `resolvePendingTextLayoutWork` runs before every text operation. It
-consumes the pending measurement flag, loads glyphs for the current text and runs any pending
-font fit. Fitting clears its bit before it calls `width()` recursively. If fitting replaces
-several characters with one, the client clips an explicit-font range supplied before the fit.
-The original measurement bodies see the final text length.
+[G5-design.md](../G5-design.md) requires that a tree can be created and edited with no layout engine. Two
+things text does on main at once need one: the glyph measurement that follows its first style, and the font
+fit of combined vertical text after a style change or an edit. In a tree that has never had a layout service
+the tree half only records that this work is owed.
 
-- BoxTreeUpdater calls the same resolver before reading the combined flag or copying content,
-  including when intrinsic sizing creates the first box.
-- B4 calls it before checking and clearing the child's dirty flags. A successful fit calls
-  `setNeedsLayout()` and the same pass consumes it.
-- When a block already has lines, RenderTreeBuilder waits for the combined child's first style
-  notification before incremental insertion. The layout service can then fit the text before
-  the new box stores its combined flag. If the child is still bound to a tree-only context, the
-  block discards its existing lines and rebuilds them after layout becomes available.
+- RenderText sets `m_hasPendingGlyphMeasurement` when its first style arrives. Replacing the rendered text
+  clears the bit, in the same place where main discards the result of that measurement.
+- RenderCombineText sets its existing `m_needsFontUpdate` bit and does not fit.
+- The two line updates after a text change are skipped, because a block has lines only once a layout
+  service has built them.
+
+`layoutServiceNeverInstalled()` in InlineRendererStageState.h is the test. It is false from the moment a
+layout service is installed, and stays false after a detach. With layout present from the start nothing is
+ever owed, and style changes and edits measure and fit at once, as on main.
+
+The integrated client's `resolvePendingTextLayoutWork` is the one place that does owed work. It runs the
+glyph measurement for the current text if the bit is set, then the font fit if that is pending. The fit
+clears its own bit before it measures, so the `width()` calls it makes do not come back to it. It is called
+
+- at the start of every text operation of the layout client, so a direct query such as `maxLogicalWidth()`
+  or `width()` answers for the fitted text,
+- by BoxTreeUpdater before `createLayoutBox` and `updateContent` copy the text and the combined flag,
+  which includes the first box made for intrinsic sizing,
+- by RenderBlockFlow's inline layout (B4, `markInlineContentDirtyForLayout`) before it reads and clears a
+  text child's dirty bits. A fit that combines calls `setNeedsLayout()`, and the same pass consumes it.
+
+`RenderCombineText::combineTextIfNeeded()` forwards to the same operation. Apart from the one call above,
+RenderBlockFlowLayout.cpp is main's text, including its `combineTextIfNeeded()` calls.
+
+A fit can replace several characters with one after a caller chose a range from the old length. The
+`width()` overload that takes a font requires a range inside the text, so the client clips the range to the
+fitted text first, as the other overload does in its own body. The moved bodies are untouched.
+
+RenderTreeBuilder keeps main's order of box creation and first style notification. Its one addition:
+text whose tree has never had a layout service does not join a block's existing lines. The block drops
+them and rebuilds every box in its next layout, when the layout service fits the text first. This can
+only happen when a renderer sits in a tree-only context under a block of another context, which the
+plumbing test sets up on purpose; a tree with no layout engine has no lines.
 
 Explicit layout calls without a service, a missing family on an installed service and calls after
 detachment still fail the capability check.
@@ -82,58 +104,63 @@ that removal at destruction avoids a second notification when an I1 list unlinks
 
 ## Verification
 
-- Compared the moved definitions with `ea5834e8` after removing the Implementation suffix and ignoring blank
-  lines and trailing spaces. All 24 moved member definitions match after the deferred combination fixes.
-- Checked all 19 forwarders against the private definitions. The layout header uses the original
-  trailing-space template body from `ea5834e8`. The tree header no longer references a layout helper.
-- `margen_g5_plumbing` attaches and edits plain and vertical text in a context without layout.
-  It installs the layout family late and checks the tab and measurement flags before box creation.
-  Each direct query compares a fresh deferred renderer with an eager renderer for `12`. These
-  checks cover both character indices, both punctuation widths, minimum, maximum and trimmed
-  intrinsic widths and both `width()` overloads. The last non-space index must be zero.
-  Separate checks cover intrinsic sizing and page layout as the first use. A nonempty vertical
-  block receives an integrated child and then a tree-only child. The checks cover renderer
-  dirtiness, box content and the combined flag on both existing and inserted boxes.
-  The plumbing source passed syntax checking and awaits an integrated run.
-- `python3 scripts/check-one-owner.py` found no duplicate among 8,610 native files. All 2,119 translation units
-  match the partition check. The measurement header is included directly and requires no build registration.
-- The review rerun of `margen-build` on all 24 workspace crates reported build=OK and test=OK for every crate,
-  490 tests in total, matching H. The svgdom build exercises its header changes. The new translation units
-  still compile into the engine.
+Everything below was rerun on the final tree (the commits after `114e429e`), unless it says otherwise.
+
+- Compared every definition in the eight new layout and paint files with its original in `ea5834e8`, after
+  removing the Implementation suffix and ignoring blank lines and trailing spaces. All 32 match: the 24 moved
+  member definitions, seven file-local helpers and the trailing-space template. Only the two integrated
+  client classes and their installers are new text in those files.
+- Checked all 19 forwarders against the private definitions. The tree header RenderTextInlines.h no longer
+  references a layout helper.
+- `margen_g5_plumbing` gained `checkTreeOnlyTextAttachment`. It attaches and edits plain and combined
+  vertical text in a context with no layout service and checks that nothing was measured or fitted. It then
+  installs the layout family late and compares with text that had layout from the start:
+  the measurement flags, each direct query on a fresh renderer for `12` (both character indices, where the
+  last non-space index must be zero, both punctuation widths, minimum, maximum and trimmed intrinsic widths
+  and both `width()` overloads), intrinsic sizing as the first use, page layout as the first use (the
+  renderer must end clean), and a block that already has lines, which receives a child with layout and
+  then a tree-only child. After each layout it checks the content and the combined flag of the layout boxes.
+  The test compiles (see the syntax checks) but **has not been run**: it needs a built engine.
+- `python3 scripts/check-one-owner.py` found 8,610 native files, none in more than one crate. All 2,119
+  translation units match the partition check. `python3 scripts/check-doc-links.py` found no broken link in 135 files.
+- `margen-build` on all 24 workspace crates reported build=OK and test=OK for every crate, 490 tests in
+  total, the same as H. The svgdom build compiles the three changed class headers. The new translation units
+  still compile into the engine, not into a crate.
 - `scripts/margen-vendor --syntax-check-built --bundles webkit/Source/WebCore webkit/Source/Margen`
-  checked 3,186 translation units after the plumbing test changes, up from 3,179 at H. It reported zero new
-  failures and zero changed bundle memberships. The seven baseline failures were SnapshotSerialize,
-  InsertListCommand, FrameDestructionObserver, LocalFrame, MarkedText, RenderLayerFilters and RenderView.
-- `scripts/margen-vendor --syntax-check` passed on all 18 changed or new C++ sources, including the registrar and
-  the plumbing test. All nine headers passed with the WebCore prelude. Standalone headers
-  need `-include config.h`. RenderCombineText.h additionally needs `-include RenderObjectInlines.h
-  -include StyleComputedStyle+GettersInlines.h` for the existing node and font accessors. The .cpp checks use
-  their own includes. RenderBlockFlowLayout.cpp, RenderTextLayout.cpp and g5_plumbing.cpp also passed
-  with assertions enabled (`-UNDEBUG -DASSERT_ENABLED=1`).
+  checked 3,186 translation units, up from 3,179 at H, with zero new
+  failures. The seven baseline failures are SnapshotSerialize, InsertListCommand, FrameDestructionObserver,
+  LocalFrame, MarkedText, RenderLayerFilters and RenderView.
+- `scripts/margen-vendor --syntax-check` passed on all 18 changed or new C++ sources, including the registrar,
+  RenderTreeBuilder.cpp, LayoutIntegrationBoxTreeUpdater.cpp, B4's RenderBlockFlowLayout.cpp and the plumbing
+  test. All eight changed or new headers passed with `-include config.h`; RenderCombineText.h additionally
+  needs `-include RenderObjectInlines.h -include StyleComputedStyle+GettersInlines.h` for its existing node
+  and font accessors. Seven sources also passed with assertions enabled (`-UNDEBUG -DASSERT_ENABLED=1`):
+  RenderText.cpp, RenderCombineText.cpp, RenderTreeBuilder.cpp, LayoutIntegrationBoxTreeUpdater.cpp,
+  RenderBlockFlowLayout.cpp, RenderTextLayout.cpp and g5_plumbing.cpp.
 
 ## G5 gates
 
 Both `python3 scripts/g5-native-includes.py --self-test` and `python3 scripts/g5-audit-isolation.py --self-test`
-reported GREEN. The candidate manifests contain 517 rendertree and 217 boxlayout inputs. Plain `ownership()`
-still reports the 23 unclassified files listed in [B4 results](b4-results.md). None belongs to I1.
+reported GREEN. Plain `ownership()` still reports the 23 unclassified files listed in
+[B4 results](b4-results.md). None belongs to I1.
 
 On Depot, `scripts/margen-vendor --exec` supplied the configured tree. Its build context omits docs, so
 the job read docs/cut from Git and marked the 23 unclassified inputs as p0/mixed in a temporary copy.
 The include tool ran with `--build /cache/htmlcss --configured --report-only` for all packages.
-The before scan used `ea5834e8`. Rerunning the scan after the dispatch and dirty flag fixes reproduced
-the counts below. B4 also stayed at 118 forbidden pairs across 13 files.
+The before column is the same scan of `ea5834e8`, taken when this package started. B4 stayed at 118
+forbidden pairs across 13 files.
 
 | Measure | Before | After |
 |---|---:|---:|
 | I1 files scanned | 25 | 33 |
 | I1 mixed inputs | 25 | 0 |
-| I1 forbidden file/header pairs | 291 | 252 |
-| I1 layout pairs (L) | 221 | 169 |
+| I1 forbidden file/header pairs | 291 | 222 |
+| I1 layout pairs (L) | 221 | 139 |
 | I1 backend pairs (B) | 70 | 83 |
 | I1 hidden .cpp inputs | 0 | 0 |
 | All packages, files scanned | 763 | 771 |
 | All packages, mixed inputs | 428 | 403 |
-| All packages, forbidden pairs | 4,363 | 4,328 |
+| All packages, forbidden pairs | 4,363 | 4,298 |
 
 The scan covers the candidate manifests and additional rendertree and boxlayout files. The three new paint files
 are outside this count. The following table accounts for all I1 pairs. All scanned headers have zero pairs.
@@ -148,7 +175,7 @@ are outside this count. The following table accounts for all I1 pairs. All scann
 | RenderLineBoxList | 8 | 0 + 6 |
 | RenderLineBreak | 34 | 27 + 7 |
 | RenderQuote | 5 | 0 + 5 |
-| RenderText | 72 | 61 + 8 |
+| RenderText | 72 | 31 + 8 |
 | RenderTextFragment | 6 | 0 + 6 |
 | RenderTextLineBoxes | 2 | 0 + 1 |
 | TextBoxTrimmer | 30 | 24 + 7 |
@@ -158,13 +185,14 @@ are outside this count. The following table accounts for all I1 pairs. All scann
 | RenderTextLayout | — | 0 + 7 |
 | RenderTextLineBoxesLayout | — | 0 + 1 |
 
-Dropping LayoutIntegrationLineLayout.h from CounterNode.cpp accounts for 54 removed pairs. RenderInline.cpp
+Dropping LayoutIntegrationLineLayout.h from CounterNode.cpp accounts for 54 removed pairs, and dropping it
+from RenderText.cpp, which no longer calls the line layout, for another 30. RenderInline.cpp
 drops direct includes of GraphicsContext, OutlinePainter and RenderLayoutState. RenderLineBoxList.cpp drops
 PaintInfo. The new layout files add 23 B pairs through their header dependencies. Across I1, the B headers
 are GraphicsContext, GraphicsContextState, GraphicsContextStateSaver, GraphicsLayerEnums, ImageBufferFormat,
 FontCascadeSkiaInlines, GlyphDisplayListCacheRemoval, PaintInfo, PaintPhase, RegionContext and VisiblePosition.
-The L headers cover inline iterators, layout boxes, line layout and its formatting context, plus the two
-reclassified helper headers. The strict gate remains open.
+The L headers (63 of them) cover inline iterators, layout boxes, line layout and its formatting context, plus
+the two reclassified helper headers. The strict gate remains open.
 
 ## Object check
 
@@ -177,13 +205,17 @@ symbols with the externally defined strong symbols in each of the other stages u
 | Tree | I1 layout or paint | 0 |
 | RenderInline | A2 RenderElementLayout | 0 |
 | Layout | I1 paint | 0 |
-| Paint | I1 layout | 0 |
-| Layout | I1 tree | 8 |
+| Paint | I1 layout or tree | 0 |
+| Layout | I1 tree | 7 |
 | Registrar | Layout and paint | 1 each |
 
+The seven tree symbols layout uses are public renderer members: `RenderText::setRenderedText`,
+`originalText`, `maxLogicalWidth`, `containsOnlyCSSWhitespace` and `width`, `RenderInline::mayAffectLayout`
+and `RenderLineBoxList::appendLineBox`.
+
 RenderInline references eight `LayoutIntegration::LineLayout` symbols for line lookup, bounds and hit
-testing. RenderText and RenderLineBreak have no `LineLayout` references. Container lookup and
-line invalidation for text edits now run in RenderTextLayout.
+testing. RenderText and RenderLineBreak have no `LineLayout` references: finding the block and updating
+or invalidating its lines after a text change run in RenderTextLayout.cpp.
 All three reference `Layout::Box::rareData`. RenderText also uses `Layout::Box::rendererForIntegration`
 and `InlineDisplay::Content::lineEllipsis`. RenderText and RenderLineBreak both use
 `LayoutIntegration::InlineContent::formattingContextRoot`. These are the line model dependencies
@@ -197,5 +229,9 @@ described in [G5 I1](../../STUBS.md#g5-i1-2026-12-18).
 - I2 — reclassifying BreakablePositions.h exposes four additional L pairs in LegacyInlineTextBox.cpp,
   LegacyLineLayout.cpp, BreakingContext.h and LineBreaker.cpp. Keep the line breaking work in layout.
 - I2, L3 and G6 — separate access to the published line model and finish the legacy cache removal hook.
+- S1c — `SVGTextMetricsBuilder::initializeMeasurementWithTextRenderer` reads the cached simplified-measuring
+  answer of a text renderer. Call `resolvePendingTextLayoutWork` first when that file is split, so that SVG text
+  attached in a tree with no layout engine is measured before it is read (today the builder computes the
+  answer itself when it is missing, as it does on main after any text edit).
 - Integration — the full link gate, seam and byte measurements, plumbing and rendering comparisons require
   a built engine. This package used a configured tree and remote crate tests. No runtime parity result is claimed.
