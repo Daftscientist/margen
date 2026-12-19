@@ -936,6 +936,8 @@ layout/algorithms/g5/b2/RenderBoxModelLayout.cpp @no-unify
 layout/algorithms/g5/b3/FloatingObjectsLayout.cpp @no-unify
 layout/algorithms/g5/b3/RenderBlockLayout.cpp @no-unify
 layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp @no-unify
+layout/algorithms/g5/f/RenderDeprecatedFlexibleBoxLayout.cpp @no-unify
+layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp @no-unify
 layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp @no-unify
 layout/algorithms/g5/g/RenderGridLayout.cpp @no-unify
 layout/algorithms/g5/h/RenderLayerLayout.cpp @no-unify
@@ -1252,6 +1254,7 @@ paint/g5/b2/BorderShapePaint.cpp @no-unify
 paint/g5/b2/RenderBoxModelPaint.cpp @no-unify
 paint/g5/b3/RenderBlockPaint.cpp @no-unify
 paint/g5/b4/RenderBlockFlowPaint.cpp @no-unify
+paint/g5/f/RenderFlexibleBoxPaint.cpp @no-unify
 paint/g5/g/RenderGridPaint.cpp @no-unify
 paint/g5/h/RenderLayerCompositing.cpp @no-unify
 paint/g5/h/RenderLayerPaint.cpp @no-unify

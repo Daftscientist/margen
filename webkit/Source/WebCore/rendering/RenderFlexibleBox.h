@@ -30,16 +30,25 @@
 
 #pragma once
 
+// Two layout headers remain. BaselineAlignment.h is not used here: FlexFormattingContext.cpp, FlexFormattingUtils.cpp
+// and LayoutIntegrationFlexLayout.cpp get it through this header, and it goes when they include it themselves.
+// FlexFormattingUtils.h declares GapType, the argument of computeGap.
 #include <WebCore/BaselineAlignment.h>
-#include <WebCore/FlexFormattingContext.h>
 #include <WebCore/FlexFormattingUtils.h>
-#include <WebCore/LayoutIntegrationFlexLayout.h>
 #include <WebCore/RenderBlock.h>
 #include <wtf/Range.h>
 #include <wtf/SetForScope.h>
 #include <wtf/WeakHashSet.h>
 
 namespace WebCore {
+
+class FlexFormattingContext;
+class FlexLayoutItem;
+struct FlexContainerUsedExtents;
+
+namespace LayoutIntegration {
+class FlexLayout;
+}
 
 class RenderFlexibleBox : public RenderBlock {
     WTF_MAKE_TZONE_ALLOCATED(RenderFlexibleBox);
@@ -134,6 +143,10 @@ protected:
     std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidths() const override;
 
 private:
+    // The flex formatting context and its integration (layout code) reach the container's layout-phase state as
+    // friends. The container does not hold the integration object: it keeps no state of its own, so the layout
+    // half builds one for each request (layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp), and a flex container
+    // can be created and destroyed with no layout code present.
     friend class FlexFormattingContext;
     friend class FlexFormattingUtils;
     friend class LayoutIntegration::FlexLayout;
@@ -185,6 +198,34 @@ private:
     void addItemOnFirstFlexLine(const RenderBox& flexItem) { m_marginTrimItems.m_itemsOnFirstFlexLine.add(flexItem); }
     void addItemOnLastFlexLine(const RenderBox& flexItem) { m_marginTrimItems.m_itemsOnLastFlexLine.add(flexItem); }
 
+    // G5 F. The original bodies of the members above that RenderFlexibleBox executes through its typed layout and
+    // paint families (rendering/stage/f/RenderFlexibleBoxStageClients.h). The members keep their signatures and
+    // forward to the family; these bodies are defined in layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp and
+    // paint/g5/f/RenderFlexibleBoxPaint.cpp and called only by the integrated families defined there.
+    friend class IntegratedRenderFlexibleBoxLayout;
+    friend class IntegratedRenderFlexibleBoxPaint;
+
+    void layoutBlockImplementation(RelayoutChildren, LayoutUnit pageLogicalHeight);
+    std::optional<LayoutUnit> firstLineBaselineImplementation() const;
+    std::optional<LayoutUnit> lastLineBaselineImplementation() const;
+    bool willStretchItemImplementation(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode) const;
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    bool isChildEligibleForMarginTrimImplementation(Style::MarginTrimSide, const RenderBox& flexItem) const;
+    std::optional<LayoutUnit> usedFlexItemOverridingLogicalHeightForPercentageResolutionImplementation(const RenderBox& flexItem);
+    bool canUseFlexItemForPercentageResolutionImplementation(const RenderBox& flexItem);
+    bool setStaticPositionForPositionedLayoutImplementation(const RenderBox& flexItem);
+    bool useContentBasedMinimumBlockSizeImplementation(const RenderBox& flexItem) const;
+    bool hasStretchedFlexItemWithAspectRatioImplementation() const;
+    LayoutUnit computeGapImplementation(GapType) const;
+    bool isHorizontalFlowImplementation() const;
+    bool isMultilineImplementation() const;
+    bool mainAxisIsFlexItemInlineAxisImplementation(const RenderBox& flexItem) const;
+    Style::FlexBasis flexBasisForFlexItemImplementation(const RenderBox& flexItem) const;
+    ItemPosition alignmentForFlexItemImplementation(const RenderBox& flexItem) const;
+    bool hasDefiniteCrossSizeForFlexItemImplementation(const RenderBox& flexItem) const;
+
+    void paintChildrenImplementation(PaintInfo& forSelf, const LayoutPoint&, PaintInfo& forChild, bool usePrintRect);
+
     // Inner main size for flex items where main axis is the item's block axis (column flex or orthogonal).
     HashMap<SingleThreadWeakRef<const RenderBox>, LayoutUnit> m_blockAxisSize;
 
@@ -200,9 +241,6 @@ private:
     SingleThreadWeakHashSet<const RenderBox> m_flexItemsWithCompletedLayout;
 
     Vector<SingleThreadWeakPtr<RenderBox>> m_flexItems;
-    // The flex formatting context integration: RenderFlexibleBox owns it and befriends it so it can reach the
-    // container's layout-phase state.
-    LayoutIntegration::FlexLayout m_flexLayout { *this };
     size_t m_numberOfFlexItemsOnFirstLine { 0 };
     size_t m_numberOfFlexItemsOnLastLine { 0 };
 

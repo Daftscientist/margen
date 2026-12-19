@@ -1993,6 +1993,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/b3/RenderBlockStageState.h
     rendering/stage/b4/RenderBlockFlowStageClients.h
     rendering/stage/b4/RenderBlockFlowStageState.h
+    rendering/stage/f/RenderDeprecatedFlexibleBoxStageClients.h
+    rendering/stage/f/RenderDeprecatedFlexibleBoxStageState.h
+    rendering/stage/f/RenderFlexibleBoxStageClients.h
+    rendering/stage/f/RenderFlexibleBoxStageState.h
     rendering/stage/g/RenderGridStageClients.h
     rendering/stage/g/RenderGridStageState.h
     rendering/stage/h/RenderLayerStageClients.h

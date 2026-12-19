@@ -69,6 +69,18 @@ private:
     ClampedContent applyLineClamp(FlexBoxIterator&, RelayoutChildren);
     void clearLineClamp();
 
+    // G5 F. The original bodies of the members above that RenderDeprecatedFlexibleBox executes through its typed
+    // layout family (rendering/stage/f/RenderDeprecatedFlexibleBoxStageClients.h). The members keep their
+    // signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/f/RenderDeprecatedFlexibleBoxLayout.cpp and called only by the integrated family
+    // defined there.
+    friend class IntegratedRenderDeprecatedFlexibleBoxLayout;
+
+    void layoutBlockImplementation(RelayoutChildren, LayoutUnit pageHeight);
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    void clearLineClampImplementation();
+
     bool m_stretchingChildren;
 };
 
