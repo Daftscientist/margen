@@ -290,3 +290,7 @@ RenderBlockFlow's layout half is in layout/algorithms/g5/b4/RenderBlockFlowLayou
 ## Status, 2026-12-18 (package g5-h)
 
 RenderLayer's layout half is in layout/algorithms/g5/h/RenderLayerLayout.cpp: the layer position update that follows layout, style change and scrolling (positions, pagination, the ancestor-dependent flags it propagates), reached through the typed `RenderLayerLayoutClient` family (4 operations) (docs/cut/g5/h-results.md). It still compiles into the engine, not into this crate, and still sets the compositor's dirty flags directly (STUBS.md "G5 H").
+
+## Status, 2026-12-19 (package g5-g)
+
+RenderGrid's layout half is in layout/algorithms/g5/g/RenderGridLayout.cpp (77 members: grid and masonry layout, placing the items on the grid, track sizing and the positions of the grid lines, content and self alignment, stretching, baselines, gaps and gutters, intrinsic widths, the grid areas of out-of-flow items, the resolved track list), reached through the typed `RenderGridLayoutClient` family (7 operations); GridLayoutFunctions' 21 layout helpers are in layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp. GridTrackSizingAlgorithm, GridMasonryLayout, GridBaselineAlignment and RenderGridLayoutState are classified boxlayout as whole files (docs/cut/g5/g-results.md); they are still listed in G5-native-rendertree.sources, a handoff to R. All of this still compiles into the engine, not into this crate, and RenderGrid still holds the track sizing algorithm and the masonry layout as members (STUBS.md "G5 G").
