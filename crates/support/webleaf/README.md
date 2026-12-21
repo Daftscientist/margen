@@ -12,7 +12,7 @@ Each library is a cargo feature. **On by default** means it was measured on the 
 
 | Feature | Library | WebKit uses | Default |
 |---|---|---|---|
-| `encoding` | [encoding_rs](https://crates.io/crates/encoding_rs): WHATWG text encodings | ICU converters, WebKit's own codecs | on |
+| `encoding` | [encoding_rs](https://crates.io/crates/encoding_rs): WHATWG text encodings | Its own table-driven codecs, ICU converters for the rest | on |
 | `fonts` | [skrifa](https://crates.io/crates/skrifa) (Fontations): font tables, character map, advances, outlines, variations | FreeType | on |
 | `unicode-normalization` | [icu_normalizer](https://crates.io/crates/icu_normalizer) (ICU4X): NFC, NFD, NFKC, NFKD | ICU | on |
 | `unicode-case` | [icu_casemap](https://crates.io/crates/icu_casemap) (ICU4X): upper, lower and fold, with language rules | ICU | on |
@@ -39,7 +39,7 @@ assert_eq!(to_uppercase("istanbul", Some("tr")), "\u{130}STANBUL");
 
 ## Where each library stands
 
-- **encoding_rs** decodes every character of every legacy encoding exactly as the Encoding Standard's tables say (about 110,000 checked in the tests). WebKit's decoders do the same except for a few hundred characters ([the comparison](../../../docs/cut/leaf-components.md#text-encodings)).
+- **encoding_rs** decodes every character of every legacy encoding exactly as the Encoding Standard's tables say (about 110,000 checked in the tests). WebKit's decoders do the same except that ISO-8859-16 decodes to nothing ([the comparison](../../../docs/cut/leaf-components.md#text-encodings)).
 - **Fontations** gives the same character map, advances and unhinted outlines as FreeType for 331,985 glyphs of 355 fonts (TrueType, CFF, variable), apart from one colour-bitmap font's header. For glyph advances at non-default positions of variable fonts it agrees with HarfBuzz more often than FreeType does.
 - **ICU4X** matches ICU on normalization and case mapping, is better on word breaks and bidi, level on sentence breaks, and behind on line breaks and grapheme clusters; those two are off.
 - **url** is behind WebKit's parser on the URL Standard's own test data, mostly on international domain names; off.

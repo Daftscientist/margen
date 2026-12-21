@@ -45,7 +45,7 @@ grep -v '^S ' "$work/case-icu.txt" | cut -f1 | sort -u > "$work/case-codepoints.
 "$target/casemap_dump" < "$work/case-codepoints.txt" | sort > "$work/case-icu4x.txt"
 echo "lines compared: $(wc -l < "$work/case-icu.txt"); lines that differ: $(diff "$work/case-icu.txt" "$work/case-icu4x.txt" | grep -c '^<' || true)"
 echo "code points whose mapping differs (ICU4X has newer Unicode data):"
-diff "$work/case-icu.txt" "$work/case-icu4x.txt" | grep '^<' | cut -f1 | sed 's/^< //' | sort -u | tr '\n' ' '; echo
+{ diff "$work/case-icu.txt" "$work/case-icu4x.txt" || true; } | { grep '^<' || true; } | cut -f1 | sed 's/^< //' | sort -u | tr '\n' ' '; echo
 
 echo "== 3. Fonts under $fonts, FreeType against Fontations (unhinted, default position)"
 fonts_seen=0; glyph_lines=0; differing=0
