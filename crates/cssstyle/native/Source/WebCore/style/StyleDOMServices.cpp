@@ -764,15 +764,20 @@ const Style::ComputedStyle& StyleDOMServices::initialStyle(const Document& docum
     if (!StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle) {
         float zoom = 1;
         float zoomForFontDescription = 1;
-        if (RefPtr host = document.boundHost()) {
-            auto& environment = host->styleEnvironment();
-            zoom = !document.printing() ? environment.pageZoomFactor() : 1;
-            zoomForFontDescription = zoom * environment.textZoomFactor();
+        float deviceScaleFactor = 1;
+        // The environment of the page the document is bound to, or, for a document without a host, the one it was given.
+        RefPtr host = document.boundHost();
+        auto* environment = host ? &host->styleEnvironment() : (document.hasHost() ? nullptr : document.styleEnvironment());
+        if (environment) {
+            zoom = !document.printing() ? environment->pageZoomFactor() : 1;
+            zoomForFontDescription = zoom * environment->textZoomFactor();
+            deviceScaleFactor = environment->deviceScaleFactor();
         }
 
         StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle = ComputedStyleHandle(Style::ComputedStyle::createPtr().release());
 
         StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get()->setZoom(zoom);
+        StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get()->setDeviceScaleFactor(deviceScaleFactor);
         StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get()->setEvaluationTimeZoomEnabled(document.settings().evaluationTimeZoomEnabled());
 
         auto initialFontFamily = FontFamily { standardFamily, FontFamilyKind::Generic };

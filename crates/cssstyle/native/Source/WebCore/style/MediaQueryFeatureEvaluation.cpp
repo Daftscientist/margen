@@ -245,7 +245,8 @@ static EvaluationResult evaluateHeight(const Feature& feature, const FeatureEval
         auto viewport = Style::documentStyleServices(context.document.get()).viewportInputs(0);
         if (viewport.hasActiveRenderView && viewport.renderViewStyle)
             height = Style::adjustForAbsoluteZoomFactor(height, viewport.renderViewStyle->usedZoom());
-        return height;
+        // A document without a host has no render view style to say its page zoom; its environment does.
+        return LayoutUnit { static_cast<float>(height) / Style::standaloneMediaQueryZoom(context.document.get()) };
     };
     return evaluateLengthFeature(feature, valueFunction(context), context.conversionData);
 }
@@ -524,7 +525,8 @@ static EvaluationResult evaluateWidth(const Feature& feature, const FeatureEvalu
         auto viewport = Style::documentStyleServices(context.document.get()).viewportInputs(0);
         if (viewport.hasActiveRenderView && viewport.renderViewStyle)
             width = Style::adjustForAbsoluteZoomFactor(width, viewport.renderViewStyle->usedZoom());
-        return width;
+        // A document without a host has no render view style to say its page zoom; its environment does.
+        return LayoutUnit { static_cast<float>(width) / Style::standaloneMediaQueryZoom(context.document.get()) };
     };
     return evaluateLengthFeature(feature, valueFunction(context), context.conversionData);
 }

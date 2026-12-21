@@ -206,6 +206,11 @@ void Scope::releaseMemory()
 
 SelectorsForStyleAttribute Scope::selectorsForStyleAttribute()
 {
+    // An element asks this each time its inline style changes, however it changed: `element.style.color = "red"` touches no
+    // node of the tree, so the tree version does not move. A renderer-free document gets no style invalidation, so it takes
+    // the question as the notice and drops the styles it computed before the change.
+    if (isRendererFree(m_document))
+        documentScope().discardRendererFreeComputedStyles();
     return resolver().ruleSets().selectorsForStyleAttribute();
 }
 
@@ -614,6 +619,11 @@ void Scope::updateActiveStyleSheets(UpdateType updateType)
         m_usesHasPseudoClass = true;
 
     invalidateStyleAfterStyleSheetChange(styleSheetChange);
+
+    // A renderer-free document gets no style invalidation, so the styles it computed before this change (a rule inserted or
+    // deleted, a declaration changed, a sheet disabled) would be read again as they were: drop them.
+    if (isRendererFree(m_document))
+        documentScope().discardRendererFreeComputedStyles();
 }
 
 void Scope::invalidateStyleAfterStyleSheetChange(const StyleSheetChange& styleSheetChange)

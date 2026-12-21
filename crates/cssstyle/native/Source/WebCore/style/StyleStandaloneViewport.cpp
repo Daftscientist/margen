@@ -17,7 +17,7 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(StandaloneStyleEnvironment);
 
 AtomString StandaloneStyleEnvironment::mediaType() const
 {
-    return screenAtom();
+    return m_viewport.mediaType == StandaloneMediaType::Print ? printAtom() : screenAtom();
 }
 
 const Pagination& StandaloneStyleEnvironment::viewPagination() const
@@ -34,10 +34,13 @@ bool setStandaloneViewport(Document& document, const StandaloneViewport& viewpor
     auto& scope = documentScope(document);
     if (auto* environment = scope.standaloneEnvironment(); environment && environment->viewport() == viewport)
         return true;
-    scope.setStandaloneEnvironment(makeUnique<StandaloneStyleEnvironment>(viewport));
+    document.setHostlessStyleEnvironment(makeUnique<StandaloneStyleEnvironment>(viewport));
 
+    // The initial style (the style the root element inherits from) carries the page zoom and the device scale factor.
+    document.invalidateCachedInitialStyle();
     // The resolvers take their media query evaluator (and so the media type) when they are created: rebuild them, which
-    // also evaluates every media query again. Styles computed so far measured the old viewport.
+    // also evaluates every media query again (width, colour scheme, resolution...). Styles computed so far measured the
+    // old environment.
     scope.didChangeStyleSheetEnvironment();
     scope.evaluateMediaQueriesForViewportChange();
     scope.discardRendererFreeComputedStyles();
@@ -46,14 +49,21 @@ bool setStandaloneViewport(Document& document, const StandaloneViewport& viewpor
 
 const StyleEnvironment* styleEnvironmentFor(const Document& document)
 {
-    if (auto* environment = document.styleEnvironment())
-        return environment;
-    return documentScope(document).standaloneEnvironment();
+    // The host's, or the standalone one a document without a host was given.
+    return document.styleEnvironment();
 }
 
 bool hasViewport(const Document& document)
 {
-    return document.frameView() || (!document.hasHost() && documentScope(document).standaloneEnvironment());
+    return document.frameView() || documentScope(document).standaloneEnvironment();
+}
+
+float standaloneMediaQueryZoom(const Document& document)
+{
+    auto* environment = documentScope(document).standaloneEnvironment();
+    if (!environment || environment->isPrinting())
+        return 1;
+    return environment->pageZoomFactor();
 }
 
 } // namespace WebCore::Style

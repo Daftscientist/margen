@@ -1020,7 +1020,13 @@ public:
         return host && host->hasPage() ? host : nullptr;
     }
     bool hasHost() const { return !!m_host; }
-    const StyleEnvironment* styleEnvironment() const { return m_host ? &m_host->styleEnvironment() : nullptr; }
+    // The environment the document is styled and measured in: its host's, or, for a document without a host (one a program
+    // builds itself), the one the style layer gave it with setHostlessStyleEnvironment(); null when it has neither.
+    const StyleEnvironment* styleEnvironment() const { return m_host ? &m_host->styleEnvironment() : m_hostlessStyleEnvironment.get(); }
+    // A document without a host has no page to ask for its zoom, device pixel ratio, colour scheme, media type or viewport; the
+    // style layer answers for it. Replaces an earlier environment. Only meaningful while the document has no host.
+    WEBCORE_EXPORT void setHostlessStyleEnvironment(std::unique_ptr<StyleEnvironment>&&);
+    const StyleEnvironment* pageStyleEnvironment() const;
     DocumentUIClient* uiClient() const { return m_host ? &m_host->uiClient() : nullptr; }
     DocumentInteraction* interaction() const { return m_host ? &m_host->interaction() : nullptr; }
     LocalFrameViewBase* frameView() const { return m_frameBinding ? m_frameBinding->frameView() : nullptr; }
@@ -2132,6 +2138,7 @@ private:
     const std::unique_ptr<Quirks> m_quirks;
 
     WeakPtr<DocumentHost> m_host; // Services host; cleared when the frame detaches from its page.
+    std::unique_ptr<StyleEnvironment> m_hostlessStyleEnvironment; // Set only while there is no host; see styleEnvironment().
     WeakPtr<DocumentHost> m_frameBinding; // Frame binding; cleared by detachFromFrame(). Backs frame().
     RefPtr<WindowServices> m_window;
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_contextDocument;

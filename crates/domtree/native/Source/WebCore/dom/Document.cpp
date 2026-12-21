@@ -1059,7 +1059,7 @@ const Color& Document::themeColor()
             m_cachedThemeColor = m_activeThemeColorMetaElement->contentColor();
 
         if (!m_cachedThemeColor.isValid()) {
-            if (auto* environment = pageHost() ? &pageHost()->styleEnvironment() : nullptr; environment && environment->useDarkAppearance())
+            if (auto* environment = pageStyleEnvironment(); environment && environment->useDarkAppearance())
                 m_cachedThemeColor = m_applicationManifestThemeColorDark;
 
             if (!m_cachedThemeColor.isValid())
@@ -5201,6 +5201,8 @@ bool Document::printing() const
 {
     if (auto* host = boundHost())
         return host->styleEnvironment().isPrinting();
+    if (!m_host && m_hostlessStyleEnvironment)
+        return m_hostlessStyleEnvironment->isPrinting();
     return false;
 }
 
@@ -6393,9 +6395,23 @@ EditingBehavior Document::editingBehavior() const
 float Document::deviceScaleFactor() const
 {
     float deviceScaleFactor = 1.0;
-    if (auto* environment = pageHost() ? &pageHost()->styleEnvironment() : nullptr)
+    if (auto* environment = pageStyleEnvironment())
         deviceScaleFactor = environment->deviceScaleFactor();
     return deviceScaleFactor;
+}
+
+void Document::setHostlessStyleEnvironment(std::unique_ptr<StyleEnvironment>&& environment)
+{
+    m_hostlessStyleEnvironment = WTF::move(environment);
+}
+
+// What the page of a document answers about its display: the page's own environment, or, for a document without a host,
+// the environment the style layer gave it.
+const StyleEnvironment* Document::pageStyleEnvironment() const
+{
+    if (auto* host = pageHost())
+        return &host->styleEnvironment();
+    return m_host ? nullptr : m_hostlessStyleEnvironment.get();
 }
 
 #if ENABLE(DARK_MODE_CSS)
@@ -6418,7 +6434,7 @@ bool Document::useDarkAppearance([[maybe_unused]] const Style::ComputedStyle* st
 #endif
 
     bool pageUsesDarkAppearance = false;
-    if (auto* environment = pageHost() ? &pageHost()->styleEnvironment() : nullptr)
+    if (auto* environment = pageStyleEnvironment())
         pageUsesDarkAppearance = environment->useDarkAppearance();
 
     if (settings().useSystemAppearance())
@@ -6446,7 +6462,7 @@ void Document::appearanceDidChange()
 
 bool Document::useElevatedUserInterfaceLevel() const
 {
-    if (auto* environment = pageHost() ? &pageHost()->styleEnvironment() : nullptr)
+    if (auto* environment = pageStyleEnvironment())
         return environment->useElevatedUserInterfaceLevel();
     return false;
 }

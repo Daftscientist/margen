@@ -137,7 +137,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 |---|---|---|
 | 1. Document | `htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes, no SVG drawing yet |
 | 2. Style | `cssparse` | **Done.** Style sheets, rules, selectors and values |
-| | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against a viewport you give |
+| | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
 | | `animtimeline` | **First part.** CSS animations and transitions, stepped by the time your program gives |
 | | `stylecompose` | Planned |
 | 3. Layout | `boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
@@ -224,7 +224,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | Crate | Takes | Gives |
 |---|---|---|
 | [`cssparse`](crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
-| [`cssstyle`](crates/cssstyle/README.md) | A document, stylesheets, viewport and media settings | The computed style of every element |
+| [`cssstyle`](crates/cssstyle/README.md) | A document, stylesheets, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
 | [`animtimeline`](crates/animtimeline/README.md) | Computed styles and a time | Animated values |
 | `stylecompose` (planned) | A document | Style and the box tree kept up to date together as the document changes |
 
