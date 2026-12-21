@@ -1,0 +1,103 @@
+# Testing
+
+How Margen is tested, what runs on a pull request, and where the results stand. For writing and running a single crate's tests, see [CONTRIBUTING.md](../CONTRIBUTING.md#checks); for the test files themselves, [tests/README.md](../tests/README.md).
+
+## What runs, and when
+
+| Check | Runs on | What it checks |
+|---|---|---|
+| [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests |
+| Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on Depot | Each crate builds on its own and passes its Rust tests |
+| [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on Depot | The whole engine: built, linked and tested end to end, as described below |
+
+## The engine job
+
+The crates hold the engine's C++ (each file in the one crate that owns it, the rest still in `webkit/`). The engine job puts it back together as one tree (as [`scripts/margen-vendor`](../scripts/margen-vendor) does), configures it with [`scripts/configure.sh`](../scripts/configure.sh) and builds it with CMake and Ninja on a Depot builder ([`.depot/engine.Dockerfile`](../.depot/engine.Dockerfile)). The builder keeps the build tree and the compiler cache, so a pull request recompiles only what it changed. Then it runs, in order:
+
+| Step | What it runs | Passes when |
+|---|---|---|
+| `build` | The test programs (`margen_smoke`, `margen_render`, `margen_reftest`, `margen_snapshot`, `margen_features`, `margen_wpt`) and every plumbing program (`margen_*_plumbing`, `margen_g4_p7_theme`), built and linked | Everything compiles and links |
+| `plumbing` | Each plumbing program. They check how the split pieces are wired together, for example that each renderer's layout and paint operations go through its stage families and that the stages attach and detach in the right order | Every program exits 0 |
+| `features` | [`scripts/run-features.sh`](../scripts/run-features.sh): the feature tests F01 to F29 (images, SVG, forms, scrolling, selection and more) | Every test in `tests/golden/features-pass.txt` passes |
+| `wpt` | [`scripts/verify/wpt.py`](../scripts/verify/wpt.py): the web-platform-tests subset ([tests/wpt/README.md](../tests/wpt/README.md)) | No test listed as passing in `tests/wpt/baseline.tsv` fails |
+| `layouttests` | [`scripts/verify/layouttests.py`](../scripts/verify/layouttests.py): WebKit LayoutTests reftests ([tests/layouttests/README.md](../tests/layouttests/README.md)) | No test in `tests/layouttests/pass.txt` fails |
+
+A failed step fails the job; the steps after a failed build are skipped. Results are kept as the workflow's `engine-results` artifact and summarized on the workflow run's page. After a merge to `main`, the workflow writes the web-platform-tests results into the [README](../README.md#web-platform-tests-results) ([`scripts/verify/wpt-readme.py`](../scripts/verify/wpt-readme.py)) and commits them.
+
+### On every pull request, not nightly
+
+The job is fast enough for every pull request. On the 64-core builder, compiling the whole engine from an empty cache takes about 4 minutes. A typical pull request recompiles a few hundred files: the run measured on 2026-12-21 rebuilt 149 targets in 53 seconds and finished every step in 95 seconds. A run that changes nothing takes about 40 seconds. The test steps take seconds: the web-platform-tests subset about 3 seconds and the LayoutTests about 2.
+
+## Results
+
+Measured on 2026-12-21 on the branch that added the engine job (rebased on `main` at `3bc00943`), with the fonts of the CI image.
+
+| Step | Result |
+|---|---|
+| Build | The whole engine and its 21 programs build and link |
+| Plumbing | 15 of 15 programs pass |
+| Feature tests | 29 of 29 pass |
+| Web-platform-tests subset | 11,142 of 12,465 tests pass (89.4%) |
+| LayoutTests reftests | 903 of 1,074 tests pass (84.1%); 880 of the passes are not blank versus blank |
+
+### Web-platform-tests subset, by area
+
+| Area | Passed | Total | Pass rate |
+|---|---:|---:|---:|
+| HTML parsing | 1,838 | 1,941 | 94.7% |
+| DOM | 963 | 963 | 100.0% |
+| CSSOM | 3,894 | 4,458 | 87.3% |
+| Selectors | 324 | 382 | 84.8% |
+| Cascade and computed style | 1,832 | 2,318 | 79.0% |
+| Block and inline layout | 2,291 | 2,403 | 95.3% |
+| **All** | **11,142** | **12,465** | **89.4%** |
+
+The README's table is the current one, updated after every merge. The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision. Most of the HTML parsing failures (84 of 103) are processing instructions: the tests at this revision expect them to stay processing instructions in the tree, and WebKit 2.54 turns them into comments, the older rule. Most others are NULL characters in foreign content.
+
+### LayoutTests, by directory
+
+| Directory | Passed | Total |
+|---|---:|---:|
+| `fast/block` | 109 | 121 |
+| `fast/css` | 296 | 335 |
+| `fast/inline` | 184 | 198 |
+| `fast/selectors` | 14 | 15 |
+| `fast/text` | 300 | 405 |
+
+Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have.
+
+## Baselines and regressions
+
+Each suite has a baseline in the repository, and a run fails when a test of the baseline stops passing:
+
+| Suite | Baseline | What a regression is |
+|---|---|---|
+| Feature tests | `tests/golden/features-pass.txt` | A listed test fails |
+| Web-platform-tests subset | `tests/wpt/baseline.tsv`, every test with its status | A test listed as `PASS` does not pass, or a listed test is missing from the run |
+| LayoutTests | `tests/layouttests/pass.txt`, the passing tests | A listed test does not pass |
+
+A test that newly passes is reported but does not fail the run. To record it, run `scripts/margen-engine --update-baselines`, which copies the run's baselines into the checkout, and commit them with the change that made the test pass. It refuses to write the web-platform-tests baseline from a run with regressions, and the LayoutTests list only grows. A regression is fixed, not accepted. If one is expected (a deliberate change of behaviour), record why in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) and change the line by hand in the same commit.
+
+The results depend on the fonts installed, so baselines are always taken from the CI image: Liberation, DejaVu, Noto and the URW base 35 fonts, plus the Ahem test font of each suite.
+
+## Running it yourself
+
+`scripts/margen-engine` runs the same job from a checkout. It needs the Depot CLI, a Depot token and a Depot project (`DEPOT_TOKEN`, `DEPOT_PROJECT`), and writes the results to `build/.margen-engine/result/`.
+
+```bash
+scripts/margen-engine                              # every step, as CI runs it
+scripts/margen-engine --steps build,plumbing       # some steps only
+scripts/margen-engine --exec 'gdb -batch -ex run -ex bt $B/bin/margen_g5_plumbing'   # debug one program on the builder
+scripts/margen-engine --update-baselines           # also copy the new baselines into the checkout
+```
+
+| Result file | What it holds |
+|---|---|
+| `summary.txt` | One line per step, then `result: PASS` or `FAIL` |
+| `build.log`, `build-errors.txt` | The build, and its errors only |
+| `plumbing.tsv`, `plumbing/<program>.log` | Each plumbing program's exit status, time and output |
+| `features.log` | The feature tests |
+| `wpt/` | `results.tsv` (test, area, status), `details.tsv` (what failed), `areas.json` (the per-area counts the README is made from), `compare.txt` (against the baseline) |
+| `layouttests/` | `results.tsv` (test, status, comparison details), `pass.txt`, `summary.txt` |
+
+With a whole-engine build of your own, the suites also run locally: `scripts/verify/fetch-suites.sh` fetches the test suites at their pinned revisions into `third_party/`, then `BUILD_DIR=<build tree> scripts/verify/wpt.py --out <dir>` or `scripts/verify/layouttests.py`.

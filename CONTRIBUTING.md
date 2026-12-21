@@ -57,6 +57,8 @@ python3 scripts/check-doc-links.py   # if you changed any Markdown: links and an
 
 Every push and every pull request also runs the [Checks workflow](.github/workflows/checks.yml) on GitHub: the one-owner check, the link check, the Cargo workspace against its lock file, and the self-tests of the checking tools. It does not build or test the crates, because compiling the engine's C++ takes too long there; `scripts/margen-build` does that.
 
+Every pull request to `main` also runs the [engine workflow](.github/workflows/engine.yml): it builds the whole engine from the crates on Depot, runs the plumbing programs, the feature tests, the web-platform-tests subset and the WebKit LayoutTests reftests, and fails if a test that passed stops passing. `scripts/margen-engine` runs the same job from your checkout. What it runs, the current results and how to update a baseline are in [docs/TESTING.md](docs/TESTING.md).
+
 To check that an edited engine file still compiles, especially one in `webkit/` that no crate builds yet, run `scripts/margen-vendor --syntax-check <file>`. It runs `-fsyntax-only` on Depot against a tree rebuilt from the crates and `webkit/`; it does not regenerate or copy anything into the crates. Files that already fail are listed in `scripts/native/syntax-baseline.txt`.
 
 The reference-build check, [`scripts/check-quick.sh`](scripts/check-quick.sh), builds the whole engine with CMake and runs the quick reftest sample. Since the crates hold their own code, the whole engine is no longer in `webkit/`, so that check runs only on the tree as it was before (see [scripts/README.md](scripts/README.md#the-reference-build-whole-engine-cmake)).
