@@ -1,0 +1,60 @@
+package	path	stage	symbol_regex	evidence
+c	rendering/RenderButton.cpp	rendertree	.*	C1: button state, anonymous inner block and style updates; layout (iOS only) is a forwarder to the typed C1 layout family
+c	rendering/RenderButton.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderFileUploadControl.cpp	rendertree	.*	C1: file upload control tree (button, file list, accessibility label), hit testing and style; intrinsic widths and painting are forwarders to the typed C1 families
+c	rendering/RenderFileUploadControl.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderListBox.cpp	rendertree	.*	C1: list box tree, selection and scroll state, hit testing, scrollbars and focus ring queries; layout and painting are forwarders to the typed C1 families
+c	rendering/RenderListBox.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderListItem.cpp	rendertree	.*	C1: list item tree, marker placement and counter values; intrinsic width contributions and painting are forwarders to the typed C1 families
+c	rendering/RenderListItem.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderListMarker.cpp	rendertree	.*	C1: marker tree, content invalidation, text content and image state; layout, intrinsic widths and painting are forwarders to the typed C1 families
+c	rendering/RenderListMarker.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderMenuList.cpp	rendertree	.*	C1: menu list tree, inner block, popup and style updates; intrinsic widths and (iOS) layout are forwarders to the typed C1 layout family
+c	rendering/RenderMenuList.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderMeter.cpp	rendertree	.*	C1: meter element tree; width and height computation are forwarders to the typed C1 layout family
+c	rendering/RenderMeter.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderProgress.cpp	rendertree	.*	C1: progress element tree and animation state; the height computation is a forwarder to the typed C1 layout family
+c	rendering/RenderProgress.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderScrollbarPart.cpp	rendertree	.*	C1: scrollbar part tree and style; layout and painting are forwarders to the typed C1 families
+c	rendering/RenderScrollbarPart.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderSlider.cpp	rendertree	.*	C1: slider tree and thumb queries; intrinsic widths are forwarders to the typed C1 layout family
+c	rendering/RenderSlider.h	rendertree	.*	C1: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderSearchField.cpp	rendertree	.*	C2: search field tree, popup and style updates; the control height is a forwarder to the typed C2 layout family
+c	rendering/RenderSearchField.h	rendertree	.*	C2: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderTextControl.cpp	rendertree	.*	C2: text control tree, selection and inner editor queries; heights, widths and excluded children layout are forwarders to the typed C2 layout family
+c	rendering/RenderTextControl.h	rendertree	.*	C2: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderTextControlMultiLine.cpp	rendertree	.*	C2: textarea tree and style; widths, heights and excluded children layout are forwarders to the typed C2 layout family
+c	rendering/RenderTextControlMultiLine.h	rendertree	.*	C2: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderTextControlSingleLine.cpp	rendertree	.*	C2: single-line control tree, inner elements, style and hit testing; layout, widths and heights are forwarders to the typed C2 layout family
+c	rendering/RenderTextControlSingleLine.h	rendertree	.*	C2: unchanged members; private ...Implementation declarations for the moved bodies and the Integrated* friends of the typed families
+c	rendering/RenderScrollbar.cpp	rendertree	.*	C1: custom scrollbar (a widget) and its part renderers; no family of its own: it reaches layout and paint only through its parts (RenderScrollbarPart), and its geometry helpers are plain rectangle arithmetic
+c	rendering/RenderScrollbar.h	rendertree	.*	C1: unchanged as a whole file
+c	rendering/stage/c/RenderListMarkerText.h	rendertree	.*	typed C1 output: the marker text helpers that the tree half (width invalidation, text) and the layout and paint halves of RenderListMarker share, declared once
+c	rendering/stage/c/ControlStages.cpp	rendertree	.*	typed C1 and C2 output: where the control renderers find the layout and paint families of their services context
+c	rendering/stage/c/ControlStageState.h	rendertree	.*	typed C1 and C2 output (per-context family handles)
+c	rendering/stage/c/NativeControlStageClients.h	rendertree	.*	typed C1 output (native control layout and paint family interfaces)
+c	rendering/stage/c/NativeControlSharedMetrics.h	rendertree	.*	typed C1 output: constants and node measurements that the file upload layout and paint halves share
+c	rendering/stage/c/TextControlStageClients.h	rendertree	.*	typed C2 output (text control layout family interface)
+c	layout/algorithms/g5/c/NativeControlLayoutFamily.cpp	boxlayout	.*	typed C output (integrated C1 layout family (forwards to the private ...Implementation members))
+c	layout/algorithms/g5/c/RenderButtonLayout.cpp	boxlayout	.*	typed C output (RenderButton layout moved unchanged (iOS))
+c	layout/algorithms/g5/c/RenderFileUploadControlLayout.cpp	boxlayout	.*	typed C output (RenderFileUploadControl intrinsic widths moved unchanged)
+c	layout/algorithms/g5/c/RenderListBoxLayout.cpp	boxlayout	.*	typed C output (RenderListBox layout, intrinsic widths and height moved unchanged)
+c	layout/algorithms/g5/c/RenderListItemLayout.cpp	boxlayout	.*	typed C output (RenderListItem intrinsic width contributions moved unchanged)
+c	layout/algorithms/g5/c/RenderListMarkerLayout.cpp	boxlayout	.*	typed C output (RenderListMarker layout, intrinsic widths, margins and content measurement moved unchanged)
+c	layout/algorithms/g5/c/RenderMenuListLayout.cpp	boxlayout	.*	typed C output (RenderMenuList intrinsic widths and layout moved unchanged)
+c	layout/algorithms/g5/c/RenderMeterLayout.cpp	boxlayout	.*	typed C output (RenderMeter width and height moved unchanged)
+c	layout/algorithms/g5/c/RenderProgressLayout.cpp	boxlayout	.*	typed C output (RenderProgress height moved unchanged)
+c	layout/algorithms/g5/c/RenderScrollbarPartLayout.cpp	boxlayout	.*	typed C output (RenderScrollbarPart layout and margins moved unchanged)
+c	layout/algorithms/g5/c/RenderSearchFieldLayout.cpp	boxlayout	.*	typed C output (RenderSearchField control height moved unchanged)
+c	layout/algorithms/g5/c/RenderSliderLayout.cpp	boxlayout	.*	typed C output (RenderSlider intrinsic widths moved unchanged)
+c	layout/algorithms/g5/c/RenderTextControlLayout.cpp	boxlayout	.*	typed C output (RenderTextControl height, widths and excluded children layout moved unchanged)
+c	layout/algorithms/g5/c/RenderTextControlMultiLineLayout.cpp	boxlayout	.*	typed C output (RenderTextControlMultiLine widths, heights and excluded children layout moved unchanged)
+c	layout/algorithms/g5/c/RenderTextControlSingleLineLayout.cpp	boxlayout	.*	typed C output (RenderTextControlSingleLine layout, widths and heights moved unchanged)
+c	layout/algorithms/g5/c/TextControlLayoutFamily.cpp	boxlayout	.*	typed C output (integrated C2 layout family (forwards to the private ...Implementation members))
+c	paint/g5/c/NativeControlPaintFamily.cpp	paint	.*	typed C output (integrated C1 paint family)
+c	paint/g5/c/RenderFileUploadControlPaint.cpp	paint	.*	typed C output (RenderFileUploadControl painting moved unchanged)
+c	paint/g5/c/RenderListBoxPaint.cpp	paint	.*	typed C output (RenderListBox painting (items, scroll bar corner, focus) moved unchanged)
+c	paint/g5/c/RenderListItemPaint.cpp	paint	.*	typed C output (RenderListItem painting moved unchanged)
+c	paint/g5/c/RenderListMarkerPaint.cpp	paint	.*	typed C output (RenderListMarker painting (bullets, text, disclosure marker, image) moved unchanged)
+c	paint/g5/c/RenderScrollbarPartPaint.cpp	paint	.*	typed C output (RenderScrollbarPart painting moved unchanged)
+c	paint/g5/c/ControlStageRegistration.cpp	paint	.*	typed C output (integration-only registrar of the C1 and C2 families)
