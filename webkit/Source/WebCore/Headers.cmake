@@ -2010,6 +2010,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/i1/InlineRendererStageState.h
     rendering/stage/t/RenderTableStageClients.h
     rendering/stage/t/RenderTableStageState.h
+    rendering/stage/ud/TreeBuilderStageClients.h
+    rendering/stage/ud/TreeDumpStageClients.h
+    rendering/stage/ud/TreeStageState.h
     rendering/stage/v/FrameViewStageClients.h
     rendering/stage/v/FrameViewStageState.h
     rendering/style-inputs/StyleComputedValueAdapter.h
