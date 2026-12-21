@@ -27,31 +27,18 @@
 #include "config.h"
 #include "RenderTable.h"
 
-#include "AutoTableLayout.h"
-#include "BackgroundPainter.h"
-#include "BorderPainter.h"
-#include "BorderShape.h"
 #include "CollapsedBorderValue.h"
 #include "Document.h"
-#include "FixedTableLayout.h"
 #include "HitTestResult.h"
 #include "HTMLNames.h"
-#include "HTMLTableElement.h"
-#include "InlineIteratorInlineBox.h"
-#include "LayoutRepainter.h"
-#include "LocalFrameViewBase.h"
-#include "PaintInfoInlines.h"
-#include "RenderBlockFlow.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderDescendantIterator.h"
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderFlexibleBox.h"
 #include "RenderIterator.h"
 #include "RenderLayer.h"
-#include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
 #include "RenderTableCaption.h"
 #include "RenderTableCellInlines.h"
@@ -59,12 +46,14 @@
 #include "RenderTableInlines.h"
 #include "RenderTableRowInlines.h"
 #include "RenderTableSectionInlines.h"
-#include "RenderTreeBuilder.h"
-#include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "StyleSizing.h"
+#include "TableLayout.h"
+#include <WebCore/RenderTableStageClients.h>
+#include <WebCore/RenderTableStageState.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -92,6 +81,139 @@ RenderTable::RenderTable(Type type, Document& document, Style::ComputedStyle&& s
 }
 
 RenderTable::~RenderTable() = default;
+
+RenderTableStageBundle::RenderTableStageBundle(RenderStageServices& services)
+    : context(services)
+    , layout(services.family<RenderTableLayoutClient>())
+    , paint(services.family<RenderTablePaintClient>())
+{
+}
+
+// The typed clients are shared by the renderers of a services context (a few bundles at most, the last
+// used one is remembered): a request resolves the renderer's services, then the bundle of those, then
+// asks the handle, which yields no client once its service was detached, shut down or replaced.
+// Executing a family operation without its service stops explicitly: a required layout or paint
+// operation is never replaced by a silent default.
+static RenderTableStageBundle& renderTableStageBundle(RenderStageServices& services)
+{
+    static NeverDestroyed<Vector<std::unique_ptr<RenderTableStageBundle>>> bundles;
+    static RenderTableStageBundle* last = nullptr;
+    if (last && last->context.get() == &services)
+        return *last;
+    last = nullptr;
+    bundles->removeAllMatching([](auto& bundle) { return !bundle->context; });
+    for (auto& bundle : bundles.get()) {
+        if (bundle->context.get() == &services) {
+            last = bundle.get();
+            return *last;
+        }
+    }
+    bundles->append(makeUnique<RenderTableStageBundle>(services));
+    last = bundles->last().get();
+    return *last;
+}
+
+// The lookups take the renderer whose services they resolve; the section, row and cell files use them too
+// (declared in rendering/stage/t/RenderTableStageState.h).
+RenderTableLayoutClient* renderTableLayoutClientIfAvailable(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    return services ? renderTableStageBundle(*services).layout.get() : nullptr;
+}
+
+RenderTableLayoutClient& renderTableLayoutClient(const RenderObject& renderer)
+{
+    auto* client = renderTableLayoutClientIfAvailable(renderer);
+    RELEASE_ASSERT_WITH_MESSAGE(client, "Table layout capability is unavailable");
+    return *client;
+}
+
+RenderTablePaintClient& renderTablePaintClient(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    auto* client = services ? renderTableStageBundle(*services).paint.get() : nullptr;
+    RELEASE_ASSERT_WITH_MESSAGE(client, "Table paint capability is unavailable");
+    return *client;
+}
+
+// The sizing strategy (fixed or auto table layout) is a layout algorithm object the table owns. Only a layout
+// service can make one, and nothing in this file uses it: a table whose context has no layout service has no
+// strategy, and can still be created, styled, edited and destroyed. The layout family makes the strategy on
+// its first use if a layout service is attached after the table got its style.
+static std::unique_ptr<TableLayout> requestSizingStrategy(RenderTable& table)
+{
+    auto* client = renderTableLayoutClientIfAvailable(table);
+    return client ? client->createSizingStrategy(table) : nullptr;
+}
+
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the two
+// halves); the bodies are RenderTable::<name>Implementation in layout/algorithms/g5/t/RenderTableLayout.cpp
+// and paint/g5/t/RenderTablePaint.cpp.
+
+void RenderTable::updateLogicalWidth()
+{
+    renderTableLayoutClient(*this).updateLogicalWidth(*this);
+}
+
+void RenderTable::simplifiedNormalFlowLayout()
+{
+    renderTableLayoutClient(*this).simplifiedNormalFlowLayout(*this);
+}
+
+void RenderTable::layout()
+{
+    renderTableLayoutClient(*this).layout(*this);
+}
+
+void RenderTable::addOverflowFromInFlowChildren(OptionSet<ComputeOverflowOptions> options)
+{
+    renderTableLayoutClient(*this).addOverflowFromInFlowChildren(*this, options);
+}
+
+std::pair<LayoutUnit, LayoutUnit> RenderTable::computeIntrinsicLogicalWidths() const
+{
+    return renderTableLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
+}
+
+std::pair<LayoutUnit, LayoutUnit> RenderTable::computeIntrinsicKeywordLogicalWidths() const
+{
+    return renderTableLayoutClient(*this).computeIntrinsicKeywordLogicalWidths(*this);
+}
+
+void RenderTable::computeIntrinsicLogicalWidthContributions()
+{
+    renderTableLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
+}
+
+void RenderTable::markForPaginationRelayoutIfNeeded()
+{
+    renderTableLayoutClient(*this).markForPaginationRelayoutIfNeeded(*this);
+}
+
+void RenderTable::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderTablePaintClient(*this).paint(*this, paintInfo, paintOffset);
+}
+
+void RenderTable::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderTablePaintClient(*this).paintObject(*this, paintInfo, paintOffset);
+}
+
+void RenderTable::adjustBorderBoxRectForPainting(LayoutRect& rect)
+{
+    renderTablePaintClient(*this).adjustBorderBoxRectForPainting(*this, rect);
+}
+
+void RenderTable::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderTablePaintClient(*this).paintBoxDecorations(*this, paintInfo, paintOffset);
+}
+
+void RenderTable::paintMask(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderTablePaintClient(*this).paintMask(*this, paintInfo, paintOffset);
+}
 
 RenderTableSection* NODELETE RenderTable::topSection() const
 {
@@ -140,7 +262,7 @@ void RenderTable::styleDidChange(Style::Difference diff, const Style::ComputedSt
     if (!m_tableLayout || style().isFixedTableLayout() != oldFixedTableLayout) {
         // According to the CSS2 spec, you only use fixed table layout if an explicit width is specified on the table. Auto width implies auto table layout.
         if (style().isFixedTableLayout())
-            m_tableLayout = makeUnique<FixedTableLayout>(this);
+            m_tableLayout = requestSizingStrategy(*this);
         else {
             auto invalidateAllTableCellsContentLogicalWidths = [&] {
                 if (!m_tableLayout)
@@ -154,7 +276,7 @@ void RenderTable::styleDidChange(Style::Difference diff, const Style::ComputedSt
                 }
             };
             invalidateAllTableCellsContentLogicalWidths();
-            m_tableLayout = makeUnique<AutoTableLayout>(this);
+            m_tableLayout = requestSizingStrategy(*this);
         }
     }
 
@@ -249,261 +371,6 @@ void RenderTable::invalidateColumns()
     setNeedsSectionRecalc();
 }
 
-void RenderTable::updateLogicalWidth()
-{
-    recalcSectionsIfNeeded();
-
-    if (isGridItem()) {
-        // FIXME: Investigate whether the grid layout algorithm provides all the logic
-        // needed and that we're not skipping anything essential due to the early return here.
-        RenderBlock::updateLogicalWidth();
-        return;
-    }
-
-    if (isOutOfFlowPositioned()) {
-        LogicalExtentComputedValues computedValues;
-        computeOutOfFlowPositionedLogicalWidth(computedValues);
-        setLogicalWidth(computedValues.extent);
-        setLogicalLeft(computedValues.position);
-        setMarginStart(computedValues.margins.start);
-        setMarginEnd(computedValues.margins.end);
-    }
-
-    auto& containingBlock = *this->containingBlock();
-
-    LayoutUnit availableLogicalWidth = containingBlockLogicalWidthForContent();
-    bool hasPerpendicularContainingBlock = writingMode().isOrthogonal(containingBlock.writingMode());
-    LayoutUnit containerWidthInInlineDirection = hasPerpendicularContainingBlock ? perpendicularContainingBlockLogicalHeight() : availableLogicalWidth;
-
-    auto& styleLogicalWidth = style().logicalWidth();
-    if (auto overridingLogicalWidth = this->overridingBorderBoxLogicalWidth())
-        setLogicalWidth(*overridingLogicalWidth);
-    else if ((styleLogicalWidth.isSpecified() && (styleLogicalWidth.isPossiblyPositive() || styleLogicalWidth.isKnownZero())) || styleLogicalWidth.isIntrinsicOrStretch())
-        setLogicalWidth(convertStyleLogicalWidthToComputedWidth(styleLogicalWidth, containerWidthInInlineDirection));
-    else {
-        // Subtract out any fixed margins from our available width for auto width tables.
-        auto zoom = style().usedZoomForLength();
-        auto marginStart = Style::evaluateMinimum<LayoutUnit>(style().marginStart(), availableLogicalWidth, zoom);
-        auto marginEnd = Style::evaluateMinimum<LayoutUnit>(style().marginEnd(), availableLogicalWidth, zoom);
-        auto marginTotal = marginStart + marginEnd;
-
-        // Subtract out our margins to get the available content width.
-        LayoutUnit availableContentLogicalWidth = std::max<LayoutUnit>(0, containerWidthInInlineDirection - marginTotal);
-        if (shrinkToAvoidFloats() && containingBlock.containsFloats() && !hasPerpendicularContainingBlock) {
-            // FIXME: Work with regions someday.
-            availableContentLogicalWidth = shrinkLogicalWidthToAvoidFloats(marginStart, marginEnd, containingBlock);
-        }
-
-        // Ensure we aren't bigger than our available width.
-        LayoutUnit maxWidth = maxContentLogicalWidthContribution();
-        // scaledWidthFromPercentColumns depends on m_layoutStruct in TableLayoutAlgorithmAuto, which
-        // maxContentLogicalWidth fills in. So scaledWidthFromPercentColumns has to be called after
-        // maxContentLogicalWidth.
-        LayoutUnit scaledWidth = m_tableLayout->scaledWidthFromPercentColumns() + bordersPaddingAndSpacingInRowDirection();
-        maxWidth = std::max(scaledWidth, maxWidth);
-        setLogicalWidth(std::min(availableContentLogicalWidth, maxWidth));
-    }
-
-    // Ensure we aren't bigger than our max-width style.
-    auto& styleMaxLogicalWidth = style().logicalMaxWidth();
-    if (styleMaxLogicalWidth.isSpecified() || styleMaxLogicalWidth.isIntrinsicOrStretch()) {
-        LayoutUnit computedMaxLogicalWidth = convertStyleLogicalWidthToComputedWidth(styleMaxLogicalWidth, availableLogicalWidth);
-        setLogicalWidth(std::min(logicalWidth(), computedMaxLogicalWidth));
-    }
-
-    // Ensure we aren't smaller than our min preferred width.
-    setLogicalWidth(std::max(logicalWidth(), minContentLogicalWidthContribution()));
-
-    // Ensure we aren't smaller than our min-width style.
-    auto& styleMinLogicalWidth = style().logicalMinWidth();
-    if (styleMinLogicalWidth.isSpecified() || styleMinLogicalWidth.isIntrinsicOrStretch()) {
-        LayoutUnit computedMinLogicalWidth = convertStyleLogicalWidthToComputedWidth(styleMinLogicalWidth, availableLogicalWidth);
-        setLogicalWidth(std::max(logicalWidth(), computedMinLogicalWidth));
-    }
-
-    // Finally, with our true width determined, compute our margins for real.
-    setMarginStart(0);
-    setMarginEnd(0);
-    if (!hasPerpendicularContainingBlock) {
-        LayoutUnit containerLogicalWidthForAutoMargins = availableLogicalWidth;
-        if (avoidsFloats() && containingBlock.containsFloats())
-            containerLogicalWidthForAutoMargins = containingBlockAvailableLineWidth();
-        ComputedMarginValues marginValues;
-        bool hasSameDirection = !containingBlock.writingMode().isInlineOpposing(writingMode());
-        computeInlineDirectionMargins(containingBlock, availableLogicalWidth, containerLogicalWidthForAutoMargins, logicalWidth(),
-            hasSameDirection ? marginValues.start : marginValues.end,
-            hasSameDirection ? marginValues.end : marginValues.start);
-        setMarginStart(marginValues.start);
-        setMarginEnd(marginValues.end);
-    } else {
-        auto zoom = style().usedZoomForLength();
-        setMarginStart(Style::evaluateMinimum<LayoutUnit>(style().marginStart(), availableLogicalWidth, zoom));
-        setMarginEnd(Style::evaluateMinimum<LayoutUnit>(style().marginEnd(), availableLogicalWidth, zoom));
-    }
-}
-
-// This method takes a Style::ComputedStyle's logical width, min-width, or max-width length and computes its actual value.
-
-template<typename SizeType> LayoutUnit RenderTable::convertStyleLogicalWidthToComputedWidth(const SizeType& styleLogicalWidth, LayoutUnit availableWidth)
-{
-    if (styleLogicalWidth.isIntrinsicOrStretch())
-        return computeSizingKeywordLogicalWidthUsing(styleLogicalWidth, availableWidth, bordersPaddingAndSpacingInRowDirection());
-
-    // HTML tables' width styles already include borders and padding, but CSS tables' width styles do not.
-    LayoutUnit borders;
-    bool isCSSTable = !is<HTMLTableElement>(element());
-    if (isCSSTable && styleLogicalWidth.isSpecified() && styleLogicalWidth.isPossiblyPositive() && style().boxSizing() == BoxSizing::ContentBox)
-        borders = borderStart() + borderEnd() + (collapseBorders() ? 0_lu : paddingStart() + paddingEnd());
-
-    return Style::evaluateMinimum<LayoutUnit>(styleLogicalWidth, availableWidth, style().usedZoomForLength()) + borders;
-}
-
-template<typename SizeType> LayoutUnit RenderTable::convertStyleLogicalHeightToComputedHeight(const SizeType& styleLogicalHeight)
-{
-    CheckedRef checkedThis { *this };
-    LayoutUnit borderAndPaddingBefore = borderBefore() + (collapseBorders() ? 0_lu : paddingBefore());
-    LayoutUnit borderAndPaddingAfter = borderAfter() + (collapseBorders() ? 0_lu : paddingAfter());
-    LayoutUnit borderAndPadding = borderAndPaddingBefore + borderAndPaddingAfter;
-    return WTF::switchOn(styleLogicalHeight,
-        [&](const typename SizeType::Fixed& fixedStyleLogicalHeight) {
-            // HTML tables size as though CSS height includes border/padding, CSS tables do not.
-            LayoutUnit borders;
-            // FIXME: We cannot apply box-sizing: content-box on <table> which other browsers allow.
-            if (is<HTMLTableElement>(checkedThis->element()) || checkedThis->style().boxSizing() == BoxSizing::BorderBox)
-                borders = borderAndPadding;
-            return Style::evaluate<LayoutUnit>(fixedStyleLogicalHeight, checkedThis->style().usedZoomForLength()) - borders;
-        },
-        [&](const typename SizeType::Percentage&) {
-            return checkedThis->computePercentageLogicalHeight(styleLogicalHeight).value_or(0_lu);
-        },
-        [&](const typename SizeType::Calc& calc) {
-            return checkedThis->computePercentageLogicalHeight(calc).value_or(0_lu);
-        },
-        [&](Style::IsIntrinsicOrStretchSizeKeyword auto const&) {
-            return checkedThis->computeSizingKeywordLogicalContentHeightUsing(styleLogicalHeight, checkedThis->logicalHeight() - borderAndPadding, borderAndPadding).value_or(0_lu);
-        },
-        // The remaining keywords are not valid computed values for a table's logical height. They are
-        // enumerated explicitly (rather than caught by a generic handler) so that adding a new keyword
-        // to any of the sizing types fails to compile here and forces this switch to be revisited.
-        [&](const CSS::Keyword::Auto&) {
-            ASSERT_NOT_REACHED();
-            return 0_lu;
-        },
-        [&](const CSS::Keyword::None&) {
-            ASSERT_NOT_REACHED();
-            return 0_lu;
-        },
-        [&](const CSS::Keyword::Intrinsic&) {
-            ASSERT_NOT_REACHED();
-            return 0_lu;
-        },
-        [&](const CSS::Keyword::MinIntrinsic&) {
-            ASSERT_NOT_REACHED();
-            return 0_lu;
-        }
-    );
-}
-
-void RenderTable::layoutCaption(RenderTableCaption& caption)
-{
-    LayoutRect captionRect(caption.borderBoxRectInContainer());
-
-    if (caption.needsLayout()) {
-        // The margins may not be available but ensure the caption is at least located beneath any previous sibling caption
-        // so that it does not mistakenly think any floats in the previous caption intrude into it.
-        caption.setLogicalLocation(LayoutPoint(caption.marginStart(), caption.marginBefore() + logicalHeight()));
-        // If RenderTableCaption ever gets a layout() function, use it here.
-        caption.layoutIfNeeded();
-    }
-    // Apply the margins to the location now that they are definitely available from layout
-    caption.setLogicalLocation(LayoutPoint(caption.marginStart(), caption.marginBefore() + logicalHeight()));
-
-    if (!selfNeedsLayout() && caption.checkForRepaintDuringLayout())
-        caption.repaintDuringLayoutIfMoved(captionRect);
-
-    // When caption has a different writing mode, we need to use the caption's size in the table's writing mode.
-    LayoutUnit captionLogicalHeightInTableWritingMode;
-    if (caption.writingMode().isOrthogonal(writingMode()))
-        captionLogicalHeightInTableWritingMode = caption.logicalWidth();
-    else
-        captionLogicalHeightInTableWritingMode = caption.logicalHeight();
-
-    setLogicalHeight(logicalHeight() + captionLogicalHeightInTableWritingMode + caption.marginBefore() + caption.marginAfter());
-}
-
-void RenderTable::layoutCaptions(BottomCaptionLayoutPhase bottomCaptionLayoutPhase)
-{
-    if (m_captions.isEmpty())
-        return;
-    // FIXME: Collapse caption margin.
-    for (auto& caption : m_captions) {
-        if ((bottomCaptionLayoutPhase == BottomCaptionLayoutPhase::Yes && caption->style().captionSide() != CaptionSide::Bottom)
-            || (bottomCaptionLayoutPhase == BottomCaptionLayoutPhase::No && caption->style().captionSide() == CaptionSide::Bottom))
-            continue;
-        layoutCaption(*caption);
-    }
-}
-
-void RenderTable::distributeExtraLogicalHeight(LayoutUnit extraLogicalHeight)
-{
-    if (extraLogicalHeight <= 0)
-        return;
-
-    // Collect tbody sections separately from thead/tfoot
-    Vector<RenderTableSection*> tbodySections;
-    for (CheckedPtr section = topSection(); section; section = sectionBelow(section)) {
-        // A section is a tbody if it's not the header or footer.
-        if (section != m_head.get() && section != m_foot.get())
-            tbodySections.append(section);
-    }
-
-    // If we have tbody sections, distribute all extra height to them only.
-    // This matches the expected behavior where thead/tfoot keep their intrinsic size.
-    if (!tbodySections.isEmpty()) {
-        LayoutUnit totalTBodyHeight = 0;
-        for (auto& section : tbodySections)
-            totalTBodyHeight += section->logicalHeight();
-
-        // Distribute proportionally to each tbody's intrinsic height; if all tbodies
-        // are empty, distribute equally. The last section absorbs any rounding remainder.
-        auto shareForSection = [&](size_t sectionIndex) -> LayoutUnit {
-            if (totalTBodyHeight > 0)
-                return (extraLogicalHeight * tbodySections[sectionIndex]->logicalHeight()) / totalTBodyHeight;
-            return extraLogicalHeight / tbodySections.size();
-        };
-
-        LayoutUnit remainingHeight = extraLogicalHeight;
-        for (size_t sectionIndex = 0; sectionIndex < tbodySections.size(); ++sectionIndex) {
-            LayoutUnit extraHeightForSection;
-            if (sectionIndex == tbodySections.size() - 1)
-                extraHeightForSection = remainingHeight;
-            else {
-                extraHeightForSection = shareForSection(sectionIndex);
-                remainingHeight -= extraHeightForSection;
-            }
-
-            tbodySections[sectionIndex]->distributeExtraLogicalHeightToRows(extraHeightForSection);
-        }
-        return;
-    }
-
-    // No tbody sections - fall back to distributing to thead or tfoot.
-    if (CheckedPtr section = topSection())
-        section->distributeExtraLogicalHeightToRows(extraLogicalHeight);
-}
-
-void RenderTable::simplifiedNormalFlowLayout()
-{
-    for (auto& caption : m_captions)
-        caption->layoutIfNeeded();
-    for (RenderTableSection* section = topSection(); section; section = sectionBelow(section)) {
-        section->layoutIfNeeded();
-        section->layoutRows();
-        section->computeOverflowFromCells();
-        section->addVisualEffectOverflow();
-    }
-}
-
 LayoutUnit RenderTable::sumCaptionsLogicalHeight() const
 {
     LayoutUnit height;
@@ -518,209 +385,6 @@ void RenderTable::setNeedsSectionRecalc()
         return;
     m_needsSectionRecalc = true;
     setNeedsLayout();
-}
-
-void RenderTable::layout()
-{
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    ASSERT(needsLayout());
-
-    if (simplifiedLayout())
-        return;
-
-    recalcSectionsIfNeeded();
-    // FIXME: We should do this recalc lazily in borderStart/borderEnd so that we don't have to make sure
-    // to call this before we call borderStart/borderEnd to avoid getting a stale value.
-    recalcBordersInRowDirection();
-    bool sectionMoved = false;
-    LayoutUnit movedSectionLogicalTop;
-    unsigned sectionCount = 0;
-    bool shouldCacheContentLogicalHeightForFlexItem = true;
-
-    LayoutRepainter repainter(*this);
-    {
-        LayoutStateMaintainer statePusher(*this, locationOffset(), isTransformed() || hasReflection() || writingMode().isBlockFlipped());
-
-        LayoutUnit oldLogicalWidth = logicalWidth();
-        LayoutUnit oldLogicalHeight = logicalHeight();
-        updateLogicalWidth();
-        if (logicalWidth() != oldLogicalWidth) {
-            for (auto& caption : m_captions)
-                caption->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-        }
-        resetLogicalHeightBeforeLayoutIfNeeded();
-        // FIXME: The optimisation below doesn't work since the internal table
-        // layout could have changed. We need to add a flag to the table
-        // layout that tells us if something has changed in the min max
-        // calculations to do it correctly.
-        //     if ( oldWidth != width() || columns.size() + 1 != columnPos.size() )
-        m_tableLayout->layout();
-
-        LayoutUnit totalSectionLogicalHeight;
-        LayoutUnit oldTableLogicalTop;
-        for (auto& caption : m_captions) {
-            if (caption->style().captionSide() == CaptionSide::Bottom)
-                continue;
-            oldTableLogicalTop += caption->logicalHeight() + caption->marginBefore() + caption->marginAfter();
-        }
-
-        bool collapsing = collapseBorders();
-
-        for (auto& child : childrenOfType<RenderElement>(*this)) {
-            if (CheckedPtr section = dynamicDowncast<RenderTableSection>(child)) {
-                if (m_columnLogicalWidthChanged)
-                    section->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
-                section->layoutIfNeeded();
-                totalSectionLogicalHeight += section->calcRowLogicalHeight();
-                if (collapsing)
-                    section->recalcOuterBorder();
-                ASSERT(!section->needsLayout());
-            } else if (CheckedPtr column = dynamicDowncast<RenderTableCol>(child)) {
-                column->layoutIfNeeded();
-                ASSERT(!column->needsLayout());
-            }
-        }
-
-        // If any table section moved vertically, we will just repaint everything from that
-        // section down (it is quite unlikely that any of the following sections
-        // did not shift).
-        layoutCaptions();
-        if (!m_captions.isEmpty() && logicalHeight() != oldTableLogicalTop) {
-            sectionMoved = true;
-            movedSectionLogicalTop = std::min(logicalHeight(), oldTableLogicalTop);
-        }
-
-        LayoutUnit borderAndPaddingBefore = borderBefore() + (collapsing ? 0_lu : paddingBefore());
-        LayoutUnit borderAndPaddingAfter = borderAfter() + (collapsing ? 0_lu : paddingAfter());
-
-        setLogicalHeight(logicalHeight() + borderAndPaddingBefore);
-
-        LayoutUnit computedLogicalHeight;
-
-        if (!isOutOfFlowPositioned())
-            updateLogicalHeight();
-        else {
-            // Can't call updateLogicalHeight here - it would set logicalHeight breaking section positioning below (sections accumulate from borderAndPaddingBefore, not from the final table height).
-            auto computedValues = computeLogicalHeight(logicalHeight(), 0_lu);
-            computedLogicalHeight = computedValues.extent - borderAndPaddingBefore - borderAndPaddingAfter - sumCaptionsLogicalHeight();
-        }
-
-        auto& logicalHeightLength = style().logicalHeight();
-        if (!isOutOfFlowPositioned() && (logicalHeightLength.isIntrinsicOrStretch() || (logicalHeightLength.isSpecified() && logicalHeightLength.isPossiblyPositive())))
-            computedLogicalHeight = convertStyleLogicalHeightToComputedHeight(logicalHeightLength);
-
-        if (auto overridingLogicalHeight = this->overridingBorderBoxLogicalHeight())
-            computedLogicalHeight = std::max(computedLogicalHeight, *overridingLogicalHeight - (borderAndPaddingBefore + borderAndPaddingAfter) - sumCaptionsLogicalHeight());
-
-        if (!shouldIgnoreLogicalMinMaxHeightSizes()) {
-            auto& logicalMaxHeightLength = style().logicalMaxHeight();
-            if (logicalMaxHeightLength.isStretch() || logicalMaxHeightLength.isSpecified()) {
-                LayoutUnit computedMaxLogicalHeight = convertStyleLogicalHeightToComputedHeight(logicalMaxHeightLength);
-                computedLogicalHeight = std::min(computedLogicalHeight, computedMaxLogicalHeight);
-            }
-
-            auto logicalMinHeightLength = style().logicalMinHeight();
-            if (logicalMinHeightLength.isMinContent() || logicalMinHeightLength.isMaxContent() || logicalMinHeightLength.isFitContent())
-                logicalMinHeightLength = CSS::Keyword::Auto { };
-            if (logicalMinHeightLength.isIntrinsicOrStretch() || logicalMinHeightLength.isSpecified()) {
-                LayoutUnit computedMinLogicalHeight = convertStyleLogicalHeightToComputedHeight(logicalMinHeightLength);
-                computedLogicalHeight = std::max(computedLogicalHeight, computedMinLogicalHeight);
-            }
-        }
-
-        distributeExtraLogicalHeight(computedLogicalHeight - totalSectionLogicalHeight);
-
-        for (RenderTableSection* section = topSection(); section; section = sectionBelow(section))
-            section->layoutRows();
-
-        if (!topSection() && computedLogicalHeight > totalSectionLogicalHeight && !document().inQuirksMode()) {
-            // Completely empty tables (with no sections or anything) should at least honor their
-            // overriding or specified height in strict mode, but this value will not be cached.
-            shouldCacheContentLogicalHeightForFlexItem = false;
-            auto tableLogicalHeight = [&] {
-                if (auto overridingLogicalHeight = this->overridingBorderBoxLogicalHeight())
-                    return *overridingLogicalHeight - borderAndPaddingAfter;
-                return logicalHeight() + computedLogicalHeight;
-            };
-            setLogicalHeight(tableLogicalHeight());
-        }
-
-        LayoutUnit sectionLogicalLeft = writingMode().isLogicalLeftInlineStart() ? borderStart() : borderEnd();
-        if (!collapsing)
-            sectionLogicalLeft += writingMode().isLogicalLeftInlineStart() ? paddingStart() : paddingEnd();
-
-        // position the table sections
-        RenderTableSection* section = topSection();
-        while (section) {
-            sectionCount++;
-            if (!sectionMoved && section->logicalTop() != logicalHeight()) {
-                sectionMoved = true;
-                movedSectionLogicalTop = std::min(logicalHeight(), section->logicalTop()) + (writingMode().isHorizontal() ? section->visualOverflowRect().y() : section->visualOverflowRect().x());
-            }
-            section->setLogicalLocation(LayoutPoint(sectionLogicalLeft, logicalHeight()));
-
-            setLogicalHeight(logicalHeight() + section->logicalHeight());
-            section->addVisualEffectOverflow();
-            
-            section = sectionBelow(section);
-        }
-
-        setLogicalHeight(logicalHeight() + borderAndPaddingAfter);
-
-        layoutCaptions(BottomCaptionLayoutPhase::Yes);
-
-        if (isOutOfFlowPositioned())
-            updateLogicalHeight();
-
-        // Layout was changed, so probably borders too.
-        invalidateCollapsedBorders();
-
-        // The location or height of one or more sections may have changed.
-        invalidateCachedColumnOffsets();
-
-        computeInFlowOverflow(flippedContentBoxRect());
-
-        // table can be containing block of positioned elements.
-        bool dimensionChanged = oldLogicalWidth != logicalWidth() || oldLogicalHeight != logicalHeight();
-        layoutOutOfFlowBoxes(dimensionChanged ? RelayoutChildren::Yes : RelayoutChildren::No);
-        addOverflowFromOutOfFlowBoxes();
-
-        updateLayerTransform();
-    }
-
-    auto* layoutState = view().frameView().layoutContext().layoutState();
-    if (layoutState && layoutState->pageLogicalHeight())
-        setPageLogicalOffset(layoutState->pageLogicalOffset(this, logicalTop()));
-
-    bool didFullRepaint = repainter.repaintAfterLayout();
-    // Repaint with our new bounds if they are different from our old bounds.
-    if (!didFullRepaint && sectionMoved) {
-        if (writingMode().isHorizontal())
-            repaintRectangle(LayoutRect(visualOverflowRect().x(), movedSectionLogicalTop, visualOverflowRect().width(), visualOverflowRect().maxY() - movedSectionLogicalTop));
-        else
-            repaintRectangle(LayoutRect(movedSectionLogicalTop, visualOverflowRect().y(), visualOverflowRect().maxX() - movedSectionLogicalTop, visualOverflowRect().height()));
-    }
-
-    bool paginated = layoutState && layoutState->isPaginated();
-    if (sectionCount && sectionMoved && paginated) {
-        // FIXME: Table layout should always stabilize even when section moves (see webkit.org/b/174412).
-        if (m_recursiveSectionMovedWithPaginationLevel < sectionCount) {
-            SetForScope recursiveSectionMovedWithPaginationLevel(m_recursiveSectionMovedWithPaginationLevel, m_recursiveSectionMovedWithPaginationLevel + 1);
-            markForPaginationRelayoutIfNeeded();
-            layoutIfNeeded();
-        } else
-            ASSERT_NOT_REACHED();
-    }
-    
-    // FIXME: This value isn't the intrinsic content logical height, but we need
-    // to update the value as its used by flexbox layout. crbug.com/367324
-    if (shouldCacheContentLogicalHeightForFlexItem) {
-        if (CheckedPtr flexContainer = dynamicDowncast<RenderFlexibleBox>(parent()))
-            flexContainer->setFlexItemContentLogicalHeightIfNeeded(*this, contentBoxLogicalHeight());
-    }
-
-    m_columnLogicalWidthChanged = false;
-    clearNeedsLayout();
 }
 
 void RenderTable::invalidateCollapsedBordersAfterStyleChangeIfNeeded(const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle, RenderTableCell* cellWithStyleChange)
@@ -787,279 +451,6 @@ void RenderTable::recalcCollapsedBorders()
     }
     RenderTableCell::sortBorderValues(m_collapsedBorders);
     m_collapsedBordersValid = true;
-}
-
-void RenderTable::addOverflowFromInFlowChildren(OptionSet<ComputeOverflowOptions> options)
-{
-    UNUSED_PARAM(options);
-
-    // Add overflow from borders.
-    // Technically it's odd that we are incorporating the borders into layout overflow, which is only supposed to be about overflow from our
-    // descendant objects, but since tables don't support overflow:auto, this works out fine.
-    if (collapseBorders()) {
-        LayoutUnit rightBorderOverflow = borderBoxWidth() + outerBorderRight() - borderRight();
-        LayoutUnit leftBorderOverflow = borderLeft() - outerBorderLeft();
-        LayoutUnit bottomBorderOverflow = borderBoxHeight() + outerBorderBottom() - borderBottom();
-        LayoutUnit topBorderOverflow = borderTop() - outerBorderTop();
-        LayoutRect borderOverflowRect(leftBorderOverflow, topBorderOverflow, rightBorderOverflow - leftBorderOverflow, bottomBorderOverflow - topBorderOverflow);
-        if (borderOverflowRect != borderBoxRect()) {
-            // Do NOT add layout overflow for collapsed borders — they are a
-            // painting artifact and must not inflate the scroll container's
-            // scrollWidth/scrollHeight.
-            // See https://github.com/w3c/csswg-drafts/issues/6230
-            addVisualOverflow(borderOverflowRect);
-        }
-    }
-
-    // Add overflow from our caption.
-    for (auto& caption : m_captions) {
-        if (caption)
-            addOverflowFromContainedBox(*caption);
-    }
-
-    // Add overflow from our sections.
-    for (auto* section = topSection(); section; section = sectionBelow(section))
-        addOverflowFromContainedBox(*section);
-}
-
-void RenderTable::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    auto isSkippedContent = [&] {
-        if (style().usedContentVisibility() == ContentVisibility::Visible)
-            return false;
-        // FIXME: Tables can never be skipped content roots. If a table is _inside_ a skipped subtree, we should have bailed out at the skipped root ancestor.
-        if (auto* containingBlock = this->containingBlock(); containingBlock && containingBlock->isAnonymousBlock() && !containingBlock->style().isSkippedRootOrSkippedContent())
-            return true;
-        return false;
-    };
-    if (isSkippedContent())
-        return;
-
-    LayoutPoint adjustedPaintOffset = paintOffset + location();
-
-    PaintPhase paintPhase = paintInfo.phase;
-
-    if (!isDocumentElementRenderer()) {
-        LayoutRect overflowBox = visualOverflowRect();
-        flipForWritingMode(overflowBox);
-        overflowBox.moveBy(adjustedPaintOffset);
-        if (!overflowBox.intersects(paintInfo.rect))
-            return;
-    }
-
-    bool pushedClip = pushContentsClip(paintInfo, adjustedPaintOffset);
-    paintObject(paintInfo, adjustedPaintOffset);
-    if (pushedClip)
-        popContentsClip(paintInfo, paintPhase, adjustedPaintOffset);
-}
-
-void RenderTable::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    PaintPhase paintPhase = paintInfo.phase;
-    if ((paintPhase == PaintPhase::BlockBackground || paintPhase == PaintPhase::ChildBlockBackground) && hasVisibleBoxDecorations() && style().usedVisibility() == Visibility::Visible)
-        paintBoxDecorations(paintInfo, paintOffset);
-
-    if (paintPhase == PaintPhase::Mask) {
-        paintMask(paintInfo, paintOffset);
-        return;
-    }
-
-    if (paintPhase == PaintPhase::Accessibility)
-        paintInfo.accessibilityRegionContext()->takeBounds(*this, paintOffset);
-
-    // We're done.  We don't bother painting any children.
-    if (paintPhase == PaintPhase::BlockBackground)
-        return;
-    
-    // We don't paint our own background, but we do let the kids paint their backgrounds.
-    if (paintPhase == PaintPhase::ChildBlockBackgrounds)
-        paintPhase = PaintPhase::ChildBlockBackground;
-
-    PaintInfo info(paintInfo);
-    info.phase = paintPhase;
-    info.updateSubtreePaintRootForChildren(this);
-
-    for (auto& box : childrenOfType<RenderBox>(*this)) {
-        if (!box.hasSelfPaintingLayer() && (box.isRenderTableSection() || box.isRenderTableCaption())) {
-            LayoutPoint childPoint = flipForWritingModeForChild(box, paintOffset);
-            box.paint(info, childPoint);
-        }
-    }
-    
-    if (collapseBorders() && paintPhase == PaintPhase::ChildBlockBackground && style().usedVisibility() == Visibility::Visible) {
-        recalcCollapsedBorders();
-        // Using our cached sorted styles, we then do individual passes,
-        // painting each style of border from lowest precedence to highest precedence.
-        info.phase = PaintPhase::CollapsedTableBorders;
-        size_t count = m_collapsedBorders.size();
-        for (size_t i = 0; i < count; ++i) {
-            m_currentBorder = &m_collapsedBorders[i];
-            for (RenderTableSection* section = bottomSection(); section; section = sectionAbove(section)) {
-                LayoutPoint childPoint = flipForWritingModeForChild(*section, paintOffset);
-                section->paint(info, childPoint);
-            }
-        }
-        m_currentBorder = nullptr;
-    }
-
-    // Paint outline.
-    if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && hasOutline() && style().usedVisibility() == Visibility::Visible)
-        paintOutline(paintInfo, LayoutRect(paintOffset, borderBoxSize()));
-}
-
-void RenderTable::paintCollapsedBordersForRow(PaintInfo& paintInfo, RenderTableRow& row, const LayoutPoint& paintOffset)
-{
-    ASSERT(collapseBorders());
-    recalcCollapsedBorders();
-
-    PaintInfo borderPaintInfo(paintInfo);
-    borderPaintInfo.phase = PaintPhase::CollapsedTableBorders;
-
-    for (size_t i = 0; i < m_collapsedBorders.size(); ++i) {
-        m_currentBorder = &m_collapsedBorders[i];
-        for (CheckedPtr cell = row.firstCell(); cell; cell = cell->nextCell()) {
-            if (!cell->hasSelfPaintingLayer()) {
-                auto cellPoint = row.flipForWritingModeForChild(*cell, paintOffset);
-                cell->paintCollapsedBorders(borderPaintInfo, cellPoint);
-            }
-        }
-    }
-    m_currentBorder = nullptr;
-}
-
-void RenderTable::adjustBorderBoxRectForPainting(LayoutRect& rect)
-{
-    for (auto& caption : m_captions) {
-        LayoutUnit captionLogicalHeight = caption->logicalHeight() + caption->marginBefore() + caption->marginAfter();
-        bool captionIsBefore = (caption->style().captionSide() != CaptionSide::Bottom) ^ writingMode().isBlockFlipped();
-        if (writingMode().isHorizontal()) {
-            rect.setHeight(rect.height() - captionLogicalHeight);
-            if (captionIsBefore)
-                rect.move(0_lu, captionLogicalHeight);
-        } else {
-            rect.setWidth(rect.width() - captionLogicalHeight);
-            if (captionIsBefore)
-                rect.move(captionLogicalHeight, 0_lu);
-        }
-    }
-    
-    RenderBlock::adjustBorderBoxRectForPainting(rect);
-}
-
-void RenderTable::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    if (!paintInfo.shouldPaintWithinRoot(*this))
-        return;
-
-    LayoutRect rect(paintOffset, borderBoxSize());
-    adjustBorderBoxRectForPainting(rect);
-
-    BackgroundPainter backgroundPainter { *this, paintInfo };
-
-    auto bleedAvoidance = determineBleedAvoidance(paintInfo.context());
-    if (!BackgroundPainter::boxShadowShouldBeAppliedToBackground(*this, rect.location(), bleedAvoidance, { }))
-        backgroundPainter.paintBoxShadow(rect, style(), Style::ShadowStyle::Normal);
-
-    GraphicsContextStateSaver stateSaver(paintInfo.context(), false);
-    if (bleedAvoidance == BleedAvoidance::UseTransparencyLayer) {
-        // To avoid the background color bleeding out behind the border, we'll render background and border
-        // into a transparency layer, and then clip that in one go (which requires setting up the clip before
-        // beginning the layer).
-        stateSaver.save();
-        auto borderShape = BorderShape::shapeForBorderRect(style(), rect);
-        borderShape.clipToOuterShape(paintInfo.context(), style().deviceScaleFactor());
-        paintInfo.context().beginTransparencyLayer(1);
-    }
-
-    backgroundPainter.paintBackground(rect, bleedAvoidance);
-    backgroundPainter.paintBoxShadow(rect, style(), Style::ShadowStyle::Inset);
-
-    if (style().border().hasVisibleBorderDecoration() && !collapseBorders())
-        BorderPainter { *this, paintInfo }.paintBorder(rect, style());
-
-    if (bleedAvoidance == BleedAvoidance::UseTransparencyLayer)
-        paintInfo.context().endTransparencyLayer();
-}
-
-void RenderTable::paintMask(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    if (style().usedVisibility() != Visibility::Visible || paintInfo.phase != PaintPhase::Mask)
-        return;
-
-    LayoutRect rect(paintOffset, borderBoxSize());
-    adjustBorderBoxRectForPainting(rect);
-
-    paintMaskImages(paintInfo, rect);
-}
-
-std::pair<LayoutUnit, LayoutUnit> RenderTable::computeIntrinsicLogicalWidths(TableIntrinsics intrinsics) const
-{
-    recalcSectionsIfNeeded();
-    // FIXME: Do the recalc in borderStart/borderEnd and make those const_cast this call.
-    // Then m_borderStart/m_borderEnd will be transparent a cache and it removes the possibility
-    // of reading out stale values.
-    // FIXME: Restructure the table layout code so that we can make this method const.
-    // FIXME: We should include captions widths here like we do in computeIntrinsicLogicalWidthContributions.
-    const_cast<RenderTable*>(this)->recalcBordersInRowDirection();
-    return const_cast<RenderTable*>(this)->m_tableLayout->computeIntrinsicLogicalWidths(intrinsics);
-}
-
-std::pair<LayoutUnit, LayoutUnit> RenderTable::computeIntrinsicLogicalWidths() const
-{
-    return computeIntrinsicLogicalWidths(TableIntrinsics::ForLayout);
-}
-
-std::pair<LayoutUnit, LayoutUnit> RenderTable::computeIntrinsicKeywordLogicalWidths() const
-{
-    return computeIntrinsicLogicalWidths(TableIntrinsics::ForKeyword);
-}
-
-void RenderTable::computeIntrinsicLogicalWidthContributions()
-{
-    ASSERT(hasInvalidContentLogicalWidths());
-
-    std::tie(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution) = computeIntrinsicLogicalWidths();
-
-    LayoutUnit bordersPaddingAndSpacing = bordersPaddingAndSpacingInRowDirection();
-    m_minContentLogicalWidthContribution += bordersPaddingAndSpacing;
-    m_maxContentLogicalWidthContribution += bordersPaddingAndSpacing;
-
-    m_tableLayout->applyContentLogicalWidthQuirks(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution);
-
-    for (auto& caption : m_captions) {
-        LayoutUnit captionMinWidth = caption->minContentLogicalWidthContribution();
-        captionMinWidth += marginIntrinsicLogicalWidthForChild(*caption);
-
-        m_minContentLogicalWidthContribution = std::max(m_minContentLogicalWidthContribution, captionMinWidth);
-    }
-    m_maxContentLogicalWidthContribution = std::max(m_maxContentLogicalWidthContribution, m_minContentLogicalWidthContribution);
-
-    auto& styleToUse = style();
-    // FIXME: This should probably be checking for isSpecified since you should be able to use percentage or calc values for min-width.
-    if (auto fixedLogicalMinWidth = styleToUse.logicalMinWidth().tryFixed(); fixedLogicalMinWidth && fixedLogicalMinWidth->isPositive()) {
-        m_maxContentLogicalWidthContribution = std::max(m_maxContentLogicalWidthContribution, adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalMinWidth));
-        m_minContentLogicalWidthContribution = std::max(m_minContentLogicalWidthContribution, adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalMinWidth));
-    }
-
-    // FIXME: This should probably be checking for isSpecified since you should be able to use percentage or calc values for maxWidth.
-    if (auto fixedLogicalMaxWidth = styleToUse.logicalMaxWidth().tryFixed()) {
-        m_maxContentLogicalWidthContribution = std::min(m_maxContentLogicalWidthContribution, adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalMaxWidth));
-        m_maxContentLogicalWidthContribution = std::max(m_maxContentLogicalWidthContribution, m_minContentLogicalWidthContribution);
-    }
-
-    // FIXME: We should be adding borderAndPaddingLogicalWidth here, but m_tableLayout->computeIntrinsicLogicalWidthContributions already does,
-    // so a bunch of tests break doing this naively.
-    clearContentLogicalWidthsInvalidation();
-
-    // Row widths are set by the section, not computed from preferred widths,
-    // so their dirty bit is never cleared by the normal preferred width
-    // computation. Clear it here so it doesn't block subsequent invalidation
-    // from propagating through the row to the table.
-    for (CheckedPtr section = topSection(); section; section = sectionBelow(section)) {
-        section->clearContentLogicalWidthsInvalidation();
-        for (CheckedPtr row = section->firstRow(); row; row = row->nextRow())
-            row->clearContentLogicalWidthsInvalidation();
-    }
 }
 
 RenderTableSection* RenderTable::topNonEmptySection() const
@@ -1798,20 +1189,6 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request, HitTestResult& resu
     }
 
     return false;
-}
-
-void RenderTable::markForPaginationRelayoutIfNeeded()
-{
-    auto* layoutState = view().frameView().layoutContext().layoutState();
-    if (!layoutState || !layoutState->isPaginated() || (!layoutState->pageLogicalHeightChanged() && (!layoutState->pageLogicalHeight() || layoutState->pageLogicalOffset(this, logicalTop()) == pageLogicalOffset())))
-        return;
-    
-    // When a table moves, we have to dirty all of the sections too.
-    setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
-    for (auto& child : childrenOfType<RenderTableSection>(*this)) {
-        if (!child.needsLayout())
-            child.setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
-    }
 }
 
 }

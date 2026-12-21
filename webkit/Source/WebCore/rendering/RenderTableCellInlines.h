@@ -51,6 +51,34 @@ inline const BorderValue& RenderTableCell::borderAdjoiningTableStart() const
     return style().borderStart(tableWritingMode());
 }
 
+inline CollapsedBorderValue RenderTableCell::cachedCollapsedLeftBorder(const WritingMode writingMode) const
+{
+    if (writingMode.isHorizontal())
+        return writingMode.isInlineLeftToRight() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Start) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::End);
+    return writingMode.isBlockLeftToRight() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Before) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::After);
+}
+
+inline CollapsedBorderValue RenderTableCell::cachedCollapsedRightBorder(const WritingMode writingMode) const
+{
+    if (writingMode.isHorizontal())
+        return writingMode.isInlineLeftToRight() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::End) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Start);
+    return writingMode.isBlockLeftToRight() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::After) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Before);
+}
+
+inline CollapsedBorderValue RenderTableCell::cachedCollapsedTopBorder(const WritingMode writingMode) const
+{
+    if (writingMode.isHorizontal())
+        return writingMode.isBlockTopToBottom() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Before) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::After);
+    return writingMode.isInlineTopToBottom() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Start) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::End);
+}
+
+inline CollapsedBorderValue RenderTableCell::cachedCollapsedBottomBorder(const WritingMode writingMode) const
+{
+    if (writingMode.isHorizontal())
+        return writingMode.isBlockTopToBottom() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::After) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Before);
+    return writingMode.isInlineTopToBottom() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::End) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Start);
+}
+
 inline std::pair<Style::PreferredSize, Style::ZoomFactor> RenderTableCell::styleOrColLogicalWidth() const
 {
     auto& style = this->style();

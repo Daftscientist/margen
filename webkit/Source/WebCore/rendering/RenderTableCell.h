@@ -222,6 +222,23 @@ private:
     LayoutUnit m_intrinsicPaddingBefore { 0 };
     LayoutUnit m_intrinsicPaddingAfter { 0 };
     mutable std::optional<LayoutUnit> m_orthogonalCellContentIntrinsicHeight;
+
+    // G5 T. The original bodies of the members above that RenderTableCell executes through the typed table layout
+    // and paint families (rendering/stage/t/RenderTableStageClients.h). The members keep their signatures and
+    // forward to the family; these bodies are defined in layout/algorithms/g5/t/RenderTableCellLayout.cpp and
+    // paint/g5/t/RenderTableCellPaint.cpp and called only by IntegratedRenderTableLayout and IntegratedRenderTablePaint
+    // (at the end of RenderTableLayout.cpp and RenderTablePaint.cpp in those directories).
+    friend class IntegratedRenderTableLayout;
+    friend class IntegratedRenderTablePaint;
+
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    RenderBox::LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit logicalHeight, LayoutUnit logicalTop) const;
+    void updateLogicalWidthImplementation();
+    void layoutImplementation();
+
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintBoxDecorationsImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintMaskImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 inline RenderTableCell* RenderTableCell::nextCell() const

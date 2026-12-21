@@ -309,6 +309,30 @@ protected:
     mutable LayoutUnit m_columnOffsetTop { -1 };
     mutable LayoutUnit m_columnOffsetHeight { -1 };
     unsigned m_recursiveSectionMovedWithPaginationLevel { 0 };
+
+private:
+    // G5 T. The original bodies of the members above that RenderTable executes through the typed table layout
+    // and paint families (rendering/stage/t/RenderTableStageClients.h). The members keep their signatures and
+    // forward to the family; these bodies are defined in layout/algorithms/g5/t/RenderTableLayout.cpp and
+    // paint/g5/t/RenderTablePaint.cpp and called only by IntegratedRenderTableLayout and IntegratedRenderTablePaint
+    // (at the end of RenderTableLayout.cpp and RenderTablePaint.cpp in those directories).
+    friend class IntegratedRenderTableLayout;
+    friend class IntegratedRenderTablePaint;
+
+    void updateLogicalWidthImplementation();
+    void simplifiedNormalFlowLayoutImplementation();
+    void layoutImplementation();
+    void addOverflowFromInFlowChildrenImplementation(OptionSet<ComputeOverflowOptions> options);
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicKeywordLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    void markForPaginationRelayoutIfNeededImplementation();
+
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintObjectImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void adjustBorderBoxRectForPaintingImplementation(LayoutRect& rect);
+    void paintBoxDecorationsImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintMaskImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore
