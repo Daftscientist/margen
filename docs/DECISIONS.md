@@ -1085,3 +1085,15 @@ Owner asked for loading to sit in its own part of the system, chosen like the ot
 - **The OS stays outside.** The engines are core crates (no sockets, no files). The transport is what touches the outside: `margen.fetch.files(root)` and `margen.fetch.http(...)` are std-only transports in the fetch package (in Python and Bun over the language's own HTTP client), and any function from request to response is a transport too. A storage file goes through the `margen-platform` files service.
 - **Not in Browser:** pagerun (input, focus, scrolling, editing, the animation clock) keeps a page live whether or not it is a browser; the View layer (popups, clipboard, cursors, window chrome) is for hosts that build a browser interface and comes later.
 - **Packages** follow the rule for crates: `margen-fetch`, `margen-storage`, `margen-navigate` on crates.io and PyPI, `@margen/fetch`, `@margen/storage`, `@margen/navigate` on npm, all in `margen-all`.
+
+## 2026-12-21: the Browser layer is optional and built in five stages; specified before it is built
+
+Owner: the parts that load and navigate pages are the start of a browser; settle that layer before building pieces of it. Decided by the hub, refining the Browser group entry above.
+
+- **An optional layer above Paint, composed like the engines below it.** Nothing in it is needed to parse, style, lay out or paint a document you give Margen yourself. Each stage is a crate you add to `engines`; a stage needs the ones below it and the window says which is missing; a stage pulls in only its own dependencies (the networking stack only with the HTTP transport).
+- **B1 Load:** `Fetch(transport)` (crate fetch) with the transports `files(root)` and `http(...)`; the HTTP transport is a crate of its own, `margen-net` (HTTP/1.1 and HTTP/2, TLS through rustls, DNS, content decoding, redirects, proxies, cache). B1 stays in the first goal, because a page's own style sheets and fonts need it.
+- **B2 State:** `Storage()`: cookies, `localStorage`, `sessionStorage`, origins.
+- **B3 Navigate:** `Navigate()`: location, history, links, forms, iframes; and `margen.browser.Browser`, which holds windows (tabs) sharing one profile (cookie jar, storage, cache) and opens URLs.
+- **B4 Script:** `Script()`: JavaScriptCore from the same WebKit, as an optional engine, so a page's own scripts run against the same DOM. Without it, scripts stay inert (the earlier decision) and the host language is the script. Most real sites need B4.
+- **B5 Present:** `View()`: a window on screen, input, scrolling, compositing, tabs; needs Paint and pagerun.
+- **Order:** B1 in the first goal; B2 to B5 after the first goal and painting. Before any of B2 to B5 is built, `docs/plans/BROWSER.md` lists every capability of a browser (networking, security, storage, navigation, script, presentation, media, workers, permissions, devtools), each with its stage, crate, WebKit source and status (in, later, never), and each stage is built from that list.
