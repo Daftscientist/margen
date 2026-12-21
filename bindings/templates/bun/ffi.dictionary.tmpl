@@ -1,0 +1,7 @@
+
+  // {{idl}}
+  const {{c}} = rt.dictionary('{{c_default}}', [
+{{#fields}}
+    { name: '{{name.camel}}', member: '{{c_field}}', flag: {{#has_flag}}'{{has_flag}}'{{/has_flag}}{{^has_flag}}null{{/has_flag}} },
+{{/fields}}
+  ]);

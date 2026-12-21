@@ -1,0 +1,19 @@
+
+  // {{name.idl}}
+{{#downcast_fn}}
+  functions.{{downcast_fn}} = rt.downcast('{{downcast_fn}}', '{{own_retain_fn}}', '{{c}}_release');
+{{/downcast_fn}}
+{{#constructor}}
+  functions.{{c_name}} = bind('{{c_name}}', [{{#params}}{{>param}}{{^@last}}, {{/@last}}{{/params}}], { status: true, out: 'handle:{{c}}_release' });
+{{/constructor}}
+{{#callback}}
+  functions.{{c_new}} = rt.callback('{{c_new}}', '{{c}}_release', [{{#params}}'{{type.c}}'{{^@last}}, {{/@last}}{{/params}}]);
+{{/callback}}
+{{#members}}
+{{#kind==getter}}
+  functions.{{c_name}} = bind('{{c_name}}', ['handle'], { returns: {{#returns}}{{>value}}{{/returns}} });
+{{/kind==getter}}
+{{^kind==getter}}
+  functions.{{c_name}} = bind('{{c_name}}', ['handle'{{#params}}, {{>param}}{{/params}}], { status: true{{#returns}}, out: {{>value}}{{/returns}} });
+{{/kind==getter}}
+{{/members}}

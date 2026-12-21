@@ -1,0 +1,569 @@
+{
+  "format": 1,
+  "about": "The behaviour every language binding of Margen's C ABI must have. See README.md for the vocabulary. Each case is run by every language in bindings/conformance/<language>; check.py fails when one does not report every case.",
+  "languages": ["python", "node", "bun", "go", "csharp", "swift"],
+  "ops": [
+    "Document.new", "Document.createElement",
+    "Node.nodeName", "Node.firstChild", "Node.hasChildNodes", "Node.appendChild",
+    "Element.tagName", "Element.id", "Element.setId", "Element.getAttribute", "Element.setAttribute", "Element.classList",
+    "DOMTokenList.add", "DOMTokenList.value", "DOMTokenList.length",
+    "EventTarget.addEventListener", "EventTarget.dispatchEvent",
+    "Event.new", "Event.type", "Event.bubbles", "Event.currentTarget",
+    "EventListener.new",
+    "Node.downcast", "Element.downcast", "Document.downcast",
+    "sameObject", "isA", "release", "dropOnOtherThread",
+    "liveObjects", "liveStrings", "liveCallbacks", "pendingReleases", "wrongThreadCalls",
+    "drainReleaseQueue", "collect", "abiVersion", "log", "reportedErrors"
+  ],
+  "cases": [
+    {
+      "id": "abi.version-matches",
+      "area": "abi",
+      "summary": "The binding was written for the ABI version the library reports.",
+      "steps": [
+        {"op": "abiVersion", "is": 1}
+      ]
+    },
+
+    {
+      "id": "handles.create-and-navigate",
+      "area": "handles",
+      "summary": "Objects are made and walked through their handles: a document, an element, the tree between them.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Node.nodeName", "on": "$doc", "is": "#document"},
+        {"op": "Node.hasChildNodes", "on": "$doc", "is": false},
+        {"op": "Node.firstChild", "on": "$doc", "is": null},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.tagName", "on": "$div", "is": "DIV"},
+        {"op": "Node.firstChild", "on": "$div", "is": null},
+        {"op": "Node.appendChild", "on": "$doc", "args": ["$div"], "as": "$appended"},
+        {"op": "sameObject", "on": "$appended", "args": ["$div"], "is": true},
+        {"op": "Node.hasChildNodes", "on": "$doc", "is": true},
+        {"op": "Node.firstChild", "on": "$doc", "as": "$first"},
+        {"op": "sameObject", "on": "$first", "args": ["$div"], "is": true}
+      ]
+    },
+    {
+      "id": "handles.released-when-dropped",
+      "area": "handles",
+      "summary": "Dropping the last wrapper of an object releases its reference; the engine object is destroyed exactly then.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "liveObjects", "is": 1},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "liveObjects", "is": 2},
+        {"op": "release", "var": "$div"},
+        {"op": "liveObjects", "is": 1},
+        {"op": "release", "var": "$doc"},
+        {"op": "liveObjects", "is": 0}
+      ]
+    },
+    {
+      "id": "handles.tree-owns-its-children",
+      "area": "handles",
+      "summary": "A child in a tree stays alive without a wrapper; a wrapper keeps a detached child alive after the tree is gone.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["p"], "as": "$p"},
+        {"op": "Node.appendChild", "on": "$doc", "args": ["$p"]},
+        {"op": "release", "var": "$p"},
+        {"op": "liveObjects", "is": 2},
+        {"op": "Node.firstChild", "on": "$doc", "as": "$child"},
+        {"op": "release", "var": "$doc"},
+        {"op": "liveObjects", "is": 1},
+        {"op": "Node.nodeName", "on": "$child", "is": "P"},
+        {"op": "release", "var": "$child"},
+        {"op": "liveObjects", "is": 0}
+      ]
+    },
+    {
+      "id": "handles.every-call-balances-its-references",
+      "area": "handles",
+      "summary": "Calls that return a new reference, dropped at once, leave the count where it was; so do failing calls.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Node.appendChild", "on": "$doc", "args": ["$div"]},
+        {"op": "Node.firstChild", "on": "$doc"},
+        {"op": "Node.firstChild", "on": "$doc"},
+        {"op": "Node.appendChild", "on": "$doc", "args": ["$div"]},
+        {"op": "Element.classList", "on": "$div"},
+        {"op": "Element.classList", "on": "$div"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["not a name"], "throws": {"name": "InvalidCharacterError"}},
+        {"op": "Node.appendChild", "on": "$div", "args": ["$doc"], "throws": {"name": "HierarchyRequestError"}},
+        {"op": "liveObjects", "is": 2}
+      ]
+    },
+
+    {
+      "id": "identity.two-wrappers-of-one-object-are-the-same-object",
+      "area": "identity",
+      "summary": "Each call that returns an object may give a new wrapper; wrappers of one engine object compare as the same object, wrappers of different objects do not.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["a"], "as": "$a"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["a"], "as": "$other"},
+        {"op": "Node.appendChild", "on": "$doc", "args": ["$a"], "as": "$viaAppend"},
+        {"op": "Node.firstChild", "on": "$doc", "as": "$viaFirst"},
+        {"op": "sameObject", "on": "$a", "args": ["$viaAppend"], "is": true},
+        {"op": "sameObject", "on": "$viaAppend", "args": ["$viaFirst"], "is": true},
+        {"op": "sameObject", "on": "$a", "args": ["$other"], "is": false},
+        {"op": "sameObject", "on": "$a", "args": ["$doc"], "is": false}
+      ]
+    },
+    {
+      "id": "identity.a-wrapper-keeps-the-class-of-the-interface-that-returned-it",
+      "area": "identity",
+      "summary": "An object returned as a Node is a Node wrapper, not an Element wrapper, even when the object is an element.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["span"], "as": "$element"},
+        {"op": "Node.appendChild", "on": "$doc", "args": ["$element"], "as": "$asNode"},
+        {"op": "isA", "on": "$element", "args": ["Element"], "is": true},
+        {"op": "isA", "on": "$asNode", "args": ["Node"], "is": true},
+        {"op": "isA", "on": "$asNode", "args": ["Element"], "is": false}
+      ]
+    },
+
+    {
+      "id": "inheritance.an-element-is-a-node-and-an-event-target",
+      "area": "inheritance",
+      "summary": "Members of the parent interfaces work through the child, and the child can be passed where a parent is taken.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "isA", "on": "$div", "args": ["Node"], "is": true},
+        {"op": "isA", "on": "$div", "args": ["EventTarget"], "is": true},
+        {"op": "isA", "on": "$doc", "args": ["Node"], "is": true},
+        {"op": "isA", "on": "$doc", "args": ["Element"], "is": false},
+        {"op": "Node.nodeName", "on": "$div", "is": "DIV"},
+        {"op": "Node.appendChild", "on": "$doc", "args": ["$div"]},
+        {"op": "Node.hasChildNodes", "on": "$doc", "is": true}
+      ]
+    },
+    {
+      "id": "inheritance.downcast-gives-the-same-object-as-a-more-derived-interface",
+      "area": "inheritance",
+      "summary": "A downcast succeeds for the right kind of object, gives null for another, and adds and drops its own reference.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["span"], "as": "$element"},
+        {"op": "Node.appendChild", "on": "$doc", "args": ["$element"], "as": "$asNode"},
+        {"op": "Element.downcast", "args": ["$asNode"], "as": "$again"},
+        {"op": "isA", "on": "$again", "args": ["Element"], "is": true},
+        {"op": "Element.tagName", "on": "$again", "is": "SPAN"},
+        {"op": "sameObject", "on": "$again", "args": ["$element"], "is": true},
+        {"op": "Element.downcast", "args": ["$doc"], "is": null},
+        {"op": "Document.downcast", "args": ["$doc"], "as": "$docAgain"},
+        {"op": "isA", "on": "$docAgain", "args": ["Document"], "is": true},
+        {"op": "Document.downcast", "args": ["$element"], "is": null},
+        {"op": "Node.downcast", "args": ["$element"], "as": "$nodeAgain"},
+        {"op": "isA", "on": "$nodeAgain", "args": ["Node"], "is": true},
+        {"op": "release", "var": "$again"},
+        {"op": "release", "var": "$docAgain"},
+        {"op": "release", "var": "$nodeAgain"},
+        {"op": "release", "var": "$asNode"},
+        {"op": "release", "var": "$element"},
+        {"op": "liveObjects", "is": 2}
+      ]
+    },
+
+    {
+      "id": "strings.utf8-round-trip",
+      "area": "strings",
+      "summary": "Non-ASCII text, including a character outside the Basic Multilingual Plane, comes back as it went in.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.setId", "on": "$div", "args": ["héllo 世界 😀"]},
+        {"op": "Element.id", "on": "$div", "is": "héllo 世界 😀"},
+        {"op": "Element.setAttribute", "on": "$div", "args": ["data-text", "Zürich → Αθήνα 🎉"]},
+        {"op": "Element.getAttribute", "on": "$div", "args": ["data-text"], "is": "Zürich → Αθήνα 🎉"}
+      ]
+    },
+    {
+      "id": "strings.empty-is-not-null",
+      "area": "strings",
+      "summary": "An empty string is a string: it is stored, and read back as empty, not as null.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.setAttribute", "on": "$div", "args": ["data-x", ""]},
+        {"op": "Element.getAttribute", "on": "$div", "args": ["data-x"], "is": ""},
+        {"op": "Element.id", "on": "$div", "is": ""},
+        {"op": "Element.setId", "on": "$div", "args": [""]},
+        {"op": "Element.id", "on": "$div", "is": ""}
+      ]
+    },
+    {
+      "id": "strings.embedded-nul-is-passed-with-its-length",
+      "area": "strings",
+      "summary": "A string is its bytes and its length, not text up to a NUL: the library sees the whole name and rejects it.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["a"], "as": "$a"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["a\u0000b"], "throws": {"name": "InvalidCharacterError", "code": 5}},
+        {"op": "Element.setAttribute", "on": "$a", "args": ["a\u0000b", "v"], "throws": {"name": "InvalidCharacterError", "code": 5}},
+        {"op": "Element.setAttribute", "on": "$a", "args": ["a", "v"]},
+        {"op": "Element.getAttribute", "on": "$a", "args": ["a\u0000b"], "is": null}
+      ]
+    },
+    {
+      "id": "strings.embedded-nul-is-returned-with-its-length",
+      "area": "strings",
+      "summary": "A string that comes back with a NUL in the middle is returned whole, not cut at the NUL.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.setAttribute", "on": "$div", "args": ["data-nul", "before\u0000after"]},
+        {"op": "Element.getAttribute", "on": "$div", "args": ["data-nul"], "is": "before\u0000after"},
+        {"op": "Element.setId", "on": "$div", "args": ["\u0000"]},
+        {"op": "Element.id", "on": "$div", "is": "\u0000"}
+      ]
+    },
+    {
+      "id": "strings.long-strings-round-trip",
+      "area": "strings",
+      "summary": "A string of a million bytes crosses the boundary in both directions without being cut or leaked.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.setId", "on": "$div", "args": [{"repeat": "abcdé", "times": 200000}]},
+        {"op": "Element.id", "on": "$div", "is": {"repeat": "abcdé", "times": 200000}}
+      ]
+    },
+    {
+      "id": "strings.names-are-case-insensitive-in-the-library",
+      "area": "strings",
+      "summary": "The binding passes names unchanged; the library decides what they mean.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["DiV"], "as": "$div"},
+        {"op": "Element.tagName", "on": "$div", "is": "DIV"},
+        {"op": "Element.setAttribute", "on": "$div", "args": ["Title", "t"]},
+        {"op": "Element.getAttribute", "on": "$div", "args": ["TITLE"], "is": "t"}
+      ]
+    },
+    {
+      "id": "strings.an-unpaired-surrogate-does-not-fail",
+      "area": "strings",
+      "summary": "A string that is not valid Unicode (an unpaired surrogate) is passed through without an error; the library decides what it means.",
+      "notApplicable": {
+        "go": "a Go string is bytes: there is no unpaired surrogate to build, and invalid UTF-8 is replaced by the library like any other bytes",
+        "swift": "a Swift String cannot hold an unpaired surrogate"
+      },
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.setId", "on": "$div", "args": [{"utf16": [97, 55296, 98]}]},
+        {"op": "Element.id", "on": "$div", "is": {"startsWith": "a", "endsWith": "b"}}
+      ]
+    },
+    {
+      "id": "strings.sequences-of-strings",
+      "area": "strings",
+      "summary": "A list of strings is passed as one argument, in order, including a list with nothing in it.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.classList", "on": "$div", "as": "$classes"},
+        {"op": "DOMTokenList.add", "on": "$classes", "args": ["a", "b", "a"]},
+        {"op": "DOMTokenList.value", "on": "$classes", "is": "a b"},
+        {"op": "DOMTokenList.length", "on": "$classes", "is": 2},
+        {"op": "DOMTokenList.add", "on": "$classes", "args": []},
+        {"op": "Element.getAttribute", "on": "$div", "args": ["class"], "is": "a b"},
+        {"op": "DOMTokenList.add", "on": "$classes", "args": ["c"]},
+        {"op": "DOMTokenList.value", "on": "$classes", "is": "a b c"}
+      ]
+    },
+    {
+      "id": "strings.every-string-is-freed",
+      "area": "strings",
+      "summary": "Strings the library hands out, including those of failed calls and of the last error, are all given back.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.setId", "on": "$div", "args": ["x"]},
+        {"op": "Element.id", "on": "$div", "is": "x"},
+        {"op": "Element.getAttribute", "on": "$div", "args": ["id"], "is": "x"},
+        {"op": "Element.getAttribute", "on": "$div", "args": ["nothing"], "is": null},
+        {"op": "Node.nodeName", "on": "$div", "is": "DIV"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["not a name"], "throws": {"name": "InvalidCharacterError"}},
+        {"op": "liveStrings", "is": 0}
+      ]
+    },
+
+    {
+      "id": "nullable.a-missing-string-is-null",
+      "area": "nullable",
+      "summary": "A nullable string result is null when there is no value, and an empty string is not null.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.getAttribute", "on": "$div", "args": ["missing"], "is": null},
+        {"op": "Element.setAttribute", "on": "$div", "args": ["missing", ""]},
+        {"op": "Element.getAttribute", "on": "$div", "args": ["missing"], "is": ""}
+      ]
+    },
+    {
+      "id": "nullable.a-missing-object-is-null",
+      "area": "nullable",
+      "summary": "A nullable object result is null, not a wrapper, when there is no object.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Node.firstChild", "on": "$doc", "is": null},
+        {"op": "Event.new", "args": ["$doc", "click"], "as": "$event"},
+        {"op": "Event.currentTarget", "on": "$event", "is": null}
+      ]
+    },
+    {
+      "id": "optional.a-dictionary-argument-may-be-left-out",
+      "area": "optional",
+      "summary": "An optional dictionary left out, empty or partly filled gives the IDL defaults for the members not given.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Event.new", "args": ["$doc", "click"], "as": "$plain"},
+        {"op": "Event.bubbles", "on": "$plain", "is": false},
+        {"op": "Event.new", "args": ["$doc", "click", {"dict": "EventInit"}], "as": "$empty"},
+        {"op": "Event.bubbles", "on": "$empty", "is": false},
+        {"op": "Event.new", "args": ["$doc", "click", {"dict": "EventInit", "bubbles": true}], "as": "$bubbling"},
+        {"op": "Event.bubbles", "on": "$bubbling", "is": true},
+        {"op": "Event.type", "on": "$bubbling", "is": "click"},
+        {"op": "Event.new", "args": ["$doc", "click", null], "as": "$nulled"},
+        {"op": "Event.bubbles", "on": "$nulled", "is": false}
+      ]
+    },
+    {
+      "id": "optional.a-union-takes-a-dictionary-a-boolean-null-or-nothing",
+      "area": "optional",
+      "summary": "An argument that is a dictionary or a boolean accepts each form, and null or nothing; a listener added with `once` runs once.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "EventListener.new", "args": [[{"log": "type"}]], "as": "$listener"},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["a", "$listener", {"dict": "AddEventListenerOptions", "once": true}]},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["b", "$listener", true]},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["c", "$listener", null]},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["d", "$listener"]},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["e", "$listener", {"dict": "AddEventListenerOptions", "passive": true}]},
+        {"op": "Event.new", "args": ["$doc", "a"], "as": "$a"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$a"], "is": true},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$a"], "is": true},
+        {"op": "Event.new", "args": ["$doc", "b"], "as": "$b"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$b"], "is": true},
+        {"op": "Event.new", "args": ["$doc", "c"], "as": "$c"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$c"], "is": true},
+        {"op": "Event.new", "args": ["$doc", "d"], "as": "$d"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$d"], "is": true},
+        {"op": "Event.new", "args": ["$doc", "e"], "as": "$e"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$e"], "is": true},
+        {"op": "log", "is": ["a", "b", "c", "d", "e"]}
+      ]
+    },
+    {
+      "id": "optional.a-union-rejects-other-types",
+      "area": "optional",
+      "summary": "A value that is none of the union's types is refused with a TypeError before the library is called.",
+      "notApplicable": {
+        "go": "the argument has the Go interface type of the union; another type does not compile",
+        "csharp": "the argument has the C# type of the union; another type does not compile",
+        "swift": "the argument has the Swift enum of the union; another type does not compile"
+      },
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "EventListener.new", "args": [[]], "as": "$listener"},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["a", "$listener", "capture"], "throws": {"kind": "TypeError"}}
+      ]
+    },
+
+    {
+      "id": "errors.a-failing-call-throws-the-library-s-error",
+      "area": "errors",
+      "summary": "A failing call raises the language's error with the library's code, name and message (the last error of that call).",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["not a name"], "throws": {"kind": "DomException", "code": 5, "name": "InvalidCharacterError", "message": "The string contains invalid characters."}}
+      ]
+    },
+    {
+      "id": "errors.each-failure-reports-its-own-error",
+      "area": "errors",
+      "summary": "Different failing calls report different errors, and a call that succeeds after a failure does not report the earlier one.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["parent"], "as": "$parent"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["child"], "as": "$child"},
+        {"op": "Node.appendChild", "on": "$parent", "args": ["$child"]},
+        {"op": "Node.appendChild", "on": "$child", "args": ["$parent"], "throws": {"code": 3, "name": "HierarchyRequestError"}},
+        {"op": "Document.createElement", "on": "$doc", "args": ["x y"], "throws": {"code": 5, "name": "InvalidCharacterError"}},
+        {"op": "Element.classList", "on": "$parent", "as": "$classes"},
+        {"op": "DOMTokenList.add", "on": "$classes", "args": [""], "throws": {"code": 12, "name": "SyntaxError"}},
+        {"op": "Document.createElement", "on": "$doc", "args": ["fine"], "as": "$fine"},
+        {"op": "Element.tagName", "on": "$fine", "is": "FINE"},
+        {"op": "Node.appendChild", "on": "$child", "args": ["$parent"], "throws": {"code": 3, "name": "HierarchyRequestError"}}
+      ]
+    },
+    {
+      "id": "errors.a-failed-call-changes-nothing",
+      "area": "errors",
+      "summary": "When a call fails the library has changed nothing, and the binding has changed nothing either.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.classList", "on": "$div", "as": "$classes"},
+        {"op": "DOMTokenList.add", "on": "$classes", "args": ["ok"]},
+        {"op": "DOMTokenList.add", "on": "$classes", "args": ["fine", "has space"], "throws": {"name": "InvalidCharacterError"}},
+        {"op": "DOMTokenList.value", "on": "$classes", "is": "ok"},
+        {"op": "DOMTokenList.length", "on": "$classes", "is": 1}
+      ]
+    },
+
+    {
+      "id": "callbacks.the-library-calls-the-listener-with-the-event",
+      "area": "callbacks",
+      "summary": "Engine to binding: a dispatched event reaches the function given as a listener, with the event as an object of the right class and the current target set.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "EventListener.new", "args": [[{"log": "type"}, {"log": "currentTargetIs", "var": "$div"}, {"log": "eventClass"}]], "as": "$listener"},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["click", "$listener"]},
+        {"op": "Event.new", "args": ["$doc", "click"], "as": "$event"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"], "is": true},
+        {"op": "log", "is": ["click", true, "Event"]},
+        {"op": "Event.currentTarget", "on": "$event", "is": null}
+      ]
+    },
+    {
+      "id": "callbacks.an-event-may-be-kept-after-the-callback",
+      "area": "callbacks",
+      "summary": "The event a listener receives is borrowed from the library; the wrapper takes its own reference, so keeping it past the call is safe.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "EventListener.new", "args": [[{"keep": "$kept"}]], "as": "$listener"},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["x", "$listener"]},
+        {"op": "Event.new", "args": ["$doc", "x"], "as": "$event"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"]},
+        {"op": "release", "var": "$event"},
+        {"op": "Event.type", "on": "$kept", "is": "x"}
+      ]
+    },
+    {
+      "id": "callbacks.an-error-in-a-listener-is-reported-and-dispatch-goes-on",
+      "area": "callbacks",
+      "summary": "A listener that fails does not unwind into the library: the error is reported to the language's handler and the other listeners still run.",
+      "notApplicable": {
+        "swift": "a Swift listener closure cannot throw, so there is no error to report"
+      },
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "EventListener.new", "args": [[{"log": "text", "text": "bad"}, {"throw": "boom"}]], "as": "$bad"},
+        {"op": "EventListener.new", "args": [[{"log": "text", "text": "good"}]], "as": "$good"},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["x", "$bad"]},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["x", "$good"]},
+        {"op": "Event.new", "args": ["$doc", "x"], "as": "$event"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"], "is": true},
+        {"op": "log", "is": ["bad", "good"]},
+        {"op": "reportedErrors", "is": ["boom"]}
+      ]
+    },
+    {
+      "id": "callbacks.a-listener-may-call-back-into-the-library",
+      "area": "callbacks",
+      "summary": "Binding to engine from inside engine to binding: a listener changes the tree while the library is dispatching.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "EventListener.new", "args": [[{"appendChild": "i", "document": "$doc"}]], "as": "$listener"},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["x", "$listener"]},
+        {"op": "Event.new", "args": ["$doc", "x"], "as": "$event"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"]},
+        {"op": "Node.hasChildNodes", "on": "$div", "is": true},
+        {"op": "Node.firstChild", "on": "$div", "as": "$child"},
+        {"op": "Node.nodeName", "on": "$child", "is": "I"}
+      ]
+    },
+    {
+      "id": "callbacks.the-callback-lives-as-long-as-the-listener-is-attached",
+      "area": "callbacks",
+      "summary": "The function given as a callback is kept by the library while a target holds the listener, and freed once when the last holder goes.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "EventListener.new", "args": [[{"log": "type"}]], "as": "$listener"},
+        {"op": "liveCallbacks", "is": 1},
+        {"op": "EventTarget.addEventListener", "on": "$div", "args": ["x", "$listener"]},
+        {"op": "release", "var": "$listener"},
+        {"op": "liveObjects", "is": 3},
+        {"op": "liveCallbacks", "is": 1},
+        {"op": "Event.new", "args": ["$doc", "x"], "as": "$event"},
+        {"op": "EventTarget.dispatchEvent", "on": "$div", "args": ["$event"]},
+        {"op": "log", "is": ["x"]},
+        {"op": "release", "var": "$event"},
+        {"op": "release", "var": "$div"},
+        {"op": "liveObjects", "is": 1},
+        {"op": "liveCallbacks", "is": 0}
+      ]
+    },
+    {
+      "id": "callbacks.an-unattached-listener-frees-its-callback",
+      "area": "callbacks",
+      "summary": "A listener nobody attached frees its callback when its last wrapper goes.",
+      "steps": [
+        {"op": "EventListener.new", "args": [[]], "as": "$listener"},
+        {"op": "liveCallbacks", "is": 1},
+        {"op": "release", "var": "$listener"},
+        {"op": "liveCallbacks", "is": 0},
+        {"op": "liveObjects", "is": 0}
+      ]
+    },
+
+    {
+      "id": "threads.a-release-off-the-document-thread-is-queued-then-run",
+      "area": "threads",
+      "summary": "A reference dropped on another thread must not call the library there: the release is queued with margen_release_later and runs when the document thread drains the queue.",
+      "notApplicable": {
+        "bun": "a Bun program finalizes objects on the thread that owns them, so no wrapper is ever dropped on another thread"
+      },
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["div"], "as": "$div"},
+        {"op": "Element.downcast", "args": ["$div"], "as": "$second"},
+        {"op": "liveObjects", "is": 2},
+        {"op": "dropOnOtherThread", "var": "$second"},
+        {"op": "pendingReleases", "is": 1},
+        {"op": "liveObjects", "is": 2},
+        {"op": "wrongThreadCalls", "is": 0},
+        {"op": "drainReleaseQueue"},
+        {"op": "pendingReleases", "is": 0},
+        {"op": "liveObjects", "is": 2},
+        {"op": "release", "var": "$div"},
+        {"op": "liveObjects", "is": 1}
+      ]
+    },
+    {
+      "id": "threads.releases-from-the-garbage-collector-never-call-from-the-wrong-thread",
+      "area": "threads",
+      "summary": "Many objects dropped without being released by hand, found by the garbage collector wherever it runs, are all released and none of the library's calls is made from a thread other than the document thread.",
+      "steps": [
+        {"op": "Document.new", "as": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["a"]},
+        {"op": "Document.createElement", "on": "$doc", "args": ["b"]},
+        {"op": "Document.createElement", "on": "$doc", "args": ["c"]},
+        {"op": "Document.createElement", "on": "$doc", "args": ["d"]},
+        {"op": "Document.createElement", "on": "$doc", "args": ["e"]},
+        {"op": "Node.firstChild", "on": "$doc"},
+        {"op": "Document.createElement", "on": "$doc", "args": ["f"], "as": "$f"},
+        {"op": "Element.classList", "on": "$f"},
+        {"op": "release", "var": "$f"},
+        {"op": "collect"},
+        {"op": "drainReleaseQueue"},
+        {"op": "liveObjects", "is": 1},
+        {"op": "wrongThreadCalls", "is": 0}
+      ]
+    }
+  ]
+}

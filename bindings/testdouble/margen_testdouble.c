@@ -62,13 +62,20 @@ int32_t margen_testdouble_on_document_thread(void) { return on_document_thread()
  * Strings and errors
  * ---------------------------------------------------------------------------------------------------------------- */
 
+/* The length of the string most recently returned by value on this thread (margen_last_string_length). */
+static __thread size_t t_last_string_length;
+
 int32_t margen_abi_version(void) { return MARGEN_ABI_VERSION; }
+
+size_t margen_last_string_length(void) { return t_last_string_length; }
 
 static margen_string make_string(const char* data, size_t len)
 {
     margen_string s = { NULL, 0 };
+    t_last_string_length = 0;
     if (!data)
         return s;
+    t_last_string_length = len;
     s.data = malloc(len + 1);
     memcpy(s.data, data, len);
     s.data[len] = 0;
@@ -176,7 +183,8 @@ typedef struct listener_entry {
 
 typedef struct attribute {
     char* name;
-    char* value;
+    char* value;       /* NUL terminated for the C code below, but length is what counts: values may contain NUL */
+    size_t value_len;
 } attribute;
 
 struct obj {
@@ -608,16 +616,26 @@ static attribute* find_attribute(obj* element, const char* name)
     return NULL;
 }
 
-static void put_attribute(obj* element, const char* name, const char* value)
+static char* copy_bytes(const char* data, size_t len)
+{
+    char* copy = malloc(len + 1);
+    if (len)
+        memcpy(copy, data, len);
+    copy[len] = 0;
+    return copy;
+}
+
+static void put_attribute(obj* element, const char* name, const char* value, size_t value_len)
 {
     attribute* a = find_attribute(element, name);
     if (a) {
         free(a->value);
-        a->value = strdup(value);
+        a->value = copy_bytes(value, value_len);
+        a->value_len = value_len;
         return;
     }
     element->attributes = realloc(element->attributes, (element->attribute_count + 1) * sizeof(attribute));
-    element->attributes[element->attribute_count++] = (attribute) { strdup(name), strdup(value) };
+    element->attributes[element->attribute_count++] = (attribute) { strdup(name), copy_bytes(value, value_len), value_len };
 }
 
 margen_string margen_element_tag_name(margen_element* self)
@@ -629,25 +647,27 @@ margen_string margen_element_id(margen_element* self)
 {
     check_thread();
     attribute* a = find_attribute((obj*)self, "id");
-    return make_cstring(a ? a->value : "");
+    return a ? make_string(a->value, a->value_len) : make_string("", 0);
 }
 
 margen_status margen_element_set_id(margen_element* self, margen_str value)
 {
     check_thread();
-    char* copy = dup_str(value);
-    put_attribute((obj*)self, "id", copy);
-    free(copy);
+    put_attribute((obj*)self, "id", value.data, value.len);
     return MARGEN_OK;
 }
 
 margen_status margen_element_get_attribute(margen_element* self, margen_str name, margen_string* result)
 {
     check_thread();
-    char* lower = lowercase_copy(name);
-    attribute* a = find_attribute((obj*)self, lower);
-    free(lower);
-    *result = a ? make_cstring(a->value) : (margen_string) { NULL, 0 };
+    /* A name with a NUL in it is no attribute's name: compare the whole length, not up to the first NUL. */
+    attribute* a = NULL;
+    if (!name.len || !memchr(name.data, 0, name.len)) {
+        char* lower = lowercase_copy(name);
+        a = find_attribute((obj*)self, lower);
+        free(lower);
+    }
+    *result = a ? make_string(a->value, a->value_len) : (margen_string) { NULL, 0 };
     return MARGEN_OK;
 }
 
@@ -657,10 +677,8 @@ margen_status margen_element_set_attribute(margen_element* self, margen_str name
     if (!valid_name(name))
         return fail(MARGEN_INVALID_CHARACTER_ERR, "The string contains invalid characters.");
     char* lower = lowercase_copy(name);
-    char* copy = dup_str(value);
-    put_attribute((obj*)self, lower, copy);
+    put_attribute((obj*)self, lower, value.data, value.len);
     free(lower);
-    free(copy);
     return MARGEN_OK;
 }
 
@@ -737,7 +755,7 @@ margen_status margen_dom_token_list_add(margen_dom_token_list* self, margen_str_
         memcpy(value + old, t.data, t.len);
         value[old + t.len] = 0;
     }
-    put_attribute(list->owner, "class", value);
+    put_attribute(list->owner, "class", value, strlen(value));
     free(value);
     return MARGEN_OK;
 }
