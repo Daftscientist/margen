@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 
 /// A file under another crate's directory, such as `imgcodec/tests/data/rgba-2x2.png`.
 pub fn crate_file(path: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join(path)
+    sibling(path)
 }
 
 /// Points fontconfig at a configuration that lists only textshape's test fonts (Ahem and Noto Sans Devanagari), so no
@@ -47,4 +47,20 @@ pub fn sample_pixel(name: &str, x: u32, y: u32) -> (u8, u8, u8, u8) {
     let mut decoder = imgcodec::Decoder::with_options(&bytes, true, options).expect("a supported image");
     let [blue, green, red, alpha] = decoder.decode_frame(0).expect("the first frame decodes").pixel(x, y);
     (red, green, blue, alpha)
+}
+
+/// A path under another crate of the workspace, such as `margen-wtf/native`. Crates live in crates/, crates/support/
+/// or crates/internal/.
+fn sibling(path: &str) -> std::path::PathBuf {
+    let mut root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    while root.file_name().is_some_and(|n| n != "crates") {
+        root.pop();
+    }
+    let name = path.split('/').next().unwrap();
+    for group in ["", "support", "internal"] {
+        if root.join(group).join(name).join("Cargo.toml").is_file() {
+            return root.join(group).join(path);
+        }
+    }
+    panic!("no crate {name} under {}", root.display());
 }

@@ -77,10 +77,9 @@ fn header_names(crate_dir: &Path) -> BTreeSet<String> {
 
 #[test]
 fn includes_stay_inside_the_crate_and_below_it() {
-    let crates = crate_dir().parent().unwrap().to_path_buf();
     let mut allowed = header_names(&crate_dir());
     for below in ["margen-wtf", "gfxtypes", "webnames", "resload", "webdata", "paintlist"] {
-        allowed.extend(header_names(&crates.join(below)));
+        allowed.extend(header_names(&sibling(below)));
     }
     let mut problems = Vec::new();
     for file in native_files(&crate_dir()).into_iter().chain(["../shim/textshape_ffi.cpp".to_string()]) {
@@ -144,4 +143,20 @@ fn includes_stay_inside_the_crate_and_below_it() {
         }
     }
     assert!(problems.is_empty(), "includes that are neither this crate's nor a crate below it:\n{}", problems.join("\n"));
+}
+
+/// A path under another crate of the workspace, such as `margen-wtf/native`. Crates live in crates/, crates/support/
+/// or crates/internal/.
+fn sibling(path: &str) -> std::path::PathBuf {
+    let mut root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    while root.file_name().is_some_and(|n| n != "crates") {
+        root.pop();
+    }
+    let name = path.split('/').next().unwrap();
+    for group in ["", "support", "internal"] {
+        if root.join(group).join(name).join("Cargo.toml").is_file() {
+            return root.join(group).join(path);
+        }
+    }
+    panic!("no crate {name} under {}", root.display());
 }

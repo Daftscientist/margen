@@ -125,8 +125,7 @@ fn names_the_rasteriser(text: &str) -> bool {
 #[test]
 fn includes_resolve_to_this_crate_or_the_crates_below() {
     let native = crate_dir().join("native");
-    let crates = crate_dir().join("..");
-    let wtf_native = crates.join("margen-wtf/native");
+    let wtf_native = sibling("margen-wtf/native");
     // Quoted includes resolve through every directory of the crate and of the crates below (margen-build): resload
     // and what it sits on (webdata, gfxtypes, margen-wtf).
     let mut names = names_under(&native.join("Source/WebCore"));
@@ -137,7 +136,7 @@ fn includes_resolve_to_this_crate_or_the_crates_below() {
         "gfxtypes/native/Source/WebCore",
         "margen-wtf/native/Source/WebCore",
     ] {
-        names.extend(names_under(&crates.join(below)));
+        names.extend(names_under(&sibling(below)));
     }
 
     let mut failures = Vec::new();
@@ -270,4 +269,20 @@ fn the_linked_test_program_holds_no_paint_backend_or_upper_layer_code() {
     offenders.sort_unstable();
     offenders.dedup();
     assert!(offenders.is_empty(), "symbols from outside the decoders' layers:\n{}", offenders.join("\n"));
+}
+
+/// A path under another crate of the workspace, such as `margen-wtf/native`. Crates live in crates/, crates/support/
+/// or crates/internal/.
+fn sibling(path: &str) -> std::path::PathBuf {
+    let mut root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    while root.file_name().is_some_and(|n| n != "crates") {
+        root.pop();
+    }
+    let name = path.split('/').next().unwrap();
+    for group in ["", "support", "internal"] {
+        if root.join(group).join(name).join("Cargo.toml").is_file() {
+            return root.join(group).join(path);
+        }
+    }
+    panic!("no crate {name} under {}", root.display());
 }

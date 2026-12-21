@@ -21,7 +21,7 @@ fn crate_dir() -> PathBuf {
 }
 
 fn features() -> Features {
-    let path = crate_dir().join("../margen-wtf/native/config/cmakeconfig.h");
+    let path = sibling("margen-wtf/native/config/cmakeconfig.h");
     Features::from_cmakeconfig(&std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display())))
 }
 
@@ -124,7 +124,7 @@ fn c_headers_compile() {
     // The workspace sets CC to clang-20 (.cargo/config.toml); fall back to the system compiler where it is not installed.
     let cc = std::env::var("CC").ok().into_iter().chain(["cc".to_string()]).find(|c| Command::new(c).arg("--version").output().is_ok()).expect("no C compiler");
     // margen/abi.h, the runtime every header includes, is the margen-abi crate's.
-    let abi = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../margen-abi/include");
+    let abi = sibling("margen-abi/include");
     assert!(abi.join("margen/abi.h").is_file(), "margen-abi's header is missing: {}", abi.display());
     for name in &headers {
         let r = Command::new(&cc)
@@ -243,4 +243,20 @@ fn every_bound_file_is_in_the_fixture() {
             assert!(crate_dir().join("tests/webidl").join(f).is_file(), "tests/webidl/{f} is missing; run scripts/margen-bindgen --sync-test-idl");
         }
     }
+}
+
+/// A path under another crate of the workspace, such as `margen-wtf/native`. Crates live in crates/, crates/support/
+/// or crates/internal/.
+fn sibling(path: &str) -> std::path::PathBuf {
+    let mut root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    while root.file_name().is_some_and(|n| n != "crates") {
+        root.pop();
+    }
+    let name = path.split('/').next().unwrap();
+    for group in ["", "support", "internal"] {
+        if root.join(group).join(name).join("Cargo.toml").is_file() {
+            return root.join(group).join(path);
+        }
+    }
+    panic!("no crate {name} under {}", root.display());
 }
