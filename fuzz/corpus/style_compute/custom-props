@@ -1,0 +1,1 @@
+:root { --a: 2px; --b: calc(var(--a) * 3); --c: var(--d, var(--e)); --d: var(--c) } p { width: var(--b); margin: var(--a) var(--missing, 4px); --self: var(--self) } body { font-size: var(--b) }

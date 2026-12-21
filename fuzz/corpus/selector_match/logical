@@ -1,0 +1,1 @@
+:is(p, div):where(.a, .b) :not(.c, #d):has(> b, + p, ~ section)

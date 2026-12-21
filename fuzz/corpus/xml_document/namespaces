@@ -1,0 +1,1 @@
+<a:b xmlns:a="urn:a"><c xmlns="urn:c" a:d="e"/><a:b xmlns:a="urn:other"/></a:b>
