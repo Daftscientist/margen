@@ -34,6 +34,17 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
 
+// A node handle of margen/domtree.h is the engine's Node.
+namespace WebCore {
+class Node;
+}
+#define MARGEN_DOMTREE_HANDLE_TYPES
+typedef WebCore::Node margen_dom_node;
+#include <margen/domtree.h>
+
+// Every C function defined here is declared in margen/domtree.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
 namespace {
@@ -91,24 +102,24 @@ int margen_dom_error_code(uint8_t exceptionCode)
 // An HTML document (as document.implementation.createHTMLDocument makes one): element names are matched and serialised the HTML way,
 // and a markup layer that registers (markdom) parses it with the HTML parser. It owns a Settings object that outlives it; both are
 // released by margen_dom_release_document.
-struct MargenDocument {
+struct margen_dom_document {
     Ref<Settings> settings;
     Ref<Document> document;
 };
 
-MargenDocument* margen_dom_document_new(const char* url, size_t urlLength)
+margen_dom_document* margen_dom_document_new(const char* url, size_t urlLength)
 {
     Ref settings = Settings::create();
     Ref<Document> document = HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, settings.get(), URL { fromUTF8(url, urlLength) });
-    return new MargenDocument { WTF::move(settings), WTF::move(document) };
+    return new margen_dom_document { WTF::move(settings), WTF::move(document) };
 }
 
-void margen_dom_release_document(MargenDocument* document)
+void margen_dom_release_document(margen_dom_document* document)
 {
     delete document;
 }
 
-Node* margen_dom_document_node(MargenDocument* document)
+Node* margen_dom_document_node(margen_dom_document* document)
 {
     return &Ref<Node> { document->document.get() }.leakRef();
 }
@@ -126,7 +137,7 @@ void margen_dom_free_string(char* string)
 
 // Creation: null on an invalid name. An element of the HTML namespace with that (lower-cased) local name: the plain HTMLElement class, so the
 // element classes with form, media and rendering behaviour (the HTML element factory) stay out of the link; the text control below is the one exception.
-Node* margen_dom_create_element(MargenDocument* document, const char* name, size_t length)
+Node* margen_dom_create_element(margen_dom_document* document, const char* name, size_t length)
 {
     auto valid = length > 0 && !(name[0] >= '0' && name[0] <= '9') && name[0] != '-' && name[0] != '.';
     for (size_t i = 0; valid && i < length; ++i) {
@@ -139,7 +150,7 @@ Node* margen_dom_create_element(MargenDocument* document, const char* name, size
     return leak(HTMLElement::create(qualifiedName, document->document.get()));
 }
 
-Node* margen_dom_create_text(MargenDocument* document, const char* data, size_t length)
+Node* margen_dom_create_text(margen_dom_document* document, const char* data, size_t length)
 {
     return leak(document->document->createTextNode(fromUTF8(data, length)));
 }
@@ -299,7 +310,7 @@ char* margen_dom_serialize_node(Node* node, size_t* length)
 }
 
 // The text-control path (inner text element, its shadow tree and value synchronisation) with no renderer: a <textarea>.
-Node* margen_dom_create_textarea(MargenDocument* document)
+Node* margen_dom_create_textarea(margen_dom_document* document)
 {
     return leak(HTMLTextAreaElement::create(document->document.get()));
 }

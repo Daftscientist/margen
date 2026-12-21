@@ -18,7 +18,7 @@
 //! assert!(body.matches("div.a").unwrap());
 //! ```
 
-use std::os::raw::{c_char, c_int, c_uint};
+use std::os::raw::{c_char, c_int};
 
 pub mod localization;
 
@@ -37,49 +37,17 @@ fn run<T: Send>(job: impl FnOnce() -> T + Send) -> T {
     DOM.run(job)
 }
 
-#[repr(C)]
-struct RawDocument {
-    _private: [u8; 0],
-}
+type RawDocument = margen_dom_document;
+type RawNode = margen_dom_node;
 
-#[repr(C)]
-struct RawNode {
-    _private: [u8; 0],
+/// The crate's C functions, generated from `include/margen/domtree.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
-
-extern "C" {
-    fn margen_dom_document_new(url: *const c_char, len: usize) -> *mut RawDocument;
-    fn margen_dom_release_document(doc: *mut RawDocument);
-    fn margen_dom_document_node(doc: *mut RawDocument) -> *mut RawNode;
-    fn margen_dom_release(node: *mut RawNode);
-    fn margen_dom_free_string(s: *mut c_char);
-    fn margen_dom_create_element(doc: *mut RawDocument, name: *const c_char, len: usize) -> *mut RawNode;
-    fn margen_dom_create_text(doc: *mut RawDocument, data: *const c_char, len: usize) -> *mut RawNode;
-    fn margen_dom_append_child(parent: *mut RawNode, child: *mut RawNode) -> c_int;
-    fn margen_dom_insert_before(parent: *mut RawNode, child: *mut RawNode, reference: *mut RawNode) -> c_int;
-    fn margen_dom_remove_child(parent: *mut RawNode, child: *mut RawNode) -> c_int;
-    fn margen_dom_replace_child(parent: *mut RawNode, child: *mut RawNode, old: *mut RawNode) -> c_int;
-    fn margen_dom_set_attribute(node: *mut RawNode, name: *const c_char, nlen: usize, value: *const c_char, vlen: usize) -> c_int;
-    fn margen_dom_remove_attribute(node: *mut RawNode, name: *const c_char, nlen: usize) -> c_int;
-    fn margen_dom_get_attribute(node: *mut RawNode, name: *const c_char, nlen: usize, len: *mut usize) -> *mut c_char;
-    fn margen_dom_set_text_content(node: *mut RawNode, data: *const c_char, len: usize) -> c_int;
-    fn margen_dom_text_content(node: *mut RawNode, len: *mut usize) -> *mut c_char;
-    fn margen_dom_clone(node: *mut RawNode, deep: c_int) -> *mut RawNode;
-    fn margen_dom_parent(node: *mut RawNode) -> *mut RawNode;
-    fn margen_dom_first_child(node: *mut RawNode) -> *mut RawNode;
-    fn margen_dom_next_sibling(node: *mut RawNode) -> *mut RawNode;
-    fn margen_dom_node_type(node: *mut RawNode) -> c_uint;
-    fn margen_dom_node_name(node: *mut RawNode, len: *mut usize) -> *mut c_char;
-    fn margen_dom_query_selector(node: *mut RawNode, sel: *const c_char, len: usize, error: *mut c_int) -> *mut RawNode;
-    fn margen_dom_query_selector_all_count(node: *mut RawNode, sel: *const c_char, len: usize, error: *mut c_int) -> c_uint;
-    fn margen_dom_matches(node: *mut RawNode, sel: *const c_char, len: usize, error: *mut c_int) -> c_int;
-    fn margen_dom_serialize_children(node: *mut RawNode, len: *mut usize) -> *mut c_char;
-    fn margen_dom_serialize_node(node: *mut RawNode, len: *mut usize) -> *mut c_char;
-    fn margen_dom_create_textarea(doc: *mut RawDocument) -> *mut RawNode;
-    fn margen_dom_text_control_set_value(node: *mut RawNode, data: *const c_char, len: usize);
-    fn margen_dom_text_control_set_inner_text(node: *mut RawNode, data: *const c_char, len: usize);
-    fn margen_dom_text_control_value(node: *mut RawNode, len: *mut usize) -> *mut c_char;
-}
+use sys::*;
 
 /// A failed DOM operation: the legacy code of its `DOMException` (`DOMException.code`), or `-1` when the operation
 /// does not apply to the node's type.
@@ -214,16 +182,16 @@ impl Node {
 
     /// The native node (`WebCore::Node*`) this handle owns a reference to, for the crates built on the tree (`markdom`, `svgdom`).
     /// Native code may use it only on the [engine thread](margen_wtf::engine), inside a job run through [`DOM`].
-    pub fn as_ptr(&self) -> *mut std::ffi::c_void {
-        self.raw as *mut std::ffi::c_void
+    pub fn as_ptr(&self) -> *mut margen_dom_node {
+        self.raw
     }
 
     /// Adopt an owning native node pointer (one reference, as the `margen_dom_*` functions return it).
     ///
     /// # Safety
     /// `raw` must be a `WebCore::Node*` carrying a reference that this handle takes over.
-    pub unsafe fn from_raw(raw: *mut std::ffi::c_void) -> Node {
-        Node { raw: raw as *mut RawNode }
+    pub unsafe fn from_raw(raw: *mut margen_dom_node) -> Node {
+        Node { raw }
     }
 
     pub fn append_child(&self, child: &Node) -> Result<(), DomError> {

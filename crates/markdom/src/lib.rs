@@ -19,15 +19,14 @@ use std::os::raw::{c_char, c_int};
 extern crate cssparse;
 extern crate htmlparse;
 
-extern "C" {
-    fn margen_mark_register_layer();
-    fn margen_mark_parse_html_document(node: *mut std::ffi::c_void, markup: *const c_char, len: usize) -> c_int;
-    fn margen_mark_set_inner_html(node: *mut std::ffi::c_void, markup: *const c_char, len: usize) -> c_int;
-    fn margen_mark_new_xml_document(url: *const c_char, len: usize, xhtml: c_int) -> *mut std::ffi::c_void;
-    fn margen_mark_release_xml_document(document: *mut std::ffi::c_void);
-    fn margen_mark_xml_document_node(document: *mut std::ffi::c_void) -> *mut std::ffi::c_void;
-    fn margen_mark_parse_xml_document(document: *mut std::ffi::c_void, markup: *const c_char, len: usize) -> c_int;
+/// The crate's C functions, generated from `include/margen/markdom.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
+use sys::*;
 
 /// This crate's markup layer, registered with the DOM's layer registry on the [engine thread](margen_wtf::engine) before
 /// the crate's first call (after domtree's [`DOM`](domtree::DOM) initializer). The DOM parses markup through that layer
