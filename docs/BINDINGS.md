@@ -529,10 +529,10 @@ png = page.render().to_png()
 - **Values:** `null` is `None`; strings are `str`; sequences are lists; dictionaries are keyword arguments or `dict`; enumerations are strings, as in JavaScript (`color_scheme="dark"`). Live lists (`NodeList`, `HTMLCollection`) support `len()`, indexing and iteration.
 - **Errors raise `DOMException`**, with `.name` and `.code`, and a subclass per DOM error name (`NotFoundError`, `HierarchyRequestError`, ...). The DOM's `SyntaxError` is `DOMSyntaxError` so it does not shadow Python's.
 - **Callbacks are plain callables.** An exception raised inside one is reported through `sys.unraisablehook` and does not reach the engine.
-- **Threads:** any thread can use any object. The GIL is released while the engine works, and calls from other threads are handed to the page's thread, as in Rust. An `asyncio` API may come later.
+- **Threads:** any thread can use any object. Calls on the page's thread (the thread that created it) go straight in; calls from other threads are handed to it, as in Rust. The GIL is released only for heavy calls (loading, layout, rendering, navigation), never for getters, because releasing it costs about 50 ns. Free-threaded Python (3.13t and later) is supported. An `asyncio` API may come later.
 - **Rendering output** supports the buffer protocol, so `numpy.asarray(page.render())` and Pillow read the pixels without a copy.
 - **Typed:** the package ships `.pyi` stubs generated from WebIDL and `py.typed`, so editors complete every member.
-- **Built with cffi in API mode** over the C ABI (about 100 ns a call, and it works on PyPy). Python 3.10 or newer.
+- **Speed: about 30 to 40 ns a call** (a plain Python attribute read is about 15 ns). The extension is generated from WebIDL as a CPython extension (PyO3) using the fast calling convention: arguments arrive as an array, attributes are type slots. A node keeps its Python wrapper, so the same node is always the same object (and `is` works) with no allocation. Strings cross without a UTF-8 round trip (WebKit and CPython both keep Latin-1 or UTF-16 forms) and common names (tags, CSS properties) are interned. Bulk results (`boxes()`, node lists, pixels) cross once as a buffer. One wheel per CPython version and platform; Python 3.10 or newer.
 
 ### The public JavaScript API: Bun first, Node too (decided 2026-12-21)
 
