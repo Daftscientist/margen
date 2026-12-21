@@ -106,8 +106,16 @@ fn workspace(dir: &Path) {
     write(&upper.join("shim/upper.cpp"), "#include <margen/upper.h>\nextern \"C\" int upper_value(const lower_thing*) { return 2; }\n");
 }
 
-/// Builds the workspace and returns the build scripts that ran, in order.
-fn build(dir: &Path) -> Vec<String> {
+/// Builds the workspace and checks that exactly the build scripts in `expected` ran, in that order. On a mismatch
+/// the message carries Cargo's reasons for each rebuild (its fingerprint log).
+#[track_caller]
+fn assert_rebuilds(dir: &Path, expected: &[&str], what: &str) {
+    let (ran, log) = build(dir);
+    assert_eq!(ran, expected, "{what}\nCargo's reasons:\n{log}");
+}
+
+/// Builds the workspace and returns the build scripts that ran, in order, and Cargo's fingerprint log.
+fn build(dir: &Path) -> (Vec<String>, String) {
     let log = dir.join("runs.log");
     let _ = fs::remove_file(&log);
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
@@ -120,16 +128,24 @@ fn build(dir: &Path) -> Vec<String> {
         }
     }
     command.env("CARGO_TARGET_DIR", dir.join("target"));
+    command.env("CARGO_LOG", "cargo::core::compiler::fingerprint=info");
     let output = command.output().unwrap();
-    assert!(output.status.success(), "cargo build failed:\n{}", String::from_utf8_lossy(&output.stderr));
-    fs::read_to_string(&log).map(|text| text.lines().map(str::to_string).collect()).unwrap_or_default()
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(output.status.success(), "cargo build failed:\n{stderr}");
+    let ran = fs::read_to_string(&log).map(|text| text.lines().map(str::to_string).collect()).unwrap_or_default();
+    (ran, stderr)
 }
 
-/// Marks `path` as changed now, after the last build's outputs. (A time in the future would keep it newer than the
-/// outputs of the next build too, and make that build run its script again.)
+/// Marks `path` as changed: newer than the outputs of the build before, older than those of the build after.
+///
+/// Cargo reruns a build script when a file it watches is newer than the script's last run. The pauses keep the two
+/// times apart by more than the coarsest file-time resolution (a second on some file systems; the kernel's file
+/// clock also lags the one `SystemTime::now` reads by a few milliseconds), so neither build can see the file as
+/// changed at the same time as its own outputs.
 fn touch(path: &Path) {
-    std::thread::sleep(Duration::from_millis(100));
+    std::thread::sleep(Duration::from_millis(1100));
     fs::File::options().append(true).open(path).unwrap().set_modified(SystemTime::now()).unwrap();
+    std::thread::sleep(Duration::from_millis(1100));
 }
 
 #[test]
@@ -138,24 +154,24 @@ fn touching_a_header_reruns_the_build_scripts_that_depend_on_it() {
     let _ = fs::remove_dir_all(&dir);
     workspace(&dir);
 
-    assert_eq!(build(&dir), ["lower", "upper"], "the first build runs both build scripts");
-    assert_eq!(build(&dir), Vec::<String>::new(), "a build with nothing changed runs no build script");
+    assert_rebuilds(&dir, &["lower", "upper"], "the first build runs both build scripts");
+    assert_rebuilds(&dir, &[], "a build with nothing changed runs no build script");
 
     // A header of lower's native root (on its include path, watched through Native::configure).
     touch(&dir.join("lower/native/Source/WebCore/lower/Lower.h"));
-    assert_eq!(build(&dir), ["lower", "upper"], "a native header of lower reruns lower, then upper");
+    assert_rebuilds(&dir, &["lower", "upper"], "a native header of lower reruns lower, then upper");
 
     // A source sources.txt lists.
     touch(&dir.join("lower/native/Source/WebCore/lower/Lower.cpp"));
-    assert_eq!(build(&dir), ["lower", "upper"], "a listed source of lower reruns lower, then upper");
+    assert_rebuilds(&dir, &["lower", "upper"], "a listed source of lower reruns lower, then upper");
 
     // lower's C header, which upper's header includes (watched by Ffi::generate in both).
     touch(&dir.join("lower/include/margen/lower.h"));
-    assert_eq!(build(&dir), ["lower", "upper"], "lower's C header reruns lower, then upper");
+    assert_rebuilds(&dir, &["lower", "upper"], "lower's C header reruns lower, then upper");
 
     // upper's own header changes upper alone.
     touch(&dir.join("upper/include/margen/upper.h"));
-    assert_eq!(build(&dir), ["upper"], "upper's C header reruns upper only");
+    assert_rebuilds(&dir, &["upper"], "upper's C header reruns upper only");
 
     let _ = fs::remove_dir_all(&dir);
 }
