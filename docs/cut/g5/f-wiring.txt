@@ -1,5 +1,5 @@
-Applied in this package's branch (g5-f owns Sources.txt, Headers.cmake and webkit/Source/Margen). The packages G and T
-are split at the same time and add their own lines next to these; the lines below are additions only.
+Applied in this package's branch (g5-f owns Sources.txt, Headers.cmake and webkit/Source/Margen). The lines below are
+additions only. G's lines (#121) and I1's (#123) follow F's in each list; T is split at the same time and adds its own.
 
 WebCore/Sources.txt, alphabetical blocks, additions only:
 layout/algorithms/g5/f/RenderDeprecatedFlexibleBoxLayout.cpp @no-unify

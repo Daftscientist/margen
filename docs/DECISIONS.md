@@ -875,3 +875,20 @@ Creating and editing a render tree must work with no layout engine (docs/cut/G5-
 
 - No core crate uses Rust `std` or includes an OS header. Everything the engine needs from outside (threads, locks, clocks, memory pages, stack bounds, font discovery, random bytes) comes from `margen-platform`, a `no_std` + `alloc` interface the host implements. Threads are optional.
 - Ready-made implementations, such as `margen-host-std` using Rust `std` for Linux, macOS and Windows, are host adapters outside the core. CI builds the core for a target with no OS.
+
+## 2026-12-21: a renderer does not hold a layout object that keeps no state
+
+**Context.** The renderer family split leaves each renderer's tree half without layout code: a render tree must be created, edited and destroyed with no layout engine. RenderFlexibleBox held a `LayoutIntegration::FlexLayout` member, the object that runs the flex formatting context for the container. Its only field is a reference to the container, but as a member it made RenderFlexibleBox.h include the flex formatting context and made constructing a flex container call a constructor in layout/integration/. The earlier packages kept every field (B4 left the inline layout object in RenderBlockFlow, G the track sizing algorithm in RenderGrid, both recorded in STUBS.md), because those objects hold layout results.
+
+**Decision.**
+- **A layout object with no state of its own is not a member of the renderer.** The layout half builds it where it uses it. G5 F does this for `FlexLayout` (`flexLayoutFor` in layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp); the object stays a friend of the renderer. RenderGrid already treats `LayoutIntegration::GridLayout` this way.
+- **A layout object that holds results stays a member until the layout attachment exists** (G5-design S2/S3). Moving it means deciding who owns the results, which is that work, not a family split.
+- **A proxy on a renderer that nothing calls is removed when it is the reason a tree header includes a layout header.** G5 F removes `RenderFlexibleBox::computeGap` for this reason and records it in STUBS.md ("G5 F").
+
+**Why.** Together they take three flex layout headers out of a header that 32 files of other renderer families include, and removing the member takes away the tree half's last link-time reference to the flex layout integration (its constructor). Neither changes what any layout computes: the object is rebuilt from the same reference, and the proxy had no caller.
+
+**Alternatives.**
+- Keeping the member and counting it as a handoff, as B4 and G did for theirs. Rejected: those members hold state and need the layout attachment; this one needs nothing.
+- Keeping `computeGap` as a forwarder and declaring its argument type in the tree header. Rejected: the enum is nested in `FlexFormattingUtils`, which is not this package's file, and the member has no caller.
+
+**Result.** docs/cut/g5/f-results.md ("The integration object", "The gap query").

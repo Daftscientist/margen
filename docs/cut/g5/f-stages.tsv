@@ -1,6 +1,6 @@
 package	path	stage	symbol_regex	evidence
 f	rendering/RenderFlexibleBox.cpp	rendertree	.*	F: tree, the flex item list, the sizes cached per flex item, stored overflow allowance, style change and hit testing; layout and paint members are forwarders to the typed F families
-f	rendering/RenderFlexibleBox.h	rendertree	.*	F: unchanged members apart from the LayoutIntegration::FlexLayout member, which is gone (the layout half builds one per request); private ...Implementation declarations and the two family friends
+f	rendering/RenderFlexibleBox.h	rendertree	.*	F: unchanged members apart from the LayoutIntegration::FlexLayout member, which is gone (the layout half builds one per request), and the unused computeGap proxy, removed; private ...Implementation declarations and the two family friends
 f	rendering/RenderDeprecatedFlexibleBox.cpp	rendertree	.*	F: construction, style change and renderer name; layout members are forwarders to the typed F layout family
 f	rendering/RenderDeprecatedFlexibleBox.h	rendertree	.*	F: unchanged members; private ...Implementation declarations and the family friend
 f	rendering/OrderIterator.cpp	rendertree	.*	F: traversal of a box's children in the order of their order style values, over the box tree and computed style only; whole file, not split
