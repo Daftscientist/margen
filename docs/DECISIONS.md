@@ -864,3 +864,9 @@ Creating and editing a render tree must work with no layout engine (docs/cut/G5-
   - **Licences by origin:** original Margen code is `MIT OR Apache-2.0`; ported WebCore code keeps its applicable original licences; third-party dependencies keep theirs; new, independently implemented crates are `MIT OR Apache-2.0`.
   - Every Rust crate records in its README which method it used and, for ports, the files it came from. The licensing package's per-file audit checks this.
 - This is engineering policy, not legal advice; the owner seeks legal review before relying on it commercially.
+
+## 2026-12-21: the target is general web compatibility, from the best available components
+
+- **Margen is a composition of the best available browser-grade components** in its modular architecture. WebKit's WebCore is the starting point, not the definition. The measure of correctness is general web compatibility: web-platform-tests results and the reference tests, not sameness with WebKit or Safari.
+- **For crates not yet built or not yet complete**, the package that builds a crate first compares cutting WebCore with adopting an existing component (for example AccessKit for accessibility, Taffy for flex and grid, Vello for GPU painting, Fontations and fontique for fonts, ICU4X, encoding_rs and url for text, codecs and URLs), on WPT results, licence, integration cost, time, size and `no_std`. It records the comparison here and takes whichever is faster to a result at least as compatible.
+- **Finished crates are not swapped now.** Replacing or rewriting a finished crate (clean-room or otherwise) waits until the engine is complete, and then follows the rules in the entry "when a crate may be rewritten in Rust" (behaviour checked by WPT, reference pixels and differential fuzzing; equal or better compatibility).
