@@ -4,7 +4,7 @@ Helpers the pipeline crates share. You never add these yourself: they come in wi
 
 | Crate | What it does |
 |---|---|
-| [`textshape`](textshape/README.md) | Fonts and text: font matching, fallback, shaping and measuring text |
+| [`textshape`](textshape/README.md) | The font backend, on Skia, HarfBuzz and fontconfig: font matching, fallback, shaping and measuring text. The font values it works on are in [`fontvalues`](../internal/fontvalues/README.md) |
 | [`imgcodec`](imgcodec/README.md) | Image decoding: PNG, JPEG, GIF, WebP, BMP and ICO into pixels |
 | [`resload`](resload/README.md) | Resource loading values: requests, responses, HTTP cache rules and the memory cache, filled through your program's fetch callback |
 | [`webleaf`](webleaf/README.md) | Rust libraries for text encodings, Unicode algorithms, font reading and URLs, each behind a feature and measured against what WebKit uses. Nothing in the engine uses it yet |

@@ -457,3 +457,12 @@ WTF's threads, thread-local storage, locks, conditions, clocks, pages, stack bou
 | Thread names, priorities, suspension | Not in the interface. Ignored, or (suspending another thread) refused; only JavaScriptCore needed suspension. |
 | Stack bounds of foreign threads under margen-host-std | `std` cannot say where a thread's stack is. Threads the host starts (the engine thread among them) are exact; any other thread gets 256 KiB below its first query, which stops recursion early, never late. |
 | Memory protection under margen-host-std | Not offered (pages come from the global allocator): guard pages are ordinary pages and `protect` changes nothing. |
+
+## dep-diet (2026-12-21)
+
+Moving the font values and the drawing values below the CSS parser removed no engine behaviour from a program that has the font and paint backends. Without them ([DECISIONS.md](DECISIONS.md), "dependency diet, parsing needs no graphics or font backend"):
+
+| What | Status |
+|---|---|
+| System fonts with no font backend | `font: caption`, `menu` and the other system font keywords resolve to the standard family at 16 px and normal weight when no backend has installed a system font provider. `textshape` installs one (GTK's settings) when its font cache starts, so a program with fonts sees the same values as before. Removed when the host supplies the system fonts through the platform interface. |
+| Paths with no paint backend | A path is a `PathStream` (its segments, as before) until a paint backend installs its platform path through `PathBackend.h`. Unchanged from before; only the place of the hook moved. |
