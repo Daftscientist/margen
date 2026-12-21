@@ -43,9 +43,12 @@ jobs:
         run: cargo metadata --locked --format-version 1 > /dev/null
 
       - name: The checking tools catch what they are meant to catch
+        # These self-tests build tiny fixtures and check that each tool fails on
+        # them as it should. They need numpy and a C++ compiler, nothing of the engine.
         env:
           CXX: clang++
         run: |
+          sudo apt-get install --yes --no-install-recommends python3-numpy > /dev/null
           python3 -I scripts/check-layer-includes.py --self-test
           python3 scripts/g5-native-includes.py --self-test
           python3 scripts/g5-audit-isolation.py --self-test
