@@ -2,27 +2,8 @@
 
 extern crate margen_wtf;
 
-use std::os::raw::c_char;
-
-#[repr(C)]
-struct Bytes {
-    data: *mut u8,
-    length: usize,
-}
-
-extern "C" {
-    fn margen_wtf_text_encoding_name(label: *const c_char, length: usize) -> Bytes;
-    fn margen_wtf_text_encode(label: *const c_char, label_length: usize, utf8: *const c_char, length: usize, out: *mut Bytes) -> bool;
-    fn margen_wtf_text_decode(
-        label: *const c_char,
-        label_length: usize,
-        bytes: *const u8,
-        length: usize,
-        out: *mut Bytes,
-        saw_error: *mut bool,
-    ) -> bool;
-    fn margen_wtf_bytes_free(bytes: Bytes);
-}
+// The crate's test-support functions, declared in margen/wtf.h.
+use margen_wtf::sys::{margen_wtf_text_encoding_name, margen_wtf_text_encode, margen_wtf_text_decode, margen_wtf_bytes_free, margen_wtf_bytes as Bytes};
 
 /// Copy a buffer from the C side into a Vec and free it.
 fn take(bytes: Bytes) -> Vec<u8> {

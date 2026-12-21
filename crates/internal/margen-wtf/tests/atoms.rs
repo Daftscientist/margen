@@ -4,18 +4,8 @@ extern crate margen_wtf;
 
 use std::ffi::CString;
 
-#[repr(C)]
-struct Bytes {
-    data: *mut u8,
-    length: usize,
-}
-
-extern "C" {
-    fn margen_wtf_initialize_main_thread();
-    fn margen_wtf_initialize_common_atom_strings();
-    fn margen_wtf_common_atom(name: *const std::os::raw::c_char, is_table_atom: *mut bool) -> Bytes;
-    fn margen_wtf_bytes_free(bytes: Bytes);
-}
+// The crate's test-support functions, declared in margen/wtf.h.
+use margen_wtf::sys::{margen_wtf_initialize_main_thread, margen_wtf_initialize_common_atom_strings, margen_wtf_common_atom, margen_wtf_bytes_free};
 
 /// The text of the common atom named `name` in CommonAtomStrings.h, and whether it is the atom the current thread's
 /// atom table holds for that text.

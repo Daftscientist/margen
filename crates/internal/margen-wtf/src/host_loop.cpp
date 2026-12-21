@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 //
-// C entry points of the host-driven run loop. src/host_loop.rs wraps them in the Rust API (HostLoop,
-// Dispatcher, Timer); another language can bind them directly.
+// C entry points of the host-driven run loop, declared in margen/wtf.h. src/host_loop.rs wraps them in the
+// Rust API (HostLoop, Dispatcher, Timer); another language can bind them directly.
 //
 // All of them act on WTF's main run loop, the one WebCore's timers and callOnMainThread() use. The thread
 // that calls margen_host_loop_attach() first becomes WTF's main thread. Unless a function says otherwise,
@@ -16,6 +16,7 @@
 
 #include "config.h"
 
+#include <margen/wtf.h>
 #include <wtf/MainThread.h>
 #include <wtf/MonotonicTime.h>
 #include <wtf/RefCounted.h>
@@ -23,6 +24,9 @@
 #include <wtf/Seconds.h>
 #include <wtf/glib/ActivityObserver.h>
 #include <memory>
+
+// Every C function defined here is declared in margen/wtf.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
 
 static_assert(WTF_RUN_LOOP_USES_GENERIC, "the host-driven run loop needs WTF's generic RunLoop backend");
 static_assert(WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS, "WebCore's RunLoopObserver needs activity observers on the host-driven run loop");
@@ -94,20 +98,17 @@ double toSeconds(MonotonicTime time)
 
 } // namespace
 
-struct MargenHostTimer;
-struct MargenHostObserver;
-
 extern "C" {
 
 // The current time on WTF's monotonic clock, in seconds. Any thread.
-double margen_monotonic_now()
+double margen_monotonic_now(void)
 {
     return toSeconds(MonotonicTime::now());
 }
 
 // Initializes WTF on the calling thread and makes it WTF's main thread, unless another thread already is.
 // Returns whether the calling thread is WTF's main thread.
-bool margen_host_loop_attach()
+bool margen_host_loop_attach(void)
 {
     WTF::initializeMainThread();
     return isMainThread();
@@ -116,12 +117,12 @@ bool margen_host_loop_attach()
 // Runs the main run loop's pending work: every timer due at `now`, then the functions dispatched before
 // the call (RunLoop::runPendingWork()). Never blocks. Returns false when nothing is scheduled; otherwise
 // returns true and stores in *nextDeadline when to call again (`now` when work is already waiting).
-bool margen_run_pending_work(double now, double* nextDeadline)
+bool margen_run_pending_work(double now, double* next_deadline)
 {
     auto next = RunLoop::mainSingleton().runPendingWork(MonotonicTime::fromRawSeconds(now));
     if (next.isInfinity())
         return false;
-    *nextDeadline = toSeconds(next);
+    *next_deadline = toSeconds(next);
     return true;
 }
 
@@ -129,7 +130,7 @@ bool margen_run_pending_work(double now, double* nextDeadline)
 // function was dispatched, or a timer now fires before every other one. `wake` must be thread-safe and
 // must only tell the host's thread to call margen_run_pending_work(). A null `wake` removes it. `drop`
 // releases `context` when the function is replaced, from whichever thread last used it.
-void margen_host_loop_set_waker(void (*wake)(void*), void (*drop)(void*), void* context)
+void margen_host_loop_set_waker(margen_host_callback wake, margen_host_callback drop, void* context)
 {
     if (!wake) {
         RunLoop::setWakeUpCallback(nullptr);
@@ -145,7 +146,7 @@ void margen_host_loop_set_waker(void (*wake)(void*), void (*drop)(void*), void* 
 // Sets the clock that timers on the main run loop are scheduled against (RunLoop::setClock()). `now`
 // returns seconds and may be called from any thread that starts a timer. A null `now` restores WTF's
 // monotonic clock. Install it before starting timers: deadlines already scheduled are not recomputed.
-void margen_host_loop_set_clock(double (*now)(void*), void (*drop)(void*), void* context)
+void margen_host_loop_set_clock(margen_host_clock now, margen_host_callback drop, void* context)
 {
     if (!now) {
         RunLoop::mainSingleton().setClock(nullptr);
@@ -159,7 +160,7 @@ void margen_host_loop_set_clock(double (*now)(void*), void (*drop)(void*), void*
 }
 
 // The current time on the main run loop's clock, in seconds. Any thread.
-double margen_host_loop_now()
+double margen_host_loop_now(void)
 {
     return toSeconds(RunLoop::mainSingleton().currentTime());
 }
@@ -167,7 +168,7 @@ double margen_host_loop_now()
 // Queues `call(context)` to run on the main thread during a later margen_run_pending_work() call, after
 // the functions queued before it. Any thread, once the loop is attached. `call` takes ownership of
 // `context`; if the function never runs, `drop(context)` is called instead.
-void margen_host_loop_dispatch(void (*call)(void*), void (*drop)(void*), void* context)
+void margen_host_loop_dispatch(margen_host_callback call, margen_host_callback drop, void* context)
 {
     RunLoop::mainSingleton().dispatch([call, foreign = ForeignContext(drop, context)]() mutable {
         call(foreign.take());
@@ -176,18 +177,18 @@ void margen_host_loop_dispatch(void (*call)(void*), void (*drop)(void*), void* c
 
 // A timer on the main run loop calling `fired(context)` each time it fires; `drop(context)` runs when it
 // is destroyed. Main thread only, like every margen_host_timer_* function.
-MargenHostTimer* margen_host_timer_create(void (*fired)(void*), void (*drop)(void*), void* context)
+margen_host_timer* margen_host_timer_create(margen_host_callback fired, margen_host_callback drop, void* context)
 {
-    return reinterpret_cast<MargenHostTimer*>(&HostTimer::create(fired, drop, context).leakRef());
+    return reinterpret_cast<margen_host_timer*>(&HostTimer::create(fired, drop, context).leakRef());
 }
 
-static HostTimer& hostTimer(MargenHostTimer* timer)
+static HostTimer& hostTimer(margen_host_timer* timer)
 {
     return *reinterpret_cast<HostTimer*>(timer);
 }
 
 // Starts (or restarts) the timer to fire `seconds` from now on the loop's clock, once or every `seconds`.
-void margen_host_timer_start(MargenHostTimer* timer, double seconds, bool repeating)
+void margen_host_timer_start(margen_host_timer* timer, double seconds, bool repeating)
 {
     auto interval = Seconds(seconds);
     if (repeating)
@@ -196,25 +197,25 @@ void margen_host_timer_start(MargenHostTimer* timer, double seconds, bool repeat
         hostTimer(timer).timer().startOneShot(interval);
 }
 
-void margen_host_timer_stop(MargenHostTimer* timer)
+void margen_host_timer_stop(margen_host_timer* timer)
 {
     hostTimer(timer).timer().stop();
 }
 
-bool margen_host_timer_is_active(MargenHostTimer* timer)
+bool margen_host_timer_is_active(margen_host_timer* timer)
 {
     return hostTimer(timer).timer().isActive();
 }
 
 // Lower values fire first among the timers due in one margen_run_pending_work() call (default 0).
-void margen_host_timer_set_priority(MargenHostTimer* timer, int priority)
+void margen_host_timer_set_priority(margen_host_timer* timer, int priority)
 {
     hostTimer(timer).timer().setPriority(priority);
 }
 
 // Stops the timer and releases it. If called from the timer's own callback, the timer is freed when the
 // callback returns.
-void margen_host_timer_destroy(MargenHostTimer* timer)
+void margen_host_timer_destroy(margen_host_timer* timer)
 {
     auto& host = hostTimer(timer);
     host.timer().stop();
@@ -228,7 +229,7 @@ void margen_host_timer_destroy(MargenHostTimer* timer)
 // it, and an observer watching several of them is called once per time. Observers with a lower `order` are
 // called first. A one-shot observer stops after its first call. Main thread only; `drop(context)` runs
 // when the observer is destroyed or has stopped itself.
-MargenHostObserver* margen_host_observer_create(uint8_t activities, uint8_t order, bool repeating, void (*fired)(void*), void (*drop)(void*), void* context)
+margen_host_observer* margen_host_observer_create(uint8_t activities, uint8_t order, bool repeating, margen_host_callback fired, margen_host_callback drop, void* context)
 {
     auto foreign = std::make_shared<ForeignContext>(drop, context);
     OptionSet<RunLoop::Activity> activitySet;
@@ -240,12 +241,12 @@ MargenHostObserver* margen_host_observer_create(uint8_t activities, uint8_t orde
         fired(foreign->get());
     });
     observer->start();
-    return reinterpret_cast<MargenHostObserver*>(&observer.leakRef());
+    return reinterpret_cast<margen_host_observer*>(&observer.leakRef());
 }
 
 // Stops the observer and releases it; no further calls, and its context is dropped. Safe from the
 // observer's own callback.
-void margen_host_observer_destroy(MargenHostObserver* observer)
+void margen_host_observer_destroy(margen_host_observer* observer)
 {
     auto& activityObserver = *reinterpret_cast<ActivityObserver*>(observer);
     activityObserver.stop();

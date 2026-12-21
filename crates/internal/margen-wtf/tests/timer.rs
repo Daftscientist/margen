@@ -15,21 +15,8 @@ use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
-#[repr(C)]
-struct Timer {
-    _private: [u8; 0],
-}
-
-extern "C" {
-    fn margen_wtf_initialize_main_thread();
-    fn margen_wtf_is_main_thread() -> bool;
-    fn margen_wtf_run_pending_work();
-    fn margen_wtf_timer_create(fired: extern "C" fn(*mut c_void), context: *mut c_void) -> *mut Timer;
-    fn margen_wtf_timer_start_one_shot(timer: *mut Timer, seconds: f64);
-    fn margen_wtf_timer_stop(timer: *mut Timer);
-    fn margen_wtf_timer_is_active(timer: *const Timer) -> bool;
-    fn margen_wtf_timer_destroy(timer: *mut Timer);
-}
+// The crate's test-support functions, declared in margen/wtf.h.
+use margen_wtf::sys::{margen_wtf_initialize_main_thread, margen_wtf_is_main_thread, margen_wtf_run_pending_work, margen_wtf_timer_create, margen_wtf_timer_start_one_shot, margen_wtf_timer_stop, margen_wtf_timer_is_active, margen_wtf_timer_destroy};
 
 type Job = Box<dyn FnOnce() + Send>;
 
@@ -84,7 +71,7 @@ fn timer_fires_once() {
     let fired = on_main_thread(|| unsafe {
         assert!(margen_wtf_is_main_thread());
         let count = Cell::new(0u32);
-        let timer = margen_wtf_timer_create(count_fired, &count as *const Cell<u32> as *mut c_void);
+        let timer = margen_wtf_timer_create(Some(count_fired), &count as *const Cell<u32> as *mut c_void);
         margen_wtf_timer_start_one_shot(timer, 0.01);
         assert!(margen_wtf_timer_is_active(timer));
         cycle_until(Duration::from_secs(5), || count.get() > 0);
@@ -102,7 +89,7 @@ fn timer_fires_once() {
 fn timer_stop_cancels() {
     let fired = on_main_thread(|| unsafe {
         let count = Cell::new(0u32);
-        let timer = margen_wtf_timer_create(count_fired, &count as *const Cell<u32> as *mut c_void);
+        let timer = margen_wtf_timer_create(Some(count_fired), &count as *const Cell<u32> as *mut c_void);
         margen_wtf_timer_start_one_shot(timer, 0.01);
         margen_wtf_timer_stop(timer);
         assert!(!margen_wtf_timer_is_active(timer));

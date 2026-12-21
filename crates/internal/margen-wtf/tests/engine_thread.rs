@@ -13,17 +13,8 @@ use std::time::{Duration, Instant};
 use margen_wtf::engine::{self, Initializer, NativePtr};
 use margen_wtf::{HostLoop, Timer};
 
-#[repr(C)]
-struct Bytes {
-    data: *mut u8,
-    length: usize,
-}
-
-extern "C" {
-    fn margen_wtf_is_main_thread() -> bool;
-    fn margen_wtf_common_atom(name: *const std::os::raw::c_char, is_table_atom: *mut bool) -> Bytes;
-    fn margen_wtf_bytes_free(bytes: Bytes);
-}
+// The crate's test-support functions, declared in margen/wtf.h.
+use margen_wtf::sys::{margen_wtf_is_main_thread, margen_wtf_common_atom, margen_wtf_bytes_free};
 
 const WAIT: Duration = Duration::from_secs(10);
 

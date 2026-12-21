@@ -1,11 +1,13 @@
 [package]
 name = "margen-build"
-description = "Build-script helper for Margen native crates: compiler flags, include roots and forwarding headers for vendored WebKit sources"
+description = "Build-script helper for Margen native crates: compiler flags, include roots and forwarding headers for vendored WebKit sources, and the Rust declarations generated from each crate's C header"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
 [dependencies]
+# Generates each crate's Rust declarations from its C header (margen_build::Ffi). It loads libclang at run time.
+bindgen = "0.73"
 cc = { version = "1", features = ["parallel"] }
 pkg-config = "0.3"
