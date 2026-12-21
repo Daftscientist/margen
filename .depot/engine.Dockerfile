@@ -31,6 +31,7 @@ FROM toolchain AS job
 ARG STEPS=build,plumbing,wpt,layouttests
 ARG TARGETS=
 ARG EXEC=
+ARG UPDATE=
 ARG CACHE_NS=
 ARG CACHEBUST
 RUN --mount=type=bind,target=/ctx \

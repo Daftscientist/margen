@@ -84,6 +84,14 @@ if (NOT MARGEN_PROFILE_CORE)
     WEBKIT_EXECUTABLE(margen_reftest)
 endif ()
 
+# Web-platform-tests cases that need no JavaScript (scripts/verify/wpt.py, tests/wpt/README.md).
+set(margen_wpt_SOURCES wpt.cpp ${margen_COMMON_SOURCES})
+set(margen_wpt_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_wpt_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_wpt)
+WEBKIT_EXECUTABLE(margen_wpt)
+target_compile_options(margen_wpt PRIVATE -Wall -Wextra -Werror)
+
 # Snapshot printer.
 set(margen_snapshot_SOURCES snapshot_tool.cpp ${margen_COMMON_SOURCES})
 set(margen_snapshot_FRAMEWORKS ${margen_FRAMEWORKS})

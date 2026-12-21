@@ -12,6 +12,9 @@
 #                     layouttests  the WebKit LayoutTests reftests (tests/layouttests/README.md)
 #                   A step after a failed build is skipped.
 #   --targets 'T..' extra CMake targets to build with the test programs.
+#   --update-baselines  write the suites' baselines from this run (tests/wpt/baseline.tsv, and the new passes of
+#                   tests/layouttests/pass.txt) into this checkout. For a run that only gained passes, never to accept a
+#                   regression (docs/TESTING.md).
 #   --exec 'CMD'    debugging aid: after the build, run CMD (bash) in the engine tree, with $B the build tree (gdb is
 #                   installed); its output is in exec.log. Same as --steps build,exec.
 # Exit status: 0 when every step passed (a plumbing program exited 0, the feature tests and both suites are at or above their
@@ -41,7 +44,7 @@ set -uo pipefail
 PROGRAMS=(margen_smoke margen_render margen_reftest margen_snapshot margen_features margen_wpt)
 
 say() { echo "$*" | tee -a /out/summary.txt; }
-fin() { say "status: $1"; echo "$1" > /out/status; exit 0; }
+fin() { say "infrastructure: $1"; echo "$1" > /out/status; exit 0; }
 
 # The engine as one webkit/ tree: SRC/webkit with every crate's native/Source/X copied to DEST/webkit/Source/X (as margen-vendor).
 assemble() {
@@ -128,7 +131,7 @@ step_features() {
   local rc
   suites || { STATUS=1; return; }
   (cd /cache/src && BUILD_DIR=$B run_env scripts/run-features.sh) > /out/features.log 2>&1; rc=$?
-  say "features: exit $rc ($(grep -E 'passed|FAIL' /out/features.log | tail -1))"
+  say "features: exit $rc ($(grep -E '^--- ' /out/features.log | tail -1 | sed 's/^--- //'))"
   [ $rc = 0 ] || STATUS=1
 }
 
@@ -142,7 +145,8 @@ step_wpt() {
   local rc
   suites || { STATUS=1; return; }
   mkdir -p /out/wpt
-  (cd /cache/src && BUILD_DIR=$B run_env python3 -I scripts/verify/wpt.py --out /out/wpt) > /out/wpt/run.log 2>&1; rc=$?
+  (cd /cache/src && BUILD_DIR=$B run_env python3 -I scripts/verify/wpt.py --out /out/wpt ${UPDATE:+--update-baseline}) > /out/wpt/run.log 2>&1; rc=$?
+  [ -z "$UPDATE" ] || { mkdir -p /out/baselines/wpt && cp /cache/src/tests/wpt/baseline.tsv /out/baselines/wpt/; }
   say "wpt: exit $rc; $(tail -1 /out/wpt/run.log)"
   [ $rc = 0 ] || STATUS=1
 }
@@ -151,7 +155,8 @@ step_layouttests() {
   local rc
   suites || { STATUS=1; return; }
   mkdir -p /out/layouttests
-  (cd /cache/src && BUILD_DIR=$B run_env python3 -I scripts/verify/layouttests.py --out /out/layouttests) > /out/layouttests/run.log 2>&1; rc=$?
+  (cd /cache/src && BUILD_DIR=$B run_env python3 -I scripts/verify/layouttests.py --out /out/layouttests ${UPDATE:+--update-baseline}) > /out/layouttests/run.log 2>&1; rc=$?
+  [ -z "$UPDATE" ] || { mkdir -p /out/baselines/layouttests && cp /cache/src/tests/layouttests/pass.txt /out/baselines/layouttests/; }
   say "layouttests: exit $rc; $(tail -1 /out/layouttests/run.log)"
   [ $rc = 0 ] || STATUS=1
 }
@@ -178,18 +183,20 @@ stage() {
     esac
   done
   echo "$STATUS" > /out/rc
+  say "result: $([ "$STATUS" = 0 ] && echo PASS || echo FAIL)"
   fin ok
 }
 
 if [ "${1:-}" = --stage ]; then stage; exit 0; fi
 
 usage() { sed -n '4,37p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
-STEPS=build,plumbing,features,wpt,layouttests TARGETS="" EXEC=""
+STEPS=build,plumbing,features,wpt,layouttests TARGETS="" EXEC="" UPDATE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --steps) STEPS=${2:-}; shift 2 ;;
     --targets) TARGETS=${2:-}; shift 2 ;;
     --exec) EXEC=${2:-}; STEPS=build,exec; shift 2 ;;
+    --update-baselines) UPDATE=1; shift ;;
     -h|--help) usage ;;
     *) echo "margen-engine: unknown argument $1" >&2; usage ;;
   esac
@@ -213,7 +220,7 @@ out="$root/build/.margen-engine"
 rm -rf "$out" && mkdir -p "$out"
 start=$SECONDS
 "$DEPOT" build --project "$PROJECT" -f .depot/engine.Dockerfile \
-  --build-arg STEPS="$STEPS" --build-arg TARGETS="$TARGETS" --build-arg EXEC="$EXEC" \
+  --build-arg STEPS="$STEPS" --build-arg TARGETS="$TARGETS" --build-arg EXEC="$EXEC" --build-arg UPDATE="$UPDATE" \
   --build-arg CACHE_NS="${MARGEN_ENGINE_CACHE_NS:+-$MARGEN_ENGINE_CACHE_NS}" --build-arg CACHEBUST="$(date +%s%N)" \
   --progress plain --output type=local,dest="$out/result" . > "$out/depot.log" 2>&1
 drc=$?
@@ -223,4 +230,7 @@ cat "$r/summary.txt"
 echo "wall: $((SECONDS - start)) s; results in $r"
 [ "$(cat "$r/status")" = ok ] || exit 2
 [ -z "$EXEC" ] || cat "$r/exec.log"
+if [ -n "$UPDATE" ] && [ -d "$r/baselines" ]; then
+  cp -r "$r/baselines/." tests/ && echo "baselines: copied $(cd "$r/baselines" && find . -type f | sed 's#^\./#tests/#' | tr '\n' ' ')into this checkout"
+fi
 exit "$(cat "$r/rc")"
