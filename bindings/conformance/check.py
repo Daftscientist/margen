@@ -223,7 +223,7 @@ def check_adapters(spec):
             else:
                 text += path.read_text(encoding="utf-8")
         for op in spec["ops"]:
-            if f'"{op}"' not in text:
+            if not any(f"{quote}{op}{quote}" in text for quote in "\"'`"):
                 problems.append(f"{language}: the runner does not handle {op}")
     return problems
 

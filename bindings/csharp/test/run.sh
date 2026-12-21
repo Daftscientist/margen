@@ -14,4 +14,8 @@ Darwin) ext=dylib; path_var=DYLD_LIBRARY_PATH ;;
 esac
 ln -s "$lib" "$tmp/libmargen.$ext"
 cd "$here"
-env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" dotnet test tests/Margen.Tests/Margen.Tests.csproj
+report=$here/build/conformance.txt
+rm -f "$report"
+env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" MARGEN_CONFORMANCE_REPORT="$report" \
+    dotnet test tests/Margen.Tests/Margen.Tests.csproj
+python3 "$here/../conformance/check.py" csharp "$report"

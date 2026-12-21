@@ -38,7 +38,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: sh bindings/node/test/run.sh
+      - run: sh bindings/js/test/run.sh node
+
+  bun:
+    name: Bun
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: sh bindings/js/test/run.sh bun
 
   go:
     name: Go
@@ -64,11 +75,12 @@ jobs:
 
   swift:
     name: Swift
+    # The runner image's Ubuntu is newer than the ones swift-actions/setup-swift supports, so Swift comes from its own
+    # image. The image has no Python, which the shared suite's checker needs.
     runs-on: ubuntu-latest
+    container: swift:5.10
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: swift-actions/setup-swift@v2
-        with:
-          swift-version: "5.10"
+      - run: apt-get update && apt-get install -y --no-install-recommends python3 build-essential
       - run: sh bindings/swift/test/run.sh

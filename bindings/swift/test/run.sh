@@ -14,5 +14,8 @@ Darwin) ext=dylib; path_var=DYLD_LIBRARY_PATH ;;
 esac
 ln -s "$lib" "$tmp/libmargen.$ext"
 cd "$here"
-env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+report=$here/.build/conformance.txt
+rm -f "$report"
+env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" MARGEN_CONFORMANCE_REPORT="$report" \
     swift test -Xcc "-I$td/include" -Xlinker "-L$tmp" -Xlinker "-rpath" -Xlinker "$tmp"
+python3 "$here/../conformance/check.py" swift "$report"

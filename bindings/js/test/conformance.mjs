@@ -32,11 +32,11 @@ function testDoubleCounters() {
     // A second addon, only for tests; it also drops a reference from a thread of its own, which JavaScript cannot do.
     const addon = require(process.env.MARGEN_TESTDOUBLE_ADDON);
     return {
-      liveObjects: addon.liveObjects,
-      liveStrings: addon.liveStrings,
-      pendingReleases: addon.pendingReleases,
-      wrongThreadCalls: addon.wrongThreadCalls,
-      dropOnOtherThread: (wrapper) => addon.releaseFromOtherThread(wrapper[kHandle]),
+      'liveObjects': addon.liveObjects,
+      'liveStrings': addon.liveStrings,
+      'pendingReleases': addon.pendingReleases,
+      'wrongThreadCalls': addon.wrongThreadCalls,
+      'dropOnOtherThread': (wrapper) => addon.releaseFromOtherThread(wrapper[kHandle]),
     };
   }
   const { dlopen } = require('bun:ffi');
@@ -47,11 +47,11 @@ function testDoubleCounters() {
     margen_testdouble_wrong_thread_calls: { args: [], returns: 'i32' },
   });
   return {
-    liveObjects: symbols.margen_testdouble_live_objects,
-    liveStrings: symbols.margen_testdouble_live_strings,
-    pendingReleases: symbols.margen_testdouble_pending_releases,
-    wrongThreadCalls: symbols.margen_testdouble_wrong_thread_calls,
-    dropOnOtherThread: null,
+    'liveObjects': symbols.margen_testdouble_live_objects,
+    'liveStrings': symbols.margen_testdouble_live_strings,
+    'pendingReleases': symbols.margen_testdouble_pending_releases,
+    'wrongThreadCalls': symbols.margen_testdouble_wrong_thread_calls,
+    'dropOnOtherThread': null,
   };
 }
 const counters = testDoubleCounters();
@@ -141,21 +141,21 @@ const OPERATIONS = {
   'Node.downcast': (ctx, on, a) => margen.Node.downcast(...a),
   'Element.downcast': (ctx, on, a) => margen.Element.downcast(...a),
   'Document.downcast': (ctx, on, a) => margen.Document.downcast(...a),
-  sameObject: (ctx, on, a) => on.equals(a[0]),
-  isA: (ctx, on, a) => on instanceof margen[a[0]],
+  'sameObject': (ctx, on, a) => on.equals(a[0]),
+  'isA': (ctx, on, a) => on instanceof margen[a[0]],
   // These two take the name of a variable, not its value: handled in runStep.
-  release: null,
-  dropOnOtherThread: null,
-  liveObjects: () => counters.liveObjects(),
-  liveStrings: () => counters.liveStrings(),
-  liveCallbacks: (ctx) => ctx.liveCallbacks,
-  pendingReleases: () => counters.pendingReleases(),
-  wrongThreadCalls: () => counters.wrongThreadCalls(),
-  drainReleaseQueue: () => margen.drainReleaseQueue(),
-  collect: () => collect(),
-  abiVersion: () => margen.ABI_VERSION,
-  log: (ctx) => [...ctx.log],
-  reportedErrors: (ctx) => [...ctx.errors],
+  'release': null,
+  'dropOnOtherThread': null,
+  'liveObjects': () => counters.liveObjects(),
+  'liveStrings': () => counters.liveStrings(),
+  'liveCallbacks': (ctx) => ctx.liveCallbacks,
+  'pendingReleases': () => counters.pendingReleases(),
+  'wrongThreadCalls': () => counters.wrongThreadCalls(),
+  'drainReleaseQueue': () => margen.drainReleaseQueue(),
+  'collect': () => collect(),
+  'abiVersion': () => margen.ABI_VERSION,
+  'log': (ctx) => [...ctx.log],
+  'reportedErrors': (ctx) => [...ctx.errors],
 };
 // Operations whose result is a count that settles after garbage collection.
 const SETTLES = new Set(['liveObjects', 'liveCallbacks']);

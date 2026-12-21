@@ -20,8 +20,9 @@ run() {
 echo "== templates"
 python3 -m unittest discover -s "$here/templates" -p 'test_*.py' || failed=1
 
-run python python3 sh -c "cd '$here/python' && python3 -m unittest discover -s tests"
-run node node sh "$here/node/test/run.sh"
+run python python3 sh "$here/python/test/run.sh"
+run node node sh "$here/js/test/run.sh" node
+run bun bun sh "$here/js/test/run.sh" bun
 run go go sh "$here/go/test/run.sh"
 run csharp dotnet sh "$here/csharp/test/run.sh"
 run swift swift sh "$here/swift/test/run.sh"
