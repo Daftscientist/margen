@@ -21,6 +21,7 @@ Start with the [README](../README.md) for what Margen is.
 | [SNAPSHOT-SCHEMA.md](SNAPSHOT-SCHEMA.md) | Format of the layout snapshot |
 | [FUZZING.md](FUZZING.md) | Fuzzing |
 | [LICENSING.md](LICENSING.md) | Licence obligations and the release checklist |
+| [assets/](assets/README.md) | The logo and the crate diagram the README shows, and the script that draws them |
 | [layers.txt](layers.txt) | The directory layering `scripts/dir-deps.py` uses to find wrong-way dependencies in the whole-engine build. Not the crate order (that is in [ARCHITECTURE.md](ARCHITECTURE.md#layers)) |
 
 ## History

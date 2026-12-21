@@ -1,19 +1,120 @@
-# Margen
+<p align="center">
+  <a href="https://github.com/Daftscientist/margen">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
+      <img alt="Margen" src="docs/assets/logo-light.svg" width="380">
+    </picture>
+  </a>
+</p>
 
-**HTML and CSS as a native software primitive. Any language. Any renderer. No browser required.**
+<p align="center">
+  <b>HTML and CSS as a native software primitive. Any language. Any renderer. No browser required.</b>
+</p>
 
-- **Native primitive.** Parsing, the DOM, style, layout and painting are libraries you link, not a browser you embed. Take only the pieces you need.
-- **Any language.** The standard web APIs, with the same names and behaviour as in JavaScript, through a C ABI that any language can call.
-- **Any renderer.** Margen produces layout geometry and a backend-neutral display list. Draw them with the included Skia rasterizer, or with your own GPU, terminal or game renderer.
-- **No browser required.** No JavaScript engine, no networking, no windows of its own. Your program owns those.
+<p align="center">
+  WebKit's HTML and CSS engine, split into small crates you link: parsing, the DOM, style, layout and painting.<br>
+  No JavaScript engine, no networking, no windows of its own. Your program owns those.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Daftscientist/margen/actions/workflows/checks.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/checks.yml?branch=main&label=checks&logo=github"></a>
+  <a href="#status"><img alt="Status: early development" src="https://img.shields.io/badge/status-early_development-f97316"></a>
+  <a href="LICENSE.md"><img alt="Licence: LGPL-2.1-or-later" src="https://img.shields.io/badge/license-LGPL--2.1--or--later-2563eb"></a>
+  <a href="https://github.com/Daftscientist/margen/commits/main"><img alt="Last commit on main" src="https://img.shields.io/github/last-commit/Daftscientist/margen/main"></a>
+  <br>
+  <img alt="Language: Rust" src="https://img.shields.io/badge/language-Rust-b7410e?logo=rust">
+  <a href="NOTICE.md"><img alt="Based on WebKitGTK 2.54.3" src="https://img.shields.io/badge/based_on-WebKitGTK_2.54.3-0ea5e9"></a>
+  <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-475569?logo=linux&logoColor=white">
+  <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-475569?logo=llvm&logoColor=white">
+  <br>
+  <!-- readme-stats:begin -->
+  <img alt="24 crates" src="https://img.shields.io/badge/crates-24-7c3aed">
+  <img alt="462 test functions in the crates" src="https://img.shields.io/badge/tests-462-2563eb">
+  <img alt="1,409,824 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C409%2C824-db2777">
+  <img alt="counted on 2026-12-18" src="https://img.shields.io/badge/counted-2026--12--18-475569">
+  <!-- readme-stats:end -->
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/crate-stack-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/crate-stack-light.svg">
+    <img alt="The Margen crates as a stack of layers, from the base crates at the bottom to live pages at the top, with the language bindings on the side" src="docs/assets/crate-stack-light.svg" width="880">
+  </picture>
+</p>
+
+<p align="center">
+  <sub>The crates, bottom to top; each uses only crates below it. The build helper <code>margen-build</code> and the cross-crate tests <code>engine-tests</code> are not drawn.<br>The counts in the badges are made by <a href="scripts/readme-stats.py"><code>scripts/readme-stats.py</code></a>.</sub>
+</p>
+
+> **Early development, not released.** 24 crates exist and pass their tests. The DOM works on its own, and the first parts of style, layout, animation and drawing work. Painting whole pages and live interaction are still planned, and the language bindings have so far run only against a test double. See [Status](#status).
+
+## Contents
+
+- [What Margen is](#what-margen-is)
+- [Quick look](#quick-look)
+- [What you can build with it](#what-you-can-build-with-it)
+- [Status](#status)
+- [Web APIs in any language](#web-apis-in-any-language)
+- [The crates](#the-crates)
+- [What is not included](#what-is-not-included)
+- [Repository layout](#repository-layout)
+- [Building](#building)
+- [Contributing](#contributing)
+- [License](#license)
+
+## What Margen is
 
 Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no JavaScript engine, no networking, no media), then split into small crates you can use on their own or combine. You get exactly how a browser parses, styles, lays out and paints a page, without shipping a browser.
 
-On top of the crates, Margen will expose the **standard web APIs** (DOM, CSSOM, events, selection, observers and so on) with the same names and behaviour they have in JavaScript, generated as a C ABI, so you can call them from Rust, Python, Go, C#, Swift, Node or anything else that can call C.
+- **Native primitive.** Parsing, the DOM, style, layout and painting are libraries you link, not a browser you embed. Take only the pieces you need.
+- **Any language.** The standard web APIs (DOM, CSSOM, events, selection, observers and so on), with the same names and behaviour as in JavaScript, through a C ABI that any language can call.
+- **Any renderer.** Margen produces layout geometry and a backend-neutral display list. Draw them with the included Skia rasterizer, or with your own GPU, terminal or game renderer.
+- **No browser required.** No JavaScript engine, no networking, no windows of its own. Your program owns those.
 
-> **Status: early, not released.** The engine is being split into the crates below, from the bottom up. 24 crates exist and pass their tests, the DOM crates included (Stage 1: parse, query, change and serialize HTML with no style or layout code), with the first parts of style (Stage 2: computed styles), layout (Stage 3: box positions and sizes, for documents without a render tree), animation (CSS animations and transitions, stepped by the time the program gives), the drawing vocabulary (display lists recorded, dumped and replayed) and its Skia rasteriser (display lists drawn into pixels on the CPU); painting pages into display lists and everything above it is still planned. The binding generator and the language packages in [`bindings/`](bindings/README.md) exist, but they have only run against a test double, not against the engine crates. See [Status](#status).
+## Quick look
 
----
+**What runs today.** Each crate has a small Rust API, which its tests use. This is the documentation test of `cssstyle`: parse a page, find an element with a selector, and read its computed style for an 800 by 600 viewport.
+
+```rust
+use domtree::Document;
+
+let doc = Document::new("http://example.test/");
+cssstyle::set_viewport(&doc, 800, 600);
+markdom::parse_html_document(&doc, "<style>p { margin-left: 2em; width: 10vw } \
+    @media (min-width: 700px) { p { color: green } }</style><p>hi</p>").unwrap();
+
+let p = doc.node().query_selector("p").unwrap().unwrap();
+assert_eq!(cssstyle::computed_value(&p, "display").unwrap(), "block");
+assert_eq!(cssstyle::computed_value(&p, "margin-left").unwrap(), "32px");
+assert_eq!(cssstyle::computed_value(&p, "width").unwrap(), "80px");
+assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 128, 0)");
+```
+
+```bash
+cargo test -p cssstyle     # this example, and the crate's other tests
+cargo test -p boxlayout    # documents laid out: box positions, sizes and text lines
+cargo test -p pixpaint     # display lists drawn into pixels
+```
+
+These Rust APIs are deliberately small. They exist to test each crate, and they will change.
+
+**The target API (does not run yet).** The API that programs are meant to use is the web platform's own, generated from WebIDL. In Rust it is designed to read like this (the design is in [docs/BINDINGS.md](docs/BINDINGS.md#20-rust)):
+
+```rust
+// Target API: not available yet.
+let button = document.query_selector("button.primary")?.expect("a primary button");
+button.class_list().add(&["busy"])?;
+
+let listener = EventListener::new(|event: &Event| println!("{} on button", event.type_()));
+button.add_event_listener("click", Some(&listener), None)?;
+
+let rect = button.get_bounding_client_rect()?;
+println!("{} x {} at ({}, {})", rect.width(), rect.height(), rect.x(), rect.y());
+```
+
+The generator ([`margen-bindgen`](crates/margen-bindgen/README.md)) and packages for Python, Node, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but so far they are tested against a small stand-in library, not against the engine. See [Web APIs in any language](#web-apis-in-any-language).
 
 ## What you can build with it
 
@@ -22,11 +123,37 @@ On top of the crates, Margen will expose the **standard web APIs** (DOM, CSSOM, 
 - **A layout engine for your own renderer.** Use just the parsing, style and layout crates and read back box positions and sizes; draw them yourself (games, terminals, GPU UIs).
 - **Parsers and tooling.** Spec-correct HTML and CSS parsers, computed styles for linters and scrapers, an accessibility tree for audits.
 
-Each of these uses only the crates it needs.
+Each of these uses only the crates it needs. They are what Margen is being built for; the [Status](#status) table says how far each part is.
 
----
+## Status
+
+The engine is being split into crates from the bottom up. 24 crates exist today and pass their tests; 4 more are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+
+| Stage | Crates | State |
+|---|---|---|
+| Foundations | `margen-build`, `margen-wtf`, `gfxtypes`, `webdata`, `webnames`, `resload` | **Done.** Build and pass their tests on their own |
+| Graphics and text | `margen-skia`, `textshape`, `imgcodec` | **Done.** Skia is built once; fonts are matched and text is shaped; images are decoded |
+| | `paintlist` | **First part.** Display lists are recorded, dumped and replayed, with no rasterizer |
+| | `pixpaint` | **First part.** Display lists are drawn into pixels by Skia on the CPU |
+| Stage 1: the DOM on its own | `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked |
+| Stage 2: computed styles | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against a viewport you give |
+| Stage 3: layout | `boxlayout` | **First part.** Block and inline layout, floats and line breaking, for documents without a render tree |
+| | `rendertree` | **First part.** Only the contract between the render stages; the box tree itself is not in it yet |
+| | `stylecompose` | Planned |
+| Stage 4: pixels | `paintcompose` | Planned. Painting a page into a display list is the step still missing between layout and `pixpaint` |
+| Stage 5: interactive | `animtimeline` | **First part.** CSS animations and transitions, stepped by the time your program gives, without a render tree |
+| | `pagerun`, `axtree` | Planned |
+| Snapshots | `docshot` | **First part.** The snapshot format and its codec, in Rust; capturing a live document comes later |
+| Language bindings | `margen-abi`, `margen-bindgen`, [`bindings/`](bindings/README.md) | **Not connected yet.** The C ABI runtime, the generator and the five language packages pass their tests against a test double, not against the engine crates. The Go, C# and Swift packages have not been built yet |
+| Tests across crates | `engine-tests` | **Done.** Checks ten of the crates together in one program |
+
+Every crate runs its engine code on one engine thread, owned by `margen-wtf` and started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
+
+**Before the split.** Until the crates became the source (2026-12-16), the whole engine also built as one CMake build, which passed the reference tests (last fully verified 2026-11-25, commit `a4f3408a`). Now that the crates own their files, that build is history; the reference results it produced (`tests/golden/`) remain the target the crates must match.
 
 ## Web APIs in any language
+
+On top of the crates, Margen will expose the standard web APIs through a C ABI, so you can call them from Rust, Python, Go, C#, Swift, Node or anything else that can call C.
 
 The API surface is generated from WebKit's own WebIDL files, the same files that define these APIs for JavaScript in Safari. So `getBoundingClientRect`, `classList.add` or `new MutationObserver(callback)` have the same meaning, arguments and behaviour; only the spelling follows each language's conventions.
 
@@ -55,24 +182,22 @@ The API in a binding comes from the crates you link, so a program that links onl
 | Drag and Drop | Dragging elements and data | Recommended | `pagerun` |
 | Canvas | Drawing from code | Optional | planned, on `paintlist` / `pixpaint` |
 
-The IDL for all of these except Canvas is still in the tree. Canvas was removed in the strip (see [architecture](docs/ARCHITECTURE.md#where-the-code-comes-from)) and comes back later.
-
----
+The IDL for all of these except Canvas is still in the tree. Canvas was removed when the engine was stripped down to HTML and CSS (see [architecture](docs/ARCHITECTURE.md#where-the-code-comes-from)) and comes back later.
 
 ## The crates
 
-Crates in these tables that are not in the [Status](#status) list of existing crates are planned. Every crate compiles its own slice of WebKit's C++ (how this works: [architecture](docs/ARCHITECTURE.md)) and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
+Every crate compiles its own slice of WebKit's C++ (how this works: [architecture](docs/ARCHITECTURE.md)) and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
 
-Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.md#layers). Each crate uses only crates listed before it.
+The crates are listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.md#layers). Each crate uses only crates listed before it. The four planned crates are marked; the others exist.
 
 ### Base
 
 | Crate | What it is | Use it on its own for |
 |---|---|---|
 | `margen-build` | The build helper every crate's `build.rs` uses to compile its C++. Build time only. | Nothing; it is build tooling |
-| `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads) plus per-thread state, timers, text encoders and the run loop your program drives. Shared by every crate, the way Rust's `std` is. | Nothing; it is the shared base |
-| `gfxtypes` | Geometry, colours, colour spaces, transforms | Colour parsing and conversion, transform maths |
-| `webdata` | URLs, MIME types, origins, text decoding | Web-correct URL parsing and charset decoding |
+| `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads) plus per-thread state, timers, logging, text encoders and the run loop your program drives. Shared by every crate, the way Rust's `std` is. | Nothing; it is the shared base |
+| `gfxtypes` | Geometry, colours, colour spaces, transforms, path segments | Colour parsing and conversion, transform maths |
+| `webdata` | URLs, MIME types, origins, HTTP values, text decoding, the numbers and dates of form controls | Web-correct URL parsing and charset decoding |
 | `webnames` | Tables of HTML, SVG and XML element and attribute names | Shared by the parsers and the DOM |
 
 ### Resources
@@ -109,18 +234,20 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 | `animtimeline` | Computed styles and a time | Animated values (optional) |
 | `rendertree` | DOM and computed styles | The tree of boxes to lay out |
 | `boxlayout` | A box tree and a viewport size | Positions and sizes: block, inline, flex, grid, tables, text lines |
-| `stylecompose` | A document | Style and the box tree kept up to date together as the document changes |
-| `paintcompose` | A laid-out document | A `paintlist` display list of the page |
+| `stylecompose` (planned) | A document | Style and the box tree kept up to date together as the document changes |
+| `paintcompose` (planned) | A laid-out document | A `paintlist` display list of the page |
 
 ### Optional extras
 
 | Crate | Takes | Gives |
 |---|---|---|
-| `axtree` | A laid-out document | The accessibility tree, ready for a platform bridge (AT-SPI, UI Automation, NSAccessibility) |
+| `axtree` (planned) | A laid-out document | The accessibility tree, ready for a platform bridge (AT-SPI, UI Automation, NSAccessibility) |
 | `docshot` | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers. Today the snapshot format and codec exist in pure Rust; producing a snapshot from a live document comes with the crates above it |
 | `margen-abi` | Nothing; it is a runtime | The C ABI conventions every generated binding shares: handles, strings, errors, callbacks, threads |
 | `margen-bindgen` | WebIDL files | C headers, C++ glue and Rust wrappers for the web APIs. A tool you run; no crate links it |
-| `pagerun` | A laid-out document, a viewport and your input events | A live page: events, focus, selection, editing, forms, scrolling, drag and drop, observers. No windows: it runs the same in a native window, embedded in another app, on a remote surface or headless |
+| `pagerun` (planned) | A laid-out document, a viewport and your input events | A live page: events, focus, selection, editing, forms, scrolling, drag and drop, observers. No windows: it runs the same in a native window, embedded in another app, on a remote surface or headless |
+
+These tables describe what each crate is for. Several existing crates do only the first part of it so far; the [Status](#status) table says which.
 
 ### Combining them
 
@@ -136,8 +263,6 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 
 `examples/` (planned) will show each of these.
 
----
-
 ## What is not included
 
 - **No JavaScript engine.** Your program is the script; it uses the same APIs through the bindings.
@@ -145,46 +270,16 @@ Listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.m
 - **No windowing or platform code in the crates.** Your program (or a separate adapter) owns the window, event loop, clipboard and platform accessibility, and drives the crates. See [hosts](docs/ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside).
 - No video, audio, WebGL, WebRTC, service workers or storage APIs.
 
----
-
-## Status
-
-24 crates exist today. The rest of the list above is planned; most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code.
-
-| State | Crates |
-|---|---|
-| Build and pass their tests on their own | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `resload`, `textshape`, `imgcodec`, `margen-skia`, `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom`, `cssstyle` (first part), `rendertree` (the render-stage contract only: v0), `boxlayout` (first part: layout without a render tree), `animtimeline` (first part: animations and transitions on host time, without a render tree), `paintlist` (first part: display lists recorded and replayed, with no rasteriser), `pixpaint` (first part: display lists drawn into pixels with Skia), `docshot`, `margen-abi`, `margen-bindgen`, `margen-build`, `engine-tests` |
-| Planned | `stylecompose`, `paintcompose`, `axtree`, `pagerun` |
-
-What the crates are, in the order of the tables above:
-
-- **Base and values:** `margen-build` (build helper), `margen-wtf` (WTF, PAL, per-thread state, timers, logging, text codecs, SHA-2, and the run loop the host drives), `webnames` (name tables), `webdata` (URLs, origins, MIME types, HTTP values, text decoding, form-control numbers and dates), `gfxtypes` (geometry, colour, transforms, path segments).
-- **Resources:** `resload` (requests, responses, HTTP cache rules, form data, the memory cache; images are cached here, drawn above).
-- **Graphics and text:** `margen-skia` (Skia, built once), `textshape` (fonts, matching, shaping), `imgcodec` (image decoding), `paintlist` (the drawing calls and the display list that records and replays them), `pixpaint` (the Skia rasteriser that draws them into pixels).
-- **Parsing and document:** `cssparse` (it uses `resload` and `textshape`), `htmlparse`, `domtree`, `markdom`, `svgdom`.
-- **Style:** `cssstyle` (selector matching, the cascade and computed style, measured against a viewport you give).
-- **Render:** `rendertree` so far has only the contract between the render stages; `boxlayout` (block and inline layout, floats and line breaking) so far lays out documents that have no render tree, from the DOM and computed style.
-- **Extras and tooling:** `docshot` (snapshot format and codec in Rust), `margen-abi` (the C ABI runtime that generated bindings share), `margen-bindgen` (generates C headers, C++ glue and Rust wrappers from WebIDL).
-
-### Stage 1: the DOM on its own
-
-Done on 2026-12-17: `domtree`, `markdom` and `svgdom` link and pass their tests, with no style, layout or painting code linked. Every crate runs its native calls on one engine thread, owned by `margen-wtf` and started on first use, so crates share one program (`engine-tests` checks ten of them together). Details are in [docs/plans/stage1-link.md](docs/plans/stage1-link.md), each crate's README and the [roadmap](docs/ROADMAP.md).
-
-### Before the split
-
-Until the source flip (2026-12-16) the whole engine also built as one CMake build, which passed the reference tests (last fully verified 2026-11-25, commit `a4f3408a`). Now that the crates own their files, that build is history; the reference results it produced (`tests/golden/`) remain the target the crates must match.
-
----
-
 ## Repository layout
 
 | Path | What |
 |---|---|
-| `crates/` | The crates. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there. Nothing is regenerated |
-| `webkit/` | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
-| `scripts/` | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](scripts/README.md)) |
-| `tests/` | Reference tests, golden images, samples, fuzzing |
-| `docs/` | [Architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), plans and decisions; [index](docs/README.md) |
+| [`crates/`](crates/) | The crates. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there. Nothing is regenerated |
+| [`bindings/`](bindings/README.md) | The language packages over the C ABI (Python, Node, Go, C#, Swift), their templates, and the test double they are tested against |
+| [`webkit/`](webkit/) | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
+| [`scripts/`](scripts/) | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](scripts/README.md)) |
+| [`tests/`](tests/) | Reference tests, golden lists, samples, fuzzing ([guide](tests/README.md)) |
+| [`docs/`](docs/) | [Architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), plans and decisions; [index](docs/README.md) |
 
 ## Building
 
@@ -194,7 +289,16 @@ Each crate builds and tests on its own:
 cargo test -p cssparse
 ```
 
-You need clang 20 and a few system libraries. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, remote builds, and how to change engine code.
+You need Linux, clang 20 and a few system libraries. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, remote builds, and how to change engine code.
+
+## Contributing
+
+Margen is young and help is welcome: bug reports, questions, and changes large or small.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): setup, building, testing, and how changes are reviewed.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how we treat each other.
+- [SUPPORT.md](SUPPORT.md): where to ask a question or report a bug.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability in private.
 
 ## License
 
