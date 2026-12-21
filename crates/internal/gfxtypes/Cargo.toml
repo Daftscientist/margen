@@ -14,3 +14,8 @@ margen-wtf = { path = "../margen-wtf" }
 [build-dependencies]
 margen-build = { path = "../margen-build" }
 cc = { version = "1", features = ["parallel"] }
+
+# Times calls across the Rust-C++ boundary; prints its numbers instead of running test cases.
+[[test]]
+name = "ffi_bench"
+harness = false
