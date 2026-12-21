@@ -468,8 +468,8 @@ ThreadSpecificKey Thread::s_key = InvalidThreadSpecificKey;
 
 void initialize()
 {
-    static std::once_flag onceKey;
-    std::call_once(onceKey, [] {
+    static OnceFlag onceKey;
+    callOnce(onceKey, [] {
 #if ENABLE(CONJECTURE_ASSERT)
         wtfConjectureAssertIsEnabled = !!getenv("ENABLE_WEBKIT_CONJECTURE_ASSERT");
 #endif

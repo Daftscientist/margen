@@ -455,7 +455,7 @@ inline Thread& Thread::currentSingleton()
     //    on secondary ones, so there is no need for synchronization here.
     // WRT JavaScriptCore:
     //    Thread::initializeTLSKey() is initially called from initialize(), ensuring
-    //    this is initially called in a std::call_once locked context.
+    //    this is initially called in a callOnce locked context.
 #if !HAVE(FAST_TLS) && !OS(WINDOWS)
     if (Thread::s_key == InvalidThreadSpecificKey) [[unlikely]]
         WTF::initialize();
@@ -470,6 +470,39 @@ inline void assertIsCurrent(const Thread& thread) WTF_ASSERTS_ACQUIRED_CAPABILIT
     assertIsCurrent(thread.threadLikeAssertion());
 }
 
+// Runs a function once per flag, however many threads ask at the same time: std::call_once built on WTF's own
+// threads. A C++ library built for a target without an operating system has no threads of its own, so its
+// std::call_once is not safe across the threads a margen-platform host starts; this is. The first caller runs the
+// function; any other caller yields until that call has returned, and then returns too. The function must not call
+// callOnce with its own flag (std::call_once deadlocks there; this spins).
+class OnceFlag {
+public:
+    constexpr OnceFlag() = default;
+    OnceFlag(const OnceFlag&) = delete;
+    OnceFlag& operator=(const OnceFlag&) = delete;
+
+private:
+    template<typename Functor> friend void callOnce(OnceFlag&, Functor&&);
+
+    enum State : uint8_t { NotStarted, Running, Done };
+    std::atomic<uint8_t> m_state { NotStarted };
+};
+
+template<typename Functor>
+void callOnce(OnceFlag& flag, Functor&& functor)
+{
+    if (flag.m_state.load(std::memory_order_acquire) == OnceFlag::Done) [[likely]]
+        return;
+    uint8_t expected = OnceFlag::NotStarted;
+    if (flag.m_state.compare_exchange_strong(expected, OnceFlag::Running, std::memory_order_acquire)) {
+        std::forward<Functor>(functor)();
+        flag.m_state.store(OnceFlag::Done, std::memory_order_release);
+        return;
+    }
+    while (flag.m_state.load(std::memory_order_acquire) != OnceFlag::Done)
+        Thread::yield();
+}
+
 } // namespace WTF
 
 using WTF::ThreadSuspendLocker;
@@ -477,3 +510,5 @@ using WTF::Thread;
 using WTF::ThreadType;
 using WTF::GCThreadType;
 using WTF::assertIsCurrent;
+using WTF::OnceFlag;
+using WTF::callOnce;

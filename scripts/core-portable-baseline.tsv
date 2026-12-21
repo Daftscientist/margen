@@ -460,7 +460,6 @@ crates/internal/margen-wtf/native/Source/WTF/wtf/Lock.h	std-hosted	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/Locker.h	std-hosted	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/Logger.h	os-cfg	4
 crates/internal/margen-wtf/native/Source/WTF/wtf/Logger.h	os-header	1
-crates/internal/margen-wtf/native/Source/WTF/wtf/MainThread.cpp	std-hosted	3
 crates/internal/margen-wtf/native/Source/WTF/wtf/MainThread.h	os-cfg	2
 crates/internal/margen-wtf/native/Source/WTF/wtf/MallocCommon.h	os-cfg	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/MappedFileData.h	os-cfg	3
@@ -527,7 +526,6 @@ crates/internal/margen-wtf/native/Source/WTF/wtf/SystemMalloc.h	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/SystemTracing.h	os-cfg	2
 crates/internal/margen-wtf/native/Source/WTF/wtf/SystemTracing.h	os-header	3
 crates/internal/margen-wtf/native/Source/WTF/wtf/Threading.cpp	os-cfg	13
-crates/internal/margen-wtf/native/Source/WTF/wtf/Threading.cpp	std-hosted	2
 crates/internal/margen-wtf/native/Source/WTF/wtf/Threading.h	os-cfg	9
 crates/internal/margen-wtf/native/Source/WTF/wtf/Threading.h	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/Threading.h	std-hosted	1
@@ -546,7 +544,6 @@ crates/internal/margen-wtf/native/Source/WTF/wtf/Variant.h	os-cfg	13
 crates/internal/margen-wtf/native/Source/WTF/wtf/WTFAssertions.cpp	os-cfg	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/WTFConfig.cpp	os-cfg	13
 crates/internal/margen-wtf/native/Source/WTF/wtf/WTFConfig.cpp	os-header	6
-crates/internal/margen-wtf/native/Source/WTF/wtf/WTFConfig.cpp	std-hosted	5
 crates/internal/margen-wtf/native/Source/WTF/wtf/WTFConfig.h	os-cfg	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/WTFProcess.cpp	os-cfg	4
 crates/internal/margen-wtf/native/Source/WTF/wtf/WTFProcess.cpp	os-header	2
@@ -557,7 +554,6 @@ crates/internal/margen-wtf/native/Source/WTF/wtf/darwin/TypeCastsOSObject.h	os-h
 crates/internal/margen-wtf/native/Source/WTF/wtf/dtoa/utils.h	os-cfg	4
 crates/internal/margen-wtf/native/Source/WTF/wtf/fast_float/fast_float.h	os-cfg	10
 crates/internal/margen-wtf/native/Source/WTF/wtf/fast_float/fast_float.h	os-header	2
-crates/internal/margen-wtf/native/Source/WTF/wtf/generic/RunLoopGeneric.cpp	std-hosted	2
 crates/internal/margen-wtf/native/Source/WTF/wtf/glib/Application.cpp	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/glib/Application.cpp	std-hosted	3
 crates/internal/margen-wtf/native/Source/WTF/wtf/glib/ChassisType.cpp	std-hosted	3

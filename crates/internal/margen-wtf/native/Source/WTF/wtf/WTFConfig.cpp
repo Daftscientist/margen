@@ -61,7 +61,7 @@
 #include "bmalloc/pas_mte_config.h"
 #endif
 
-#include <mutex>
+#include <wtf/Threading.h>
 
 #if OS(DARWIN) && BUSE(LIBPAS)
 #if HAVE(36BIT_ADDRESS) && !PAS_HAVE(36BIT_ADDRESS)
@@ -123,8 +123,8 @@ void makePagesFreezable(void* base, size_t size)
 void setPermissionsOfConfigPage()
 {
 #if PLATFORM(COCOA)
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         constexpr size_t preWTFConfigSize = Gigacage::startOffsetOfGigacageConfig + Gigacage::reservedBytesForGigacageConfig;
 
         // We may have potentially initialized some of g_config, namely the
@@ -189,8 +189,8 @@ void Config::initialize()
 
 void Config::finalize()
 {
-    static std::once_flag once;
-    std::call_once(once, [] {
+    static OnceFlag once;
+    callOnce(once, [] {
         SignalHandlers::finalize();
         if (!g_wtfConfig.disabledFreezingForTesting)
             Config::permanentlyFreeze();
