@@ -26,7 +26,49 @@
 #include "config.h"
 #include <wtf/threads/Signals.h>
 
-#if OS(UNIX)
+#if USE(MARGEN_PLATFORM)
+
+#include <wtf/WTFConfig.h>
+
+namespace WTF {
+
+// Margen: margen-platform has no signals, so no handler can be installed. WebKit installs them for JavaScriptCore
+// (its JIT, WebAssembly memory guards and thread suspension), which Margen does not have; nothing in Margen calls
+// addSignalHandler. The registry keeps its states so that WTF's start-up sequence is unchanged.
+
+void SignalHandlers::initialize()
+{
+    SignalHandlers& handlers = g_wtfConfig.signalHandlers;
+    RELEASE_ASSERT(handlers.initState == SignalHandlers::InitState::Uninitialized);
+    handlers.initState = SignalHandlers::InitState::Initializing;
+}
+
+void SignalHandlers::finalize()
+{
+    Config::AssertNotFrozenScope assertScope;
+    SignalHandlers& handlers = g_wtfConfig.signalHandlers;
+    RELEASE_ASSERT(handlers.initState == SignalHandlers::InitState::Initializing);
+    handlers.initState = SignalHandlers::InitState::Finalized;
+}
+
+void SignalHandlers::add(Signal, SignalHandler&&)
+{
+    RELEASE_ASSERT_NOT_REACHED_WITH_MESSAGE("margen-platform has no signals: a signal handler cannot be installed");
+}
+
+void addSignalHandler(Signal signal, SignalHandler&& handler)
+{
+    g_wtfConfig.signalHandlers.add(signal, WTF::move(handler));
+}
+
+void activateSignalHandlersFor(Signal)
+{
+    RELEASE_ASSERT_NOT_REACHED_WITH_MESSAGE("margen-platform has no signals: a signal handler cannot be activated");
+}
+
+} // namespace WTF
+
+#elif OS(UNIX)
 
 #if HAVE(MACH_EXCEPTIONS)
 extern "C" {
@@ -594,4 +636,4 @@ void SignalHandlers::finalize()
 
 } // namespace WTF
 
-#endif // OS(UNIX)
+#endif // USE(MARGEN_PLATFORM) / OS(UNIX)

@@ -36,7 +36,10 @@
 #include <wtf/Noncopyable.h>
 #include <wtf/WallTime.h>
 
-#if OS(WINDOWS)
+#if USE(MARGEN_PLATFORM)
+#include <atomic>
+#include <margen/platform.h>
+#elif OS(WINDOWS)
 #include <windows.h>
 #endif
 
@@ -52,7 +55,17 @@ namespace WTF {
 
 using ThreadFunction = void (*)(void* argument);
 
-#if USE(PTHREADS)
+#if USE(MARGEN_PLATFORM)
+// Margen: threads, slots, locks and conditions come from the program's host through margen-platform
+// (margen/platform.h). A handle is the host's number for a thread it started; an identifier is
+// margen_platform_thread_current_id(). The host's locks are objects it allocates, created on first use so that a
+// Mutex can still be built at compile time (WTF has static ones).
+using PlatformThreadHandle = uint64_t;
+using ThreadIdentifier = uint64_t;
+using PlatformMutex = std::atomic<MargenMutex*>;
+using PlatformCondition = std::atomic<MargenCondvar*>;
+using ThreadSpecificKey = uint32_t;
+#elif USE(PTHREADS)
 using PlatformThreadHandle = pthread_t;
 using PlatformMutex = pthread_mutex_t;
 using PlatformCondition = pthread_cond_t;
@@ -83,8 +96,15 @@ public:
 
     PlatformMutex& impl() LIFETIME_BOUND { return m_mutex; }
 
+#if USE(MARGEN_PLATFORM)
+    // The host's lock, created on first use.
+    WTF_EXPORT_PRIVATE MargenMutex* platformMutex();
+#endif
+
 private:
-#if USE(PTHREADS)
+#if USE(MARGEN_PLATFORM)
+    PlatformMutex m_mutex { nullptr };
+#elif USE(PTHREADS)
     PlatformMutex m_mutex = PTHREAD_MUTEX_INITIALIZER;
 #elif OS(WINDOWS)
     PlatformMutex m_mutex = SRWLOCK_INIT;
@@ -107,14 +127,44 @@ public:
     WTF_EXPORT_PRIVATE void broadcast();
     
 private:
-#if USE(PTHREADS)
+#if USE(MARGEN_PLATFORM)
+    MargenCondvar* platformCondition();
+
+    PlatformCondition m_condition { nullptr };
+#elif USE(PTHREADS)
     PlatformCondition m_condition = PTHREAD_COND_INITIALIZER;
 #elif OS(WINDOWS)
     PlatformCondition m_condition = CONDITION_VARIABLE_INIT;
 #endif
 };
 
-#if USE(PTHREADS)
+#if USE(MARGEN_PLATFORM)
+
+static constexpr ThreadSpecificKey InvalidThreadSpecificKey = MARGEN_PLATFORM_TLS_INVALID;
+
+inline void threadSpecificKeyCreate(ThreadSpecificKey* key, void (*destructor)(void *))
+{
+    *key = margen_platform_tls_create(destructor);
+    if (*key == InvalidThreadSpecificKey)
+        CRASH();
+}
+
+inline void threadSpecificKeyDelete(ThreadSpecificKey key)
+{
+    margen_platform_tls_delete(key);
+}
+
+inline void threadSpecificSet(ThreadSpecificKey key, void* value)
+{
+    margen_platform_tls_set(key, value);
+}
+
+inline void* threadSpecificGet(ThreadSpecificKey key)
+{
+    return margen_platform_tls_get(key);
+}
+
+#elif USE(PTHREADS)
 
 static constexpr ThreadSpecificKey InvalidThreadSpecificKey = PTHREAD_KEYS_MAX;
 

@@ -119,7 +119,10 @@
 #define USE_WEB_THREAD 1
 #endif
 
-#if OS(UNIX)
+/* Margen: the crates build WTF on margen-platform (include/margen/platform.h), which the program's host implements,
+   instead of the operating system's threads. margen-platform publishes USE_MARGEN_PLATFORM=1 to every crate that
+   compiles against it; the integrated CMake build of the engine does not set it and keeps pthreads. */
+#if OS(UNIX) && !USE(MARGEN_PLATFORM)
 #define USE_PTHREADS 1
 #endif
 

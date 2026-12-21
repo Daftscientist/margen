@@ -1,0 +1,13 @@
+[package]
+name = "margen-platform"
+description = "Everything the Margen engine needs from outside, as one interface the host implements: threads and thread-local storage, locks and condition variables, clocks, memory pages, stack bounds, font discovery and random bytes. no_std with alloc; threads are optional"
+version.workspace = true
+edition.workspace = true
+# Original Margen code (docs/DECISIONS.md, 2026-12-21: licences by origin).
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+# The C header (include/margen/platform.h) reaches the native crates through DEP_MARGEN_PLATFORM_INCLUDE.
+links = "margen_platform"
+build = "build.rs"
+
+[dependencies]

@@ -631,6 +631,8 @@ native/Source/WTF/wtf/linux/HighPriorityThreads.h	webkit/Source/WTF/wtf/linux/Hi
 native/Source/WTF/wtf/linux/MemoryFootprintLinux.cpp	webkit/Source/WTF/wtf/linux/MemoryFootprintLinux.cpp	identical	-	-
 native/Source/WTF/wtf/linux/ProcessMemoryFootprint.h	webkit/Source/WTF/wtf/linux/ProcessMemoryFootprint.h	identical	-	-
 native/Source/WTF/wtf/malloc_heap_breakdown/malloc/malloc.h	webkit/Source/WTF/wtf/malloc_heap_breakdown/malloc/malloc.h	identical	-	-
+native/Source/WTF/wtf/margen/OSAllocatorMargen.cpp	-	added	-	-
+native/Source/WTF/wtf/margen/ThreadingMargen.cpp	-	added	-	-
 native/Source/WTF/wtf/persistence/PersistentCoders.cpp	webkit/Source/WTF/wtf/persistence/PersistentCoders.cpp	identical	-	-
 native/Source/WTF/wtf/persistence/PersistentCoders.h	webkit/Source/WTF/wtf/persistence/PersistentCoders.h	identical	-	-
 native/Source/WTF/wtf/persistence/PersistentDecoder.cpp	webkit/Source/WTF/wtf/persistence/PersistentDecoder.cpp	identical	-	-

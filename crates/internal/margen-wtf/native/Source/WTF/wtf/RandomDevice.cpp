@@ -27,6 +27,23 @@
 #include "config.h"
 #include <wtf/RandomDevice.h>
 
+#if USE(MARGEN_PLATFORM)
+
+// Margen: random bytes come from the program's host (margen/platform.h).
+#include <margen/platform.h>
+
+namespace WTF {
+
+void RandomDevice::cryptographicallyRandomValues(std::span<uint8_t> buffer)
+{
+    // A host with no random source of cryptographic quality says so rather than giving weaker bytes, and WTF stops,
+    // as it does when it cannot read /dev/urandom: the bytes become secrets (hash salts, identifiers).
+    RELEASE_ASSERT(margen_platform_fill_random(buffer.data(), buffer.size()));
+}
+
+} // namespace WTF
+#else // !USE(MARGEN_PLATFORM)
+
 #include <stdlib.h>
 
 #if !OS(DARWIN) && !OS(FUCHSIA) && OS(UNIX)
@@ -122,3 +139,5 @@ void RandomDevice::cryptographicallyRandomValues(std::span<uint8_t> buffer)
 }
 
 }
+
+#endif // USE(MARGEN_PLATFORM)
