@@ -182,7 +182,7 @@ Not run: `scripts/g5-gate.sh` and the link gate (seams and bytes), which need th
 - `scripts/margen-vendor --syntax-check` of the four tree sources, RenderTableCol.cpp, RenderTableCaption.cpp, the eight
   half sources and the registrar: all OK.
 - Whole-engine syntax check (`scripts/margen-vendor --syntax-check-built --bundles webkit/Source/WebCore
-  webkit/Source/Margen`): checked 3,197, failed 0; the same 7 baseline files as before (SnapshotSerialize,
+  webkit/Source/Margen`): checked 3,223, failed 0; the same 7 baseline files as before (SnapshotSerialize,
   InsertListCommand, FrameDestructionObserver, LocalFrame, MarkedText, RenderLayerFilters, RenderView) are the only
   failures, and no bundle's member list differs from main's.
 - `margen-build` of all 24 workspace crates: every crate build=OK test=OK, 490 tests passed in total, as at I1. No crate
