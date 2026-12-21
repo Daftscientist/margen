@@ -1,0 +1,22 @@
+package	path	stage	symbol_regex	evidence
+m	rendering/RenderFragmentedFlow.cpp	rendertree	.*	M: construction, the fragment list and ranges, fragment validity, style changes, hit testing and coordinate mapping, page offsets, fragment info and overflow clearing, layer fragments; the typed bundle and lookups; 5 forwarders
+m	rendering/RenderFragmentedFlow.h	rendertree	.*	M: unchanged members; private ...Implementation declarations and the two family friends
+m	rendering/RenderFragmentContainer.cpp	rendertree	.*	M: construction, the flow link, fragment geometry and overflow per box, repaint of flow content, attach and detach; 2 forwarders
+m	rendering/RenderFragmentContainer.h	rendertree	.*	M: unchanged members; private ...Implementation declarations and the two family friends
+m	rendering/RenderFragmentContainerSet.cpp	rendertree	.*	M: construction and installing the flow into a set
+m	rendering/RenderFragmentContainerSet.h	rendertree	.*	M: unchanged
+m	rendering/RenderMultiColumnFlow.cpp	rendertree	.*	M: construction, the column set and spanner lists, adding fragments, removal, hit testing and coordinate mapping; 7 forwarders
+m	rendering/RenderMultiColumnFlow.h	rendertree	.*	M: unchanged members; private ...Implementation declarations and the two family friends
+m	rendering/RenderMultiColumnSet.cpp	rendertree	.*	M: construction, sibling sets, the flow range, column geometry (rects, translation, indexes), repaint, layer fragments, hit testing; 5 forwarders
+m	rendering/RenderMultiColumnSet.h	rendertree	.*	M: unchanged members; private ...Implementation declarations and the two family friends
+m	rendering/RenderMultiColumnSpannerPlaceholder.cpp	rendertree	.*	M: the placeholder of a column spanner, as a whole file; tree code only
+m	rendering/RenderMultiColumnSpannerPlaceholder.h	rendertree	.*	M: the placeholder of a column spanner, as a whole file
+m	rendering/stage/m/RenderFragmentStageClients.h	rendertree	.*	typed M output (family interfaces)
+m	rendering/stage/m/RenderFragmentStageState.h	rendertree	.*	typed M output (per-context family handles)
+m	layout/algorithms/g5/m/RenderFragmentContainerLayout.cpp	boxlayout	.*	typed M output (RenderFragmentContainer layout bodies moved unchanged)
+m	layout/algorithms/g5/m/RenderFragmentContainerSetLayout.cpp	boxlayout	.*	typed M output (RenderFragmentContainerSet layout bodies moved unchanged)
+m	layout/algorithms/g5/m/RenderFragmentedFlowLayout.cpp	boxlayout	.*	typed M output (RenderFragmentedFlow layout bodies moved unchanged)
+m	layout/algorithms/g5/m/RenderMultiColumnFlowLayout.cpp	boxlayout	.*	typed M output (RenderMultiColumnFlow layout bodies moved unchanged)
+m	layout/algorithms/g5/m/RenderMultiColumnSetLayout.cpp	boxlayout	.*	typed M output (RenderMultiColumnSet layout bodies moved unchanged, integrated layout family)
+m	paint/g5/m/RenderFragmentStageRegistration.cpp	paint	.*	typed M output (integration-only registrar)
+m	paint/g5/m/RenderMultiColumnSetPaint.cpp	paint	.*	typed M output (RenderMultiColumnSet paint bodies moved unchanged, integrated paint family)

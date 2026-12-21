@@ -1,0 +1,10 @@
+package	path	stage	symbol_regex	evidence
+q	rendering/RenderLayerScrollableArea.cpp	rendertree	.*	Q: scroll offsets and positions, scroll operations and their coordination through the ScrollingNodeRegistry, scrollbar and overflow control objects and their style, hit testing of the controls, snap and anchoring; the typed bundle and lookups; 8 forwarders
+q	rendering/RenderLayerScrollableArea.h	rendertree	.*	Q: unchanged members; private ...Implementation declarations and the two family friends
+q	rendering/ScrollingNodeLayers.h	rendertree	.*	Q: the layer handles of a scrolling node (opaque to this code), as a whole file
+q	rendering/ScrollingNodeRegistry.h	rendertree	.*	Q: the interface of the scrolling coordination service (G1), as a whole file; no concrete coordinator
+q	rendering/stage/q/RenderLayerScrollableAreaStageClients.h	rendertree	.*	typed Q output (family interfaces)
+q	rendering/stage/q/RenderLayerScrollableAreaStageState.h	rendertree	.*	typed Q output (per-context family handles)
+q	layout/algorithms/g5/q/RenderLayerScrollableAreaLayout.cpp	boxlayout	.*	typed Q output (RenderLayerScrollableArea layout bodies moved unchanged, integrated layout family)
+q	paint/g5/q/RenderLayerScrollableAreaPaint.cpp	paint	.*	typed Q output (RenderLayerScrollableArea paint bodies moved unchanged, integrated paint family)
+q	paint/g5/q/RenderLayerScrollableAreaStageRegistration.cpp	paint	.*	typed Q output (integration-only registrar)
