@@ -29,7 +29,7 @@ Strings and arrays you receive are allocated with `malloc`, so `margen_string_fr
 
 ## Rust API
 
-In [src/](src/); the raw declarations are in [src/sys.rs](src/sys.rs). `Handle<I>` is one reference to an engine object (`Drop` releases, `Clone` retains; neither `Send` nor `Sync`, so the threading rule is checked by the compiler). `Str`, `OwnedString` and `StringArray` carry strings; `check(status)` turns a status into `Result<(), DomException>`; the `callback` module turns a closure into `user_data`; `init_document_thread`, `release_later` and `drain_release_queue` cover threads. [tests/common/mod.rs](tests/common/mod.rs) has a complete small binding written this way.
+In [src/](src/); the raw declarations are in [src/sys.rs](src/sys.rs), generated from `abi.h` when the crate is built. `Handle<I>` is one reference to an engine object (`Drop` releases, `Clone` retains; neither `Send` nor `Sync`, so the threading rule is checked by the compiler). `Str`, `OwnedString` and `StringArray` carry strings; `check(status)` turns a status into `Result<(), DomException>`; the `callback` module turns a closure into `user_data`; `init_document_thread`, `release_later` and `drain_release_queue` cover threads. [tests/common/mod.rs](tests/common/mod.rs) has a complete small binding written this way.
 
 A crate that exports C functions depends on `margen-abi` and, in its `build.rs`, adds `.dep("margen_abi")` to its native roots and the directory in `DEP_MARGEN_ABI_INCLUDE` (it holds `margen/abi.h` and `margen/abi_glue.h`) to the include path.
 

@@ -56,9 +56,7 @@ use std::time::Instant;
 
 use crate::HostLoop;
 
-extern "C" {
-    fn margen_engine_thread_start() -> bool;
-}
+use crate::sys::margen_engine_thread_start;
 
 type Job = Box<dyn FnOnce() + Send + 'static>;
 

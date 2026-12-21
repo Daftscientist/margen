@@ -18,13 +18,22 @@
 //! dependents, so a crate that sees such a header through a lower crate's headers gets the directories and
 //! definitions without a Cargo dependency of its own, the way it gets the native roots.
 
+use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+mod ffi;
+pub mod lto;
+
+pub use ffi::Ffi;
+
 /// A set of vendored native roots (each a crate's `native/` directory).
 #[derive(Default)]
 pub struct Native {
+    /// The crate's own root, when it has one ([`Native::root`]): its sources and headers are what the build
+    /// script watches (see [`Native::configure`]).
+    own: Option<PathBuf>,
     /// Roots in the order they were added: the crate's own first, then each dependency's root list.
     /// Merged into include order by [`merge_roots`].
     roots: Vec<PathBuf>,
@@ -64,7 +73,11 @@ impl Native {
 
     /// Add a vendored `native/` directory (this crate's own root comes first).
     pub fn root(mut self, root: impl Into<PathBuf>) -> Self {
-        self.roots.push(root.into());
+        let root = root.into();
+        if self.own.is_none() && self.roots.is_empty() {
+            self.own = Some(root.clone());
+        }
+        self.roots.push(root);
         self
     }
 
@@ -96,6 +109,14 @@ impl Native {
 
     /// Configure a `cc::Build` for compiling WebKit sources from these roots, and publish the root list
     /// (`cargo:roots`) for the crate's dependents.
+    ///
+    /// When the crate has its own root, the build script is also told to run again when one of its files
+    /// changes: `sources.txt`, `forwarding.tsv`, every source `sources.txt` lists and every file in the include
+    /// directories of the root (see [`watch_root`]). The roots of the crates below are theirs to watch: when a
+    /// lower crate's header changes its build script runs again, and Cargo then runs the build scripts of the
+    /// crates that depend on it (through `links`) again too.
+    ///
+    /// With cross-language LTO ([`lto`]) the C++ is compiled to ThinLTO bitcode.
     pub fn configure(&self, build: &mut cc::Build) {
         let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
         let roots = self.roots();
@@ -126,6 +147,7 @@ impl Native {
         if std::env::var("PROFILE").map(|p| p == "release").unwrap_or(false) {
             build.define("NDEBUG", None);
         }
+        lto::apply(build);
 
         let forward = out.join("forward");
         let mut dirs: Vec<PathBuf> = Vec::new();
@@ -161,6 +183,12 @@ impl Native {
             }
             write_forwarding(root, &roots, &forward);
         }
+        if let Some(own) = &self.own {
+            let own_dirs: Vec<&PathBuf> = dirs.iter().filter(|d| d.starts_with(own)).collect();
+            for path in watch_root(own, &own_dirs) {
+                println!("cargo:rerun-if-changed={}", path.display());
+            }
+        }
         dirs.push(forward);
         // Last, so that nothing a crate vendors is shadowed by a published directory.
         dirs.extend(self.published.include.iter().cloned());
@@ -191,6 +219,43 @@ impl Native {
             .filter(|l| !l.trim().is_empty())
             .map(|l| crate_dir.join(l))
             .collect()
+    }
+}
+
+/// The files of a crate's own native root that its build depends on: `sources.txt` and `forwarding.tsv`, every
+/// source `sources.txt` lists, and every file in `include_dirs` (the root's directories on the include path) and
+/// the directories below them. The list is sorted and holds each file once. Directories are not listed: Cargo
+/// would scan them whole on every build, and a header that is added only matters once a listed file includes it.
+pub fn watch_root(root: &Path, include_dirs: &[&PathBuf]) -> Vec<PathBuf> {
+    let mut files = BTreeSet::new();
+    for table in ["sources.txt", "forwarding.tsv"] {
+        let path = root.join(table);
+        if path.is_file() {
+            files.insert(path);
+        }
+    }
+    if let Some(crate_dir) = root.parent() {
+        if root.join("sources.txt").is_file() {
+            files.extend(Native::sources(crate_dir));
+        }
+    }
+    for dir in include_dirs {
+        collect_files(dir, &mut files);
+    }
+    files.into_iter().collect()
+}
+
+fn collect_files(dir: &Path, out: &mut BTreeSet<PathBuf>) {
+    let Ok(entries) = fs::read_dir(dir) else { return };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        match entry.file_type() {
+            Ok(kind) if kind.is_dir() => collect_files(&path, out),
+            Ok(_) => {
+                out.insert(path);
+            }
+            Err(_) => {}
+        }
     }
 }
 

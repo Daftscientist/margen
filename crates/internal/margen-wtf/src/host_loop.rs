@@ -42,47 +42,8 @@ use std::ptr::NonNull;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
-mod ffi {
-    use std::ffi::c_void;
-
-    #[repr(C)]
-    pub struct MargenHostTimer {
-        _private: [u8; 0],
-    }
-
-    #[repr(C)]
-    pub struct MargenHostObserver {
-        _private: [u8; 0],
-    }
-
-    pub type Callback = unsafe extern "C" fn(*mut c_void);
-    pub type Clock = unsafe extern "C" fn(*mut c_void) -> f64;
-
-    extern "C" {
-        pub fn margen_monotonic_now() -> f64;
-        pub fn margen_host_loop_attach() -> bool;
-        pub fn margen_run_pending_work(now: f64, next_deadline: *mut f64) -> bool;
-        pub fn margen_host_loop_set_waker(wake: Option<Callback>, drop: Option<Callback>, context: *mut c_void);
-        pub fn margen_host_loop_set_clock(now: Option<Clock>, drop: Option<Callback>, context: *mut c_void);
-        pub fn margen_host_loop_now() -> f64;
-        pub fn margen_host_loop_dispatch(call: Callback, drop: Callback, context: *mut c_void);
-        pub fn margen_host_timer_create(fired: Callback, drop: Callback, context: *mut c_void) -> *mut MargenHostTimer;
-        pub fn margen_host_timer_start(timer: *mut MargenHostTimer, seconds: f64, repeating: bool);
-        pub fn margen_host_timer_stop(timer: *mut MargenHostTimer);
-        pub fn margen_host_timer_is_active(timer: *mut MargenHostTimer) -> bool;
-        pub fn margen_host_timer_set_priority(timer: *mut MargenHostTimer, priority: i32);
-        pub fn margen_host_timer_destroy(timer: *mut MargenHostTimer);
-        pub fn margen_host_observer_create(
-            activities: u8,
-            order: u8,
-            repeating: bool,
-            fired: Callback,
-            drop: Callback,
-            context: *mut c_void,
-        ) -> *mut MargenHostObserver;
-        pub fn margen_host_observer_destroy(observer: *mut MargenHostObserver);
-    }
-}
+// The C functions of the run loop, declared in margen/wtf.h (src/host_loop.cpp defines them).
+use crate::sys as ffi;
 
 /// Marker making a type neither `Send` nor `Sync`: it stays on the thread that attached the loop.
 type ThreadBound = PhantomData<*const ()>;
@@ -213,7 +174,7 @@ impl Dispatcher {
         let context = Box::into_raw(Box::new(Box::new(function) as Box<dyn FnOnce() + Send>));
         // SAFETY: a Dispatcher exists only once the loop is attached. `context` is a leaked
         // Box<Box<dyn FnOnce() + Send>>, consumed exactly once by either `call_once_fn` or `drop_once_fn`.
-        unsafe { ffi::margen_host_loop_dispatch(call_once_fn, drop_once_fn, context.cast()) }
+        unsafe { ffi::margen_host_loop_dispatch(Some(call_once_fn), Some(drop_once_fn), context.cast()) }
     }
 }
 
@@ -221,7 +182,7 @@ impl Dispatcher {
 ///
 /// It belongs to the loop's thread. Dropping it stops it.
 pub struct Timer {
-    raw: NonNull<ffi::MargenHostTimer>,
+    raw: NonNull<ffi::margen_host_timer>,
     _thread_bound: ThreadBound,
 }
 
@@ -231,7 +192,7 @@ impl Timer {
         let context = Box::into_raw(Box::new(Box::new(fired) as Box<dyn Fn()>));
         // SAFETY: on the loop's thread (HostLoop is not Send). `context` is a leaked Box<Box<dyn Fn()>>
         // that `call_local_fn` borrows on this thread and `drop_local_fn` frees when the timer is destroyed.
-        let raw = unsafe { ffi::margen_host_timer_create(call_local_fn, drop_local_fn, context.cast()) };
+        let raw = unsafe { ffi::margen_host_timer_create(Some(call_local_fn), Some(drop_local_fn), context.cast()) };
         Timer { raw: NonNull::new(raw).expect("margen_host_timer_create returned null"), _thread_bound: PhantomData }
     }
 
@@ -323,7 +284,7 @@ impl Activity {
 ///
 /// It belongs to the loop's thread. Dropping it unregisters it.
 pub struct Observer {
-    raw: NonNull<ffi::MargenHostObserver>,
+    raw: NonNull<ffi::margen_host_observer>,
     _thread_bound: ThreadBound,
 }
 
@@ -335,7 +296,7 @@ impl Observer {
         let context = Box::into_raw(Box::new(Box::new(observed) as Box<dyn Fn()>));
         // SAFETY: on the loop's thread (HostLoop is not Send). `context` is a leaked Box<Box<dyn Fn()>>
         // that `call_local_fn` borrows on this thread and `drop_local_fn` frees once the observer is gone.
-        let raw = unsafe { ffi::margen_host_observer_create(mask, order, repeating, call_local_fn, drop_local_fn, context.cast()) };
+        let raw = unsafe { ffi::margen_host_observer_create(mask, order, repeating, Some(call_local_fn), Some(drop_local_fn), context.cast()) };
         Observer { raw: NonNull::new(raw).expect("margen_host_observer_create returned null"), _thread_bound: PhantomData }
     }
 }

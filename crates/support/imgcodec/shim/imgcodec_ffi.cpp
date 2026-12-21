@@ -21,14 +21,18 @@
 #include <wtf/Threading.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
+#include <margen/imgcodec.h>
+
+// Every C function defined here is declared in margen/imgcodec.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
 
 using namespace WebCore;
 
-struct MargenImgcodecDecoder {
+struct margen_imgcodec_decoder {
     Ref<ImageDecoder> decoder;
 };
 
-struct MargenImgcodecFrame {
+struct margen_imgcodec_frame {
     DecodedFrame frame;
 };
 
@@ -49,7 +53,7 @@ extern "C" {
 // recognises the signature, including when there are too few bytes to tell yet (fewer than 14: the WebP signature is
 // the longest). The options are the engine's: premultiplied alpha, and whether embedded colour profiles and gamma are
 // applied.
-MargenImgcodecDecoder* margen_imgcodec_decoder_new(const uint8_t* bytes, size_t length, bool allDataReceived, bool premultiplyAlpha, bool applyColorProfiles)
+margen_imgcodec_decoder* margen_imgcodec_decoder_new(const uint8_t* bytes, size_t length, bool allDataReceived, bool premultiplyAlpha, bool applyColorProfiles)
 {
     auto buffer = bufferFrom(bytes, length);
     auto alpha = premultiplyAlpha ? AlphaOption::Premultiplied : AlphaOption::NotPremultiplied;
@@ -59,48 +63,48 @@ MargenImgcodecDecoder* margen_imgcodec_decoder_new(const uint8_t* bytes, size_t 
     if (!decoder)
         return nullptr;
     decoder->setData(buffer.get(), allDataReceived);
-    return new MargenImgcodecDecoder { decoder.releaseNonNull() };
+    return new margen_imgcodec_decoder { decoder.releaseNonNull() };
 }
 
-void margen_imgcodec_decoder_free(MargenImgcodecDecoder* decoder)
+void margen_imgcodec_decoder_free(margen_imgcodec_decoder* decoder)
 {
     delete decoder;
 }
 
 // Replaces the data with the whole file received so far (not just the new bytes), as the engine does while a load
 // progresses.
-void margen_imgcodec_decoder_set_data(MargenImgcodecDecoder* decoder, const uint8_t* bytes, size_t length, bool allDataReceived)
+void margen_imgcodec_decoder_set_data(margen_imgcodec_decoder* decoder, const uint8_t* bytes, size_t length, bool allDataReceived)
 {
     decoder->decoder->setData(bufferFrom(bytes, length).get(), allDataReceived);
 }
 
 // EncodedDataStatus: 0 error, 1 unknown, 2 type available, 3 size available, 4 complete.
-int margen_imgcodec_decoder_status(const MargenImgcodecDecoder* decoder)
+int margen_imgcodec_decoder_status(const margen_imgcodec_decoder* decoder)
 {
     return static_cast<int>(decoder->decoder->encodedDataStatus());
 }
 
-void margen_imgcodec_decoder_size(const MargenImgcodecDecoder* decoder, int* width, int* height)
+void margen_imgcodec_decoder_size(const margen_imgcodec_decoder* decoder, int* width, int* height)
 {
     auto size = decoder->decoder->size();
     *width = size.width();
     *height = size.height();
 }
 
-size_t margen_imgcodec_decoder_frame_count(const MargenImgcodecDecoder* decoder)
+size_t margen_imgcodec_decoder_frame_count(const margen_imgcodec_decoder* decoder)
 {
     return decoder->decoder->frameCount();
 }
 
 // RepetitionCount: 0 none (a still image), -1 forever, otherwise the number of times the animation plays.
-int margen_imgcodec_decoder_repetition_count(const MargenImgcodecDecoder* decoder)
+int margen_imgcodec_decoder_repetition_count(const margen_imgcodec_decoder* decoder)
 {
     return decoder->decoder->repetitionCount();
 }
 
 // The file name extension the format usually has ("png", "jpg", "gif", "webp", "bmp", "ico"), as UTF-8 allocated with
 // malloc; free it with margen_imgcodec_string_free.
-char* margen_imgcodec_decoder_filename_extension(const MargenImgcodecDecoder* decoder, size_t* length)
+char* margen_imgcodec_decoder_filename_extension(const margen_imgcodec_decoder* decoder, size_t* length)
 {
     auto utf8 = decoder->decoder->filenameExtension().utf8();
     auto* out = static_cast<char*>(std::malloc(utf8.length() + 1));
@@ -117,7 +121,7 @@ void margen_imgcodec_string_free(char* string)
 }
 
 // The cursor hot spot of a CUR file; false for every other format.
-bool margen_imgcodec_decoder_hot_spot(const MargenImgcodecDecoder* decoder, int* x, int* y)
+bool margen_imgcodec_decoder_hot_spot(const margen_imgcodec_decoder* decoder, int* x, int* y)
 {
     auto hotSpot = decoder->decoder->hotSpot();
     if (!hotSpot)
@@ -127,47 +131,47 @@ bool margen_imgcodec_decoder_hot_spot(const MargenImgcodecDecoder* decoder, int*
     return true;
 }
 
-void margen_imgcodec_decoder_frame_size(const MargenImgcodecDecoder* decoder, size_t index, int* width, int* height)
+void margen_imgcodec_decoder_frame_size(const margen_imgcodec_decoder* decoder, size_t index, int* width, int* height)
 {
     auto size = decoder->decoder->frameSizeAtIndex(index);
     *width = size.width();
     *height = size.height();
 }
 
-bool margen_imgcodec_decoder_frame_is_complete(const MargenImgcodecDecoder* decoder, size_t index)
+bool margen_imgcodec_decoder_frame_is_complete(const margen_imgcodec_decoder* decoder, size_t index)
 {
     return decoder->decoder->frameIsCompleteAtIndex(index);
 }
 
-bool margen_imgcodec_decoder_frame_has_alpha(const MargenImgcodecDecoder* decoder, size_t index)
+bool margen_imgcodec_decoder_frame_has_alpha(const margen_imgcodec_decoder* decoder, size_t index)
 {
     return decoder->decoder->frameHasAlphaAtIndex(index);
 }
 
 // How long the frame is shown, in seconds, with the engine's rule that 10 ms or less means 100 ms.
-double margen_imgcodec_decoder_frame_duration(const MargenImgcodecDecoder* decoder, size_t index)
+double margen_imgcodec_decoder_frame_duration(const margen_imgcodec_decoder* decoder, size_t index)
 {
     return decoder->decoder->frameDurationAtIndex(index).seconds();
 }
 
 // ImageOrientation: the EXIF orientation value 1 to 8 (1 is upright).
-int margen_imgcodec_decoder_frame_orientation(const MargenImgcodecDecoder* decoder, size_t index)
+int margen_imgcodec_decoder_frame_orientation(const margen_imgcodec_decoder* decoder, size_t index)
 {
     return static_cast<int>(decoder->decoder->frameOrientationAtIndex(index));
 }
 
 // Decodes the frame as far as the data allows. Returns null when there is nothing to show yet or the frame is invalid.
-MargenImgcodecFrame* margen_imgcodec_decoder_decode_frame(MargenImgcodecDecoder* decoder, size_t index)
+margen_imgcodec_frame* margen_imgcodec_decoder_decode_frame(margen_imgcodec_decoder* decoder, size_t index)
 {
     auto frame = decoder->decoder->decodeFrameAtIndex(index);
     if (!frame)
         return nullptr;
-    return new MargenImgcodecFrame { WTF::move(*frame) };
+    return new margen_imgcodec_frame { WTF::move(*frame) };
 }
 
 // The frame's pixels: width * height 32-bit words, rows top to bottom with no padding, each an ARGB colour read as a
 // native-endian uint32_t (bytes B, G, R, A on little-endian machines), in sRGB.
-const uint8_t* margen_imgcodec_frame_pixels(const MargenImgcodecFrame* frame, size_t* length, int* width, int* height, bool* premultiplied)
+const uint8_t* margen_imgcodec_frame_pixels(const margen_imgcodec_frame* frame, size_t* length, int* width, int* height, bool* premultiplied)
 {
     auto span = frame->frame.pixels->span();
     *length = span.size();
@@ -177,7 +181,7 @@ const uint8_t* margen_imgcodec_frame_pixels(const MargenImgcodecFrame* frame, si
     return span.data();
 }
 
-void margen_imgcodec_frame_free(MargenImgcodecFrame* frame)
+void margen_imgcodec_frame_free(margen_imgcodec_frame* frame)
 {
     delete frame;
 }

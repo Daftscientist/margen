@@ -2,6 +2,7 @@
 //! relative weights `bolder` and `lighter`.
 
 use crate::engine::on_engine_thread;
+use crate::sys::*;
 
 /// The normal weight (400), width (100%) and the slope WebKit uses for `italic` (14 degrees).
 pub const NORMAL_WEIGHT: f32 = 400.0;
@@ -40,14 +41,7 @@ impl FaceCapabilities {
     }
 }
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub(crate) struct RawRequest {
-    weight: f32,
-    width: f32,
-    has_slope: bool,
-    slope: f32,
-}
+pub(crate) type RawRequest = margen_textshape_font_request;
 
 impl From<FontRequest> for RawRequest {
     fn from(request: FontRequest) -> Self {
@@ -55,22 +49,7 @@ impl From<FontRequest> for RawRequest {
     }
 }
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct RawCapabilities {
-    weight_min: f32,
-    weight_max: f32,
-    width_min: f32,
-    width_max: f32,
-    slope_min: f32,
-    slope_max: f32,
-}
-
-extern "C" {
-    fn margen_textshape_select_face(request: *const RawRequest, faces: *const RawCapabilities, count: usize) -> usize;
-    fn margen_textshape_bolder_weight(weight: f32) -> f32;
-    fn margen_textshape_lighter_weight(weight: f32) -> f32;
-}
+type RawCapabilities = margen_textshape_face_capabilities;
 
 /// The index in `faces` of the face the engine picks for `request`, or `None` when there is no face. Width is
 /// matched first, then style, then weight, each narrowing the candidates as CSS Fonts 4 section 5.2 describes.

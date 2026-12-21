@@ -35,10 +35,21 @@
 #include <wtf/text/AtomString.h>
 #include <wtf/text/WTFString.h>
 
+// A node handle of margen/domtree.h is the engine's Node.
+namespace WebCore {
+class Node;
+}
+#define MARGEN_DOMTREE_HANDLE_TYPES
+typedef WebCore::Node margen_dom_node;
+#include <margen/cssstyle.h>
+
+// Every C function defined here is declared in margen/cssstyle.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
-// The C ABI number of a DOMException (its legacy code, or 1000 plus WebKit's own for a newer name): domtree's shim defines it.
-extern "C" int margen_dom_error_code(uint8_t exceptionCode);
+// margen_dom_error_code() (margen/domtree.h) is the C ABI number of a DOMException: its legacy code, or 1000 plus WebKit's
+// own for a newer name.
 
 namespace {
 
@@ -80,18 +91,18 @@ int errorCode(ExceptionCode exceptionCode)
 template<typename T> int code(const ExceptionOr<T>& result) { return result.hasException() ? errorCode(result.exception().code()) : 0; }
 
 // The style sheet of a `<style>` element.
-CSSStyleSheet* sheetOf(void* ownerNode)
+CSSStyleSheet* sheetOf(Node* ownerNode)
 {
-    RefPtr style = dynamicDowncast<HTMLStyleElement>(static_cast<Node*>(ownerNode));
+    RefPtr style = dynamicDowncast<HTMLStyleElement>(ownerNode);
     return style ? style->sheet() : nullptr;
 }
 
 // The declaration block a CSSOM edit reaches: the `style` of the owner's rule number `ruleIndex`, or, when `ruleIndex` is
 // negative, the `style` attribute of the owner element (`element.style`). Null when there is no such block.
-CSSStyleDeclaration* declarationOf(void* ownerNode, int ruleIndex)
+CSSStyleDeclaration* declarationOf(Node* ownerNode, int ruleIndex)
 {
     if (ruleIndex < 0) {
-        RefPtr element = dynamicDowncast<StyledElement>(static_cast<Node*>(ownerNode));
+        RefPtr element = dynamicDowncast<StyledElement>(ownerNode);
         return element ? &element->cssomStyle() : nullptr;
     }
     RefPtr sheet = sheetOf(ownerNode);
@@ -115,43 +126,29 @@ void margen_style_register_layer()
     registerStyleLayer();
 }
 
-// The environment a document without a host is styled for. The fields are plain numbers so that every language can fill
-// them in (colourScheme: 0 light, 1 dark; mediaType: 0 screen, 1 print).
-struct MargenStyleEnvironment {
-    unsigned width;
-    unsigned height;
-    float pageZoomFactor;
-    float deviceScaleFactor;
-    int colorScheme;
-    int mediaType;
-};
-
 // Gives a document without a host (every document the domtree crate creates) the viewport size, page zoom, device scale
-// factor, colour scheme and media type in `environment`, replacing an earlier one: viewport-percentage units, the viewport
-// and display media features, `color-scheme` and `light-dark()`, border snapping and `@media print` measure it, and styles
-// computed so far are resolved again on their next read. Returns 1, or 0 when `documentNode` is not a document, the
-// document has a host, or the environment is not valid (a zoom or scale factor that is not above zero).
-int margen_style_set_environment(void* documentNode, const MargenStyleEnvironment* environment)
+// factor, colour scheme and media type in `environment`, replacing an earlier one (see margen/cssstyle.h).
+int margen_style_set_environment(Node* documentNode, const margen_style_environment_values* environment)
 {
-    RefPtr document = dynamicDowncast<Document>(static_cast<Node*>(documentNode));
+    RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document)
         return 0;
-    if (!(environment->pageZoomFactor > 0) || !(environment->deviceScaleFactor > 0))
+    if (!(environment->page_zoom_factor > 0) || !(environment->device_scale_factor > 0))
         return 0;
     Style::StandaloneViewport viewport;
     viewport.size = IntSize(clampTo<int>(environment->width), clampTo<int>(environment->height));
-    viewport.pageZoomFactor = environment->pageZoomFactor;
-    viewport.deviceScaleFactor = environment->deviceScaleFactor;
-    viewport.colorScheme = environment->colorScheme ? Style::StandaloneColorScheme::Dark : Style::StandaloneColorScheme::Light;
-    viewport.mediaType = environment->mediaType ? Style::StandaloneMediaType::Print : Style::StandaloneMediaType::Screen;
+    viewport.pageZoomFactor = environment->page_zoom_factor;
+    viewport.deviceScaleFactor = environment->device_scale_factor;
+    viewport.colorScheme = environment->color_scheme ? Style::StandaloneColorScheme::Dark : Style::StandaloneColorScheme::Light;
+    viewport.mediaType = environment->media_type ? Style::StandaloneMediaType::Print : Style::StandaloneMediaType::Screen;
     return Style::setStandaloneViewport(*document, viewport);
 }
 
 // Reads the environment `margen_style_set_environment` gave the document. Returns 1, or 0 when `documentNode` is not a
 // document, the document has a host, or it was never given an environment.
-int margen_style_environment(void* documentNode, MargenStyleEnvironment* environment)
+int margen_style_environment(Node* documentNode, margen_style_environment_values* environment)
 {
-    RefPtr document = dynamicDowncast<Document>(static_cast<Node*>(documentNode));
+    RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document || document->hasHost())
         return 0;
     auto* standalone = Style::documentScope(*document).standaloneEnvironment();
@@ -160,20 +157,20 @@ int margen_style_environment(void* documentNode, MargenStyleEnvironment* environ
     auto& viewport = standalone->viewport();
     environment->width = viewport.size.width();
     environment->height = viewport.size.height();
-    environment->pageZoomFactor = viewport.pageZoomFactor;
-    environment->deviceScaleFactor = viewport.deviceScaleFactor;
-    environment->colorScheme = viewport.colorScheme == Style::StandaloneColorScheme::Dark;
-    environment->mediaType = viewport.mediaType == Style::StandaloneMediaType::Print;
+    environment->page_zoom_factor = viewport.pageZoomFactor;
+    environment->device_scale_factor = viewport.deviceScaleFactor;
+    environment->color_scheme = viewport.colorScheme == Style::StandaloneColorScheme::Dark;
+    environment->media_type = viewport.mediaType == Style::StandaloneMediaType::Print;
     return 1;
 }
 
 // The computed value of a property of an element, serialized as getComputedStyle() serializes computed values: a
-// longhand, a shorthand, or a custom property (`--name`). Returns a malloc'd UTF-8 string (free it with free()), or
+// longhand, a shorthand, or a custom property (`--name`). Returns a UTF-8 string (free it with margen_style_string_free()), or
 // null when the node is not a connected element (status 1) or the property name is unknown (status 2).
-char* margen_style_computed_value(void* node, const char* name, size_t nameLength, size_t* outLength, int* status)
+char* margen_style_computed_value(Node* node, const char* name, size_t nameLength, size_t* outLength, int* status)
 {
     *status = 0;
-    RefPtr element = dynamicDowncast<Element>(static_cast<Node*>(node));
+    RefPtr element = dynamicDowncast<Element>(node);
     auto* style = element ? resolvedStyle(*element) : nullptr;
     if (!style) {
         *status = 1;
@@ -191,7 +188,15 @@ char* margen_style_computed_value(void* node, const char* name, size_t nameLengt
     return copyOut(Style::ComputedStyleSerializer::propertyValueSerialization(*style, property, context, CSSValuePool::singleton()), outLength);
 }
 
+// Frees a string returned by a margen_style_* function. The strings are allocated here, so they are freed here.
+void margen_style_string_free(char* string)
+{
+    std::free(string);
+}
+
 // MARK: CSSOM edits
+//
+// (see margen/cssstyle.h)
 //
 // The edits the CSSOM offers that change style: inserting and deleting rules, changing a rule's or an element's
 // declarations, and disabling a sheet. `ownerNode` is the `<style>` element that owns the sheet (or, for the declaration
@@ -200,7 +205,7 @@ char* margen_style_computed_value(void* node, const char* name, size_t nameLengt
 // is not a `<style>` element or the rule is not a style rule.
 
 // `CSSStyleSheet.cssRules.length`.
-int margen_style_sheet_rule_count(void* ownerNode, unsigned* count)
+int margen_style_sheet_rule_count(Node* ownerNode, unsigned* count)
 {
     RefPtr sheet = sheetOf(ownerNode);
     if (!sheet)
@@ -210,7 +215,7 @@ int margen_style_sheet_rule_count(void* ownerNode, unsigned* count)
 }
 
 // `CSSStyleSheet.insertRule(rule, index)`; `*inserted` is the index the rule took.
-int margen_style_sheet_insert_rule(void* ownerNode, const char* rule, size_t ruleLength, unsigned index, unsigned* inserted)
+int margen_style_sheet_insert_rule(Node* ownerNode, const char* rule, size_t ruleLength, unsigned index, unsigned* inserted)
 {
     RefPtr sheet = sheetOf(ownerNode);
     if (!sheet)
@@ -223,7 +228,7 @@ int margen_style_sheet_insert_rule(void* ownerNode, const char* rule, size_t rul
 }
 
 // `CSSStyleSheet.deleteRule(index)`.
-int margen_style_sheet_delete_rule(void* ownerNode, unsigned index)
+int margen_style_sheet_delete_rule(Node* ownerNode, unsigned index)
 {
     RefPtr sheet = sheetOf(ownerNode);
     if (!sheet)
@@ -232,7 +237,7 @@ int margen_style_sheet_delete_rule(void* ownerNode, unsigned index)
 }
 
 // `CSSStyleSheet.disabled`.
-int margen_style_sheet_disabled(void* ownerNode, int* disabled)
+int margen_style_sheet_disabled(Node* ownerNode, int* disabled)
 {
     RefPtr sheet = sheetOf(ownerNode);
     if (!sheet)
@@ -241,7 +246,7 @@ int margen_style_sheet_disabled(void* ownerNode, int* disabled)
     return 0;
 }
 
-int margen_style_sheet_set_disabled(void* ownerNode, int disabled)
+int margen_style_sheet_set_disabled(Node* ownerNode, int disabled)
 {
     RefPtr sheet = sheetOf(ownerNode);
     if (!sheet)
@@ -252,7 +257,7 @@ int margen_style_sheet_set_disabled(void* ownerNode, int disabled)
 
 // `CSSStyleDeclaration.setProperty(name, value, priority)` on the declarations of rule `ruleIndex` of the owner's sheet, or
 // on `element.style` when `ruleIndex` is negative. `priority` is "important" or empty.
-int margen_style_declaration_set_property(void* ownerNode, int ruleIndex, const char* name, size_t nameLength, const char* value, size_t valueLength, const char* priority, size_t priorityLength)
+int margen_style_declaration_set_property(Node* ownerNode, int ruleIndex, const char* name, size_t nameLength, const char* value, size_t valueLength, const char* priority, size_t priorityLength)
 {
     RefPtr declaration = declarationOf(ownerNode, ruleIndex);
     if (!declaration)
@@ -261,7 +266,7 @@ int margen_style_declaration_set_property(void* ownerNode, int ruleIndex, const 
 }
 
 // `CSSStyleDeclaration.removeProperty(name)`.
-int margen_style_declaration_remove_property(void* ownerNode, int ruleIndex, const char* name, size_t nameLength)
+int margen_style_declaration_remove_property(Node* ownerNode, int ruleIndex, const char* name, size_t nameLength)
 {
     RefPtr declaration = declarationOf(ownerNode, ruleIndex);
     if (!declaration)
@@ -269,9 +274,9 @@ int margen_style_declaration_remove_property(void* ownerNode, int ruleIndex, con
     return code(declaration->removeProperty(fromUTF8(name, nameLength)));
 }
 
-// `CSSStyleDeclaration.getPropertyValue(name)`: a malloc'd UTF-8 string (free it with free()), or null with `*status` set
+// `CSSStyleDeclaration.getPropertyValue(name)`: a UTF-8 string (free it with margen_style_string_free()), or null with `*status` set
 // as above.
-char* margen_style_declaration_property(void* ownerNode, int ruleIndex, const char* name, size_t nameLength, size_t* outLength, int* status)
+char* margen_style_declaration_property(Node* ownerNode, int ruleIndex, const char* name, size_t nameLength, size_t* outLength, int* status)
 {
     RefPtr declaration = declarationOf(ownerNode, ruleIndex);
     *status = declaration ? 0 : notApplicable;

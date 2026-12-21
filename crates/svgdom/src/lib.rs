@@ -17,16 +17,14 @@ use std::os::raw::{c_char, c_int};
 
 extern crate cssparse;
 
-extern "C" {
-    fn margen_svg_register_namespace();
-    fn margen_svg_create_element(node: *mut std::ffi::c_void, name: *const c_char, len: usize) -> *mut std::ffi::c_void;
-    fn margen_svg_kind(node: *mut std::ffi::c_void) -> c_int;
-    fn margen_svg_view_box(node: *mut std::ffi::c_void, out: *mut f32) -> c_int;
-    fn margen_svg_transform(node: *mut std::ffi::c_void, out: *mut f64) -> c_int;
-    fn margen_svg_resolve_length(node: *mut std::ffi::c_void, text: *const c_char, len: usize, mode: c_int, out: *mut f32) -> c_int;
-    fn margen_svg_normalize_length(text: *const c_char, len: usize, out_len: *mut usize) -> *mut c_char;
-    fn free(ptr: *mut std::ffi::c_void);
+/// The crate's C functions, generated from `include/margen/svgdom.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
+use sys::*;
 
 /// The SVG namespace provider (the SVG element factory and document extensions), registered with the DOM's layer
 /// registry on the [engine thread](margen_wtf::engine) before the crate's first call (after domtree's
@@ -109,7 +107,7 @@ pub fn normalize_length(text: &str) -> Option<String> {
             return None;
         }
         let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
-        unsafe { free(ptr as *mut std::ffi::c_void) };
+        unsafe { margen_svg_string_free(ptr) };
         Some(s)
     })
 }

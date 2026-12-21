@@ -5,6 +5,9 @@ fn main() {
     let native = manifest.join("native");
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
 
+    // The C functions are declared in include/margen/animtimeline.h, which the shim includes and the Rust declarations are
+    // generated from.
+    let ffi = margen_build::Ffi::new("animtimeline").dep("margen_domtree", "domtree::sys");
     let mut build = cc::Build::new();
     // This crate's sources, then the native roots of the crates below it: computed style (cssstyle, and through it the
     // DOM, svgdom with the animation data headers, the CSS model, fonts, resources, the value crates and WTF).
@@ -17,6 +20,7 @@ fn main() {
         .dep("margen_cssparse")
         .dep("margen_wtf")
         .configure(&mut build);
+    ffi.configure(&mut build);
     build.define("BUILDING_WebCore", None);
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
@@ -31,6 +35,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=MARGEN_NATIVE_ONLY");
     build.file(manifest.join("shim/animtimeline_ffi.cpp"));
     build.compile("margen_animtimeline");
+    ffi.generate();
 
     // Dependents (links = "margen_animtimeline") read DEP_MARGEN_ANIMTIMELINE_ROOT(S) for these headers, and
     // DEP_MARGEN_ANIMTIMELINE_LIB_DIR for the directory of the static library when their own C++ calls this crate's code.
@@ -38,5 +43,4 @@ fn main() {
     println!("cargo:lib_dir={}", out.display());
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
-    println!("cargo:rerun-if-changed=native");
 }

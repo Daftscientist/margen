@@ -33,3 +33,11 @@ repository = "https://github.com/Daftscientist/margen"
 [profile.release]
 debug = false
 lto = false
+
+# Release with link-time optimization across the Rust-C++ boundary: ThinLTO across the Rust crates, and, when rustc
+# is also given -Clinker-plugin-lto, ThinLTO over the C++ too (margen-build then compiles it to bitcode with
+# -flto=thin) so that the linker inlines and optimizes both languages together. Opt-in: see "Cross-language LTO" in
+# docs/DECISIONS.md for how to build with it, how the LLVM versions are checked and why it is not the default.
+[profile.release-lto]
+inherits = "release"
+lto = "thin"

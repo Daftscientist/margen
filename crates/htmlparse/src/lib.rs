@@ -28,43 +28,14 @@ pub enum Token {
     Eof,
 }
 
-#[repr(C)]
-struct RawAttr {
-    name: *const c_char,
-    name_len: usize,
-    value: *const c_char,
-    value_len: usize,
+/// The crate's C functions, generated from `include/margen/htmlparse.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
-
-#[repr(C)]
-struct RawToken {
-    kind: u32,
-    self_closing: u32,
-    force_quirks: u32,
-    has_public_id: u32,
-    has_system_id: u32,
-    reserved: u32,
-    name: *const c_char,
-    name_len: usize,
-    data: *const c_char,
-    data_len: usize,
-    system_id: *const c_char,
-    system_id_len: usize,
-    attrs: *const RawAttr,
-    attr_count: usize,
-}
-
-#[repr(C)]
-struct RawTokens {
-    _private: [u8; 0],
-}
-
-extern "C" {
-    fn margen_html_tokenize(bytes: *const c_char, len: usize) -> *mut RawTokens;
-    fn margen_html_tokens_len(list: *const RawTokens) -> usize;
-    fn margen_html_tokens_at(list: *const RawTokens, index: usize) -> *const RawToken;
-    fn margen_html_tokens_free(list: *mut RawTokens);
-}
+use sys::*;
 
 unsafe fn text(ptr: *const c_char, len: usize) -> String {
     if len == 0 {
@@ -97,7 +68,7 @@ pub fn tokenize(html: &str) -> Vec<Token> {
                 }),
                 2 => {
                     // An empty std::vector has a null data pointer, which from_raw_parts rejects.
-                    let attrs: &[RawAttr] =
+                    let attrs: &[margen_html_attr] =
                         if raw.attr_count == 0 { &[] } else { std::slice::from_raw_parts(raw.attrs, raw.attr_count) };
                     out.push(Token::StartTag {
                         name: text(raw.name, raw.name_len),

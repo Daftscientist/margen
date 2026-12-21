@@ -51,7 +51,6 @@
 
 use std::ffi::c_void;
 
-use margen_abi::sys::margen_free_fn;
 use margen_abi::{callback, Str};
 
 /// Translates the engine's English strings.
@@ -139,7 +138,7 @@ pub trait LocaleProvider: Send + Sync + 'static {
 pub fn set_user_strings(provider: impl UserStrings) {
     let provider: Box<dyn UserStrings> = Box::new(provider);
     let (user_data, free_user_data) = callback::into_user_data(provider);
-    let raw = sys::margen_user_strings { invoke: translate_trampoline, user_data, free_user_data };
+    let raw = sys::margen_user_strings { invoke: Some(translate_trampoline), user_data, free_user_data };
     // SAFETY: the struct is valid for the call; the engine copies it and frees the user data once.
     unsafe { sys::margen_localization_set_user_strings(&raw) };
 }
@@ -154,7 +153,7 @@ pub fn clear_user_strings() {
 pub fn set_locale_provider(provider: impl LocaleProvider) {
     let provider: Box<dyn LocaleProvider> = Box::new(provider);
     let (user_data, free_user_data) = callback::into_user_data(provider);
-    let raw = sys::margen_locale_provider { invoke: locale_trampoline, user_data, free_user_data };
+    let raw = sys::margen_locale_provider { invoke: Some(locale_trampoline), user_data, free_user_data };
     // SAFETY: as in set_user_strings.
     unsafe { sys::margen_localization_set_locale_provider(&raw) };
 }
@@ -251,74 +250,5 @@ unsafe extern "C" fn locale_trampoline(user_data: *mut c_void, identifier: Str<'
     })
 }
 
-/// The raw declarations of `margen/localization.h`.
-#[allow(non_camel_case_types)]
-pub mod sys {
-    use super::*;
-    use margen_abi::sys::margen_status;
-
-    /// Where a user-strings provider writes its answer (opaque).
-    #[repr(C)]
-    pub struct margen_text_out {
-        _private: [u8; 0],
-    }
-
-    /// Where a locale provider writes its answer (opaque).
-    #[repr(C)]
-    pub struct margen_locale_out {
-        _private: [u8; 0],
-    }
-
-    pub type margen_user_strings_fn =
-        unsafe extern "C" fn(user_data: *mut c_void, english: Str<'_>, context: Str<'_>, english_plural: Str<'_>, count: u64, out: *mut margen_text_out);
-
-    #[repr(C)]
-    pub struct margen_user_strings {
-        pub invoke: margen_user_strings_fn,
-        pub user_data: *mut c_void,
-        pub free_user_data: margen_free_fn,
-    }
-
-    pub type margen_locale_provider_fn = unsafe extern "C" fn(user_data: *mut c_void, locale_identifier: Str<'_>, out: *mut margen_locale_out);
-
-    #[repr(C)]
-    pub struct margen_locale_provider {
-        pub invoke: margen_locale_provider_fn,
-        pub user_data: *mut c_void,
-        pub free_user_data: margen_free_fn,
-    }
-
-    pub type margen_locale_field = u32;
-    pub const MARGEN_LOCALE_DIGIT: margen_locale_field = 0;
-    pub const MARGEN_LOCALE_DECIMAL_SEPARATOR: margen_locale_field = 1;
-    pub const MARGEN_LOCALE_GROUP_SEPARATOR: margen_locale_field = 2;
-    pub const MARGEN_LOCALE_POSITIVE_PREFIX: margen_locale_field = 3;
-    pub const MARGEN_LOCALE_POSITIVE_SUFFIX: margen_locale_field = 4;
-    pub const MARGEN_LOCALE_NEGATIVE_PREFIX: margen_locale_field = 5;
-    pub const MARGEN_LOCALE_NEGATIVE_SUFFIX: margen_locale_field = 6;
-    pub const MARGEN_LOCALE_DATE_FORMAT: margen_locale_field = 7;
-    pub const MARGEN_LOCALE_MONTH_FORMAT: margen_locale_field = 8;
-    pub const MARGEN_LOCALE_SHORT_MONTH_FORMAT: margen_locale_field = 9;
-    pub const MARGEN_LOCALE_TIME_FORMAT: margen_locale_field = 10;
-    pub const MARGEN_LOCALE_SHORT_TIME_FORMAT: margen_locale_field = 11;
-    pub const MARGEN_LOCALE_DATE_TIME_FORMAT_WITH_SECONDS: margen_locale_field = 12;
-    pub const MARGEN_LOCALE_DATE_TIME_FORMAT_WITHOUT_SECONDS: margen_locale_field = 13;
-    pub const MARGEN_LOCALE_MONTH_LABEL: margen_locale_field = 14;
-    pub const MARGEN_LOCALE_SHORT_MONTH_LABEL: margen_locale_field = 15;
-    pub const MARGEN_LOCALE_STAND_ALONE_MONTH_LABEL: margen_locale_field = 16;
-    pub const MARGEN_LOCALE_SHORT_STAND_ALONE_MONTH_LABEL: margen_locale_field = 17;
-    pub const MARGEN_LOCALE_AM_PM_LABEL: margen_locale_field = 18;
-
-    pub type margen_writing_direction = u32;
-    pub const MARGEN_WRITING_DIRECTION_DEFAULT: margen_writing_direction = 0;
-    pub const MARGEN_WRITING_DIRECTION_LEFT_TO_RIGHT: margen_writing_direction = 1;
-    pub const MARGEN_WRITING_DIRECTION_RIGHT_TO_LEFT: margen_writing_direction = 2;
-
-    extern "C" {
-        pub fn margen_text_out_set(out: *mut margen_text_out, text: Str<'_>);
-        pub fn margen_localization_set_user_strings(provider: *const margen_user_strings);
-        pub fn margen_locale_out_set(out: *mut margen_locale_out, field: margen_locale_field, index: u32, value: Str<'_>) -> margen_status;
-        pub fn margen_locale_out_set_writing_direction(out: *mut margen_locale_out, direction: margen_writing_direction) -> margen_status;
-        pub fn margen_localization_set_locale_provider(provider: *const margen_locale_provider);
-    }
-}
+/// The raw declarations of `margen/localization.h`, generated from it with the crate's other C declarations.
+pub use crate::sys;

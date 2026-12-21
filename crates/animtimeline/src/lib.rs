@@ -32,7 +32,6 @@
 
 use domtree::{Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};
-use std::ffi::c_void;
 use std::os::raw::{c_char, c_int};
 
 // The native code calls the DOM, the style layer, the SVG classes, the CSS model, resources and the font backend; name
@@ -42,42 +41,14 @@ extern crate resload;
 extern crate svgdom;
 extern crate textshape;
 
-#[repr(C)]
-struct RawEvent {
-    kind: *mut c_char,
-    kind_len: usize,
-    target: *mut c_void,
-    name: *mut c_char,
-    name_len: usize,
-    elapsed_time: f64,
-    pseudo_element: *mut c_char,
-    pseudo_element_len: usize,
+/// The crate's C functions, generated from `include/margen/animtimeline.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
-
-extern "C" {
-    fn margen_animation_register_layer();
-    fn margen_animation_update(document: *mut c_void, time: f64) -> c_int;
-    fn margen_animation_needs_update(document: *mut c_void) -> c_int;
-    fn margen_animation_timeline_current_time(document: *mut c_void, resolved: *mut c_int) -> f64;
-    fn margen_animation_list(node: *mut c_void, out: *mut *mut *mut c_void) -> usize;
-    fn margen_animation_release(animation: *mut c_void);
-    fn margen_animation_kind(animation: *mut c_void, name: *mut *mut c_char, len: *mut usize) -> c_int;
-    fn margen_animation_target(animation: *mut c_void) -> *mut c_void;
-    fn margen_animation_play_state(animation: *mut c_void) -> c_int;
-    fn margen_animation_pending(animation: *mut c_void) -> c_int;
-    fn margen_animation_current_time(animation: *mut c_void, resolved: *mut c_int) -> f64;
-    fn margen_animation_start_time(animation: *mut c_void, resolved: *mut c_int) -> f64;
-    fn margen_animation_playback_rate(animation: *mut c_void) -> f64;
-    fn margen_animation_play(animation: *mut c_void) -> c_int;
-    fn margen_animation_pause(animation: *mut c_void) -> c_int;
-    fn margen_animation_cancel(animation: *mut c_void) -> c_int;
-    fn margen_animation_finish(animation: *mut c_void) -> c_int;
-    fn margen_animation_set_current_time(animation: *mut c_void, time: f64) -> c_int;
-    fn margen_animation_recorder_new(document: *mut c_void) -> *mut c_void;
-    fn margen_animation_recorder_free(recorder: *mut c_void);
-    fn margen_animation_recorder_take(recorder: *mut c_void, out: *mut *mut RawEvent) -> usize;
-    fn free(ptr: *mut c_void);
-}
+use sys::*;
 
 /// This crate's animation layer, registered with the DOM's layer registry on the [engine thread](margen_wtf::engine)
 /// before the crate's first call, after the style layer ([`cssstyle::STYLE_LAYER`]). With it, documents have a timeline,
@@ -103,7 +74,7 @@ fn take(ptr: *mut c_char, len: usize) -> String {
         return String::new();
     }
     let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
-    unsafe { free(ptr as *mut c_void) };
+    unsafe { margen_animation_string_free(ptr) };
     s
 }
 
@@ -153,13 +124,13 @@ pub fn timeline_current_time(document: &Document) -> Option<f64> {
 fn list(node: &Node) -> Vec<Animation> {
     let target = NativePtr::new(node.as_ptr());
     run(move || {
-        let mut out: *mut *mut c_void = std::ptr::null_mut();
+        let mut out: *mut *mut margen_animation = std::ptr::null_mut();
         let count = unsafe { margen_animation_list(target.get(), &mut out) };
         if out.is_null() {
             return Vec::new();
         }
         let animations = unsafe { std::slice::from_raw_parts(out, count) }.iter().map(|&raw| Animation { raw }).collect();
-        unsafe { free(out as *mut c_void) };
+        unsafe { margen_animation_list_free(out) };
         animations
     })
 }
@@ -210,7 +181,7 @@ fn result(code: c_int) -> Result<(), AnimationError> {
 /// An owning handle to a Web Animations API `Animation` object (a CSS animation, a CSS transition, or one made by
 /// script). The getters and controls are the API's; times are in milliseconds.
 pub struct Animation {
-    raw: *mut c_void,
+    raw: *mut margen_animation,
 }
 
 // SAFETY: the native animation is only touched on the engine thread; the handle itself is a plain pointer.
@@ -222,7 +193,7 @@ impl Animation {
         NativePtr::new(self.raw)
     }
 
-    fn call<T: Send>(&self, job: impl FnOnce(*mut c_void) -> T + Send) -> T {
+    fn call<T: Send>(&self, job: impl FnOnce(*mut margen_animation) -> T + Send) -> T {
         let animation = self.ptr();
         run(move || job(animation.get()))
     }
@@ -334,7 +305,7 @@ pub struct AnimationEvent {
 
 /// Records the CSS animation and transition events dispatched to a document, from its creation until it is dropped.
 pub struct EventRecorder {
-    raw: *mut c_void,
+    raw: *mut margen_animation_recorder,
 }
 
 // SAFETY: the native recorder is only touched on the engine thread; the handle itself is a plain pointer.
@@ -353,7 +324,7 @@ impl EventRecorder {
     pub fn take(&self) -> Vec<AnimationEvent> {
         let recorder = NativePtr::new(self.raw);
         run(move || {
-            let mut out: *mut RawEvent = std::ptr::null_mut();
+            let mut out: *mut margen_animation_event = std::ptr::null_mut();
             let count = unsafe { margen_animation_recorder_take(recorder.get(), &mut out) };
             if out.is_null() {
                 return Vec::new();
@@ -361,7 +332,7 @@ impl EventRecorder {
             let events = unsafe { std::slice::from_raw_parts(out, count) }
                 .iter()
                 .map(|raw| AnimationEvent {
-                    kind: take(raw.kind, raw.kind_len),
+                    kind: take(raw.event_type, raw.event_type_len),
                     // SAFETY: the native side hands over an owning node handle, or null.
                     target: (!raw.target.is_null()).then(|| unsafe { Node::from_raw(raw.target) }),
                     name: take(raw.name, raw.name_len),
@@ -369,7 +340,7 @@ impl EventRecorder {
                     pseudo_element: take(raw.pseudo_element, raw.pseudo_element_len),
                 })
                 .collect();
-            unsafe { free(out as *mut c_void) };
+            unsafe { margen_animation_events_free(out) };
             events
         })
     }

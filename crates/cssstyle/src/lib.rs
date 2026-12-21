@@ -37,32 +37,16 @@ extern crate resload;
 extern crate svgdom;
 extern crate textshape;
 
-extern "C" {
-    fn margen_style_register_layer();
-    fn margen_style_set_environment(document: *mut std::ffi::c_void, environment: *const RawEnvironment) -> c_int;
-    fn margen_style_environment(document: *mut std::ffi::c_void, environment: *mut RawEnvironment) -> c_int;
-    fn margen_style_computed_value(node: *mut std::ffi::c_void, name: *const c_char, len: usize, out_len: *mut usize, status: *mut c_int) -> *mut c_char;
-    fn margen_style_sheet_rule_count(owner: *mut std::ffi::c_void, count: *mut c_uint) -> c_int;
-    fn margen_style_sheet_insert_rule(owner: *mut std::ffi::c_void, rule: *const c_char, len: usize, index: c_uint, inserted: *mut c_uint) -> c_int;
-    fn margen_style_sheet_delete_rule(owner: *mut std::ffi::c_void, index: c_uint) -> c_int;
-    fn margen_style_sheet_disabled(owner: *mut std::ffi::c_void, disabled: *mut c_int) -> c_int;
-    fn margen_style_sheet_set_disabled(owner: *mut std::ffi::c_void, disabled: c_int) -> c_int;
-    fn margen_style_declaration_set_property(owner: *mut std::ffi::c_void, rule: c_int, name: *const c_char, name_len: usize, value: *const c_char, value_len: usize, priority: *const c_char, priority_len: usize) -> c_int;
-    fn margen_style_declaration_remove_property(owner: *mut std::ffi::c_void, rule: c_int, name: *const c_char, name_len: usize) -> c_int;
-    fn margen_style_declaration_property(owner: *mut std::ffi::c_void, rule: c_int, name: *const c_char, name_len: usize, out_len: *mut usize, status: *mut c_int) -> *mut c_char;
-    fn free(ptr: *mut std::ffi::c_void);
+/// The crate's C functions, generated from `include/margen/cssstyle.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
+use sys::*;
 
-/// The environment as the native side takes it (`MargenStyleEnvironment` in `shim/cssstyle_ffi.cpp`).
-#[repr(C)]
-struct RawEnvironment {
-    width: u32,
-    height: u32,
-    page_zoom: f32,
-    device_pixel_ratio: f32,
-    color_scheme: c_int,
-    media_type: c_int,
-}
+type RawEnvironment = margen_style_environment_values;
 
 /// This crate's style layer, registered with the DOM's layer registry on the [engine thread](margen_wtf::engine) before
 /// the crate's first call, after the DOM and the SVG namespace (whose elements the style layer styles). It also installs
@@ -146,8 +130,8 @@ impl Environment {
         RawEnvironment {
             width: self.width,
             height: self.height,
-            page_zoom: self.page_zoom,
-            device_pixel_ratio: self.device_pixel_ratio,
+            page_zoom_factor: self.page_zoom,
+            device_scale_factor: self.device_pixel_ratio,
             color_scheme: (self.color_scheme == ColorScheme::Dark) as c_int,
             media_type: (self.media_type == MediaType::Print) as c_int,
         }
@@ -157,8 +141,8 @@ impl Environment {
         Environment {
             width: raw.width,
             height: raw.height,
-            page_zoom: raw.page_zoom,
-            device_pixel_ratio: raw.device_pixel_ratio,
+            page_zoom: raw.page_zoom_factor,
+            device_pixel_ratio: raw.device_scale_factor,
             color_scheme: if raw.color_scheme != 0 { ColorScheme::Dark } else { ColorScheme::Light },
             media_type: if raw.media_type != 0 { MediaType::Print } else { MediaType::Screen },
         }
@@ -189,7 +173,7 @@ pub fn environment(document: &Document) -> Option<Environment> {
     let node = document.node();
     let target = NativePtr::new(node.as_ptr());
     run(move || {
-        let mut raw = RawEnvironment { width: 0, height: 0, page_zoom: 1.0, device_pixel_ratio: 1.0, color_scheme: 0, media_type: 0 };
+        let mut raw = RawEnvironment { width: 0, height: 0, page_zoom_factor: 1.0, device_scale_factor: 1.0, color_scheme: 0, media_type: 0 };
         let found = unsafe { margen_style_environment(target.get(), &mut raw) };
         (found == 1).then(|| Environment::from_raw(&raw))
     })
@@ -208,7 +192,7 @@ pub fn set_viewport(document: &Document, width: u32, height: u32) {
 /// Copies a string the native side allocated and frees it. Runs on the engine thread, inside the job that got it.
 fn take(ptr: *mut c_char, len: usize) -> String {
     let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
-    unsafe { free(ptr as *mut std::ffi::c_void) };
+    unsafe { margen_style_string_free(ptr) };
     s
 }
 

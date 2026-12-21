@@ -11,6 +11,9 @@
 #include "HostLocalization.h"
 #include <wtf/text/CString.h>
 
+// Every C function defined here is declared in margen/localization.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
 struct margen_text_out {

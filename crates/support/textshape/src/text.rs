@@ -2,6 +2,7 @@
 //! CSS text spacing.
 
 use crate::engine::on_engine_thread;
+use crate::sys::*;
 
 /// The font metric `font-size-adjust` keeps in proportion.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -26,13 +27,7 @@ pub struct SizeMetrics {
     pub ideogram_width: Option<f32>,
 }
 
-#[repr(C)]
-struct RawMetrics {
-    x_height: f32,
-    cap_height: f32,
-    zero_width: f32,
-    ideogram_width: f32,
-}
+type RawMetrics = margen_textshape_font_metrics;
 
 /// The class of a character for CSS `text-autospace` and `text-spacing-trim` (css-text-4), as bits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -47,14 +42,6 @@ pub enum SpacingClass {
     FullWidthMiddleDotPunctuation = 1 << 5,
     FullWidthColonPunctuation = 1 << 6,
     FullWidthDotPunctuation = 1 << 7,
-}
-
-extern "C" {
-    fn margen_textshape_font_size_adjust_aspect(metric: u8, computed_size: f32, metrics: *const RawMetrics) -> f32;
-    fn margen_textshape_font_size_adjust_size(metric: u8, aspect: f32, size: f32, metrics: *const RawMetrics) -> f32;
-    fn margen_textshape_spacing_class(character: u32) -> u8;
-    fn margen_textshape_feature_settings(tags: *const [u8; 4], values: *const i32, count: usize, out_tags: *mut [u8; 4], out_values: *mut i32) -> usize;
-    fn margen_textshape_feature_settings_equal(a_tags: *const [u8; 4], a_values: *const i32, a_count: usize, b_tags: *const [u8; 4], b_values: *const i32, b_count: usize) -> bool;
 }
 
 /// The aspect value `font-size-adjust: <metric> from-font` takes from a font of `size` pixels with `metrics`: the
@@ -113,7 +100,7 @@ pub fn feature_settings(settings: &[([u8; 4], i32)]) -> Vec<([u8; 4], i32)> {
     on_engine_thread(move || {
         let mut out_tags = vec![[0u8; 4]; tags.len()];
         let mut out_values = vec![0i32; tags.len()];
-        let n = unsafe { margen_textshape_feature_settings(tags.as_ptr(), values.as_ptr(), tags.len(), out_tags.as_mut_ptr(), out_values.as_mut_ptr()) };
+        let n = unsafe { margen_textshape_feature_settings(tags.as_ptr().cast(), values.as_ptr(), tags.len(), out_tags.as_mut_ptr().cast(), out_values.as_mut_ptr()) };
         out_tags.into_iter().zip(out_values).take(n).collect()
     })
 }
@@ -123,6 +110,6 @@ pub fn feature_settings_equal(a: &[([u8; 4], i32)], b: &[([u8; 4], i32)]) -> boo
     let (a_tags, a_values): (Vec<[u8; 4]>, Vec<i32>) = a.iter().copied().unzip();
     let (b_tags, b_values): (Vec<[u8; 4]>, Vec<i32>) = b.iter().copied().unzip();
     on_engine_thread(move || unsafe {
-        margen_textshape_feature_settings_equal(a_tags.as_ptr(), a_values.as_ptr(), a_tags.len(), b_tags.as_ptr(), b_values.as_ptr(), b_tags.len())
+        margen_textshape_feature_settings_equal(a_tags.as_ptr().cast(), a_values.as_ptr(), a_tags.len(), b_tags.as_ptr().cast(), b_values.as_ptr(), b_tags.len())
     })
 }

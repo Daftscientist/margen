@@ -20,6 +20,15 @@ extern crate margen_wtf;
 
 mod ffi;
 
+/// The crate's C functions and value structs, generated from `include/margen/gfxtypes.h` (see
+/// `margen_build::Ffi`). The safe API is built on them; they are public for the crates above, whose generated
+/// declarations name these structs.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
+}
+
 pub mod aspect;
 pub mod color;
 pub mod geometry;

@@ -25,8 +25,11 @@ fn main() {
         }
     }
 
+    // The crate's C functions are declared in include/margen/wtf.h, which the shims include.
+    let ffi = margen_build::Ffi::new("wtf");
     let mut base = cc::Build::new();
     margen_build::Native::new().root(&native).configure(&mut base);
+    ffi.configure(&mut base);
 
     // The PAL and WebCore groups. margen-build lists this crate's WTF directories (Source/WTF/wtf/...) before its
     // WebCore ones, which is right for WTF but would make "Logging.h" in a WebCore file find WTF's. The engine
@@ -65,6 +68,7 @@ fn main() {
     build.file(manifest.join("src/host_loop.cpp"));
     build.objects(pal_objects.iter().chain(&webcore_objects));
     build.compile("margen_wtf");
+    ffi.generate();
 
     // Platform libraries WTF's GLib/ICU layer needs.
     for lib in ["glib-2.0", "gio-2.0", "gobject-2.0"] {
@@ -77,12 +81,12 @@ fn main() {
     println!("cargo:rustc-link-lib=pthread");
 
     // Own root for dependents that read DEP_MARGEN_WTF_ROOT; configure() above already published the root list
-    // (DEP_MARGEN_WTF_ROOTS) that margen-build prefers.
+    // (DEP_MARGEN_WTF_ROOTS) that margen-build prefers, and told Cargo to run this script again when one of the
+    // root's sources or headers changes.
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
     println!("cargo:rerun-if-changed=src/host_loop.cpp");
-    println!("cargo:rerun-if-changed=native");
 }
 
 /// This crate's WebCore directories in the order the engine searches them when it compiles WebCore: Source/WebCore,

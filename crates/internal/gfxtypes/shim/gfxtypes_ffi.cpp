@@ -47,62 +47,13 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/TextStream.h>
 #include <wtf/text/WTFString.h>
+#include <margen/gfxtypes.h>
+
+// Every C function defined here is declared in margen/gfxtypes.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
 
 using namespace WebCore;
 
-extern "C" {
-
-struct MargenGfxPoint {
-    float x;
-    float y;
-};
-
-struct MargenGfxRect {
-    float x;
-    float y;
-    float width;
-    float height;
-};
-
-struct MargenGfxIntRect {
-    int32_t x;
-    int32_t y;
-    int32_t width;
-    int32_t height;
-};
-
-// A colour: `inline_bytes` set means an 8-bit sRGB colour (WebCore keeps those inline, and they serialize as
-// rgb()/rgba()); otherwise `space` is a WebCore::ColorSpace and `components` are its four float components, the last
-// one alpha.
-struct MargenGfxColor {
-    bool inline_bytes;
-    uint8_t space;
-    float components[4];
-};
-
-// a b c d e f, as AffineTransform orders them: x' = a*x + c*y + e, y' = b*x + d*y + f.
-struct MargenGfxAffine {
-    double values[6];
-};
-
-// m11 m12 m13 m14 m21 ... m44, as TransformationMatrix names them (row-major in its notation; points are row vectors).
-struct MargenGfxMatrix {
-    double values[16];
-};
-
-// One path segment. `kind` picks the PathSegment alternative; the meaning of `values` depends on it (see src/path.rs).
-struct MargenGfxSegment {
-    uint8_t kind;
-    float values[8];
-};
-
-// One transform function of a CSS-style transform list.
-struct MargenGfxTransformOperation {
-    uint8_t kind;
-    double values[4];
-};
-
-}
 
 namespace {
 
@@ -130,22 +81,22 @@ String fromUTF8(const char* utf8, size_t length)
     return String::fromUTF8(std::span { reinterpret_cast<const char8_t*>(utf8), length });
 }
 
-FloatRect toRect(const MargenGfxRect& rect)
+FloatRect toRect(const margen_gfx_rect& rect)
 {
     return { rect.x, rect.y, rect.width, rect.height };
 }
 
-MargenGfxRect fromRect(const FloatRect& rect)
+margen_gfx_rect fromRect(const FloatRect& rect)
 {
     return { rect.x(), rect.y(), rect.width(), rect.height() };
 }
 
-MargenGfxIntRect fromIntRect(const IntRect& rect)
+margen_gfx_int_rect fromIntRect(const IntRect& rect)
 {
     return { rect.x(), rect.y(), rect.width(), rect.height() };
 }
 
-IntRect toIntRect(const MargenGfxIntRect& rect)
+IntRect toIntRect(const margen_gfx_int_rect& rect)
 {
     return { rect.x, rect.y, rect.width, rect.height };
 }
@@ -157,7 +108,7 @@ bool validColorSpace(uint8_t space)
     return space <= lastColorSpace;
 }
 
-Color toColor(const MargenGfxColor& color)
+Color toColor(const margen_gfx_color& color)
 {
     if (color.inline_bytes) {
         auto byte = [](float value) { return static_cast<uint8_t>(std::clamp(value, 0.0f, 255.0f)); };
@@ -169,7 +120,7 @@ Color toColor(const MargenGfxColor& color)
     });
 }
 
-MargenGfxColor fromColor(const Color& color)
+margen_gfx_color fromColor(const Color& color)
 {
     if (auto bytes = color.tryGetAsSRGBABytes()) {
         auto resolved = bytes->resolved();
@@ -179,23 +130,23 @@ MargenGfxColor fromColor(const Color& color)
     return { false, static_cast<uint8_t>(space), { components[0], components[1], components[2], components[3] } };
 }
 
-AffineTransform toAffine(const MargenGfxAffine& t)
+AffineTransform toAffine(const margen_gfx_affine& t)
 {
     return { t.values[0], t.values[1], t.values[2], t.values[3], t.values[4], t.values[5] };
 }
 
-MargenGfxAffine fromAffine(const AffineTransform& t)
+margen_gfx_affine fromAffine(const AffineTransform& t)
 {
     return { { t.a(), t.b(), t.c(), t.d(), t.e(), t.f() } };
 }
 
-TransformationMatrix toMatrix(const MargenGfxMatrix& m)
+TransformationMatrix toMatrix(const margen_gfx_matrix& m)
 {
     auto& v = m.values;
     return { v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13], v[14], v[15] };
 }
 
-MargenGfxMatrix fromMatrix(const TransformationMatrix& m)
+margen_gfx_matrix fromMatrix(const TransformationMatrix& m)
 {
     return { {
         m.m11(), m.m12(), m.m13(), m.m14(),
@@ -227,7 +178,7 @@ enum class SegmentKind : uint8_t {
     CloseSubpath,
 };
 
-std::optional<PathSegment> toSegment(const MargenGfxSegment& segment)
+std::optional<PathSegment> toSegment(const margen_gfx_segment& segment)
 {
     auto& v = segment.values;
     switch (static_cast<SegmentKind>(segment.kind)) {
@@ -261,7 +212,7 @@ enum class OperationKind : uint8_t {
     Skew,
 };
 
-std::optional<TransformOperations> toOperations(const MargenGfxTransformOperation* operations, size_t count)
+std::optional<TransformOperations> toOperations(const margen_gfx_transform_operation* operations, size_t count)
 {
     Vector<Ref<TransformOperation>> list;
     for (auto& operation : unsafeMakeSpan(operations, count)) {
@@ -297,48 +248,48 @@ void margen_gfx_string_free(char* string)
 
 // MARK: - Geometry
 
-MargenGfxRect margen_gfx_rect_unite(MargenGfxRect a, MargenGfxRect b)
+margen_gfx_rect margen_gfx_rect_unite(margen_gfx_rect a, margen_gfx_rect b)
 {
     auto rect = toRect(a);
     rect.unite(toRect(b));
     return fromRect(rect);
 }
 
-MargenGfxRect margen_gfx_rect_intersect(MargenGfxRect a, MargenGfxRect b)
+margen_gfx_rect margen_gfx_rect_intersect(margen_gfx_rect a, margen_gfx_rect b)
 {
     auto rect = toRect(a);
     rect.intersect(toRect(b));
     return fromRect(rect);
 }
 
-bool margen_gfx_rect_contains_point(MargenGfxRect rect, MargenGfxPoint point)
+bool margen_gfx_rect_contains_point(margen_gfx_rect rect, margen_gfx_point point)
 {
     return toRect(rect).contains(FloatPoint { point.x, point.y });
 }
 
-MargenGfxRect margen_gfx_rect_inflate(MargenGfxRect rect, float amount)
+margen_gfx_rect margen_gfx_rect_inflate(margen_gfx_rect rect, float amount)
 {
     auto result = toRect(rect);
     result.inflate(amount);
     return fromRect(result);
 }
 
-MargenGfxIntRect margen_gfx_rect_enclosing_int_rect(MargenGfxRect rect)
+margen_gfx_int_rect margen_gfx_rect_enclosing_int_rect(margen_gfx_rect rect)
 {
     return fromIntRect(enclosingIntRect(toRect(rect)));
 }
 
-MargenGfxIntRect margen_gfx_rect_rounded_int_rect(MargenGfxRect rect)
+margen_gfx_int_rect margen_gfx_rect_rounded_int_rect(margen_gfx_rect rect)
 {
     return fromIntRect(roundedIntRect(toRect(rect)));
 }
 
-char* margen_gfx_rect_dump(MargenGfxRect rect, size_t* length)
+char* margen_gfx_rect_dump(margen_gfx_rect rect, size_t* length)
 {
     return dump(toRect(rect), length);
 }
 
-char* margen_gfx_int_rect_dump(MargenGfxIntRect rect, size_t* length)
+char* margen_gfx_int_rect_dump(margen_gfx_int_rect rect, size_t* length)
 {
     return dump(toIntRect(rect), length);
 }
@@ -375,13 +326,13 @@ int32_t margen_gfx_layout_unit_round(int32_t raw)
 }
 
 // A LayoutRect from raw LayoutUnit values (x, y, width, height).
-MargenGfxIntRect margen_gfx_layout_rect_snapped(const int32_t raw[4])
+margen_gfx_int_rect margen_gfx_layout_rect_snapped(const int32_t raw[4])
 {
     LayoutRect rect { LayoutUnit::fromRawValue(raw[0]), LayoutUnit::fromRawValue(raw[1]), LayoutUnit::fromRawValue(raw[2]), LayoutUnit::fromRawValue(raw[3]) };
     return fromIntRect(snappedIntRect(rect));
 }
 
-MargenGfxIntRect margen_gfx_layout_rect_enclosing_int_rect(const int32_t raw[4])
+margen_gfx_int_rect margen_gfx_layout_rect_enclosing_int_rect(const int32_t raw[4])
 {
     LayoutRect rect { LayoutUnit::fromRawValue(raw[0]), LayoutUnit::fromRawValue(raw[1]), LayoutUnit::fromRawValue(raw[2]), LayoutUnit::fromRawValue(raw[3]) };
     return fromIntRect(enclosingIntRect(rect));
@@ -400,20 +351,20 @@ char* margen_gfx_int_box_extent_dump(const int32_t sides[4], size_t* length)
 }
 
 // A quad from four points (p1..p4).
-bool margen_gfx_quad_contains_point(const MargenGfxPoint points[4], MargenGfxPoint point)
+bool margen_gfx_quad_contains_point(const margen_gfx_point points[4], margen_gfx_point point)
 {
     FloatQuad quad { { points[0].x, points[0].y }, { points[1].x, points[1].y }, { points[2].x, points[2].y }, { points[3].x, points[3].y } };
     return quad.containsPoint({ point.x, point.y });
 }
 
-MargenGfxRect margen_gfx_quad_bounding_box(const MargenGfxPoint points[4])
+margen_gfx_rect margen_gfx_quad_bounding_box(const margen_gfx_point points[4])
 {
     FloatQuad quad { { points[0].x, points[0].y }, { points[1].x, points[1].y }, { points[2].x, points[2].y }, { points[3].x, points[3].y } };
     return fromRect(quad.boundingBox());
 }
 
 // Rounded rectangle with one radius for every corner (x and y radii).
-bool margen_gfx_rounded_rect_is_renderable(MargenGfxRect rect, float radiusX, float radiusY)
+bool margen_gfx_rounded_rect_is_renderable(margen_gfx_rect rect, float radiusX, float radiusY)
 {
     FloatRoundedRect rounded { toRect(rect), CornerRadii { radiusX, radiusY } };
     return rounded.isRenderable();
@@ -421,7 +372,7 @@ bool margen_gfx_rounded_rect_is_renderable(MargenGfxRect rect, float radiusX, fl
 
 // A region built from `count` rectangles, each united (`subtract` false) or subtracted (`subtract` true) in order.
 // Writes up to `capacity` of the region's disjoint rectangles to `out` and returns how many it has.
-size_t margen_gfx_region_rects(const MargenGfxIntRect* rects, const bool* subtract, size_t count, MargenGfxIntRect* out, size_t capacity)
+size_t margen_gfx_region_rects(const margen_gfx_int_rect* rects, const bool* subtract, size_t count, margen_gfx_int_rect* out, size_t capacity)
 {
     Region region;
     auto rectSpan = unsafeMakeSpan(rects, count);
@@ -455,53 +406,53 @@ char* margen_gfx_color_space_name(uint8_t space, size_t* length)
     return copyOut(String { serialization(static_cast<ColorSpace>(space)) }, length);
 }
 
-char* margen_gfx_color_serialize_css(MargenGfxColor color, size_t* length)
+char* margen_gfx_color_serialize_css(margen_gfx_color color, size_t* length)
 {
     ensureInitialized();
     return copyOut(serializationForCSS(toColor(color)), length);
 }
 
-char* margen_gfx_color_serialize_html(MargenGfxColor color, size_t* length)
+char* margen_gfx_color_serialize_html(margen_gfx_color color, size_t* length)
 {
     ensureInitialized();
     return copyOut(serializationForHTML(toColor(color)), length);
 }
 
-char* margen_gfx_color_dump(MargenGfxColor color, size_t* length)
+char* margen_gfx_color_dump(margen_gfx_color color, size_t* length)
 {
     return dump(toColor(color), length);
 }
 
 // The colour's resolved components converted to `space` (WebCore::ColorSpace), with alpha last.
-MargenGfxColor margen_gfx_color_convert(MargenGfxColor color, uint8_t space)
+margen_gfx_color margen_gfx_color_convert(margen_gfx_color color, uint8_t space)
 {
     auto components = toColor(color).toResolvedColorComponentsInColorSpace(static_cast<ColorSpace>(space));
     return { false, space, { components[0], components[1], components[2], components[3] } };
 }
 
-MargenGfxColor margen_gfx_color_with_alpha(MargenGfxColor color, float alpha)
+margen_gfx_color margen_gfx_color_with_alpha(margen_gfx_color color, float alpha)
 {
     return fromColor(toColor(color).colorWithAlpha(alpha));
 }
 
-double margen_gfx_color_luminance(MargenGfxColor color)
+double margen_gfx_color_luminance(margen_gfx_color color)
 {
     return toColor(color).luminance();
 }
 
-double margen_gfx_color_contrast_ratio(MargenGfxColor a, MargenGfxColor b)
+double margen_gfx_color_contrast_ratio(margen_gfx_color a, margen_gfx_color b)
 {
     return contrastRatio(toColor(a), toColor(b));
 }
 
-MargenGfxColor margen_gfx_color_blend_source_over(MargenGfxColor backdrop, MargenGfxColor source)
+margen_gfx_color margen_gfx_color_blend_source_over(margen_gfx_color backdrop, margen_gfx_color source)
 {
     return fromColor(blendSourceOver(toColor(backdrop), toColor(source)));
 }
 
 // Interpolates from `a` to `b` (`progress` 0..1) the way CSS color-mix() and gradients do, in one of the
 // rectangular interpolation spaces: 0 sRGB, 1 linear sRGB, 2 OKLab, 3 Lab, 4 XYZ D65; premultiplied alpha.
-bool margen_gfx_color_interpolate(MargenGfxColor a, MargenGfxColor b, uint8_t method, double progress, MargenGfxColor* out)
+bool margen_gfx_color_interpolate(margen_gfx_color a, margen_gfx_color b, uint8_t method, double progress, margen_gfx_color* out)
 {
     auto interpolation = [&]() -> std::optional<ColorInterpolationMethod> {
         constexpr auto premultiplied = AlphaPremultiplication::Premultiplied;
@@ -550,35 +501,35 @@ char* margen_gfx_composite_operator_dump(uint8_t compositeOperator, uint8_t blen
 
 // MARK: - Affine transforms
 
-MargenGfxAffine margen_gfx_affine_multiply(MargenGfxAffine a, MargenGfxAffine b)
+margen_gfx_affine margen_gfx_affine_multiply(margen_gfx_affine a, margen_gfx_affine b)
 {
     auto result = toAffine(a);
     result.multiply(toAffine(b));
     return fromAffine(result);
 }
 
-MargenGfxAffine margen_gfx_affine_translate(MargenGfxAffine t, double x, double y)
+margen_gfx_affine margen_gfx_affine_translate(margen_gfx_affine t, double x, double y)
 {
     auto result = toAffine(t);
     result.translate(x, y);
     return fromAffine(result);
 }
 
-MargenGfxAffine margen_gfx_affine_scale(MargenGfxAffine t, double x, double y)
+margen_gfx_affine margen_gfx_affine_scale(margen_gfx_affine t, double x, double y)
 {
     auto result = toAffine(t);
     result.scale(x, y);
     return fromAffine(result);
 }
 
-MargenGfxAffine margen_gfx_affine_rotate(MargenGfxAffine t, double degrees)
+margen_gfx_affine margen_gfx_affine_rotate(margen_gfx_affine t, double degrees)
 {
     auto result = toAffine(t);
     result.rotate(degrees);
     return fromAffine(result);
 }
 
-bool margen_gfx_affine_inverse(MargenGfxAffine t, MargenGfxAffine* out)
+bool margen_gfx_affine_inverse(margen_gfx_affine t, margen_gfx_affine* out)
 {
     auto inverse = toAffine(t).inverse();
     if (!inverse)
@@ -587,39 +538,39 @@ bool margen_gfx_affine_inverse(MargenGfxAffine t, MargenGfxAffine* out)
     return true;
 }
 
-MargenGfxPoint margen_gfx_affine_map_point(MargenGfxAffine t, MargenGfxPoint point)
+margen_gfx_point margen_gfx_affine_map_point(margen_gfx_affine t, margen_gfx_point point)
 {
     auto mapped = toAffine(t).mapPoint(FloatPoint { point.x, point.y });
     return { mapped.x(), mapped.y() };
 }
 
-MargenGfxRect margen_gfx_affine_map_rect(MargenGfxAffine t, MargenGfxRect rect)
+margen_gfx_rect margen_gfx_affine_map_rect(margen_gfx_affine t, margen_gfx_rect rect)
 {
     return fromRect(toAffine(t).mapRect(toRect(rect)));
 }
 
-char* margen_gfx_affine_dump(MargenGfxAffine t, size_t* length)
+char* margen_gfx_affine_dump(margen_gfx_affine t, size_t* length)
 {
     return dump(toAffine(t), length);
 }
 
 // MARK: - 3D transforms
 
-MargenGfxMatrix margen_gfx_matrix_multiply(MargenGfxMatrix a, MargenGfxMatrix b)
+margen_gfx_matrix margen_gfx_matrix_multiply(margen_gfx_matrix a, margen_gfx_matrix b)
 {
     auto result = toMatrix(a);
     result.multiply(toMatrix(b));
     return fromMatrix(result);
 }
 
-MargenGfxMatrix margen_gfx_matrix_translate3d(MargenGfxMatrix m, double x, double y, double z)
+margen_gfx_matrix margen_gfx_matrix_translate3d(margen_gfx_matrix m, double x, double y, double z)
 {
     auto result = toMatrix(m);
     result.translate3d(x, y, z);
     return fromMatrix(result);
 }
 
-MargenGfxMatrix margen_gfx_matrix_scale3d(MargenGfxMatrix m, double x, double y, double z)
+margen_gfx_matrix margen_gfx_matrix_scale3d(margen_gfx_matrix m, double x, double y, double z)
 {
     auto result = toMatrix(m);
     result.scale3d(x, y, z);
@@ -627,21 +578,21 @@ MargenGfxMatrix margen_gfx_matrix_scale3d(MargenGfxMatrix m, double x, double y,
 }
 
 // Rotation by `degrees` about the axis (x, y, z), without the engine's snapping of multiples of 90 degrees.
-MargenGfxMatrix margen_gfx_matrix_rotate3d(MargenGfxMatrix m, double x, double y, double z, double degrees)
+margen_gfx_matrix margen_gfx_matrix_rotate3d(margen_gfx_matrix m, double x, double y, double z, double degrees)
 {
     auto result = toMatrix(m);
     result.rotate3d(x, y, z, degrees, TransformationMatrix::RotationSnapping::None);
     return fromMatrix(result);
 }
 
-MargenGfxMatrix margen_gfx_matrix_apply_perspective(MargenGfxMatrix m, double distance)
+margen_gfx_matrix margen_gfx_matrix_apply_perspective(margen_gfx_matrix m, double distance)
 {
     auto result = toMatrix(m);
     result.applyPerspective(distance);
     return fromMatrix(result);
 }
 
-bool margen_gfx_matrix_inverse(MargenGfxMatrix m, MargenGfxMatrix* out)
+bool margen_gfx_matrix_inverse(margen_gfx_matrix m, margen_gfx_matrix* out)
 {
     auto inverse = toMatrix(m).inverse();
     if (!inverse)
@@ -650,12 +601,12 @@ bool margen_gfx_matrix_inverse(MargenGfxMatrix m, MargenGfxMatrix* out)
     return true;
 }
 
-bool margen_gfx_matrix_is_affine(MargenGfxMatrix m)
+bool margen_gfx_matrix_is_affine(margen_gfx_matrix m)
 {
     return toMatrix(m).isAffine();
 }
 
-void margen_gfx_matrix_map_point3d(MargenGfxMatrix m, const double point[3], double out[3])
+void margen_gfx_matrix_map_point3d(margen_gfx_matrix m, const double point[3], double out[3])
 {
     auto mapped = toMatrix(m).mapPoint(FloatPoint3D { float(point[0]), float(point[1]), float(point[2]) });
     out[0] = mapped.x();
@@ -663,27 +614,27 @@ void margen_gfx_matrix_map_point3d(MargenGfxMatrix m, const double point[3], dou
     out[2] = mapped.z();
 }
 
-MargenGfxRect margen_gfx_matrix_map_rect(MargenGfxMatrix m, MargenGfxRect rect)
+margen_gfx_rect margen_gfx_matrix_map_rect(margen_gfx_matrix m, margen_gfx_rect rect)
 {
     return fromRect(toMatrix(m).mapRect(toRect(rect)));
 }
 
 // Interpolates from `from` to `to` (`progress` 0..1) by decomposing both, as CSS transitions do for matrices.
-MargenGfxMatrix margen_gfx_matrix_blend(MargenGfxMatrix from, MargenGfxMatrix to, double progress)
+margen_gfx_matrix margen_gfx_matrix_blend(margen_gfx_matrix from, margen_gfx_matrix to, double progress)
 {
     auto result = toMatrix(to);
     result.blend(toMatrix(from), progress);
     return fromMatrix(result);
 }
 
-char* margen_gfx_matrix_dump(MargenGfxMatrix m, size_t* length)
+char* margen_gfx_matrix_dump(margen_gfx_matrix m, size_t* length)
 {
     return dump(toMatrix(m), length);
 }
 
 // The matrix of a transform list (its functions applied in order). The functions take absolute lengths only, so no
 // reference box is needed.
-bool margen_gfx_transform_list_apply(const MargenGfxTransformOperation* operations, size_t count, MargenGfxMatrix* out)
+bool margen_gfx_transform_list_apply(const margen_gfx_transform_operation* operations, size_t count, margen_gfx_matrix* out)
 {
     auto list = toOperations(operations, count);
     if (!list)
@@ -695,7 +646,7 @@ bool margen_gfx_transform_list_apply(const MargenGfxTransformOperation* operatio
 }
 
 // Blends two transform lists at `progress` (0..1) as a CSS transition does, then applies the result.
-bool margen_gfx_transform_list_blend(const MargenGfxTransformOperation* from, size_t fromCount, const MargenGfxTransformOperation* to, size_t toCount, double progress, MargenGfxMatrix* out)
+bool margen_gfx_transform_list_blend(const margen_gfx_transform_operation* from, size_t fromCount, const margen_gfx_transform_operation* to, size_t toCount, double progress, margen_gfx_matrix* out)
 {
     auto fromList = toOperations(from, fromCount);
     auto toList = toOperations(to, toCount);
@@ -712,7 +663,7 @@ bool margen_gfx_transform_list_blend(const MargenGfxTransformOperation* from, si
 
 // Runs the segments the way a path stream does (each segment starts where the previous one ended) and reports the
 // exact bounds (`exact` true) or the fast bounds that include control points, and the end point.
-bool margen_gfx_path_bounds(const MargenGfxSegment* segments, size_t count, bool exact, MargenGfxRect* bounds, MargenGfxPoint* endPoint)
+bool margen_gfx_path_bounds(const margen_gfx_segment* segments, size_t count, bool exact, margen_gfx_rect* bounds, margen_gfx_point* endPoint)
 {
     FloatPoint lastMoveToPoint;
     FloatPoint currentPoint;
@@ -734,7 +685,7 @@ bool margen_gfx_path_bounds(const MargenGfxSegment* segments, size_t count, bool
     return true;
 }
 
-char* margen_gfx_path_segment_dump(MargenGfxSegment raw, size_t* length)
+char* margen_gfx_path_segment_dump(margen_gfx_segment raw, size_t* length)
 {
     auto segment = toSegment(raw);
     if (!segment)
@@ -758,7 +709,7 @@ double margen_gfx_spring_solve(double mass, double stiffness, double damping, do
 
 // Fits `source` into `destination` as preserveAspectRatio `align` (1 none ... 10 xMaxYMax) and `meetOrSlice` (1 meet,
 // 2 slice) say; both rectangles are updated in place.
-void margen_gfx_preserve_aspect_ratio_transform_rect(uint8_t align, uint8_t meetOrSlice, MargenGfxRect* destination, MargenGfxRect* source)
+void margen_gfx_preserve_aspect_ratio_transform_rect(uint8_t align, uint8_t meetOrSlice, margen_gfx_rect* destination, margen_gfx_rect* source)
 {
     PreserveAspectRatio ratio { static_cast<PreserveAspectRatio::SVGPreserveAspectRatioType>(align), static_cast<PreserveAspectRatio::SVGMeetOrSliceType>(meetOrSlice) };
     auto dest = toRect(*destination);
@@ -769,7 +720,7 @@ void margen_gfx_preserve_aspect_ratio_transform_rect(uint8_t align, uint8_t meet
 }
 
 // The viewBox transform: maps the logical rectangle (the viewBox) onto a viewport of `physicalWidth` x `physicalHeight`.
-MargenGfxAffine margen_gfx_preserve_aspect_ratio_ctm(uint8_t align, uint8_t meetOrSlice, MargenGfxRect logical, float physicalWidth, float physicalHeight)
+margen_gfx_affine margen_gfx_preserve_aspect_ratio_ctm(uint8_t align, uint8_t meetOrSlice, margen_gfx_rect logical, float physicalWidth, float physicalHeight)
 {
     PreserveAspectRatio ratio { static_cast<PreserveAspectRatio::SVGPreserveAspectRatioType>(align), static_cast<PreserveAspectRatio::SVGMeetOrSliceType>(meetOrSlice) };
     return fromAffine(ratio.getCTM(logical.x, logical.y, logical.width, logical.height, physicalWidth, physicalHeight));

@@ -19,6 +19,14 @@
 #include <wtf/RefPtr.h>
 #include <wtf/text/WTFString.h>
 
+// A node handle of margen/domtree.h is the engine's Node.
+#define MARGEN_DOMTREE_HANDLE_TYPES
+typedef WebCore::Node margen_dom_node;
+#include <margen/markdom.h>
+
+// Every C function defined here is declared in margen/markdom.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
 namespace {
@@ -30,20 +38,18 @@ String fromUTF8(const char* data, size_t length)
 
 } // namespace
 
-// domtree: the C ABI number of a WebKit ExceptionCode (the legacy DOMException code, never 0).
-extern "C" int margen_dom_error_code(uint8_t exceptionCode);
-
 namespace {
 
 // The error code of a failed ExceptionOr, as domtree's C ABI reports it; 0 when it succeeded.
 template<typename T> int code(const ExceptionOr<T>& result) { return result.hasException() ? margen_dom_error_code(static_cast<uint8_t>(result.exception().code())) : 0; }
 
-struct XMLDocumentOwner {
+} // namespace
+
+// An XML document with the settings object that outlives it.
+struct margen_mark_xml_document {
     Ref<Settings> settings;
     Ref<Document> document;
 };
-
-} // namespace
 
 extern "C" {
 
@@ -74,28 +80,28 @@ int margen_mark_set_inner_html(Node* node, const char* markup, size_t length)
     return code(element->setInnerHTML(fromUTF8(markup, length)));
 }
 
-void* margen_mark_new_xml_document(const char* url, size_t length, int xhtml)
+margen_mark_xml_document* margen_mark_new_xml_document(const char* url, size_t length, int xhtml)
 {
     Ref settings = Settings::create();
     URL documentURL { fromUTF8(url, length) };
     Ref<Document> document = xhtml ? Ref<Document> { XMLDocument::createXHTML(XMLDocument::HostConstruction { }, nullptr, settings.get(), documentURL) }
                                    : Ref<Document> { XMLDocument::create(XMLDocument::HostConstruction { }, nullptr, settings.get(), documentURL) };
-    return new XMLDocumentOwner { WTF::move(settings), WTF::move(document) };
+    return new margen_mark_xml_document { WTF::move(settings), WTF::move(document) };
 }
 
-void margen_mark_release_xml_document(void* owner)
+void margen_mark_release_xml_document(margen_mark_xml_document* owner)
 {
-    delete static_cast<XMLDocumentOwner*>(owner);
+    delete owner;
 }
 
-Node* margen_mark_xml_document_node(void* owner)
+Node* margen_mark_xml_document_node(margen_mark_xml_document* owner)
 {
-    return &Ref<Node> { static_cast<XMLDocumentOwner*>(owner)->document.get() }.leakRef();
+    return &Ref<Node> { owner->document.get() }.leakRef();
 }
 
-int margen_mark_parse_xml_document(void* owner, const char* markup, size_t length)
+int margen_mark_parse_xml_document(margen_mark_xml_document* owner, const char* markup, size_t length)
 {
-    auto& document = static_cast<XMLDocumentOwner*>(owner)->document.get();
+    auto& document = owner->document.get();
     document.setMarkupUnsafe(fromUTF8(markup, length), { ParserContentPolicy::AllowScriptingContent });
     return 0;
 }

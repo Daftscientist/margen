@@ -17,10 +17,12 @@ fn main() {
     // The C functions: margen/localization.h (this crate's include directory) follows margen-abi's conventions and uses its glue.
     let include = manifest.join("include");
     let abi_include = PathBuf::from(std::env::var("DEP_MARGEN_ABI_INCLUDE").expect("margen-abi publishes its include directory"));
-    build.include(&include).include(&abi_include);
+    let ffi = margen_build::Ffi::new("domtree").header("localization.h").dep("margen_abi", "margen_abi::sys");
+    ffi.configure(&mut build);
     build.file(manifest.join("shim/domtree_ffi.cpp"));
     build.file(manifest.join("shim/localization.cpp"));
     build.compile("margen_domtree");
+    ffi.generate();
 
     // Test support, linked only by this crate's tests (cargo_metadata(false) keeps it off the crate's own link line; the tests name it with
     // #[link]). The fixture calls the engine's own string and locale functions, so the tests check what the engine shows, and it links
@@ -61,7 +63,6 @@ fn main() {
     println!("cargo:rerun-if-changed=include");
     println!("cargo:rerun-if-changed=tests/fixture");
     println!("cargo:rerun-if-changed=tests/c");
-    println!("cargo:rerun-if-changed=native");
 }
 
 /// A C++ build with WebKit's flags and this crate's include roots, then those of the crates below it: htmlparse (SegmentedString,

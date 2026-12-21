@@ -41,25 +41,16 @@ extern crate resload;
 extern crate svgdom;
 extern crate textshape;
 
-#[repr(C)]
-struct RawFragment {
-    x: f32,
-    y: f32,
-    width: f32,
-    height: f32,
-    start: u32,
-    end: u32,
-    line: usize,
-}
+type RawFragment = margen_boxlayout_fragment;
 
-extern "C" {
-    fn margen_boxlayout_layout(document: *mut std::ffi::c_void, status: *mut c_int, detail: *mut *mut c_char, detail_len: *mut usize) -> *mut std::ffi::c_void;
-    fn margen_boxlayout_free(layout: *mut std::ffi::c_void);
-    fn margen_boxlayout_box(layout: *mut std::ffi::c_void, node: *mut std::ffi::c_void, out: *mut f32) -> c_int;
-    fn margen_boxlayout_fragments(layout: *mut std::ffi::c_void, node: *mut std::ffi::c_void, out: *mut *mut RawFragment) -> usize;
-    fn margen_boxlayout_lines(layout: *mut std::ffi::c_void, node: *mut std::ffi::c_void, out: *mut *mut f32) -> usize;
-    fn free(ptr: *mut std::ffi::c_void);
+/// The crate's C functions, generated from `include/margen/boxlayout.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
+use sys::*;
 
 /// Runs `job` on the engine thread, after the style layer is registered.
 fn run<T: Send>(job: impl FnOnce() -> T + Send) -> T {
@@ -182,7 +173,7 @@ pub fn layout(document: &Document) -> Result<Layout, LayoutError> {
             2 => Err(LayoutError::NoViewport),
             3 => {
                 let text = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(detail as *const u8, detail_len)).into_owned() };
-                unsafe { free(detail as *mut std::ffi::c_void) };
+                unsafe { margen_boxlayout_string_free(detail) };
                 Err(LayoutError::Unsupported(text))
             }
             _ => unreachable!("the node of a document is a document"),
@@ -225,7 +216,7 @@ impl Layout {
                 .iter()
                 .map(|f| Fragment { rect: Rect { x: f.x, y: f.y, width: f.width, height: f.height }, start: f.start, end: f.end, line: f.line })
                 .collect();
-            unsafe { free(raw as *mut std::ffi::c_void) };
+            unsafe { margen_boxlayout_fragments_free(raw) };
             fragments
         })
     }
@@ -244,7 +235,7 @@ impl Layout {
                 .chunks_exact(4)
                 .map(|v| Rect { x: v[0], y: v[1], width: v[2], height: v[3] })
                 .collect();
-            unsafe { free(raw as *mut std::ffi::c_void) };
+            unsafe { margen_boxlayout_lines_free(raw) };
             lines
         })
     }

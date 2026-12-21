@@ -27,21 +27,8 @@ use std::os::raw::c_char;
 // The native code needs WTF and the WebCore base; make sure their static library is part of the link.
 extern crate margen_wtf;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct RawPoint {
-    x: f32,
-    y: f32,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct RawRect {
-    x: f32,
-    y: f32,
-    width: f32,
-    height: f32,
-}
+type RawPoint = margen_paintlist_point;
+type RawRect = margen_paintlist_rect;
 
 impl From<Point> for RawPoint {
     fn from(point: Point) -> RawPoint {
@@ -61,81 +48,19 @@ impl From<RawRect> for Rect {
     }
 }
 
-type PathElementVisitor = unsafe extern "C" fn(context: *mut c_void, kind: u32, points: *const RawPoint);
-
-extern "C" {
-    fn margen_paintlist_free(pointer: *mut c_void);
-    fn margen_paintlist_install_null_backend();
-    fn margen_paintlist_has_backend() -> bool;
-
-    fn margen_paintlist_path_new() -> *mut c_void;
-    fn margen_paintlist_path_clone(path: *const c_void) -> *mut c_void;
-    fn margen_paintlist_path_free(path: *mut c_void);
-    fn margen_paintlist_path_add(path: *mut c_void, kind: u32, points: *const RawPoint);
-    fn margen_paintlist_path_transform(path: *mut c_void, matrix: *const f64);
-    fn margen_paintlist_path_is_empty(path: *const c_void) -> bool;
-    fn margen_paintlist_path_bounding_rect(path: *const c_void) -> RawRect;
-    fn margen_paintlist_path_fast_bounding_rect(path: *const c_void) -> RawRect;
-    fn margen_paintlist_path_contains(path: *const c_void, point: RawPoint, even_odd: bool) -> bool;
-    fn margen_paintlist_path_elements(path: *const c_void, visit: PathElementVisitor, context: *mut c_void);
-    fn margen_paintlist_path_text(path: *const c_void, len: *mut usize) -> *mut c_char;
-
-    fn margen_paintlist_gradient_new(kind: u32, points: *const RawPoint, radii: *const f32, spread: u32) -> *mut c_void;
-    fn margen_paintlist_gradient_add_stop(gradient: *mut c_void, offset: f32, rgba: *const u8);
-    fn margen_paintlist_gradient_stop_count(gradient: *const c_void) -> usize;
-    fn margen_paintlist_gradient_free(gradient: *mut c_void);
-
-    fn margen_paintlist_image_new(width: u32, height: u32, bgra: *const u8, len: usize, premultiplied: bool) -> *mut c_void;
-    fn margen_paintlist_image_free(image: *mut c_void);
-    fn margen_paintlist_image_size(image: *const c_void, width: *mut u32, height: *mut u32);
-    fn margen_paintlist_image_has_alpha(image: *const c_void) -> bool;
-    fn margen_paintlist_image_single_color(image: *const c_void, rgba: *mut u8) -> bool;
-
-    fn margen_paintlist_font_ref(font: *const c_void);
-    fn margen_paintlist_font_deref(font: *const c_void);
-
-    fn margen_paintlist_recorder_new(width: f32, height: f32) -> *mut c_void;
-    fn margen_paintlist_recorder_free(recorder: *mut c_void);
-    fn margen_paintlist_recorder_context(recorder: *mut c_void) -> *mut c_void;
-    fn margen_paintlist_recorder_take(recorder: *mut c_void) -> *const c_void;
-    fn margen_paintlist_bifurcated_new(primary: *mut c_void, secondary: *mut c_void) -> *mut c_void;
-    fn margen_paintlist_bifurcated_free(context: *mut c_void);
-
-    fn margen_paintlist_save(context: *mut c_void);
-    fn margen_paintlist_restore(context: *mut c_void) -> bool;
-    fn margen_paintlist_translate(context: *mut c_void, x: f32, y: f32);
-    fn margen_paintlist_scale(context: *mut c_void, x: f32, y: f32);
-    fn margen_paintlist_rotate(context: *mut c_void, radians: f32);
-    fn margen_paintlist_set_fill_color(context: *mut c_void, rgba: *const u8);
-    fn margen_paintlist_set_fill_gradient(context: *mut c_void, gradient: *mut c_void);
-    fn margen_paintlist_set_stroke_color(context: *mut c_void, rgba: *const u8);
-    fn margen_paintlist_set_stroke_thickness(context: *mut c_void, thickness: f32);
-    fn margen_paintlist_set_alpha(context: *mut c_void, alpha: f32);
-    fn margen_paintlist_fill_rect(context: *mut c_void, rect: RawRect);
-    fn margen_paintlist_fill_rect_with_color(context: *mut c_void, rect: RawRect, rgba: *const u8);
-    fn margen_paintlist_fill_rect_with_gradient(context: *mut c_void, rect: RawRect, gradient: *mut c_void);
-    fn margen_paintlist_stroke_rect(context: *mut c_void, rect: RawRect, line_width: f32);
-    fn margen_paintlist_clear_rect(context: *mut c_void, rect: RawRect);
-    fn margen_paintlist_fill_path(context: *mut c_void, path: *const c_void);
-    fn margen_paintlist_stroke_path(context: *mut c_void, path: *const c_void);
-    fn margen_paintlist_clip_rect(context: *mut c_void, rect: RawRect);
-    fn margen_paintlist_clip_path(context: *mut c_void, path: *const c_void, even_odd: bool);
-    fn margen_paintlist_draw_image(context: *mut c_void, image: *const c_void, destination: RawRect, source: RawRect);
-    fn margen_paintlist_draw_glyphs(context: *mut c_void, font: *const c_void, glyphs: *const u16, advances: *const f32, count: usize, anchor: RawPoint);
-
-    fn margen_paintlist_display_list_free(list: *const c_void);
-    fn margen_paintlist_display_list_size(list: *const c_void) -> usize;
-    fn margen_paintlist_display_list_item_name(list: *const c_void, index: usize, len: *mut usize) -> *mut c_char;
-    fn margen_paintlist_display_list_item_text(list: *const c_void, index: usize, flags: u32, len: *mut usize) -> *mut c_char;
-    fn margen_paintlist_display_list_text(list: *const c_void, flags: u32, len: *mut usize) -> *mut c_char;
-    fn margen_paintlist_draw_display_list(list: *const c_void, context: *mut c_void);
-    fn margen_paintlist_replay(list: *const c_void, context: *mut c_void);
+/// The crate's C functions, generated from `include/margen/paintlist.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
+use sys::*;
 
 /// A string the native side allocated with malloc, copied into Rust and freed.
 unsafe fn take_string(pointer: *mut c_char, len: usize) -> String {
     let string = String::from_utf8_lossy(std::slice::from_raw_parts(pointer.cast::<u8>(), len)).into_owned();
-    margen_paintlist_free(pointer.cast());
+    margen_paintlist_string_free(pointer);
     string
 }
 
@@ -270,7 +195,7 @@ impl Path {
         run(move || {
             let mut elements = Vec::new();
             // SAFETY: the path is alive; the visitor only runs during the call.
-            unsafe { margen_paintlist_path_elements(native.get(), visit, (&mut elements as *mut Vec<PathElement>).cast()) };
+            unsafe { margen_paintlist_path_elements(native.get(), Some(visit), (&mut elements as *mut Vec<PathElement>).cast()) };
             elements
         })
     }
@@ -394,7 +319,7 @@ impl Image {
     /// # Safety
     /// `image` must point to a live `WebCore::NativeImage` that the caller holds a reference to, which this value now
     /// owns.
-    pub unsafe fn from_raw(image: *mut c_void) -> Image {
+    pub unsafe fn from_raw(image: *mut margen_paintlist_image) -> Image {
         Image { native: NativePtr::new(image) }
     }
 
@@ -447,12 +372,12 @@ impl PaintFont {
     ///
     /// # Safety
     /// `font` must point to a live `WebCore::PaintFont` that the caller holds a reference to, which this value now owns.
-    pub unsafe fn from_raw(font: *const c_void) -> PaintFont {
+    pub unsafe fn from_raw(font: *const margen_paintlist_font) -> PaintFont {
         PaintFont { native: NativePtr::from_const(font) }
     }
 
     /// The native `WebCore::PaintFont`, for the font layer's own calls. The pointer is valid while this value lives.
-    pub fn as_raw(&self) -> *const c_void {
+    pub fn as_raw(&self) -> *const margen_paintlist_font {
         self.native.get()
     }
 }

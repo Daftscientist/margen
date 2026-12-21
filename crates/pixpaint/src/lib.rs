@@ -33,16 +33,14 @@ extern crate margen_skia;
 extern crate margen_wtf;
 extern crate textshape;
 
-extern "C" {
-    fn margen_pixpaint_install() -> bool;
-    fn margen_pixpaint_is_installed() -> bool;
-    fn margen_pixpaint_surface_new(width: u32, height: u32) -> *mut std::ffi::c_void;
-    fn margen_pixpaint_surface_free(surface: *mut std::ffi::c_void);
-    fn margen_pixpaint_surface_context(surface: *mut std::ffi::c_void) -> *mut std::ffi::c_void;
-    fn margen_pixpaint_surface_read_rgba(surface: *const std::ffi::c_void, rgba: *mut u8, length: usize) -> bool;
-    fn margen_pixpaint_surface_size(surface: *const std::ffi::c_void, width: *mut u32, height: *mut u32);
-    fn margen_pixpaint_image_new(width: u32, height: u32, bgra: *const u8, length: usize, premultiplied: bool) -> *mut std::ffi::c_void;
+/// The crate's C functions, generated from `include/margen/pixpaint.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
+use sys::*;
 
 /// Installs the Skia paint backend as the process's paint backend. Returns whether it is the installed backend
 /// afterwards: false when another backend (such as [`paintlist::install_null_backend`]'s) was installed first, which

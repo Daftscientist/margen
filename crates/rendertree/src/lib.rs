@@ -53,131 +53,28 @@ fn run<T: Send>(call: impl FnOnce() -> T + Send) -> T {
     engine::run(call)
 }
 
+/// The crate's C functions, generated from `include/margen/rendertree.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
+}
+
+/// The generated declarations under the short names the safe API uses.
 mod ffi {
-    use std::ffi::c_void;
+    pub use crate::sys::*;
+    pub use crate::sys::{
+        margen_stage_attachment_probe as AttachmentProbe, margen_stage_binding as Binding, margen_stage_client_callbacks as ClientCallbacks,
+        margen_stage_document as Document, margen_stage_execution as Execution, margen_stage_family_handle as FamilyHandle,
+        margen_stage_lifecycle_probe as LifecycleProbe, margen_stage_renderer as Renderer,
+        margen_stage_services as Services, margen_stage_tree_scope as TreeScope, margen_stage_weak_services as WeakServices,
+    };
 
-    #[repr(C)]
-    pub struct Renderer {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct Document {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct Services {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct WeakServices {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct FamilyHandle {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct LifecycleProbe {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct AttachmentProbe {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct Execution {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct TreeScope {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct Binding {
-        _private: [u8; 0],
-    }
-
-    /// Layout must match `MargenStageClientCallbacks` in shim/rendertree_ffi.cpp.
-    #[repr(C)]
-    pub struct ClientCallbacks {
-        pub context: *mut c_void,
-        pub run: Option<unsafe extern "C" fn(*mut c_void, *mut Renderer)>,
-        pub will_detach_renderer: Option<unsafe extern "C" fn(*mut c_void, *mut Renderer)>,
-        pub destroy: Option<unsafe extern "C" fn(*mut c_void)>,
-    }
-
-    pub type Installer = unsafe extern "C" fn(*mut c_void, *mut Services, *mut Document);
-
-    pub const EVENT_WILL_DETACH_UNBOUND: u8 = 1;
-    pub const EVENT_DESTROYED: u8 = 2;
-    pub const EVENT_WILL_DETACH_BOUND: u8 = 3;
-
-    extern "C" {
-        pub fn margen_stage_renderer_create() -> *mut Renderer;
-        pub fn margen_stage_renderer_release(renderer: *mut Renderer);
-        pub fn margen_stage_document_create() -> *mut Document;
-        pub fn margen_stage_document_release(document: *mut Document);
-
-        pub fn margen_stage_services_create() -> *mut Services;
-        pub fn margen_stage_services_retain(services: *mut Services);
-        pub fn margen_stage_services_release(services: *mut Services);
-        pub fn margen_stage_is_active(services: *const Services) -> bool;
-        pub fn margen_stage_shutdown(services: *mut Services);
-        pub fn margen_stage_lookup_document(document: *mut Document) -> *mut Services;
-        pub fn margen_stage_lookup_renderer(renderer: *mut Renderer) -> *mut Services;
-        pub fn margen_stage_weak_create(services: *mut Services) -> *mut WeakServices;
-        pub fn margen_stage_weak_is_alive(weak: *const WeakServices) -> bool;
-        pub fn margen_stage_weak_release(weak: *mut WeakServices);
-
-        pub fn margen_stage_install_layout(services: *mut Services, callbacks: *const ClientCallbacks) -> u8;
-        pub fn margen_stage_install_paint(services: *mut Services, callbacks: *const ClientCallbacks) -> u8;
-        pub fn margen_stage_install_compositing(services: *mut Services, callbacks: *const ClientCallbacks) -> u8;
-        pub fn margen_stage_install_invalidation(services: *mut Services, callbacks: *const ClientCallbacks) -> u8;
-        pub fn margen_stage_install_control_metrics(services: *mut Services, callbacks: *const ClientCallbacks) -> u8;
-        pub fn margen_stage_detach_service(services: *mut Services, kind: u8) -> u8;
-        pub fn margen_stage_require(services: *const Services, kind: u8) -> u8;
-        pub fn margen_stage_was_detached(services: *const Services, kind: u8) -> bool;
-        pub fn margen_stage_run_layout(services: *mut Services, renderer: *mut Renderer) -> u8;
-
-        pub fn margen_stage_attach_renderer(services: *mut Services, renderer: *mut Renderer) -> u8;
-        pub fn margen_stage_detach_renderer(services: *mut Services, renderer: *mut Renderer);
-        pub fn margen_stage_attach_layout(services: *mut Services, renderer: *mut Renderer, probe: *mut AttachmentProbe) -> u8;
-        pub fn margen_stage_layout_attachment(
-            services: *const Services,
-            renderer: *mut Renderer,
-            version: *mut u64,
-            needs_layout: *mut bool,
-        ) -> bool;
-        pub fn margen_stage_detach_layout(services: *mut Services, renderer: *mut Renderer);
-        pub fn margen_stage_attachment_probe_create(version: u64, needs_layout: bool) -> *mut AttachmentProbe;
-        pub fn margen_stage_attachment_probe_release(probe: *mut AttachmentProbe);
-        pub fn margen_stage_attachment_probe_events(probe: *const AttachmentProbe, out: *mut u8, capacity: usize) -> usize;
-        pub fn margen_stage_attachment_probe_is_alive(probe: *const AttachmentProbe) -> bool;
-
-        pub fn margen_stage_install_probe_family(services: *mut Services, gated: bool, kind: u8) -> u8;
-        pub fn margen_stage_probe_family(services: *mut Services) -> *mut FamilyHandle;
-        pub fn margen_stage_family_handle_release(handle: *mut FamilyHandle);
-        pub fn margen_stage_family_handle_is_usable(handle: *const FamilyHandle) -> bool;
-        pub fn margen_stage_family_handle_visit(handle: *const FamilyHandle, renderer: *mut Renderer, count: *mut u32) -> bool;
-        pub fn margen_stage_lifecycle_probe_create() -> *mut LifecycleProbe;
-        pub fn margen_stage_lifecycle_probe_release(probe: *mut LifecycleProbe);
-        pub fn margen_stage_lifecycle_probe_detaches(probe: *const LifecycleProbe) -> u32;
-        pub fn margen_stage_install_lifecycle_family(services: *mut Services, probe: *mut LifecycleProbe, gated: bool, kind: u8) -> u8;
-
-        pub fn margen_stage_execution_begin(services: *mut Services, kind: u8) -> *mut Execution;
-        pub fn margen_stage_execution_status(scope: *const Execution) -> u8;
-        pub fn margen_stage_execution_end(scope: *mut Execution);
-        pub fn margen_stage_is_executing(services: *const Services) -> bool;
-        pub fn margen_stage_tree_scope_begin(document: *mut Document, services: *mut Services) -> *mut TreeScope;
-        pub fn margen_stage_tree_scope_end(scope: *mut TreeScope);
-        pub fn margen_stage_binding_begin(services: *mut Services, renderer: *mut Renderer) -> *mut Binding;
-        pub fn margen_stage_binding_end(binding: *mut Binding);
-
-        pub fn margen_stage_set_integrated_installer(callback: Option<Installer>, context: *mut c_void);
-        pub fn margen_stage_create_integrated(document: *mut Document) -> *mut Services;
-        pub fn margen_stage_attach_integrated(document: *mut Document, renderer: *mut Renderer);
-        pub fn margen_stage_detach_integrated(renderer: *mut Renderer);
-    }
+    // The attachment probe records its events as bytes.
+    pub const EVENT_WILL_DETACH_UNBOUND: u8 = MARGEN_STAGE_EVENT_WILL_DETACH_UNBOUND as u8;
+    pub const EVENT_DESTROYED: u8 = MARGEN_STAGE_EVENT_DESTROYED as u8;
+    pub const EVENT_WILL_DETACH_BOUND: u8 = MARGEN_STAGE_EVENT_WILL_DETACH_BOUND as u8;
 }
 
 /// Makes a type neither `Send` nor `Sync`: native stage objects stay on the thread that created them.

@@ -24,6 +24,8 @@ crates/<name>/
   Cargo.toml       # depends on the lower crates it uses
   build.rs         # compiles native/ with clang, using margen-build
   native/          # the C++ this crate owns, in WebKit's layout (native/Source/WebCore/...)
+  include/margen/  # the crate's C header: the functions between its Rust and its C++
+  shim/            # the C++ that defines those functions on top of the WebKit classes
   src/             # the Rust side
   tests/           # tests that run against this crate alone
 ```
@@ -48,6 +50,10 @@ So:
 - **To move a file to another crate**, `git mv` it and move its `sources.txt` and `forwarding.tsv` lines with it.
 
 [`scripts/check-one-owner.py`](../scripts/check-one-owner.py) fails if a file is in two crates, if a crate's `sources.txt` or `forwarding.tsv` names a file it does not hold, or if a crate file still has a copy in `webkit/`.
+
+### The C header
+
+The functions a crate's Rust calls in its C++ are declared once, in C, in the crate's header `include/margen/<name>.h`, and both languages are checked against it. The C++ that defines them (the crate's `shim/`) includes the header, so clang rejects a definition that does not match its declaration, and a C function missing from the header too (`-Wmissing-prototypes` is an error in every shim). The Rust declarations are not written by hand: `margen-build` generates them from the same header with bindgen when the crate builds, into the crate's `sys` module. Objects cross as typed opaque handles (`margen_dom_node*`, `margen_paintlist_path*`), never as `void*`; the only `void*` left is the context pointer a caller hands to its own callbacks, and the untyped release of `margen-abi`. A header may use the handles of the crates below it, which keep one Rust type everywhere because the crate above imports them from the lower crate's `sys` module. Memory goes back to the side that allocated it: a string or array the C++ returns is freed by a `margen_<name>_..._free` function of the same crate, and what Rust hands over for the C++ to keep (a callback's user data) comes with the function that releases it (`free_user_data`). [`scripts/check-ffi.py`](../scripts/check-ffi.py) fails on an `extern` block written in a crate's Rust, on `void*` in a header, and on a C function that is defined without its header or declared and defined nowhere. The reasons and the details are in [DECISIONS.md](DECISIONS.md) (2026-12-21, "each crate's C header is the one definition of its interface").
 
 ### Rules that keep crates independent
 
@@ -166,6 +172,6 @@ The detailed design is not written yet; it is on the [roadmap](ROADMAP.md).
 
 ## Building
 
-Each crate builds with Cargo on its own (`cargo test -p cssparse`). Compiling WebKit C++ is heavy, so day-to-day builds run remotely on [Depot](https://depot.dev) with a shared compiler cache: [`scripts/margen-build`](../scripts/margen-build) sends only `Cargo.*`, `.cargo/`, `crates/` and `examples/` and returns one result line per crate. The programs in `examples/` are workspace packages too, so `margen-build html-to-png` builds and tests one the same way.
+Each crate builds with Cargo on its own (`cargo test -p cssparse`). A build script reruns when one of the crate's own sources or headers changes, and Cargo then reruns those of the crates above it. The `release-lto` profile adds link-time optimization across Rust and C++; it is opt-in (see [DECISIONS.md](DECISIONS.md), 2026-12-21, "cross-language LTO"). Compiling WebKit C++ is heavy, so day-to-day builds run remotely on [Depot](https://depot.dev) with a shared compiler cache: [`scripts/margen-build`](../scripts/margen-build) sends only `Cargo.*`, `.cargo/`, `crates/` and `examples/` and returns one result line per crate. The programs in `examples/` are workspace packages too, so `margen-build html-to-png` builds and tests one the same way.
 
 The engine job uses [`scripts/margen-engine`](../scripts/margen-engine) to assemble the crate-owned C++ and the rest of `webkit/`, then builds and tests the whole engine on Depot. See [Testing](TESTING.md) for the workflow and baselines. For syntax checks on crate sources, [`scripts/margen-vendor`](../scripts/margen-vendor) compiles files with `-fsyntax-only` on Depot against the assembled tree.

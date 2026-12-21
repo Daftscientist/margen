@@ -2,22 +2,19 @@
 
 extern crate margen_wtf;
 
-use std::ffi::c_void;
-use std::ptr;
 use std::sync::{Arc, Barrier};
 use std::thread;
 
-extern "C" {
-    fn margen_wtf_thread_global_data(pal: *mut *const c_void) -> *const c_void;
-}
+// The crate's test-support functions, declared in margen/wtf.h.
+use margen_wtf::sys::margen_wtf_thread_global_data;
 
 /// This thread's ThreadGlobalData, as WebCore sees it and as PAL sees it, as addresses.
 fn thread_global_data() -> (usize, usize) {
-    let mut pal = ptr::null();
+    let mut pal = 0;
     // SAFETY: plain call; the object lives as long as the thread.
     let webcore = unsafe { margen_wtf_thread_global_data(&mut pal) };
-    assert!(!webcore.is_null() && !pal.is_null());
-    (webcore as usize, pal as usize)
+    assert!(webcore != 0 && pal != 0);
+    (webcore, pal)
 }
 
 #[test]

@@ -85,32 +85,14 @@ pub struct Token {
     pub hash_is_id: bool,
 }
 
-#[repr(C)]
-struct RawToken {
-    kind: u32,
-    delimiter: u32,
-    number_kind: u32,
-    sign: u32,
-    hash_kind: u32,
-    reserved: u32,
-    number: f64,
-    text: *const c_char,
-    text_len: usize,
-    unit: *const c_char,
-    unit_len: usize,
+/// The crate's C functions, generated from `include/margen/cssparse.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
-
-#[repr(C)]
-struct RawTokens {
-    _private: [u8; 0],
-}
-
-extern "C" {
-    fn margen_css_tokenize(utf8: *const c_char, len: usize) -> *mut RawTokens;
-    fn margen_css_tokens_len(list: *const RawTokens) -> usize;
-    fn margen_css_tokens_at(list: *const RawTokens, index: usize) -> *const RawToken;
-    fn margen_css_tokens_free(list: *mut RawTokens);
-}
+use sys::*;
 
 unsafe fn to_string(ptr: *const c_char, len: usize) -> String {
     if len == 0 {
@@ -148,29 +130,6 @@ pub fn tokenize(css: &str) -> Vec<Token> {
 }
 
 // MARK: - Parsing and serialization
-
-#[repr(C)]
-struct RawRules {
-    _private: [u8; 0],
-}
-
-extern "C" {
-    fn margen_css_string_free(s: *mut c_char);
-    fn margen_css_parse_value(prop: *const c_char, prop_len: usize, value: *const c_char, value_len: usize, out_len: *mut usize) -> *mut c_char;
-    fn margen_css_parse_declarations(css: *const c_char, len: usize, out_len: *mut usize) -> *mut c_char;
-    fn margen_css_parse_selector_list(css: *const c_char, len: usize, out_len: *mut usize) -> *mut c_char;
-    fn margen_css_parse_stylesheet(css: *const c_char, len: usize) -> *mut RawRules;
-    fn margen_css_rules_len(rules: *const RawRules) -> usize;
-    fn margen_css_rules_type(rules: *const RawRules, index: usize) -> u32;
-    fn margen_css_rules_selector(rules: *const RawRules, index: usize, len: *mut usize) -> *const c_char;
-    fn margen_css_rules_declarations(rules: *const RawRules, index: usize, len: *mut usize) -> *const c_char;
-    fn margen_css_rules_field(rules: *const RawRules, index: usize, field: u32, len: *mut usize) -> *const c_char;
-    fn margen_css_rules_layer_count(rules: *const RawRules, index: usize) -> usize;
-    fn margen_css_rules_has_import_layer(rules: *const RawRules, index: usize) -> u32;
-    fn margen_css_rules_layer_segment_count(rules: *const RawRules, index: usize, layer: usize) -> usize;
-    fn margen_css_rules_layer_segment(rules: *const RawRules, index: usize, layer: usize, segment: usize, len: *mut usize) -> *const c_char;
-    fn margen_css_rules_free(rules: *mut RawRules);
-}
 
 /// WebCore atoms and name tables belong to the thread that creates them, so every parser call runs on the process's
 /// [engine thread](margen_wtf::engine), once `webnames` has built the name tables there.

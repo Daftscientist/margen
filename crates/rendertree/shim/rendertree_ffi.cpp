@@ -40,6 +40,22 @@
 #include <wtf/RefCounted.h>
 #include <wtf/WeakPtr.h>
 
+// The handles of margen/rendertree.h are these engine objects (ProbeFamily is defined below).
+namespace {
+class ProbeFamily;
+}
+#define MARGEN_RENDERTREE_HANDLE_TYPES
+typedef WebCore::RenderStageServices margen_stage_services;
+typedef WTF::WeakPtr<WebCore::RenderStageServices> margen_stage_weak_services;
+typedef WebCore::RenderStageFamilyHandle<ProbeFamily> margen_stage_family_handle;
+typedef WebCore::RenderStageExecutionScope margen_stage_execution;
+typedef WebCore::RenderTreeStageScope margen_stage_tree_scope;
+typedef WebCore::RenderStageRendererBinding margen_stage_binding;
+#include <margen/rendertree.h>
+
+// Every C function defined here is declared in margen/rendertree.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
 static_assert(static_cast<uint8_t>(RenderStageStatus::Ok) == 0);
@@ -58,37 +74,13 @@ static_assert(static_cast<uint8_t>(RenderStageKind::Compositing) == 2);
 static_assert(static_cast<uint8_t>(RenderStageKind::Invalidation) == 3);
 static_assert(static_cast<uint8_t>(RenderStageKind::ControlMetrics) == 4);
 
-extern "C" {
-
 // The opaque identities (see "Identities" above). Their storage is never read or written; only the address matters.
-struct MargenStageRenderer {
+struct margen_stage_renderer {
     alignas(std::max_align_t) unsigned char identity[alignof(std::max_align_t)];
 };
-struct MargenStageDocument {
+struct margen_stage_document {
     alignas(std::max_align_t) unsigned char identity[alignof(std::max_align_t)];
 };
-
-// A stage client implemented by the caller. `run` is called for the stage's main operation where the contract has one that
-// needs no engine type (today: RenderLayoutClient::layout); `will_detach_renderer` for every willDetachRenderer callback;
-// `destroy` once, when the native client is destroyed, so the caller can free `context`. Any of them may be null.
-struct MargenStageClientCallbacks {
-    void* context;
-    void (*run)(void* context, MargenStageRenderer*);
-    void (*will_detach_renderer)(void* context, MargenStageRenderer*);
-    void (*destroy)(void* context);
-};
-
-// An integrated installer: called for each new integrated tree, with that tree's services and document.
-typedef void (*MargenStageInstaller)(void* context, RenderStageServices*, MargenStageDocument*);
-
-// Events recorded by an attachment probe, in order. The values 1 and 2 are the ones g5_plumbing.cpp records.
-enum : uint8_t {
-    MARGEN_STAGE_EVENT_WILL_DETACH_UNBOUND = 1, // willDetach, after the renderer's lookup was removed
-    MARGEN_STAGE_EVENT_DESTROYED = 2, // the attachment was destroyed
-    MARGEN_STAGE_EVENT_WILL_DETACH_BOUND = 3, // willDetach, while the renderer still resolved to its services
-};
-
-} // extern "C"
 
 namespace {
 
@@ -99,12 +91,12 @@ std::unique_lock<std::recursive_mutex> lockStage()
 }
 
 // Token <-> identity. Only addresses are converted; nothing is read through the resulting references (see "Identities").
-RenderObject& asRenderer(MargenStageRenderer* token) { return *reinterpret_cast<RenderObject*>(token->identity); }
-RenderElement& asRenderElement(MargenStageRenderer* token) { return *reinterpret_cast<RenderElement*>(token->identity); }
-Document& asDocument(MargenStageDocument* token) { return *reinterpret_cast<Document*>(token->identity); }
-MargenStageRenderer* tokenFor(const RenderObject& renderer) { return reinterpret_cast<MargenStageRenderer*>(const_cast<RenderObject*>(&renderer)); }
-MargenStageRenderer* tokenFor(const RenderElement& renderer) { return reinterpret_cast<MargenStageRenderer*>(const_cast<RenderElement*>(&renderer)); }
-MargenStageDocument* tokenFor(Document& document) { return reinterpret_cast<MargenStageDocument*>(&document); }
+RenderObject& asRenderer(margen_stage_renderer* token) { return *reinterpret_cast<RenderObject*>(token->identity); }
+RenderElement& asRenderElement(margen_stage_renderer* token) { return *reinterpret_cast<RenderElement*>(token->identity); }
+Document& asDocument(margen_stage_document* token) { return *reinterpret_cast<Document*>(token->identity); }
+margen_stage_renderer* tokenFor(const RenderObject& renderer) { return reinterpret_cast<margen_stage_renderer*>(const_cast<RenderObject*>(&renderer)); }
+margen_stage_renderer* tokenFor(const RenderElement& renderer) { return reinterpret_cast<margen_stage_renderer*>(const_cast<RenderElement*>(&renderer)); }
+margen_stage_document* tokenFor(Document& document) { return reinterpret_cast<margen_stage_document*>(&document); }
 
 RenderStageKind stageKind(uint8_t raw)
 {
@@ -123,31 +115,31 @@ uint8_t raw(RenderStageStatus status) { return static_cast<uint8_t>(status); }
 class Callbacks {
     WTF_MAKE_NONCOPYABLE(Callbacks);
 public:
-    explicit Callbacks(const MargenStageClientCallbacks& callbacks) : m_callbacks(callbacks) { }
+    explicit Callbacks(const margen_stage_client_callbacks& callbacks) : m_callbacks(callbacks) { }
     ~Callbacks()
     {
         if (m_callbacks.destroy)
             m_callbacks.destroy(m_callbacks.context);
     }
-    void run(MargenStageRenderer* renderer) const
+    void run(margen_stage_renderer* renderer) const
     {
         if (m_callbacks.run)
             m_callbacks.run(m_callbacks.context, renderer);
     }
-    void willDetachRenderer(MargenStageRenderer* renderer) const
+    void willDetachRenderer(margen_stage_renderer* renderer) const
     {
         if (m_callbacks.will_detach_renderer)
             m_callbacks.will_detach_renderer(m_callbacks.context, renderer);
     }
 private:
-    MargenStageClientCallbacks m_callbacks;
+    margen_stage_client_callbacks m_callbacks;
 };
 
 // One probe client per stage. Each forwards what it can to the callbacks and answers the rest with a neutral value: a probe
 // never creates layout or compositing attachments, has no intrinsic widths and paints nothing.
 class LayoutProbe final : public RenderLayoutClient, public RefCounted<LayoutProbe> {
 public:
-    explicit LayoutProbe(const MargenStageClientCallbacks& callbacks) : m_callbacks(callbacks) { }
+    explicit LayoutProbe(const margen_stage_client_callbacks& callbacks) : m_callbacks(callbacks) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
     void layout(RenderElement& renderer) final { m_callbacks.run(tokenFor(renderer)); }
@@ -160,7 +152,7 @@ private:
 
 class PaintProbe final : public RenderPaintClient, public RefCounted<PaintProbe> {
 public:
-    explicit PaintProbe(const MargenStageClientCallbacks& callbacks) : m_callbacks(callbacks) { }
+    explicit PaintProbe(const margen_stage_client_callbacks& callbacks) : m_callbacks(callbacks) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
     void paint(RenderElement&, PaintInfo&, const LayoutPoint&) final { }
@@ -171,7 +163,7 @@ private:
 
 class CompositingProbe final : public RenderCompositingClient, public RefCounted<CompositingProbe> {
 public:
-    explicit CompositingProbe(const MargenStageClientCallbacks& callbacks) : m_callbacks(callbacks) { }
+    explicit CompositingProbe(const margen_stage_client_callbacks& callbacks) : m_callbacks(callbacks) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
     RefPtr<RenderCompositingAttachment> createAttachment(RenderLayer&) final { return nullptr; }
@@ -185,7 +177,7 @@ private:
 
 class InvalidationProbe final : public RenderInvalidationClient, public RefCounted<InvalidationProbe> {
 public:
-    explicit InvalidationProbe(const MargenStageClientCallbacks& callbacks) : m_callbacks(callbacks) { }
+    explicit InvalidationProbe(const margen_stage_client_callbacks& callbacks) : m_callbacks(callbacks) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
     void rendererNeedsLayout(RenderObject&) final { }
@@ -199,7 +191,7 @@ private:
 // RenderControlMetrics has no detach callback; only `destroy` is ever called.
 class ControlMetricsProbe final : public RenderControlMetrics, public RefCounted<ControlMetricsProbe> {
 public:
-    explicit ControlMetricsProbe(const MargenStageClientCallbacks& callbacks) : m_callbacks(callbacks) { }
+    explicit ControlMetricsProbe(const margen_stage_client_callbacks& callbacks) : m_callbacks(callbacks) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
     int baselinePosition(const RenderBox&) const final { return 0; }
@@ -226,7 +218,7 @@ private:
 
 // A typed family with a lifecycle hook and no base client of its kind (g5_plumbing.cpp's LifecycleFamily). It counts the
 // willDetachRenderer calls it hears.
-struct MargenStageLifecycleProbe final : public RenderStageClient, public RenderStageFamilyLifecycle, public RefCounted<MargenStageLifecycleProbe> {
+struct margen_stage_lifecycle_probe final : public RenderStageClient, public RenderStageFamilyLifecycle, public RefCounted<margen_stage_lifecycle_probe> {
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
     void willDetachRenderer(RenderObject&) final { ++detaches; }
@@ -235,8 +227,8 @@ struct MargenStageLifecycleProbe final : public RenderStageClient, public Render
 
 // What a probe layout attachment saw. It outlives the attachment (the attachment holds a reference to it), so the caller can
 // still read the events after the native side destroyed the attachment.
-struct MargenStageAttachmentProbe final : public RefCounted<MargenStageAttachmentProbe> {
-    MargenStageAttachmentProbe(uint64_t version, bool needsLayout) : publishedGeometryVersion(version), needsLayout(needsLayout) { }
+struct margen_stage_attachment_probe final : public RefCounted<margen_stage_attachment_probe> {
+    margen_stage_attachment_probe(uint64_t version, bool needsLayout) : publishedGeometryVersion(version), needsLayout(needsLayout) { }
     uint64_t publishedGeometryVersion;
     bool needsLayout;
     std::vector<uint8_t> events;
@@ -249,7 +241,7 @@ namespace {
 // destruction, in order.
 class ProbeAttachment final : public LayoutAttachment, public RefCounted<ProbeAttachment> {
 public:
-    explicit ProbeAttachment(MargenStageAttachmentProbe& probe) : m_probe(probe) { }
+    explicit ProbeAttachment(margen_stage_attachment_probe& probe) : m_probe(probe) { }
     ~ProbeAttachment() { m_probe->events.push_back(MARGEN_STAGE_EVENT_DESTROYED); }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
@@ -260,11 +252,11 @@ public:
     uint64_t publishedGeometryVersion() const final { return m_probe->publishedGeometryVersion; }
     bool needsLayout() const final { return m_probe->needsLayout; }
 private:
-    Ref<MargenStageAttachmentProbe> m_probe;
+    Ref<margen_stage_attachment_probe> m_probe;
 };
 
 struct Installer {
-    MargenStageInstaller callback { nullptr };
+    margen_stage_installer callback { nullptr };
     void* context { nullptr };
 };
 Installer& currentInstaller()
@@ -286,14 +278,14 @@ extern "C" {
 
 // ---- Identities ----
 
-MargenStageRenderer* margen_stage_renderer_create()
+margen_stage_renderer* margen_stage_renderer_create()
 {
-    return new MargenStageRenderer;
+    return new margen_stage_renderer;
 }
 
 // Destroying a renderer unbinds it first, as RenderObject's destruction path does: it leaves an integrated tree (which may shut
 // that tree down) and detaches from whichever services still resolve it, so no registry keeps a dangling address.
-void margen_stage_renderer_release(MargenStageRenderer* token)
+void margen_stage_renderer_release(margen_stage_renderer* token)
 {
     auto locked = lockStage();
     auto& object = asRenderer(token);
@@ -303,13 +295,13 @@ void margen_stage_renderer_release(MargenStageRenderer* token)
     delete token;
 }
 
-MargenStageDocument* margen_stage_document_create()
+margen_stage_document* margen_stage_document_create()
 {
-    return new MargenStageDocument;
+    return new margen_stage_document;
 }
 
 // A document must outlive every tree that names it (the native contract: scopes and integrated trees keep no reference).
-void margen_stage_document_release(MargenStageDocument* token)
+void margen_stage_document_release(margen_stage_document* token)
 {
     auto locked = lockStage();
     RELEASE_ASSERT(!renderStageServices(asDocument(token)));
@@ -349,13 +341,13 @@ void margen_stage_shutdown(RenderStageServices* services)
     services->shutdown();
 }
 
-RenderStageServices* margen_stage_lookup_document(MargenStageDocument* token)
+RenderStageServices* margen_stage_lookup_document(margen_stage_document* token)
 {
     auto locked = lockStage();
     return renderStageServices(asDocument(token));
 }
 
-RenderStageServices* margen_stage_lookup_renderer(MargenStageRenderer* token)
+RenderStageServices* margen_stage_lookup_renderer(margen_stage_renderer* token)
 {
     auto locked = lockStage();
     return renderStageServices(asRenderer(token));
@@ -381,31 +373,31 @@ void margen_stage_weak_release(WeakPtr<RenderStageServices>* weak)
 
 // ---- Services: stage clients ----
 
-uint8_t margen_stage_install_layout(RenderStageServices* services, const MargenStageClientCallbacks* callbacks)
+uint8_t margen_stage_install_layout(RenderStageServices* services, const margen_stage_client_callbacks* callbacks)
 {
     auto locked = lockStage();
     return raw(services->installLayout(adoptRef(*new LayoutProbe(*callbacks))));
 }
 
-uint8_t margen_stage_install_paint(RenderStageServices* services, const MargenStageClientCallbacks* callbacks)
+uint8_t margen_stage_install_paint(RenderStageServices* services, const margen_stage_client_callbacks* callbacks)
 {
     auto locked = lockStage();
     return raw(services->installPaint(adoptRef(*new PaintProbe(*callbacks))));
 }
 
-uint8_t margen_stage_install_compositing(RenderStageServices* services, const MargenStageClientCallbacks* callbacks)
+uint8_t margen_stage_install_compositing(RenderStageServices* services, const margen_stage_client_callbacks* callbacks)
 {
     auto locked = lockStage();
     return raw(services->installCompositing(adoptRef(*new CompositingProbe(*callbacks))));
 }
 
-uint8_t margen_stage_install_invalidation(RenderStageServices* services, const MargenStageClientCallbacks* callbacks)
+uint8_t margen_stage_install_invalidation(RenderStageServices* services, const margen_stage_client_callbacks* callbacks)
 {
     auto locked = lockStage();
     return raw(services->installInvalidation(adoptRef(*new InvalidationProbe(*callbacks))));
 }
 
-uint8_t margen_stage_install_control_metrics(RenderStageServices* services, const MargenStageClientCallbacks* callbacks)
+uint8_t margen_stage_install_control_metrics(RenderStageServices* services, const margen_stage_client_callbacks* callbacks)
 {
     auto locked = lockStage();
     return raw(services->installControlMetrics(adoptRef(*new ControlMetricsProbe(*callbacks))));
@@ -431,7 +423,7 @@ bool margen_stage_was_detached(const RenderStageServices* services, uint8_t kind
 
 // Calls the installed layout client's layout() on `renderer`, the way the render tree runs layout. Getting the client marks the
 // layout service used. Returns MissingLayout (or Detached) when there is no client to call.
-uint8_t margen_stage_run_layout(RenderStageServices* services, MargenStageRenderer* token)
+uint8_t margen_stage_run_layout(RenderStageServices* services, margen_stage_renderer* token)
 {
     auto locked = lockStage();
     auto* client = services->layout();
@@ -443,21 +435,21 @@ uint8_t margen_stage_run_layout(RenderStageServices* services, MargenStageRender
 
 // ---- Services: renderers and layout attachments ----
 
-uint8_t margen_stage_attach_renderer(RenderStageServices* services, MargenStageRenderer* token)
+uint8_t margen_stage_attach_renderer(RenderStageServices* services, margen_stage_renderer* token)
 {
     auto locked = lockStage();
     return raw(services->attachRenderer(asRenderer(token)));
 }
 
 // Aborts (RELEASE_ASSERT) while a stage of this context is executing.
-void margen_stage_detach_renderer(RenderStageServices* services, MargenStageRenderer* token)
+void margen_stage_detach_renderer(RenderStageServices* services, margen_stage_renderer* token)
 {
     auto locked = lockStage();
     services->detachRenderer(asRenderer(token));
 }
 
 // Attaches a new probe attachment, recording into `probe`, to a renderer bound to `services`.
-uint8_t margen_stage_attach_layout(RenderStageServices* services, MargenStageRenderer* token, MargenStageAttachmentProbe* probe)
+uint8_t margen_stage_attach_layout(RenderStageServices* services, margen_stage_renderer* token, margen_stage_attachment_probe* probe)
 {
     auto locked = lockStage();
     auto attachment = adoptRef(*new ProbeAttachment(*probe));
@@ -466,7 +458,7 @@ uint8_t margen_stage_attach_layout(RenderStageServices* services, MargenStageRen
 }
 
 // Reads the renderer's layout attachment. Returns false when it has none.
-bool margen_stage_layout_attachment(const RenderStageServices* services, MargenStageRenderer* token, uint64_t* publishedGeometryVersion, bool* needsLayout)
+bool margen_stage_layout_attachment(const RenderStageServices* services, margen_stage_renderer* token, uint64_t* publishedGeometryVersion, bool* needsLayout)
 {
     auto locked = lockStage();
     auto* attachment = services->layoutAttachment(asRenderer(token));
@@ -478,25 +470,25 @@ bool margen_stage_layout_attachment(const RenderStageServices* services, MargenS
 }
 
 // Aborts (RELEASE_ASSERT) while a stage of this context is executing.
-void margen_stage_detach_layout(RenderStageServices* services, MargenStageRenderer* token)
+void margen_stage_detach_layout(RenderStageServices* services, margen_stage_renderer* token)
 {
     auto locked = lockStage();
     services->detachLayout(asRenderer(token));
 }
 
-MargenStageAttachmentProbe* margen_stage_attachment_probe_create(uint64_t publishedGeometryVersion, bool needsLayout)
+margen_stage_attachment_probe* margen_stage_attachment_probe_create(uint64_t publishedGeometryVersion, bool needsLayout)
 {
-    return &adoptRef(*new MargenStageAttachmentProbe(publishedGeometryVersion, needsLayout)).leakRef();
+    return &adoptRef(*new margen_stage_attachment_probe(publishedGeometryVersion, needsLayout)).leakRef();
 }
 
-void margen_stage_attachment_probe_release(MargenStageAttachmentProbe* probe)
+void margen_stage_attachment_probe_release(margen_stage_attachment_probe* probe)
 {
     auto locked = lockStage();
     probe->deref();
 }
 
 // Copies up to `capacity` events into `out` and returns how many were recorded in total.
-size_t margen_stage_attachment_probe_events(const MargenStageAttachmentProbe* probe, uint8_t* out, size_t capacity)
+size_t margen_stage_attachment_probe_events(const margen_stage_attachment_probe* probe, uint8_t* out, size_t capacity)
 {
     auto locked = lockStage();
     for (size_t i = 0; i < probe->events.size() && i < capacity; ++i)
@@ -505,7 +497,7 @@ size_t margen_stage_attachment_probe_events(const MargenStageAttachmentProbe* pr
 }
 
 // True while the most recent attachment made from this probe is alive (its WeakPtr is not cleared).
-bool margen_stage_attachment_probe_is_alive(const MargenStageAttachmentProbe* probe)
+bool margen_stage_attachment_probe_is_alive(const margen_stage_attachment_probe* probe)
 {
     auto locked = lockStage();
     return !!probe->attachment;
@@ -542,7 +534,7 @@ bool margen_stage_family_handle_is_usable(const RenderStageFamilyHandle<ProbeFam
 }
 
 // Calls visit(renderer) on the family through the handle. Returns false (and leaves *count alone) when the handle is unusable.
-bool margen_stage_family_handle_visit(const RenderStageFamilyHandle<ProbeFamily>* handle, MargenStageRenderer* token, uint32_t* count)
+bool margen_stage_family_handle_visit(const RenderStageFamilyHandle<ProbeFamily>* handle, margen_stage_renderer* token, uint32_t* count)
 {
     auto locked = lockStage();
     auto* family = handle->get();
@@ -552,27 +544,27 @@ bool margen_stage_family_handle_visit(const RenderStageFamilyHandle<ProbeFamily>
     return true;
 }
 
-MargenStageLifecycleProbe* margen_stage_lifecycle_probe_create()
+margen_stage_lifecycle_probe* margen_stage_lifecycle_probe_create()
 {
-    return &adoptRef(*new MargenStageLifecycleProbe).leakRef();
+    return &adoptRef(*new margen_stage_lifecycle_probe).leakRef();
 }
 
-void margen_stage_lifecycle_probe_release(MargenStageLifecycleProbe* probe)
+void margen_stage_lifecycle_probe_release(margen_stage_lifecycle_probe* probe)
 {
     auto locked = lockStage();
     probe->deref();
 }
 
-uint32_t margen_stage_lifecycle_probe_detaches(const MargenStageLifecycleProbe* probe)
+uint32_t margen_stage_lifecycle_probe_detaches(const margen_stage_lifecycle_probe* probe)
 {
     auto locked = lockStage();
     return probe->detaches;
 }
 
-uint8_t margen_stage_install_lifecycle_family(RenderStageServices* services, MargenStageLifecycleProbe* probe, bool gated, uint8_t kind)
+uint8_t margen_stage_install_lifecycle_family(RenderStageServices* services, margen_stage_lifecycle_probe* probe, bool gated, uint8_t kind)
 {
     auto locked = lockStage();
-    return raw(services->installFamily<MargenStageLifecycleProbe>(Ref { *probe }, optionalKind(gated, kind)));
+    return raw(services->installFamily<margen_stage_lifecycle_probe>(Ref { *probe }, optionalKind(gated, kind)));
 }
 
 // ---- Scopes ----
@@ -604,7 +596,7 @@ void margen_stage_execution_end(RenderStageExecutionScope* scope)
 
 // A RenderTreeStageScope: binds `document` to `services` until released, then shuts `services` down. Returns null instead of
 // asserting when the native preconditions do not hold (services inactive, or the document already bound).
-RenderTreeStageScope* margen_stage_tree_scope_begin(MargenStageDocument* token, RenderStageServices* services)
+RenderTreeStageScope* margen_stage_tree_scope_begin(margen_stage_document* token, RenderStageServices* services)
 {
     auto locked = lockStage();
     if (!services->isActive() || renderStageServices(asDocument(token)))
@@ -620,7 +612,7 @@ void margen_stage_tree_scope_end(RenderTreeStageScope* scope)
 
 // A RenderStageRendererBinding: binds `renderer` to `services` until released. Returns null instead of asserting when the native
 // precondition does not hold (services inactive, or the renderer already bound).
-RenderStageRendererBinding* margen_stage_binding_begin(RenderStageServices* services, MargenStageRenderer* token)
+RenderStageRendererBinding* margen_stage_binding_begin(RenderStageServices* services, margen_stage_renderer* token)
 {
     auto locked = lockStage();
     if (!services->isActive() || renderStageServices(asRenderer(token)))
@@ -639,7 +631,7 @@ void margen_stage_binding_end(RenderStageRendererBinding* binding)
 // Sets (or, with a null callback, clears) the installer run for every new integrated tree. The native code has no way to
 // unregister an installer, so the first non-null call registers a forwarding installer for the rest of the process: after it,
 // attachIntegratedRenderStageServices creates integrated trees even while the callback is cleared.
-void margen_stage_set_integrated_installer(MargenStageInstaller callback, void* context)
+void margen_stage_set_integrated_installer(margen_stage_installer callback, void* context)
 {
     auto locked = lockStage();
     static bool registered = false;
@@ -651,7 +643,7 @@ void margen_stage_set_integrated_installer(MargenStageInstaller callback, void* 
 }
 
 // Returns a new context, with one reference, after running the registered installers on it.
-RenderStageServices* margen_stage_create_integrated(MargenStageDocument* token)
+RenderStageServices* margen_stage_create_integrated(margen_stage_document* token)
 {
     auto locked = lockStage();
     return &createIntegratedRenderStageServices(asDocument(token)).leakRef();
@@ -659,14 +651,14 @@ RenderStageServices* margen_stage_create_integrated(MargenStageDocument* token)
 
 // The render tree's creation hook: binds the renderer to its document's integrated tree, creating that tree on first use. A
 // no-op while no installer is registered.
-void margen_stage_attach_integrated(MargenStageDocument* document, MargenStageRenderer* renderer)
+void margen_stage_attach_integrated(margen_stage_document* document, margen_stage_renderer* renderer)
 {
     auto locked = lockStage();
     attachIntegratedRenderStageServices(asDocument(document), asRenderer(renderer));
 }
 
 // The render tree's destruction hook: unbinds the renderer; the last renderer of an integrated tree shuts it down.
-void margen_stage_detach_integrated(MargenStageRenderer* renderer)
+void margen_stage_detach_integrated(margen_stage_renderer* renderer)
 {
     auto locked = lockStage();
     detachIntegratedRenderStageServices(asRenderer(renderer));

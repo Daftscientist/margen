@@ -29,6 +29,14 @@
 #include <wtf/text/AtomString.h>
 #include <wtf/text/WTFString.h>
 
+// A node handle of margen/domtree.h is the engine's Node.
+#define MARGEN_DOMTREE_HANDLE_TYPES
+typedef WebCore::Node margen_dom_node;
+#include <margen/svgdom.h>
+
+// Every C function defined here is declared in margen/svgdom.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
 namespace {
@@ -137,6 +145,12 @@ char* margen_svg_normalize_length(const char* text, size_t length, size_t* outLe
     if (error != SVGParsingError::None)
         return nullptr;
     return copyOut(value.valueAsString(), outLength);
+}
+
+// Frees a string returned by a margen_svg_* function. The strings are allocated here, so they are freed here.
+void margen_svg_string_free(char* string)
+{
+    std::free(string);
 }
 
 } // extern "C"

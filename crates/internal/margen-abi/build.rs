@@ -9,6 +9,22 @@ fn main() {
     runtime.file(manifest.join("cxx/abi.cpp"));
     runtime.compile("margen_abi");
 
+    // The Rust declarations (src/sys.rs), generated from the header. The string types are the crate's own Rust
+    // types with the header's layout, and the status codes are margen_status (int32_t) values.
+    let header = std::fs::read_to_string(include.join("margen/abi.h")).expect("read margen/abi.h");
+    let statuses: Vec<&str> = header
+        .lines()
+        .filter_map(|line| line.strip_prefix("#define "))
+        .filter_map(|rest| rest.split_whitespace().next())
+        .filter(|name| *name == "MARGEN_OK" || name.ends_with("_ERR") || name.ends_with("_ERROR"))
+        .collect();
+    margen_build::Ffi::new("abi")
+        .replace("margen_str", "pub use crate::string::Str as margen_str;")
+        .replace("margen_string", "pub use crate::string::OwnedString as margen_string;")
+        .replace("margen_str_slice", "pub use crate::string::StrSlice as margen_str_slice;")
+        .signed_macros(&statuses)
+        .generate();
+
     // Test support, linked only by this crate's tests (cargo_metadata(false) keeps both libraries out of the
     // crate's own link line; the tests name them with #[link]). The search path is the same OUT_DIR the runtime
     // library was announced in.

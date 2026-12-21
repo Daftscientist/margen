@@ -30,6 +30,10 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/StringView.h>
 #include <wtf/text/WTFString.h>
+#include <margen/webnames.h>
+
+// Every C function defined here is declared in margen/webnames.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
 
 using namespace WebCore;
 

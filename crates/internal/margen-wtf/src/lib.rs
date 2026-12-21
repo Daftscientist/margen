@@ -16,6 +16,15 @@
 pub mod engine;
 mod host_loop;
 
+/// The crate's C functions, generated from `include/margen/wtf.h` (see `margen_build::Ffi`): the engine thread's
+/// start, the host-driven run loop and the test support for the WebCore globals. The safe API above is built on
+/// them; they are public for the crate's tests and for the crates above that pass these types on.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
+}
+
 pub use host_loop::{Activity, AttachError, Dispatcher, HostLoop, Observer, Timer};
 
 /// True when the native library is linked in (always).

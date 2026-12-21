@@ -299,3 +299,17 @@ fn unknown_properties_and_unstyled_nodes_are_errors() {
     let detached = doc.create_element("div").unwrap();
     assert_eq!(computed_value(&detached, "display"), Err(StyleError::NotStyled));
 }
+
+/// Every computed value is a string the native side allocates; the crate copies it and hands it back to
+/// `margen_style_string_free`, the native side's own free, instead of freeing it from Rust. Reading many long values
+/// makes a free with the wrong allocator, or a double free, show up as a crash or heap corruption here.
+#[test]
+fn returned_strings_are_freed_by_the_side_that_allocated_them() {
+    let long = "x".repeat(4096);
+    let doc = document(&format!("<!DOCTYPE html><style>p {{ --long: {long} }}</style><p>text</p>"), 800, 600);
+    let p = element(&doc, "p");
+    for _ in 0..2000 {
+        assert_eq!(computed_value(&p, "--long").unwrap(), long);
+        assert_eq!(computed_value(&p, "display").unwrap(), "block");
+    }
+}
