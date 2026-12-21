@@ -1,0 +1,97 @@
+# Release size and build time
+
+The [Size workflow](../.github/workflows/size.yml) checks release products against [byte limits](../scripts/size-budget.tsv). The most useful numbers for an application are the stripped executables. A library archive includes Rust metadata and bundled native objects. The linker can discard much of that code, and system libraries are separate. Adding archive sizes will overstate the size of a program.
+
+## Linked programs
+
+| Program | Stripped bytes | What was measured |
+|---|---:|---|
+| [html-to-png](../examples/html-to-png/README.md) | 18,434,752 | Cargo release at `220d87966`, from parsing HTML through painting a PNG |
+| `margen_render` | 31,456,864 | Full integrated Release build on Depot, 41,855,488 bytes before stripping |
+
+On 2026-12-21 we measured Depot's cached `bin/margen_render` with GNU strip 2.42 on Linux x86-64. The build used clang 20.1.2 with `MARGEN_PROFILE_CORE=OFF` and Skia encoders enabled. The reassembled engine sources and configuration matched `9165068a4`. The only difference from the size branch at `ca32a020e` was the order of two entries in WebCore's `Sources.txt`. The [bundle generator](../webkit/Source/WTF/Scripts/generate-unified-source-bundles.py) sorts those entries by filename. This binary predates the WTF platform changes in the Cargo run below.
+
+Ninja's `.ninja_log` records the renderer link from **179.130 to 179.393 s** (263 ms). The last engine program finished at **195.330 s**. These times start when Ninja ran and exclude configuration. The [Size workflow](../.github/workflows/size.yml) checks the Release profile and encoder settings before measuring a stripped copy. It reports the time for all engine programs. A warm builder can have very little work to do.
+
+The engine limit is **33,029,708 bytes**, 5% above the measured size, rounded up. This replaces the 36,000,000 byte estimate and uses the same growth allowance as the other large products.
+
+## Cargo measurements
+
+Depot on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default features and the workspace release profile at `220d87966` on 2026-12-21. The rows follow the order of the run. Each library row measures the top-level `target/release/lib<name>.rlib`. For `margen-bindgen` this is the tool's library. The two test packages have almost empty libraries because the code they exercise is linked into test programs. The last row measures the stripped executable.
+
+| Package | Bytes | Build (s) |
+|---|---:|---:|
+| `margen-build` | 560,556 | 3 |
+| `boxpaint` | 370,956 | 0 |
+| `docshot` | 896,360 | 0 |
+| `webleaf` | 488,562 | 3 |
+| `margen-bindgen` | 4,493,078 | 1 |
+| `margen-platform` | 260,788 | 0 |
+| `margen-skia` | 14,520,478 | 4 |
+| `margen-host-std` | 318,522 | 1 |
+| `margen-host-test` | 47,262 | 0 |
+| `margen-wtf` | 5,196,484 | 2 |
+| `gfxtypes` | 4,275,966 | 2 |
+| `margen-abi` | 345,430 | 1 |
+| `webdata` | 1,895,384 | 1 |
+| `webnames` | 2,219,214 | 1 |
+| `leaf-compare` | 4,646 | 0 |
+| `resload` | 4,190,652 | 3 |
+| `imgcodec` | 1,228,394 | 2 |
+| `paintlist` | 3,359,974 | 3 |
+| `textshape` | 2,981,454 | 0 |
+| `cssparse` | 17,294,296 | 5 |
+| `pixpaint` | 1,458,636 | 1 |
+| `htmlparse` | 325,520 | 1 |
+| `domtree` | 20,619,468 | 7 |
+| `markdom` | 1,324,588 | 1 |
+| `svgdom` | 14,910,478 | 3 |
+| `cssstyle` | 15,617,482 | 5 |
+| `rendertree` | 1,309,716 | 0 |
+| `animtimeline` | 2,437,276 | 1 |
+| `boxlayout` | 2,822,602 | 2 |
+| `engine-tests` | 5,182 | 0 |
+| `html-to-png` | 18,434,752 | 1 |
+
+The build commands totalled **54 s** and the test commands **37 s** (671 tests passed). The remote build and test step took 91.6 s. Individual times use whole-second clock readings, so a zero can mean less than a second. Each package reuses earlier builds and tests can build later dependencies. The compiler cache reported 3,187 hits and six misses. Use these times to understand the order and cost of a warm run. They are too sensitive to cache state to gate changes.
+
+Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-std` and `margen-host-test`. Only `rendertree` exceeded an existing Cargo budget. Its archive grew from 1,200,706 to 1,309,716 bytes. Its own sources were unchanged, but its [native build](../crates/rendertree/build.rs) now inherits WTF's platform headers and compile definition. The stripped example grew by 65,536 bytes and stayed within budget. We raised the `rendertree` limit from 1,260,742 to 1,375,202 bytes to allow 5% over the new archive.
+
+## Reproduce and review a change
+
+Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md). Put `depot` on the path.
+
+```bash
+python3 scripts/size-report.py --selftest
+packages=$(python3 scripts/size-report.py --packages)
+DEPOT_BIN="$PWD/scripts/size-report.py" scripts/margen-build $packages
+python3 scripts/size-report.py --check-crates .margen-build
+```
+
+The [reporter](../scripts/size-report.py) uses the runner's `DEPOT_BIN` hook. It adds a final measurement step to a temporary copy of the Cargo recipe, keeps its upload allowlist and leaves the build flags and tests alone. Depot exports the byte counts, compiler versions and the usual results. A subsequent run replaces `.margen-build`.
+
+CI runs on pull requests to main, pushes to main and manual dispatch. The remote jobs need the `DEPOT_TOKEN` secret and `DEPOT_PROJECT` variable used by the engine workflow, plus the `DEPOT_ORG` variable for the Cargo compiler cache. Fork pull requests run the budget coverage checks, self-tests and ICU measurements. Their remote checks run after merge because forks lack credentials. For an engine artifact downloaded from CI, pass the directory containing `summary.txt` and `exec.log` to `python3 scripts/size-report.py --check-engine`.
+
+Each TSV row gives a name, a tab and an inclusive maximum in bytes. CI rejects missing, extra or repeated products, invalid measurements, failed builds or tests and any overrun. The first Cargo limits add 5% rounded up or 16 KiB, whichever is larger. The floor allows small archives to change metadata. Limits stay fixed across commits so small increases accumulate.
+
+When a row goes over, check the change in dependencies, generated code and compiler versions. Compare the linked program as well as the library. If the increase is needed, update just the relevant limits in the same change and record the old and new measurements and reason here. To add a crate, measure it with the commands above and add its limit using the new row in `.margen-build/sizes.tsv`.
+
+## ICU data
+
+Margen currently links system ICU through [margen-wtf](../crates/internal/margen-wtf/build.rs). On Ubuntu 24.04 x86-64 the ICU 74.2 shared objects for common code, internationalisation and data measured 2,140,336, 3,455,304 and 30,795,392 bytes. They are shared across applications. A separate [webleaf comparison](cut/leaf-components.md) measures ICU4X.
+
+The reporter can produce two standalone data packages. On Ubuntu 24.04 install `libicu-dev`, `icu-devtools`, `pkg-config` and `binutils`. Omit `--output-dir` to measure without keeping the file.
+
+```bash
+python3 scripts/size-report.py --icu trimmed --output-dir build/size/trimmed
+python3 scripts/size-report.py --icu full --output-dir build/size/full
+```
+
+| ICU 74.2 data only (`icudt74l.dat`) | Items | Bytes |
+|---|---:|---:|
+| Full | 4,083 | 30,782,896 |
+| Trimmed | 2,429 | 22,016,528 |
+
+The trimmed package saves **8,766,368 bytes (28.5%)**. Both start from the data section of the same Linux library. The trimmed version drops language and region display names, units, rule-based number formatting, transliteration, StringPrep profiles and the confusables table. The current text paths use UTS #46 for domain names, ICU converters for legacy encodings, locale-sensitive collation, case mapping and break iterators. Keep all break dictionaries and locale coverage, including date and decimal formatting for the integrated engine's [LocaleICU](../webkit/Source/WebCore/platform/text/LocaleICU.cpp).
+
+`icupkg` checks resource dependencies and the reporter compares the resulting inventory with the requested set. **The engine still loads system ICU.** A smaller data file saves space only when a host packages it in place of the full payload. Test both profiles with the engine before shipping either file, as described in [STUBS.md](STUBS.md#icu-data-packaging).

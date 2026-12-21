@@ -989,6 +989,12 @@ The owner set the first goal: every crate up to and including layout (htmlparse,
 - **Rebuilds follow the headers.** `margen-build` prints `rerun-if-changed` for each file of a crate's own native root (`sources.txt`, `forwarding.tsv`, each listed source and every file in the root's include directories) and for each header bindgen reads. A lower crate watches its own files; when it reruns, Cargo reruns the build scripts of the crates that depend on it. `crates/internal/margen-build/tests/rebuild.rs` checks this with Cargo on a two-crate workspace: nothing changed reruns nothing, a native header, a listed source or the C header of the lower crate reruns both, and the upper crate's header reruns the upper one only.
 - **Alternatives:** keep hand-written declarations and check them with a script (rejected: the script would need a C parser to compare types, which bindgen is); generate the header from Rust with cbindgen (rejected: the C++ side is the one with the definitions, and a C header is what other languages bind); `cxx` (rejected: it replaces the C ABI that `margen-abi` and the language bindings are built on).
 
+## 2026-12-21 — Release size budgets
+
+Measure each crate's release archive to locate growth and separately measure the stripped `html-to-png` and integrated `margen_render` executables to see what survives linking. Use the usual Depot releases so the numbers describe what is tested. Hold an absolute byte limit per product in [size-budget.tsv](../scripts/size-budget.tsv). A fixed limit catches growth spread over several changes and makes a larger allowance visible in review. Report build time alongside it because compiler cache hits change the timing too much for a reliable limit.
+
+[The measurements](SIZE.md) separate ICU data from program size. System ICU is shared. The trimmed data experiment retains all locales and text dictionaries and keeps a full-data option. Switching the host to packaged data needs a separate compatibility check.
+
 ## 2026-12-21: cross-language LTO is an opt-in profile, not the default release
 
 - **Decided:** the root `Cargo.toml` has a `release-lto` profile (release with `lto = "thin"`). With `-Clinker-plugin-lto` in the Rust flags, `margen_build::lto` also compiles every crate's C++ with `-flto=thin`, so the linker sees LLVM bitcode from both languages and can inline the C++ shims into the Rust. One switch turns on both halves:
