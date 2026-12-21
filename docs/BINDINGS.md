@@ -467,7 +467,9 @@ let page = Page::builder()
 page = Page(viewport=(800, 600), style=StyleEngine(), layout=LayoutEngine())
 ```
 
-- A stage is a value that implements that stage's interface (style, layout, paint, raster), so a user's own implementation can be plugged in instead of Margen's.
+- **You choose how far up the pipeline to go; you do not replace the middle.** Each stage is built from the one below it (`LayoutEngine::new(&style)`), so the order is fixed, a missing lower stage is a compile error in Rust and a `TypeError` elsewhere, and the boundaries are the crate boundaries the build already enforces. Style, layout and paint are not user-replaceable: their interfaces (computed style, the box tree, invalidation) are large and change with the engine, and freezing them would lock the engine in.
+- **The page keeps the stages up to date** with WebKit's own update machinery (a DOM change reruns style, then layout, then paint as needed); the user never coordinates stages.
+- **Replaceable only at the edges, where the interfaces are small:** in, through `PageConfig` (fetch, fonts, clock) and the input calls; out, by taking the box tree or display list and drawing it with your own renderer instead of `pixpaint`.
 - The web API is always present on the objects (the WebIDL defines it); a member whose stage is not in the page fails with `NotSupportedError` naming the stage it needs.
 - Each stage also works without a page, as plain functions on data: `margen_cssstyle::compute(&doc, &env)` gives computed styles, `margen_boxlayout::layout(&doc, &styles, viewport)` gives the box tree, `margen_pixpaint::paint(&boxes, ...)` gives pixels. Run the steps yourself and stop at any one.
 - Packages per crate keep their names in every language (`margen-boxlayout` on crates.io and PyPI, `@margen/boxlayout` on npm). Where the sections below say a `prelude`, an import or an installed package adds members, this section replaces that.
