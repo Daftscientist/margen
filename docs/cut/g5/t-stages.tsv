@@ -1,0 +1,34 @@
+package	path	stage	symbol_regex	evidence
+t	rendering/RenderTable.cpp	rendertree	.*	T: construction, style changes and the request for the sizing strategy, the section, column and caption lists, the column grid and collapsed border values, padding and baselines, repaint rects and hit testing; the 13 virtual members that moved are forwarders to the typed T families
+t	rendering/RenderTable.h	rendertree	.*	T: unchanged members; private ...Implementation declarations and the two family friends. It still owns the sizing strategy (STUBS.md G5 T)
+t	rendering/RenderTableInlines.h	rendertree	.*	T: inline accessors of the table's borders and padding, unchanged
+t	rendering/RenderTableSection.cpp	rendertree	.*	T: the cell grid of a section (rows, spans, cell structs), collapsed border cache, row and cell lookup, recalculation of the grid, hit testing; layout and paint of the section are forwarders
+t	rendering/RenderTableSection.h	rendertree	.*	T: unchanged members; private ...Implementation declarations and the two family friends
+t	rendering/RenderTableSectionInlines.h	rendertree	.*	T: inline accessors of the section's adjoining and outer borders, unchanged
+t	rendering/RenderTableRow.cpp	rendertree	.*	T: row index, children (cells), style changes, hit testing; layout and paint of the row are forwarders
+t	rendering/RenderTableRow.h	rendertree	.*	T: unchanged members; private ...Implementation declarations and the two family friends
+t	rendering/RenderTableRowInlines.h	rendertree	.*	T: inline accessors of the row's adjoining borders, unchanged
+t	rendering/RenderTableCell.cpp	rendertree	.*	T: cell spans and indexes, intrinsic padding, collapsed border queries, style changes, hit testing and repaint rects; layout and paint of the cell are forwarders
+t	rendering/RenderTableCell.h	rendertree	.*	T: unchanged members; private ...Implementation declarations and the two family friends
+t	rendering/RenderTableCellInlines.h	rendertree	.*	T: inline accessors of the cell, including the four accessors of the cached collapsed borders (moved here from RenderTableCell.cpp because the tree file and the paint half both call them)
+t	rendering/RenderTableCol.cpp	rendertree	.*	T: a column or column group (tree, style, span, offsets, repaint rect), as a whole file; it has no layout or paint code
+t	rendering/RenderTableCol.h	rendertree	.*	T: a column or column group, as a whole file
+t	rendering/RenderTableCaption.cpp	rendertree	.*	T: a caption (tree and containing block width), as a whole file
+t	rendering/RenderTableCaption.h	rendertree	.*	T: a caption, as a whole file
+t	rendering/TableLayout.cpp	boxlayout	.*	T: the allocator definition of the table sizing strategy base class, as a whole file, not split
+t	rendering/TableLayout.h	boxlayout	.*	T: the base of the two table sizing strategies, as a whole file. RenderTable.h holds the strategy through it (STUBS.md G5 T)
+t	rendering/AutoTableLayout.cpp	boxlayout	.*	T: automatic table layout (column width distribution from cell preferred widths), as a whole file, not split
+t	rendering/AutoTableLayout.h	boxlayout	.*	T: automatic table layout, as a whole file
+t	rendering/FixedTableLayout.cpp	boxlayout	.*	T: fixed table layout (column widths from the first row and the col elements), as a whole file, not split
+t	rendering/FixedTableLayout.h	boxlayout	.*	T: fixed table layout, as a whole file
+t	rendering/stage/t/RenderTableStageClients.h	rendertree	.*	typed T output (layout and paint family interfaces)
+t	rendering/stage/t/RenderTableStageState.h	rendertree	.*	typed T output (per-context family handles)
+t	layout/algorithms/g5/t/RenderTableLayout.cpp	boxlayout	.*	typed T output (RenderTable layout bodies moved unchanged, integrated layout family, the sizing strategy factory)
+t	layout/algorithms/g5/t/RenderTableSectionLayout.cpp	boxlayout	.*	typed T output (RenderTableSection layout bodies moved unchanged)
+t	layout/algorithms/g5/t/RenderTableRowLayout.cpp	boxlayout	.*	typed T output (RenderTableRow layout bodies moved unchanged)
+t	layout/algorithms/g5/t/RenderTableCellLayout.cpp	boxlayout	.*	typed T output (RenderTableCell layout bodies moved unchanged)
+t	paint/g5/t/RenderTablePaint.cpp	paint	.*	typed T output (RenderTable paint bodies moved unchanged, integrated paint family)
+t	paint/g5/t/RenderTableSectionPaint.cpp	paint	.*	typed T output (RenderTableSection paint bodies moved unchanged)
+t	paint/g5/t/RenderTableRowPaint.cpp	paint	.*	typed T output (RenderTableRow paint bodies moved unchanged)
+t	paint/g5/t/RenderTableCellPaint.cpp	paint	.*	typed T output (RenderTableCell paint bodies moved unchanged)
+t	paint/g5/t/RenderTableStageRegistration.cpp	paint	.*	typed T output (integration-only registrar)

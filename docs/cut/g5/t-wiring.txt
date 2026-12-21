@@ -1,0 +1,21 @@
+Applied in this package's branch (g5-t owns Sources.txt, Headers.cmake and webkit/Source/Margen). Packages F and G are
+split at the same time and add lines next to these; the hub keeps all of them.
+
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/t/RenderTableCellLayout.cpp @no-unify
+layout/algorithms/g5/t/RenderTableLayout.cpp @no-unify
+layout/algorithms/g5/t/RenderTableRowLayout.cpp @no-unify
+layout/algorithms/g5/t/RenderTableSectionLayout.cpp @no-unify
+paint/g5/t/RenderTableCellPaint.cpp @no-unify
+paint/g5/t/RenderTablePaint.cpp @no-unify
+paint/g5/t/RenderTableRowPaint.cpp @no-unify
+paint/g5/t/RenderTableSectionPaint.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/t/RenderTableStageClients.h
+    rendering/stage/t/RenderTableStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/t/RenderTableStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 T").
