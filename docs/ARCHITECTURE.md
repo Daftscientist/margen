@@ -64,12 +64,13 @@ The functions a crate's Rust calls in its C++ are declared once, in C, in the cr
 
 ### Layers
 
-The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 25 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
+The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 29 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`, `webleaf`, `leaf-compare` and the platform hosts) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
 | Build | `margen-build` | Helper used by every crate's `build.rs` to compile its C++. Build time only. | yes |
-| Base | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads), plus the few WebCore and PAL globals every layer needs (per-thread state, timers, logging, text codecs, SHA-2) and the run loop the host drives, with observers. Shared by everything, like Rust's `std`. | yes |
+| Base | `margen-platform` | Everything the engine needs from outside itself, as one `no_std` interface a host implements: clocks, random bytes, memory pages, stack bounds, and optionally threads, thread-local storage, locks and fonts. Uses no operating system. See [the platform](#the-platform-what-the-engine-takes-from-outside) | yes |
+| | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads), plus the few WebCore and PAL globals every layer needs (per-thread state, timers, logging, text codecs, SHA-2) and the run loop the host drives, with observers. Shared by everything, like Rust's `std`. | yes |
 | Values | `gfxtypes` | Geometry, colours, colour spaces, transforms, path segments, easing curves. It also holds the colour space objects that image buffers use (`DestinationColorSpace`, which no longer wraps a Skia type) | yes |
 | | `webdata` | URLs, origins and security policy, MIME types, HTTP values, text decoding, the numbers and dates of form controls | yes |
 | | `webnames` | The tables of HTML, SVG and XML element and attribute names, and event names | yes |
@@ -103,6 +104,8 @@ Outside the layers:
 | `margen-bindgen` | A host tool that generates C headers, C++ glue and Rust wrappers from WebIDL; no crate links it |
 | `webleaf` | Leaf libraries from the Rust ecosystem (text encodings, Unicode algorithms, font reading, URLs) behind one cargo feature each, on by default only where they measured at least as good as what WebKit uses ([leaf-components.md](cut/leaf-components.md)). `no_std`, no OS code; nothing in the engine uses it yet |
 | `leaf-compare` | Tests only: the same standards data through `webdata` and `webleaf`, side by side |
+| `margen-host-std` | The ready-made platform host for Linux, macOS and Windows, on Rust's `std` ([`crates/hosts/`](../crates/hosts/README.md)). `margen-wtf` links it by default |
+| `margen-host-test` | A platform host with no operating system, for tests and no-OS builds |
 
 Two areas cross layers and are split along them:
 
@@ -145,6 +148,21 @@ Examples of hosts, none of which are part of `pagerun`:
 - **Headless.** Tests, servers and screenshot tools: no screen, time advanced by the program.
 
 The same applies to accessibility: `axtree` builds the tree, and a platform bridge such as AT-SPI on Linux is a separate adapter that the host chooses.
+
+### The platform: what the engine takes from outside
+
+The rule: the core crates (every crate under `crates/` except the hosts in `crates/hosts/` and the tools that never become part of a program: `margen-build`, `margen-bindgen`, `engine-tests` and `leaf-compare`) use no operating system: no OS header, no Rust `std`, no C++ library facility that needs an OS (threads, mutexes, system clocks, files), no OS-specific `cfg`. What they need from outside comes through [`margen-platform`](../crates/internal/margen-platform/README.md), a `no_std` + `alloc` trait that the program's host implements, with a C header for the engine's C++:
+
+| Service | Required |
+|---|---|
+| Monotonic and wall clocks, a way to wait | yes |
+| Random bytes, or a clear "none" | yes |
+| Memory pages (allocate, release, discard, protect if possible) | yes |
+| The calling thread's stack range, if known | yes |
+| Threads, thread-local storage, mutexes, condition variables | no: without them the engine runs single-threaded on the program's one thread |
+| Font faces and their bytes | no |
+
+`std` is for host adapters and tools only. The hosts live in [`crates/hosts/`](../crates/hosts/README.md): `margen-host-std` for Linux, macOS and Windows (the default) and `margen-host-test` with no operating system. A new target needs one new host and no change to the engine. [`scripts/check-core-portable.py`](../scripts/check-core-portable.py) fails on any new OS use in a core crate. Today only `margen-platform` meets the rule in full and WTF's threads, locks, clocks, pages, stack bounds and random bytes come from the host; the rest of the core still has the OS use it had before (GLib, ICU, files, logging, Rust `std`), listed per file in the check's baseline and summarised, with how each part is removed, in [STUBS.md](STUBS.md) ("platforms"). The C++ crates are built and tested only on Linux so far.
 
 One consequence for the base: WebKit's event loop and timers no longer need GLib's main loop. `margen-wtf` builds WTF's generic run loop and the host drives it: it calls `margen_run_pending_work(now)` (in Rust, `margen_wtf::HostLoop::run_pending`) and is told when to call again (a waker callback, and the time of the next timer). One call is one pass: observers registered on the loop (the hook WebCore uses to schedule a rendering update just before the loop would sleep) are called at the start and end of each pass, and nothing runs between calls. See the 2026-12-16 run-loop entry and the 2026-12-17 observers entry in [DECISIONS.md](DECISIONS.md). `margen-wtf` still links GLib for file-system, URL and time-zone helpers; removing that is tracked in [STUBS.md](STUBS.md).
 

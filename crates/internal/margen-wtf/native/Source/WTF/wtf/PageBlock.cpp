@@ -26,6 +26,29 @@
 #include "config.h"
 #include <wtf/PageBlock.h>
 
+#if USE(MARGEN_PLATFORM)
+
+// Margen: the page size is the program's host's (margen/platform.h).
+#include <margen/platform.h>
+
+namespace WTF {
+
+static size_t s_pageSize;
+
+size_t pageSize()
+{
+    if (!s_pageSize) {
+        s_pageSize = margen_platform_page_size();
+        RELEASE_ASSERT(isPowerOfTwo(s_pageSize));
+        RELEASE_ASSERT_WITH_MESSAGE(s_pageSize <= CeilingOnPageSize, "CeilingOnPageSize is too low, raise it in PageBlock.h!");
+        RELEASE_ASSERT(roundUpToMultipleOf(s_pageSize, CeilingOnPageSize) == CeilingOnPageSize);
+    }
+    return s_pageSize;
+}
+
+} // namespace WTF
+#else // !USE(MARGEN_PLATFORM)
+
 #if OS(UNIX)
 #include <unistd.h>
 #endif
@@ -69,3 +92,5 @@ size_t pageSize()
 }
 
 } // namespace WTF
+
+#endif // USE(MARGEN_PLATFORM)

@@ -611,6 +611,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "margen-host-std"
+version = "0.0.1"
+dependencies = [
+ "getrandom",
+ "margen-platform",
+]
+
+[[package]]
+name = "margen-host-test"
+version = "0.0.1"
+dependencies = [
+ "margen-platform",
+]
+
+[[package]]
+name = "margen-platform"
+version = "0.0.1"
+
+[[package]]
 name = "margen-skia"
 version = "0.0.1"
 dependencies = [
@@ -625,6 +644,8 @@ version = "0.0.1"
 dependencies = [
  "cc",
  "margen-build",
+ "margen-host-std",
+ "margen-platform",
  "pkg-config",
 ]
 

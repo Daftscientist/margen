@@ -31,7 +31,9 @@
 #include <wtf/Lock.h>
 #include <wtf/PlatformRegisters.h>
 
-#if OS(UNIX)
+// Margen: with margen-platform there are no operating-system signals (threads/Signals.cpp). The signal kinds are then
+// the ones every system has a fault for.
+#if OS(UNIX) && !USE(MARGEN_PLATFORM)
 
 #include <signal.h>
 #include <tuple>
@@ -45,7 +47,7 @@ namespace WTF {
 
 // Note that SIGUSR1 is used in Pthread-based ports except for Darwin to suspend and resume threads.
 enum class Signal {
-#if OS(UNIX)
+#if OS(UNIX) && !USE(MARGEN_PLATFORM)
     // Usr will always chain to any non-default handler install before us. Since there is no way to know
     // if a signal was intended exclusively for us.
     Usr,
@@ -123,7 +125,7 @@ struct SignalHandlers {
     std::array<uint8_t, numberOfSignals> numberOfHandlers;
     std::array<std::array<SignalHandlerMemory, maxNumberOfHandlers>, numberOfSignals> handlers;
 
-#if OS(UNIX)
+#if OS(UNIX) && !USE(MARGEN_PLATFORM)
     std::array<struct sigaction, numberOfSignals> oldActions;
 #endif
 };

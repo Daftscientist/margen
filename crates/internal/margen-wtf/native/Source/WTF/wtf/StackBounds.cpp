@@ -21,7 +21,11 @@
 #include "config.h"
 #include <wtf/StackBounds.h>
 
-#if OS(DARWIN)
+#if USE(MARGEN_PLATFORM)
+
+#include <margen/platform.h>
+
+#elif OS(DARWIN)
 
 #include <pthread.h>
 
@@ -50,7 +54,19 @@
 
 namespace WTF {
 
-#if OS(DARWIN)
+#if USE(MARGEN_PLATFORM)
+
+// The host says where the calling thread's stack is (margen_platform_current_stack); a host that cannot tell gets a
+// small range below the caller, which recursion checks treat as the whole stack.
+StackBounds StackBounds::currentThreadStackBoundsInternal()
+{
+    void* origin = nullptr;
+    void* limit = nullptr;
+    margen_platform_current_stack(&origin, &limit);
+    return StackBounds { origin, limit };
+}
+
+#elif OS(DARWIN)
 
 StackBounds StackBounds::newThreadStackBounds(PlatformThreadHandle thread)
 {

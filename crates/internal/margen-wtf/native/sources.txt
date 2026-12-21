@@ -136,8 +136,9 @@ native/Source/WTF/wtf/glib/Sandbox.cpp
 native/Source/WTF/wtf/glib/TimeZoneGLib.cpp
 native/Source/WTF/wtf/glib/URLGLib.cpp
 native/Source/WTF/wtf/linux/CurrentProcessMemoryStatus.cpp
-native/Source/WTF/wtf/linux/HighPriorityThreads.cpp
 native/Source/WTF/wtf/linux/MemoryFootprintLinux.cpp
+native/Source/WTF/wtf/margen/OSAllocatorMargen.cpp
+native/Source/WTF/wtf/margen/ThreadingMargen.cpp
 native/Source/WTF/wtf/persistence/PersistentCoders.cpp
 native/Source/WTF/wtf/persistence/PersistentDecoder.cpp
 native/Source/WTF/wtf/persistence/PersistentEncoder.cpp
@@ -145,8 +146,6 @@ native/Source/WTF/wtf/posix/CPUTimePOSIX.cpp
 native/Source/WTF/wtf/posix/FileHandlePOSIX.cpp
 native/Source/WTF/wtf/posix/FileSystemPOSIX.cpp
 native/Source/WTF/wtf/posix/MappedFileDataPOSIX.cpp
-native/Source/WTF/wtf/posix/OSAllocatorPOSIX.cpp
-native/Source/WTF/wtf/posix/ThreadingPOSIX.cpp
 native/Source/WTF/wtf/text/ASCIILiteral.cpp
 native/Source/WTF/wtf/text/AtomString.cpp
 native/Source/WTF/wtf/text/AtomStringImpl.cpp

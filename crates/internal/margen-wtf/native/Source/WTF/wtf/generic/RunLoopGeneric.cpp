@@ -37,6 +37,7 @@
 #include <wtf/NeverDestroyed.h>
 #include <wtf/ProcessID.h>
 #include <wtf/TZoneMallocInlines.h>
+#include <wtf/Threading.h>
 
 #if WTF_RUN_LOOP_HAS_ACTIVITY_OBSERVERS
 #include <wtf/BubbleSort.h>
@@ -223,8 +224,8 @@ void RunLoop::runImpl(RunMode runMode)
 
     if constexpr (report) {
         static LazyNeverDestroyed<Timer> reporter;
-        static std::once_flag onceKey;
-        std::call_once(onceKey, [&] {
+        static OnceFlag onceKey;
+        callOnce(onceKey, [&] {
             reporter.construct(*this, "RunLoop::runImpl::Reporter"_s, [this] {
                 unsigned count = 0;
                 unsigned active = 0;

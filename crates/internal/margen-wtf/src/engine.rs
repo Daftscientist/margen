@@ -46,6 +46,15 @@
 //! [`HostLoop::attach`](crate::HostLoop::attach) on a thread of the host's own, before the engine thread starts,
 //! takes the role first; the engine thread then stops, and every [`run`] fails with a message saying so. Attach the
 //! loop inside a job instead, as above.
+//!
+//! # The platform
+//!
+//! The engine thread is started through margen-platform, like every thread WTF starts, so the platform host knows its
+//! stack. With the default feature `std-host`, margen-host-std is that host.
+//!
+//! A host may have no threads (margen_platform::Platform::threads): the program then has one thread, and that thread
+//! is the engine thread. The first [`run`] makes it WebKit's main thread, and every job runs where it is called,
+//! directly; a panic in a job goes straight to the caller.
 
 use std::cell::Cell;
 use std::ffi::c_void;
@@ -57,6 +66,12 @@ use std::time::Instant;
 use crate::HostLoop;
 
 use crate::sys::margen_engine_thread_start;
+
+// The native code calls margen-platform's C functions (margen/platform.h); naming the crate links them in.
+extern crate margen_platform;
+// The ready-made host on Rust's std, which installs itself as the default host when the program starts.
+#[cfg(feature = "std-host")]
+extern crate margen_host_std;
 
 type Job = Box<dyn FnOnce() + Send + 'static>;
 
@@ -71,14 +86,17 @@ thread_local! {
 const NOT_MAIN_THREAD: &str = "another thread is already WebKit's main thread, so the margen engine thread cannot be: \
                                call HostLoop::attach() inside margen_wtf::engine::run(), not on a thread of your own";
 
+/// Why the engine thread is not running, when the platform host could not start it.
+const NO_THREADS: &str = "the platform host refused to start the margen engine thread: it has no threads";
+const SPAWN_FAILED: &str = "the platform host could not start the margen engine thread";
+
 fn jobs() -> &'static Mutex<mpsc::Sender<Job>> {
     static JOBS: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
     JOBS.get_or_init(|| {
         let (sender, receiver) = mpsc::channel::<Job>();
-        std::thread::Builder::new()
-            .name("margen engine".into())
-            .stack_size(STACK_SIZE)
-            .spawn(move || {
+        let engine = margen_platform::thread::spawn(
+            STACK_SIZE,
+            Box::new(move || {
                 // SAFETY: no preconditions; it runs once, on this thread, before any job.
                 if !unsafe { margen_engine_thread_start() } {
                     // Every job would run on a thread that is not WebKit's main thread and trip its assertions, or
@@ -90,10 +108,40 @@ fn jobs() -> &'static Mutex<mpsc::Sender<Job>> {
                 for job in receiver {
                     job();
                 }
-            })
-            .expect("spawn the margen engine thread");
+            }),
+        );
+        match engine {
+            Ok(thread) => margen_platform::thread::detach(thread),
+            // The receiver went with the closure, so every `run` fails with this reason.
+            Err(error) => {
+                let _ = STOPPED.set(match error {
+                    margen_platform::thread::SpawnError::Unsupported => NO_THREADS,
+                    margen_platform::thread::SpawnError::Failed => SPAWN_FAILED,
+                });
+            }
+        }
         Mutex::new(sender)
     })
+}
+
+/// [`run`] when the platform host has no threads: the program's one thread is the engine thread.
+fn run_without_threads<T>(job: impl FnOnce() -> T) -> T {
+    static STARTED: Once = Once::new();
+    STARTED.call_once(|| {
+        // SAFETY: no preconditions; it runs once, on the only thread, before any job.
+        if unsafe { margen_engine_thread_start() } {
+            ON_ENGINE_THREAD.with(|on| on.set(true));
+        } else {
+            let _ = STOPPED.set(NOT_MAIN_THREAD);
+        }
+    });
+    if !is_engine_thread() {
+        if STOPPED.get().is_some() {
+            stopped();
+        }
+        panic!("the platform host has no threads, yet the margen engine was used from a second thread");
+    }
+    job()
 }
 
 /// Set when the engine thread stopped instead of running jobs, with the reason.
@@ -122,6 +170,9 @@ pub fn start() {
 pub fn run<T: Send>(job: impl FnOnce() -> T + Send) -> T {
     if is_engine_thread() {
         return job();
+    }
+    if !margen_platform::thread::available() {
+        return run_without_threads(job);
     }
     let (done_sender, done) = mpsc::sync_channel(1);
     let task: Box<dyn FnOnce() + Send + '_> = Box::new(move || {

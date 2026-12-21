@@ -1,0 +1,11 @@
+[package]
+name = "margen-host-test"
+description = "A Margen platform host with no std and no operating system: single-threaded, a clock the program moves, pages from the global allocator, deterministic bytes in place of random ones, and fonts the program supplies. For tests, and to prove the engine runs without an operating system"
+version.workspace = true
+edition.workspace = true
+# Original Margen code (docs/DECISIONS.md, 2026-12-21: licences by origin).
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+
+[dependencies]
+margen-platform = { path = "../../internal/margen-platform" }
