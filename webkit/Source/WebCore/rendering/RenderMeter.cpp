@@ -22,7 +22,6 @@
 #include "RenderMeter.h"
 
 #include "HTMLMeterElement.h"
-#include "HTMLNames.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include <WebCore/ControlStageState.h>

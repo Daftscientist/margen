@@ -21,13 +21,9 @@
 #include "config.h"
 #include "RenderTextControlMultiLine.h"
 
-#include "HTMLNames.h"
-#include "HTMLTextAreaElement.h"
 #include "HitTestResult.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
-#include "RenderLayerScrollableArea.h"
-#include "ShadowRoot.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "TextControlInnerElements.h"
 #include <WebCore/ControlStageState.h>

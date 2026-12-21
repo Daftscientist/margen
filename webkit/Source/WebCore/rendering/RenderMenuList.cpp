@@ -25,15 +25,11 @@
 #include "config.h"
 #include "RenderMenuList.h"
 
-#include "CSSFontSelector.h"
 #include "ColorBlending.h"
 #include "DocumentInlines.h"
 #include "ElementInlines.h"
-#include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
 #include "LayoutIntegrationLineLayout.h"
-#include "NodeRenderStyle.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -41,7 +37,6 @@
 #include "RenderObjectInlines.h"
 #include "RenderTheme.h"
 #include "StyleComputedStyle+SettersInlines.h"
-#include "TextRun.h"
 #include <WebCore/ControlStageState.h>
 #include <WebCore/NativeControlStageClients.h>
 #include <math.h>

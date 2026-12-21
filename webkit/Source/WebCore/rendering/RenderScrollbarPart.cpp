@@ -25,17 +25,12 @@
 
 #include "config.h"
 #include "RenderScrollbarPart.h"
-#include "LocalFrameViewBase.h"
 
-#include "PaintInfo.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderScrollbar.h"
-#include "RenderScrollbarTheme.h"
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include <WebCore/ControlStageState.h>
 #include <WebCore/NativeControlStageClients.h>
 #include <wtf/StackStats.h>

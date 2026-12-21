@@ -23,24 +23,15 @@
 #include "RenderTextControl.h"
 
 #include "ContainerNodeInlines.h"
-#include "HTMLInputElement.h"
-#include "HTMLTextFormControlElement.h"
 #include "HitTestResult.h"
 #include "NodeRendererInlines.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
-#include "RenderFlexibleBox.h"
-#include "RenderText.h"
 #include "RenderTextControlSingleLine.h"
-#include "RenderTheme.h"
-#include "ScrollbarTheme.h"
 #include "StyleCustomStyleResolvers+TextControls.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "TextControlInnerElements.h"
-#include "VisiblePosition.h"
 #include <WebCore/ControlStageState.h>
 #include <WebCore/TextControlStageClients.h>
 #include <wtf/TZoneMallocInlines.h>

@@ -21,27 +21,12 @@
 #include "config.h"
 #include "RenderSlider.h"
 
-#include "CSSPropertyNames.h"
-#include "Document.h"
 #include "ElementInlinesLight.h"
-#include "Event.h"
 #include "HTMLInputElement.h"
-#include "HTMLNames.h"
-#include "HTMLParserIdioms.h"
-#include "MouseEvent.h"
-#include "Node.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
-#include "RenderLayer.h"
-#include "RenderTheme.h"
-#include "RenderView.h"
-#include "ShadowRoot.h"
-#include "SliderThumbElement.h"
-#include "StepRange.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "StyleResolver.h"
 #include <WebCore/ControlStageState.h>
 #include <WebCore/NativeControlStageClients.h>
 #include <wtf/MathExtras.h>
