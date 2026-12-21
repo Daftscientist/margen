@@ -9,7 +9,7 @@
 // size and no renderer allocates or removes anything when it first executes an operation or is destroyed.
 // Each handle is a weak context plus a stable family slot, revoked when the owning service detaches; a
 // renderer that is bound to another context resolves that context's bundle on its next request.
-// Defined and held in RenderControlStages.cpp.
+// Defined and held in ControlStages.cpp.
 
 #include "RenderStageServices.h"
 #include <wtf/FastMalloc.h>
@@ -23,7 +23,7 @@ class TextControlLayoutClient;
 
 struct ControlStageBundle {
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(ControlStageBundle);
-    explicit ControlStageBundle(RenderStageServices&); // Defined with the typed clients in RenderControlStages.cpp.
+    explicit ControlStageBundle(RenderStageServices&); // Defined with the typed clients in ControlStages.cpp.
     WeakPtr<RenderStageServices> context;
     RenderStageFamilyHandle<NativeControlLayoutClient> nativeLayout;
     RenderStageFamilyHandle<NativeControlPaintClient> nativePaint;

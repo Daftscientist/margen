@@ -65,7 +65,7 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/unicode/CharacterNames.h>
 #include <WebCore/NativeControlStageClients.h>
-#include "RenderListMarkerText.h"
+#include <WebCore/RenderListMarkerText.h>
 
 namespace WebCore {
 
