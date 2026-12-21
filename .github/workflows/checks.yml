@@ -48,7 +48,8 @@ jobs:
         env:
           CXX: clang++
         run: |
-          sudo apt-get install --yes --no-install-recommends python3-numpy > /dev/null
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends python3-numpy
           python3 -I scripts/check-layer-includes.py --self-test
           python3 scripts/g5-native-includes.py --self-test
           python3 scripts/g5-audit-isolation.py --self-test

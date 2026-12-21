@@ -30,7 +30,7 @@
   <!-- readme-stats:begin -->
   <img alt="24 crates" src="https://img.shields.io/badge/crates-24-536F0A?labelColor=181B17">
   <img alt="462 test functions in the crates" src="https://img.shields.io/badge/tests-462-536F0A?labelColor=181B17">
-  <img alt="1,409,854 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C409%2C854-536F0A?labelColor=181B17">
+  <img alt="927,194 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-927%2C194-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-21" src="https://img.shields.io/badge/counted-2026--12--21-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
@@ -46,7 +46,7 @@
   <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 24 crates exist and pass their tests. The DOM works on its own, and the first parts of style, layout, animation and drawing work. Painting whole pages and live interaction are still planned, and the language bindings have so far run only against a test double. See [Status](#status).
+> **Early development, not released.** 24 crates exist and pass their tests. The DOM works on its own, and the first parts of style, layout, animation and drawing work. Painting whole pages and live interaction are still planned. No language binding runs on the engine yet: the Python and Node packages are tested against a test double, and the Go, C# and Swift packages are written but have never been built. See [Status](#status).
 
 ## Contents
 
@@ -113,7 +113,7 @@ let rect = button.get_bounding_client_rect()?;
 println!("{} x {}", rect.width(), rect.height());
 ```
 
-The generator ([`margen-bindgen`](crates/internal/margen-bindgen/README.md)) and packages for Python, Node, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but so far they are tested against a small stand-in library, not against the engine. See [Web APIs in any language](#web-apis-in-any-language).
+The generator ([`margen-bindgen`](crates/internal/margen-bindgen/README.md)) and packages for Python, Node, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but none of them runs on the engine yet. Only the Python and Node packages are tested, and only against a small stand-in library (a test double). The Go, C# and Swift packages are written but have never been built. See [Web APIs in any language](#web-apis-in-any-language).
 
 ## What you can build with it
 
@@ -142,7 +142,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | | `paintcompose` | Planned. Painting a page into a display list is the step still missing between layout and `pixpaint` |
 | Extras | `docshot` | **First part.** The snapshot format and its codec; capturing a live document comes later |
 | | `pagerun`, `axtree` | Planned |
-| Language bindings | [`bindings/`](bindings/README.md) | **Not connected yet.** The generator and the five language packages pass their tests against a test double, not against the engine. Go, C# and Swift have not been built yet |
+| Language bindings | [`bindings/`](bindings/README.md) | **Not connected yet.** The generator passes its own tests. Of the five language packages, only Python and Node are tested, against a test double and not against the engine. Go, C# and Swift are written but have never been built |
 | Support and internal | [`crates/support/`](crates/support/README.md), [`crates/internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks ten crates together |
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
@@ -257,7 +257,7 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 | Path | What |
 |---|---|
 | [`crates/`](crates/) | The crates you use. [`crates/support/`](crates/support/README.md) holds the shared helpers and [`crates/internal/`](crates/internal/README.md) the plumbing. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there |
-| [`bindings/`](bindings/README.md) | The language packages over the C ABI (Python, Node, Go, C#, Swift), their templates, and the test double they are tested against |
+| [`bindings/`](bindings/README.md) | The language packages over the C ABI (Python, Node, Go, C#, Swift), their templates, and the test double that the Python and Node packages are tested against |
 | [`webkit/`](webkit/) | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
 | [`scripts/`](scripts/) | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](scripts/README.md)) |
 | [`tests/`](tests/) | Reference tests, golden lists, samples, fuzzing ([guide](tests/README.md)) |
