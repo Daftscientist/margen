@@ -13,31 +13,30 @@
 #include <cstring>
 #include <wtf/text/WTFString.h>
 
+// The handles of margen/boxlayout.h and margen/domtree.h are these engine objects.
+#define MARGEN_DOMTREE_HANDLE_TYPES
+typedef WebCore::Node margen_dom_node;
+#define MARGEN_BOXLAYOUT_HANDLE_TYPES
+typedef WebCore::Layout::RendererFreeDocumentLayout margen_boxlayout;
+#include <margen/boxlayout.h>
+
+// Every C function defined here is declared in margen/boxlayout.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 using DocumentLayout = Layout::RendererFreeDocumentLayout;
 
 extern "C" {
 
-// One piece of a text node or an inline box on a line (see RendererFreeDocumentLayout::Fragment).
-struct MargenBoxLayoutFragment {
-    float x;
-    float y;
-    float width;
-    float height;
-    unsigned start;
-    unsigned end;
-    size_t line;
-};
-
 // Lays out the document `documentNode`. Returns the layout (free it with margen_boxlayout_free), or null with `status`
 // set: 1 when the node is not a document, 2 when the document has no viewport, 3 when it needs a box this layout does
-// not build yet (then `detail` is a malloc'd UTF-8 explanation, free it with free()).
-void* margen_boxlayout_layout(void* documentNode, int* status, char** detail, size_t* detailLength)
+// not build yet (then `detail` is a UTF-8 explanation; free it with margen_boxlayout_string_free()).
+DocumentLayout* margen_boxlayout_layout(Node* documentNode, int* status, char** detail, size_t* detailLength)
 {
     *status = 0;
     *detail = nullptr;
     *detailLength = 0;
-    RefPtr document = dynamicDowncast<Document>(static_cast<Node*>(documentNode));
+    RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document) {
         *status = 1;
         return nullptr;
@@ -64,16 +63,16 @@ void* margen_boxlayout_layout(void* documentNode, int* status, char** detail, si
     RELEASE_ASSERT_NOT_REACHED();
 }
 
-void margen_boxlayout_free(void* layout)
+void margen_boxlayout_free(DocumentLayout* layout)
 {
-    delete static_cast<DocumentLayout*>(layout);
+    delete layout;
 }
 
 // The geometry of the box `node` generates, as 16 floats: the border box (x, y, width, height), then the margins, the
 // borders and the padding, each as top, right, bottom, left. Returns 0 when the node generates no box.
-int margen_boxlayout_box(void* layout, void* node, float* out)
+int margen_boxlayout_box(DocumentLayout* layout, Node* node, float* out)
 {
-    auto geometry = static_cast<DocumentLayout*>(layout)->boxGeometry(*static_cast<Node*>(node));
+    auto geometry = layout->boxGeometry(*node);
     if (!geometry)
         return 0;
     float values[] = {
@@ -86,15 +85,15 @@ int margen_boxlayout_box(void* layout, void* node, float* out)
     return 1;
 }
 
-// The fragments of a text node or an inline box, as a malloc'd array (free it with free()); `*out` is null when there
-// are none.
-size_t margen_boxlayout_fragments(void* layout, void* node, MargenBoxLayoutFragment** out)
+// The fragments of a text node or an inline box, as an array (free it with margen_boxlayout_fragments_free()); `*out` is
+// null when there are none.
+size_t margen_boxlayout_fragments(DocumentLayout* layout, Node* node, margen_boxlayout_fragment** out)
 {
-    auto fragments = static_cast<DocumentLayout*>(layout)->fragments(*static_cast<Node*>(node));
+    auto fragments = layout->fragments(*node);
     *out = nullptr;
     if (fragments.isEmpty())
         return 0;
-    *out = static_cast<MargenBoxLayoutFragment*>(std::malloc(sizeof(MargenBoxLayoutFragment) * fragments.size()));
+    *out = static_cast<margen_boxlayout_fragment*>(std::malloc(sizeof(margen_boxlayout_fragment) * fragments.size()));
     for (size_t index = 0; index < fragments.size(); ++index) {
         auto& fragment = fragments[index];
         (*out)[index] = { fragment.rect.x(), fragment.rect.y(), fragment.rect.width(), fragment.rect.height(), fragment.start, fragment.end, fragment.lineIndex };
@@ -102,11 +101,11 @@ size_t margen_boxlayout_fragments(void* layout, void* node, MargenBoxLayoutFragm
     return fragments.size();
 }
 
-// The line boxes of an element that lays out inline content, as a malloc'd array of (x, y, width, height) floats (free
-// it with free()); returns the number of lines, and `*out` is null when there are none.
-size_t margen_boxlayout_lines(void* layout, void* node, float** out)
+// The line boxes of an element that lays out inline content, as an array of (x, y, width, height) floats (free it with
+// margen_boxlayout_lines_free()); returns the number of lines, and `*out` is null when there are none.
+size_t margen_boxlayout_lines(DocumentLayout* layout, Node* node, float** out)
 {
-    auto lines = static_cast<DocumentLayout*>(layout)->lineBoxes(*static_cast<Node*>(node));
+    auto lines = layout->lineBoxes(*node);
     *out = nullptr;
     if (lines.isEmpty())
         return 0;
@@ -117,6 +116,22 @@ size_t margen_boxlayout_lines(void* layout, void* node, float** out)
         std::memcpy(*out + 4 * index, values, sizeof(values));
     }
     return lines.size();
+}
+
+// The strings and arrays returned here are allocated here, so they are freed here.
+void margen_boxlayout_string_free(char* string)
+{
+    std::free(string);
+}
+
+void margen_boxlayout_fragments_free(margen_boxlayout_fragment* fragments)
+{
+    std::free(fragments);
+}
+
+void margen_boxlayout_lines_free(float* lines)
+{
+    std::free(lines);
 }
 
 } // extern "C"

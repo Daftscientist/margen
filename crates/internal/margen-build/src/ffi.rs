@@ -49,6 +49,8 @@ pub struct Ffi {
     rust: Vec<String>,
     /// Integer macros generated as `i32` instead of bindgen's default (`u32` for a value that is not negative).
     signed_macros: Vec<String>,
+    /// Structs that hold function pointers, generated without `PartialEq` and `Eq`.
+    callback_structs: Vec<String>,
 }
 
 /// How the generated code differs from bindgen's defaults: the macros in `signed_macros` are `i32`, and the
@@ -108,7 +110,7 @@ impl Ffi {
         let include = crate_dir.join("include");
         let header = include.join("margen").join(format!("{name}.h"));
         assert!(header.is_file(), "{} does not exist: every crate with native code declares its C functions there", header.display());
-        Ffi { headers: vec![header], include: vec![include], imports: Vec::new(), replaced: Vec::new(), rust: Vec::new(), signed_macros: Vec::new() }
+        Ffi { headers: vec![header], include: vec![include], imports: Vec::new(), replaced: Vec::new(), rust: Vec::new(), signed_macros: Vec::new(), callback_structs: Vec::new() }
     }
 
     /// Another header of this crate's interface, `include/margen/<file>`.
@@ -148,6 +150,13 @@ impl Ffi {
     /// (a status code compared with an `int32_t` result). Other integer macros are `u32` when not negative.
     pub fn signed_macros(mut self, names: &[&str]) -> Self {
         self.signed_macros.extend(names.iter().map(|n| n.to_string()));
+        self
+    }
+
+    /// Generate the structs `names`, which hold function pointers (a table of callbacks), without `PartialEq` and
+    /// `Eq`: two function pointers to the same function need not compare equal, so the comparison would mean nothing.
+    pub fn callback_structs(mut self, names: &[&str]) -> Self {
+        self.callback_structs.extend(names.iter().map(|n| n.to_string()));
         self
     }
 
@@ -209,6 +218,9 @@ impl Ffi {
         }
         for name in &self.replaced {
             builder = builder.blocklist_type(regex_escape(name));
+        }
+        for name in &self.callback_structs {
+            builder = builder.no_partialeq(regex_escape(name));
         }
         for rust in &self.rust {
             builder = builder.raw_line(rust);
@@ -275,6 +287,20 @@ mod tests {
         let code = Ffi::in_dir(&dir, "rep").replace("margen_text", "pub use crate::Text as margen_text;").builder().generate().unwrap().to_string();
         assert!(code.contains("pub use crate::Text as margen_text;"), "{code}");
         assert!(!code.contains("pub struct margen_text"), "{code}");
+    }
+
+    #[test]
+    fn callback_structs_are_not_compared() {
+        let header = "typedef struct margen_cb { void* context; void (*call)(void* context); } margen_cb;\n\
+                      typedef struct margen_pair { int a; int b; } margen_pair;\n";
+        let dir = crate_with_header("cb", header);
+        let code = Ffi::in_dir(&dir, "cb").callback_structs(&["margen_cb"]).builder().generate().unwrap().to_string();
+        let derives_of = |name: &str| {
+            let at = code.find(&format!("pub struct {name}")).unwrap_or_else(|| panic!("{code}"));
+            code[..at].rsplit("#[derive(").next().unwrap().split(')').next().unwrap().to_string()
+        };
+        assert!(!derives_of("margen_cb").contains("PartialEq"), "{code}");
+        assert!(derives_of("margen_pair").contains("PartialEq"), "{code}");
     }
 
     #[test]
