@@ -38,6 +38,20 @@
 #include <wtf/NeverDestroyed.h>
 #include <wtf/text/WTFString.h>
 
+// The handles of margen/animtimeline.h and margen/domtree.h are these engine objects (the recorder is defined below).
+namespace {
+class AnimationEventRecorder;
+}
+#define MARGEN_DOMTREE_HANDLE_TYPES
+typedef WebCore::Node margen_dom_node;
+#define MARGEN_ANIMTIMELINE_HANDLE_TYPES
+typedef WebCore::WebAnimation margen_animation;
+typedef AnimationEventRecorder margen_animation_recorder;
+#include <margen/animtimeline.h>
+
+// Every C function defined here is declared in margen/animtimeline.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
 namespace {
@@ -53,9 +67,9 @@ char* copyOut(const String& string, size_t* length)
     return out;
 }
 
-Document* documentOf(void* documentNode)
+Document* documentOf(Node* documentNode)
 {
-    return dynamicDowncast<Document>(static_cast<Node*>(documentNode));
+    return dynamicDowncast<Document>(documentNode);
 }
 
 // A style change event for the whole document: the computed style of every element that is not in a display: none
@@ -168,19 +182,6 @@ private:
 
 extern "C" {
 
-// One recorded event. The strings are malloc'd UTF-8 (free them with free()); the target is an owning node handle (release
-// it with margen_dom_release), or null.
-struct MargenAnimationEvent {
-    char* type;
-    size_t typeLength;
-    void* target;
-    char* name;
-    size_t nameLength;
-    double elapsedTime;
-    char* pseudoElement;
-    size_t pseudoElementLength;
-};
-
 // Registers the animation layer with the DOM layer registry: documents then have a timeline, elements keep their
 // animations, and style resolved without a render tree runs the animation steps of a style change event. Called once,
 // by the Rust side's ANIMATION_LAYER initializer on the engine thread, after the style layer. The integrated engine
@@ -195,7 +196,7 @@ void margen_animation_register_layer()
 // updated and the pending animation events are dispatched; then the document's style is resolved, which starts and
 // stops CSS animations and transitions for the style changes made since. Returns 0, or 1 when `documentNode` is not a
 // document or the document has a window (its clock drives it).
-int margen_animation_update(void* documentNode, double time)
+int margen_animation_update(Node* documentNode, double time)
 {
     RefPtr document = documentOf(documentNode);
     if (!document || document->windowServices())
@@ -208,7 +209,7 @@ int margen_animation_update(void* documentNode, double time)
 }
 
 // Whether the document's animations need another update step: some are running or have events to send. 0 or 1.
-int margen_animation_needs_update(void* documentNode)
+int margen_animation_needs_update(Node* documentNode)
 {
     RefPtr document = documentOf(documentNode);
     if (!document)
@@ -218,7 +219,7 @@ int margen_animation_needs_update(void* documentNode)
 }
 
 // document.timeline.currentTime: sets *resolved to 1 and returns it, or sets *resolved to 0 before the first update.
-double margen_animation_timeline_current_time(void* documentNode, int* resolved)
+double margen_animation_timeline_current_time(Node* documentNode, int* resolved)
 {
     RefPtr document = documentOf(documentNode);
     if (!document) {
@@ -229,39 +230,39 @@ double margen_animation_timeline_current_time(void* documentNode, int* resolved)
 }
 
 // The animations of a document (document.getAnimations()) or an element (element.getAnimations()), in composite order,
-// after the document's style is resolved. Stores a malloc'd array of owning handles in *out (free it with free()) and
+// after the document's style is resolved. Stores an array of owning handles in *out (free it with margen_animation_list_free()) and
 // returns its length.
-size_t margen_animation_list(void* node, void*** out)
+size_t margen_animation_list(Node* node, WebAnimation*** out)
 {
     *out = nullptr;
     Vector<Ref<WebAnimation>> animations;
     if (RefPtr document = documentOf(node)) {
         resolveDocumentStyle(*document);
         animations = document->getAnimations();
-    } else if (RefPtr element = dynamicDowncast<Element>(static_cast<Node*>(node))) {
+    } else if (RefPtr element = dynamicDowncast<Element>(node)) {
         resolveDocumentStyle(protect(element->document()));
         animations = element->getAnimations({ });
     }
     if (animations.isEmpty())
         return 0;
-    auto** array = static_cast<void**>(std::malloc(animations.size() * sizeof(void*)));
+    auto** array = static_cast<WebAnimation**>(std::malloc(animations.size() * sizeof(WebAnimation*)));
     for (size_t i = 0; i < animations.size(); ++i)
         array[i] = &animations[i].copyRef().leakRef();
     *out = array;
     return animations.size();
 }
 
-void margen_animation_release(void* animation)
+void margen_animation_release(WebAnimation* animation)
 {
     if (animation)
-        static_cast<WebAnimation*>(animation)->deref();
+        animation->deref();
 }
 
 // 0: an animation made by script (Web Animations API), 1: a CSS animation, 2: a CSS transition. *name is the
-// animation's name, the transitioned property, or the animation's id (malloc'd UTF-8).
-int margen_animation_kind(void* handle, char** name, size_t* nameLength)
+// animation's name, the transitioned property, or the animation's id (UTF-8; free it with margen_animation_string_free()).
+int margen_animation_kind(WebAnimation* handle, char** name, size_t* nameLength)
 {
-    auto& animation = *static_cast<WebAnimation*>(handle);
+    auto& animation = *handle;
     if (auto* cssAnimation = dynamicDowncast<CSSAnimation>(animation)) {
         *name = copyOut(cssAnimation->animationName(), nameLength);
         return 1;
@@ -275,18 +276,18 @@ int margen_animation_kind(void* handle, char** name, size_t* nameLength)
 }
 
 // The target element of the animation's keyframe effect, as an owning node handle, or null.
-void* margen_animation_target(void* handle)
+Node* margen_animation_target(WebAnimation* handle)
 {
-    auto& animation = *static_cast<WebAnimation*>(handle);
+    auto& animation = *handle;
     RefPtr effect = animation.keyframeEffect();
     RefPtr target = effect ? effect->target() : nullptr;
     return target ? &Ref<Node> { *target }.leakRef() : nullptr;
 }
 
 // animation.playState: 0 idle, 1 running, 2 paused, 3 finished.
-int margen_animation_play_state(void* handle)
+int margen_animation_play_state(WebAnimation* handle)
 {
-    switch (static_cast<WebAnimation*>(handle)->bindingsPlayState()) {
+    switch (handle->bindingsPlayState()) {
     case WebAnimation::PlayState::Idle:
         return 0;
     case WebAnimation::PlayState::Running:
@@ -300,62 +301,62 @@ int margen_animation_play_state(void* handle)
 }
 
 // animation.pending: 0 or 1.
-int margen_animation_pending(void* handle)
+int margen_animation_pending(WebAnimation* handle)
 {
-    return static_cast<WebAnimation*>(handle)->bindingsPending();
+    return handle->bindingsPending();
 }
 
 // animation.currentTime and animation.startTime: *resolved is 0 when the time is unresolved (null).
-double margen_animation_current_time(void* handle, int* resolved)
+double margen_animation_current_time(WebAnimation* handle, int* resolved)
 {
-    return milliseconds(static_cast<WebAnimation*>(handle)->bindingsCurrentTime(), resolved);
+    return milliseconds(handle->bindingsCurrentTime(), resolved);
 }
 
-double margen_animation_start_time(void* handle, int* resolved)
+double margen_animation_start_time(WebAnimation* handle, int* resolved)
 {
-    return milliseconds(static_cast<WebAnimation*>(handle)->bindingsStartTime(), resolved);
+    return milliseconds(handle->bindingsStartTime(), resolved);
 }
 
-double margen_animation_playback_rate(void* handle)
+double margen_animation_playback_rate(WebAnimation* handle)
 {
-    return static_cast<WebAnimation*>(handle)->playbackRate();
+    return handle->playbackRate();
 }
 
 // animation.play(), animation.pause(), animation.cancel(), animation.finish() and setting animation.currentTime. Return 0, or
 // the WebKit ExceptionCode + 1 of the exception the call throws.
-int margen_animation_play(void* handle)
+int margen_animation_play(WebAnimation* handle)
 {
-    auto result = static_cast<WebAnimation*>(handle)->bindingsPlay();
+    auto result = handle->bindingsPlay();
     return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
 }
 
-int margen_animation_pause(void* handle)
+int margen_animation_pause(WebAnimation* handle)
 {
-    auto result = static_cast<WebAnimation*>(handle)->bindingsPause();
+    auto result = handle->bindingsPause();
     return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
 }
 
-int margen_animation_cancel(void* handle)
+int margen_animation_cancel(WebAnimation* handle)
 {
-    static_cast<WebAnimation*>(handle)->cancel();
+    handle->cancel();
     return 0;
 }
 
-int margen_animation_finish(void* handle)
+int margen_animation_finish(WebAnimation* handle)
 {
-    auto result = static_cast<WebAnimation*>(handle)->finish();
+    auto result = handle->finish();
     return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
 }
 
-int margen_animation_set_current_time(void* handle, double time)
+int margen_animation_set_current_time(WebAnimation* handle, double time)
 {
-    auto result = static_cast<WebAnimation*>(handle)->setBindingsCurrentTime(WebAnimationTime::fromMilliseconds(time));
+    auto result = handle->setBindingsCurrentTime(WebAnimationTime::fromMilliseconds(time));
     return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
 }
 
 // Starts recording the CSS animation and transition events dispatched to a document. Returns the recorder (free it with
 // margen_animation_recorder_free, which stops recording), or null when `documentNode` is not a document.
-void* margen_animation_recorder_new(void* documentNode)
+AnimationEventRecorder* margen_animation_recorder_new(Node* documentNode)
 {
     RefPtr document = documentOf(documentNode);
     if (!document)
@@ -365,32 +366,48 @@ void* margen_animation_recorder_new(void* documentNode)
     return &recorder.leakRef();
 }
 
-void margen_animation_recorder_free(void* handle)
+void margen_animation_recorder_free(AnimationEventRecorder* handle)
 {
-    Ref recorder = adoptRef(*static_cast<AnimationEventRecorder*>(handle));
+    Ref recorder = adoptRef(*handle);
     recorder->detach();
 }
 
-// The events recorded since the last call: stores a malloc'd array in *out (free it, and its strings, with free()) and
-// returns its length.
-size_t margen_animation_recorder_take(void* handle, MargenAnimationEvent** out)
+// The events recorded since the last call: stores an array in *out and returns its length. Free the array with
+// margen_animation_events_free() and each of its strings with margen_animation_string_free().
+size_t margen_animation_recorder_take(AnimationEventRecorder* handle, margen_animation_event** out)
 {
-    auto records = static_cast<AnimationEventRecorder*>(handle)->take();
+    auto records = handle->take();
     *out = nullptr;
     if (records.isEmpty())
         return 0;
-    auto* array = static_cast<MargenAnimationEvent*>(std::malloc(records.size() * sizeof(MargenAnimationEvent)));
+    auto* array = static_cast<margen_animation_event*>(std::malloc(records.size() * sizeof(margen_animation_event)));
     for (size_t i = 0; i < records.size(); ++i) {
         auto& record = records[i];
         auto& event = array[i];
-        event.type = copyOut(record.type, &event.typeLength);
+        event.event_type = copyOut(record.type, &event.event_type_len);
         event.target = record.target ? &record.target.releaseNonNull().leakRef() : nullptr;
-        event.name = copyOut(record.name, &event.nameLength);
-        event.elapsedTime = record.elapsedTime;
-        event.pseudoElement = copyOut(record.pseudoElement, &event.pseudoElementLength);
+        event.name = copyOut(record.name, &event.name_len);
+        event.elapsed_time = record.elapsedTime;
+        event.pseudo_element = copyOut(record.pseudoElement, &event.pseudo_element_len);
     }
     *out = array;
     return records.size();
+}
+
+// The strings and arrays returned here are allocated here, so they are freed here.
+void margen_animation_string_free(char* string)
+{
+    std::free(string);
+}
+
+void margen_animation_list_free(WebAnimation** list)
+{
+    std::free(list);
+}
+
+void margen_animation_events_free(margen_animation_event* events)
+{
+    std::free(events);
 }
 
 } // extern "C"

@@ -32,12 +32,14 @@ extern crate resload;
 extern crate svgdom;
 extern crate textshape;
 
-extern "C" {
-    fn margen_style_register_layer();
-    fn margen_style_set_viewport(document: *mut std::ffi::c_void, width: u32, height: u32) -> c_int;
-    fn margen_style_computed_value(node: *mut std::ffi::c_void, name: *const c_char, len: usize, out_len: *mut usize, status: *mut c_int) -> *mut c_char;
-    fn free(ptr: *mut std::ffi::c_void);
+/// The crate's C functions, generated from `include/margen/cssstyle.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
+use sys::*;
 
 /// This crate's style layer, registered with the DOM's layer registry on the [engine thread](margen_wtf::engine) before
 /// the crate's first call, after the DOM and the SVG namespace (whose elements the style layer styles). It also installs
@@ -80,7 +82,7 @@ pub fn set_viewport(document: &Document, width: u32, height: u32) {
 /// Copies a string the native side allocated and frees it. Runs on the engine thread, inside the job that got it.
 fn take(ptr: *mut c_char, len: usize) -> String {
     let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
-    unsafe { free(ptr as *mut std::ffi::c_void) };
+    unsafe { margen_style_string_free(ptr) };
     s
 }
 

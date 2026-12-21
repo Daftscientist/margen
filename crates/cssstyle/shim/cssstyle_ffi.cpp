@@ -25,6 +25,17 @@
 #include <wtf/text/AtomString.h>
 #include <wtf/text/WTFString.h>
 
+// A node handle of margen/domtree.h is the engine's Node.
+namespace WebCore {
+class Node;
+}
+#define MARGEN_DOMTREE_HANDLE_TYPES
+typedef WebCore::Node margen_dom_node;
+#include <margen/cssstyle.h>
+
+// Every C function defined here is declared in margen/cssstyle.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
 namespace {
@@ -72,21 +83,21 @@ void margen_style_register_layer()
 // Gives a document without a host (every document the domtree crate creates) a viewport of `width` x `height` CSS pixels,
 // which viewport-percentage units and the viewport media features measure. Returns 1, or 0 when `documentNode` is not a
 // document or the document has a host.
-int margen_style_set_viewport(void* documentNode, unsigned width, unsigned height)
+int margen_style_set_viewport(Node* documentNode, unsigned width, unsigned height)
 {
-    RefPtr document = dynamicDowncast<Document>(static_cast<Node*>(documentNode));
+    RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document)
         return 0;
     return Style::setStandaloneViewport(*document, { IntSize(clampTo<int>(width), clampTo<int>(height)) });
 }
 
 // The computed value of a property of an element, serialized as getComputedStyle() serializes computed values: a
-// longhand, a shorthand, or a custom property (`--name`). Returns a malloc'd UTF-8 string (free it with free()), or
+// longhand, a shorthand, or a custom property (`--name`). Returns a UTF-8 string (free it with margen_style_string_free()), or
 // null when the node is not a connected element (status 1) or the property name is unknown (status 2).
-char* margen_style_computed_value(void* node, const char* name, size_t nameLength, size_t* outLength, int* status)
+char* margen_style_computed_value(Node* node, const char* name, size_t nameLength, size_t* outLength, int* status)
 {
     *status = 0;
-    RefPtr element = dynamicDowncast<Element>(static_cast<Node*>(node));
+    RefPtr element = dynamicDowncast<Element>(node);
     auto* style = element ? resolvedStyle(*element) : nullptr;
     if (!style) {
         *status = 1;
@@ -102,6 +113,12 @@ char* margen_style_computed_value(void* node, const char* name, size_t nameLengt
         return nullptr;
     }
     return copyOut(Style::ComputedStyleSerializer::propertyValueSerialization(*style, property, context, CSSValuePool::singleton()), outLength);
+}
+
+// Frees a string returned by a margen_style_* function. The strings are allocated here, so they are freed here.
+void margen_style_string_free(char* string)
+{
+    std::free(string);
 }
 
 } // extern "C"
