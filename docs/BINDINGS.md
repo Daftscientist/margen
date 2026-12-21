@@ -478,6 +478,39 @@ h1.add_event_listener("click", |event: &Event| println!("{}", event.type_()))?;
 - **No `dom!` macro.** Writing `el.textContent = x` as `el.set_text_content(x)` is the normal Rust mapping, and a macro would weaken completion and error messages. It can be added later without changing anything else.
 - **The crates' current small Rust APIs** (`cssstyle::computed_value` and the like) become test-only once the generated API runs on the engine, so there is one way to do each thing.
 
+### The public Python API (decided 2026-12-21)
+
+```python
+from margen import Page
+
+page = Page(viewport=(800, 600), scale=2.0, color_scheme="dark")
+page.load_html("<h1 class=title>Hello</h1>", base_url="https://example.test/")
+
+document = page.document
+h1 = document.query_selector("h1.title")
+h1.text_content = "Hi"                      # attributes are properties
+h1.style.background_color = "red"
+rect = h1.get_bounding_client_rect()
+print(rect.width, page.get_computed_style(h1).color)
+
+for p in document.query_selector_all("p"):  # lists iterate, index and have len()
+    p.class_list.add("seen")
+
+h1.add_event_listener("click", lambda event: print(event.type))
+png = page.render().to_png()
+```
+
+- **One package, `margen` on PyPI**, with prebuilt wheels that hold the whole engine (every pipeline crate). Python cannot choose crates at build time the way Cargo does, so the choice of what to use is simply what you call. Smaller wheels (for example DOM only) can come later.
+- **Names follow Python (PEP 8): the WebIDL names in snake_case.** Attributes are properties, so `el.text_content = "Hi"`, `el.id`, `el.style.background_color = "red"` read as in JavaScript. Methods are methods: `query_selector`, `add_event_listener`.
+- **`Page` is the only non-standard type**, with the same four groups as in Rust: `Page(viewport=..., scale=..., color_scheme=..., fonts=..., fetch=...)`; `load_html(html, base_url=...)` and `navigate(url)`; `advance(ms)`; `pointer`, `key`, `render`, `display_list`, `boxes`. It also has the web's `window` members (`get_computed_style`, `match_media`, `inner_width`). A document on its own is `Document.parse_html_unsafe(html)`.
+- **Values:** `null` is `None`; strings are `str`; sequences are lists; dictionaries are keyword arguments or `dict`; enumerations are strings, as in JavaScript (`color_scheme="dark"`). Live lists (`NodeList`, `HTMLCollection`) support `len()`, indexing and iteration.
+- **Errors raise `DOMException`**, with `.name` and `.code`, and a subclass per DOM error name (`NotFoundError`, `HierarchyRequestError`, ...). The DOM's `SyntaxError` is `DOMSyntaxError` so it does not shadow Python's.
+- **Callbacks are plain callables.** An exception raised inside one is reported through `sys.unraisablehook` and does not reach the engine.
+- **Threads:** any thread can use any object. The GIL is released while the engine works, and calls from other threads are handed to the page's thread, as in Rust. An `asyncio` API may come later.
+- **Rendering output** supports the buffer protocol, so `numpy.asarray(page.render())` and Pillow read the pixels without a copy.
+- **Typed:** the package ships `.pyi` stubs generated from WebIDL and `py.typed`, so editors complete every member.
+- **Built with cffi in API mode** over the C ABI (about 100 ns a call, and it works on PyPy). Python 3.10 or newer.
+
 ## 21. Other languages
 
 Every other language binds the C ABI. The headers are designed so that each language's standard FFI can consume them, preferably by generating the binding from the headers:
