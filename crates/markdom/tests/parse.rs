@@ -69,3 +69,15 @@ fn xhtml_documents_are_namespaced_html() {
     // standard starts from a null context namespace, and WebKit's innerHTML does the same), so the XHTML child declares its namespace.
     assert_eq!(p.serialize_children(), "a<br xmlns=\"http://www.w3.org/1999/xhtml\" />b");
 }
+
+#[test]
+fn inner_html_of_an_element_made_by_create_element_works_for_template() {
+    // create_element must make the class WebCore's code casts an element of that name to: a plain HTMLElement named "template"
+    // made innerHTML read past the end of the object (found by the html_document fuzz target, docs/FUZZING.md).
+    let doc = Document::new("http://example.test/");
+    for name in ["template", "select", "textarea", "script", "style", "title", "table", "tr", "td"] {
+        let element = doc.create_element(name).unwrap();
+        set_inner_html(&element, "<p>x</p><td>y").unwrap();
+        let _ = element.serialize_children();
+    }
+}

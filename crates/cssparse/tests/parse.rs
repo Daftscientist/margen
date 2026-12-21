@@ -121,3 +121,15 @@ fn namespace_after_a_style_rule_is_ignored() {
     assert_eq!(types("@import \"a.css\"; @layer x; @namespace svg url(u); b{}"), [IMPORT, LAYER_STATEMENT, STYLE]);
     assert_eq!(types("@namespace a url(u); @namespace b url(v); c{}"), [NAMESPACE, NAMESPACE, STYLE]);
 }
+
+#[test]
+fn property_names_that_are_not_ascii_or_are_too_long_are_rejected() {
+    // The lookup of a property name is a perfect hash that indexes its tables with the bytes of the name; found by the
+    // css_values fuzz target (docs/FUZZING.md). U+009F and U+FFFD are two and three bytes in UTF-8.
+    assert_eq!(parse_value("clip-p\u{9f}\u{fffd}h", "none"), None);
+    assert_eq!(parse_value("\u{e9}", "red"), None);
+    assert_eq!(parse_value(&"a".repeat(1000), "red"), None);
+    assert_eq!(parse_value("", "red"), None);
+    // Property names are ASCII case-insensitive.
+    assert_eq!(parse_value("COLOR", "red").as_deref(), Some("red"));
+}
