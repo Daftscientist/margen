@@ -1,27 +1,63 @@
 # domtree
 
-WebKit's DOM on its own: documents, elements, text, attributes, tree mutation, selector matching and serialization back to markup. No style computation, no layout, no painting, no loading.
+**WebKit's DOM on its own: documents, elements, text, attributes, tree changes, selectors and serialization.**
 
-## What it is
+[![Pipeline 1 of 4 · Document](https://img.shields.io/badge/pipeline-1_of_4_%C2%B7_Document-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-The DOM is the tree of nodes a browser builds from a page and that scripts change through calls like `appendChild`, `setAttribute` and `querySelector`. This crate is WebKit's implementation of that tree, cut away from everything above it.
+Where it sits: **Document** › Style › Layout › Paint (the document every later step reads). See the [pipeline graphic](../../README.md) at the top of the main README.
+
+The DOM is the tree of nodes a browser builds from a page and that scripts change through calls like `appendChild`, `setAttribute` and `querySelector`. This crate is WebKit's implementation of that tree, cut away from everything above it. No style computation, no layout, no painting, no loading.
 
 It holds more than bare nodes. It also carries the HTML element classes (so a `<textarea>` is a real `HTMLTextAreaElement` with its own behaviour), the CSS object model objects attached to the document (`element.style`, `document.styleSheets`), and the selector matching behind `querySelector` and `matches`.
 
 Some DOM operations normally ask a higher part of the engine a question: does this element have a layout box, what is its computed style, please schedule a style update. In this crate those questions go to a "layer registry", a table of interfaces that higher crates fill in when they are linked. With nothing registered, each interface gives a neutral answer (no box, no style, nothing to schedule), so the DOM works on its own.
+
+Stop here when you want a DOM to build, query and write out as markup. It does not parse HTML: use [`markdom`](../markdom/README.md) for that.
+
+## Example
+
+Build an element, give it a class and some text, write it out as markup and match it against a selector. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p domtree` runs it.
+
+```rust
+use domtree::Document;
+let doc = Document::new("http://example.test/");
+let body = doc.create_element("div").unwrap();
+body.set_attribute("class", "a b").unwrap();
+body.append_child(&doc.create_text("hi")).unwrap();
+assert_eq!(body.serialize_node(), "<div class=\"a b\">hi</div>");
+assert!(body.matches("div.a").unwrap());
+```
+
+```bash
+cargo test -p domtree
+```
 
 ## What it takes and gives
 
 | Takes | Gives |
 |---|---|
 | API calls (create, append, set attribute, query, ...) | A DOM tree you can build, change, query and serialize |
-| Optionally, a user-strings provider and a locale provider from the application | The text the engine shows (button labels, validation messages) in the user's language, and numbers and dates written the way the user's locale writes them |
+| Optionally, a user-strings provider and a locale provider from your program | The text the engine shows (button labels, validation messages) in the user's language, and numbers and dates written the way the user's locale writes them |
 
-It does not parse HTML. To turn markup into a tree, use [`markdom`](../markdom/README.md), which fills a `domtree::Document`.
+## What works today, and what is planned
+
+**Works today:**
+
+- Building and changing trees: elements, text, attributes, `cloneNode`, and the errors the DOM specifies (`HierarchyRequestError` and so on).
+- Selectors: `querySelector`, `querySelectorAll` (as a count) and `matches`.
+- Serializing back to markup (`outerHTML`, `innerHTML`), and the value of a text control such as `<textarea>`.
+- Your program's own words and number formats for the text the engine shows (see below).
+- It works alone, with no style, layout or painting code linked.
+
+**Planned:**
+
+- The full DOM API. The Rust API is a thin, hand-written test surface over a small C bridge; the complete API comes from the generated bindings described in the [main README](../../README.md#web-apis-in-any-language).
 
 ## Rust API
 
-Everything is in [src/lib.rs](src/lib.rs). The Rust API is a thin, hand-written test surface over a small C bridge ([shim/domtree_ffi.cpp](shim/domtree_ffi.cpp)). It covers the basics below and nothing else. The full DOM API is meant to come later from the WebIDL-generated C ABI described in the [top-level README](../../README.md#web-apis-in-any-language).
+Everything is in [src/lib.rs](src/lib.rs), over a small C bridge ([shim/domtree_ffi.cpp](shim/domtree_ffi.cpp)). It covers the basics below and nothing else.
 
 | Item | What it does |
 |---|---|
@@ -43,16 +79,6 @@ Everything is in [src/lib.rs](src/lib.rs). The Rust API is a thin, hand-written 
 | `DomError(i32)` | A DOMException code (3 HierarchyRequestError, 8 NotFoundError, 12 SyntaxError, ...), or `-1` when the operation does not apply to the node. |
 | `DOM` | The engine-thread initializer (`margen_wtf::engine::Initializer`) the native DOM needs: it has `webnames` build the name tables. Every call above runs after it; `markdom` and `svgdom` ensure it from their own initializers. |
 
-```rust
-use domtree::Document;
-let doc = Document::new("http://example.test/");
-let div = doc.create_element("div").unwrap();
-div.set_attribute("class", "a b").unwrap();
-div.append_child(&doc.create_text("hi")).unwrap();
-assert_eq!(div.serialize_node(), "<div class=\"a b\">hi</div>");
-assert!(div.matches("div.a").unwrap());
-```
-
 ### Strings and locales: `domtree::localization`
 
 The labels and messages the engine shows ("Submit", "Choose File", "Use at least 5 characters") and the way it writes numbers and dates in form controls depend on the user's language, which only the application knows. The application can install two providers, in [src/localization.rs](src/localization.rs), or through the C functions in [include/margen/localization.h](include/margen/localization.h). With neither installed the engine shows WebKit's English and writes numbers and dates the plain way (`1234.5`, `2026-12-17`, `09:05`).
@@ -65,25 +91,49 @@ The labels and messages the engine shows ("Submit", "Choose File", "Use at least
 | `localization::sys` | The raw C declarations, for hosts that bind the C header themselves. |
 
 ```rust
-use domtree::localization::{self, UserStrings};
+use domtree::localization::{self, LocaleData, LocaleProvider, UserStrings};
 
 struct French;
 impl UserStrings for French {
     fn translate(&self, english: &str, _context: Option<&str>) -> Option<String> {
         match english {
             "Submit" => Some("Envoyer".into()),
-            _ => None,
+            "Fill out this field" => Some("Veuillez renseigner ce champ.".into()),
+            _ => None, // keep the English
         }
     }
 }
+impl LocaleProvider for French {
+    fn locale(&self, identifier: &str) -> Option<LocaleData> {
+        identifier.starts_with("fr").then(|| LocaleData {
+            decimal_separator: Some(",".into()),
+            group_separator: Some("\u{202f}".into()),
+            date_format: Some("dd/MM/y".into()),
+            ..LocaleData::with_ascii_digits()
+        })
+    }
+}
+
 localization::set_user_strings(French);
+localization::set_locale_provider(French);
+// ... create documents ...
+localization::clear_user_strings();
+localization::clear_locale_provider();
 ```
 
 A translated message that is a `printf` format (`"Value must be less than or equal to %s"`) must use the same conversions as the English; otherwise the engine keeps the English for that message. Providers may be called from the thread that drives the document, so they must be `Send + Sync`.
 
 `Document` and `Node` hold a reference to the native object and release it on drop. A node stays alive as long as you hold a handle to it, even after its `Document` handle is dropped. Neither type is `Send` or `Sync`: use them from the thread that created them.
 
-## What C++ it compiles
+## Crates it pulls in
+
+| Kind | What |
+|---|---|
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md) (also for the engine thread), [`webnames`](../internal/webnames/README.md) (the name tables, built by the `DOM` initializer), [`cssparse`](../cssparse/README.md), [`webdata`](../internal/webdata/README.md), [`resload`](../support/resload/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../internal/margen-abi/README.md) (the C conventions of `include/margen/localization.h`) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
+| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
+
+## Inside: the C++ it compiles
 
 520 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
@@ -104,14 +154,6 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 To check that a few files compile without building all 515, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
 
-## Dependencies
-
-| Kind | What |
-|---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md) (also for the engine thread), [`webnames`](../internal/webnames/README.md) (the name tables, built by the `DOM` initializer), [`cssparse`](../cssparse/README.md), [`webdata`](../internal/webdata/README.md), [`resload`](../support/resload/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../internal/margen-abi/README.md) (the C conventions of `include/margen/localization.h`) |
-| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
-
 ## Build and test
 
 ```bash
@@ -121,10 +163,6 @@ cargo test -p domtree    # links and passes
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/tree.rs](tests/tree.rs) (5 tests: building and serializing, mutation and its errors, attributes and clones, selectors, the text-control path); [tests/localization.rs](tests/localization.rs) (8 tests: the English and plain-locale defaults, a user-strings provider and a locale provider used by the engine, translated formats with the wrong conversions refused, providers released once, the `<details>` shadow style sheet, and [tests/c/localization_test.c](tests/c/localization_test.c), the same through the C header). The localization tests call the engine through a test-only library ([tests/fixture](tests/fixture)).
-
-## Status
-
-**Builds and passes its tests on its own** (`margen-build domtree`, 2026-12-17: 15 tests, `tree.rs` 5, `localization.rs` 8 and 2 doctests). No style, layout or painting code is linked.
+Tests: [tests/tree.rs](tests/tree.rs) covers building and serializing, mutation and its errors, attributes and clones, selectors, and the text-control path. [tests/localization.rs](tests/localization.rs) covers the English and plain-locale defaults, a user-strings provider and a locale provider used by the engine, translated formats with the wrong conversions refused, providers released once, the `<details>` shadow style sheet, and [tests/c/localization_test.c](tests/c/localization_test.c), the same through the C header. The localization tests call the engine through a test-only library ([tests/fixture](tests/fixture)). The examples in this file run as documentation tests.
 
 Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares: it is WebKit's main thread, and the crate's `DOM` initializer has `webnames` build the name tables there before the first call, because WebKit's atom strings belong to the thread that made them. `markdom` and `svgdom` use the same thread, as do the other crates' Rust APIs, so a program can use them all together ([engine-tests](../internal/engine-tests/README.md) does). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").

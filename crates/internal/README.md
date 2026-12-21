@@ -1,6 +1,6 @@
 # Internal crates
 
-Plumbing. Everything here is modular and tested like any other crate, but nobody needs to pick one directly.
+Plumbing. Everything here is modular and tested like any other crate, but nobody needs to pick one directly: they come in with the crates that need them.
 
 | Crate | What it does |
 |---|---|
@@ -14,4 +14,4 @@ Plumbing. Everything here is modular and tested like any other crate, but nobody
 | [`margen-bindgen`](margen-bindgen/README.md) | The generator that turns WebIDL into the C ABI and the language bindings |
 | [`engine-tests`](engine-tests/README.md) | Tests that run several crates together in one program |
 
-The pipeline crates are in [`crates/`](../../README.md#the-crates).
+The READMEs here are short and plain on purpose. The crates you use are listed under [the crates](../../README.md#the-crates) in the main README, and the [support crates](../support/README.md) (fonts, images, resource loading) have their own page.

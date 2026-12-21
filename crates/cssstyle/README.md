@@ -1,24 +1,72 @@
 # cssstyle
 
-WebKit's style resolution on a [`domtree`](../domtree/README.md) document: selector matching, the cascade, the style builder and computed style, with media queries and viewport units measured against a viewport you give. No render tree, layout, painting or page.
+**Computed style for every element: selector matching, the cascade and media queries, resolved the way WebKit does it.**
 
-## What it is
+[![Pipeline step 2 of 4: Style](https://img.shields.io/badge/pipeline-2_of_4_%C2%B7_Style-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-A style sheet says what should apply; computing style decides what does. For every element, WebKit collects the rules whose selectors match it, orders the declarations by origin, importance, specificity and order, substitutes custom properties, and turns each value into a computed value: `2em` becomes `32px`, `color: inherit` becomes the parent's colour, a media query decides whether its rules count at all. This crate is that code, the same C++ the browser runs, working on a document from `domtree` and `markdom`.
+Where it sits: Document › **Style** › Layout › Paint. See the [pipeline graphic](../../README.md) at the top of the main README.
 
-It also registers the DOM's style layer: once it is linked and initialized, a document collects its style sheets, `<style>` and `style` attributes take effect, and `getComputedStyle`-style queries have answers. Without this crate the DOM answers "no style".
+A style sheet says what should apply; computing style decides what does. For every element, this crate collects the rules whose selectors match, orders the declarations by origin, importance, specificity and order, substitutes custom properties, and turns each value into a computed value: `2em` becomes `32px`, `color: inherit` becomes the parent's colour, and a media query decides whether its rules count at all. It is the same C++ that WebKit runs, working on a document from [`domtree`](../domtree/README.md) and [`markdom`](../markdom/README.md).
 
-There is no render tree. Style is resolved on demand, element by element, as `getComputedStyle` resolves it for an element that has no box: the values are computed values, never used values that need layout (a `width: 50%` stays `50%`).
+Stop here when you want computed styles without any layout: linters, scrapers, theming tools.
+
+## Example
+
+Parse a page, find an element with a selector, and read its computed style for an 800 by 600 viewport. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p cssstyle` runs it.
+
+```rust
+use domtree::Document;
+let doc = Document::new("http://example.test/");
+cssstyle::set_viewport(&doc, 800, 600);
+markdom::parse_html_document(&doc, "<style>p { margin-left: 2em; width: 10vw } \
+    @media (min-width: 700px) { p { color: green } }</style><p>hi</p>").unwrap();
+let p = doc.node().query_selector("p").unwrap().unwrap();
+assert_eq!(cssstyle::computed_value(&p, "display").unwrap(), "block");
+assert_eq!(cssstyle::computed_value(&p, "margin-left").unwrap(), "32px");
+assert_eq!(cssstyle::computed_value(&p, "width").unwrap(), "80px");
+assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 128, 0)");
+```
+
+```bash
+cargo test -p cssstyle
+```
 
 ## What it takes and gives
 
 | Takes | Gives |
 |---|---|
 | A document with `<style>` elements and `style` attributes (built with `domtree`, or parsed with `markdom`) | Each element's computed style |
-| A viewport size in CSS pixels | Viewport units (`vw`, `vh`, `vmin`, `vmax`, and the small, large and dynamic variants) and the viewport media features (`width`, `height`, `aspect-ratio`, `orientation`, `device-width`...) |
-| An element and a property name | The computed value, serialized as `getComputedStyle` serializes it: a longhand, a shorthand, or a custom property |
+| A viewport size in CSS pixels | Viewport units (`vw`, `vh`, `vmin`, `vmax` and the small, large and dynamic variants) and the viewport media features (`width`, `height`, `aspect-ratio`, `orientation`, `device-width` and so on) |
+| An element and a property name | The computed value, written as `getComputedStyle` writes it: a longhand, a shorthand or a custom property |
 
-Fonts come from [`textshape`](../support/textshape/README.md): font-size keywords, `larger` and `smaller`, the default fixed font size of monospace text, and family lists.
+Fonts come from [`textshape`](../support/textshape/README.md): font-size keywords, `larger` and `smaller`, the default size of monospace text, and family lists.
+
+There is no box tree here. Style is resolved on demand, element by element, as `getComputedStyle` resolves it for an element that has no box. You get computed values, not used values that need layout: a `width: 50%` stays `50%`.
+
+## What works today, and what is planned
+
+**Works today** (the first part, tested on its own):
+
+- The user agent and author style sheets, `<style>` elements and `style` attributes.
+- Selector matching, including structural and attribute pseudo-classes, specificity, `!important` and the order of rules.
+- Inheritance and the computed value of colours, lengths (`em`, `rem`, `%`, viewport units), font sizes and families.
+- Custom properties and `var()`.
+- Media queries against the viewport you give.
+- Changes to the tree and to `<style>` text: styles already computed are resolved again on their next read.
+
+**Planned:**
+
+- Used values (the real width of a `width: 50%` box). They come from [`boxlayout`](../boxlayout/README.md) once layout feeds them back.
+- Container queries, anchor positioning and `position-try`. Today they behave as for elements that have no box.
+- Interaction pseudo-classes such as `:hover` and `:active`, which need the events of the planned `pagerun`.
+- More environment settings than the viewport size: dark colour scheme, print media, page zoom and device pixel ratio. Today the viewport is a light, 8-bit sRGB screen at scale 1 with no pointer.
+- Loads that style starts (`@font-face` sources, `background-image` URLs, `@import`). Nothing is fetched yet, so a web font never arrives and the family list falls back.
+- Seeing changes made only through the CSSOM (`insertRule`, or a rule's `style` setters) in styles already computed.
+- Animations and transitions: their properties are computed, and [`animtimeline`](../animtimeline/README.md) runs them.
+
+The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("cssstyle"); the plan for the rest is in [docs/plans/cssstyle.md](../../docs/plans/cssstyle.md).
 
 ## Rust API
 
@@ -31,18 +79,15 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `set_viewport(&Document, width, height)` | Gives the document a viewport. Until it has one, viewport units compute to zero and media queries with viewport features do not match. Styles computed so far are resolved again on their next read. |
 | `STYLE_LAYER` | The engine-thread initializer (`margen_wtf::engine::Initializer`) that installs the style theme (Adwaita's system colours and form control styles) and registers the style layer. Every call above runs after it. Ensure it, or call `set_viewport`, before inserting style sheets into a document: a style sheet inserted while no style layer is registered is not seen later. |
 
-```rust
-use domtree::Document;
-let doc = Document::new("http://example.test/");
-cssstyle::set_viewport(&doc, 800, 600);
-markdom::parse_html_document(&doc, "<style>p { margin-left: 2em; width: 10vw } @media (min-width: 700px) { p { color: green } }</style><p>hi</p>").unwrap();
-let p = doc.node().query_selector("p").unwrap().unwrap();
-assert_eq!(cssstyle::computed_value(&p, "margin-left").unwrap(), "32px");
-assert_eq!(cssstyle::computed_value(&p, "width").unwrap(), "80px");
-assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 128, 0)");
-```
+## Crates it pulls in
 
-## What C++ it compiles
+| Kind | What |
+|---|---|
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`textshape`](../support/textshape/README.md) (with Skia's headers, which the font headers include), [`resload`](../support/resload/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
+| System libraries | Those of the crates above. |
+
+## Inside: the C++ it compiles
 
 326 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
@@ -62,14 +107,6 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only the matching files, as a quick compile check.
 
-## Dependencies
-
-| Kind | What |
-|---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`textshape`](../support/textshape/README.md) (with Skia's headers, which the font headers include), [`resload`](../support/resload/README.md), [`markdom`](../markdom/README.md) (its test build only) |
-| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of the crates above. |
-
 ## Build and test
 
 ```bash
@@ -79,8 +116,4 @@ cargo test -p cssstyle    # links and passes
 
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/style.rs](tests/style.rs) (12 tests: display from the user agent and author style sheets, colours, font sizes and families, lengths in `em`, `rem`, `%` and viewport units, inheritance, the cascade with specificity and `!important`, structural and attribute pseudo-classes, media queries on the viewport width, custom properties and `var()`, changes to the tree, errors).
-
-## Status
-
-**First part: builds and passes its tests on its own** (`margen-build cssstyle`, 2026-12-17: 13 tests, `style.rs` 12 and a doctest). What it does not do yet, and why, is in [STUBS.md](../../docs/STUBS.md) ("cssstyle"); the plan for the rest is in [docs/plans/cssstyle.md](../../docs/plans/cssstyle.md).
+Tests: [tests/style.rs](tests/style.rs) covers display from the user agent and author style sheets, colours, font sizes and families, lengths in `em`, `rem`, `%` and viewport units, inheritance, the cascade with specificity and `!important`, structural and attribute pseudo-classes, media queries on the viewport width, custom properties and `var()`, changes to the tree, and errors. The example above runs as a documentation test.

@@ -1,12 +1,32 @@
 # markdom
 
-WebKit's HTML and XML parsers, building a [`domtree`](../domtree/README.md) document. Markup in, a DOM tree out, exactly as a browser would build it. No style, no layout, no loading.
+**WebKit's HTML and XML parsers: markup in, a DOM tree out, built exactly as a browser builds it.**
 
-## What it is
+[![Pipeline 1 of 4 · Document](https://img.shields.io/badge/pipeline-1_of_4_%C2%B7_Document-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Turning HTML into a DOM tree takes more than tokenizing. The HTML Standard's tree builder decides where every token goes: it adds the `<html>`, `<head>` and `<body>` you left out, closes a `<p>` when the next one starts, puts table rows inside an implied `<tbody>`, and repairs misnested tags like `<b><i>x</b>y</i>`. This crate is WebKit's tree builder, fed by the tokenizer from [`htmlparse`](../htmlparse/README.md). It also includes the fragment parser behind `innerHTML`, which parses markup in the context of an existing element.
+Where it sits: **Document** › Style › Layout › Paint (turns text into the document that later steps read). See the [pipeline graphic](../../README.md) at the top of the main README.
 
-It also contains WebKit's XML parser, built on libxml2, for XML and XHTML documents. Unlike HTML, XML keeps the case of names and treats well-formedness errors as fatal; like a browser, the parser then produces an error document instead.
+Turning HTML into a DOM tree takes more than tokenizing. The HTML Standard's tree builder decides where every token goes: it adds the `<html>`, `<head>` and `<body>` you left out, closes a `<p>` when the next one starts, puts table rows inside an implied `<tbody>`, and repairs misnested tags like `<b><i>x</b>y</i>`. This crate is WebKit's tree builder, fed by the tokenizer from [`htmlparse`](../htmlparse/README.md), and it fills a [`domtree`](../domtree/README.md) document. It also includes the fragment parser behind `innerHTML`, and WebKit's XML parser (built on libxml2) for XML and XHTML. Unlike HTML, XML keeps the case of names and treats well-formedness errors as fatal; like a browser, the parser then produces an error document instead.
+
+Nothing here does style, layout or loading. Stop here when you want a correct DOM from real-world HTML: scrapers, converters, checkers.
+
+## Example
+
+Parse sloppy HTML (no `<html>` or `<body>`, unclosed paragraphs) and read the repaired body back as markup. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p markdom` runs it.
+
+```rust
+use domtree::Document;
+let doc = Document::new("http://example.test/");
+markdom::parse_html_document(&doc, "<!doctype html><title>t</title><p class=a>Hi<p>there").unwrap();
+let body = doc.node().query_selector("body").unwrap().unwrap();
+assert_eq!(body.serialize_children(), "<p class=\"a\">Hi</p><p>there</p>");
+```
+
+```bash
+cargo test -p markdom
+```
 
 ## What it takes and gives
 
@@ -15,6 +35,20 @@ It also contains WebKit's XML parser, built on libxml2, for XML and XHTML docume
 | An HTML document as text, and a `domtree::Document` | That document, filled in |
 | An HTML fragment and an element | The element's children replaced by the parsed fragment (`innerHTML`) |
 | An XML or XHTML document as text | An `XmlDocument` holding the tree |
+
+You read and change the result with the [`domtree`](../domtree/README.md) API.
+
+## What works today, and what is planned
+
+**Works today:**
+
+- Whole HTML documents, with the implied structure and the error recovery of the HTML Standard.
+- `innerHTML` in different contexts (a `<td>` inside a table context is a table cell).
+- Character references, and raw text in elements such as `<script>` and `<style>`.
+- XML and XHTML documents, with the case and namespaces of names kept.
+- It runs on its own with no style or layout code linked.
+
+**Planned:** nothing further for parsing. Loading is outside this crate: when markup refers to a style sheet or an image, your program supplies the bytes when the crate that needs them asks.
 
 ## Rust API
 
@@ -29,15 +63,17 @@ Everything is in [src/lib.rs](src/lib.rs). Like `domtree`'s, the Rust API is a t
 | `XmlDocument::parse(markup) -> Result<(), DomError>` | Parse an XML document into it. |
 | `MARKUP_LAYER` | The engine-thread initializer (`margen_wtf::engine::Initializer`) that registers the crate's markup layer with the DOM; every call above runs after it. |
 
-```rust
-use domtree::Document;
-let doc = Document::new("http://example.test/");
-markdom::parse_html_document(&doc, "<!doctype html><title>t</title><p class=a>Hi<p>there").unwrap();
-let body = doc.node().query_selector("body").unwrap().unwrap();
-assert_eq!(body.serialize_children(), "<p class=\"a\">Hi</p><p>there</p>");
-```
+Like `domtree`'s, the Rust API is a thin test surface.
 
-## What C++ it compiles
+## Crates it pulls in
+
+| Kind | What |
+|---|---|
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`htmlparse`](../htmlparse/README.md), [`domtree`](../domtree/README.md) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
+| System libraries | Those of `margen-wtf` (GLib, ICU), and libxml2 for the XML parser. GLib, HarfBuzz and libxml2 headers must be installed. |
+
+## Inside: the C++ it compiles
 
 15 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
@@ -52,14 +88,6 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only the matching files, as a quick compile check.
 
-## Dependencies
-
-| Kind | What |
-|---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`htmlparse`](../htmlparse/README.md), [`domtree`](../domtree/README.md) |
-| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU), and libxml2 for the XML parser. GLib, HarfBuzz and libxml2 headers must be installed. |
-
 ## Build and test
 
 ```bash
@@ -69,8 +97,6 @@ cargo test -p markdom    # links and passes
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/parse.rs](tests/parse.rs) (6 tests: implied document structure, error recovery, `innerHTML` in different contexts, character references and raw text, XML case and namespaces, XHTML).
+Tests: [tests/parse.rs](tests/parse.rs) covers implied document structure, error recovery, `innerHTML` in different contexts, character references and raw text, XML case and namespaces, and XHTML. The example above runs as a documentation test.
 
-## Status
-
-**Builds and passes its tests on its own** (`margen-build markdom`, 2026-12-17: 7 tests, `parse.rs` 6 and a doctest). The crate registers its markup layer with `domtree`'s layer registry once, before its first call (its `MARKUP_LAYER` initializer), and runs its C functions on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)). The XML parser links libxml2. How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").
+The crate registers its markup layer with `domtree`'s layer registry once, before its first call (its `MARKUP_LAYER` initializer), and runs its C functions on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)).

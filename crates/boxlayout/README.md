@@ -1,22 +1,70 @@
 # boxlayout
 
-WebKit's layout algorithms: block layout with margin collapsing, inline layout with line breaking, and floats, laying out a [`domtree`](../domtree/README.md) document styled by [`cssstyle`](../cssstyle/README.md) in a viewport you give. You read back the position and size of every box and of every piece of text on a line. No painting, page or window.
+**WebKit's layout algorithms: where every box and every line of text goes in a viewport you choose.**
 
-## What it is
+[![Pipeline 3 of 4 · Layout](https://img.shields.io/badge/pipeline-3_of_4_%C2%B7_Layout-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Layout turns computed style into geometry: how wide each box is, where it goes, how its margins collapse with its neighbours', where lines of text break and how floats push them aside. WebKit has two layout engines. The older one is written into the renderer classes (`RenderBlockFlow::layoutBlock` and the like); the newer one, the layout formatting contexts ("LFC", `WebCore::Layout`), works on its own tree of layout boxes and does inline layout for every page today. This crate holds the newer one, the same C++ the browser runs: the block, inline, table and grid formatting contexts, floats, the layout box tree and the inline display geometry.
+Where it sits: Document › Style › **Layout** › Paint (it reads the styles from [`cssstyle`](../cssstyle/README.md)). See the [pipeline graphic](../../README.md) at the top of the main README.
 
-The browser builds its layout boxes from the render tree, which the style composer builds from the DOM. Neither the render tree nor the composer is a crate yet, so this crate builds the layout boxes straight from the DOM and each element's computed style (`RendererFreeDocumentLayout`), following the render tree's rules for the boxes it supports, and lays them out with the formatting contexts from the initial containing block. When `rendertree` and `stylecompose` have the renderers, they build the boxes instead (see [the plan](../../docs/plans/boxlayout.md)).
+Layout turns computed style into geometry: how wide each box is, where it goes, how its margins collapse with its neighbours', where lines of text break and how floats push them aside. WebKit has two layout engines. The older one is written into the renderer classes; the newer one, the layout formatting contexts, works on its own tree of layout boxes and does inline layout for every page today. This crate holds the newer one, the same C++ the browser runs: the block, inline, table and grid formatting contexts, floats, the layout box tree and the inline display geometry.
+
+The browser builds its layout boxes from the render tree. That tree is not a crate yet, so this crate builds the layout boxes straight from the DOM and each element's computed style, following the render tree's rules for the boxes it supports, and lays them out from the initial containing block. No painting, page or window. Stop here when you want box geometry for your own renderer: games, terminals, GPU interfaces.
+
+## Example
+
+Lay out two blocks in an 800 by 600 viewport and read their positions: the 20px and 30px margins between the boxes collapse into 30px, and `width: 50%` is half of the space inside the body. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p boxlayout` runs it.
+
+```rust
+use domtree::Document;
+let doc = Document::new("http://example.test/");
+cssstyle::set_viewport(&doc, 800, 600);
+markdom::parse_html_document(&doc, "<!DOCTYPE html><style>body { margin: 8px } \
+    #a { height: 50px; margin-bottom: 20px; padding: 5px; border: 2px solid } \
+    #b { width: 50%; height: 10px; margin-top: 30px }</style><div id=a></div><div id=b></div>").unwrap();
+let layout = boxlayout::layout(&doc).unwrap();
+let a = layout.box_geometry(&doc.node().query_selector("#a").unwrap().unwrap()).unwrap();
+// The body's 8px margin, then the box: 800 - 2 * 8 wide, 50px tall plus padding and borders.
+assert_eq!((a.border_box.x, a.border_box.y, a.border_box.width, a.border_box.height), (8.0, 8.0, 784.0, 64.0));
+let b = layout.box_geometry(&doc.node().query_selector("#b").unwrap().unwrap()).unwrap();
+// The 20px and 30px margins between the boxes collapse into 30px.
+assert_eq!((b.border_box.y, b.border_box.width), (8.0 + 64.0 + 30.0, 392.0));
+```
+
+```bash
+cargo test -p boxlayout
+```
 
 ## What it takes and gives
 
 | Takes | Gives |
 |---|---|
-| A document with computed style (`cssstyle`) and a viewport size (`cssstyle::set_viewport`) | The border box, margins, borders and padding of the box each element generates, in CSS pixels from the top left of the viewport |
+| A document with computed style ([`cssstyle`](../cssstyle/README.md)) and a viewport size (`cssstyle::set_viewport`) | The border box, margins, borders and padding of the box each element generates, in CSS pixels from the top left of the viewport |
 | | The pieces of each text node and inline box on each line (with the range of characters for text) |
 | | The line boxes of each block that holds inline content |
 
-Supported: block containers (`block`, `flow-root`, `list-item` without its marker), inline boxes, `inline-block`, line breaks, text, floats, relative positioning, `display: none` and `display: contents`. A document that needs anything else (tables, flex, grid, ruby, replaced elements and form controls, fixed or sticky positioning, shadow trees, a block inside an inline box) gets `LayoutError::Unsupported` with the element named, instead of a wrong layout. Text is measured with the fonts of [`textshape`](../support/textshape/README.md).
+Text is measured with the fonts of [`textshape`](../support/textshape/README.md). A `Layout` describes the document as it was when laid out; lay it out again after a change.
+
+## What works today, and what is planned
+
+**Works today** (the first part, tested on its own):
+
+- Block containers (`block`, `flow-root`, and `list-item` without its marker), with margin collapsing, padding, borders, `box-sizing`, minimum and maximum sizes, auto margins and heights.
+- Inline layout: line breaking and wrapping, white space and `pre`, `<br>`, `text-align`, inline boxes with padding, borders and margins across lines, and inline-blocks.
+- Floats: left and right, clearance, lines beside floats, block formatting context roots.
+- Relative positioning, `display: none` and `display: contents`.
+
+**Planned.** A document that needs any of these gets `LayoutError::Unsupported` with the element named, instead of a wrong layout:
+
+- Tables, flex, grid and ruby.
+- Replaced elements and form controls (`<img>`, `<input>`, `<select>` and so on), which need image sizes from `imgcodec` and control metrics from the theme.
+- Fixed and sticky positioning, shadow trees, a block inside an inline box.
+- Generated content (`::before`, `::after`) and list markers, which come when `stylecompose` builds the boxes.
+- `text-transform` and incremental layout (every call lays out the whole document).
+- Vertical writing modes and right-to-left text: not tested yet, and the line placement is only right for left-to-right text.
+
+The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("boxlayout"); the parts that follow are in [docs/plans/boxlayout.md](../../docs/plans/boxlayout.md).
 
 ## Rust API
 
@@ -30,21 +78,15 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `Layout::lines(&Node) -> Vec<Rect>` | The line boxes of a block that holds inline content. |
 | `LayoutError` | `NoViewport`, or `Unsupported(what)`. |
 
-```rust
-use domtree::Document;
-let doc = Document::new("http://example.test/");
-cssstyle::set_viewport(&doc, 800, 600);
-markdom::parse_html_document(&doc, "<!DOCTYPE html><style>#a { height: 50px; margin-bottom: 20px } \
-    #b { width: 50%; margin-top: 30px }</style><div id=a></div><div id=b></div>").unwrap();
-let layout = boxlayout::layout(&doc).unwrap();
-let b = layout.box_geometry(&doc.node().query_selector("#b").unwrap().unwrap()).unwrap();
-// The body's 8px margin, #a's 50px, then the larger of the two margins between them.
-assert_eq!((b.border_box.y, b.border_box.width), (8.0 + 50.0 + 30.0, 392.0));
-```
+## Crates it pulls in
 
-A `Layout` describes the document as it was when laid out; lay it out again after a change.
+| Kind | What |
+|---|---|
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../support/resload/README.md), [`textshape`](../support/textshape/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
+| System libraries | Those of the crates above. |
 
-## What C++ it compiles
+## Inside: the C++ it compiles
 
 69 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
@@ -66,14 +108,6 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only the matching files, as a quick compile check.
 
-## Dependencies
-
-| Kind | What |
-|---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../support/resload/README.md), [`textshape`](../support/textshape/README.md), [`markdom`](../markdom/README.md) (its test build only) |
-| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of the crates above. |
-
 ## Build and test
 
 ```bash
@@ -84,10 +118,8 @@ cargo test -p boxlayout    # links and passes
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 Tests lay out parsed HTML with style sheets in an 800 x 600 viewport, with the Ahem test font ([tests/data](tests/data/README.md)) installed through a private fontconfig configuration, so every character is a square one em wide and text widths are exact:
-[tests/block.rs](tests/block.rs) (13 tests: stacking, sibling, parent and child, empty-block and negative margin collapsing, padding and borders, auto, fixed and percentage widths, `box-sizing`, min and max widths, auto margins, heights, relative positioning, `display: none` and `contents`, and the errors),
-[tests/inline.rs](tests/inline.rs) (10 tests: wrapping, white space, `pre`, `<br>`, `text-align`, inline boxes with padding, borders and margins, inline boxes across lines, taller text, inline-blocks and shrink-to-fit, anonymous blocks) and
-[tests/floats.rs](tests/floats.rs) (8 tests: left and right floats, floats that do not fit, lines beside floats, a float in the middle of text, clearance, block formatting context roots, shrink-to-fit floats, floats from an earlier block).
+[tests/block.rs](tests/block.rs) (stacking, sibling, parent and child, empty-block and negative margin collapsing, padding and borders, auto, fixed and percentage widths, `box-sizing`, min and max widths, auto margins, heights, relative positioning, `display: none` and `contents`, and the errors),
+[tests/inline.rs](tests/inline.rs) (wrapping, white space, `pre`, `<br>`, `text-align`, inline boxes with padding, borders and margins, inline boxes across lines, taller text, inline-blocks and shrink-to-fit, anonymous blocks) and
+[tests/floats.rs](tests/floats.rs) (left and right floats, floats that do not fit, lines beside floats, a float in the middle of text, clearance, block formatting context roots, shrink-to-fit floats, floats from an earlier block).
 
-## Status
-
-**First part: builds and passes its tests on its own** (`margen-build boxlayout`, 2026-12-18: 32 tests, 31 in `tests/` and a doctest). What it does not do yet, and why, is in [STUBS.md](../../docs/STUBS.md) ("boxlayout"); the parts that follow are in [docs/plans/boxlayout.md](../../docs/plans/boxlayout.md).
+The example above runs as a documentation test.

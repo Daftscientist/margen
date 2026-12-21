@@ -1,12 +1,37 @@
 # cssparse
 
-WebKit's CSS parser, usable on its own: CSS text in, parsed and re-serialized CSS out. No DOM, no style resolution, no layout.
+**CSS text in, parsed and canonically re-serialized CSS out, with the parser Safari uses.**
 
-## What it is
+[![Pipeline 2 of 4 · Style](https://img.shields.io/badge/pipeline-2_of_4_%C2%B7_Style-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-This is the code Safari uses to read CSS: the tokenizer from the CSS Syntax specification, the parsers for property values, declaration lists, selectors and whole style sheets, and the serializer that turns a parsed value back into canonical CSS text (so `RED` becomes `red` and `calc(1px + 2px)` becomes `calc(3px)`).
+Where it sits: Document › **Style** › Layout › Paint (the first crate of the Style step, with no document needed). See the [pipeline graphic](../../README.md) at the top of the main README.
 
-To parse values correctly the parser needs WebKit's CSS object model and value types, so the crate carries those too. It does not carry anything that needs a document: nothing here matches selectors against elements, computes styles, or loads files. An `@import` is reported as a rule and never fetched.
+This is the code WebKit uses to read CSS: the tokenizer from the CSS Syntax specification, the parsers for property values, declaration lists, selectors and whole style sheets, and the serializer that turns a parsed value back into canonical CSS text (so `RED` becomes `red` and `calc(1px + 2px)` becomes `calc(3px)`). To parse values correctly the parser needs WebKit's CSS object model and value types, so the crate carries those too. It carries nothing that needs a document: nothing here matches selectors against elements, computes styles or loads files. An `@import` is reported as a rule and never fetched.
+
+Stop here when you want to read, check or normalize CSS: linters, formatters, tools that rewrite style sheets.
+
+## Example
+
+Tokenize a rule and find the `10px`. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p cssparse` runs it.
+
+```rust
+use cssparse::{tokenize, TokenKind};
+let tokens = tokenize("a { width: 10px }");
+assert!(tokens.iter().any(|t| t.kind == TokenKind::Dimension && t.unit.as_deref() == Some("px")));
+```
+
+Parsing a value gives its canonical form, or `None` when it is invalid. These assertions are also in [tests/parse.rs](tests/parse.rs) (`value_is_serialized_canonically`):
+
+```rust
+assert_eq!(cssparse::parse_value("color", "RED").as_deref(), Some("red"));
+assert_eq!(cssparse::parse_value("width", "calc(1px + 2px)").as_deref(), Some("calc(3px)"));
+```
+
+```bash
+cargo test -p cssparse
+```
 
 ## What it takes and gives
 
@@ -19,6 +44,19 @@ To parse values correctly the parser needs WebKit's CSS object model and value t
 | A whole style sheet | Its top-level rules, in order |
 
 Results are plain Rust values (`String`, `Vec`, small structs). No engine objects escape the crate.
+
+## What works today, and what is planned
+
+**Works today:**
+
+- Tokenizing, and parsing and serializing values, declaration lists and selector lists.
+- Reading a style sheet's top-level rules, with `@import`, `@namespace`, `@layer` statements and `@charset` handled.
+- Everything runs on its own: no document is needed. [`domtree`](../domtree/README.md), [`markdom`](../markdom/README.md) and [`svgdom`](../svgdom/README.md) build on this crate, and so does [`cssstyle`](../cssstyle/README.md).
+
+**Planned:**
+
+- A way to walk a parsed value or rule tree. You get serialized text today.
+- Rules nested inside `@media`, `@supports` or `@layer` blocks: only the top level is returned.
 
 ## Rust API
 
@@ -36,19 +74,17 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `Rule` | One top-level rule: `rule_type`, `selector`, `declarations`, `href`, `namespace_prefix`, `namespace_uri`, `layers`, `import_layer`. |
 | `rule_type::*` | Constants for the rule types reported (`STYLE`, `IMPORT`, `MEDIA`, `NAMESPACE`, `SUPPORTS`, `LAYER_BLOCK`, `LAYER_STATEMENT`). These are WebCore's own numbers. |
 
-```rust
-assert_eq!(cssparse::parse_value("color", "RED").as_deref(), Some("red"));
-
-let rules = cssparse::parse_stylesheet("@import url(a.css); a{color:red}");
-assert_eq!((rules[0].rule_type, rules[0].href.as_str()), (cssparse::rule_type::IMPORT, "a.css"));
-assert_eq!((rules[1].selector.as_str(), rules[1].declarations.as_str()), ("a", "color: red;"));
-```
-
-Rules nested inside `@media`, `@supports` or `@layer` blocks are not returned; only the top level is. There is no API yet for walking a parsed value or rule tree; you get serialized text.
-
 **Threading.** WebKit's name tables belong to the thread that created them, so the four `parse_*` functions all run on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, after `webnames`' `NAME_TABLES` initializer has built the tables there. You can call them from any thread; calls are serialized. `tokenize` runs on the calling thread.
 
-## What C++ it compiles
+## Crates it pulls in
+
+| Kind | What |
+|---|---|
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`webnames`](../internal/webnames/README.md), [`webdata`](../internal/webdata/README.md), [`gfxtypes`](../internal/gfxtypes/README.md), [`resload`](../support/resload/README.md) (loader options and cached resources), [`textshape`](../support/textshape/README.md) (font values) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
+| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
+
+## Inside: the C++ it compiles
 
 434 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
@@ -67,14 +103,6 @@ Plus the bridge between Rust and C++, [shim/cssparse_ffi.cpp](shim/cssparse_ffi.
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
-## Dependencies
-
-| Kind | What |
-|---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`webnames`](../internal/webnames/README.md), [`webdata`](../internal/webdata/README.md), [`gfxtypes`](../internal/gfxtypes/README.md), [`resload`](../support/resload/README.md) (loader options and cached resources), [`textshape`](../support/textshape/README.md) (font values) |
-| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
-
 ## Build and test
 
 ```bash
@@ -83,8 +111,4 @@ cargo test -p cssparse
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build). The first build compiles several hundred WebKit files and takes a while.
 
-Tests: [tests/tokenize.rs](tests/tokenize.rs) (5 tests) and [tests/parse.rs](tests/parse.rs) (12 tests: value and declaration serialization, selectors, rule order, `@import`, `@namespace` and `@layer` handling). `cargo test` also runs one documentation example from `src/lib.rs`, so it reports 18.
-
-## Status
-
-Builds and passes its tests on its own (as recorded in the [top-level README](../../README.md#status)). `domtree`, `markdom` and `svgdom` build on top of it.
+Tests: [tests/tokenize.rs](tests/tokenize.rs) covers the tokenizer, and [tests/parse.rs](tests/parse.rs) covers value and declaration serialization, selectors, rule order, and `@import`, `@namespace` and `@layer` handling. The example above runs as a documentation test.
