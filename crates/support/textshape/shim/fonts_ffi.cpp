@@ -27,6 +27,21 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
 
+// The handles of margen/textshape.h are these engine objects.
+namespace WebCore {
+class FontGenericFamilies;
+class FontCascadeDescription;
+class FontCascade;
+}
+#define MARGEN_TEXTSHAPE_HANDLE_TYPES
+typedef WebCore::FontGenericFamilies margen_textshape_generic_families;
+typedef WebCore::FontCascadeDescription margen_textshape_description;
+typedef WebCore::FontCascade margen_textshape_cascade;
+#include <margen/textshape.h>
+
+// Every C function defined here is declared in margen/textshape.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
 namespace {
@@ -56,7 +71,7 @@ String familyOf(const Font& font)
 } // namespace
 
 // A run of shaped glyphs, in visual order (left to right), with the font each glyph comes from.
-struct MargenShapedRun {
+struct margen_textshape_shaped_run {
     struct Glyph {
         uint16_t glyph;
         float advance;
@@ -69,24 +84,6 @@ struct MargenShapedRun {
 };
 
 extern "C" {
-
-// The metrics of a font, in CSS pixels at the cascade's size.
-struct MargenFontInfo {
-    float size;
-    float ascent;
-    float descent;
-    float lineSpacing;
-    float xHeight;
-    float spaceWidth;
-    unsigned unitsPerEm;
-};
-
-// One glyph of a shaped run.
-struct MargenShapedGlyph {
-    uint16_t glyph;
-    float advance;
-    int64_t offset;
-};
 
 // A font cascade over a copy of `description`: its families resolved to fonts through the font cache, which asks
 // fontconfig, with no web fonts (no font selector).
@@ -104,7 +101,7 @@ void margen_textshape_cascade_free(FontCascade* cascade)
 
 // The primary font: the first family of the list that is installed (the font cache's last resort font when none
 // is). Returns its family name and fills `info`.
-char* margen_textshape_cascade_primary_font(const FontCascade* cascade, MargenFontInfo* info, size_t* familyLength)
+char* margen_textshape_cascade_primary_font(const FontCascade* cascade, margen_textshape_font_info* info, size_t* familyLength)
 {
     const Font& font = cascade->primaryFont();
     auto& metrics = font.fontMetrics();
@@ -122,11 +119,12 @@ char* margen_textshape_cascade_primary_font(const FontCascade* cascade, MargenFo
 
 // The primary font as the drawing vocabulary sees it (a WebCore::PaintFont), with a reference taken for the caller, who
 // draws glyphs with it and drops the reference through paintlist.
-const PaintFont* margen_textshape_cascade_primary_paint_font(const FontCascade* cascade)
+const margen_paintlist_font* margen_textshape_cascade_primary_paint_font(const FontCascade* cascade)
 {
     const Font& font = cascade->primaryFont();
     font.ref();
-    return &font;
+    // paintlist's handle for a font is the engine's PaintFont.
+    return reinterpret_cast<const margen_paintlist_font*>(static_cast<const PaintFont*>(&font));
 }
 
 // The glyph the cascade draws `character` with: the first font of the family list that has it, else a system
@@ -155,19 +153,20 @@ float margen_textshape_cascade_width(const FontCascade* cascade, const char* tex
 
 // Draws the text into a graphics context (paintlist's) as the engine paints a run of text, its baseline starting at
 // (x, y); returns the run's width.
-float margen_textshape_cascade_draw_text(const FontCascade* cascade, GraphicsContext* context, const char* text, size_t length, bool rtl, float x, float y)
+float margen_textshape_cascade_draw_text(const FontCascade* cascade, margen_paintlist_context* context, const char* text, size_t length, bool rtl, float x, float y)
 {
     TextRun run { fromUTF8(text, length), 0, 0, ExpansionBehavior::defaultBehavior(), rtl ? TextDirection::RTL : TextDirection::LTR };
-    return cascade->drawText(*context, run, FloatPoint(x, y)).width();
+    // paintlist's handle for a graphics context is the engine's GraphicsContext.
+    return cascade->drawText(*reinterpret_cast<GraphicsContext*>(context), run, FloatPoint(x, y)).width();
 }
 
 // Shape the text with one of the two shapers: `complex` false runs WidthIterator, true runs ComplexTextController
 // (HarfBuzz). `rtl` lays the run out right to left.
-MargenShapedRun* margen_textshape_cascade_shape(const FontCascade* cascade, const char* text, size_t length, bool rtl, bool complex)
+margen_textshape_shaped_run* margen_textshape_cascade_shape(const FontCascade* cascade, const char* text, size_t length, bool rtl, bool complex)
 {
     TextRun run { fromUTF8(text, length), 0, 0, ExpansionBehavior::defaultBehavior(), rtl ? TextDirection::RTL : TextDirection::LTR };
     GlyphBuffer buffer;
-    auto* shaped = new MargenShapedRun;
+    auto* shaped = new margen_textshape_shaped_run;
     if (complex) {
         ComplexTextController controller(*cascade, run);
         controller.advance(run.length(), &buffer);
@@ -190,25 +189,25 @@ MargenShapedRun* margen_textshape_cascade_shape(const FontCascade* cascade, cons
     return shaped;
 }
 
-size_t margen_textshape_shaped_run_count(const MargenShapedRun* run)
+size_t margen_textshape_shaped_run_count(const margen_textshape_shaped_run* run)
 {
     return run->glyphs.size();
 }
 
-float margen_textshape_shaped_run_width(const MargenShapedRun* run)
+float margen_textshape_shaped_run_width(const margen_textshape_shaped_run* run)
 {
     return run->width;
 }
 
 // Glyph `index` of the run; returns the family name of its font.
-char* margen_textshape_shaped_run_glyph(const MargenShapedRun* run, size_t index, MargenShapedGlyph* glyph, size_t* familyLength)
+char* margen_textshape_shaped_run_glyph(const margen_textshape_shaped_run* run, size_t index, margen_textshape_shaped_glyph* glyph, size_t* familyLength)
 {
     auto& entry = run->glyphs[index];
     *glyph = { entry.glyph, entry.advance, entry.offset };
     return copyOut(entry.family, familyLength);
 }
 
-void margen_textshape_shaped_run_free(MargenShapedRun* run)
+void margen_textshape_shaped_run_free(margen_textshape_shaped_run* run)
 {
     delete run;
 }

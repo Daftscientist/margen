@@ -18,6 +18,9 @@ fn main() {
     // (margen-skia, published outside the native-root scheme and forwarded by this crate to the ones above, which see
     // Skia's types through its font headers). No CSS, DOM, style, rendering or paint backend header is on the include
     // path, so a source that reaches one of them fails here.
+    // The C functions are declared in include/margen/textshape.h, which the shim includes and the Rust declarations are
+    // generated from.
+    let ffi = margen_build::Ffi::new("textshape").dep("margen_paintlist", "paintlist::sys");
     let mut build = cc::Build::new();
     margen_build::Native::new()
         .root(&native)
@@ -28,6 +31,7 @@ fn main() {
         .dep("margen_wtf")
         .headers("margen_skia")
         .configure(&mut build);
+    ffi.configure(&mut build);
     build.define("BUILDING_WebCore", None);
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
@@ -45,6 +49,7 @@ fn main() {
     build.file(manifest.join("shim/textshape_ffi.cpp"));
     build.file(manifest.join("shim/fonts_ffi.cpp"));
     build.compile("margen_textshape");
+    ffi.generate();
 
     // This crate's C++ calls resload's (SharedBuffer) and Skia's. src/lib.rs names both crates, so their libraries, and
     // the system libraries Skia links, are part of every link that includes this crate. The font libraries named above
@@ -59,5 +64,4 @@ fn main() {
     println!("cargo:lib_dir={}", out.display());
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
-    println!("cargo:rerun-if-changed=native");
 }

@@ -4,13 +4,7 @@
 use crate::engine::{on_engine_thread, take_string, Native};
 use crate::script::Script;
 use std::os::raw::c_char;
-
-extern "C" {
-    fn margen_textshape_generic_families_new() -> *mut std::ffi::c_void;
-    fn margen_textshape_generic_families_free(families: *mut std::ffi::c_void);
-    fn margen_textshape_generic_families_set(families: *mut std::ffi::c_void, kind: u8, script: i32, family: *const c_char, len: usize) -> bool;
-    fn margen_textshape_generic_families_get(families: *const std::ffi::c_void, kind: u8, script: i32, len: *mut usize) -> *mut c_char;
-}
+use crate::sys::*;
 
 /// A CSS generic font family. `Standard` is the family used when a style names none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -41,7 +35,7 @@ pub enum GenericFamily {
 /// ```
 #[derive(Debug)]
 pub struct GenericFamilies {
-    native: Native,
+    native: Native<margen_textshape_generic_families>,
 }
 
 impl GenericFamilies {

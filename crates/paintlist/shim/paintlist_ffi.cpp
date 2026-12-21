@@ -11,7 +11,7 @@
 // host or a test hands the engine when it has decoded an image itself.
 //
 // The Rust side makes every call on the engine thread. Strings come back as UTF-8 in buffers allocated with malloc, which
-// the caller frees with margen_paintlist_free().
+// the caller frees with margen_paintlist_string_free().
 #include "config.h"
 #include "BifurcatedGraphicsContext.h"
 #include "Color.h"
@@ -38,6 +38,20 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/TextStream.h>
 #include <wtf/text/WTFString.h>
+
+// The handles of margen/paintlist.h are these engine objects.
+#define MARGEN_PAINTLIST_HANDLE_TYPES
+typedef WebCore::Path margen_paintlist_path;
+typedef WebCore::Gradient margen_paintlist_gradient;
+typedef WebCore::NativeImage margen_paintlist_image;
+typedef WebCore::PaintFont margen_paintlist_font;
+typedef WebCore::DisplayList::RecorderImpl margen_paintlist_recorder;
+typedef WebCore::GraphicsContext margen_paintlist_context;
+typedef WebCore::DisplayList::DisplayList margen_paintlist_display_list;
+#include <margen/paintlist.h>
+
+// Every C function defined here is declared in margen/paintlist.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
 
 using namespace WebCore;
 
@@ -122,24 +136,12 @@ OptionSet<DisplayList::AsTextFlag> asTextFlags(uint32_t bits)
 
 extern "C" {
 
-struct MargenPaintPoint {
-    float x;
-    float y;
-};
+static FloatRect toRect(const margen_paintlist_rect& rect) { return { rect.x, rect.y, rect.width, rect.height }; }
+static margen_paintlist_rect fromRect(const FloatRect& rect) { return { rect.x(), rect.y(), rect.width(), rect.height() }; }
 
-struct MargenPaintRect {
-    float x;
-    float y;
-    float width;
-    float height;
-};
-
-static FloatRect toRect(const MargenPaintRect& rect) { return { rect.x, rect.y, rect.width, rect.height }; }
-static MargenPaintRect fromRect(const FloatRect& rect) { return { rect.x(), rect.y(), rect.width(), rect.height() }; }
-
-void margen_paintlist_free(void* pointer)
+void margen_paintlist_string_free(char* string)
 {
-    free(pointer);
+    free(string);
 }
 
 // Installs the null backend unless a backend is installed already (the registry accepts one backend per process).
@@ -173,7 +175,7 @@ void margen_paintlist_path_free(Path* path)
 
 // kind: 0 move to, 1 line to, 2 quadratic curve to (control, end), 3 cubic curve to (control 1, control 2, end), 4 close,
 // 5 rectangle (points[0] origin, points[1] size), 6 ellipse in rectangle (same).
-void margen_paintlist_path_add(Path* path, uint32_t kind, const MargenPaintPoint* points)
+void margen_paintlist_path_add(Path* path, uint32_t kind, const margen_paintlist_point* points)
 {
     auto point = [points](size_t index) { return FloatPoint { points[index].x, points[index].y }; };
     switch (kind) {
@@ -211,29 +213,27 @@ bool margen_paintlist_path_is_empty(const Path* path)
     return path->isEmpty();
 }
 
-MargenPaintRect margen_paintlist_path_bounding_rect(const Path* path)
+margen_paintlist_rect margen_paintlist_path_bounding_rect(const Path* path)
 {
     return fromRect(path->boundingRect());
 }
 
-MargenPaintRect margen_paintlist_path_fast_bounding_rect(const Path* path)
+margen_paintlist_rect margen_paintlist_path_fast_bounding_rect(const Path* path)
 {
     return fromRect(path->fastBoundingRect());
 }
 
-bool margen_paintlist_path_contains(const Path* path, MargenPaintPoint point, bool evenOdd)
+bool margen_paintlist_path_contains(const Path* path, margen_paintlist_point point, bool evenOdd)
 {
     return path->contains({ point.x, point.y }, evenOdd ? WindRule::EvenOdd : WindRule::NonZero);
 }
 
-typedef void (*MargenPaintPathElementVisitor)(void* context, uint32_t kind, const MargenPaintPoint* points);
-
 // Visits the path's elements in order: kind 0 move to (1 point), 1 line to (1), 2 quadratic curve to (2), 3 cubic curve
 // to (3), 4 close (0).
-void margen_paintlist_path_elements(const Path* path, MargenPaintPathElementVisitor visit, void* context)
+void margen_paintlist_path_elements(const Path* path, margen_paintlist_path_element_visitor visit, void* context)
 {
     path->applyElements([&](const PathElement& element) {
-        MargenPaintPoint points[3];
+        margen_paintlist_point points[3];
         for (size_t i = 0; i < 3; ++i)
             points[i] = { element.points[i].x(), element.points[i].y() };
         visit(context, static_cast<uint32_t>(element.type), points);
@@ -250,7 +250,7 @@ char* margen_paintlist_path_text(const Path* path, size_t* length)
 // Gradients. kind: 0 linear (points[0] to points[1]), 1 radial (points[0] radius radii[0] to points[1] radius radii[1]),
 // 2 conic (centre points[0], start angle radii[0] in radians). Colours are interpolated in sRGB, premultiplied, as CSS does
 // by default. spread: 0 pad, 1 reflect, 2 repeat.
-Gradient* margen_paintlist_gradient_new(uint32_t kind, const MargenPaintPoint* points, const float* radii, uint32_t spread)
+Gradient* margen_paintlist_gradient_new(uint32_t kind, const margen_paintlist_point* points, const float* radii, uint32_t spread)
 {
     Gradient::Data data = Gradient::LinearData { { points[0].x, points[0].y }, { points[1].x, points[1].y } };
     if (kind == 1)
@@ -397,27 +397,27 @@ void margen_paintlist_set_alpha(GraphicsContext* context, float alpha)
     context->setAlpha(alpha);
 }
 
-void margen_paintlist_fill_rect(GraphicsContext* context, MargenPaintRect rect)
+void margen_paintlist_fill_rect(GraphicsContext* context, margen_paintlist_rect rect)
 {
     context->fillRect(toRect(rect));
 }
 
-void margen_paintlist_fill_rect_with_color(GraphicsContext* context, MargenPaintRect rect, const uint8_t rgba[4])
+void margen_paintlist_fill_rect_with_color(GraphicsContext* context, margen_paintlist_rect rect, const uint8_t rgba[4])
 {
     context->fillRect(toRect(rect), colorFromRGBA(rgba));
 }
 
-void margen_paintlist_fill_rect_with_gradient(GraphicsContext* context, MargenPaintRect rect, Gradient* gradient)
+void margen_paintlist_fill_rect_with_gradient(GraphicsContext* context, margen_paintlist_rect rect, Gradient* gradient)
 {
     context->fillRect(toRect(rect), *gradient);
 }
 
-void margen_paintlist_stroke_rect(GraphicsContext* context, MargenPaintRect rect, float lineWidth)
+void margen_paintlist_stroke_rect(GraphicsContext* context, margen_paintlist_rect rect, float lineWidth)
 {
     context->strokeRect(toRect(rect), lineWidth);
 }
 
-void margen_paintlist_clear_rect(GraphicsContext* context, MargenPaintRect rect)
+void margen_paintlist_clear_rect(GraphicsContext* context, margen_paintlist_rect rect)
 {
     context->clearRect(toRect(rect));
 }
@@ -432,7 +432,7 @@ void margen_paintlist_stroke_path(GraphicsContext* context, const Path* path)
     context->strokePath(*path);
 }
 
-void margen_paintlist_clip_rect(GraphicsContext* context, MargenPaintRect rect)
+void margen_paintlist_clip_rect(GraphicsContext* context, margen_paintlist_rect rect)
 {
     context->clip(toRect(rect));
 }
@@ -442,13 +442,13 @@ void margen_paintlist_clip_path(GraphicsContext* context, const Path* path, bool
     context->clipPath(*path, evenOdd ? WindRule::EvenOdd : WindRule::NonZero);
 }
 
-void margen_paintlist_draw_image(GraphicsContext* context, const NativeImage* image, MargenPaintRect destination, MargenPaintRect source)
+void margen_paintlist_draw_image(GraphicsContext* context, const NativeImage* image, margen_paintlist_rect destination, margen_paintlist_rect source)
 {
     context->drawNativeImage(*image, toRect(destination), toRect(source));
 }
 
 // Draws `count` glyphs of `font` with their advances (x, y pairs), the first glyph's origin at `anchor`.
-void margen_paintlist_draw_glyphs(GraphicsContext* context, const PaintFont* font, const uint16_t* glyphs, const float* advances, size_t count, MargenPaintPoint anchor)
+void margen_paintlist_draw_glyphs(GraphicsContext* context, const PaintFont* font, const uint16_t* glyphs, const float* advances, size_t count, margen_paintlist_point anchor)
 {
     Vector<GlyphBufferGlyph> glyphBuffer(count, [&](size_t index) { return glyphs[index]; });
     Vector<GlyphBufferAdvance> advanceBuffer(count, [&](size_t index) { return makeGlyphBufferAdvance(advances[2 * index], advances[2 * index + 1]); });

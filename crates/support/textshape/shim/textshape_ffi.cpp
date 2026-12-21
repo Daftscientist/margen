@@ -35,6 +35,21 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
 
+// The handles of margen/textshape.h are these engine objects.
+namespace WebCore {
+class FontGenericFamilies;
+class FontCascadeDescription;
+class FontCascade;
+}
+#define MARGEN_TEXTSHAPE_HANDLE_TYPES
+typedef WebCore::FontGenericFamilies margen_textshape_generic_families;
+typedef WebCore::FontCascadeDescription margen_textshape_description;
+typedef WebCore::FontCascade margen_textshape_cascade;
+#include <margen/textshape.h>
+
+// Every C function defined here is declared in margen/textshape.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 using namespace WebCore;
 
 namespace {
@@ -116,47 +131,19 @@ FontFeatureSettings featureSettings(const char (*tags)[4], const int32_t* values
 
 extern "C" {
 
-// A requested face: CSS font-weight, font-width (a percentage) and, when the style is italic or oblique, the slope
-// in degrees (italic is 14, WebKit's italicValue()).
-struct MargenFontRequest {
-    float weight;
-    float width;
-    bool hasSlope;
-    float slope;
-};
-
-// What one face of a family offers: a closed range for each axis (a single value has minimum == maximum; a
-// variable font covers a range).
-struct MargenFaceCapabilities {
-    float weightMin;
-    float weightMax;
-    float widthMin;
-    float widthMax;
-    float slopeMin;
-    float slopeMax;
-};
-
-// Font metrics for font-size-adjust; NaN means the font does not have that metric.
-struct MargenFontMetrics {
-    float xHeight;
-    float capHeight;
-    float zeroWidth;
-    float ideogramWidth;
-};
-
 // The engine's FontMetrics for the metrics font-size-adjust reads (C++ linkage: it returns a C++ type).
 extern "C++" {
-static FontMetrics fontMetrics(const MargenFontMetrics& metrics)
+static FontMetrics fontMetrics(const margen_textshape_font_metrics& metrics)
 {
     FontMetrics result;
-    if (!std::isnan(metrics.xHeight))
-        result.setXHeight(metrics.xHeight);
-    if (!std::isnan(metrics.capHeight))
-        result.setCapHeight(metrics.capHeight);
-    if (!std::isnan(metrics.zeroWidth))
-        result.setZeroWidth(metrics.zeroWidth);
-    if (!std::isnan(metrics.ideogramWidth))
-        result.setIdeogramWidth(metrics.ideogramWidth);
+    if (!std::isnan(metrics.x_height))
+        result.setXHeight(metrics.x_height);
+    if (!std::isnan(metrics.cap_height))
+        result.setCapHeight(metrics.cap_height);
+    if (!std::isnan(metrics.zero_width))
+        result.setZeroWidth(metrics.zero_width);
+    if (!std::isnan(metrics.ideogram_width))
+        result.setIdeogramWidth(metrics.ideogram_width);
     return result;
 }
 } // extern "C++"
@@ -168,20 +155,20 @@ void margen_textshape_string_free(char* string)
 
 // The index of the face that CSS Fonts 4 font matching (section 5.2) picks for the request: width first, then
 // style, then weight. `count` must be at least 1.
-size_t margen_textshape_select_face(const MargenFontRequest* request, const MargenFaceCapabilities* faces, size_t count)
+size_t margen_textshape_select_face(const margen_textshape_font_request* request, const margen_textshape_face_capabilities* faces, size_t count)
 {
     RELEASE_ASSERT(count);
     FontSelectionRequest selectionRequest {
         FontSelectionValue { request->weight },
         FontSelectionValue { request->width },
-        request->hasSlope ? std::optional { FontSelectionValue { request->slope } } : std::nullopt,
+        request->has_slope ? std::optional { FontSelectionValue { request->slope } } : std::nullopt,
     };
     Vector<FontSelectionCapabilities> capabilities;
     for (auto& face : std::span { faces, count }) {
         capabilities.append({
-            { FontSelectionValue { face.weightMin }, FontSelectionValue { face.weightMax } },
-            { FontSelectionValue { face.widthMin }, FontSelectionValue { face.widthMax } },
-            { FontSelectionValue { face.slopeMin }, FontSelectionValue { face.slopeMax } },
+            { FontSelectionValue { face.weight_min }, FontSelectionValue { face.weight_max } },
+            { FontSelectionValue { face.width_min }, FontSelectionValue { face.width_max } },
+            { FontSelectionValue { face.slope_min }, FontSelectionValue { face.slope_max } },
         });
     }
     return FontSelectionAlgorithm { selectionRequest, WTF::move(capabilities) }.indexOfBestCapabilities();
@@ -270,11 +257,11 @@ void margen_textshape_description_set_size(FontCascadeDescription* description, 
     description->setComputedSize(computed);
 }
 
-void margen_textshape_description_set_style(FontCascadeDescription* description, const MargenFontRequest* request)
+void margen_textshape_description_set_style(FontCascadeDescription* description, const margen_textshape_font_request* request)
 {
     description->setWeight(FontSelectionValue { request->weight });
     description->setWidth(FontSelectionValue { request->width });
-    description->setFontStyleSlope(request->hasSlope ? std::optional { FontSelectionValue { request->slope } } : std::nullopt);
+    description->setFontStyleSlope(request->has_slope ? std::optional { FontSelectionValue { request->slope } } : std::nullopt);
 }
 
 void margen_textshape_description_set_locale(FontCascadeDescription* description, const char* locale, size_t length)
@@ -318,7 +305,7 @@ uint32_t margen_textshape_family_name_hash(const char* name, size_t length)
 // font-size-adjust: the aspect value (metric / font size) that `from-font` resolves to for a font with these
 // metrics, or NaN when the font lacks the metric. `metric` is FontSizeAdjust::Metric (0 ex-height, 1 cap-height,
 // 2 ch-width, 3 ic-width, 4 ic-height).
-float margen_textshape_font_size_adjust_aspect(uint8_t metric, float computedSize, const MargenFontMetrics* metrics)
+float margen_textshape_font_size_adjust_aspect(uint8_t metric, float computedSize, const margen_textshape_font_metrics* metrics)
 {
     FontSizeAdjust adjust { static_cast<FontSizeAdjust::Metric>(metric), FontSizeAdjust::ValueType::FromFont, { } };
     auto aspect = adjust.resolve(computedSize, fontMetrics(*metrics));
@@ -327,7 +314,7 @@ float margen_textshape_font_size_adjust_aspect(uint8_t metric, float computedSiz
 
 // font-size-adjust: the size a font of `size` pixels with these metrics is drawn at for `font-size-adjust: <metric>
 // <aspect>` (FontPlatformData::updateSizeWithFontSizeAdjust before its upper bound). `aspect` must be positive.
-float margen_textshape_font_size_adjust_size(uint8_t metric, float aspect, float size, const MargenFontMetrics* metrics)
+float margen_textshape_font_size_adjust_size(uint8_t metric, float aspect, float size, const margen_textshape_font_metrics* metrics)
 {
     FontSizeAdjust adjust { static_cast<FontSizeAdjust::Metric>(metric), FontSizeAdjust::ValueType::Number, aspect };
     return adjust.adjustedSize(size, fontMetrics(*metrics));

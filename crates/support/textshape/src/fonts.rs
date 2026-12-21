@@ -7,43 +7,10 @@
 use crate::description::FontDescription;
 use crate::engine::{on_engine_thread, take_string, Native};
 use std::os::raw::c_char;
+use crate::sys::*;
 
-#[repr(C)]
-#[derive(Default)]
-struct RawFontInfo {
-    size: f32,
-    ascent: f32,
-    descent: f32,
-    line_spacing: f32,
-    x_height: f32,
-    space_width: f32,
-    units_per_em: u32,
-}
-
-#[repr(C)]
-#[derive(Default)]
-struct RawShapedGlyph {
-    glyph: u16,
-    advance: f32,
-    offset: i64,
-}
-
-extern "C" {
-    fn margen_textshape_cascade_new(description: *const std::ffi::c_void) -> *mut std::ffi::c_void;
-    fn margen_textshape_cascade_free(cascade: *mut std::ffi::c_void);
-    fn margen_textshape_cascade_primary_font(cascade: *const std::ffi::c_void, info: *mut RawFontInfo, family_len: *mut usize) -> *mut c_char;
-    fn margen_textshape_cascade_primary_paint_font(cascade: *const std::ffi::c_void) -> *const std::ffi::c_void;
-    fn margen_textshape_cascade_glyph(cascade: *const std::ffi::c_void, character: u32, glyph: *mut u16, family_len: *mut usize) -> *mut c_char;
-    fn margen_textshape_cascade_code_path(cascade: *const std::ffi::c_void, text: *const c_char, len: usize) -> u8;
-    fn margen_textshape_cascade_width(cascade: *const std::ffi::c_void, text: *const c_char, len: usize, rtl: bool) -> f32;
-    fn margen_textshape_cascade_draw_text(cascade: *const std::ffi::c_void, context: *mut std::ffi::c_void, text: *const c_char, len: usize, rtl: bool, x: f32, y: f32) -> f32;
-    fn margen_textshape_cascade_shape(cascade: *const std::ffi::c_void, text: *const c_char, len: usize, rtl: bool, complex: bool) -> *mut std::ffi::c_void;
-    fn margen_textshape_shaped_run_count(run: *const std::ffi::c_void) -> usize;
-    fn margen_textshape_shaped_run_width(run: *const std::ffi::c_void) -> f32;
-    fn margen_textshape_shaped_run_glyph(run: *const std::ffi::c_void, index: usize, glyph: *mut RawShapedGlyph, family_len: *mut usize) -> *mut c_char;
-    fn margen_textshape_shaped_run_free(run: *mut std::ffi::c_void);
-    fn margen_textshape_installed_family(family: *const c_char, len: usize, family_len: *mut usize) -> *mut c_char;
-}
+type RawFontInfo = margen_textshape_font_info;
+type RawShapedGlyph = margen_textshape_shaped_glyph;
 
 /// A loaded font: its family as the font file names it, and its metrics in CSS pixels at the size it is used at.
 #[derive(Clone, Debug, PartialEq)]
@@ -98,11 +65,11 @@ pub struct ShapedRun {
 }
 
 /// A font pointer carried out of an engine-thread job (raw pointers are not `Send`).
-struct PaintFontPtr(*const std::ffi::c_void);
+struct PaintFontPtr(*const paintlist::sys::margen_paintlist_font);
 // SAFETY: the font is only used on the engine thread; paintlist::PaintFont makes its calls there.
 unsafe impl Send for PaintFontPtr {}
 
-fn paintlist_font(font: *const std::ffi::c_void) -> PaintFontPtr {
+fn paintlist_font(font: *const paintlist::sys::margen_paintlist_font) -> PaintFontPtr {
     PaintFontPtr(font)
 }
 
@@ -119,7 +86,7 @@ fn paintlist_font(font: *const std::ffi::c_void) -> PaintFontPtr {
 /// ```
 #[derive(Debug)]
 pub struct FontCascade {
-    native: Native,
+    native: Native<margen_textshape_cascade>,
 }
 
 fn string_result(f: impl FnOnce(&mut usize) -> *mut c_char) -> Option<String> {

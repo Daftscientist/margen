@@ -2,32 +2,40 @@
 //! created them, so every call into the native code runs on the process's one engine thread
 //! ([`margen_wtf::engine`]), once `webnames` has built the generic family names there.
 
+use crate::sys::margen_textshape_string_free;
+
 /// Run `job` on the engine thread and return its result.
 pub(crate) fn on_engine_thread<T: Send>(job: impl FnOnce() -> T + Send) -> T {
     webnames::NAME_TABLES.run(job)
 }
 
-/// A pointer to a native object that only the engine thread touches. It is moved to the engine thread inside jobs.
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct Native(pub(crate) *mut std::ffi::c_void);
+/// A pointer to a native object (`T` is its handle type in margen/textshape.h) that only the engine thread touches. It
+/// is moved to the engine thread inside jobs.
+#[derive(Debug)]
+pub(crate) struct Native<T>(pub(crate) *mut T);
+
+impl<T> Clone for Native<T> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<T> Copy for Native<T> {}
 
 // The object behind the pointer is only ever used from inside `on_engine_thread` jobs, one at a time.
-unsafe impl Send for Native {}
-unsafe impl Sync for Native {}
+unsafe impl<T> Send for Native<T> {}
+unsafe impl<T> Sync for Native<T> {}
 
-impl Native {
+impl<T> Native<T> {
     /// The pointer. A method rather than the field, so that a closure captures the whole `Native` (which is `Send`)
     /// instead of the raw pointer inside it.
-    pub(crate) fn ptr(self) -> *mut std::ffi::c_void {
+    pub(crate) fn ptr(self) -> *mut T {
         self.0
     }
 }
 
 /// A string the native side allocated with malloc, copied into Rust and freed.
 pub(crate) unsafe fn take_string(ptr: *mut std::os::raw::c_char, len: usize) -> Option<String> {
-    extern "C" {
-        fn margen_textshape_string_free(s: *mut std::os::raw::c_char);
-    }
     if ptr.is_null() {
         return None;
     }

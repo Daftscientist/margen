@@ -28,36 +28,14 @@ use std::time::Duration;
 
 use margen_wtf::engine::{self, NativePtr};
 
-#[repr(C)]
-struct NativeDecoder {
-    _private: [u8; 0],
+/// The crate's C functions, generated from `include/margen/imgcodec.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
-
-#[repr(C)]
-struct NativeFrame {
-    _private: [u8; 0],
-}
-
-extern "C" {
-    fn margen_imgcodec_decoder_new(bytes: *const u8, len: usize, all_data_received: bool, premultiply_alpha: bool, apply_color_profiles: bool) -> *mut NativeDecoder;
-    fn margen_imgcodec_decoder_free(decoder: *mut NativeDecoder);
-    fn margen_imgcodec_decoder_set_data(decoder: *mut NativeDecoder, bytes: *const u8, len: usize, all_data_received: bool);
-    fn margen_imgcodec_decoder_status(decoder: *const NativeDecoder) -> i32;
-    fn margen_imgcodec_decoder_size(decoder: *const NativeDecoder, width: *mut i32, height: *mut i32);
-    fn margen_imgcodec_decoder_frame_count(decoder: *const NativeDecoder) -> usize;
-    fn margen_imgcodec_decoder_repetition_count(decoder: *const NativeDecoder) -> i32;
-    fn margen_imgcodec_decoder_filename_extension(decoder: *const NativeDecoder, len: *mut usize) -> *mut c_char;
-    fn margen_imgcodec_string_free(string: *mut c_char);
-    fn margen_imgcodec_decoder_hot_spot(decoder: *const NativeDecoder, x: *mut i32, y: *mut i32) -> bool;
-    fn margen_imgcodec_decoder_frame_size(decoder: *const NativeDecoder, index: usize, width: *mut i32, height: *mut i32);
-    fn margen_imgcodec_decoder_frame_is_complete(decoder: *const NativeDecoder, index: usize) -> bool;
-    fn margen_imgcodec_decoder_frame_has_alpha(decoder: *const NativeDecoder, index: usize) -> bool;
-    fn margen_imgcodec_decoder_frame_duration(decoder: *const NativeDecoder, index: usize) -> f64;
-    fn margen_imgcodec_decoder_frame_orientation(decoder: *const NativeDecoder, index: usize) -> i32;
-    fn margen_imgcodec_decoder_decode_frame(decoder: *mut NativeDecoder, index: usize) -> *mut NativeFrame;
-    fn margen_imgcodec_frame_pixels(frame: *const NativeFrame, len: *mut usize, width: *mut i32, height: *mut i32, premultiplied: *mut bool) -> *const u8;
-    fn margen_imgcodec_frame_free(frame: *mut NativeFrame);
-}
+use sys::*;
 
 /// How far the decoder got with the data it has (the engine's `EncodedDataStatus`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -226,7 +204,7 @@ impl Decoder {
     }
 
     /// Runs `call` with the native decoder on the engine thread.
-    fn with<T: Send>(&self, call: impl FnOnce(*mut NativeDecoder) -> T + Send) -> T {
+    fn with<T: Send>(&self, call: impl FnOnce(*mut margen_imgcodec_decoder) -> T + Send) -> T {
         let raw = self.raw;
         engine::run(move || call(raw.get()))
     }

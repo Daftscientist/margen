@@ -5,21 +5,7 @@ use crate::engine::{on_engine_thread, take_string, Native};
 use crate::matching::{FontRequest, RawRequest};
 use crate::script::Script;
 use std::os::raw::c_char;
-
-extern "C" {
-    fn margen_textshape_description_new() -> *mut std::ffi::c_void;
-    fn margen_textshape_description_free(description: *mut std::ffi::c_void);
-    fn margen_textshape_description_set_families(description: *mut std::ffi::c_void, names: *const *const c_char, lengths: *const usize, generic: *const bool, count: usize);
-    fn margen_textshape_description_set_size(description: *mut std::ffi::c_void, specified: f32, computed: f32);
-    fn margen_textshape_description_set_style(description: *mut std::ffi::c_void, request: *const RawRequest);
-    fn margen_textshape_description_set_locale(description: *mut std::ffi::c_void, locale: *const c_char, len: usize);
-    fn margen_textshape_description_script(description: *const std::ffi::c_void) -> i32;
-    fn margen_textshape_description_computed_locale(description: *const std::ffi::c_void, len: *mut usize) -> *mut c_char;
-    fn margen_textshape_description_uses_fixed_default_size(description: *const std::ffi::c_void) -> bool;
-    fn margen_textshape_description_equal(a: *const std::ffi::c_void, b: *const std::ffi::c_void) -> bool;
-    fn margen_textshape_family_names_equal(a: *const c_char, a_len: usize, b: *const c_char, b_len: usize) -> bool;
-    fn margen_textshape_family_name_hash(name: *const c_char, len: usize) -> u32;
-}
+use crate::sys::*;
 
 /// One entry of a `font-family` list.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -47,7 +33,7 @@ pub enum Family {
 /// ```
 #[derive(Debug)]
 pub struct FontDescription {
-    native: Native,
+    native: Native<margen_textshape_description>,
 }
 
 impl FontDescription {
@@ -78,7 +64,7 @@ impl FontDescription {
     }
 
     /// The native description, for the font cascades made from it.
-    pub(crate) fn native(&self) -> Native {
+    pub(crate) fn native(&self) -> Native<margen_textshape_description> {
         self.native
     }
 

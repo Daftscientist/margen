@@ -14,8 +14,12 @@ fn main() {
     // The decoders read bytes from resload's SharedBuffer and use gfxtypes' sizes, colours and image value types, over
     // WTF. No paint backend (Skia, NativeImage, GraphicsContext), font, DOM or page header is on the include path, so
     // a dependency on any of them fails here.
+    // The C functions are declared in include/margen/imgcodec.h, which the shim includes and the Rust declarations are
+    // generated from.
+    let ffi = margen_build::Ffi::new("imgcodec");
     let mut build = cc::Build::new();
     margen_build::Native::new().root(&native).dep("margen_resload").dep("margen_gfxtypes").dep("margen_wtf").configure(&mut build);
+    ffi.configure(&mut build);
     build.define("BUILDING_WebCore", None);
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
@@ -32,6 +36,7 @@ fn main() {
     }
     build.file(manifest.join("shim/imgcodec_ffi.cpp"));
     build.compile("margen_imgcodec");
+    ffi.generate();
 
     // This crate's C++ calls resload's (SharedBuffer) and gfxtypes' C++. Rust links a dependency's native library only
     // when the dependent's Rust code names that crate, and nothing in src/ needs their Rust APIs, so the links are
@@ -52,5 +57,4 @@ fn main() {
     println!("cargo:lib_dir={}", out.display());
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
-    println!("cargo:rerun-if-changed=native");
 }
