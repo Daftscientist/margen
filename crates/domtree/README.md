@@ -98,7 +98,7 @@ A translated message that is a `printf` format (`"Value must be less than or equ
 
 Plus [shim/domtree_ffi.cpp](shim/domtree_ffi.cpp), the bridge between Rust and C++, and [shim/localization.cpp](shim/localization.cpp), the C functions of `include/margen/localization.h`.
 
-The URL, origin and security-policy files that used to be here are now in [`webdata`](../webdata/README.md), and the name tables (including `EventNames`) in [`webnames`](../webnames/README.md); `domtree` uses them through those crates.
+The URL, origin and security-policy files that used to be here are now in [`webdata`](../internal/webdata/README.md), and the name tables (including `EventNames`) in [`webnames`](../internal/webnames/README.md); `domtree` uses them through those crates.
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
@@ -108,8 +108,8 @@ To check that a few files compile without building all 515, set `MARGEN_NATIVE_O
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md) (also for the engine thread), [`webnames`](../webnames/README.md) (the name tables, built by the `DOM` initializer), [`cssparse`](../cssparse/README.md), [`webdata`](../webdata/README.md), [`resload`](../resload/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../margen-abi/README.md) (the C conventions of `include/margen/localization.h`) |
-| Build | [`margen-build`](../margen-build/README.md), `cc` |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md) (also for the engine thread), [`webnames`](../internal/webnames/README.md) (the name tables, built by the `DOM` initializer), [`cssparse`](../cssparse/README.md), [`webdata`](../internal/webdata/README.md), [`resload`](../support/resload/README.md), [`htmlparse`](../htmlparse/README.md), [`margen-abi`](../internal/margen-abi/README.md) (the C conventions of `include/margen/localization.h`) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
 ## Build and test
@@ -127,4 +127,4 @@ Tests: [tests/tree.rs](tests/tree.rs) (5 tests: building and serializing, mutati
 
 **Builds and passes its tests on its own** (`margen-build domtree`, 2026-12-17: 15 tests, `tree.rs` 5, `localization.rs` 8 and 2 doctests). No style, layout or painting code is linked.
 
-Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares: it is WebKit's main thread, and the crate's `DOM` initializer has `webnames` build the name tables there before the first call, because WebKit's atom strings belong to the thread that made them. `markdom` and `svgdom` use the same thread, as do the other crates' Rust APIs, so a program can use them all together ([engine-tests](../engine-tests/README.md) does). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").
+Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares: it is WebKit's main thread, and the crate's `DOM` initializer has `webnames` build the name tables there before the first call, because WebKit's atom strings belong to the thread that made them. `markdom` and `svgdom` use the same thread, as do the other crates' Rust APIs, so a program can use them all together ([engine-tests](../internal/engine-tests/README.md) does). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").

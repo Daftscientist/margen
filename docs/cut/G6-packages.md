@@ -239,15 +239,15 @@ bool GraphicsContextSkia::makeGLContextCurrentIfNeeded() const { auto* bridge = 
 
 ## Z2 — `margen-skia` (after P8)
 
-Own `crates/margen-skia/**`. Build Skia CPU-only from `Source/ThirdParty/skia` with the core profile's source filter (no `SK_GANESH`/`SK_GL`), with a `gpu` feature that adds Ganesh GL. Export include roots and flags through `links` metadata, as `margen-wtf` does. Isolation: `check-isolation.sh margen-skia 'Gr[A-Z]|skgpu'` with the default features.
+Own `crates/internal/margen-skia/**`. Build Skia CPU-only from `Source/ThirdParty/skia` with the core profile's source filter (no `SK_GANESH`/`SK_GL`), with a `gpu` feature that adds Ganesh GL. Export include roots and flags through `links` metadata, as `margen-wtf` does. Isolation: `check-isolation.sh margen-skia 'Gr[A-Z]|skgpu'` with the default features.
 
 ## Z3 — `gfxtypes`, `paintlist` (after Z1)
 
-Own `crates/gfxtypes/**`, `crates/paintlist/**`. Vendor the manifest's `gfxtypes` and `paintlist` TUs with `extract-native.py`. Shim: record a display list (rects, path, gradient, image buffer through the null backend), then dump it as text. Isolation commands as in design 5.3. Tell G2 Z which `gfxtypes` TUs cssparse vendors today, so it can switch to the crate dependency (G6-O2).
+Own `crates/internal/gfxtypes/**`, `crates/paintlist/**`. Vendor the manifest's `gfxtypes` and `paintlist` TUs with `extract-native.py`. Shim: record a display list (rects, path, gradient, image buffer through the null backend), then dump it as text. Isolation commands as in design 5.3. Tell G2 Z which `gfxtypes` TUs cssparse vendors today, so it can switch to the crate dependency (G6-O2).
 
 ## Z4 — `textshape`, `imgcodec` (after Z1, Z2)
 
-Own `crates/textshape/**`, `crates/imgcodec/**`. Vendor from the manifest. Shims: shape a string to glyphs and advances with a system font; decode a PNG and a JPEG to RGBA. Each has an isolation test, with no render/dom/style symbols and no Skia raster backend classes of WebCore (`GraphicsContextSkia`, `ImageBufferSkia*`).
+Own `crates/support/textshape/**`, `crates/support/imgcodec/**`. Vendor from the manifest. Shims: shape a string to glyphs and advances with a system font; decode a PNG and a JPEG to RGBA. Each has an isolation test, with no render/dom/style symbols and no Skia raster backend classes of WebCore (`GraphicsContextSkia`, `ImageBufferSkia*`).
 
 ## Z5 — `pixpaint`, gate wiring, records (after Z2–Z4; lead)
 

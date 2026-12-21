@@ -1,0 +1,23 @@
+[package]
+name = "engine-tests"
+description = "Tests that use several Margen crates' Rust APIs in one program, all on the one engine thread; the crate itself has no API"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# No dependencies of its own: the crates under test are dev-dependencies, linked into the test programs only.
+[dev-dependencies]
+margen-wtf = { path = "../margen-wtf" }
+webnames = { path = "../webnames" }
+webdata = { path = "../webdata" }
+resload = { path = "../../support/resload" }
+cssparse = { path = "../../cssparse" }
+htmlparse = { path = "../../htmlparse" }
+textshape = { path = "../../support/textshape" }
+imgcodec = { path = "../../support/imgcodec" }
+domtree = { path = "../../domtree" }
+markdom = { path = "../../markdom" }
+svgdom = { path = "../../svgdom" }
+rendertree = { path = "../../rendertree" }

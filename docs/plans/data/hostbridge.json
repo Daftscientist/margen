@@ -35,7 +35,7 @@
   },
   {
    "area": "Consumers need the C/C++ headers without a vendored native root",
-   "evidence": "pagerun's EmbeddingHost.h includes <margen/host.h>. margen_build::Native::configure only adds config/, generated/ and Source/* directories of a dependency root (crates/margen-build/src/lib.rs), so a plain include directory exported as a native root would be ignored",
+   "evidence": "pagerun's EmbeddingHost.h includes <margen/host.h>. margen_build::Native::configure only adds config/, generated/ and Source/* directories of a dependency root (crates/internal/margen-build/src/lib.rs), so a plain include directory exported as a native root would be ignored",
    "proposed_cut": "hostbridge declares `links = \"margen_hostbridge\"` with a metadata-only build.rs: it compiles nothing and prints `cargo:include=<crate>/include`. pagerun, margen and pageview build.rs then call `build.include(env DEP_MARGEN_HOSTBRIDGE_INCLUDE)`. No Native/extract-native.py involvement."
   }
  ],

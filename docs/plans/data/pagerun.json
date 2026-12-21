@@ -125,7 +125,7 @@
   "Cargo.toml (workspace: the lower crates must become members first)",
   "crates/hostbridge (HB: ship include/margen/host.h with links metadata)",
   "crates/margen (facade depends on pagerun instead of compiling Engine.cpp's WebCore bodies)",
-  "crates/margen-build/src/lib.rs (possibly a helper for non-native include roots such as hostbridge's C header)"
+  "crates/internal/margen-build/src/lib.rs (possibly a helper for non-native include roots such as hostbridge's C header)"
  ],
  "ready_now": true,
  "waits_for": [

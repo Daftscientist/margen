@@ -37,7 +37,9 @@ RECORDS = {'sources.txt', 'forwarding.tsv', 'PROVENANCE.tsv'}
 
 def native_crates(root):
     """The crates that have a native/ directory, sorted by name."""
-    return sorted(p for p in (root / 'crates').iterdir() if (p / 'native').is_dir())
+    groups = [root / 'crates', root / 'crates' / 'support', root / 'crates' / 'internal']
+    found = [p for g in groups if g.is_dir() for p in g.iterdir() if (p / 'native').is_dir()]
+    return sorted(found, key=lambda p: p.name)
 
 
 def native_files(crate):

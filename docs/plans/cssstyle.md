@@ -45,7 +45,7 @@ The design manifest docs/cut/G4-cssstyle-sources.txt is a stale P0 freeze. All 8
 
 Neighbouring crates:
 - G3: domtree, markdom and svgdom compile, but their test links fail with 203/205/203 undefined symbols (G3-design.md:1210-1213).
-- G2: resload is "not a crate" (G3-design.md:1211; G4-design.md:540 'this checkout has no crates/resload').
+- G2: resload is "not a crate" (G3-design.md:1211; G4-design.md:540 'this checkout has no crates/support/resload').
 - G6: textshape and gfxtypes do not exist as crates.
 
 ## Status, 2026-12-17 (cssstyle preparation, branch agent/cssstyle-prep)
@@ -281,7 +281,7 @@ STEP 2: source list. Write scripts/native/cssstyle.sources as:
 - minus every TU in scripts/native/cssparse.sources (161 overlap),
 - plus style/ElementStyleMembers.cpp, StyleCustomStyleResolvers{,+FormControls,+SVG,+TextControls}.cpp, StyleDOMServices.cpp, StyleDOMServices+ComputedStyle.cpp (lower half), StyleSVGDOMServices.cpp, StyleDOMInvalidationClient.cpp, StyleTheme.cpp, fonts/CSSRegisteredCounterStyle.cpp,
 - plus build:WebCore/DerivedSources/{StyleBuilderGenerated,StyleChangedAnimatablePropertiesGenerated,StyleComputedStyleProperties,StyleExtractorGenerated,StyleInterpolationWrapperMap}.cpp.
-Leave UserAgentStyleSheetsData.cpp to domtree. Write scripts/native/cssstyle.flags as a copy of domtree.flags. Add a cssstyle case to scripts/vendor-crates.sh with --skip-vendored crates/margen-wtf crates/cssparse crates/domtree, and run it on the build container.
+Leave UserAgentStyleSheetsData.cpp to domtree. Write scripts/native/cssstyle.flags as a copy of domtree.flags. Add a cssstyle case to scripts/vendor-crates.sh with --skip-vendored crates/internal/margen-wtf crates/cssparse crates/domtree, and run it on the build container.
 
 STEP 3: crate.
 - crates/cssstyle/Cargo.toml: links = "margen_cssstyle"; deps margen-wtf, cssparse, domtree; build-deps margen-build, cc.
@@ -330,7 +330,7 @@ The crate is complete (the final P12 Done) only when `margen-build cssstyle` pas
 - Cargo.lock
 - scripts/native/cssstyle.sources (new)
 - scripts/native/cssstyle.flags (new, from scripts/native/domtree.flags)
-- scripts/vendor-crates.sh (new cssstyle case: --skip-vendored crates/margen-wtf crates/cssparse crates/domtree; add to all=())
+- scripts/vendor-crates.sh (new cssstyle case: --skip-vendored crates/internal/margen-wtf crates/cssparse crates/domtree; add to all=())
 - scripts/native/domtree.sources plus a domtree native re-vendor, if UserAgentStyleSheetsData.cpp moves to domtree
 - docs/cut/G4-cssstyle-sources.txt (regenerate as the post-cut manifest)
 - docs/cut/G4-isolation-evidence.md (new, P12 ownership)

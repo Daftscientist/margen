@@ -9,20 +9,20 @@ links = "margen_paintlist"
 build = "build.rs"
 
 [dependencies]
-margen-wtf = { path = "../margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf" }
 # Geometry, colours, colour spaces, transforms, path segments and the drawing value enums.
-gfxtypes = { path = "../gfxtypes" }
+gfxtypes = { path = "../internal/gfxtypes" }
 # Logging channels, NotImplemented and MIME types that the drawing code names.
-webdata = { path = "../webdata" }
+webdata = { path = "../internal/webdata" }
 # SharedBuffer (image data, filter and display list resources) and ImageObserver, which an Image reports to.
-resload = { path = "../resload" }
+resload = { path = "../support/resload" }
 
 [dev-dependencies]
 # The text test shapes a string with the font layer (Ahem) and records its glyphs.
-textshape = { path = "../textshape" }
+textshape = { path = "../support/textshape" }
 # The image test decodes a PNG and records a drawing of it.
-imgcodec = { path = "../imgcodec" }
+imgcodec = { path = "../support/imgcodec" }
 
 [build-dependencies]
-margen-build = { path = "../margen-build" }
+margen-build = { path = "../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }

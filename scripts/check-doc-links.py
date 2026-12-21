@@ -37,7 +37,7 @@ def is_excluded(rel):
     parts = rel.parts
     if parts and parts[0] == "webkit":
         return True
-    if len(parts) >= 3 and parts[0] == "crates" and parts[2] == "native":
+    if parts[:1] == ["crates"] and "native" in parts[2:4]:
         return True
     return False
 
