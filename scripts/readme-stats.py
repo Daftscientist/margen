@@ -17,7 +17,8 @@ the commit and is the same on every machine:
 
 The date is that of the last commit that changed crates/ (everything counted
 is in there), not the date of the run, so a later commit elsewhere does not
-make the badges stale.
+change it. In a shallow clone git cannot see that history and gives the date
+of the commit that was fetched.
 
 Usage: readme-stats.py            print the counts
        readme-stats.py --json     print them as JSON
@@ -92,7 +93,7 @@ def collect():
             lines["engine"] += count
     return {
         "date": git("log", "-1", "--format=%cs", "--", "crates").strip(),
-        "commit": git("log", "-1", "--format=%h", "--abbrev=8", "--", "crates").strip(),
+        "commit": git("rev-parse", "--short=8", "HEAD").strip(),
         "crates": len(crates),
         "tests": tests,
         "lines": lines["rust"] + lines["engine"],
@@ -175,7 +176,7 @@ def main():
         print(f"readme-stats: wrote {README.name}")
         return 0
 
-    print(f"counted at commit {stats['commit']} ({stats['date']})")
+    print(f"counted at commit {stats['commit']}; crates/ last changed on {stats['date']}")
     print(f"  crates                              {stats['crates']:>12,}")
     print(f"  tests (#[test] functions)           {stats['tests']:>12,}")
     print(f"  lines of code in the crates         {stats['lines']:>12,}")

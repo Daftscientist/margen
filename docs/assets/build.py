@@ -314,6 +314,13 @@ def crate_stack(theme):
             f'<rect x="{px:g}" y="{py}" width="{pill_w}" height="{pill_h}" rx="13" fill="{colours["chip"]}" stroke="{line}" stroke-width="1.5"/>'
             f'<text x="{px + pill_w / 2:g}" y="{py + 17.5}" text-anchor="middle" font-family="{SANS}" font-size="12" fill="{ink}">{language}</text>'
         )
+    # Say plainly how far this path is: the packages exist, but nothing joins them to the engine crates yet.
+    rows = -(-len(LANGUAGES) // columns)
+    note_y = cursor + rows * (pill_h + pill_gap) + 14
+    out.append(
+        f'<text x="{cx}" y="{note_y}" text-anchor="middle" font-family="{SANS}" font-size="11" fill="{muted}">'
+        "tested on a test double so far</text>"
+    )
 
     # The legend.
     y = stack_bottom + 28
@@ -330,7 +337,7 @@ def crate_stack(theme):
     body = "\n  ".join(out)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-labelledby="title desc">
   <title id="title">The Margen crates, as a stack of layers</title>
-  <desc id="desc">From the bottom up: Base (margen-wtf, gfxtypes, webdata, webnames), Resources (resload), Graphics (paintlist, pixpaint, textshape, imgcodec, margen-skia), Parsing (cssparse, htmlparse), Document (domtree, markdom, svgdom), Style (cssstyle, animtimeline), Render (rendertree, boxlayout, and the planned stylecompose and paintcompose) and Extras (docshot, and the planned pagerun and axtree). Your program sits on top. On the side, margen-bindgen turns WebIDL into a C ABI that margen-abi supports at run time, for Rust, Python, Node, Go, C# and Swift.</desc>
+  <desc id="desc">From the bottom up: Base (margen-wtf, gfxtypes, webdata, webnames), Resources (resload), Graphics (paintlist, pixpaint, textshape, imgcodec, margen-skia), Parsing (cssparse, htmlparse), Document (domtree, markdom, svgdom), Style (cssstyle, animtimeline), Render (rendertree, boxlayout, and the planned stylecompose and paintcompose) and Extras (docshot, and the planned pagerun and axtree). Your program sits on top. On the side, margen-bindgen turns WebIDL into a C ABI that margen-abi supports at run time, for Rust, Python, Node, Go, C# and Swift; that path has been tested on a test double so far, not on the engine crates.</desc>
   {body}
 </svg>
 """
