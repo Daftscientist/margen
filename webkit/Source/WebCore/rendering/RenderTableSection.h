@@ -250,6 +250,19 @@ private:
     bool m_forceSlowPaintPathWithOverflowingCell { false };
     bool m_hasMultipleCellLevels { false };
     bool m_needsCellRecalc  { false };
+
+    // G5 T. The original bodies of the members above that RenderTableSection executes through the typed table layout
+    // and paint families (rendering/stage/t/RenderTableStageClients.h). The members keep their signatures and
+    // forward to the family; these bodies are defined in layout/algorithms/g5/t/RenderTableSectionLayout.cpp and
+    // paint/g5/t/RenderTableSectionPaint.cpp and called only by IntegratedRenderTableLayout and IntegratedRenderTablePaint
+    // (at the end of RenderTableLayout.cpp and RenderTablePaint.cpp in those directories).
+    friend class IntegratedRenderTableLayout;
+    friend class IntegratedRenderTablePaint;
+
+    void layoutImplementation();
+
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintObjectImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 inline RenderTableSection::CellStruct& RenderTableSection::cellAt(unsigned row,  unsigned col)

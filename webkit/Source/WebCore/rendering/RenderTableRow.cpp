@@ -27,21 +27,18 @@
 #include "config.h"
 #include "RenderTableRow.h"
 
-#include "BackgroundPainter.h"
 #include "Document.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
 #include "PaintInfo.h"
-#include "PaintInfoInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
 #include "RenderTableCell.h"
-#include "RenderTreeBuilder.h"
-#include "RenderView.h"
+#include <WebCore/RenderTableStageClients.h>
+#include <WebCore/RenderTableStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -66,6 +63,21 @@ RenderTableRow::RenderTableRow(Document& document, Style::ComputedStyle&& style)
 }
 
 RenderTableRow::~RenderTableRow() = default;
+
+// Forwarding members (G5 T): the original signatures stay here (vtable slots); the bodies are
+// RenderTableRow::<name>Implementation in layout/algorithms/g5/t/RenderTableRowLayout.cpp and
+// paint/g5/t/RenderTableRowPaint.cpp, reached through the typed table families
+// (rendering/stage/t/RenderTableStageClients.h).
+
+void RenderTableRow::layout()
+{
+    renderTableLayoutClient(*this).layout(*this);
+}
+
+void RenderTableRow::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderTablePaintClient(*this).paint(*this, paintInfo, paintOffset);
+}
 
 ASCIILiteral RenderTableRow::renderName() const
 {
@@ -149,40 +161,6 @@ void RenderTableRow::didInsertTableCell(RenderTableCell& child, RenderObject* be
         table->invalidateCollapsedBorders();
 }
 
-void RenderTableRow::layout()
-{
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    ASSERT(needsLayout());
-
-    LayoutStateMaintainer statePusher(*this, locationOffset(), isTransformed() || hasReflection() || writingMode().isBlockFlipped());
-
-    auto* layoutState = view().frameView().layoutContext().layoutState();
-    bool paginated = layoutState->isPaginated();
-
-    for (RenderTableCell* cell = firstCell(); cell; cell = cell->nextCell()) {
-        if (!cell->needsLayout() && paginated && (layoutState->pageLogicalHeightChanged() || (layoutState->pageLogicalHeight() && layoutState->pageLogicalOffset(cell, cell->logicalTop()) != cell->pageLogicalOffset())))
-            cell->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
-
-        if (cell->needsLayout())
-            cell->layout();
-    }
-
-    clearOverflow();
-    addVisualEffectOverflow();
-    // We only ever need to repaint if our cells didn't, which menas that they didn't need
-    // layout, so we know that our bounds didn't change. This code is just making up for
-    // the fact that we did not repaint in setStyle() because we had a layout hint.
-    // We cannot call repaint() because our clippedOverflowRect() is taken from the
-    // parent table, and being mid-layout, that is invalid. Instead, we repaint our cells.
-    if (selfNeedsLayout() && checkForRepaintDuringLayout()) {
-        for (RenderTableCell* cell = firstCell(); cell; cell = cell->nextCell())
-            cell->repaint();
-    }
-
-    // Row dimensions are finalized in RenderTableSection::layoutRows(), which also
-    // lays out out-of-flow descendants and calls clearNeedsLayout().
-}
-
 LayoutRect RenderTableRow::clippedOverflowRect(const RenderLayerModelObject* repaintContainer, VisibleRectContext context) const
 {
     ASSERT(parent());
@@ -231,56 +209,6 @@ bool RenderTableRow::nodeAtPoint(const HitTestRequest& request, HitTestResult& r
     }
 
     return false;
-}
-
-void RenderTableRow::paintOutlineForRowIfNeeded(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    PaintPhase paintPhase = paintInfo.phase;
-    if ((paintPhase == PaintPhase::Outline || paintPhase == PaintPhase::SelfOutline) && style().usedVisibility() == Visibility::Visible) {
-        auto adjustedPaintOffset = paintOffset + location();
-        paintOutline(paintInfo, LayoutRect(adjustedPaintOffset, borderBoxSize()));
-    }
-}
-
-void RenderTableRow::paintShadowForRowIfNeeded(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    if (paintInfo.phase != PaintPhase::BlockBackground && paintInfo.phase != PaintPhase::ChildBlockBackground)
-        return;
-
-    auto adjustedPaintOffset = paintOffset + location();
-    LayoutRect rect(adjustedPaintOffset, borderBoxSize());
-    adjustBorderBoxRectForPainting(rect);
-
-    BackgroundPainter backgroundPainter { *this, paintInfo };
-    backgroundPainter.paintBoxShadow(rect, style(), Style::ShadowStyle::Normal);
-}
-
-void RenderTableRow::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    ASSERT(hasSelfPaintingLayer());
-
-    auto adjustedPaintOffset = paintOffset + location();
-
-    if (paintInfo.phase == PaintPhase::Accessibility) {
-        if (auto* context = paintInfo.accessibilityRegionContext())
-            context->takeBounds(*this, adjustedPaintOffset);
-    }
-
-    paintOutlineForRowIfNeeded(paintInfo, paintOffset);
-    for (RenderTableCell* cell = firstCell(); cell; cell = cell->nextCell()) {
-        // Paint the row background behind the cell.
-        if (paintInfo.phase == PaintPhase::BlockBackground || paintInfo.phase == PaintPhase::ChildBlockBackground)
-            cell->paintBackgroundsBehindCell(paintInfo, adjustedPaintOffset, this, paintOffset);
-        if (!cell->hasSelfPaintingLayer())
-            cell->paint(paintInfo, adjustedPaintOffset);
-    }
-
-    // When the row has a self-painting layer (position: relative), collapsed
-    // borders must be painted here after cell backgrounds. Otherwise the cell
-    // background (in this layer) covers the inner half of the border (painted
-    // by the table's layer).
-    if (CheckedPtr table = this->table(); table && table->collapseBorders() && paintInfo.phase == PaintPhase::ChildBlockBackgrounds)
-        table->paintCollapsedBordersForRow(paintInfo, *this, adjustedPaintOffset);
 }
 
 void RenderTableRow::imageChanged(WrappedImagePtr, const IntRect*)

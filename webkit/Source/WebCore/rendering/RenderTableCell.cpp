@@ -27,32 +27,22 @@
 #include "config.h"
 #include "RenderTableCell.h"
 
-#include "BackgroundPainter.h"
-#include "BorderPainter.h"
 #include "CollapsedBorderValue.h"
 #include "ElementInlines.h"
-#include "FloatQuad.h"
-#include "GraphicsContext.h"
 #include "HTMLNames.h"
 #include "HTMLTableCellElement.h"
-#include "HTMLTableRowElement.h"
-#include "LayoutScope.h"
 #include "PaintInfo.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
-#include "RenderFlexibleBox.h"
 #include "RenderObjectInlines.h"
 #include "RenderTableCellInlines.h"
 #include "RenderTableCol.h"
 #include "RenderTableInlines.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
-#include "Settings.h"
-#include "StyleBoxShadow.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "StyleProperties.h"
-#include "TransformState.h"
 #include <ranges>
+#include <WebCore/RenderTableStageClients.h>
+#include <WebCore/RenderTableStageState.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -93,6 +83,46 @@ RenderTableCell::RenderTableCell(Document& document, Style::ComputedStyle&& styl
 }
 
 RenderTableCell::~RenderTableCell() = default;
+
+// Forwarding members (G5 T): the original signatures stay here (vtable slots); the bodies are
+// RenderTableCell::<name>Implementation in layout/algorithms/g5/t/RenderTableCellLayout.cpp and
+// paint/g5/t/RenderTableCellPaint.cpp, reached through the typed table families
+// (rendering/stage/t/RenderTableStageClients.h).
+
+void RenderTableCell::computeIntrinsicLogicalWidthContributions()
+{
+    renderTableLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
+}
+
+RenderBox::LogicalExtentComputedValues RenderTableCell::computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const
+{
+    return renderTableLayoutClient(*this).computeLogicalHeight(*this, logicalHeight, logicalTop);
+}
+
+void RenderTableCell::updateLogicalWidth()
+{
+    renderTableLayoutClient(*this).updateLogicalWidth(*this);
+}
+
+void RenderTableCell::layout()
+{
+    renderTableLayoutClient(*this).layout(*this);
+}
+
+void RenderTableCell::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderTablePaintClient(*this).paint(*this, paintInfo, paintOffset);
+}
+
+void RenderTableCell::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderTablePaintClient(*this).paintBoxDecorations(*this, paintInfo, paintOffset);
+}
+
+void RenderTableCell::paintMask(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderTablePaintClient(*this).paintMask(*this, paintInfo, paintOffset);
+}
 
 ASCIILiteral RenderTableCell::renderName() const
 {
@@ -212,216 +242,6 @@ Style::PreferredSize RenderTableCell::logicalWidthFromColumns(RenderTableCol* fi
     return Style::PreferredSize::Fixed { colWidthSum };
 }
 
-void RenderTableCell::computeIntrinsicLogicalWidthContributions()
-{
-    // The child cells rely on the grids up in the sections to do their computeIntrinsicLogicalWidthContributions work.
-    // Normally the sections are set up early, as table cells are added, but relayout can cause the cells to be freed, leaving stale pointers in the sections' grids.
-    // We must refresh those grids before the child cells try to use them.
-    table()->recalcSectionsIfNeeded();
-
-    // We don't want the preferred width from children to be affected by any
-    // notional height on the cell, such as can happen when a percent sized image
-    // scales up its width to match the available height. Setting a zero override
-    // height prevents this from happening.
-    auto overridingLogicalHeight = this->overridingBorderBoxLogicalHeight();
-    if (overridingLogicalHeight)
-        setOverridingBorderBoxLogicalHeight({ });
-    RenderBlockFlow::computeIntrinsicLogicalWidthContributions();
-    if (overridingLogicalHeight)
-        setOverridingBorderBoxLogicalHeight(*overridingLogicalHeight);
-
-    if (!element() || !document().inQuirksMode() || !element()->hasAttributeWithoutSynchronization(nowrapAttr))
-        return;
-
-    auto [ logicalWidth, usedZoom ] = styleOrColLogicalWidth();
-    if (auto fixedLogicalWidth = logicalWidth.tryFixed()) {
-        // In quirks mode, when nowrap is set on a cell that also has an explicit fixed width,
-        // WinIE/Moz treat the fixed width as the minimum width of the cell. Affected the top
-        // of hiptop.com.
-        m_minContentLogicalWidthContribution = std::max(adjustBorderBoxLogicalWidthForBoxSizing(LayoutUnit(fixedLogicalWidth->resolveZoom(usedZoom))), m_minContentLogicalWidthContribution);
-    }
-}
-
-
-bool RenderTableCell::computeIntrinsicPadding(LayoutUnit heightConstraint)
-{
-    auto oldIntrinsicPaddingBefore = LayoutUnit { };
-    auto oldIntrinsicPaddingAfter = LayoutUnit { };
-    // logicalHeight() here means orginal border box height (i.e. no column stretching for orthogonal box).
-    auto borderBoxLogicalHeight = LayoutUnit { };
-    if (!isOrthogonal()) {
-        oldIntrinsicPaddingBefore = intrinsicPaddingBefore();
-        oldIntrinsicPaddingAfter = intrinsicPaddingAfter();
-        borderBoxLogicalHeight = logicalHeight();
-    } else {
-        ASSERT(m_orthogonalCellContentIntrinsicHeight);
-        borderBoxLogicalHeight = m_orthogonalCellContentIntrinsicHeight.value_or(0_lu) + RenderBlockFlow::paddingBefore() + RenderBlockFlow::paddingAfter() + borderBefore() + borderAfter();
-        oldIntrinsicPaddingBefore = { };
-        oldIntrinsicPaddingAfter = { };
-    }
-    auto borderBoxLogicalHeightWithoutIntrinsicPadding = borderBoxLogicalHeight - (oldIntrinsicPaddingBefore + oldIntrinsicPaddingAfter);
-
-    auto intrinsicPaddingBefore = oldIntrinsicPaddingBefore;
-    auto alignment = style().verticalAlign();
-    if (auto alignContent = style().alignContent(); !alignContent.isNormal()) {
-        auto resolveAlignedContent = alignContent.resolve();
-        // align-content overrides vertical-align
-        if (resolveAlignedContent.position() == ContentPosition::Baseline)
-            alignment = CSS::Keyword::Baseline { };
-        else if (resolveAlignedContent.isCentered())
-            alignment = CSS::Keyword::Middle { };
-        else if (resolveAlignedContent.isStartward())
-            alignment = CSS::Keyword::Top { };
-        else if (resolveAlignedContent.isEndward())
-            alignment = CSS::Keyword::Bottom { };
-    }
-
-    auto applyStandard = [&] {
-        auto baseline = cellBaselinePosition();
-        if (!firstInFlowChild() && baseline == borderAndPaddingBefore()) {
-            // If baseline equals borderAndPaddingBefore(), there is no real content.
-            intrinsicPaddingBefore = 0;
-            return;
-        }
-
-        auto needsIntrinsicPadding = baseline > borderAndPaddingBefore() || !borderBoxLogicalHeight;
-        if (needsIntrinsicPadding)
-            intrinsicPaddingBefore = section()->rowBaseline(rowIndex()) - (baseline - oldIntrinsicPaddingBefore);
-    };
-
-    WTF::switchOn(alignment,
-        [&](const CSS::Keyword::Sub&) {
-            applyStandard();
-        },
-        [&](const CSS::Keyword::Super&) {
-            applyStandard();
-        },
-        [&](const CSS::Keyword::TextTop&) {
-            applyStandard();
-        },
-        [&](const CSS::Keyword::TextBottom&) {
-            applyStandard();
-        },
-        [&](const CSS::Keyword::Baseline&) {
-            applyStandard();
-        },
-        [&](const CSS::Keyword::Top&) {
-            // Do nothing.
-        },
-        [&](const CSS::Keyword::Middle&) {
-            intrinsicPaddingBefore = (heightConstraint - borderBoxLogicalHeightWithoutIntrinsicPadding) / 2;
-        },
-        [&](const CSS::Keyword::Bottom&) {
-            intrinsicPaddingBefore = heightConstraint - borderBoxLogicalHeightWithoutIntrinsicPadding;
-        },
-        [&](const CSS::Keyword::WebkitBaselineMiddle&) {
-            // Do nothing.
-        },
-        [&](const Style::VerticalAlign::LengthPercentage&) {
-            applyStandard();
-        }
-    );
-
-    LayoutUnit intrinsicPaddingAfter = heightConstraint - borderBoxLogicalHeightWithoutIntrinsicPadding - intrinsicPaddingBefore;
-    setIntrinsicPaddingBefore(intrinsicPaddingBefore);
-    setIntrinsicPaddingAfter(intrinsicPaddingAfter);
-
-    return intrinsicPaddingBefore != oldIntrinsicPaddingBefore || intrinsicPaddingAfter != oldIntrinsicPaddingAfter;
-}
-
-RenderBox::LogicalExtentComputedValues RenderTableCell::computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const
-{
-    if (isOrthogonal()) {
-        // Note that at this point, contentBoxLogicalHeight means content height.
-        m_orthogonalCellContentIntrinsicHeight = contentBoxLogicalHeight();
-    }
-    return RenderBlockFlow::computeLogicalHeight(logicalHeight, logicalTop);
-}
-
-void RenderTableCell::updateLogicalWidth()
-{
-    if (isComputingPreferredSize()) {
-        // While table layout sets the final logical width for cells, in case of
-        // preferred width computation for orthogonal content, we have
-        // to follow normal layout flow to be able to compute logical height.
-        RenderBlockFlow::updateLogicalWidth();
-        return;
-    }
-    if (auto logicalWidth = overridingBorderBoxLogicalWidth())
-        setLogicalWidth(*logicalWidth);
-}
-
-LayoutUnit RenderTableCell::logicalHeightForRowSizing() const
-{
-    auto logicalSizeForRowSizing = [&] {
-        if (!isOrthogonal())
-            return logicalHeight() - (intrinsicPaddingBefore() + intrinsicPaddingAfter());
-        LogicalExtentComputedValues values;
-        computeLogicalWidth(values);
-        return values.extent;
-    };
-    // FIXME: This function does too much work, and is very hot during table layout!
-    auto usedLogicalSize = logicalSizeForRowSizing();
-    auto specifiedSize = !isOrthogonal() ? style().logicalHeight() : style().logicalWidth();
-    if (!specifiedSize.isSpecified())
-        return usedLogicalSize;
-    auto computedLogicalSize = Style::evaluate<LayoutUnit>(specifiedSize, 0_lu, style().usedZoomForLength());
-    // In strict mode, box-sizing: content-box do the right thing and actually add in the border and padding.
-    // Call computedCSSPadding* directly to avoid including implicitPadding.
-    if (!document().inQuirksMode() && style().boxSizing() != BoxSizing::BorderBox)
-        computedLogicalSize += computedCSSPaddingBefore() + computedCSSPaddingAfter() + borderBefore() + borderAfter();
-    return std::max(computedLogicalSize, usedLogicalSize);
-}
-
-void RenderTableCell::setCellLogicalWidth(LayoutUnit logicalWidthInTableDirection)
-{
-    auto logicalSizeInTableDirection = !isOrthogonal() ? logicalWidth() : logicalHeight();
-    if (logicalWidthInTableDirection == logicalSizeInTableDirection)
-        return;
-
-    setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-    setCellWidthChanged(true);
-
-    if (!isOrthogonal()) {
-        setLogicalWidth(logicalWidthInTableDirection);
-        return;
-    }
-
-    setLogicalHeight(logicalWidthInTableDirection);
-    // As table layout drives the size of table cells, we have to prevent regular layout flow from
-    // overriding this height value. This is similar to how RenderTableCell handles logical widths by overriding ::updateLogicalWidth.
-    setOverridingBorderBoxLogicalHeight(logicalWidthInTableDirection);
-}
-
-void RenderTableCell::layout()
-{
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-
-    int oldCellBaseline = cellBaselinePosition();
-
-    auto scope = LayoutScope { *this };
-    layoutBlock(cellWidthChanged() ? RelayoutChildren::Yes : RelayoutChildren::No);
-
-    // If we have replaced content, the intrinsic height of our content may have changed since the last time we laid out. If that's the case the intrinsic padding we used
-    // for layout (the padding required to push the contents of the cell down to the row's baseline) is included in our new height and baseline and makes both
-    // of them wrong. So if our content's intrinsic height has changed push the new content up into the intrinsic padding and relayout so that the rest of
-    // table and row layout can use the correct baseline and height for this cell.
-    if (isBaselineAligned() && section()->rowBaseline(rowIndex()) && cellBaselinePosition() > section()->rowBaseline(rowIndex())) {
-        LayoutUnit newIntrinsicPaddingBefore = std::max<LayoutUnit>(0, intrinsicPaddingBefore() - std::max<LayoutUnit>(0, cellBaselinePosition() - oldCellBaseline));
-        setIntrinsicPaddingBefore(newIntrinsicPaddingBefore);
-        setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-        layoutBlock(cellWidthChanged() ? RelayoutChildren::Yes : RelayoutChildren::No);
-    }
-    invalidateHasEmptyCollapsedBorders();
-    
-    // FIXME: This value isn't the intrinsic content logical height, but we need
-    // to update the value as its used by flexbox layout. crbug.com/367324
-    if (CheckedPtr flexContainer = dynamicDowncast<RenderFlexibleBox>(parent()))
-        flexContainer->setFlexItemContentLogicalHeightIfNeeded(*this, contentBoxLogicalHeight());
-
-    setCellWidthChanged(false);
-}
-
 RectEdges<LayoutUnit> RenderTableCell::padding() const
 {
     auto top = computedCSSPaddingTop();
@@ -487,36 +307,6 @@ LayoutUnit RenderTableCell::paddingBefore() const
 LayoutUnit RenderTableCell::paddingAfter() const
 {
     return computedCSSPaddingAfter() + intrinsicPaddingAfter();
-}
-
-void RenderTableCell::setOverridingLogicalHeightFromRowHeight(LayoutUnit rowHeight)
-{
-    clearIntrinsicPadding();
-    setOverridingBorderBoxLogicalHeight(rowHeight);
-}
-
-LayoutUnit RenderTableCell::minLogicalWidthForColumnSizing()
-{
-    if (!isOrthogonal())
-        return RenderBlockFlow::minContentLogicalWidthContribution();
-
-    auto computingPreferredSize = SetForScope<bool> { m_isComputingPreferredSize, true };
-    setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-    layoutIfNeeded();
-    ASSERT(m_orthogonalCellContentIntrinsicHeight.has_value());
-    return std::max(logicalHeight(), m_orthogonalCellContentIntrinsicHeight.value_or(0_lu));
-}
-
-LayoutUnit RenderTableCell::maxLogicalWidthForColumnSizing()
-{
-    if (!isOrthogonal())
-        return RenderBlockFlow::maxContentLogicalWidthContribution();
-
-    auto computingPreferredSize = SetForScope<bool> { m_isComputingPreferredSize, true };
-    setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-    layoutIfNeeded();
-    ASSERT(m_orthogonalCellContentIntrinsicHeight.has_value());
-    return std::max(logicalHeight(), m_orthogonalCellContentIntrinsicHeight.value_or(0_lu));
 }
 
 LayoutSize RenderTableCell::offsetFromContainer(const RenderElement& container, const LayoutPoint& point, bool* offsetDependsOnPoint) const
@@ -1158,34 +948,6 @@ CollapsedBorderValue RenderTableCell::computeCollapsedAfterBorder(IncludeBorderC
     return result;    
 }
 
-inline CollapsedBorderValue RenderTableCell::cachedCollapsedLeftBorder(const WritingMode writingMode) const
-{
-    if (writingMode.isHorizontal())
-        return writingMode.isInlineLeftToRight() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Start) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::End);
-    return writingMode.isBlockLeftToRight() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Before) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::After);
-}
-
-inline CollapsedBorderValue RenderTableCell::cachedCollapsedRightBorder(const WritingMode writingMode) const
-{
-    if (writingMode.isHorizontal())
-        return writingMode.isInlineLeftToRight() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::End) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Start);
-    return writingMode.isBlockLeftToRight() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::After) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Before);
-}
-
-inline CollapsedBorderValue RenderTableCell::cachedCollapsedTopBorder(const WritingMode writingMode) const
-{
-    if (writingMode.isHorizontal())
-        return writingMode.isBlockTopToBottom() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Before) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::After);
-    return writingMode.isInlineTopToBottom() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Start) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::End);
-}
-
-inline CollapsedBorderValue RenderTableCell::cachedCollapsedBottomBorder(const WritingMode writingMode) const
-{
-    if (writingMode.isHorizontal())
-        return writingMode.isBlockTopToBottom() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::After) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Before);
-    return writingMode.isInlineTopToBottom() ? section()->cachedCollapsedBorder(*this, CollapsedBorderSide::End) : section()->cachedCollapsedBorder(*this, CollapsedBorderSide::Start);
-}
-
 RectEdges<LayoutUnit> RenderTableCell::borderWidths() const
 {
     RenderTable* table = this->table();
@@ -1333,62 +1095,6 @@ LayoutUnit RenderTableCell::borderHalfAfter(bool outer) const
     return 0;
 }
 
-void RenderTableCell::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    ASSERT(paintInfo.phase != PaintPhase::CollapsedTableBorders);
-    RenderBlockFlow::paint(paintInfo, paintOffset);
-}
-
-struct CollapsedBorder {
-    CollapsedBorderValue borderValue;
-    BoxSide side;
-    bool shouldPaint;
-    LayoutUnit x1;
-    LayoutUnit y1;
-    LayoutUnit x2;
-    LayoutUnit y2;
-    BorderStyle style;
-};
-
-class CollapsedBorders {
-public:
-    CollapsedBorders()
-        : m_count(0)
-    {
-    }
-    
-    void NODELETE addBorder(const CollapsedBorderValue& borderValue, BoxSide borderSide, bool shouldPaint,
-        LayoutUnit x1, LayoutUnit y1, LayoutUnit x2, LayoutUnit y2, BorderStyle borderStyle)
-    {
-        if (borderValue.exists() && shouldPaint) {
-            m_borders[m_count].borderValue = borderValue;
-            m_borders[m_count].side = borderSide;
-            m_borders[m_count].shouldPaint = shouldPaint;
-            m_borders[m_count].x1 = x1;
-            m_borders[m_count].x2 = x2;
-            m_borders[m_count].y1 = y1;
-            m_borders[m_count].y2 = y2;
-            m_borders[m_count].style = borderStyle;
-            m_count++;
-        }
-    }
-
-    CollapsedBorder* NODELETE nextBorder()
-    {
-        for (unsigned i = 0; i < m_count; i++) {
-            if (m_borders[i].borderValue.exists() && m_borders[i].shouldPaint) {
-                m_borders[i].shouldPaint = false;
-                return &m_borders[i];
-            }
-        }
-        
-        return 0;
-    }
-    
-    std::array<CollapsedBorder, 4> m_borders;
-    unsigned m_count;
-};
-
 static void addBorderStyle(RenderTable::CollapsedBorderValues& borderValues,
                            CollapsedBorderValue borderValue)
 {
@@ -1412,272 +1118,6 @@ void RenderTableCell::collectBorderValues(RenderTable::CollapsedBorderValues& bo
 void RenderTableCell::sortBorderValues(RenderTable::CollapsedBorderValues& borderValues)
 {
     std::ranges::sort(borderValues, compareBorders);
-}
-
-void RenderTableCell::paintCollapsedBorders(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    ASSERT(paintInfo.phase == PaintPhase::CollapsedTableBorders);
-
-    if (!paintInfo.shouldPaintWithinRoot(*this) || style().usedVisibility() != Visibility::Visible)
-        return;
-
-    LayoutRect localRepaintRect = paintInfo.rect;
-    LayoutRect paintRect = LayoutRect(paintOffset + location(), borderBoxSize());
-    if (paintRect.y() - table()->outerBorderTop() >= localRepaintRect.maxY())
-        return;
-
-    if (paintRect.maxY() + table()->outerBorderBottom() <= localRepaintRect.y())
-        return;
-
-    GraphicsContext& graphicsContext = paintInfo.context();
-    if (!table()->currentBorderValue() || graphicsContext.paintingDisabled())
-        return;
-
-    WritingMode writingMode = tableWritingMode();
-    CollapsedBorderValue leftVal = cachedCollapsedLeftBorder(writingMode);
-    CollapsedBorderValue rightVal = cachedCollapsedRightBorder(writingMode);
-    CollapsedBorderValue topVal = cachedCollapsedTopBorder(writingMode);
-    CollapsedBorderValue bottomVal = cachedCollapsedBottomBorder(writingMode);
-
-    // Adjust our x/y/width/height so that we paint the collapsed borders at the correct location.
-    LayoutUnit topWidth = topVal.width();
-    LayoutUnit bottomWidth = bottomVal.width();
-    LayoutUnit leftWidth = leftVal.width();
-    LayoutUnit rightWidth = rightVal.width();
-
-    float deviceScaleFactor = protect(document())->deviceScaleFactor();
-    LayoutUnit leftHalfCollapsedBorder = CollapsedBorderValue::adjustedCollapsedBorderWidth(leftWidth , deviceScaleFactor, false);
-    LayoutUnit topHalfCollapsedBorder = CollapsedBorderValue::adjustedCollapsedBorderWidth(topWidth, deviceScaleFactor, false);
-    LayoutUnit rightHalfCollapsedBorder = CollapsedBorderValue::adjustedCollapsedBorderWidth(rightWidth, deviceScaleFactor, true);
-    LayoutUnit bottomHalfCollapsedBorder = CollapsedBorderValue::adjustedCollapsedBorderWidth(bottomWidth, deviceScaleFactor, true);
-    
-    LayoutRect borderRect = LayoutRect(paintRect.x() - leftHalfCollapsedBorder,
-        paintRect.y() - topHalfCollapsedBorder,
-        paintRect.width() + leftHalfCollapsedBorder + rightHalfCollapsedBorder,
-        paintRect.height() + topHalfCollapsedBorder + bottomHalfCollapsedBorder);
-
-    BorderStyle topStyle = collapsedBorderStyle(topVal.style());
-    BorderStyle bottomStyle = collapsedBorderStyle(bottomVal.style());
-    BorderStyle leftStyle = collapsedBorderStyle(leftVal.style());
-    BorderStyle rightStyle = collapsedBorderStyle(rightVal.style());
-    
-    bool renderTop = topStyle > BorderStyle::Hidden && !topVal.isTransparent() && floorToDevicePixel(topWidth, deviceScaleFactor);
-    bool renderBottom = bottomStyle > BorderStyle::Hidden && !bottomVal.isTransparent() && floorToDevicePixel(bottomWidth, deviceScaleFactor);
-    bool renderLeft = leftStyle > BorderStyle::Hidden && !leftVal.isTransparent() && floorToDevicePixel(leftWidth, deviceScaleFactor);
-    bool renderRight = rightStyle > BorderStyle::Hidden && !rightVal.isTransparent() && floorToDevicePixel(rightWidth, deviceScaleFactor);
-
-    // We never paint diagonals at the joins.  We simply let the border with the highest
-    // precedence paint on top of borders with lower precedence.  
-    CollapsedBorders borders;
-    borders.addBorder(topVal, BoxSide::Top, renderTop, borderRect.x(), borderRect.y(), borderRect.maxX(), borderRect.y() + topWidth, topStyle);
-    borders.addBorder(bottomVal, BoxSide::Bottom, renderBottom, borderRect.x(), borderRect.maxY() - bottomWidth, borderRect.maxX(), borderRect.maxY(), bottomStyle);
-    borders.addBorder(leftVal, BoxSide::Left, renderLeft, borderRect.x(), borderRect.y(), borderRect.x() + leftWidth, borderRect.maxY(), leftStyle);
-    borders.addBorder(rightVal, BoxSide::Right, renderRight, borderRect.maxX() - rightWidth, borderRect.y(), borderRect.maxX(), borderRect.maxY(), rightStyle);
-
-    bool antialias = BorderPainter::shouldAntialiasLines(graphicsContext);
-    
-    for (CollapsedBorder* border = borders.nextBorder(); border; border = borders.nextBorder()) {
-        if (border->borderValue.isSameIgnoringColor(*table()->currentBorderValue()))
-            BorderPainter::drawLineForBoxSide(graphicsContext, protect(document()), LayoutRect(LayoutPoint(border->x1, border->y1), LayoutPoint(border->x2, border->y2)), border->side,
-                border->borderValue.color(), border->style, 0, 0, antialias);
-    }
-}
-
-static LayoutRect NODELETE backgroundRectForRow(const RenderBox& tableRow, const RenderTable& table)
-{
-    LayoutRect rect = tableRow.borderBoxRectInContainer();
-    if (!table.collapseBorders()) {
-        // Row border boxes include unwanted hSpacing on both inline ends.
-        auto hSpacing = table.hBorderSpacing();
-        LayoutUnit vSpacing = 0_lu;
-        if (table.writingMode().isHorizontal())
-            rect.contract({ vSpacing, hSpacing, vSpacing, hSpacing });
-        else
-            rect.contract({ hSpacing, vSpacing, hSpacing, vSpacing });
-    }
-    return rect;
-}
-
-static LayoutRect NODELETE backgroundRectForSection(const RenderTableSection& tableSection, const RenderTable& table)
-{
-    LayoutRect rect = { { }, tableSection.borderBoxSize() };
-    if (!table.collapseBorders()) {
-        auto hSpacing = table.hBorderSpacing();
-        auto vSpacing = table.vBorderSpacing();
-        // All sections' size()s include unwanted vSpacing at the block-end
-        // position. The first section's size() includes additional unwanted
-        // vSpacing at the block-start position. All sections' size()s include
-        // unwanted hSpacing on both inline ends.
-        auto beforeBlockSpacing = &tableSection == table.topSection() ? vSpacing : 0_lu;
-        if (table.writingMode().isHorizontal())
-            rect.contract({ beforeBlockSpacing, hSpacing, vSpacing, hSpacing });
-        else if (table.writingMode().isBlockFlipped())
-            rect.contract({ hSpacing, beforeBlockSpacing, hSpacing, vSpacing });
-        else
-            rect.contract({ hSpacing, vSpacing, hSpacing, beforeBlockSpacing });
-    }
-    return rect;
-}
-
-void RenderTableCell::paintBackgroundsBehindCell(PaintInfo& paintInfo, LayoutPoint paintOffset, RenderBox* backgroundObject, LayoutPoint backgroundPaintOffset)
-{
-    ASSERT(backgroundObject);
-
-    if (!paintInfo.shouldPaintWithinRoot(*this))
-        return;
-
-    if (style().usedVisibility() != Visibility::Visible)
-        return;
-
-    RenderTable* tableElt = table();
-    if (!tableElt->collapseBorders() && style().emptyCells() == EmptyCell::Hide && !firstChild())
-        return;
-
-    const auto& style = backgroundObject->style();
-    auto& bgLayers = style.backgroundLayers();
-
-    auto color = style.visitedDependentBackgroundColor();
-    if (!Style::hasImageInAnyLayer(bgLayers) && !color.isVisible())
-        return;
-
-    Style::ColorResolver colorResolver { style };
-    color = colorResolver.colorApplyingColorFilter(color);
-
-    LayoutPoint adjustedPaintOffset = paintOffset;
-    if (backgroundObject != this)
-        adjustedPaintOffset.moveBy(location());
-
-    // Background images attached to the row or row group must span the row
-    // or row group. Draw them at the backgroundObject's dimensions, but
-    // clipped to this cell.
-    // FIXME: This should also apply to columns and column groups.
-    bool paintBackgroundObject = backgroundObject != this && Style::hasImageInAnyLayer(bgLayers) && !is<RenderTableCol>(backgroundObject);
-    // We have to clip here because the background would paint
-    // on top of the borders otherwise. This only matters for cells and rows.
-    bool shouldClip = paintBackgroundObject || (backgroundObject->hasLayer() && (backgroundObject == this || backgroundObject == parent()) && tableElt->collapseBorders());
-    GraphicsContextStateSaver stateSaver(paintInfo.context(), shouldClip);
-    if (paintBackgroundObject)
-        paintInfo.context().clip({ adjustedPaintOffset, borderBoxSize() });
-    else if (shouldClip) {
-        LayoutRect clipRect(adjustedPaintOffset.x() + borderLeft(), adjustedPaintOffset.y() + borderTop(),
-            borderBoxWidth() - borderLeft() - borderRight(), borderBoxHeight() - borderTop() - borderBottom());
-        paintInfo.context().clip(clipRect);
-    }
-    LayoutRect fillRect;
-    if (paintBackgroundObject) {
-        if (auto* tableSectionRenderer = dynamicDowncast<RenderTableSection>(backgroundObject))
-            fillRect = backgroundRectForSection(*tableSectionRenderer, *tableElt);
-        else
-            fillRect = backgroundRectForRow(*backgroundObject, *tableElt);
-        fillRect.moveBy(backgroundPaintOffset);
-    } else
-        fillRect = LayoutRect { adjustedPaintOffset, borderBoxSize() };
-
-    // When painting a cell's own background with collapsed borders, inset the
-    // fill rect at the table's outer edges to match this cell's collapsed
-    // border extent. The cell's allocated width includes space for the maximum
-    // collapsed border inner halves across all cells in the same column. If
-    // this cell has narrower borders at the table edge, its background should
-    // not paint into that extra space. Interior column edges are not adjusted
-    // so that cell backgrounds remain continuous across the row.
-    if (backgroundObject == this && tableElt->collapseBorders()) {
-        bool isFirstColumn = !tableElt->colToEffCol(col());
-        bool isLastColumn = tableElt->colToEffCol(col() + colSpan() - 1) == tableElt->numEffCols() - 1;
-
-        LayoutUnit leftInset;
-        LayoutUnit rightInset;
-
-        if (isFirstColumn || isLastColumn) {
-            LayoutUnit cellLeftHalf = isFirstColumn ? borderHalfLeft(false) : 0_lu;
-            LayoutUnit cellRightHalf = isLastColumn ? borderHalfRight(false) : 0_lu;
-            LayoutUnit maxLeftHalf = cellLeftHalf;
-            LayoutUnit maxRightHalf = cellRightHalf;
-
-            for (auto* cell = tableElt->cellAbove(this); cell; cell = tableElt->cellAbove(cell)) {
-                if (isFirstColumn)
-                    maxLeftHalf = std::max(maxLeftHalf, cell->borderHalfLeft(false));
-                if (isLastColumn)
-                    maxRightHalf = std::max(maxRightHalf, cell->borderHalfRight(false));
-            }
-            for (auto* cell = tableElt->cellBelow(this); cell; cell = tableElt->cellBelow(cell)) {
-                if (isFirstColumn)
-                    maxLeftHalf = std::max(maxLeftHalf, cell->borderHalfLeft(false));
-                if (isLastColumn)
-                    maxRightHalf = std::max(maxRightHalf, cell->borderHalfRight(false));
-            }
-
-            leftInset = maxLeftHalf - cellLeftHalf;
-            rightInset = maxRightHalf - cellRightHalf;
-        }
-
-        if (leftInset || rightInset) {
-            fillRect.shiftXEdgeBy(leftInset);
-            fillRect.shiftMaxXEdgeBy(-rightInset);
-        }
-    }
-
-    auto compositeOp = protect(document())->compositeOperatorForBackgroundColor(color, *this);
-
-    BackgroundPainter painter { *this, paintInfo };
-
-    bool hasBackgroundClipText = false;
-    for (auto& backgroundLayer : style.backgroundLayers().usedValues()) {
-        if (backgroundLayer.clip() == FillBox::Text)
-            hasBackgroundClipText = true;
-    }
-
-    if (backgroundObject != this && !hasBackgroundClipText) {
-        painter.setOverrideClip(FillBox::BorderBox);
-        painter.setOverrideOrigin(FillBox::BorderBox);
-    }
-    painter.paintFillLayers(color, bgLayers, style.usedZoomForLength(), fillRect, BleedAvoidance::None, compositeOp, backgroundObject);
-}
-
-void RenderTableCell::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    if (!paintInfo.shouldPaintWithinRoot(*this))
-        return;
-
-    RenderTable* table = this->table();
-    if (!table->collapseBorders() && style().emptyCells() == EmptyCell::Hide && !firstChild())
-        return;
-
-    LayoutRect paintRect = LayoutRect(paintOffset, borderBoxSize());
-    adjustBorderBoxRectForPainting(paintRect);
-
-    BackgroundPainter backgroundPainter { *this, paintInfo };
-    backgroundPainter.paintBoxShadow(paintRect, style(), Style::ShadowStyle::Normal);
-
-    // Paint our cell background.
-    paintBackgroundsBehindCell(paintInfo, paintOffset, this, paintOffset);
-
-    // For collapsed borders, we expand from inner edge to outer edge for inset shadow painting.
-    LayoutRect insetShadowRect = paintRect;
-    if (table->collapseBorders())
-        insetShadowRect.expand(RectEdges<LayoutUnit> { borderTop(), borderRight(), borderBottom(), borderLeft() });
-
-    backgroundPainter.paintBoxShadow(insetShadowRect, style(), Style::ShadowStyle::Inset);
-
-    if (!style().border().hasBorder() || table->collapseBorders())
-        return;
-
-    BorderPainter borderPainter { *this, paintInfo };
-    borderPainter.paintBorder(paintRect, style());
-}
-
-void RenderTableCell::paintMask(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    if (style().usedVisibility() != Visibility::Visible || paintInfo.phase != PaintPhase::Mask)
-        return;
-
-    RenderTable* tableElt = table();
-    if (!tableElt->collapseBorders() && style().emptyCells() == EmptyCell::Hide && !firstChild())
-        return;
-   
-    LayoutRect paintRect = LayoutRect(paintOffset, borderBoxSize());
-    adjustBorderBoxRectForPainting(paintRect);
-
-    paintMaskImages(paintInfo, paintRect);
 }
 
 void RenderTableCell::scrollbarsChanged(bool horizontalScrollbarChanged, bool verticalScrollbarChanged)
