@@ -870,3 +870,8 @@ Creating and editing a render tree must work with no layout engine (docs/cut/G5-
 - **Margen is a composition of the best available browser-grade components** in its modular architecture. WebKit's WebCore is the starting point, not the definition. The measure of correctness is general web compatibility: web-platform-tests results and the reference tests, not sameness with WebKit or Safari.
 - **For crates not yet built or not yet complete**, the package that builds a crate first compares cutting WebCore with adopting an existing component (for example AccessKit for accessibility, Taffy for flex and grid, Vello for GPU painting, Fontations and fontique for fonts, ICU4X, encoding_rs and url for text, codecs and URLs), on WPT results, licence, integration cost, time, size and `no_std`. It records the comparison here and takes whichever is faster to a result at least as compatible.
 - **Finished crates are not swapped now.** Replacing or rewriting a finished crate (clean-room or otherwise) waits until the engine is complete, and then follows the rules in the entry "when a crate may be rewritten in Rust" (behaviour checked by WPT, reference pixels and differential fuzzing; equal or better compatibility).
+
+## 2026-12-21: the core is fully OS- and architecture-independent
+
+- No core crate uses Rust `std` or includes an OS header. Everything the engine needs from outside (threads, locks, clocks, memory pages, stack bounds, font discovery, random bytes) comes from `margen-platform`, a `no_std` + `alloc` interface the host implements. Threads are optional.
+- Ready-made implementations, such as `margen-host-std` using Rust `std` for Linux, macOS and Windows, are host adapters outside the core. CI builds the core for a target with no OS.
