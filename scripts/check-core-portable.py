@@ -4,7 +4,8 @@
 """The core crates do not depend on an operating system: what the engine needs from outside comes from margen-platform.
 
 Every crate under crates/ is a core crate, except the host adapters (crates/hosts/) and the tools that never become
-part of a program: margen-build (build time), margen-bindgen (a code generator) and engine-tests (a test harness).
+part of a program: margen-build (build time), margen-bindgen (a code generator), and engine-tests and leaf-compare
+(test harnesses).
 In a core crate this check counts, per file:
 
   C and C++ (native/: the files of sources.txt and every header they include, found by path; a crate with no
@@ -50,7 +51,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BASELINE = Path('scripts/core-portable-baseline.tsv')
 
 # Crates that are not part of a program: build-time helpers, generators and test harnesses.
-TOOLS = {'margen-build', 'margen-bindgen', 'engine-tests'}
+TOOLS = {'margen-build', 'margen-bindgen', 'engine-tests', 'leaf-compare'}
 # Core crates held to zero from the start.
 STRICT = {'margen-platform'}
 # The one dependency of a core crate on a host adapter: (crate, dependency).

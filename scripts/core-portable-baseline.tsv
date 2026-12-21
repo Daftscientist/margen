@@ -1,9 +1,9 @@
 # Operating-system use left in the core crates: scripts/check-core-portable.py. Lower only, with --update.
 path	kind	count
 crates/animtimeline/src/lib.rs	not-no-std	1
-crates/animtimeline/src/lib.rs	std	11
+crates/animtimeline/src/lib.rs	std	10
 crates/boxlayout/src/lib.rs	not-no-std	1
-crates/boxlayout/src/lib.rs	std	24
+crates/boxlayout/src/lib.rs	std	11
 crates/cssparse/native/Source/WebCore/css/CSSValuePool.cpp	std-hosted	2
 crates/cssparse/native/Source/WebCore/css/StyleRule.cpp	os-cfg	1
 crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Color.cpp	os-cfg	3
@@ -23,7 +23,7 @@ crates/cssstyle/native/Source/WebCore/style/StyleResolvedKeyframes.cpp	std-hoste
 crates/cssstyle/native/Source/WebCore/style/theme/StyleThemeAdwaita.cpp	os-cfg	1
 crates/cssstyle/native/Source/WebCore/style/theme/StyleThemeBackend.cpp	os-cfg	5
 crates/cssstyle/src/lib.rs	not-no-std	1
-crates/cssstyle/src/lib.rs	std	6
+crates/cssstyle/src/lib.rs	std	3
 crates/docshot/src/decode.rs	std	2
 crates/docshot/src/lib.rs	not-no-std	1
 crates/docshot/src/lib.rs	std	3
@@ -115,7 +115,7 @@ crates/domtree/native/Source/WebCore/platform/network/DNS.h	os-header	3
 crates/domtree/native/Source/WebCore/platform/text/PlatformLocale.h	os-cfg	1
 crates/domtree/native/generated/WebCore/DerivedSources/Settings.cpp	os-cfg	127
 crates/domtree/src/lib.rs	not-no-std	1
-crates/domtree/src/lib.rs	std	9
+crates/domtree/src/lib.rs	std	6
 crates/domtree/src/localization.rs	std	5
 crates/htmlparse/src/lib.rs	not-no-std	1
 crates/htmlparse/src/lib.rs	std	3
@@ -637,7 +637,7 @@ crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/Mutex.h	std-hosted	3
 crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/SystemHeap.h	os-header	1
 crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/SystemHeap.h	std-hosted	1
 crates/internal/margen-wtf/src/engine.rs	std	7
-crates/internal/margen-wtf/src/host_loop.rs	std	10
+crates/internal/margen-wtf/src/host_loop.rs	std	9
 crates/internal/margen-wtf/src/lib.rs	not-no-std	1
 crates/internal/webdata/native/Source/WebCore/dom/SecurityOrigin.cpp	os-cfg	3
 crates/internal/webdata/native/Source/WebCore/dom/SecurityOriginData.cpp	os-cfg	3
@@ -655,7 +655,7 @@ crates/markdom/native/Source/WebCore/html/parser/HTMLTreeBuilder.cpp	os-cfg	3
 crates/markdom/native/Source/WebCore/html/parser/HTMLTreeBuilder.h	os-cfg	1
 crates/markdom/native/Source/WebCore/xml/parser/XMLDocumentParserLibxml2.cpp	std-hosted	2
 crates/markdom/src/lib.rs	not-no-std	1
-crates/markdom/src/lib.rs	std	8
+crates/markdom/src/lib.rs	std	1
 crates/paintlist/native/Source/WebCore/platform/graphics/GraphicsContext.h	os-cfg	1
 crates/paintlist/native/Source/WebCore/platform/graphics/Icon.cpp	os-cfg	1
 crates/paintlist/native/Source/WebCore/platform/graphics/Icon.h	os-cfg	7
@@ -667,16 +667,15 @@ crates/paintlist/src/lib.rs	std	6
 crates/pixpaint/native/Source/WebCore/platform/graphics/ImageUtilities.h	os-header	1
 crates/pixpaint/native/Source/WebCore/platform/graphics/skia/PathSkia.cpp	std-hosted	3
 crates/pixpaint/src/lib.rs	not-no-std	1
-crates/pixpaint/src/lib.rs	std	7
 crates/rendertree/shim/rendertree_ffi.cpp	std-hosted	3
 crates/rendertree/src/lib.rs	not-no-std	1
-crates/rendertree/src/lib.rs	std	10
+crates/rendertree/src/lib.rs	std	9
 crates/support/imgcodec/native/Source/WebCore/platform/graphics/ImageDecoder.cpp	std-hosted	2
 crates/support/imgcodec/native/Source/WebCore/platform/image-decoders/ScalableImageDecoder.cpp	os-cfg	5
 crates/support/imgcodec/native/Source/WebCore/platform/image-decoders/jpegxl/JPEGXLImageDecoder.cpp	os-cfg	2
 crates/support/imgcodec/native/Source/WebCore/platform/image-decoders/jpegxl/JxlDecoderPtr.h	os-cfg	1
 crates/support/imgcodec/src/lib.rs	not-no-std	1
-crates/support/imgcodec/src/lib.rs	std	6
+crates/support/imgcodec/src/lib.rs	std	5
 crates/support/resload/native/Source/WebCore/dom/CrossOriginAccessControl.cpp	std-hosted	1
 crates/support/resload/native/Source/WebCore/fileapi/ThreadableBlobRegistry.cpp	std-hosted	1
 crates/support/resload/native/Source/WebCore/loader/cache/CachedResource.cpp	os-cfg	1
@@ -690,7 +689,7 @@ crates/support/resload/native/Source/WebCore/platform/network/ResourceRequestBas
 crates/support/resload/native/Source/WebCore/platform/network/ResourceRequestBase.h	os-cfg	2
 crates/support/resload/native/Source/WebCore/platform/network/ResourceResponseBase.cpp	os-cfg	1
 crates/support/resload/src/lib.rs	not-no-std	1
-crates/support/resload/src/lib.rs	std	5
+crates/support/resload/src/lib.rs	std	9
 crates/support/textshape/native/Source/WebCore/platform/glib/SystemSettings.cpp	os-cfg	1
 crates/support/textshape/native/Source/WebCore/platform/glib/SystemSettings.h	os-cfg	1
 crates/support/textshape/native/Source/WebCore/platform/graphics/ComplexTextController.cpp	os-cfg	1
@@ -726,13 +725,12 @@ crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystem
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.cpp	os-header	1
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.h	os-cfg	1
 crates/support/textshape/native/Source/WebCore/platform/text/BidiContext.cpp	std-hosted	1
-crates/support/textshape/src/description.rs	std	12
-crates/support/textshape/src/engine.rs	std	5
-crates/support/textshape/src/families.rs	std	5
-crates/support/textshape/src/fonts.rs	std	20
+crates/support/textshape/src/description.rs	std	1
+crates/support/textshape/src/engine.rs	std	2
+crates/support/textshape/src/fonts.rs	std	1
 crates/support/textshape/src/lib.rs	not-no-std	1
-crates/support/textshape/src/script.rs	std	2
+crates/support/textshape/src/script.rs	std	1
 crates/svgdom/native/Source/WebCore/rendering/LocalFrameViewBase.h	os-cfg	2
 crates/svgdom/native/Source/WebCore/rendering/RenderInline.h	os-cfg	1
 crates/svgdom/src/lib.rs	not-no-std	1
-crates/svgdom/src/lib.rs	std	10
+crates/svgdom/src/lib.rs	std	2
