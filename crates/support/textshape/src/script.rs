@@ -2,7 +2,6 @@
 
 use crate::engine::{on_engine_thread, take_string};
 use std::fmt;
-use std::os::raw::c_char;
 use crate::sys::*;
 
 /// A script, by its ICU number (`UScriptCode`). Per-script font settings are keyed by it.

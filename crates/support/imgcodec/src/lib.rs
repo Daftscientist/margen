@@ -23,7 +23,6 @@
 
 use std::cell::Cell;
 use std::marker::PhantomData;
-use std::os::raw::c_char;
 use std::time::Duration;
 
 use margen_wtf::engine::{self, NativePtr};

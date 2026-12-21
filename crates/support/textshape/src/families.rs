@@ -3,7 +3,6 @@
 
 use crate::engine::{on_engine_thread, take_string, Native};
 use crate::script::Script;
-use std::os::raw::c_char;
 use crate::sys::*;
 
 /// A CSS generic font family. `Standard` is the family used when a style names none.
