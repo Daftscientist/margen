@@ -72,16 +72,6 @@ private:
     SingleThreadWeakListHashSet<RenderInline> m_outlineObjects;
 };
 
-class LayerPaintScope {
-public:
-    LayerPaintScope(const RenderInline* inlineBoxWithLayer);
-    bool testIsIncludesAndUpdate(const InlineDisplay::Box&);
-
-private:
-    const Layout::ElementBox* const m_inlineBoxWithLayer;
-    const Layout::ElementBox* m_currentExcludedInlineBox { nullptr };
-};
-
 }
 }
 

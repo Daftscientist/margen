@@ -46,6 +46,7 @@ namespace WebCore {
 class HitTestLocation;
 class HitTestRequest;
 class HitTestResult;
+class IntegratedLineLayoutLayout;
 class RenderBlockFlow;
 class RenderBox;
 class RenderBoxModelObject;
@@ -172,6 +173,19 @@ private:
 
     bool NODELETE isContentConsideredStale() const;
 
+    // G5 modern (L3): the bodies of the layout members that tree code also calls, defined in
+    // layout/algorithms/g5/modern/LineLayoutLayout.cpp. The public members of the same names forward to
+    // them through LineLayoutLayoutClient (rendering/stage/modern/LineLayoutStageClients.h).
+    friend class WebCore::IntegratedLineLayoutLayout;
+    bool containsImplementation(const RenderElement& renderer) const;
+    LayoutRect enclosingBorderBoxRectForImplementation(const RenderInline&) const;
+    static void updateStyleImplementation(const RenderObject&);
+    bool rootStyleWillChangeImplementation(const RenderBlockFlow&, const Style::ComputedStyle& newStyle);
+    bool styleWillChangeImplementation(const RenderElement&, const Style::ComputedStyle& newStyle, Style::Difference);
+    static bool shouldInvalidateLineLayoutAfterTreeMutationImplementation(const RenderBlockFlow& parent, const RenderObject& renderer, const LineLayout&, bool isRemoval);
+    bool insertedIntoTreeImplementation(const RenderElement& parent, RenderObject& child);
+    bool removedFromTreeImplementation(const RenderElement& parent, RenderObject& child);
+
 private:
     CheckedPtr<Layout::ElementBox> m_rootLayoutBox;
     CheckedPtr<Document> m_document;
@@ -184,6 +198,11 @@ private:
     std::unique_ptr<InlineContent> m_inlineContent;
     BoxGeometryUpdater m_boxGeometryUpdater;
 };
+
+#if ENABLE(TREE_DEBUGGING)
+// Writes the lines and display boxes of the published line model, for LineLayout::outputLineTree.
+void showInlineContent(TextStream&, const InlineContent&, size_t depth, bool isDamaged = false);
+#endif
 
 }
 }
