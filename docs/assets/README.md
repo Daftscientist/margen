@@ -1,12 +1,11 @@
 # Pictures
 
-The pictures of the project: the brand pack, the graphic the [README](../../README.md) shows, and the first logo, which is no longer used.
+The brand pack and the pipeline graphic in the [README](../../README.md).
 
 | File | What it is | Where it comes from |
 |---|---|---|
 | [`brand/`](brand/README.md) | The brand pack: logos and lockups, favicons, social images, colour tokens and the Poppins and Inter fonts. The README's header is its lockup, `brand/logos/margen-lockup-light.svg` and `margen-lockup-dark.svg` | Supplied as finished files; nothing here regenerates them |
 | `pipeline-light.svg`, `pipeline-dark.svg` | The README graphic: the four steps of the pipeline, the crates of each, and what you have if you stop there | [pipeline.py](pipeline.py) |
-| `logo-light.svg`, `logo-dark.svg`, `mark.svg`, `social-preview.svg`, `social-preview.png` | The first logo and its social preview card, from before the brand pack. No page shows them any more | [build.py](build.py) |
 
 Change a script, not the files it writes.
 
@@ -26,14 +25,8 @@ It is a diagram, not output of the engine. Nothing here is a picture that Margen
 
 ```bash
 python3 docs/assets/pipeline.py       # pipeline-light.svg and pipeline-dark.svg
-python3 docs/assets/build.py          # the first logo: logo-*.svg, mark.svg, social-preview.svg
-python3 docs/assets/build.py --png    # and social-preview.png, with headless Chrome or Chromium
 ```
 
-The SVG files come out the same on every machine. The PNG depends on the fonts of the machine that renders it.
+The SVG files come out the same on every machine.
 
 GitHub shows the light or the dark file to match the reader's theme, because the README names both in a `<picture>` element.
-
-## The first logo
-
-The first logo was a box with an M in it and a dashed line set in from its edge, in colours running from the orange of HTML to the purple of CSS. It was original work for Margen, under the same licence as Margen's own files ([LICENSE.md](../../LICENSE.md)). The brand pack replaced it. Its files and `build.py` can be deleted once nothing refers to them; today [CONTRIBUTING.md](../../CONTRIBUTING.md) still points at `build.py`.

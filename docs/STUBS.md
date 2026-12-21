@@ -356,3 +356,7 @@ The whole engine is built and tested on every pull request ([DECISIONS.md](DECIS
 | Colour glyph tables, glyph names, bitmap strikes | Not exposed by `webleaf::fonts`; the underlying library reads them. |
 | ISO-2022-JP and streaming decoding | `webleaf::encoding` decodes and encodes whole byte strings; ISO-2022-JP is only checked for its label. |
 | Anything in the engine using the crate | Not done: finished crates are swapped only when the engine is complete (DECISIONS.md). |
+
+## Documentation assets
+
+The brand pack replaced the original logo and social preview. Their files and generator were removed after the documentation switched to the brand pack and the pipeline graphic.
