@@ -13,5 +13,6 @@ Plumbing. Everything here is modular and tested like any other crate, but nobody
 | [`margen-abi`](margen-abi/README.md) | The C ABI runtime the language bindings share: handles, strings, errors, callbacks, threads |
 | [`margen-bindgen`](margen-bindgen/README.md) | The generator that turns WebIDL into the C ABI and the language bindings |
 | [`engine-tests`](engine-tests/README.md) | Tests that run several crates together in one program |
+| [`leaf-compare`](leaf-compare/README.md) | Tests that run the standards' URL and text encoding data through WebKit's parsers and through the Rust ecosystem's |
 
 The READMEs here are short and plain on purpose. The crates you use are listed under [the crates](../../README.md#the-crates) in the main README, and the [support crates](../support/README.md) (fonts, images, resource loading) have their own page.

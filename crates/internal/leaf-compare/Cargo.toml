@@ -1,0 +1,13 @@
+[package]
+name = "leaf-compare"
+description = "Runs the same standards test data through WebKit's own URL parser and text decoders (webdata) and through the Rust ecosystem's (webleaf), side by side"
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+publish = false
+
+[dev-dependencies]
+webdata = { path = "../webdata" }
+webleaf = { path = "../../support/webleaf", default-features = false, features = ["url", "encoding"] }
+serde_json = "1"
