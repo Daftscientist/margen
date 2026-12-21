@@ -41,6 +41,8 @@
 #include "RenderView.h"
 #include "RenderWidgetInlines.h"
 #include "SecurityOrigin.h"
+#include <WebCore/RenderReplacedStageClients.h>
+#include <WebCore/RenderReplacedStageState.h>
 #include <wtf/Ref.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -120,6 +122,25 @@ void RenderWidget::willBeDestroyed()
 }
 
 RenderWidget::~RenderWidget() = default;
+
+// Forwarding members (G5 E): the original signatures stay here (vtable slots and every caller outside
+// the halves). The bodies are RenderWidget::<name>Implementation in layout/algorithms/g5/e/ and
+// paint/g5/e/, reached through the typed families (rendering/stage/e/RenderReplacedStageClients.h).
+
+void RenderWidget::layout()
+{
+    renderReplacedLayoutClient(*this).layout(*this);
+}
+
+void RenderWidget::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderReplacedPaintClient(*this).paint(*this, paintInfo, paintOffset);
+}
+
+FloatSize RenderWidget::preferredAspectRatioAsSize() const
+{
+    return renderReplacedLayoutClient(*this).preferredAspectRatioAsSize(*this);
+}
 
 // Widgets are always placed on integer boundaries, so rounding the size is actually
 // the desired behavior. This function is here because it's otherwise seldom what we
@@ -217,14 +238,6 @@ void RenderWidget::setWidget(RefPtr<Widget>&& widget)
         cache->childrenChanged(*this);
 }
 
-void RenderWidget::layout()
-{
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    ASSERT(needsLayout());
-
-    clearNeedsLayout();
-}
-
 void RenderWidget::styleDidChange(Style::Difference diff, const Style::ComputedStyle* oldStyle)
 {
     RenderReplaced::styleDidChange(diff, oldStyle);
@@ -245,130 +258,6 @@ void RenderWidget::styleDidChange(Style::Difference diff, const Style::ComputedS
             frameView->host().deviceOrPageScaleFactorChanged();
             frameView->host().scheduleResizeEventIfNeeded();
         }
-    }
-}
-
-void RenderWidget::paintContents(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    ASSERT(!isSkippedContentRoot(*this));
-
-    if (paintInfo.requireSecurityOriginAccessForWidgets) {
-        bool shouldAllow = viewHost().frameOwnerContentIsSameOriginDomain(protect(frameOwnerElement()), document());
-
-        if (!shouldAllow)
-            return;
-    }
-
-    auto contentPaintOffset = paintOffset + location() + contentBoxRect().location();
-    auto snappedPaintOffset = roundPointToDevicePixels(contentPaintOffset, protect(document())->deviceScaleFactor());
-
-    // Tell the widget to paint now. This is the only time the widget is allowed
-    // to paint itself. That way it will composite properly with z-indexed layers.
-    LayoutRect paintRect = paintInfo.rect;
-
-    OptionSet<PaintBehavior> oldBehavior = PaintBehavior::Normal;
-    if (paintInfo.paintBehavior & PaintBehavior::DefaultAsynchronousImageDecode) {
-        if (RefPtr frameView = dynamicDowncast<LocalFrameViewBase>(m_widget)) {
-            oldBehavior = frameView->paintBehavior();
-            frameView->setPaintBehavior(oldBehavior | PaintBehavior::DefaultAsynchronousImageDecode);
-        }
-    }
-
-    auto widgetLocation = protect(m_widget)->frameRect().location();
-    auto widgetPaintOffset = snappedPaintOffset - widgetLocation;
-    // When painting widgets into compositing layers, tx and ty are relative to the enclosing compositing layer,
-    // not the root. In this case, shift the CTM and adjust the paintRect to be root-relative to fix plug-in drawing.
-    if (!widgetPaintOffset.isZero()) {
-        paintInfo.context().translate(widgetPaintOffset);
-        paintRect.move(-widgetPaintOffset.width(), -widgetPaintOffset.height());
-    }
-
-    if (paintInfo.regionContext) {
-        AffineTransform transform;
-        transform.translate(snappedPaintOffset);
-        paintInfo.regionContext->pushTransform(transform);
-    }
-
-    // FIXME: Remove repaintrect enclosing/integral snapping when RenderWidget becomes device pixel snapped.
-    protect(m_widget)->paint(paintInfo.context(), enclosingIntRect(paintRect), paintInfo.requireSecurityOriginAccessForWidgets ? Widget::SecurityOriginPaintPolicy::AccessibleOriginOnly : Widget::SecurityOriginPaintPolicy::AnyOrigin, paintInfo.regionContext);
-
-    if (paintInfo.regionContext)
-        paintInfo.regionContext->popTransform();
-
-    if (!widgetPaintOffset.isZero())
-        paintInfo.context().translate(-widgetPaintOffset);
-
-    if (RefPtr frameView = dynamicDowncast<LocalFrameViewBase>(m_widget)) {
-        bool runOverlapTests = !frameView->host().useSlowRepaintsIfNotOverlapped();
-        if (paintInfo.overlapTestRequests && runOverlapTests) {
-            ASSERT(!paintInfo.overlapTestRequests->contains(this) || (paintInfo.overlapTestRequests->get(this) == protect(m_widget)->frameRect()));
-            paintInfo.overlapTestRequests->set(this, protect(m_widget)->frameRect());
-        }
-        if (paintInfo.paintBehavior & PaintBehavior::DefaultAsynchronousImageDecode)
-            frameView->setPaintBehavior(oldBehavior);
-    }
-}
-
-void RenderWidget::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    if (!shouldPaint(paintInfo, paintOffset))
-        return;
-
-    if (paintInfo.context().detectingContentfulPaint())
-        return;
-
-    LayoutPoint adjustedPaintOffset = paintOffset + location();
-
-    if (hasVisibleBoxDecorations() && (paintInfo.phase == PaintPhase::Foreground || paintInfo.phase == PaintPhase::Selection))
-        paintBoxDecorations(paintInfo, adjustedPaintOffset);
-
-    if (paintInfo.phase == PaintPhase::Mask) {
-        paintMask(paintInfo, adjustedPaintOffset);
-        return;
-    }
-
-    if ((paintInfo.phase == PaintPhase::Outline || paintInfo.phase == PaintPhase::SelfOutline) && hasOutline())
-        paintOutline(paintInfo, LayoutRect(adjustedPaintOffset, borderBoxSize()));
-
-    // FIXME: Shouldn't check if the frame view needs layout during event region painting. This is a workaround
-    // for the fact that non-composited frames depend on their enclosing compositing layer to perform an event
-    // region update on their behalf. See <https://webkit.org/b/210311> for more details.
-    RefPtr frameView = dynamicDowncast<LocalFrameViewBase>(m_widget.get());
-    bool needsEventRegionContentPaint = paintInfo.phase == PaintPhase::EventRegion && frameView && !frameView->needsLayout();
-    if (paintInfo.phase != PaintPhase::Foreground && !needsEventRegionContentPaint)
-        return;
-
-    if (style().border().hasBorderRadius()) {
-        LayoutRect borderRect = LayoutRect(adjustedPaintOffset, borderBoxSize());
-
-        if (borderRect.isEmpty())
-            return;
-
-        // Push a clip if we have a border radius, since we want to round the foreground content that gets painted.
-        paintInfo.context().save();
-        clipToContentBoxShape(paintInfo.context(), adjustedPaintOffset, protect(document())->deviceScaleFactor());
-    }
-
-    if (m_widget && !isSkippedContentRoot(*this))
-        paintContents(paintInfo, paintOffset);
-
-    if (style().border().hasBorderRadius())
-        paintInfo.context().restore();
-
-    if (paintInfo.phase == PaintPhase::EventRegion || paintInfo.phase == PaintPhase::Accessibility)
-        return;
-
-    // Paint a partially transparent wash over selected widgets.
-    if (isSelected() && !protect(document())->printing()) {
-        LayoutRect rect = localSelectionRect();
-        rect.moveBy(adjustedPaintOffset);
-        paintInfo.context().fillRect(snappedIntRect(rect), selectionBackgroundColor());
-    }
-
-    if (hasLayer() && layer()->canResize()) {
-        ASSERT(layer()->scrollableArea());
-        auto controlsRects = layer()->scrollableArea()->overflowControlsRects();
-        layer()->scrollableArea()->paintResizer(paintInfo.context(), roundedIntPoint(adjustedPaintOffset), controlsRects.resizer, paintInfo.rect);
     }
 }
 
@@ -485,28 +374,6 @@ RenderReplaced* RenderWidget::embeddedSVGRoot() const
 {
     // Only <embed> and <object> hosted an SVG document in a widget, and those elements are no longer created.
     return nullptr;
-}
-
-FloatSize RenderWidget::preferredAspectRatioAsSize() const
-{
-    // Size containment suppresses intrinsic dimensions from content, but the
-    // aspect ratio from the CSS aspect-ratio property is still available via the
-    // base class (which doesn't query image data).
-    if (shouldApplySizeOrInlineSizeContainment())
-        return RenderReplaced::preferredAspectRatioAsSize();
-
-    CheckedPtr svgRoot = embeddedSVGRoot();
-    if (!svgRoot)
-        return RenderReplaced::preferredAspectRatioAsSize();
-
-    auto ratio = svgRoot->preferredAspectRatioAsSize();
-    if (!isHorizontalWritingMode() && !ratio.isEmpty())
-        ratio = ratio.transposedSize();
-
-    if (style().aspectRatio().isRatio() || (style().aspectRatio().isAutoAndRatio() && ratio.isEmpty()))
-        ratio = FloatSize::narrowPrecision(style().aspectRatioLogicalWidth().value, style().aspectRatioLogicalHeight().value);
-
-    return ratio;
 }
 
 } // namespace WebCore

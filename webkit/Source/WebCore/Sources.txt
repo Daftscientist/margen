@@ -954,6 +954,10 @@ layout/algorithms/g5/c/RenderTextControlLayout.cpp @no-unify
 layout/algorithms/g5/c/RenderTextControlMultiLineLayout.cpp @no-unify
 layout/algorithms/g5/c/RenderTextControlSingleLineLayout.cpp @no-unify
 layout/algorithms/g5/c/TextControlLayoutFamily.cpp @no-unify
+layout/algorithms/g5/e/RenderImageLayout.cpp @no-unify
+layout/algorithms/g5/e/RenderReplacedLayout.cpp @no-unify
+layout/algorithms/g5/e/RenderReplicaLayout.cpp @no-unify
+layout/algorithms/g5/e/RenderWidgetLayout.cpp @no-unify
 layout/algorithms/g5/f/RenderDeprecatedFlexibleBoxLayout.cpp @no-unify
 layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp @no-unify
 layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp @no-unify
@@ -964,6 +968,12 @@ layout/algorithms/g5/i1/RenderInlineLayout.cpp @no-unify
 layout/algorithms/g5/i1/RenderLineBoxListLayout.cpp @no-unify
 layout/algorithms/g5/i1/RenderTextLayout.cpp @no-unify
 layout/algorithms/g5/i1/RenderTextLineBoxesLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderFragmentContainerLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderFragmentContainerSetLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderFragmentedFlowLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderMultiColumnFlowLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderMultiColumnSetLayout.cpp @no-unify
+layout/algorithms/g5/q/RenderLayerScrollableAreaLayout.cpp @no-unify
 layout/algorithms/g5/t/RenderTableCellLayout.cpp @no-unify
 layout/algorithms/g5/t/RenderTableLayout.cpp @no-unify
 layout/algorithms/g5/t/RenderTableRowLayout.cpp @no-unify
@@ -1285,6 +1295,10 @@ paint/g5/c/RenderListBoxPaint.cpp @no-unify
 paint/g5/c/RenderListItemPaint.cpp @no-unify
 paint/g5/c/RenderListMarkerPaint.cpp @no-unify
 paint/g5/c/RenderScrollbarPartPaint.cpp @no-unify
+paint/g5/e/RenderImagePaint.cpp @no-unify
+paint/g5/e/RenderReplacedPaint.cpp @no-unify
+paint/g5/e/RenderReplicaPaint.cpp @no-unify
+paint/g5/e/RenderWidgetPaint.cpp @no-unify
 paint/g5/f/RenderFlexibleBoxPaint.cpp @no-unify
 paint/g5/g/RenderGridPaint.cpp @no-unify
 paint/g5/h/RenderLayerCompositing.cpp @no-unify
@@ -1293,6 +1307,8 @@ paint/g5/h/RenderLayerSVGAdditionsPaint.cpp @no-unify
 paint/g5/i1/RenderCombineTextPaint.cpp @no-unify
 paint/g5/i1/RenderInlinePaint.cpp @no-unify
 paint/g5/l3/LayoutIntegrationLineLayoutPaint.cpp @no-unify
+paint/g5/m/RenderMultiColumnSetPaint.cpp @no-unify
+paint/g5/q/RenderLayerScrollableAreaPaint.cpp @no-unify
 paint/g5/t/RenderTableCellPaint.cpp @no-unify
 paint/g5/t/RenderTablePaint.cpp @no-unify
 paint/g5/t/RenderTableRowPaint.cpp @no-unify

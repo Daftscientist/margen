@@ -51,6 +51,19 @@ private:
     bool canHaveChildren() const override { return false; }
     void computeIntrinsicLogicalWidthContributions() override;
     std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidths() const override { ASSERT_NOT_REACHED(); return { }; }
+
+    // G5 E. The original bodies of the members above that RenderReplica executes through the typed RenderReplaced
+    // families (rendering/stage/e/RenderReplacedStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/e/ and paint/g5/e/ and called only by
+    // IntegratedRenderReplacedLayout and IntegratedRenderReplacedPaint.
+    friend class IntegratedRenderReplacedLayout;
+    friend class IntegratedRenderReplacedPaint;
+
+private:
+    void layoutImplementation();
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore

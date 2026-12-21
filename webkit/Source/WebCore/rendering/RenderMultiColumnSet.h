@@ -240,6 +240,21 @@ private:
         unsigned m_assumedImplicitBreaks { 0 }; // Number of implicit breaks in this run assumed so far.
     };
     Vector<ContentRun, 1> m_contentRuns;
+
+    // G5 M. The original bodies of the members above that RenderMultiColumnSet executes through the typed RenderFragment
+    // families (rendering/stage/m/RenderFragmentStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/m/ and paint/g5/m/ and called only by
+    // IntegratedRenderFragmentLayout and IntegratedRenderFragmentPaint.
+    friend class IntegratedRenderFragmentLayout;
+    friend class IntegratedRenderFragmentPaint;
+
+private:
+    void updateLogicalWidthImplementation();
+    void layoutImplementation();
+    RenderBox::LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit, LayoutUnit logicalTop) const;
+    void addOverflowFromInFlowChildrenImplementation(OptionSet<ComputeOverflowOptions> options);
+
+    void paintColumnRulesImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore

@@ -32,6 +32,8 @@
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderLayer.h"
+#include <WebCore/RenderReplacedStageClients.h>
+#include <WebCore/RenderReplacedStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -51,38 +53,24 @@ RenderReplica::RenderReplica(Document& document, Style::ComputedStyle&& style)
 }
 
 RenderReplica::~RenderReplica() = default;
-    
+
+// Forwarding members (G5 E): the original signatures stay here (vtable slots and every caller outside
+// the halves). The bodies are RenderReplica::<name>Implementation in layout/algorithms/g5/e/ and
+// paint/g5/e/, reached through the typed families (rendering/stage/e/RenderReplacedStageClients.h).
+
 void RenderReplica::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    setBorderBoxInContainer(parentBox()->borderBoxRect());
-    updateLayerTransform();
-    clearNeedsLayout();
+    renderReplacedLayoutClient(*this).layout(*this);
 }
 
 void RenderReplica::computeIntrinsicLogicalWidthContributions()
 {
-    m_minContentLogicalWidthContribution = parentBox()->borderBoxWidth();
-    m_maxContentLogicalWidthContribution = m_minContentLogicalWidthContribution;
-    clearContentLogicalWidthsInvalidation();
+    renderReplacedLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
 }
 
 void RenderReplica::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (paintInfo.phase != PaintPhase::Foreground && paintInfo.phase != PaintPhase::Mask)
-        return;
- 
-    LayoutPoint adjustedPaintOffset = paintOffset + location();
-
-    if (paintInfo.phase == PaintPhase::Foreground) {
-        // Turn around and paint the parent layer. Use temporary clipRects, so that the layer doesn't end up caching clip rects
-        // computing using the wrong rootLayer
-        CheckedPtr rootPaintingLayer = layer()->transform() ? layer()->parent() : layer()->enclosingTransformedAncestor();
-        RenderLayer::LayerPaintingInfo paintingInfo(rootPaintingLayer.get(), paintInfo.rect, PaintBehavior::Normal, LayoutSize(), 0);
-        OptionSet<RenderLayer::PaintLayerFlag> flags { RenderLayer::PaintLayerFlag::HaveTransparency, RenderLayer::PaintLayerFlag::AppliedTransform, RenderLayer::PaintLayerFlag::TemporaryClipRects, RenderLayer::PaintLayerFlag::PaintingReflection };
-        layer()->parent()->paintLayer(paintInfo.context(), paintingInfo, flags);
-    } else if (paintInfo.phase == PaintPhase::Mask)
-        paintMask(paintInfo, adjustedPaintOffset);
+    renderReplacedPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
-
+    
 } // namespace WebCore

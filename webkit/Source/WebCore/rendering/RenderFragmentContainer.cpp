@@ -48,6 +48,8 @@
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleResolver.h"
+#include <WebCore/RenderFragmentStageClients.h>
+#include <WebCore/RenderFragmentStageState.h>
 #include <wtf/HexNumber.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -68,6 +70,20 @@ RenderFragmentContainer::RenderFragmentContainer(Type type, Document& document, 
 }
 
 RenderFragmentContainer::~RenderFragmentContainer() = default;
+
+// Forwarding members (G5 M): the original signatures stay here (vtable slots and every caller outside
+// the halves). The bodies are RenderFragmentContainer::<name>Implementation in layout/algorithms/g5/m/ and
+// paint/g5/m/, reached through the typed families (rendering/stage/m/RenderFragmentStageClients.h).
+
+std::pair<LayoutUnit, LayoutUnit> RenderFragmentContainer::computeIntrinsicLogicalWidths() const
+{
+    return renderFragmentLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
+}
+
+void RenderFragmentContainer::computeIntrinsicLogicalWidthContributions()
+{
+    renderFragmentLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
+}
 
 LayoutPoint RenderFragmentContainer::mapFragmentPointIntoFragmentedFlowCoordinates(const LayoutPoint& point)
 {
@@ -374,39 +390,6 @@ void RenderFragmentContainer::willBeRemovedFromTree()
     RenderBlockFlow::willBeRemovedFromTree();
 
     detachFragment();
-}
-
-std::pair<LayoutUnit, LayoutUnit> RenderFragmentContainer::computeIntrinsicLogicalWidths() const
-{
-    if (isValid())
-        return { };
-    return RenderBlockFlow::computeIntrinsicLogicalWidths();
-}
-
-void RenderFragmentContainer::computeIntrinsicLogicalWidthContributions()
-{
-    ASSERT(hasInvalidContentLogicalWidths());
-
-    if (!isValid()) {
-        RenderBlockFlow::computeIntrinsicLogicalWidthContributions();
-        return;
-    }
-
-    // FIXME: Currently, the code handles only the <length> case for min-width/max-width.
-    // It should also support other values, like percentage, calc or viewport relative.
-    m_minContentLogicalWidthContribution = 0_lu;
-    m_maxContentLogicalWidthContribution = 0_lu;
-
-    CheckedRef styleToUse = style();
-    if (auto fixedLogicalWidth = styleToUse->logicalWidth().tryFixed(); fixedLogicalWidth && fixedLogicalWidth->isPositive()) {
-        m_maxContentLogicalWidthContribution = adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalWidth);
-        m_minContentLogicalWidthContribution = m_maxContentLogicalWidthContribution;
-    } else
-        std::tie(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution) = computeIntrinsicLogicalWidths();
-
-    constrainIntrinsicLogicalWidthsByMinMax(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution);
-
-    clearContentLogicalWidthsInvalidation();
 }
 
 LayoutRect RenderFragmentContainer::computedVisualOverflowRectForBox(const RenderBox& box) const

@@ -41,6 +41,8 @@
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
+#include <WebCore/RenderFragmentStageClients.h>
+#include <WebCore/RenderFragmentStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -56,6 +58,35 @@ RenderMultiColumnSet::RenderMultiColumnSet(RenderFragmentedFlow& fragmentedFlow,
 }
 
 RenderMultiColumnSet::~RenderMultiColumnSet() = default;
+
+// Forwarding members (G5 M): the original signatures stay here (vtable slots and every caller outside
+// the halves). The bodies are RenderMultiColumnSet::<name>Implementation in layout/algorithms/g5/m/ and
+// paint/g5/m/, reached through the typed families (rendering/stage/m/RenderFragmentStageClients.h).
+
+void RenderMultiColumnSet::updateLogicalWidth()
+{
+    renderFragmentLayoutClient(*this).updateLogicalWidth(*this);
+}
+
+void RenderMultiColumnSet::layout()
+{
+    renderFragmentLayoutClient(*this).layout(*this);
+}
+
+RenderBox::LogicalExtentComputedValues RenderMultiColumnSet::computeLogicalHeight(LayoutUnit unused, LayoutUnit logicalTop) const
+{
+    return renderFragmentLayoutClient(*this).computeLogicalHeight(*this, unused, logicalTop);
+}
+
+void RenderMultiColumnSet::paintColumnRules(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    renderFragmentPaintClient(*this).paintColumnRules(*this, paintInfo, paintOffset);
+}
+
+void RenderMultiColumnSet::addOverflowFromInFlowChildren(OptionSet<ComputeOverflowOptions> options)
+{
+    renderFragmentLayoutClient(*this).addOverflowFromInFlowChildren(*this, options);
+}
 
 RenderMultiColumnSet* RenderMultiColumnSet::nextSiblingMultiColumnSet() const
 {
@@ -159,284 +190,6 @@ LayoutUnit RenderMultiColumnSet::pageLogicalTopForOffset(LayoutUnit offset) cons
 {
     unsigned columnIndex = columnIndexAtOffset(offset, AssumeNewColumns);
     return logicalTopInFragmentedFlow() + columnIndex * computedColumnHeight();
-}
-
-void RenderMultiColumnSet::setAndConstrainColumnHeight(LayoutUnit newHeight)
-{
-    m_computedColumnHeight = newHeight;
-    if (m_computedColumnHeight > m_maxColumnHeight)
-        m_computedColumnHeight = m_maxColumnHeight;
-    
-    // FIXME: The available column height is not the same as the constrained height specified
-    // by the pagination API. The column set in this case is allowed to be bigger than the
-    // height of a single column. We cache available column height in order to use it
-    // in computeLogicalHeight later. This is pretty gross, and maybe there's a better way
-    // to formalize the idea of clamped column heights without having a view dependency
-    // here.
-    m_availableColumnHeight = m_computedColumnHeight;
-    if (multiColumnFlow() && !multiColumnFlow()->progressionIsInline() && parent()->isRenderView()) {
-        int pageLength = view().frameView().pagination().pageLength;
-        if (pageLength)
-            m_computedColumnHeight = pageLength;
-    }
-    
-    m_columnHeightComputed = true;
-
-    // FIXME: the height may also be affected by the enclosing pagination context, if any.
-}
-
-unsigned RenderMultiColumnSet::findRunWithTallestColumns() const
-{
-    unsigned indexWithLargestHeight = 0;
-    LayoutUnit largestHeight;
-    LayoutUnit previousOffset;
-    size_t runCount = m_contentRuns.size();
-    ASSERT(runCount);
-    for (size_t i = 0; i < runCount; i++) {
-        const ContentRun& run = m_contentRuns[i];
-        LayoutUnit height = run.columnLogicalHeight(previousOffset);
-        if (largestHeight < height) {
-            largestHeight = height;
-            indexWithLargestHeight = i;
-        }
-        previousOffset = run.breakOffset();
-    }
-    return indexWithLargestHeight;
-}
-
-void RenderMultiColumnSet::distributeImplicitBreaks()
-{
-#ifndef NDEBUG
-    // There should be no implicit breaks assumed at this point.
-    for (unsigned i = 0; i < forcedBreaksCount(); i++)
-        ASSERT(!m_contentRuns[i].assumedImplicitBreaks());
-#endif // NDEBUG
-
-    // Insert a final content run to encompass all content. This will include overflow if this is
-    // the last set.
-    addForcedBreak(logicalBottomInFragmentedFlow());
-    unsigned breakCount = forcedBreaksCount();
-
-    // If there is room for more breaks (to reach the used value of column-count), imagine that we
-    // insert implicit breaks at suitable locations. At any given time, the content run with the
-    // currently tallest columns will get another implicit break "inserted", which will increase its
-    // column count by one and shrink its columns' height. Repeat until we have the desired total
-    // number of breaks. The largest column height among the runs will then be the initial column
-    // height for the balancer to use.
-    while (breakCount < m_computedColumnCount) {
-        unsigned index = findRunWithTallestColumns();
-        m_contentRuns[index].assumeAnotherImplicitBreak();
-        breakCount++;
-    }
-}
-
-LayoutUnit RenderMultiColumnSet::calculateBalancedHeight(bool initial) const
-{
-    if (initial) {
-        // Start with the lowest imaginable column height.
-        unsigned index = findRunWithTallestColumns();
-        LayoutUnit startOffset = index > 0 ? m_contentRuns[index - 1].breakOffset() : logicalTopInFragmentedFlow();
-        return std::max<LayoutUnit>(m_contentRuns[index].columnLogicalHeight(startOffset), m_minimumColumnHeight);
-    }
-
-    LayoutUnit sizeContainmentShortage = std::max<LayoutUnit>(LayoutUnit(), m_spaceShortageForSizeContainment);
-    if (columnCount() <= computedColumnCount()) {
-        // With the current column height, the content fits without creating overflowing columns. We're done.
-        return m_computedColumnHeight + sizeContainmentShortage;
-    }
-
-    if (forcedBreaksCount() >= computedColumnCount()) {
-        // Too many forced breaks to allow any implicit breaks. Initial balancing should already
-        // have set a good height. There's nothing more we should do.
-        return m_computedColumnHeight + sizeContainmentShortage;
-    }
-
-    if (m_computedColumnHeight >= m_maxColumnHeight) {
-        // We cannot stretch any further. We'll just have to live with the overflowing columns. This
-        // typically happens if the max column height is less than the height of the tallest piece
-        // of unbreakable content (e.g. lines).
-        return m_computedColumnHeight;
-    }
-
-    // If the initial guessed column height wasn't enough, stretch it now. Stretch by the lowest
-    // amount of space shortage found during layout.
-
-    ASSERT(m_minSpaceShortage > 0); // We should never _shrink_ the height!
-    // ASSERT(m_minSpaceShortage != RenderFragmentedFlow::maxLogicalHeight()); // If this happens, we probably have a bug.
-    if (m_minSpaceShortage == RenderFragmentedFlow::maxLogicalHeight())
-        return m_computedColumnHeight + sizeContainmentShortage; // So bail out rather than looping infinitely.
-
-    auto toAdd = std::max<LayoutUnit>(sizeContainmentShortage, m_minSpaceShortage);
-    return m_computedColumnHeight + toAdd;
-}
-
-void RenderMultiColumnSet::clearForcedBreaks()
-{
-    m_contentRuns.clear();
-}
-
-void RenderMultiColumnSet::addForcedBreak(LayoutUnit offsetFromFirstPage)
-{
-    if (!requiresBalancing())
-        return;
-    if (!m_contentRuns.isEmpty() && offsetFromFirstPage <= m_contentRuns.last().breakOffset())
-        return;
-    // Append another item as long as we haven't exceeded used column count. What ends up in the
-    // overflow area shouldn't affect column balancing.
-    if (m_contentRuns.size() < m_computedColumnCount)
-        m_contentRuns.append(ContentRun(offsetFromFirstPage));
-}
-
-bool RenderMultiColumnSet::recalculateColumnHeight(bool initial)
-{
-    LayoutUnit oldColumnHeight = m_computedColumnHeight;
-    if (requiresBalancing()) {
-        if (initial)
-            distributeImplicitBreaks();
-        LayoutUnit newColumnHeight = calculateBalancedHeight(initial);
-        setAndConstrainColumnHeight(newColumnHeight);
-        // After having calculated an initial column height, the multicol container typically needs at
-        // least one more layout pass with a new column height, but if a height was specified, we only
-        // need to do this if we think that we need less space than specified. Conversely, if we
-        // determined that the columns need to be as tall as the specified height of the container, we
-        // have already laid it out correctly, and there's no need for another pass.
-    } else {
-        // The position of the column set may have changed, in which case height available for
-        // columns may have changed as well.
-        setAndConstrainColumnHeight(m_computedColumnHeight);
-    }
-    if (m_computedColumnHeight == oldColumnHeight)
-        return false; // No change. We're done.
-
-    m_minSpaceShortage = RenderFragmentedFlow::maxLogicalHeight();
-    return true; // Need another pass.
-}
-
-void RenderMultiColumnSet::recordSpaceShortage(LayoutUnit spaceShortage)
-{
-    if (spaceShortage >= m_minSpaceShortage)
-        return;
-
-    // The space shortage is what we use as our stretch amount. We need a positive number here in
-    // order to get anywhere. Some lines actually have zero height. Ignore them.
-    if (spaceShortage > 0)
-        m_minSpaceShortage = spaceShortage;
-}
-
-void RenderMultiColumnSet::updateLogicalWidth()
-{
-    setComputedColumnWidthAndCount(multiColumnFlow()->columnWidth(), multiColumnFlow()->columnCount()); // FIXME: This will eventually vary if we are contained inside fragments.
-    
-    // FIXME: When we add fragments support, we'll start it off at the width of the multi-column
-    // block in that particular fragment.
-    setLogicalWidth(multiColumnBlockFlow()->contentBoxLogicalWidth());
-}
-
-bool RenderMultiColumnSet::requiresBalancing() const
-{
-    if (!multiColumnFlow()->progressionIsInline())
-        return false;
-
-    if (auto* next = RenderMultiColumnFlow::nextColumnSetOrSpannerSiblingOf(this)) {
-        if (!next->isRenderMultiColumnSet() && !next->isLegend()) {
-            // If we're followed by a spanner, we need to balance.
-            ASSERT(multiColumnFlow()->findColumnSpannerPlaceholder(*next));
-            return true;
-        }
-    }
-    RenderBlockFlow* container = multiColumnBlockFlow();
-    if (container->style().columnFill() == ColumnFill::Balance)
-        return true;
-    return !multiColumnFlow()->columnHeightAvailable();
-}
-
-void RenderMultiColumnSet::prepareForLayout(bool initial)
-{
-    // Guess box logical top. This might eliminate the need for another layout pass.
-    if (RenderBox* previous = RenderMultiColumnFlow::previousColumnSetOrSpannerSiblingOf(this))
-        setLogicalTop(previous->logicalBottom() + previous->marginAfter());
-    else
-        setLogicalTop(multiColumnBlockFlow()->borderAndPaddingBefore());
-
-    if (initial)
-        m_maxColumnHeight = calculateMaxColumnHeight();
-    if (requiresBalancing()) {
-        if (initial) {
-            m_computedColumnHeight = 0;
-            m_availableColumnHeight = 0;
-            m_columnHeightComputed = false;
-        }
-    } else
-        setAndConstrainColumnHeight(heightAdjustedForSetOffset(multiColumnFlow()->columnHeightAvailable()));
-
-    // Set box width.
-    updateLogicalWidth();
-
-    // Any breaks will be re-inserted during layout, so get rid of what we already have.
-    clearForcedBreaks();
-
-    // Nuke previously stored minimum column height. Contents may have changed for all we know.
-    m_minimumColumnHeight = 0;
-
-    m_spaceShortageForSizeContainment = 0;
-
-    // Start with "infinite" flow thread portion height until height is known.
-    setLogicalBottomInFragmentedFlow(RenderFragmentedFlow::maxLogicalHeight());
-
-    setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-}
-
-void RenderMultiColumnSet::beginFlow(RenderBlock* container)
-{
-    RenderMultiColumnFlow* fragmentedFlow = multiColumnFlow();
-
-    // At this point layout is exactly at the beginning of this set. Store block offset from flow
-    // thread start.
-    LayoutUnit logicalTopInFragmentedFlow = fragmentedFlow->offsetFromLogicalTopOfFirstFragment(container) + container->logicalHeight();
-    setLogicalTopInFragmentedFlow(logicalTopInFragmentedFlow);
-}
-
-void RenderMultiColumnSet::endFlow(RenderBlock* container, LayoutUnit bottomInContainer)
-{
-    RenderMultiColumnFlow* fragmentedFlow = multiColumnFlow();
-
-    // At this point layout is exactly at the end of this set. Store block offset from flow thread
-    // start. Also note that a new column height may have affected the height used in the flow
-    // thread (because of struts), which may affect the number of columns. So we also need to update
-    // the flow thread portion height in order to be able to calculate actual column-count.
-    LayoutUnit logicalBottomInFragmentedFlow = fragmentedFlow->offsetFromLogicalTopOfFirstFragment(container) + bottomInContainer;
-    setLogicalBottomInFragmentedFlow(logicalBottomInFragmentedFlow);
-    container->setLogicalHeight(bottomInContainer);
-}
-
-void RenderMultiColumnSet::layout()
-{
-    RenderBlockFlow::layout();
-
-    // At this point the logical top and bottom of the column set are known. Update maximum column
-    // height (multicol height may be constrained).
-    m_maxColumnHeight = calculateMaxColumnHeight();
-
-    if (!nextSiblingMultiColumnSet()) {
-        // This is the last set, i.e. the last fragment. Seize the opportunity to validate them.
-        multiColumnFlow()->validateFragments();
-    }
-}
-
-RenderBox::LogicalExtentComputedValues RenderMultiColumnSet::computeLogicalHeight(LayoutUnit, LayoutUnit logicalTop) const
-{
-    return { m_availableColumnHeight, logicalTop, ComputedMarginValues() };
-}
-
-LayoutUnit RenderMultiColumnSet::calculateMaxColumnHeight() const
-{
-    RenderBlockFlow* multicolBlock = multiColumnBlockFlow();
-    const Style::ComputedStyle& multicolStyle = multicolBlock->style();
-    LayoutUnit availableHeight = multiColumnFlow()->columnHeightAvailable();
-    LayoutUnit maxColumnHeight = availableHeight ? availableHeight : RenderFragmentedFlow::maxLogicalHeight();
-    if (!multicolStyle.logicalMaxHeight().isNone())
-        maxColumnHeight = std::min(maxColumnHeight, multicolBlock->computeContentLogicalHeight(multicolStyle.logicalMaxHeight(), std::nullopt).value_or(maxColumnHeight));
-    return heightAdjustedForSetOffset(maxColumnHeight);
 }
 
 LayoutUnit RenderMultiColumnSet::columnGap() const
@@ -622,91 +375,6 @@ LayoutRect RenderMultiColumnSet::fragmentedFlowPortionOverflowRect(const LayoutR
         }
     }
     return overflowRect;
-}
-
-void RenderMultiColumnSet::paintColumnRules(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
-{
-    if (paintInfo.context().paintingDisabled())
-        return;
-
-    auto* fragmentedFlow = multiColumnFlow();
-    auto& blockStyle = parent()->style();
-
-    auto ruleStyle = collapsedBorderStyle(blockStyle.columnRuleStyle());
-    if (!isVisibleBorderStyle(ruleStyle) || blockStyle.columnRuleColor().isKnownTransparent())
-        return;
-
-    auto colCount = columnCount();
-    if (colCount <= 1)
-        return;
-
-    auto ruleColor = blockStyle.visitedDependentColumnRuleColorApplyingColorFilter();
-    auto ruleThickness = Style::evaluate<LayoutUnit>(blockStyle.usedColumnRuleWidth(), blockStyle.usedZoomForLength(), blockStyle.deviceScaleFactor());
-    auto colGap = columnGap();
-
-    bool antialias = BorderPainter::shouldAntialiasLines(paintInfo.context());
-
-    if (fragmentedFlow->progressionIsInline()) {
-        bool isLogicalLeftInlineStart = writingMode().isLogicalLeftInlineStart() ^ fragmentedFlow->progressionIsReversed();
-        LayoutUnit currLogicalLeftOffset = isLogicalLeftInlineStart ? 0_lu : contentBoxLogicalWidth();
-        LayoutUnit ruleAdd = logicalLeftOffsetForContent();
-        LayoutUnit ruleLogicalLeft = isLogicalLeftInlineStart ? 0_lu : contentBoxLogicalWidth();
-        LayoutUnit inlineDirectionSize = computedColumnWidth();
-        BoxSide boxSide = isHorizontalWritingMode()
-            ? isLogicalLeftInlineStart ? BoxSide::Left : BoxSide::Right
-            : isLogicalLeftInlineStart ? BoxSide::Top : BoxSide::Bottom;
-
-        for (unsigned i = 0; i < colCount; i++) {
-            // Move to the next position.
-            if (isLogicalLeftInlineStart) {
-                ruleLogicalLeft += inlineDirectionSize + colGap / 2;
-                currLogicalLeftOffset += inlineDirectionSize + colGap;
-            } else {
-                ruleLogicalLeft -= (inlineDirectionSize + colGap / 2);
-                currLogicalLeftOffset -= (inlineDirectionSize + colGap);
-            }
-
-            // Now paint the column rule.
-            if (i < colCount - 1) {
-                LayoutUnit ruleLeft = isHorizontalWritingMode() ? paintOffset.x() + ruleLogicalLeft - ruleThickness / 2 + ruleAdd : paintOffset.x() + borderLeft() + paddingLeft();
-                LayoutUnit ruleRight = isHorizontalWritingMode() ? ruleLeft + ruleThickness : ruleLeft + contentBoxWidth();
-                LayoutUnit ruleTop = isHorizontalWritingMode() ? paintOffset.y() + borderTop() + paddingTop() : paintOffset.y() + ruleLogicalLeft - ruleThickness / 2 + ruleAdd;
-                LayoutUnit ruleBottom = isHorizontalWritingMode() ? ruleTop + contentBoxHeight() : ruleTop + ruleThickness;
-                IntRect pixelSnappedRuleRect = snappedIntRect(ruleLeft, ruleTop, ruleRight - ruleLeft, ruleBottom - ruleTop);
-                BorderPainter::drawLineForBoxSide(paintInfo.context(), protect(document()), pixelSnappedRuleRect, boxSide, ruleColor, ruleStyle, 0, 0, antialias);
-            }
-            
-            ruleLogicalLeft = currLogicalLeftOffset;
-        }
-    } else {
-        bool topToBottom = !writingMode().isBlockFlipped() ^ fragmentedFlow->progressionIsReversed();
-        LayoutUnit ruleLeft = isHorizontalWritingMode() ? 0_lu : colGap / 2 - colGap - ruleThickness / 2;
-        LayoutUnit ruleWidth = isHorizontalWritingMode() ? contentBoxWidth() : ruleThickness;
-        LayoutUnit ruleTop = isHorizontalWritingMode() ? colGap / 2 - colGap - ruleThickness / 2 : 0_lu;
-        LayoutUnit ruleHeight = isHorizontalWritingMode() ? ruleThickness : contentBoxHeight();
-        LayoutRect ruleRect(ruleLeft, ruleTop, ruleWidth, ruleHeight);
-
-        if (!topToBottom) {
-            if (isHorizontalWritingMode())
-                ruleRect.setY(borderBoxHeight() - ruleRect.maxY());
-            else
-                ruleRect.setX(borderBoxWidth() - ruleRect.maxX());
-        }
-
-        ruleRect.moveBy(paintOffset);
-
-        BoxSide boxSide = isHorizontalWritingMode() ? topToBottom ? BoxSide::Top : BoxSide::Bottom : topToBottom ? BoxSide::Left : BoxSide::Right;
-
-        LayoutSize step(0_lu, topToBottom ? computedColumnHeight() + colGap : -(computedColumnHeight() + colGap));
-        if (!isHorizontalWritingMode())
-            step = step.transposedSize();
-
-        for (unsigned i = 1; i < colCount; i++) {
-            ruleRect.move(step);
-            IntRect pixelSnappedRuleRect = snappedIntRect(ruleRect);
-            BorderPainter::drawLineForBoxSide(paintInfo.context(), protect(document()), pixelSnappedRuleRect, boxSide, ruleColor, ruleStyle, 0, 0, antialias);
-        }
-    }
 }
 
 void RenderMultiColumnSet::repaintFragmentedFlowContent(const LayoutRect& repaintRect) const
@@ -959,23 +627,6 @@ LayoutPoint RenderMultiColumnSet::columnTranslationForOffset(const LayoutUnit& o
         translationOffset = translationOffset.transposedPoint();
     
     return translationOffset;
-}
-
-void RenderMultiColumnSet::addOverflowFromInFlowChildren(OptionSet<ComputeOverflowOptions> options)
-{
-    UNUSED_PARAM(options);
-
-    // FIXME: Need to do much better here.
-    unsigned colCount = columnCount();
-    if (!colCount)
-        return;
-    
-    LayoutRect lastRect = columnRectAt(colCount - 1);
-    addLayoutOverflow(lastRect);
-    if (!hasNonVisibleOverflow())
-        addVisualOverflow(lastRect);
-    if (hasRenderOverflow())
-        m_overflow->addContentOverflow(lastRect);
 }
 
 PositionWithAffinity RenderMultiColumnSet::positionForPoint(const LayoutPoint& logicalPoint, HitTestSource source, const RenderFragmentContainer*)

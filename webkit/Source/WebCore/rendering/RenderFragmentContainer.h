@@ -163,6 +163,17 @@ private:
     RenderBoxFragmentInfoMap m_renderBoxFragmentInfo;
 
     bool m_isValid { false };
+
+    // G5 M. The original bodies of the members above that RenderFragmentContainer executes through the typed RenderFragment
+    // families (rendering/stage/m/RenderFragmentStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/m/ and paint/g5/m/ and called only by
+    // IntegratedRenderFragmentLayout and IntegratedRenderFragmentPaint.
+    friend class IntegratedRenderFragmentLayout;
+    friend class IntegratedRenderFragmentPaint;
+
+private:
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
 };
 
 class CurrentRenderFragmentContainerMaintainer {

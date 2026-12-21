@@ -116,6 +116,19 @@ private:
 
     RefPtr<Widget> m_widget;
     IntRect m_clipRect; // The rectangle needs to remain correct after scrolling, so it is stored in content view coordinates, and not clipped to window.
+
+    // G5 E. The original bodies of the members above that RenderWidget executes through the typed RenderReplaced
+    // families (rendering/stage/e/RenderReplacedStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/e/ and paint/g5/e/ and called only by
+    // IntegratedRenderReplacedLayout and IntegratedRenderReplacedPaint.
+    friend class IntegratedRenderReplacedLayout;
+    friend class IntegratedRenderReplacedPaint;
+
+private:
+    void layoutImplementation();
+    FloatSize preferredAspectRatioAsSizeImplementation() const;
+
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore

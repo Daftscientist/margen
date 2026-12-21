@@ -87,6 +87,8 @@
 #include "ScrollbarsController.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/RenderLayerScrollableAreaStageClients.h>
+#include <WebCore/RenderLayerScrollableAreaStageState.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
@@ -104,6 +106,114 @@ RenderLayerScrollableArea::RenderLayerScrollableArea(RenderLayer& layer)
 }
 
 RenderLayerScrollableArea::~RenderLayerScrollableArea() = default;
+
+RenderLayerScrollableAreaStageBundle::RenderLayerScrollableAreaStageBundle(RenderStageServices& services)
+    : context(services)
+    , layout(services.family<RenderLayerScrollableAreaLayoutClient>())
+    , paint(services.family<RenderLayerScrollableAreaPaintClient>())
+{
+}
+
+// The typed clients are shared by the renderers of a services context (a few bundles at most, the last
+// used one is remembered): a request resolves the renderer's services, then the bundle of those, then
+// asks the handle, which yields no client once its service was detached, shut down or replaced.
+// Executing a family operation without its service stops explicitly: a required layout or paint
+// operation is never replaced by a silent default.
+static RenderLayerScrollableAreaStageBundle& renderLayerScrollableAreaStageBundle(RenderStageServices& services)
+{
+    static NeverDestroyed<Vector<std::unique_ptr<RenderLayerScrollableAreaStageBundle>>> bundles;
+    static RenderLayerScrollableAreaStageBundle* last = nullptr;
+    if (last && last->context.get() == &services)
+        return *last;
+    last = nullptr;
+    bundles->removeAllMatching([](auto& bundle) { return !bundle->context; });
+    for (auto& bundle : bundles.get()) {
+        if (bundle->context.get() == &services) {
+            last = bundle.get();
+            return *last;
+        }
+    }
+    bundles->append(makeUnique<RenderLayerScrollableAreaStageBundle>(services));
+    last = bundles->last().get();
+    return *last;
+}
+
+// The lookups take the renderer whose services they resolve (declared in rendering/stage/q/RenderLayerScrollableAreaStageState.h).
+// The IfAvailable entries serve the operations a tree without that service can still reach (a style change, say), where
+// "no service" has a truthful answer: there was never any layout or painting to update.
+RenderLayerScrollableAreaLayoutClient* renderLayerScrollableAreaLayoutClientIfAvailable(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    return services ? renderLayerScrollableAreaStageBundle(*services).layout.get() : nullptr;
+}
+
+RenderLayerScrollableAreaPaintClient* renderLayerScrollableAreaPaintClientIfAvailable(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    return services ? renderLayerScrollableAreaStageBundle(*services).paint.get() : nullptr;
+}
+
+RenderLayerScrollableAreaLayoutClient& renderLayerScrollableAreaLayoutClient(const RenderObject& renderer)
+{
+    auto* client = renderLayerScrollableAreaLayoutClientIfAvailable(renderer);
+    RELEASE_ASSERT_WITH_MESSAGE(client, "Scrollable area layout capability is unavailable");
+    return *client;
+}
+
+RenderLayerScrollableAreaPaintClient& renderLayerScrollableAreaPaintClient(const RenderObject& renderer)
+{
+    auto* client = renderLayerScrollableAreaPaintClientIfAvailable(renderer);
+    RELEASE_ASSERT_WITH_MESSAGE(client, "Scrollable area paint capability is unavailable");
+    return *client;
+}
+
+// Forwarding members (G5 Q): the original signatures stay here (vtable slots and every caller outside
+// the halves). The bodies are RenderLayerScrollableArea::<name>Implementation in layout/algorithms/g5/q/ and
+// paint/g5/q/, reached through the typed families (rendering/stage/q/RenderLayerScrollableAreaStageClients.h).
+
+void RenderLayerScrollableArea::computeScrollDimensions()
+{
+    if (auto* client = renderLayerScrollableAreaLayoutClientIfAvailable(m_layer.renderer()))
+        client->computeScrollDimensions(*this);
+}
+
+void RenderLayerScrollableArea::computeHasCompositedScrollableOverflow(LayoutUpToDate layoutUpToDate)
+{
+    if (auto* client = renderLayerScrollableAreaLayoutClientIfAvailable(m_layer.renderer()))
+        client->computeHasCompositedScrollableOverflow(*this, layoutUpToDate);
+}
+
+void RenderLayerScrollableArea::updateScrollbarsAfterStyleChange(const Style::ComputedStyle* oldStyle)
+{
+    if (auto* client = renderLayerScrollableAreaLayoutClientIfAvailable(m_layer.renderer()))
+        client->updateScrollbarsAfterStyleChange(*this, oldStyle);
+}
+
+std::optional<ScrollbarUpdateScope> RenderLayerScrollableArea::updateScrollInfoAfterLayout()
+{
+    return renderLayerScrollableAreaLayoutClient(m_layer.renderer()).updateScrollInfoAfterLayout(*this);
+}
+
+void RenderLayerScrollableArea::updateScrollbarSteps()
+{
+    if (auto* client = renderLayerScrollableAreaLayoutClientIfAvailable(m_layer.renderer()))
+        client->updateScrollbarSteps(*this);
+}
+
+void RenderLayerScrollableArea::paintOverflowControls(GraphicsContext& context, OptionSet<PaintBehavior> paintBehavior, const IntPoint& paintOffset, const IntRect& damageRect, bool paintingOverlayControls)
+{
+    renderLayerScrollableAreaPaintClient(m_layer.renderer()).paintOverflowControls(*this, context, paintBehavior, paintOffset, damageRect, paintingOverlayControls);
+}
+
+void RenderLayerScrollableArea::paintScrollCorner(GraphicsContext& context, const IntPoint& paintOffset, const IntRect& scrollCornerRect, const IntRect& damageRect)
+{
+    renderLayerScrollableAreaPaintClient(m_layer.renderer()).paintScrollCorner(*this, context, paintOffset, scrollCornerRect, damageRect);
+}
+
+void RenderLayerScrollableArea::paintResizer(GraphicsContext& context, const LayoutPoint& paintOffset, const IntRect& resizerRect, const LayoutRect& damageRect)
+{
+    renderLayerScrollableAreaPaintClient(m_layer.renderer()).paintResizer(*this, context, paintOffset, resizerRect, damageRect);
+}
 
 void RenderLayerScrollableArea::clear()
 {
@@ -1066,111 +1176,6 @@ bool RenderLayerScrollableArea::hasOverflowControls() const
     return m_hBar || m_vBar || m_scrollCorner || m_layer.renderer().style().resize() != Style::Resize::None;
 }
 
-bool RenderLayerScrollableArea::positionOverflowControls(const IntSize& offsetFromRoot)
-{
-    if (!m_hBar && !m_vBar && !m_layer.canResize())
-        return false;
-
-    if (!m_layer.renderBox())
-        return false;
-
-    auto rects = overflowControlsRects();
-    bool changed = false;
-
-    if (RefPtr vBar = m_vBar) {
-        rects.verticalScrollbar.move(offsetFromRoot);
-        if (vBar->frameRect() != rects.verticalScrollbar) {
-            vBar->setFrameRect(rects.verticalScrollbar);
-            changed = true;
-        }
-    }
-
-    if (RefPtr hBar = m_hBar) {
-        rects.horizontalScrollbar.move(offsetFromRoot);
-        if (hBar->frameRect() != rects.horizontalScrollbar) {
-            hBar->setFrameRect(rects.horizontalScrollbar);
-            changed = true;
-        }
-    }
-
-    if (m_scrollCorner && m_scrollCorner->borderBoxRectInContainer() != rects.scrollCorner) {
-        m_scrollCorner->setBorderBoxInContainer(rects.scrollCorner);
-        changed = true;
-    }
-
-    if (m_resizer && m_resizer->borderBoxRectInContainer() != rects.resizer) {
-        m_resizer->setBorderBoxInContainer(rects.resizer);
-        changed = true;
-    }
-    return changed;
-}
-
-void RenderLayerScrollableArea::computeScrollDimensions()
-{
-    m_scrollDimensionsDirty = false;
-
-    CheckedPtr box = m_layer.renderBox();
-
-    auto overflowRect = box->layoutOverflowRect();
-
-    m_scrollWidth = roundToInt(overflowRect.width());
-    m_scrollHeight = roundToInt(overflowRect.height());
-
-    computeScrollOrigin();
-    computeHasCompositedScrollableOverflow(LayoutUpToDate::Yes);
-}
-
-void RenderLayerScrollableArea::computeScrollOrigin()
-{
-    CheckedPtr box = m_layer.renderBox();
-
-    auto overflowRect = box->layoutOverflowRect();
-    box->flipForWritingMode(overflowRect);
-
-    int scrollableLeftOverflow = roundToInt(overflowRect.x() - box->borderLeft());
-    if (shouldPlaceVerticalScrollbarOnLeft())
-        scrollableLeftOverflow -= verticalScrollbarWidth(OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize, box->writingMode().isHorizontal());
-
-    int scrollableTopOverflow = roundToInt(overflowRect.y() - box->borderTop());
-    setScrollOrigin(IntPoint(-scrollableLeftOverflow, -scrollableTopOverflow));
-
-    // Horizontal scrollbar offsets depend on the scroll origin when vertical
-    // scrollbars are on the left.
-    if (RefPtr hBar = m_hBar)
-        hBar->offsetDidChange();
-}
-
-void RenderLayerScrollableArea::computeHasCompositedScrollableOverflow(LayoutUpToDate layoutUpToDate)
-{
-    bool hasCompositedScrollableOverflow = m_hasCompositedScrollableOverflow;
-
-    switch (layoutUpToDate) {
-    case LayoutUpToDate::No:
-        // If layout is not up to date, the only thing we can reliably know is that style prevents overflow scrolling.
-        if (!canUseCompositedScrolling())
-            hasCompositedScrollableOverflow = false;
-        break;
-    case LayoutUpToDate::Yes:
-        hasCompositedScrollableOverflow = canUseCompositedScrolling() && (hasScrollableHorizontalOverflow() || hasScrollableVerticalOverflow());
-        break;
-    }
-
-    if (hasCompositedScrollableOverflow == m_hasCompositedScrollableOverflow)
-        return;
-
-    m_layer.setSelfAndDescendantsNeedPositionUpdate();
-
-    // Whether this layer does composited scrolling affects the configuration of descendant sticky layers. We have to
-    // dirty from the enclosing stacking context because overflow scroll doesn't create stacking context so those
-    // containing block descendants may not be paint-order descendants, and the compositing dirty bits on RenderLayer act in paint order.
-    if (auto* paintParent = m_layer.stackingContext())
-        paintParent->setDescendantsNeedUpdateBackingAndHierarchyTraversal();
-
-    m_hasCompositedScrollableOverflow = hasCompositedScrollableOverflow;
-    if (m_hasCompositedScrollableOverflow)
-        m_layer.compositor().layerGainedCompositedScrollableOverflow(m_layer);
-}
-
 bool RenderLayerScrollableArea::hasScrollableHorizontalOverflow() const
 {
     return hasHorizontalOverflow() && m_layer.renderBox()->scrollsOverflowX();
@@ -1193,160 +1198,6 @@ bool RenderLayerScrollableArea::hasVerticalOverflow() const
     ASSERT(!m_scrollDimensionsDirty);
 
     return scrollHeight() > roundToInt(m_layer.renderBox()->paddingBoxHeight());
-}
-
-void RenderLayerScrollableArea::updateScrollbarPresenceAndState(std::optional<bool> hasHorizontalOverflow, std::optional<bool> hasVerticalOverflow)
-{
-    auto* box = m_layer.renderBox();
-    ASSERT(box);
-
-    enum class ScrollbarState {
-        NoScrollbar,
-        Enabled,
-        Disabled
-    };
-
-    auto scrollbarForAxis = [&](ScrollbarOrientation orientation) -> RefPtr<Scrollbar>& {
-        return orientation == ScrollbarOrientation::Horizontal ? m_hBar : m_vBar;
-    };
-
-    auto stateForScrollbar = [&](ScrollbarOrientation orientation, std::optional<bool> hasOverflow, ScrollbarState nonScrollableState) {
-        if (hasOverflow)
-            return *hasOverflow ? ScrollbarState::Enabled : nonScrollableState;
-        
-        // If we don't have information about overflow (because we haven't done layout yet), just return the current state of the scrollbar.
-        auto* existingScrollbar = scrollbarForAxis(orientation).get();
-        return (existingScrollbar && existingScrollbar->enabled()) ? ScrollbarState::Enabled : nonScrollableState;
-    };
-
-    auto stateForScrollbarOnAxis = [&](ScrollbarOrientation orientation, std::optional<bool> hasOverflow) {
-        if (box->hasAlwaysPresentScrollbar(orientation))
-            return stateForScrollbar(orientation, hasOverflow, ScrollbarState::Disabled);
-
-        if (box->hasAutoScrollbar(orientation))
-            return stateForScrollbar(orientation, hasOverflow, ScrollbarState::NoScrollbar);
-
-        return ScrollbarState::NoScrollbar;
-    };
-
-    auto horizontalBarState = stateForScrollbarOnAxis(ScrollbarOrientation::Horizontal, hasHorizontalOverflow);
-    setHasHorizontalScrollbar(horizontalBarState != ScrollbarState::NoScrollbar);
-    if (horizontalBarState != ScrollbarState::NoScrollbar)
-        Ref { *m_hBar }->setEnabled(horizontalBarState == ScrollbarState::Enabled);
-
-    auto verticalBarState = stateForScrollbarOnAxis(ScrollbarOrientation::Vertical, hasVerticalOverflow);
-    setHasVerticalScrollbar(verticalBarState != ScrollbarState::NoScrollbar);
-    if (verticalBarState != ScrollbarState::NoScrollbar)
-        Ref { *m_vBar }->setEnabled(verticalBarState == ScrollbarState::Enabled);
-}
-
-void RenderLayerScrollableArea::updateScrollbarsAfterStyleChange(const Style::ComputedStyle* oldStyle)
-{
-    // Overflow is a box concept.
-    RenderBox* box = m_layer.renderBox();
-    if (!box)
-        return;
-
-    // List box parts handle the scrollbars by themselves so we have nothing to do.
-    if (box->style().usedAppearance() == StyleAppearance::Listbox)
-        return;
-
-    bool hadVerticalScrollbar = hasVerticalScrollbar();
-    updateScrollbarPresenceAndState();
-    bool hasVerticalScrollbar = this->hasVerticalScrollbar();
-
-    if (hadVerticalScrollbar != hasVerticalScrollbar || (hasVerticalScrollbar && oldStyle && oldStyle->shouldPlaceVerticalScrollbarOnLeft() != box->style().shouldPlaceVerticalScrollbarOnLeft()))
-        computeScrollOrigin();
-
-    if (!m_scrollDimensionsDirty)
-        updateScrollableAreaSet(hasScrollableHorizontalOverflow() || hasScrollableVerticalOverflow());
-
-    const auto scrollbarsHaveDarkAppearance = useDarkAppearanceForScrollbars();
-    if (scrollbarsHaveDarkAppearance != m_useDarkAppearanceForScrollbars) {
-        m_useDarkAppearanceForScrollbars = scrollbarsHaveDarkAppearance;
-        m_layer.setNeedsCompositingGeometryUpdate();
-        // The scroll corner must be repainted to match the new scrollbar appearance.
-        invalidateScrollCorner(scrollCornerRect());
-    }
-}
-
-// This is called from layout code (before updateLayerPositions).
-std::optional<ScrollbarUpdateScope> RenderLayerScrollableArea::updateScrollInfoAfterLayout()
-{
-    CheckedPtr box = m_layer.renderBox();
-    if (!box)
-        return { };
-
-    m_scrollDimensionsDirty = true;
-    auto originalScrollPosition = scrollPosition();
-
-    computeScrollDimensions();
-    m_layer.updateSelfPaintingLayer();
-
-    // FIXME: Ensure that offsets are also updated in case of programmatic style changes.
-    // https://bugs.webkit.org/show_bug.cgi?id=135964
-    updateSnapOffsets();
-
-    if (!box->isHTMLMarquee() && !isRubberBandInProgress() && !isUserScrollInProgress()) {
-        // Layout may cause us to be at an invalid scroll position. In this case we need
-        // to pull our scroll offsets back to the max (or push them up to the min).
-        auto scrollOffset = this->scrollOffset();
-        if (scrollOffset != minimumScrollOffset()) {
-            auto clampedScrollOffset = clampScrollOffset(scrollOffset);
-            if (clampedScrollOffset != scrollOffset)
-                scrollToOffset(clampedScrollOffset);
-        }
-    }
-
-    // List box parts handle the scrollbars by themselves so we have nothing to do.
-    if (box->style().usedAppearance() == StyleAppearance::Listbox)
-        return { };
-
-    bool hadHorizontalScrollbar = hasHorizontalScrollbar();
-    bool hadVerticalScrollbar = hasVerticalScrollbar();
-
-    bool hasHorizontalOverflow = this->hasHorizontalOverflow();
-    bool hasVerticalOverflow = this->hasVerticalOverflow();
-
-    updateScrollbarPresenceAndState(hasHorizontalOverflow, hasVerticalOverflow);
-
-    // Scrollbars with auto behavior may need to lay out again if scrollbars got added or removed.
-    EnumSet<ScrollbarOrientation> autoScrollbarChanges;
-    if (box->hasAutoScrollbar(ScrollbarOrientation::Horizontal) && (hadHorizontalScrollbar != hasHorizontalScrollbar()))
-        autoScrollbarChanges.add(ScrollbarOrientation::Horizontal);
-
-    if (box->hasAutoScrollbar(ScrollbarOrientation::Vertical) && (hadVerticalScrollbar != hasVerticalScrollbar()))
-        autoScrollbarChanges.add(ScrollbarOrientation::Vertical);
-
-    if (!autoScrollbarChanges.isEmpty()) {
-        if (autoScrollbarChanges.contains(ScrollbarOrientation::Vertical) && shouldPlaceVerticalScrollbarOnLeft())
-            computeScrollOrigin();
-        m_layer.updateSelfPaintingLayer();
-    }
-
-    return ScrollbarUpdateScope { *this, originalScrollPosition, autoScrollbarChanges, hasHorizontalOverflow ? HasHorizontalOverflow::Yes : HasHorizontalOverflow::No, hasVerticalOverflow ? HasVerticalOverflow::Yes : HasVerticalOverflow::No };
-}
-
-void RenderLayerScrollableArea::updateScrollbarSteps()
-{
-    if (!m_hBar && !m_vBar)
-        return;
-
-    CheckedPtr box = m_layer.renderBox();
-    ASSERT(box);
-
-    LayoutRect paddedLayerBounds(0_lu, 0_lu, box->paddingBoxWidth(), box->paddingBoxHeight());
-    paddedLayerBounds.contract(box->scrollPaddingForViewportRect(paddedLayerBounds));
-
-    // Set up the  page step/line step.
-    if (RefPtr hBar = m_hBar) {
-        int width = roundToInt(paddedLayerBounds.width());
-        hBar->setSteps(Scrollbar::pixelsPerLineStep(width), Scrollbar::pageStep(width));
-    }
-    if (RefPtr vBar = m_vBar) {
-        int height = roundToInt(paddedLayerBounds.height());
-        vBar->setSteps(Scrollbar::pixelsPerLineStep(height), Scrollbar::pageStep(height));
-    }
 }
 
 bool RenderLayerScrollableArea::overflowControlsIntersectRect(const IntRect& localRect) const
@@ -1376,160 +1227,6 @@ bool RenderLayerScrollableArea::showsOverflowControls() const
 #endif
 
     return true;
-}
-
-void RenderLayerScrollableArea::paintOverflowControls(GraphicsContext& context, OptionSet<PaintBehavior> paintBehavior, const IntPoint& paintOffset, const IntRect& damageRect, bool paintingOverlayControls)
-{
-    // Don't do anything if we have no overflow.
-    auto& renderer = m_layer.renderer();
-    if (!renderer.hasNonVisibleOverflow())
-        return;
-
-    if (!showsOverflowControls())
-        return;
-
-    // Overlay scrollbars paint in a second pass through the layer tree so that they will paint
-    // on top of everything else. If this is the normal painting pass, paintingOverlayControls
-    // will be false, and we should just tell the root layer that there are overlay scrollbars
-    // that need to be painted. That will cause the second pass through the layer tree to run,
-    // and we'll paint the scrollbars then. In the meantime, cache tx and ty so that the
-    // second pass doesn't need to re-enter the RenderTree to get it right.
-    if (hasOverlayScrollbars() && !paintingOverlayControls) {
-        m_cachedOverlayScrollbarOffset = paintOffset;
-
-        // It's not necessary to do the second pass if the scrollbars paint into layers.
-        if ((m_hBar && layerForHorizontalScrollbar()) || (m_vBar && layerForVerticalScrollbar()))
-            return;
-        IntRect localDamageRect = damageRect;
-        localDamageRect.moveBy(-paintOffset);
-        if (!overflowControlsIntersectRect(localDamageRect))
-            return;
-
-        CheckedPtr paintingRoot = m_layer.enclosingCompositingLayer();
-        if (!paintingRoot)
-            paintingRoot = renderer.view().layer();
-
-        if (auto* scrollableArea = paintingRoot->scrollableArea())
-            scrollableArea->setContainsDirtyOverlayScrollbars(true);
-        return;
-    }
-
-    // This check is required to avoid painting custom CSS scrollbars twice.
-    if (paintingOverlayControls && !hasOverlayScrollbars())
-        return;
-
-    IntPoint adjustedPaintOffset = paintOffset;
-    if (paintingOverlayControls)
-        adjustedPaintOffset = m_cachedOverlayScrollbarOffset;
-
-    std::optional<RenderLayer::OverflowControlRects> controlRects;
-
-    auto layerForScrollbar = [&](ScrollbarOrientation orientation) -> GraphicsLayer* {
-        switch (orientation) {
-        case ScrollbarOrientation::Horizontal:
-            return layerForHorizontalScrollbar();
-        case ScrollbarOrientation::Vertical:
-            return layerForVerticalScrollbar();
-        }
-        return nullptr;
-    };
-
-    auto paintScrollBarIfNecessary = [&](RefPtr<Scrollbar> scrollbar, IntRect damageRect) {
-        if (!scrollbar)
-            return;
-
-        if (layerForScrollbar(scrollbar->orientation()) && !paintBehavior.contains(PaintBehavior::FlattenCompositingLayers))
-            return;
-
-        if (!controlRects)
-            controlRects = overflowControlsRects();
-
-        auto contentPaintOffset = adjustedPaintOffset + controlRects->scrollbarRect(scrollbar->orientation()).location();
-        auto widgetLocation = scrollbar->location();
-        auto widgetPaintOffset = contentPaintOffset - widgetLocation;
-
-        auto stateSaver = GraphicsContextStateSaver { context, false };
-
-        if (!widgetPaintOffset.isZero()) {
-            stateSaver.save();
-            context.translate(widgetPaintOffset);
-            damageRect.move(-widgetPaintOffset.width(), -widgetPaintOffset.height());
-        }
-
-        bool paintingIntoSnapshot = paintBehavior.contains(PaintBehavior::Snapshotting);
-        if (paintingIntoSnapshot)
-            scrollbar->setPaintingIntoSnapshot(true);
-        scrollbar->paint(context, damageRect);
-        if (paintingIntoSnapshot)
-            scrollbar->setPaintingIntoSnapshot(false);
-    };
-
-    paintScrollBarIfNecessary(m_hBar, damageRect);
-    paintScrollBarIfNecessary(m_vBar, damageRect);
-
-    if (layerForScrollCorner() && !paintBehavior.contains(PaintBehavior::FlattenCompositingLayers))
-        return;
-
-    if (!controlRects)
-        controlRects = overflowControlsRects();
-
-    // We fill our scroll corner with white if we have a scrollbar that doesn't run all the way up to the
-    // edge of the box.
-    paintScrollCorner(context, adjustedPaintOffset, controlRects->scrollCorner, damageRect);
-
-    // Paint our resizer last, since it sits on top of the scroll corner.
-    paintResizer(context, adjustedPaintOffset, controlRects->resizer, damageRect);
-}
-
-void RenderLayerScrollableArea::paintScrollCorner(GraphicsContext& context, const IntPoint& paintOffset, const IntRect& scrollCornerRect, const IntRect& damageRect)
-{
-    IntRect absRect = scrollCornerRect;
-    absRect.moveBy(paintOffset);
-    if (!absRect.intersects(damageRect))
-        return;
-
-    if (context.invalidatingControlTints()) {
-        updateScrollCornerStyle();
-        return;
-    }
-
-    if (m_scrollCorner) {
-        m_scrollCorner->paintIntoRect(context, paintOffset, absRect);
-        return;
-    }
-
-    // We don't want to paint a corner if we have overlay scrollbars, since we need
-    // to see what is behind it.
-    if (!hasOverlayScrollbars())
-        ScrollbarTheme::theme().paintScrollCorner(*this, context, absRect);
-}
-
-void RenderLayerScrollableArea::paintResizer(GraphicsContext& context, const LayoutPoint& paintOffset, const IntRect& resizerRect, const LayoutRect& damageRect)
-{
-    auto& renderer = m_layer.renderer();
-    if (renderer.style().resize() == Style::Resize::None)
-        return;
-
-    LayoutRect resizerAbsRect = resizerRect;
-    resizerAbsRect.moveBy(paintOffset);
-    if (!resizerAbsRect.intersects(damageRect))
-        return;
-
-    if (context.invalidatingControlTints()) {
-        updateResizerStyle();
-        return;
-    }
-
-    if (m_resizer) {
-        m_resizer->paintIntoRect(context, paintOffset, resizerAbsRect);
-        return;
-    }
-
-    renderer.theme().paintPlatformResizer(renderer, context, resizerAbsRect);
-
-    // Draw a frame around the resizer if there are any scrollbars present.
-    if (!hasOverlayScrollbars() && (m_vBar || m_hBar) && renderer.style().scrollbarWidth() != Style::ScrollbarWidth::None)
-        renderer.theme().paintPlatformResizerFrame(renderer, context, resizerAbsRect);
 }
 
 bool RenderLayerScrollableArea::hitTestOverflowControls(HitTestResult& result, const IntPoint& localPoint)
@@ -1625,17 +1322,6 @@ bool RenderLayerScrollableArea::isScrollSnapInProgress() const
 bool RenderLayerScrollableArea::scrollAnimatorEnabled() const
 {
     return m_layer.renderer().settings().scrollAnimatorEnabled();
-}
-
-void RenderLayerScrollableArea::paintOverlayScrollbars(GraphicsContext& context, const LayoutRect& damageRect, OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRoot)
-{
-    if (!m_containsDirtyOverlayScrollbars)
-        return;
-
-    RenderLayer::LayerPaintingInfo paintingInfo(&m_layer, enclosingIntRect(damageRect), paintBehavior, LayoutSize(), subtreePaintRoot);
-    m_layer.paintLayer(context, paintingInfo, RenderLayer::PaintLayerFlag::PaintingOverlayScrollbars);
-
-    m_containsDirtyOverlayScrollbars = false;
 }
 
 bool RenderLayerScrollableArea::hitTestResizerInFragments(const LayerFragments& layerFragments, const HitTestLocation& hitTestLocation, LayoutPoint& pointInFragment) const
@@ -2010,7 +1696,6 @@ bool RenderLayerScrollableArea::formControlRefreshEnabled() const
     return m_layer.renderer().settings().formControlRefreshEnabled();
 }
 #endif
-
 
 bool RenderLayerScrollableArea::overlayScrollbarsLockedHiddenByPage() const
 {
