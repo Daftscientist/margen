@@ -91,4 +91,4 @@ The crate has no native code, so it builds and tests in a second on any machine.
 
 ## License
 
-`MIT OR Apache-2.0`, as the decision record sets for new, independently implemented crates.
+`MIT OR Apache-2.0` ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)), as the decision record sets for new, independently implemented crates.

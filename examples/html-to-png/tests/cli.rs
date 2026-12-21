@@ -26,6 +26,14 @@ fn standard_error(output: &Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
 }
 
+/// The size and the pixels (blue, green, red, alpha) of a PNG file, decoded by the engine's own PNG decoder.
+fn decode_png(bytes: &[u8]) -> (u32, u32, Vec<u8>) {
+    let options = imgcodec::Options { premultiply_alpha: false, apply_color_profiles: false };
+    let mut decoder = imgcodec::Decoder::with_options(bytes, true, options).expect("a PNG file");
+    let frame = decoder.decode_frame(0).expect("the picture decodes");
+    (frame.width, frame.height, frame.bgra)
+}
+
 #[test]
 fn a_page_becomes_a_png_file() {
     let directory = scratch_directory("page");
@@ -42,10 +50,12 @@ fn a_page_becomes_a_png_file() {
     ]);
     assert!(output.status.success(), "{}", standard_error(&output));
     assert_eq!(standard_error(&output), "", "nothing to report for this page");
-    // The same page, size and fonts as the reference, so the same pixels, and the same writer: the same file.
-    let written = std::fs::read(&picture).expect("the picture was written");
-    let reference = std::fs::read(test_directory().join("reference/boxes.png")).expect("the reference");
-    assert!(written == reference, "the file written ({} bytes) is not the reference picture ({} bytes)", written.len(), reference.len());
+    // The same page, size and fonts as the reference picture, so the same pixels. Pixels are compared, not the
+    // bytes of the files: two PNG files of one picture need not be the same bytes.
+    let written = decode_png(&std::fs::read(&picture).expect("the picture was written"));
+    let reference = decode_png(&std::fs::read(test_directory().join("reference/boxes.png")).expect("the reference"));
+    assert_eq!((written.0, written.1), (400, 220), "the size of the picture written");
+    assert!(written == reference, "the picture written is not the reference picture");
 }
 
 #[test]

@@ -279,6 +279,13 @@ impl Builder<'_> {
         if value(element, "text-shadow") != "none" {
             self.note("`text-shadow`", element);
         }
+        // Layout made room for the extra spacing, but the font built here from the family, size, weight, style and
+        // stretch does not have it, so the letters would be drawn closer together than they were laid out.
+        for property in ["letter-spacing", "word-spacing"] {
+            if !matches!(value(element, property).as_str(), "" | "normal" | "0px") {
+                self.note(&format!("`{property}` (the text is drawn without it)"), element);
+            }
+        }
         let white_space = value(element, "white-space");
         TextStyle {
             color: self.color(element, "color"),

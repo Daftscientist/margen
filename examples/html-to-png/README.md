@@ -96,7 +96,7 @@ PATH=$HOME/bin:$HOME/.depot/bin:$PATH margen-build html-to-png
 | [article](tests/pages/article.html) | A small real page in Poppins: header, floated note, link, quote, footer |
 | [fonts](tests/pages/fonts.html) | Sizes, weights, a fallback family, two fonts on one line |
 
-[tests/cli.rs](tests/cli.rs) runs the program itself: the file it writes for a page is the reference picture, byte for byte, and failures and notes go to standard error.
+[tests/cli.rs](tests/cli.rs) runs the program itself: the file it writes for a page decodes to the reference picture, and failures and notes go to standard error.
 
 When a page test fails it prints the picture it painted, as a PNG file in hexadecimal, because the remote builder only sends logs back; the top of [tests/pages.rs](tests/pages.rs) says how to turn that into a file, to look at it or to keep it as the new reference.
 
@@ -104,4 +104,4 @@ The pages were also opened in Chrome 400 pixels wide and compared by eye and by 
 
 ## License
 
-`MIT OR Apache-2.0`. The fonts in `tests/fonts` have their own terms, in the README there.
+`MIT OR Apache-2.0` ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)) for the example's own code. The crates it links keep their own licences ([LICENSE.md](../../LICENSE.md)). The fonts in `tests/fonts` have their own terms, in the README there.

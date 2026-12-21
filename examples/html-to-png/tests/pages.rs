@@ -646,9 +646,12 @@ fn an_empty_document_is_a_blank_picture() {
 #[test]
 fn what_is_not_painted_is_said() {
     use_test_fonts();
-    let html = "<!DOCTYPE html><style>div { height: 20px; background: silver; border-radius: 5px; box-shadow: 0 0 5px black }</style><div></div><p style='text-shadow: 1px 1px red'>text</p><ul><li>item</li></ul>";
+    let html = "<!DOCTYPE html><style>div { height: 20px; background: silver; border-radius: 5px; box-shadow: 0 0 5px black }</style><div></div><p style='text-shadow: 1px 1px red; letter-spacing: 2px'>text</p><ul><li>item</li></ul>";
     let picture = html_to_png::render(html, &Options { width: 100, height: 100, ..Options::default() }).expect("renders");
-    assert_eq!(picture.not_painted, ["`box-shadow` on <div>", "`border-radius` on <div>", "`text-shadow` on <p>", "the list marker on <li>"]);
+    assert_eq!(
+        picture.not_painted,
+        ["`box-shadow` on <div>", "`border-radius` on <div>", "`text-shadow` on <p>", "`letter-spacing` (the text is drawn without it) on <p>", "the list marker on <li>"]
+    );
 }
 
 #[test]
