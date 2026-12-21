@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Copyright (c) 2026 Margen contributors
-"""Draw the README's pictures: the logo, the crate diagram and the social preview.
+"""Draw the first Margen logo and its social preview card.
 
-Each picture exists once here and is written out in a light and a dark variant,
-so the two can never drift apart. Run it after changing a colour, a crate or a
-crate's state, and commit the files it writes:
+These pictures are from before the brand pack (docs/assets/brand). The README
+no longer shows them: its header is the brand pack's lockup and its graphic is
+drawn by docs/assets/pipeline.py. This script is kept so that the files it
+wrote can still be rebuilt until they are removed:
 
-    python3 docs/assets/build.py            # writes the .svg files next to this script
+    python3 docs/assets/build.py            # writes logo-light.svg, logo-dark.svg, mark.svg and social-preview.svg
     python3 docs/assets/build.py --png      # also renders social-preview.png (needs Chrome or Chromium)
 
-The crate diagram is drawn from the CRATE_LAYERS table below. Keep that table in
-step with the layer table in docs/ARCHITECTURE.md and the status table in the
-README: the picture must never show a crate as further along than it is.
-
-The output is deterministic: no dates, no random ids.
+The logo exists once here and is written out in a light and a dark variant, so
+the two cannot drift apart. The output is deterministic: no dates, no random ids.
 """
 import argparse
 import shutil
@@ -29,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 # Colours
 # ---------------------------------------------------------------------------
 
-# The brand gradient runs from HTML's orange to CSS's purple.
+# The gradient of the first logo runs from HTML's orange to CSS's purple.
 BRAND = ("#ff8a3d", "#f0447c", "#7c3aed")
 
 THEMES = {
@@ -37,23 +35,14 @@ THEMES = {
     "light": {
         "ink": "#1f2328",        # main text
         "muted": "#59636e",      # secondary text
-        "chip": "#ffffff",       # fill of a crate chip
-        "band_alpha": "0.10",    # how strongly a layer's colour tints its band
-        "line": "#d1d9e0",       # neutral outlines
-        "panel": "#f6f8fa",      # neutral panel fill
     },
     "dark": {
         "ink": "#f0f6fc",
         "muted": "#9198a1",
-        "chip": "#0d1117",
-        "band_alpha": "0.16",
-        "line": "#3d444d",
-        "panel": "#151b23",
     },
 }
 
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
-MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
 
 # ---------------------------------------------------------------------------
 # The logo: a mark and the word "Margen", both drawn as strokes
@@ -156,189 +145,6 @@ def mark_only():
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-labelledby="title">
   <title id="title">Margen</title>
   {mark()}
-</svg>
-"""
-
-
-# ---------------------------------------------------------------------------
-# The crate diagram
-# ---------------------------------------------------------------------------
-
-BUILT, FIRST_PART, PLANNED = "built", "first part", "planned"
-
-# Top to bottom, as drawn. A crate uses only crates in rows below its own.
-# (layer name, what the layer is about, colour, [(crate, state), ...])
-CRATE_LAYERS = [
-    ("Extras", "live pages, snapshots", "#3b82f6",
-     [("pagerun", PLANNED), ("axtree", PLANNED), ("docshot", FIRST_PART)]),
-    ("Render", "boxes, layout, painting", "#6366f1",
-     [("rendertree", FIRST_PART), ("boxlayout", FIRST_PART), ("stylecompose", PLANNED), ("paintcompose", PLANNED)]),
-    ("Style", "cascade, animation", "#8b5cf6",
-     [("cssstyle", FIRST_PART), ("animtimeline", FIRST_PART)]),
-    ("Document", "the DOM", "#a855f7",
-     [("domtree", BUILT), ("markdom", BUILT), ("svgdom", BUILT)]),
-    ("Parsing", "CSS and HTML text", "#d946ef",
-     [("cssparse", BUILT), ("htmlparse", BUILT)]),
-    ("Graphics", "drawing, fonts, pixels", "#ec4899",
-     [("paintlist", FIRST_PART), ("pixpaint", FIRST_PART), ("textshape", BUILT), ("imgcodec", BUILT), ("margen-skia", BUILT)]),
-    ("Resources", "bytes you supply", "#f43f5e",
-     [("resload", BUILT)]),
-    ("Base", "strings, values, names", "#f97316",
-     [("margen-wtf", BUILT), ("gfxtypes", BUILT), ("webdata", BUILT), ("webnames", BUILT)]),
-]
-
-LANGUAGES = ["Rust", "Python", "Node", "Go", "C#", "Swift"]
-
-MONO_SIZE = 13
-MONO_ADVANCE = 7.9      # width of one 13px monospace character, on the wide side
-
-
-def status_dot(cx, cy, state, colour, chip_fill):
-    """A small disc: full for built, half for first part, empty for planned."""
-    r = 4.5
-    ring = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{chip_fill}" stroke="{colour}" stroke-width="1.6"/>'
-    if state == PLANNED:
-        return ring
-    if state == BUILT:
-        return f'<circle cx="{cx}" cy="{cy}" r="{r + 0.8}" fill="{colour}"/>'
-    half = f'<path d="M{cx} {cy - r}a{r} {r} 0 0 0 0 {2 * r}z" fill="{colour}"/>'
-    return ring + half
-
-
-def chip(x, y, name, state, colour, colours):
-    """One crate: a rounded box with a status dot and the crate's name. Returns (svg, width)."""
-    height = 30
-    width = round(len(name) * MONO_ADVANCE + 40)
-    dashed = ' stroke-dasharray="4 3"' if state == PLANNED else ""
-    text_colour = colours["muted"] if state == PLANNED else colours["ink"]
-    svg = (
-        f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="8" fill="{colours["chip"]}" '
-        f'stroke="{colour}" stroke-width="1.5"{dashed}/>'
-        + status_dot(x + 15, y + height / 2, state, colour, colours["chip"])
-        + f'<text x="{x + 27}" y="{y + 19.5}" font-family="{MONO}" font-size="{MONO_SIZE}" fill="{text_colour}">{name}</text>'
-    )
-    return svg, width
-
-
-def crate_stack(theme):
-    colours = THEMES[theme]
-    ink, muted, line = colours["ink"], colours["muted"], colours["line"]
-
-    width = 980
-    stack_x, stack_w = 0, 760
-    side_x, side_w = 784, 196
-    row_h, row_gap = 50, 8
-    label_w = 158
-    host_h = 44
-    top = 6
-
-    out = []
-    y = top
-
-    # Your program sits on top of everything: the crates have no window or network of their own.
-    out.append(
-        f'<rect x="{stack_x + 1}" y="{y + 1}" width="{width - 2}" height="{host_h - 2}" rx="12" fill="{colours["panel"]}" '
-        f'stroke="{line}" stroke-width="1.5" stroke-dasharray="6 4"/>'
-        f'<text x="{stack_x + 18}" y="{y + 27}" font-family="{SANS}" font-size="14" font-weight="600" fill="{ink}">Your program</text>'
-        f'<text x="{stack_x + 132}" y="{y + 27}" font-family="{SANS}" font-size="13" fill="{muted}">'
-        "owns the window, the event loop, input, the network and files, in any language</text>"
-    )
-    y += host_h + row_gap + 4
-    stack_top = y
-
-    for name, about, colour, crates in CRATE_LAYERS:
-        out.append(
-            f'<rect x="{stack_x}" y="{y}" width="{stack_w}" height="{row_h}" rx="12" fill="{colour}" fill-opacity="{colours["band_alpha"]}"/>'
-            f'<rect x="{stack_x}" y="{y}" width="5" height="{row_h}" rx="2.5" fill="{colour}"/>'
-            f'<text x="{stack_x + 18}" y="{y + 22}" font-family="{SANS}" font-size="14" font-weight="600" fill="{ink}">{name}</text>'
-            f'<text x="{stack_x + 18}" y="{y + 38}" font-family="{SANS}" font-size="11" fill="{muted}">{about}</text>'
-        )
-        x = stack_x + label_w
-        for crate, state in crates:
-            svg, chip_w = chip(x, y + 10, crate, state, colour, colours)
-            out.append(svg)
-            x += chip_w + 8
-        y += row_h + row_gap
-    stack_bottom = y - row_gap
-
-    # The side column: how the web APIs of the crates reach other languages.
-    side_h = stack_bottom - stack_top
-    cx = side_x + side_w / 2
-    out.append(
-        f'<rect x="{side_x + 1}" y="{stack_top + 1}" width="{side_w - 2}" height="{side_h - 2}" rx="12" fill="{colours["panel"]}" stroke="{line}" stroke-width="1.5"/>'
-        f'<text x="{cx}" y="{stack_top + 28}" text-anchor="middle" font-family="{SANS}" font-size="14" font-weight="600" fill="{ink}">Web APIs, any language</text>'
-        f'<text x="{cx}" y="{stack_top + 46}" text-anchor="middle" font-family="{SANS}" font-size="11" fill="{muted}">DOM, CSSOM, events, observers</text>'
-    )
-
-    def side_box(box_y, title, crate, state, caption):
-        box_x, box_w, box_h = side_x + 16, side_w - 32, 76
-        svg, chip_w = chip(0, 0, crate, state, BRAND[2], colours)
-        return (
-            f'<text x="{cx}" y="{box_y + 16}" text-anchor="middle" font-family="{SANS}" font-size="12" font-weight="600" fill="{ink}">{title}</text>'
-            f'<g transform="translate({cx - chip_w / 2:g} {box_y + 26})">{svg}</g>'
-            f'<text x="{cx}" y="{box_y + box_h - 2}" text-anchor="middle" font-family="{SANS}" font-size="11" fill="{muted}">{caption}</text>'
-        ), box_y + box_h
-
-    def arrow(from_y, to_y):
-        return (
-            f'<path d="M{cx} {from_y}V{to_y - 5}" stroke="{muted}" stroke-width="1.5" fill="none"/>'
-            f'<path d="M{cx - 4.5} {to_y - 7}L{cx} {to_y - 1}L{cx + 4.5} {to_y - 7}" stroke="{muted}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-        )
-
-    cursor = stack_top + 64
-    out.append(
-        f'<text x="{cx}" y="{cursor + 14}" text-anchor="middle" font-family="{MONO}" font-size="13" fill="{ink}">WebIDL</text>'
-        f'<text x="{cx}" y="{cursor + 31}" text-anchor="middle" font-family="{SANS}" font-size="11" fill="{muted}">the files that define them</text>'
-    )
-    cursor += 40
-    out.append(arrow(cursor, cursor + 20))
-    cursor += 26
-    svg, cursor = side_box(cursor, "Generator", "margen-bindgen", BUILT, "writes the C ABI and wrappers")
-    out.append(svg)
-    cursor += 8
-    out.append(arrow(cursor, cursor + 20))
-    cursor += 26
-    svg, cursor = side_box(cursor, "C ABI runtime", "margen-abi", BUILT, "handles, strings, callbacks")
-    out.append(svg)
-    cursor += 8
-    out.append(arrow(cursor, cursor + 20))
-    cursor += 30
-
-    # The languages, as a grid of small pills, three to a row.
-    columns, pill_w, pill_h, pill_gap = 3, 52, 26, 6
-    grid_x = cx - (columns * pill_w + (columns - 1) * pill_gap) / 2
-    for index, language in enumerate(LANGUAGES):
-        px = grid_x + (index % columns) * (pill_w + pill_gap)
-        py = cursor + (index // columns) * (pill_h + pill_gap)
-        out.append(
-            f'<rect x="{px:g}" y="{py}" width="{pill_w}" height="{pill_h}" rx="13" fill="{colours["chip"]}" stroke="{line}" stroke-width="1.5"/>'
-            f'<text x="{px + pill_w / 2:g}" y="{py + 17.5}" text-anchor="middle" font-family="{SANS}" font-size="12" fill="{ink}">{language}</text>'
-        )
-    # Say plainly how far this path is: the packages exist, but nothing joins them to the engine crates yet.
-    rows = -(-len(LANGUAGES) // columns)
-    note_y = cursor + rows * (pill_h + pill_gap) + 14
-    out.append(
-        f'<text x="{cx}" y="{note_y}" text-anchor="middle" font-family="{SANS}" font-size="11" fill="{muted}">'
-        "tested on a test double so far</text>"
-    )
-
-    # The legend.
-    y = stack_bottom + 28
-    legend = ((BUILT, "builds and passes its tests", 18), (FIRST_PART, "first part works, more to come", 214), (PLANNED, "planned", 428))
-    for state, text, legend_x in legend:
-        out.append(status_dot(stack_x + legend_x, y - 4.5, state, muted, "none"))
-        out.append(f'<text x="{stack_x + legend_x + 12}" y="{y}" font-family="{SANS}" font-size="12" fill="{muted}">{text}</text>')
-    out.append(
-        f'<text x="{width - 4}" y="{y}" text-anchor="end" font-family="{SANS}" font-size="12" fill="{muted}">'
-        "A crate uses only crates in the rows below it.</text>"
-    )
-    height = y + 12
-
-    body = "\n  ".join(out)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-labelledby="title desc">
-  <title id="title">The Margen crates, as a stack of layers</title>
-  <desc id="desc">From the bottom up: Base (margen-wtf, gfxtypes, webdata, webnames), Resources (resload), Graphics (paintlist, pixpaint, textshape, imgcodec, margen-skia), Parsing (cssparse, htmlparse), Document (domtree, markdom, svgdom), Style (cssstyle, animtimeline), Render (rendertree, boxlayout, and the planned stylecompose and paintcompose) and Extras (docshot, and the planned pagerun and axtree). Your program sits on top. On the side, margen-bindgen turns WebIDL into a C ABI that margen-abi supports at run time, for Rust, Python, Node, Go, C# and Swift; that path has been tested on a test double so far, not on the engine crates.</desc>
-  {body}
 </svg>
 """
 
