@@ -1998,6 +1998,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/c/NativeControlStageClients.h
     rendering/stage/c/RenderListMarkerText.h
     rendering/stage/c/TextControlStageClients.h
+    rendering/stage/f/RenderDeprecatedFlexibleBoxStageClients.h
+    rendering/stage/f/RenderDeprecatedFlexibleBoxStageState.h
+    rendering/stage/f/RenderFlexibleBoxStageClients.h
+    rendering/stage/f/RenderFlexibleBoxStageState.h
     rendering/stage/g/RenderGridStageClients.h
     rendering/stage/g/RenderGridStageState.h
     rendering/stage/h/RenderLayerStageClients.h

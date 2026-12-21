@@ -1,0 +1,18 @@
+Applied in this package's branch (g5-f owns Sources.txt, Headers.cmake and webkit/Source/Margen). The lines below are
+additions only. G's lines (#121) and I1's (#123) follow F's in each list; T is split at the same time and adds its own.
+
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/f/RenderDeprecatedFlexibleBoxLayout.cpp @no-unify
+layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp @no-unify
+paint/g5/f/RenderFlexibleBoxPaint.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/f/RenderDeprecatedFlexibleBoxStageClients.h
+    rendering/stage/f/RenderDeprecatedFlexibleBoxStageState.h
+    rendering/stage/f/RenderFlexibleBoxStageClients.h
+    rendering/stage/f/RenderFlexibleBoxStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/f/RenderFlexibleBoxStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 F").
