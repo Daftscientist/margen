@@ -18,6 +18,7 @@
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
+#include "DOMException.h"
 #include "Document.h"
 #include "DocumentAnimationExtension.h"
 #include "DocumentTimeline.h"
@@ -26,12 +27,17 @@
 #include "EventListener.h"
 #include "EventNames.h"
 #include "ExceptionOr.h"
+#include "ComputedEffectTiming.h"
+#include "CSSPropertyNames.h"
 #include "GetAnimationsOptions.h"
 #include "KeyframeEffect.h"
+#include "OptionalEffectTiming.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "WebAnimation.h"
 #include "WebAnimationTimePrecision.h"
 #include <array>
+#include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <span>
@@ -92,6 +98,108 @@ void resolveDocumentStyle(Document& document)
         else
             it.traverseNext();
     }
+}
+
+String fromUTF8(const char* characters, size_t length)
+{
+    return length ? String::fromUTF8(std::span { reinterpret_cast<const char8_t*>(characters), length }) : emptyString();
+}
+
+int exceptionCode(const ExceptionOr<void>& result)
+{
+    return result.hasException() ? static_cast<int>(result.exception().code()) + 1 : 0;
+}
+
+// The ABI's enumerations (documented on margen_timing) against WebKit's.
+FillMode fillMode(int value)
+{
+    switch (value) {
+    case 1:
+        return FillMode::None;
+    case 2:
+        return FillMode::Forwards;
+    case 3:
+        return FillMode::Backwards;
+    case 4:
+        return FillMode::Both;
+    default:
+        return FillMode::Auto;
+    }
+}
+
+int fillModeValue(FillMode mode)
+{
+    switch (mode) {
+    case FillMode::Auto:
+        return 0;
+    case FillMode::None:
+        return 1;
+    case FillMode::Forwards:
+        return 2;
+    case FillMode::Backwards:
+        return 3;
+    case FillMode::Both:
+        return 4;
+    }
+    return 0;
+}
+
+PlaybackDirection playbackDirection(int value)
+{
+    switch (value) {
+    case 1:
+        return PlaybackDirection::Reverse;
+    case 2:
+        return PlaybackDirection::Alternate;
+    case 3:
+        return PlaybackDirection::AlternateReverse;
+    default:
+        return PlaybackDirection::Normal;
+    }
+}
+
+int playbackDirectionValue(PlaybackDirection direction)
+{
+    switch (direction) {
+    case PlaybackDirection::Normal:
+        return 0;
+    case PlaybackDirection::Reverse:
+        return 1;
+    case PlaybackDirection::Alternate:
+        return 2;
+    case PlaybackDirection::AlternateReverse:
+        return 3;
+    }
+    return 0;
+}
+
+CompositeOperationOrAuto compositeOperationOrAuto(int value)
+{
+    switch (value) {
+    case 1:
+        return CompositeOperationOrAuto::Replace;
+    case 2:
+        return CompositeOperationOrAuto::Add;
+    case 3:
+        return CompositeOperationOrAuto::Accumulate;
+    default:
+        return CompositeOperationOrAuto::Auto;
+    }
+}
+
+int compositeOperationOrAutoValue(CompositeOperationOrAuto composite)
+{
+    switch (composite) {
+    case CompositeOperationOrAuto::Auto:
+        return 0;
+    case CompositeOperationOrAuto::Replace:
+        return 1;
+    case CompositeOperationOrAuto::Add:
+        return 2;
+    case CompositeOperationOrAuto::Accumulate:
+        return 3;
+    }
+    return 0;
 }
 
 double milliseconds(const std::optional<WebAnimationTime>& time, int* resolved)
@@ -394,6 +502,278 @@ size_t margen_animation_recorder_take(AnimationEventRecorder* handle, margen_ani
     return records.size();
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Animations made by the host: Element.animate(), new KeyframeEffect() and new Animation() with the arguments the host
+// gives instead of a script's objects.
+
+static Vector<KeyframeEffect::HostKeyframe> hostKeyframes(const margen_keyframe* keyframes, size_t count)
+{
+    Vector<KeyframeEffect::HostKeyframe> result;
+    result.reserveInitialCapacity(count);
+    for (size_t i = 0; i < count; ++i) {
+        auto& keyframe = keyframes[i];
+        KeyframeEffect::HostKeyframe host;
+        if (keyframe.has_offset)
+            host.offset = keyframe.offset;
+        host.easing = fromUTF8(keyframe.easing, keyframe.easing_len);
+        host.composite = compositeOperationOrAuto(keyframe.composite);
+        for (size_t j = 0; j < keyframe.property_count; ++j) {
+            auto& property = keyframe.properties[j];
+            host.properties.append({ fromUTF8(property.name, property.name_len), fromUTF8(property.value, property.value_len) });
+        }
+        result.append(WTF::move(host));
+    }
+    return result;
+}
+
+static OptionalEffectTiming optionalEffectTiming(const margen_timing& timing)
+{
+    OptionalEffectTiming result;
+    if (timing.present & 1)
+        result.delay = timing.delay;
+    if (timing.present & 2)
+        result.endDelay = timing.end_delay;
+    if (timing.present & 4)
+        result.fill = fillMode(timing.fill);
+    if (timing.present & 8)
+        result.iterationStart = timing.iteration_start;
+    if (timing.present & 16)
+        result.iterations = timing.iterations;
+    if (timing.present & 32)
+        result.duration = Variant<double, String> { timing.duration };
+    else if (timing.present & 64)
+        result.duration = Variant<double, String> { String { autoAtom() } };
+    if (timing.present & 128)
+        result.direction = playbackDirection(timing.direction);
+    if (timing.present & 256)
+        result.easing = fromUTF8(timing.easing, timing.easing_len);
+    return result;
+}
+
+// A keyframe effect for `element`, with the request's keyframes, timing and composite operation, and an animation of it on the
+// document's timeline. Stores the animation as an owning handle in *out. Returns 0, or the WebKit ExceptionCode + 1 of the
+// exception the web call would throw (a TypeError for bad keyframes or timing, a SyntaxError for a pseudo-element
+// selector that does not parse).
+int margen_animation_animate(Node* elementNode, const margen_animate_request* request, WebAnimation** out)
+{
+    *out = nullptr;
+    RefPtr element = dynamicDowncast<Element>(elementNode);
+    if (!element)
+        return static_cast<int>(ExceptionCode::TypeError) + 1;
+    Ref document = element->document();
+
+    Ref effect = KeyframeEffect::create(*element, std::nullopt);
+    if (auto pseudoElement = fromUTF8(request->pseudo_element, request->pseudo_element_len); !pseudoElement.isEmpty()) {
+        if (auto result = effect->setPseudoElement(pseudoElement); result.hasException())
+            return exceptionCode(result);
+    }
+    if (auto result = effect->setKeyframesFromHost(document, hostKeyframes(request->keyframes, request->keyframe_count)); result.hasException())
+        return exceptionCode(result);
+    if (auto result = effect->bindingsUpdateTiming(document, optionalEffectTiming(request->timing)); result.hasException())
+        return exceptionCode(result);
+    switch (request->composite) {
+    case 1:
+        effect->setBindingsComposite(CompositeOperation::Add);
+        break;
+    case 2:
+        effect->setBindingsComposite(CompositeOperation::Accumulate);
+        break;
+    default:
+        break;
+    }
+
+    // The animation is created in the document's rendering context: its timeline is the document's, which the host's updates move.
+    DocumentAnimationExtension::ensureTimelinesController(document);
+    Ref animation = WebAnimation::create(document, effect.ptr());
+    animation->setId(fromUTF8(request->id, request->id_len));
+    if (request->play) {
+        if (auto result = animation->play(); result.hasException())
+            return exceptionCode(result);
+    }
+    *out = &animation.leakRef();
+    return 0;
+}
+
+// The web's name of an exception code (`code` is the WebKit ExceptionCode, as the Rust side holds it): "TypeError",
+// "InvalidStateError"... A static string. The DOM's table has the DOMExceptions only; the simple exceptions of Web IDL
+// (TypeError, RangeError), which script engines make their own errors of, are named here.
+const char* margen_animation_exception_name(int code)
+{
+    auto exceptionCode = static_cast<ExceptionCode>(code);
+    if (exceptionCode == ExceptionCode::TypeError)
+        return "TypeError";
+    if (exceptionCode == ExceptionCode::RangeError)
+        return "RangeError";
+    auto name = DOMException::name(exceptionCode);
+    return name.characters() ? name.characters() : "Error";
+}
+
+// animation.id and its setter. The id is malloc'd UTF-8.
+void margen_animation_id(WebAnimation* handle, char** id, size_t* length)
+{
+    *id = copyOut(handle->id(), length);
+}
+
+void margen_animation_set_id(WebAnimation* handle, const char* id, size_t length)
+{
+    handle->setId(fromUTF8(id, length));
+}
+
+static void copyEffectTiming(const EffectTiming& timing, margen_effect_timing& out)
+{
+    out.delay = timing.delay;
+    out.end_delay = timing.endDelay;
+    out.fill = fillModeValue(timing.fill);
+    out.iteration_start = timing.iterationStart;
+    out.iterations = timing.iterations;
+    out.duration_auto = 0;
+    out.duration = std::nan("");
+    WTF::switchOn(timing.duration,
+        [&](double duration) { out.duration = duration; },
+        [&](const Ref<CSSNumericValue>&) { },
+        [&](const String&) { out.duration_auto = 1; });
+    out.direction = playbackDirectionValue(timing.direction);
+    out.easing = copyOut(timing.easing, &out.easing_len);
+    out.end_time = out.active_duration = out.local_time = out.progress = out.current_iteration = 0;
+    out.local_time_resolved = out.progress_resolved = out.current_iteration_resolved = 0;
+}
+
+// effect.getTiming() (specified) or effect.getComputedTiming() (computed). Returns 1 for an animation without an effect.
+int margen_animation_effect_timing(WebAnimation* handle, int computed, margen_effect_timing* out)
+{
+    RefPtr effect = handle->effect();
+    if (!effect)
+        return 1;
+    if (!computed) {
+        copyEffectTiming(effect->getBindingsTiming(), *out);
+        return 0;
+    }
+    auto timing = effect->getBindingsComputedTiming();
+    copyEffectTiming(timing, *out);
+    int resolved;
+    out->end_time = milliseconds(timing.endTime, &resolved);
+    out->active_duration = milliseconds(timing.activeDuration, &resolved);
+    out->local_time = milliseconds(timing.localTime, &out->local_time_resolved);
+    if (timing.progress) {
+        out->progress_resolved = 1;
+        out->progress = *timing.progress;
+    }
+    if (timing.currentIteration) {
+        out->current_iteration_resolved = 1;
+        out->current_iteration = *timing.currentIteration;
+    }
+    return 0;
+}
+
+// effect.updateTiming(timing). Returns 0 or the exception code + 1 (an InvalidStateError for an animation without an effect).
+int margen_animation_update_timing(WebAnimation* handle, const margen_timing* timing)
+{
+    RefPtr effect = handle->keyframeEffect();
+    RefPtr document = effect ? effect->document() : nullptr;
+    if (!document)
+        return static_cast<int>(ExceptionCode::InvalidStateError) + 1;
+    return exceptionCode(effect->bindingsUpdateTiming(*document, optionalEffectTiming(*timing)));
+}
+
+// effect.getKeyframes(): stores a malloc'd array in *out and returns its length. The properties of a keyframe are in no
+// particular order.
+size_t margen_animation_keyframes(WebAnimation* handle, margen_computed_keyframe** out)
+{
+    *out = nullptr;
+    RefPtr effect = handle->keyframeEffect();
+    if (!effect)
+        return 0;
+    auto keyframes = effect->getKeyframes();
+    if (keyframes.isEmpty())
+        return 0;
+    auto* array = static_cast<margen_computed_keyframe*>(std::malloc(keyframes.size() * sizeof(margen_computed_keyframe)));
+    for (size_t i = 0; i < keyframes.size(); ++i) {
+        auto& keyframe = keyframes[i];
+        auto& result = array[i];
+        auto* offset = std::get_if<double>(&keyframe.offset);
+        result.has_offset = offset != nullptr;
+        result.offset = offset ? *offset : 0;
+        result.computed_offset = keyframe.computedOffset;
+        result.easing = copyOut(keyframe.easing, &result.easing_len);
+        result.composite = compositeOperationOrAutoValue(keyframe.composite);
+        result.property_count = keyframe.styleStrings.size() + keyframe.customStyleStrings.size();
+        result.properties = static_cast<margen_keyframe_property*>(std::malloc((result.property_count + 1) * sizeof(margen_keyframe_property)));
+        size_t next = 0;
+        auto put = [&](const String& name, const String& value) {
+            auto& property = result.properties[next++];
+            property.name = copyOut(name, &property.name_len);
+            property.value = copyOut(value, &property.value_len);
+        };
+        for (auto& [id, value] : keyframe.styleStrings)
+            put(nameString(id), value);
+        for (auto& [name, value] : keyframe.customStyleStrings)
+            put(name, value);
+    }
+    *out = array;
+    return keyframes.size();
+}
+
+// effect.setKeyframes(keyframes). Returns 0 or the exception code + 1.
+int margen_animation_set_keyframes(WebAnimation* handle, const margen_keyframe* keyframes, size_t count)
+{
+    RefPtr effect = handle->keyframeEffect();
+    if (!effect)
+        return static_cast<int>(ExceptionCode::InvalidStateError) + 1;
+    RefPtr<Document> document = effect->document();
+    if (!document)
+        return static_cast<int>(ExceptionCode::InvalidStateError) + 1;
+    return exceptionCode(effect->setKeyframesFromHost(*document, hostKeyframes(keyframes, count)));
+}
+
+// animation.playbackRate = rate, animation.updatePlaybackRate(rate), animation.reverse().
+void margen_animation_set_playback_rate(WebAnimation* handle, double rate)
+{
+    handle->setPlaybackRate(rate);
+}
+
+void margen_animation_update_playback_rate(WebAnimation* handle, double rate)
+{
+    handle->updatePlaybackRate(rate);
+}
+
+int margen_animation_reverse(WebAnimation* handle)
+{
+    return exceptionCode(handle->bindingsReverse());
+}
+
+// animation.startTime = time; `resolved` 0 sets it to null.
+int margen_animation_set_start_time(WebAnimation* handle, double time, int resolved)
+{
+    std::optional<WebAnimationTime> startTime;
+    if (resolved)
+        startTime = WebAnimationTime::fromMilliseconds(time);
+    return exceptionCode(handle->setBindingsStartTime(startTime));
+}
+
+// animation.replaceState: 0 active, 1 removed, 2 persisted. animation.persist(). animation.commitStyles().
+int margen_animation_replace_state(WebAnimation* handle)
+{
+    switch (handle->replaceState()) {
+    case WebAnimation::ReplaceState::Active:
+        return 0;
+    case WebAnimation::ReplaceState::Removed:
+        return 1;
+    case WebAnimation::ReplaceState::Persisted:
+        return 2;
+    }
+    return 0;
+}
+
+void margen_animation_persist(WebAnimation* handle)
+{
+    handle->persist();
+}
+
+int margen_animation_commit_styles(WebAnimation* handle)
+{
+    return exceptionCode(handle->commitStyles());
+}
+
 // The strings and arrays returned here are allocated here, so they are freed here.
 void margen_animation_string_free(char* string)
 {
@@ -408,6 +788,13 @@ void margen_animation_list_free(WebAnimation** list)
 void margen_animation_events_free(margen_animation_event* events)
 {
     std::free(events);
+}
+
+void margen_animation_keyframes_free(margen_computed_keyframe* keyframes, size_t count)
+{
+    for (size_t i = 0; i < count; ++i)
+        std::free(keyframes[i].properties);
+    std::free(keyframes);
 }
 
 } // extern "C"
