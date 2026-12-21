@@ -40,6 +40,8 @@
 #include "RenderView.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "UnicodeBidi.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/NativeControlStageClients.h>
 #include <wtf/StackStats.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -300,19 +302,12 @@ void RenderListItem::styleDidChange(Style::Difference diff, const Style::Compute
 
 void RenderListItem::computeIntrinsicLogicalWidthContributions()
 {
-    // FIXME: RenderListMarker::updateInlineMargins() mutates margin style which affects preferred widths.
-    if (m_marker && m_marker->hasInvalidContentLogicalWidths())
-        m_marker->updateInlineMarginsAndContent();
-
-    RenderBlockFlow::computeIntrinsicLogicalWidthContributions();
+    nativeControlLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
 }
 
 void RenderListItem::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (!logicalHeight() && hasNonVisibleOverflow())
-        return;
-
-    RenderBlockFlow::paint(paintInfo, paintOffset);
+    nativeControlPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 String RenderListItem::markerTextWithoutSuffix() const

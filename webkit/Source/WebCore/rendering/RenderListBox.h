@@ -218,6 +218,20 @@ private:
     std::optional<int> m_indexOfFirstVisibleItemInsidePaddingBeforeArea;
     std::optional<int> m_indexOfFirstVisibleItemInsidePaddingAfterArea;
 
+
+    // G5 C1. The original bodies of the layout and paint members that RenderListBox executes through its typed
+    // layout and paint families (rendering/stage/c/NativeControlStageClients.h). The members keep their
+    // signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/c/RenderListBoxLayout.cpp and paint/g5/c/RenderListBoxPaint.cpp and called only by
+    // the integrated families defined next to the others.
+    friend class IntegratedNativeControlLayout;
+    friend class IntegratedNativeControlPaint;
+
+    void layoutImplementation();
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit logicalHeight, LayoutUnit logicalTop) const;
+    void paintObjectImplementation(PaintInfo&, const LayoutPoint&);
 };
 
 } // namepace WebCore

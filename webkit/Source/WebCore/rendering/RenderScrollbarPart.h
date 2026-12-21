@@ -64,6 +64,17 @@ private:
     
     SingleThreadWeakPtr<RenderScrollbar> m_scrollbar;
     ScrollbarPart m_part;
+
+    // G5 C1. The original bodies of the layout and paint members above, which RenderScrollbarPart executes
+    // through its typed layout and paint families (rendering/stage/c/NativeControlStageClients.h). The members
+    // keep their signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/c/RenderScrollbarPartLayout.cpp and paint/g5/c/RenderScrollbarPartPaint.cpp and
+    // called only by the integrated families defined next to the others.
+    friend class IntegratedNativeControlLayout;
+    friend class IntegratedNativeControlPaint;
+
+    void layoutImplementation();
+    void paintIntoRectImplementation(GraphicsContext&, const LayoutPoint&, const LayoutRect&);
 };
 
 } // namespace WebCore

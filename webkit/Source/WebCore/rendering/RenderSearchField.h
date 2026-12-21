@@ -71,6 +71,15 @@ private:
 
     bool m_searchPopupIsVisible;
     RefPtr<SearchPopupMenu> m_searchPopup;
+
+    // G5 C2. The original bodies of the layout members above, which RenderSearchField executes through the
+    // typed text control layout family (rendering/stage/c/TextControlStageClients.h). The members keep
+    // their signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/c/RenderSearchFieldLayout.cpp and called only by the integrated family
+    // defined next to the others.
+    friend class IntegratedTextControlLayout;
+
+    LayoutUnit computeControlLogicalHeightImplementation(LayoutUnit lineHeight, LayoutUnit nonContentHeight) const;
 };
 
 } // namespace WebCore

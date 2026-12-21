@@ -131,6 +131,18 @@ private:
     LayoutUnit m_lineLogicalOffsetForListItem;
     std::pair<float, float> m_layoutBounds;
     bool m_shouldCollapseAnonymousBlockParent { false };
+
+    // G5 C1. The original bodies of the layout and paint members above, which RenderListMarker executes through
+    // its typed layout and paint families (rendering/stage/c/NativeControlStageClients.h). The members keep
+    // their signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/c/RenderListMarkerLayout.cpp and paint/g5/c/RenderListMarkerPaint.cpp and called only
+    // by the integrated families defined next to the others.
+    friend class IntegratedNativeControlLayout;
+    friend class IntegratedNativeControlPaint;
+
+    void layoutImplementation();
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    void paintImplementation(PaintInfo&, const LayoutPoint&);
 };
 
 } // namespace WebCore

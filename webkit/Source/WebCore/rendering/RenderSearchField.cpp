@@ -48,6 +48,8 @@
 #include "StyleResolver.h"
 #include "TextControlInnerElements.h"
 #include "UnicodeBidi.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/TextControlStageClients.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -76,12 +78,12 @@ void RenderSearchField::willBeDestroyed()
     RenderTextControlSingleLine::willBeDestroyed();
 }
 
-inline HTMLElement* RenderSearchField::resultsButtonElement() const
+HTMLElement* RenderSearchField::resultsButtonElement() const
 {
     return protect(inputElement())->resultsButtonElement();
 }
 
-inline HTMLElement* RenderSearchField::cancelButtonElement() const
+HTMLElement* RenderSearchField::cancelButtonElement() const
 {
     return protect(inputElement())->cancelButtonElement();
 }
@@ -128,20 +130,7 @@ void RenderSearchField::hidePopup()
 
 LayoutUnit RenderSearchField::computeControlLogicalHeight(LayoutUnit lineHeight, LayoutUnit nonContentHeight) const
 {
-    RefPtr resultsButton = resultsButtonElement();
-    if (CheckedPtr resultsRenderer = resultsButton ? resultsButton->renderBox() : nullptr) {
-        resultsRenderer->updateLogicalHeight();
-        nonContentHeight = std::max(nonContentHeight, resultsRenderer->borderAndPaddingLogicalHeight() + resultsRenderer->marginLogicalHeight());
-        lineHeight = std::max(lineHeight, resultsRenderer->logicalHeight());
-    }
-    RefPtr cancelButton = cancelButtonElement();
-    if (CheckedPtr cancelRenderer = cancelButton ? cancelButton->renderBox() : nullptr) {
-        cancelRenderer->updateLogicalHeight();
-        nonContentHeight = std::max(nonContentHeight, cancelRenderer->borderAndPaddingLogicalHeight() + cancelRenderer->marginLogicalHeight());
-        lineHeight = std::max(lineHeight, cancelRenderer->logicalHeight());
-    }
-
-    return lineHeight + nonContentHeight;
+    return textControlLayoutClient(*this).computeControlLogicalHeight(*this, lineHeight, nonContentHeight);
 }
     
 std::span<const RecentSearch> RenderSearchField::recentSearches()

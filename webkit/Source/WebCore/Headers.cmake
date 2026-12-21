@@ -1993,6 +1993,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/b3/RenderBlockStageState.h
     rendering/stage/b4/RenderBlockFlowStageClients.h
     rendering/stage/b4/RenderBlockFlowStageState.h
+    rendering/stage/c/ControlStageState.h
+    rendering/stage/c/NativeControlSharedMetrics.h
+    rendering/stage/c/NativeControlStageClients.h
+    rendering/stage/c/TextControlStageClients.h
     rendering/stage/g/RenderGridStageClients.h
     rendering/stage/g/RenderGridStageState.h
     rendering/stage/h/RenderLayerStageClients.h
