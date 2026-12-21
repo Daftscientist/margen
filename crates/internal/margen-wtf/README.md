@@ -53,11 +53,17 @@ This example attaches on the calling thread, which is right for a program that u
 
 `HostLoop` also has `set_waker`, `set_clock` (a fake clock makes timing deterministic in tests), `dispatcher` (queue work from any thread), `Timer` and `Observer`. The same entry points exist as C functions (`margen_run_pending_work` and others; see [src/host_loop.cpp](src/host_loop.cpp)). GLib's main loop is not used.
 
+## The platform
+
+WTF asks [`margen-platform`](../margen-platform/README.md), not the operating system, for its threads, thread-local storage, locks and conditions, clocks, memory pages, stack bounds and random bytes ([native/Source/WTF/wtf/margen/](native/Source/WTF/wtf/margen/) and the `USE(MARGEN_PLATFORM)` branches next to WTF's POSIX code). The engine thread is a platform thread too. The default feature `std-host` links [`margen-host-std`](../../hosts/margen-host-std/README.md), which installs itself when the program starts, so nothing needs setting up on Linux, macOS or Windows.
+
+To use another host, install it with `margen_platform::install` before the engine is first used; to leave margen-host-std out of the build, depend on this crate with `default-features = false`. A host may have no threads: the program's one thread is then the engine thread, `engine::run` runs each job directly, and the run loop works as before. What WTF still takes from the system directly (GLib, ICU, files, signals for crash logging) is listed in [docs/STUBS.md](../../../docs/STUBS.md).
+
 Crates above this one write `extern crate margen_wtf;` (or use `margen_wtf::LINKED`) so the static library ends up in the final binary.
 
 ## Crates it pulls in
 
-None. Build: [`margen-build`](../margen-build/README.md), `cc`, `pkg-config`. System libraries: GLib (for WTF's file-system, URL and time-zone helpers), ICU, `libatomic` and `pthread`.
+[`margen-platform`](../margen-platform/README.md), and [`margen-host-std`](../../hosts/margen-host-std/README.md) with the default `std-host` feature. Build: [`margen-build`](../margen-build/README.md), `cc`, `pkg-config`. System libraries: GLib (for WTF's file-system, URL and time-zone helpers), ICU, `libatomic` and `pthread`.
 
 Its C++ is listed in [native/sources.txt](native/sources.txt) (WTF, PAL and a few WebCore platform files); [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKit. Edit the files here. WTF's GLib helpers still link GLib ([docs/STUBS.md](../../../docs/STUBS.md)).
 
@@ -67,4 +73,4 @@ Its C++ is listed in [native/sources.txt](native/sources.txt) (WTF, PAL and a fe
 cargo test -p margen-wtf
 ```
 
-Setup is described once, in [CONTRIBUTING.md](../../../CONTRIBUTING.md#setup). Each test file is its own test binary, because WebKit has one main thread per process: [engine_thread.rs](tests/engine_thread.rs) (jobs, initializers, the host driving the loop), the run loop tests ([fake_clock_ordering.rs](tests/fake_clock_ordering.rs), [cross_thread_wake.rs](tests/cross_thread_wake.rs), [nothing_runs_without_run_pending.rs](tests/nothing_runs_without_run_pending.rs), [run_loop_observers.rs](tests/run_loop_observers.rs), [no_glib_main_loop.rs](tests/no_glib_main_loop.rs)) and tests of the WebCore and PAL globals ([timer.rs](tests/timer.rs), [thread_global.rs](tests/thread_global.rs), [text_encoding.rs](tests/text_encoding.rs), [atoms.rs](tests/atoms.rs)). The rest of WTF is exercised by the tests of the crates above it.
+Setup is described once, in [CONTRIBUTING.md](../../../CONTRIBUTING.md#setup). Each test file is its own test binary, because WebKit has one main thread per process: [engine_thread.rs](tests/engine_thread.rs) (jobs, initializers, the host driving the loop), the run loop tests ([fake_clock_ordering.rs](tests/fake_clock_ordering.rs), [cross_thread_wake.rs](tests/cross_thread_wake.rs), [nothing_runs_without_run_pending.rs](tests/nothing_runs_without_run_pending.rs), [run_loop_observers.rs](tests/run_loop_observers.rs), [no_glib_main_loop.rs](tests/no_glib_main_loop.rs)) the platform tests ([platform.rs](tests/platform.rs): WTF's clock, engine thread and thread-local keys come from the installed host, and its locks hold under contention; [platform_without_threads.rs](tests/platform_without_threads.rs): the engine on a host without threads) and tests of the WebCore and PAL globals ([timer.rs](tests/timer.rs), [thread_global.rs](tests/thread_global.rs), [text_encoding.rs](tests/text_encoding.rs), [atoms.rs](tests/atoms.rs)). The rest of WTF is exercised by the tests of the crates above it.

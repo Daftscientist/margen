@@ -360,3 +360,23 @@ The whole engine is built and tested on every pull request ([DECISIONS.md](DECIS
 ## Documentation assets
 
 The brand pack replaced the original logo and social preview. Their files and generator were removed after the documentation switched to the brand pack and the pipeline graphic.
+
+## platforms (2026-12-21)
+
+WTF's threads, thread-local storage, locks, conditions, clocks, pages, stack bounds and random bytes come from `margen-platform` ([DECISIONS.md](DECISIONS.md), "margen-platform, the engine's interface to the outside"). Nothing was stubbed to make it link; this is the operating-system use that is left, recorded per file in `scripts/core-portable-baseline.tsv` (3002 occurrences in 602 files of 21 crates when the ratchet started), and what the interface leaves out.
+
+| What | Status |
+|---|---|
+| GLib in margen-wtf | File-system, URL, time-zone, application and sandbox helpers (`wtf/glib/`, `FileSystem.cpp`, `posix/FileSystemPOSIX.cpp`) still call GLib and POSIX, and margen-wtf still links GLib and `pthread`. Removed when files and time zones become host services (a `Files` and a `TimeZone` part of `Platform`) and nothing in the core opens files. |
+| ICU | WTF's Unicode and text-break helpers, and the text codecs, link the system's ICU. ICU is a library, not an operating system, but it reads its data from the system. Removed by building ICU (or ICU4X) data into a crate. |
+| Process and memory queries | `AvailableMemory`, `RAMSize`, `NumberOfCores`, `MemoryPressureHandlerUnix`, `CurrentProcessMemoryStatus` and `MemoryFootprintLinux` read `/proc` or call `sysconf`. Removed when the host reports memory and cores, or the engine stops asking. |
+| Logging and crash reports | `Assertions.cpp`, `DataLog.cpp`, `StackTrace` and `LoggingUnix` write to `stderr`, read environment variables and walk the stack with `execinfo`. Removed with a host log sink. |
+| `std::call_once` and the C++ library's locks elsewhere | `std::call_once` (in `MainThread.cpp`, `Threading.cpp`, `WTFConfig.cpp`, `RunLoopGeneric.cpp`, the text codec tables of `EncodingTables.cpp` and others) and `std::mutex` in a few files outside the threading core (`AvailableMemory.cpp`, bmalloc's `Mutex.h` header) still use the C++ library's threads. Removed by a WTF once-helper on `WTF::Lock`. |
+| OS conditions in shared headers | WebKit's headers keep their `OS(...)` and `PLATFORM(...)` branches for the other ports; they are counted, not removed. The count falls as files gain a Margen branch or lose dead ports. |
+| Skia's font and file layer | `margen-skia` finds fonts through fontconfig and reads files with `SkOSFile_posix`. Removed when `textshape` takes faces from `margen_platform::fonts` (margen-host-std already lists the system's faces) and gives Skia their bytes. |
+| textshape font discovery | `textshape` asks fontconfig, not `margen_platform::fonts`. Same removal as the row above. |
+| Rust `std` in the crates' own Rust | Every crate but margen-platform uses `std` (most for `std::ffi`, `std::sync` and the engine-thread channel). Removed crate by crate: `core` and `alloc` cover most uses; the engine thread needs `margen_platform::sync` and `thread` in place of `std::sync::mpsc` and `std::thread_local`. |
+| The C++ crates on a target with no operating system | Not built yet: they need a C++ toolchain and C++ library for the target, and the rows above. CI builds `margen-platform` and `margen-host-test` for `thumbv7em-none-eabihf` and `wasm32-unknown-unknown` and tests them, and `margen-host-std`, on Linux, macOS and Windows; the C++ crates are built and tested on Linux only (margen-build). |
+| Thread names, priorities, suspension | Not in the interface. Ignored, or (suspending another thread) refused; only JavaScriptCore needed suspension. |
+| Stack bounds of foreign threads under margen-host-std | `std` cannot say where a thread's stack is. Threads the host starts (the engine thread among them) are exact; any other thread gets 256 KiB below its first query, which stops recursion early, never late. |
+| Memory protection under margen-host-std | Not offered (pages come from the global allocator): guard pages are ordinary pages and `protect` changes nothing. |
