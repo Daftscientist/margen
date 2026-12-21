@@ -58,7 +58,7 @@ So:
 
 ### Layers
 
-Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 24 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
+Bottom to top: a crate may use only crates in rows above it. "Exists" means the crate is in `crates/` today; 25 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -82,6 +82,7 @@ Bottom to top: a crate may use only crates in rows above it. "Exists" means the 
 | | `animtimeline` | CSS animations, transitions and the Web Animations timeline (optional). Runs on the time the host gives, with no clock or timer; asks the render tree through an interface whose defaults answer as for an element without a box, so without a render tree it animates style alone (first part) | yes |
 | Render | `rendertree` | The tree of boxes built from DOM and style; scroll positions. So far only the contract between the render stages (v0) | yes |
 | | `boxlayout` | Layout: block, inline, flex, grid, tables, text lines. So far the layout formatting contexts (block and inline layout, floats, line breaking), laying out documents that have no render tree from the DOM and computed style (first part) | yes |
+| | `boxpaint` | Paints boxes that were laid out without a render tree: from boxes with their geometry and the style painting reads to drawing commands in CSS painting order (backgrounds, borders, text runs, floats, `z-index`, clips). New code in safe Rust on `core` and `alloc`, with no dependencies: its input and output are plain data, so it uses no other crate and the program joins it to `boxlayout` below and `paintlist` above ([`examples/html-to-png`](../examples/html-to-png/README.md)). First part | yes |
 | | `stylecompose` | Keeps style and the box tree in step as the document changes | |
 | | `paintcompose` | Paints a laid-out document into a display list, including scrollbars | |
 | Extras | `axtree` | The accessibility tree. Platform bridges (AT-SPI, UI Automation, NSAccessibility) are host adapters | |
@@ -107,7 +108,7 @@ Margen does not decide how a document reaches the screen. It offers three levels
 | Level | What you get | Crates |
 |---|---|---|
 | Geometry | The position and size of every box and line of text | `boxlayout` |
-| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `paintcompose` into `paintlist` |
+| Display list | A recorded list of drawing commands (rectangles, paths, text runs, images, clips, transforms), with no graphics backend | `boxpaint` (today, for pages `boxlayout` lays out) or `paintcompose` (planned) into `paintlist` |
 | Pixels | A bitmap, drawn by Skia on the CPU | `pixpaint` |
 
 The display list is the main contract: a GPU renderer, a terminal renderer, a remote viewer or a game engine can replay it with its own backend, the same way `pixpaint` replays it with Skia. `paintlist` never depends on `pixpaint` or Skia.
@@ -163,6 +164,6 @@ The detailed design is not written yet; it is on the [roadmap](ROADMAP.md).
 
 ## Building
 
-Each crate builds with Cargo on its own (`cargo test -p cssparse`). Compiling WebKit C++ is heavy, so day-to-day builds run remotely on [Depot](https://depot.dev) with a shared compiler cache: [`scripts/margen-build`](../scripts/margen-build) sends only `Cargo.*`, `.cargo/` and `crates/` and returns one result line per crate.
+Each crate builds with Cargo on its own (`cargo test -p cssparse`). Compiling WebKit C++ is heavy, so day-to-day builds run remotely on [Depot](https://depot.dev) with a shared compiler cache: [`scripts/margen-build`](../scripts/margen-build) sends only `Cargo.*`, `.cargo/`, `crates/` and `examples/` and returns one result line per crate. The programs in `examples/` are workspace packages too, so `margen-build html-to-png` builds and tests one the same way.
 
 The original single CMake build of the whole stripped engine ([`scripts/configure.sh`](../scripts/configure.sh), [`scripts/build.sh`](../scripts/build.sh)) no longer builds from `main`, because the crates now hold the files it needs; it works only on the tree as it was at commit `dc60d8a6` or earlier. Its reference-test results (`tests/golden/`) are what the crates must reproduce. For checks on crate sources, [`scripts/margen-vendor`](../scripts/margen-vendor) compiles files with `-fsyntax-only` on Depot, against a tree rebuilt from the crates and `webkit/` (see [scripts/README.md](../scripts/README.md)).

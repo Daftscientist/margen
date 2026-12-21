@@ -1,0 +1,22 @@
+[package]
+name = "html-to-png"
+description = "Example: an HTML string to a PNG picture, through the Margen crates one step at a time"
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+publish = false
+
+[dependencies]
+domtree = { path = "../../crates/domtree" }
+markdom = { path = "../../crates/markdom" }
+cssstyle = { path = "../../crates/cssstyle" }
+boxlayout = { path = "../../crates/boxlayout" }
+boxpaint = { path = "../../crates/boxpaint" }
+paintlist = { path = "../../crates/paintlist" }
+pixpaint = { path = "../../crates/pixpaint" }
+textshape = { path = "../../crates/support/textshape" }
+gfxtypes = { path = "../../crates/internal/gfxtypes" }
+
+[dev-dependencies]
+imgcodec = { path = "../../crates/support/imgcodec" }

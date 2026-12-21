@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<title>Floats</title>
+<style>
+  body { margin: 10px; font: 10px/20px Ahem; color: #333 }
+  .left { float: left; width: 80px; height: 50px; margin-right: 10px; background: #c00 }
+  .right { float: right; width: 60px; height: 70px; margin-left: 10px; background: #00c }
+  p { margin: 0 0 10px; background: #dfd }
+  .clear { clear: both; background: #ffd }
+  /* A float that hangs out of its paragraph into the next: it covers that paragraph's background, not its text. */
+  .hang { float: left; width: 30px; height: 60px; background: rgba(128, 0, 128, 0.5) }
+</style>
+<div class="left"></div>
+<div class="right"></div>
+<p>Text flows between the two floats and then under them when it gets past.</p>
+<p class="clear"><span class="hang"></span>Cleared.</p>
+<p>The float covers this background.</p>

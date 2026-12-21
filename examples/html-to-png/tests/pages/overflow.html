@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<title>Clipping</title>
+<style>
+  body { margin: 10px; font: 10px/20px Ahem; color: #333 }
+  .window { width: 120px; height: 60px; border: 5px solid #333; overflow: hidden; background: #eee; margin-bottom: 20px }
+  .wide { width: 300px; height: 30px; background: #c00 }
+  .tall { width: 40px; height: 200px; margin-left: 60px; background: #00c }
+  /* Positioned inside a clipping box that is not its containing block: not clipped. */
+  .escape { position: absolute; left: 180px; top: 20px; width: 60px; height: 30px; background: #060 }
+  /* The clipping box is its containing block: clipped. */
+  .held { position: relative; white-space: nowrap }
+  .held .inside { position: absolute; left: 90px; top: 30px; width: 60px; height: 60px; background: #f80 }
+</style>
+<div class="window"><div class="wide"></div><div class="tall"></div><div class="escape"></div></div>
+<div class="window held">Clipped text runs out of the box<div class="inside"></div></div>

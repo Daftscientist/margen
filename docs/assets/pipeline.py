@@ -26,7 +26,7 @@ STEPS = [
     ("Document", [("htmlparse", False), ("markdom", False), ("domtree", False), ("svgdom", False)], "a DOM"),
     ("Style", [("cssparse", False), ("cssstyle", False), ("animtimeline", False)], "computed styles"),
     ("Layout", [("rendertree", False), ("boxlayout", False)], "boxes and lines"),
-    ("Paint", [("paintlist", False), ("pixpaint", False)], "pixels"),
+    ("Paint", [("boxpaint", False), ("paintlist", False), ("pixpaint", False)], "pixels"),
 ]
 
 W, COL, LEFT = 680, 168, 0

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<title>Inline boxes and text decoration</title>
+<style>
+  body { margin: 10px; font: 10px/20px Ahem; color: #333 }
+  p { width: 200px; margin: 0 0 20px }
+  .mark { background: #fd0 }
+  .frame { border: 2px solid #c00; padding: 0 4px; background: #fee }
+  a { color: #00c }
+  del { color: #888 }
+  .over { text-decoration: overline #060 }
+  .badge { display: inline-block; width: 30px; height: 14px; margin: 0 5px; background: #060; vertical-align: middle }
+  .big { font-size: 20px; text-decoration: underline; color: #a0a }
+</style>
+<p>Plain <span class="mark">marked words that wrap onto a second line</span> plain.</p>
+<p>Some <span class="frame">framed words broken over lines</span> end.</p>
+<p><a href="#">link it</a> and <del>is gone</del> <span class="over">up top</span> <span class="badge"></span> x</p>
+<p><span class="big">Big <span style="color: #088">teal</span></span></p>

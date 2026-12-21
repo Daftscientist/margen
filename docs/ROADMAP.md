@@ -20,10 +20,11 @@ The stripped engine (HTML and CSS only) is finished and passes its reference tes
 | `animtimeline` | First part (Stage 5, ahead of the other Stage 5 crates because `stylecompose` follows it): builds and passes its tests on its own. CSS animations, CSS transitions and their Web Animations API objects on parsed documents, stepped by the host's time, without a render tree ([plans/animtimeline.md](plans/animtimeline.md)) |
 | `paintlist` | First part (Stage 4): builds and passes its tests on its own. The drawing vocabulary (`GraphicsContext`, paths, gradients, images as handles) and the display list, recorded, dumped and replayed with no rasteriser; text shaped by `textshape` and images decoded by `imgcodec` record into it ([plans/paintlist.md](plans/paintlist.md)) |
 | `pixpaint` | First part (Stage 4): builds and passes its tests on its own. The Skia paint backend: display lists replayed into a raster surface and drawing straight into it, checked pixel by pixel (rectangles, paths, gradients, transforms, clips, decoded images, Ahem text); text runs are painted by `textshape`, which now holds the text drawing code ([plans/pixpaint.md](plans/pixpaint.md)) |
+| `boxpaint` | First part (Stage 4, 2026-12-21): builds and passes its tests on its own. A new box painter in safe Rust (`core` and `alloc`, no dependencies): boxes with their geometry and painting style in, drawing commands in CSS painting order out. [`examples/html-to-png`](../examples/html-to-png/README.md) joins it to `boxlayout`, `paintlist` and `pixpaint`: the first path from an HTML string to a PNG, tested against reference pictures |
 | Everything else | Planned (`stylecompose`, `paintcompose`, `axtree`, `pagerun`); each has a plan in [`plans/`](plans/) |
 | `stylecompose` | Not a crate yet: it builds and updates renderers, so it follows `rendertree` with renderers. Its second set of boundary cuts is done (2026-12-18); the order of the work before it is in [plans/stylecompose.md](plans/stylecompose.md) |
 
-So 24 crates exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
+So 25 crates exist. Preparation ("prep") work, which cuts the wrong-direction dependencies out of the old code before a crate takes it over, has merged for `pixpaint`, `stylecompose`, `paintcompose`, `cssstyle`, `imgcodec`, `webdata`, `textshape`, `resload`, `paintlist`, `animtimeline`, `pagerun`, `boxlayout`, `gfxtypes` and `axtree`.
 
 ## Stages
 
@@ -34,7 +35,7 @@ Each stage is something a person can use. (They are numbered Stage 1 to 5 so the
 | Stage 1 | **DOM on its own** | Parse HTML into a DOM, query and change it, serialize it back, with no style or layout code linked | Done (2026-12-17). `gfxtypes`, `webdata`, `webnames`, `resload`, `imgcodec` and `textshape`; the `domtree`, `markdom` and `svgdom` test programs link and pass ([plans/stage1-link.md](plans/stage1-link.md)) |
 | Stage 2 | **Computed styles** | Get the computed style of every element for given stylesheets and viewport | First part done (2026-12-17): `cssstyle` builds and its tests pass (display, colours, font sizes and families, relative and viewport units, inheritance, the cascade, pseudo-classes, media queries on the width, custom properties). The rest is in [plans/cssstyle.md](plans/cssstyle.md) |
 | Stage 3 | **Layout** | Get the position and size of every box and text line | First part done (2026-12-18): `boxlayout` builds and its tests pass, laying out documents without a render tree (block layout with margin collapsing, padding, borders and widths; inline layout with line breaking, measured with the Ahem font; floats and clearance). The rest needs `rendertree` with renderers and `stylecompose`, and is in [plans/boxlayout.md](plans/boxlayout.md). `rendertree` with renderers comes first; its prerequisites are listed in [plans/stylecompose.md](plans/stylecompose.md) |
-| Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | `paintcompose` (`imgcodec`, `margen-skia` and the first parts of `paintlist` and `pixpaint` exist: a display list becomes pixels) |
+| Stage 4 | **Pixels** | Render HTML and CSS to an image from crates alone, matching the reference build | First path done (2026-12-21): simple pages (blocks, text, floats, borders, positioned boxes) render from HTML to PNG through `boxlayout`, `boxpaint`, `paintlist` and `pixpaint` ([`examples/html-to-png`](../examples/html-to-png/README.md)); what it cannot do yet is in [STUBS.md](STUBS.md), "First pixels". Matching the reference build on every page needs `paintcompose`, and layout for tables, flex, grid and images |
 | Stage 5 | **Interactive** | Events, focus, selection, editing, scrolling, observers, accessibility | `pagerun`, `axtree`, `animtimeline` |
 
 Bindings run alongside, starting once Stage 1 lands:
@@ -89,9 +90,8 @@ Recorded in full in [DECISIONS.md](DECISIONS.md). The ones that shape the plan:
 | Question | Proposed answer |
 |---|---|
 | `docshot` needs the FlatBuffers headers to capture a snapshot from a live document. Add a pinned copy of v2.0.8 (Apache-2.0) to `webkit/Source/ThirdParty/`? | Yes, with its checksum recorded |
-| Which PNG encoder for test images? | The Rust `png` crate; compare decoded pixels, not file bytes |
 
-Settled since the last update: how a host drives the run loop (#76, #87: the host calls "run pending work"; see [ARCHITECTURE.md](ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside)) and how the DOM reads page settings (#79: a page-less settings value the DOM declares and `pagerun` fills in).
+Settled since the last update: which PNG encoder writes test images (2026-12-21, [DECISIONS.md](DECISIONS.md) "First pixels": a small writer in the example, with no dependency; tests compare decoded pixels, not file bytes), how a host drives the run loop (#76, #87: the host calls "run pending work"; see [ARCHITECTURE.md](ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside)) and how the DOM reads page settings (#79: a page-less settings value the DOM declares and `pagerun` fills in).
 
 ## Unfinished earlier work
 

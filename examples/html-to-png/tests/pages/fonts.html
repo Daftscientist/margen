@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<title>Fonts</title>
+<style>
+  body { margin: 12px; font: 16px/24px Poppins; color: #111 }
+  p { margin: 0 0 8px }
+  .small { font-size: 11px; line-height: 16px; color: #555 }
+  .large { font-size: 32px; line-height: 40px; color: #b5179e }
+  .bold { font-weight: 700 }
+  .boxes { font-family: Ahem; font-size: 20px; color: #4361ee }
+  .fallback { font-family: "No Such Font", Poppins; color: #2a9d8f }
+  u { text-decoration-color: #e63946 }
+</style>
+<p class="large">Large <span class="bold">Bold</span></p>
+<p>Regular text, <span class="bold">bold text</span> and <u>underlined</u>.</p>
+<p class="small">Small print: the quick brown fox jumps over the lazy dog.</p>
+<p class="boxes">Ahem <span style="font-family: Poppins">mixed</span></p>
+<p class="fallback">Falls back to the next family.</p>
