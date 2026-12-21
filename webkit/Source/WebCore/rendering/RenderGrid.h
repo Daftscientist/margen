@@ -335,6 +335,23 @@ private:
     std::optional<bool> m_hasGridFormattingContextLayout;
 
     mutable bool m_isComputingTrackSizes { false };
+
+    // G5 G. The original bodies of the members above that RenderGrid executes through its typed layout and
+    // paint families (rendering/stage/g/RenderGridStageClients.h). The members keep their signatures and
+    // forward to the family; these bodies are defined in layout/algorithms/g5/g/RenderGridLayout.cpp and
+    // paint/g5/g/RenderGridPaint.cpp and called only by the integrated families defined there.
+    friend class IntegratedRenderGridLayout;
+    friend class IntegratedRenderGridPaint;
+
+    void layoutBlockImplementation(RelayoutChildren, LayoutUnit pageLogicalHeight);
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void layoutOutOfFlowBoxImplementation(RenderBox&, RelayoutChildren, bool fixedPositionObjectsOnly);
+    bool willStretchItemImplementation(const RenderBox& item, LogicalBoxAxis containingAxis, StretchingMode) const;
+    bool isChildEligibleForMarginTrimImplementation(Style::MarginTrimSide, const RenderBox&) const;
+    std::optional<LayoutUnit> firstLineBaselineImplementation() const;
+    std::optional<LayoutUnit> lastLineBaselineImplementation() const;
+
+    void paintChildrenImplementation(PaintInfo& forSelf, const LayoutPoint& paintOffset, PaintInfo& forChild, bool usePrintRect);
 };
 
 } // namespace WebCore
