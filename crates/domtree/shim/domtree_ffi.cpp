@@ -147,7 +147,9 @@ Node* margen_dom_create_element(margen_dom_document* document, const char* name,
     if (!valid)
         return nullptr;
     QualifiedName qualifiedName { nullAtom(), AtomString { fromUTF8(name, length).convertToASCIILowercase() }, HTMLNames::xhtmlNamespaceURI };
-    return leak(HTMLElement::create(qualifiedName, document->document.get()));
+    // Through the element factory, so that a <template>, <select> or <script> is the class WebCore's code casts it to;
+    // a plain HTMLElement with one of those names makes that code read past the end of the object.
+    return leak(document->document->createElement(qualifiedName, false));
 }
 
 Node* margen_dom_create_text(margen_dom_document* document, const char* data, size_t length)

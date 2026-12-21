@@ -9,6 +9,7 @@
 #include "CSSParserToken.h"
 #include "CSSParserTokenRange.h"
 #include "CSSPropertyNames.h"
+#include "CSSPropertyParser.h"
 #include "CSSSelectorList.h"
 #include "CSSSelectorParser.h"
 #include "CSSSerializationContext.h"
@@ -173,7 +174,9 @@ void margen_css_string_free(char* string)
 char* margen_css_parse_value(const char* property, size_t property_len, const char* value, size_t value_len, size_t* out_len)
 {
     using namespace WebCore;
-    auto id = findCSSProperty(property, static_cast<unsigned>(property_len));
+    // cssPropertyID() rejects names that are too long or not ASCII, and lowercases: the perfect-hash lookup behind
+    // findCSSProperty() indexes its tables with the bytes of the name and reads out of bounds for any other name.
+    auto id = cssPropertyID(fromUTF8(property, property_len));
     if (id == CSSPropertyInvalid)
         return nullptr;
     auto properties = MutableStyleProperties::create();
