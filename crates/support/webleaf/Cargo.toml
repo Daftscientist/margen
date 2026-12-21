@@ -1,0 +1,72 @@
+[package]
+name = "webleaf"
+description = "Leaf libraries from the Rust ecosystem behind cargo features: text encodings (encoding_rs), URLs (url), Unicode text algorithms (ICU4X, unicode-bidi) and font reading (Fontations)"
+version.workspace = true
+edition.workspace = true
+# Original Margen code; the libraries it wraps keep their own licences (see the README).
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+
+[features]
+# Adopted, on by default: measured against what WebKit uses and found at least as good (docs/cut/leaf-components.md).
+default = ["encoding", "fonts", "unicode-normalization", "unicode-case", "unicode-bidi", "unicode-words"]
+# Not adopted, off by default: measured and found behind what WebKit uses. They stay buildable and tested so a later
+# release of the library can be re-measured.
+experimental = ["url", "unicode-lines", "unicode-graphemes"]
+
+# Text decoding and encoding by WHATWG Encoding Standard label.
+encoding = ["dep:encoding_rs"]
+# The WHATWG URL parser (off: behind WebKit's on the URL Standard's test data).
+url = ["dep:url"]
+# Reading fonts: tables, character map, metrics, outlines, variations.
+fonts = ["dep:skrifa"]
+# Unicode text algorithms from ICU4X (and unicode-bidi), one feature each.
+unicode-normalization = ["dep:icu_normalizer"]
+unicode-case = ["dep:icu_casemap", "dep:icu_locale_core"]
+unicode-bidi = ["dep:unicode-bidi", "dep:icu_properties", "icu_properties/unicode_bidi"]
+unicode-words = ["dep:icu_segmenter"]
+# Off: behind ICU on the Unicode conformance files.
+unicode-graphemes = ["dep:icu_segmenter"]
+unicode-lines = ["dep:icu_segmenter", "dep:icu_locale_core"]
+
+[dependencies]
+encoding_rs = { version = "0.8", default-features = false, features = ["alloc"], optional = true }
+url = { version = "2.5", default-features = false, optional = true }
+icu_segmenter = { version = "2.4", optional = true }
+icu_normalizer = { version = "2.4", optional = true }
+icu_casemap = { version = "2.4", optional = true }
+icu_properties = { version = "2.4", optional = true }
+icu_locale_core = { version = "2.4", optional = true }
+unicode-bidi = { version = "0.3", default-features = false, optional = true }
+skrifa = { version = "0.50", default-features = false, features = ["libm"], optional = true }
+
+[dev-dependencies]
+serde_json = "1"
+flate2 = "1"
+# The tests run every feature, including the ones that are off by default.
+webleaf = { path = ".", features = ["encoding", "url", "fonts", "unicode-normalization", "unicode-case", "unicode-bidi", "unicode-words", "unicode-graphemes", "unicode-lines"] }
+
+# Size probes, built by compare/size.sh.
+[[example]]
+name = "size_baseline"
+path = "examples/size/baseline.rs"
+
+[[example]]
+name = "size_encoding"
+path = "examples/size/encoding.rs"
+required-features = ["encoding"]
+
+[[example]]
+name = "size_url"
+path = "examples/size/url.rs"
+required-features = ["url"]
+
+[[example]]
+name = "size_unicode"
+path = "examples/size/unicode.rs"
+required-features = ["unicode-normalization", "unicode-case", "unicode-bidi", "unicode-words", "unicode-graphemes", "unicode-lines"]
+
+[[example]]
+name = "size_fonts"
+path = "examples/size/fonts.rs"
+required-features = ["fonts"]

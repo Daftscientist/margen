@@ -344,3 +344,15 @@ The whole engine is built and tested on every pull request ([DECISIONS.md](DECIS
 | html5lib entries marked `#script-on` | Left out: the engine parses with scripting disabled ([tests/wpt/README.md](../tests/wpt/README.md)). |
 | Areas the subset does not cover | Flex, grid, tables, fonts, text shaping, SVG and painting beyond the block and inline reftests are not in the subset. The full reftest tier of `scripts/run-reftests.sh` still covers them against `tests/golden/`, by hand. Removed by adding their directories to `AREAS` in `scripts/verify/wpt.py`, with a new baseline. |
 | LayoutTests that depend on WebKit's test fonts | Most of the 105 failing `fast/text` tests need the fonts WebKit's test runner installs, which the CI image does not have. Removed if those fonts are added to the image, with a new baseline. |
+
+## webleaf (2026-12-21)
+
+`webleaf` wraps Rust libraries ([DECISIONS.md](DECISIONS.md), "leaf libraries"). Nothing was stubbed to make it build or pass; these are what it deliberately does not do.
+
+| What | Status |
+|---|---|
+| Features that are off by default | `url`, `unicode-lines` and `unicode-graphemes` are built and tested but not the default, because they measured behind WebKit's parser and ICU ([docs/cut/leaf-components.md](cut/leaf-components.md)). Their tests record today's numbers and fail when a new release changes them. |
+| System font discovery, rasterising, shaping, hinted outlines | Not in the crate. Finding fonts (fontconfig, DirectWrite, CoreText) is a host adapter's; rasterising is `margen-skia`'s and `pixpaint`'s; shaping stays HarfBuzz. `webleaf::fonts` reads unhinted outlines and metrics, and was compared with FreeType only on those. |
+| Colour glyph tables, glyph names, bitmap strikes | Not exposed by `webleaf::fonts`; the underlying library reads them. |
+| ISO-2022-JP and streaming decoding | `webleaf::encoding` decodes and encodes whole byte strings; ISO-2022-JP is only checked for its label. |
+| Anything in the engine using the crate | Not done: finished crates are swapped only when the engine is complete (DECISIONS.md). |
