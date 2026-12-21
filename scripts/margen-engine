@@ -1,0 +1,226 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
+# margen-engine: build the integrated engine on Depot and run its checks there. Nothing is compiled locally.
+#
+# Usage: scripts/margen-engine [--steps LIST] [--targets 'T...']
+#   --steps LIST    comma-separated, in this order (default: all of them):
+#                     build        reassemble the engine tree, configure it if needed, build the test programs
+#                     plumbing     run every plumbing check program (margen_*_plumbing, margen_g4_p7_theme)
+#                     features     run the feature tests (margen_features) against tests/golden/features-pass.txt
+#                     wpt          the web-platform-tests subset (tests/wpt/README.md)
+#                     layouttests  the WebKit LayoutTests reftests (tests/layouttests/README.md)
+#                   A step after a failed build is skipped.
+#   --targets 'T..' extra CMake targets to build with the test programs.
+#   --exec 'CMD'    debugging aid: after the build, run CMD (bash) in the engine tree, with $B the build tree (gdb is
+#                   installed); its output is in exec.log. Same as --steps build,exec.
+# Exit status: 0 when every step passed (a plumbing program exited 0, the feature tests and both suites are at or above their
+# baselines), 1 when a step failed, 2 on a usage or infrastructure error.
+# Output: build/.margen-engine/result/ (the run's results, read by scripts/verify/ and the CI workflow .github/workflows/engine.yml):
+#   summary.txt              one line per step and the final status
+#   build.log                configure and ninja output; build-errors.txt the compiler and linker errors in it
+#   plumbing.tsv             program <TAB> PASS|FAIL <TAB> exit status <TAB> seconds; plumbing/<program>.log each program's output
+#   features.log             the feature test output
+#   wpt/                     results.tsv (test <TAB> area <TAB> status), areas.json (per-area counts), the runners' logs
+#   layouttests/             results.tsv, pass.txt, the runner's log
+# Environment: DEPOT_PROJECT (else ~/bin/margen-depot-project, else depot.json, else 9hg5cwzwcc), DEPOT_TOKEN (else
+# ~/.config/depot/depot.yaml), MARGEN_ENGINE_CACHE_NS (a suffix for the build cache mounts: a separate tree, for testing a change to
+# this stage without disturbing the shared one).
+#
+# How it runs: `depot build` of .depot/engine.Dockerfile with webkit/, scripts/, tests/ and crates/ as the context. In the container
+# this script runs again as `margen-engine --stage`, holding the cache mounts (one run at a time per Depot project):
+#   1. The engine tree is reassembled as scripts/margen-vendor does it (webkit/ with every crates/<c>/native/Source/X placed back at
+#      webkit/Source/X) and synced into /cache/src by content, without keeping times, so ninja sees exactly what changed since the
+#      previous run, whichever branch made it.
+#   2. /cache/build is configured with scripts/configure.sh when it has no build.ninja or configure.sh or env.sh changed; otherwise
+#      ninja re-runs CMake by itself when a CMake input changed. Then ninja builds the test programs (ccache in /cache/ccache).
+#   3. The steps run against that build. The pinned web-platform-tests and LayoutTests checkouts live in /cache/suites.
+set -uo pipefail
+
+# The programs the checks run; the plumbing programs are added from the configured tree.
+PROGRAMS=(margen_smoke margen_render margen_reftest margen_snapshot margen_features margen_wpt)
+
+say() { echo "$*" | tee -a /out/summary.txt; }
+fin() { say "status: $1"; echo "$1" > /out/status; exit 0; }
+
+# The engine as one webkit/ tree: SRC/webkit with every crate's native/Source/X copied to DEST/webkit/Source/X (as margen-vendor).
+assemble() {
+  local src=$1 dest=$2 d n=0
+  rm -rf "$dest" && mkdir -p "$dest" && cp -a "$src/webkit" "$dest/" || return 1
+  for d in "$src"/crates/*/native/Source "$src"/crates/*/*/native/Source; do
+    [ -d "$d" ] || continue
+    n=$((n + $(find "$d" -type f | wc -l)))
+    cp -a "$d" "$dest/webkit/" || return 1
+  done
+  echo "$n"
+}
+
+step_build() {
+  local t=$SECONDS placed n stamp targets
+  placed=$(assemble /ctx /tmp/engine) || fin "fail: reassembling the engine tree"
+  mkdir -p /cache/src
+  # /build and /third_party are this stage's own: the build tree is a separate mount and the suites are linked in below.
+  n=$(rsync -rlpc --delete --exclude=/build/ --exclude=/third_party --exclude=/webkit/ --exclude=/crates/ --itemize-changes /ctx/ /cache/src/ | wc -l) \
+    || fin "fail: sync"
+  n=$((n + $(rsync -rlpc --delete --itemize-changes /tmp/engine/webkit/ /cache/src/webkit/ | wc -l))) || fin "fail: sync"
+  rm -rf /tmp/engine
+  say "sync: engine tree = webkit/ + $placed crate files; $n paths differ from the previous run's copy ($((SECONDS - t)) s)"
+
+  cd /cache/src || fin "fail: no source tree"
+  export CCACHE_DIR=/cache/ccache CCACHE_MAXSIZE=40G CCACHE_BASEDIR=/cache/src
+  stamp=$(cat scripts/configure.sh scripts/env.sh | sha256sum | cut -c1-64)
+  if [ -f "$B/build.ninja" ] && [ "$(cat "$B/.margen-engine-configure" 2>/dev/null)" = "$stamp" ]; then
+    say "configure: reused the build tree"
+  else
+    t=$SECONDS
+    BUILD_DIR=$B scripts/configure.sh > /out/configure.log 2>&1 || { tail -30 /out/configure.log; fin "fail: configure (see configure.log)"; }
+    echo "$stamp" > "$B/.margen-engine-configure"
+    say "configure: ran scripts/configure.sh ($((SECONDS - t)) s)"
+  fi
+  # Bring build.ninja up to date first (ninja re-runs CMake when a CMake input changed), so new targets are known.
+  ninja -C "$B" build.ninja > /out/regenerate.log 2>&1 || { tail -30 /out/regenerate.log; fin "fail: CMake re-configure (see regenerate.log)"; }
+  grep -q "Re-running CMake" /out/regenerate.log && say "configure: CMake re-ran (a CMake input changed)"
+  # Every plumbing program the tree defines, so a new one is run without a change here.
+  local known p; known=$(ninja -C "$B" -t targets all 2>/dev/null | cut -d: -f1)
+  PLUMBING=$(grep -xE 'margen_[a-z0-9_]+_(plumbing|theme)' <<< "$known" | sort -u)
+  targets=""
+  for p in ${PROGRAMS[*]} $PLUMBING $TARGETS; do
+    if grep -qx "$p" <<< "$known"; then targets="$targets $p"; else say "build: the tree defines no target $p"; STATUS=1; fi
+  done
+  t=$SECONDS
+  ccache -z > /dev/null 2>&1
+  # Memory, not cores, bounds the jobs: about 3 GB per compile (scripts/build.sh).
+  local jobs; jobs=$(awk '/MemAvailable/{n = int(($2 / 1048576 - 2) / 3); print (n < 1 ? 1 : n)}' /proc/meminfo)
+  [ "$jobs" -gt "$(nproc)" ] && jobs=$(nproc)
+  say "build: $(nproc) cores, $(awk '/MemTotal/{printf "%d", $2 / 1048576}' /proc/meminfo) GB, $jobs jobs; targets: $targets"
+  if ninja -C "$B" -k 0 -j "$jobs" $targets > /out/build.log 2>&1; then
+    say "build: OK, $(grep -c '^\[[0-9]*/[0-9]*\]' /out/build.log) steps ($((SECONDS - t)) s); ccache: $(ccache -s 2>/dev/null | grep -iE 'hits:|misses:' | tr -s ' ' | tr '\n' ' ')"
+    BUILT=1
+  else
+    grep -E "error:|undefined (symbol|reference)|FAILED:|ld.lld: error" /out/build.log | sort | uniq | head -400 > /out/build-errors.txt
+    say "build: FAILED ($((SECONDS - t)) s), $(grep -c '^FAILED:' /out/build.log) failed steps; see build-errors.txt"
+    BUILT=0
+    STATUS=1
+  fi
+  # Report which programs exist even after a partial build (-k 0 keeps going).
+  for p in $targets; do [ -x "$B/bin/$p" ] || say "build: missing program $p"; done
+}
+
+# Runtime environment of every program: the generated fontconfig of the reftest runner is not needed here, only a quiet GSettings.
+run_env() { env GSETTINGS_BACKEND=memory LC_ALL=C.UTF-8 "$@"; }
+
+step_plumbing() {
+  local p t rc failed=0 total=0
+  mkdir -p /out/plumbing; : > /out/plumbing.tsv
+  for p in $PLUMBING; do
+    total=$((total + 1))
+    if [ ! -x "$B/bin/$p" ]; then printf '%s\tFAIL\tnot built\t0\n' "$p" >> /out/plumbing.tsv; failed=$((failed + 1)); continue; fi
+    t=$SECONDS
+    (cd /cache/src && run_env timeout 900 "$B/bin/$p") > "/out/plumbing/$p.log" 2>&1; rc=$?
+    if [ $rc = 0 ]; then printf '%s\tPASS\t0\t%d\n' "$p" $((SECONDS - t)) >> /out/plumbing.tsv
+    else printf '%s\tFAIL\t%d\t%d\n' "$p" $rc $((SECONDS - t)) >> /out/plumbing.tsv; failed=$((failed + 1)); fi
+  done
+  say "plumbing: $((total - failed)) of $total programs passed$( [ $failed = 0 ] || echo "; failed: $(awk -F'\t' '$2=="FAIL"{printf "%s(%s) ", $1, $3}' /out/plumbing.tsv)")"
+  [ $failed = 0 ] || STATUS=1
+}
+
+step_features() {
+  local rc
+  suites || { STATUS=1; return; }
+  (cd /cache/src && BUILD_DIR=$B run_env scripts/run-features.sh) > /out/features.log 2>&1; rc=$?
+  say "features: exit $rc ($(grep -E 'passed|FAIL' /out/features.log | tail -1))"
+  [ $rc = 0 ] || STATUS=1
+}
+
+# The suites: WPT at the revision of tests/reftests/WPT_REV and LayoutTests at tests/layouttests/WEBKIT_REV, in /cache/suites.
+suites() {
+  [ -L /cache/src/third_party ] || { rm -rf /cache/src/third_party; ln -s /cache/suites /cache/src/third_party; }
+  (cd /cache/src && scripts/verify/fetch-suites.sh) >> /out/suites.log 2>&1 || { say "suites: fetch failed (see suites.log)"; return 1; }
+}
+
+step_wpt() {
+  local rc
+  suites || { STATUS=1; return; }
+  mkdir -p /out/wpt
+  (cd /cache/src && BUILD_DIR=$B run_env python3 -I scripts/verify/wpt.py --out /out/wpt) > /out/wpt/run.log 2>&1; rc=$?
+  say "wpt: exit $rc; $(tail -1 /out/wpt/run.log)"
+  [ $rc = 0 ] || STATUS=1
+}
+
+step_layouttests() {
+  local rc
+  suites || { STATUS=1; return; }
+  mkdir -p /out/layouttests
+  (cd /cache/src && BUILD_DIR=$B run_env python3 -I scripts/verify/layouttests.py --out /out/layouttests) > /out/layouttests/run.log 2>&1; rc=$?
+  say "layouttests: exit $rc; $(tail -1 /out/layouttests/run.log)"
+  [ $rc = 0 ] || STATUS=1
+}
+
+step_exec() {
+  local rc
+  (cd /cache/src && B=$B run_env bash -c "$EXEC") > /out/exec.log 2>&1; rc=$?
+  say "exec: exit $rc"
+}
+
+stage() {
+  mkdir -p /out
+  B=/cache/build STATUS=0 BUILT=0 PLUMBING=""
+  say "engine stage: steps $STEPS"
+  local s
+  for s in ${STEPS//,/ }; do
+    case "$s" in
+      build) step_build ;;
+      plumbing|features|wpt|layouttests|exec)
+        if [ "$BUILT" != 1 ] && [[ ",$STEPS," == *,build,* ]]; then say "$s: skipped (the build failed)"; STATUS=1; continue; fi
+        [ -n "$PLUMBING" ] || PLUMBING=$(ninja -C "$B" -t targets all 2>/dev/null | cut -d: -f1 | grep -xE 'margen_[a-z0-9_]+_(plumbing|theme)' | sort -u)
+        "step_$s" ;;
+      *) say "unknown step $s"; STATUS=1 ;;
+    esac
+  done
+  echo "$STATUS" > /out/rc
+  fin ok
+}
+
+if [ "${1:-}" = --stage ]; then stage; exit 0; fi
+
+usage() { sed -n '4,37p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+STEPS=build,plumbing,features,wpt,layouttests TARGETS="" EXEC=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --steps) STEPS=${2:-}; shift 2 ;;
+    --targets) TARGETS=${2:-}; shift 2 ;;
+    --exec) EXEC=${2:-}; STEPS=build,exec; shift 2 ;;
+    -h|--help) usage ;;
+    *) echo "margen-engine: unknown argument $1" >&2; usage ;;
+  esac
+done
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "run inside a Margen checkout or worktree" >&2; exit 2; }
+cd "$root" || exit 2
+[ -f .depot/engine.Dockerfile ] || { echo "missing .depot/engine.Dockerfile" >&2; exit 2; }
+
+mkdir -p build && exec 9> build/.margen-engine.lock && flock 9
+PROJECT=${DEPOT_PROJECT:-}
+[ -n "$PROJECT" ] || { [ -x "$HOME/bin/margen-depot-project" ] && PROJECT=$("$HOME/bin/margen-depot-project"); }
+[ -n "$PROJECT" ] || PROJECT=$(python3 -c 'import json;print(json.load(open("depot.json"))["id"])' 2>/dev/null)
+PROJECT=${PROJECT:-9hg5cwzwcc}
+cfg=${DEPOT_CONFIG:-$HOME/.config/depot/depot.yaml}
+DEPOT_TOKEN=${DEPOT_TOKEN:-$(awk '/^api_token:/{print $2}' "$cfg" 2>/dev/null)}
+export DEPOT_TOKEN
+DEPOT=${DEPOT_BIN:-$(command -v depot || echo "$HOME/.depot/bin/depot")}
+[ -x "$DEPOT" ] || { echo "margen-engine: Depot CLI not found (https://depot.dev/docs/cli/installation)" >&2; exit 2; }
+
+out="$root/build/.margen-engine"
+rm -rf "$out" && mkdir -p "$out"
+start=$SECONDS
+"$DEPOT" build --project "$PROJECT" -f .depot/engine.Dockerfile \
+  --build-arg STEPS="$STEPS" --build-arg TARGETS="$TARGETS" --build-arg EXEC="$EXEC" \
+  --build-arg CACHE_NS="${MARGEN_ENGINE_CACHE_NS:+-$MARGEN_ENGINE_CACHE_NS}" --build-arg CACHEBUST="$(date +%s%N)" \
+  --progress plain --output type=local,dest="$out/result" . > "$out/depot.log" 2>&1
+drc=$?
+r="$out/result"
+if [ ! -f "$r/status" ]; then echo "margen-engine: depot build failed (exit $drc); end of $out/depot.log:"; tail -20 "$out/depot.log"; exit 2; fi
+cat "$r/summary.txt"
+echo "wall: $((SECONDS - start)) s; results in $r"
+[ "$(cat "$r/status")" = ok ] || exit 2
+[ -z "$EXEC" ] || cat "$r/exec.log"
+exit "$(cat "$r/rc")"

@@ -1,0 +1,9 @@
+*
+!webkit
+!scripts
+!tests
+!crates
+crates/*/target
+crates/*/*/target
+**/__pycache__
+**/*.pyc

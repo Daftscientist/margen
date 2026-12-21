@@ -32,6 +32,14 @@ list(APPEND WTF_SOURCES
     unix/UniStdExtrasUnix.cpp
 )
 
+if (MARGEN)
+    # Margen: the host drives WTF's run loop (docs/DECISIONS.md, 2026-12-16), so the integrated engine builds the generic
+    # backend, as margen-wtf does; glib/RunLoopGLib.cpp compiles to nothing under that choice. The GLib socket watchers need
+    # GLib's main loop (RunLoop::mainContext()) and nothing in Margen uses them.
+    list(APPEND WTF_SOURCES generic/RunLoopGeneric.cpp)
+    list(REMOVE_ITEM WTF_SOURCES glib/GSocketMonitor.cpp glib/SocketConnection.cpp)
+endif ()
+
 list(APPEND WTF_PUBLIC_HEADERS
     PlatformEnableGlib.h
 
