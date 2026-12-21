@@ -398,7 +398,11 @@ RenderLayer::~RenderLayer()
     // Child layers will be deleted by their corresponding render objects, so
     // we don't need to delete them ourselves.
 
-    clearBacking({ }, true);
+    // Only a composited layer has a backing to clear. Asking the compositing family for a layer without one would require
+    // that capability of every tree, also those whose context installs no paint service (margen_g5_plumbing tears such
+    // trees down).
+    if (m_backing)
+        clearBacking({ }, true);
 
     removeClipperClientIfNeeded();
 
