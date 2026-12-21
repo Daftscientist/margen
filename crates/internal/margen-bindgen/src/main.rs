@@ -15,7 +15,7 @@ Generates the C ABI of Margen's web APIs from WebKit's WebIDL files.
   --webcore DIR         WebCore sources with the .idl files (default: ROOT/webkit/Source/WebCore)
   --features FILE       engine feature switches (default: ROOT/crates/margen-wtf/native/config/cmakeconfig.h)
   --engine-headers DIR  more directories with engine headers; the glue includes only headers found in WEBCORE
-                        or these (default: every ROOT/crates/*/native)
+                        or these (default: every ROOT/crates/*/native, crates/support/*/native and crates/internal/*/native)
   --out DIR             where to write the generated tree (default: ROOT/crates/margen-bindgen/generated)
   --coverage FILE       where to write the coverage report (default: ROOT/crates/margen-bindgen/COVERAGE.md)
   --check               write nothing; exit 1 if any output file differs from what is on disk
@@ -82,7 +82,7 @@ fn main() -> ExitCode {
     if engine_headers.is_empty() {
         // Every crate's engine sources, generated headers included (HTMLNames.h, EventInterfaces.h, ...).
         let mut dirs: Vec<PathBuf> =
-            std::fs::read_dir(root.join("crates")).map(|rd| rd.flatten().map(|e| e.path().join("native")).filter(|p| p.is_dir()).collect()).unwrap_or_default();
+            ["crates", "crates/support", "crates/internal"].iter().flat_map(|g| std::fs::read_dir(root.join(g)).map(|rd| rd.flatten().map(|e| e.path().join("native")).filter(|p| p.is_dir()).collect::<Vec<_>>()).unwrap_or_default()).collect();
         dirs.sort();
         engine_headers.extend(dirs);
     }
