@@ -1,0 +1,118 @@
+// The Margen-only parts of the public API, written as WebIDL so that margen-docgen documents them with the same rules
+// and in the same five languages as the web APIs. The design is docs/BINDINGS.md, "The public API". Nothing here is
+// generated yet: margen-bindgen does not read this file, and every member is shown as designed, not available.
+//
+// [Package=...] names the package that provides an interface in every language (docs/BINDINGS.md: packages mirror the
+// crates; `margen` holds Window and the DOM).
+
+enum MediaType { "screen", "print" };
+enum ColorScheme { "light", "dark" };
+
+// What a Window is made from: the content, its settings and the engines to run on it.
+dictionary WindowInit {
+    DOMString html;
+    USVString url;
+    DOMString contentType = "text/html";
+    USVString baseURL;
+    unsigned long width = 1280;
+    unsigned long height = 720;
+    double devicePixelRatio = 1;
+    MediaType mediaType = "screen";
+    ColorScheme colorScheme = "light";
+    sequence<Engine> engines = [];
+};
+
+callback FrameRequestCallback = undefined (double time);
+
+// Work run on the window's thread in one hop (docs/BINDINGS.md: threads).
+callback BatchCallback = undefined ();
+
+enum PointerInputType { "move", "down", "up", "wheel" };
+
+// One pointer event delivered to the window, in CSS pixels from the top left of the viewport.
+dictionary PointerInput {
+    required PointerInputType type;
+    required double x;
+    required double y;
+    short button = 0;
+    double deltaX = 0;
+    double deltaY = 0;
+    boolean shiftKey = false;
+    boolean ctrlKey = false;
+    boolean altKey = false;
+    boolean metaKey = false;
+};
+
+enum KeyInputType { "down", "up" };
+
+// One key event delivered to the focused element of the window.
+dictionary KeyInput {
+    required KeyInputType type;
+    required DOMString key;
+    DOMString code = "";
+    boolean shiftKey = false;
+    boolean ctrlKey = false;
+    boolean altKey = false;
+    boolean metaKey = false;
+    boolean repeat = false;
+};
+
+[Package=margen] interface Window : EventTarget {
+    constructor(WindowInit init);
+    readonly attribute Document document;
+    readonly attribute FrozenArray<Engine> engines;
+    readonly attribute long innerWidth;
+    readonly attribute long innerHeight;
+    readonly attribute double devicePixelRatio;
+    CSSStyleDeclaration getComputedStyle(Element element, optional DOMString? pseudoElement = null);
+    unsigned long requestAnimationFrame(FrameRequestCallback callback);
+    undefined cancelAnimationFrame(unsigned long handle);
+    undefined advance(double ms);
+    undefined pointer(PointerInput input);
+    undefined key(KeyInput input);
+    undefined batch(BatchCallback callback);
+};
+
+// The engines a window can run. Each comes from its own package and is constructed on its own.
+[Package=margen] interface Engine {
+    readonly attribute DOMString name;
+};
+
+[Package=margen-cssstyle] interface Style : Engine {
+    constructor();
+};
+
+[Package=margen-boxlayout] interface Layout : Engine {
+    constructor();
+};
+
+// Output: the box tree, the display list and pixels.
+[Package=margen-boxlayout] interface BoxTree {
+    readonly attribute unsigned long length;
+};
+
+[Package=margen-paintlist] interface DisplayList {
+    readonly attribute unsigned long length;
+};
+
+dictionary RasterizeOptions {
+    double scale = 1;
+};
+
+[Package=margen-pixpaint] interface Image {
+    readonly attribute unsigned long width;
+    readonly attribute unsigned long height;
+    sequence<octet> toPNG();
+};
+
+[Package=margen-boxlayout] namespace boxlayout {
+    BoxTree boxes((Window or Element) target);
+};
+
+[Package=margen-paintlist] namespace paintlist {
+    DisplayList record((Window or Element) target);
+};
+
+[Package=margen-pixpaint] namespace pixpaint {
+    Image rasterize(DisplayList displayList, optional RasterizeOptions options = {});
+};
