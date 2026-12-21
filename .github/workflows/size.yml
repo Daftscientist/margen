@@ -66,6 +66,9 @@ jobs:
           DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
         run: |
           scripts/margen-engine --exec 'set -eu
+            grep -qx "CMAKE_BUILD_TYPE:STRING=Release" "$B/CMakeCache.txt"
+            grep -qx "MARGEN_PROFILE_CORE:BOOL=OFF" "$B/CMakeCache.txt"
+            grep -qx "USE_SKIA_ENCODERS:BOOL=ON" "$B/CMakeCache.txt"
             strip -o /tmp/render "$B/bin/margen_render"
             stat --printf="margen_render\t%s\n" /tmp/render'
           python3 scripts/size-report.py --check-engine build/.margen-engine/result | tee -a "$GITHUB_STEP_SUMMARY"

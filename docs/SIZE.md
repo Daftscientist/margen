@@ -6,47 +6,56 @@ The [Size workflow](../.github/workflows/size.yml) checks release products again
 
 | Program | Stripped bytes | What was measured |
 |---|---:|---|
-| [html-to-png](../examples/html-to-png/README.md) | 18,369,216 | Cargo release on 2026-12-21 at `b5cfc576e`. A program using the crates from HTML parsing through painting a PNG |
-| `margen_render` | about 32,200,000 | **Historical** integrated engine at `2dfa736c`. [Phase 1](PHASE1-REPORT.md) recorded 42.9 MB before stripping, 32.2 MB stripped and 79 s for the fresh build |
+| [html-to-png](../examples/html-to-png/README.md) | 18,434,752 | Cargo release at `220d87966`, from parsing HTML through painting a PNG |
+| `margen_render` | 31,456,864 | Full integrated Release build on Depot, 41,855,488 bytes before stripping |
 
-The Depot cache checked on 2026-12-21 held no integrated binary. The **36,000,000 byte engine ceiling is provisional**. It allows roughly 12% over the rounded Phase 1 result. Use the first successful Size workflow to record a current reference. Its engine job runs the integrated build for the checkout on Depot, strips a copy of `bin/margen_render` and reports the time for the Ninja build of all the engine programs. That time excludes configuration and may include very few compilation steps on a warm builder.
+On 2026-12-21 we measured Depot's cached `bin/margen_render` with GNU strip 2.42 on Linux x86-64. The build used clang 20.1.2 with `MARGEN_PROFILE_CORE=OFF` and Skia encoders enabled. The reassembled engine sources and configuration matched `9165068a4`. The only difference from the size branch at `ca32a020e` was the order of two entries in WebCore's `Sources.txt`. The [bundle generator](../webkit/Source/WTF/Scripts/generate-unified-source-bundles.py) sorts those entries by filename. This binary predates the WTF platform changes in the Cargo run below.
+
+Ninja's `.ninja_log` records the renderer link from **179.130 to 179.393 s** (263 ms). The last engine program finished at **195.330 s**. These times start when Ninja ran and exclude configuration. The [Size workflow](../.github/workflows/size.yml) checks the Release profile and encoder settings before measuring a stripped copy. It reports the time for all engine programs. A warm builder can have very little work to do.
+
+The engine limit is **33,029,708 bytes**, 5% above the measured size, rounded up. This replaces the 36,000,000 byte estimate and uses the same growth allowance as the other large products.
 
 ## Cargo measurements
 
-Depot on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default features and the workspace release profile at `b5cfc576e` on 2026-12-21. The rows follow the order of the run. Each library row measures the top-level `target/release/lib<name>.rlib`. For `margen-bindgen` this is the tool's library. The two test packages have almost empty libraries because the code they exercise is linked into test programs. The last row measures the stripped executable.
+Depot on Linux x86-64, Ubuntu 24.04, rustc 1.100.1, clang 20.1.2, default features and the workspace release profile at `220d87966` on 2026-12-21. The rows follow the order of the run. Each library row measures the top-level `target/release/lib<name>.rlib`. For `margen-bindgen` this is the tool's library. The two test packages have almost empty libraries because the code they exercise is linked into test programs. The last row measures the stripped executable.
 
 | Package | Bytes | Build (s) |
 |---|---:|---:|
-| `margen-build` | 560,556 | 2 |
+| `margen-build` | 560,556 | 3 |
 | `boxpaint` | 370,956 | 0 |
 | `docshot` | 896,360 | 0 |
-| `webleaf` | 488,562 | 2 |
-| `margen-bindgen` | 4,493,078 | 0 |
+| `webleaf` | 488,562 | 3 |
+| `margen-bindgen` | 4,493,078 | 1 |
+| `margen-platform` | 260,788 | 0 |
 | `margen-skia` | 14,520,478 | 4 |
-| `margen-wtf` | 5,244,796 | 3 |
-| `gfxtypes` | 4,275,670 | 1 |
-| `margen-abi` | 345,174 | 1 |
-| `webdata` | 1,867,832 | 1 |
-| `webnames` | 2,194,884 | 1 |
+| `margen-host-std` | 318,522 | 1 |
+| `margen-host-test` | 47,262 | 0 |
+| `margen-wtf` | 5,196,484 | 2 |
+| `gfxtypes` | 4,275,966 | 2 |
+| `margen-abi` | 345,430 | 1 |
+| `webdata` | 1,895,384 | 1 |
+| `webnames` | 2,219,214 | 1 |
 | `leaf-compare` | 4,646 | 0 |
-| `resload` | 4,084,366 | 1 |
-| `imgcodec` | 1,199,090 | 1 |
-| `paintlist` | 3,307,818 | 2 |
-| `textshape` | 2,915,562 | 0 |
-| `cssparse` | 17,290,002 | 6 |
-| `pixpaint` | 1,427,308 | 1 |
-| `htmlparse` | 325,272 | 1 |
-| `domtree` | 20,558,390 | 7 |
-| `markdom` | 1,328,422 | 1 |
-| `svgdom` | 14,885,866 | 2 |
-| `cssstyle` | 15,464,370 | 5 |
-| `rendertree` | 1,200,706 | 1 |
-| `animtimeline` | 2,406,910 | 2 |
-| `boxlayout` | 2,817,854 | 2 |
+| `resload` | 4,190,652 | 3 |
+| `imgcodec` | 1,228,394 | 2 |
+| `paintlist` | 3,359,974 | 3 |
+| `textshape` | 2,981,454 | 0 |
+| `cssparse` | 17,294,296 | 5 |
+| `pixpaint` | 1,458,636 | 1 |
+| `htmlparse` | 325,520 | 1 |
+| `domtree` | 20,619,468 | 7 |
+| `markdom` | 1,324,588 | 1 |
+| `svgdom` | 14,910,478 | 3 |
+| `cssstyle` | 15,617,482 | 5 |
+| `rendertree` | 1,309,716 | 0 |
+| `animtimeline` | 2,437,276 | 1 |
+| `boxlayout` | 2,822,602 | 2 |
 | `engine-tests` | 5,182 | 0 |
-| `html-to-png` | 18,369,216 | 0 |
+| `html-to-png` | 18,434,752 | 1 |
 
-The build commands totalled **47 s** and the test commands **45 s** (640 tests passed). The remote build and test step took 91.7 s. Individual times use whole-second clock readings, so a zero can mean less than a second. Each package reuses earlier builds and tests can build later dependencies. The compiler cache reported 3,188 hits and two misses. Use these times to understand the order and cost of a warm run. They are too sensitive to cache state to gate changes.
+The build commands totalled **54 s** and the test commands **37 s** (671 tests passed). The remote build and test step took 91.6 s. Individual times use whole-second clock readings, so a zero can mean less than a second. Each package reuses earlier builds and tests can build later dependencies. The compiler cache reported 3,187 hits and six misses. Use these times to understand the order and cost of a warm run. They are too sensitive to cache state to gate changes.
+
+Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-std` and `margen-host-test`. Only `rendertree` exceeded an existing Cargo budget. Its archive grew from 1,200,706 to 1,309,716 bytes. Its own sources were unchanged, but its [native build](../crates/rendertree/build.rs) now inherits WTF's platform headers and compile definition. The stripped example grew by 65,536 bytes and stayed within budget. We raised the `rendertree` limit from 1,260,742 to 1,375,202 bytes to allow 5% over the new archive.
 
 ## Reproduce and review a change
 
