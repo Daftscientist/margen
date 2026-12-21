@@ -4,8 +4,12 @@ fn main() {
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let native = manifest.join("native");
 
+    // The C functions are declared in include/margen/cssparse.h, which the shim includes and the Rust declarations are
+    // generated from.
+    let ffi = margen_build::Ffi::new("cssparse");
     let mut build = cc::Build::new();
     margen_build::Native::new().root(&native).dep("margen_textshape").dep("margen_paintlist").dep("margen_webnames").dep("margen_resload").dep("margen_webdata").dep("margen_gfxtypes").dep("margen_wtf").configure(&mut build);
+    ffi.configure(&mut build);
     build.define("BUILDING_WebCore", None);
     // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`). Skia's headers and the definitions
     // they need come from margen-skia, through textshape (see `Native::headers`); this crate links no Skia itself.
@@ -16,6 +20,7 @@ fn main() {
     }
     build.file(manifest.join("shim/cssparse_ffi.cpp"));
     build.compile("margen_cssparse");
+    ffi.generate();
 
     // This crate's C++ calls webnames' C++ (qualified names, the element and attribute tables). Rust links a
     // dependency's native library only when the dependent's Rust code names that crate, and nothing in src/ needs
@@ -51,5 +56,4 @@ fn main() {
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
-    println!("cargo:rerun-if-changed=native");
 }

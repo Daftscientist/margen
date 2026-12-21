@@ -14,40 +14,19 @@
 #include <vector>
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
+#include <margen/htmlparse.h>
+
+// Every C function defined here is declared in margen/htmlparse.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
 
 extern "C" {
 
-struct MargenHtmlAttr {
-    const char* name;
-    size_t name_len;
-    const char* value;
-    size_t value_len;
-};
-
-// Layout must match `RawToken` in src/lib.rs.
-struct MargenHtmlToken {
-    uint32_t kind; // 1 DOCTYPE, 2 StartTag, 3 EndTag, 4 Comment, 5 Character, 6 EndOfFile
-    uint32_t self_closing;
-    uint32_t force_quirks;
-    uint32_t has_public_id;
-    uint32_t has_system_id;
-    uint32_t reserved;
-    const char* name;       // tag or doctype name
-    size_t name_len;
-    const char* data;       // characters, comment text, public id (DOCTYPE)
-    size_t data_len;
-    const char* system_id;  // DOCTYPE only
-    size_t system_id_len;
-    const MargenHtmlAttr* attrs;
-    size_t attr_count;
-};
-
-struct MargenHtmlTokens {
+struct margen_html_tokens {
     struct Entry {
-        MargenHtmlToken raw { };
+        margen_html_token raw { };
         std::string name, data, system_id;
         std::vector<std::string> attr_strings; // name, value, name, value, ...
-        std::vector<MargenHtmlAttr> attrs;
+        std::vector<margen_html_attr> attrs;
     };
     std::vector<Entry> entries;
 };
@@ -57,10 +36,10 @@ static std::string utf8(std::span<const char16_t> units)
     return String(units).utf8().toStdString();
 }
 
-MargenHtmlTokens* margen_html_tokenize(const char* bytes, size_t len)
+margen_html_tokens* margen_html_tokenize(const char* bytes, size_t len)
 {
     using namespace WebCore;
-    auto* list = new MargenHtmlTokens;
+    auto* list = new margen_html_tokens;
     SegmentedString input { String::fromUTF8(std::span<const char8_t> { reinterpret_cast<const char8_t*>(bytes), len }) };
     input.close();
     HTMLTokenizer tokenizer;
@@ -68,7 +47,7 @@ MargenHtmlTokens* margen_html_tokenize(const char* bytes, size_t len)
         auto token = tokenizer.nextToken(input);
         if (!token)
             break;
-        MargenHtmlTokens::Entry entry;
+        margen_html_tokens::Entry entry;
         entry.raw.kind = static_cast<uint32_t>(token->type());
         bool done = false;
         switch (token->type()) {
@@ -136,13 +115,13 @@ MargenHtmlTokens* margen_html_tokenize(const char* bytes, size_t len)
     return list;
 }
 
-size_t margen_html_tokens_len(const MargenHtmlTokens* list) { return list ? list->entries.size() : 0; }
+size_t margen_html_tokens_len(const margen_html_tokens* list) { return list ? list->entries.size() : 0; }
 
-const MargenHtmlToken* margen_html_tokens_at(const MargenHtmlTokens* list, size_t index)
+const margen_html_token* margen_html_tokens_at(const margen_html_tokens* list, size_t index)
 {
     return list && index < list->entries.size() ? &list->entries[index].raw : nullptr;
 }
 
-void margen_html_tokens_free(MargenHtmlTokens* list) { delete list; }
+void margen_html_tokens_free(margen_html_tokens* list) { delete list; }
 
 } // extern "C"
