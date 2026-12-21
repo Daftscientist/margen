@@ -1,0 +1,1 @@
+div { color: red; font: bold 20px/2 serif } p { all: inherit } b { all: initial } i { all: revert } a { all: revert-layer; color: unset } span { font: inherit; border: inherit }

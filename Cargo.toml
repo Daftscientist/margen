@@ -1,8 +1,8 @@
 [workspace]
 resolver = "2"
 # The user-facing crates are listed by name (Cargo cannot glob crates/* past the support/ and internal/ folders);
-# a new user-facing crate is added here. Support and internal crates are picked up by their globs, and so are the
-# example programs in examples/.
+# a new user-facing crate is added here. Support, internal and host crates are picked up by their globs, and so are
+# the example programs in examples/.
 members = [
     "crates/animtimeline",
     "crates/boxlayout",
@@ -19,6 +19,7 @@ members = [
     "crates/svgdom",
     "crates/support/*",
     "crates/internal/*",
+    "crates/hosts/*",
     "examples/*",
 ]
 # The engine fork and build products are not Rust.

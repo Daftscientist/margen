@@ -27,8 +27,14 @@
 #include "config.h"
 #include <wtf/WordLock.h>
 
+#if USE(MARGEN_PLATFORM)
+// Margen: a parked thread sleeps on margen-platform's lock and condition (WTF::Mutex and WTF::ThreadCondition)
+// rather than on the C++ library's, which need the operating system's threads.
+#include <wtf/ThreadingPrimitives.h>
+#else
 #include <condition_variable>
 #include <mutex>
+#endif
 #include <wtf/SpinBackoff.h>
 #include <wtf/Threading.h>
 
@@ -49,8 +55,13 @@ namespace {
 struct ThreadData {
     // The parking mechanism.
     bool shouldPark { false };
+#if USE(MARGEN_PLATFORM)
+    Mutex parkingLock;
+    ThreadCondition parkingCondition;
+#else
     std::mutex parkingLock;
     std::condition_variable parkingCondition;
+#endif
 
     // The queue node.
     ThreadData* nextInQueue { nullptr };
@@ -139,9 +150,15 @@ NEVER_INLINE void WordLock::lockSlow()
         // releasing thread holds me's parkingLock.
 
         {
+#if USE(MARGEN_PLATFORM)
+            MutexLocker locker { me.parkingLock };
+            while (me.shouldPark)
+                me.parkingCondition.wait(me.parkingLock);
+#else
             std::unique_lock<std::mutex> locker(me.parkingLock);
             while (me.shouldPark)
                 me.parkingCondition.wait(locker);
+#endif
         }
 
         ASSERT(!me.shouldPark);
@@ -231,12 +248,20 @@ NEVER_INLINE void WordLock::unlockSlow()
     {
         // Be sure to hold the lock across our call to notify_one() because a spurious wakeup could
         // cause the thread at the head of the queue to exit and delete queueHead.
+#if USE(MARGEN_PLATFORM)
+        MutexLocker locker { queueHead->parkingLock };
+#else
         std::scoped_lock<std::mutex> locker(queueHead->parkingLock);
+#endif
         queueHead->shouldPark = false;
 
         // Doesn't matter if we notify_all() or notify_one() here since the only thread that could be
         // waiting is queueHead.
+#if USE(MARGEN_PLATFORM)
+        queueHead->parkingCondition.signal();
+#else
         queueHead->parkingCondition.notify_one();
+#endif
     }
 
     // The old queue head can now contend for the lock again. We're done!

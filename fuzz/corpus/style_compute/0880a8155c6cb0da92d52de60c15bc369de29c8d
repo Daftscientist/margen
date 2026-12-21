@@ -1,0 +1,1 @@
+li { counter-increment: c 2 dA :counter-reset: c } li::before { content: counter(c) ". " counters(d, "-") attr(class) } p::after { content: open-quote "x { width: 100px } } p { aniqqqqqqqqqqqqqqqqqvqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmat" url(a.png) }

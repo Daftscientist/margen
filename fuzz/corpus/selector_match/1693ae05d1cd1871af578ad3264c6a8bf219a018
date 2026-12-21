@@ -1,0 +1,1 @@
+input:required:checked, input:disabled, :enabled, fieldset:disabled > legend input, select option:checked,url(ad-only, :placeholder-shown, :in-range, :indeterminate

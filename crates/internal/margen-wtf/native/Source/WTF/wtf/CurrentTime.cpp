@@ -40,7 +40,10 @@
 #include <wtf/UnbarrieredMonotonicTime.h>
 #include <wtf/WallTime.h>
 
-#if OS(DARWIN)
+#if USE(MARGEN_PLATFORM)
+// Margen: both clocks come from the program's host (margen/platform.h).
+#include <margen/platform.h>
+#elif OS(DARWIN)
 #include <mach/mach_time.h>
 #elif OS(WINDOWS)
 #include <windows.h>
@@ -60,13 +63,25 @@
 #include <OS.h>
 #endif
 
-#if USE(GLIB)
+#if USE(GLIB) && !USE(MARGEN_PLATFORM)
 #include <glib.h>
 #endif
 
 namespace WTF {
 
-#if OS(WINDOWS)
+#if USE(MARGEN_PLATFORM)
+
+Int128 currentTimeInNanoseconds()
+{
+    return static_cast<Int128>(margen_platform_wall_nanos());
+}
+
+static inline double currentTime()
+{
+    return static_cast<double>(margen_platform_wall_nanos()) / 1'000'000'000.0;
+}
+
+#elif OS(WINDOWS)
 
 // Number of 100 nanosecond between January 1, 1601 and January 1, 1970.
 static constexpr ULONGLONG epochBias = 116444736000000000ULL;
@@ -297,7 +312,9 @@ uint64_t ContinuousApproximateTime::toMachContinuousApproximateTime() const
 
 MonotonicTime MonotonicTime::now()
 {
-#if USE(GLIB)
+#if USE(MARGEN_PLATFORM)
+    return fromRawSeconds(static_cast<double>(margen_platform_monotonic_nanos()) / 1.0e9);
+#elif USE(GLIB)
     return fromRawSeconds(static_cast<double>(g_get_monotonic_time() / 1000000.0));
 #elif OS(DARWIN)
     return fromMachAbsoluteTime(mach_absolute_time());
@@ -321,7 +338,10 @@ MonotonicTime MonotonicTime::now()
 
 ApproximateTime ApproximateTime::now()
 {
-#if USE(HARDWARE_UNBARRIERED_MONOTONIC_TIME)
+#if USE(MARGEN_PLATFORM)
+    // The platform has one monotonic clock; a coarse one would only be cheaper.
+    return ApproximateTime::fromRawSeconds(MonotonicTime::now().secondsSinceEpoch().value());
+#elif USE(HARDWARE_UNBARRIERED_MONOTONIC_TIME)
     return ApproximateTime(UnbarrieredMonotonicTime::now().secondsSinceEpoch().value());
 #elif OS(DARWIN)
     return fromMachApproximateTime(mach_approximate_time());
@@ -342,7 +362,10 @@ ApproximateTime ApproximateTime::now()
 
 ContinuousTime ContinuousTime::now()
 {
-#if OS(DARWIN)
+#if USE(MARGEN_PLATFORM)
+    // The platform's monotonic clock: whether it counts time the machine was asleep is the host's.
+    return fromRawSeconds(MonotonicTime::now().secondsSinceEpoch().value());
+#elif OS(DARWIN)
     return fromMachContinuousTime(mach_continuous_time());
 #elif OS(LINUX) || OS(OPENBSD)
     struct timespec ts { };
@@ -360,7 +383,9 @@ ContinuousTime ContinuousTime::now()
 
 ContinuousApproximateTime ContinuousApproximateTime::now()
 {
-#if OS(DARWIN)
+#if USE(MARGEN_PLATFORM)
+    return fromRawSeconds(MonotonicTime::now().secondsSinceEpoch().value());
+#elif OS(DARWIN)
     return fromMachContinuousApproximateTime(mach_continuous_approximate_time());
 #elif OS(LINUX) || OS(OPENBSD)
     struct timespec ts { };

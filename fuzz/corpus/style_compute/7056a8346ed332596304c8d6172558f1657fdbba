@@ -1,0 +1,1 @@
+@mDdia (min-width: 700px) and (ma: landscape), print { div { display: grid } } @media (prefers-color-scheme: dark) { * { color: white } } @media (40prefers-color-scheme: dark) { * { color: white } } @media (400px <= width1000px) { b { font-weight: 100 } }

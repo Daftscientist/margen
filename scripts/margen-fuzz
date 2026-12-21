@@ -1,0 +1,84 @@
+#!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
+# margen-fuzz [target...]
+#
+# Run the libFuzzer targets of fuzz/ on a remote Depot builder, each for a fixed time, and print one result line per target:
+#
+#   css_stylesheet exit=0 executions=1234567 coverage=8123 artifacts=0 seconds=62
+#
+# With no target, every target runs (the list is the [[bin]] entries of fuzz/Cargo.toml, also printed by `margen-fuzz --list`).
+# Each target first replays the committed corpus (fuzz/corpus/<target>) and any committed regression inputs
+# (fuzz/regressions/<target>); these must pass cleanly. Then it fuzzes, starting from that corpus.
+#
+# Environment:
+#   FUZZ_SECONDS    time per target (default 60); the targets run side by side
+#   FUZZ_SANITIZER  address (default) or undefined
+#   FUZZ_PROFILE    release (default, built with NDEBUG like the shipped crates) or debug (WebKit's ASSERTs active)
+# Setup is that of margen-build (CONTRIBUTING.md): Depot CLI, `depot login`, `depot init`.
+#
+# Output (in ./.margen-fuzz/): results.txt, logs/<target>.log, corpus/<target>/ (inputs found in this run that reach new code),
+# merged/<target>/ (the smallest set of the committed and the new inputs with the same coverage), artifacts/ (an input that
+# crashed, hung or ran out of memory; reproduce it with it, and copy it to fuzz/regressions/<target>/ once the bug is fixed).
+# Exit status 0 only if every target ran without a crash, hang or sanitizer report.
+#
+#   margen-fuzz --reproduce TARGET FILE   run one input through one target, once, under the same sanitizer (exit 0 if it passes).
+#                        Use it on an input from artifacts/, or to check that a fixed bug stays fixed.
+#   margen-fuzz --keep   after a clean run: copy the inputs of ./.margen-fuzz/merged that fuzz/corpus does not hold yet into
+#                        fuzz/corpus (the corpus grows only by inputs that reach new code), at most KEEP_MAX (default 300) per
+#                        target, the largest first. Then commit them.
+set -uo pipefail
+tool=margen-fuzz
+all_targets() { sed -n 's/^name = "\(.*\)"$/\1/p' "$root/fuzz/Cargo.toml" | grep -v '^margen-fuzz$'; }
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "$tool: run inside a Margen checkout" >&2; exit 2; }
+if [ "${1:-}" = --list ]; then all_targets; exit 0; fi
+reproduce=0
+if [ "${1:-}" = --reproduce ]; then
+  [ $# -eq 3 ] && [ -f "$3" ] && [ -f "$root/fuzz/fuzz_targets/$2.rs" ] || { echo "usage: margen-fuzz --reproduce TARGET FILE" >&2; exit 2; }
+  reproduce=1; rm -rf "$root/fuzz/.reproduce"; mkdir -p "$root/fuzz/.reproduce/$2"; cp "$3" "$root/fuzz/.reproduce/$2/input"
+  trap 'rm -rf "$root/fuzz/.reproduce"' EXIT
+  set -- "$2"
+fi
+if [ "${1:-}" = --keep ]; then
+  [ -d "$root/.margen-fuzz/merged" ] || { echo "$tool: no run to keep (./.margen-fuzz/merged is missing)" >&2; exit 2; }
+  added=0
+  for dir in "$root"/.margen-fuzz/merged/*/; do
+    t=$(basename "$dir"); mkdir -p "$root/fuzz/corpus/$t"
+    # The largest inputs first (they reach the most), at most KEEP_MAX per target: the corpus is replayed on every run.
+    for name in $(ls -S "$dir" | head -n "${KEEP_MAX:-300}"); do
+      f="$dir$name"
+      [ -f "$f" ] || continue
+      sum=$(sha1sum < "$f" | cut -d' ' -f1)
+      # Skip an input whose content is already there under any name.
+      if ! find "$root/fuzz/corpus/$t" -type f -size "$(stat -c %s "$f")c" -exec cmp -s {} "$f" \; -print -quit | grep -q .; then
+        cp "$f" "$root/fuzz/corpus/$t/$sum"; added=$((added + 1))
+      fi
+    done
+  done
+  echo "$tool: added $added input(s) to fuzz/corpus"; exit 0
+fi
+targets=("$@"); [ ${#targets[@]} -ge 1 ] || mapfile -t targets < <(all_targets)
+for t in "${targets[@]}"; do
+  [ -f "$root/fuzz/fuzz_targets/$t.rs" ] || { echo "$tool: no fuzz target '$t' (see: margen-fuzz --list)" >&2; exit 2; }
+done
+source "$(dirname "${BASH_SOURCE[0]}")/depot-env.sh"
+mkdir -p .margen-fuzz.lock.d && exec 9>.margen-fuzz.lock.d/lock && flock 9
+
+out="$root/.margen-fuzz"; rm -rf "$out"; mkdir -p "$out"
+depot_run .depot/fuzz.Dockerfile --build-arg TARGETS="${targets[*]}" --build-arg SECONDS_PER_TARGET="${FUZZ_SECONDS:-60}" \
+  --build-arg SANITIZER="${FUZZ_SANITIZER:-address}" --build-arg PROFILE="${FUZZ_PROFILE:-release}" \
+  --build-arg MODE="$([ $reproduce = 1 ] && echo reproduce || echo fuzz)"
+rc=$?
+if [ ! -f "$out/results.txt" ]; then
+  echo "margen-fuzz: the remote build did not finish (exit $rc). End of $out/depot.log:"
+  tail -30 "$out/depot.log"; exit 1
+fi
+cat "$out/results.txt"
+status=0
+while read -r target ex _ _ artifacts _; do
+  if [ "$ex" != exit=0 ] || [ "$artifacts" != artifacts=0 ]; then
+    status=1; echo "--- $target: failed (end of log; inputs in $out/artifacts)"
+    grep -m1 -B2 -A25 -E "ERROR: |runtime error:|SUMMARY|deadly signal|timeout|panicked" "$out/logs/$target.log" || tail -15 "$out/logs/$target.log"
+  fi
+done < "$out/results.txt"
+exit $status

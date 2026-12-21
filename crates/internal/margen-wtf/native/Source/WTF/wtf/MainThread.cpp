@@ -29,7 +29,6 @@
 #include "config.h"
 #include <wtf/MainThread.h>
 
-#include <mutex>
 #include <wtf/RunLoop.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/Threading.h>
@@ -39,8 +38,8 @@ namespace WTF {
 
 void initializeMainThread()
 {
-    static std::once_flag initializeKey;
-    std::call_once(initializeKey, [] {
+    static OnceFlag initializeKey;
+    callOnce(initializeKey, [] {
         initialize();
         initializeMainThreadPlatform();
         RunLoop::initializeMain();

@@ -1,0 +1,1 @@
+a { grid-template: "a a" 40px "b c" 1fr / [x] 1fr repeat(auto-fill, minmax(10px, 1fr)); grid-area: 1 / 2 / span 3 / auto; font-variation-settings: "wght" 700; font-feature-settings: "liga" off; }

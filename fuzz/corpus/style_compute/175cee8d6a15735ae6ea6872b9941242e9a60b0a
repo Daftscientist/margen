@@ -1,0 +1,1 @@
+@ledia (min-:root { --a: 2px; --b: calc(v#r(--a) * 3); --c: var(--d, var(--e)); --d: var(--c) } p { width: var(--b); margin: var(--direction: a) var(-+missing, 4px); --self: var(--self) } body { font-size: var(--b) }th < 1000px) { b { font-weight: 100 } }

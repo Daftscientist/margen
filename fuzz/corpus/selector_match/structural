@@ -1,0 +1,1 @@
+li:nth-child(2n+1 of .c):nth-last-child(-n+3):first-of-type:last-child:only-of-type:empty
