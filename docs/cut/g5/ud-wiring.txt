@@ -1,0 +1,17 @@
+Applied in this package's branch (g5-ud owns Sources.txt, Headers.cmake and webkit/Source/Margen).
+
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/ud/RenderTreeBuilderLayout.cpp @no-unify
+paint/g5/ud/EventRegionContextPaint.cpp @no-unify
+paint/g5/ud/RenderTreeAsTextPaint.cpp @no-unify
+rendering/stage/ud/TreeStages.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/ud/TreeBuilderStageClients.h
+    rendering/stage/ud/TreeDumpStageClients.h
+    rendering/stage/ud/TreeStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/ud/TreeStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 U and D").
