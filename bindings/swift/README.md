@@ -2,7 +2,7 @@
 
 Swift bindings for Margen's web APIs: the same `Document`, `Element`, `EventTarget`, `Event` and friends that a web page's script has, with the same names and behaviour, called from Swift on macOS or Linux.
 
-Status: **untested**. The code is written and checked by reading, but there is no Swift toolchain on the machine that wrote it, so the package has never been built or run. The tests are written (`Tests/MargenTests`); run `sh test/run.sh` on a machine with Swift 5.7 or newer and report what breaks. Not yet run against the real library either, which is still being built.
+Status: **tested** on Linux with Swift 5.10 in CI, against the C test double in `../testdouble`: the shared conformance suite (`../conformance`; 31 of its 34 cases run, 3 cannot exist in Swift: no unpaired surrogates, no union of the wrong type, closures cannot throw), 19 XCTest cases, and a per-call cost benchmark (`bench/bench.sh`). Not tested on macOS, and not yet run against the real library, which is still being built.
 
 ## How it works
 
@@ -74,4 +74,4 @@ cd bindings/swift
 sh test/run.sh
 ```
 
-The script builds the C test double (needs `cc`), makes it findable as `libmargen`, and runs `swift test`. The tests also check that no object or string is leaked.
+The script builds the C test double (needs `cc`), makes it findable as `libmargen`, runs `swift test` (the package's own tests and the shared conformance suite), and checks that every case of the suite was reported. The tests also check that no object or string is leaked. `sh bench/bench.sh` prints what a call costs.

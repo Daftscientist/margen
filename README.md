@@ -113,7 +113,7 @@ let rect = button.get_bounding_client_rect()?;
 println!("{} x {}", rect.width(), rect.height());
 ```
 
-The generator ([`margen-bindgen`](crates/internal/margen-bindgen/README.md)) and packages for Python, Node, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but none of them runs on the engine yet. Only the Python and Node packages are tested, and only against a small stand-in library (a test double). The Go, C# and Swift packages are written but have never been built. See [Web APIs in any language](#web-apis-in-any-language).
+The generator ([`margen-bindgen`](crates/internal/margen-bindgen/README.md)) and packages for JavaScript (Bun first, and Node), Python, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but so far they are tested against a small stand-in library, not against the engine. See [Web APIs in any language](#web-apis-in-any-language).
 
 ## What you can build with it
 
@@ -142,7 +142,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | | `paintcompose` | Planned. Painting a page into a display list is the step still missing between layout and `pixpaint` |
 | Extras | `docshot` | **First part.** The snapshot format and its codec; capturing a live document comes later |
 | | `pagerun`, `axtree` | Planned |
-| Language bindings | [`bindings/`](bindings/README.md) | **Not connected yet.** The generator passes its own tests. Of the five language packages, only Python and Node are tested, against a test double and not against the engine. Go, C# and Swift are written but have never been built |
+| Language bindings | [`bindings/`](bindings/README.md) | **Not connected yet.** The generator and the packages for JavaScript (Bun and Node), Python, Go, C# and Swift are built and tested in CI against a stand-in library, not against the engine. Each one runs the same 34-case conformance suite (Go, C# and Swift skip 2, 1 and 3 cases that cannot exist in their language, each with a stated reason), plus its own tests and a per-call cost benchmark. Rust is not run against the stand-in; none has run on Windows or macOS or against the real library |
 | Support and internal | [`crates/support/`](crates/support/README.md), [`crates/internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks ten crates together |
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
@@ -151,7 +151,7 @@ Every crate runs its engine code on one engine thread, started on first use, so 
 
 ## Web APIs in any language
 
-On top of the crates, Margen will expose the standard web APIs through a C ABI, so you can call them from Rust, Python, Go, C#, Swift, Node or anything else that can call C.
+On top of the crates, Margen will expose the standard web APIs through a C ABI, so you can call them from Rust, Python, Go, C#, Swift, JavaScript (Bun or Node) or anything else that can call C.
 
 The API surface is generated from WebKit's own WebIDL files, the same files that define these APIs for JavaScript in Safari. So `getBoundingClientRect`, `classList.add` or `new MutationObserver(callback)` have the same meaning, arguments and behaviour; only the spelling follows each language's conventions.
 
@@ -159,7 +159,7 @@ The API surface is generated from WebKit's own WebIDL files, the same files that
 WebIDL (webkit/Source/WebCore/**/*.idl)
    │  generator
    ▼
-C ABI (stable, handle-based)  ──►  Rust · Python · Go · C# · Swift · Node · …
+C ABI (stable, handle-based)  ──►  Rust · Python · Go · C# · Swift · Bun · Node · …
 ```
 
 The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API.
@@ -257,7 +257,7 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 | Path | What |
 |---|---|
 | [`crates/`](crates/) | The crates you use. [`crates/support/`](crates/support/README.md) holds the shared helpers and [`crates/internal/`](crates/internal/README.md) the plumbing. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there |
-| [`bindings/`](bindings/README.md) | The language packages over the C ABI (Python, Node, Go, C#, Swift), their templates, and the test double that the Python and Node packages are tested against |
+| [`bindings/`](bindings/README.md) | The language packages over the C ABI (JavaScript on Bun and Node, Python, Go, C#, Swift), the shared conformance suite, their templates, and the test double they are tested against |
 | [`webkit/`](webkit/) | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
 | [`scripts/`](scripts/) | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](scripts/README.md)) |
 | [`tests/`](tests/) | Reference tests, golden lists, samples, fuzzing ([guide](tests/README.md)) |
