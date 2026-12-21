@@ -69,7 +69,7 @@ impl Default for PaintOptions {
 pub fn paint(tree: &BoxTree, options: &PaintOptions) -> Vec<PaintItem> {
     let mut painter = Painter::new(tree, options);
     painter.paint_canvas();
-    painter.paint_stacking_context(tree.root());
+    painter.paint_tree();
     painter.set_clip(None);
     painter.items
 }
@@ -92,6 +92,15 @@ struct LineEntry {
     id: BoxId,
     /// Which fragment of the box; unused for an inline-block.
     fragment: usize,
+}
+
+/// Work that must finish before the next painting step. Nested boxes put their work on the same stack.
+enum PaintTask {
+    StackingContext(BoxId),
+    WholeBox(BoxId),
+    FlowContent(BoxId),
+    LineEntry(LineEntry),
+    EndOpacity,
 }
 
 struct Painter<'a> {
@@ -240,44 +249,55 @@ impl<'a> Painter<'a> {
         paint_box.is_positioned() || paint_box.establishes_stacking_context()
     }
 
-    /// Paints a box that establishes a stacking context, with everything in it.
-    fn paint_stacking_context(&mut self, id: BoxId) {
-        let opacity = self.tree.get(id).opacity;
-        let grouped = opacity < 1.0;
-        if grouped {
-            // A group is blended as one picture, so no clip may be open across its start or its end.
-            self.set_clip(None);
-            self.items.push(PaintItem::PushOpacity { opacity: opacity.max(0.0) });
-        }
-        let layers = self.layers_of(id);
-        self.paint_own_box(id);
-        for &layer in &layers.below {
-            self.paint_stacking_context(layer);
-        }
-        self.paint_flow_content(id);
-        for &layer in &layers.level {
-            // A positioned box with z-index: auto is painted as a whole, but is no stacking context: its own
-            // positioned descendants are in `layers` already, after it.
-            if self.tree.get(layer).establishes_stacking_context() {
-                self.paint_stacking_context(layer);
-            } else {
-                self.paint_as_a_whole(layer);
+    fn paint_tree(&mut self) {
+        let mut pending = alloc::vec![PaintTask::StackingContext(self.tree.root())];
+        while let Some(task) = pending.pop() {
+            match task {
+                PaintTask::StackingContext(id) => self.paint_stacking_context(id, &mut pending),
+                PaintTask::WholeBox(id) => {
+                    self.paint_own_box(id);
+                    self.paint_flow_content(id, &mut pending);
+                }
+                PaintTask::FlowContent(id) => self.paint_flow_content(id, &mut pending),
+                PaintTask::LineEntry(entry) => match &self.tree.get(entry.id).kind {
+                    BoxKind::Inline { fragments } => self.paint_inline_fragment(entry.id, fragments[entry.fragment]),
+                    BoxKind::Text { .. } => self.paint_text_fragment(entry.id, entry.fragment),
+                    BoxKind::InlineBlock { .. } | BoxKind::Block { .. } => {
+                        pending.push(PaintTask::WholeBox(entry.id));
+                    }
+                },
+                PaintTask::EndOpacity => {
+                    self.set_clip(None);
+                    self.pop(PaintItem::PopOpacity);
+                }
             }
-        }
-        for &layer in &layers.above {
-            self.paint_stacking_context(layer);
-        }
-        if grouped {
-            self.set_clip(None);
-            self.pop(PaintItem::PopOpacity);
         }
     }
 
-    /// Paints a float, an inline-block or a positioned box with `z-index: auto`: its own box and its content in the
-    /// flow, before anything else. Its layered descendants are painted by the stacking context around it.
-    fn paint_as_a_whole(&mut self, id: BoxId) {
+    /// Starts a stacking context and schedules its remaining painting steps in reverse order.
+    fn paint_stacking_context(&mut self, id: BoxId, pending: &mut Vec<PaintTask>) {
+        let opacity = self.tree.get(id).opacity;
+        if opacity < 1.0 {
+            // A group is blended as one picture, so no clip may be open across its start or its end.
+            self.set_clip(None);
+            self.items.push(PaintItem::PushOpacity { opacity: opacity.max(0.0) });
+            pending.push(PaintTask::EndOpacity);
+        }
+        let layers = self.layers_of(id);
         self.paint_own_box(id);
-        self.paint_flow_content(id);
+        pending.extend(layers.above.into_iter().rev().map(PaintTask::StackingContext));
+        for layer in layers.level.into_iter().rev() {
+            // A positioned box with z-index: auto is painted as a whole; its positioned descendants are already in
+            // this context's layers after it.
+            let task = if self.tree.get(layer).establishes_stacking_context() {
+                PaintTask::StackingContext(layer)
+            } else {
+                PaintTask::WholeBox(layer)
+            };
+            pending.push(task);
+        }
+        pending.push(PaintTask::FlowContent(id));
+        pending.extend(layers.below.into_iter().rev().map(PaintTask::StackingContext));
     }
 
     /// The layered boxes of the stacking context `root` establishes (or would, for the document's root): found
@@ -286,17 +306,9 @@ impl<'a> Painter<'a> {
         let mut layers = Layers::default();
         let mut below = Vec::new();
         let mut above = Vec::new();
-        self.collect_layers(root, &mut layers, &mut below, &mut above);
-        // Stable sorts: boxes with the same z-index stay in document order.
-        below.sort_by_key(|&(z_index, _)| z_index);
-        above.sort_by_key(|&(z_index, _)| z_index);
-        layers.below = below.into_iter().map(|(_, id)| id).collect();
-        layers.above = above.into_iter().map(|(_, id)| id).collect();
-        layers
-    }
-
-    fn collect_layers(&self, parent: BoxId, layers: &mut Layers, below: &mut Vec<(i32, BoxId)>, above: &mut Vec<(i32, BoxId)>) {
-        for &child in self.tree.children(parent) {
+        let mut descendants = Vec::new();
+        descendants.extend(self.tree.children(root).iter().rev().copied());
+        while let Some(child) = descendants.pop() {
             let paint_box = self.tree.get(child);
             let is_context = paint_box.establishes_stacking_context();
             if self.is_layered(child) {
@@ -309,9 +321,15 @@ impl<'a> Painter<'a> {
                 }
             }
             if !is_context {
-                self.collect_layers(child, layers, below, above);
+                descendants.extend(self.tree.children(child).iter().rev().copied());
             }
         }
+        // Stable sorts: boxes with the same z-index stay in document order.
+        below.sort_by_key(|&(z_index, _)| z_index);
+        above.sort_by_key(|&(z_index, _)| z_index);
+        layers.below = below.into_iter().map(|(_, id)| id).collect();
+        layers.above = above.into_iter().map(|(_, id)| id).collect();
+        layers
     }
 
     /// Step 1: the background and border of the box itself. Inline boxes and text have theirs painted with the
@@ -323,48 +341,59 @@ impl<'a> Painter<'a> {
     }
 
     /// Steps 3 to 5 for the content of `id` that is in the flow: block backgrounds, then floats, then inline content.
-    fn paint_flow_content(&mut self, id: BoxId) {
+    fn paint_flow_content(&mut self, id: BoxId, pending: &mut Vec<PaintTask>) {
+        let first = pending.len();
         match self.tree.get(id).kind {
             BoxKind::Block { .. } | BoxKind::InlineBlock { .. } => {
                 self.paint_block_backgrounds(id);
-                self.paint_floats(id);
-                self.paint_inline_content(id);
+                self.queue_inline_content(id, pending);
             }
             // An inline box painted as a whole (a positioned <span>): its own pieces are inline content too.
             BoxKind::Inline { .. } | BoxKind::Text { .. } => {
-                self.paint_floats(id);
                 let mut entries = Vec::new();
                 self.collect_line_entries(id, &mut entries, true);
-                self.paint_lines(entries);
+                Self::queue_lines(&mut entries, pending);
             }
         }
+        pending[first..].reverse();
+
+        // Floats go on top of the pending inline work so they paint before it.
+        let first = pending.len();
+        self.queue_floats(id, pending);
+        pending[first..].reverse();
     }
 
     /// Step 3: the backgrounds and borders of the block-level boxes in the flow of `parent`, in document order.
     fn paint_block_backgrounds(&mut self, parent: BoxId) {
-        for &child in self.tree.children(parent) {
+        let mut descendants = Vec::new();
+        descendants.extend(self.tree.children(parent).iter().rev().copied());
+        while let Some(child) = descendants.pop() {
             let paint_box = self.tree.get(child);
             if self.is_layered(child) || paint_box.float {
                 continue;
             }
             if let BoxKind::Block { border_box } = paint_box.kind {
                 self.paint_background_and_border(child, border_box, true, true);
-                self.paint_block_backgrounds(child);
+                descendants.extend(self.tree.children(child).iter().rev().copied());
             }
         }
     }
 
     /// Step 4: the floats in the flow of `parent`, each as a whole, in document order. Floats can sit among inline
     /// content, so inline boxes are searched too.
-    fn paint_floats(&mut self, parent: BoxId) {
-        for &child in self.tree.children(parent) {
+    fn queue_floats(&self, parent: BoxId, pending: &mut Vec<PaintTask>) {
+        let mut descendants = Vec::new();
+        descendants.extend(self.tree.children(parent).iter().rev().copied());
+        while let Some(child) = descendants.pop() {
             let paint_box = self.tree.get(child);
             if self.is_layered(child) {
                 continue;
             }
             match paint_box.kind {
-                BoxKind::Block { .. } if paint_box.float => self.paint_as_a_whole(child),
-                BoxKind::Block { .. } | BoxKind::Inline { .. } => self.paint_floats(child),
+                BoxKind::Block { .. } if paint_box.float => pending.push(PaintTask::WholeBox(child)),
+                BoxKind::Block { .. } | BoxKind::Inline { .. } => {
+                    descendants.extend(self.tree.children(child).iter().rev().copied());
+                }
                 // An inline-block paints its own floats when it is painted as a whole.
                 BoxKind::InlineBlock { .. } | BoxKind::Text { .. } => {}
             }
@@ -377,9 +406,15 @@ impl<'a> Painter<'a> {
     /// blocks wrap runs of inline content that sit next to blocks. The tree here follows the document, so a block
     /// can hold both kinds: each run of inline-level children between two blocks is one such anonymous block, with
     /// lines numbered from zero.
-    fn paint_inline_content(&mut self, parent: BoxId) {
+    fn queue_inline_content(&self, parent: BoxId, pending: &mut Vec<PaintTask>) {
         let mut run = Vec::new();
-        for &child in self.tree.children(parent) {
+        let mut blocks = alloc::vec![self.tree.children(parent).iter()];
+        while let Some(children) = blocks.last_mut() {
+            let Some(&child) = children.next() else {
+                Self::queue_lines(&mut run, pending);
+                blocks.pop();
+                continue;
+            };
             let paint_box = self.tree.get(child);
             let is_block_in_flow = matches!(paint_box.kind, BoxKind::Block { .. }) && !paint_box.float && !paint_box.is_out_of_flow_positioned();
             if !is_block_in_flow {
@@ -387,49 +422,44 @@ impl<'a> Painter<'a> {
                 self.collect_line_entries(child, &mut run, false);
                 continue;
             }
-            self.paint_lines(core::mem::take(&mut run));
+            Self::queue_lines(&mut run, pending);
             if !self.is_layered(child) {
-                self.paint_inline_content(child);
+                blocks.push(self.tree.children(child).iter());
             }
         }
-        self.paint_lines(run);
     }
 
-    /// Gathers what `id` and the inline boxes in it put on lines, in document order. `is_root` is true for the box
-    /// being painted as a whole, which is taken even though it is layered.
-    fn collect_line_entries(&self, id: BoxId, entries: &mut Vec<LineEntry>, is_root: bool) {
-        let paint_box = self.tree.get(id);
-        if !is_root && (self.is_layered(id) || paint_box.float) {
-            return;
-        }
-        match &paint_box.kind {
-            BoxKind::Text { fragments, .. } => {
-                entries.extend(fragments.iter().enumerate().map(|(fragment, piece)| LineEntry { line: piece.line, id, fragment }));
-            }
-            BoxKind::Inline { fragments } => {
-                entries.extend(fragments.iter().enumerate().map(|(fragment, piece)| LineEntry { line: piece.line, id, fragment }));
-                for &child in self.tree.children(id) {
-                    self.collect_line_entries(child, entries, false);
+    /// Gathers what `root` and the inline boxes in it put on lines, in document order. `include_root` is true for
+    /// the box being painted as a whole, which is taken even though it is layered.
+    fn collect_line_entries(&self, root: BoxId, entries: &mut Vec<LineEntry>, include_root: bool) {
+        let mut descendants = Vec::new();
+        let mut next = Some(root);
+        while let Some(id) = next {
+            let paint_box = self.tree.get(id);
+            if (id == root && include_root) || (!self.is_layered(id) && !paint_box.float) {
+                match &paint_box.kind {
+                    BoxKind::Text { fragments, .. } => {
+                        entries.extend(fragments.iter().enumerate().map(|(fragment, piece)| LineEntry { line: piece.line, id, fragment }));
+                    }
+                    BoxKind::Inline { fragments } => {
+                        entries.extend(fragments.iter().enumerate().map(|(fragment, piece)| LineEntry { line: piece.line, id, fragment }));
+                        descendants.extend(self.tree.children(id).iter().rev().copied());
+                    }
+                    BoxKind::InlineBlock { line, .. } => entries.push(LineEntry { line: *line, id, fragment: 0 }),
+                    // A block inside an inline box: layout engines split the inline box around it. Should a tree
+                    // hold one anyway, it is painted as a whole after the lines before it.
+                    BoxKind::Block { .. } => entries.push(LineEntry { line: entries.last().map_or(0, |entry| entry.line), id, fragment: 0 }),
                 }
             }
-            BoxKind::InlineBlock { line, .. } => entries.push(LineEntry { line: *line, id, fragment: 0 }),
-            // A block inside an inline box: layout engines split the inline box around it. Should a tree hold one
-            // anyway, it is painted as a whole after the lines before it.
-            BoxKind::Block { .. } => entries.push(LineEntry { line: entries.last().map_or(0, |entry| entry.line), id, fragment: 0 }),
+            next = descendants.pop();
         }
     }
 
-    /// Paints the entries line by line, and in document order within a line.
-    fn paint_lines(&mut self, mut entries: Vec<LineEntry>) {
+    /// Queues a run line by line, and in document order within a line.
+    fn queue_lines(entries: &mut Vec<LineEntry>, pending: &mut Vec<PaintTask>) {
         // A stable sort: document order is kept within each line.
         entries.sort_by_key(|entry| entry.line);
-        for entry in entries {
-            match &self.tree.get(entry.id).kind {
-                BoxKind::Inline { fragments } => self.paint_inline_fragment(entry.id, fragments[entry.fragment]),
-                BoxKind::Text { .. } => self.paint_text_fragment(entry.id, entry.fragment),
-                BoxKind::InlineBlock { .. } | BoxKind::Block { .. } => self.paint_as_a_whole(entry.id),
-            }
-        }
+        pending.extend(entries.drain(..).map(PaintTask::LineEntry));
     }
 
     // ---- Boxes ----
@@ -550,5 +580,45 @@ impl<'a> Painter<'a> {
         }
         decorations.reverse();
         decorations
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tree::TextFragment;
+
+    #[test]
+    fn deeply_nested_boxes_paint_to_the_leaf() {
+        let canvas = Rect::new(0.0, 0.0, 20.0, 20.0);
+        let mut float = PaintBox::block(canvas);
+        float.float = true;
+        let mut group = PaintBox::block(canvas);
+        group.opacity = 0.5;
+        let depth = 12_000;
+        for ancestor in [
+            PaintBox::block(canvas),
+            PaintBox::inline(Vec::new()),
+            PaintBox::inline_block(canvas, 0),
+            float,
+            group,
+        ] {
+            let mut tree = BoxTree::new(canvas, PaintBox::block(canvas));
+            let mut parent = tree.root();
+            for _ in 0..depth {
+                parent = tree.append(parent, ancestor.clone());
+            }
+            let fragment = TextFragment { rect: canvas, baseline: 15.0, line: 0 };
+            let leaf = tree.append(parent, PaintBox::text(alloc::vec![fragment], Color::BLACK, 15.0));
+            let items = paint(&tree, &PaintOptions::default());
+
+            let group_count = if ancestor.opacity < 1.0 { depth } else { 0 };
+            assert_eq!(items.len(), 2 * group_count + 1);
+            let (starts, rest) = items.split_at(group_count);
+            let (text, ends) = rest.split_at(1);
+            assert!(starts.iter().all(|item| matches!(item, PaintItem::PushOpacity { opacity } if *opacity == 0.5)));
+            assert!(matches!(text[0], PaintItem::Text { text: id, .. } if id == leaf));
+            assert!(ends.iter().all(|item| matches!(item, PaintItem::PopOpacity)));
+        }
     }
 }

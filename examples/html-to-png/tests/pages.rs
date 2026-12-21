@@ -84,8 +84,7 @@ enum Match {
     /// Every pixel equal: for pages whose text is in Ahem, where nothing depends on how glyphs are smoothed.
     Exact,
     /// For pages with real fonts, whose glyph edges can differ slightly between versions of the font libraries
-    /// (FreeType, Skia): at most 3 pixels in 100 may differ from the reference by more than a quarter of the
-    /// range in a channel. A missing line of text or a box in the wrong place changes far more than that.
+    /// (FreeType, Skia): at most 3 pixels in 1,000 may differ from the reference by more than 64 levels in any channel.
     Close,
 }
 
@@ -134,7 +133,7 @@ fn assert_matches_reference(rendered: &Rendered, how: Match) {
                     .collect();
                 let allowed = match how {
                     Match::Exact => 0,
-                    Match::Close => picture.rgba.len() / 4 * 3 / 100,
+                    Match::Close => picture.rgba.len() / 4 * 3 / 1_000,
                 };
                 (differing.len() > allowed).then(|| {
                     let first = differing[0];
@@ -513,6 +512,12 @@ fn an_article() {
     assert!(count(&picture, (261, 109, 371, 125), red) > 0, "the note's heading is red");
     assert_area(&picture, (238, 96, 252, 166), paper, "the note's left margin keeps the text away");
 
+    // The heading and first paragraph start below the top padding. Stop at the float's left margin.
+    let heading = ink(&picture, (20, 96, 238, 118), paper);
+    assert!(heading > 400, "the article heading ({heading} pixels)");
+    let first_paragraph = ink(&picture, (20, 124, 238, 204), paper);
+    assert!(first_paragraph > 1_500, "the first article paragraph ({first_paragraph} pixels)");
+
     // The quote: a 4px bar on the left of a tinted box as wide as the article. It comes after a heading (22px and
     // a 6px margin), a paragraph of four 20px lines and the 10px between paragraphs.
     let (bar, tint) = (rgb(69, 123, 157), rgb(233, 238, 242));
@@ -523,9 +528,15 @@ fn an_article() {
     assert_area(&picture, (36, quote_top, 380, quote_top + 4), tint, "the quote's top padding");
     assert_area(&picture, (20, quote_top + 28, 380, quote_top + 38), paper, "the margin below the quote");
 
+    let quote = ink(&picture, (36, quote_top + 4, 368, quote_top + 24), tint);
+    assert!(quote > 500, "the quote's text ({quote} pixels)");
+    let second_paragraph_top = quote_top + 38;
+    let second_paragraph = ink(&picture, (20, second_paragraph_top, 380, second_paragraph_top + 40), paper);
+    assert!(second_paragraph > 1_000, "the second article paragraph ({second_paragraph} pixels)");
+
     // The footer clears the float and starts with a dashed line: paper shows between the dashes.
     // It comes after the quote's margin, a paragraph of two lines and that paragraph's margin.
-    let footer_top = quote_top + 28 + 10 + 2 * 20 + 10;
+    let footer_top = second_paragraph_top + 2 * 20 + 10;
     let dashes = count(&picture, (20, footer_top, 380, footer_top + 1), rgb(153, 153, 170));
     let gaps = count(&picture, (20, footer_top, 380, footer_top + 1), paper);
     assert!(dashes > 100 && gaps > 100 && dashes + gaps == 360, "a dashed line: {dashes} pixels of dashes, {gaps} of gaps");

@@ -344,3 +344,7 @@ The whole engine is built and tested on every pull request ([DECISIONS.md](DECIS
 | html5lib entries marked `#script-on` | Left out: the engine parses with scripting disabled ([tests/wpt/README.md](../tests/wpt/README.md)). |
 | Areas the subset does not cover | Flex, grid, tables, fonts, text shaping, SVG and painting beyond the block and inline reftests are not in the subset. The full reftest tier of `scripts/run-reftests.sh` still covers them against `tests/golden/`, by hand. Removed by adding their directories to `AREAS` in `scripts/verify/wpt.py`, with a new baseline. |
 | LayoutTests that depend on WebKit's test fonts | Most of the 105 failing `fast/text` tests need the fonts WebKit's test runner installs, which the CI image does not have. Removed if those fonts are added to the image, with a new baseline. |
+
+## Documentation assets
+
+The brand pack replaced the original logo and social preview. Their files and generator were removed after the documentation switched to the brand pack and the pipeline graphic.
