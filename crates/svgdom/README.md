@@ -1,12 +1,32 @@
 # svgdom
 
-WebKit's SVG elements on top of [`domtree`](../domtree/README.md): the SVG element classes, parsing of their attributes (`viewBox`, `transform`, lengths), and resolving lengths to numbers. No SVG rendering, no filters, no style computation.
+**WebKit's SVG elements on top of the DOM: their classes, attributes and lengths, without any drawing.**
 
-## What it is
+[![Pipeline 1 of 4 · Document](https://img.shields.io/badge/pipeline-1_of_4_%C2%B7_Document-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-An SVG element is more than a node with attributes. `<svg viewBox="0 0 100 50">` has a parsed `viewBox`, `<rect transform="rotate(45)">` has a transform matrix, and `width="50%"` means a number that depends on the element's context. WebKit implements each SVG element as its own C++ class that parses and exposes these values. This crate contains those classes, so you can build SVG trees and read their geometry without a renderer.
+Where it sits: **Document** › Style › Layout › Paint (SVG elements for the document, no SVG drawing yet). See the [pipeline graphic](../../README.md) at the top of the main README.
 
-Where an SVG element would normally ask the rendering or style code something, it asks the layer registry that `domtree` provides, and gets a neutral answer when no rendering crate is linked (see [domtree](../domtree/README.md#what-it-is)).
+An SVG element is more than a node with attributes. `<svg viewBox="0 0 100 50">` has a parsed `viewBox`, `<rect transform="rotate(45)">` has a transform matrix, and `width="50%"` means a number that depends on the element's context. WebKit implements each SVG element as its own C++ class that parses and exposes these values. This crate contains those classes, so you can build SVG trees and read their geometry without a renderer. Where an SVG element would normally ask the rendering or style code something, it asks the layer registry that [`domtree`](../domtree/README.md) provides, and gets a neutral answer when no rendering crate is linked.
+
+It does not parse SVG files on its own. Build the tree with this crate's `create_svg_element`, or parse markup with [`markdom`](../markdom/README.md). Stop here when you want SVG documents as data: icon tools, geometry readers.
+
+## Example
+
+Create an `<svg>` element, give it a `viewBox` and read the parsed numbers back. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p svgdom` runs it.
+
+```rust
+use domtree::Document;
+let doc = Document::new("http://example.test/");
+let svg = svgdom::create_svg_element(&doc, "svg").unwrap();
+svg.set_attribute("viewBox", "0 0 100 50").unwrap();
+assert_eq!(svgdom::view_box(&svg), Some([0.0, 0.0, 100.0, 50.0]));
+```
+
+```bash
+cargo test -p svgdom
+```
 
 ## What it takes and gives
 
@@ -16,7 +36,17 @@ Where an SVG element would normally ask the rendering or style code something, i
 | An SVG element | Its parsed `viewBox` or `transform` |
 | An SVG length (`"50%"`, `"2em"`, `"10px"`) and an element for context | The length in user units, or its canonical text |
 
-It does not parse SVG files on its own. Build the tree with this crate's `create_svg_element`, or parse markup with [`markdom`](../markdom/README.md).
+## What works today, and what is planned
+
+**Works today:**
+
+- The SVG element classes, their serialization, `viewBox`, `transform` and length resolution.
+- It also holds shared headers that lower crates need: the style, render-input and animation data headers that [`cssstyle`](../cssstyle/README.md), [`animtimeline`](../animtimeline/README.md) and [`boxlayout`](../boxlayout/README.md) include. This follows the rule that each file lives in the lowest crate that needs it.
+
+**Planned:**
+
+- SVG drawing and layout: there is none yet.
+- The SVG filter primitive elements (`feBlend`, `feFlood`, ...) keep their attributes, but their filter effects are built by the render layer, which is not in a crate yet: `filterEffect()` gives null until then ([docs/STUBS.md](../../docs/STUBS.md), "Stage 1 tests").
 
 ## Rust API
 
@@ -33,15 +63,17 @@ Everything is in [src/lib.rs](src/lib.rs). It is a thin, hand-written test surfa
 | `normalize_length(text) -> Option<String>` | The canonical text of a length, or `None` if it does not parse. |
 | `SVG_NAMESPACE` | The engine-thread initializer (`margen_wtf::engine::Initializer`) that registers the SVG namespace with the DOM; every call above runs after it. Ensure it before parsing markup that contains SVG with `markdom`, or the parser makes plain elements. |
 
-```rust
-use domtree::Document;
-let doc = Document::new("http://example.test/");
-let svg = svgdom::create_svg_element(&doc, "svg").unwrap();
-svg.set_attribute("viewBox", "0 0 100 50").unwrap();
-assert_eq!(svgdom::view_box(&svg), Some([0.0, 0.0, 100.0, 50.0]));
-```
+The crate registers the SVG namespace (the SVG element factory and document extensions) once, before its first call (its `SVG_NAMESPACE` initializer), and runs its C functions on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)).
 
-## What C++ it compiles
+## Crates it pulls in
+
+| Kind | What |
+|---|---|
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`domtree`](../domtree/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
+| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
+
+## Inside: the C++ it compiles
 
 129 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
@@ -57,14 +89,6 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only the matching files, as a quick compile check.
 
-## Dependencies
-
-| Kind | What |
-|---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`domtree`](../domtree/README.md), [`markdom`](../markdom/README.md) (its test build only) |
-| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
-
 ## Build and test
 
 ```bash
@@ -74,10 +98,4 @@ cargo test -p svgdom    # links and passes
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/svg.rs](tests/svg.rs) (4 tests: element classes and serialization, `viewBox`, `transform`, length resolution).
-
-## Status
-
-**Builds and passes its tests on its own** (`margen-build svgdom`, 2026-12-17: 5 tests, `svg.rs` 4 and a doctest). The crate registers the SVG namespace (the SVG element factory and document extensions) once, before its first call (its `SVG_NAMESPACE` initializer; a program that parses SVG markup with `markdom` ensures it first), and runs its C functions on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)).
-
-The SVG filter primitive elements (`feBlend`, `feFlood`, ...) keep their attributes, but their filter effects are built by the render layer, which is not in a crate yet: without it `filterEffect()` is null ([STUBS.md](../../docs/STUBS.md), "Stage 1 tests"). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").
+Tests: [tests/svg.rs](tests/svg.rs) covers element classes and serialization, `viewBox`, `transform` and length resolution. The example above runs as a documentation test.

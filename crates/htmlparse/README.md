@@ -1,18 +1,43 @@
 # htmlparse
 
-WebKit's HTML tokenizer, usable on its own: HTML text in, a list of tokens out. No DOM and no tree building.
+**WebKit's HTML tokenizer on its own: HTML text in, a list of tokens out.**
 
-## What it is
+[![Pipeline 1 of 4 · Document](https://img.shields.io/badge/pipeline-1_of_4_%C2%B7_Document-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-The HTML Standard parses a page in two stages. First a tokenizer turns the text into tokens (start tags with their attributes, end tags, text, comments, doctypes), decoding character references such as `&amp;` along the way. Then a tree builder turns the tokens into a DOM tree, fixing up broken markup as it goes.
+Where it sits: **Document** › Style › Layout › Paint (the first stage of reading HTML). See the [pipeline graphic](../../README.md) at the top of the main README.
 
-This crate is the first stage only, taken from WebKit. It is small: the tokenizer, the table of named character references and the input buffer it reads from. If you want a DOM tree, use [`markdom`](../markdom/README.md), which builds on this crate.
+The HTML Standard parses a page in two stages. First a tokenizer turns the text into tokens (start tags with their attributes, end tags, text, comments, doctypes), decoding character references such as `&amp;` along the way. Then a tree builder turns the tokens into a DOM tree, fixing up broken markup as it goes. This crate is the first stage only, taken from WebKit. It is small: the tokenizer, the table of named character references and the input buffer it reads from. There is no DOM and no tree building. If you want a tree, use [`markdom`](../markdom/README.md), which builds on this crate.
+
+Stop here when you only need the tokens: syntax highlighting, text extraction, markup checks.
+
+## Example
+
+Tokenize a paragraph: the start tag, with its attribute, and the text with `&amp;` decoded. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p htmlparse` runs it.
+
+```rust
+use htmlparse::{tokenize, Token};
+let tokens = tokenize("<p class=a>Hi &amp; bye</p>");
+assert!(matches!(&tokens[0], Token::StartTag { name, .. } if name == "p"));
+assert!(tokens.iter().any(|t| matches!(t, Token::Characters(s) if s == "Hi & bye")));
+```
+
+```bash
+cargo test -p htmlparse
+```
 
 ## What it takes and gives
 
 | Takes | Gives |
 |---|---|
 | HTML text (a document or a fragment) | A `Vec<Token>`, ending with `Token::Eof` |
+
+## What works today, and what is planned
+
+**Works today:** the whole HTML tokenizer, tested on doctypes and tags, attributes, character references, comments, the raw text of `<script>` and `<style>`, `<title>`, and empty input. One job normally done by the tree builder is done here too: after `<script>`, `<style>`, `<title>`, `<textarea>`, `<xmp>`, `<iframe>`, `<noembed>`, `<noframes>` and `<plaintext>`, the tokenizer switches mode so their contents come back as text rather than as tags.
+
+**Planned:** nothing further for the tokenizer itself. The Rust API gives tokens only: it does not report source positions or parse errors.
 
 ## Rust API
 
@@ -28,16 +53,15 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `Token::Characters(text)` | A run of text. Adjacent character tokens are merged into one. |
 | `Token::Eof` | End of input. Always the last token. |
 
-```rust
-use htmlparse::{tokenize, Token};
-let tokens = tokenize("<p class=a>Hi &amp; bye</p>");
-assert!(matches!(&tokens[0], Token::StartTag { name, .. } if name == "p"));
-assert!(tokens.iter().any(|t| matches!(t, Token::Characters(s) if s == "Hi & bye")));
-```
+## Crates it pulls in
 
-One thing normally done by the tree builder is done here too: after `<script>`, `<style>`, `<title>`, `<textarea>`, `<xmp>`, `<iframe>`, `<noembed>`, `<noframes>` and `<plaintext>`, the tokenizer switches mode so their contents come back as text rather than as tags.
+| Kind | What |
+|---|---|
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md) (for headers they share) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
+| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
-## What C++ it compiles
+## Inside: the C++ it compiles
 
 6 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
@@ -53,14 +77,6 @@ Plus the bridge between Rust and C++, [shim/htmlparse_ffi.cpp](shim/htmlparse_ff
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
-## Dependencies
-
-| Kind | What |
-|---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md) (for headers they share) |
-| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
-
 ## Build and test
 
 ```bash
@@ -69,8 +85,4 @@ cargo test -p htmlparse
 
 Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/tokenize.rs](tests/tokenize.rs) (7 tests: doctypes and tags, attributes, character references, comments, raw text in `<script>` and `<style>`, `<title>`, empty input). `cargo test` also runs one documentation example from `src/lib.rs`, so it reports 8.
-
-## Status
-
-Builds and passes its tests on its own (as recorded in the [top-level README](../../README.md#status)). `markdom` uses it as the first stage of its HTML parser.
+Tests: [tests/tokenize.rs](tests/tokenize.rs) covers doctypes and tags, attributes, character references, comments, raw text in `<script>` and `<style>`, `<title>` and empty input. The example above runs as a documentation test.

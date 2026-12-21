@@ -1,10 +1,14 @@
 # docshot
 
-Document snapshots: a structured, versioned record of a laid-out web page, with a compact binary form, a JSON form and a plain-text form. Pure Rust, no dependencies, no engine code.
+**A document snapshot: a structured, versioned record of a laid-out web page, in a compact binary form, JSON or plain text.**
 
-## What a snapshot is
+[![Pipeline: an extra, beside the four steps](https://img.shields.io/badge/pipeline-extra_%C2%B7_beside_the_steps-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Pure Rust](https://img.shields.io/badge/pure-Rust-353C2D?labelColor=181B17)](#build-and-test)
 
-A snapshot answers "what was on the page, and where did it end up?" It holds, for one document laid out at one viewport size:
+Where it sits: Extras, beside the pipeline: it records what [`boxlayout`](../boxlayout/README.md) and the crates before it produced. See the [pipeline graphic](../../README.md) at the top of the main README.
+
+Pure Rust, no dependencies and no engine code. A snapshot answers "what was on the page, and where did it end up?" It holds, for one document laid out at one viewport size:
 
 - the **DOM tree** (elements, text, attributes),
 - the **box tree**: one box per thing the engine laid out, with its position and size, padding, border and margin, transform, clip and scrollable size,
@@ -14,24 +18,70 @@ A snapshot answers "what was on the page, and where did it end up?" It holds, fo
 
 A snapshot is plain data. It holds no pointers into an engine, so it can be saved, sent to another process or machine, compared in a test, or read from another language. Producing one from a live document (the "capture") is a separate job that needs the layout engine, and arrives later behind an optional `capture` feature of this crate. Everything here works without it.
 
-## Using it
+## Example
+
+Build a snapshot with one box, encode it to bytes, decode it back and print its layout text. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p docshot` runs it.
 
 ```rust
-use docshot::{Snapshot, json_from_bytes};
+use docshot::{BoxRow, Pseudo, Rect, Sections, Snapshot, StringTable, Viewport, NONE};
 
-// Read snapshot bytes (for example a file ending in .msnap).
-let bytes = std::fs::read("page.msnap")?;
-let snapshot = Snapshot::decode(&bytes)?;      // checked: bad input is an Err, never a panic
+let mut strings = StringTable::new();
+let mut shot = Snapshot::new(Sections::BOXES, Viewport { width: 800.0, height: 600.0, device_pixel_ratio: 1.0 });
+shot.boxes.push(BoxRow {
+    parent: NONE,
+    node: NONE,
+    pseudo: Pseudo::None,
+    class_name: strings.intern("RenderView"),
+    anonymous: true,
+    style: NONE,
+    border_box: Rect::new(0.0, 0.0, 800.0, 600.0),
+    local_box: Rect::new(0.0, 0.0, 800.0, 600.0),
+    bounding: Rect::new(0.0, 0.0, 800.0, 600.0),
+    padding: Default::default(),
+    border: Default::default(),
+    margin: Default::default(),
+    transform: NONE,
+    clip: NONE,
+    scroll_width: 0,
+    scroll_height: 0,
+});
+shot.strings = strings.into_strings();
 
-println!("{}", snapshot.to_layout_text());      // the box tree, indented
-println!("{}", snapshot.to_json());             // every table as JSON
-
-let again = snapshot.encode()?;                 // back to bytes
-assert_eq!(again, bytes);                       // same snapshot, same bytes
-# Ok::<(), Box<dyn std::error::Error>>(())
+let bytes = shot.encode().unwrap();
+let back = docshot::Snapshot::decode(&bytes).unwrap();
+assert_eq!(back, shot);
+assert_eq!(back.to_layout_text(), "RenderView (anonymous) at (0,0) size 800x600\n");
 ```
 
-To build a snapshot by hand (tests, tools, other producers) fill the tables and push rows; see the example at the top of [src/lib.rs](src/lib.rs) and the complete test document in [tests/common/mod.rs](tests/common/mod.rs).
+```bash
+cargo test -p docshot
+```
+
+## What it takes and gives
+
+| Takes | Gives |
+|---|---|
+| Rows you fill into the tables (tests, tools, other producers) | A `Snapshot` |
+| Snapshot bytes (a file ending in `.msnap`) | A checked `Snapshot`: bad input is an error, never a panic |
+| A `Snapshot` | Bytes (the binary form, the same bytes every time), JSON, or the box tree as indented text |
+
+## What works today, and what is planned
+
+**Works today:** the format and its codec, in Rust.
+
+- Encoding and decoding the binary form, checked against the engine's C++ codec: same bytes, same JSON, same layout text, each reads the other's files.
+- The JSON and layout-text forms, and validation of every snapshot that is encoded or decoded.
+- Versioned: format 0.2 today, and version 0.1 files are read as they are.
+- Hostile input gives an error: truncated, corrupt and randomly damaged files never panic.
+
+**Planned:**
+
+- The **capture**: filling a snapshot from a laid-out document. It needs the DOM, style, render and text crates and will live behind an optional `capture` feature, so decoders keep linking no engine code. Its plan is in [docs/plans/docshot.md](../../docs/plans/docshot.md). Until those crates exist the capture stays in the engine tree (`webkit/Source/Margen/snapshot/SnapshotCapture.cpp`).
+- Reading the same file with the engine's C++ codec stays possible; the C++ copy of the codec in `webkit/Source/Margen/snapshot/` is the one the engine uses until the capture moves here.
+
+## Rust API
+
+Everything is in [src/lib.rs](src/lib.rs). To build a snapshot by hand, fill the tables and push rows, as the example does; the complete test document is in [tests/common/mod.rs](tests/common/mod.rs).
 
 | Item | What it is |
 |---|---|
@@ -45,6 +95,10 @@ To build a snapshot by hand (tests, tools, other producers) fill the tables and 
 | `StringTable` | Builds the string table without duplicates. |
 | `Nodes`, `Boxes`, `Lines`, `Fragments`, `Styles`, `Images` | The tables. Each has public columns, plus `push` and `get` for one row at a time. |
 | `Version`, `DecodeError`, `ValidationError` | Format versions and what can go wrong. |
+
+## Crates it pulls in
+
+None. `docshot` has no dependencies, not even other Margen crates, so a tool that only reads snapshots links no engine code.
 
 ## How the data is laid out
 
@@ -123,7 +177,7 @@ The binary form is standard FlatBuffers, but the crate carries its own small rea
 
 If the schema ever needs unions, nested tables or other shapes, switching to the `flatbuffers` crate is possible without changing the file format.
 
-## Tests
+## Build and test
 
 `cargo test -p docshot` (or `margen-build docshot`) runs:
 
@@ -135,8 +189,3 @@ If the schema ever needs unions, nested tables or other shapes, switching to the
 | `tests/cpp_parity.rs` | The Rust codec against the engine's C++ codec: same bytes, same JSON, same layout text, each reads the other's files; version 0.1 is accepted and 0.3 and 1.0 are refused. |
 
 The test document is [tests/common/mod.rs](tests/common/mod.rs). The C++ results are stored in `tests/data/cpp/`, made once by compiling the engine's `SnapshotSerialize.cpp`; [tests/data/README.md](tests/data/README.md) says how to regenerate them. The tests themselves need no C++ compiler.
-
-## What comes next
-
-- The **capture**: filling a snapshot from a laid-out `Document`. It needs the DOM, style, render and text crates and will live behind the `capture` feature, so decoders keep linking no engine code. Its plan is in [docs/plans/docshot.md](../../docs/plans/docshot.md). Until those crates exist the capture stays in the engine tree (`webkit/Source/Margen/snapshot/SnapshotCapture.cpp`).
-- Reading the same file with the engine's C++ codec stays possible; the C++ copy of the codec in `webkit/Source/Margen/snapshot/` is the one the engine uses until the capture moves here.
