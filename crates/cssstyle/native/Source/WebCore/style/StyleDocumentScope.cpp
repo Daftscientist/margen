@@ -176,9 +176,12 @@ StyleMediaQueryViewportState environmentMediaQueryViewportState(const Document& 
     return { environment->layoutSizeForMediaQueries(), environment->pageZoomFactor(), document.printing() };
 }
 
-void DocumentScope::setStandaloneEnvironment(std::unique_ptr<StandaloneStyleEnvironment>&& environment)
+const StandaloneStyleEnvironment* DocumentScope::standaloneEnvironment() const
 {
-    m_standaloneEnvironment = WTF::move(environment);
+    // Only setStandaloneViewport() gives a document without a host an environment, and it is always this one.
+    if (m_document->hasHost())
+        return nullptr;
+    return static_cast<const StandaloneStyleEnvironment*>(m_document->styleEnvironment());
 }
 
 void DocumentScope::discardStaleRendererFreeComputedStyles()

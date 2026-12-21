@@ -38,7 +38,8 @@ cargo test -p cssstyle
 | Takes | Gives |
 |---|---|
 | A document with `<style>` elements and `style` attributes (built with `domtree`, or parsed with `markdom`) | Each element's computed style |
-| A viewport size in CSS pixels | Viewport units (`vw`, `vh`, `vmin`, `vmax` and the small, large and dynamic variants) and the viewport media features (`width`, `height`, `aspect-ratio`, `orientation`, `device-width` and so on) |
+| An `Environment`: viewport size, page zoom, device pixel ratio, colour scheme and media type | Viewport units (`vw`, `vh`, `vmin`, `vmax` and the small, large and dynamic variants), the viewport and display media features (`width`, `height`, `resolution`, `prefers-color-scheme`, `@media print`...), `color-scheme` and `light-dark()`, and borders snapped to device pixels |
+| Edits through the CSSOM (`insertRule`, `deleteRule`, a rule's or an element's `style`, a sheet's `disabled`) | Computed styles that follow them |
 | An element and a property name | The computed value, written as `getComputedStyle` writes it: a longhand, a shorthand or a custom property |
 
 Fonts come from [`textshape`](../support/textshape/README.md): font-size keywords, `larger` and `smaller`, the default size of monospace text, and family lists.
@@ -53,7 +54,9 @@ There is no box tree here. Style is resolved on demand, element by element, as `
 - Selector matching, including structural and attribute pseudo-classes, specificity, `!important` and the order of rules.
 - Inheritance and the computed value of colours, lengths (`em`, `rem`, `%`, viewport units), font sizes and families.
 - Custom properties and `var()`.
-- Media queries against the viewport you give.
+- Media queries against the environment you give: viewport size, `prefers-color-scheme`, `print`, resolution, page zoom.
+- The environment itself, set by the host and changeable at any time: a dark colour scheme (`color-scheme: light dark`, `light-dark()` and the system colours follow it), the print media type, page zoom and the device pixel ratio.
+- Edits made only through the CSSOM (`insertRule`, `deleteRule`, a rule's `style` setters, an element's `style`, disabling a sheet): styles already computed are resolved again on their next read.
 - Changes to the tree and to `<style>` text: styles already computed are resolved again on their next read.
 
 **Planned:**
@@ -61,9 +64,8 @@ There is no box tree here. Style is resolved on demand, element by element, as `
 - Used values (the real width of a `width: 50%` box). They come from [`boxlayout`](../boxlayout/README.md) once layout feeds them back.
 - Container queries, anchor positioning and `position-try`. Today they behave as for elements that have no box.
 - Interaction pseudo-classes such as `:hover` and `:active`, which need the events of the planned `pagerun`.
-- More environment settings than the viewport size: dark colour scheme, print media, page zoom and device pixel ratio. Today the viewport is a light, 8-bit sRGB screen at scale 1 with no pointer.
+- More environment settings: forced colours, contrast and motion preferences, a pointer and hover. Today the screen is an 8-bit sRGB display with no pointer.
 - Loads that style starts (`@font-face` sources, `background-image` URLs, `@import`). Nothing is fetched yet, so a web font never arrives and the family list falls back.
-- Seeing changes made only through the CSSOM (`insertRule`, or a rule's `style` setters) in styles already computed.
 - Animations and transitions: their properties are computed, and [`animtimeline`](../animtimeline/README.md) runs them.
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("cssstyle"); the plan for the rest is in [docs/plans/cssstyle.md](../../docs/plans/cssstyle.md).
@@ -76,7 +78,11 @@ Everything is in [src/lib.rs](src/lib.rs).
 |---|---|
 | `computed_value(&Node, property) -> Result<String, StyleError>` | The computed value of a property of a connected element. The element's style (and its ancestors', when missing or out of date) is resolved first. Custom properties are named with their `--`. |
 | `StyleError` | `NotStyled` (not an element in a document tree) or `UnknownProperty`. |
-| `set_viewport(&Document, width, height)` | Gives the document a viewport. Until it has one, viewport units compute to zero and media queries with viewport features do not match. Styles computed so far are resolved again on their next read. |
+| `Environment`, `ColorScheme`, `MediaType` | The screen and window a document is shown on: `width` and `height` (before zoom), `page_zoom`, `device_pixel_ratio`, `color_scheme` and `media_type`. `Environment::new(width, height)` is a light screen at 100% with a ratio of 1. |
+| `set_environment(&Document, &Environment)` | Gives the document its environment, replacing an earlier one. Until it has one, viewport units compute to zero and media queries with viewport features do not match. Styles computed so far are resolved again on their next read. Refuses a zoom or ratio that is not above zero. |
+| `environment(&Document) -> Option<Environment>` | The environment the document was given. |
+| `set_viewport(&Document, width, height)` | Changes the viewport size and keeps the rest of the environment (a light screen at 100% if there was none). |
+| `cssom::StyleSheet`, `cssom::StyleDeclaration`, `cssom::inline_style` | The CSSOM edits that change style: `insert_rule`, `delete_rule`, `disabled` and `set_disabled` of a `<style>` element's sheet, and `set_property`, `remove_property` and `property` of a rule's `style` or of `element.style`. Failures carry the `DOMException` code of the web (12 for `SyntaxError`, 1 for `IndexSizeError`). |
 | `STYLE_LAYER` | The engine-thread initializer (`margen_wtf::engine::Initializer`) that installs the style theme (Adwaita's system colours and form control styles) and registers the style layer. Every call above runs after it. Ensure it, or call `set_viewport`, before inserting style sheets into a document: a style sheet inserted while no style layer is registered is not seen later. |
 
 ## Crates it pulls in
@@ -116,4 +122,4 @@ cargo test -p cssstyle    # links and passes
 
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/style.rs](tests/style.rs) covers display from the user agent and author style sheets, colours, font sizes and families, lengths in `em`, `rem`, `%` and viewport units, inheritance, the cascade with specificity and `!important`, structural and attribute pseudo-classes, media queries on the viewport width, custom properties and `var()`, changes to the tree, and errors. The example above runs as a documentation test.
+Tests: [tests/environment.rs](tests/environment.rs) covers the colour scheme (`prefers-color-scheme`, `color-scheme`, `light-dark()`, system and link colours), the print media type, the device pixel ratio (`resolution` and border snapping) and page zoom (viewport units and queries). [tests/cssom.rs](tests/cssom.rs) covers inserted and deleted rules, rule and element declarations, custom properties, disabled sheets and the errors of the CSSOM. [tests/style.rs](tests/style.rs) covers display from the user agent and author style sheets, colours, font sizes and families, lengths in `em`, `rem`, `%` and viewport units, inheritance, the cascade with specificity and `!important`, structural and attribute pseudo-classes, media queries on the viewport width, custom properties and `var()`, changes to the tree, and errors. The example above runs as a documentation test.
