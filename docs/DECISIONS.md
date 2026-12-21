@@ -938,9 +938,6 @@ The first path from an HTML string to a PNG file exists: `markdom`, `cssstyle`, 
 - **Fonts are part of the environment.** The CI image installs Liberation, DejaVu, Noto and URW base 35, and each suite adds its Ahem font, so baselines are taken only from the CI image.
 - **The README shows the measured state of `main`.** After each push to `main`, the workflow writes the web-platform-tests badge and per-area table into the README from that run's results (`scripts/verify/wpt-readme.py`) and commits them as `github-actions[bot]`. A commit pushed with the workflow's token starts no new workflow run.
 
-## 2026-12-21: The goal is the rendering path, done, in five languages
-
-The owner set the goal: every pipeline crate up to and including rendering (htmlparse, markdom, domtree, svgdom, cssparse, cssstyle, animtimeline, rendertree, boxlayout, paintlist, pixpaint, plus stylecompose and paintcompose) working on the real engine, and the five supported languages (Rust, C, C++, Python, Bun) done and perfect: built against the real engine, every documented example tested, full API documentation. Each area's web-platform tests and reftests join the engine job as it lands, so its pass rate is tracked. axtree, pagerun and live capture in docshot come after this. Every package that touches engine code must pass the engine job (no regression against the WPT and LayoutTests baselines) before it merges.
 
 ## 2026-12-21: The first goal is everything up to layout, in five languages
 
