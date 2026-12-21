@@ -84,6 +84,14 @@ if (NOT MARGEN_PROFILE_CORE)
     WEBKIT_EXECUTABLE(margen_reftest)
 endif ()
 
+# Web-platform-tests cases that need no JavaScript (scripts/verify/wpt.py, tests/wpt/README.md).
+set(margen_wpt_SOURCES wpt.cpp ${margen_COMMON_SOURCES})
+set(margen_wpt_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_wpt_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_wpt)
+WEBKIT_EXECUTABLE(margen_wpt)
+target_compile_options(margen_wpt PRIVATE -Wall -Wextra -Werror)
+
 # Snapshot printer.
 set(margen_snapshot_SOURCES snapshot_tool.cpp ${margen_COMMON_SOURCES})
 set(margen_snapshot_FRAMEWORKS ${margen_FRAMEWORKS})
@@ -135,7 +143,7 @@ set_target_properties(margen_g4_p3_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g4_p3_plumbing PRIVATE -Wall -Wextra -Werror)
 
 # G5 internal stage contract/lifetime check; optional, separate from features.
-set(margen_g5_plumbing_SOURCES g5_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g5_plumbing_SOURCES g5_plumbing.cpp g5_family_plumbing.cpp ${margen_COMMON_SOURCES})
 set(margen_g5_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
 set(margen_g5_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
 WEBKIT_EXECUTABLE_DECLARE(margen_g5_plumbing)

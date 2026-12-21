@@ -33,6 +33,10 @@
   <img alt="929,617 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-929%2C617-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-21" src="https://img.shields.io/badge/counted-2026--12--21-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
+  <br>
+  <!-- wpt-badge:begin -->
+  <a href="#web-platform-tests-results"><img alt="Web-platform-tests subset: 11,142 of 12,465 passing (89.4%)" src="https://img.shields.io/badge/WPT%20subset-89.4%25%20passing-536F0A?labelColor=181B17"></a>
+  <!-- wpt-badge:end -->
 </p>
 
 <p align="center">
@@ -149,7 +153,25 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
 
-**Before the split.** Until the crates became the source (2026-12-16), the whole engine also built as one CMake build, which passed the reference tests (last fully verified 2026-11-25, commit `a4f3408a`). Now that the crates own their files, that build is history; the reference results it produced (`tests/golden/`) remain the target the crates must match.
+**The whole engine, tested on every pull request.** The crates' code, put back together as one CMake build of the whole engine, is built, linked and tested on every pull request by the [engine workflow](.github/workflows/engine.yml): the plumbing programs that check how the crates' parts are wired, the feature tests, the web-platform-tests subset below and 1,074 of WebKit's own reference tests ([docs/TESTING.md](docs/TESTING.md)). A test that passed and stops passing fails the pull request. Before the crates became the source (2026-12-16) the same build passed the reference tests in `tests/golden/` (last fully verified 2026-11-25, commit `a4f3408a`); those results remain the target the crates must match.
+
+### Web-platform-tests results
+
+A curated subset of [web-platform-tests](https://web-platform-tests.org/), run against the whole engine. Margen has no JavaScript engine, so the script-based tests are read without running them and checked through the engine's own DOM and CSSOM; how, and what each area contains, is in [tests/wpt/README.md](tests/wpt/README.md).
+
+<!-- wpt-results:begin -->
+| Area | Passed | Total | Pass rate |
+|---|---:|---:|---:|
+| HTML parsing | 1,838 | 1,941 | 94.7% |
+| DOM | 963 | 963 | 100.0% |
+| CSSOM | 3,894 | 4,458 | 87.3% |
+| Selectors | 324 | 382 | 84.8% |
+| Cascade and computed style | 1,832 | 2,318 | 79.0% |
+| Block and inline layout | 2,291 | 2,403 | 95.3% |
+| **All** | **11,142** | **12,465** | **89.4%** |
+
+Measured on 2026-12-21 at commit [`3f37bb2a`](https://github.com/Daftscientist/margen/commit/3f37bb2add9b8db2c0f6b9913b11adcc7bb51fb2), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
+<!-- wpt-results:end -->
 
 ## Web APIs in any language
 
