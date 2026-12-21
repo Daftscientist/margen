@@ -87,7 +87,7 @@ So **no file was ported**: there is no MPL-2.0, LGPL or BSD code in this crate, 
 cargo test -p boxpaint
 ```
 
-The crate has no native code, so it builds and tests in a second on any machine. Unit tests cover the geometry and the borders; `tests/order.rs` the painting order and stacking, `tests/inline.rs` lines, inline boxes and text decoration, `tests/clip.rs` clipping and opacity groups. The crate is tested end to end, against pixels, by [`examples/html-to-png`](../../examples/html-to-png/README.md).
+The crate has no native code, so it builds and tests in a second on any machine, and it builds for a target with no operating system (`cargo build -p boxpaint --target thumbv7em-none-eabihf`). Unit tests cover the geometry and the borders; `tests/order.rs` the painting order and stacking, `tests/inline.rs` lines, inline boxes and text decoration, `tests/clip.rs` clipping and opacity groups. The crate is tested end to end, against pixels, by [`examples/html-to-png`](../../examples/html-to-png/README.md).
 
 ## License
 
