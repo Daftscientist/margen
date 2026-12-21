@@ -653,11 +653,6 @@ bool RenderFlexibleBox::hasStretchedFlexItemWithAspectRatioImplementation() cons
     return false;
 }
 
-LayoutUnit RenderFlexibleBox::computeGapImplementation(FlexFormattingUtils::GapType gapType) const
-{
-    return FlexFormattingUtils::computeGap(*this, gapType);
-}
-
 bool RenderFlexibleBox::isHorizontalFlowImplementation() const
 {
     return FlexFormattingUtils::isHorizontalFlow(*this);
@@ -863,7 +858,6 @@ public:
     bool setStaticPositionForPositionedLayout(RenderFlexibleBox& renderer, const RenderBox& flexItem) final { return renderer.setStaticPositionForPositionedLayoutImplementation(flexItem); }
     bool useContentBasedMinimumBlockSize(const RenderFlexibleBox& renderer, const RenderBox& flexItem) final { return renderer.useContentBasedMinimumBlockSizeImplementation(flexItem); }
     bool hasStretchedFlexItemWithAspectRatio(const RenderFlexibleBox& renderer) final { return renderer.hasStretchedFlexItemWithAspectRatioImplementation(); }
-    LayoutUnit computeGap(const RenderFlexibleBox& renderer, RenderFlexibleBox::GapType gapType) final { return renderer.computeGapImplementation(gapType); }
     bool isHorizontalFlow(const RenderFlexibleBox& renderer) final { return renderer.isHorizontalFlowImplementation(); }
     bool isMultiline(const RenderFlexibleBox& renderer) final { return renderer.isMultilineImplementation(); }
     bool mainAxisIsFlexItemInlineAxis(const RenderFlexibleBox& renderer, const RenderBox& flexItem) final { return renderer.mainAxisIsFlexItemInlineAxisImplementation(flexItem); }

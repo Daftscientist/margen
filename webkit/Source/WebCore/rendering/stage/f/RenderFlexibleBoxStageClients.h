@@ -11,7 +11,7 @@
 //  - RenderFlexibleBoxLayoutClient (boxlayout): flex layout (through the flex formatting context), the
 //    first and last line baselines, intrinsic widths, the stretch and margin-trim questions the block
 //    layout asks, percentage resolution against a flex item, the static position of an out-of-flow flex
-//    item and the flex-container queries other layout code asks (flow direction, wrapping, gaps, the
+//    item and the flex-container queries other layout code asks (flow direction, wrapping, the
 //    flex basis and alignment of an item).
 //  - RenderFlexibleBoxPaintClient (paint): painting the flex items in order.
 //
@@ -42,7 +42,6 @@ public:
     virtual bool setStaticPositionForPositionedLayout(RenderFlexibleBox& renderer, const RenderBox& flexItem) = 0;
     virtual bool useContentBasedMinimumBlockSize(const RenderFlexibleBox& renderer, const RenderBox& flexItem) = 0;
     virtual bool hasStretchedFlexItemWithAspectRatio(const RenderFlexibleBox& renderer) = 0;
-    virtual LayoutUnit computeGap(const RenderFlexibleBox& renderer, RenderFlexibleBox::GapType gapType) = 0;
     virtual bool isHorizontalFlow(const RenderFlexibleBox& renderer) = 0;
     virtual bool isMultiline(const RenderFlexibleBox& renderer) = 0;
     virtual bool mainAxisIsFlexItemInlineAxis(const RenderFlexibleBox& renderer, const RenderBox& flexItem) = 0;

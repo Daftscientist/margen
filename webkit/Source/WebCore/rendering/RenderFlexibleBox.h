@@ -30,11 +30,9 @@
 
 #pragma once
 
-// Two layout headers remain. BaselineAlignment.h is not used here: FlexFormattingContext.cpp, FlexFormattingUtils.cpp
+// One layout header remains. BaselineAlignment.h is not used here: FlexFormattingContext.cpp, FlexFormattingUtils.cpp
 // and LayoutIntegrationFlexLayout.cpp get it through this header, and it goes when they include it themselves.
-// FlexFormattingUtils.h declares GapType, the argument of computeGap.
 #include <WebCore/BaselineAlignment.h>
-#include <WebCore/FlexFormattingUtils.h>
 #include <WebCore/RenderBlock.h>
 #include <wtf/Range.h>
 #include <wtf/SetForScope.h>
@@ -43,6 +41,7 @@
 namespace WebCore {
 
 class FlexFormattingContext;
+class FlexFormattingUtils;
 class FlexLayoutItem;
 struct FlexContainerUsedExtents;
 
@@ -80,12 +79,12 @@ public:
 
     virtual bool isFlexibleBoxImpl() const { return false; };
 
-    // Flex-container queries used by non-flex layout code (RenderBox/RenderBlock/RenderBlockFlow/InspectorOverlay);
+    // Flex-container queries used by non-flex layout code (RenderBox/RenderBlock/RenderBlockFlow);
     // thin proxies to FlexFormattingUtils, which stays internal to the flex formatting context.
-    using GapType = FlexFormattingUtils::GapType;
+    // The gap query (computeGap) is not proxied: nothing outside the flex formatting context asks it, and its
+    // argument type would bring FlexFormattingUtils.h into this header.
     bool useContentBasedMinimumBlockSize(const RenderBox& flexItem) const;
     bool hasStretchedFlexItemWithAspectRatio() const;
-    LayoutUnit computeGap(GapType) const;
     bool isHorizontalFlow() const;
     bool isMultiline() const;
     bool mainAxisIsFlexItemInlineAxis(const RenderBox& flexItem) const;
@@ -216,7 +215,6 @@ private:
     bool setStaticPositionForPositionedLayoutImplementation(const RenderBox& flexItem);
     bool useContentBasedMinimumBlockSizeImplementation(const RenderBox& flexItem) const;
     bool hasStretchedFlexItemWithAspectRatioImplementation() const;
-    LayoutUnit computeGapImplementation(GapType) const;
     bool isHorizontalFlowImplementation() const;
     bool isMultilineImplementation() const;
     bool mainAxisIsFlexItemInlineAxisImplementation(const RenderBox& flexItem) const;

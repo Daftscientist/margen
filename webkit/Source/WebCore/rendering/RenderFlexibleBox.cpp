@@ -211,11 +211,6 @@ bool RenderFlexibleBox::hasStretchedFlexItemWithAspectRatio() const
     return renderFlexibleBoxLayoutClient(*this).hasStretchedFlexItemWithAspectRatio(*this);
 }
 
-LayoutUnit RenderFlexibleBox::computeGap(GapType gapType) const
-{
-    return renderFlexibleBoxLayoutClient(*this).computeGap(*this, gapType);
-}
-
 bool RenderFlexibleBox::isHorizontalFlow() const
 {
     return renderFlexibleBoxLayoutClient(*this).isHorizontalFlow(*this);
