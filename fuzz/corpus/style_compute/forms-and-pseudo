@@ -1,0 +1,1 @@
+input:checked { appearance: auto } input:disabled { color: gray } select::picker(select) { x: y } :is(a, b):not(:has(c)) { color: red } ::selection { color: red } p::first-line { color: red }

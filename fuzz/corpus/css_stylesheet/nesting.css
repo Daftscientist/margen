@@ -1,0 +1,1 @@
+.a { color: red; &:hover { color: blue } .b & { x: y } @media screen { & > p { z: w } } }

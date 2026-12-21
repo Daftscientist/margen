@@ -1,0 +1,1 @@
+html { font-size: 20px } p { font-size: 1.5em; width: 50vmin; height: 10cqw; margin: 2rem 3lh 1rlh 4ex 5ch; padding: calc(1em + 10%); line-height: 1.2lh } b { font-size: larger; font-size: calc(1rem + 2vw) }

@@ -1,0 +1,1 @@
+:root { --a: { b: c }; --d: var(--e, var(--f, 1px)); --g: ; --h: calc(var(--a) * 2); } a { width: var(--d); --e: var(--e) }

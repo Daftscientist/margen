@@ -59,6 +59,7 @@ jobs:
           python3 scripts/g5-native-includes.py --self-test
           python3 scripts/g5-audit-isolation.py --self-test
           python3 scripts/g7-selftest.py
+          python3 scripts/upstream-sync.py --selftest
 
       - name: Report the README's numbers
         # The badges in the README state counts with the date they were counted,

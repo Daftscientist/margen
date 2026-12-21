@@ -1,0 +1,17 @@
+# OSS-Fuzz project file for Margen. Copy this directory's three files (project.yaml, Dockerfile, build.sh) to
+# projects/margen/ in https://github.com/google/oss-fuzz and open a pull request there; see fuzz/README.md.
+homepage: "https://github.com/Daftscientist/margen"
+main_repo: "https://github.com/Daftscientist/margen"
+language: rust
+# OSS-Fuzz sends crash reports to these addresses, and needs an address that can sign in to Google to view them.
+# A maintainer must fill this in before the pull request is opened; it is left empty here on purpose.
+primary_contact: ""
+auto_ccs: []
+fuzzing_engines:
+  - libfuzzer
+# UndefinedBehaviorSanitizer is not listed: it reports seven known, harmless kinds of undefined behaviour in WTF, layout and the CSS parser that
+# .depot/ubsan.supp suppresses and OSS-Fuzz cannot read. Add `undefined` when those are fixed (docs/STUBS.md).
+sanitizers:
+  - address
+architectures:
+  - x86_64

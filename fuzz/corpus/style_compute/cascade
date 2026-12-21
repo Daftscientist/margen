@@ -1,0 +1,1 @@
+@layer a, b; @layer b { p { color: red } } @layer a { p { color: blue !important } } p { color: green } #b p { color: black } p { color: pink !important }

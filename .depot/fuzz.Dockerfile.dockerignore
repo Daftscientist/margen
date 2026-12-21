@@ -1,0 +1,11 @@
+*
+!Cargo.toml
+!Cargo.lock
+!.cargo
+!crates
+!.depot/ubsan.supp
+!fuzz
+crates/*/target
+fuzz/target
+fuzz/artifacts
+fuzz/coverage

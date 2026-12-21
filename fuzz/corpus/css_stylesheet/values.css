@@ -1,0 +1,1 @@
+a { width: calc(100% - (2 * var(--a, 3px))); color: color-mix(in srgb, red 30%, rgb(0 0 255 / 50%)); background: linear-gradient(to right, red 0, #00ff0080 50%, hsl(240deg 100% 50%)), url("x.png") no-repeat; transform: translate(10px, 2em) rotate(45deg) matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1); }

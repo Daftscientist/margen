@@ -5,6 +5,14 @@ docs/transcript/
 *.pyc
 __pycache__/
 /target/
+fuzz/target/
+fuzz/artifacts/
+fuzz/coverage/
+fuzz/.reproduce/
+.margen-sanitize/
+.margen-sanitize.lock.d/
+.margen-fuzz/
+.margen-fuzz.lock.d/
 third_party/
 upstream/
 .margen-build/

@@ -1,0 +1,1 @@
+p { color: #336699; margin-left: 2em; width: 10vw } .a { display: flex; gap: 1ch } li:nth-child(2) { display: none }
