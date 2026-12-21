@@ -1036,4 +1036,4 @@ The owner set the first goal: every crate up to and including layout (htmlparse,
 - Rust `std` traits (`std::thread`, `std::sync`) with a custom `std` for no-OS targets. Rejected: no stable way to supply `std` on a new target, and the C++ would still need a C interface.
 - Making the check all-or-nothing now. Rejected: GLib, ICU, files and Skia's fontconfig layer are separate packages of work (docs/STUBS.md, "platforms"); a hard failure would stop every other package meanwhile.
 
-**Result.** All 24 crates build and pass their tests with WTF on margen-platform (margen-build). margen-wtf's `tests/platform.rs` proves WTF's clock, engine thread and thread-local keys come from an installed host, and `tests/platform_without_threads.rs` runs the engine, run loop and timers on a host with no threads.
+**Result.** Every package of the workspace (26, with the example program) builds and passes its tests with WTF on margen-platform (margen-build). margen-wtf's `tests/platform.rs` proves WTF's clock, engine thread and thread-local keys come from an installed host, and `tests/platform_without_threads.rs` runs the engine, run loop and timers on a host with no threads.
