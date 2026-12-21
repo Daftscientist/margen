@@ -90,10 +90,9 @@ fn not_compiled(condition: &str) -> bool {
 
 #[test]
 fn includes_stay_inside_the_crate_and_below_it() {
-    let crates = crate_dir().parent().unwrap().to_path_buf();
     let mut allowed = header_names(&crate_dir());
     for below in ["margen-wtf", "gfxtypes", "webdata", "webnames", "resload", "paintlist", "textshape", "imgcodec"] {
-        allowed.extend(header_names(&crates.join(below)));
+        allowed.extend(header_names(&sibling(below)));
     }
     let mut problems = Vec::new();
     for file in native_files(&crate_dir()).into_iter().chain(["../shim/pixpaint_ffi.cpp".to_string()]) {
@@ -256,4 +255,20 @@ fn the_linked_test_program_holds_no_gpu_compositing_or_upper_layer_code() {
     offenders.sort_unstable();
     offenders.dedup();
     assert!(offenders.is_empty(), "GPU, compositing or upper-layer code in a raster program:\n{}", offenders.join("\n"));
+}
+
+/// A path under another crate of the workspace, such as `margen-wtf/native`. Crates live in crates/, crates/support/
+/// or crates/internal/.
+fn sibling(path: &str) -> std::path::PathBuf {
+    let mut root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    while root.file_name().is_some_and(|n| n != "crates") {
+        root.pop();
+    }
+    let name = path.split('/').next().unwrap();
+    for group in ["", "support", "internal"] {
+        if root.join(group).join(name).join("Cargo.toml").is_file() {
+            return root.join(group).join(path);
+        }
+    }
+    panic!("no crate {name} under {}", root.display());
 }

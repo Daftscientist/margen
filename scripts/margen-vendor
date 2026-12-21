@@ -74,7 +74,7 @@ fin() { say "status: $1"; echo "$1" > /out/status; exit 0; }
 assemble() {
   local src=$1 dest=$2 d n=0
   rm -rf "$dest" && mkdir -p "$dest" && cp -a "$src/webkit" "$dest/" || return 1
-  for d in "$src"/crates/*/native/Source; do
+  for d in "$src"/crates/*/native/Source "$src"/crates/support/*/native/Source "$src"/crates/internal/*/native/Source; do
     [ -d "$d" ] || continue
     n=$((n + $(find "$d" -type f | wc -l)))
     cp -a "$d" "$dest/webkit/" || return 1
@@ -202,11 +202,11 @@ cd "$root" || exit 2
 engine_path() {
   local rel=$1 rest
   case "$rel" in
-    crates/*/native/Source/*) rest=${rel#crates/*/native/}; [ -e "$rel" ] && { echo "webkit/$rest"; return 0; } ;;
+    crates/*/native/Source/*) rest=Source/${rel#*/native/Source/}; [ -e "$rel" ] && { echo "webkit/$rest"; return 0; } ;;
     webkit/Source/*)
       rest=${rel#webkit/}
       [ -e "$rel" ] && { echo "$rel"; return 0; }
-      compgen -G "crates/*/native/$rest" > /dev/null && { echo "$rel"; return 0; } ;;
+      compgen -G "crates/*/native/$rest" > /dev/null || compgen -G "crates/*/*/native/$rest" > /dev/null && { echo "$rel"; return 0; } ;;
     *) [ -e "$rel" ] && { echo "$rel"; return 0; } ;;
   esac
   return 1
@@ -287,7 +287,7 @@ case "$MODE" in
     python3 -c '
 import glob, os, re, sys
 owner = {}
-for src in glob.glob("crates/*/native/Source"):
+for src in glob.glob("crates/*/native/Source") + glob.glob("crates/*/*/native/Source"):
     for d, _, files in os.walk(src):
         for f in files:
             p = os.path.join(d, f)

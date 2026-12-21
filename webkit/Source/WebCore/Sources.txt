@@ -936,6 +936,22 @@ layout/algorithms/g5/b2/RenderBoxModelLayout.cpp @no-unify
 layout/algorithms/g5/b3/FloatingObjectsLayout.cpp @no-unify
 layout/algorithms/g5/b3/RenderBlockLayout.cpp @no-unify
 layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp @no-unify
+layout/algorithms/g5/c/NativeControlLayoutFamily.cpp @no-unify
+layout/algorithms/g5/c/RenderButtonLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderFileUploadControlLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderListBoxLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderListItemLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderListMarkerLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderMenuListLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderMeterLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderProgressLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderScrollbarPartLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderSearchFieldLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderSliderLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderTextControlLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderTextControlMultiLineLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderTextControlSingleLineLayout.cpp @no-unify
+layout/algorithms/g5/c/TextControlLayoutFamily.cpp @no-unify
 layout/algorithms/g5/f/RenderDeprecatedFlexibleBoxLayout.cpp @no-unify
 layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp @no-unify
 layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp @no-unify
@@ -1254,6 +1270,12 @@ paint/g5/b2/BorderShapePaint.cpp @no-unify
 paint/g5/b2/RenderBoxModelPaint.cpp @no-unify
 paint/g5/b3/RenderBlockPaint.cpp @no-unify
 paint/g5/b4/RenderBlockFlowPaint.cpp @no-unify
+paint/g5/c/NativeControlPaintFamily.cpp @no-unify
+paint/g5/c/RenderFileUploadControlPaint.cpp @no-unify
+paint/g5/c/RenderListBoxPaint.cpp @no-unify
+paint/g5/c/RenderListItemPaint.cpp @no-unify
+paint/g5/c/RenderListMarkerPaint.cpp @no-unify
+paint/g5/c/RenderScrollbarPartPaint.cpp @no-unify
 paint/g5/f/RenderFlexibleBoxPaint.cpp @no-unify
 paint/g5/g/RenderGridPaint.cpp @no-unify
 paint/g5/h/RenderLayerCompositing.cpp @no-unify
@@ -1848,6 +1870,7 @@ rendering/shapes/RasterLayoutShape.cpp
 rendering/shapes/RectangleLayoutShape.cpp
 rendering/shapes/ShapeOutsideInfo.cpp @header:RenderStyleGetters
 rendering/stage/RenderStageServices.cpp @no-unify
+rendering/stage/c/ControlStages.cpp @no-unify
 rendering/style-inputs/StyleComputedValueAdapter.cpp @no-unify
 rendering/style-inputs/StyleQueryFactsAdapter.cpp @no-unify
 rendering/style-inputs/StyleRenderValueOverloads.cpp @no-unify

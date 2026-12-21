@@ -35,14 +35,14 @@ cargo must be on PATH (for example through `. scripts/rust-env.sh`).
 - Cargo.toml [workspace] has members = ["crates/*"], and the exclude list is unchanged. cargo metadata --no-deps --format-version 1 lists exactly the 16 package names it lists at 24b09269.
 - The same 16-crate margen-build run: every crate build=OK. margen-wtf, cssparse and htmlparse are test=OK with baseline tests_passed. Every other test status equals the baseline. comm -3 between the baseline and new sorted undefined-symbol lists of domtree, markdom and svgdom is empty.
 - margen-build margen-build gives test=OK, and .margen-build/margen-build.test.log lists these as ok: a test that feeds the markdom graph (domtree ROOTS=[domtree,cssparse,wtf], cssparse ROOTS=[cssparse,wtf], htmlparse ROOTS=[htmlparse,wtf], wtf ROOT) and asserts the final order [markdom, domtree, cssparse, htmlparse, wtf]; one that asserts svgdom gives [svgdom, domtree, cssparse, wtf]; one for the DEP_<X>_ROOT fallback; and one for empty and duplicate entries.
-- grep -c 'cargo:roots=' crates/margen-build/src/lib.rs >= 1, and grep -c '_ROOTS' crates/margen-build/src/lib.rs >= 1.
+- grep -c 'cargo:roots=' crates/internal/margen-build/src/lib.rs >= 1, and grep -c '_ROOTS' crates/internal/margen-build/src/lib.rs >= 1.
 - python3 scripts/check-one-owner.py exits 0 and reports 1314 TUs in 6 crates, which equals g7-partition.py's crate_sources() count. python3 scripts/check-one-owner.py --selftest exits 0 and asserts a non-zero exit for both failure classes: a TU in two crates, and a sources.txt line without a MANIFEST row.
-- git diff --name-only main lists only Cargo.toml, files under crates/margen-build/ and scripts/check-one-owner.py, plus Cargo.lock only if cargo rewrote it.
+- git diff --name-only main lists only Cargo.toml, files under crates/internal/margen-build/ and scripts/check-one-owner.py, plus Cargo.lock only if cargo rewrote it.
 
 ### May edit
 
 - `Cargo.toml`
-- `crates/margen-build/**`
+- `crates/internal/margen-build/**`
 - `scripts/check-one-owner.py`
 
 ## vendor-stage: Depot vendor stage: configure-only engine tree, data-driven vendor-crates.sh, remote syntax checks with Margen/PAL/bundle coverage and a base failure list
@@ -205,7 +205,7 @@ Goal: a real, independently buildable crate for the already-split stage contract
 
 4. Vendoring:
 - If vendor-stage has merged, run 'scripts/margen-vendor rendertree'.
-- Otherwise run 'python3 scripts/extract-native.py --repo . --build <empty scratch dir> --flags <expanded flags, with /usr/bin/ccache /usr/bin/clang++-20 replaced by clang++> --dest crates/rendertree --skip-vendored crates/margen-wtf --skip-vendored crates/cssparse --exclude "(/Source/(WTF|bmalloc)/|cmakeconfig)" --extra Source/WebCore/rendering/stage/RenderTreeNativeAPI.h @scripts/native/rendertree.sources'. It must report no PROBLEM line.
+- Otherwise run 'python3 scripts/extract-native.py --repo . --build <empty scratch dir> --flags <expanded flags, with /usr/bin/ccache /usr/bin/clang++-20 replaced by clang++> --dest crates/rendertree --skip-vendored crates/internal/margen-wtf --skip-vendored crates/cssparse --exclude "(/Source/(WTF|bmalloc)/|cmakeconfig)" --extra Source/WebCore/rendering/stage/RenderTreeNativeAPI.h @scripts/native/rendertree.sources'. It must report no PROBLEM line.
 
 5. shim/rendertree_ffi.cpp: an extern "C" API over RenderStageServices, as listed in plan step 4. Renderer and document identities are opaque tokens backed by alignas storage. This is valid because RenderStageServices.cpp only stores their addresses; state that invariant in a comment.
 

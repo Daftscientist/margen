@@ -70,7 +70,8 @@ def native_upstream(line):
 def crate_sources():
     """crate -> [upstream TU] from crates/*/native/sources.txt."""
     out = {}
-    for crate in sorted((ROOT / 'crates').iterdir()):
+    groups = [ROOT / 'crates', ROOT / 'crates' / 'support', ROOT / 'crates' / 'internal']
+    for crate in sorted((p for g in groups if g.is_dir() for p in g.iterdir()), key=lambda p: p.name):
         sources = crate / 'native/sources.txt'
         if not sources.is_file():
             continue

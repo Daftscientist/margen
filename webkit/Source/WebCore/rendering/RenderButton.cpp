@@ -22,21 +22,17 @@
 #include "config.h"
 #include "RenderButton.h"
 
-#include "Document.h"
-#include "GraphicsContext.h"
 #include "HTMLInputElement.h"
-#include "HTMLNames.h"
 #include "LayoutIntegrationLineLayout.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderElementInlines.h"
-#include "RenderTheme.h"
 #include "RenderTreeBuilder.h"
-#include "RenderViewOf.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/NativeControlStageClients.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -162,10 +158,7 @@ LayoutRect RenderButton::controlClipRect(const LayoutPoint& additionalOffset) co
 #if PLATFORM(IOS_FAMILY)
 void RenderButton::layout()
 {
-    RenderFlexibleBox::layout();
-
-    // FIXME: We should not be adjusting styles during layout. See <rdar://problem/7675493>.
-    RenderThemeIOS::adjustRoundBorderRadius(mutableStyle(), *this);
+    nativeControlLayoutClient(*this).layout(*this);
 }
 #endif
 

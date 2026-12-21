@@ -23,24 +23,17 @@
 #include "RenderTextControl.h"
 
 #include "ContainerNodeInlines.h"
-#include "HTMLInputElement.h"
-#include "HTMLTextFormControlElement.h"
 #include "HitTestResult.h"
 #include "NodeRendererInlines.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
-#include "RenderFlexibleBox.h"
-#include "RenderText.h"
 #include "RenderTextControlSingleLine.h"
-#include "RenderTheme.h"
-#include "ScrollbarTheme.h"
 #include "StyleCustomStyleResolvers+TextControls.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "TextControlInnerElements.h"
-#include "VisiblePosition.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/TextControlStageClients.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/unicode/CharacterNames.h>
 
@@ -91,58 +84,9 @@ void RenderTextControl::styleDidChange(Style::Difference diff, const Style::Comp
     formControlElement->updatePlaceholderVisibility();
 }
 
-int RenderTextControl::scrollbarThickness() const
-{
-    // FIXME: We should get the size of the scrollbar from the RenderTheme instead.
-    return ScrollbarTheme::theme().scrollbarThickness(Style::toPlatform(this->style().scrollbarWidth()), OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize);
-}
-
 RenderBox::LogicalExtentComputedValues RenderTextControl::computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const
 {
-    auto innerText = innerTextElement();
-    if (!innerText)
-        return RenderBox::computeLogicalHeight(LayoutUnit(), LayoutUnit());
-
-    if (style().fieldSizing() == FieldSizing::Content) {
-        auto logicalHeightExtent = RenderBox::computeLogicalHeight(logicalHeight, logicalTop);
-        if (style().logicalHeight().isSpecified())
-            return logicalHeightExtent;
-
-        auto placeholderLogicalHeight = [&] -> LayoutUnit {
-            CheckedPtr placeholder = protect(textFormControlElement())->placeholderElement();
-            if (!placeholder)
-                return { };
-            CheckedPtr placeholderBox = placeholder->renderBox();
-            if (!placeholderBox)
-                return { };
-            return placeholderBox->computeLogicalHeight(placeholderBox->logicalHeight(), placeholderBox->logicalTop()).extent;
-        };
-        logicalHeightExtent.extent = std::max(logicalHeightExtent.extent, placeholderLogicalHeight());
-        return logicalHeightExtent;
-    }
-
-    if (RenderBox* innerTextBox = innerText->renderBox()) {
-        LayoutUnit nonContentHeight = innerTextBox->borderAndPaddingLogicalHeight() + innerTextBox->marginLogicalHeight();
-        logicalHeight = computeControlLogicalHeight(innerTextBox->lineHeight(), nonContentHeight);
-
-        // We are able to have a horizontal scrollbar if the overflow style is scroll, or if its auto and there's no word wrap.
-        auto shouldIncludeScrollbarHeight = [&] {
-            auto& style = this->style();
-            auto isHorizontalWritingMode = this->isHorizontalWritingMode();
-            return (isHorizontalWritingMode && style.overflowX() == Overflow::Scroll) || (!isHorizontalWritingMode && style.overflowY() == Overflow::Scroll);
-        };
-        if (shouldIncludeScrollbarHeight())
-            logicalHeight += scrollbarThickness();
-        
-        // FIXME: The logical height of the inner text box should have been added
-        // before calling computeLogicalHeight to avoid this hack.
-        if (CheckedPtr flexContainer = dynamicDowncast<RenderFlexibleBox>(parent()))
-            flexContainer->setFlexItemContentLogicalHeightIfNeeded(*this, logicalHeight);
-        
-        logicalHeight += borderAndPaddingLogicalHeight();
-    }
-
-    return RenderBox::computeLogicalHeight(logicalHeight, logicalTop);
+    return textControlLayoutClient(*this).computeLogicalHeight(*this, logicalHeight, logicalTop);
 }
 
 void RenderTextControl::hitInnerTextElement(HitTestResult& result, const LayoutPoint& pointInContainer, const LayoutPoint& accumulatedOffset)
@@ -160,106 +104,22 @@ void RenderTextControl::hitInnerTextElement(HitTestResult& result, const LayoutP
 
 float RenderTextControl::getAverageCharWidth()
 {
-    float width;
-    if (style().fontCascade().fastAverageCharWidthIfAvailable(width))
-        return width;
-
-    const char16_t ch = '0';
-    const String str = span(ch);
-    const FontCascade& font = style().fontCascade();
-    TextRun textRun = constructTextRun(str, style(), ExpansionBehavior::allowRightOnly());
-    return font.width(textRun);
-}
-
-float RenderTextControl::scaleEmToUnits(int x) const
-{
-    // This matches the unitsPerEm value for MS Shell Dlg and Courier New from the "head" font table.
-    float unitsPerEm = 2048.0f;
-    return roundf(style().fontCascade().size() * x / unitsPerEm);
+    return textControlLayoutClient(*this).getAverageCharWidth(*this);
 }
 
 std::pair<LayoutUnit, LayoutUnit> RenderTextControl::computeIntrinsicLogicalWidths() const
 {
-    if (style().fieldSizing() == FieldSizing::Content) {
-        auto [minLogicalWidth, maxLogicalWidth] = RenderBlockFlow::computeIntrinsicLogicalWidths();
-        RefPtr placeholder = textFormControlElement().placeholderElement();
-        CheckedPtr placeholderBox = placeholder ? placeholder->renderBox() : nullptr;
-        if (RefPtr input = placeholderBox ? dynamicDowncast<HTMLInputElement>(textFormControlElement()) : nullptr) {
-            auto decoration = LayoutUnit::fromFloatCeil(input->decorationWidth(maxLogicalWidth));
-            minLogicalWidth = std::max(minLogicalWidth, placeholderBox->minContentLogicalWidthContribution() + decoration);
-            maxLogicalWidth = std::max(maxLogicalWidth, placeholderBox->maxContentLogicalWidthContribution() + decoration);
-        }
-        return { minLogicalWidth, maxLogicalWidth };
-    }
-
-    if (shouldApplySizeOrInlineSizeContainment()) {
-        if (auto width = explicitIntrinsicInnerLogicalWidth())
-            return { width.value(), width.value() };
-        return { };
-    }
-    // Use average character width. Matches IE.
-    auto minLogicalWidth = LayoutUnit { };
-    auto maxLogicalWidth = preferredContentLogicalWidth(const_cast<RenderTextControl*>(this)->getAverageCharWidth());
-    maxLogicalWidth = RenderTheme::singleton().adjustedMaximumLogicalWidthForControl(style(), protect(textFormControlElement()), maxLogicalWidth);
-
-    auto& logicalWidth = style().logicalWidth();
-    if (logicalWidth.isCalculated())
-        minLogicalWidth = std::max(0_lu, Style::evaluate<LayoutUnit>(logicalWidth, 0_lu, style().usedZoomForLength()));
-    else if (!logicalWidth.isPercent())
-        minLogicalWidth = maxLogicalWidth;
-
-    return { minLogicalWidth, maxLogicalWidth };
+    return textControlLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 
 void RenderTextControl::computeIntrinsicLogicalWidthContributions()
 {
-    ASSERT(hasInvalidContentLogicalWidths());
-    if (style().fieldSizing() == FieldSizing::Content) {
-        RenderBlockFlow::computeIntrinsicLogicalWidthContributions();
-        return;
-    }
-
-    m_minContentLogicalWidthContribution = 0_lu;
-    m_maxContentLogicalWidthContribution = 0_lu;
-
-    if (auto fixedLogicalWidth = style().logicalWidth().tryFixed(); fixedLogicalWidth && fixedLogicalWidth->isPositiveOrZero()) {
-        m_maxContentLogicalWidthContribution = adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalWidth);
-        m_minContentLogicalWidthContribution = m_maxContentLogicalWidthContribution;
-    } else
-        std::tie(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution) = computeIntrinsicLogicalWidths();
-
-    constrainIntrinsicLogicalWidthsByMinMax(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution);
-
-    clearContentLogicalWidthsInvalidation();
+    textControlLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
 }
 
 void RenderTextControl::layoutExcludedChildren(RelayoutChildren relayoutChildren)
 {
-    RenderBlockFlow::layoutExcludedChildren(relayoutChildren);
-
-    RefPtr placeholder = protect(textFormControlElement())->placeholderElement();
-    if (!placeholder)
-        return;
-
-    CheckedPtr placeholderRenderer = placeholder->renderer();
-    if (!placeholderRenderer)
-        return;
-
-    placeholderRenderer->setIsExcludedFromNormalLayout(true);
-
-    if (style().fieldSizing() == FieldSizing::Content) {
-        // In order to take placeholder height into account while computing the size of the input box, we need to
-        // layout the placeholder too (which is how excluded content normally works).
-        placeholderRenderer->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
-        placeholderRenderer->layoutIfNeeded();
-    }
-
-    if (relayoutChildren == RelayoutChildren::Yes) {
-        // The markParents arguments should be false because this function is
-        // called from layout() of the parent and the placeholder layout doesn't
-        // affect the parent layout.
-        placeholderRenderer->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
-    }
+    textControlLayoutClient(*this).layoutExcludedChildren(*this, relayoutChildren);
 }
 
 #if PLATFORM(IOS_FAMILY)

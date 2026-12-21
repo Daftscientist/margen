@@ -174,7 +174,7 @@ Steps (one compiling commit each):
 3. platform/graphics/skia/ImageUtilitiesSkia.cpp: replace MIMETypeRegistry::isJPEGMIMEType (lines 93 and 116) with a static helper that copies the exact MIME list and case rules of MIMETypeRegistry.cpp:883, then drop the include at line 30. Behaviour must stay identical.
 4. Adwaita split, with no includer edits outside pixpaint. platform/graphics/adwaita/Adwaita.h keeps only the constexpr metrics and colors (Color.h plus wtf includes). The function declarations (paintFocus and the others defined in Adwaita.cpp) move to a new adwaita/AdwaitaPainting.h. Every adwaita/*.cpp and skia/GraphicsContextSkia.cpp that calls those functions includes AdwaitaPainting.h. Check that StyleThemeAdwaita.cpp, RenderThemeAdwaita.cpp and ThemeAdwaita.cpp compile unchanged (they use constants only; verify by grep for `Adwaita::paint`). Request the Headers.cmake line from the lead.
 5. In docs/cut/G6-paint-sources.txt: classify platform/graphics/filters/FilterEffectApplierFactory.{h,cpp} as pixpaint, Adwaita.h as gfxtypes, and AdwaitaPainting.h as pixpaint.
-6. Write scripts/native/pixpaint.sources, the CPU TU list: the pixpaint .cpp rows of the manifest plus FilterEffectApplierFactory.cpp, minus GPU-only TUs. Add a `pixpaint)` case to scripts/vendor-crates.sh (--skip-vendored crates/margen-wtf; gfxtypes, paintlist and margen-skia get added when those crates exist). Do not run it.
+6. Write scripts/native/pixpaint.sources, the CPU TU list: the pixpaint .cpp rows of the manifest plus FilterEffectApplierFactory.cpp, minus GPU-only TUs. Add a `pixpaint)` case to scripts/vendor-crates.sh (--skip-vendored crates/internal/margen-wtf; gfxtypes, paintlist and margen-skia get added when those crates exist). Do not run it.
 
 Done criteria:
 - Every changed TU compiles in the configured engine build (full and core profiles), and scripts/check-profiles.sh stays green.
@@ -204,7 +204,7 @@ Done criteria:
 ## Files outside the crate that change
 
 - Cargo.toml (workspace members: crates/pixpaint)
-- scripts/vendor-crates.sh (new pixpaint case: --skip-vendored crates/margen-wtf crates/gfxtypes crates/paintlist crates/margen-skia)
+- scripts/vendor-crates.sh (new pixpaint case: --skip-vendored crates/internal/margen-wtf crates/internal/gfxtypes crates/paintlist crates/internal/margen-skia)
 - scripts/native/pixpaint.sources and scripts/native/pixpaint.flags (new; core-profile flags, no USE_MARGEN_GPU)
 - scripts/native/config/cmakeconfig.h (consider USE_SKIA_ENCODERS 0 or an encoders feature; it is 1 today at line 219, while the engine's core profile has no encoders)
 - docs/cut/G6-paint-sources.txt (classify filters/FilterEffectApplierFactory.{h,cpp} as pixpaint; Adwaita.h becomes gfxtypes and AdwaitaPainting.h pixpaint; split PixelBufferConversion)
@@ -218,7 +218,7 @@ Done criteria:
 - webkit/Source/WebCore/platform/graphics/ShadowBlur.cpp (line 38)
 - webkit/Source/WebCore/platform/graphics/adwaita/Adwaita.{h,cpp} plus a new adwaita/AdwaitaPainting.h and the adwaita/*Adwaita.cpp TUs that call the paint helpers
 - webkit/Source/WebCore/platform/graphics/skia/FontSkia.cpp and FontRenderOptionsSkia.cpp (textshape side of the glyph-run and surface-props contract; P7 owner)
-- crates/margen-skia (new; hosts the glue headers SkiaGlyphRun.h and SkiaSurfaceProps.h)
+- crates/internal/margen-skia (new; hosts the glue headers SkiaGlyphRun.h and SkiaSurfaceProps.h)
 - webkit/Source/Margen/MargenPlatformStrategies.cpp:52,101 (installSkiaPaintBackend; G7 moves it to composeEngine), webkit/Source/WebCore/Sources.txt and Headers.cmake (new TUs; lead-owned)
 
 ## Risks

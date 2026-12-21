@@ -51,9 +51,19 @@ def ere(python_rx):
     return python_rx.replace('(?:', '(')
 
 
+def crate_dir(crate, root=None):
+    """A crate's directory, relative to the repo root: crates/NAME, crates/support/NAME or crates/internal/NAME."""
+    root = root or ROOT
+    for rel in (f'crates/{crate}', f'crates/support/{crate}', f'crates/internal/{crate}'):
+        if (root / rel / 'Cargo.toml').is_file():
+            return rel
+    return f'crates/{crate}'
+
+
 def path_deps(crate):
-    text = (ROOT / 'crates' / crate / 'Cargo.toml').read_text()
-    return sorted(set(re.findall(r'path\s*=\s*"\.\./([^"]+)"', text)))
+    here = ROOT / crate_dir(crate)
+    text = (here / 'Cargo.toml').read_text()
+    return sorted({(here / p).resolve().name for p in re.findall(r'path\s*=\s*"(\.\.[^"]+)"', text)})
 
 
 def closure(crate):
@@ -62,7 +72,7 @@ def closure(crate):
         c = stack.pop()
         if c in seen:
             continue
-        if not (ROOT / 'crates' / c / 'Cargo.toml').is_file():
+        if not (ROOT / crate_dir(c) / 'Cargo.toml').is_file():
             raise ValueError('missing crate: ' + c)
         seen.append(c)
         stack.extend(path_deps(c))
@@ -112,7 +122,7 @@ def inspect_artifacts(binaries, forbidden):
 def input_fingerprint(deps, root=ROOT):
     files = [root / p for p in ('Cargo.toml', 'Cargo.lock', '.cargo/config.toml')]
     for crate in deps:
-        files += sorted(p for p in (root / 'crates' / crate).rglob('*')
+        files += sorted(p for p in (root / crate_dir(crate, root)).rglob('*')
                         if p.is_file() and not {'target', '.git'} & set(p.parts))
     return {str(p.relative_to(root)): sha(p) for p in files if p.is_file()}
 
@@ -140,13 +150,14 @@ def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolcha
                RUSTUP_HOME=str(rustup_home),
                CARGO_TARGET_DIR=str(target))
     shutil.rmtree(source, ignore_errors=True)
-    (source / 'crates').mkdir(parents=True)
+    (source / 'crates' / 'support').mkdir(parents=True)
+    (source / 'crates' / 'internal').mkdir()
     (source / '.cargo').mkdir()
     try:
         for dep in deps:
             # Symbolic links are copied as links: vendored trees (margen-skia's Skia) hold links into parts
             # of their upstream that are not vendored, which Cargo never reads.
-            shutil.copytree(root / 'crates' / dep, source / 'crates' / dep, symlinks=True,
+            shutil.copytree(root / crate_dir(dep, root), source / crate_dir(dep, root), symlinks=True,
                             ignore=shutil.ignore_patterns('target', '.git'))
         for name in ('Cargo.lock', '.cargo/config.toml'):
             if (root / name).is_file():
@@ -154,7 +165,7 @@ def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolcha
         workspace = (root / 'Cargo.toml').read_text()
         package = re.search(r'(?ms)^\[workspace.package\]\n.*?(?=^\[|\Z)', workspace)
         (source / 'Cargo.toml').write_text('[workspace]\nresolver = "2"\nmembers = '
-            + json.dumps(['crates/' + dep for dep in deps]) + '\n'
+            + json.dumps([crate_dir(dep, root) for dep in deps]) + '\n'
             + (package[0] if package else '') + '\n[profile.release]\ndebug = false\nlto = false\n')
         metadata = subprocess.run([cargo, 'metadata', '--format-version=1', '--no-deps'],
                                   cwd=source, env=env, text=True, capture_output=True, check=True)

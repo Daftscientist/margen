@@ -46,6 +46,18 @@ private:
     LayoutUnit computeControlLogicalHeight(LayoutUnit lineHeight, LayoutUnit nonContentHeight) const override;
 
     void layoutExcludedChildren(RelayoutChildren) override;
+
+    // G5 C2. The original bodies of the layout members above, which RenderTextControlMultiLine executes through the
+    // typed text control layout family (rendering/stage/c/TextControlStageClients.h). The members keep
+    // their signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/c/RenderTextControlMultiLineLayout.cpp and called only by the integrated family
+    // defined next to the others.
+    friend class IntegratedTextControlLayout;
+
+    float getAverageCharWidthImplementation();
+    LayoutUnit preferredContentLogicalWidthImplementation(float charWidth) const;
+    LayoutUnit computeControlLogicalHeightImplementation(LayoutUnit lineHeight, LayoutUnit nonContentHeight) const;
+    void layoutExcludedChildrenImplementation(RelayoutChildren);
 };
 
 inline RenderTextControlMultiLine* HTMLTextAreaElement::renderer() const

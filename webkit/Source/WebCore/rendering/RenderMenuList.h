@@ -86,6 +86,18 @@ private:
 
     bool m_needsOptionsWidthUpdate;
     int m_optionsWidth;
+
+    // G5 C1. The original bodies of the layout members above, which RenderMenuList executes through its typed
+    // layout family (rendering/stage/c/NativeControlStageClients.h). The members keep their signatures and
+    // forward to the family; these bodies are defined in layout/algorithms/g5/c/RenderMenuListLayout.cpp and
+    // called only by the integrated family defined next to the others.
+    friend class IntegratedNativeControlLayout;
+
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+#if PLATFORM(IOS_FAMILY)
+    void layoutImplementation();
+#endif
 };
 
 } // namespace WebCore

@@ -18,7 +18,7 @@ There is no render tree. Style is resolved on demand, element by element, as `ge
 | A viewport size in CSS pixels | Viewport units (`vw`, `vh`, `vmin`, `vmax`, and the small, large and dynamic variants) and the viewport media features (`width`, `height`, `aspect-ratio`, `orientation`, `device-width`...) |
 | An element and a property name | The computed value, serialized as `getComputedStyle` serializes it: a longhand, a shorthand, or a custom property |
 
-Fonts come from [`textshape`](../textshape/README.md): font-size keywords, `larger` and `smaller`, the default fixed font size of monospace text, and family lists.
+Fonts come from [`textshape`](../support/textshape/README.md): font-size keywords, `larger` and `smaller`, the default fixed font size of monospace text, and family lists.
 
 ## Rust API
 
@@ -66,8 +66,8 @@ As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only 
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`textshape`](../textshape/README.md) (with Skia's headers, which the font headers include), [`resload`](../resload/README.md), [`markdom`](../markdom/README.md) (its test build only) |
-| Build | [`margen-build`](../margen-build/README.md), `cc` |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`textshape`](../support/textshape/README.md) (with Skia's headers, which the font headers include), [`resload`](../support/resload/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 
 ## Build and test

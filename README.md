@@ -1,9 +1,8 @@
 <p align="center">
   <a href="https://github.com/Daftscientist/margen">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
-      <img alt="Margen" src="docs/assets/logo-light.svg" width="380">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/logos/margen-lockup-dark.svg">
+      <img alt="margen" src="docs/assets/brand/logos/margen-lockup-light.svg" width="460">
     </picture>
   </a>
 </p>
@@ -18,37 +17,36 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Daftscientist/margen/actions/workflows/checks.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/checks.yml?branch=main&label=checks&logo=github"></a>
-  <a href="#status"><img alt="Status: early development" src="https://img.shields.io/badge/status-early_development-f97316"></a>
-  <a href="LICENSE.md"><img alt="Licence: LGPL-2.1-or-later" src="https://img.shields.io/badge/license-LGPL--2.1--or--later-2563eb"></a>
-  <a href="https://github.com/Daftscientist/margen/commits/main"><img alt="Last commit on main" src="https://img.shields.io/github/last-commit/Daftscientist/margen/main"></a>
+  <a href="https://github.com/Daftscientist/margen/actions/workflows/checks.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/checks.yml?branch=main&label=checks&logo=github&labelColor=181B17"></a>
+  <a href="#status"><img alt="Status: early development" src="https://img.shields.io/badge/status-early_development-B6DE39?labelColor=181B17"></a>
+  <a href="LICENSE.md"><img alt="Licence: LGPL-2.1-or-later" src="https://img.shields.io/badge/license-LGPL--2.1--or--later-536F0A?labelColor=181B17"></a>
+  <a href="https://github.com/Daftscientist/margen/commits/main"><img alt="Last commit on main" src="https://img.shields.io/github/last-commit/Daftscientist/margen/main?labelColor=181B17"></a>
   <br>
-  <img alt="Language: Rust" src="https://img.shields.io/badge/language-Rust-b7410e?logo=rust">
-  <a href="NOTICE.md"><img alt="Based on WebKitGTK 2.54.3" src="https://img.shields.io/badge/based_on-WebKitGTK_2.54.3-0ea5e9"></a>
-  <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-475569?logo=linux&logoColor=white">
-  <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-475569?logo=llvm&logoColor=white">
+  <img alt="Language: Rust" src="https://img.shields.io/badge/language-Rust-353C2D?logo=rust&labelColor=181B17">
+  <a href="NOTICE.md"><img alt="Based on WebKitGTK 2.54.3" src="https://img.shields.io/badge/based_on-WebKitGTK_2.54.3-536F0A?labelColor=181B17"></a>
+  <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-353C2D?logo=linux&logoColor=white&labelColor=181B17">
+  <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="24 crates" src="https://img.shields.io/badge/crates-24-7c3aed">
-  <img alt="462 test functions in the crates" src="https://img.shields.io/badge/tests-462-2563eb">
-  <img alt="1,409,824 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C409%2C824-db2777">
-  <img alt="counted on 2026-12-18" src="https://img.shields.io/badge/counted-2026--12--18-475569">
+  <img alt="24 crates" src="https://img.shields.io/badge/crates-24-536F0A?labelColor=181B17">
+  <img alt="462 test functions in the crates" src="https://img.shields.io/badge/tests-462-536F0A?labelColor=181B17">
+  <img alt="927,194 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-927%2C194-536F0A?labelColor=181B17">
+  <img alt="counted on 2026-12-21" src="https://img.shields.io/badge/counted-2026--12--21-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/crate-stack-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/crate-stack-light.svg">
-    <img alt="The Margen crates as a stack of layers, from the base crates at the bottom to live pages at the top, with the language bindings on the side" src="docs/assets/crate-stack-light.svg" width="880">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.svg">
+    <img alt="The Margen pipeline in four steps: document, style, layout and paint. Stop at any step for a DOM, computed styles, boxes and lines, or pixels" src="docs/assets/pipeline-light.svg" width="680">
   </picture>
 </p>
 
 <p align="center">
-  <sub>The crates, bottom to top; each uses only crates below it. The build helper <code>margen-build</code> and the cross-crate tests <code>engine-tests</code> are not drawn.<br>The counts in the badges are made by <a href="scripts/readme-stats.py"><code>scripts/readme-stats.py</code></a>.</sub>
+  <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 24 crates exist and pass their tests. The DOM works on its own, and the first parts of style, layout, animation and drawing work. Painting whole pages and live interaction are still planned, and the language bindings have so far run only against a test double. See [Status](#status).
+> **Early development, not released.** 24 crates exist and pass their tests. The DOM works on its own, and the first parts of style, layout, animation and drawing work. Painting whole pages and live interaction are still planned. No language binding runs on the engine yet: the Python and Node packages are tested against a test double, and the Go, C# and Swift packages are written but have never been built. See [Status](#status).
 
 ## Contents
 
@@ -115,7 +113,7 @@ let rect = button.get_bounding_client_rect()?;
 println!("{} x {}", rect.width(), rect.height());
 ```
 
-The generator ([`margen-bindgen`](crates/margen-bindgen/README.md)) and packages for Python, Node, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but so far they are tested against a small stand-in library, not against the engine. See [Web APIs in any language](#web-apis-in-any-language).
+The generator ([`margen-bindgen`](crates/internal/margen-bindgen/README.md)) and packages for Python, Node, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but none of them runs on the engine yet. Only the Python and Node packages are tested, and only against a small stand-in library (a test double). The Go, C# and Swift packages are written but have never been built. See [Web APIs in any language](#web-apis-in-any-language).
 
 ## What you can build with it
 
@@ -128,27 +126,26 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-The engine is being split into crates from the bottom up. 24 crates exist today and pass their tests; 4 more are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+24 crates exist today and pass their tests (12 you use, the rest support and internal); 4 more are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
-| Stage | Crates | State |
+| Step | Crates | State |
 |---|---|---|
-| Foundations | `margen-build`, `margen-wtf`, `gfxtypes`, `webdata`, `webnames`, `resload` | **Done.** Build and pass their tests on their own |
-| Graphics and text | `margen-skia`, `textshape`, `imgcodec` | **Done.** Skia is built once; fonts are matched and text is shaped; images are decoded |
-| | `paintlist` | **First part.** Display lists are recorded, dumped and replayed, with no rasterizer |
-| | `pixpaint` | **First part.** Display lists are drawn into pixels by Skia on the CPU |
-| Stage 1: the DOM on its own | `cssparse`, `htmlparse`, `domtree`, `markdom`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked |
-| Stage 2: computed styles | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against a viewport you give |
-| Stage 3: layout | `boxlayout` | **First part.** Block and inline layout, floats and line breaking, for documents without a render tree |
-| | `rendertree` | **First part.** Only the contract between the render stages; the box tree itself is not in it yet |
+| 1. Document | `htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes, no SVG drawing yet |
+| 2. Style | `cssparse` | **Done.** Style sheets, rules, selectors and values |
+| | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against a viewport you give |
+| | `animtimeline` | **First part.** CSS animations and transitions, stepped by the time your program gives |
 | | `stylecompose` | Planned |
-| Stage 4: pixels | `paintcompose` | Planned. Painting a page into a display list is the step still missing between layout and `pixpaint` |
-| Stage 5: interactive | `animtimeline` | **First part.** CSS animations and transitions, stepped by the time your program gives, without a render tree |
+| 3. Layout | `boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
+| | `rendertree` | **First part.** The contract between the render stages; the box tree itself is not in it yet |
+| 4. Paint | `paintlist` | **First part.** Display lists are recorded, dumped and replayed |
+| | `pixpaint` | **First part.** Display lists are drawn into pixels by Skia on the CPU |
+| | `paintcompose` | Planned. Painting a page into a display list is the step still missing between layout and `pixpaint` |
+| Extras | `docshot` | **First part.** The snapshot format and its codec; capturing a live document comes later |
 | | `pagerun`, `axtree` | Planned |
-| Snapshots | `docshot` | **First part.** The snapshot format and its codec, in Rust; capturing a live document comes later |
-| Language bindings | `margen-abi`, `margen-bindgen`, [`bindings/`](bindings/README.md) | **Not connected yet.** The C ABI runtime, the generator and the five language packages pass their tests against a test double, not against the engine crates. The Go, C# and Swift packages have not been built yet |
-| Tests across crates | `engine-tests` | **Done.** Checks ten of the crates together in one program |
+| Language bindings | [`bindings/`](bindings/README.md) | **Not connected yet.** The generator passes its own tests. Of the five language packages, only Python and Node are tested, against a test double and not against the engine. Go, C# and Swift are written but have never been built |
+| Support and internal | [`crates/support/`](crates/support/README.md), [`crates/internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks ten crates together |
 
-Every crate runs its engine code on one engine thread, owned by `margen-wtf` and started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
+Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
 
 **Before the split.** Until the crates became the source (2026-12-16), the whole engine also built as one CMake build, which passed the reference tests (last fully verified 2026-11-25, commit `a4f3408a`). Now that the crates own their files, that build is history; the reference results it produced (`tests/golden/`) remain the target the crates must match.
 
@@ -187,68 +184,52 @@ The IDL for all of these except Canvas is still in the tree. Canvas was removed 
 
 ## The crates
 
-Every crate compiles its own slice of WebKit's C++ (how this works: [architecture](docs/ARCHITECTURE.md)) and depends on lower crates through Cargo, never by copying their code. Each piece of C++ belongs to exactly one crate. Nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code through a small callback interface.
+Margen is a pipeline. Pick the step you want to stop at; the crates before it come in through Cargo. Each crate compiles its own slice of WebKit's C++ ([how](docs/ARCHITECTURE.md)), and nothing does network or file I/O: when a crate needs bytes (a stylesheet, an image, a font) it asks your code.
 
-The crates are listed bottom to top, in the same order as the [layer table](docs/ARCHITECTURE.md#layers). Each crate uses only crates listed before it. The four planned crates are marked; the others exist.
-
-### Base
-
-| Crate | What it is | Use it on its own for |
-|---|---|---|
-| `margen-build` | The build helper every crate's `build.rs` uses to compile its C++. Build time only. | Nothing; it is build tooling |
-| `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads) plus per-thread state, timers, logging, text encoders and the run loop your program drives. Shared by every crate, the way Rust's `std` is. | Nothing; it is the shared base |
-| `gfxtypes` | Geometry, colours, colour spaces, transforms, path segments | Colour parsing and conversion, transform maths |
-| `webdata` | URLs, MIME types, origins, HTTP values, text decoding, the numbers and dates of form controls | Web-correct URL parsing and charset decoding |
-| `webnames` | Tables of HTML, SVG and XML element and attribute names | Shared by the parsers and the DOM |
-
-### Resources
+### 1. HTML into a document
 
 | Crate | Takes | Gives |
 |---|---|---|
-| `resload` | Resource requests and your fetch callback | Requests, responses, HTTP cache rules, form encodings and a memory cache of loaded resources, images included |
+| [`htmlparse`](crates/htmlparse/README.md) | HTML text | HTML tokens (the spec tokenizer) |
+| [`markdom`](crates/markdom/README.md) | HTML or XML text | A document, built exactly as a browser builds it |
+| [`domtree`](crates/domtree/README.md) | API calls | The DOM: nodes, attributes, selectors, mutation, serialization, CSSOM objects |
+| [`svgdom`](crates/svgdom/README.md) | SVG markup | SVG elements with parsed attributes |
 
-### Graphics and text (no HTML needed)
-
-| Crate | Takes | Gives |
-|---|---|---|
-| `margen-skia` | Nothing; build-time | The Skia graphics library, built once for the crates that draw or measure text |
-| `paintlist` | Drawing calls (shapes, paths, text runs, images) | A recorded display list |
-| `textshape` | Text and a font description | Matched fonts, shaped glyphs, measurements (HarfBuzz, fontconfig, on `margen-skia`) |
-| `imgcodec` | PNG, JPEG, GIF, WebP, BMP or ICO bytes | Image info and decoded pixels |
-| `pixpaint` | A display list | Pixels (Skia, CPU) |
-
-### Document
+### 2. CSS into computed styles
 
 | Crate | Takes | Gives |
 |---|---|---|
-| `htmlparse` | HTML text | HTML tokens (spec tokenizer) |
-| `cssparse` | CSS text | A parsed stylesheet; serialization back to CSS |
-| `domtree` | API calls | The DOM: nodes, attributes, selectors, mutation, serialization, CSSOM objects (its Rust API is a small test surface so far) |
-| `markdom` | HTML or XML text | A `domtree` document, built exactly as a browser builds it |
-| `svgdom` | SVG markup | SVG elements with parsed attributes |
-
-### Style, layout and paint
-
-| Crate | Takes | Gives |
-|---|---|---|
-| `cssstyle` | A document, stylesheets, viewport and media settings | The computed style of every element |
-| `animtimeline` | Computed styles and a time | Animated values (optional) |
-| `rendertree` | DOM and computed styles | The tree of boxes to lay out |
-| `boxlayout` | A box tree and a viewport size | Positions and sizes: block, inline, flex, grid, tables, text lines |
+| [`cssparse`](crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
+| [`cssstyle`](crates/cssstyle/README.md) | A document, stylesheets, viewport and media settings | The computed style of every element |
+| [`animtimeline`](crates/animtimeline/README.md) | Computed styles and a time | Animated values |
 | `stylecompose` (planned) | A document | Style and the box tree kept up to date together as the document changes |
-| `paintcompose` (planned) | A laid-out document | A `paintlist` display list of the page |
 
-### Optional extras
+### 3. Styles into boxes
 
 | Crate | Takes | Gives |
 |---|---|---|
-| `axtree` (planned) | A laid-out document | The accessibility tree, ready for a platform bridge (AT-SPI, UI Automation, NSAccessibility) |
-| `docshot` | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers. Today the snapshot format and codec exist in pure Rust; producing a snapshot from a live document comes with the crates above it |
-| `margen-abi` | Nothing; it is a runtime | The C ABI conventions every generated binding shares: handles, strings, errors, callbacks, threads |
-| `margen-bindgen` | WebIDL files | C headers, C++ glue and Rust wrappers for the web APIs. A tool you run; no crate links it |
-| `pagerun` (planned) | A laid-out document, a viewport and your input events | A live page: events, focus, selection, editing, forms, scrolling, drag and drop, observers. No windows: it runs the same in a native window, embedded in another app, on a remote surface or headless |
+| [`rendertree`](crates/rendertree/README.md) | DOM and computed styles | The tree of boxes to lay out |
+| [`boxlayout`](crates/boxlayout/README.md) | A box tree and a viewport size | Positions and sizes: block, inline, flex, grid, tables, text lines |
 
-These tables describe what each crate is for. Several existing crates do only the first part of it so far; the [Status](#status) table says which.
+### 4. Boxes into pixels
+
+| Crate | Takes | Gives |
+|---|---|---|
+| `paintcompose` (planned) | A laid-out document | A display list of the page |
+| [`paintlist`](crates/paintlist/README.md) | Drawing calls (shapes, paths, text runs, images) | A recorded display list, for your own renderer or `pixpaint` |
+| [`pixpaint`](crates/pixpaint/README.md) | A display list | Pixels (Skia, on the CPU) |
+
+### Extras
+
+| Crate | Takes | Gives |
+|---|---|---|
+| [`docshot`](crates/docshot/README.md) | A laid-out document | A snapshot of DOM, boxes, styles and text as JSON or FlatBuffers. Today the format and codec exist; capturing a live document comes later |
+| `pagerun` (planned) | A laid-out document and your input events | A live page: events, focus, selection, editing, forms, scrolling, observers. No windows of its own |
+| `axtree` (planned) | A laid-out document | The accessibility tree, for a platform bridge in your program |
+
+Several of these do only the first part of their job so far; the [Status](#status) table says which.
+
+The crates the steps share live in [`crates/support/`](crates/support/README.md) (fonts and text, image decoding, resource loading) and the plumbing in [`crates/internal/`](crates/internal/README.md) (WebKit's base library, shared tables, Skia, build and binding tools). You never need to name them: they come in with the crates above.
 
 ### Combining them
 
@@ -275,8 +256,8 @@ These tables describe what each crate is for. Several existing crates do only th
 
 | Path | What |
 |---|---|
-| [`crates/`](crates/) | The crates. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there. Nothing is regenerated |
-| [`bindings/`](bindings/README.md) | The language packages over the C ABI (Python, Node, Go, C#, Swift), their templates, and the test double they are tested against |
+| [`crates/`](crates/) | The crates you use. [`crates/support/`](crates/support/README.md) holds the shared helpers and [`crates/internal/`](crates/internal/README.md) the plumbing. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there |
+| [`bindings/`](bindings/README.md) | The language packages over the C ABI (Python, Node, Go, C#, Swift), their templates, and the test double that the Python and Node packages are tested against |
 | [`webkit/`](webkit/) | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
 | [`scripts/`](scripts/) | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](scripts/README.md)) |
 | [`tests/`](tests/) | Reference tests, golden lists, samples, fuzzing ([guide](tests/README.md)) |

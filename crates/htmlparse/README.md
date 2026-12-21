@@ -57,8 +57,8 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md) (for headers they share) |
-| Build | [`margen-build`](../margen-build/README.md), `cc` |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md) (for headers they share) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
 ## Build and test

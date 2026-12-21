@@ -22,10 +22,10 @@
 #include "RenderMeter.h"
 
 #include "HTMLMeterElement.h"
-#include "HTMLNames.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
-#include "RenderTheme.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/NativeControlStageClients.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -55,23 +55,12 @@ HTMLMeterElement* RenderMeter::meterElement() const
 
 void RenderMeter::updateLogicalWidth()
 {
-    RenderBox::updateLogicalWidth();
-
-    auto frameSize = theme().meterSizeForBounds(*this, snappedIntRect(borderBoxRectInContainer()));
-    setLogicalWidth(LayoutUnit(isHorizontalWritingMode() ? frameSize.width() : frameSize.height()));
+    nativeControlLayoutClient(*this).updateLogicalWidth(*this);
 }
 
 RenderBox::LogicalExtentComputedValues RenderMeter::computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const
 {
-    auto computedValues = RenderBox::computeLogicalHeight(logicalHeight, logicalTop);
-    LayoutRect frame = borderBoxRectInContainer();
-    if (isHorizontalWritingMode())
-        frame.setHeight(computedValues.extent);
-    else
-        frame.setWidth(computedValues.extent);
-    auto frameSize = theme().meterSizeForBounds(*this, snappedIntRect(frame));
-    computedValues.extent = isHorizontalWritingMode() ? frameSize.height() : frameSize.width();
-    return computedValues;
+    return nativeControlLayoutClient(*this).computeLogicalHeight(*this, logicalHeight, logicalTop);
 }
 
 void RenderMeter::updateFromElement()

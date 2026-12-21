@@ -61,8 +61,8 @@ As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only 
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`domtree`](../domtree/README.md), [`markdom`](../markdom/README.md) (its test build only) |
-| Build | [`margen-build`](../margen-build/README.md), `cc` |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`domtree`](../domtree/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
 ## Build and test
@@ -78,6 +78,6 @@ Tests: [tests/svg.rs](tests/svg.rs) (4 tests: element classes and serialization,
 
 ## Status
 
-**Builds and passes its tests on its own** (`margen-build svgdom`, 2026-12-17: 5 tests, `svg.rs` 4 and a doctest). The crate registers the SVG namespace (the SVG element factory and document extensions) once, before its first call (its `SVG_NAMESPACE` initializer; a program that parses SVG markup with `markdom` ensures it first), and runs its C functions on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)).
+**Builds and passes its tests on its own** (`margen-build svgdom`, 2026-12-17: 5 tests, `svg.rs` 4 and a doctest). The crate registers the SVG namespace (the SVG element factory and document extensions) once, before its first call (its `SVG_NAMESPACE` initializer; a program that parses SVG markup with `markdom` ensures it first), and runs its C functions on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)).
 
 The SVG filter primitive elements (`feBlend`, `feFlood`, ...) keep their attributes, but their filter effects are built by the render layer, which is not in a crate yet: without it `filterEffect()` is null ([STUBS.md](../../docs/STUBS.md), "Stage 1 tests"). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").

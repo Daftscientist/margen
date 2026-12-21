@@ -51,7 +51,7 @@ assert_eq!(surface.pixel(10, 10), [255, 0, 0, 255]);
 
 Images a host wraps itself with `paintlist::Image::from_bgra` are not drawn by the Skia context, which draws only its own backend's images; make them with `image_from_bgra`.
 
-**Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares.
+**Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares.
 
 ## Building
 

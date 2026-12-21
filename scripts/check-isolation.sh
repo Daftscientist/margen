@@ -15,6 +15,8 @@ crate="$1"; forbidden="$2"; shift 2
 profile="${ISOLATION_PROFILE:-release}"
 case "$profile" in release) profile_flag=(--release) ;; debug) profile_flag=() ;; *) echo "ISOLATION_PROFILE must be release or debug" >&2; exit 2 ;; esac
 deps=("$@")
+# A crate's directory: crates/NAME, crates/support/NAME or crates/internal/NAME.
+crate_dir() { for d in "crates/$1" "crates/support/$1" "crates/internal/$1"; do [ -f "$d/Cargo.toml" ] && { echo "$d"; return; }; done; echo "no crate $1" >&2; exit 2; }
 
 # Stable per-worktree paths (so cargo can reuse its fingerprints, and concurrent worktrees never share a source copy or a target directory:
 # a shared target held another worktree's test binary, which the forbidden-symbol scan then counted as this crate's). ISOLATION_SRC and
@@ -26,19 +28,19 @@ exec 9>/tmp/margen-isolation.lock
 flock 9
 rm -rf "$tmp"
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/crates" "$tmp/.cargo"
+mkdir -p "$tmp/crates/support" "$tmp/crates/internal" "$tmp/.cargo"
 cp .cargo/config.toml "$tmp/.cargo/"
-for c in "$crate" "${deps[@]}"; do cp -a "crates/$c" "$tmp/crates/$c"; done
+for c in "$crate" "${deps[@]}"; do d=$(crate_dir "$c"); cp -a "$d" "$tmp/$d"; done
 {
   echo '[workspace]'; echo 'resolver = "2"'; printf 'members = ['
-  for c in "$crate" "${deps[@]}"; do printf '"crates/%s", ' "$c"; done
+  for c in "$crate" "${deps[@]}"; do printf '"%s", ' "$(crate_dir "$c")"; done
   echo ']'
   sed -n '/^\[workspace.package\]/,/^$/p' Cargo.toml
   echo '[profile.release]'; echo 'debug = false'
 } > "$tmp/Cargo.toml"
 cp Cargo.lock "$tmp/" 2>/dev/null || true
 
-echo "== isolated build ($profile) in $tmp (crates: $(ls "$tmp/crates" | tr '\n' ' '))"
+echo "== isolated build ($profile) in $tmp (crates: $crate ${deps[*]})"
 test ! -e "$tmp/webkit" && echo "no webkit/ tree present"
 target="${ISOLATION_TARGET:-/tmp/margen-isolation-target-$wt-$profile}"
 log="$(mktemp)"

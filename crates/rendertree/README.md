@@ -75,7 +75,7 @@ assert_eq!(services.detach_service(StageKind::Layout), Status::Ok);
 assert!(!probe.is_alive());
 ```
 
-**Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, as the render tree runs on WebKit's main thread next to the DOM. Stage client callbacks and the integrated installer are called there, inside the call that triggers them, so a `StageClient` must be `Send` (`CountingClient` counts with atomics). No handle is `Send` or `Sync`: use each from the thread that created it.
+**Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, as the render tree runs on WebKit's main thread next to the DOM. Stage client callbacks and the integrated installer are called there, inside the call that triggers them, so a `StageClient` must be `Send` (`CountingClient` counts with atomics). No handle is `Send` or `Sync`: use each from the thread that created it.
 
 **Aborts.** Breaking a native rule aborts the process, as WebKit's `RELEASE_ASSERT` does, rather than returning an error: detaching a renderer or an attachment while a stage is running, or dropping a `Document` while a tree still names it. A panic inside a `StageClient` callback also aborts, because it would unwind through C++.
 
@@ -91,8 +91,8 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md) (WTF), [`cssparse`](../cssparse/README.md) (only for the WebCore configuration headers `config.h`, `LayoutUnit.h` and the export macros; none of its code is called), [`svgdom`](../svgdom/README.md) (headers only: two of the stage contract headers are `svgdom`'s files; nothing of it is linked) |
-| Build | [`margen-build`](../margen-build/README.md), `cc` |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md) (WTF), [`cssparse`](../cssparse/README.md) (only for the WebCore configuration headers `config.h`, `LayoutUnit.h` and the export macros; none of its code is called), [`svgdom`](../svgdom/README.md) (headers only: two of the stage contract headers are `svgdom`'s files; nothing of it is linked) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). |
 
 ## Build and test
