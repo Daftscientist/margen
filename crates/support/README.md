@@ -1,6 +1,6 @@
 # Support crates
 
-Helpers the pipeline crates share. You never add these yourself: they come in with the crates that need them.
+Helpers the pipeline crates share. You never add these yourself: they come in with the crates that need them, and the crates that use them are listed in each README.
 
 | Crate | What it does |
 |---|---|
@@ -8,4 +8,4 @@ Helpers the pipeline crates share. You never add these yourself: they come in wi
 | [`imgcodec`](imgcodec/README.md) | Image decoding: PNG, JPEG, GIF, WebP, BMP and ICO into pixels |
 | [`resload`](resload/README.md) | Resource loading values: requests, responses, HTTP cache rules and the memory cache, filled through your program's fetch callback |
 
-The pipeline crates are in [`crates/`](../../README.md#the-crates).
+Each one is a normal crate with its own tests (`cargo test -p textshape`, and so on), so you can use it on its own. Their READMEs are short and plain on purpose; the pipeline crates' READMEs, with an example each, are listed under [the crates](../../README.md#the-crates) in the main README. The plumbing the pipeline crates share is in [`crates/internal/`](../internal/README.md).
