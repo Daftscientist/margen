@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.9">
+      <stop offset="0" stop-color="#2a1747"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </radialGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff8a3d"/>
+      <stop offset="0.5" stop-color="#f0447c"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+  <rect y="632" width="1280" height="8" fill="url(#rule)"/>
+  <g transform="translate(268.125 96) scale(1.7)">
+    <g transform="translate(0 7)">
+    <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8a3d"/>
+      <stop offset="0.5" stop-color="#f0447c"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="24" fill="url(#brand)"/>
+  <rect x="9" y="9" width="78" height="78" rx="16" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M28 67V31l20 23 20-23v36" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <path d="M124 74V18l25.0 33.6 25.0 -33.6V74M192 55a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M230 36V74M249 36V74M249 56a19 19 0 0 1 19 -20M280 55a19 19 0 1 0 38 0a19 19 0 1 0 -38 0M318 36V79a19 19 0 0 1 -19 19h-9M375 55a19 19 0 1 0 -4.94 12.73M337 55H375M394 36V74M394 55a19 19 0 0 1 38 0V74" fill="none" stroke="#f0f6fc" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="640" y="372" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#f0f6fc">HTML and CSS as a native software primitive.</text>
+  <text x="640" y="438" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="40" font-weight="400" fill="#c9d1d9">Any language. Any renderer. No browser required.</text>
+  <text x="640" y="540" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="27" fill="#9198a1">WebKit's HTML and CSS engine, split into Rust crates you link</text>
+</svg>
