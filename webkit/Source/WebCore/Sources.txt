@@ -952,6 +952,8 @@ layout/algorithms/g5/c/RenderTextControlLayout.cpp @no-unify
 layout/algorithms/g5/c/RenderTextControlMultiLineLayout.cpp @no-unify
 layout/algorithms/g5/c/RenderTextControlSingleLineLayout.cpp @no-unify
 layout/algorithms/g5/c/TextControlLayoutFamily.cpp @no-unify
+layout/algorithms/g5/f/RenderDeprecatedFlexibleBoxLayout.cpp @no-unify
+layout/algorithms/g5/f/RenderFlexibleBoxLayout.cpp @no-unify
 layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp @no-unify
 layout/algorithms/g5/g/RenderGridLayout.cpp @no-unify
 layout/algorithms/g5/h/RenderLayerLayout.cpp @no-unify
@@ -1274,6 +1276,7 @@ paint/g5/c/RenderListBoxPaint.cpp @no-unify
 paint/g5/c/RenderListItemPaint.cpp @no-unify
 paint/g5/c/RenderListMarkerPaint.cpp @no-unify
 paint/g5/c/RenderScrollbarPartPaint.cpp @no-unify
+paint/g5/f/RenderFlexibleBoxPaint.cpp @no-unify
 paint/g5/g/RenderGridPaint.cpp @no-unify
 paint/g5/h/RenderLayerCompositing.cpp @no-unify
 paint/g5/h/RenderLayerPaint.cpp @no-unify

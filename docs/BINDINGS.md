@@ -511,6 +511,35 @@ png = page.render().to_png()
 - **Typed:** the package ships `.pyi` stubs generated from WebIDL and `py.typed`, so editors complete every member.
 - **Built with cffi in API mode** over the C ABI (about 100 ns a call, and it works on PyPy). Python 3.10 or newer.
 
+### The public JavaScript API: Bun first, Node too (decided 2026-12-21)
+
+```ts
+import { Page } from "margen";
+
+const page = new Page({ viewport: [800, 600], scale: 2, colorScheme: "dark" });
+page.loadHTML("<h1 class=title>Hello</h1>", { baseURL: "https://example.test/" });
+
+const { document } = page;
+const h1 = document.querySelector("h1.title")!;
+h1.textContent = "Hi";
+h1.style.backgroundColor = "red";
+console.log(h1.getBoundingClientRect().width, page.getComputedStyle(h1).color);
+
+for (const p of document.querySelectorAll("p")) p.classList.add("seen");
+h1.addEventListener("click", (event) => console.log(event.type));
+
+await Bun.write("page.png", page.render().toPNG());
+```
+
+- **It is the DOM you already know.** Names, casing, properties and behaviour are exactly the browser's (`textContent`, `querySelectorAll`, `classList`), because JavaScript is the language the web APIs were written for. Code written for a browser's DOM runs unchanged against `page.document`.
+- **One npm package, `margen`**, with prebuilt binaries per platform as optional dependencies (the usual `@margen/linux-x64` pattern). It picks its backend at load: **`bun:ffi` under Bun** (calls straight into the C ABI, no addon to build), and **a Node-API addon under Node** 20 or newer. Both backends pass the same conformance suite; the API is identical.
+- **`Page` is the only non-standard type**, with the same four groups as in Rust and Python: `new Page({ viewport, scale, colorScheme, fonts, fetch })`; `loadHTML(html, { baseURL })` and `navigate(url)`; `advance(ms)`; `pointer`, `key`, `render`, `displayList`, `boxes`. It has the web's `window` members (`getComputedStyle`, `matchMedia`, `innerWidth`). A document on its own is `Document.parseHTMLUnsafe(html)`.
+- **Values are JavaScript's:** `null` for null, arrays for sequences, plain objects for dictionaries, strings for enumerations. Errors are thrown `DOMException` objects with `.name` and `.code`, as in a browser.
+- **Callbacks are functions.** An exception thrown inside one is reported (`reportError`) and does not reach the engine.
+- **The engine runs on its own thread** and the page's thread is that thread; JavaScript calls hand off to it, and events and callbacks are delivered back on the JavaScript thread through the event loop, so nothing ever blocks or races the main thread. Long work (`navigate`, `render`) also has promise versions (`await page.navigateAsync(url)`, `await page.renderAsync()`).
+- **Typed:** the package ships TypeScript declarations generated from the same WebIDL (the shapes match `lib.dom.d.ts`), so editors complete everything.
+- **Bun's single-file executables** (`bun build --compile`) work: the native library is embedded and extracted at start.
+
 ## 21. Other languages
 
 Every other language binds the C ABI. The headers are designed so that each language's standard FFI can consume them, preferably by generating the binding from the headers:
