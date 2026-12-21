@@ -75,15 +75,16 @@ Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no
 
 ## Quick look
 
-**What runs today.** Each crate has a small Rust API, which its tests use. This is the documentation test of `cssstyle`: parse a page, find an element with a selector, and read its computed style for an 800 by 600 viewport.
+**What runs today.** Each crate has a small Rust API, which its tests use. This is the documentation example of `cssstyle`, which runs as one of its tests: parse a page, find an element with a selector, and read its computed style for an 800 by 600 viewport.
 
 ```rust
 use domtree::Document;
 
 let doc = Document::new("http://example.test/");
 cssstyle::set_viewport(&doc, 800, 600);
-markdom::parse_html_document(&doc, "<style>p { margin-left: 2em; width: 10vw } \
-    @media (min-width: 700px) { p { color: green } }</style><p>hi</p>").unwrap();
+let page = "<style>p { margin-left: 2em; width: 10vw } \
+    @media (min-width: 700px) { p { color: green } }</style><p>hi</p>";
+markdom::parse_html_document(&doc, page).unwrap();
 
 let p = doc.node().query_selector("p").unwrap().unwrap();
 assert_eq!(cssstyle::computed_value(&p, "display").unwrap(), "block");
@@ -93,8 +94,8 @@ assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 128, 0)");
 ```
 
 ```bash
-cargo test -p cssstyle     # this example, and the crate's other tests
-cargo test -p boxlayout    # documents laid out: box positions, sizes and text lines
+cargo test -p cssstyle     # this example and the crate's other tests
+cargo test -p boxlayout    # layout: box positions, sizes and text lines
 cargo test -p pixpaint     # display lists drawn into pixels
 ```
 
@@ -104,14 +105,14 @@ These Rust APIs are deliberately small. They exist to test each crate, and they 
 
 ```rust
 // Target API: not available yet.
-let button = document.query_selector("button.primary")?.expect("a primary button");
+let button = document.query_selector("button.primary")?.expect("a button");
 button.class_list().add(&["busy"])?;
 
-let listener = EventListener::new(|event: &Event| println!("{} on button", event.type_()));
+let listener = EventListener::new(|event: &Event| println!("{}", event.type_()));
 button.add_event_listener("click", Some(&listener), None)?;
 
 let rect = button.get_bounding_client_rect()?;
-println!("{} x {} at ({}, {})", rect.width(), rect.height(), rect.x(), rect.y());
+println!("{} x {}", rect.width(), rect.height());
 ```
 
 The generator ([`margen-bindgen`](crates/margen-bindgen/README.md)) and packages for Python, Node, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but so far they are tested against a small stand-in library, not against the engine. See [Web APIs in any language](#web-apis-in-any-language).
