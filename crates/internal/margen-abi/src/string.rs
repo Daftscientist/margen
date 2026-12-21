@@ -136,7 +136,7 @@ impl OwnedString {
 impl Drop for OwnedString {
     fn drop(&mut self) {
         // SAFETY: the string is owned and freed exactly once, here. Freeing the null string is allowed.
-        unsafe { sys::margen_string_free(sys::RawString { data: self.data, len: self.len }) }
+        unsafe { sys::margen_string_free(OwnedString { data: self.data, len: self.len }) }
     }
 }
 
@@ -172,9 +172,9 @@ impl StringArray {
     /// The item at `index` (`None` for a null item).
     pub fn get(&self, index: usize) -> Option<&str> {
         assert!(index < self.0.len, "index {index} out of bounds ({})", self.0.len);
-        // SAFETY: the array owns `len` items; each is a margen_string (same layout as OwnedString). Borrowing it
-        // as an OwnedString reference does not move it, so it is not freed here.
-        let item = unsafe { &*self.0.items.add(index).cast::<OwnedString>() };
+        // SAFETY: the array owns `len` items, each a margen_string (an OwnedString). Borrowing one does not move it,
+        // so it is not freed here.
+        let item = unsafe { &*self.0.items.add(index) };
         item.as_str()
     }
 

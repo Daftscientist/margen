@@ -47,6 +47,52 @@ pub struct Ffi {
     replaced: Vec<String>,
     /// Code added at the top of the generated module.
     rust: Vec<String>,
+    /// Integer macros generated as `i32` instead of bindgen's default (`u32` for a value that is not negative).
+    signed_macros: Vec<String>,
+}
+
+/// How the generated code differs from bindgen's defaults: the macros in `signed_macros` are `i32`, and the
+/// headers' comments are made safe as Rust documentation.
+#[derive(Debug)]
+struct Callbacks {
+    signed_macros: Vec<String>,
+}
+
+impl bindgen::callbacks::ParseCallbacks for Callbacks {
+    fn int_macro(&self, name: &str, _value: i64) -> Option<bindgen::callbacks::IntKind> {
+        self.signed_macros.iter().any(|m| m == name).then_some(bindgen::callbacks::IntKind::I32)
+    }
+
+    fn process_comment(&self, comment: &str) -> Option<String> {
+        Some(doc_comment(comment))
+    }
+}
+
+/// A C comment as Rust documentation. The comments are plain text, not Markdown: an indented example (C code,
+/// a table) would become a Rust code block that rustdoc compiles as a test, so indented lines become a
+/// `text` block, and the rest is left as written.
+fn doc_comment(comment: &str) -> String {
+    let mut out = Vec::new();
+    let mut in_block = false;
+    for line in comment.lines() {
+        let indented = line.starts_with("    ") || line.starts_with('\t');
+        if indented && !in_block {
+            out.push("```text".to_string());
+            in_block = true;
+        } else if !indented && in_block && !line.trim().is_empty() {
+            out.push("```".to_string());
+            in_block = false;
+        }
+        out.push(line.to_string());
+    }
+    if in_block {
+        // A blank line may have been taken into the block; the block ends after the last indented line.
+        while out.last().is_some_and(|l| l.trim().is_empty()) {
+            out.pop();
+        }
+        out.push("```".to_string());
+    }
+    out.join("\n")
 }
 
 impl Ffi {
@@ -62,7 +108,7 @@ impl Ffi {
         let include = crate_dir.join("include");
         let header = include.join("margen").join(format!("{name}.h"));
         assert!(header.is_file(), "{} does not exist: every crate with native code declares its C functions there", header.display());
-        Ffi { headers: vec![header], include: vec![include], imports: Vec::new(), replaced: Vec::new(), rust: Vec::new() }
+        Ffi { headers: vec![header], include: vec![include], imports: Vec::new(), replaced: Vec::new(), rust: Vec::new(), signed_macros: Vec::new() }
     }
 
     /// Another header of this crate's interface, `include/margen/<file>`.
@@ -95,6 +141,13 @@ impl Ffi {
     pub fn replace(mut self, name: &str, rust: &str) -> Self {
         self.replaced.push(name.to_string());
         self.rust.push(rust.to_string());
+        self
+    }
+
+    /// Generate the integer macros `names` as `i32` constants, for macros that stand for values of a signed C type
+    /// (a status code compared with an `int32_t` result). Other integer macros are `u32` when not negative.
+    pub fn signed_macros(mut self, names: &[&str]) -> Self {
+        self.signed_macros.extend(names.iter().map(|n| n.to_string()));
         self
     }
 
@@ -146,7 +199,8 @@ impl Ffi {
             .default_enum_style(bindgen::EnumVariation::Consts)
             // Formatted in-process, so the output does not depend on whether rustfmt is installed.
             .formatter(bindgen::Formatter::Prettyplease)
-            .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()));
+            .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()))
+            .parse_callbacks(Box::new(Callbacks { signed_macros: self.signed_macros.clone() }));
         for header in &self.headers {
             builder = builder.header(header.to_string_lossy()).allowlist_file(regex_escape(&header.to_string_lossy()));
         }
@@ -221,6 +275,14 @@ mod tests {
         let code = Ffi::in_dir(&dir, "rep").replace("margen_text", "pub use crate::Text as margen_text;").builder().generate().unwrap().to_string();
         assert!(code.contains("pub use crate::Text as margen_text;"), "{code}");
         assert!(!code.contains("pub struct margen_text"), "{code}");
+    }
+
+    #[test]
+    fn indented_comment_lines_become_text_blocks() {
+        let doc = doc_comment("A handle:\n\n    typedef struct margen_node margen_node;\n    void f(void);\n\nThen prose.");
+        assert_eq!(doc, "A handle:\n\n```text\n    typedef struct margen_node margen_node;\n    void f(void);\n\n```\nThen prose.");
+        assert_eq!(doc_comment("Plain."), "Plain.");
+        assert_eq!(doc_comment("End:\n    code"), "End:\n```text\n    code\n```");
     }
 
     #[test]

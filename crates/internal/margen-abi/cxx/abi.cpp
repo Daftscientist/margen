@@ -13,6 +13,9 @@
 #include <wtf/NeverDestroyed.h>
 #include <wtf/text/CString.h>
 
+// Every function defined here is declared in margen/abi.h or margen/abi_glue.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
 namespace margen::abi {
 
 // ---- Strings ------------------------------------------------------------------------------------------------

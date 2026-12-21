@@ -91,8 +91,8 @@ pub fn is_document_thread() -> bool {
 ///
 /// # Safety
 /// `release` must be a function that releases one reference of `handle`, and the caller must own that reference.
-pub unsafe fn release_later(handle: *mut c_void, release: sys::margen_release_fn) {
-    sys::margen_release_later(handle, release)
+pub unsafe fn release_later(handle: *mut c_void, release: unsafe extern "C" fn(handle: *mut c_void)) {
+    sys::margen_release_later(handle, Some(release))
 }
 
 /// Run every queued release, on the document thread, and return how many ran.
