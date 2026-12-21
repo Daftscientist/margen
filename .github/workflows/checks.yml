@@ -1,0 +1,59 @@
+# The repository checks that need no engine build: they read the tree, the
+# documents and the Cargo workspace, and run the tools' own self-tests.
+# Building and testing the crates is done with scripts/margen-build (see
+# CONTRIBUTING.md); it compiles a lot of C++ and does not run here.
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: Repository checks
+    # A pull request from a branch of this repository is already checked by
+    # the push to that branch; only pull requests from forks need their own run.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Each engine file has one owning crate
+        run: |
+          python3 scripts/check-one-owner.py --selftest
+          python3 scripts/check-one-owner.py
+
+      - name: Markdown links and anchors resolve
+        run: python3 scripts/check-doc-links.py
+
+      - name: The snapshot schema document names every field
+        run: python3 scripts/check-snapshot-doc.py
+
+      - name: The Cargo workspace resolves with the committed lock file
+        run: cargo metadata --locked --format-version 1 > /dev/null
+
+      - name: The checking tools catch what they are meant to catch
+        env:
+          CXX: clang++
+        run: |
+          python3 -I scripts/check-layer-includes.py --self-test
+          python3 scripts/g5-native-includes.py --self-test
+          python3 scripts/g5-audit-isolation.py --self-test
+          python3 scripts/g7-selftest.py
+
+      - name: Report the README's numbers
+        # The badges in the README state counts with the date they were counted,
+        # so a difference here is a reminder to refresh them, not a failure.
+        run: |
+          python3 scripts/readme-stats.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/readme-stats.py --check || echo "::warning file=README.md::The badge counts are out of date. Run scripts/readme-stats.py --write."

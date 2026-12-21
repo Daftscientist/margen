@@ -1,0 +1,35 @@
+name: Feature request
+description: Something Margen should do, or a web API or CSS feature you need.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the suggestion. Please check the [roadmap](https://github.com/Daftscientist/margen/blob/main/docs/ROADMAP.md) and the [status table](https://github.com/Daftscientist/margen#status) first: what you need may already be planned.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What you want to build
+      description: The program or use you have in mind. This tells us more than the feature on its own.
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need from Margen
+      description: The crate, web API or CSS feature, and how you would expect to use it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
+      description: Other libraries or workarounds you use or considered, if any.
+  - type: checkboxes
+    id: removed
+    attributes:
+      label: Scope
+      description: Margen leaves some things out on purpose (a JavaScript engine, networking, windows, video and audio). The README's "What is not included" section lists them.
+      options:
+        - label: I have read "What is not included" and this request is not about one of those.
+          required: true
