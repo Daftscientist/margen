@@ -1,0 +1,37 @@
+package	path	stage	symbol_regex	evidence
+i1	rendering/BreakablePositions.cpp	boxlayout	.*	Line breaking and break opportunities, already in the boxlayout crate
+i1	rendering/BreakablePositions.h	boxlayout	.*	Line breaking and break opportunities, already in the boxlayout crate
+i1	rendering/CounterNode.cpp	rendertree	.*	Counter tree links, recounting and renderer invalidation
+i1	rendering/CounterNode.h	rendertree	.*	Counter tree links, recounting and renderer invalidation
+i1	rendering/RenderCombineText.cpp	rendertree	.*	Combined string, style, cached metrics and layout and paint forwarders
+i1	rendering/RenderCombineText.h	rendertree	.*	Combined string, style, cached metrics and layout and paint forwarders
+i1	rendering/RenderCounter.cpp	rendertree	.*	Generated counter text, style and counter tree maintenance
+i1	rendering/RenderCounter.h	rendertree	.*	Generated counter text, style and counter tree maintenance
+i1	rendering/RenderInline.cpp	rendertree	.*	Inline tree, applied style, line geometry, hit tests and layout and paint forwarders
+i1	rendering/RenderInline.h	rendertree	.*	Inline tree, applied style, line geometry, hit tests and layout and paint forwarders
+i1	rendering/RenderLineBoxList.cpp	rendertree	.*	Legacy line links, ownership, teardown and dirtiness
+i1	rendering/RenderLineBoxList.h	rendertree	.*	Legacy line links, ownership, teardown and dirtiness
+i1	rendering/RenderLineBreak.cpp	rendertree	.*	BR and WBR identity, style, bounds, caret and selection geometry
+i1	rendering/RenderLineBreak.h	rendertree	.*	BR and WBR identity, style, bounds, caret and selection geometry
+i1	rendering/RenderQuote.cpp	rendertree	.*	Quote depth, language lookup and generated text
+i1	rendering/RenderQuote.h	rendertree	.*	Quote depth, language lookup and generated text
+i1	rendering/RenderText.cpp	rendertree	.*	Text identity, transforms, style, dirtiness, selection and hit geometry, measurement forwarders
+i1	rendering/RenderText.h	rendertree	.*	Text identity, transforms, style, dirtiness, selection and hit geometry, measurement forwarders
+i1	rendering/RenderTextFragment.cpp	rendertree	.*	Substring, first-letter state and text mutation
+i1	rendering/RenderTextFragment.h	rendertree	.*	Substring, first-letter state and text mutation
+i1	rendering/RenderTextInlines.h	rendertree	.*	Inline margin queries
+i1	rendering/RenderTextLineBoxes.cpp	rendertree	.*	SVG line list, teardown, dirtying and construction forwarder
+i1	rendering/RenderTextLineBoxes.h	rendertree	.*	SVG line list, teardown, dirtying and construction forwarder
+i1	rendering/TextBoxTrimmer.cpp	boxlayout	.*	Text-box trim scopes and first and last formatted line selection
+i1	rendering/TextBoxTrimmer.h	boxlayout	.*	Text-box trim scopes and first and last formatted line selection
+i1	layout/algorithms/g5/i1/RenderCombineTextLayout.cpp	boxlayout	.*	Vertical text combination, font fitting and metrics
+i1	layout/algorithms/g5/i1/RenderInlineLayout.cpp	boxlayout	.*	Line metrics test, cached repaint geometry and flow box construction
+i1	layout/algorithms/g5/i1/RenderLineBoxListLayout.cpp	boxlayout	.*	Shift existing legacy line boxes during layout
+i1	layout/algorithms/g5/i1/RenderTextLayout.cpp	boxlayout	.*	Glyph preflight, width measurement, line breaking, hyphenation, inline updates and integrated layout family
+i1	layout/algorithms/g5/i1/RenderTextLayoutInlines.h	boxlayout	.*	Trailing-space measurement callback template
+i1	layout/algorithms/g5/i1/RenderTextLineBoxesLayout.cpp	boxlayout	.*	Create and append an SVG inline text box
+i1	paint/g5/i1/InlineRendererStageRegistration.cpp	paint	.*	Integration-only family installer
+i1	paint/g5/i1/RenderCombineTextPaint.cpp	paint	.*	Combined text origin for TextBoxPainter
+i1	paint/g5/i1/RenderInlinePaint.cpp	paint	.*	Inline painting and integrated paint family
+i1	rendering/stage/i1/InlineRendererStageClients.h	rendertree	.*	Typed layout and paint interfaces
+i1	rendering/stage/i1/InlineRendererStageState.h	rendertree	.*	Shared per-context family handles

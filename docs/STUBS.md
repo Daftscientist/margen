@@ -212,6 +212,17 @@ RenderGrid's layout and paint bodies are in layout/algorithms/g5/g/ and paint/g5
 | The layout half keeps the original include list | Its 8 forbidden include pairs (all B: PaintInfo.h, RegionContext.h, GraphicsLayerEnums.h and the GraphicsContext headers, through RenderLayer.h and RenderView.h) come from that list, not from what the bodies use. Removed when the list is cut to what grid layout needs. |
 | No G plumbing check | margen_g5_plumbing has no check that RenderGrid's operations go through the families (B1 and B2 have one), because this package may not run the whole-engine build such a check needs. Removed by the next package that runs the engine build: add `checkRenderGridStages` next to B1's. |
 
+## G5 I1 (2026-12-18)
+
+The [inline renderer split](cut/g5/i1-results.md) still needs integrated runtime verification.
+
+| What | Status |
+|---|---|
+| Access to line geometry | `RenderInline`, `RenderText` and `RenderLineBreak` still use inline iterators to read the lines for hit testing, selection, caret placement and bounds. The layout client now finds the owning block and updates or invalidates its lines on text changes. I2 and L3 need to expose these line facts independently of the layout implementation. |
+| Legacy line lifetime | The tree still unlinks and destroys legacy boxes. I2 owns the legacy text box destructor that removes its glyph cache entry. I2 and G6 need to route that removal through the cache observer while preserving the original box key and timing. The modern display boxes already notify the hook installed by P0. |
+| Text in a tree with no layout engine | Text attached or edited before its tree has a layout service does not measure. RenderText keeps one bit for the glyph measurement of its first style and RenderCombineText its font-update bit. The layout client does the owed work in one operation (`resolvePendingTextLayoutWork`) before any text query, before the box tree copies the text and before inline layout clears the dirty bits. Such text does not join a block's existing lines; the block rebuilds them in its next layout. SVG text measurement (`SVGTextMetricsBuilder`, package S1c) does not call that operation yet: it reads the cached simplified-measuring answer and computes it itself when it is missing, which is also what it does on main after any text edit. S1c should call the operation when it splits that file. |
+| Runtime coverage | `margen_g5_plumbing` attaches and edits text with no layout service, installs layout late and compares measurement state, direct queries, intrinsic sizing, layout and insertion into a block with lines against text that had layout from the start. It passes the syntax check with and without assertions but has not been run: running it needs a built engine, which this package may not build. Run it with the next integrated build. SVG box creation and the painting of combined vertical text have no runtime coverage yet. |
+
 ## G5 H (2026-12-18)
 
 RenderLayer's layout, paint and compositing bodies are in layout/algorithms/g5/h/ and paint/g5/h/, reached through typed families (rendering/stage/h/RenderLayerStageClients.h); compositing is its own stage ([DECISIONS.md](DECISIONS.md), "compositing is a stage of its own"; docs/cut/g5/h-results.md). Nothing was stubbed; this is what the split leaves for later.

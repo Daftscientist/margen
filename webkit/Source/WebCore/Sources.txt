@@ -939,6 +939,11 @@ layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp @no-unify
 layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp @no-unify
 layout/algorithms/g5/g/RenderGridLayout.cpp @no-unify
 layout/algorithms/g5/h/RenderLayerLayout.cpp @no-unify
+layout/algorithms/g5/i1/RenderCombineTextLayout.cpp @no-unify
+layout/algorithms/g5/i1/RenderInlineLayout.cpp @no-unify
+layout/algorithms/g5/i1/RenderLineBoxListLayout.cpp @no-unify
+layout/algorithms/g5/i1/RenderTextLayout.cpp @no-unify
+layout/algorithms/g5/i1/RenderTextLineBoxesLayout.cpp @no-unify
 layout/algorithms/g5/v/FrameViewLayout.cpp @no-unify
 layout/floats/FloatAvoider.cpp
 layout/floats/FloatingContext.cpp @header:RenderStyleGetters
@@ -1251,6 +1256,8 @@ paint/g5/g/RenderGridPaint.cpp @no-unify
 paint/g5/h/RenderLayerCompositing.cpp @no-unify
 paint/g5/h/RenderLayerPaint.cpp @no-unify
 paint/g5/h/RenderLayerSVGAdditionsPaint.cpp @no-unify
+paint/g5/i1/RenderCombineTextPaint.cpp @no-unify
+paint/g5/i1/RenderInlinePaint.cpp @no-unify
 paint/g5/l3/LayoutIntegrationLineLayoutPaint.cpp @no-unify
 paint/g5/v/FrameViewPaint.cpp @no-unify
 paint/g5/v/FrameViewStyle.cpp @no-unify

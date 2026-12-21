@@ -1,0 +1,11 @@
+layout/algorithms/g5/i1/RenderCombineTextLayout.cpp
+layout/algorithms/g5/i1/RenderInlineLayout.cpp
+layout/algorithms/g5/i1/RenderLineBoxListLayout.cpp
+layout/algorithms/g5/i1/RenderTextLayout.cpp
+layout/algorithms/g5/i1/RenderTextLayoutInlines.h
+layout/algorithms/g5/i1/RenderTextLineBoxesLayout.cpp
+paint/g5/i1/InlineRendererStageRegistration.cpp
+paint/g5/i1/RenderCombineTextPaint.cpp
+paint/g5/i1/RenderInlinePaint.cpp
+rendering/stage/i1/InlineRendererStageClients.h
+rendering/stage/i1/InlineRendererStageState.h

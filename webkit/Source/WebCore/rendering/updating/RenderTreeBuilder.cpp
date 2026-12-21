@@ -74,6 +74,7 @@
 #include "RenderView.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/InlineRendererStageState.h>
 #include <wtf/SetForScope.h>
 
 namespace WebCore {
@@ -97,6 +98,11 @@ static void invalidateLineLayout(RenderObject& renderer, IsRemoval isRemoval)
     }
 
     auto shouldInvalidateLineLayout = [&](auto& inlineLayout) {
+        // Text that has never had a layout service cannot join existing lines: a box made for it now
+        // would miss its later edits and the layout work it still owes. The block rebuilds its lines
+        // in the next layout instead.
+        if (isRemoval == IsRemoval::No && is<RenderText>(renderer) && layoutServiceNeverInstalled(renderer))
+            return true;
         if (LayoutIntegration::LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(*container, renderer, inlineLayout, isRemoval == IsRemoval::Yes))
             return true;
         if (isRemoval == IsRemoval::Yes)

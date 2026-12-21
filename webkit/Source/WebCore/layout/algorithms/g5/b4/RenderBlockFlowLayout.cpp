@@ -62,6 +62,8 @@
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderCombineText.h"
+#include <WebCore/InlineRendererStageClients.h>
+#include <WebCore/InlineRendererStageState.h>
 #include "RenderCounter.h"
 #include "RenderDeprecatedFlexibleBox.h"
 #include "RenderElementStyleInlines.h"
@@ -3000,8 +3002,12 @@ RenderBlockFlow::InlineContentStatus RenderBlockFlow::markInlineContentDirtyForL
         if (!renderer.needsLayout() && !renderer.hasInvalidContentLogicalWidths())
             continue;
 
-        if (auto* renderText = dynamicDowncast<RenderText>(renderer))
+        if (auto* renderText = dynamicDowncast<RenderText>(renderer)) {
+            // Text attached before a layout service existed may still owe its fit, and a fit marks
+            // the renderer for layout. Do it here, before the dirty bits are read and cleared below.
+            inlineRendererLayoutClient(*renderText).resolvePendingTextLayoutWork(*renderText);
             setFullRepaintOnParentInlineBoxLayerIfNeeded(*renderText);
+        }
 
         if (auto* inlineLevelBox = dynamicDowncast<RenderBox>(renderer)) {
             // FIXME: Move this to where the actual content change happens and call it on the parent IFC.

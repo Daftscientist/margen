@@ -29,16 +29,12 @@
 #include "config.h"
 #include "RenderLineBoxList.h"
 
-#include "HitTestResult.h"
 #include "LegacyInlineTextBox.h"
 #include "LegacyRootInlineBox.h"
-#include "PaintInfo.h"
 #include "RenderBlockFlow.h"
 #include "RenderInline.h"
-#include "RenderLineBreak.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGInline.h"
-#include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 
 namespace WebCore {
@@ -114,12 +110,6 @@ void RenderLineBoxList::dirtyLineBoxes()
 {
     for (auto* curr = firstLegacyLineBox(); curr; curr = curr->nextLineBox())
         curr->dirtyLineBoxes();
-}
-
-void RenderLineBoxList::shiftLinesBy(LayoutUnit shiftX, LayoutUnit shiftY)
-{
-    for (auto* box = firstLegacyLineBox(); box; box = box->nextLineBox())
-        box->adjustPosition(shiftX, shiftY);
 }
 
 void RenderLineBoxList::dirtyLineFromChangedChild(RenderBoxModelObject& container)

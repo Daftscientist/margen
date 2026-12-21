@@ -26,16 +26,13 @@
 #include "RenderInline.h"
 
 #include "FloatQuad.h"
-#include "FontCascadeInlines.h"
 #include "DocumentEditing.h"
-#include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorInlineBox.h"
 #include "InlineIteratorLineBox.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "LegacyInlineTextBox.h"
-#include "OutlinePainter.h"
 #include "RenderBlock.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
@@ -45,21 +42,71 @@
 #include "RenderGeometryMap.h"
 #include "RenderIterator.h"
 #include "RenderLayer.h"
-#include "RenderLayoutState.h"
-#include "RenderLineBreak.h"
-#include "RenderListMarker.h"
 #include "RenderObjectInlines.h"
-#include "RenderTable.h"
-#include "RenderTheme.h"
-#include "RenderTreeBuilder.h"
 #include "RenderView.h"
 #include "Settings.h"
 #include "TransformState.h"
 #include "VisiblePosition.h"
+#include <WebCore/InlineRendererStageClients.h>
+#include <WebCore/InlineRendererStageState.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
+
+InlineRendererStageBundle::InlineRendererStageBundle(RenderStageServices& services)
+    : context(services)
+    , layout(services.family<InlineRendererLayoutClient>())
+    , paint(services.family<InlineRendererPaintClient>())
+{
+}
+
+// The typed clients are shared by the renderers of a services context (a few bundles at most, the last
+// used one is remembered): a request resolves the renderer's services, then the bundle of those, then
+// asks the handle, which yields no client once its service was detached, shut down or replaced.
+// Executing a family operation without its service stops explicitly: a required layout or paint
+// operation is never replaced by a silent default.
+static InlineRendererStageBundle& inlineRendererStageBundle(RenderStageServices& services)
+{
+    static NeverDestroyed<Vector<std::unique_ptr<InlineRendererStageBundle>>> bundles;
+    static InlineRendererStageBundle* last = nullptr;
+    if (last && last->context.get() == &services)
+        return *last;
+    last = nullptr;
+    bundles->removeAllMatching([](auto& bundle) { return !bundle->context; });
+    for (auto& bundle : bundles.get()) {
+        if (bundle->context.get() == &services) {
+            last = bundle.get();
+            return *last;
+        }
+    }
+    bundles->append(makeUnique<InlineRendererStageBundle>(services));
+    last = bundles->last().get();
+    return *last;
+}
+
+InlineRendererLayoutClient& inlineRendererLayoutClient(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    auto* client = services ? inlineRendererStageBundle(*services).layout.get() : nullptr;
+    RELEASE_ASSERT_WITH_MESSAGE(client, "InlineRenderer layout capability is unavailable");
+    return *client;
+}
+
+bool layoutServiceNeverInstalled(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    return !services || (services->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout && !services->wasDetached(RenderStageKind::Layout));
+}
+
+InlineRendererPaintClient& inlineRendererPaintClient(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    auto* client = services ? inlineRendererStageBundle(*services).paint.get() : nullptr;
+    RELEASE_ASSERT_WITH_MESSAGE(client, "InlineRenderer paint capability is unavailable");
+    return *client;
+}
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderInline);
 
@@ -139,33 +186,12 @@ void RenderInline::styleDidChange(Style::Difference diff, const Style::ComputedS
 
 bool RenderInline::mayAffectLayout() const
 {
-    auto* parentStyle = &parent()->style();
-    auto* parentRenderInline = dynamicDowncast<RenderInline>(*parent());
-    auto hasHardLineBreakChildOnly = firstChild() && firstChild() == lastChild() && firstChild()->isBR();
-    bool checkFonts = document().inNoQuirksMode();
-    auto mayAffectLayout = (parentRenderInline && parentRenderInline->mayAffectLayout())
-        || (parentRenderInline && !WTF::holdsAlternative<CSS::Keyword::Baseline>(parentStyle->verticalAlign()))
-        || !WTF::holdsAlternative<CSS::Keyword::Baseline>(style().verticalAlign())
-        || !style().textEmphasisStyle().isNone()
-        || (checkFonts && (!parentStyle->fontCascade().metricsOfPrimaryFont().hasIdenticalAscentDescentAndLineGap(style().fontCascade().metricsOfPrimaryFont())
-        || parentStyle->lineHeight() != style().lineHeight()))
-        || hasHardLineBreakChildOnly;
-
-    if (!mayAffectLayout && checkFonts) {
-        // Have to check the first line style as well.
-        parentStyle = &parent()->firstLineStyle();
-        auto& childStyle = firstLineStyle();
-        mayAffectLayout = !parentStyle->fontCascade().metricsOfPrimaryFont().hasIdenticalAscentDescentAndLineGap(childStyle.fontCascade().metricsOfPrimaryFont())
-            || !WTF::holdsAlternative<CSS::Keyword::Baseline>(childStyle.verticalAlign())
-            || parentStyle->lineHeight() != childStyle.lineHeight();
-    }
-    return mayAffectLayout;
+    return inlineRendererLayoutClient(*this).mayAffectLayout(*this);
 }
 
 void RenderInline::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (auto* lineLayout = LayoutIntegration::LineLayout::containing(*this))
-        lineLayout->paint(paintInfo, paintOffset, this);
+    inlineRendererPaintClient(*this).paint(*this, paintInfo, paintOffset);
 }
 
 template<typename GeneratorContext>
@@ -390,7 +416,7 @@ LayoutUnit RenderInline::innerPaddingBoxHeight() const
 IntRect RenderInline::linesBoundingBox() const
 {
     if (auto* layout = LayoutIntegration::LineLayout::containing(*this)) {
-        if (!layoutBox() || !layout->contains(*this)) {
+        if (!RenderObject::layoutBox() || !layout->contains(*this)) {
             // Repaint may be issued on subtrees during content mutation with newly inserted renderers
             // (or we just forgot to initiate layout before querying geometry on stale content after moving inline boxes between blocks).
             ASSERT(needsLayout());
@@ -440,7 +466,7 @@ IntRect RenderInline::linesBoundingBox() const
 LayoutRect RenderInline::linesVisualOverflowBoundingBox() const
 {
     if (auto* layout = LayoutIntegration::LineLayout::containing(*this)) {
-        if (!layoutBox()) {
+        if (!RenderObject::layoutBox()) {
             // Repaint may be issued on subtrees during content mutation with newly inserted renderers. 
             ASSERT(needsLayout());
             return { };
@@ -556,14 +582,7 @@ LayoutRect RenderInline::rectWithOutlineForRepaint(const RenderLayerModelObject*
 
 auto RenderInline::computeVisibleRectsUsingPaintOffset(const RepaintRects& rects) const -> RepaintRects
 {
-    auto adjustedRects = rects;
-    auto* layoutState = view().frameView().layoutContext().layoutState();
-    if (style().hasInFlowPosition() && layer())
-        adjustedRects.move(layer()->offsetForInFlowPosition());
-    adjustedRects.move(layoutState->paintOffset());
-    if (layoutState->isClipped())
-        adjustedRects.clippedOverflowRect.intersect(layoutState->clipRect());
-    return adjustedRects;
+    return inlineRendererLayoutClient(*this).computeVisibleRectsUsingPaintOffset(*this, rects);
 }
 
 auto RenderInline::computeVisibleRectsInContainer(const RepaintRects& rects, const RenderLayerModelObject* container, VisibleRectContext context) const -> std::optional<RepaintRects>
@@ -634,8 +653,7 @@ void RenderInline::mapLocalToContainer(const RenderLayerModelObject* ancestorCon
         return;
 
     if (view().frameView().layoutContext().isPaintOffsetCacheEnabled() && !ancestorContainer) {
-        auto* layoutState = view().frameView().layoutContext().layoutState();
-        LayoutSize offset = layoutState->paintOffset();
+        LayoutSize offset = inlineRendererLayoutClient(*this).cachedPaintOffset(*this);
         if (style().hasInFlowPosition() && layer())
             offset += layer()->offsetForInFlowPosition();
         transformState.move(offset);
@@ -702,15 +720,12 @@ void RenderInline::deleteLegacyLineBoxes()
 
 std::unique_ptr<LegacyInlineFlowBox> RenderInline::createInlineFlowBox()
 {
-    return makeUnique<LegacyInlineFlowBox>(*this);
+    return inlineRendererLayoutClient(*this).createInlineFlowBox(*this);
 }
 
 LegacyInlineFlowBox* RenderInline::createAndAppendInlineFlowBox()
 {
-    auto newFlowBox = createInlineFlowBox();
-    auto flowBox = newFlowBox.get();
-    m_legacyLineBoxes.appendLineBox(WTF::move(newFlowBox));
-    return flowBox;
+    return inlineRendererLayoutClient(*this).createAndAppendInlineFlowBox(*this);
 }
 
 LayoutSize RenderInline::offsetForInFlowPositionedInline(const RenderBox* child) const
@@ -735,7 +750,7 @@ LayoutSize RenderInline::offsetForInFlowPositionedInline(const RenderBox* child)
         inlinePosition = LayoutUnit::fromFloatRound(inlineBox->logicalLeft());
         blockPosition = inlineBox->logicalTop();
     } else if (LayoutIntegration::LineLayout::containing(*this)) {
-        if (!layoutBox()) {
+        if (!RenderObject::layoutBox()) {
             // Repaint may be issued on subtrees during content mutation with newly inserted renderers.
             ASSERT(needsLayout());
             return { };

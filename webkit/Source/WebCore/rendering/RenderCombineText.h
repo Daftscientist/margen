@@ -44,11 +44,18 @@ public:
     const FontCascade& textCombineFont() const { return m_combineFontStyle->fontCascade(); }
 
 private:
+    // G5 I1. Only the integrated stage clients call the original bodies.
+    friend class IntegratedInlineRendererLayout;
+    friend class IntegratedInlineRendererPaint;
+    void combineTextIfNeededImplementation();
+    std::optional<FloatPoint> computeTextOriginImplementation(const FloatRect& boxRect) const;
+
     void node() const = delete;
 
     ASCIILiteral renderName() const override { return "RenderCombineText"_s; }
     void styleDidChange(Style::Difference, const Style::ComputedStyle* oldStyle) override;
     void setRenderedText(const String&) override;
+    void setNeedsFontUpdate();
 
     std::unique_ptr<Style::ComputedStyle> m_combineFontStyle;
     float m_combinedTextWidth { 0 };

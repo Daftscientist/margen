@@ -21,19 +21,16 @@
 #include "config.h"
 #include "RenderCombineText.h"
 
-#include "FontCascadeFonts.h"
-#include "FontCascadeInlines.h"
 #include "RenderBlock.h"
 #include "RenderObjectInlines.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include <wtf/NeverDestroyed.h>
+#include <WebCore/InlineRendererStageClients.h>
+#include <WebCore/InlineRendererStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderCombineText);
-
-const float textCombineMargin = 1.15f; // Allow em + 15% margin
 
 RenderCombineText::RenderCombineText(Text& textNode, const String& string)
     : RenderText(Type::CombineText, textNode, string)
@@ -62,29 +59,19 @@ void RenderCombineText::styleDidChange(Style::Difference diff, const Style::Comp
         m_isCombined = false;
     }
 
-    m_needsFontUpdate = true;
-    combineTextIfNeeded();
+    setNeedsFontUpdate();
 }
 
 void RenderCombineText::setRenderedText(const String& text)
 {
     RenderText::setRenderedText(text);
 
-    m_needsFontUpdate = true;
-    combineTextIfNeeded();
+    setNeedsFontUpdate();
 }
 
 std::optional<FloatPoint> RenderCombineText::computeTextOrigin(const FloatRect& boxRect) const
 {
-    if (!m_isCombined)
-        return std::nullopt;
-
-    // Visually center m_combinedTextWidth/Ascent/Descent within boxRect
-    FloatPoint result = boxRect.minXMaxYCorner();
-    FloatSize combinedTextSize(m_combinedTextWidth, m_combinedTextAscent + m_combinedTextDescent);
-    result.move((boxRect.size().transposedSize() - combinedTextSize) / 2);
-    result.move(0, m_combinedTextAscent);
-    return result;
+    return inlineRendererPaintClient(*this).computeTextOrigin(*this, boxRect);
 }
 
 String RenderCombineText::combinedStringForRendering() const
@@ -98,107 +85,18 @@ String RenderCombineText::combinedStringForRendering() const
     return { };
 }
 
+void RenderCombineText::setNeedsFontUpdate()
+{
+    m_needsFontUpdate = true;
+    // Fitting measures the text, which is layout's work. A tree with no layout engine keeps the
+    // flag, and layout fits the text before it first uses it.
+    if (!layoutServiceNeverInstalled(*this))
+        combineTextIfNeeded();
+}
+
 void RenderCombineText::combineTextIfNeeded()
 {
-    if (!m_needsFontUpdate)
-        return;
-
-    // An ancestor element may trigger us to lay out again, even when we're already combined.
-    if (m_isCombined)
-        RenderText::setRenderedText(originalText());
-
-    m_isCombined = false;
-    m_needsFontUpdate = false;
-
-    // text-combine-upright works only in vertical typographic mode.
-    if (!writingMode().isVerticalTypographic())
-        return;
-
-    auto description = originalFont().fontDescription();
-    float emWidth = description.computedSize() * textCombineMargin;
-
-    RefPtr fontSelector = style().fontCascade().fontSelector();
-
-    description.setOrientation(FontOrientation::Horizontal); // We are going to draw combined text horizontally.
-
-    FontCascade horizontalFont(FontCascadeDescription { description }, style().fontCascade());
-    horizontalFont.update(fontSelector.copyRef());
-    horizontalFont.setLetterSpacing(0);
-
-    GlyphOverflow glyphOverflow;
-    glyphOverflow.computeBounds = true;
-    float combinedTextWidth = width(0, text().length(), horizontalFont, 0, nullptr, &glyphOverflow);
-
-    float bestFitDelta = combinedTextWidth - emWidth;
-    auto bestFitDescription = description;
-
-    m_isCombined = combinedTextWidth <= emWidth;
-    
-    if (m_isCombined) {
-        m_combineFontStyle->setFontDescription(WTF::move(description)); // Need to change font orientation to horizontal.
-        m_combineFontStyle->mutableFontCascadeWithoutUpdate().setLetterSpacing(0);
-    } else {
-        // Need to try compressed glyphs.
-        static constexpr auto widthVariants = WTF::toArray<FontWidthVariant>({ FontWidthVariant::HalfWidth, FontWidthVariant::ThirdWidth, FontWidthVariant::QuarterWidth });
-        for (auto widthVariant : widthVariants) {
-            description.setWidthVariant(widthVariant); // When modifying this, make sure to keep it in sync with FontPlatformData::isForTextCombine()!
-
-            FontCascade compressedFont(FontCascadeDescription { description }, style().fontCascade());
-            compressedFont.update(fontSelector.copyRef());
-            compressedFont.setLetterSpacing(0);
-            
-            glyphOverflow.left = glyphOverflow.top = glyphOverflow.right = glyphOverflow.bottom = 0;
-            float runWidth = width(0, text().length(), compressedFont, 0, nullptr, &glyphOverflow);
-            if (runWidth <= emWidth) {
-                combinedTextWidth = runWidth;
-                m_isCombined = true;
-
-                // Replace my font with the new one.
-                m_combineFontStyle->setFontDescription(WTF::move(description));
-                m_combineFontStyle->mutableFontCascadeWithoutUpdate().setLetterSpacing(0);
-                break;
-            }
-            
-            float widthDelta = runWidth - emWidth;
-            if (widthDelta < bestFitDelta) {
-                bestFitDelta = widthDelta;
-                bestFitDescription = description;
-            }
-        }
-    }
-
-    if (!m_isCombined) {
-        float scaleFactor = std::max(0.4f, emWidth / (emWidth + bestFitDelta));
-        float originalSize = bestFitDescription.computedSize();
-        do {
-            float computedSize = originalSize * scaleFactor;
-            bestFitDescription.setComputedSize(computedSize);
-            m_combineFontStyle->setFontDescription(FontCascadeDescription { bestFitDescription });
-        
-            FontCascade compressedFont(FontCascadeDescription { bestFitDescription }, style().fontCascade());
-            compressedFont.update(fontSelector.copyRef());
-            compressedFont.setLetterSpacing(0);
-            
-            glyphOverflow.left = glyphOverflow.top = glyphOverflow.right = glyphOverflow.bottom = 0;
-            float runWidth = width(0, text().length(), compressedFont, 0, nullptr, &glyphOverflow);
-            if (runWidth <= emWidth) {
-                combinedTextWidth = runWidth;
-                m_isCombined = true;
-                m_combineFontStyle->mutableFontCascadeWithoutUpdate().setLetterSpacing(0);
-                break;
-            }
-            scaleFactor -= 0.05f;
-        } while (scaleFactor >= 0.4f);
-    }
-
-    if (m_isCombined) {
-        static NeverDestroyed<String> objectReplacementCharacterString = span(objectReplacementCharacter);
-        RenderText::setRenderedText(objectReplacementCharacterString.get());
-        m_combinedTextWidth = combinedTextWidth;
-        m_combinedTextAscent = glyphOverflow.top;
-        m_combinedTextDescent = glyphOverflow.bottom;
-        setNeedsLayout();
-    }
+    inlineRendererLayoutClient(*this).resolvePendingTextLayoutWork(*this);
 }
 
 } // namespace WebCore
