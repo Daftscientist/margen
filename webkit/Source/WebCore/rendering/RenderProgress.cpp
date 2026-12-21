@@ -26,6 +26,8 @@
 #include "RenderElementInlines.h"
 #include "RenderTheme.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/NativeControlStageClients.h>
 #include <wtf/RefPtr.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -63,15 +65,7 @@ void RenderProgress::updateFromElement()
 
 RenderBox::LogicalExtentComputedValues RenderProgress::computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const
 {
-    auto computedValues = RenderBox::computeLogicalHeight(logicalHeight, logicalTop);
-    LayoutRect frame = borderBoxRectInContainer();
-    if (isHorizontalWritingMode())
-        frame.setHeight(computedValues.extent);
-    else
-        frame.setWidth(computedValues.extent);
-    IntSize frameSize = theme().progressBarRectForBounds(*this, snappedIntRect(frame)).size();
-    computedValues.extent = isHorizontalWritingMode() ? frameSize.height() : frameSize.width();
-    return computedValues;
+    return nativeControlLayoutClient(*this).computeLogicalHeight(*this, logicalHeight, logicalTop);
 }
 
 double RenderProgress::animationProgress() const

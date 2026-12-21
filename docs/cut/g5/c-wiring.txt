@@ -1,0 +1,38 @@
+Applied in this package's branch (g5-c owns Sources.txt, Headers.cmake and webkit/Source/Margen).
+
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/c/NativeControlLayoutFamily.cpp @no-unify
+layout/algorithms/g5/c/RenderButtonLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderFileUploadControlLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderListBoxLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderListItemLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderListMarkerLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderMenuListLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderMeterLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderProgressLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderScrollbarPartLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderSearchFieldLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderSliderLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderTextControlLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderTextControlMultiLineLayout.cpp @no-unify
+layout/algorithms/g5/c/RenderTextControlSingleLineLayout.cpp @no-unify
+layout/algorithms/g5/c/TextControlLayoutFamily.cpp @no-unify
+paint/g5/c/NativeControlPaintFamily.cpp @no-unify
+paint/g5/c/RenderFileUploadControlPaint.cpp @no-unify
+paint/g5/c/RenderListBoxPaint.cpp @no-unify
+paint/g5/c/RenderListItemPaint.cpp @no-unify
+paint/g5/c/RenderListMarkerPaint.cpp @no-unify
+paint/g5/c/RenderScrollbarPartPaint.cpp @no-unify
+rendering/stage/c/ControlStages.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/c/ControlStageState.h
+    rendering/stage/c/NativeControlSharedMetrics.h
+    rendering/stage/c/NativeControlStageClients.h
+    rendering/stage/c/RenderListMarkerText.h
+    rendering/stage/c/TextControlStageClients.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/c/ControlStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 C1 and C2").

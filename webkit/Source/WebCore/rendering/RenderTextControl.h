@@ -72,6 +72,19 @@ private:
     void computeIntrinsicLogicalWidthContributions() override;
     bool canHaveGeneratedChildren() const override { return false; }
     bool canBeProgramaticallyScrolled() const override { return true; }
+
+    // G5 C2. The original bodies of the layout members above, which RenderTextControl executes through the
+    // typed text control layout family (rendering/stage/c/TextControlStageClients.h). The members keep
+    // their signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/c/RenderTextControlLayout.cpp and called only by the integrated family
+    // defined next to the others.
+    friend class IntegratedTextControlLayout;
+
+    LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit logicalHeight, LayoutUnit logicalTop) const;
+    float getAverageCharWidthImplementation();
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    void layoutExcludedChildrenImplementation(RelayoutChildren);
 };
 
 // Renderer for our inner container, for <search> and others.

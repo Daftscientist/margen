@@ -25,15 +25,11 @@
 #include "config.h"
 #include "RenderMenuList.h"
 
-#include "CSSFontSelector.h"
 #include "ColorBlending.h"
 #include "DocumentInlines.h"
 #include "ElementInlines.h"
-#include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
 #include "LayoutIntegrationLineLayout.h"
-#include "NodeRenderStyle.h"
-#include "PlatformRenderTheme.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -41,7 +37,8 @@
 #include "RenderObjectInlines.h"
 #include "RenderTheme.h"
 #include "StyleComputedStyle+SettersInlines.h"
-#include "TextRun.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/NativeControlStageClients.h>
 #include <math.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -145,52 +142,12 @@ LayoutRect RenderMenuList::controlClipRect(const LayoutPoint& additionalOffset) 
 
 std::pair<LayoutUnit, LayoutUnit> RenderMenuList::computeIntrinsicLogicalWidths() const
 {
-    if (style().fieldSizing() == FieldSizing::Content)
-        return RenderFlexibleBox::computeIntrinsicLogicalWidths();
-
-    auto minimumSize = LayoutUnit { theme().minimumMenuListSize(style()) };
-    auto maxLogicalWidth = shouldApplySizeContainment() ? minimumSize : std::max(LayoutUnit { m_optionsWidth }, minimumSize);
-
-    auto internalPadding = theme().popupInternalPaddingBox(style());
-    if (auto start = internalPadding.start(writingMode()).tryFixed())
-        maxLogicalWidth += LayoutUnit(start->resolveZoom(style().usedZoomForLength()));
-    if (auto end = internalPadding.end(writingMode()).tryFixed())
-        maxLogicalWidth += LayoutUnit(end->resolveZoom(style().usedZoomForLength()));
-
-    if (shouldApplySizeOrInlineSizeContainment()) {
-        if (auto logicalWidth = explicitIntrinsicInnerLogicalWidth())
-            maxLogicalWidth = logicalWidth.value();
-    }
-
-    auto& logicalWidth = style().logicalWidth();
-    auto minLogicalWidth = LayoutUnit { };
-    if (logicalWidth.isCalculated())
-        minLogicalWidth = std::max(0_lu, Style::evaluate<LayoutUnit>(logicalWidth, 0_lu, style().usedZoomForLength()));
-    else if (!logicalWidth.isPercent())
-        minLogicalWidth = maxLogicalWidth;
-
-    return { minLogicalWidth, maxLogicalWidth };
+    return nativeControlLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 
 void RenderMenuList::computeIntrinsicLogicalWidthContributions()
 {
-    if (style().fieldSizing() == FieldSizing::Content) {
-        RenderFlexibleBox::computeIntrinsicLogicalWidthContributions();
-        return;
-    }
-
-    m_minContentLogicalWidthContribution = 0_lu;
-    m_maxContentLogicalWidthContribution = 0_lu;
-    
-    if (auto fixedLogicalWidth = style().logicalWidth().tryFixed(); fixedLogicalWidth && fixedLogicalWidth->isPositive()) {
-        m_maxContentLogicalWidthContribution = adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalWidth);
-        m_minContentLogicalWidthContribution = m_maxContentLogicalWidthContribution;
-    } else
-        std::tie(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution) = computeIntrinsicLogicalWidths();
-
-    constrainIntrinsicLogicalWidthsByMinMax(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution);
-
-    clearContentLogicalWidthsInvalidation();
+    nativeControlLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
 }
 
 void RenderMenuList::getItemBackgroundColor(unsigned listIndex, Color& itemBackgroundColor, bool& itemHasCustomBackgroundColor) const
@@ -255,22 +212,7 @@ LayoutUnit RenderMenuList::clientPaddingRight() const
 #if PLATFORM(IOS_FAMILY)
 void RenderMenuList::layout()
 {
-    RenderFlexibleBox::layout();
-
-    // Ideally, we should not be adjusting styles during layout. However, for a
-    // pill-shaped appearance, the horizontal border radius is dependent on the
-    // computed height of the box. This means that the appearance cannot be declared
-    // prior to layout, since CSS only allows the horizontal border radius to be
-    // dependent on the computed width of the box.
-    //
-    // Ignoring the style's border radius and forcing a pill-shaped appearance at
-    // paint time is not an option, since focus rings and tap highlights will not
-    // use the correct border radius. Consequently, we need to adjust the border
-    // radius here.
-    //
-    // Note that similar adjustments are made in RenderSliderThumb, RenderButton
-    // and RenderTextControlSingleLine.
-    RenderThemeIOS::adjustRoundBorderRadius(mutableStyle(), *this);
+    nativeControlLayoutClient(*this).layout(*this);
 }
 #endif
 

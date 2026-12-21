@@ -31,41 +31,26 @@
 #include "config.h"
 #include "RenderListBox.h"
 
-#include "AXNotificationSink.h"
 #include <wtf/Borrow.h>
-#include "CSSFontSelector.h"
 #include "DocumentInlines.h"
 #include "DocumentInteraction.h"
 #include "FontCascadeInlines.h"
-#include "GraphicsContext.h"
-#include "HTMLNames.h"
-#include "HTMLOptionElement.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLSelectElement.h"
 #include "HitTestResult.h"
-#include "LocalFrameViewBase.h"
-#include "NodeRenderStyle.h"
-#include "PaintInfo.h"
-#include "PostResolutionCallbackScope.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderFlexibleBox.h"
-#include "RenderLayer.h"
 #include "RenderLayerScrollableArea.h"
-#include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
 #include "RenderScrollbar.h"
 #include "RenderText.h"
 #include "RenderTheme.h"
-#include "RenderView.h"
 #include "ScrollAnimator.h"
-#include "Scrollbar.h"
-#include "ScrollbarTheme.h"
 #include "Settings.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "StyleResolver.h"
-#include "UnicodeBidi.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/NativeControlStageClients.h>
+#include <WebCore/NativeControlSharedMetrics.h>
 #include <math.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -77,10 +62,6 @@ using namespace HTMLNames;
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderListBox);
  
-const int itemBlockSpacing = 1;
-
-const int optionsSpacingInlineStart = 2;
-
 // Default size when the multiple attribute is present but size attribute is absent.
 const int defaultSize = 4;
 
@@ -169,33 +150,7 @@ void RenderListBox::selectionChanged()
 
 void RenderListBox::layout()
 {
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-    RenderBlockFlow::layout();
-
-    if (m_scrollbar) {
-        bool enabled = numVisibleItems() < numItems();
-        protect(m_scrollbar)->setEnabled(enabled);
-        m_scrollbar->setSteps(1, std::max(1, numVisibleItems() - 1), itemLogicalHeight());
-        protect(m_scrollbar)->setProportion(numVisibleItems(), numItems());
-        if (!enabled) {
-            scrollToOffsetWithoutAnimation(m_scrollbar->orientation(), 0);
-            m_scrollPosition = { };
-        }
-
-        if (writingMode().isBlockFlipped()) {
-            auto scrollOrigin = IntPoint(0, numItems() - numVisibleItems());
-            if (m_scrollbar->orientation() == ScrollbarOrientation::Horizontal)
-                scrollOrigin = scrollOrigin.transposedPoint();
-            setScrollOrigin(scrollOrigin);
-            protect(m_scrollbar)->offsetDidChange();
-        } else
-            setScrollOrigin(IntPoint());
-    }
-
-    if (m_scrollToRevealSelectionAfterLayout) {
-        LayoutStateDisabler layoutStateDisabler(view().frameView().layoutContext());
-        scrollToRevealSelection();
-    }
+    nativeControlLayoutClient(*this).layout(*this);
 }
 
 void RenderListBox::styleDidChange(Style::Difference diff, const Style::ComputedStyle* oldStyle)
@@ -219,46 +174,12 @@ void RenderListBox::scrollToRevealSelection()
 
 std::pair<LayoutUnit, LayoutUnit> RenderListBox::computeIntrinsicLogicalWidths() const
 {
-    auto minLogicalWidth = LayoutUnit { };
-    auto maxLogicalWidth = LayoutUnit { };
-
-    if (shouldApplySizeOrInlineSizeContainment()) {
-        if (auto logicalWidth = explicitIntrinsicInnerLogicalWidth())
-            maxLogicalWidth = logicalWidth.value();
-        else
-            maxLogicalWidth = 2 * optionsSpacingInlineStart;
-    } else
-        maxLogicalWidth = 2 * optionsSpacingInlineStart + m_optionsLogicalWidth;
-
-    if (m_scrollbar)
-        maxLogicalWidth += m_scrollbar->orientation() == ScrollbarOrientation::Vertical ? protect(m_scrollbar)->width() : protect(m_scrollbar)->height();
-
-    auto& logicalWidth = style().logicalWidth();
-    if (logicalWidth.isCalculated())
-        minLogicalWidth = std::max(0_lu, Style::evaluate<LayoutUnit>(logicalWidth, 0_lu, style().usedZoomForLength()));
-    else if (!logicalWidth.isPercent())
-        minLogicalWidth = maxLogicalWidth;
-
-    return { minLogicalWidth, maxLogicalWidth };
+    return nativeControlLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 
 void RenderListBox::computeIntrinsicLogicalWidthContributions()
 {
-    // Nested style recal do not fire post recal callbacks. see webkit.org/b/153767
-    ASSERT(!m_optionsChanged || postResolutionCallbacksAreSuspended(document()));
-
-    m_minContentLogicalWidthContribution = 0_lu;
-    m_maxContentLogicalWidthContribution = 0_lu;
-
-    if (auto fixedLogicalWidth = style().logicalWidth().tryFixed(); fixedLogicalWidth && fixedLogicalWidth->isPositive()) {
-        m_maxContentLogicalWidthContribution = adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalWidth);
-        m_minContentLogicalWidthContribution = m_maxContentLogicalWidthContribution;
-    } else
-        std::tie(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution) = computeIntrinsicLogicalWidths();
-
-    constrainIntrinsicLogicalWidthsByMinMax(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution);
-
-    clearContentLogicalWidthsInvalidation();
+    nativeControlLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
 }
 
 unsigned RenderListBox::size() const
@@ -293,19 +214,9 @@ LayoutUnit RenderListBox::listLogicalHeight() const
     return itemLogicalHeight() * numItems() - itemBlockSpacing;
 }
 
-RenderBox::LogicalExtentComputedValues RenderListBox::computeLogicalHeight(LayoutUnit, LayoutUnit logicalTop) const
+RenderBox::LogicalExtentComputedValues RenderListBox::computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const
 {
-    LayoutUnit logicalHeight = itemLogicalHeight() * size() - itemBlockSpacing;
-
-    if (shouldApplySizeContainment()) {
-        if (auto explicitIntrinsicHeight = explicitIntrinsicInnerLogicalHeight())
-            logicalHeight = explicitIntrinsicHeight.value();
-    }
-
-    if (CheckedPtr flexContainer = dynamicDowncast<RenderFlexibleBox>(parent()))
-        flexContainer->setFlexItemContentLogicalHeightIfNeeded(*this, logicalHeight);
-    logicalHeight += writingMode().isHorizontal() ? verticalBorderAndPaddingExtent() : horizontalBorderAndPaddingExtent();
-    return RenderBox::computeLogicalHeight(logicalHeight, logicalTop);
+    return nativeControlLayoutClient(*this).computeLogicalHeight(*this, logicalHeight, logicalTop);
 }
 
 LayoutRect RenderListBox::itemBoundingBoxRect(const LayoutPoint& additionalOffset, int index) const
@@ -373,188 +284,14 @@ std::optional<LayoutRect> RenderListBox::localBoundsOfOptGroup(const HTMLOptGrou
     return boundingBox;
 }
 
-void RenderListBox::paintItem(PaintInfo& paintInfo, const LayoutPoint& paintOffset, const PaintFunction& paintFunction)
-{
-    int listItemsSize = numItems();
-    int firstVisibleItem = m_indexOfFirstVisibleItemInsidePaddingBeforeArea.value_or(indexOffset());
-    int endIndex = firstVisibleItem + numVisibleItems(ConsiderPadding::Yes);
-    for (int i = firstVisibleItem; i < listItemsSize && i < endIndex; ++i)
-        paintFunction(paintInfo, paintOffset, i);
-}
-
 void RenderListBox::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (style().usedVisibility() != Visibility::Visible)
-        return;
-    
-    if (paintInfo.phase == PaintPhase::Foreground) {
-        paintItem(paintInfo, paintOffset, [this](PaintInfo& paintInfo, const LayoutPoint& paintOffset, int listItemIndex) {
-            paintItemForeground(paintInfo, paintOffset, listItemIndex);
-        });
-    }
-
-    // Paint the children.
-    RenderBlockFlow::paintObject(paintInfo, paintOffset);
-
-    switch (paintInfo.phase) {
-    // Depending on whether we have overlay scrollbars they
-    // get rendered in the foreground or background phases
-    case PaintPhase::Foreground:
-        if (protect(m_scrollbar)->isOverlayScrollbar())
-            paintScrollbar(paintInfo, paintOffset, protect(*m_scrollbar));
-        break;
-    case PaintPhase::BlockBackground:
-        if (!protect(m_scrollbar)->isOverlayScrollbar())
-            paintScrollbar(paintInfo, paintOffset, protect(*m_scrollbar));
-        break;
-    case PaintPhase::ChildBlockBackground:
-    case PaintPhase::ChildBlockBackgrounds: {
-        paintItem(paintInfo, paintOffset, [this](PaintInfo& paintInfo, const LayoutPoint& paintOffset, int listItemIndex) {
-            paintItemBackground(paintInfo, paintOffset, listItemIndex);
-        });
-        break;
-    }
-    default:
-        break;
-    }
+    nativeControlPaintClient(*this).paintObject(*this, paintInfo, paintOffset);
 }
 
 bool RenderListBox::useDarkAppearance() const
 {
     return RenderBlockFlow::useDarkAppearance();
-}
-
-void RenderListBox::paintScrollbar(PaintInfo& paintInfo, const LayoutPoint& paintOffset, Scrollbar& scrollbar)
-{
-    auto scrollRect = rectForScrollbar(scrollbar);
-    scrollRect.moveBy(paintOffset);
-    scrollbar.setFrameRect(snappedIntRect(scrollRect));
-    scrollbar.paint(paintInfo.context(), snappedIntRect(paintInfo.rect));
-}
-
-static LayoutSize itemOffsetForAlignment(TextRun textRun, const Style::ComputedStyle& elementStyle, const Style::ComputedStyle* itemStyle, FontCascade itemFont, LayoutRect itemBoundingBox)
-{
-    Style::TextAlign actualAlignment = itemStyle->textAlign();
-    // FIXME: Firefox doesn't respect Style::TextAlign::Justify. Should we?
-    // FIXME: Handle Style::TextAlign::End here
-    if (actualAlignment == Style::TextAlign::Start || actualAlignment == Style::TextAlign::Justify)
-        actualAlignment = itemStyle->writingMode().isLogicalLeftInlineStart() ? Style::TextAlign::Left : Style::TextAlign::Right;
-
-    bool isHorizontalWritingMode = elementStyle.writingMode().isHorizontal();
-
-    auto itemBoundingBoxLogicalWidth = isHorizontalWritingMode ? itemBoundingBox.width() : itemBoundingBox.height();
-    auto itemBoundingBoxLogicalHeight = isHorizontalWritingMode ? itemBoundingBox.height() : itemBoundingBox.width();
-    auto offset = LayoutSize(0, itemFont.metricsOfPrimaryFont().intAscent());
-    if (actualAlignment == Style::TextAlign::Right || actualAlignment == Style::TextAlign::WebKitRight) {
-        float textWidth = itemFont.width(textRun);
-        offset.setWidth(itemBoundingBoxLogicalWidth - textWidth - optionsSpacingInlineStart);
-    } else if (actualAlignment == Style::TextAlign::Center || actualAlignment == Style::TextAlign::WebKitCenter) {
-        float textWidth = itemFont.width(textRun);
-        offset.setWidth((itemBoundingBoxLogicalWidth - textWidth) / 2);
-    } else
-        offset.setWidth(optionsSpacingInlineStart);
-
-    if (elementStyle.writingMode().isLineOverLeft()) {
-        offset.setWidth(offset.width() + itemFont.width(textRun));
-        offset.setHeight(itemBoundingBoxLogicalHeight - offset.height());
-    }
-
-    if (!isHorizontalWritingMode)
-        return LayoutSize { -offset.height(), offset.width() };
-
-    return offset;
-}
-
-void RenderListBox::paintItemForeground(PaintInfo& paintInfo, const LayoutPoint& paintOffset, int listIndex)
-{
-    Ref element = selectElement();
-    const auto& listItems = element->listItems();
-    RefPtr listItemElement = listItems[listIndex].get();
-
-    auto itemStyle = listItemElement->computedStyleForEditability();
-    if (!itemStyle)
-        return;
-
-    if (itemStyle->usedVisibility() == Visibility::Hidden)
-        return;
-
-    String itemText;
-    RefPtr optionElement = dynamicDowncast<HTMLOptionElement>(*listItemElement);
-    RefPtr optGroupElement = dynamicDowncast<HTMLOptGroupElement>(*listItemElement);
-    if (optionElement)
-        itemText = optionElement->textIndentedToRespectGroupLabel();
-    else if (optGroupElement)
-        itemText = optGroupElement->groupLabelText();
-    itemText = applyTextTransform(style(), itemText);
-
-    if (itemText.isNull())
-        return;
-
-    Color textColor = itemStyle->visitedDependentColorApplyingColorFilter();
-    if (optionElement && optionElement->selected()) {
-        if (editing().isFocusedAndActive() && document().focusedElement() == &selectElement())
-            textColor = theme().activeListBoxSelectionForegroundColor(styleColorOptions());
-        // Honor the foreground color for disabled items
-        else if (!listItemElement->isDisabledFormControl() && !selectElement().isDisabledFormControl())
-            textColor = theme().inactiveListBoxSelectionForegroundColor(styleColorOptions());
-    }
-
-    GraphicsContextStateSaver stateSaver(paintInfo.context());
-
-    paintInfo.context().setFillColor(textColor);
-
-    TextRun textRun(itemText, 0, 0, ExpansionBehavior::allowRightOnly(), itemStyle->writingMode().bidiDirection(), isOverride(itemStyle->unicodeBidi()), true);
-    FontCascade itemFont = style().fontCascade();
-    LayoutRect r = itemBoundingBoxRect(paintOffset, listIndex);
-    r.move(itemOffsetForAlignment(textRun, style(), itemStyle, itemFont, r));
-
-    bool isHorizontalWritingMode = writingMode().isHorizontal();
-    if (!isHorizontalWritingMode) {
-        auto rotationOrigin = roundedIntPoint(r.maxXMinYCorner());
-        paintInfo.context().translate(rotationOrigin);
-        if (writingMode().isLineOverLeft())
-            paintInfo.context().rotate(-piOverTwoFloat);
-        else
-            paintInfo.context().rotate(piOverTwoFloat);
-        paintInfo.context().translate(-rotationOrigin);
-    }
-
-    if (optGroupElement) {
-        auto description = itemFont.fontDescription();
-        description.setWeight(description.bolderWeight());
-        itemFont = FontCascade(WTF::move(description), itemFont);
-        itemFont.update(protect(document())->fontSelector());
-    }
-
-    // Draw the item text
-    paintInfo.context().drawBidiText(itemFont, textRun, roundedIntPoint(isHorizontalWritingMode ? r.location() : r.maxXMinYCorner()));
-}
-
-void RenderListBox::paintItemBackground(PaintInfo& paintInfo, const LayoutPoint& paintOffset, int listIndex)
-{
-    Ref element = selectElement();
-    const auto& listItems = element->listItems();
-    RefPtr listItemElement = listItems[listIndex].get();
-    auto itemStyle = listItemElement->computedStyleForEditability();
-    if (!itemStyle)
-        return;
-
-    Color backColor;
-    if (RefPtr option = dynamicDowncast<HTMLOptionElement>(*listItemElement); option && option->selected()) {
-        if (editing().isFocusedAndActive() && document().focusedElement() == &selectElement())
-            backColor = theme().activeListBoxSelectionBackgroundColor(styleColorOptions());
-        else
-            backColor = theme().inactiveListBoxSelectionBackgroundColor(styleColorOptions());
-    } else
-        backColor = itemStyle->visitedDependentBackgroundColorApplyingColorFilter();
-
-    // Draw the background for this list box item
-    if (itemStyle->usedVisibility() == Visibility::Hidden)
-        return;
-
-    LayoutRect itemRect = itemBoundingBoxRect(paintOffset, listIndex);
-    itemRect.intersect(controlClipRect(paintOffset));
-    paintInfo.context().fillRect(snappedIntRect(itemRect), backColor);
 }
 
 bool RenderListBox::isPointInOverflowControl(HitTestResult& result, const LayoutPoint& locationInContainer, const LayoutPoint& accumulatedOffset)

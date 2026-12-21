@@ -21,27 +21,14 @@
 #include "config.h"
 #include "RenderSlider.h"
 
-#include "CSSPropertyNames.h"
-#include "Document.h"
 #include "ElementInlinesLight.h"
-#include "Event.h"
 #include "HTMLInputElement.h"
-#include "HTMLNames.h"
-#include "HTMLParserIdioms.h"
-#include "MouseEvent.h"
-#include "Node.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
-#include "RenderLayer.h"
-#include "RenderTheme.h"
-#include "RenderView.h"
-#include "ShadowRoot.h"
-#include "SliderThumbElement.h"
-#include "StepRange.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "StyleResolver.h"
+#include <WebCore/ControlStageState.h>
+#include <WebCore/NativeControlStageClients.h>
 #include <wtf/MathExtras.h>
 #include <wtf/Ref.h>
 #include <wtf/RefPtr.h>
@@ -71,36 +58,12 @@ HTMLInputElement& NODELETE RenderSlider::element() const
 
 std::pair<LayoutUnit, LayoutUnit> RenderSlider::computeIntrinsicLogicalWidths() const
 {
-    if (shouldApplySizeOrInlineSizeContainment()) {
-        if (auto width = explicitIntrinsicInnerLogicalWidth())
-            return { width.value(), width.value() };
-        return { };
-    }
-    auto minLogicalWidth = LayoutUnit { };
-    auto maxLogicalWidth = LayoutUnit { defaultTrackLength * style().usedZoom() };
-    auto& logicalWidth = style().logicalWidth();
-    if (logicalWidth.isCalculated())
-        minLogicalWidth = std::max(0_lu, Style::evaluate<LayoutUnit>(logicalWidth, 0_lu, style().usedZoomForLength()));
-    else if (!logicalWidth.isPercent())
-        minLogicalWidth = maxLogicalWidth;
-
-    return { minLogicalWidth, maxLogicalWidth };
+    return nativeControlLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 
 void RenderSlider::computeIntrinsicLogicalWidthContributions()
 {
-    m_minContentLogicalWidthContribution = 0_lu;
-    m_maxContentLogicalWidthContribution = 0_lu;
-
-    if (auto fixedLogicalWidth = style().logicalWidth().tryFixed()) {
-        m_maxContentLogicalWidthContribution = adjustContentBoxLogicalWidthForBoxSizing(*fixedLogicalWidth);
-        m_minContentLogicalWidthContribution = m_maxContentLogicalWidthContribution;
-    } else
-        std::tie(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution) = computeIntrinsicLogicalWidths();
-
-    constrainIntrinsicLogicalWidthsByMinMax(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution);
-
-    clearContentLogicalWidthsInvalidation();
+    nativeControlLayoutClient(*this).computeIntrinsicLogicalWidthContributions(*this);
 }
 
 bool RenderSlider::inDragMode() const

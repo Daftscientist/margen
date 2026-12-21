@@ -42,6 +42,15 @@ private:
     LogicalExtentComputedValues computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const override;
 
     ASCIILiteral renderName() const override { return "RenderMeter"_s; }
+
+    // G5 C1. The original bodies of the layout members above, which RenderMeter executes through its typed
+    // layout family (rendering/stage/c/NativeControlStageClients.h). The members keep their signatures and
+    // forward to the family; these bodies are defined in layout/algorithms/g5/c/RenderMeterLayout.cpp and
+    // called only by the integrated family defined next to the others.
+    friend class IntegratedNativeControlLayout;
+
+    void updateLogicalWidthImplementation();
+    LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit logicalHeight, LayoutUnit logicalTop) const;
 };
 
 } // namespace WebCore

@@ -75,6 +75,18 @@ private:
     void styleDidChange(Style::Difference, const Style::ComputedStyle* oldStyle) override;
 
     HTMLElement* innerSpinButtonElement() const;
+
+    // G5 C2. The original bodies of the layout members above, which RenderTextControlSingleLine executes through the
+    // typed text control layout family (rendering/stage/c/TextControlStageClients.h). The members keep
+    // their signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/c/RenderTextControlSingleLineLayout.cpp and called only by the integrated family
+    // defined next to the others.
+    friend class IntegratedTextControlLayout;
+
+    void layoutImplementation();
+    float getAverageCharWidthImplementation();
+    LayoutUnit preferredContentLogicalWidthImplementation(float charWidth) const;
+    LayoutUnit computeControlLogicalHeightImplementation(LayoutUnit lineHeight, LayoutUnit nonContentHeight) const;
 };
 
 inline HTMLElement* RenderTextControlSingleLine::containerElement() const

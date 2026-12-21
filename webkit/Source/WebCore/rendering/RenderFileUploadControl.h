@@ -60,6 +60,18 @@ private:
     HTMLInputElement* NODELETE uploadButton() const;
 
     bool m_canReceiveDroppedFiles;
+
+    // G5 C1. The original bodies of the layout and paint members above, which RenderFileUploadControl executes
+    // through its typed layout and paint families (rendering/stage/c/NativeControlStageClients.h). The members
+    // keep their signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/c/RenderFileUploadControlLayout.cpp and paint/g5/c/RenderFileUploadControlPaint.cpp and
+    // called only by the integrated families defined next to the others.
+    friend class IntegratedNativeControlLayout;
+    friend class IntegratedNativeControlPaint;
+
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    void paintObjectImplementation(PaintInfo&, const LayoutPoint&);
 };
 
 } // namespace WebCore

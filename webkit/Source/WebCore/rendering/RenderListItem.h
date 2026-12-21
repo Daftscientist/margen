@@ -69,6 +69,17 @@ private:
 
     SingleThreadWeakPtr<RenderListMarker> m_marker;
     mutable std::optional<int> m_value;
+
+    // G5 C1. The original bodies of the layout and paint members above, which RenderListItem executes through
+    // its typed layout and paint families (rendering/stage/c/NativeControlStageClients.h). The members keep
+    // their signatures and forward to the family; these bodies are defined in
+    // layout/algorithms/g5/c/RenderListItemLayout.cpp and paint/g5/c/RenderListItemPaint.cpp and called only by
+    // the integrated families defined next to the others.
+    friend class IntegratedNativeControlLayout;
+    friend class IntegratedNativeControlPaint;
+
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    void paintImplementation(PaintInfo&, const LayoutPoint&);
 };
 
 bool NODELETE isHTMLListElement(const Node&);

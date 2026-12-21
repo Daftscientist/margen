@@ -51,6 +51,15 @@ private:
     void computeIntrinsicLogicalWidthContributions() override;
 
     bool isFlexibleBoxImpl() const override { return true; }
+
+    // G5 C1. The original bodies of the layout members above, which RenderSlider executes through its typed
+    // layout family (rendering/stage/c/NativeControlStageClients.h). The members keep their signatures and
+    // forward to the family; these bodies are defined in layout/algorithms/g5/c/RenderSliderLayout.cpp and
+    // called only by the integrated family defined next to the others.
+    friend class IntegratedNativeControlLayout;
+
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
 };
 
 } // namespace WebCore
