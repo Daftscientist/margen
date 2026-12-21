@@ -26,10 +26,10 @@ use margen_wtf::engine::{Initializer, NativePtr};
 
 // The native code needs WTF and the css model's lower leaves (names, colours, selectors); make sure their static libraries are part of the link.
 extern crate cssparse;
-// Not yet cut (docs/ARCHITECTURE.md, crate dependencies): the DOM's C++ still calls the font backend and the drawing
-// vocabulary, so their libraries are part of the link.
+// The DOM's C++ calls the font classes (fontcore, with no font backend) and, not yet cut (docs/ARCHITECTURE.md, crate
+// dependencies), the drawing vocabulary, so their libraries are part of the link.
+extern crate fontcore;
 extern crate paintlist;
-extern crate textshape;
 
 /// What the native DOM needs on the [engine thread](margen_wtf::engine) before its first call: the name tables
 /// (`webnames`), which element and attribute names are atoms of. Every operation here runs after it; the crates built

@@ -15,6 +15,7 @@ const NAMASTE: &str = "\u{928}\u{92E}\u{938}\u{94D}\u{924}\u{947}";
 /// Point fontconfig at a configuration that lists only this crate's test fonts, before the first font lookup of the
 /// test process (the font cache reads the configuration once, when it is created).
 fn private_fonts() {
+    textshape::install();
     static CONFIG: OnceLock<PathBuf> = OnceLock::new();
     CONFIG.get_or_init(|| {
         let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data");
@@ -154,9 +155,9 @@ fn a_run_mixing_scripts_uses_both_fonts() {
 
 #[test]
 fn a_text_run_is_drawn_as_glyphs_into_a_graphics_context() {
-    use paintlist::{GraphicsContext, Recorder};
+    use paintlist::{GraphicsContext, Recorder, TextPainting};
     let ahem = cascade(&[AHEM], 20.0);
-    // The engine's text painting (FontCascade::drawText) shapes the run and draws its glyphs; a recorder records them
+    // The engine's text painting (FontCascade::drawText, paintlist's) shapes the run and draws its glyphs; a recorder records them
     // with their font, one glyph run per font.
     let mut recorder = Recorder::new(100.0, 40.0);
     recorder.set_fill_color([0, 0, 255, 255]);

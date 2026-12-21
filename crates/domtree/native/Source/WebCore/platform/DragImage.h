@@ -46,7 +46,10 @@ typedef struct HBITMAP__* HBITMAP;
 #endif
 #include "RefPtrCairo.h"
 #elif USE(SKIA)
-#include <skia/core/SkImage.h>
+// Margen: the drag image is the drawing vocabulary's image handle, so the DOM names no Skia type; the Skia port's
+// functions (platform/skia/DragImageSkia.cpp) read and make the Skia image through it.
+#include <WebCore/NativeImage.h>
+#include <wtf/RefPtr.h>
 #endif
 
 namespace WebCore {
@@ -66,7 +69,7 @@ typedef HBITMAP DragImageRef;
 #elif USE(CAIRO)
 typedef RefPtr<cairo_surface_t> DragImageRef;
 #elif USE(SKIA)
-typedef sk_sp<SkImage> DragImageRef;
+typedef RefPtr<NativeImage> DragImageRef;
 #else
 typedef void* DragImageRef;
 #endif

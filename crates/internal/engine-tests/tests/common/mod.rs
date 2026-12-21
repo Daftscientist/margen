@@ -9,10 +9,12 @@ pub fn crate_file(path: &str) -> PathBuf {
     sibling(path)
 }
 
-/// Points fontconfig at a configuration that lists only textshape's test fonts (Ahem and Noto Sans Devanagari), so no
-/// system font takes part. Call it first in every test, before any font is looked up: the font cache reads the
-/// configuration once, when it is created, and the variable must be set before other threads read the environment.
+/// Installs the Skia font backend, as a host does, and points fontconfig at a configuration that lists only
+/// textshape's test fonts (Ahem and Noto Sans Devanagari), so no system font takes part. Call it first in every test,
+/// before any font is looked up: the font cache reads the configuration once, when it is created, and the variable
+/// must be set before other threads read the environment.
 pub fn private_fonts() {
+    textshape::install();
     static CONFIG: OnceLock<PathBuf> = OnceLock::new();
     CONFIG.get_or_init(|| {
         let fonts = crate_file("textshape/tests/data");

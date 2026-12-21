@@ -19,12 +19,12 @@ resload = { path = "../support/resload" }
 webdata = { path = "../internal/webdata" }
 # Headers only: the DOM uses htmlparse's SegmentedString and Attribute types.
 htmlparse = { path = "../htmlparse" }
-# Not yet cut (see the dependency table in docs/ARCHITECTURE.md): the DOM still names the font backend (FontCascade in
-# popup menus, date and time fields and the DOM layer registry; FontSelector in Document; Font in CachedFont) and the
-# drawing vocabulary (Image, NativeImage and BitmapImage for images, Icon, Path for image maps, TextIndicator and the
-# drag image, whose Skia type comes through textshape's published Skia headers). Until the cuts, the DOM declares them
-# itself rather than reaching them through cssparse.
-textshape = { path = "../support/textshape" }
+# The font classes, with no font backend: FontCascade in popup menus, date and time fields and the DOM layer registry,
+# FontSelector in Document, Font in CachedFont.
+fontcore = { path = "../support/fontcore" }
+# Not yet cut (see the dependency table in docs/ARCHITECTURE.md): the DOM still names the drawing vocabulary (Image,
+# NativeImage and BitmapImage for images, Icon, Path for image maps, TextIndicator, and NativeImage as the drag image).
+# Until the cut, the DOM declares it itself rather than reaching it through cssparse.
 paintlist = { path = "../paintlist" }
 # The C ABI conventions of margen/localization.h (strings, callbacks, status codes) and their Rust side.
 margen-abi = { path = "../internal/margen-abi" }

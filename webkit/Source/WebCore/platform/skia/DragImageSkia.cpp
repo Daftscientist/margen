@@ -33,10 +33,11 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
 namespace WebCore {
 
+// Margen: DragImageRef is a NativeImage (DragImage.h), whose Skia image these functions work on.
 IntSize dragImageSize(DragImageRef image)
 {
     if (image)
-        return { image->width(), image->height() };
+        return image->size();
 
     return { 0, 0 };
 }
@@ -58,7 +59,7 @@ DragImageRef scaleDragImage(DragImageRef image, FloatSize scale)
     if (imageSize == scaledSize)
         return image;
 
-    return SkiaUtilities::scaleImagePixels(image, scaledSize);
+    return NativeImage::create(SkiaUtilities::scaleImagePixels(image->platformImage(), scaledSize));
 }
 
 DragImageRef dissolveDragImageToFraction(DragImageRef image, float fraction)
@@ -66,8 +67,9 @@ DragImageRef dissolveDragImageToFraction(DragImageRef image, float fraction)
     if (!image)
         return nullptr;
 
+    const auto& platformImage = image->platformImage();
     SkBitmap bitmap;
-    bitmap.allocPixels(image->imageInfo());
+    bitmap.allocPixels(platformImage->imageInfo());
 
     SkPixmap pixmap;
     if (!bitmap.peekPixels(&pixmap))
@@ -78,14 +80,14 @@ DragImageRef dissolveDragImageToFraction(DragImageRef image, float fraction)
     SkPaint paint;
     paint.setAlphaf(fraction);
 
-    canvas->drawImage(image, 0, 0,  { }, &paint);
+    canvas->drawImage(platformImage, 0, 0,  { }, &paint);
 
-    return SkImages::RasterFromBitmap(bitmap);
+    return NativeImage::create(SkImages::RasterFromBitmap(bitmap));
 }
 
 DragImageRef createDragImageFromImage(Image* image, ImageOrientation, GraphicsClient*, float)
 {
-    return image->currentNativeImage()->platformImage();
+    return image->currentNativeImage();
 }
 
 DragImageRef createDragImageIconForCachedImageFilename(const String&)

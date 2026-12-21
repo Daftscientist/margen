@@ -39,7 +39,7 @@ use std::os::raw::{c_char, c_int};
 extern crate cssparse;
 extern crate resload;
 extern crate svgdom;
-extern crate textshape;
+extern crate fontcore;
 
 type RawFragment = margen_boxlayout_fragment;
 

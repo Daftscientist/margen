@@ -36,13 +36,12 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 
 namespace WebCore {
 
-class FontPlatformData;
-
 class SkiaHarfBuzzFont final : public RefCounted<SkiaHarfBuzzFont> {
 public:
     static Ref<SkiaHarfBuzzFont> getOrCreate(SkTypeface&);
 
-    hb_font_t* scaledFont(const FontPlatformData&);
+    // The HarfBuzz font at the size of `font`, measuring glyphs with it.
+    hb_font_t* scaledFont(const SkFont&, bool isColorBitmapFont);
 
     std::optional<hb_codepoint_t> glyph(hb_codepoint_t, std::optional<hb_codepoint_t> variation = std::nullopt);
     hb_position_t glyphWidth(hb_codepoint_t);

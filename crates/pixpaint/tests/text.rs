@@ -1,9 +1,10 @@
-//! Text: the font layer (textshape) gives the Ahem test font's glyphs, and the Skia context draws them. Ahem's glyphs
-//! for letters are solid boxes one em wide, from 0.8 em above the baseline to 0.2 em below it, so at 20 pixels and on
-//! a whole-pixel baseline every pixel is either inside a box or outside all of them, and the checks are exact.
+//! Text: the fonts (fontcore, on the Skia font backend that textshape installs) give the Ahem test font's glyphs,
+//! and the Skia context draws them. Ahem's glyphs for letters are solid boxes one em wide, from 0.8 em above the
+//! baseline to 0.2 em below it, so at 20 pixels and on a whole-pixel baseline every pixel is either inside a box or
+//! outside all of them, and the checks are exact.
 
 use gfxtypes::Point;
-use paintlist::{GraphicsContext, Recorder};
+use paintlist::{GraphicsContext, Recorder, TextPainting};
 use pixpaint::Surface;
 use std::path::PathBuf;
 use std::sync::OnceLock;
@@ -12,6 +13,8 @@ use textshape::{Family, FontCascade, FontDescription};
 /// Point fontconfig at a configuration that lists only Ahem, before the first font lookup of the test process (the
 /// font cache reads the configuration once, when it is created).
 fn ahem(size: f32) -> FontCascade {
+    // The Skia font backend, which finds fonts through fontconfig.
+    textshape::install();
     static CONFIG: OnceLock<PathBuf> = OnceLock::new();
     CONFIG.get_or_init(|| {
         let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data");
@@ -92,7 +95,7 @@ fn glyphs_drawn_directly_follow_the_transform() {
 #[test]
 fn a_text_run_painted_by_the_font_layer_is_drawn_by_skia() {
     let cascade = ahem(20.0);
-    // The engine's text painting (FontCascade::drawText, in textshape) shapes "X X" and draws its glyphs into the
+    // The engine's text painting (FontCascade::drawText, in paintlist) shapes "X X" and draws its glyphs into the
     // Skia context: boxes at x 10..30 and 50..70, from 16 pixels above the baseline y = 30 to 4 below it.
     let mut surface = Surface::new(80, 40).unwrap();
     surface.set_fill_color(BLUE);

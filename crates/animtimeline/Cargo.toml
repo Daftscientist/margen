@@ -21,8 +21,9 @@ resload = { path = "../support/resload" }
 # The animation data and time headers (WebAnimationTime, WebAnimationTypes) that svgdom, the lowest crate that includes
 # them, holds.
 svgdom = { path = "../svgdom" }
-# Fonts that computed styles hold (font-size and other font properties animate).
-textshape = { path = "../support/textshape" }
+# Fonts that computed styles hold (font-size and other font properties animate): the font classes, with no font
+# backend.
+fontcore = { path = "../support/fontcore" }
 
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.

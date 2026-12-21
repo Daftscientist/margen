@@ -1,6 +1,6 @@
 [package]
 name = "textshape"
-description = "WebKit's font backend on Skia: the font cache and system fallback through fontconfig, font cascades, glyph lookup and text shaping with HarfBuzz"
+description = "WebKit's font backend on Skia: installed fonts and system fallback through fontconfig, Skia typefaces, glyph metrics and text shaping with HarfBuzz, behind fontcore's font backend interface"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,18 +12,20 @@ build = "build.rs"
 margen-wtf = { path = "../../internal/margen-wtf" }
 # The font values the backend resolves: font descriptions, face selection, generic families, feature settings.
 fontvalues = { path = "../../internal/fontvalues" }
-# Geometry and colours (Color in FontPaletteValues, FloatPoint in GlyphBuffer, TabSize and WritingMode in TextRun).
+# Geometry (glyph bounds, glyph positions).
 gfxtypes = { path = "../../internal/gfxtypes" }
-# The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).
+# The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...), turned into fontconfig's.
 webnames = { path = "../../internal/webnames" }
-# The drawing vocabulary: FontCascade::primary_paint_font() hands out a Font as the paintlist::PaintFont that graphics
-# contexts draw glyphs of, and the text drawing code (FontCascadePaint.cpp: drawText, emphasis marks, the glyph display
-# lists) draws through paintlist's GraphicsContext and records with its display list recorder; glyph outlines are its Paths.
-paintlist = { path = "../../paintlist" }
+# The font classes this crate is the backend of: it implements their FontBackend interface (FontBackend.h).
+fontcore = { path = "../fontcore" }
 # Skia's fonts: typefaces found through fontconfig and loaded with FreeType, which the font backend measures and shapes.
 margen-skia = { path = "../../internal/margen-skia" }
-# SharedBuffer: font files and font tables are bytes in a SharedBuffer (web fonts, OpenType tables, WOFF).
+# SharedBuffer: font files and font tables are bytes in a SharedBuffer (web fonts, OpenType tables).
 resload = { path = "../resload" }
+
+[dev-dependencies]
+# The text drawing test draws a run of text into a recorder (paintlist's FontCascade::drawText, over this backend's fonts).
+paintlist = { path = "../../paintlist" }
 
 [build-dependencies]
 margen-build = { path = "../../internal/margen-build" }

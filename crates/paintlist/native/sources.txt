@@ -3,6 +3,7 @@ native/Source/WebCore/platform/graphics/ByteArrayPixelBuffer.cpp
 native/Source/WebCore/platform/graphics/ColorImageGeneratedImage.cpp
 native/Source/WebCore/platform/graphics/CornerShapeUtilities.cpp
 native/Source/WebCore/platform/graphics/CrossfadeGeneratedImage.cpp
+native/Source/WebCore/platform/graphics/FontCascadePaint.cpp
 native/Source/WebCore/platform/graphics/GeneratedImage.cpp
 native/Source/WebCore/platform/graphics/Gradient.cpp
 native/Source/WebCore/platform/graphics/GradientColorStop.cpp

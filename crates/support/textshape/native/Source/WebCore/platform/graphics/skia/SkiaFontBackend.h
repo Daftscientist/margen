@@ -1,0 +1,163 @@
+/*
+ * Copyright (C) 2024 Igalia S.L.
+ * Copyright (c) 2026 Margen contributors
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE INC. OR
+ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#pragma once
+
+// The font backend on Skia, HarfBuzz and fontconfig: fontcore's FontBackend interfaces (FontBackend.h), implemented
+// with the Skia port's code. Upstream that code is compiled into the font classes themselves (FontSkia.cpp,
+// FontPlatformDataSkia.cpp, FontCacheSkia.cpp, GlyphPageSkia.cpp, ComplexTextControllerSkia.cpp,
+// FontCustomPlatformDataSkia.cpp); here it is these three classes, which the host installs with
+// installSkiaFontBackend().
+//
+// SkiaFontFace is what a FontPlatformData holds: an SkFont at the font's size, with its HarfBuzz font and the OpenType
+// features to shape with. SkiaFontCache is a font cache's part of the backend: the fontconfig font manager, the
+// HarfBuzz fonts and the cache of system fallback fonts, one per thread's font cache. SkiaCustomFont is a web font.
+
+#if USE(SKIA)
+
+#include "FontBackend.h"
+#include "SkiaHarfBuzzFont.h"
+#include "SkiaHarfBuzzFontCache.h"
+#include <hb.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
+#include <skia/core/SkFont.h>
+#include <skia/core/SkFontMgr.h>
+#include <skia/core/SkTypeface.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
+#include <wtf/HashMap.h>
+
+#if !OS(ANDROID) && !PLATFORM(WIN)
+#include "SkiaSystemFallbackFontCache.h"
+#endif
+
+namespace WebCore {
+
+class FontCreationContext;
+class FontDescription;
+
+// Installs the Skia font backend (FontBackend.h), once per process; later calls do nothing.
+WEBCORE_EXPORT void installSkiaFontBackend();
+// Whether the installed font backend is this one.
+WEBCORE_EXPORT bool isSkiaFontBackendInstalled();
+
+// The key every object of this backend answers to backendKey() with.
+FontBackendKey skiaFontBackendKey();
+
+class SkiaFontFace final : public FontBackendFace {
+public:
+    static Ref<SkiaFontFace> create(sk_sp<SkTypeface>&&, const FontMetadata&, Vector<hb_feature_t>&& features);
+
+    // The face of a font of this backend. Fonts without a face (the empty fonts of a font cache without a backend)
+    // have none: faceIfSkia answers null for them, and for faces of another backend.
+    static const SkiaFontFace* faceIfSkia(const FontPlatformData&);
+    static const SkiaFontFace& face(const FontPlatformData&);
+
+    const SkFont& skFont() const LIFETIME_BOUND { return m_font; }
+    SkiaHarfBuzzFont& harfBuzzFont() const { return m_hbFont.get(); }
+    // The HarfBuzz font at this face's size.
+    hb_font_t* hbFont() const;
+    const Vector<hb_feature_t>& features() const LIFETIME_BOUND { return m_features; }
+
+    static bool typefaceHasAnySupportedColorTable(const SkTypeface&);
+
+    // FontBackendFace
+    FontBackendKey backendKey() const final;
+    Ref<FontBackendFace> copyWithSize(float) const final;
+    unsigned hash() const final;
+    bool isEqual(const FontBackendFace&) const final;
+    String familyName() const final;
+    bool isFixedPitch() const final;
+    bool isColorBitmapFont() const final;
+    RefPtr<SharedBuffer> openTypeTable(uint32_t tag) const final;
+    Vector<FontPlatformData::FontVariationAxis> variationAxes(ShouldLocalizeAxisNames) const final;
+    FontBackendMetrics metrics() const final;
+    std::optional<Glyph> glyphForCodePoint(char32_t, std::optional<char32_t> variation) const final;
+    float advanceForGlyph(Glyph) const final;
+    FloatRect boundsForGlyph(Glyph) const final;
+    void boundsForGlyphs(std::span<const Glyph>, std::span<FloatRect>) const final;
+    FontBackendShapedRun shape(const FontBackendShapingRequest&) const final;
+
+private:
+    SkiaFontFace(sk_sp<SkTypeface>&&, const FontMetadata&, Vector<hb_feature_t>&&);
+
+    FontMetadata m_metadata;
+    SkFont m_font;
+    const Ref<SkiaHarfBuzzFont> m_hbFont;
+    Vector<hb_feature_t> m_features;
+};
+
+class SkiaFontCache final : public FontCacheBackend {
+public:
+    SkiaFontCache();
+    ~SkiaFontCache();
+
+    // The Skia part of the current thread's font cache.
+    static SkiaFontCache& forCurrentThread();
+
+    SkFontMgr& fontManager() const;
+    SkiaHarfBuzzFontCache& harfBuzzFontCache() LIFETIME_BOUND { return m_harfBuzzFontCache; }
+
+    // The OpenType features a font description and an @font-face rule ask for, in CSS's order of precedence.
+    static Vector<hb_feature_t> computeFeatures(const FontDescription&, const FontCreationContext&);
+
+    // FontCacheBackend
+    FontBackendKey backendKey() const final;
+    std::optional<FontPlatformData> createFontPlatformData(const FontDescription&, const AtomString& family, const FontCreationContext&, OptionSet<FontLookupOptions>) final;
+    std::optional<FontPlatformData> systemFallbackForCharacterCluster(const FontDescription&, bool preferColoredFont, StringView) final;
+    std::optional<FontPlatformData> lastResortFallbackFont(const FontDescription&) final;
+    Vector<String> systemFontFamilies() final;
+    RefPtr<FontBackendCustomFont> createCustomFont(SharedBuffer&, const String& itemInCollection) final;
+    void purgeInactiveFontData() final;
+
+private:
+    mutable sk_sp<SkFontMgr> m_fontManager;
+    SkiaHarfBuzzFontCache m_harfBuzzFontCache;
+#if !OS(ANDROID) && !PLATFORM(WIN)
+    SkiaSystemFallbackFontCache m_skiaSystemFallbackFontCache;
+#endif
+};
+
+class SkiaCustomFont final : public FontBackendCustomFont {
+public:
+    static Ref<SkiaCustomFont> create(sk_sp<SkTypeface>&& typeface) { return adoptRef(*new SkiaCustomFont(WTF::move(typeface))); }
+
+    // FontBackendCustomFont
+    FontPlatformData fontPlatformData(const FontDescription&, const FontCreationContext&, const FontCustomPlatformData&) final;
+    void clearVariationCache() final;
+    void clearUnusedVariationCacheEntries() final;
+
+private:
+    explicit SkiaCustomFont(sk_sp<SkTypeface>&&);
+
+    sk_sp<SkTypeface> retrieveOrAddCachedTypeface(const Vector<SkFontArguments::VariationPosition::Coordinate>&);
+
+    sk_sp<SkTypeface> m_typeface;
+    HashMap<unsigned, sk_sp<SkTypeface>> m_variationTypefacesCache;
+};
+
+} // namespace WebCore
+
+#endif // USE(SKIA)

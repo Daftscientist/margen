@@ -17,14 +17,14 @@ fn main() {
         .dep("margen_svgdom")
         .dep("margen_domtree")
         .dep("margen_cssparse")
-        .dep("margen_textshape")
+        .dep("margen_fontcore")
         .dep("margen_resload")
         .dep("margen_wtf")
         .configure(&mut build);
     ffi.configure(&mut build);
     build.define("BUILDING_WebCore", None);
-    // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`). Skia's headers and the definitions
-    // they need come from margen-skia, through textshape (see `Native::headers`); this crate links no Skia itself.
+    // The engine compiles for the Skia port (`USE(SKIA)`), but no header this crate reaches names a Skia type, so no
+    // Skia header is on the include path and the crate links no Skia.
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
     // MARGEN_NATIVE_ONLY=<substring> compiles only the matching translation units (a quick compile check while working on the sources;

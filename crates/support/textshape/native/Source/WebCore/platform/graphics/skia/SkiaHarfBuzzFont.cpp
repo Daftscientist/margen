@@ -27,10 +27,8 @@
 #include "SkiaHarfBuzzFont.h"
 
 #if USE(SKIA)
-#include "FontCache.h"
 #include "FontCascadeInlines.h"
-#include "FontPlatformData.h"
-#include "NotImplemented.h"
+#include "SkiaFontBackend.h"
 #include "SkiaHarfBuzzFontCache.h"
 #include <wtf/unicode/CharacterNames.h>
 
@@ -42,7 +40,7 @@ namespace WebCore {
 
 Ref<SkiaHarfBuzzFont> SkiaHarfBuzzFont::getOrCreate(SkTypeface& typeface)
 {
-    return FontCache::forCurrentThread().harfBuzzFontCache().font(typeface);
+    return SkiaFontCache::forCurrentThread().harfBuzzFontCache().font(typeface);
 }
 
 static hb_font_funcs_t* harfBuzzFontFunctions()
@@ -126,7 +124,7 @@ static HbUniquePtr<hb_face_t> createHarfBuzzFace(SkTypeface& typeface)
 
 SkiaHarfBuzzFont::SkiaHarfBuzzFont(SkTypeface& typeface)
     : m_uniqueID(typeface.uniqueID())
-    , m_isColorBitmapFont(FontPlatformData::skiaTypefaceHasAnySupportedColorTable(typeface))
+    , m_isColorBitmapFont(SkiaFontFace::typefaceHasAnySupportedColorTable(typeface))
 {
     auto hbFace = createHarfBuzzFace(typeface);
     HbUniquePtr<hb_font_t> hbFont(hb_font_create(hbFace.get()));
@@ -144,7 +142,7 @@ SkiaHarfBuzzFont::SkiaHarfBuzzFont(SkTypeface& typeface)
 
 SkiaHarfBuzzFont::~SkiaHarfBuzzFont()
 {
-    FontCache::forCurrentThread().harfBuzzFontCache().remove(m_uniqueID);
+    SkiaFontCache::forCurrentThread().harfBuzzFontCache().remove(m_uniqueID);
 }
 
 static inline hb_position_t skScalarToHarfBuzzPosition(SkScalar value)
@@ -153,14 +151,14 @@ static inline hb_position_t skScalarToHarfBuzzPosition(SkScalar value)
     return clampTo<int>(value * hbPosition);
 }
 
-hb_font_t* SkiaHarfBuzzFont::scaledFont(const FontPlatformData& fontPlatformData)
+hb_font_t* SkiaHarfBuzzFont::scaledFont(const SkFont& font, bool isColorBitmapFont)
 {
-    float size = fontPlatformData.size();
+    float size = font.getSize();
     auto scale = skScalarToHarfBuzzPosition(size);
     hb_font_set_scale(m_font.get(), scale, scale);
     hb_font_set_ptem(m_font.get(), size);
-    m_scaledFont = fontPlatformData.skFont();
-    m_isColorBitmapFont = fontPlatformData.isColorBitmapFont();
+    m_scaledFont = font;
+    m_isColorBitmapFont = isColorBitmapFont;
     return m_font.get();
 }
 

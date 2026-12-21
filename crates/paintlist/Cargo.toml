@@ -16,9 +16,12 @@ gfxtypes = { path = "../internal/gfxtypes" }
 webdata = { path = "../internal/webdata" }
 # SharedBuffer (image data, filter and display list resources) and ImageObserver, which an Image reports to.
 resload = { path = "../support/resload" }
+# The font classes with no font backend: text is drawn from a FontCascade (FontCascadePaint.cpp: drawText, emphasis
+# marks, the glyph display lists), and a Font is the PaintFont a context draws glyphs of.
+fontcore = { path = "../support/fontcore" }
 
 [dev-dependencies]
-# The text test shapes a string with the font layer (Ahem) and records its glyphs.
+# The text test shapes a string with the Skia font backend (Ahem) and records its glyphs.
 textshape = { path = "../support/textshape" }
 # The image test decodes a PNG and records a drawing of it.
 imgcodec = { path = "../support/imgcodec" }

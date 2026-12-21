@@ -280,14 +280,14 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 |---|---|---|
 | Tokenize HTML | `htmlparse` | `margen-wtf`, `webnames`. No CSS, graphics or fonts |
 | Parse CSS | `cssparse` | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `fontvalues`, `resload`. No Skia, paint crate or fontconfig |
-| Parse HTML into a DOM | `markdom` (pulls in `domtree`, `htmlparse`, `cssparse`) | The above, plus `margen-abi`; today also `paintlist`, `textshape` and Skia, which the DOM does not need for long (see below) |
+| Parse HTML into a DOM | `markdom` (pulls in `domtree`, `htmlparse`, `cssparse`) | The above, plus `margen-abi` and `fontcore` (the font classes, with no font backend); today also `paintlist`, which the DOM does not need for long (see below). No Skia or fontconfig |
 | Computed styles, no layout | `markdom` + `cssstyle` | The above, plus `svgdom` |
-| Box geometry for your own renderer | Block and inline layout today: `markdom` + `cssstyle` + `boxlayout`. Tables, flex and grid: + `rendertree` and `stylecompose` | The same |
-| HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](examples/html-to-png/README.md). Every page: + `paintcompose` | Plus `imgcodec`; `boxpaint` is plain Rust |
+| Box geometry for your own renderer | Block and inline layout today: `markdom` + `cssstyle` + `boxlayout`. Tables, flex and grid: + `rendertree` and `stylecompose`. Add `textshape` to measure text in real fonts | The same; `textshape` adds Skia's fonts, HarfBuzz and fontconfig |
+| HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint` + `textshape`, joined in [`examples/html-to-png`](examples/html-to-png/README.md). Every page: + `paintcompose` | Plus `imgcodec`; `boxpaint` is plain Rust |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings | |
-| 2D drawing library | `paintlist` + `pixpaint` (+ `textshape`) | `paintlist` alone: `margen-wtf`, `gfxtypes`, `webdata`, `resload`. `pixpaint` adds Skia, `imgcodec`, `textshape` and `fontvalues` |
+| 2D drawing library | `paintlist` + `pixpaint` (+ `textshape` for text) | `paintlist` alone: `margen-wtf`, `gfxtypes`, `webdata`, `resload`, `fontcore`. `pixpaint` adds Skia, `imgcodec`, `textshape` and `fontvalues` |
 
-Parsing, the DOM, style and layout are meant to need no graphics library: they reach fonts through an interface that a font backend (`textshape`, on Skia and HarfBuzz) implements, and draw nothing. The HTML tokenizer and the CSS parser are there already. The DOM still holds drawable images and the style and layout crates still use the font backend directly, so a DOM, style or layout program links Skia and fontconfig for now. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#crate-dependencies) lists what each crate may depend on and what is left to cut, and `scripts/check-deps.py` checks it on every push.
+Parsing, the DOM, style and layout need no graphics library: they draw nothing, and they reach fonts through `fontcore`, whose font backend interface a backend implements. The one on Skia, HarfBuzz and fontconfig is `textshape`; a program that measures or draws text adds it and calls `textshape::install()` once at start, before the first font is made. Without a backend every font is empty (no glyphs, zero widths), which is enough for parsing and computed styles. The DOM still holds drawable images, so a DOM, style or layout program still links `paintlist` (no Skia) for now. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#crate-dependencies) lists what each crate may depend on and what is left to cut, and `scripts/check-deps.py` checks it on every push.
 
 [`examples/html-to-png`](examples/html-to-png/README.md) is the HTML to PNG row as a program you can run; examples for the other rows are planned.
 

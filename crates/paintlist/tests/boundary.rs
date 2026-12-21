@@ -1,7 +1,7 @@
 //! The crate's native code: every file is recorded once (PROVENANCE.tsv, sources.txt, forwarding.tsv), its includes
 //! stay inside the crate and the crates below it, and a program that records and replays display lists links no
-//! rasteriser (Skia), font implementation, image decoder or upper layer: the paint backend, the font layer and the
-//! decoders live above it.
+//! rasteriser (Skia), font, image decoder or upper layer: the paint backend, the font backend and the decoders live
+//! above it, and the font classes (fontcore, below it) are linked only by a program that draws text.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -85,11 +85,11 @@ fn only_other_port(condition: &str) -> bool {
 #[test]
 fn includes_stay_inside_the_crate_and_below_it() {
     let mut allowed = header_names(&crate_dir());
-    for below in ["margen-wtf", "gfxtypes", "resload", "webdata"] {
+    for below in ["margen-wtf", "gfxtypes", "resload", "webdata", "fontcore", "fontvalues", "webnames"] {
         allowed.extend(header_names(&sibling(below)));
     }
     let mut problems = Vec::new();
-    for file in native_files(&crate_dir()).into_iter().chain(["../shim/paintlist_ffi.cpp".to_string()]) {
+    for file in native_files(&crate_dir()).into_iter().chain(["../shim/paintlist_ffi.cpp".to_string(), "../shim/text_ffi.cpp".to_string()]) {
         if !(file.ends_with(".h") || file.ends_with(".cpp")) {
             continue;
         }
@@ -177,8 +177,9 @@ fn names_the_rasteriser(symbol: &str) -> bool {
     })
 }
 
-/// Engine classes that a drawing-vocabulary program must not link: the font implementation, the image decoders, the
-/// DOM, the page, style and rendering. A name matches `WebCore::<name>` when the next character does not continue a
+/// Engine classes that a program that records and replays display lists must not link: the fonts (which only text
+/// drawing, FontCascadePaint.cpp and shim/text_ffi.cpp, pulls in), the image decoders, the DOM, the page, style and
+/// rendering. A name matches `WebCore::<name>` when the next character does not continue a
 /// lowercase word, so `Render` finds `RenderBox` but not the value type `RenderingMode`; names ending in `::` match
 /// members of that class only, so `Document::` does not match the value type `DocumentMarkerLineStyle`. `PaintFont`
 /// and `FontSmoothingMode` are the vocabulary's own and are not listed. Only the defined name is checked, not the

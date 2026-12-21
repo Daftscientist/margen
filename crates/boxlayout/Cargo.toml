@@ -21,12 +21,15 @@ cssparse = { path = "../cssparse" }
 resload = { path = "../support/resload" }
 # Headers of the layout box tree and of the inline display geometry live in svgdom (its render headers include them).
 svgdom = { path = "../svgdom" }
-# Fonts: text is measured with the font cascades of computed styles.
-textshape = { path = "../support/textshape" }
+# Fonts: text is measured with the font cascades of computed styles (the font classes, with no font backend: the host
+# installs one, such as textshape's).
+fontcore = { path = "../support/fontcore" }
 
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.
 markdom = { path = "../markdom" }
+# The tests lay text out in the Ahem test font, on the Skia font backend they install (as a host does).
+textshape = { path = "../support/textshape" }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

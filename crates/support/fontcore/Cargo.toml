@@ -1,0 +1,25 @@
+[package]
+name = "fontcore"
+description = "WebKit's fonts with no font backend: fonts, font cascades with fallback, the font cache, glyph pages, text runs and the two text shapers, on a font backend (font files, glyph metrics, shaping) that the host installs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_fontcore"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../../internal/margen-wtf" }
+# The font values fonts are made for: font descriptions, face selection, generic families, feature settings, text flags.
+fontvalues = { path = "../../internal/fontvalues" }
+# Geometry, colours and paths (glyph bounds, glyph positions, glyph outlines; Font is the PaintFont a context draws).
+gfxtypes = { path = "../../internal/gfxtypes" }
+# The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).
+webnames = { path = "../../internal/webnames" }
+# SharedBuffer: web font files and OpenType tables are bytes in a SharedBuffer.
+resload = { path = "../resload" }
+
+[build-dependencies]
+margen-build = { path = "../../internal/margen-build" }
+cc = { version = "1", features = ["parallel"] }
+pkg-config = "0.3"
