@@ -28,7 +28,6 @@
 #include "config.h"
 #include "HTMLTokenizer.h"
 
-#include "CSSTokenizerInputStream.h"
 #include "HTMLEntityParser.h"
 #include "HTMLNames.h"
 #include "MarkupTokenizerInlines.h"
@@ -38,6 +37,11 @@
 namespace WebCore {
 
 using namespace HTMLNames;
+
+// The character the input stream preprocessor hands out at the end of closed input: a null character, which
+// InputStreamPreprocessor only lets through at the end of the file. Upstream borrows the CSS tokenizer's constant of the
+// same name and value (CSSTokenizerInputStream.h); the HTML tokenizer has its own so that it does not need the CSS parser.
+static constexpr char16_t kEndOfFileMarker = 0;
 
 // https://html.spec.whatwg.org/multipage/parsing.html#data-state
 // In the Data state, '<' switches to TagOpenState, '&' switches to a character

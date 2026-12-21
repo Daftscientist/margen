@@ -10,8 +10,9 @@ build = "build.rs"
 
 [dependencies]
 margen-wtf = { path = "../internal/margen-wtf" }
-# Headers only, reached through cssparse's include roots: WebCore's config.h and export macros (margen-wtf), QualifiedName and the HTML name table (webnames). Nothing of cssparse is linked.
-cssparse = { path = "../cssparse" }
+# Headers only: QualifiedName and the HTML name table, which the token's attribute header and the tokenizer name. The
+# tokenizer calls none of their code, so webnames' library is not linked.
+webnames = { path = "../internal/webnames" }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

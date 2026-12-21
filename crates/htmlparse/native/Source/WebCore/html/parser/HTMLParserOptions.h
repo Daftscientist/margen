@@ -34,6 +34,11 @@ public:
     explicit HTMLParserOptions();
     explicit HTMLParserOptions(Document&);
 
+    // The depth limit of a parser that has no Document to read settings from. It is the default of the
+    // maximumHTMLParserDOMTreeDepth setting (SettingsBase::defaultMaximumHTMLParserDOMTreeDepth); markdom's
+    // HTMLParserOptions.cpp, which sees both, checks that they agree. Kept here so that the tokenizer needs no settings.
+    static constexpr unsigned defaultMaximumDOMTreeDepth = 512;
+
     // See https://html.spec.whatwg.org/#scripting-flag for more information.
     bool scriptingFlag;
     bool usePreHTML5ParserQuirks;
