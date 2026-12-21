@@ -29,7 +29,6 @@
 #include "CSSInvertFunction.h"
 #include "ColorMatrix.h"
 #include "ColorUtilities.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"

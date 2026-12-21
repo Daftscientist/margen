@@ -31,7 +31,7 @@
 #include "AffineTransform.h"
 #include "PathStream.h"
 #include "PathTraversalState.h"
-#include "PaintBackend.h"
+#include "PathBackend.h"
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>

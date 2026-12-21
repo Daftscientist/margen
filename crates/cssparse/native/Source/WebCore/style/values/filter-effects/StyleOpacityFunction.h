@@ -29,7 +29,6 @@
 
 namespace WebCore {
 
-class FilterEffect;
 class FilterOperation;
 
 namespace CSS {
@@ -74,7 +73,6 @@ template<> struct Blending<OpacityParameters> {
 
 // MARK: - Evaluation
 
-template<> struct Evaluation<OpacityParameters, Ref<FilterEffect>> { auto operator()(const OpacityParameters&) -> Ref<FilterEffect>; };
 
 // MARK: - Platform
 

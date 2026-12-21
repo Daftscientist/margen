@@ -36,6 +36,7 @@
 #include "SVGFilterRenderer.h"
 #include "SourceGraphic.h"
 #include "StyleFilter.h"
+#include "StyleFilterEffects.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
 #include <wtf/TZoneMallocInlines.h>
 

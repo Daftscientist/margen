@@ -30,7 +30,6 @@
 #include "CSSFilterFunctionDescriptor.h"
 #include "ColorMatrix.h"
 #include "ColorUtilities.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"

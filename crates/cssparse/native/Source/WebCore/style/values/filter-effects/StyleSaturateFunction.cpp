@@ -28,7 +28,6 @@
 #include "AnimationUtilities.h"
 #include "CSSFilterFunctionDescriptor.h"
 #include "CSSSaturateFunction.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -73,14 +72,6 @@ auto Blending<Saturate>::blend(const Saturate& from, const Saturate& to, const B
     }
 
     return { Style::blend(from.value, to.value, context) };
-}
-
-// MARK: - Evaluation
-
-auto Evaluation<Saturate, Ref<FilterEffect>>::operator()(const Saturate& value) -> Ref<FilterEffect>
-{
-    auto inputParameters = Vector<float> { evaluate<float>(value) };
-    return FEColorMatrix::create(ColorMatrixType::FECOLORMATRIX_TYPE_SATURATE, WTF::move(inputParameters));
 }
 
 // MARK: - Platform

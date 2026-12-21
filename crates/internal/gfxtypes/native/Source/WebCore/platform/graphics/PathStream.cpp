@@ -28,7 +28,7 @@
 
 #include "AffineTransform.h"
 #include "GeometryUtilities.h"
-#include "PaintBackend.h"
+#include "PathBackend.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

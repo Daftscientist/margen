@@ -28,7 +28,6 @@
 #include "CSSFilterFunctionDescriptor.h"
 #include "CSSSepiaFunction.h"
 #include "ColorMatrix.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"

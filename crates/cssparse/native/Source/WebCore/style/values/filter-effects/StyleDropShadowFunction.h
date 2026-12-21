@@ -30,7 +30,6 @@
 
 namespace WebCore {
 
-class FilterEffect;
 class FilterOperation;
 
 namespace CSS {
@@ -79,7 +78,6 @@ template<> struct ToStyle<CSS::DropShadow> { auto operator()(const CSS::DropShad
 
 // MARK: - Evaluation
 
-template<> struct Evaluation<DropShadow, Ref<FilterEffect>> { auto operator()(const DropShadow&, const Style::ComputedStyle&) -> Ref<FilterEffect>; };
 
 // MARK: - Platform
 

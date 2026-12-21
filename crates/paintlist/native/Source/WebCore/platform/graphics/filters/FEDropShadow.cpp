@@ -22,6 +22,7 @@
 #include "FEDropShadow.h"
 
 #include "FEGaussianBlur.h"
+#include "FilterOutsets.h"
 #include "Filter.h"
 #include "GraphicsContext.h"
 #include <wtf/text/TextStream.h>
@@ -121,14 +122,8 @@ FloatRect FEDropShadow::calculateImageRect(const Filter& filter, std::span<const
 
 IntOutsets FEDropShadow::calculateOutsets(const FloatSize& offset, const FloatSize& stdDeviation)
 {
-    IntSize outsetSize = FEGaussianBlur::calculateOutsetSize(stdDeviation);
-
-    int top = std::max<int>(0, outsetSize.height() - offset.height());
-    int right = std::max<int>(0, outsetSize.width() + offset.width());
-    int bottom = std::max<int>(0, outsetSize.height() + offset.height());
-    int left = std::max<int>(0, outsetSize.width() - offset.width());
-
-    return { top, right, bottom, left };
+    // Margen: the arithmetic is in gfxtypes (FilterOutsets.h), where the CSS filter values reach it without a filter effect.
+    return dropShadowOutsets(offset, stdDeviation);
 }
 
 OptionSet<FilterRenderingMode> FEDropShadow::supportedFilterRenderingModes(OptionSet<FilterRenderingMode> preferredFilterRenderingModes) const

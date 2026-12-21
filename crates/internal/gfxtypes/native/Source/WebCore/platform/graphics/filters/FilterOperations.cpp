@@ -27,8 +27,7 @@
 #include "FilterOperations.h"
 
 #include "AnimationUtilities.h"
-#include "FEGaussianBlur.h"
-#include "ImageBuffer.h"
+#include "FilterOutsets.h"
 #include "IntSize.h"
 #include <ranges>
 #include <wtf/TZoneMallocInlines.h>
@@ -65,7 +64,7 @@ IntOutsets FilterOperations::outsets() const
         case FilterOperation::Type::Blur: {
             Ref blurOperation = downcast<BlurFilterOperation>(operation.get());
             float stdDeviation = blurOperation->stdDeviation();
-            IntSize outsetSize = FEGaussianBlur::calculateOutsetSize({ stdDeviation, stdDeviation });
+            IntSize outsetSize = gaussianBlurOutsetSize({ stdDeviation, stdDeviation });
             IntOutsets outsets(outsetSize.height(), outsetSize.width(), outsetSize.height(), outsetSize.width());
             totalOutsets += outsets;
             break;
@@ -73,7 +72,7 @@ IntOutsets FilterOperations::outsets() const
         case FilterOperation::Type::DropShadow: {
             Ref dropShadowOperation = downcast<DropShadowFilterOperation>(operation.get());
             float stdDeviation = dropShadowOperation->stdDeviation();
-            IntSize outsetSize = FEGaussianBlur::calculateOutsetSize({ stdDeviation, stdDeviation });
+            IntSize outsetSize = gaussianBlurOutsetSize({ stdDeviation, stdDeviation });
 
             int top = std::max(0, outsetSize.height() - dropShadowOperation->y());
             int right = std::max(0, outsetSize.width() + dropShadowOperation->x());

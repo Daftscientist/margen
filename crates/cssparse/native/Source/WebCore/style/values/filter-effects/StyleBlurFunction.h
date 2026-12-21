@@ -29,7 +29,6 @@
 
 namespace WebCore {
 
-class FilterEffect;
 class FilterOperation;
 
 namespace CSS {
@@ -69,7 +68,6 @@ template<> struct ToStyle<CSS::Blur> { auto operator()(const CSS::Blur&, const B
 
 // MARK: - Evaluation
 
-template<> struct Evaluation<Blur, Ref<FilterEffect>> { auto operator()(const Blur&, const Style::ComputedStyle&) -> Ref<FilterEffect>; };
 
 // MARK: - Platform
 

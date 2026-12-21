@@ -85,7 +85,7 @@ Replaying needs a paint backend installed (the null one will do): without one th
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`gfxtypes`](../internal/gfxtypes/README.md) (geometry, colours, colour spaces, transforms, path segments, the drawing value enums and `PaintFont`), [`webdata`](../internal/webdata/README.md), [`resload`](../support/resload/README.md) (`SharedBuffer` and `ImageObserver`), [`textshape`](../support/textshape/README.md) and [`imgcodec`](../support/imgcodec/README.md) (their test builds only) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`gfxtypes`](../internal/gfxtypes/README.md) (geometry, colours, colour spaces, transforms, paths, filter operations, the drawing value enums and `PaintFont`), [`webdata`](../internal/webdata/README.md), [`resload`](../support/resload/README.md) (`SharedBuffer` and `ImageObserver`), [`textshape`](../support/textshape/README.md) and [`imgcodec`](../support/imgcodec/README.md) (their test builds only) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | No system library is needed beyond WTF's. |
 
@@ -99,10 +99,10 @@ No Skia, font, decoder, DOM, style or rendering header is on the include path.
 |---|---|
 | The context | `GraphicsContext` (abstract), `GraphicsContextState`, `NullGraphicsContext`, `BifurcatedGraphicsContext`, `GraphicsStyle`, `SourceBrush`, `SourceImage` |
 | The display list | `DisplayList::DisplayList`, its items (`DisplayListItems`), `Recorder` and `RecorderImpl`, `ImageBufferDisplayListBackend` |
-| Paths | `Path`, `PathImpl`, `PathStream`, `PathTraversalState`, `PathUtilities` (the segments are `gfxtypes`') |
+| Paths | `PathUtilities`. `Path`, `PathImpl`, `PathStream`, `PathTraversalState` and the segments are `gfxtypes`': paths are values, and the backend's platform path is installed there (`PathBackend.h`) when a paint backend is |
 | Paint sources | `Gradient`, `GradientColorStops`, `Pattern`, `GeneratedImage` and its kinds |
 | Images | `Image` (abstract), `NativeImage` (a handle over a `NativeImageBackend`), `ImageBuffer` and its backend interface, `PixelBuffer` and the portable pixel conversions |
-| Filters | The `FilterEffect` graph (`FEBlend` to `FETurbulence`, the light sources, `SourceGraphic`, `SourceAlpha`); appliers come from the backend |
+| Filters | The `FilterEffect` graph (`FEBlend` to `FETurbulence`, the light sources, `SourceGraphic`, `SourceAlpha`); appliers come from the backend. The filter operation list a CSS `filter` value becomes (`FilterOperation`, `FilterOperations`) and the blur outset arithmetic are `gfxtypes`' |
 | Form controls | The `ControlPart` models and `ControlFactory`, which asks the backend for the platform's controls |
 | The backend registry | `PaintBackend`, `NullPaintBackend`, `PreparedGlyphRun`, `NativeImageBackend` |
 

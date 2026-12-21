@@ -27,7 +27,7 @@
 
 #include "CSSBlurFunction.h"
 #include "CSSFilterFunctionDescriptor.h"
-#include "FEGaussianBlur.h"
+#include "FilterOutsets.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 
@@ -42,7 +42,7 @@ Blur Blur::passthroughForInterpolation()
 IntOutsets Blur::calculateOutsets(ZoomFactor zoom) const
 {
     auto stdDeviation = evaluate<float>(value, zoom);
-    return FEGaussianBlur::calculateOutsets({ stdDeviation, stdDeviation });
+    return gaussianBlurOutsets({ stdDeviation, stdDeviation });
 }
 
 // MARK: - Evaluation

@@ -27,6 +27,7 @@
 #include "FEGaussianBlur.h"
 
 #include "Filter.h"
+#include "FilterOutsets.h"
 #include "GraphicsContext.h"
 #include <numbers>
 #include <wtf/text/TextStream.h>
@@ -85,33 +86,10 @@ FloatSize FEGaussianBlur::effectiveStdDeviation(OptionSet<FilterRenderingOption>
     return { m_stdX, m_stdY };
 }
 
-static inline float gaussianKernelFactor()
-{
-    return 3 / 4.f * sqrtf(2 * std::numbers::pi_v<float>);
-}
-
-static int clampedToKernelSize(float value)
-{
-    static constexpr unsigned maxKernelSize = 500;
-
-    // Limit the kernel size to 500. A bigger radius won't make a big difference for the result image but
-    // inflates the absolute paint rect too much. This is compatible with Firefox' behavior.
-    unsigned size = std::max<unsigned>(2, static_cast<unsigned>(floorf(value * gaussianKernelFactor() + 0.5f)));
-    return clampTo<int>(std::min(size, maxKernelSize));
-}
-    
+// Margen: the kernel arithmetic is in gfxtypes (FilterOutsets.h), where the CSS filter values reach it without a filter effect.
 IntSize FEGaussianBlur::calculateUnscaledKernelSize(FloatSize stdDeviation)
 {
-    ASSERT(stdDeviation.width() >= 0 && stdDeviation.height() >= 0);
-    IntSize kernelSize;
-
-    if (stdDeviation.width())
-        kernelSize.setWidth(clampedToKernelSize(stdDeviation.width()));
-
-    if (stdDeviation.height())
-        kernelSize.setHeight(clampedToKernelSize(stdDeviation.height()));
-
-    return kernelSize;
+    return gaussianBlurUnscaledKernelSize(stdDeviation);
 }
 
 IntSize FEGaussianBlur::calculateKernelSize(const Filter& filter, FloatSize stdDeviation)
@@ -122,10 +100,7 @@ IntSize FEGaussianBlur::calculateKernelSize(const Filter& filter, FloatSize stdD
 
 IntSize FEGaussianBlur::calculateOutsetSize(FloatSize stdDeviation)
 {
-    auto kernelSize = calculateUnscaledKernelSize(stdDeviation);
-
-    // We take the half kernel size and multiply it with three, because we run box blur three times.
-    return { 3 * kernelSize.width() / 2, 3 * kernelSize.height() / 2 };
+    return gaussianBlurOutsetSize(stdDeviation);
 }
 
 FloatRect FEGaussianBlur::calculateImageRect(const Filter& filter, std::span<const FloatRect> inputImageRects, const FloatRect& primitiveSubregion) const
@@ -148,8 +123,7 @@ FloatRect FEGaussianBlur::calculateImageRect(const Filter& filter, std::span<con
 
 IntOutsets FEGaussianBlur::calculateOutsets(const FloatSize& stdDeviation)
 {
-    IntSize outsetSize = calculateOutsetSize(stdDeviation);
-    return { outsetSize.height(), outsetSize.width(), outsetSize.height(), outsetSize.width() };
+    return gaussianBlurOutsets(stdDeviation);
 }
 
 bool FEGaussianBlur::resultIsAlphaImage(std::span<const Ref<FilterImage>> inputs) const
