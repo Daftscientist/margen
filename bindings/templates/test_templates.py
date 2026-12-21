@@ -31,8 +31,9 @@ OWN = re.compile(r"^margen_(js|go|py|arena|thread)(_|$)|.*_go_set_")
 # Hand-written runtime sources that call the C ABI (the generated files are found through render.OUTPUTS).
 RUNTIME_SOURCES = [
     "python/src/margen/_runtime.py",
-    "node/addon/node_runtime.c",
-    "node/addon/addon.c",
+    "js/addon/node_runtime.c",
+    "js/lib/backends/bun.js",
+    "js/addon/addon.c",
     "go/margen/runtime.go",
     "go/margen/runtime_bridge.c",
     "csharp/src/Margen/Native.cs",

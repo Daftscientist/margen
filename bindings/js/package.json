@@ -1,0 +1,15 @@
+{
+  "name": "margen",
+  "version": "0.0.0",
+  "description": "JavaScript bindings for Margen's web APIs (DOM, CSSOM, events, ...) over its C ABI: bun:ffi under Bun, a Node-API addon under Node",
+  "main": "lib/index.js",
+  "exports": { ".": "./lib/index.js" },
+  "license": "LGPL-2.1-or-later",
+  "engines": { "node": ">=18", "bun": ">=1.1" },
+  "files": ["lib", "addon", "binding.gyp", "build.sh", "scripts"],
+  "gypfile": true,
+  "scripts": {
+    "install": "node scripts/install.js",
+    "test": "sh test/run.sh"
+  }
+}

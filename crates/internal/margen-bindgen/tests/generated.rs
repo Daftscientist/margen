@@ -260,3 +260,55 @@ fn sibling(path: &str) -> std::path::PathBuf {
     }
     panic!("no crate {name} under {}", root.display());
 }
+
+/// Copies `tests/webidl` into two directories, the way the IDL files are split between `webkit/` and the crates that
+/// own some of them, and returns both.
+fn split_idl_tree(name: &str) -> (PathBuf, PathBuf) {
+    let scratch = scratch(name);
+    let (webkit, crate_owned) = (scratch.join("webkit"), scratch.join("crate"));
+    for source in model::load_tree(&crate_dir().join("tests/webidl"), &features()).unwrap() {
+        // Everything under animation/ is "owned by a crate", the rest stays in webkit/.
+        let root = if source.path.starts_with("animation/") { &crate_owned } else { &webkit };
+        let to = root.join(&source.path);
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::copy(crate_dir().join("tests/webidl").join(&source.path), to).unwrap();
+    }
+    (webkit, crate_owned)
+}
+
+#[test]
+fn idl_files_in_several_directories_are_one_tree() {
+    let (webkit, crate_owned) = split_idl_tree("split");
+    assert!(crate_owned.join("animation").is_dir(), "the fixture has animation IDL files");
+    let whole = model::load_tree(&crate_dir().join("tests/webidl"), &features()).unwrap();
+    let split = model::load_trees(&[webkit.clone(), crate_owned.clone()], &features()).unwrap();
+    let paths = |files: &[model::SourceFile]| files.iter().map(|f| f.path.clone()).collect::<Vec<_>>();
+    assert_eq!(paths(&split), paths(&whole), "the same files, in the same order, whichever directory holds each");
+    let generated = |sources| generate_from(sources, features(), &Engine::default()).files;
+    assert_eq!(generated(split), generated(whole), "the same output");
+}
+
+#[test]
+fn an_idl_file_in_two_directories_is_an_error() {
+    let (webkit, crate_owned) = split_idl_tree("duplicate");
+    std::fs::create_dir_all(webkit.join("animation")).unwrap();
+    std::fs::copy(crate_owned.join("animation/ComputedEffectTiming.idl"), webkit.join("animation/ComputedEffectTiming.idl")).unwrap();
+    let error = model::load_trees(&[webkit, crate_owned], &features()).err().expect("a duplicate is refused").to_string();
+    assert!(error.contains("animation/ComputedEffectTiming.idl is in two places"), "{error}");
+}
+
+#[test]
+fn copy_inputs_finds_each_file_in_whichever_directory_holds_it() {
+    let (webkit, crate_owned) = split_idl_tree("copy");
+    let opts = margen_bindgen::Options {
+        webcore: vec![webkit, crate_owned],
+        features: sibling("margen-wtf/native/config/cmakeconfig.h"),
+        engine_headers: Vec::new(),
+    };
+    let wanted = margen_bindgen::input_files(&opts).unwrap();
+    let dest = scratch("copy-dest");
+    assert_eq!(margen_bindgen::copy_inputs(&opts, &dest).unwrap(), wanted.len());
+    for name in &wanted {
+        assert!(dest.join(name).is_file(), "{name} was not copied");
+    }
+}

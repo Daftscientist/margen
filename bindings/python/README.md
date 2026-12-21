@@ -2,7 +2,7 @@
 
 Python bindings for Margen's web APIs: the same `Document`, `Element`, `EventTarget`, `Event` and friends that a web page's script has, with the same names and behaviour, called from Python.
 
-Status: **tested** against the C test double in `../testdouble` (Python 3.12). Not yet run against the real library, which is still being built.
+Status: **tested** against the C test double in `../testdouble` (Python 3.12 in CI and locally): the shared conformance suite (`../conformance`, all 34 cases), the package's own tests, and a per-call cost benchmark (`bench/bench.sh`). Not yet run against the real library, which is still being built.
 
 ## How it works
 
@@ -66,7 +66,8 @@ Point `MARGEN_LIBRARY` at the shared library, or call `margen.load("/path/to/lib
 
 ```sh
 cd bindings/python
-python3 -m unittest discover -s tests -v
+sh test/run.sh                                   # the tests, then the check that every conformance case was reported
+python3 -m unittest discover -s tests -v          # only the tests
 ```
 
 The test builds the test double (a few hundred lines of C that stand in for the real library; it needs `cc`) and runs every test against it. Set `MARGEN_TESTDOUBLE` to use a library you built yourself. The tests also check that no object, string or callback is leaked.

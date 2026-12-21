@@ -1,0 +1,7 @@
+
+  // {{idl}}
+  const {{c}} = rt.union('{{name.idl}}', [
+{{#members}}
+    { tag: {{tag_value}}, kind: '{{type.kind}}'{{#type.kind==dict}}, dictionary: {{type.c}}, interface: '{{type.interface}}'{{/type.kind==dict}} },
+{{/members}}
+  ]);

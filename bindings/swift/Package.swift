@@ -20,5 +20,7 @@ let package = Package(
         .systemLibrary(name: "CMargen", path: "Sources/CMargen"),
         .target(name: "Margen", dependencies: ["CMargen"]),
         .testTarget(name: "MargenTests", dependencies: ["Margen"]),
+        // Measures what one call into the library costs: bench/bench.sh. Not part of the library.
+        .executableTarget(name: "MargenBench", dependencies: ["Margen"]),
     ]
 )

@@ -15,5 +15,8 @@ Darwin) ext=dylib ;;
 esac
 ln -s "$lib" "$tmp/libmargen.$ext"
 cd "$here"
+report=$here/build/conformance.txt
+rm -f "$report"
 CGO_ENABLED=1 CGO_CFLAGS="-I$td/include" CGO_LDFLAGS="-L$tmp -L$lib_dir -Wl,-rpath,$tmp -Wl,-rpath,$lib_dir" \
-    exec go test -count=1 -tags testdouble ./...
+    MARGEN_CONFORMANCE_REPORT=$report go test -count=1 -tags testdouble ./...
+python3 "$here/../conformance/check.py" go "$report"

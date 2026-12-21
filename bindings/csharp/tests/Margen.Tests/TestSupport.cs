@@ -86,7 +86,8 @@ public abstract class EngineTest : IDisposable
 {
     protected EngineTest()
     {
-        Library.Initialize();
+        // The thread that initializes the library is its document thread, so every test does it there.
+        DocumentThread.Run(Library.Initialize);
         Settle(0, "objects left over from an earlier test");
     }
 
