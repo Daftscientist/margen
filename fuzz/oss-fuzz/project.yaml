@@ -9,7 +9,7 @@ primary_contact: ""
 auto_ccs: []
 fuzzing_engines:
   - libfuzzer
-# UndefinedBehaviorSanitizer is not listed: it reports six known, harmless kinds of undefined behaviour in WTF and layout that
+# UndefinedBehaviorSanitizer is not listed: it reports seven known, harmless kinds of undefined behaviour in WTF, layout and the CSS parser that
 # .depot/ubsan.supp suppresses and OSS-Fuzz cannot read. Add `undefined` when those are fixed (docs/STUBS.md).
 sanitizers:
   - address

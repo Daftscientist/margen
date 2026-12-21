@@ -55,7 +55,16 @@ scripts/margen-build <the crates you touched and the crates above them>
 python3 scripts/check-doc-links.py   # if you changed any Markdown: links and anchors resolve
 ```
 
-Every push and every pull request also runs the [Checks workflow](.github/workflows/checks.yml) on GitHub: the one-owner check, the link check, the Cargo workspace against its lock file, and the self-tests of the checking tools. It does not build or test the crates, because compiling the engine's C++ takes too long there; `scripts/margen-build` does that.
+Every push and every pull request also runs the [Checks workflow](.github/workflows/checks.yml) on GitHub: the one-owner check, the link check, the Cargo workspace against its lock file, and the self-tests of the checking tools (including the one of the tool that carries WebKit's upstream fixes into the crates, [`scripts/upstream-sync.py`](scripts/upstream-sync.py)). It does not build or test the crates, because compiling the engine's C++ takes too long there; `scripts/margen-build` does that.
+
+If you changed a parser, selector matching or style computation, also run the sanitizers and the fuzzers on the crates concerned (both run remotely on Depot, set up as `scripts/margen-build` is):
+
+```bash
+scripts/margen-sanitize htmlparse cssparse        # the crates' tests under AddressSanitizer and UndefinedBehaviorSanitizer
+scripts/margen-fuzz css_stylesheet css_values     # the libFuzzer targets in fuzz/, 60 seconds each
+```
+
+[SECURITY.md](SECURITY.md) and [fuzz/README.md](fuzz/README.md) say what they cover. They also run on GitHub, nightly and on pushes to `main` ([Security workflow](.github/workflows/security.yml)).
 
 Every pull request to `main` also runs the [engine workflow](.github/workflows/engine.yml): it builds the whole engine from the crates on Depot, runs the plumbing programs, the feature tests, the web-platform-tests subset and the WebKit LayoutTests reftests, and fails if a test that passed stops passing. `scripts/margen-engine` runs the same job from your checkout. What it runs, the current results and how to update a baseline are in [docs/TESTING.md](docs/TESTING.md).
 

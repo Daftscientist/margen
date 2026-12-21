@@ -360,3 +360,14 @@ The whole engine is built and tested on every pull request ([DECISIONS.md](DECIS
 ## Documentation assets
 
 The brand pack replaced the original logo and social preview. Their files and generator were removed after the documentation switched to the brand pack and the pipeline graphic.
+
+## Security checks (2026-12-21)
+
+| What | Status |
+|---|---|
+| The fuzz targets cover the HTML tokenizer and tree builder, the XML parser, CSS parsing, selector matching and style computation | Not covered yet: layout, painting, image and font decoding, animation, and the language bindings. They need their crates to be built far enough to take untrusted input through a Rust API; each new crate adds a target when it does (`fuzz/README.md`) |
+| Sanitizer runs of the crates' tests are release builds | WebKit's assertions are off. A build with them on does not link: the logging they use (`WebCore::notImplementedLoggingChannel`, `operator<<(TextStream&, ScrollBehavior)`) is in no crate |
+| `.depot/ubsan.supp` hides seven kinds of report in WTF, layout and the CSS parser (null pointers passed to `memcpy` with size 0 in `Vector.h` and `StdLibExtras.h`; misaligned loads in `FastCharacterComparison.h`; a misaligned `String` reference in `InlineDisplayBox.h`; the hash tables' "deleted" address cast in `AtomString.h`; a NaN converted to `long` in `DateMath.cpp`; a number too large for `int` in `CSSPrimitiveValue.cpp`) | Removed entry by entry as the files are fixed (the reason is beside each entry). OSS-Fuzz's UndefinedBehaviorSanitizer cannot use the list, so it is not enabled there until then |
+| `fuzz/regressions-open/` holds a reproducer that is not fixed: a property name with non-ASCII bytes crashes `cssparse::parse_value` | Removed when `fuzz/regressions-open/open-findings-fix.patch` (described in [FUZZING.md](FUZZING.md#open-findings)) is applied; the input then moves to `fuzz/regressions/css_values/` |
+| `upstream-sync.py` has not been run against the real WebKit repository | It is tested on a fixture (`--selftest`) and its mapping on the real tree (`--where`); the first run against WebKit needs a clone of it (several GB) |
+| No part of OSS-Fuzz has been run | See [DECISIONS.md](DECISIONS.md), 2026-12-21 "security checks" |
