@@ -26,7 +26,7 @@
 #   features.log             the feature test output
 #   wpt/                     results.tsv (test <TAB> area <TAB> status), areas.json (per-area counts), the runners' logs
 #   layouttests/             results.tsv, pass.txt, the runner's log
-# Environment: DEPOT_PROJECT (else ~/bin/margen-depot-project, else depot.json, else 9hg5cwzwcc), DEPOT_TOKEN (else
+# Environment: DEPOT_PROJECT (else ~/bin/margen-depot-project, else the id in depot.json), DEPOT_TOKEN (else
 # ~/.config/depot/depot.yaml), MARGEN_ENGINE_CACHE_NS (a suffix for the build cache mounts: a separate tree, for testing a change to
 # this stage without disturbing the shared one).
 #
@@ -209,7 +209,7 @@ mkdir -p build && exec 9> build/.margen-engine.lock && flock 9
 PROJECT=${DEPOT_PROJECT:-}
 [ -n "$PROJECT" ] || { [ -x "$HOME/bin/margen-depot-project" ] && PROJECT=$("$HOME/bin/margen-depot-project"); }
 [ -n "$PROJECT" ] || PROJECT=$(python3 -c 'import json;print(json.load(open("depot.json"))["id"])' 2>/dev/null)
-PROJECT=${PROJECT:-9hg5cwzwcc}
+[ -n "$PROJECT" ] || { echo "margen-engine: no Depot project: set DEPOT_PROJECT (or a depot.json with its id)" >&2; exit 2; }
 cfg=${DEPOT_CONFIG:-$HOME/.config/depot/depot.yaml}
 DEPOT_TOKEN=${DEPOT_TOKEN:-$(awk '/^api_token:/{print $2}' "$cfg" 2>/dev/null)}
 export DEPOT_TOKEN

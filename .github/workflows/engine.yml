@@ -1,0 +1,115 @@
+# The integrated engine: build it, link its test programs and run them (docs/TESTING.md).
+#
+# The work runs on a Depot builder through scripts/margen-engine, which keeps the build tree and the compiler cache between
+# runs, so a pull request recompiles only what it changed. This job only starts it, reports the results and keeps them as
+# an artifact. Steps, in order: the build, every plumbing program, the feature tests, the web-platform-tests subset
+# (tests/wpt/) and the WebKit LayoutTests reftests (tests/layouttests/). Any failure, or a test of a baseline that stops
+# passing, fails the job.
+#
+# Needs the repository secret DEPOT_TOKEN (a Depot project token) and the repository variable DEPOT_PROJECT (the
+# project's id). Pull requests from forks get no secrets, so for them the job reports that it was skipped.
+#
+# After a merge to main, the readme job writes the web-platform-tests results into README.md (badge and per-area
+# table, scripts/verify/wpt-readme.py) and commits the change.
+name: Engine
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  engine:
+    name: Build and test the integrated engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+      DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Check the Depot credentials
+        id: credentials
+        env:
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ]; then echo "available=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -n "$HEAD_REPOSITORY" ] && [ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]; then
+            echo "::notice::Pull requests from forks have no Depot credentials; the engine checks run after the merge."
+            echo "available=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "::error::The repository secret DEPOT_TOKEN and the variable DEPOT_PROJECT are needed (see .github/workflows/engine.yml)."
+          exit 1
+
+      - name: Install the Depot CLI
+        if: steps.credentials.outputs.available == 'true'
+        uses: depot/setup-action@v1
+
+      - name: Build and test on Depot
+        if: steps.credentials.outputs.available == 'true'
+        run: scripts/margen-engine
+
+      - name: Summarize the results
+        if: always() && steps.credentials.outputs.available == 'true'
+        run: |
+          r=build/.margen-engine/result
+          { echo "## Integrated engine"; echo; echo '```'; cat "$r/summary.txt" 2>/dev/null; echo '```'
+            if [ -f "$r/wpt/areas.json" ]; then
+              echo; echo "### Web-platform-tests subset"; echo; python3 scripts/verify/wpt-readme.py "$r/wpt/areas.json" --markdown
+              echo; echo '```'; head -40 "$r/wpt/compare.txt"; echo '```'
+            fi
+            if [ -f "$r/layouttests/run.log" ]; then echo; echo "### LayoutTests reftests"; echo; echo '```'; tail -5 "$r/layouttests/run.log"; echo '```'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the results
+        if: always() && steps.credentials.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-results
+          path: build/.margen-engine/result
+          if-no-files-found: ignore
+          retention-days: 30
+
+  readme:
+    name: Update the README's web-platform-tests results
+    needs: engine
+    # Also after a failed run: the README shows what main does, regressions included.
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.engine.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch the results
+        uses: actions/download-artifact@v4
+        with:
+          name: engine-results
+          path: results
+
+      - name: Write and commit the results
+        run: |
+          [ -f results/wpt/areas.json ] || { echo "::warning::The run produced no web-platform-tests results; README.md not updated."; exit 0; }
+          python3 scripts/verify/wpt-readme.py results/wpt/areas.json --commit "$GITHUB_SHA" --write
+          git diff --quiet README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "README: web-platform-tests results for ${GITHUB_SHA:0:8}" README.md
+          # main may have moved while the engine ran: replay the one-file commit on top of it.
+          for attempt in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1
