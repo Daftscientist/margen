@@ -14,7 +14,7 @@ Tests for a single crate do not live here. They sit next to the crate, in `crate
 | [`fuzz/`](fuzz/) | Inputs found by fuzzing that once crashed or hung the engine | [`scripts/check-fuzz-regressions.sh`](../scripts/check-fuzz-regressions.sh) |
 | [`standalone/`](standalone/) | Tiny C++ programs that compile one header on its own | [`scripts/check-assertion-state.sh`](../scripts/check-assertion-state.sh) |
 
-Everything in this directory runs against the **whole-engine build**: the single CMake build of the trimmed WebKit tree (`scripts/configure.sh`, then `scripts/build.sh`). Its programs land in `build/htmlcss/bin/` by default; set `BUILD_DIR` to use another build tree. That build is the correctness reference while the crates are being split out (see the [README](../README.md#status)). It needs a large machine and no shared machine runs it any more, so for most changes the checks in [CONTRIBUTING.md](../CONTRIBUTING.md#changing-engine-code) are the ones to run; the scripts here are for changes to `webkit/` that affect rendering.
+The engine-level suites use the whole-engine build. The engine job assembles the C++ owned by the crates and the remaining code in `webkit/`, then builds and tests it on Depot. See [Testing](../docs/TESTING.md) for what runs in CI and how to run it from a checkout. The older checks below use binaries in `build/htmlcss/bin/` by default. Set `BUILD_DIR` to point them at another configured build tree.
 
 ## Reference tests (`reftests/`)
 
@@ -141,14 +141,8 @@ Each crate under `crates/` has its own tests in `crates/<name>/tests/`, written 
 cargo test -p cssparse
 ```
 
-These test one crate on its own, without the rest of the engine. Today `margen-build`, `cssparse` and `htmlparse` pass their tests; `margen-wtf` has no tests of its own and is exercised by the `cssparse` and `htmlparse` tests; `domtree`, `markdom` and `svgdom` have tests that do not link yet, because the crates below them are not built yet (see the [README](../README.md#status)).
+To build and test a crate on Depot, run [`scripts/margen-build`](../scripts/margen-build) with the crate name from the repository root.
 
 ## What changes as the crates take over
 
-For now the whole-engine build is the only thing that can render a page, so it is the only thing the reftests and feature tests can check. As crates are split out:
-
-- New tests for a piece of the engine go in that crate's `tests/` directory, not here.
-- The whole-engine build and its golden lists stay as the reference. A crate's output can be compared against what the whole-engine build produces for the same input.
-- Once the crates together can render a page, the reftests, feature tests and samples in this directory become the end-to-end check for the crates: the same pages, the same pass lists, the same ratchet. The crates are done when they pass everything the whole-engine build passes.
-
-None of the end-to-end wiring for crates exists yet.
+The whole-engine job and its baselines remain the end-to-end reference. Crate tests exercise each crate's API. The [HTML-to-PNG example](../examples/html-to-png/) also checks how the crates work together by rendering pages and comparing them with reference images.

@@ -17,7 +17,7 @@ All commands are run from the repository root.
 | Owner, owning crate | The one crate whose `native/` holds a file. A crate that needs a file owned by a crate below it reaches it through that crate's include directories, never through a copy. |
 | Vendor, vendored (history) | How crates got their files before 2026-12-16: copied from `webkit/` and regenerated after every change. Retired; see [Retired tools](#retired-tools). |
 | TU | Translation unit: one `.cpp` file and everything it includes, compiled to one object file. |
-| Reference build | The whole engine built as one CMake project (`build/htmlcss`). Its test results are the standard the crates are held to. It needs a large local machine; no shared machine runs it any more. |
+| Reference build | The whole engine built as one CMake project (`build/htmlcss`). Its test results are the standard the crates are held to. The engine workflow builds and tests it on Depot. See [Testing](../docs/TESTING.md). |
 | Reftest | A web-platform-tests reference test: a test page and a reference page that must render to identical pixels. |
 | Golden list, ratchet | A committed list of tests that pass (in [`tests/golden/`](../tests/golden/)). The ratchet check fails if a test on that list stops passing. The list may only grow. |
 | Gate | A check for one step of the cut (G1 to G7). It measures whether a component still reaches code it must not depend on. `--report-only` prints the measurement without failing. |
@@ -50,9 +50,7 @@ How a file gets into a crate, and how to move one between crates, is in [ARCHITE
 
 ## The reference build (whole engine, CMake)
 
-The full engine built as one project. It is slow (tens of minutes, several GB of memory) but it is what the reftests run against.
-
-> **It no longer builds from `main`.** Since the crates became the source (2026-12-16), the files they own are gone from `webkit/`, so the CMake build, the whole-engine checks and the gates below all need the tree as it was before: commit `dc60d8a6` or earlier, when the whole engine was still in `webkit/`. The crates must reproduce the reference results before the reference build is retired for good (see the [roadmap](../docs/ROADMAP.md)).
+[margen-engine](margen-engine) assembles the crate-owned C++ and the remaining `webkit/` sources, then builds and tests the full engine on Depot. The engine workflow runs it for pull requests to `main` and pushes to `main`. See [Testing](../docs/TESTING.md) for the job and how to run it.
 
 | Script | What it does | When to run it |
 |---|---|---|
@@ -114,7 +112,7 @@ These measure how cleanly each component is separated from the rest of the engin
 
 ### Gates, one per cut step
 
-Each gate script is run as `scripts/gN-gate.sh [--report-only]`. The other files are helpers or one-off reports for that gate. The gates measure a tree built by the old whole-engine CMake build, which no longer builds from `main` (see [ARCHITECTURE.md](../docs/ARCHITECTURE.md#building)), so they are kept as the record of how the split was checked; their lists of lower crates (`scripts/g3-gate.sh` reads `crates/*/native/sources.txt`) are current.
+Each gate script is run as `scripts/gN-gate.sh [--report-only]`. The other files are helpers or one-off reports for that gate. The gates record how the split was checked and use a configured whole-engine build tree. Their lists of lower crates are current (`scripts/g3-gate.sh` reads `crates/*/native/sources.txt`). See [Testing](../docs/TESTING.md) for the current engine job.
 
 | Gate | What it separates | Scripts |
 |---|---|---|
@@ -170,5 +168,5 @@ These look obsolete now that the engine is being split into crates. Nothing has 
 | [g4-p5-roots.py](g4-p5-roots.py), [g4-p8-report.py](g4-p8-report.py) | One-off diagnostic reports for finished work packages; their own headers say they are not part of any gate. |
 | [link-closure.py](link-closure.py) | Superseded by the finer-grained [symbol-closure.py](symbol-closure.py). |
 | [render-transcript.sh](render-transcript.sh) | Not project tooling; it belongs with personal or agent tooling rather than in the repository. |
-| [syntax-check.sh](syntax-check.sh) | Not a candidate while `margen-vendor` exists: `margen-vendor` runs it inside its Depot container. Run by hand it needs the reference build tree, which no longer builds from `main`. |
+| [syntax-check.sh](syntax-check.sh) | Not a candidate while `margen-vendor` exists: `margen-vendor` runs it inside its Depot container. Running it by hand requires a configured whole-engine build tree. See [Testing](../docs/TESTING.md). |
 | The gate scripts (G1 to G7) as a whole | They measure the split inside the monolithic build. Once every component is a crate that passes its isolation check and [check-one-owner.py](check-one-owner.py), the gates repeat what those checks prove. Keep them until then. |
