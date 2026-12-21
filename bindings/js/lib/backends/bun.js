@@ -356,10 +356,18 @@ function load(file) {
     return state.errorFactory ? state.errorFactory(code, name, message) : new Error(`${name}: ${message}`);
   }
 
-  /** Reads and frees a string a function returned by value (address in the return value, length from the library). */
+  /**
+   * Reads and frees a string a function returned by value, which `bun:ffi` hands over as an address only. This is used for
+   * the last error's name and message, which come from the runtime library itself, where the length is not recorded; the
+   * ABI promises every owned string is NUL terminated (docs/BINDINGS.md, section 3), and an error name or message has no
+   * NUL inside, so the end of the text is the first NUL.
+   */
   function takeByValue(address) {
     const data = Number(address) || 0;
-    return takeString(data, data ? state.lastStringLength() : 0, false);
+    if (!data) return '';
+    let length = 0;
+    while (ffi.read.u8(data, length) !== 0) length += 1;
+    return takeString(data, length, false);
   }
 
   // -------------------------------------------------------------------------------------------------------------------

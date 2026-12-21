@@ -21,3 +21,7 @@ func PendingReleases() int { return int(C.margen_testdouble_pending_releases()) 
 
 // WrongThreadCalls is the number of API calls made from a thread other than the document thread.
 func WrongThreadCalls() int { return int(C.margen_testdouble_wrong_thread_calls()) }
+
+// NoOp calls a function of the library that does nothing, margen_abi_version, so a benchmark can tell what one call
+// across cgo costs without anything else in it.
+func NoOp() int { return int(C.margen_abi_version()) }

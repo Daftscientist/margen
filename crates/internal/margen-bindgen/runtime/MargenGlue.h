@@ -81,16 +81,28 @@ inline WTF::String fromCNullToEmpty(margen_str s)
     return s.data ? fromC(s) : WTF::emptyString();
 }
 
-// Null stays null; unpaired surrogates become U+FFFD (margen-abi's rule).
+// The length of the string that the last toCString on this thread returned, for margen_last_string_length (common.h).
+inline thread_local size_t lastStringLength = 0;
+
+inline margen_string noString()
+{
+    lastStringLength = 0;
+    return margen_string { nullptr, 0 };
+}
+
+// Null stays null; unpaired surrogates become U+FFFD (margen-abi's rule). The length is also recorded for callers that
+// cannot read a struct returned by value (margen_last_string_length).
 inline margen_string toCString(const WTF::String& s)
 {
-    return margen::abi::toOwned(s);
+    auto owned = margen::abi::toOwned(s);
+    lastStringLength = owned.len;
+    return owned;
 }
 inline margen_string toCString(const WTF::AtomString& s) { return toCString(s.string()); }
 inline margen_string toCString(WTF::StringView s) { return toCString(s.toString()); }
 inline margen_string toCString(WTF::ASCIILiteral s) { return toCString(WTF::String(s)); }
 inline margen_string toCString(const WTF::URL& url) { return toCString(url.string()); }
-template<typename T> margen_string toCString(const std::optional<T>& s) { return s ? toCString(*s) : margen_string { nullptr, 0 }; }
+template<typename T> margen_string toCString(const std::optional<T>& s) { return s ? toCString(*s) : noString(); }
 // A string WebCore returns either by value or by reference (HTMLInputElement::value()).
 template<typename T> margen_string toCString(const WTF::ValueOrReference<T>& s) { return toCString(s.get()); }
 

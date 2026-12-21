@@ -74,6 +74,11 @@ void* allocArray(size_t count, size_t itemSize)
 
 extern "C" {
 
+size_t margen_last_string_length(void)
+{
+    return margen::glue::lastStringLength;
+}
+
 #define MARGEN_ARRAY_FREE(Name) \
     MARGEN_API void margen_##Name##_array_free(margen_##Name##_array a) { std::free(a.items); }
 MARGEN_ARRAY_FREE(bool)

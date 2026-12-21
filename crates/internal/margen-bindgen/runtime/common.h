@@ -26,6 +26,18 @@ extern "C" {
 #endif
 
 /* ---------------------------------------------------------------------------------------------------------------------
+ * The length of the last string returned.
+ *
+ * Every function that returns a margen_string by value sets, on the calling thread, the length (the `len` member) of what
+ * it returned: 0 for a null string. Call it straight after such a function and before margen_string_free. A caller whose
+ * language cannot read a two-word struct returned by value (bun:ffi reads one register) takes the address from the
+ * return value and the length from here. Functions that write a string through a pointer need no such help. Strings
+ * returned by margen/abi.h itself (the last error's name and message) do not set it: read those up to their NUL.
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+MARGEN_API size_t margen_last_string_length(void);
+
+/* ---------------------------------------------------------------------------------------------------------------------
  * Sequences of numbers and booleans (section 6). Slices are borrowed inputs; arrays are owned outputs, freed with
  * margen_<type>_array_free. Strings have margen_str_slice and margen_string_array in margen/abi.h.
  * ------------------------------------------------------------------------------------------------------------------- */

@@ -1,6 +1,7 @@
 # Builds and tests every language binding against the C test double (bindings/testdouble).
 # The engine is not linked into the bindings yet, so this is the whole test: each language runs the same shared
-# conformance suite (bindings/conformance) and its own tests. See bindings/README.md.
+# conformance suite (bindings/conformance) and its own tests, and measures what a call costs. The last job checks that
+# every language reported every case of the suite. See bindings/README.md.
 
 name: Bindings
 
@@ -17,6 +18,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  generated:
+    name: Generated files are current
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The C headers, glue and Rust wrappers that margen-bindgen writes, and the language bindings' generated classes,
+      # are checked in: they must be what the generators write now.
+      - run: cargo run --release -p margen-bindgen -- --check
+      - run: python3 bindings/templates/render.py --check
+      - run: python3 -m unittest discover -s bindings/templates -p 'test_*.py'
+      - run: python3 bindings/conformance/check.py --validate
+      - run: python3 bindings/conformance/check.py --adapters
+      - run: python3 bindings/conformance/check.py --self-test
+
   python:
     name: Python
     runs-on: ubuntu-latest
@@ -26,8 +45,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python3 -m unittest discover -s bindings/templates -p 'test_*.py'
       - run: sh bindings/python/test/run.sh
+      - name: Measure the cost of a call
+        run: |
+          mkdir -p results
+          cp bindings/python/build/conformance.txt results/python.txt
+          sh bindings/python/bench/bench.sh | tee results/bench-python.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-python
+          path: results
 
   node:
     name: Node
@@ -39,6 +66,15 @@ jobs:
         with:
           node-version: "20"
       - run: sh bindings/js/test/run.sh node
+      - name: Measure the cost of a call
+        run: |
+          mkdir -p results
+          cp bindings/js/build/reports/node.txt results/node.txt
+          sh bindings/js/bench/bench.sh node | tee results/bench-node.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-node
+          path: results
 
   bun:
     name: Bun
@@ -50,6 +86,15 @@ jobs:
         with:
           bun-version: latest
       - run: sh bindings/js/test/run.sh bun
+      - name: Measure the cost of a call
+        run: |
+          mkdir -p results
+          cp bindings/js/build/reports/bun.txt results/bun.txt
+          sh bindings/js/bench/bench.sh bun | tee results/bench-bun.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-bun
+          path: results
 
   go:
     name: Go
@@ -61,6 +106,15 @@ jobs:
         with:
           go-version: "1.22"
       - run: sh bindings/go/test/run.sh
+      - name: Measure the cost of a call
+        run: |
+          mkdir -p results
+          cp bindings/go/build/conformance.txt results/go.txt
+          sh bindings/go/bench/bench.sh | tee results/bench-go.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-go
+          path: results
 
   csharp:
     name: C#
@@ -72,6 +126,15 @@ jobs:
         with:
           dotnet-version: "8.0.x"
       - run: sh bindings/csharp/test/run.sh
+      - name: Measure the cost of a call
+        run: |
+          mkdir -p results
+          cp bindings/csharp/build/conformance.txt results/csharp.txt
+          sh bindings/csharp/bench/bench.sh | tee results/bench-csharp.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-csharp
+          path: results
 
   swift:
     name: Swift
@@ -84,3 +147,36 @@ jobs:
       - uses: actions/checkout@v4
       - run: apt-get update && apt-get install -y --no-install-recommends python3 build-essential
       - run: sh bindings/swift/test/run.sh
+      - name: Measure the cost of a call
+        run: |
+          mkdir -p results
+          cp bindings/swift/.build/conformance.txt results/swift.txt
+          sh bindings/swift/bench/bench.sh | tee results/bench-swift.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-swift
+          path: results
+
+  # Every language ran its own runner; this checks that each one reported every case of the shared suite (a language may
+  # skip only a case that the suite says it cannot run, with the reason), and prints the cost of a call in each.
+  conformance:
+    name: Every language ran every case
+    needs: [python, node, bun, go, csharp, swift]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          merge-multiple: true
+          path: results
+      - run: python3 bindings/conformance/check.py --all results
+      - name: Cost of a call
+        run: |
+          {
+            echo '### Cost of a call, in nanoseconds'
+            echo
+            python3 bindings/bench.py --table results/bench-*.txt
+          } | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "about": "The behaviour every language binding of Margen's C ABI must have. See README.md for the vocabulary. Each case is run by every language in bindings/conformance/<language>; check.py fails when one does not report every case.",
+  "about": "The behaviour every language binding of Margen's C ABI must have. See README.md for the vocabulary. Each language's runner (in its own test folder) carries out every case; check.py fails when a language does not report one.",
   "languages": ["python", "node", "bun", "go", "csharp", "swift"],
   "ops": [
     "Document.new", "Document.createElement",
