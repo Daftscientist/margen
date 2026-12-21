@@ -9,21 +9,21 @@ links = "margen_pixpaint"
 build = "build.rs"
 
 [dependencies]
-margen-wtf = { path = "../margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf" }
 # Geometry, colours, colour spaces and transforms, which the backend converts to Skia's types.
-gfxtypes = { path = "../gfxtypes" }
+gfxtypes = { path = "../internal/gfxtypes" }
 # The drawing vocabulary this crate is the backend of: GraphicsContext, Path, Gradient, Pattern, NativeImage,
 # ImageBuffer, the filter effect graph, the form control models and the PaintBackend registry it installs itself in.
 paintlist = { path = "../paintlist" }
 # Glyph drawing: a glyph run of a Font becomes a Skia text blob (Font::buildTextBlob); the surface properties of the
 # raster surfaces come from the font render options.
-textshape = { path = "../textshape" }
+textshape = { path = "../support/textshape" }
 # Skia itself: the raster canvas, shaders, image filters and encoders.
-margen-skia = { path = "../margen-skia" }
+margen-skia = { path = "../internal/margen-skia" }
 # The decoded frame (DecodedFrame.h), which the backend wraps as a drawable image (PaintBackend::createNativeImage).
 # Only the header: no decoder is linked unless a program uses imgcodec itself.
-imgcodec = { path = "../imgcodec" }
+imgcodec = { path = "../support/imgcodec" }
 
 [build-dependencies]
-margen-build = { path = "../margen-build" }
+margen-build = { path = "../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }

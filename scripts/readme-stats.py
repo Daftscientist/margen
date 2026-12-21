@@ -6,12 +6,12 @@
 Everything is counted from the files git tracks, so the result depends only on
 the commit and is the same on every machine:
 
-  crates   directories under crates/ that have a Cargo.toml
+  crates   directories under crates/, crates/support/ and crates/internal/ that have a Cargo.toml
   tests    `#[test]` functions in the crates' Rust code (documentation tests
            are not counted)
   lines    lines of source code the crates hold: their Rust code, and the C and
            C++ engine code under each crate's native/ and shim/ directories.
-           The bundled Skia library (crates/margen-skia/native) is third-party
+           The bundled Skia library (crates/internal/margen-skia/native) is third-party
            code and is left out, as is everything in webkit/ (code no crate
            owns yet); both are printed separately.
 
@@ -46,7 +46,7 @@ RUST = {".rs"}
 C_FAMILY = {".c", ".cc", ".cpp", ".h", ".hpp", ".mm", ".inc"}
 TEST_ATTRIBUTE = re.compile(rb"^\s*#\[test\]", re.M)
 # Third-party code that a crate carries but Margen did not write or adapt.
-BUNDLED = ("crates/margen-skia/native/",)
+BUNDLED = ("crates/internal/margen-skia/native/",)
 
 
 def git(*args):
@@ -71,8 +71,9 @@ def collect():
         parts = rel.split("/")
         suffix = Path(rel).suffix.lower()
         top = parts[0]
-        if top == "crates" and len(parts) == 3 and parts[2] == "Cargo.toml":
-            crates.add(parts[1])
+        if top == "crates" and parts[-1] == "Cargo.toml" and (
+                len(parts) == 3 or (len(parts) == 4 and parts[1] in ("support", "internal"))):
+            crates.add(parts[-2])
         if suffix not in RUST and suffix not in C_FAMILY:
             continue
         if top not in ("crates", "webkit"):
@@ -109,20 +110,20 @@ def badge(label, message, colour, alt):
     separator and `_` as a space, so both are escaped by doubling."""
     def esc(text):
         return text.replace("-", "--").replace("_", "__").replace(" ", "_").replace(",", "%2C")
-    url = f"https://img.shields.io/badge/{esc(label)}-{esc(message)}-{colour}"
+    url = f"https://img.shields.io/badge/{esc(label)}-{esc(message)}-{colour}?labelColor=181B17"
     return f'<img alt="{alt}" src="{url}">'
 
 
 def badge_lines(stats):
     date = stats["date"]
     return [
-        badge("crates", str(stats["crates"]), "7c3aed",
+        badge("crates", str(stats["crates"]), "536F0A",
               f"{stats['crates']} crates"),
-        badge("tests", f"{stats['tests']:,}", "2563eb",
+        badge("tests", f"{stats['tests']:,}", "536F0A",
               f"{stats['tests']:,} test functions in the crates"),
-        badge("lines of code", f"{stats['lines']:,}", "db2777",
+        badge("lines of code", f"{stats['lines']:,}", "536F0A",
               f"{stats['lines']:,} lines of code in the crates"),
-        badge("counted", date, "475569", f"counted on {date}"),
+        badge("counted", date, "353C2D", f"counted on {date}"),
     ]
 
 

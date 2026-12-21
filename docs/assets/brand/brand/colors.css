@@ -1,0 +1,13 @@
+/* Margen identity tokens */
+:root {
+  --margen-acid: #B6DE39;
+  --margen-charcoal: #181B17;
+  --margen-ivory: #F4F1E7;
+  --margen-moss: #536F0A;
+  --margen-muted: #B5BBAA;
+  --margen-line: #353C2D;
+  --margen-logo-color: var(--margen-moss);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --margen-logo-color: var(--margen-acid); }
+}

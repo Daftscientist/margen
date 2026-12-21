@@ -1,9 +1,9 @@
 # G6 D3 textshape ownership snapshot from the approved G6 draft manifest.
 # Classification only; G6 owns extraction. Internal Skia font edges are permitted, GPU edges are not.
-# Since 2026-12-17 the font value layer of this list is in crates/textshape (its native/sources.txt and
+# Since 2026-12-17 the font value layer of this list is in crates/support/textshape (its native/sources.txt and
 # forwarding.tsv are authoritative); the rest is the font backend, still in webkit/ and domtree. See
 # docs/DECISIONS.md, "textshape, the font value layer".
-# Since the font backend package (2026-12-17, later) the backend is in crates/textshape too. Differences from this
+# Since the font backend package (2026-12-17, later) the backend is in crates/support/textshape too. Differences from this
 # list: Glyph.h and GlyphBufferMembers.h are gfxtypes'; freetype/FontCacheFreeType.h and freetype/FontSetCache.h
 # (the FreeType port's, not compiled with Skia) and opentype/OpenTypeCG.h (Apple's) stay in webkit/; the crate also
 # holds PaintFont.h (Font's base class), ShouldLocalizeAxisNames.h, WOFFFileFormat.{h,cpp}, glib/SystemSettings.{h,cpp}

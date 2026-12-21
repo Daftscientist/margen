@@ -216,7 +216,7 @@ Parallelism: AXN2 (editing/**), LFV (page/LocalFrameView.cpp + paint/compose/Doc
 - scripts/vendor-crates.sh (new pagerun case with --skip-vendored for every lower crate and --exclude for accessibility/, Source/Margen/snapshot, platform/graphics/skia, texmap/), new scripts/native/pagerun.flags and scripts/native/pagerun.sources
 - Cargo.toml (workspace: the lower crates must become members first)
 - (Dropped: crates/hostbridge.)
-- crates/margen-build/src/lib.rs (possibly a helper for non-native include roots such as pagerun's C host header)
+- crates/internal/margen-build/src/lib.rs (possibly a helper for non-native include roots such as pagerun's C host header)
 
 ## Risks
 

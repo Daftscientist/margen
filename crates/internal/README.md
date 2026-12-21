@@ -1,0 +1,17 @@
+# Internal crates
+
+Plumbing. Everything here is modular and tested like any other crate, but nobody needs to pick one directly.
+
+| Crate | What it does |
+|---|---|
+| [`margen-wtf`](margen-wtf/README.md) | WebKit's C++ standard library (strings, containers, smart pointers), the engine thread and the run loop your program drives |
+| [`webnames`](webnames/README.md) | Tables of HTML, SVG and XML element and attribute names |
+| [`webdata`](webdata/README.md) | URLs, MIME types, origins, HTTP values, text decoding |
+| [`gfxtypes`](gfxtypes/README.md) | Geometry, colours, colour spaces and transforms |
+| [`margen-skia`](margen-skia/README.md) | The Skia graphics library (the one Chrome and Android draw with), built once for the crates that draw |
+| [`margen-build`](margen-build/README.md) | The build helper every crate's `build.rs` uses to compile its C++ |
+| [`margen-abi`](margen-abi/README.md) | The C ABI runtime the language bindings share: handles, strings, errors, callbacks, threads |
+| [`margen-bindgen`](margen-bindgen/README.md) | The generator that turns WebIDL into the C ABI and the language bindings |
+| [`engine-tests`](engine-tests/README.md) | Tests that run several crates together in one program |
+
+The pipeline crates are in [`crates/`](../../README.md#the-crates).

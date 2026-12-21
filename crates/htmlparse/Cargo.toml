@@ -9,10 +9,10 @@ links = "margen_htmlparse"
 build = "build.rs"
 
 [dependencies]
-margen-wtf = { path = "../margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf" }
 # Headers only, reached through cssparse's include roots: WebCore's config.h and export macros (margen-wtf), QualifiedName and the HTML name table (webnames). Nothing of cssparse is linked.
 cssparse = { path = "../cssparse" }
 
 [build-dependencies]
-margen-build = { path = "../margen-build" }
+margen-build = { path = "../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }

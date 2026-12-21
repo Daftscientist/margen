@@ -9,7 +9,7 @@ links = "margen_cssstyle"
 build = "build.rs"
 
 [dependencies]
-margen-wtf = { path = "../margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf" }
 # The DOM: documents, elements, shadow trees and the layer registry the style layer registers with.
 domtree = { path = "../domtree" }
 # The SVG element classes (presentation attributes, the SVG style reads of the DOM's style layer) and the style, render-input
@@ -19,14 +19,14 @@ svgdom = { path = "../svgdom" }
 cssparse = { path = "../cssparse" }
 # Fonts: font descriptions, the font cache and font cascades that computed font styles resolve to. Skia's headers, which
 # the font headers include, come through it.
-textshape = { path = "../textshape" }
+textshape = { path = "../support/textshape" }
 # Cached images and fonts that style images and @font-face sources hold.
-resload = { path = "../resload" }
+resload = { path = "../support/resload" }
 
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.
 markdom = { path = "../markdom" }
 
 [build-dependencies]
-margen-build = { path = "../margen-build" }
+margen-build = { path = "../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }

@@ -9,19 +9,19 @@ links = "margen_domtree"
 build = "build.rs"
 
 [dependencies]
-margen-wtf = { path = "../margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf" }
 cssparse = { path = "../cssparse" }
 # The name tables, built on the engine thread before the DOM's first call (the DOM initializer).
-webnames = { path = "../webnames" }
+webnames = { path = "../internal/webnames" }
 # Resource requests and responses, form data, blobs, the cached resources and the memory cache.
-resload = { path = "../resload" }
+resload = { path = "../support/resload" }
 # Origins and the security policy, URL scheme rules, MIME and content types, text decoding.
-webdata = { path = "../webdata" }
+webdata = { path = "../internal/webdata" }
 # Headers only: the DOM uses htmlparse's SegmentedString and Attribute types.
 htmlparse = { path = "../htmlparse" }
 # The C ABI conventions of margen/localization.h (strings, callbacks, status codes) and their Rust side.
-margen-abi = { path = "../margen-abi" }
+margen-abi = { path = "../internal/margen-abi" }
 
 [build-dependencies]
-margen-build = { path = "../margen-build" }
+margen-build = { path = "../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }

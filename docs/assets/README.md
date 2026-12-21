@@ -6,7 +6,7 @@ The pictures the [README](../../README.md) shows. All of them are drawn by [buil
 |---|---|
 | `logo-light.svg`, `logo-dark.svg` | The logo: the mark and the word "Margen". The light file is for a light page (dark letters), the dark file for a dark page |
 | `mark.svg` | The mark on its own, square |
-| `crate-stack-light.svg`, `crate-stack-dark.svg` | The crates as a stack of layers, with each crate's state |
+| `pipeline-light.svg`, `pipeline-dark.svg` | The README graphic: the four steps, the crates of each, and what you get if you stop there, in the brand colours. Made by `python3 docs/assets/pipeline.py` |
 | `social-preview.svg`, `social-preview.png` | The 1280 by 640 card for the repository's social preview (Settings, General, Social preview). GitHub takes the PNG |
 
 ## The logo
@@ -31,3 +31,7 @@ python3 docs/assets/build.py --png    # and social-preview.png, with headless Ch
 The SVG files come out the same on every machine. The PNG depends on the fonts of the machine that renders it, so rebuild it only when the card changes.
 
 GitHub shows the light or the dark file to match the reader's theme, because the README names both in a `<picture>` element.
+
+## Brand pack
+
+[`brand/`](brand/README.md) holds the official brand pack: logos and lockups, the README header, favicons, social images, colour tokens and the Poppins and Inter fonts (SIL Open Font Licence, `fonts/*/OFL.txt`). The README header and badges use it. Colours: acid `#B6DE39`, charcoal `#181B17`, ivory `#F4F1E7`, moss `#536F0A`. The older generated logo files above are kept until `build.py` is moved onto the brand pack.

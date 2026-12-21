@@ -148,7 +148,7 @@ WebKit's engine belongs to one thread, its main thread. Atom strings, and with t
 - The engine thread has no event loop. It runs jobs only; WebKit's timers and the work dispatched to its main thread run when the host runs the loop there (`margen_wtf::engine::run_pending`, the host-driven loop above). No crate owns a thread that waits on the operating system.
 - Calls that touch no thread-bound state (tokenizers, the graphics value types) run on the caller's thread.
 
-The [engine-tests](../crates/engine-tests/README.md) crate checks this with several crates in one program. The design and what was left out are in [DECISIONS.md](DECISIONS.md) ("One engine thread") and [STUBS.md](STUBS.md).
+The [engine-tests](../crates/internal/engine-tests/README.md) crate checks this with several crates in one program. The design and what was left out are in [DECISIONS.md](DECISIONS.md) ("One engine thread") and [STUBS.md](STUBS.md).
 
 ## Web APIs in other languages
 

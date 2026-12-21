@@ -31,7 +31,7 @@ It sits in the Values layer of [ARCHITECTURE.md](../ARCHITECTURE.md), next to `w
 | Bytes, a resource kind and a default encoding | The text, and the encoding that was used |
 | A referrer policy, a URL and the page's URL | The `Referer` header value |
 
-The Rust API is in `crates/webdata/src/lib.rs`; the crate's [README](../../crates/webdata/README.md) lists it. Results are plain Rust values.
+The Rust API is in `crates/internal/webdata/src/lib.rs`; the crate's [README](../../crates/internal/webdata/README.md) lists it. Results are plain Rust values.
 
 ## The files it takes
 

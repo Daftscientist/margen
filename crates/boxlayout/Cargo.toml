@@ -9,7 +9,7 @@ links = "margen_boxlayout"
 build = "build.rs"
 
 [dependencies]
-margen-wtf = { path = "../margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf" }
 # The DOM: the documents and nodes that are laid out.
 domtree = { path = "../domtree" }
 # Computed style: every layout box carries its element's computed style, and the document's viewport is the initial
@@ -18,16 +18,16 @@ cssstyle = { path = "../cssstyle" }
 # The CSS model and the style value types that computed styles hold.
 cssparse = { path = "../cssparse" }
 # Cached images and fonts that computed styles hold.
-resload = { path = "../resload" }
+resload = { path = "../support/resload" }
 # Headers of the layout box tree and of the inline display geometry live in svgdom (its render headers include them).
 svgdom = { path = "../svgdom" }
 # Fonts: text is measured with the font cascades of computed styles.
-textshape = { path = "../textshape" }
+textshape = { path = "../support/textshape" }
 
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.
 markdom = { path = "../markdom" }
 
 [build-dependencies]
-margen-build = { path = "../margen-build" }
+margen-build = { path = "../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }

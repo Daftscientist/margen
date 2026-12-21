@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img"><title>Margen favicon</title><rect x="0" y="0" width="64" height="64" rx="12" fill="#181B17"/><g transform="translate(7 17) scale(0.31250000)" fill="#B6DE39">
+    <path d="M0 100V35C0 15.67 15.67 0 35 0H125C144.33 0 160 15.67 160 35V100H136V44C136 32.95 127.05 24 116 24H44C32.95 24 24 32.95 24 44V100Z"/>
+    <path d="M37 100V44C37 40.13 40.13 37 44 37H109L124 52V100H103V58H58V100Z"/>
+    </g></svg>
