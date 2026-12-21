@@ -38,7 +38,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.svg">
-    <img alt="The Margen pipeline: HTML and CSS in; document, style, layout and paint crates; pixels or a display list out" src="docs/assets/pipeline-light.svg" width="640">
+    <img alt="The Margen pipeline in four steps: document, style, layout and paint. Stop at any step for a DOM, computed styles, boxes and lines, or pixels" src="docs/assets/pipeline-light.svg" width="680">
   </picture>
 </p>
 
