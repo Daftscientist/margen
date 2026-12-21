@@ -10,7 +10,7 @@
 # laptop comfortably has. The builder shares a compiler cache
 # (sccache on Depot Cache), so unchanged C++ is not recompiled.
 #
-# What is sent: only Cargo.toml, Cargo.lock, .cargo/ and crates/ (see
+# What is sent: only Cargo.toml, Cargo.lock, .cargo/, crates/ and examples/ (see
 # .depot/cargo.Dockerfile.dockerignore), so the upload is small.
 #
 # Setup (once):

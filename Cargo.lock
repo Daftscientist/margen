@@ -35,6 +35,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "boxpaint"
+version = "0.0.1"
+
+[[package]]
 name = "cc"
 version = "1.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -143,6 +147,22 @@ dependencies = [
  "cc",
  "margen-build",
  "margen-wtf",
+]
+
+[[package]]
+name = "html-to-png"
+version = "0.0.1"
+dependencies = [
+ "boxlayout",
+ "boxpaint",
+ "cssstyle",
+ "domtree",
+ "gfxtypes",
+ "imgcodec",
+ "markdom",
+ "paintlist",
+ "pixpaint",
+ "textshape",
 ]
 
 [[package]]

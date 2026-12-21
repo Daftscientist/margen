@@ -28,9 +28,9 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="24 crates" src="https://img.shields.io/badge/crates-24-536F0A?labelColor=181B17">
-  <img alt="462 test functions in the crates" src="https://img.shields.io/badge/tests-462-536F0A?labelColor=181B17">
-  <img alt="927,194 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-927%2C194-536F0A?labelColor=181B17">
+  <img alt="25 crates" src="https://img.shields.io/badge/crates-25-536F0A?labelColor=181B17">
+  <img alt="513 test functions in the crates" src="https://img.shields.io/badge/tests-513-536F0A?labelColor=181B17">
+  <img alt="929,617 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-929%2C617-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-21" src="https://img.shields.io/badge/counted-2026--12--21-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
@@ -47,10 +47,10 @@
 </p>
 
 <p align="center">
-  <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
+  <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/boxpaint/README.md">boxpaint</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 24 crates exist and pass their tests. The DOM works on its own, and the first parts of style, layout, animation and drawing work. Painting whole pages and live interaction are still planned. No language binding runs on the engine yet: the packages for JavaScript (Bun and Node), Python, Go, C# and Swift are tested in CI against a test double. See [Status](#status).
+> **Early development, not released.** 25 crates exist and pass their tests. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for JavaScript (Bun and Node), Python, Go, C# and Swift are tested in CI against a test double. See [Status](#status).
 
 ## Contents
 
@@ -99,6 +99,7 @@ assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 128, 0)");
 cargo test -p cssstyle     # this example and the crate's other tests
 cargo test -p boxlayout    # layout: box positions, sizes and text lines
 cargo test -p pixpaint     # display lists drawn into pixels
+cargo run -p html-to-png -- page.html page.png    # all of them in a row: a page to a picture
 ```
 
 These Rust APIs are deliberately small. They exist to test each crate, and they will change.
@@ -130,7 +131,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-24 crates exist today and pass their tests (12 you use, the rest support and internal); 4 more are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+25 crates exist today and pass their tests (13 you use, the rest support and internal); 4 more are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
 | Step | Crates | State |
 |---|---|---|
@@ -141,9 +142,10 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | | `stylecompose` | Planned |
 | 3. Layout | `boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
 | | `rendertree` | **First part.** The contract between the render stages; the box tree itself is not in it yet |
-| 4. Paint | `paintlist` | **First part.** Display lists are recorded, dumped and replayed |
+| 4. Paint | `boxpaint` | **First part** (2026-12-21). New code in safe Rust: the boxes `boxlayout` lays out become drawing commands in CSS painting order (backgrounds, borders, text, floats, `z-index`, clipping). With it, simple pages render from an HTML string to a PNG: [`examples/html-to-png`](examples/html-to-png/README.md) |
+| | `paintlist` | **First part.** Display lists are recorded, dumped and replayed |
 | | `pixpaint` | **First part.** Display lists are drawn into pixels by Skia on the CPU |
-| | `paintcompose` | Planned. Painting a page into a display list is the step still missing between layout and `pixpaint` |
+| | `paintcompose` | Planned. WebKit's own painters, for all that `boxpaint` does not paint yet (images, gradients, rounded corners, shadows, transforms, form controls, scrollbars) |
 | Extras | `docshot` | **First part.** The snapshot format and its codec; capturing a live document comes later |
 | | `pagerun`, `axtree` | Planned |
 | Language bindings | [`bindings/`](bindings/README.md) | **Not connected yet.** The generator and the packages for JavaScript (Bun and Node), Python, Go, C# and Swift are built and tested in CI against a stand-in library, not against the engine. Each one runs the same 34-case conformance suite (Go, C# and Swift skip 2, 1 and 3 cases that cannot exist in their language, each with a stated reason), plus its own tests and a per-call cost benchmark. Rust is not run against the stand-in; none has run on Windows or macOS or against the real library |
@@ -237,7 +239,8 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 
 | Crate | Takes | Gives |
 |---|---|---|
-| `paintcompose` (planned) | A laid-out document | A display list of the page |
+| [`boxpaint`](crates/boxpaint/README.md) | Laid-out boxes with the style that painting reads | Drawing commands in CSS painting order, as plain data (pure Rust, no dependencies) |
+| `paintcompose` (planned) | A laid-out document | A display list of the page, with everything a browser paints |
 | [`paintlist`](crates/paintlist/README.md) | Drawing calls (shapes, paths, text runs, images) | A recorded display list, for your own renderer or `pixpaint` |
 | [`pixpaint`](crates/pixpaint/README.md) | A display list | Pixels (Skia, on the CPU) |
 
@@ -261,11 +264,11 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 | Parse CSS | `cssparse` |
 | Computed styles, no layout | `markdom` + `cssstyle` |
 | Box geometry for your own renderer | + `rendertree`, `boxlayout`, `stylecompose` |
-| HTML to PNG | + `paintcompose`, `pixpaint` |
+| HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](examples/html-to-png/README.md). Every page: + `paintcompose` |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings |
 | 2D drawing library | `paintlist` + `pixpaint` (+ `textshape`) |
 
-`examples/` (planned) will show each of these.
+[`examples/html-to-png`](examples/html-to-png/README.md) is the HTML to PNG row as a program you can run; examples for the other rows are planned.
 
 ## What is not included
 
@@ -279,6 +282,7 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 | Path | What |
 |---|---|
 | [`crates/`](crates/) | The crates you use. [`crates/support/`](crates/support/README.md) holds the shared helpers and [`crates/internal/`](crates/internal/README.md) the plumbing. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there |
+| [`examples/`](examples/) | Programs that join the crates. [`html-to-png`](examples/html-to-png/README.md) takes a page through every step to a picture |
 | [`bindings/`](bindings/README.md) | The language packages over the C ABI (JavaScript on Bun and Node, Python, Go, C#, Swift), the shared conformance suite, their templates, and the test double they are tested against |
 | [`webkit/`](webkit/) | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
 | [`scripts/`](scripts/) | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](scripts/README.md)) |
