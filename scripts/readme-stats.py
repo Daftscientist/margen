@@ -109,20 +109,20 @@ def badge(label, message, colour, alt):
     separator and `_` as a space, so both are escaped by doubling."""
     def esc(text):
         return text.replace("-", "--").replace("_", "__").replace(" ", "_").replace(",", "%2C")
-    url = f"https://img.shields.io/badge/{esc(label)}-{esc(message)}-{colour}"
+    url = f"https://img.shields.io/badge/{esc(label)}-{esc(message)}-{colour}?labelColor=181B17"
     return f'<img alt="{alt}" src="{url}">'
 
 
 def badge_lines(stats):
     date = stats["date"]
     return [
-        badge("crates", str(stats["crates"]), "7c3aed",
+        badge("crates", str(stats["crates"]), "536F0A",
               f"{stats['crates']} crates"),
-        badge("tests", f"{stats['tests']:,}", "2563eb",
+        badge("tests", f"{stats['tests']:,}", "536F0A",
               f"{stats['tests']:,} test functions in the crates"),
-        badge("lines of code", f"{stats['lines']:,}", "db2777",
+        badge("lines of code", f"{stats['lines']:,}", "536F0A",
               f"{stats['lines']:,} lines of code in the crates"),
-        badge("counted", date, "475569", f"counted on {date}"),
+        badge("counted", date, "353C2D", f"counted on {date}"),
     ]
 
 

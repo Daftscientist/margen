@@ -31,3 +31,7 @@ python3 docs/assets/build.py --png    # and social-preview.png, with headless Ch
 The SVG files come out the same on every machine. The PNG depends on the fonts of the machine that renders it, so rebuild it only when the card changes.
 
 GitHub shows the light or the dark file to match the reader's theme, because the README names both in a `<picture>` element.
+
+## Brand pack
+
+[`brand/`](brand/README.md) holds the official brand pack: logos and lockups, the README header, favicons, social images, colour tokens and the Poppins and Inter fonts (SIL Open Font Licence, `fonts/*/OFL.txt`). The README header and badges use it. Colours: acid `#B6DE39`, charcoal `#181B17`, ivory `#F4F1E7`, moss `#536F0A`. The older generated logo files above are kept until `build.py` is moved onto the brand pack.

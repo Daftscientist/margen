@@ -1,9 +1,8 @@
 <p align="center">
   <a href="https://github.com/Daftscientist/margen">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
-      <img alt="Margen" src="docs/assets/logo-light.svg" width="380">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/github/margen-readme-dark.svg">
+      <img alt="margen: HTML and CSS, without the browser" src="docs/assets/brand/github/margen-readme-light.svg" width="720">
     </picture>
   </a>
 </p>
@@ -18,21 +17,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Daftscientist/margen/actions/workflows/checks.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/checks.yml?branch=main&label=checks&logo=github"></a>
-  <a href="#status"><img alt="Status: early development" src="https://img.shields.io/badge/status-early_development-f97316"></a>
-  <a href="LICENSE.md"><img alt="Licence: LGPL-2.1-or-later" src="https://img.shields.io/badge/license-LGPL--2.1--or--later-2563eb"></a>
-  <a href="https://github.com/Daftscientist/margen/commits/main"><img alt="Last commit on main" src="https://img.shields.io/github/last-commit/Daftscientist/margen/main"></a>
+  <a href="https://github.com/Daftscientist/margen/actions/workflows/checks.yml"><img alt="Checks on main" src="https://img.shields.io/github/actions/workflow/status/Daftscientist/margen/checks.yml?branch=main&label=checks&logo=github&labelColor=181B17"></a>
+  <a href="#status"><img alt="Status: early development" src="https://img.shields.io/badge/status-early_development-B6DE39?labelColor=181B17"></a>
+  <a href="LICENSE.md"><img alt="Licence: LGPL-2.1-or-later" src="https://img.shields.io/badge/license-LGPL--2.1--or--later-536F0A?labelColor=181B17"></a>
+  <a href="https://github.com/Daftscientist/margen/commits/main"><img alt="Last commit on main" src="https://img.shields.io/github/last-commit/Daftscientist/margen/main?labelColor=181B17"></a>
   <br>
-  <img alt="Language: Rust" src="https://img.shields.io/badge/language-Rust-b7410e?logo=rust">
-  <a href="NOTICE.md"><img alt="Based on WebKitGTK 2.54.3" src="https://img.shields.io/badge/based_on-WebKitGTK_2.54.3-0ea5e9"></a>
-  <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-475569?logo=linux&logoColor=white">
-  <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-475569?logo=llvm&logoColor=white">
+  <img alt="Language: Rust" src="https://img.shields.io/badge/language-Rust-353C2D?logo=rust&labelColor=181B17">
+  <a href="NOTICE.md"><img alt="Based on WebKitGTK 2.54.3" src="https://img.shields.io/badge/based_on-WebKitGTK_2.54.3-536F0A?labelColor=181B17"></a>
+  <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-353C2D?logo=linux&logoColor=white&labelColor=181B17">
+  <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="24 crates" src="https://img.shields.io/badge/crates-24-7c3aed">
-  <img alt="462 test functions in the crates" src="https://img.shields.io/badge/tests-462-2563eb">
-  <img alt="1,409,824 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C409%2C824-db2777">
-  <img alt="counted on 2026-12-18" src="https://img.shields.io/badge/counted-2026--12--18-475569">
+  <img alt="24 crates" src="https://img.shields.io/badge/crates-24-536F0A?labelColor=181B17">
+  <img alt="462 test functions in the crates" src="https://img.shields.io/badge/tests-462-536F0A?labelColor=181B17">
+  <img alt="1,409,854 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C409%2C854-536F0A?labelColor=181B17">
+  <img alt="counted on 2026-12-21" src="https://img.shields.io/badge/counted-2026--12--21-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
 
