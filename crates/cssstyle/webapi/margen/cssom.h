@@ -9,9 +9,9 @@
 #ifndef MARGEN_CSSOM_H
 #define MARGEN_CSSOM_H
 
-#include "common.h"
-#include "dom.h"
-#include "html.h"
+#include <margen/common.h>
+#include <margen/dom.h>
+#include <margen/html.h>
 
 #ifdef __cplusplus
 extern "C" {

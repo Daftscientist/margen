@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "MargenGlue.h"
+#include "glue/MargenGlue.h"
 #include "margen/resize_observer.h"
 #include "glue/dom.h"
 #include "glue/cssom_view.h"

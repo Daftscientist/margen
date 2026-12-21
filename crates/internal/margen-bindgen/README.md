@@ -10,18 +10,20 @@ The design it implements (handles, strings, errors, callbacks, naming, which cra
 
 | Takes | Gives |
 |---|---|
-| `webkit/Source/WebCore/**/*.idl` and each crate's `native/Source/WebCore/**/*.idl`, read as one tree | `generated/margen/<group>.h`: the C ABI, one header per interface group |
-| `crates/internal/margen-wtf/native/config/cmakeconfig.h`: which engine features are compiled in | `generated/glue/<group>.cpp`: C++ that implements each header by calling WebCore |
-| The engine headers under `webkit/` and `crates/*/native/` (to know which exist) | `generated/rust/<group>.rs`: safe Rust wrappers; and `COVERAGE.md` |
+| `webkit/Source/WebCore/**/*.idl` and each crate's `native/Source/WebCore/**/*.idl`, read as one tree | `margen/<group>.h`: the C ABI, one header per interface group |
+| `crates/internal/margen-wtf/native/config/cmakeconfig.h`: which engine features are compiled in | `glue/<group>.cpp` and `glue/<group>.h`: C++ that implements each header by calling WebCore |
+| The engine headers under `webkit/` and `crates/*/native/` (to know which exist) | `rust/<group>.rs`: safe Rust wrappers; and `COVERAGE.md` |
 
-The groups are `dom`, `html`, `cssom`, `web_animations`, `cssom_view`, `ui_events`, `pointer_events`, `drag_drop`, `selection`, `resize_observer` and `intersection_observer`. Wiring each group into the crate that exports it is separate work, not done by this tool.
+The groups are `dom`, `html`, `cssom`, `web_animations`, `cssom_view`, `ui_events`, `pointer_events`, `drag_drop`, `selection`, `resize_observer` and `intersection_observer`.
+
+**Where the files go.** Each group's files are written into the `webapi/` directory of the crate that compiles its glue, so the C++ a crate compiles is its own file: `crates/domtree/webapi/` (the `dom` group, plus the shared runtime: `margen/common.h`, `glue/MargenGlue.h`, `glue/runtime.cpp`, `rust/runtime.rs`), `crates/markdom/webapi/` (`html`) and `crates/cssstyle/webapi/` (`cssom`). The directory is the group's include root: `#include <margen/dom.h>` for C, `"glue/dom.h"` for the C++ of the groups above. The groups whose crate does not compile them yet (`web_animations`, `cssom_view` and the page runtime's groups) are written to [generated/](generated/) until it does; wiring one is adding its crate to `WIRED_CRATES` in `src/groups.rs`, regenerating, and compiling the files in the crate's `build.rs` (see `domtree`'s for the pattern).
 
 ## Running it
 
 From the repository root:
 
 ```sh
-scripts/margen-bindgen            # build the tool, regenerate generated/ and COVERAGE.md
+scripts/margen-bindgen            # build the tool, regenerate every webapi/ directory, generated/ and COVERAGE.md
 scripts/margen-bindgen --check    # write nothing; fail if the committed output is out of date
 scripts/margen-bindgen --help     # all options
 ```
@@ -29,7 +31,7 @@ scripts/margen-bindgen --help     # all options
 It takes well under a second. Run it after changing the generator, the bound API set (`src/groups.rs`), the engine features or WebKit's IDL, and commit the result with the change. When the IDL changes, also refresh the copy the tests use:
 
 ```sh
-scripts/margen-bindgen --copy-inputs crates/internal/margen-bindgen/tests/webidl
+scripts/margen-bindgen --sync-test-idl
 ```
 
 IDL files that a crate has taken over live in that crate's `native/Source/WebCore`, at the same relative path they had in `webkit/` (`dom/Node.idl`). The tool reads `webkit/Source/WebCore` and every crate's `native/Source/WebCore` as one tree by default (`--webcore DIR` may be repeated to choose the directories yourself), and refuses a file that exists in two of them.

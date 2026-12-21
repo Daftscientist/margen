@@ -9,8 +9,8 @@
 #ifndef MARGEN_HTML_H
 #define MARGEN_HTML_H
 
-#include "common.h"
-#include "dom.h"
+#include <margen/common.h>
+#include <margen/dom.h>
 
 #ifdef __cplusplus
 extern "C" {

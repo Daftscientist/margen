@@ -9,8 +9,8 @@
 #ifndef MARGEN_SELECTION_H
 #define MARGEN_SELECTION_H
 
-#include "common.h"
-#include "dom.h"
+#include <margen/common.h>
+#include <margen/dom.h>
 
 #ifdef __cplusplus
 extern "C" {

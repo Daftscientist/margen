@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "MargenGlue.h"
+#include "glue/MargenGlue.h"
 #include "margen/dom.h"
 #include "AbortController.h"
 #include "AbortSignal.h"

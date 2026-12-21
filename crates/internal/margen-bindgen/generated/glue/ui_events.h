@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "MargenGlue.h"
+#include "glue/MargenGlue.h"
 #include "margen/ui_events.h"
 #include "glue/dom.h"
 #include "ClipboardEvent.h"

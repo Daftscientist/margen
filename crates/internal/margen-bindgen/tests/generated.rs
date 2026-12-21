@@ -2,7 +2,7 @@
 //! depends on; refresh it with `scripts/margen-bindgen --sync-test-idl`).
 //!
 //! - snapshots: everything generated for six interfaces, compared with `tests/snapshots/<Interface>.txt`;
-//! - the committed output under `generated/` and `COVERAGE.md` is what the generator produces now;
+//! - the committed output (each crate's `webapi/`, `generated/` and `COVERAGE.md`) is what the generator produces now;
 //! - the output is the same on every run;
 //! - every C header compiles as C11 with warnings as errors;
 //! - the Rust wrappers of every group, the DOM core group among them, compile (the C functions are declared, not linked).
@@ -75,28 +75,68 @@ fn interface_snapshots() {
 #[test]
 fn committed_output_is_current() {
     // The glue's group headers list the engine headers found by scanning the engine sources, which the tests do not have;
-    // everything else is independent of the engine.
+    // everything else is independent of the engine. Each file is where `groups::output_path` puts it: in the `webapi/`
+    // directory of the crate that compiles it, or in `generated/` while no crate does.
     let out = output();
-    let dir = crate_dir().join("generated");
+    let root = repo_root();
     let mut stale = Vec::new();
     for (name, text) in &out.files {
         if name.starts_with("glue/glue/") {
             continue;
         }
-        if std::fs::read_to_string(dir.join(name)).ok().as_deref() != Some(text.as_str()) {
+        let path = root.join(margen_bindgen::groups::output_path(name));
+        if std::fs::read_to_string(&path).ok().as_deref() != Some(text.as_str()) {
             stale.push(name.clone());
         }
     }
-    for path in margen_bindgen::list_files(&dir) {
-        let name = path.strip_prefix(&dir).unwrap().to_string_lossy().replace('\\', "/");
-        if !name.starts_with("glue/glue/") && !out.files.iter().any(|(n, _)| *n == name) {
-            stale.push(format!("{name} (no longer generated)"));
+    let written: Vec<PathBuf> = out.files.iter().map(|(n, _)| root.join(margen_bindgen::groups::output_path(n))).collect();
+    for dir in margen_bindgen::groups::output_dirs() {
+        let dir = root.join(dir);
+        assert!(dir.is_dir(), "{} is missing; run scripts/margen-bindgen", dir.display());
+        for path in margen_bindgen::list_files(&dir) {
+            if !written.contains(&path) {
+                stale.push(format!("{} (no longer generated)", path.display()));
+            }
         }
     }
     if std::fs::read_to_string(crate_dir().join("COVERAGE.md")).ok().as_deref() != Some(out.coverage.as_str()) {
         stale.push("COVERAGE.md".into());
     }
     assert!(stale.is_empty(), "out of date (run scripts/margen-bindgen): {stale:?}");
+}
+
+#[test]
+fn each_group_is_written_to_the_crate_that_compiles_it() {
+    use margen_bindgen::groups::output_path;
+    assert_eq!(output_path("margen/dom.h"), "crates/domtree/webapi/margen/dom.h");
+    assert_eq!(output_path("glue/dom.cpp"), "crates/domtree/webapi/glue/dom.cpp");
+    assert_eq!(output_path("glue/glue/html.h"), "crates/markdom/webapi/glue/html.h");
+    assert_eq!(output_path("rust/cssom.rs"), "crates/cssstyle/webapi/rust/cssom.rs");
+    // The shared runtime is the runtime group's, exported by domtree.
+    assert_eq!(output_path("margen/common.h"), "crates/domtree/webapi/margen/common.h");
+    assert_eq!(output_path("glue/MargenGlue.h"), "crates/domtree/webapi/glue/MargenGlue.h");
+    assert_eq!(output_path("glue/runtime.cpp"), "crates/domtree/webapi/glue/runtime.cpp");
+    assert_eq!(output_path("rust/runtime.rs"), "crates/domtree/webapi/rust/runtime.rs");
+    // A group whose crate does not compile its glue yet stays with the generator.
+    assert_eq!(output_path("glue/web_animations.cpp"), "crates/internal/margen-bindgen/generated/glue/web_animations.cpp");
+    assert_eq!(output_path("glue/glue/selection.h"), "crates/internal/margen-bindgen/generated/glue/selection.h");
+    assert_eq!(output_path("rust/mod.rs"), "crates/internal/margen-bindgen/generated/rust/mod.rs");
+    // Every generated file has a place, and no two share one.
+    let mut paths: Vec<String> = output().files.iter().map(|(n, _)| output_path(n)).collect();
+    let n = paths.len();
+    paths.sort();
+    paths.dedup();
+    assert_eq!(paths.len(), n, "two generated files map to one path");
+}
+
+/// The repository root: the directory that holds `crates/`.
+fn repo_root() -> PathBuf {
+    let mut root = crate_dir();
+    while root.file_name().is_some_and(|n| n != "crates") {
+        root.pop();
+    }
+    root.pop();
+    root
 }
 
 #[test]

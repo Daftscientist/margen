@@ -9,7 +9,7 @@
 #ifndef MARGEN_DOM_H
 #define MARGEN_DOM_H
 
-#include "common.h"
+#include <margen/common.h>
 
 #ifdef __cplusplus
 extern "C" {

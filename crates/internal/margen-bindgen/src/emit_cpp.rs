@@ -521,7 +521,7 @@ pub fn group_header(m: &Model, plan: &Plan, decls: &Decls, engine: &Engine, g: G
     let info = groups::info(g);
     let mut o = String::new();
     let _ = writeln!(o, "/*\n * Margen web API C ABI: C++ conversions of the `{}` group, shared with the groups above it.\n *\n * {}\n * SPDX-License-Identifier: LGPL-2.1-or-later\n */\n\n#pragma once\n", info.name, emit_c::BANNER);
-    let _ = writeln!(o, "#include \"MargenGlue.h\"\n#include \"margen/{}.h\"", info.name);
+    let _ = writeln!(o, "#include \"glue/MargenGlue.h\"\n#include \"margen/{}.h\"", info.name);
     for dep in &d.deps {
         let _ = writeln!(o, "#include \"glue/{}.h\"", groups::info(*dep).name);
     }
