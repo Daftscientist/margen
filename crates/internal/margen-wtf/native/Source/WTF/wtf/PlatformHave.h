@@ -434,7 +434,9 @@
 #define HAVE_URL_FORMATTING 1
 #endif
 
-#if !OS(WINDOWS) && !OS(QNX)
+/* Margen: on margen-platform a thread's stack is known only inside the thread (USE_MARGEN_PLATFORM, see PlatformUse.h;
+   USE() is not defined yet here). */
+#if !OS(WINDOWS) && !OS(QNX) && !(defined USE_MARGEN_PLATFORM && USE_MARGEN_PLATFORM)
 #define HAVE_STACK_BOUNDS_FOR_NEW_THREAD 1
 #endif
 

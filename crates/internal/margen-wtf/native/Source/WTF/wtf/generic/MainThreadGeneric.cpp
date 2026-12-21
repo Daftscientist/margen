@@ -31,6 +31,33 @@
  */
 
 #include "config.h"
+
+#if USE(MARGEN_PLATFORM)
+
+// Margen: the main thread is told apart by the host's thread number (margen/platform.h).
+#include <atomic>
+#include <margen/platform.h>
+#include <wtf/MainThread.h>
+
+namespace WTF {
+
+// 0 is no thread's number, so isMainThread() is false everywhere until initializeMainThreadPlatform() runs.
+static std::atomic<uint64_t> s_mainThread { 0 };
+
+void initializeMainThreadPlatform()
+{
+    // WebKit APIs must be consistently used from exactly one thread: the thread that initializes WebKit is the "WebKit
+    // main thread", which need not be the program's first thread.
+    s_mainThread.store(margen_platform_thread_current_id(), std::memory_order_release);
+}
+
+bool isMainThread()
+{
+    return margen_platform_thread_current_id() == s_mainThread.load(std::memory_order_acquire);
+}
+
+} // namespace WTF
+#else // !USE(MARGEN_PLATFORM)
 #include <pthread.h>
 
 #include <wtf/RunLoop.h>
@@ -55,3 +82,5 @@ bool isMainThread()
 }
 
 } // namespace WTF
+
+#endif // USE(MARGEN_PLATFORM)

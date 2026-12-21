@@ -107,14 +107,39 @@ private:
     void setInTLS(Data*);
     void static destroy(void* ptr);
 
-#if USE(PTHREADS)
+#if USE(MARGEN_PLATFORM)
+    ThreadSpecificKey m_key { InvalidThreadSpecificKey };
+#elif USE(PTHREADS)
     pthread_key_t m_key { };
 #elif OS(WINDOWS)
     int m_key;
 #endif
 };
 
-#if USE(PTHREADS)
+#if USE(MARGEN_PLATFORM)
+
+template<typename T, CanBeGCThread canBeGCThread>
+inline ThreadSpecific<T, canBeGCThread>::ThreadSpecific()
+{
+    threadSpecificKeyCreate(&m_key, destroy);
+}
+
+template<typename T, CanBeGCThread canBeGCThread>
+inline T* ThreadSpecific<T, canBeGCThread>::get()
+{
+    Data* data = static_cast<Data*>(threadSpecificGet(m_key));
+    if (data)
+        return data->storagePointer();
+    return nullptr;
+}
+
+template<typename T, CanBeGCThread canBeGCThread>
+inline void ThreadSpecific<T, canBeGCThread>::setInTLS(Data* data)
+{
+    threadSpecificSet(m_key, data);
+}
+
+#elif USE(PTHREADS)
 
 template<typename T, CanBeGCThread canBeGCThread>
 inline ThreadSpecific<T, canBeGCThread>::ThreadSpecific()
@@ -174,7 +199,11 @@ inline void ThreadSpecific<T, canBeGCThread>::destroy(void* ptr)
 {
     Data* data = static_cast<Data*>(ptr);
 
-#if USE(PTHREADS)
+#if USE(MARGEN_PLATFORM)
+    // We want get() to keep working while data destructor works, because it can be called indirectly by the destructor.
+    // margen-platform resets the slot to null before calling destroy() (as pthreads do), so we temporarily set it again.
+    threadSpecificSet(data->owner->m_key, ptr);
+#elif USE(PTHREADS)
     // We want get() to keep working while data destructor works, because it can be called indirectly by the destructor.
     // Some pthreads implementations zero out the pointer before calling destroy(), so we temporarily reset it.
     pthread_setspecific(data->owner->m_key, ptr);

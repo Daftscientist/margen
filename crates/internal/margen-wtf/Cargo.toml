@@ -8,6 +8,19 @@ repository.workspace = true
 links = "margen_wtf"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made host on Rust's std for Linux, macOS and Windows, which installs itself as the
+# default host at start-up. Turn default features off to build for a target with no operating system and install a
+# host of your own (margen_platform::install).
+std-host = ["dep:margen-host-std"]
+
+[dependencies]
+# Everything WTF needs from outside the engine: threads, thread-local storage, locks, clocks, memory pages, stack
+# bounds and random bytes. Its C header is margen/platform.h.
+margen-platform = { path = "../margen-platform" }
+margen-host-std = { path = "../../hosts/margen-host-std", optional = true }
+
 [build-dependencies]
 margen-build = { path = "../margen-build" }
 cc = { version = "1", features = ["parallel"] }

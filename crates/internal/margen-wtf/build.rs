@@ -28,7 +28,9 @@ fn main() {
     // The crate's C functions are declared in include/margen/wtf.h, which the shims include.
     let ffi = margen_build::Ffi::new("wtf");
     let mut base = cc::Build::new();
-    margen_build::Native::new().root(&native).configure(&mut base);
+    // margen-platform's header (margen/platform.h) and its definition USE_MARGEN_PLATFORM=1, which every crate above
+    // receives with the native roots so that WTF's headers mean the same thing in all of them.
+    margen_build::Native::new().root(&native).headers("margen_platform").configure(&mut base);
     ffi.configure(&mut base);
 
     // The PAL and WebCore groups. margen-build lists this crate's WTF directories (Source/WTF/wtf/...) before its

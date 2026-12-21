@@ -224,7 +224,7 @@ void Thread::initializeInThread()
     }
 #endif
 
-#if OS(LINUX)
+#if OS(LINUX) || USE(MARGEN_PLATFORM)
     m_id = currentID();
 #endif
 }

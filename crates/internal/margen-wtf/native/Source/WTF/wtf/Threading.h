@@ -178,7 +178,11 @@ public:
     WTF_EXPORT_PRIVATE int waitForCompletion();
     WTF_EXPORT_PRIVATE void detach();
 
-#if OS(DARWIN)
+#if USE(MARGEN_PLATFORM)
+    // margen-platform cannot suspend another thread: suspend() always fails with 1. Nothing in Margen suspends threads
+    // (WebKit does it for JavaScriptCore's garbage collector and sampling profiler, which Margen does not have).
+    using PlatformSuspendError = int;
+#elif OS(DARWIN)
     using PlatformSuspendError = kern_return_t;
 #elif USE(PTHREADS)
     using PlatformSuspendError = int;
@@ -190,7 +194,11 @@ public:
     WTF_EXPORT_PRIVATE void resume(const ThreadSuspendLocker&);
     WTF_EXPORT_PRIVATE size_t getRegisters(const ThreadSuspendLocker&, PlatformRegisters&);
 
-#if USE(PTHREADS)
+#if USE(MARGEN_PLATFORM)
+    // margen_platform_thread_current_id(): unique among live threads.
+    WTF_EXPORT_PRIVATE static ThreadIdentifier currentID();
+    ThreadIdentifier id() const { return m_id; }
+#elif USE(PTHREADS)
 #if OS(LINUX)
     WTF_EXPORT_PRIVATE static ThreadIdentifier currentID();
     ThreadIdentifier id() const { return m_id; }
@@ -320,7 +328,7 @@ protected:
     // Internal platform-specific Thread establishment implementation.
     bool establishHandle(NewThreadContext&, StackAllocationSpecification, QOS, SchedulingPolicy);
 
-#if USE(PTHREADS)
+#if USE(PTHREADS) || USE(MARGEN_PLATFORM)
     void establishPlatformSpecificHandle(PlatformThreadHandle);
 #else
     void establishPlatformSpecificHandle(PlatformThreadHandle, ThreadIdentifier);
@@ -397,7 +405,9 @@ protected:
     ThreadSafeWeakHashSet<ThreadGroup> m_threadGroups;
     PlatformThreadHandle m_handle;
     const uint32_t m_uid;
-#if OS(WINDOWS)
+#if USE(MARGEN_PLATFORM)
+    ThreadIdentifier m_id { 0 };
+#elif OS(WINDOWS)
     ThreadIdentifier m_id { 0 };
 #elif OS(DARWIN)
     mach_port_t m_platformThread { MACH_PORT_NULL };
