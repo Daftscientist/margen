@@ -1,0 +1,30 @@
+# UndefinedBehaviorSanitizer suppressions for scripts/margen-sanitize and scripts/margen-fuzz.
+#
+# A line is `<check>:<glob of the source file the report names>`. Every entry says what the code does, why it is harmless
+# today, and what removes the entry. An entry is never added to quiet a report that is not understood; a report that is a
+# real bug is fixed in the engine instead (see docs/FUZZING.md).
+
+# WTF (crates/internal/margen-wtf) copies empty ranges with memcpy/memmove and a null pointer (Vector::reserveCapacity on a
+# vector that has no buffer yet, memcpySpan of an empty span). The C standard calls a null argument undefined even for a size
+# of 0, but no compiler or C library in use acts on it and nothing is copied. Found in every crate's tests.
+# Removed by: guarding the copy with `if (size)` in wtf/Vector.h and wtf/StdLibExtras.h; the entries then go.
+nonnull-attribute:*/wtf/Vector.h
+nonnull-attribute:*/wtf/StdLibExtras.h
+
+# WTF's fast string comparison reads 2, 4 and 8 bytes at a time through casted pointers, which are misaligned when a string
+# starts at an odd address. x86-64 and AArch64 load misaligned words correctly; a strict-alignment CPU would fault or read
+# wrong data, which matters for the architecture-independent core (docs/DECISIONS.md, 2026-12-21).
+# Removed by: loading through `memcpy` or WTF's unaligned-load helper in wtf/text/FastCharacterComparison.h.
+alignment:*/wtf/text/FastCharacterComparison.h
+
+# More of the same kind, found by running the tests of every crate that has C++ (docs/FUZZING.md):
+#
+# Layout's inline display box keeps a String at an address that is not 8-byte aligned (members packed together) and binds a
+# reference to it. x86-64 and AArch64 read it correctly. Removed by: laying the members out so that the String is aligned.
+alignment:*/layout/formattingContexts/inline/display/InlineDisplayBox.h
+# AtomString casts the hash tables' "deleted" marker (the address -1) to a pointer type without using it. Never read.
+# Removed by: comparing the marker as an integer before the cast.
+alignment:*/wtf/text/AtomString.h
+# DateMath converts a NaN to long. The result is not used when the date is not a number (x86-64 gives LONG_MIN).
+# Removed by: testing for NaN before the conversion.
+float-cast-overflow:*/wtf/DateMath.cpp

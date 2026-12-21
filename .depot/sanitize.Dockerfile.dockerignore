@@ -1,0 +1,7 @@
+*
+!Cargo.toml
+!Cargo.lock
+!.cargo
+!crates
+!.depot/ubsan.supp
+crates/*/target
