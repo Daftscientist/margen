@@ -46,7 +46,7 @@
   <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 24 crates exist and pass their tests. The DOM works on its own, and the first parts of style, layout, animation and drawing work. Painting whole pages and live interaction are still planned. No language binding runs on the engine yet: the Python and Node packages are tested against a test double, and the Go, C# and Swift packages are written but have never been built. See [Status](#status).
+> **Early development, not released.** 24 crates exist and pass their tests. The DOM works on its own, and the first parts of style, layout, animation and drawing work. Painting whole pages and live interaction are still planned. No language binding runs on the engine yet: the packages for JavaScript (Bun and Node), Python, Go, C# and Swift are tested in CI against a test double. See [Status](#status).
 
 ## Contents
 
