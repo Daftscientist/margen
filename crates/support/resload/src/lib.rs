@@ -28,100 +28,17 @@ use std::path::{Path, PathBuf};
 // The native code needs WTF and the WebCore base; make sure their static library is part of the link.
 extern crate margen_wtf;
 
-#[repr(C)]
-struct NativeFormEntry {
-    name: *const c_char,
-    name_len: usize,
-    value: *const c_char,
-    value_len: usize,
-    is_file: bool,
-    content_type: *const c_char,
-    content_type_len: usize,
-    path: *const c_char,
-    path_len: usize,
+/// An entry of a form data set as the shim takes it.
+type NativeFormEntry = margen_resload_form_entry;
+
+/// The crate's C functions, generated from `include/margen/resload.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
-
-extern "C" {
-    fn margen_resload_free(pointer: *mut std::ffi::c_void);
-
-    fn margen_resload_request_new(url: *const c_char, len: usize) -> usize;
-    fn margen_resload_request_free(request: usize);
-    fn margen_resload_request_get(request: usize, part: u32, len: *mut usize) -> *mut c_char;
-    fn margen_resload_request_set(request: usize, part: u32, value: *const c_char, len: usize);
-    fn margen_resload_request_header(request: usize, name: *const c_char, name_len: usize, present: *mut bool, len: *mut usize) -> *mut c_char;
-    fn margen_resload_request_change_header(request: usize, mode: u32, name: *const c_char, name_len: usize, value: *const c_char, value_len: usize);
-    fn margen_resload_request_headers(request: usize, len: *mut usize) -> *mut c_char;
-    fn margen_resload_request_cache_policy(request: usize) -> u8;
-    fn margen_resload_request_set_cache_policy(request: usize, policy: u8);
-    fn margen_resload_request_is_conditional(request: usize) -> bool;
-    fn margen_resload_request_make_unconditional(request: usize);
-    fn margen_resload_request_equal(a: usize, b: usize) -> bool;
-    fn margen_resload_request_set_body(request: usize, body: usize);
-    fn margen_resload_request_body(request: usize, present: *mut bool, len: *mut usize) -> *mut u8;
-    fn margen_resload_request_redirected(request: usize, response: usize, clear_referrer_on_https_to_http: bool) -> usize;
-
-    fn margen_resload_response_new(
-        url: *const c_char,
-        url_len: usize,
-        mime_type: *const c_char,
-        mime_type_len: usize,
-        expected_length: i64,
-        encoding: *const c_char,
-        encoding_len: usize,
-    ) -> usize;
-    fn margen_resload_response_free(response: usize);
-    fn margen_resload_response_set_status(response: usize, code: i32, text: *const c_char, len: usize);
-    fn margen_resload_response_status(response: usize) -> i32;
-    fn margen_resload_response_get(response: usize, part: u32, len: *mut usize) -> *mut c_char;
-    fn margen_resload_response_expected_content_length(response: usize) -> i64;
-    fn margen_resload_response_header(response: usize, name: *const c_char, name_len: usize, present: *mut bool, len: *mut usize) -> *mut c_char;
-    fn margen_resload_response_change_header(response: usize, mode: u32, name: *const c_char, name_len: usize, value: *const c_char, value_len: usize);
-    fn margen_resload_response_headers(response: usize, len: *mut usize) -> *mut c_char;
-    fn margen_resload_response_flag(response: usize, flag: u32) -> bool;
-    fn margen_resload_response_max_age(response: usize, present: *mut bool) -> f64;
-    fn margen_resload_response_freshness_lifetime(response: usize, received_at: f64) -> f64;
-    fn margen_resload_varying_request_headers(request: usize, response: usize, reusable: *mut bool, len: *mut usize) -> *mut c_char;
-    fn margen_resload_varying_request_headers_match(original: usize, response: usize, request: usize) -> bool;
-    fn margen_resload_sanitize_suggested_filename(name: *const c_char, name_len: usize, len: *mut usize) -> *mut c_char;
-
-    fn margen_resload_form_data_encode(entries: *const NativeFormEntry, count: usize, encoding: *const c_char, encoding_len: usize, kind: u32) -> usize;
-    fn margen_resload_form_data_from_bytes(bytes: *const u8, len: usize) -> usize;
-    fn margen_resload_form_data_release(form_data: usize);
-    fn margen_resload_form_data_flatten(form_data: usize, len: *mut usize) -> *mut u8;
-    fn margen_resload_form_data_boundary(form_data: usize, len: *mut usize) -> *mut c_char;
-    fn margen_resload_form_data_length(form_data: usize) -> u64;
-
-    fn margen_resload_parse_integrity(metadata: *const c_char, len: usize, none: *mut bool, out_len: *mut usize) -> *mut c_char;
-    fn margen_resload_digest(algorithm: u32, bytes: *const u8, len: usize, out_len: *mut usize) -> *mut u8;
-    fn margen_resload_resource_matches_integrity(resource: usize, metadata: *const c_char, len: usize) -> bool;
-    fn margen_resload_decode_data_url(url: *const c_char, len: usize, media_type: *mut *mut c_char, media_type_len: *mut usize, out_len: *mut usize) -> *mut u8;
-    fn margen_resload_parse_content_range(value: *const c_char, len: usize, first: *mut i64, last: *mut i64, instance_length: *mut i64) -> bool;
-
-    fn margen_resload_resource_new(request: usize, document_origin: *const c_char, len: usize) -> usize;
-    fn margen_resload_resource_release(resource: usize);
-    fn margen_resload_resource_finish(resource: usize, response: usize, body: *const u8, len: usize);
-    fn margen_resload_resource_get(resource: usize, part: u32, len: *mut usize) -> *mut c_char;
-    fn margen_resload_resource_body(resource: usize, present: *mut bool, len: *mut usize) -> *mut u8;
-    fn margen_resload_resource_size(resource: usize, what: u32) -> u64;
-    fn margen_resload_resource_flag(resource: usize, flag: u32) -> bool;
-    fn margen_resload_image_new(request: usize, document_origin: *const c_char, len: usize) -> usize;
-    fn margen_resload_image_size(resource: usize, what: u32, factor: f32, width: *mut f32, height: *mut f32) -> bool;
-    fn margen_resload_image_flag(resource: usize, flag: u32) -> bool;
-    fn margen_resload_image_client_new() -> usize;
-    fn margen_resload_image_client_release(client: usize);
-    fn margen_resload_image_client_attach(resource: usize, client: usize, attach: bool) -> bool;
-    fn margen_resload_image_client_count(client: usize, what: u32) -> u64;
-    fn margen_resload_client_new() -> usize;
-    fn margen_resload_client_release(client: usize);
-    fn margen_resload_client_attach(resource: usize, client: usize, attach: bool);
-    fn margen_resload_client_count(client: usize, what: u32) -> u64;
-    fn margen_resload_cache_add(resource: usize) -> bool;
-    fn margen_resload_cache_remove(resource: usize);
-    fn margen_resload_cache_lookup(request: usize) -> usize;
-    fn margen_resload_cache_size() -> u64;
-    fn margen_resload_cache_set_capacities(min_dead: u32, max_dead: u32, total: u32);
-    fn margen_resload_cache_prune(what: u32, bytes: u32);
-}
+use sys::*;
 
 /// Text for the shim: a pointer and a length. The shim copies what it keeps.
 fn text(s: &str) -> (*const c_char, usize) {
@@ -137,14 +54,27 @@ unsafe fn take_bytes(ptr: *mut u8, len: usize) -> Vec<u8> {
         return Vec::new();
     }
     let out = std::slice::from_raw_parts(ptr, len).to_vec();
-    margen_resload_free(ptr.cast());
+    margen_resload_bytes_free(ptr);
+    out
+}
+
+/// Takes the `len` bytes of a string the shim allocated (`char*`), and frees it.
+///
+/// # Safety
+/// `ptr` must come from the shim (or be null) and hold `len` bytes.
+unsafe fn take_string_bytes(ptr: *mut c_char, len: usize) -> Vec<u8> {
+    if ptr.is_null() {
+        return Vec::new();
+    }
+    let out = std::slice::from_raw_parts(ptr.cast::<u8>(), len).to_vec();
+    margen_resload_string_free(ptr);
     out
 }
 
 /// # Safety
-/// As for [`take_bytes`].
+/// As for [`take_string_bytes`].
 unsafe fn take_string(ptr: *mut c_char, len: usize) -> String {
-    String::from_utf8_lossy(&take_bytes(ptr.cast(), len)).into_owned()
+    String::from_utf8_lossy(&take_string_bytes(ptr, len)).into_owned()
 }
 
 /// Splits "a\0b\0c\0d\0" into strings.
@@ -167,44 +97,81 @@ fn on_engine_thread<T: Send>(job: impl FnOnce() -> T + Send) -> T {
     margen_wtf::engine::run(job)
 }
 
+/// An engine object behind a handle of margen/resload.h (`T` is the handle type). It is only a pointer, so the jobs
+/// that use it can be sent to the engine thread, the one thread that touches the object.
+struct Native<T>(*mut T);
+
+impl<T> Native<T> {
+    fn new(pointer: *mut T) -> Self {
+        Native(pointer)
+    }
+
+    fn null() -> Self {
+        Native(std::ptr::null_mut())
+    }
+
+    fn ptr(self) -> *mut T {
+        self.0
+    }
+}
+
+impl<T> Clone for Native<T> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<T> Copy for Native<T> {}
+
+impl<T> std::fmt::Debug for Native<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:p}", self.0)
+    }
+}
+
+// SAFETY: the object is only touched on the engine thread (every use is inside an on_engine_thread job); moving the
+// pointer between threads gives no access to it.
+unsafe impl<T> Send for Native<T> {}
+unsafe impl<T> Sync for Native<T> {}
+
 /// Reads a string the shim returns for an engine object (`handle`) and a selector.
-fn get_string(handle: usize, part: u32, getter: unsafe extern "C" fn(usize, u32, *mut usize) -> *mut c_char) -> String {
+fn get_string<T>(handle: Native<T>, part: u32, getter: unsafe extern "C" fn(*const T, u32, *mut usize) -> *mut c_char) -> String {
     on_engine_thread(move || {
         let mut len = 0;
         // SAFETY: `handle` is a live engine object of the getter's type; the shim returns a malloc'ed copy.
-        unsafe { take_string(getter(handle, part, &mut len), len) }
+        unsafe { take_string(getter(handle.ptr(), part, &mut len), len) }
     })
 }
 
-type HeaderGetter = unsafe extern "C" fn(usize, *const c_char, usize, *mut bool, *mut usize) -> *mut c_char;
-type HeaderChanger = unsafe extern "C" fn(usize, u32, *const c_char, usize, *const c_char, usize);
-type HeaderLister = unsafe extern "C" fn(usize, *mut usize) -> *mut c_char;
+type HeaderGetter<T> = unsafe extern "C" fn(*const T, *const c_char, usize, *mut bool, *mut usize) -> *mut c_char;
+type HeaderChanger<T> = unsafe extern "C" fn(*mut T, u32, *const c_char, usize, *const c_char, usize);
+type HeaderLister<T> = unsafe extern "C" fn(*const T, *mut usize) -> *mut c_char;
 
-fn get_header(handle: usize, name: &str, getter: HeaderGetter) -> Option<String> {
+fn get_header<T>(handle: Native<T>, name: &str, getter: HeaderGetter<T>) -> Option<String> {
     let name = name.to_owned();
     on_engine_thread(move || {
         let (mut present, mut len) = (false, 0);
         let (ptr, name_len) = text(&name);
         // SAFETY: as for get_string.
-        let value = unsafe { take_string(getter(handle, ptr, name_len, &mut present, &mut len), len) };
+        let value = unsafe { take_string(getter(handle.ptr(), ptr, name_len, &mut present, &mut len), len) };
         present.then_some(value)
     })
 }
 
-fn change_header(handle: usize, mode: u32, name: &str, value: &str, changer: HeaderChanger) {
+fn change_header<T>(handle: Native<T>, mode: u32, name: &str, value: &str, changer: HeaderChanger<T>) {
     let (name, value) = (name.to_owned(), value.to_owned());
     on_engine_thread(move || {
         let ((name_ptr, name_len), (value_ptr, value_len)) = (text(&name), text(&value));
         // SAFETY: as for get_string.
-        unsafe { changer(handle, mode, name_ptr, name_len, value_ptr, value_len) }
+        unsafe { changer(handle.ptr(), mode, name_ptr, name_len, value_ptr, value_len) }
     })
 }
 
-fn list_headers(handle: usize, lister: HeaderLister) -> Vec<(String, String)> {
+fn list_headers<T>(handle: Native<T>, lister: HeaderLister<T>) -> Vec<(String, String)> {
     on_engine_thread(move || {
         let mut len = 0;
         // SAFETY: as for get_string.
-        pairs(&unsafe { take_bytes(lister(handle, &mut len).cast(), len) })
+        pairs(&unsafe { take_string_bytes(lister(handle.ptr(), &mut len), len) })
     })
 }
 
@@ -239,7 +206,7 @@ impl CachePolicy {
 /// A request for a resource: URL, method, header map, body and cache policy (the engine's `ResourceRequest`).
 #[derive(Debug)]
 pub struct Request {
-    handle: usize,
+    handle: Native<margen_resload_request>,
 }
 
 impl Request {
@@ -249,7 +216,7 @@ impl Request {
         let handle = on_engine_thread(move || {
             let (ptr, len) = text(&url);
             // SAFETY: the shim copies the URL.
-            unsafe { margen_resload_request_new(ptr, len) }
+            Native::new(unsafe { margen_resload_request_new(ptr, len) })
         });
         Request { handle }
     }
@@ -259,7 +226,7 @@ impl Request {
         on_engine_thread(move || {
             let (ptr, len) = text(&value);
             // SAFETY: `handle` is this live request.
-            unsafe { margen_resload_request_set(handle, part, ptr, len) }
+            unsafe { margen_resload_request_set(handle.ptr(), part, ptr, len) }
         })
     }
 
@@ -341,32 +308,32 @@ impl Request {
     pub fn cache_policy(&self) -> CachePolicy {
         let handle = self.handle;
         // SAFETY: `handle` is this live request.
-        let policy = on_engine_thread(move || unsafe { margen_resload_request_cache_policy(handle) });
+        let policy = on_engine_thread(move || unsafe { margen_resload_request_cache_policy(handle.ptr()) });
         CachePolicy::ALL[policy as usize]
     }
     pub fn set_cache_policy(&mut self, policy: CachePolicy) {
         let handle = self.handle;
         // SAFETY: `handle` is this live request.
-        on_engine_thread(move || unsafe { margen_resload_request_set_cache_policy(handle, policy as u8) })
+        on_engine_thread(move || unsafe { margen_resload_request_set_cache_policy(handle.ptr(), policy as u8) })
     }
     /// Whether the request carries a cache validator (`If-Modified-Since`, `If-None-Match`, `If-Range`, ...).
     pub fn is_conditional(&self) -> bool {
         let handle = self.handle;
         // SAFETY: `handle` is this live request.
-        on_engine_thread(move || unsafe { margen_resload_request_is_conditional(handle) })
+        on_engine_thread(move || unsafe { margen_resload_request_is_conditional(handle.ptr()) })
     }
     /// Removes the cache validators.
     pub fn make_unconditional(&mut self) {
         let handle = self.handle;
         // SAFETY: `handle` is this live request.
-        on_engine_thread(move || unsafe { margen_resload_request_make_unconditional(handle) })
+        on_engine_thread(move || unsafe { margen_resload_request_make_unconditional(handle.ptr()) })
     }
 
     /// Sets the body (shared with `body`, as the engine shares form data), or removes it.
     pub fn set_body(&mut self, body: Option<&FormData>) {
-        let (handle, body) = (self.handle, body.map_or(0, |body| body.handle));
+        let (handle, body) = (self.handle, body.map_or(Native::null(), |body| body.handle));
         // SAFETY: both are live engine objects; the request takes its own reference to the form data.
-        on_engine_thread(move || unsafe { margen_resload_request_set_body(handle, body) })
+        on_engine_thread(move || unsafe { margen_resload_request_set_body(handle.ptr(), body.ptr()) })
     }
     /// The body without the contents of any files in it; `None` when the request has no body.
     pub fn body(&self) -> Option<Vec<u8>> {
@@ -374,7 +341,7 @@ impl Request {
         on_engine_thread(move || {
             let (mut present, mut len) = (false, 0);
             // SAFETY: `handle` is this live request; the shim returns a malloc'ed copy.
-            let body = unsafe { take_bytes(margen_resload_request_body(handle, &mut present, &mut len), len) };
+            let body = unsafe { take_bytes(margen_resload_request_body(handle.ptr(), &mut present, &mut len), len) };
             present.then_some(body)
         })
     }
@@ -386,7 +353,7 @@ impl Request {
     pub fn redirected(&self, response: &Response, clear_referrer_on_https_to_http: bool) -> Request {
         let (handle, response) = (self.handle, response.handle);
         // SAFETY: both are live engine objects; the shim returns a new request.
-        let handle = on_engine_thread(move || unsafe { margen_resload_request_redirected(handle, response, clear_referrer_on_https_to_http) });
+        let handle = on_engine_thread(move || Native::new(unsafe { margen_resload_request_redirected(handle.ptr(), response.ptr(), clear_referrer_on_https_to_http) }));
         Request { handle }
     }
 }
@@ -396,7 +363,7 @@ impl PartialEq for Request {
     fn eq(&self, other: &Request) -> bool {
         let (a, b) = (self.handle, other.handle);
         // SAFETY: both are live requests.
-        on_engine_thread(move || unsafe { margen_resload_request_equal(a, b) })
+        on_engine_thread(move || unsafe { margen_resload_request_equal(a.ptr(), b.ptr()) })
     }
 }
 
@@ -404,7 +371,7 @@ impl Drop for Request {
     fn drop(&mut self) {
         let handle = self.handle;
         // SAFETY: the request is not used after this.
-        on_engine_thread(move || unsafe { margen_resload_request_free(handle) })
+        on_engine_thread(move || unsafe { margen_resload_request_free(handle.ptr()) })
     }
 }
 
@@ -445,7 +412,7 @@ impl ContentRange {
 /// `ResourceResponse`).
 #[derive(Debug)]
 pub struct Response {
-    handle: usize,
+    handle: Native<margen_resload_response>,
 }
 
 impl Response {
@@ -457,7 +424,7 @@ impl Response {
         let handle = on_engine_thread(move || {
             let ((url_ptr, url_len), (mime_ptr, mime_len), (encoding_ptr, encoding_len)) = (text(&url), text(&mime_type), text(&encoding));
             // SAFETY: the shim copies the strings.
-            unsafe { margen_resload_response_new(url_ptr, url_len, mime_ptr, mime_len, expected_length, encoding_ptr, encoding_len) }
+            Native::new(unsafe { margen_resload_response_new(url_ptr, url_len, mime_ptr, mime_len, expected_length, encoding_ptr, encoding_len) })
         });
         Response { handle }
     }
@@ -467,13 +434,13 @@ impl Response {
         on_engine_thread(move || {
             let (ptr, len) = text(&status_text);
             // SAFETY: `handle` is this live response.
-            unsafe { margen_resload_response_set_status(handle, code.into(), ptr, len) }
+            unsafe { margen_resload_response_set_status(handle.ptr(), code.into(), ptr, len) }
         })
     }
     pub fn status(&self) -> u16 {
         let handle = self.handle;
         // SAFETY: `handle` is this live response.
-        on_engine_thread(move || unsafe { margen_resload_response_status(handle) }) as u16
+        on_engine_thread(move || unsafe { margen_resload_response_status(handle.ptr()) }) as u16
     }
     pub fn url(&self) -> String {
         get_string(self.handle, 0, margen_resload_response_get)
@@ -505,7 +472,7 @@ impl Response {
     pub fn expected_content_length(&self) -> Option<u64> {
         let handle = self.handle;
         // SAFETY: `handle` is this live response.
-        let length = on_engine_thread(move || unsafe { margen_resload_response_expected_content_length(handle) });
+        let length = on_engine_thread(move || unsafe { margen_resload_response_expected_content_length(handle.ptr()) });
         (length >= 0).then_some(length as u64)
     }
 
@@ -525,7 +492,7 @@ impl Response {
     fn flag(&self, flag: u32) -> bool {
         let handle = self.handle;
         // SAFETY: `handle` is this live response.
-        on_engine_thread(move || unsafe { margen_resload_response_flag(handle, flag) })
+        on_engine_thread(move || unsafe { margen_resload_response_flag(handle.ptr(), flag) })
     }
     /// A 2xx status.
     pub fn is_successful(&self) -> bool {
@@ -549,7 +516,7 @@ impl Response {
         on_engine_thread(move || {
             let mut present = false;
             // SAFETY: `handle` is this live response.
-            let max_age = unsafe { margen_resload_response_max_age(handle, &mut present) };
+            let max_age = unsafe { margen_resload_response_max_age(handle.ptr(), &mut present) };
             present.then_some(max_age)
         })
     }
@@ -558,7 +525,7 @@ impl Response {
     pub fn freshness_lifetime(&self, received_at: f64) -> f64 {
         let handle = self.handle;
         // SAFETY: `handle` is this live response.
-        on_engine_thread(move || unsafe { margen_resload_response_freshness_lifetime(handle, received_at) })
+        on_engine_thread(move || unsafe { margen_resload_response_freshness_lifetime(handle.ptr(), received_at) })
     }
 
     /// The headers of `request` that this response's `Vary` names, with the values `request` sends; `None` when
@@ -568,7 +535,7 @@ impl Response {
         on_engine_thread(move || {
             let (mut reusable, mut len) = (false, 0);
             // SAFETY: both are live engine objects; the shim returns a malloc'ed copy.
-            let headers = pairs(&unsafe { take_bytes(margen_resload_varying_request_headers(request, handle, &mut reusable, &mut len).cast(), len) });
+            let headers = pairs(&unsafe { take_string_bytes(margen_resload_varying_request_headers(request.ptr(), handle.ptr(), &mut reusable, &mut len), len) });
             reusable.then_some(headers)
         })
     }
@@ -577,7 +544,7 @@ impl Response {
     pub fn vary_matches(&self, original: &Request, request: &Request) -> bool {
         let (handle, original, request) = (self.handle, original.handle, request.handle);
         // SAFETY: all three are live engine objects.
-        on_engine_thread(move || unsafe { margen_resload_varying_request_headers_match(original, handle, request) })
+        on_engine_thread(move || unsafe { margen_resload_varying_request_headers_match(original.ptr(), handle.ptr(), request.ptr()) })
     }
 }
 
@@ -585,7 +552,7 @@ impl Drop for Response {
     fn drop(&mut self) {
         let handle = self.handle;
         // SAFETY: the response is not used after this.
-        on_engine_thread(move || unsafe { margen_resload_response_free(handle) })
+        on_engine_thread(move || unsafe { margen_resload_response_free(handle.ptr()) })
     }
 }
 
@@ -633,7 +600,7 @@ pub enum FormEncoding {
 /// are read when the request is sent.
 #[derive(Debug)]
 pub struct FormData {
-    handle: usize,
+    handle: Native<margen_resload_form_data>,
 }
 
 impl FormData {
@@ -688,7 +655,7 @@ impl FormData {
                 FormEncoding::MultiPart => 2,
             };
             // SAFETY: every pointer in `native` points into `entries` or `paths`, alive for the call; the shim copies.
-            unsafe { margen_resload_form_data_encode(native.as_ptr(), native.len(), encoding_ptr, encoding_len, kind) }
+            Native::new(unsafe { margen_resload_form_data_encode(native.as_ptr(), native.len(), encoding_ptr, encoding_len, kind) })
         });
         FormData { handle }
     }
@@ -697,7 +664,7 @@ impl FormData {
     pub fn from_bytes(bytes: &[u8]) -> FormData {
         let bytes = bytes.to_vec();
         // SAFETY: the shim copies the bytes.
-        let handle = on_engine_thread(move || unsafe { margen_resload_form_data_from_bytes(bytes.as_ptr(), bytes.len()) });
+        let handle = on_engine_thread(move || Native::new(unsafe { margen_resload_form_data_from_bytes(bytes.as_ptr(), bytes.len()) }));
         FormData { handle }
     }
 
@@ -707,7 +674,7 @@ impl FormData {
         on_engine_thread(move || {
             let mut len = 0;
             // SAFETY: `handle` is this live form data; the shim returns a malloc'ed copy.
-            unsafe { take_bytes(margen_resload_form_data_flatten(handle, &mut len), len) }
+            unsafe { take_bytes(margen_resload_form_data_flatten(handle.ptr(), &mut len), len) }
         })
     }
     /// The multipart boundary (what goes in `Content-Type: multipart/form-data; boundary=...`); `None` for other
@@ -717,7 +684,7 @@ impl FormData {
         let boundary = on_engine_thread(move || {
             let mut len = 0;
             // SAFETY: as above.
-            unsafe { take_string(margen_resload_form_data_boundary(handle, &mut len), len) }
+            unsafe { take_string(margen_resload_form_data_boundary(handle.ptr(), &mut len), len) }
         });
         (!boundary.is_empty()).then_some(boundary)
     }
@@ -725,7 +692,7 @@ impl FormData {
     pub fn len(&self) -> u64 {
         let handle = self.handle;
         // SAFETY: `handle` is this live form data.
-        on_engine_thread(move || unsafe { margen_resload_form_data_length(handle) })
+        on_engine_thread(move || unsafe { margen_resload_form_data_length(handle.ptr()) })
     }
     pub fn is_empty(&self) -> bool {
         self.len() == 0
@@ -736,7 +703,7 @@ impl Drop for FormData {
     fn drop(&mut self) {
         let handle = self.handle;
         // SAFETY: this reference is not used after this.
-        on_engine_thread(move || unsafe { margen_resload_form_data_release(handle) })
+        on_engine_thread(move || unsafe { margen_resload_form_data_release(handle.ptr()) })
     }
 }
 
@@ -764,7 +731,7 @@ pub fn parse_integrity(metadata: &str) -> Option<Vec<IntegrityHash>> {
         let (mut none, mut len) = (false, 0);
         let (ptr, metadata_len) = text(&metadata);
         // SAFETY: the shim returns a malloc'ed copy.
-        let parts = split_nul(&unsafe { take_bytes(margen_resload_parse_integrity(ptr, metadata_len, &mut none, &mut len).cast(), len) });
+        let parts = split_nul(&unsafe { take_string_bytes(margen_resload_parse_integrity(ptr, metadata_len, &mut none, &mut len), len) });
         if none {
             return None;
         }
@@ -824,7 +791,7 @@ pub fn decode_data_url(url: &str) -> Option<DataUrl> {
             return None;
         }
         let body = unsafe { take_bytes(body, len) };
-        let parts = split_nul(&unsafe { take_bytes(media_type.cast(), media_type_len) });
+        let parts = split_nul(&unsafe { take_string_bytes(media_type, media_type_len) });
         let part = |index: usize| parts.get(index).cloned().unwrap_or_default();
         Some(DataUrl { mime_type: part(0), charset: part(1), content_type: part(2), body })
     })
@@ -839,7 +806,7 @@ pub struct ResourceId(usize);
 /// (`CachedImage`, which image elements and CSS images load; [`CachedResource::new_image`]).
 #[derive(Debug)]
 pub struct CachedResource {
-    handle: usize,
+    handle: Native<margen_resload_resource>,
 }
 
 impl CachedResource {
@@ -850,7 +817,7 @@ impl CachedResource {
         let handle = on_engine_thread(move || {
             let (ptr, len) = text(&origin);
             // SAFETY: `request` is a live request; the resource copies it.
-            unsafe { margen_resload_resource_new(request, ptr, len) }
+            Native::new(unsafe { margen_resload_resource_new(request.ptr(), ptr, len) })
         });
         CachedResource { handle }
     }
@@ -863,7 +830,7 @@ impl CachedResource {
         let handle = on_engine_thread(move || {
             let (ptr, len) = text(&origin);
             // SAFETY: `request` is a live request; the resource copies it.
-            unsafe { margen_resload_image_new(request, ptr, len) }
+            Native::new(unsafe { margen_resload_image_new(request.ptr(), ptr, len) })
         });
         CachedResource { handle }
     }
@@ -872,11 +839,11 @@ impl CachedResource {
     pub fn finish(&self, response: &Response, body: &[u8]) {
         let (handle, response, body) = (self.handle, response.handle, body.to_vec());
         // SAFETY: both are live engine objects; the resource copies the response and the body.
-        on_engine_thread(move || unsafe { margen_resload_resource_finish(handle, response, body.as_ptr(), body.len()) })
+        on_engine_thread(move || unsafe { margen_resload_resource_finish(handle.ptr(), response.ptr(), body.as_ptr(), body.len()) })
     }
 
     pub fn id(&self) -> ResourceId {
-        ResourceId(self.handle)
+        ResourceId(self.handle.ptr() as usize)
     }
     pub fn url(&self) -> String {
         get_string(self.handle, 0, margen_resload_resource_get)
@@ -894,7 +861,7 @@ impl CachedResource {
         on_engine_thread(move || {
             let (mut present, mut len) = (false, 0);
             // SAFETY: `handle` is this live resource; the shim returns a malloc'ed copy.
-            let body = unsafe { take_bytes(margen_resload_resource_body(handle, &mut present, &mut len), len) };
+            let body = unsafe { take_bytes(margen_resload_resource_body(handle.ptr(), &mut present, &mut len), len) };
             present.then_some(body)
         })
     }
@@ -902,7 +869,7 @@ impl CachedResource {
     fn size(&self, what: u32) -> u64 {
         let handle = self.handle;
         // SAFETY: `handle` is this live resource.
-        on_engine_thread(move || unsafe { margen_resload_resource_size(handle, what) })
+        on_engine_thread(move || unsafe { margen_resload_resource_size(handle.ptr(), what) })
     }
     /// The size of its body.
     pub fn encoded_size(&self) -> u64 {
@@ -919,7 +886,7 @@ impl CachedResource {
     fn flag(&self, flag: u32) -> bool {
         let handle = self.handle;
         // SAFETY: `handle` is this live resource.
-        on_engine_thread(move || unsafe { margen_resload_resource_flag(handle, flag) })
+        on_engine_thread(move || unsafe { margen_resload_resource_flag(handle.ptr(), flag) })
     }
     pub fn in_cache(&self) -> bool {
         self.flag(0)
@@ -950,7 +917,7 @@ impl CachedResource {
         on_engine_thread(move || {
             let (ptr, len) = text(&metadata);
             // SAFETY: `handle` is this live resource; the shim reads `metadata` during the call.
-            unsafe { margen_resload_resource_matches_integrity(handle, ptr, len) }
+            unsafe { margen_resload_resource_matches_integrity(handle.ptr(), ptr, len) }
         })
     }
 
@@ -959,7 +926,7 @@ impl CachedResource {
         on_engine_thread(move || {
             let (mut width, mut height) = (0.0, 0.0);
             // SAFETY: `handle` is this live resource.
-            unsafe { margen_resload_image_size(handle, what, factor, &mut width, &mut height) }.then_some((width, height))
+            unsafe { margen_resload_image_size(handle.ptr(), what, factor, &mut width, &mut height) }.then_some((width, height))
         })
     }
     /// For an image, its size as an element without a renderer lays it out, at a zoom `multiplier` (a non-empty side
@@ -976,7 +943,7 @@ impl CachedResource {
     fn image_flag(&self, flag: u32) -> bool {
         let handle = self.handle;
         // SAFETY: `handle` is this live resource.
-        on_engine_thread(move || unsafe { margen_resload_image_flag(handle, flag) })
+        on_engine_thread(move || unsafe { margen_resload_image_flag(handle.ptr(), flag) })
     }
     /// Whether an image's bytes have become an image (always false here: no image layer is linked).
     pub fn has_image_content(&self) -> bool {
@@ -996,24 +963,24 @@ impl CachedResource {
     pub fn attach_image_client(&self, client: &ImageClient) -> bool {
         let (handle, client) = (self.handle, client.handle);
         // SAFETY: both are live engine objects.
-        on_engine_thread(move || unsafe { margen_resload_image_client_attach(handle, client, true) })
+        on_engine_thread(move || unsafe { margen_resload_image_client_attach(handle.ptr(), client.ptr(), true) })
     }
     pub fn detach_image_client(&self, client: &ImageClient) -> bool {
         let (handle, client) = (self.handle, client.handle);
         // SAFETY: both are live engine objects.
-        on_engine_thread(move || unsafe { margen_resload_image_client_attach(handle, client, false) })
+        on_engine_thread(move || unsafe { margen_resload_image_client_attach(handle.ptr(), client.ptr(), false) })
     }
 
     /// Adds a client: the resource becomes live (in use by a page) and the cache keeps it when pruning dead ones.
     pub fn attach(&self, client: &Client) {
         let (handle, client) = (self.handle, client.handle);
         // SAFETY: both are live engine objects.
-        on_engine_thread(move || unsafe { margen_resload_client_attach(handle, client, true) })
+        on_engine_thread(move || unsafe { margen_resload_client_attach(handle.ptr(), client.ptr(), true) })
     }
     pub fn detach(&self, client: &Client) {
         let (handle, client) = (self.handle, client.handle);
         // SAFETY: both are live engine objects.
-        on_engine_thread(move || unsafe { margen_resload_client_attach(handle, client, false) })
+        on_engine_thread(move || unsafe { margen_resload_client_attach(handle.ptr(), client.ptr(), false) })
     }
 }
 
@@ -1021,25 +988,25 @@ impl Drop for CachedResource {
     fn drop(&mut self) {
         let handle = self.handle;
         // SAFETY: this reference is not used after this; the memory cache keeps its own.
-        on_engine_thread(move || unsafe { margen_resload_resource_release(handle) })
+        on_engine_thread(move || unsafe { margen_resload_resource_release(handle.ptr()) })
     }
 }
 
 /// A client of cached resources: it keeps them live and records what they tell it.
 #[derive(Debug)]
 pub struct Client {
-    handle: usize,
+    handle: Native<margen_resload_client>,
 }
 
 impl Client {
     pub fn new() -> Client {
         // SAFETY: the shim returns a new client.
-        Client { handle: on_engine_thread(|| unsafe { margen_resload_client_new() }) }
+        Client { handle: on_engine_thread(|| Native::new(unsafe { margen_resload_client_new() })) }
     }
     fn count(&self, what: u32) -> u64 {
         let handle = self.handle;
         // SAFETY: `handle` is this live client.
-        on_engine_thread(move || unsafe { margen_resload_client_count(handle, what) })
+        on_engine_thread(move || unsafe { margen_resload_client_count(handle.ptr(), what) })
     }
     /// How many times resources told it they finished loading.
     pub fn finished_count(&self) -> u64 {
@@ -1061,7 +1028,7 @@ impl Drop for Client {
     fn drop(&mut self) {
         let handle = self.handle;
         // SAFETY: this reference is not used after this.
-        on_engine_thread(move || unsafe { margen_resload_client_release(handle) })
+        on_engine_thread(move || unsafe { margen_resload_client_release(handle.ptr()) })
     }
 }
 
@@ -1069,18 +1036,18 @@ impl Drop for Client {
 /// tell it.
 #[derive(Debug)]
 pub struct ImageClient {
-    handle: usize,
+    handle: Native<margen_resload_image_client>,
 }
 
 impl ImageClient {
     pub fn new() -> ImageClient {
         // SAFETY: the shim returns a new client.
-        ImageClient { handle: on_engine_thread(|| unsafe { margen_resload_image_client_new() }) }
+        ImageClient { handle: on_engine_thread(|| Native::new(unsafe { margen_resload_image_client_new() })) }
     }
     fn count(&self, what: u32) -> u64 {
         let handle = self.handle;
         // SAFETY: `handle` is this live client.
-        on_engine_thread(move || unsafe { margen_resload_image_client_count(handle, what) })
+        on_engine_thread(move || unsafe { margen_resload_image_client_count(handle.ptr(), what) })
     }
     /// How many times images told it they changed (more data, the end of the load, an error).
     pub fn image_changed_count(&self) -> u64 {
@@ -1102,7 +1069,7 @@ impl Drop for ImageClient {
     fn drop(&mut self) {
         let handle = self.handle;
         // SAFETY: this reference is not used after this.
-        on_engine_thread(move || unsafe { margen_resload_image_client_release(handle) })
+        on_engine_thread(move || unsafe { margen_resload_image_client_release(handle.ptr()) })
     }
 }
 
@@ -1114,18 +1081,18 @@ pub mod memory_cache {
     pub fn add(resource: &CachedResource) -> bool {
         let handle = resource.handle;
         // SAFETY: `handle` is a live resource; the cache takes its own reference.
-        on_engine_thread(move || unsafe { margen_resload_cache_add(handle) })
+        on_engine_thread(move || unsafe { margen_resload_cache_add(handle.ptr()) })
     }
     pub fn remove(resource: &CachedResource) {
         let handle = resource.handle;
         // SAFETY: `handle` is a live resource.
-        on_engine_thread(move || unsafe { margen_resload_cache_remove(handle) })
+        on_engine_thread(move || unsafe { margen_resload_cache_remove(handle.ptr()) })
     }
     /// The resource the cache holds for `request`.
     pub fn lookup(request: &Request) -> Option<ResourceId> {
         let handle = request.handle;
         // SAFETY: `handle` is a live request.
-        let found = on_engine_thread(move || unsafe { margen_resload_cache_lookup(handle) });
+        let found = on_engine_thread(move || unsafe { margen_resload_cache_lookup(handle.ptr()) } as usize);
         (found != 0).then_some(ResourceId(found))
     }
     /// The bytes the cache holds, live and dead resources together.

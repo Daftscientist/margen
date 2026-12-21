@@ -4,7 +4,7 @@
 // C ABI over WebKit's resource loading values: requests and responses with their header maps and cache rules, form
 // data encoding, integrity metadata and digests, data: URLs, Content-Range values, and the memory cache with the cached resources
 // it holds (raw resources and images). Text crosses the boundary as UTF-8; strings and byte buffers come back allocated with malloc and the
-// caller frees them with margen_resload_free().
+// caller frees them with margen_resload_string_free() and margen_resload_bytes_free().
 //
 // Requests, responses, form data, cached resources and their clients are engine objects. The Rust side holds them as
 // opaque pointers and calls every function here on the process's engine thread (margen_wtf::engine): the engine's strings are not
@@ -40,6 +40,23 @@
 #include <wtf/WallTime.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
+
+// The handles of margen/resload.h are these engine objects (the two clients are defined below).
+namespace {
+class RecordingClient;
+class RecordingImageClient;
+}
+#define MARGEN_RESLOAD_HANDLE_TYPES
+typedef WebCore::ResourceRequest margen_resload_request;
+typedef WebCore::ResourceResponse margen_resload_response;
+typedef WebCore::FormData margen_resload_form_data;
+typedef WebCore::CachedResource margen_resload_resource;
+typedef RecordingImageClient margen_resload_image_client;
+typedef RecordingClient margen_resload_client;
+#include <margen/resload.h>
+
+// Every C function defined here is declared in margen/resload.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
 
 using namespace WebCore;
 
@@ -146,24 +163,14 @@ private:
 
 extern "C" {
 
-struct MargenResloadFormEntry {
-    const char* name;
-    size_t nameLength;
-    // The string value, or for a file the file name.
-    const char* value;
-    size_t valueLength;
-    bool isFile;
-    // For a file: its content type (empty for application/octet-stream) and the path its contents are read from
-    // (empty for none).
-    const char* contentType;
-    size_t contentTypeLength;
-    const char* path;
-    size_t pathLength;
-};
-
-void margen_resload_free(void* pointer)
+void margen_resload_string_free(char* string)
 {
-    std::free(pointer);
+    std::free(string);
+}
+
+void margen_resload_bytes_free(uint8_t* bytes)
+{
+    std::free(bytes);
 }
 
 // Requests (ResourceRequest).
@@ -481,14 +488,14 @@ char* margen_resload_sanitize_suggested_filename(const char* name, size_t nameLe
 // Form data (FormData).
 
 // Encodes a form data set. `kind`: 0 application/x-www-form-urlencoded, 1 text/plain, 2 multipart/form-data.
-FormData* margen_resload_form_data_encode(const MargenResloadFormEntry* entries, size_t count, const char* encoding, size_t encodingLength, uint32_t kind)
+FormData* margen_resload_form_data_encode(const margen_resload_form_entry* entries, size_t count, const char* encoding, size_t encodingLength, uint32_t kind)
 {
     Vector<FormDataEntry> formEntries;
     for (auto& entry : std::span { entries, count }) {
-        if (entry.isFile)
-            formEntries.append({ fromUTF8(entry.name, entry.nameLength), FormDataFileEntry { fromUTF8(entry.value, entry.valueLength), fromUTF8(entry.contentType, entry.contentTypeLength), fromUTF8(entry.path, entry.pathLength), { } } });
+        if (entry.is_file)
+            formEntries.append({ fromUTF8(entry.name, entry.name_len), FormDataFileEntry { fromUTF8(entry.value, entry.value_len), fromUTF8(entry.content_type, entry.content_type_len), fromUTF8(entry.path, entry.path_len), { } } });
         else
-            formEntries.append({ fromUTF8(entry.name, entry.nameLength), fromUTF8(entry.value, entry.valueLength) });
+            formEntries.append({ fromUTF8(entry.name, entry.name_len), fromUTF8(entry.value, entry.value_len) });
     }
     PAL::TextEncoding textEncoding { fromUTF8(encoding, encodingLength) };
     if (!textEncoding.isValid())
