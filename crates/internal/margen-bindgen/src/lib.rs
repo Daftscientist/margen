@@ -32,12 +32,13 @@ use std::path::{Path, PathBuf};
 
 /// Where the generator reads its inputs.
 pub struct Options {
-    /// The WebCore source directory holding the `.idl` files (`webkit/Source/WebCore`).
-    pub webcore: PathBuf,
+    /// The WebCore source directories holding the `.idl` files: `webkit/Source/WebCore` for files no crate owns, and
+    /// the `native/Source/WebCore` of each crate that owns some. Together they are one tree; see [`model::load_trees`].
+    pub webcore: Vec<PathBuf>,
     /// The engine's feature switches (`cmakeconfig.h`), for `#if ENABLE(...)` blocks and `[Conditional]`.
     pub features: PathBuf,
     /// More directories with engine headers (generated ones such as `HTMLElementTypeHelpers.h`), scanned together with
-    /// `webcore` so the glue includes only headers that exist.
+    /// the `webcore` directories so the glue includes only headers that exist.
     pub engine_headers: Vec<PathBuf>,
 }
 
@@ -57,8 +58,8 @@ pub struct Output {
 pub fn generate(opts: &Options) -> Result<Output, Box<dyn std::error::Error>> {
     let features_text = std::fs::read_to_string(&opts.features).map_err(|e| format!("cannot read {}: {e}", opts.features.display()))?;
     let features = idl::Features::from_cmakeconfig(&features_text);
-    let files = model::load_tree(&opts.webcore, &features)?;
-    let mut scan_dirs = vec![opts.webcore.clone()];
+    let files = model::load_trees(&opts.webcore, &features)?;
+    let mut scan_dirs = opts.webcore.clone();
     scan_dirs.extend(opts.engine_headers.iter().cloned());
     let engine = emit_cpp::Engine::scan(&scan_dirs);
     Ok(generate_from(files, features, &engine))
@@ -101,13 +102,32 @@ pub fn generate_from(files: Vec<model::SourceFile>, features: idl::Features, eng
     Output { files, coverage, summary, warnings: m.warnings.clone() }
 }
 
-/// The IDL files (relative to `opts.webcore`) that the output depends on; see [`model::Model::input_files`].
+/// The IDL files (relative to the `opts.webcore` directory that holds each) that the output depends on; see [`model::Model::input_files`].
 pub fn input_files(opts: &Options) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     let features_text = std::fs::read_to_string(&opts.features).map_err(|e| format!("cannot read {}: {e}", opts.features.display()))?;
     let features = idl::Features::from_cmakeconfig(&features_text);
-    let files = model::load_tree(&opts.webcore, &features)?;
+    let files = model::load_trees(&opts.webcore, &features)?;
     let m = model::Model::build(files, features);
     Ok(m.input_files().into_iter().collect())
+}
+
+/// Copies the IDL files that the output depends on (see [`input_files`]) below `dest`, keeping their relative paths, and
+/// returns how many. `dest` is emptied first. The generator's tests read this copy because the remote builder receives
+/// only `crates/`, not `webkit/`.
+pub fn copy_inputs(opts: &Options, dest: &Path) -> Result<usize, Box<dyn std::error::Error>> {
+    let names = input_files(opts)?;
+    if dest.is_dir() {
+        std::fs::remove_dir_all(dest)?;
+    }
+    for name in &names {
+        let from = opts.webcore.iter().map(|root| root.join(name)).find(|p| p.is_file()).ok_or_else(|| format!("{name} is in none of the WebCore directories"))?;
+        let to = dest.join(name);
+        if let Some(parent) = to.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::copy(&from, &to)?;
+    }
+    Ok(names.len())
 }
 
 /// Parses IDL text given in memory (used by tests). Each entry is (path below `webkit/Source/WebCore`, text).

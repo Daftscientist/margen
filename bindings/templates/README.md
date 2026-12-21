@@ -1,6 +1,6 @@
 # Binding templates
 
-One set of templates per language turns a description of the web API (the *binding spec*) into the source file that exposes it: `dom.py`, `dom.js` and the Node addon, `dom.go`, `Dom.cs`, `Dom.swift`. The generator, `margen-bindgen`, reads WebIDL, writes the spec, and fills these templates. Until it exists, `render.py` does the same job for the small sample in `sample-dom.json`, which is how the generated files in each language package are made and tested.
+One set of templates per language turns a description of the web API (the *binding spec*) into the source file that exposes it: `dom.py`, `dom.js`, the Node addon and the Bun function table, `dom.go`, `Dom.cs`, `Dom.swift`. The generator, `margen-bindgen`, reads WebIDL, writes the spec, and fills these templates. Until it exists, `render.py` does the same job for the small sample in `sample-dom.json`, which is how the generated files in each language package are made and tested.
 
 ```sh
 python3 render.py              # write every generated file from sample-dom.json
@@ -26,7 +26,7 @@ For each language, in `templates/<language>/`:
 | `<key>.epilogue.tmpl` | the end of the file (optional) |
 | `<name>.partial.tmpl` | pieces shared inside the language's templates, included with `{{> name}}` |
 
-`<key>` names an output file: `module` for the main source file, and other keys where a language has more than one (`addon` for Node's C file, `bridge` and `bridgeh` for Go's cgo glue). The table `OUTPUTS` in `render.py` lists every key and the path it is written to. Every part except the first is optional.
+`<key>` names an output file: `module` for the main source file, and other keys where a language has more than one (`addon` for Node's C file and `ffi` for Bun's table of C functions (the `bun` templates), `bridge` and `bridgeh` for Go's cgo glue). The table `OUTPUTS` in `render.py` lists every key and the path it is written to. Every part except the first is optional.
 
 The runtime layer that the generated code relies on is written by hand, once per language, and is not templated; each language's README says what it contains.
 
@@ -117,7 +117,7 @@ A member has `kind` (`getter`, `setter` or `operation`), `name`, `c_name` (the C
 
 ## Adding a language
 
-1. Copy the closest existing language's template folder. Python (dynamic, ctypes), C# (static, P/Invoke) and Swift (static, C module) are the easiest to read; Node and Go show what to do when the language cannot call C directly.
+1. Copy the closest existing language's template folder. Python (dynamic, ctypes), C# (static, P/Invoke) and Swift (static, C module) are the easiest to read; Node and Go show what to do when the language cannot call C directly, and Bun shows what to do when its FFI cannot pass a struct by value (see `docs/DECISIONS.md`).
 2. Write the hand-written runtime layer by the rules of `docs/BINDINGS.md`: strings, ownership, errors, callbacks, the document thread.
 3. Add the language's outputs to `OUTPUTS` in `render.py` and render.
 4. Write a test against the C test double (`bindings/testdouble`) and make it check that nothing is leaked.

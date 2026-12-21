@@ -99,6 +99,12 @@ typedef struct margen_string {
 
 MARGEN_API void margen_string_free(margen_string s);
 
+/* Not in margen/abi.h: it is declared in the generated margen/common.h. The length in bytes of the string that the most
+ * recent function returning a margen_string by value returned on this thread (0 for a null string). It exists for
+ * foreign function interfaces that cannot return a two-word struct (Bun's bun:ffi): they read the string's address as
+ * the return value and its length from here. See docs/BINDINGS.md, "Other languages". */
+MARGEN_API size_t margen_last_string_length(void);
+
 /* The last error on this thread: kept until the next failing call. The returned strings are owned. */
 MARGEN_API margen_status margen_last_error_code(void);
 MARGEN_API margen_string margen_last_error_name(void);

@@ -80,8 +80,10 @@ final class HandleTests: EngineTestCase {
     func testObjectsAreReleasedWhenTheLastReferenceGoes() throws {
         try onDocumentThread {
             let document = try Document()
-            _ = try document.createElement("div")
+            // Swift may release a value as soon as it is last used, so the element is kept alive to the end of the check.
+            let div = try document.createElement("div")
             XCTAssertEqual(testdoubleLiveObjects(), 2)
+            withExtendedLifetime(div) {}
         }
         XCTAssertEqual(testdoubleLiveObjects(), 0)
     }

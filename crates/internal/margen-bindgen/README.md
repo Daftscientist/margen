@@ -10,7 +10,7 @@ The design it implements (handles, strings, errors, callbacks, naming, which cra
 
 | Takes | Gives |
 |---|---|
-| `webkit/Source/WebCore/**/*.idl`, read as they are | `generated/margen/<group>.h`: the C ABI, one header per interface group |
+| `webkit/Source/WebCore/**/*.idl` and each crate's `native/Source/WebCore/**/*.idl`, read as one tree | `generated/margen/<group>.h`: the C ABI, one header per interface group |
 | `crates/internal/margen-wtf/native/config/cmakeconfig.h`: which engine features are compiled in | `generated/glue/<group>.cpp`: C++ that implements each header by calling WebCore |
 | The engine headers under `webkit/` and `crates/*/native/` (to know which exist) | `generated/rust/<group>.rs`: safe Rust wrappers; and `COVERAGE.md` |
 
@@ -26,7 +26,13 @@ scripts/margen-bindgen --check    # write nothing; fail if the committed output 
 scripts/margen-bindgen --help     # all options
 ```
 
-It takes well under a second. Run it after changing the generator, the bound API set (`src/groups.rs`), the engine features or WebKit's IDL, and commit the result with the change. When the IDL changes, also run `scripts/margen-bindgen --sync-test-idl` to refresh the copy the tests use.
+It takes well under a second. Run it after changing the generator, the bound API set (`src/groups.rs`), the engine features or WebKit's IDL, and commit the result with the change. When the IDL changes, also refresh the copy the tests use:
+
+```sh
+scripts/margen-bindgen --copy-inputs crates/internal/margen-bindgen/tests/webidl
+```
+
+IDL files that a crate has taken over live in that crate's `native/Source/WebCore`, at the same relative path they had in `webkit/` (`dom/Node.idl`). The tool reads `webkit/Source/WebCore` and every crate's `native/Source/WebCore` as one tree by default (`--webcore DIR` may be repeated to choose the directories yourself), and refuses a file that exists in two of them.
 
 ## How it works
 

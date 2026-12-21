@@ -1,0 +1,37 @@
+'use strict';
+
+/**
+ * Bindings for Margen's web APIs in JavaScript, for Bun first and for Node.
+ *
+ * Margen is an HTML and CSS engine without a browser around it. This package gives a JavaScript program the same APIs
+ * a web page's script has (`Document`, `Element`, `EventTarget`, ...), over the engine's C ABI, with the same names and
+ * behaviour.
+ *
+ *     import { Document } from 'margen';
+ *     const document = new Document();
+ *     const div = document.createElement('div');
+ *     div.classList.add('card', 'wide');
+ *     document.appendChild(div);
+ *
+ * Under Bun the library is called directly through `bun:ffi`: nothing to compile, and it works in a `bun build --compile`
+ * executable. Under Node a Node-API addon calls it. The classes are the same; the backend is chosen when the library
+ * loads (see `backends/index.js`). Tell the package where the library is with `MARGEN_LIBRARY` (Bun) or
+ * `MARGEN_NODE_ADDON` (Node), or `margen.load(path)`. Everything must run on one thread, the one that first uses the
+ * library (docs/BINDINGS.md, section 18).
+ */
+
+const runtime = require('./runtime');
+const errors = require('./errors');
+const dom = require('./dom');
+
+const { errorFor, ...errorClasses } = errors;
+
+module.exports = {
+  ABI_VERSION: runtime.ABI_VERSION,
+  load: runtime.load,
+  backend: runtime.backend,
+  drainReleaseQueue: runtime.drainReleaseQueue,
+  setCallbackErrorHandler: runtime.setCallbackErrorHandler,
+  ...dom,
+  ...errorClasses,
+};

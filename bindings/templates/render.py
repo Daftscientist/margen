@@ -40,8 +40,9 @@ BINDINGS = HERE.parent
 # One entry per output file: (language, output key, path of the generated file relative to bindings/).
 OUTPUTS = [
     ("python", "module", "python/src/margen/dom.py"),
-    ("node", "module", "node/lib/dom.js"),
-    ("node", "addon", "node/addon/dom_addon.c"),
+    ("node", "module", "js/lib/dom.js"),
+    ("node", "addon", "js/addon/dom_addon.c"),
+    ("bun", "ffi", "js/lib/backends/dom_ffi.js"),
     ("go", "module", "go/margen/dom.go"),
     ("go", "bridge", "go/margen/dom_bridge.c"),
     ("go", "bridgeh", "go/margen/dom_bridge.h"),
@@ -295,7 +296,7 @@ def main(argv):
     parser.add_argument("--spec", default=str(HERE / "sample-dom.json"), help="the binding spec (default: the sample)")
     parser.add_argument("--check", action="store_true", help="write nothing; fail if a file on disk is out of date")
     parser.add_argument("--out", help="write under this directory instead of bindings/ (the layout below it is the same)")
-    parser.add_argument("languages", nargs="*", help="python node go csharp swift (default: all)")
+    parser.add_argument("languages", nargs="*", help="python node bun go csharp swift (default: all)")
     args = parser.parse_args(argv)
 
     spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))

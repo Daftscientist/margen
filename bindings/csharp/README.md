@@ -2,7 +2,7 @@
 
 C# bindings for Margen's web APIs: the same `Document`, `Element`, `EventTarget`, `Event` and friends that a web page's script has, with the same names and behaviour, called from .NET.
 
-Status: **untested**. The code is written and checked by reading, but there is no .NET SDK on the machine that wrote it, so the package has never been built or run. The tests are written (`tests/Margen.Tests`); run `sh test/run.sh` on a machine with the .NET 8 SDK and report what breaks. Not yet run against the real library either, which is still being built.
+Status: **tested** with .NET 8 on Linux in CI, against the C test double in `../testdouble`: the shared conformance suite (`../conformance`; 33 of its 34 cases run, 1 cannot exist in C#: a union of the wrong type does not compile), 27 xunit tests, and a per-call cost benchmark (`bench/bench.sh`). Not tested on Windows or macOS, and not yet run against the real library, which is still being built.
 
 ## How it works
 
@@ -68,4 +68,4 @@ cd bindings/csharp
 sh test/run.sh
 ```
 
-The script builds the C test double (needs `cc`), makes it findable as `libmargen`, and runs `dotnet test`. The tests also check that no object or string is leaked.
+The script builds the C test double (needs `cc`), makes it findable as `libmargen`, and runs `dotnet test` (the package's own tests and the shared conformance suite), then checks that every case of the suite was reported. The tests also check that no object or string is leaked. `sh bench/bench.sh` prints what a call costs.

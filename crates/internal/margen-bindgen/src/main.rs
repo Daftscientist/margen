@@ -6,20 +6,22 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 const USAGE: &str = "\
-usage: margen-bindgen [--root DIR] [--webcore DIR] [--features FILE] [--engine-headers DIR]... [--out DIR]
+usage: margen-bindgen [--root DIR] [--webcore DIR]... [--features FILE] [--engine-headers DIR]... [--out DIR]
                       [--coverage FILE] [--check | --list-inputs]
 
 Generates the C ABI of Margen's web APIs from WebKit's WebIDL files.
 
   --root DIR            the Margen checkout (default: found from the current directory)
-  --webcore DIR         WebCore sources with the .idl files (default: ROOT/webkit/Source/WebCore)
-  --features FILE       engine feature switches (default: ROOT/crates/margen-wtf/native/config/cmakeconfig.h)
-  --engine-headers DIR  more directories with engine headers; the glue includes only headers found in WEBCORE
-                        or these (default: every ROOT/crates/*/native, crates/support/*/native and crates/internal/*/native)
-  --out DIR             where to write the generated tree (default: ROOT/crates/margen-bindgen/generated)
-  --coverage FILE       where to write the coverage report (default: ROOT/crates/margen-bindgen/COVERAGE.md)
+  --webcore DIR         a WebCore source directory with .idl files; give it more than once, all are read as one tree
+                        (default: ROOT/webkit/Source/WebCore and the Source/WebCore of every crate's native directory)
+  --features FILE       engine feature switches (default: ROOT/crates/internal/margen-wtf/native/config/cmakeconfig.h)
+  --engine-headers DIR  more directories with engine headers; the glue includes only headers found in a WEBCORE
+                        directory or these (default: every ROOT/crates/*/native, crates/support/*/native and crates/internal/*/native)
+  --out DIR             where to write the generated tree (default: ROOT/crates/internal/margen-bindgen/generated)
+  --coverage FILE       where to write the coverage report (default: ROOT/crates/internal/margen-bindgen/COVERAGE.md)
   --check               write nothing; exit 1 if any output file differs from what is on disk
-  --list-inputs         print the IDL files the output depends on (relative to WEBCORE) and exit
+  --list-inputs         print the IDL files the output depends on (relative to their WEBCORE directory) and exit
+  --copy-inputs DIR     copy those IDL files to DIR, keeping their relative paths, and exit (refreshes tests/webidl)
 ";
 
 fn find_root() -> Option<PathBuf> {
@@ -37,13 +39,14 @@ fn find_root() -> Option<PathBuf> {
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
     let mut root = None;
-    let mut webcore = None;
+    let mut webcore: Vec<PathBuf> = Vec::new();
     let mut features = None;
     let mut engine_headers = Vec::new();
     let mut out = None;
     let mut coverage = None;
     let mut check = false;
     let mut list_inputs = false;
+    let mut copy_inputs: Option<PathBuf> = None;
     while let Some(a) = args.next() {
         let mut value = |name: &str| match args.next() {
             Some(v) => Ok(PathBuf::from(v)),
@@ -51,7 +54,8 @@ fn main() -> ExitCode {
         };
         let r = match a.as_str() {
             "--root" => value(&a).map(|v| root = Some(v)),
-            "--webcore" => value(&a).map(|v| webcore = Some(v)),
+            "--webcore" => value(&a).map(|v| webcore.push(v)),
+            "--copy-inputs" => value(&a).map(|v| copy_inputs = Some(v)),
             "--features" => value(&a).map(|v| features = Some(v)),
             "--engine-headers" => value(&a).map(|v| engine_headers.push(v)),
             "--out" => value(&a).map(|v| out = Some(v)),
@@ -79,18 +83,36 @@ fn main() -> ExitCode {
         eprintln!("margen-bindgen: cannot find the Margen checkout; pass --root");
         return ExitCode::from(2);
     };
+    // Every crate's engine sources: `crates/<name>/native`, also under `crates/support` and `crates/internal`.
+    let mut crate_natives: Vec<PathBuf> =
+        ["crates", "crates/support", "crates/internal"].iter().flat_map(|g| std::fs::read_dir(root.join(g)).map(|rd| rd.flatten().map(|e| e.path().join("native")).filter(|p| p.is_dir()).collect::<Vec<_>>()).unwrap_or_default()).collect();
+    crate_natives.sort();
     if engine_headers.is_empty() {
-        // Every crate's engine sources, generated headers included (HTMLNames.h, EventInterfaces.h, ...).
-        let mut dirs: Vec<PathBuf> =
-            ["crates", "crates/support", "crates/internal"].iter().flat_map(|g| std::fs::read_dir(root.join(g)).map(|rd| rd.flatten().map(|e| e.path().join("native")).filter(|p| p.is_dir()).collect::<Vec<_>>()).unwrap_or_default()).collect();
-        dirs.sort();
-        engine_headers.extend(dirs);
+        // Generated headers included (HTMLNames.h, EventInterfaces.h, ...).
+        engine_headers.extend(crate_natives.iter().cloned());
+    }
+    if webcore.is_empty() {
+        // The IDL files no crate owns yet are in webkit/; the others moved into their crate, at the same relative path.
+        webcore.push(root.join("webkit/Source/WebCore"));
+        webcore.extend(crate_natives.iter().map(|n| n.join("Source/WebCore")).filter(|p| p.is_dir()));
     }
     let opts = Options {
-        webcore: webcore.unwrap_or_else(|| root.join("webkit/Source/WebCore")),
+        webcore,
         features: features.unwrap_or_else(|| root.join("crates/internal/margen-wtf/native/config/cmakeconfig.h")),
         engine_headers,
     };
+    if let Some(dest) = copy_inputs {
+        return match margen_bindgen::copy_inputs(&opts, &dest) {
+            Ok(n) => {
+                println!("copied {n} IDL files to {}", dest.display());
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("margen-bindgen: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     if list_inputs {
         return match margen_bindgen::input_files(&opts) {
             Ok(files) => {

@@ -1,62 +1,70 @@
 'use strict';
 
 /**
- * The runtime layer under the generated modules: loading the addon and the library, and the base class of every
- * interface wrapper. Nothing here is specific to one interface. It implements, for Node, the rules of
+ * The runtime layer under the generated modules: loading the library through a backend, and the base class of every
+ * interface wrapper. Nothing here is specific to one interface or one backend. It implements, for JavaScript, the rules of
  * docs/BINDINGS.md: every handle owns one reference and releases it once (section 2); a failing call throws (section
  * 9); a callback is a function the engine calls back (section 8); handles dropped off the document thread are released
- * later (section 18). Strings, numbers and the C calls themselves are in the addon (addon/node_runtime.c).
+ * later (section 18). Strings, numbers and the C calls themselves are in the backend (backends/node.js with
+ * addon/node_runtime.c, or backends/bun.js).
  *
  * The generated modules (`dom.js`, ...) import from here; application code does not.
  */
 
-const fs = require('fs');
-const path = require('path');
 const { errorFor } = require('./errors');
+const { chooseBackend } = require('./backends');
 
 /** The ABI version these bindings were written for. The library's `margen_abi_version()` must equal it. */
 const ABI_VERSION = 1;
 
-/** The key under which a wrapper keeps its handle (a Node-API external that owns one reference). */
+/** The key under which a wrapper keeps its handle (what the backend gives for one reference to an engine object). */
 const kHandle = Symbol('margen.handle');
 
 /** Proves that a wrapper is made by this package: public code cannot call the base constructor. */
 const TOKEN = Symbol('margen.token');
 
 let loaded = null;
+let backendName = null;
 
 /**
- * Loads the addon (and through it the Margen shared library) and checks the ABI version. Called for you on first use.
+ * Loads the library through the backend that suits the JavaScript runtime and checks the ABI version. Called for you on
+ * first use.
+ *
+ * Two backends give the same classes: under Bun, `bun:ffi` calls the C ABI directly (no compiled addon, so it works in
+ * a `bun build --compile` executable); under Node, a Node-API addon does. `MARGEN_BACKEND=bun` or `MARGEN_BACKEND=node`
+ * chooses one by hand. See backends/index.js.
  *
  * The thread that loads it is the document thread: every web API call has to be made from it (docs/BINDINGS.md,
- * section 18). `file` names the addon, `margen.node`. Without it the environment variable `MARGEN_NODE_ADDON` is used,
- * then `build/margen.node` next to `lib/` (where `build.sh` puts it). Calling `load` again returns the same addon.
+ * section 18). `file` names what the backend loads: the addon (`margen.node`) for Node, the shared library for Bun.
+ * Without it the environment variable `MARGEN_NODE_ADDON` (Node) or `MARGEN_LIBRARY` (Bun) is used. Calling `load`
+ * again returns the same object.
  */
 function load(file) {
   if (loaded) return loaded;
-  const chosen = file || process.env.MARGEN_NODE_ADDON || path.join(__dirname, '..', 'build', 'margen.node');
-  if (!fs.existsSync(chosen)) {
-    throw new Error(
-      `the Margen addon was not found at ${chosen}: build it with bindings/node/build.sh, or set MARGEN_NODE_ADDON ` +
-        'to its path, or call margen.load(path)',
-    );
+  const chosen = chooseBackend();
+  const native = chosen.load(file);
+  if (native.abiVersion() !== ABI_VERSION) {
+    throw new Error(`the Margen library has ABI version ${native.abiVersion()}, these bindings need ${ABI_VERSION}`);
   }
-  const addon = require(chosen);
-  if (addon.abiVersion() !== ABI_VERSION) {
-    throw new Error(`the Margen library has ABI version ${addon.abiVersion()}, these bindings need ${ABI_VERSION}`);
-  }
-  addon.setErrorFactory(errorFor);
-  loaded = addon;
-  return addon;
+  native.setErrorFactory(errorFor);
+  backendName = chosen.name;
+  loaded = native;
+  return native;
+}
+
+/** Which backend is in use, `'bun'` or `'node'`; loads the library if that has not happened yet. */
+function backend() {
+  load();
+  return backendName;
 }
 
 /**
- * The addon's functions, looked up on first use, so that `require('margen')` works before a library is available,
+ * The backend's functions, looked up on first use, so that `require('margen')` works before a library is available,
  * for example while building documentation.
  */
 const native = new Proxy(Object.create(null), {
   get(_, name) {
-    return load()[name];
+    return (loaded || load())[name];
   },
 });
 
@@ -67,7 +75,7 @@ const native = new Proxy(Object.create(null), {
  * an `EventTarget`, and since every handle of one object holds the same address (docs/BINDINGS.md, section 12) an
  * `Element` can be passed anywhere a `Node` is expected without conversion.
  *
- * The reference is dropped when the wrapper is garbage collected (the external's finalizer, in the addon).
+ * The reference is dropped when the wrapper is garbage collected (the backend's finalizer).
  */
 class Handle {
   constructor(token, handle) {
@@ -144,6 +152,7 @@ module.exports = {
   kHandle,
   TOKEN,
   load,
+  backend,
   native,
   Handle,
   handleOf,

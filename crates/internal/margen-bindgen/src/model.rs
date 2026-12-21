@@ -494,16 +494,35 @@ fn partial_member_ext(ext: &ExtAttrs) -> ExtAttrs {
 
 /// A loaded IDL tree: reads every `.idl` below `root` (sorted by path).
 pub fn load_tree(root: &std::path::Path, features: &Features) -> Result<Vec<SourceFile>, Box<dyn std::error::Error>> {
-    let mut paths = Vec::new();
-    collect(root, &mut paths)?;
-    // Test inputs of WebKit's CSS property generator, not part of the engine's API.
-    paths.retain(|p| {
-        !p.components().collect::<Vec<_>>().windows(3).any(|w| w[0].as_os_str() == "css" && w[1].as_os_str() == "scripts" && w[2].as_os_str() == "test")
-    });
-    paths.sort();
+    load_trees(std::slice::from_ref(&root.to_path_buf()), features)
+}
+
+/// Reads every `.idl` below each of `roots` and returns them as one tree, sorted by path relative to its root.
+///
+/// The IDL files of the engine live in more than one place: `webkit/Source/WebCore` holds the ones no crate has claimed
+/// yet, and each crate that owns IDL files keeps them under its own `native/Source/WebCore`, with the same relative
+/// paths WebKit uses (`dom/Node.idl`). All roots are one tree to the generator. A file found under two roots is an
+/// error: the repository allows one owner per file, and silently choosing one would hide a stale copy.
+pub fn load_trees(roots: &[std::path::PathBuf], features: &Features) -> Result<Vec<SourceFile>, Box<dyn std::error::Error>> {
+    let mut found: Vec<(String, std::path::PathBuf)> = Vec::new();
+    for root in roots {
+        let mut paths = Vec::new();
+        collect(root, &mut paths)?;
+        for p in paths {
+            let rel = p.strip_prefix(root)?.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join("/");
+            // Test inputs of WebKit's CSS property generator, not part of the engine's API.
+            if rel.starts_with("css/scripts/test/") {
+                continue;
+            }
+            found.push((rel, p));
+        }
+    }
+    found.sort();
+    if let Some(pair) = found.windows(2).find(|w| w[0].0 == w[1].0) {
+        return Err(format!("{} is in two places: {} and {}", pair[0].0, pair[0].1.display(), pair[1].1.display()).into());
+    }
     let mut out = Vec::new();
-    for p in paths {
-        let rel = p.strip_prefix(root)?.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join("/");
+    for (rel, p) in found {
         let text = std::fs::read_to_string(&p)?;
         let defs = idl::parse(&text, &rel, features)?;
         out.push(SourceFile { path: rel, defs });

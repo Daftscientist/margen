@@ -2,7 +2,7 @@
 
 Go bindings for Margen's web APIs: the same `Document`, `Element`, `EventTarget`, `Event` and friends that a web page's script has, with the same names and behaviour, called from Go.
 
-Status: **untested**. The code is written and checked by reading, and the C part compiles, but there is no Go toolchain on the machine that wrote it, so the package has never been built or run. The tests are written (`margen/dom_test.go`); run `sh test/run.sh` on a machine with Go and cgo and report what breaks. Not yet run against the real library either, which is still being built.
+Status: **tested** with Go 1.22 on Linux in CI, against the C test double in `../testdouble`: the shared conformance suite (`../conformance`; 32 of its 34 cases run, 2 cannot exist in Go: no unpaired surrogates, no union of the wrong type), the package's own tests, and a per-call cost benchmark (`bench/bench.sh`). Not tested on Windows or macOS, and not yet run against the real library, which is still being built.
 
 ## How it works
 
@@ -84,4 +84,4 @@ cd bindings/go
 sh test/run.sh
 ```
 
-The script builds the C test double (needs `cc`), points cgo at it, and runs `go test -tags testdouble ./...`. The tests also check that no object or string is leaked.
+The script builds the C test double (needs `cc`), points cgo at it, runs `go test -tags testdouble ./...` (the package's own tests and the shared conformance suite), and checks that every case of the suite was reported. The tests also check that no object or string is leaked. `sh bench/bench.sh` prints what a call costs.
