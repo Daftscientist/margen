@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 //
-// G5 G, H, B3 and B4: the renderer families of RenderGrid, RenderLayer, RenderBlock and RenderBlockFlow, run in the
-// integrated engine (part of margen_g5_plumbing; docs/STUBS.md asked for these checks once the engine build runs).
+// G5 G, H, B3, B4, F, T and C: the renderer families of RenderGrid, RenderLayer, RenderBlock, RenderBlockFlow, the
+// flex boxes, the table renderers and the form controls, run in the integrated engine (part of margen_g5_plumbing;
+// docs/STUBS.md asked for these checks once the engine build runs).
 //
 //  1. Integrated: every family is installed in a document's services context (the integrated engine has no
-//     compositing service), and a page that needs each family's moved bodies lays
-//     out and paints with the right geometry and pixels. The forwarders reach the bodies only through the families,
+//     compositing service), and a page that needs each family's moved bodies lays out and paints with the right
+//     geometry and pixels. The forwarders reach the bodies only through the families,
 //     so the right answer means the integrated families ran them.
 //  2. RenderGrid, with fake families: each forwarder calls its family with the renderer and operands and returns
 //     the family's answer; a grid baseline in a context that never had layout is "no baseline", and in one whose
@@ -23,6 +24,11 @@
 #include <WebCore/RenderBlockFlow.h>
 #include <WebCore/RenderBlockFlowStageClients.h>
 #include <WebCore/RenderBlockStageClients.h>
+#include <WebCore/RenderDeprecatedFlexibleBoxStageClients.h>
+#include <WebCore/RenderFlexibleBoxStageClients.h>
+#include <WebCore/RenderTableStageClients.h>
+#include <WebCore/NativeControlStageClients.h>
+#include <WebCore/TextControlStageClients.h>
 #include "RenderGrid.h"
 #include <WebCore/RenderGridStageClients.h>
 #include <WebCore/RenderLayer.h>
@@ -153,11 +159,19 @@ void checkRendererFamilyStages(Margen::Engine& engine)
         " #g1{height:10px;background:#f00} #g2{height:20px;background:#0f0}"
         " #b{position:relative;width:100px;height:40px} #ab{position:absolute;left:7px;top:9px;width:11px;height:13px;background:#00f}"
         " #f{width:100px;height:30px} #fl{float:left;width:25px;height:25px;background:#ff0}"
-        " #l{position:relative;left:10px;opacity:0.5;width:40px;height:40px;background:#000}</style>"
+        " #l{position:relative;left:10px;opacity:0.5;width:40px;height:40px;background:#000}"
+        " #fx{display:flex;justify-content:space-between;width:100px;height:10px} #fx1,#fx2{width:20px;height:10px} #fx2{background:#f0f}"
+        " #df{display:-webkit-box;width:100px;height:10px} #df1{width:30px} #df2{-webkit-box-flex:1;background:#0ff}"
+        " #tb{border-spacing:0;border-collapse:separate} #tb td{padding:0;height:10px} #c1{width:30px;background:#800000} #c2{width:40px}"
+        " #pr{display:block;width:60px;height:8px} #in{display:block;width:50px}</style>"
         "<div id=g><div id=g1></div><div id=g2></div></div>"
         "<div id=b><div id=ab></div></div>"
         "<div id=f><div id=fl></div><span id=t>x</span></div>"
-        "<div id=l></div>", url));
+        "<div id=l></div>"
+        "<div id=fx><div id=fx1></div><div id=fx2></div></div>"
+        "<div id=df><div id=df1></div><div id=df2></div></div>"
+        "<table id=tb><tr><td id=c1></td><td id=c2></td></tr></table>"
+        "<progress id=pr value=0.5 max=1></progress><input id=in>", url));
     page->layout();
     auto document = documentWithURL(url); CHECK(document);
     auto* services = renderStageServices(*document); CHECK(services);
@@ -167,6 +181,11 @@ void checkRendererFamilyStages(Margen::Engine& engine)
     CHECK(services->family<RenderBlockLayoutClient>() && services->family<RenderBlockPaintClient>());
     CHECK(services->family<RenderBlockFlowLayoutClient>() && services->family<RenderBlockFlowPaintClient>());
     CHECK(services->family<RenderLayerLayoutClient>() && services->family<RenderLayerPaintClient>());
+    CHECK(services->family<RenderFlexibleBoxLayoutClient>() && services->family<RenderFlexibleBoxPaintClient>());
+    CHECK(services->family<RenderDeprecatedFlexibleBoxLayoutClient>());
+    CHECK(services->family<RenderTableLayoutClient>() && services->family<RenderTablePaintClient>());
+    CHECK(services->family<NativeControlLayoutClient>() && services->family<NativeControlPaintClient>());
+    CHECK(services->family<TextControlLayoutClient>());
     // The layer's compositing family is gated on paint (docs/STUBS.md, G5 H), and there is no compositing service.
     CHECK(services->family<RenderLayerCompositingClient>());
     CHECK(services->require(RenderStageKind::Compositing) == RenderStageStatus::MissingCompositing);
@@ -191,6 +210,22 @@ void checkRendererFamilyStages(Margen::Engine& engine)
     CHECK(layered->hasLayer() && layered->layer()->isSelfPaintingLayer());
     CHECK(!layered->layer()->isComposited());
 
+    // Flex layout (F layout family): the second item at the end of the line; the old -webkit-box flexes its second child.
+    auto* fx2 = rendererOf<RenderBox>(*document, "fx2");
+    CHECK(fx2->x() == 80 && fx2->borderBoxWidth() == 20);
+    auto* df2 = rendererOf<RenderBox>(*document, "df2");
+    CHECK(df2->x() == 30 && df2->borderBoxWidth() == 70);
+    // Table layout (T layout family): the cells take their widths, side by side.
+    auto* c1 = rendererOf<RenderBox>(*document, "c1");
+    auto* c2 = rendererOf<RenderBox>(*document, "c2");
+    CHECK(c1->x() == 0 && c1->borderBoxWidth() == 30 && c1->borderBoxHeight() == 10);
+    CHECK(c2->x() == 30 && c2->borderBoxWidth() == 40);
+    // Controls (C families): a progress bar takes its width; a text field gets its inner editor and a height.
+    auto* progress = rendererOf<RenderBox>(*document, "pr");
+    CHECK(progress->borderBoxWidth() == 60 && progress->borderBoxHeight() > 0); // The theme may set the height.
+    auto* field = rendererOf<RenderBox>(*document, "in");
+    CHECK(field->borderBoxWidth() >= 50 && field->borderBoxHeight() > 0 && field->firstChild());
+
     // Paint: the grid's children (G paint family), the absolute box (B3), the float (B4) and the translucent layer (H).
     Margen::Bitmap bitmap;
     CHECK(page->paint(bitmap));
@@ -204,6 +239,10 @@ void checkRendererFamilyStages(Margen::Engine& engine)
     auto grey = pixel(bitmap, 10 + 20, 90 + 20), outside = pixel(bitmap, 5, 90 + 20);
     CHECK(near(grey[0], 128) && near(grey[1], 128) && near(grey[2], 128)); // Black at half opacity over white.
     CHECK(outside[0] == 255 && outside[1] == 255 && outside[2] == 255); // The relative offset moved the layer right.
+    auto magenta = pixel(bitmap, 90, 135), cyan = pixel(bitmap, 60, 145), maroon = pixel(bitmap, 15, 155);
+    CHECK(magenta[0] == 255 && magenta[1] == 0 && magenta[2] == 255); // Flex item, painted by the F paint family.
+    CHECK(cyan[0] == 0 && cyan[1] == 255 && cyan[2] == 255);
+    CHECK(maroon[0] == 128 && maroon[1] == 0 && maroon[2] == 0); // Table cell, painted by the T paint family.
 
     // 2. RenderGrid with fake families: the forwarders call the family and return its answer.
     {
@@ -253,5 +292,5 @@ void checkRendererFamilyStages(Margen::Engine& engine)
     }
     document = nullptr;
     page = nullptr;
-    std::puts("G5 families GREEN: G, H, B3 and B4 families installed in the integrated engine (no compositing service), their layout and paint bodies give the expected geometry and pixels, RenderGrid forwarders dispatch to fake families, a grid baseline without layout is none and stops after layout was detached");
+    std::puts("G5 families GREEN: G, H, B3, B4, F, T and C families installed in the integrated engine (no compositing service), their layout and paint bodies give the expected geometry and pixels, RenderGrid forwarders dispatch to fake families, a grid baseline without layout is none and stops after layout was detached");
 }

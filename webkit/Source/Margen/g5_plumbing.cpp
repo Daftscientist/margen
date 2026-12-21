@@ -1236,5 +1236,5 @@ int main()
     checkRenderBoxModelStages(*engine);
     checkTreeOnlyTextAttachment(*engine);
     checkRendererFamilyStages(*engine);
-    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families, tree-only text attachment, RenderGrid/RenderLayer/RenderBlock/RenderBlockFlow stage families");
+    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families, tree-only text attachment, grid, layer, block, block-flow, flex, table and control stage families");
 }
