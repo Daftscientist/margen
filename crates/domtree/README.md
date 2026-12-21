@@ -88,7 +88,7 @@ The labels and messages the engine shows ("Submit", "Choose File", "Use at least
 | `trait UserStrings` | `translate(english, context)` returns the text to show for an English string, or `None` to keep the English. `context` tells apart strings with the same English (the "Submit" of an image input's alt text has `Some("Submit (input element)")`). `translate_plural(singular, plural, count)` does the same for a message with a count. |
 | `trait LocaleProvider`, `LocaleData` | `locale(identifier)` describes a locale (`"fr-FR"`): digits, separators, signs, LDML date and time patterns, month names, AM/PM labels, writing direction. Every field is optional; what is left out keeps the plain value. `LocaleData::with_ascii_digits()` is a starting point. |
 | `set_user_strings`, `clear_user_strings`, `set_locale_provider`, `clear_locale_provider` | Install, replace or remove a provider for the whole process. A replaced provider is dropped once. |
-| `localization::sys` | The raw C declarations, for hosts that bind the C header themselves. |
+| `localization::sys` | The raw C declarations, generated from `localization.h`, for hosts that bind the C header themselves. |
 
 ```rust
 use domtree::localization::{self, LocaleData, LocaleProvider, UserStrings};
