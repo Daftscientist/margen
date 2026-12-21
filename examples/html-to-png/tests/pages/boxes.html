@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<title>Colours, borders, margins and padding</title>
+<style>
+  html { background: #eef }
+  body { margin: 10px; font: 10px/10px Ahem }
+  .row { height: 40px; margin-bottom: 10px }
+  /* Every sample is 60 x 40 on the outside, whatever its border. */
+  .row div { float: left; box-sizing: border-box; width: 60px; height: 40px; margin-right: 10px; background: #fd0 }
+  .solid { border: 5px solid #c00 }
+  .double { border: 9px double #060 }
+  .dashed { border: 4px dashed #00c }
+  .dotted { border: 6px dotted #808 }
+  .mixed { border-style: solid; border-width: 10px 5px; border-color: #c00 #060 #00c #f80 }
+  .groove { border: 6px groove #999 }
+  .ridge { border: 6px ridge #999 }
+  .inset { border: 6px inset #999 }
+  .outset { border: 6px outset #999 }
+  /* The background stops at the content: the page shows through the padding and the see-through border. */
+  .row .clip { border: 5px solid rgba(0, 0, 0, 0.25); padding: 5px; background-clip: content-box }
+  .nested { margin: 0 20px; padding: 10px; background: #088 }
+  .nested div { height: 20px; margin: 15px 0; background: #fff }
+  .nested div + div { margin-top: 5px; border-left: 20px solid #f80 }
+</style>
+<div class="row">
+  <div class="solid"></div><div class="double"></div><div class="dashed"></div><div class="dotted"></div><div class="mixed"></div>
+</div>
+<div class="row">
+  <div class="groove"></div><div class="ridge"></div><div class="inset"></div><div class="outset"></div><div class="clip"></div>
+</div>
+<div class="nested"><div></div><div></div></div>

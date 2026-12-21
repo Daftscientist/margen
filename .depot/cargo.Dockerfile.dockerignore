@@ -3,4 +3,5 @@
 !Cargo.lock
 !.cargo
 !crates
+!examples
 crates/*/target
