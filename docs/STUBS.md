@@ -360,3 +360,9 @@ The whole engine is built and tested on every pull request ([DECISIONS.md](DECIS
 ## Documentation assets
 
 The brand pack replaced the original logo and social preview. Their files and generator were removed after the documentation switched to the brand pack and the pipeline graphic.
+
+## ICU data packaging
+
+2026-12-21. [The size reporter](SIZE.md#icu-data) can prepare trimmed and full ICU 74 data. The trimmed file omits display names for languages and regions, units, rule-based number formatting, transliteration, StringPrep profiles and confusables. No running crate lost functionality. Both builds still use system ICU.
+
+For a bundled distribution, have the host select the data package before ICU starts. Keep file access out of crates. Coordinate selection with `crates/internal/margen-wtf/build.rs` and the integrated build's ICU lookup in `webkit/Source/cmake/OptionsGTK.cmake` so the full library cannot silently supply missing resources. Retain the full option for hosts using other ICU services. Compare both configurations on encoding, domain names, collation, dictionary line breaks, locale formatting and rendering tests before switching the default.

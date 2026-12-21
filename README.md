@@ -150,6 +150,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | | `pagerun`, `axtree` | Planned |
 | Language bindings | [`bindings/`](bindings/README.md) | **Not connected yet.** The generator and the packages for JavaScript (Bun and Node), Python, Go, C# and Swift are built and tested in CI against a stand-in library, not against the engine. Each one runs the same 34-case conformance suite (Go, C# and Swift skip 2, 1 and 3 cases that cannot exist in their language, each with a stated reason), plus its own tests and a per-call cost benchmark. Rust is not run against the stand-in; none has run on Windows or macOS or against the real library |
 | Support and internal | [`crates/support/`](crates/support/README.md), [`crates/internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks ten crates together |
+| Release size | [Measurements and budgets](docs/SIZE.md) | The Size workflow checks library archives and the stripped HTML-to-PNG and integrated engine programs on Depot. The engine uses system ICU |
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
 

@@ -1,0 +1,32 @@
+# Release products on Linux x86-64. See docs/SIZE.md before raising a limit.
+# product	max_bytes
+animtimeline	2527256
+boxlayout	2958747
+boxpaint	389504
+cssparse	18154503
+cssstyle	16237589
+docshot	941178
+domtree	21586310
+engine-tests	21566
+gfxtypes	4489454
+html-to-png	19287677
+htmlparse	341656
+imgcodec	1259045
+leaf-compare	21030
+margen-abi	362433
+margen-bindgen	4717732
+margen-build	588584
+margen-skia	15246502
+margen-wtf	5507036
+markdom	1394844
+paintlist	3473209
+pixpaint	1498674
+rendertree	1260742
+resload	4288585
+svgdom	15630160
+textshape	3061341
+webdata	1961224
+webleaf	512991
+webnames	2304629
+# Provisional ceiling for the stripped full engine (Phase 1 measured 32.2 MB).
+margen_render	36000000

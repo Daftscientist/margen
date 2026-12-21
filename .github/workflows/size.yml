@@ -1,0 +1,86 @@
+name: Size
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+concurrency:
+  group: size-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Budget coverage and ICU data
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/size-report.py --selftest
+      - name: Check both ICU packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libicu-dev icu-devtools
+          python3 scripts/size-report.py --icu full >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/size-report.py --icu trimmed >> "$GITHUB_STEP_SUMMARY"
+      - name: Explain fork coverage
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: echo "::notice::Forks have no Depot credentials. Binary sizes are checked on push to main."
+
+  sizes:
+    name: Release sizes (${{ matrix.product }})
+    needs: checks
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [crates, engine]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: depot/setup-action@v1
+      - name: Measure release libraries and the linked example
+        if: matrix.product == 'crates'
+        env:
+          DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+          DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+          DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+        run: |
+          : "${DEPOT_ORG:?Set the DEPOT_ORG repository variable for the compiler cache}"
+          packages=$(python3 scripts/size-report.py --packages)
+          DEPOT_BIN="$PWD/scripts/size-report.py" scripts/margen-build $packages
+          python3 scripts/size-report.py --check-crates .margen-build | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Measure the linked engine from this revision on Depot
+        if: matrix.product == 'engine'
+        env:
+          DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+          DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+        run: |
+          scripts/margen-engine --exec 'set -eu
+            strip -o /tmp/render "$B/bin/margen_render"
+            stat --printf="margen_render\t%s\n" /tmp/render'
+          python3 scripts/size-report.py --check-engine build/.margen-engine/result | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sizes-${{ matrix.product }}
+          include-hidden-files: true
+          path: |
+            .margen-build/results.txt
+            .margen-build/sizes.tsv
+            .margen-build/toolchain.txt
+            .margen-build/sccache.txt
+            build/.margen-engine/result/summary.txt
+            build/.margen-engine/result/exec.log
+          if-no-files-found: warn
+          retention-days: 30
