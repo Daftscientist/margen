@@ -1,0 +1,1 @@
+@ledia (min-width: 700px) and (max-width: 900px) { p { color: green } } @media (orientation: landscape), print { div { display: grid } } @media (preferfit-content(} p { all: 	inherit } b { set } sp{n û{ fon0px <= width < 1000px) { b { font-weight: 100 } }
