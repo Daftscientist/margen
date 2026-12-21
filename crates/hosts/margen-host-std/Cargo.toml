@@ -1,0 +1,20 @@
+[package]
+name = "margen-host-std"
+description = "A ready-made Margen platform host for Linux, macOS and Windows, built on Rust's std: threads, locks, clocks, memory pages, stack bounds, the system's fonts and the operating system's random source"
+version.workspace = true
+edition.workspace = true
+# Original Margen code (docs/DECISIONS.md, 2026-12-21: licences by origin).
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+
+[features]
+default = ["auto-install"]
+# Install this host as the process's default when the crate is linked in, before main runs, so that programs and
+# tests on an ordinary operating system need no set-up. An explicit margen_platform::install() still replaces it
+# as long as nothing has used the engine yet.
+auto-install = []
+
+[dependencies]
+margen-platform = { path = "../../internal/margen-platform" }
+# The operating system's random source (getrandom(2), getentropy, ProcessPrng), which std does not expose.
+getrandom = "0.4"
