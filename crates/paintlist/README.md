@@ -48,7 +48,7 @@ cargo test -p paintlist
 - Recording rectangles, colour and full state changes, transforms, clips and saved states, paths, gradients (linear, radial, conic), glyphs and images, and dumping a list as text.
 - Replaying a list into another context, including a nested list and a context that sends every call to two others.
 - Paths, answered without a rasteriser for lines and curves.
-- Drawing text: a string shaped by `textshape` is recorded as glyphs and replayed after the font's handles are gone.
+- Drawing text: a string shaped with a font of `fontcore` (the `textshape` backend installed) is recorded as glyphs and replayed after the font's handles are gone.
 - Images: a PNG decoded by `imgcodec` becomes a drawable image, recorded by reference.
 - Pixels: replay into [`pixpaint`](../pixpaint/README.md)'s Skia surface draws the list.
 
@@ -74,7 +74,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `Path`, `PathElement` | Building (`move_to`, `line_to`, `quad_to`, `cubic_to`, `close`, `add_rect`, `add_ellipse_in_rect`, `transform`) and reading (`elements`, `bounding_rect`, `fast_bounding_rect`, `contains`, `to_text`) |
 | `Gradient`, `Spread` | Linear, radial and conic gradients with colour stops |
 | `Image` | A drawable image from pixels (`from_bgra`), with `size`, `has_alpha`, `single_color` |
-| `PaintFont` | A font to draw glyphs of, handed out by the font layer (`textshape::FontCascade::primary_paint_font`) |
+| `PaintFont` | A font to draw glyphs of, of a font cascade (`TextPainting::primary_paint_font`, on `fontcore::FontCascade`) |
 | `install_null_backend`, `has_backend` | The engine's null paint backend, which replay needs when no rasteriser is installed |
 
 **Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares. The handles can move between threads.
@@ -85,7 +85,7 @@ Replaying needs a paint backend installed (the null one will do): without one th
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`gfxtypes`](../internal/gfxtypes/README.md) (geometry, colours, colour spaces, transforms, paths, filter operations, the drawing value enums and `PaintFont`), [`webdata`](../internal/webdata/README.md), [`resload`](../support/resload/README.md) (`SharedBuffer` and `ImageObserver`), [`textshape`](../support/textshape/README.md) and [`imgcodec`](../support/imgcodec/README.md) (their test builds only) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`gfxtypes`](../internal/gfxtypes/README.md) (geometry, colours, colour spaces, transforms, paths, filter operations, the drawing value enums and `PaintFont`), [`webdata`](../internal/webdata/README.md), [`resload`](../support/resload/README.md) (`SharedBuffer` and `ImageObserver`), [`fontcore`](../support/fontcore/README.md) (the font cascades whose text it draws: `FontCascade::drawText` is compiled here), [`textshape`](../support/textshape/README.md) and [`imgcodec`](../support/imgcodec/README.md) (their test builds only) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | No system library is needed beyond WTF's. |
 
@@ -118,7 +118,7 @@ cargo test -p paintlist
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 - `tests/display_list.rs`: rectangles, colour and full state changes, transforms, clips and saved states, paths (elements, bounds, transforms, recorded as values), gradients (linear, radial, conic) and a checked-in dump ([tests/data/display_list.txt](tests/data/display_list.txt)).
-- `tests/text.rs`: a string shaped by `textshape` with the Ahem test font ([tests/data/Ahem.ttf](tests/data/Ahem.ttf), the same file as `textshape`'s), drawn as glyphs, recorded with its font and replayed after the font's handles are gone.
+- `tests/text.rs`: a string shaped through the `textshape` backend with the Ahem test font ([tests/data/Ahem.ttf](tests/data/Ahem.ttf), the same file as `textshape`'s), drawn as glyphs, recorded with its font and replayed after the font's handles are gone.
 - `tests/image.rs`: a PNG decoded by `imgcodec` becomes a drawable image; drawing it records it by reference.
 - `tests/replay.rs`: a replayed list records the same items; a nested list stays one item; a bifurcated context records into both contexts.
 - `tests/backend.rs` and `tests/no_backend.rs`: paths answer without a rasteriser, the null backend installs once, and replay without a backend is refused with a message.

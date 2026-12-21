@@ -460,9 +460,12 @@ WTF's threads, thread-local storage, locks, conditions, clocks, pages, stack bou
 
 ## dep-diet (2026-12-21)
 
-Moving the font values and the drawing values below the CSS parser removed no engine behaviour from a program that has the font and paint backends. Without them ([DECISIONS.md](DECISIONS.md), "dependency diet, parsing needs no graphics or font backend"):
+Moving the font values and the drawing values below the CSS parser, and the fonts behind a font backend interface, removed no engine behaviour from a program that has the font and paint backends installed, except the IPC form below. Without them ([DECISIONS.md](DECISIONS.md), "dependency diet, parsing needs no graphics or font backend"):
 
 | What | Status |
 |---|---|
 | System fonts with no font backend | `font: caption`, `menu` and the other system font keywords resolve to the standard family at 16 px and normal weight when no backend has installed a system font provider. `textshape` installs one (GTK's settings) when its font cache starts, so a program with fonts sees the same values as before. Removed when the host supplies the system fonts through the platform interface. |
 | Paths with no paint backend | A path is a `PathStream` (its segments, as before) until a paint backend installs its platform path through `PathBackend.h`. Unchanged from before; only the place of the hook moved. |
+| Fonts with no font backend | Until a backend is installed (`textshape::install()`, or the platform strategies), every font is an empty face: zero ascent, descent and line gap, no glyphs, every text zero pixels wide, no web fonts. Parsing, the DOM and computed styles do not need more. A program that lays out or draws text installs the backend; nothing changes for one that does. Removed only in the sense that it is the intended behaviour of a program with no fonts. |
+| `FontPlatformData`'s IPC form | On the Skia port a font was sent to another process as its attributes and Skia's own serialization of its typeface (`IPCData`, `fromIPCData`, `toIPCData`, `attributes()`). With the face behind the backend interface there is no Skia typeface in `fontcore` to serialize, and Margen has one process, so that form is not built under `USE(SKIA)`. Brought back, as an operation of the backend interface, if a process boundary is added. |
+| The OpenType MATH table through HarfBuzz | `OpenTypeMathData` read the MATH table through HarfBuzz under `USE(HARFBUZZ)`, a font backend type in a `fontcore` header. Its HarfBuzz branches are removed, and the header requires `ENABLE(OPENTYPE_MATH)` (the table read from the font's bytes, which the face gives through `openTypeTable`) when it is used. MathML is off in this configuration, so nothing reads it today. |

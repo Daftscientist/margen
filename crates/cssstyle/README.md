@@ -42,7 +42,7 @@ cargo test -p cssstyle
 | Edits through the CSSOM (`insertRule`, `deleteRule`, a rule's or an element's `style`, a sheet's `disabled`) | Computed styles that follow them |
 | An element and a property name | The computed value, written as `getComputedStyle` writes it: a longhand, a shorthand or a custom property |
 
-Fonts come from [`textshape`](../support/textshape/README.md): font-size keywords, `larger` and `smaller`, the default size of monospace text, and family lists.
+Fonts come from [`fontcore`](../support/fontcore/README.md): font-size keywords, `larger` and `smaller`, the default size of monospace text, and family lists.
 
 There is no box tree here. Style is resolved on demand, element by element, as `getComputedStyle` resolves it for an element that has no box. You get computed values, not used values that need layout: a `width: 50%` stays `50%`.
 
@@ -89,7 +89,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`textshape`](../support/textshape/README.md) (with Skia's headers, which the font headers include), [`resload`](../support/resload/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`fontcore`](../support/fontcore/README.md) (fonts; no font backend is needed to compute styles), [`resload`](../support/resload/README.md), [`markdom`](../markdom/README.md) (its test build only) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 

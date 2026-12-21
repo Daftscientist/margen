@@ -3,9 +3,9 @@
 //! an application configures per script, which script a locale uses, `font-size-adjust`, font feature settings, the
 //! text flags shaping reads and the character classes of CSS text spacing.
 //!
-//! The CSS parser produces these values and style computes with them; a font backend (`textshape`) turns them into
-//! fonts. This crate has no backend: no font files, no fontconfig, no Skia. Every answer comes from WebCore's own C++,
-//! so it is exactly the engine's.
+//! The CSS parser produces these values and style computes with them; the fonts of `fontcore`, read by a font
+//! backend (`textshape`), are made for them. This crate has no backend: no font files, no fontconfig, no Skia. Every
+//! answer comes from WebCore's own C++, so it is exactly the engine's.
 //!
 //! ```
 //! use fontvalues::{select_face, FaceCapabilities, FontRequest};

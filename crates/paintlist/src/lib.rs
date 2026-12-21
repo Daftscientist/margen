@@ -4,8 +4,8 @@
 //!
 //! Every answer comes from the engine's own C++ (`Path`, `Gradient`, `NativeImage`, `DisplayList::RecorderImpl`,
 //! `DisplayList::DisplayList`, `BifurcatedGraphicsContext`), so a list recorded here is the list WebKit records when it
-//! paints. Turning a list into pixels is a paint backend's job (the Skia one lives in a crate above this one), and fonts
-//! come from the font layer above (textshape), which hands out [`PaintFont`]s.
+//! paints. Turning a list into pixels is a paint backend's job (the Skia one lives in a crate above this one). Fonts come
+//! from `fontcore`, below this crate; [`TextPainting`] draws a font cascade's text and hands out its [`PaintFont`]s.
 //!
 //! ```
 //! use paintlist::{GraphicsContext, Recorder};
