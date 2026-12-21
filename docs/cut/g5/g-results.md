@@ -73,7 +73,8 @@ LayoutRepainter.h, RenderLayer.h, RenderLayoutState.h, RenderTreeBuilder.h, Rend
 StylePrimitiveNumericTypes+Evaluation.h, `<ranges>`, wtf/Range.h, wtf/Scope.h, wtf/SetForScope.h) and adds the two stage
 headers and wtf/NeverDestroyed.h. The layout half keeps the original include list plus the stage clients header.
 
-Compiled on Depot (WebCore's compile command, `nm` of the objects), the symbols the files leave undefined:
+Compiled on Depot (WebCore's compile command, `nm` of the objects): the external symbols each file defines, and the
+symbols it leaves undefined, in all and by what they name:
 
 | | defined | undefined | GridTrackSizingAlgorithm | GridMasonryLayout | GridLayoutFunctions:: | baseline alignment | RenderGridLayoutState | RenderLayoutState | Layout:: and LayoutIntegration:: |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -201,3 +202,10 @@ numbers are claimed; the object check below is the link-level evidence.
   No crate compiles a file this package changed.
 - Not run here: the six Margen targets, check-quick and check-full, and the plumbing binaries. They need the
   whole-engine build, which this package may not run.
+- Run again on 2026-12-21 at 63266bae (e2b895cd plus the documents), with the same results: the per-file syntax check of
+  the six files above and of Grid.cpp, AncestorSubgridIterator.cpp, GridTrackSizingAlgorithm.cpp, GridMasonryLayout.cpp,
+  GridBaselineAlignment.cpp and RenderGridLayoutState.cpp (12 OK); the whole-engine syntax check (checked 3182, failed 0,
+  the same 7 baseline files, no bundle's member list changed); `margen-build` of the 24 crates (all OK, 490 tests); the two
+  gate self-tests; the include scan (package g: 20 files, 133 pairs, 0 mixed; all packages: 767, 4440, 412); and the
+  object check (the tree objects' only reference to the other halves is the track sizing algorithm's constructor and
+  destructor).
