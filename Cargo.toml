@@ -1,6 +1,23 @@
 [workspace]
 resolver = "2"
-members = ["crates/*"]
+# The user-facing crates are listed by name (Cargo cannot glob crates/* past the support/ and internal/ folders);
+# a new user-facing crate is added here. Support and internal crates are picked up by their globs.
+members = [
+    "crates/animtimeline",
+    "crates/boxlayout",
+    "crates/cssparse",
+    "crates/cssstyle",
+    "crates/docshot",
+    "crates/domtree",
+    "crates/htmlparse",
+    "crates/markdom",
+    "crates/paintlist",
+    "crates/pixpaint",
+    "crates/rendertree",
+    "crates/svgdom",
+    "crates/support/*",
+    "crates/internal/*",
+]
 # The engine fork and build products are not Rust.
 exclude = ["webkit", "upstream", "third_party", "build"]
 

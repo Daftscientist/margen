@@ -16,7 +16,7 @@ The browser builds its layout boxes from the render tree, which the style compos
 | | The pieces of each text node and inline box on each line (with the range of characters for text) |
 | | The line boxes of each block that holds inline content |
 
-Supported: block containers (`block`, `flow-root`, `list-item` without its marker), inline boxes, `inline-block`, line breaks, text, floats, relative positioning, `display: none` and `display: contents`. A document that needs anything else (tables, flex, grid, ruby, replaced elements and form controls, fixed or sticky positioning, shadow trees, a block inside an inline box) gets `LayoutError::Unsupported` with the element named, instead of a wrong layout. Text is measured with the fonts of [`textshape`](../textshape/README.md).
+Supported: block containers (`block`, `flow-root`, `list-item` without its marker), inline boxes, `inline-block`, line breaks, text, floats, relative positioning, `display: none` and `display: contents`. A document that needs anything else (tables, flex, grid, ruby, replaced elements and form controls, fixed or sticky positioning, shadow trees, a block inside an inline box) gets `LayoutError::Unsupported` with the element named, instead of a wrong layout. Text is measured with the fonts of [`textshape`](../support/textshape/README.md).
 
 ## Rust API
 
@@ -70,8 +70,8 @@ As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only 
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../resload/README.md), [`textshape`](../textshape/README.md), [`markdom`](../markdom/README.md) (its test build only) |
-| Build | [`margen-build`](../margen-build/README.md), `cc` |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`svgdom`](../svgdom/README.md) (the layout box and display geometry headers), [`cssparse`](../cssparse/README.md), [`resload`](../support/resload/README.md), [`textshape`](../support/textshape/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 
 ## Build and test

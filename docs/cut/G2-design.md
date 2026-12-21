@@ -399,7 +399,7 @@ What Z changed:
 Not done in Z, with owners:
 
 - **resload (report-only, 33 seams; G2 stays open until 0; rows 2 to 6 of the inventory; rows 1, 7 and 8 were solved in Z: `platform/text/MetaCharsetParser.h` and the `TextResourceDecoder` move, `MemoryCache::currentPaintTimeStamp()`, `setBlobRegistryProvider()`):** the load-driver package, `docs/cut/G2-resload-handoff.md` (lead, after G1 Z6).
-- **webnames crate (O3):** QualifiedName and the generated name tables are vendored inside cssparse for now; extracting them into `crates/webnames` is the remaining step of O3.
+- **webnames crate (O3):** QualifiedName and the generated name tables are vendored inside cssparse for now; extracting them into `crates/internal/webnames` is the remaining step of O3.
 - **`g3-d3` merge: done.** `StyleScopeOrdinal.h` stays in `style/values/` (the model's `ScopedName.h` includes it); D3's stylesheet-owner edits to `HTMLLinkElement`, `HTMLStyleElement` and `StyledElement` are kept as merged. `Headers.cmake` took both sides in the merge of origin/rust-workspace (G4 P6 added `style/InlineTextBoxStyle.h`).
 
 ## L results (2026-12-09)

@@ -67,8 +67,8 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`cssparse`](../cssparse/README.md), [`svgdom`](../svgdom/README.md) (the animation data headers), [`resload`](../resload/README.md), [`textshape`](../textshape/README.md), [`markdom`](../markdom/README.md) (its test build only) |
-| Build | [`margen-build`](../margen-build/README.md), `cc` |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`cssstyle`](../cssstyle/README.md), [`cssparse`](../cssparse/README.md), [`svgdom`](../svgdom/README.md) (the animation data headers), [`resload`](../support/resload/README.md), [`textshape`](../support/textshape/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 
 ## Build and test

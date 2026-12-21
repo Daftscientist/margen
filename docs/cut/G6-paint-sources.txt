@@ -14,8 +14,8 @@ gfxtypes	platform/PlatformExportMacros.h	# in margen-wtf, which every crate depe
 paintlist	platform/ProcessIdentity.h	# the process an image buffer is attributed to
 gfxtypes	platform/RectCorners.h
 gfxtypes	platform/RectEdges.h
-paintlist	platform/SharedBuffer.cpp	# in crates/resload since #98; imgcodec reads its input through it
-paintlist	platform/SharedBuffer.h	# in crates/resload since #98; imgcodec reads its input through it
+paintlist	platform/SharedBuffer.cpp	# in crates/support/resload since #98; imgcodec reads its input through it
+paintlist	platform/SharedBuffer.h	# in crates/support/resload since #98; imgcodec reads its input through it
 paintlist	platform/StyleAppearance.cpp	# the appearance values ControlPart models
 paintlist	platform/StyleAppearance.h	# the appearance values ControlPart models
 gfxtypes	platform/animation/AnimationUtilities.h
@@ -85,8 +85,8 @@ gfxtypes	platform/graphics/Damage.h
 gfxtypes	platform/graphics/DashArray.h
 imgcodec	platform/graphics/DecodedFrame.h
 gfxtypes	platform/graphics/DecodingOptions.h
-gfxtypes	platform/graphics/DestinationColorSpace.cpp	# in crates/gfxtypes since the paintlist crate (2026-12-18): a backend-neutral value, with Skia colour spaces as custom ones (DECISIONS.md)
-gfxtypes	platform/graphics/DestinationColorSpace.h	# in crates/gfxtypes since the paintlist crate (2026-12-18): a backend-neutral value, with Skia colour spaces as custom ones (DECISIONS.md)
+gfxtypes	platform/graphics/DestinationColorSpace.cpp	# in crates/internal/gfxtypes since the paintlist crate (2026-12-18): a backend-neutral value, with Skia colour spaces as custom ones (DECISIONS.md)
+gfxtypes	platform/graphics/DestinationColorSpace.h	# in crates/internal/gfxtypes since the paintlist crate (2026-12-18): a backend-neutral value, with Skia colour spaces as custom ones (DECISIONS.md)
 pixpaint-gpu	platform/graphics/DisplayRefreshMonitor.cpp
 pixpaint-gpu	platform/graphics/DisplayRefreshMonitor.h
 pixpaint-gpu	platform/graphics/DisplayRefreshMonitorClient.cpp
@@ -172,7 +172,7 @@ gfxtypes	platform/graphics/FourCC.cpp
 gfxtypes	platform/graphics/FourCC.h
 paintlist	platform/graphics/GCGLExtension.h
 paintlist	platform/graphics/GCGLSpan.h
-gfxtypes	platform/graphics/GainMap.h	# in crates/gfxtypes: an empty struct outside Cocoa, where it would hold a DestinationColorSpace (DECISIONS.md 2026-12-17, imgcodec)
+gfxtypes	platform/graphics/GainMap.h	# in crates/internal/gfxtypes: an empty struct outside Cocoa, where it would hold a DestinationColorSpace (DECISIONS.md 2026-12-17, imgcodec)
 paintlist	platform/graphics/GeneratedImage.cpp
 paintlist	platform/graphics/GeneratedImage.h
 gfxtypes	platform/graphics/GeometryUtilities.cpp
@@ -295,8 +295,8 @@ gfxtypes	platform/graphics/LayoutRoundedRect.cpp
 gfxtypes	platform/graphics/LayoutRoundedRect.h
 gfxtypes	platform/graphics/LayoutSize.cpp
 gfxtypes	platform/graphics/LayoutSize.h
-imgcodec	platform/graphics/MIMESniffer.cpp	# audio and video sniffing with no caller; not in crates/imgcodec (DECISIONS.md 2026-12-17, imgcodec)
-imgcodec	platform/graphics/MIMESniffer.h	# audio and video sniffing with no caller; not in crates/imgcodec (DECISIONS.md 2026-12-17, imgcodec)
+imgcodec	platform/graphics/MIMESniffer.cpp	# audio and video sniffing with no caller; not in crates/support/imgcodec (DECISIONS.md 2026-12-17, imgcodec)
+imgcodec	platform/graphics/MIMESniffer.h	# audio and video sniffing with no caller; not in crates/support/imgcodec (DECISIONS.md 2026-12-17, imgcodec)
 paintlist	platform/graphics/NamedImageGeneratedImage.cpp
 paintlist	platform/graphics/NamedImageGeneratedImage.h
 paintlist	platform/graphics/NativeImage.cpp
@@ -311,7 +311,7 @@ paintlist	platform/graphics/NullPaintBackend.cpp
 paintlist	platform/graphics/NullPaintBackend.h
 paintlist	platform/graphics/PaintBackend.cpp
 paintlist	platform/graphics/PaintBackend.h
-gfxtypes	platform/graphics/PaintFont.h	# in crates/gfxtypes since the paintlist crate (2026-12-18): Font (textshape) derives from it and paintlist draws with it, so it sits below both
+gfxtypes	platform/graphics/PaintFont.h	# in crates/internal/gfxtypes since the paintlist crate (2026-12-18): Font (textshape) derives from it and paintlist draws with it, so it sits below both
 paintlist	platform/graphics/Path.cpp
 paintlist	platform/graphics/Path.h
 gfxtypes	platform/graphics/PathElement.h
@@ -333,11 +333,11 @@ paintlist	platform/graphics/PixelBuffer.cpp
 paintlist	platform/graphics/PixelBuffer.h
 paintlist	platform/graphics/PixelBufferConversion.cpp	# backend-neutral since paintlist-prep: the Skia fast path is SkiaPaintBackend::convertImagePixels
 paintlist	platform/graphics/PixelBufferConversion.h	# backend-neutral since paintlist-prep: the Skia fast path is SkiaPaintBackend::convertImagePixels
-gfxtypes	platform/graphics/PixelBufferFormat.cpp	# not in crates/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
-gfxtypes	platform/graphics/PixelBufferFormat.h	# in crates/gfxtypes since the paintlist crate (2026-12-18)
+gfxtypes	platform/graphics/PixelBufferFormat.cpp	# not in crates/internal/gfxtypes until S6 (DECISIONS.md 2026-12-17, gfxtypes)
+gfxtypes	platform/graphics/PixelBufferFormat.h	# in crates/internal/gfxtypes since the paintlist crate (2026-12-18)
 gfxtypes	platform/graphics/PixelFormat.cpp
 gfxtypes	platform/graphics/PixelFormat.h
-gfxtypes	platform/graphics/PlatformColorSpace.h	# in crates/gfxtypes since the paintlist crate (2026-12-18)
+gfxtypes	platform/graphics/PlatformColorSpace.h	# in crates/internal/gfxtypes since the paintlist crate (2026-12-18)
 pixpaint-gpu	platform/graphics/PlatformDisplay.cpp
 pixpaint-gpu	platform/graphics/PlatformDisplay.h
 gfxtypes	platform/graphics/PlatformDynamicRangeLimit.cpp

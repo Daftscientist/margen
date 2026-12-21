@@ -33,7 +33,7 @@ macros of `cssparse.flags`, plus `-I` for `scripts/native/config`, `WebCore`, `W
 
 ```
 python3 scripts/extract-native.py --repo . --build <empty dir> --flags <rendertree.flags, @REPO@ expanded, compiler clang++>
-  --dest crates/rendertree --skip-vendored crates/margen-wtf --skip-vendored crates/cssparse
+  --dest crates/rendertree --skip-vendored crates/internal/margen-wtf --skip-vendored crates/cssparse
   --exclude '(/Source/(WTF|bmalloc)/|cmakeconfig)' --extra Source/WebCore/rendering/stage/RenderTreeNativeAPI.h
   @scripts/native/rendertree.sources
 vendored 9 files (0.0 MB), 1 sources

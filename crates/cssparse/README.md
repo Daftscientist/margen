@@ -46,7 +46,7 @@ assert_eq!((rules[1].selector.as_str(), rules[1].declarations.as_str()), ("a", "
 
 Rules nested inside `@media`, `@supports` or `@layer` blocks are not returned; only the top level is. There is no API yet for walking a parsed value or rule tree; you get serialized text.
 
-**Threading.** WebKit's name tables belong to the thread that created them, so the four `parse_*` functions all run on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, after `webnames`' `NAME_TABLES` initializer has built the tables there. You can call them from any thread; calls are serialized. `tokenize` runs on the calling thread.
+**Threading.** WebKit's name tables belong to the thread that created them, so the four `parse_*` functions all run on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares, after `webnames`' `NAME_TABLES` initializer has built the tables there. You can call them from any thread; calls are serialized. `tokenize` runs on the calling thread.
 
 ## What C++ it compiles
 
@@ -60,7 +60,7 @@ Rules nested inside `@media`, `@supports` or `@layer` blocks are not returned; o
 | `css/parser/` | 60 | The tokenizer and parsers |
 | `css/calc/`, `style/calc/` | 17 | `calc()` |
 | `css/query/` | 7 | Media and container query parsing |
-| `platform/graphics/` | 1 | `FontFeatureValues.cpp`. The colour, geometry and name-table code that used to be here is now in [`gfxtypes`](../gfxtypes/README.md) and [`webnames`](../webnames/README.md); per-thread state, timers and text codecs are in `margen-wtf` |
+| `platform/graphics/` | 1 | `FontFeatureValues.cpp`. The colour, geometry and name-table code that used to be here is now in [`gfxtypes`](../internal/gfxtypes/README.md) and [`webnames`](../internal/webnames/README.md); per-thread state, timers and text codecs are in `margen-wtf` |
 | generated | 8 | Property and keyword tables WebKit generates at build time (`CSSPropertyNames.cpp`, `CSSValueKeywords.cpp`, ...) |
 
 Plus the bridge between Rust and C++, [shim/cssparse_ffi.cpp](shim/cssparse_ffi.cpp).
@@ -71,8 +71,8 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../margen-wtf/README.md), [`webnames`](../webnames/README.md), [`webdata`](../webdata/README.md), [`gfxtypes`](../gfxtypes/README.md), [`resload`](../resload/README.md) (loader options and cached resources), [`textshape`](../textshape/README.md) (font values) |
-| Build | [`margen-build`](../margen-build/README.md), `cc` |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`webnames`](../internal/webnames/README.md), [`webdata`](../internal/webdata/README.md), [`gfxtypes`](../internal/gfxtypes/README.md), [`resload`](../support/resload/README.md) (loader options and cached resources), [`textshape`](../support/textshape/README.md) (font values) |
+| Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
 
 ## Build and test

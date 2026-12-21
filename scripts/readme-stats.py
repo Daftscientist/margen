@@ -6,12 +6,12 @@
 Everything is counted from the files git tracks, so the result depends only on
 the commit and is the same on every machine:
 
-  crates   directories under crates/ that have a Cargo.toml
+  crates   directories under crates/, crates/support/ and crates/internal/ that have a Cargo.toml
   tests    `#[test]` functions in the crates' Rust code (documentation tests
            are not counted)
   lines    lines of source code the crates hold: their Rust code, and the C and
            C++ engine code under each crate's native/ and shim/ directories.
-           The bundled Skia library (crates/margen-skia/native) is third-party
+           The bundled Skia library (crates/internal/margen-skia/native) is third-party
            code and is left out, as is everything in webkit/ (code no crate
            owns yet); both are printed separately.
 
@@ -46,7 +46,7 @@ RUST = {".rs"}
 C_FAMILY = {".c", ".cc", ".cpp", ".h", ".hpp", ".mm", ".inc"}
 TEST_ATTRIBUTE = re.compile(rb"^\s*#\[test\]", re.M)
 # Third-party code that a crate carries but Margen did not write or adapt.
-BUNDLED = ("crates/margen-skia/native/",)
+BUNDLED = ("crates/internal/margen-skia/native/",)
 
 
 def git(*args):
@@ -71,8 +71,9 @@ def collect():
         parts = rel.split("/")
         suffix = Path(rel).suffix.lower()
         top = parts[0]
-        if top == "crates" and len(parts) == 3 and parts[2] == "Cargo.toml":
-            crates.add(parts[1])
+        if top == "crates" and parts[-1] == "Cargo.toml" and (
+                len(parts) == 3 or (len(parts) == 4 and parts[1] in ("support", "internal"))):
+            crates.add(parts[-2])
         if suffix not in RUST and suffix not in C_FAMILY:
             continue
         if top not in ("crates", "webkit"):

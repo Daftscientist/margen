@@ -9,7 +9,7 @@ links = "margen_animtimeline"
 build = "build.rs"
 
 [dependencies]
-margen-wtf = { path = "../margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf" }
 # The DOM: documents and elements carry the animation state, and the animation layer registers with its layer registry.
 domtree = { path = "../domtree" }
 # Computed style, the cascade that resolves keyframes, and the interpolation of style values.
@@ -17,17 +17,17 @@ cssstyle = { path = "../cssstyle" }
 # The CSS model: parsed @keyframes rules, animation and transition values, easing functions.
 cssparse = { path = "../cssparse" }
 # Cached images and fonts that computed styles hold.
-resload = { path = "../resload" }
+resload = { path = "../support/resload" }
 # The animation data and time headers (WebAnimationTime, WebAnimationTypes) that svgdom, the lowest crate that includes
 # them, holds.
 svgdom = { path = "../svgdom" }
 # Fonts that computed styles hold (font-size and other font properties animate).
-textshape = { path = "../textshape" }
+textshape = { path = "../support/textshape" }
 
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.
 markdom = { path = "../markdom" }
 
 [build-dependencies]
-margen-build = { path = "../margen-build" }
+margen-build = { path = "../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }

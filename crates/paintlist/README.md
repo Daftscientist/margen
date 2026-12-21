@@ -56,7 +56,7 @@ let list = recorder.take();
 println!("{}", list.to_text(TextOptions::default()));
 ```
 
-**Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)), which every Margen crate shares. The handles can move between threads.
+**Threading.** Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares. The handles can move between threads.
 
 ## Building
 

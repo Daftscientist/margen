@@ -110,7 +110,7 @@ let rect = button.get_bounding_client_rect()?;
 println!("{} x {}", rect.width(), rect.height());
 ```
 
-The generator ([`margen-bindgen`](crates/margen-bindgen/README.md)) and packages for Python, Node, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but so far they are tested against a small stand-in library, not against the engine. See [Web APIs in any language](#web-apis-in-any-language).
+The generator ([`margen-bindgen`](crates/internal/margen-bindgen/README.md)) and packages for Python, Node, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but so far they are tested against a small stand-in library, not against the engine. See [Web APIs in any language](#web-apis-in-any-language).
 
 ## What you can build with it
 

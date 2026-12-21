@@ -103,7 +103,7 @@ These measure how cleanly each component is separated from the rest of the engin
 | [symbol-closure.py](symbol-closure.py) | The core tool. Builds a graph of every function and data item in the built engine and what it references, then reports what is reachable from given entry points (the closure) and, with `--seams`, which references cross into forbidden code. Most gates use it. |
 | [seams.sh](seams.sh) | Shortcut: list the seams of one component given its entry points and its forbidden code. |
 | [closure-ladder.sh](closure-ladder.sh) | Measures the closure size of a fixed list of candidate entry points (CSS tokenizer, HTML parser, style resolution...). Useful for deciding where crate boundaries should go. |
-| [engine_tree.py](engine_tree.py) | (Library, not a command.) Finds engine files by their upstream path, whether they are in a crate's `native/Source` or in `webkit/Source`: for example Skia is in `crates/margen-skia/native/Source/ThirdParty/skia`. [symbol-closure.py](symbol-closure.py) and [g6-paint-includes.py](g6-paint-includes.py) use it to attribute code to source directories without a reassembled tree. Import it from a script that reads engine sources. |
+| [engine_tree.py](engine_tree.py) | (Library, not a command.) Finds engine files by their upstream path, whether they are in a crate's `native/Source` or in `webkit/Source`: for example Skia is in `crates/internal/margen-skia/native/Source/ThirdParty/skia`. [symbol-closure.py](symbol-closure.py) and [g6-paint-includes.py](g6-paint-includes.py) use it to attribute code to source directories without a reassembled tree. Import it from a script that reads engine sources. |
 | [dir-deps.py](dir-deps.py) | Directory-to-directory dependency weights from the closure graph, and every edge that points up the intended layering ([docs/layers.txt](../docs/layers.txt)). |
 | [link-closure.py](link-closure.py) | An older, coarser version of the closure: which whole object files a linker would pull in. |
 
@@ -151,7 +151,7 @@ Removed on 2026-12-16, when the crates became the source of their code. They cop
 | `vendor-crates.sh` | Regenerated `crates/<crate>/native/` from `webkit/`, by calling `extract-native.py` with the per-crate lists in `native/`. Needed a configured reference build. |
 | `extract-native.py` | Copied the `.cpp` files of one crate and every header the compiler said they include, and wrote the crate's `MANIFEST.tsv`, `MODIFIED.tsv` and `UPSTREAM.md`. Each crate's `native/PROVENANCE.tsv` keeps that record as it stood when the copies became the source. |
 | `check-vendored-snapshots.py` | Failed when a copy no longer matched its `webkit/` original. [check-one-owner.py](check-one-owner.py) now fails when a crate file has an original in `webkit/` at all. |
-| `native/` (all but `syntax-baseline.txt`) | Per crate, the `.cpp` files it compiled (`*.sources`, now each crate's `native/sources.txt`) and the compiler flags for the include scan (`*.flags`; the crates' flags are in `crates/margen-build`), plus the build configuration header that `margen-wtf` copied (now `crates/margen-wtf/native/config/cmakeconfig.h`). |
+| `native/` (all but `syntax-baseline.txt`) | Per crate, the `.cpp` files it compiled (`*.sources`, now each crate's `native/sources.txt`) and the compiler flags for the include scan (`*.flags`; the crates' flags are in `crates/internal/margen-build`), plus the build configuration header that `margen-wtf` copied (now `crates/internal/margen-wtf/native/config/cmakeconfig.h`). |
 
 ## Candidates to retire
 
