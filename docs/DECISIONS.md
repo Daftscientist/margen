@@ -848,3 +848,7 @@ The backend's upward reaches are cut, each keeping WebKit's behaviour:
 - Replacing the layer's backing with an opaque attachment now (G5-design S4). Not done in this package: the tree half's queries over the backing (`isComposited()` and the event-region and backing-sharing facts) and its compositor notifications need answers for "compositing off" chosen one by one; recorded in STUBS.md ("G5 H").
 
 **Result.** docs/cut/g5/h-results.md.
+
+## 2026-12-21: text in a render tree with no layout engine records owed work
+
+Creating and editing a render tree must work with no layout engine (docs/cut/G5-design.md). Text measurement and vertical text combination are layout work, so when a renderer's context has never had a layout service, the tree half only records that the work is owed; the first layout operation resolves it, in one place (`resolvePendingTextLayoutWork`), before any measurement or layout box snapshot. Once a layout service has been installed and then detached, the capability check still stops the process. Tree-only text does not join lines that already exist. Every renderer family that measures text follows this rule. Details: [docs/cut/g5/i1-results.md](cut/g5/i1-results.md).
