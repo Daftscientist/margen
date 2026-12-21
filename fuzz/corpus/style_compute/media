@@ -1,0 +1,1 @@
+@media (min-width: 700px) and (max-width: 900px) { p { color: green } } @media (orientation: landscape), print { div { display: grid } } @media (prefers-color-scheme: dark) { * { color: white } } @media (400px <= width < 1000px) { b { font-weight: 100 } }

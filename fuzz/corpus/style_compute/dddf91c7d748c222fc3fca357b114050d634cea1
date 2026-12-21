@@ -1,0 +1,1 @@
+@mDdia (min-width: 700px) and (max-width: 900px) { p { color: green } } @media (orientation:on: landscape), print { div { display: grid } } @media (prefers-color-scheme: dark) { * { color: white } } @media (400px <= width1000px) inline: 1px 2px;t: 100 } }

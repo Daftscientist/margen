@@ -1,0 +1,1 @@
+@mDdia (min-width: 700px) and (ma: landscape), print { div { display: grid } } @media (prefers-color-scheme: dark) {  font: berif } p${ all: inherit } b { all: initial } a { all: reverunters(d, "-") attr(class) } p::after { content: open-quoeight: 100 } }

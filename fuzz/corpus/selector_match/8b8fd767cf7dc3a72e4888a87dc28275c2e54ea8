@@ -1,0 +1,1 @@
+input:required:checked, input:disabled, :enabled, fieldset:disabled > legend input, select option:checked, :read-only, :placeholder-shown, :in-r¦nge, :indeterminate

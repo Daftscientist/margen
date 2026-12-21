@@ -1,0 +1,80 @@
+[package]
+name = "margen-fuzz"
+description = "libFuzzer targets for Margen's parsers and style engine (cargo-fuzz layout; not part of the main workspace)"
+version = "0.0.1"
+edition = "2021"
+license = "LGPL-2.1-or-later"
+repository = "https://github.com/Daftscientist/margen"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# The fuzz crate is its own workspace root so that `cargo fuzz` (and OSS-Fuzz) can build it
+# without touching the main workspace, its lock file or its release profile.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+libfuzzer-sys = "0.4"
+margen-wtf = { path = "../crates/internal/margen-wtf" }
+htmlparse = { path = "../crates/htmlparse" }
+cssparse = { path = "../crates/cssparse" }
+domtree = { path = "../crates/domtree" }
+markdom = { path = "../crates/markdom" }
+cssstyle = { path = "../crates/cssstyle" }
+
+[profile.release]
+# Keep line tables so a crash report names the C++ source line.
+debug = "line-tables-only"
+
+[[bin]]
+name = "html_tokenizer"
+path = "fuzz_targets/html_tokenizer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "html_document"
+path = "fuzz_targets/html_document.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "xml_document"
+path = "fuzz_targets/xml_document.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "css_stylesheet"
+path = "fuzz_targets/css_stylesheet.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "css_values"
+path = "fuzz_targets/css_values.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "selector_match"
+path = "fuzz_targets/selector_match.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "style_compute"
+path = "fuzz_targets/style_compute.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,1 @@
+a:not(.b, #c):is(d, e):where(f):has(> g, + h):nth-child(2n+1 of .i):nth-last-of-type(odd)::before, [x], [x=y i], [x|=y], [x~="y z" s], *|*, svg|a, |b, :root:lang(en, "de-*"):dir(rtl):host(.a):host-context(b)::part(c):slotted(d) {}

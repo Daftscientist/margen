@@ -1,0 +1,58 @@
+#!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
+# margen-sanitize <crate...>
+# margen-sanitize --all        every crate that has C++ (a native/ directory), and engine-tests
+#
+# Build each named crate with AddressSanitizer and UndefinedBehaviorSanitizer and run its tests, on a remote Depot builder, and
+# print one result line per crate, in the style of margen-build:
+#
+#   cssparse build=OK 95s test=OK 12s tests_passed=18 sanitizer_reports=0
+#
+# AddressSanitizer finds out-of-bounds accesses, use after free and double free; UndefinedBehaviorSanitizer finds signed
+# overflow, bad shifts, null and misaligned accesses, invalid enum and bool values and the like. The C++ is what is
+# instrumented (see .depot/sanitize.Dockerfile). The first report stops the test and fails the crate.
+#
+# Setup is that of margen-build (CONTRIBUTING.md, "Building and testing a crate"): Depot CLI, `depot login`, `depot init`.
+# Environment: SANITIZERS=address,undefined (default) | address | undefined.
+#              SANITIZE_DISCOVER=1  do not stop at the first undefined-behaviour report: run all the tests and list every
+#                                   distinct report site (to see what a crate has; the result is still a failure if there are any).
+# Reports for code that is known to do something undefined and harmless are listed in .depot/ubsan.supp, each with the reason
+# and what removes it. Nothing is suppressed for AddressSanitizer.
+# Output: full logs in ./.margen-sanitize/<crate>.{build,test}.log; on failure the report is printed. Exit status 0 only if
+# every crate built and passed its tests with no sanitizer report. One run at a time per checkout (it waits).
+set -uo pipefail
+tool=margen-sanitize
+[ $# -ge 1 ] || { echo "usage: margen-sanitize <crate...> | --all   (env SANITIZERS=address,undefined)" >&2; exit 2; }
+source "$(dirname "${BASH_SOURCE[0]}")/depot-env.sh"
+if [ "$1" = --all ]; then
+  set -- $(for d in crates/*/native crates/*/*/native; do [ -d "$d" ] && basename "$(dirname "$d")"; done | sort -u) engine-tests
+fi
+mkdir -p .margen-sanitize.lock.d && exec 9>.margen-sanitize.lock.d/lock && flock 9
+
+out="$root/.margen-sanitize"; rm -rf "$out"; mkdir -p "$out"
+halt=1; [ "${SANITIZE_DISCOVER:-0}" = 1 ] && halt=0
+depot_run .depot/sanitize.Dockerfile --build-arg CRATES="$*" --build-arg SANITIZERS="${SANITIZERS:-address,undefined}" --build-arg HALT_ON_ERROR=$halt
+rc=$?
+if [ ! -f "$out/results.txt" ]; then
+  echo "margen-sanitize: the remote build did not finish (exit $rc). End of $out/depot.log:"
+  tail -20 "$out/depot.log"; exit 1
+fi
+cat "$out/results.txt"
+status=0
+while read -r crate build _ test _ _ reports; do
+  if [ "$build" != build=OK ]; then
+    status=1; echo "--- $crate: build failed (end of log)"
+    grep -E "error:|undefined (symbol|reference)" "$out/$crate.build.log" | head -30; tail -5 "$out/$crate.build.log"
+  elif [ "$test" != test=OK ] || [ "$reports" != sanitizer_reports=0 ]; then
+    status=1; echo "--- $crate: tests failed or a sanitizer reported (first report)"
+    grep -n -m1 -E "ERROR: AddressSanitizer|runtime error:" "$out/$crate.test.log" >/dev/null &&
+      grep -m1 -A40 -E "ERROR: AddressSanitizer|runtime error:" "$out/$crate.test.log" ||
+      grep -E "error|FAILED|panicked" "$out/$crate.test.log" | head -30
+  fi
+done < "$out/results.txt"
+if [ "${SANITIZE_DISCOVER:-0}" = 1 ]; then
+  echo "--- distinct undefined-behaviour report sites"
+  cat "$out"/*.test.log 2>/dev/null | grep -E "^[^ ]+:[0-9]+:[0-9]+: runtime error" | sed 's#^/src/##' | sort | uniq -c | sort -rn
+fi
+exit $status

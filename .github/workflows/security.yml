@@ -1,0 +1,132 @@
+# Sanitizer test runs and fuzzing of the crates. Both compile the engine's C++ with sanitizers, which is slow and
+# needs a big builder, so they run on Depot (see scripts/margen-sanitize and scripts/margen-fuzz), not on GitHub's own
+# runners. They need three settings, which only this repository's own branches get (a pull request from a fork has no
+# secrets and is not run):
+#   secret   DEPOT_TOKEN    an API token of the Depot organisation
+#   variable DEPOT_PROJECT  the Depot project id
+#   variable DEPOT_ORG      the Depot organisation id
+# Without them the jobs say so and stop, they do not fail.
+name: Security
+
+on:
+  schedule:
+    # Nightly, at a quiet hour: the long runs.
+    - cron: "17 2 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "fuzz/**"
+      - ".depot/sanitize.Dockerfile"
+      - ".depot/fuzz.Dockerfile"
+      - "scripts/margen-sanitize"
+      - "scripts/margen-fuzz"
+      - "scripts/depot-env.sh"
+      - ".github/workflows/security.yml"
+  pull_request:
+    paths:
+      - "fuzz/**"
+      - ".depot/sanitize.Dockerfile"
+      - ".depot/fuzz.Dockerfile"
+      - "scripts/margen-sanitize"
+      - "scripts/margen-fuzz"
+      - "scripts/depot-env.sh"
+      - ".github/workflows/security.yml"
+  workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: "Seconds per fuzz target"
+        default: "300"
+      crates:
+        description: "Crates for the sanitizer run (space separated, or --all; empty: all, nightly and by hand)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+  DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+  DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+  # The crates whose tests run under the sanitizers on a push: the parsers and the style engine, the code that reads untrusted
+  # input. Nightly and on request, every crate that has C++ (scripts/margen-sanitize --all).
+  PUSH_CRATES: "htmlparse cssparse domtree markdom svgdom cssstyle"
+
+jobs:
+  sanitizers:
+    name: Crate tests under AddressSanitizer and UndefinedBehaviorSanitizer
+    # Nightly, on a push to main, or on request; not on every pull request (the build is long).
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.repository == 'Daftscientist/margen')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that Depot is configured
+        id: depot
+        run: |
+          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::DEPOT_TOKEN, DEPOT_PROJECT and DEPOT_ORG are not all set, so the sanitizer run is skipped."; fi
+      - uses: depot/setup-action@v1
+        if: steps.depot.outputs.ready == 'true'
+      - name: Build and test the crates with the sanitizers
+        if: steps.depot.outputs.ready == 'true'
+        shell: bash   # with pipefail, so that the script's failure is not hidden by tee
+        env:
+          REQUESTED_CRATES: ${{ github.event.inputs.crates }}
+        run: |
+          if [ -n "$REQUESTED_CRATES" ]; then crates="$REQUESTED_CRATES"
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then crates="$PUSH_CRATES"
+          else crates=--all; fi
+          scripts/margen-sanitize $crates | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the logs
+        if: always() && steps.depot.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanitizer-logs
+          path: .margen-sanitize/*.log
+          if-no-files-found: ignore
+
+  fuzz:
+    name: Fuzz ${{ matrix.sanitizer }}
+    # Everywhere that has the secrets: a short run on pushes and on pull requests from this repository's branches, a longer one nightly.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitizer: [address, undefined]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that Depot is configured
+        id: depot
+        run: |
+          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::DEPOT_TOKEN, DEPOT_PROJECT and DEPOT_ORG are not all set, so fuzzing is skipped."; fi
+      - uses: depot/setup-action@v1
+        if: steps.depot.outputs.ready == 'true'
+      - name: Fuzz every target
+        if: steps.depot.outputs.ready == 'true'
+        shell: bash   # with pipefail, so that the script's failure is not hidden by tee
+        env:
+          FUZZ_SANITIZER: ${{ matrix.sanitizer }}
+          # 60 s per target on a push or pull request (it replays the whole corpus first, which is most of the value);
+          # 15 minutes nightly; whatever was asked for by hand.
+          FUZZ_SECONDS: ${{ github.event.inputs.fuzz_seconds || (github.event_name == 'schedule' && '900') || '60' }}
+        run: scripts/margen-fuzz | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep what the run found
+        if: always() && steps.depot.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-${{ matrix.sanitizer }}
+          # Crashing inputs, the logs, and the new inputs that reach new code (add them with `scripts/margen-fuzz --keep`).
+          path: |
+            .margen-fuzz/artifacts
+            .margen-fuzz/logs
+            .margen-fuzz/merged
+            .margen-fuzz/results.txt
+          if-no-files-found: ignore

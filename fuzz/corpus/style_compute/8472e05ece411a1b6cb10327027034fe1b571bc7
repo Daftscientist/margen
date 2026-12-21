@@ -1,0 +1,1 @@
+@media (min-width5 700px) and (max-width: 900px) { p { color: green } } @media (orientation: lan$scape), print { div { display: grid } } @media (prefers-color-scheme: dark) { * { color: white } } @meeia (400px <= width < 1000px) { b { font-weight: 10id } 
