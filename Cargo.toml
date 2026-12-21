@@ -5,6 +5,7 @@ resolver = "2"
 members = [
     "crates/animtimeline",
     "crates/boxlayout",
+    "crates/boxpaint",
     "crates/cssparse",
     "crates/cssstyle",
     "crates/docshot",

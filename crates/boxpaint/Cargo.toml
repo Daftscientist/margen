@@ -1,0 +1,13 @@
+[package]
+name = "boxpaint"
+description = "Turns laid-out boxes (backgrounds, borders, text runs) into a flat list of drawing commands in CSS painting order, in safe Rust with no dependencies and no std"
+version.workspace = true
+edition.workspace = true
+# Written for Margen from the CSS specifications, not derived from WebKit (see README.md, "Where the code comes from").
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+
+# No dependencies: the crate is plain Rust on `core` and `alloc`. The crates that produce its input (layout) and
+# consume its output (a display list, a rasteriser) are joined to it by the program that uses them; see
+# examples/html-to-png at the root of the repository.
+[dependencies]
