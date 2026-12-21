@@ -1107,3 +1107,17 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 - **Script is an interface, not an engine.** Margen gives a script host the script text, its realm and the DOM's C API, and the host runs it with any engine: adapters can be written for JavaScriptCore, QuickJS, V8 or others, and in Bun the host's own JavaScript runs a page's scripts against the bound `window`. Without a script host, scripts stay inert.
 - **There is no `Browser` object.** The highest object Margen has is the `Window`; a tab is a window. A browser is a host built from windows and hooks, and it alone decides processes, sandboxing and the interface. An example browser host may be written later to prove the pieces fit; it is not part of the API.
 - **Held for the owner:** the hook list, the script interface and any storage or history beyond the hooks are designed later, with the owner; nothing past the loader is built until then.
+
+## 2026-12-21: the tree builder asks layout to keep lines valid; the event region context is paint (G5 U and D)
+
+**Problem.** The render tree builder, hit testing, selection geometry and the render tree dump (families U and D) are meant to be tree code that works with no layout engine and no painter. Reading their files showed three exceptions: the builder updated the inline layout of a block after every insertion and removal (it called `LayoutIntegration::LineLayout` and edited its structures), the dump described a layer's compositing backing, and `EventRegionContext`, the collector the painters and the compositor feed, was defined next to the event regions themselves.
+
+**Decision.**
+- The builder's line layout update is a layout operation (`RenderTreeBuilderLayoutClient`), moved unchanged to `layout/algorithms/g5/ud/`. A tree whose context never had a layout service has no lines, so the builder does not ask and a tree can be built, edited and destroyed with no layout engine. After a layout service was installed and detached, lines may exist, so the request needs the service, as I1's text operations do.
+- The dump's compositor line is a paint operation (`RenderTreeDumpPaintClient`), asked only for a composited layer.
+- `EventRegionContext` is paint code and is defined under `paint/g5/ud/`; `EventRegion` (the regions and their queries) stays in the tree half.
+- Everything else in U and D is tree code, geometry or data and is classified `rendertree` whole, with the reason per file in `docs/cut/g5/ud-stages.tsv`; nothing was split off to match the pattern of the other families.
+- In the handoffs of this package, L3 means the owner of render-to-layout integration and published inline geometry (inline iterators, display content and the line layout's queries), I2 the legacy line layout, and L1 and L2 the modern block and inline formatting contexts. Tree files that read lines (caret rectangles, hit testing, the builder through the block headers) depend on a lower header from L3, not on the layout engine.
+
+**Why.** The first goal needs a render tree that a host can build and inspect without pulling in layout or painting; moving only what is really layout or paint keeps the bodies byte-identical and the review small, and a one-line classification per file records why the rest stays.
+
