@@ -875,3 +875,8 @@ Creating and editing a render tree must work with no layout engine (docs/cut/G5-
 
 - No core crate uses Rust `std` or includes an OS header. Everything the engine needs from outside (threads, locks, clocks, memory pages, stack bounds, font discovery, random bytes) comes from `margen-platform`, a `no_std` + `alloc` interface the host implements. Threads are optional.
 - Ready-made implementations, such as `margen-host-std` using Rust `std` for Linux, macOS and Windows, are host adapters outside the core. CI builds the core for a target with no OS.
+
+## 2026-12-21: the crates users pick are in crates/; helpers and plumbing are in subfolders
+
+- `crates/` holds the pipeline crates people use (and the extras such as `docshot`). `crates/support/` holds the helpers the steps share (`textshape`, `imgcodec`, `resload`), and `crates/internal/` the plumbing (`margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `margen-skia`, `margen-build`, `margen-abi`, `margen-bindgen`, `engine-tests`). Everything stays modular; only the folders and what the README shows changed. Crate names did not change.
+- The workspace lists the user-facing crates by name (Cargo cannot glob `crates/*` past the two folders); a new user-facing crate is added to `members` in the root `Cargo.toml`.

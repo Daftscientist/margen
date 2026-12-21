@@ -410,8 +410,6 @@ def main():
         "logo-light.svg": logo("light"),
         "logo-dark.svg": logo("dark"),
         "mark.svg": mark_only(),
-        "crate-stack-light.svg": crate_stack("light"),
-        "crate-stack-dark.svg": crate_stack("dark"),
         "social-preview.svg": social_preview(),
     }
     for name, text in files.items():

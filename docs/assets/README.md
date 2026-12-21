@@ -6,7 +6,7 @@ The pictures the [README](../../README.md) shows. All of them are drawn by [buil
 |---|---|
 | `logo-light.svg`, `logo-dark.svg` | The logo: the mark and the word "Margen". The light file is for a light page (dark letters), the dark file for a dark page |
 | `mark.svg` | The mark on its own, square |
-| `crate-stack-light.svg`, `crate-stack-dark.svg` | The crates as a stack of layers, with each crate's state |
+| `pipeline-light.svg`, `pipeline-dark.svg` | The README graphic: the crates people use, step by step, in the brand colours. Made by `python3 docs/assets/pipeline.py` |
 | `social-preview.svg`, `social-preview.png` | The 1280 by 640 card for the repository's social preview (Settings, General, Social preview). GitHub takes the PNG |
 
 ## The logo
