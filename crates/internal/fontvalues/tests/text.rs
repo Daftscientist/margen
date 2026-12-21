@@ -1,6 +1,6 @@
 //! font-size-adjust, font-feature-settings and the CSS text-spacing classes.
 
-use textshape::{feature_settings, feature_settings_equal, size_adjust_aspect, size_adjusted, spacing_class, SizeAdjustMetric, SizeMetrics, SpacingClass};
+use fontvalues::{feature_settings, feature_settings_equal, size_adjust_aspect, size_adjusted, spacing_class, SizeAdjustMetric, SizeMetrics, SpacingClass};
 
 const METRICS: SizeMetrics = SizeMetrics { x_height: Some(8.0), cap_height: Some(11.0), zero_width: Some(9.0), ideogram_width: Some(16.0) };
 

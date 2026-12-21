@@ -6,15 +6,12 @@ native/Source/WebCore/platform/graphics/ComplexTextController.h	webkit/Source/We
 native/Source/WebCore/platform/graphics/ComposedCharacterClusterTextIterator.h	webkit/Source/WebCore/platform/graphics/ComposedCharacterClusterTextIterator.h	identical	-	-
 native/Source/WebCore/platform/graphics/Font.cpp	webkit/Source/WebCore/platform/graphics/Font.cpp	modified	webkit/Source/WebCore/platform/graphics/Font.cpp	d770832c textshape prep: Font drops SharedBuffer; dead CSS and style includes cut (#83); 6c42bf26 textshape: the font value types crate (first part; the font backend follows) (#100)
 native/Source/WebCore/platform/graphics/Font.h	webkit/Source/WebCore/platform/graphics/Font.h	modified	webkit/Source/WebCore/platform/graphics/Font.h	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures
-native/Source/WebCore/platform/graphics/FontBaseline.h	webkit/Source/WebCore/platform/graphics/FontBaseline.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontCache.cpp	webkit/Source/WebCore/platform/graphics/FontCache.cpp	modified	webkit/Source/WebCore/platform/graphics/FontCache.cpp	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); 238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 548ce86f G2 P6: per-thread singletons as ThreadGlobalData slots (S13)
 native/Source/WebCore/platform/graphics/FontCache.h	webkit/Source/WebCore/platform/graphics/FontCache.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontCascade.cpp	webkit/Source/WebCore/platform/graphics/FontCascade.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/FontCascade.h	webkit/Source/WebCore/platform/graphics/FontCascade.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontCascadeCache.cpp	webkit/Source/WebCore/platform/graphics/FontCascadeCache.cpp	modified	webkit/Source/WebCore/platform/graphics/FontCascadeCache.cpp	d770832c textshape prep: Font drops SharedBuffer; dead CSS and style includes cut (#83)
 native/Source/WebCore/platform/graphics/FontCascadeCache.h	webkit/Source/WebCore/platform/graphics/FontCascadeCache.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontCascadeDescription.cpp	webkit/Source/WebCore/platform/graphics/FontCascadeDescription.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/FontCascadeDescription.h	webkit/Source/WebCore/platform/graphics/FontCascadeDescription.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontCascadeEnums.h	webkit/Source/WebCore/platform/graphics/FontCascadeEnums.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontCascadeFonts.cpp	webkit/Source/WebCore/platform/graphics/FontCascadeFonts.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/FontCascadeFonts.h	webkit/Source/WebCore/platform/graphics/FontCascadeFonts.h	identical	-	-
@@ -22,46 +19,28 @@ native/Source/WebCore/platform/graphics/FontCascadeInlines.h	webkit/Source/WebCo
 native/Source/WebCore/platform/graphics/FontCascadePaint.cpp	webkit/Source/WebCore/platform/graphics/FontCascadePaint.cpp	added	-	1fb276bf textshape: the font backend (fonts, cascades, font cache, shaping) on margen-skia (#104); d348984b paintlist: the drawing vocabulary and display list, with no rasteriser (first part) (#116)
 native/Source/WebCore/platform/graphics/FontCreationContext.h	webkit/Source/WebCore/platform/graphics/FontCreationContext.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontCustomPlatformData.h	webkit/Source/WebCore/platform/graphics/FontCustomPlatformData.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontDescription.cpp	webkit/Source/WebCore/platform/graphics/FontDescription.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/FontDescription.h	webkit/Source/WebCore/platform/graphics/FontDescription.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontFamilySpecificationNull.cpp	webkit/Source/WebCore/platform/graphics/FontFamilySpecificationNull.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/FontFamilySpecificationNull.h	webkit/Source/WebCore/platform/graphics/FontFamilySpecificationNull.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontFeatureValues.cpp	webkit/Source/WebCore/platform/graphics/FontFeatureValues.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/FontFeatureValues.h	webkit/Source/WebCore/platform/graphics/FontFeatureValues.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontGenericFamilies.cpp	webkit/Source/WebCore/platform/graphics/FontGenericFamilies.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/FontGenericFamilies.h	webkit/Source/WebCore/platform/graphics/FontGenericFamilies.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontInlines.h	webkit/Source/WebCore/platform/graphics/FontInlines.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontMetrics.h	webkit/Source/WebCore/platform/graphics/FontMetrics.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontPaint.cpp	webkit/Source/WebCore/platform/graphics/FontPaint.cpp	added	-	1fb276bf textshape: the font backend (fonts, cascades, font cache, shaping) on margen-skia (#104)
-native/Source/WebCore/platform/graphics/FontPalette.h	webkit/Source/WebCore/platform/graphics/FontPalette.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontPaletteValues.h	webkit/Source/WebCore/platform/graphics/FontPaletteValues.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontPlatformData.cpp	webkit/Source/WebCore/platform/graphics/FontPlatformData.cpp	modified	webkit/Source/WebCore/platform/graphics/FontPlatformData.cpp	d770832c textshape prep: Font drops SharedBuffer; dead CSS and style includes cut (#83); 6c42bf26 textshape: the font value types crate (first part; the font backend follows) (#100)
 native/Source/WebCore/platform/graphics/FontPlatformData.h	webkit/Source/WebCore/platform/graphics/FontPlatformData.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontRanges.cpp	webkit/Source/WebCore/platform/graphics/FontRanges.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/FontRanges.h	webkit/Source/WebCore/platform/graphics/FontRanges.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontRenderOptions.cpp	webkit/Source/WebCore/platform/graphics/FontRenderOptions.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/FontRenderOptions.h	webkit/Source/WebCore/platform/graphics/FontRenderOptions.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontSelectionAlgorithm.cpp	webkit/Source/WebCore/platform/graphics/FontSelectionAlgorithm.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/FontSelectionAlgorithm.h	webkit/Source/WebCore/platform/graphics/FontSelectionAlgorithm.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontSelector.cpp	webkit/Source/WebCore/platform/graphics/FontSelector.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/FontSelector.h	webkit/Source/WebCore/platform/graphics/FontSelector.h	identical	-	-
 native/Source/WebCore/platform/graphics/FontSelectorClient.h	webkit/Source/WebCore/platform/graphics/FontSelectorClient.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontSizeAdjust.h	webkit/Source/WebCore/platform/graphics/FontSizeAdjust.h	identical	-	-
-native/Source/WebCore/platform/graphics/FontTaggedSettings.cpp	webkit/Source/WebCore/platform/graphics/FontTaggedSettings.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/FontTaggedSettings.h	webkit/Source/WebCore/platform/graphics/FontTaggedSettings.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphBuffer.h	webkit/Source/WebCore/platform/graphics/GlyphBuffer.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphMetricsMap.h	webkit/Source/WebCore/platform/graphics/GlyphMetricsMap.h	identical	-	-
 native/Source/WebCore/platform/graphics/GlyphPage.h	webkit/Source/WebCore/platform/graphics/GlyphPage.h	identical	-	-
 native/Source/WebCore/platform/graphics/Latin1TextIterator.h	webkit/Source/WebCore/platform/graphics/Latin1TextIterator.h	identical	-	-
-native/Source/WebCore/platform/graphics/RangeZoomOptions.h	-	added	-	-
 native/Source/WebCore/platform/graphics/ShouldLocalizeAxisNames.h	webkit/Source/WebCore/platform/graphics/ShouldLocalizeAxisNames.h	identical	-	-
 native/Source/WebCore/platform/graphics/StringTruncator.cpp	webkit/Source/WebCore/platform/graphics/StringTruncator.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/StringTruncator.h	webkit/Source/WebCore/platform/graphics/StringTruncator.h	identical	-	-
 native/Source/WebCore/platform/graphics/SurrogatePairAwareTextIterator.h	webkit/Source/WebCore/platform/graphics/SurrogatePairAwareTextIterator.h	identical	-	-
 native/Source/WebCore/platform/graphics/SystemFallbackFontCache.cpp	webkit/Source/WebCore/platform/graphics/SystemFallbackFontCache.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/SystemFallbackFontCache.h	webkit/Source/WebCore/platform/graphics/SystemFallbackFontCache.h	identical	-	-
-native/Source/WebCore/platform/graphics/SystemFontDatabase.cpp	webkit/Source/WebCore/platform/graphics/SystemFontDatabase.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/SystemFontDatabase.h	webkit/Source/WebCore/platform/graphics/SystemFontDatabase.h	identical	-	-
 native/Source/WebCore/platform/graphics/TextMeasurementCache.h	webkit/Source/WebCore/platform/graphics/TextMeasurementCache.h	identical	-	-
 native/Source/WebCore/platform/graphics/TextRun.cpp	webkit/Source/WebCore/platform/graphics/TextRun.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/TextRun.h	webkit/Source/WebCore/platform/graphics/TextRun.h	identical	-	-
@@ -88,7 +67,6 @@ native/Source/WebCore/platform/graphics/skia/FontCacheSkia.cpp	webkit/Source/Web
 native/Source/WebCore/platform/graphics/skia/FontCascadeSkia.cpp	webkit/Source/WebCore/platform/graphics/skia/FontCascadeSkia.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/skia/FontCascadeSkiaInlines.h	webkit/Source/WebCore/platform/graphics/skia/FontCascadeSkiaInlines.h	identical	-	-
 native/Source/WebCore/platform/graphics/skia/FontCustomPlatformDataSkia.cpp	webkit/Source/WebCore/platform/graphics/skia/FontCustomPlatformDataSkia.cpp	identical	-	-
-native/Source/WebCore/platform/graphics/skia/FontDescriptionSkia.cpp	webkit/Source/WebCore/platform/graphics/skia/FontDescriptionSkia.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/skia/FontPlatformDataSkia.cpp	webkit/Source/WebCore/platform/graphics/skia/FontPlatformDataSkia.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/skia/FontRenderOptionsSkia.cpp	webkit/Source/WebCore/platform/graphics/skia/FontRenderOptionsSkia.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/skia/FontSkia.cpp	webkit/Source/WebCore/platform/graphics/skia/FontSkia.cpp	modified	webkit/Source/WebCore/platform/graphics/skia/FontSkia.cpp	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
@@ -107,9 +85,3 @@ native/Source/WebCore/platform/text/BidiContext.cpp	webkit/Source/WebCore/platfo
 native/Source/WebCore/platform/text/BidiContext.h	webkit/Source/WebCore/platform/text/BidiContext.h	identical	-	-
 native/Source/WebCore/platform/text/BidiResolver.h	webkit/Source/WebCore/platform/text/BidiResolver.h	identical	webkit/Source/WebCore/platform/text/BidiResolver.h	-
 native/Source/WebCore/platform/text/BidiRunList.h	webkit/Source/WebCore/platform/text/BidiRunList.h	identical	webkit/Source/WebCore/platform/text/BidiRunList.h	-
-native/Source/WebCore/platform/text/LocaleToScriptMapping.cpp	webkit/Source/WebCore/platform/text/LocaleToScriptMapping.cpp	identical	-	-
-native/Source/WebCore/platform/text/LocaleToScriptMapping.h	webkit/Source/WebCore/platform/text/LocaleToScriptMapping.h	identical	-	-
-native/Source/WebCore/platform/text/TextFlags.cpp	webkit/Source/WebCore/platform/text/TextFlags.cpp	identical	-	-
-native/Source/WebCore/platform/text/TextFlags.h	webkit/Source/WebCore/platform/text/TextFlags.h	identical	-	-
-native/Source/WebCore/platform/text/TextSpacing.cpp	webkit/Source/WebCore/platform/text/TextSpacing.cpp	identical	-	-
-native/Source/WebCore/platform/text/TextSpacing.h	webkit/Source/WebCore/platform/text/TextSpacing.h	identical	-	-

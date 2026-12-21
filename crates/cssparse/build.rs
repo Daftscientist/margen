@@ -8,11 +8,9 @@ fn main() {
     // generated from.
     let ffi = margen_build::Ffi::new("cssparse");
     let mut build = cc::Build::new();
-    margen_build::Native::new().root(&native).dep("margen_textshape").dep("margen_paintlist").dep("margen_webnames").dep("margen_resload").dep("margen_webdata").dep("margen_gfxtypes").dep("margen_wtf").configure(&mut build);
+    margen_build::Native::new().root(&native).dep("margen_fontvalues").dep("margen_paintlist").dep("margen_webnames").dep("margen_resload").dep("margen_webdata").dep("margen_gfxtypes").dep("margen_wtf").configure(&mut build);
     ffi.configure(&mut build);
     build.define("BUILDING_WebCore", None);
-    // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`). Skia's headers and the definitions
-    // they need come from margen-skia, through textshape (see `Native::headers`); this crate links no Skia itself.
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
     for source in margen_build::Native::sources(&manifest) {
@@ -49,9 +47,8 @@ fn main() {
     let gfxtypes = std::env::var("DEP_MARGEN_GFXTYPES_LIB_DIR").expect("gfxtypes publishes its library directory");
     println!("cargo:rustc-link-search=native={gfxtypes}");
     println!("cargo:rustc-link-lib=static:-bundle=margen_gfxtypes");
-    // textshape is not declared here: the CSS font properties and the font face rules compute with its font
-    // descriptions, feature settings and text flags in C++, and src/lib.rs names the crate, which links its library
-    // together with Skia and the system font libraries the font backend needs.
+    // fontvalues is not declared here: the CSS font properties and the font face rules compute with its font
+    // descriptions, feature settings and text flags in C++, and src/lib.rs names the crate, which links its library.
 
     println!("cargo:root={}", native.display());
     println!("cargo:rerun-if-changed=build.rs");

@@ -55,6 +55,10 @@ namespace WebCore {
 
 void FontCache::platformInit()
 {
+#if PLATFORM(GTK) || (PLATFORM(WPE) && ENABLE(WPE_PLATFORM))
+    // Margen: the system font database lives below the font backend; the backend tells it where the system fonts come from.
+    installSystemFontsFromSettings();
+#endif
 }
 
 SkFontMgr& FontCache::fontManager() const

@@ -26,16 +26,44 @@
 #include "config.h"
 #include "SystemFontDatabase.h"
 
-#include "FontCache.h"
+#include "WebKitFontFamilyNames.h"
 
 namespace WebCore {
 
 SystemFontDatabase::SystemFontDatabase() = default;
 
 #if !PLATFORM(COCOA)
+// Margen: upstream the database belongs to the font cache of the current thread (FontCache::forCurrentThread()). The font
+// cache is the font backend's, above this crate, and Margen runs the engine on one thread, so the database is a
+// process-wide object of its own; FontCache::invalidate() still invalidates it.
 SystemFontDatabase& SystemFontDatabase::singleton()
 {
-    return FontCache::forCurrentThread().systemFontDatabase();
+    // Never destroyed, like the font cache that held it upstream (the constructor is protected, so no NeverDestroyed).
+    static SystemFontDatabase& database = *new SystemFontDatabase;
+    return database;
+}
+
+static SystemFontDatabase::PlatformProvider& platformProvider()
+{
+    static SystemFontDatabase::PlatformProvider provider;
+    return provider;
+}
+
+void SystemFontDatabase::installPlatformProvider(PlatformProvider provider)
+{
+    platformProvider() = provider;
+    singleton().invalidate();
+}
+
+auto SystemFontDatabase::platformSystemFontShorthandInfo(FontShorthand fontShorthand) -> SystemFontShorthandInfo
+{
+    if (auto provider = platformProvider())
+        return provider(fontShorthand);
+    return { WebKitFontFamilyNames::standardFamily, 16, FontSelectionValue(400) };
+}
+
+void SystemFontDatabase::platformInvalidate()
+{
 }
 #endif
 

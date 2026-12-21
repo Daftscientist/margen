@@ -7,8 +7,8 @@
 // (the complex path: HarfBuzz through SkiaHarfBuzzFont). Every answer comes from the engine's own code; the Rust side
 // (src/fonts.rs) only carries values.
 //
-// Like the rest of the crate's C ABI (textshape_ffi.cpp), it is called on the engine thread only (margen_wtf::engine): the font
-// cache belongs to the thread that uses it. Strings cross as UTF-8 and come back in malloc buffers the caller frees
+// Font descriptions come from the font value crate's C ABI (fontvalues' shim/fontvalues_ffi.cpp). Everything here is
+// called on the engine thread only (margen_wtf::engine): the font cache belongs to the thread that uses it. Strings cross as UTF-8 and come back in malloc buffers the caller frees
 // with margen_textshape_string_free().
 #include "config.h"
 #include "ComplexTextController.h"
@@ -27,15 +27,16 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
 
-// The handles of margen/textshape.h are these engine objects.
+// The handles of margen/textshape.h, and those of margen/fontvalues.h it uses, are these engine objects.
 namespace WebCore {
 class FontGenericFamilies;
 class FontCascadeDescription;
 class FontCascade;
 }
+#define MARGEN_FONTVALUES_HANDLE_TYPES
+typedef WebCore::FontGenericFamilies margen_fontvalues_generic_families;
+typedef WebCore::FontCascadeDescription margen_fontvalues_description;
 #define MARGEN_TEXTSHAPE_HANDLE_TYPES
-typedef WebCore::FontGenericFamilies margen_textshape_generic_families;
-typedef WebCore::FontCascadeDescription margen_textshape_description;
 typedef WebCore::FontCascade margen_textshape_cascade;
 #include <margen/textshape.h>
 
@@ -84,6 +85,11 @@ struct margen_textshape_shaped_run {
 };
 
 extern "C" {
+
+void margen_textshape_string_free(char* string)
+{
+    std::free(string);
+}
 
 // A font cascade over a copy of `description`: its families resolved to fonts through the font cache, which asks
 // fontconfig, with no web fonts (no font selector).

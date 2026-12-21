@@ -1,6 +1,6 @@
 //! Family lists, generic families per script, scripts of locales.
 
-use textshape::{family_name_hash, family_names_equal, script_for_locale, Family, FontDescription, FontRequest, GenericFamilies, GenericFamily, Script};
+use fontvalues::{family_name_hash, family_names_equal, script_for_locale, Family, FontDescription, FontRequest, GenericFamilies, GenericFamily, Script};
 
 fn script(name: &str) -> Script {
     Script::from_name(name).unwrap_or_else(|| panic!("{name} is a script WebKit knows"))

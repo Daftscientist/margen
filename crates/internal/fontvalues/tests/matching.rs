@@ -1,6 +1,6 @@
 //! Choosing a face from a family (CSS Fonts 4, section 5.2 "Matching font styles") and the relative weights.
 
-use textshape::{bolder_weight, lighter_weight, select_face, FaceCapabilities, FontRequest, ITALIC_SLOPE, NORMAL_WIDTH};
+use fontvalues::{bolder_weight, lighter_weight, select_face, FaceCapabilities, FontRequest, ITALIC_SLOPE, NORMAL_WIDTH};
 
 fn weights(list: &[f32]) -> Vec<FaceCapabilities> {
     list.iter().map(|&w| FaceCapabilities::fixed(w, NORMAL_WIDTH, 0.0)).collect()

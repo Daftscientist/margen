@@ -17,7 +17,7 @@ impl Script {
     /// script, so that all Japanese text uses the same font setting.
     pub fn from_name(name: &str) -> Option<Script> {
         let name = name.to_owned();
-        let code = on_engine_thread(move || unsafe { margen_textshape_script_from_name(name.as_ptr().cast(), name.len()) });
+        let code = on_engine_thread(move || unsafe { margen_fontvalues_script_from_name(name.as_ptr().cast(), name.len()) });
         // USCRIPT_INVALID_CODE is -1.
         (code >= 0).then_some(Script(code))
     }
@@ -27,7 +27,7 @@ impl Script {
         let code = self.0;
         on_engine_thread(move || unsafe {
             let mut len = 0;
-            let ptr = margen_textshape_script_name(code, &mut len);
+            let ptr = margen_fontvalues_script_name(code, &mut len);
             take_string(ptr, len)
         })
         .unwrap_or_default()
@@ -50,5 +50,5 @@ impl fmt::Display for Script {
 /// know gives [`Script::COMMON`].
 pub fn script_for_locale(locale: &str) -> Script {
     let locale = locale.to_owned();
-    Script(on_engine_thread(move || unsafe { margen_textshape_locale_script(locale.as_ptr().cast(), locale.len()) }))
+    Script(on_engine_thread(move || unsafe { margen_fontvalues_locale_script(locale.as_ptr().cast(), locale.len()) }))
 }

@@ -77,6 +77,20 @@ public:
 
     void invalidate();
 
+    struct SystemFontShorthandInfo {
+        AtomString family;
+        float size;
+        FontSelectionValue weight;
+    };
+
+    // Margen: where the system fonts come from. Upstream each port defines platformSystemFontShorthandInfo() next to its
+    // font backend (on GLib, from the desktop's font setting). This crate holds font values only and has no backend, so
+    // the backend that knows the platform's fonts installs a function that answers instead (textshape installs one that
+    // reads SystemSettings). Without one, every system font is the standard family at 16px and weight 400: what the GLib
+    // port answers when the desktop names no font. Installing a provider invalidates the cached answers.
+    using PlatformProvider = SystemFontShorthandInfo (*)(FontShorthand);
+    WEBCORE_EXPORT static void installPlatformProvider(PlatformProvider);
+
 protected:
     SystemFontDatabase();
 
@@ -85,11 +99,6 @@ private:
 
     void platformInvalidate();
 
-    struct SystemFontShorthandInfo {
-        AtomString family;
-        float size;
-        FontSelectionValue weight;
-    };
     const SystemFontShorthandInfo& systemFontShorthandInfo(FontShorthand);
     static SystemFontShorthandInfo platformSystemFontShorthandInfo(FontShorthand);
 

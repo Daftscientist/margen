@@ -101,6 +101,9 @@ private:
     HashMap<void*, Function<void(const State&)>> m_observers;
 };
 
+// Margen: makes SystemFontDatabase (the CSS system font keywords) answer from these settings (SystemFontDatabaseGLib.cpp).
+void installSystemFontsFromSettings();
+
 } // namespace WebCore
 
 #endif // PLATFORM(GTK) || PLATFORM(WPE)

@@ -20,7 +20,7 @@ pub enum Family {
 /// A font description. Equality is the engine's: two descriptions are equal when they would select the same fonts.
 ///
 /// ```
-/// use textshape::{Family, FontDescription};
+/// use fontvalues::{Family, FontDescription};
 /// let mut a = FontDescription::new();
 /// a.set_families(&[Family::Named("DejaVu Sans".into())]);
 /// a.set_size(16.0, 16.0);
@@ -33,13 +33,13 @@ pub enum Family {
 /// ```
 #[derive(Debug)]
 pub struct FontDescription {
-    native: Native<margen_textshape_description>,
+    native: Native<margen_fontvalues_description>,
 }
 
 impl FontDescription {
     /// A description as WebKit's constructor makes it: one unnamed family, normal weight, width and style.
     pub fn new() -> Self {
-        Self { native: on_engine_thread(|| Native(unsafe { margen_textshape_description_new() })) }
+        Self { native: on_engine_thread(|| Native(unsafe { margen_fontvalues_description_new() })) }
     }
 
     /// Replace the family list.
@@ -53,39 +53,41 @@ impl FontDescription {
             let pointers: Vec<*const c_char> = names.iter().map(|n| n.as_ptr().cast()).collect();
             let lengths: Vec<usize> = names.iter().map(|n| n.len()).collect();
             let generic: Vec<bool> = families.iter().map(|f| matches!(f, Family::Generic(_))).collect();
-            unsafe { margen_textshape_description_set_families(native.ptr(), pointers.as_ptr(), lengths.as_ptr(), generic.as_ptr(), families.len()) }
+            unsafe { margen_fontvalues_description_set_families(native.ptr(), pointers.as_ptr(), lengths.as_ptr(), generic.as_ptr(), families.len()) }
         });
     }
 
     /// The size the style specified and the size used after zoom and adjustments, in CSS pixels.
     pub fn set_size(&mut self, specified: f32, computed: f32) {
         let native = self.native;
-        on_engine_thread(move || unsafe { margen_textshape_description_set_size(native.ptr(), specified, computed) });
+        on_engine_thread(move || unsafe { margen_fontvalues_description_set_size(native.ptr(), specified, computed) });
     }
 
-    /// The native description, for the font cascades made from it.
-    pub(crate) fn native(&self) -> Native<margen_textshape_description> {
-        self.native
+    /// The engine's `FontCascadeDescription` behind this value, for the font crates above (their font cascades are made
+    /// from it). The handle is valid while `self` lives and may only be used on the engine thread.
+    #[doc(hidden)]
+    pub fn native_description(&self) -> *mut margen_fontvalues_description {
+        self.native.ptr()
     }
 
     /// Weight, width and slope.
     pub fn set_style(&mut self, request: FontRequest) {
         let native = self.native;
         let raw = RawRequest::from(request);
-        on_engine_thread(move || unsafe { margen_textshape_description_set_style(native.ptr(), &raw) });
+        on_engine_thread(move || unsafe { margen_fontvalues_description_set_style(native.ptr(), &raw) });
     }
 
     /// The content language (`lang`), which decides the script and so the per-script fonts.
     pub fn set_locale(&mut self, locale: &str) {
         let native = self.native;
         let locale = locale.to_owned();
-        on_engine_thread(move || unsafe { margen_textshape_description_set_locale(native.ptr(), locale.as_ptr().cast(), locale.len()) });
+        on_engine_thread(move || unsafe { margen_fontvalues_description_set_locale(native.ptr(), locale.as_ptr().cast(), locale.len()) });
     }
 
     /// The script the locale is written in ([`Script::COMMON`] without a locale).
     pub fn script(&self) -> Script {
         let native = self.native;
-        Script(on_engine_thread(move || unsafe { margen_textshape_description_script(native.ptr()) }))
+        Script(on_engine_thread(move || unsafe { margen_fontvalues_description_script(native.ptr()) }))
     }
 
     /// The locale used for shaping and font fallback: the one set, except that plain `zh` becomes the user's
@@ -94,7 +96,7 @@ impl FontDescription {
         let native = self.native;
         on_engine_thread(move || unsafe {
             let mut len = 0;
-            let ptr = margen_textshape_description_computed_locale(native.ptr(), &mut len);
+            let ptr = margen_fontvalues_description_computed_locale(native.ptr(), &mut len);
             take_string(ptr, len)
         })
         .unwrap_or_default()
@@ -103,7 +105,7 @@ impl FontDescription {
     /// Whether the fixed default size applies: the only family is the generic `monospace`.
     pub fn uses_fixed_default_size(&self) -> bool {
         let native = self.native;
-        on_engine_thread(move || unsafe { margen_textshape_description_uses_fixed_default_size(native.ptr()) })
+        on_engine_thread(move || unsafe { margen_fontvalues_description_uses_fixed_default_size(native.ptr()) })
     }
 }
 
@@ -116,25 +118,25 @@ impl Default for FontDescription {
 impl PartialEq for FontDescription {
     fn eq(&self, other: &Self) -> bool {
         let (a, b) = (self.native, other.native);
-        on_engine_thread(move || unsafe { margen_textshape_description_equal(a.ptr(), b.ptr()) })
+        on_engine_thread(move || unsafe { margen_fontvalues_description_equal(a.ptr(), b.ptr()) })
     }
 }
 
 impl Drop for FontDescription {
     fn drop(&mut self) {
         let native = self.native;
-        on_engine_thread(move || unsafe { margen_textshape_description_free(native.ptr()) });
+        on_engine_thread(move || unsafe { margen_fontvalues_description_free(native.ptr()) });
     }
 }
 
 /// Whether two family names name the same family: CSS compares them case-insensitively in ASCII.
 pub fn family_names_equal(a: &str, b: &str) -> bool {
     let (a, b) = (a.to_owned(), b.to_owned());
-    on_engine_thread(move || unsafe { margen_textshape_family_names_equal(a.as_ptr().cast(), a.len(), b.as_ptr().cast(), b.len()) })
+    on_engine_thread(move || unsafe { margen_fontvalues_family_names_equal(a.as_ptr().cast(), a.len(), b.as_ptr().cast(), b.len()) })
 }
 
 /// The hash the font caches key family names by; equal for names that [`family_names_equal`] treats as equal.
 pub fn family_name_hash(name: &str) -> u32 {
     let name = name.to_owned();
-    on_engine_thread(move || unsafe { margen_textshape_family_name_hash(name.as_ptr().cast(), name.len()) })
+    on_engine_thread(move || unsafe { margen_fontvalues_family_name_hash(name.as_ptr().cast(), name.len()) })
 }

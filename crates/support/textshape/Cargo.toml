@@ -1,6 +1,6 @@
 [package]
 name = "textshape"
-description = "WebKit's font layer: font descriptions and matching, generic families per script, the font cache and system fallback through fontconfig, font cascades, glyph lookup and text shaping with HarfBuzz, on Skia's fonts"
+description = "WebKit's font backend on Skia: the font cache and system fallback through fontconfig, font cascades, glyph lookup and text shaping with HarfBuzz"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,6 +10,8 @@ build = "build.rs"
 
 [dependencies]
 margen-wtf = { path = "../../internal/margen-wtf" }
+# The font values the backend resolves: font descriptions, face selection, generic families, feature settings.
+fontvalues = { path = "../../internal/fontvalues" }
 # Geometry and colours (Color in FontPaletteValues, FloatPoint in GlyphBuffer, TabSize and WritingMode in TextRun).
 gfxtypes = { path = "../../internal/gfxtypes" }
 # The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).

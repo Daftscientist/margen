@@ -4,7 +4,7 @@
 //! Which fonts exist is fontconfig's answer: the system's fonts, or the ones a configuration named in
 //! `FONTCONFIG_FILE` lists. The crate reads that configuration once, the first time a font is looked up.
 
-use crate::description::FontDescription;
+use fontvalues::FontDescription;
 use crate::engine::{on_engine_thread, take_string, Native};
 use std::os::raw::c_char;
 use crate::sys::*;
@@ -98,7 +98,7 @@ fn string_result(f: impl FnOnce(&mut usize) -> *mut c_char) -> Option<String> {
 impl FontCascade {
     /// The cascade for a copy of `description`; later changes to the description do not reach it.
     pub fn new(description: &FontDescription) -> Self {
-        let description = description.native();
+        let description = Native(description.native_description());
         Self { native: on_engine_thread(move || Native(unsafe { margen_textshape_cascade_new(description.ptr()) })) }
     }
 

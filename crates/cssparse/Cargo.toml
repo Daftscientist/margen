@@ -22,7 +22,7 @@ resload = { path = "../support/resload" }
 # Gradient and Image in style images, ControlPart in the theme).
 paintlist = { path = "../paintlist" }
 # The font values: font descriptions, families, font feature settings, text flags and text spacing.
-textshape = { path = "../support/textshape" }
+fontvalues = { path = "../internal/fontvalues" }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

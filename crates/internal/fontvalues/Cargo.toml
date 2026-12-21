@@ -1,0 +1,20 @@
+[package]
+name = "fontvalues"
+description = "WebKit's font values: font descriptions, face selection, generic families per script, font feature and variation settings, font-size-adjust, text flags and text spacing, with no font backend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_fontvalues"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+# Colours (FontPaletteValues) and the drawing value enums (FontSmoothingMode and TextRenderingMode in TextFlags).
+gfxtypes = { path = "../gfxtypes" }
+# The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).
+webnames = { path = "../webnames" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }

@@ -16,9 +16,9 @@ use std::os::raw::c_char;
 
 // The tokenizer's native code needs WTF; make sure its static library is part of the link.
 extern crate margen_wtf;
-// The CSS font values, and the code above them that measures text, call the font layer, which loads its fonts through
-// Skia: naming the crate links its library together with Skia and the system font libraries.
-extern crate textshape;
+// The CSS font properties and font face rules compute with the font values (font descriptions, feature settings, text
+// flags); naming the crate links its library.
+extern crate fontvalues;
 
 /// Token types of the CSS Syntax specification (same order as WebKit's `CSSParserTokenType`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

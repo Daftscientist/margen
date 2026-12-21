@@ -11,8 +11,8 @@ fn main() {
     let native = manifest.join("native");
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
 
-    // The font layer is WebCore code that needs only what is below it: WTF and WebCore's config.h (margen-wtf), the
-    // graphics value types (gfxtypes, which also holds PaintFont, the handle a Font is drawn by), the generic family names
+    // The font backend is WebCore code that needs only what is below it: WTF and WebCore's config.h (margen-wtf), the font
+    // values it resolves (fontvalues), the graphics value types (gfxtypes, which also holds PaintFont, the handle a Font is drawn by), the generic family names
     // (webnames), SharedBuffer for font bytes (resload, which brings webdata's roots), the drawing vocabulary its text
     // drawing code draws glyphs through (paintlist: GraphicsContext, the display list recorder, Path) and Skia's headers
     // (margen-skia, published outside the native-root scheme and forwarded by this crate to the ones above, which see
@@ -20,11 +20,12 @@ fn main() {
     // path, so a source that reaches one of them fails here.
     // The C functions are declared in include/margen/textshape.h, which the shim includes and the Rust declarations are
     // generated from.
-    let ffi = margen_build::Ffi::new("textshape").dep("margen_paintlist", "paintlist::sys");
+    let ffi = margen_build::Ffi::new("textshape").dep("margen_fontvalues", "fontvalues::sys").dep("margen_paintlist", "paintlist::sys");
     let mut build = cc::Build::new();
     margen_build::Native::new()
         .root(&native)
         .dep("margen_paintlist")
+        .dep("margen_fontvalues")
         .dep("margen_resload")
         .dep("margen_webnames")
         .dep("margen_gfxtypes")
@@ -46,7 +47,6 @@ fn main() {
     for source in margen_build::Native::sources(&manifest) {
         build.file(source);
     }
-    build.file(manifest.join("shim/textshape_ffi.cpp"));
     build.file(manifest.join("shim/fonts_ffi.cpp"));
     build.compile("margen_textshape");
     ffi.generate();

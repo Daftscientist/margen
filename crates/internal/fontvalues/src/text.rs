@@ -27,7 +27,7 @@ pub struct SizeMetrics {
     pub ideogram_width: Option<f32>,
 }
 
-type RawMetrics = margen_textshape_font_metrics;
+type RawMetrics = margen_fontvalues_font_metrics;
 
 /// The class of a character for CSS `text-autospace` and `text-spacing-trim` (css-text-4), as bits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -48,7 +48,7 @@ pub enum SpacingClass {
 /// metric divided by the size. `None` when the font lacks the metric or the size is zero.
 pub fn size_adjust_aspect(metric: SizeAdjustMetric, size: f32, metrics: SizeMetrics) -> Option<f32> {
     let raw = RawMetrics::from(metrics);
-    let aspect = on_engine_thread(move || unsafe { margen_textshape_font_size_adjust_aspect(metric as u8, size, &raw) });
+    let aspect = on_engine_thread(move || unsafe { margen_fontvalues_font_size_adjust_aspect(metric as u8, size, &raw) });
     (!aspect.is_nan()).then_some(aspect)
 }
 
@@ -62,7 +62,7 @@ pub fn size_adjust_aspect(metric: SizeAdjustMetric, size: f32, metrics: SizeMetr
 pub fn size_adjusted(metric: SizeAdjustMetric, aspect: f32, size: f32, metrics: SizeMetrics) -> f32 {
     assert!(aspect > 0.0, "font-size-adjust aspect must be positive, got {aspect}");
     let raw = RawMetrics::from(metrics);
-    on_engine_thread(move || unsafe { margen_textshape_font_size_adjust_size(metric as u8, aspect, size, &raw) })
+    on_engine_thread(move || unsafe { margen_fontvalues_font_size_adjust_size(metric as u8, aspect, size, &raw) })
 }
 
 impl From<SizeMetrics> for RawMetrics {
@@ -78,7 +78,7 @@ impl From<SizeMetrics> for RawMetrics {
 
 /// The text-spacing class of `c`.
 pub fn spacing_class(c: char) -> SpacingClass {
-    let bits = on_engine_thread(move || unsafe { margen_textshape_spacing_class(c as u32) });
+    let bits = on_engine_thread(move || unsafe { margen_fontvalues_spacing_class(c as u32) });
     match bits {
         0x01 => SpacingClass::Ideograph,
         0x02 => SpacingClass::NonIdeographLetter,
@@ -100,7 +100,7 @@ pub fn feature_settings(settings: &[([u8; 4], i32)]) -> Vec<([u8; 4], i32)> {
     on_engine_thread(move || {
         let mut out_tags = vec![[0u8; 4]; tags.len()];
         let mut out_values = vec![0i32; tags.len()];
-        let n = unsafe { margen_textshape_feature_settings(tags.as_ptr().cast(), values.as_ptr(), tags.len(), out_tags.as_mut_ptr().cast(), out_values.as_mut_ptr()) };
+        let n = unsafe { margen_fontvalues_feature_settings(tags.as_ptr().cast(), values.as_ptr(), tags.len(), out_tags.as_mut_ptr().cast(), out_values.as_mut_ptr()) };
         out_tags.into_iter().zip(out_values).take(n).collect()
     })
 }
@@ -110,6 +110,6 @@ pub fn feature_settings_equal(a: &[([u8; 4], i32)], b: &[([u8; 4], i32)]) -> boo
     let (a_tags, a_values): (Vec<[u8; 4]>, Vec<i32>) = a.iter().copied().unzip();
     let (b_tags, b_values): (Vec<[u8; 4]>, Vec<i32>) = b.iter().copied().unzip();
     on_engine_thread(move || unsafe {
-        margen_textshape_feature_settings_equal(a_tags.as_ptr().cast(), a_values.as_ptr(), a_tags.len(), b_tags.as_ptr().cast(), b_values.as_ptr(), b_tags.len())
+        margen_fontvalues_feature_settings_equal(a_tags.as_ptr().cast(), a_values.as_ptr(), a_tags.len(), b_tags.as_ptr().cast(), b_values.as_ptr(), b_tags.len())
     })
 }

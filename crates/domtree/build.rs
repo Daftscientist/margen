@@ -56,8 +56,14 @@ fn main() {
     println!("cargo:rustc-link-lib=static:-bundle=margen_webdata");
 
     println!("cargo:root={}", native.display());
-    // margen/localization.h, for crates and hosts that call the C functions.
-    println!("cargo:include={}", include.display());
+    // margen/localization.h, for crates and hosts that call the C functions. The value replaces the one engine_build's
+    // configure printed (the Skia include directories the font headers forwarded from textshape), so those directories
+    // follow it: crates above see them through this crate's headers. They go when the DOM no longer names Skia types.
+    let mut published = vec![include.clone()];
+    if let Some(skia) = std::env::var_os("DEP_MARGEN_TEXTSHAPE_INCLUDE") {
+        published.extend(std::env::split_paths(&skia));
+    }
+    println!("cargo:include={}", std::env::join_paths(published).expect("include directories join").to_string_lossy());
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
     println!("cargo:rerun-if-changed=include");
@@ -66,13 +72,23 @@ fn main() {
 }
 
 /// A C++ build with WebKit's flags and this crate's include roots, then those of the crates below it: htmlparse (SegmentedString,
-/// Attribute), the css model with the name tables, resload (requests, responses, form data, cached resources), webdata (origins, URL schemes, MIME types, text decoding, numbers and dates), and WTF.
+/// Attribute), the css model with the name tables, the font backend and the drawing vocabulary (not yet cut), resload (requests, responses, form data, cached resources), webdata (origins, URL schemes, MIME types, text decoding, numbers and dates), and WTF.
 fn engine_build(native: &std::path::Path) -> cc::Build {
     let mut build = cc::Build::new();
-    margen_build::Native::new().root(native).dep("margen_htmlparse").dep("margen_cssparse").dep("margen_resload").dep("margen_webdata").dep("margen_wtf").configure(&mut build);
+    margen_build::Native::new()
+        .root(native)
+        .dep("margen_htmlparse")
+        .dep("margen_cssparse")
+        .dep("margen_textshape")
+        .dep("margen_paintlist")
+        .dep("margen_resload")
+        .dep("margen_webdata")
+        .dep("margen_wtf")
+        .configure(&mut build);
     build.define("BUILDING_WebCore", None);
-    // The engine compiles with Skia types in its graphics headers (`USE(SKIA)`). Skia's headers and the definitions
-    // they need come from margen-skia, through textshape (see `Native::headers`); this crate links no Skia itself.
+    // Not yet cut: the DOM's font, image and drag image headers name the font backend and the drawing vocabulary, and
+    // the drag image's Skia type (`USE(SKIA)`); Skia's headers come through textshape (see `Native::headers`). This crate
+    // links no Skia itself.
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
     build

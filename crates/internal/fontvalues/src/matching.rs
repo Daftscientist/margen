@@ -41,7 +41,7 @@ impl FaceCapabilities {
     }
 }
 
-pub(crate) type RawRequest = margen_textshape_font_request;
+pub(crate) type RawRequest = margen_fontvalues_font_request;
 
 impl From<FontRequest> for RawRequest {
     fn from(request: FontRequest) -> Self {
@@ -49,7 +49,7 @@ impl From<FontRequest> for RawRequest {
     }
 }
 
-type RawCapabilities = margen_textshape_face_capabilities;
+type RawCapabilities = margen_fontvalues_face_capabilities;
 
 /// The index in `faces` of the face the engine picks for `request`, or `None` when there is no face. Width is
 /// matched first, then style, then weight, each narrowing the candidates as CSS Fonts 4 section 5.2 describes.
@@ -69,15 +69,15 @@ pub fn select_face(request: FontRequest, faces: &[FaceCapabilities]) -> Option<u
         })
         .collect();
     let request = RawRequest::from(request);
-    Some(on_engine_thread(move || unsafe { margen_textshape_select_face(&request, raw.as_ptr(), raw.len()) }))
+    Some(on_engine_thread(move || unsafe { margen_fontvalues_select_face(&request, raw.as_ptr(), raw.len()) }))
 }
 
 /// The weight `font-weight: bolder` gives over an inherited `weight` (CSS Fonts 4, section 2.2).
 pub fn bolder_weight(weight: f32) -> f32 {
-    on_engine_thread(move || unsafe { margen_textshape_bolder_weight(weight) })
+    on_engine_thread(move || unsafe { margen_fontvalues_bolder_weight(weight) })
 }
 
 /// The weight `font-weight: lighter` gives under an inherited `weight` (CSS Fonts 4, section 2.2).
 pub fn lighter_weight(weight: f32) -> f32 {
-    on_engine_thread(move || unsafe { margen_textshape_lighter_weight(weight) })
+    on_engine_thread(move || unsafe { margen_fontvalues_lighter_weight(weight) })
 }

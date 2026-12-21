@@ -26,15 +26,19 @@
 
 namespace WebCore {
 
-auto SystemFontDatabase::platformSystemFontShorthandInfo(FontShorthand) -> SystemFontShorthandInfo
+// Margen: the system fonts of the GLib port, from the desktop's font setting (SystemSettings). The database itself is in
+// the font value crate (fontvalues), which has no backend; this answer is installed into it when the font cache starts
+// (FontCache::platformInit), in place of upstream's SystemFontDatabase::platformSystemFontShorthandInfo().
+static SystemFontDatabase::SystemFontShorthandInfo systemFontShorthandInfoFromSettings(SystemFontDatabase::FontShorthand)
 {
     auto& systemSettings = SystemSettings::singleton();
     auto systemFontFamily = systemSettings.fontFamily();
     return { systemFontFamily ? AtomString(*systemFontFamily) : WebKitFontFamilyNames::standardFamily, systemSettings.fontSize().value_or(16), FontSelectionValue(systemSettings.fontWeight().value_or(400)) };
 }
 
-void SystemFontDatabase::platformInvalidate()
+void installSystemFontsFromSettings()
 {
+    SystemFontDatabase::installPlatformProvider(systemFontShorthandInfoFromSettings);
 }
 
 } // namespace WebCore

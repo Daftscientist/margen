@@ -24,7 +24,7 @@ pub enum GenericFamily {
 /// the table behind the page settings `standardFontFamily`, `serifFontFamily` and so on).
 ///
 /// ```
-/// use textshape::{GenericFamilies, GenericFamily, Script};
+/// use fontvalues::{GenericFamilies, GenericFamily, Script};
 /// let mut families = GenericFamilies::new();
 /// families.set(GenericFamily::Serif, Script::COMMON, "DejaVu Serif");
 /// families.set(GenericFamily::Serif, Script::from_name("Arab").unwrap(), "Amiri");
@@ -34,13 +34,13 @@ pub enum GenericFamily {
 /// ```
 #[derive(Debug)]
 pub struct GenericFamilies {
-    native: Native<margen_textshape_generic_families>,
+    native: Native<margen_fontvalues_generic_families>,
 }
 
 impl GenericFamilies {
     /// An empty table: every lookup gives the empty string.
     pub fn new() -> Self {
-        let native = on_engine_thread(|| Native(unsafe { margen_textshape_generic_families_new() }));
+        let native = on_engine_thread(|| Native(unsafe { margen_fontvalues_generic_families_new() }));
         Self { native }
     }
 
@@ -49,7 +49,7 @@ impl GenericFamilies {
     pub fn set(&mut self, generic: GenericFamily, script: Script, family: &str) -> bool {
         let native = self.native;
         let family = family.to_owned();
-        on_engine_thread(move || unsafe { margen_textshape_generic_families_set(native.ptr(), generic as u8, script.0, family.as_ptr().cast(), family.len()) })
+        on_engine_thread(move || unsafe { margen_fontvalues_generic_families_set(native.ptr(), generic as u8, script.0, family.as_ptr().cast(), family.len()) })
     }
 
     /// The family for `generic` text in `script`. When the script has no setting of its own, Han text (`Hani`) uses
@@ -59,7 +59,7 @@ impl GenericFamilies {
         let native = self.native;
         on_engine_thread(move || unsafe {
             let mut len = 0;
-            let ptr = margen_textshape_generic_families_get(native.ptr(), generic as u8, script.0, &mut len);
+            let ptr = margen_fontvalues_generic_families_get(native.ptr(), generic as u8, script.0, &mut len);
             take_string(ptr, len)
         })
         .unwrap_or_default()
@@ -75,6 +75,6 @@ impl Default for GenericFamilies {
 impl Drop for GenericFamilies {
     fn drop(&mut self) {
         let native = self.native;
-        on_engine_thread(move || unsafe { margen_textshape_generic_families_free(native.ptr()) });
+        on_engine_thread(move || unsafe { margen_fontvalues_generic_families_free(native.ptr()) });
     }
 }
