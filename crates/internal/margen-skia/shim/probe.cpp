@@ -23,6 +23,10 @@
 
 #include <cstdint>
 #include <cstring>
+#include <margen/skia.h>
+
+// Every C function defined here is declared in margen/skia.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
 
 extern "C" {
 
@@ -46,20 +50,11 @@ bool margen_skia_probe_fill_rect(int32_t width, int32_t height, uint32_t backgro
     return surface->readPixels(destination, 0, 0);
 }
 
-// What margen_skia_probe_measure_glyph reports. Bounds are relative to the glyph origin on the baseline, y down.
-struct MargenSkiaGlyphMeasure {
-    char family[128];
-    uint16_t glyph;
-    float advance;
-    float left, top, right, bottom;
-    float ascent, descent;
-};
-
 // Matches `family` (normal weight, width and slant) through fontconfig, with the font manager the engine's FontCache
 // makes (SkFontMgr_New_FontConfig with the FreeType scanner), and measures the glyph of `codepoint` at `size` pixels.
 // The font manager is made for this call and loads fontconfig's configuration then, so FONTCONFIG_FILE as set at the
 // time of the call applies. Returns false when no installed font has that family, or the font has no such glyph.
-bool margen_skia_probe_measure_glyph(const char* family, float size, uint32_t codepoint, MargenSkiaGlyphMeasure* out)
+bool margen_skia_probe_measure_glyph(const char* family, float size, uint32_t codepoint, margen_skia_glyph_measure* out)
 {
     // nullptr: Skia loads the current fontconfig configuration and fonts itself (FcInitLoadConfigAndFonts).
     sk_sp<SkFontMgr> manager = SkFontMgr_New_FontConfig(nullptr, SkFontScanner_Make_FreeType());

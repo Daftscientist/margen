@@ -130,10 +130,14 @@ impl Ffi {
             // The headers are C: what Rust sees is exactly what a C program would.
             .clang_arg("-xc")
             .clang_arg("-std=c11")
+            // The headers' comments are plain C comments; carry them over as the Rust documentation.
+            .clang_arg("-fparse-all-comments")
             .clang_args(self.include.iter().map(|dir| format!("-I{}", dir.display())))
             // Only this crate's declarations; the types of the headers below come from their own crates.
             .allowlist_recursively(false)
             .derive_default(true)
+            .derive_partialeq(true)
+            .derive_eq(true)
             .merge_extern_blocks(true)
             .sort_semantically(true)
             .layout_tests(true)

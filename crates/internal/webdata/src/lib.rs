@@ -19,54 +19,14 @@ use std::os::raw::c_char;
 // The value types' native code needs WTF and the WebCore base; make sure their static library is part of the link.
 extern crate margen_wtf;
 
-extern "C" {
-    fn margen_webdata_string_free(s: *mut c_char);
-    fn margen_webdata_url_part(
-        base: *const c_char,
-        base_len: usize,
-        input: *const c_char,
-        input_len: usize,
-        part: u32,
-        out: *mut *mut c_char,
-        out_len: *mut usize,
-        present: *mut bool,
-    ) -> bool;
-    fn margen_webdata_origin_serialization(url: *const c_char, len: usize, opaque: *mut bool, out_len: *mut usize) -> *mut c_char;
-    fn margen_webdata_origin_relation(a: *const c_char, a_len: usize, b: *const c_char, b_len: usize, relation: u32) -> bool;
-    fn margen_webdata_is_potentially_trustworthy(url: *const c_char, len: usize) -> bool;
-    fn margen_webdata_registrable_domain(url: *const c_char, len: usize, out_len: *mut usize) -> *mut c_char;
-    fn margen_webdata_scheme_has_rule(scheme: *const c_char, len: usize, rule: u32) -> bool;
-    fn margen_webdata_mime_type_is(mime_type: *const c_char, len: usize, kind: u32) -> bool;
-    fn margen_webdata_content_type_part(
-        value: *const c_char,
-        len: usize,
-        part: u32,
-        parameter: *const c_char,
-        parameter_len: usize,
-        out: *mut *mut c_char,
-        out_len: *mut usize,
-    ) -> bool;
-    fn margen_webdata_is_http_token(token: *const c_char, len: usize) -> bool;
-    fn margen_webdata_parse_referrer_policy(value: *const c_char, len: usize, policy: *mut u8) -> bool;
-    fn margen_webdata_referrer_for_request(
-        policy: u8,
-        url: *const c_char,
-        url_len: usize,
-        referrer: *const c_char,
-        referrer_len: usize,
-        out_len: *mut usize,
-    ) -> *mut c_char;
-    fn margen_webdata_decode(
-        bytes: *const u8,
-        len: usize,
-        kind: u8,
-        default_encoding: *const c_char,
-        default_encoding_len: usize,
-        encoding: *mut *mut c_char,
-        encoding_len: *mut usize,
-        out_len: *mut usize,
-    ) -> *mut c_char;
+/// The crate's C functions, generated from `include/margen/webdata.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
+use sys::*;
 
 /// A parsed URL, split into its parts as the URL Standard defines them.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -20,24 +20,14 @@ use std::os::raw::c_char;
 
 use margen_wtf::engine::Initializer;
 
-extern "C" {
-    fn margen_names_initialize();
-    fn margen_names_string_free(s: *mut c_char);
-    fn margen_names_find_element(ns: u8, local: *const c_char, len: usize) -> u16;
-    fn margen_names_find_attribute(ns: u8, local: *const c_char, len: usize) -> u16;
-    fn margen_names_qualified_name_part(node: u16, part: u32, len: *mut usize) -> *mut c_char;
-    fn margen_names_node_namespace(node: u16) -> u8;
-    fn margen_names_find_namespace(uri: *const c_char, len: usize) -> u8;
-    fn margen_names_namespace_uri(ns: u8, len: *mut usize) -> *mut c_char;
-    fn margen_names_find_tag(local: *const c_char, len: usize) -> u16;
-    fn margen_names_tag_string(tag: u16, len: *mut usize) -> *mut c_char;
-    fn margen_names_adjust_svg_tag(tag: u16) -> u16;
-    fn margen_names_find_event_type(name: *const c_char, len: usize) -> u16;
-    fn margen_names_event_type_name(event_type: u16, len: *mut usize) -> *mut c_char;
-    fn margen_names_is_event_handler_attribute(name: *const c_char, len: usize) -> bool;
-    fn margen_names_font_family_count() -> usize;
-    fn margen_names_font_family(index: usize, len: *mut usize) -> *mut c_char;
+/// The crate's C functions, generated from `include/margen/webnames.h` (see `margen_build::Ffi`). The safe API is
+/// built on them; they are public for the crates above, whose generated declarations name the types they share.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
+use sys::*;
 
 /// A namespace the engine knows by number (WebCore's `Namespace`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

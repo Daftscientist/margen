@@ -1,7 +1,9 @@
 //! End-to-end checks of the built Skia: draw into a raster surface and read the pixels back, and match a font through
 //! fontconfig and measure one of its glyphs. Each call goes through Skia's real code (`shim/probe.cpp`).
 
-use std::ffi::{c_char, CStr, CString};
+use std::ffi::{CStr, CString};
+
+use crate::sys::*;
 
 /// A colour as red, green, blue and alpha, 8 bits each, not premultiplied.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -86,7 +88,7 @@ pub struct GlyphMeasure {
 /// installed.
 pub fn measure_glyph(family: &str, size: f32, character: char) -> Option<GlyphMeasure> {
     let family = CString::new(family).ok()?;
-    let mut out = RawGlyphMeasure::default();
+    let mut out = margen_skia_glyph_measure::default();
     // SAFETY: `family` is NUL-terminated and `out` is a valid, writable struct of the layout the shim declares.
     let ok = unsafe { margen_skia_probe_measure_glyph(family.as_ptr(), size, character as u32, &mut out) };
     if !ok {
@@ -104,37 +106,4 @@ pub fn measure_glyph(family: &str, size: f32, character: char) -> Option<GlyphMe
     })
 }
 
-/// `MargenSkiaGlyphMeasure` in shim/probe.cpp.
-#[repr(C)]
-struct RawGlyphMeasure {
-    family: [c_char; 128],
-    glyph: u16,
-    advance: f32,
-    left: f32,
-    top: f32,
-    right: f32,
-    bottom: f32,
-    ascent: f32,
-    descent: f32,
-}
 
-impl Default for RawGlyphMeasure {
-    fn default() -> Self {
-        Self { family: [0; 128], glyph: 0, advance: 0.0, left: 0.0, top: 0.0, right: 0.0, bottom: 0.0, ascent: 0.0, descent: 0.0 }
-    }
-}
-
-extern "C" {
-    fn margen_skia_probe_fill_rect(
-        width: i32,
-        height: i32,
-        background: u32,
-        left: f32,
-        top: f32,
-        right: f32,
-        bottom: f32,
-        color: u32,
-        pixels: *mut u8,
-    ) -> bool;
-    fn margen_skia_probe_measure_glyph(family: *const c_char, size: f32, codepoint: u32, out: *mut RawGlyphMeasure) -> bool;
-}

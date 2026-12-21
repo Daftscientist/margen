@@ -157,6 +157,9 @@ fn main() {
     let headers = out.join("headers");
     write_forwarding_headers(&tree, &headers);
 
+    // The C functions of the probes are declared in include/margen/skia.h, which the shim includes and the Rust
+    // declarations are generated from.
+    let ffi = margen_build::Ffi::new("skia");
     let mut base = cc::Build::new();
     base.cpp(true)
         .std("c++23")
@@ -174,6 +177,8 @@ fn main() {
         base.define("NDEBUG", None);
     }
     base.include(&tree);
+    // With cross-language LTO, Skia is compiled to ThinLTO bitcode like the engine's C++.
+    margen_build::lto::apply(&mut base);
     for (name, value) in PUBLIC_DEFINES {
         base.define(name, *value);
     }
@@ -212,12 +217,14 @@ fn main() {
 
     // The C entry points of src/probe.rs: draw and read back, match a font and measure a glyph.
     shim.include(&headers).file(manifest.join("shim/probe.cpp"));
+    ffi.configure(&mut shim);
     objects.extend(shim.compile_intermediates());
 
     // One static library, so no link line can list the parts in the wrong order.
     let mut library = cc::Build::new();
     library.cpp(true).objects(&objects);
     library.compile("margen_skia");
+    ffi.generate();
     for name in SYSTEM_LIBRARIES {
         pkg_config::probe_library(name).unwrap_or_else(|e| panic!("{name}: {e}"));
     }
@@ -237,6 +244,8 @@ fn main() {
 
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
+    // Skia's tree is not a native root (it has no sources.txt: the source list is read from the engine's CMake file),
+    // so the whole directory is watched.
     println!("cargo:rerun-if-changed={}", tree.display());
 }
 

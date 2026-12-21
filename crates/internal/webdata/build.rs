@@ -7,8 +7,12 @@ fn main() {
 
     // The value types are WebCore code. Everything they use below themselves is in margen-wtf: WTF (including the URL
     // parser), PAL's text codecs, WebCore's config.h, the per-thread data and the common atom strings.
+    // The C functions are declared in include/margen/webdata.h, which the shim includes and the Rust declarations are
+    // generated from.
+    let ffi = margen_build::Ffi::new("webdata");
     let mut build = cc::Build::new();
     margen_build::Native::new().root(&native).dep("margen_wtf").configure(&mut build);
+    ffi.configure(&mut build);
     build.define("BUILDING_WebCore", None);
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
@@ -25,6 +29,7 @@ fn main() {
     fixture.define("BUILDING_WebCore", None).define("STATICALLY_LINKED_WITH_PAL", None).define("STATICALLY_LINKED_WITH_WTF", None);
     fixture.file(manifest.join("tests/fixture/values_fixture.cpp")).cargo_metadata(false);
     fixture.compile("margen_webdata_test_fixture");
+    ffi.generate();
 
     // Dependents (links = "margen_webdata") read DEP_MARGEN_WEBDATA_ROOT(S) for these headers, and
     // DEP_MARGEN_WEBDATA_LIB_DIR for the directory of the static library when their own C++ calls this crate's code.
@@ -33,5 +38,4 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=shim");
     println!("cargo:rerun-if-changed=tests/fixture");
-    println!("cargo:rerun-if-changed=native");
 }

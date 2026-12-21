@@ -20,3 +20,11 @@
 //! Skia from their own C++.
 
 pub mod probe;
+
+/// The crate's C functions, generated from `include/margen/skia.h` (see `margen_build::Ffi`): the two probes
+/// [`probe`] wraps.
+#[doc(hidden)]
+#[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
+pub mod sys {
+    include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
+}
