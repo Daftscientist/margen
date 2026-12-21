@@ -65,6 +65,10 @@ struct ExtraMarginsFromSubgrids {
     std::pair<LayoutUnit, LayoutUnit> m_extraMargins;
 };
 
+// G5 G: isOrthogonalGridItem, isOrthogonalParent, flowAwareDirectionForGridItem, flowAwareDirectionForParent,
+// isFlippedDirection and isSubgridReversedDirection (how the writing modes of a grid and its items relate,
+// which the render tree itself needs) are defined in rendering/GridLayoutFunctions.cpp. Everything else is
+// layout code, defined in layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp.
 namespace GridLayoutFunctions {
 
 LayoutUnit computeMarginLogicalSizeForGridItem(const RenderGrid&, Style::GridTrackSizingDirection, const RenderBox&);

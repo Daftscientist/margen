@@ -2,6 +2,17 @@
 
 How to build, test and change Margen. Read the [README](README.md) for what the project is and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it is put together.
 
+Contents: [Ways to help](#ways-to-help) · [Setup](#setup) · [Building and testing a crate](#building-and-testing-a-crate) · [Changing engine code](#changing-engine-code) · [Checks](#checks) · [Branches and pull requests](#branches-and-pull-requests) · [The README's pictures and numbers](#the-readmes-pictures-and-numbers) · [Repository map](#repository-map)
+
+## Ways to help
+
+- **Report a bug or ask a question.** Open an [issue](https://github.com/Daftscientist/margen/issues/new/choose); the forms ask for what we need to reproduce a problem. [SUPPORT.md](SUPPORT.md) says where each kind of question goes.
+- **Suggest a feature.** Check the [roadmap](docs/ROADMAP.md) first, then open a feature request.
+- **Change something.** Small fixes can go straight to a pull request. For a larger change, open an issue first so the approach can be agreed before you do the work.
+- **Report a security problem in private.** See [SECURITY.md](SECURITY.md); do not open a public issue with the details.
+
+Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Setup
 
 You need Linux, Rust (stable), clang 20 and the development packages for GLib, ICU, HarfBuzz and libxml2:
@@ -34,13 +45,17 @@ It needs the Depot CLI, `depot login`, and `depot init` in the repo root once (t
 - Never add placeholder definitions just to make something link, and never weaken or skip a test. If a feature is removed on purpose, record it in [docs/STUBS.md](docs/STUBS.md).
 - Record design decisions in [docs/DECISIONS.md](docs/DECISIONS.md) (append only).
 
-Checks to run before asking for review:
+### Checks
+
+Run these before asking for review:
 
 ```bash
 python3 scripts/check-one-owner.py   # every file is in one crate only, and gone from webkit/
 scripts/margen-build <the crates you touched and the crates above them>
 python3 scripts/check-doc-links.py   # if you changed any Markdown: links and anchors resolve
 ```
+
+Every push and every pull request also runs the [Checks workflow](.github/workflows/checks.yml) on GitHub: the one-owner check, the link check, the Cargo workspace against its lock file, and the self-tests of the checking tools. It does not build or test the crates, because compiling the engine's C++ takes too long there; `scripts/margen-build` does that.
 
 To check that an edited engine file still compiles, especially one in `webkit/` that no crate builds yet, run `scripts/margen-vendor --syntax-check <file>`. It runs `-fsyntax-only` on Depot against a tree rebuilt from the crates and `webkit/`; it does not regenerate or copy anything into the crates. Files that already fail are listed in `scripts/native/syntax-baseline.txt`.
 
@@ -50,17 +65,26 @@ The reference-build check, [`scripts/check-quick.sh`](scripts/check-quick.sh), b
 
 - `main` is the only long-lived branch and is always kept building.
 - Work on a short-lived branch (`<topic>`, or `agent/<work item>` for work done by an agent), and open a pull request into `main`.
+- Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md): what changed and why, how it was checked, and the checklist.
 - Each pull request gets an independent review against its work item's acceptance criteria before it merges. (Older documents call a work item a "package"; it is not a Cargo package.) Pull requests are squash-merged, so `main` has one commit per change.
 - Write commit messages as a short summary line, a blank line, then what changed and why.
+- Commit a changed `Cargo.lock` on its own, as the last commit of the branch.
+
+## The README's pictures and numbers
+
+- The logo and the crate diagram in the [README](README.md) are drawn by [`docs/assets/build.py`](docs/assets/build.py). When a crate is added or its state changes, update the table in that script and the README's status table together, then run the script ([docs/assets/README.md](docs/assets/README.md)).
+- The crate, test and line counts in the README's badges are made by [`scripts/readme-stats.py`](scripts/readme-stats.py). `python3 scripts/readme-stats.py --write` refreshes them, with the date they were counted. They are not refreshed on every change; the Checks workflow prints the current counts and warns when the README is behind.
 
 ## Repository map
 
 | Path | What |
 |---|---|
 | [`crates/`](crates/) | The crates; each has its own README |
+| [`bindings/`](bindings/) | The language packages over the C ABI, their templates and test double ([guide](bindings/README.md)) |
 | [`webkit/`](webkit/) | The part of the WebKit fork that no crate has claimed yet; it shrinks as crates take their files |
 | [`docs/`](docs/) | Architecture, roadmap, plans and decisions ([index](docs/README.md)) |
 | [`scripts/`](scripts/) | Build and check tools ([guide](scripts/README.md)) |
 | [`tests/`](tests/) | Reference tests, golden lists, samples, fuzzing ([guide](tests/README.md)) |
+| `.github/` | The Checks workflow, and the issue and pull request templates |
 | `.depot/` | Remote build image used by `scripts/margen-build` |
 | `.cargo/` | Cargo settings (compiler choice, linker flags) |

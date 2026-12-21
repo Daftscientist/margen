@@ -1,0 +1,23 @@
+package	path	stage	symbol_regex	evidence
+g	rendering/RenderGrid.cpp	rendertree	.*	G: tree, style changes, placement dirtying, subgrid and masonry relations, stored placement and item spans, published track list, allowed overflow and hit testing; the eight moved virtual members are forwarders to the typed G families
+g	rendering/RenderGrid.h	rendertree	.*	G: unchanged members; private ...Implementation declarations and the two family friends. It still holds the track sizing algorithm and the masonry layout by value (STUBS.md G5 G)
+g	rendering/Grid.cpp	rendertree	.*	G: the placement a grid stores (cells, item areas, order of the items, auto-repeat and explicit-grid bookkeeping) and its iterator, as a whole file
+g	rendering/Grid.h	rendertree	.*	G: the placement a grid stores and its iterator, as a whole file
+g	rendering/AncestorSubgridIterator.cpp	rendertree	.*	G: walk over the ancestor subgrids of a grid item (tree traversal), as a whole file
+g	rendering/AncestorSubgridIterator.h	rendertree	.*	G: walk over the ancestor subgrids of a grid item (tree traversal), as a whole file
+g	rendering/GridLayoutFunctions.cpp	rendertree	.*	G: the six writing-mode and direction relations between a grid and its items; the layout helpers moved to GridLayoutFunctionsLayout.cpp
+g	rendering/GridLayoutFunctions.h	rendertree	.*	G: unchanged declarations of both halves (a note says which file defines which)
+g	rendering/GridBaselineAlignment.cpp	boxlayout	.*	G: baseline-sharing groups of grid items, as a whole file, not split
+g	rendering/GridBaselineAlignment.h	boxlayout	.*	G: baseline-sharing groups of grid items, as a whole file, not split
+g	rendering/GridMasonryLayout.cpp	boxlayout	.*	G: masonry placement and running positions, as a whole file, not split
+g	rendering/GridMasonryLayout.h	boxlayout	.*	G: masonry placement and running positions, as a whole file, not split
+g	rendering/GridTrackSizingAlgorithm.cpp	boxlayout	.*	G: the track sizing algorithm and its strategies, as a whole file, not split
+g	rendering/GridTrackSizingAlgorithm.h	boxlayout	.*	G: the track sizing algorithm and its strategies, as a whole file, not split
+g	rendering/RenderGridLayoutState.cpp	boxlayout	.*	G: the per-item requirements of one grid layout pass, as a whole file, not split
+g	rendering/RenderGridLayoutState.h	boxlayout	.*	G: the per-item requirements of one grid layout pass, as a whole file, not split
+g	rendering/stage/g/RenderGridStageClients.h	rendertree	.*	typed G output (layout and paint family interfaces)
+g	rendering/stage/g/RenderGridStageState.h	rendertree	.*	typed G output (per-context family handles)
+g	layout/algorithms/g5/g/RenderGridLayout.cpp	boxlayout	.*	typed G output (RenderGrid layout bodies moved unchanged, integrated layout family)
+g	layout/algorithms/g5/g/GridLayoutFunctionsLayout.cpp	boxlayout	.*	G: GridLayoutFunctions layout helpers moved unchanged
+g	paint/g5/g/RenderGridPaint.cpp	paint	.*	typed G output (RenderGrid::paintChildren moved unchanged, integrated paint family)
+g	paint/g5/g/RenderGridStageRegistration.cpp	paint	.*	typed G output (integration-only registrar)
