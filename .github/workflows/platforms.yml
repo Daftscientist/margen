@@ -1,0 +1,78 @@
+# The engine's interface to the outside (margen-platform) and its hosts.
+#
+# - The core crates use nothing of an operating system beyond what is recorded
+#   in scripts/core-portable-baseline.tsv, and margen-platform uses nothing.
+# - margen-platform, and the test host built on it, compile for targets with no
+#   operating system: a Cortex-M microcontroller and WebAssembly.
+# - margen-platform and both hosts pass their tests on Linux, macOS and Windows.
+#
+# The C++ crates are built and tested with scripts/margen-build (CONTRIBUTING.md).
+name: Platforms
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platforms-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: Core crates take the OS from margen-platform
+    # A pull request from a branch of this repository is already checked by
+    # the push to that branch; only pull requests from forks need their own run.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: The check catches what it is meant to catch
+        run: python3 scripts/check-core-portable.py --selftest
+
+      - name: No new operating-system use in a core crate
+        run: python3 scripts/check-core-portable.py
+
+  no-os:
+    name: Builds with no operating system (${{ matrix.target }})
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [thumbv7em-none-eabihf, wasm32-unknown-unknown]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Add the target
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Build margen-platform and the test host
+        run: cargo build --locked --target ${{ matrix.target }} -p margen-platform -p margen-host-test
+
+  tests:
+    name: Tests on ${{ matrix.os }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Test margen-platform, margen-host-std and margen-host-test
+        run: cargo test --locked -p margen-platform -p margen-host-std -p margen-host-test
+
+      - name: The same in release mode (the threads tests race harder)
+        run: cargo test --locked --release -p margen-platform -p margen-host-std -p margen-host-test
