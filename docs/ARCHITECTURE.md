@@ -101,6 +101,8 @@ Outside the layers:
 |---|---|
 | `margen-abi` | The C ABI runtime that generated bindings share: handles, strings, errors, callbacks, threads |
 | `margen-bindgen` | A host tool that generates C headers, C++ glue and Rust wrappers from WebIDL; no crate links it |
+| `webleaf` | Leaf libraries from the Rust ecosystem (text encodings, Unicode algorithms, font reading, URLs) behind one cargo feature each, on by default only where they measured at least as good as what WebKit uses ([leaf-components.md](cut/leaf-components.md)). `no_std`, no OS code; nothing in the engine uses it yet |
+| `leaf-compare` | Tests only: the same standards data through `webdata` and `webleaf`, side by side |
 
 Two areas cross layers and are split along them:
 
