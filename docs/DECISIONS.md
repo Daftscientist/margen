@@ -852,3 +852,13 @@ The backend's upward reaches are cut, each keeping WebKit's behaviour:
 ## 2026-12-21: text in a render tree with no layout engine records owed work
 
 Creating and editing a render tree must work with no layout engine (docs/cut/G5-design.md). Text measurement and vertical text combination are layout work, so when a renderer's context has never had a layout service, the tree half only records that the work is owed; the first layout operation resolves it, in one place (`resolvePendingTextLayoutWork`), before any measurement or layout box snapshot. Once a layout service has been installed and then detached, the capability check still stops the process. Tree-only text does not join lines that already exist. Every renderer family that measures text follows this rule. Details: [docs/cut/g5/i1-results.md](cut/g5/i1-results.md).
+
+## 2026-12-21: when a crate may be rewritten in Rust, and how the licence stays clean
+
+- **Now:** the split of WebCore into crates continues in C++. New code the project has to write anyway (host adapters, glue, the bindings runtime, new small crates) is written in safe Rust, `no_std` with `alloc` where practical.
+- **A Rust rewrite may replace a C++ crate only when both hold:** (1) it is fully OS- and architecture-independent (no OS headers or OS calls; anything the OS provides comes from the host interface), and (2) it is identical to the C++ crate in everything a user of the web platform can observe: the same web-platform-tests results, the same pixels in the reference tests, and no difference found by differential fuzzing that feeds both and compares outputs. Until then the C++ crate stays and the Rust one is an alternative behind a feature.
+- **Licence.** WebKit's files carry different licences: many WebCore files are BSD, the older KDE-derived ones are LGPL-2.1. Translating a file into Rust is a derivative work and keeps its licence. So:
+  - a BSD-licensed file may be ported, keeping its copyright notice and licence;
+  - a component whose files are LGPL is rewritten **clean-room**: from the public specifications (WHATWG, CSSWG, W3C) and the tests only, by agents who are not given the LGPL source of that component. Comparing behaviour with the C++ engine as a black box (tests, pixels, fuzzing) is allowed, because behaviour is not copyrightable.
+  - Every Rust crate records in its README which method it used and, for ports, the files it came from. The licensing package's per-file audit checks this.
+- This is engineering policy, not legal advice; the owner seeks legal review before relying on it commercially.
