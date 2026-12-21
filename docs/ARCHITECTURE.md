@@ -157,11 +157,14 @@ Only normal dependencies count. Build dependencies (`margen-build`, `cc`) run at
 | `animtimeline` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `rendertree` | `margen-wtf`, `cssparse`, `svgdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `boxlayout` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `boxpaint` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `docshot` | — | — | — |
 | `engine-tests` | — | — | — |
+| `webleaf` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `leaf-compare` | — | — | — |
 <!-- check-deps: the table ends here -->
 
-`engine-tests` holds tests across crates and depends on them for its tests only; `docshot` is pure Rust so far. A new crate gets a row before it is added to the workspace.
+`engine-tests` and `leaf-compare` hold tests across crates and depend on them for their tests only; `docshot`, `boxpaint` and `webleaf` are plain Rust. The programs in `examples/` are hosts, which may use any crate, and have no row. A new crate gets a row before it is added to the workspace.
 
 ## Any renderer
 

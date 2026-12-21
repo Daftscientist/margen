@@ -142,6 +142,9 @@ pub fn display_list(html: &str, options: &Options) -> Result<(DisplayList, Vec<S
     // paintlist needs a paint backend in the process; pixpaint's is the Skia one. Naming it here makes sure the
     // linker keeps it in a program that only records and never makes a surface (see `pixpaint::install`).
     pixpaint::install();
+    // The fonts layout measures text in come from a font backend; textshape's is the Skia one, on the machine's
+    // fonts through fontconfig. Without one every font would be empty and text would have no width.
+    textshape::install();
 
     // domtree + markdom: an empty document, then the markup parsed into it. The viewport comes first: style sheets
     // in the markup are matched against it as they are parsed (media queries, viewport units).

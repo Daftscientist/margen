@@ -7,6 +7,9 @@ docs/ARCHITECTURE.md ("Crate dependencies") has one row per workspace crate: the
 reach (directly or through the crates it uses) and the dependencies it has today that are not yet cut. This script reads that table and
 the workspace's manifests (`cargo metadata --no-deps`, so it needs no network and no registry) and compares them.
 
+The programs in examples/ are workspace packages but not crates: they are hosts, which may use any crate, so they have no row and
+are not checked.
+
 Only normal dependencies count: build dependencies run at build time and development dependencies are for a crate's own tests. fontconfig
 is an operating system library, not a crate; a crate whose build.rs names "fontconfig" as a string (the pkg-config probe) counts as
 depending on `fontconfig`.
@@ -62,9 +65,15 @@ def parse_table(text):
     return rows
 
 
+def is_example(package):
+    """A program in examples/ (a host), not a crate."""
+    return Path(package['manifest_path']).parent.parent.name == 'examples'
+
+
 def workspace_graph(metadata, system_libraries_of):
     """{crate: set of normal dependencies inside the workspace, plus the system libraries its build script links}."""
-    packages = {p['name']: p for p in metadata['packages'] if p['id'] in set(metadata['workspace_members'])}
+    members = set(metadata['workspace_members'])
+    packages = {p['name']: p for p in metadata['packages'] if p['id'] in members and not is_example(p)}
     graph = {}
     for name, package in packages.items():
         deps = {d['name'] for d in package['dependencies'] if d.get('kind') is None and d['name'] in packages}
