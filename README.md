@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://github.com/Daftscientist/margen">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/github/margen-readme-dark.svg">
-      <img alt="margen: HTML and CSS, without the browser" src="docs/assets/brand/github/margen-readme-light.svg" width="720">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/logos/margen-lockup-dark.svg">
+      <img alt="margen" src="docs/assets/brand/logos/margen-lockup-light.svg" width="460">
     </picture>
   </a>
 </p>
@@ -41,10 +41,6 @@
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/crate-stack-light.svg">
     <img alt="The Margen crates as a stack of layers, from the base crates at the bottom to live pages at the top, with the language bindings on the side" src="docs/assets/crate-stack-light.svg" width="880">
   </picture>
-</p>
-
-<p align="center">
-  <sub>The crates, bottom to top; each uses only crates below it. The build helper <code>margen-build</code> and the cross-crate tests <code>engine-tests</code> are not drawn.<br>The counts in the badges are made by <a href="scripts/readme-stats.py"><code>scripts/readme-stats.py</code></a>.</sub>
 </p>
 
 > **Early development, not released.** 24 crates exist and pass their tests. The DOM works on its own, and the first parts of style, layout, animation and drawing work. Painting whole pages and live interaction are still planned, and the language bindings have so far run only against a test double. See [Status](#status).
