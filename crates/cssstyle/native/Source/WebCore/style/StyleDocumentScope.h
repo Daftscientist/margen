@@ -97,9 +97,10 @@ public:
     void setAnchorPositioningState(std::unique_ptr<AnchorPositioningState>&& state) { m_anchorPositioningState = WTF::move(state); }
     void updateAnchorPositioningStateAfterStyleResolution();
 
-    // The viewport of a document without a host (StyleStandaloneViewport.h); null until it is given one.
-    const StandaloneStyleEnvironment* standaloneEnvironment() const { return m_standaloneEnvironment.get(); }
-    void setStandaloneEnvironment(std::unique_ptr<StandaloneStyleEnvironment>&&);
+    // The viewport and display settings of a document without a host (StyleStandaloneViewport.h); null until it is given
+    // them, and always null for a document with a host. The document owns the environment (Document::styleEnvironment()),
+    // which is how its own readers of the zoom, scale and colour scheme see it.
+    const StandaloneStyleEnvironment* standaloneEnvironment() const;
 
     // A renderer-free document (no style composer, so no render tree) gets no style invalidation when its tree changes:
     // the computed styles cached on its elements are dropped before a computed style is read if the tree changed since
@@ -127,7 +128,6 @@ private:
     WTF::String m_preferredStylesheetSetName;
     std::unique_ptr<StyleScopeInvalidationServices> m_services;
     std::unique_ptr<DocumentEnvironmentStyleServices> m_environmentServices;
-    std::unique_ptr<StandaloneStyleEnvironment> m_standaloneEnvironment;
     // The tree version the renderer-free computed styles were resolved at.
     std::optional<uint64_t> m_rendererFreeComputedStyleVersion;
 

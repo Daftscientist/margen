@@ -616,7 +616,19 @@ std::unique_ptr<Style::ComputedStyle> Resolver::defaultStyleForElement(const Ele
 {
     auto style = Style::ComputedStyle::createPtrWithRegisteredInitialValues(document().customPropertyRegistry());
 
+    // An element with no parent style starts from what the document's environment says of the screen (the root element of
+    // a document no frame shows): page zoom, which printing ends, and the device scale factor borders snap to. They come
+    // before the font size, which zoom scales.
+    if (auto* environment = styleEnvironmentFor(document())) {
+        style->setZoom(document().printing() ? 1 : environment->pageZoomFactor());
+        style->setDeviceScaleFactor(environment->deviceScaleFactor());
+    }
+    // As the document's own style says, so that zoom is applied when a length is evaluated, and the computed values stay in
+    // CSS pixels.
+    style->setEvaluationTimeZoomEnabled(settings().evaluationTimeZoomEnabled());
+
     FontCascadeDescription fontDescription;
+    fontDescription.setEvaluationTimeZoomEnabled(settings().evaluationTimeZoomEnabled());
     fontDescription.setOneFamily(WebCore::FontFamily { standardFamily, FontFamilyKind::Generic });
     setKeywordSizeFromIdentifier(fontDescription, CSSValueMedium);
 
