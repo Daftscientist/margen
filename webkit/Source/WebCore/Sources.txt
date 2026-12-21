@@ -973,6 +973,9 @@ layout/algorithms/g5/m/RenderFragmentContainerSetLayout.cpp @no-unify
 layout/algorithms/g5/m/RenderFragmentedFlowLayout.cpp @no-unify
 layout/algorithms/g5/m/RenderMultiColumnFlowLayout.cpp @no-unify
 layout/algorithms/g5/m/RenderMultiColumnSetLayout.cpp @no-unify
+layout/algorithms/g5/modern/LegacyInlineFlowBoxLayout.cpp @no-unify
+layout/algorithms/g5/modern/LegacyLineLayoutLayout.cpp @no-unify
+layout/algorithms/g5/modern/LineLayoutLayout.cpp @no-unify
 layout/algorithms/g5/q/RenderLayerScrollableAreaLayout.cpp @no-unify
 layout/algorithms/g5/svg-res/LegacyRenderSVGResourceContainerLayout.cpp @no-unify
 layout/algorithms/g5/svg-res/LegacyRenderSVGResourceMarkerLayout.cpp @no-unify
@@ -1332,8 +1335,8 @@ paint/g5/h/RenderLayerPaint.cpp @no-unify
 paint/g5/h/RenderLayerSVGAdditionsPaint.cpp @no-unify
 paint/g5/i1/RenderCombineTextPaint.cpp @no-unify
 paint/g5/i1/RenderInlinePaint.cpp @no-unify
-paint/g5/l3/LayoutIntegrationLineLayoutPaint.cpp @no-unify
 paint/g5/m/RenderMultiColumnSetPaint.cpp @no-unify
+paint/g5/modern/LayoutIntegrationLineLayoutPaint.cpp @no-unify
 paint/g5/q/RenderLayerScrollableAreaPaint.cpp @no-unify
 paint/g5/svg-res/LegacyRenderSVGResourceClipperPaint.cpp @no-unify
 paint/g5/svg-res/LegacyRenderSVGResourceFilterPaint.cpp @no-unify
@@ -1967,6 +1970,7 @@ rendering/shapes/RectangleLayoutShape.cpp
 rendering/shapes/ShapeOutsideInfo.cpp @header:RenderStyleGetters
 rendering/stage/RenderStageServices.cpp @no-unify
 rendering/stage/c/ControlStages.cpp @no-unify
+rendering/stage/modern/LayoutIntegrationLayerPaintScope.cpp @no-unify
 rendering/stage/svg-res/SVGStages.cpp @no-unify
 rendering/stage/svg-geo/SvgGeometryStages.cpp @no-unify
 rendering/stage/ud/TreeStages.cpp @no-unify

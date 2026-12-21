@@ -37,6 +37,7 @@ set(margen_COMMON_SOURCES
     ../WebCore/paint/g5/h/RenderLayerStageRegistration.cpp
     ../WebCore/paint/g5/i1/InlineRendererStageRegistration.cpp
     ../WebCore/paint/g5/m/RenderFragmentStageRegistration.cpp
+    ../WebCore/paint/g5/modern/LineLayoutStageRegistration.cpp
     ../WebCore/paint/g5/p0/G5IntegratedStageRegistration.cpp
     ../WebCore/paint/g5/q/RenderLayerScrollableAreaStageRegistration.cpp
     ../WebCore/paint/g5/svg-res/SVGStageRegistration.cpp

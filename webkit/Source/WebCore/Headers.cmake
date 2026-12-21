@@ -2012,6 +2012,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/i1/InlineRendererStageState.h
     rendering/stage/m/RenderFragmentStageClients.h
     rendering/stage/m/RenderFragmentStageState.h
+    rendering/stage/modern/LayoutIntegrationLayerPaintScope.h
+    rendering/stage/modern/LineLayoutStageClients.h
+    rendering/stage/modern/LineLayoutStageState.h
     rendering/stage/q/RenderLayerScrollableAreaStageClients.h
     rendering/stage/q/RenderLayerScrollableAreaStageState.h
     rendering/stage/svg-res/SVGResourceStageClients.h
