@@ -1,5 +1,6 @@
 #!/bin/sh
-# Runs the shared suite against the real engine in C, C++, Python, Bun, Node, Go, C# and Swift: conformance/run-engine.sh LIBRARY REPORTS
+# Runs the shared suite against the real engine in C, C++, Python, Bun, Node, Go, C# and Swift:
+# conformance/run-engine.sh LIBRARY REPORTS
 #
 # LIBRARY is libmargen.so, built with `cargo build --release -p margen` (target/release/libmargen.so). Each language's
 # report is written to REPORTS/<language>.txt. Rust's runner is a test of the margen crate
@@ -8,10 +9,10 @@
 #
 # Every language runs even when an earlier one fails; the exit status is 1 if any failed. Needs a C and a C++ compiler,
 # Python 3.9 or newer and Bun 1.1 or newer. Node, Go, .NET and Swift run too when their toolchains are installed (the
-# engine image has them): their thread tests, which show the package on the engine's own thread, and what a call costs.
-# Not their shared suite or their other tests: those packages are compiled against the test double's headers, a subset of
-# the real ones whose dictionaries are smaller (docs/STUBS.md, "Go, C#, Swift and Node against the engine"). A failure in
-# these tests fails this script.
+# engine image has them): the shared suite and the package's own tests for Go, C# and Swift, and for Node the shared suite
+# with its thread, promise and cost tests (the rest of Node's tests count objects in a way that only holds for the test
+# double, docs/STUBS.md, "Go, C#, Swift and Node against the engine"). They are not supported languages, so
+# `check.py --engine` does not ask for their reports; a failure in them fails this script.
 set -u
 [ $# -eq 2 ] || { echo "usage: conformance/run-engine.sh LIBRARY REPORTS" >&2; exit 2; }
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -44,8 +45,7 @@ run bun sh -c "MARGEN_LIBRARY='$library' MARGEN_CONFORMANCE_REPORT='$reports/bun
     && MARGEN_LIBRARY='$library' bun '$here/js/test/bun.test.mjs' \
     && MARGEN_LIBRARY='$library' bun '$here/js/test/semantics.test.mjs'"
 
-# The languages that are not supported yet (docs/STUBS.md): only the tests that make calls whose layout the test double
-# and the real library share (documents, elements, class lists, listeners without options).
+# The languages that are not supported yet (docs/STUBS.md).
 run_if() {
     language=$1
     tool=$2

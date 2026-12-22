@@ -22,15 +22,6 @@ cd "$here"
 report=$here/build/conformance.txt
 rm -f "$report"
 export CGO_ENABLED=1 CGO_CFLAGS="-I$td/include" CGO_LDFLAGS="-L$tmp -L$lib_dir -Wl,-rpath,$tmp -Wl,-rpath,$lib_dir"
-if [ -n "${MARGEN_LIBRARY:-}" ]; then
-    # The real library: the thread tests and the cost of a call (see conformance/run-engine.sh for why not the rest).
-    status=0
-    go test -count=1 -tags testdouble -run 'ManyGoroutines|ReadsItsOwnError|RunsOnTheGoroutine|FinalizersOnTheRuntime|WhatACallCosts' \
-        -v ./margen > "$tmp/engine.txt" 2>&1 || status=$?
-    grep -E '^(--- |ok|FAIL|cost |PASS|panic|SIGABRT)' "$tmp/engine.txt" || true
-    [ "$status" -eq 0 ] || tail -40 "$tmp/engine.txt"
-    exit $status
-fi
 MARGEN_CONFORMANCE_REPORT=$report go test -count=1 -tags testdouble ./...
 python3 "$here/../conformance/check.py" go "$report"
 # What a call costs on a goroutine locked to its thread and on a free one (against the test double there is no engine

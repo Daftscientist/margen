@@ -18,12 +18,6 @@ ln -s "$lib" "$tmp/libmargen.$ext"
 cd "$here"
 report=$here/.build/conformance.txt
 rm -f "$report"
-if [ -n "${MARGEN_LIBRARY:-}" ]; then
-    # The real library: the thread tests and the cost of a call (see conformance/run-engine.sh for why not the rest).
-    env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" swift test --filter 'ThreadTests|AsyncTests' \
-        -Xcc "-I$td/include" -Xlinker "-L$tmp" -Xlinker "-rpath" -Xlinker "$tmp"
-    exit $?
-fi
 env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" MARGEN_CONFORMANCE_REPORT="$report" \
     swift test -Xcc "-I$td/include" -Xlinker "-L$tmp" -Xlinker "-rpath" -Xlinker "$tmp"
 python3 "$here/../conformance/check.py" swift "$report"

@@ -18,13 +18,6 @@ ln -s "$lib" "$tmp/libmargen.$ext"
 cd "$here"
 report=$here/build/conformance.txt
 rm -f "$report"
-if [ -n "${MARGEN_LIBRARY:-}" ]; then
-    # The real library: the thread tests and the cost of a call (see conformance/run-engine.sh for why not the rest).
-    env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" dotnet test tests/Margen.Tests/Margen.Tests.csproj \
-        --filter "FullyQualifiedName~ManyThreadTests|FullyQualifiedName~AsyncTests|FullyQualifiedName~FinalizerTests" \
-        --logger "console;verbosity=detailed" "$@"
-    exit $?
-fi
 env "$path_var=$tmp${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" MARGEN_CONFORMANCE_REPORT="$report" \
-    dotnet test tests/Margen.Tests/Margen.Tests.csproj "$@"
+    dotnet test tests/Margen.Tests/Margen.Tests.csproj --logger "console;verbosity=detailed" "$@"
 python3 "$here/../conformance/check.py" csharp "$report"

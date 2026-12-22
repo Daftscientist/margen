@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds the C test double (or takes the real library: MARGEN_LIBRARY), the addon and the test-only addon, then runs the
-# tests: test/run.sh [node|bun|all]. Against the real library the Node run is the shared suite, the thread tests and the
-# promise tests (the other tests count what only the test double has).
+# tests: test/run.sh [node|bun|all]. Against the real library the Node run is the thread, promise and cost tests and the
+# shared suite; the other tests of dom.test.js count objects in a way that only holds for the test double (STUBS.md,
+# "Go, C#, Swift and Node against the engine").
 #
 #   node   the Node-API addon backend under Node: the package's own tests, then the shared conformance suite
 #   bun    the bun:ffi backend under Bun: the shared conformance suite, the package's own tests, and a `bun build --compile`
@@ -20,8 +21,7 @@ failed=0
 
 run_node() {
     if [ -n "${MARGEN_LIBRARY:-}" ]; then
-        # The addon and the test addon link the real library (its name is libmargen); the declarations are the test
-        # double's, which are the part of the real ABI that the package uses.
+        # The addon and the test addon link the real library (its name is libmargen).
         MARGEN_LIB_DIR=$(dirname "$MARGEN_LIBRARY") MARGEN_INCLUDE_DIR=$td/include "$here/build.sh" >/dev/null
         link_dir=$(dirname "$MARGEN_LIBRARY"); link_name=margen
         only='--test-name-pattern=release.on.another.thread|worker.threads|listener.runs.on.the.thread|an.Async.variant|calls.run.in.the.order|runAsync|what.a.call.costs'
@@ -37,10 +37,8 @@ run_node() {
     export MARGEN_NODE_ADDON=$here/build/margen.node MARGEN_TESTDOUBLE_ADDON=$here/build/testdouble.node
     # shellcheck disable=SC2086
     node --expose-gc --test $only "$here/test/dom.test.js"
-    if [ -z "${MARGEN_LIBRARY:-}" ]; then
-        MARGEN_CONFORMANCE_REPORT=$report_dir/node.txt node --expose-gc "$here/test/conformance.mjs"
-        python3 "$conformance/check.py" node "$report_dir/node.txt"
-    fi
+    MARGEN_CONFORMANCE_REPORT=$report_dir/node.txt node --expose-gc "$here/test/conformance.mjs"
+    python3 "$conformance/check.py" node "$report_dir/node.txt"
 }
 
 run_bun() {
