@@ -29,13 +29,18 @@ sudo apt install clang-20 lld-20 pkg-config libglib2.0-dev libicu-dev libharfbuz
 cargo test -p cssparse
 ```
 
-Compiling a crate's C++ takes a while and a lot of memory. To build remotely instead, use [`scripts/margen-build`](scripts/margen-build), which runs the same `cargo build` and `cargo test` on a 16-core [Depot](https://depot.dev) machine with a shared compiler cache:
+Compiling a crate's C++ takes a while and a lot of memory. To build remotely instead, use [`scripts/margen-build`](scripts/margen-build), which runs the same `cargo build` and `cargo test` on a remote machine with a shared compiler cache, on what is in your working tree:
 
 ```bash
 scripts/margen-build cssparse htmlparse
 ```
 
-It needs the Depot CLI, `depot login`, and `depot init` in the repo root once (this writes `depot.json`, which is not committed).
+It has two backends, which give the same results ([docs/BUILDING.md](docs/BUILDING.md)):
+
+- **Depot**: a 16-core [Depot](https://depot.dev) builder. Needs the Depot CLI, `depot login`, and `depot init` in the repo root once (this writes `depot.json`, which is not committed).
+- **GitHub Actions**: a GitHub-hosted runner, free for this public repository. Needs only the [GitHub CLI](https://cli.github.com), logged in with `gh auth login`. It pushes your commits and changes to the repository, where anyone can see them, possibly also after the build ([what becomes public](docs/BUILDING.md#what-becomes-public)).
+
+By default it uses Depot when you have a Depot login, and GitHub Actions only when you do not or when Depot gives no result; set `MARGEN_BUILDER=depot` or `MARGEN_BUILDER=gha` to choose.
 
 ## Changing engine code
 
@@ -59,7 +64,7 @@ python3 scripts/crate-licence.py     # licences: REUSE.toml, docs/licences.tsv a
 
 Every push and every pull request also runs the [Checks workflow](.github/workflows/checks.yml) on GitHub: the one-owner check, the licence checks (`reuse lint` and `scripts/crate-licence.py`), the link check, the Cargo workspace against its lock file, and the self-tests of the checking tools (including the one of the tool that carries WebKit's upstream fixes into the crates, [`scripts/upstream-sync.py`](scripts/upstream-sync.py)). It does not build or test the crates, because compiling the engine's C++ takes too long there; `scripts/margen-build` does that.
 
-If you changed a parser, selector matching or style computation, also run the sanitizers and the fuzzers on the crates concerned (both run remotely on Depot, set up as `scripts/margen-build` is):
+If you changed a parser, selector matching or style computation, also run the sanitizers and the fuzzers on the crates concerned (both run remotely on Depot only, set up as for `scripts/margen-build`):
 
 ```bash
 scripts/margen-sanitize htmlparse cssparse        # the crates' tests under AddressSanitizer and UndefinedBehaviorSanitizer
@@ -68,7 +73,7 @@ scripts/margen-fuzz css_stylesheet css_values     # the libFuzzer targets in fuz
 
 [SECURITY.md](SECURITY.md) and [fuzz/README.md](fuzz/README.md) say what they cover. They also run on GitHub, nightly and on pushes to `main` ([Security workflow](.github/workflows/security.yml)).
 
-Every pull request to `main` also runs the [engine workflow](.github/workflows/engine.yml): it builds the whole engine from the crates on Depot, runs the plumbing programs, the feature tests, the web-platform-tests subset and the WebKit LayoutTests reftests, and fails if a test that passed stops passing. `scripts/margen-engine` runs the same job from your checkout. What it runs, the current results and how to update a baseline are in [docs/TESTING.md](docs/TESTING.md).
+Every pull request to `main` also runs the [engine workflow](.github/workflows/engine.yml): it builds the whole engine from the crates (on Depot when the repository has Depot credentials, otherwise on a GitHub-hosted runner), runs the plumbing programs, the feature tests, the web-platform-tests subset and the WebKit LayoutTests reftests, and fails if a test that passed stops passing. `scripts/margen-engine` runs the same job from your checkout, with the same two backends as `scripts/margen-build`. What it runs, the current results and how to update a baseline are in [docs/TESTING.md](docs/TESTING.md).
 
 To check that an edited engine file still compiles, especially one in `webkit/` that no crate builds yet, run `scripts/margen-vendor --syntax-check <file>`. It runs `-fsyntax-only` on Depot against a tree rebuilt from the crates and `webkit/`; it does not regenerate or copy anything into the crates. Files that already fail are listed in `scripts/native/syntax-baseline.txt`.
 
@@ -110,6 +115,6 @@ Margen is licensed file by file ([LICENSE.md](LICENSE.md), [docs/LICENSING.md](d
 | [`docs/`](docs/) | Architecture, roadmap, plans and decisions ([index](docs/README.md)) |
 | [`scripts/`](scripts/) | Build and check tools ([guide](scripts/README.md)) |
 | [`tests/`](tests/) | Reference tests, golden lists, samples, fuzzing ([guide](tests/README.md)) |
-| `.github/` | The Checks workflow, and the issue and pull request templates |
-| `.depot/` | Remote build image used by `scripts/margen-build` |
+| `.github/` | The workflows (checks, the engine, the remote builds), and the issue and pull request templates |
+| `.depot/` | The remote build images, used by both backends of `scripts/margen-build` and `scripts/margen-engine` |
 | `.cargo/` | Cargo settings (compiler choice, linker flags) |

@@ -57,6 +57,7 @@
 #include "LayoutIntegrationPagination.h"
 #include "LayoutIntegrationUtils.h"
 #include "LayoutTreeBuilder.h"
+#include "LineLayoutState.h"
 #include "LocalFrameViewBase.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "PlacedFloats.h"
@@ -195,24 +196,51 @@ static bool shouldInvalidateLineLayoutAfterChangeFor(const RenderBlockFlow& root
 LineLayout::LineLayout(RenderBlockFlow& flow)
     : m_rootLayoutBox(BoxTreeUpdater { flow }.build())
     , m_document(flow.document())
-    , m_layoutState(flow.view().layoutState())
-    , m_blockFormattingState(layoutState().ensureBlockFormattingState(rootLayoutBox()))
-    , m_inlineContentCache(layoutState().inlineContentCache(rootLayoutBox()))
-    , m_boxGeometryUpdater(flow.view().layoutState(), rootLayoutBox())
+    , m_work(makeUnique<LineLayoutState>(flow.view().layoutState(), rootLayoutBox()))
 {
 }
 
-LineLayout::~LineLayout()
+void LineLayoutState::tearDown(LineLayout& lineLayout)
+{
+    lineLayout.tearDownImplementation();
+}
+
+LineLayoutState& LineLayout::state()
+{
+    return static_cast<LineLayoutState&>(*m_work);
+}
+
+const LineLayoutState& LineLayout::state() const
+{
+    return static_cast<const LineLayoutState&>(*m_work);
+}
+
+Layout::LayoutState& LineLayout::layoutState()
+{
+    return *state().layoutState;
+}
+
+const Layout::LayoutState& LineLayout::layoutState() const
+{
+    return *state().layoutState;
+}
+
+const Layout::InlineDamage* LineLayout::damage() const
+{
+    return state().lineDamage.get();
+}
+
+void LineLayout::tearDownImplementation()
 {
     CheckedRef rootRenderer = flow();
     auto shouldPopulateBreakingPositionCache = [&] {
         auto mayHaveInvalidContent = isDamaged() || !m_inlineContent;
         if (m_document->renderTreeBeingDestroyed() || mayHaveInvalidContent)
             return false;
-        return !m_inlineContentCache.inlineItems().isPopulatedFromCache();
+        return !state().inlineContentCache.inlineItems().isPopulatedFromCache();
     };
     if (shouldPopulateBreakingPositionCache())
-        Layout::InlineItemsBuilder::populateBreakingPositionCache(m_inlineContentCache.inlineItems().content(), protect(rootRenderer->document())->securityOrigin());
+        Layout::InlineItemsBuilder::populateBreakingPositionCache(state().inlineContentCache.inlineItems().content(), protect(rootRenderer->document())->securityOrigin());
 
     auto prepareAndDetachInlineContent = [&] {
         if (!m_inlineContent)
@@ -226,8 +254,8 @@ LineLayout::~LineLayout()
     prepareAndDetachInlineContent();
     layoutState().destroyInlineContentCache(rootLayoutBox());
     layoutState().destroyBlockFormattingState(rootLayoutBox());
-    m_boxGeometryUpdater.clear();
-    m_lineDamage = { };
+    state().boxGeometryUpdater.clear();
+    state().lineDamage = { };
     m_rootLayoutBox = nullptr;
 
     BoxTreeUpdater { rootRenderer, *m_document }.tearDown();
@@ -264,9 +292,9 @@ bool LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(const RenderBlockFl
 
 void LineLayout::updateFormattingContextGeometries(LayoutUnit availableLogicalWidth)
 {
-    m_boxGeometryUpdater.setFormattingContextRootGeometry(availableLogicalWidth);
-    m_inlineContentConstraints = m_boxGeometryUpdater.formattingContextConstraints(availableLogicalWidth);
-    m_boxGeometryUpdater.setFormattingContextContentGeometry(m_inlineContentConstraints->horizontal().logicalWidth, { });
+    state().boxGeometryUpdater.setFormattingContextRootGeometry(availableLogicalWidth);
+    state().inlineContentConstraints = state().boxGeometryUpdater.formattingContextConstraints(availableLogicalWidth);
+    state().boxGeometryUpdater.setFormattingContextContentGeometry(state().inlineContentConstraints->horizontal().logicalWidth, { });
 }
 
 void LineLayout::updateStyleImplementation(const RenderObject& renderer)
@@ -283,7 +311,7 @@ bool LineLayout::rootStyleWillChangeImplementation(const RenderBlockFlow& root, 
     if (!m_inlineContent)
         return false;
 
-    return Layout::InlineInvalidation { ensureLineDamage(), m_inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() }.rootStyleWillChange(downcast<Layout::ElementBox>(*root.layoutBox()), newStyle);
+    return Layout::InlineInvalidation { ensureLineDamage(), state().inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() }.rootStyleWillChange(downcast<Layout::ElementBox>(*root.layoutBox()), newStyle);
 }
 
 bool LineLayout::styleWillChangeImplementation(const RenderElement& renderer, const Style::ComputedStyle& newStyle, Style::Difference diff)
@@ -295,7 +323,7 @@ bool LineLayout::styleWillChangeImplementation(const RenderElement& renderer, co
     if (!m_inlineContent)
         return false;
 
-    return Layout::InlineInvalidation { ensureLineDamage(), m_inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() }.styleWillChange(*renderer.layoutBox(), newStyle, diff);
+    return Layout::InlineInvalidation { ensureLineDamage(), state().inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() }.styleWillChange(*renderer.layoutBox(), newStyle, diff);
 }
 
 bool LineLayout::boxContentWillChange(const RenderBox& renderer)
@@ -303,7 +331,7 @@ bool LineLayout::boxContentWillChange(const RenderBox& renderer)
     if (!m_inlineContent || !renderer.layoutBox())
         return false;
 
-    return Layout::InlineInvalidation { ensureLineDamage(), m_inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() }.inlineLevelBoxContentWillChange(*renderer.layoutBox());
+    return Layout::InlineInvalidation { ensureLineDamage(), state().inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() }.inlineLevelBoxContentWillChange(*renderer.layoutBox());
 }
 
 void LineLayout::updateOverflow()
@@ -315,14 +343,14 @@ void LineLayout::updateOverflow()
 
 std::pair<LayoutUnit, LayoutUnit> LineLayout::computeIntrinsicWidthConstraints()
 {
-    auto parentBlockLayoutState = Layout::BlockLayoutState { m_blockFormattingState.placedFloats(), { } };
+    auto parentBlockLayoutState = Layout::BlockLayoutState { state().blockFormattingState.placedFloats(), { } };
     auto inlineFormattingContext = Layout::InlineFormattingContext { rootLayoutBox(), layoutState(), parentBlockLayoutState };
-    if (m_lineDamage)
-        m_inlineContentCache.resetMinimumMaximumContentSizes();
+    if (state().lineDamage)
+        state().inlineContentCache.resetMinimumMaximumContentSizes();
     // FIXME: This is where we need to switch between minimum and maximum box geometries.
     // Currently we only support content where min == max.
-    m_boxGeometryUpdater.setFormattingContextContentGeometry({ }, Layout::IntrinsicWidthMode::Minimum);
-    auto [minimumContentSize, maximumContentSize] = inlineFormattingContext.minimumMaximumContentSize(m_lineDamage.get());
+    state().boxGeometryUpdater.setFormattingContextContentGeometry({ }, Layout::IntrinsicWidthMode::Minimum);
+    auto [minimumContentSize, maximumContentSize] = inlineFormattingContext.minimumMaximumContentSize(state().lineDamage.get());
     return { minimumContentSize, maximumContentSize };
 }
 
@@ -387,39 +415,39 @@ static inline std::optional<Layout::BlockLayoutState::LineGrid> lineGrid(const R
 
 std::optional<LayoutRect> LineLayout::layout(RenderBlockFlow::MarginInfo& marginInfo, ForceFullLayout forcedFullLayout)
 {
-    if (forcedFullLayout == ForceFullLayout::Yes && m_lineDamage)
-        Layout::InlineInvalidation::resetInlineDamage(*m_lineDamage);
+    if (forcedFullLayout == ForceFullLayout::Yes && state().lineDamage)
+        Layout::InlineInvalidation::resetInlineDamage(*state().lineDamage);
 
     preparePlacedFloats();
 
-    auto isPartialLayout = Layout::InlineInvalidation::mayOnlyNeedPartialLayout(m_lineDamage.get());
+    auto isPartialLayout = Layout::InlineInvalidation::mayOnlyNeedPartialLayout(state().lineDamage.get());
     if (!isPartialLayout) {
         // FIXME: Partial layout should not rely on previous inline display content.
         clearInlineContent();
     }
 
-    ASSERT(m_inlineContentConstraints);
+    ASSERT(state().inlineContentConstraints);
     auto intrusiveInitialLetterBottom = [&]() -> std::optional<LayoutUnit> {
         if (auto lowestInitialLetterLogicalBottom = flow().lowestInitialLetterLogicalBottom())
-            return { *lowestInitialLetterLogicalBottom - m_inlineContentConstraints->logicalTop() };
+            return { *lowestInitialLetterLogicalBottom - state().inlineContentConstraints->logicalTop() };
         return { };
     };
     auto inlineContentConstraints = [&]() -> Layout::ConstraintsForInlineContent {
         if (!isPartialLayout || !m_inlineContent)
-            return *m_inlineContentConstraints;
-        auto damagedLineIndex = m_lineDamage->layoutStartPosition()->lineIndex;
+            return *state().inlineContentConstraints;
+        auto damagedLineIndex = state().lineDamage->layoutStartPosition()->lineIndex;
         if (!damagedLineIndex)
-            return *m_inlineContentConstraints;
+            return *state().inlineContentConstraints;
         if (damagedLineIndex >= m_inlineContent->displayContent().lines.size()) {
             ASSERT_NOT_REACHED();
-            return *m_inlineContentConstraints;
+            return *state().inlineContentConstraints;
         }
-        auto constraintsForInFlowContent = Layout::ConstraintsForInFlowContent { m_inlineContentConstraints->horizontal(), m_lineDamage->layoutStartPosition()->partialContentTop };
-        return { constraintsForInFlowContent, m_inlineContentConstraints->visualLeft(), m_inlineContentConstraints->formattingRootBorderBoxSize() };
+        auto constraintsForInFlowContent = Layout::ConstraintsForInFlowContent { state().inlineContentConstraints->horizontal(), state().lineDamage->layoutStartPosition()->partialContentTop };
+        return { constraintsForInFlowContent, state().inlineContentConstraints->visualLeft(), state().inlineContentConstraints->formattingRootBorderBoxSize() };
     };
 
     auto parentBlockLayoutState = Layout::BlockLayoutState {
-        m_blockFormattingState.placedFloats(),
+        state().blockFormattingState.placedFloats(),
         toMarginState(marginInfo),
         lineClamp(flow()),
         textBoxTrim(flow()),
@@ -429,24 +457,24 @@ std::optional<LayoutRect> LineLayout::layout(RenderBlockFlow::MarginInfo& margin
     };
     auto inlineFormattingContext = Layout::InlineFormattingContext { rootLayoutBox(), layoutState(), parentBlockLayoutState };
     // Temporary, integration only.
-    inlineFormattingContext.layoutState().setNestedListMarkerOffsets(m_boxGeometryUpdater.takeNestedListMarkerOffsets());
+    inlineFormattingContext.layoutState().setNestedListMarkerOffsets(state().boxGeometryUpdater.takeNestedListMarkerOffsets());
 
-    auto layoutResult = inlineFormattingContext.layout(inlineContentConstraints(), m_lineDamage.get());
+    auto layoutResult = inlineFormattingContext.layout(inlineContentConstraints(), state().lineDamage.get());
 
     auto didDiscardContent = layoutResult && layoutResult->didDiscardContent;
     auto repaintRect = constructContent(inlineFormattingContext.layoutState(), WTF::move(layoutResult));
 
-    m_lineDamage = { };
+    state().lineDamage = { };
 
     auto adjustments = adjustContentForPagination(parentBlockLayoutState, isPartialLayout);
 
     updateRenderTreePositions(adjustments, inlineFormattingContext.layoutState(), didDiscardContent);
 
-    if (m_lineDamage) {
+    if (state().lineDamage) {
         // Pagination may require another layout pass.
         layout(marginInfo);
 
-        ASSERT(!m_lineDamage);
+        ASSERT(!state().lineDamage);
     }
 
     marginInfo = toMarginInfo(parentBlockLayoutState.marginState());
@@ -461,14 +489,14 @@ std::optional<LayoutRect> LineLayout::layout(RenderBlockFlow::MarginInfo& margin
 
 FloatRect LineLayout::constructContent(const Layout::InlineLayoutState& inlineLayoutState, std::unique_ptr<Layout::InlineLayoutResult>&& layoutResult)
 {
-    auto damagedRect = InlineContentBuilder { flow() }.build(WTF::move(layoutResult), ensureInlineContent(), m_lineDamage.get());
+    auto damagedRect = InlineContentBuilder { flow() }.build(WTF::move(layoutResult), ensureInlineContent(), state().lineDamage.get());
 
     m_inlineContent->setClearGapBeforeFirstLine(inlineLayoutState.clearGapBeforeFirstLine());
     m_inlineContent->setClearGapAfterLastLine(inlineLayoutState.clearGapAfterLastLine());
     m_inlineContent->shrinkToFit();
 
-    m_inlineContentCache.inlineItems().shrinkToFit();
-    m_blockFormattingState.shrinkToFit();
+    state().inlineContentCache.inlineItems().shrinkToFit();
+    state().blockFormattingState.shrinkToFit();
 
     // FIXME: These needs to be incorporated into the partial damage.
     auto offsetAndGaps = m_inlineContent->firstLinePaginationOffset() + m_inlineContent->clearBeforeAfterGaps();
@@ -482,7 +510,7 @@ void LineLayout::updateRenderTreePositions(const Vector<LineAdjustment>& lineAdj
         return;
 
     CheckedRef blockFlow = flow();
-    auto placedFloatsWritingMode = m_blockFormattingState.placedFloats().blockFormattingContextRoot().style().writingMode();
+    auto placedFloatsWritingMode = state().blockFormattingState.placedFloats().blockFormattingContextRoot().style().writingMode();
 
     auto visualAdjustmentOffset = [&](auto lineIndex) {
         if (lineAdjustments.isEmpty())
@@ -512,7 +540,7 @@ void LineLayout::updateRenderTreePositions(const Vector<LineAdjustment>& lineAdj
 
     HashMap<CheckedRef<const Layout::Box>, LayoutSize> floatPaginationOffsetMap;
     if (!lineAdjustments.isEmpty()) {
-        for (auto& floatItem : m_blockFormattingState.placedFloats().list()) {
+        for (auto& floatItem : state().blockFormattingState.placedFloats().list()) {
             if (!floatItem.layoutBox() || !floatItem.placedByLine())
                 continue;
             auto adjustmentOffset = visualAdjustmentOffset(*floatItem.placedByLine());
@@ -535,7 +563,7 @@ void LineLayout::updateRenderTreePositions(const Vector<LineAdjustment>& lineAdj
             // FIXME: Find out what to do with discarded (see line-clamp) floats in render tree.
             auto isInitialLetter = layoutBox->style().pseudoElementType() == PseudoElementType::FirstLetter;
             auto& floatingObject = flow().insertFloatingBox(renderer);
-            auto [marginBoxVisualRect, borderBoxVisualRect] = Layout::IntegrationUtils::toMarginAndBorderBoxVisualRect(logicalGeometry, m_inlineContentConstraints->formattingRootBorderBoxSize(), placedFloatsWritingMode);
+            auto [marginBoxVisualRect, borderBoxVisualRect] = Layout::IntegrationUtils::toMarginAndBorderBoxVisualRect(logicalGeometry, state().inlineContentConstraints->formattingRootBorderBoxSize(), placedFloatsWritingMode);
 
             auto paginationOffset = floatPaginationOffsetMap.getOptional(layoutBox);
             if (paginationOffset) {
@@ -652,7 +680,7 @@ FloatRect LineLayout::applySVGTextFragments(SVGTextFragmentMap&& fragmentMap)
 
 void LineLayout::preparePlacedFloats()
 {
-    auto& placedFloats = m_blockFormattingState.placedFloats();
+    auto& placedFloats = state().blockFormattingState.placedFloats();
     placedFloats.clear();
 
     if (!flow().containsFloats())
@@ -678,7 +706,7 @@ void LineLayout::preparePlacedFloats()
             auto logicalHeight = (isHorizontalWritingMode ? LayoutUnit(visualRect.maxY().floor()) : visualRect.maxX()) - logicalTop;
             auto logicalWidth = (isHorizontalWritingMode ? visualRect.maxX() : LayoutUnit(visualRect.maxY().floor())) - logicalLeft;
             if (!placedFloatsIsLeftToRight) {
-                auto rootBorderBoxWidth = m_inlineContentConstraints->visualLeft() + m_inlineContentConstraints->horizontal().logicalWidth + m_inlineContentConstraints->horizontal().logicalLeft;
+                auto rootBorderBoxWidth = state().inlineContentConstraints->visualLeft() + state().inlineContentConstraints->horizontal().logicalWidth + state().inlineContentConstraints->horizontal().logicalLeft;
                 logicalLeft = rootBorderBoxWidth - (logicalLeft + logicalWidth);
             }
             return LayoutRect { logicalLeft, logicalTop, logicalWidth, logicalHeight };
@@ -701,7 +729,7 @@ void LineLayout::preparePlacedFloats()
 
 Vector<LineAdjustment> LineLayout::adjustContentForPagination(const Layout::BlockLayoutState& blockLayoutState, bool isPartialLayout)
 {
-    ASSERT(!m_lineDamage);
+    ASSERT(!state().lineDamage);
 
     if (!m_inlineContent)
         return { };
@@ -711,7 +739,7 @@ Vector<LineAdjustment> LineLayout::adjustContentForPagination(const Layout::Bloc
         return { };
 
     bool allowLayoutRestart = !isPartialLayout;
-    auto [adjustments, layoutRestartLine] = computeAdjustmentsForPagination(*m_inlineContent, m_blockFormattingState.placedFloats(), allowLayoutRestart, blockLayoutState, flow());
+    auto [adjustments, layoutRestartLine] = computeAdjustmentsForPagination(*m_inlineContent, state().blockFormattingState.placedFloats(), allowLayoutRestart, blockLayoutState, flow());
 
     if (!adjustments.isEmpty()) {
         adjustLinePositionsForPagination(*m_inlineContent, adjustments);
@@ -719,10 +747,10 @@ Vector<LineAdjustment> LineLayout::adjustContentForPagination(const Layout::Bloc
     }
 
     if (layoutRestartLine) {
-        auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), m_inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
+        auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), state().inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
         auto canRestart = invalidation.restartForPagination(layoutRestartLine->index, layoutRestartLine->offset);
         if (!canRestart)
-            m_lineDamage = { };
+            state().lineDamage = { };
     }
 
     return adjustments;
@@ -807,12 +835,12 @@ bool LineLayout::insertedIntoTree(const RenderElement& parent, RenderObject& chi
 
     CheckedRef childLayoutBox = BoxTreeUpdater { flow() }.insert(parent, child, child.previousSibling());
     if (CheckedPtr childInlineTextBox = dynamicDowncast<Layout::InlineTextBox>(childLayoutBox.get())) {
-        auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), m_inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
+        auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), state().inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
         return invalidation.textInserted(*childInlineTextBox);
     }
 
     if (childLayoutBox->isLineBreakBox() || childLayoutBox->isReplacedBox() || childLayoutBox->isInlineBox()) {
-        auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), m_inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
+        auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), state().inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
         return invalidation.inlineLevelBoxInserted(childLayoutBox);
     }
 
@@ -838,10 +866,10 @@ bool LineLayout::removedFromTree(const RenderElement& parent, RenderObject& chil
 
     CheckedRef childLayoutBox = *child.layoutBox();
     CheckedPtr childInlineTextBox = dynamicDowncast<Layout::InlineTextBox>(childLayoutBox.get());
-    auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), m_inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
+    auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), state().inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
     auto boxIsInvalidated = childInlineTextBox ? invalidation.textWillBeRemoved(*childInlineTextBox) : childLayoutBox->isLineBreakBox() ? invalidation.inlineLevelBoxWillBeRemoved(childLayoutBox) : false;
     if (boxIsInvalidated)
-        m_lineDamage->addDetachedBox(BoxTreeUpdater { flow() }.remove(parent, child));
+        state().lineDamage->addDetachedBox(BoxTreeUpdater { flow() }.remove(parent, child));
     return boxIsInvalidated;
 }
 
@@ -859,7 +887,7 @@ bool LineLayout::updateTextContent(const RenderText& textRenderer, std::optional
 
     BoxTreeUpdater::updateContent(textRenderer);
 
-    auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), m_inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
+    auto invalidation = Layout::InlineInvalidation { ensureLineDamage(), state().inlineContentCache.inlineItems().content(), m_inlineContent->displayContent() };
     CheckedRef inlineTextBox = *textRenderer.layoutBox();
     if (!offset) {
         // Text content is entirely replaced.
@@ -885,11 +913,11 @@ void LineLayout::releaseCaches(RenderView& view)
 
 void LineLayout::releaseCachesAndResetDamage()
 {
-    m_inlineContentCache.inlineItems().content().clear();
+    state().inlineContentCache.inlineItems().content().clear();
     if (m_inlineContent)
         m_inlineContent->releaseCaches();
-    if (m_lineDamage)
-        Layout::InlineInvalidation::resetInlineDamage(*m_lineDamage);
+    if (state().lineDamage)
+        Layout::InlineInvalidation::resetInlineDamage(*state().lineDamage);
 }
 
 void LineLayout::clearInlineContent()
@@ -901,14 +929,14 @@ void LineLayout::clearInlineContent()
 
 Layout::InlineDamage& LineLayout::ensureLineDamage()
 {
-    if (!m_lineDamage)
-        m_lineDamage = makeUnique<Layout::InlineDamage>();
-    return *m_lineDamage;
+    if (!state().lineDamage)
+        state().lineDamage = makeUnique<Layout::InlineDamage>();
+    return *state().lineDamage;
 }
 
 bool LineLayout::contentNeedsVisualReordering() const
 {
-    return m_inlineContentCache.inlineItems().requiresVisualReordering();
+    return state().inlineContentCache.inlineItems().requiresVisualReordering();
 }
 
 } // namespace LayoutIntegration

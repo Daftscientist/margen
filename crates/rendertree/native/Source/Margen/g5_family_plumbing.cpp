@@ -34,8 +34,10 @@
 #include <WebCore/RenderLayer.h>
 #include <WebCore/RenderLayerStageClients.h>
 #include <WebCore/RenderLayoutClient.h>
+#include <WebCore/RenderObjectNode.h>
 #include <WebCore/RenderPaintClient.h>
 #include <WebCore/RenderStageServices.h>
+#include <WebCore/StyleComputedStyle+GettersInlines.h>
 #include <wtf/RefCounted.h>
 #include <array>
 #include <cstdio>
@@ -84,6 +86,7 @@ public:
     std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidths(const RenderGrid&) final { CHECK(false); return { }; }
     void layoutOutOfFlowBox(RenderGrid&, RenderBox&, RelayoutChildren, bool) final { CHECK(false); }
     bool willStretchItem(const RenderGrid& renderer, const RenderBox& item, LogicalBoxAxis, StretchingMode) final { ++m_log.stretches; m_log.renderer = &renderer; m_log.item = &item; return true; }
+    LayoutRange gridAreaRangeForOutOfFlow(const RenderGrid&, const RenderBox&, Style::GridTrackSizingDirection) final { CHECK(false); return { }; }
     bool isChildEligibleForMarginTrim(const RenderGrid&, Style::MarginTrimSide, const RenderBox&) final { CHECK(false); return false; }
     std::optional<LayoutUnit> firstLineBaseline(const RenderGrid& renderer) final { ++m_log.baselines; m_log.renderer = &renderer; return LayoutUnit(4321); }
     std::optional<LayoutUnit> lastLineBaseline(const RenderGrid& renderer) final { ++m_log.baselines; m_log.renderer = &renderer; return LayoutUnit(8765); }

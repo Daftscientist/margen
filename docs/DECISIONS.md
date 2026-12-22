@@ -1534,6 +1534,32 @@ Package bindings-engine; decided by the worker, following docs/BINDINGS.md "The 
 
 **Result.** `margen-build rendertree stylecompose` is green (23 and 5 tests). The engine job is green with no regression against its baselines: 16 of 16 plumbing programs (`margen_g5_plumbing`: 93 of 93 render tree dumps match), 29 of 29 feature tests, 14,860 of 16,112 web-platform-tests, 926 of 1,108 LayoutTests (after rebasing onto #170). `check-one-owner`, `check-core-portable` (1,176 occurrences, unchanged), `check-ffi`, `check-deps` and `check-doc-links` pass.
 
+## 2026-12-22: the render tree builds, links and runs on its own (rendertree v2)
+
+**Problem.** `rendertree` owned the renderers, but its own build compiled one file of them. The tree still included 46 headers from `webkit/` and 23 of `boxlayout` and `paintlist`, and its code called the compositor, painters, layout algorithms and the editor directly. So nothing above it (`stylecompose`) could link, and there was no Rust API for a render tree.
+
+**Decision.**
+
+- **The tree takes what is tree code.** The scroll model of `platform/` (scroll views and areas, scrollbars, their controller, animation and snapping), the adapters between computed style and renderers, the view transition renderers, layout state, anchor geometry and intersection observation move from `webkit/` into the crate. Three files that `rendertree` and `paintlist` share move down to `gfxtypes`; the display box accessors and line queries move from `boxlayout` down to `svgdom`, next to their header.
+- **The rest goes behind the stages.** Painting, compositing, theme drawing, layout algorithms and editing are called through the typed stage families, as the G5 split did for the renderers' own layout and paint functions. The moved bodies are in `paintcompose` and, where they need a header no crate owns, in `webkit/` (`paint/g5/`, `layout/algorithms/g5/`, `rendering/editing/`). State that belongs to a stage but lives in a renderer is held through a pointer whose destructor the stage supplies (`StageOwnedPtr`).
+- **A stage that was never installed is not told anything.** A tree that is only built, read and edited schedules no layout and repaints nothing. A detached stage, or an operation that needs an answer, still stops the program.
+- **The Rust API takes a document.** `RenderTree::build(&Document)`, `update()`, and `Renderer` handles to walk it. Handles stay safe after their renderer is gone. The stage contract's API moved to the module `rendertree::stage`.
+- **The crate has its own small updater.** It resolves each element's style through `cssstyle`, asks the engine's renderer factory and `RenderTreeBuilder` for every change, and compares the whole document on each update.
+
+**Why.** The crate below has to work without the one above, and a tree one can build and read is what makes the crate useful on its own and testable in seconds. The renderers it makes are the engine's; only the walk over the document is new.
+
+**Alternatives.**
+
+- Moving `RenderTreeUpdater` from `stylecompose` into `rendertree`. Rejected: it works on the changes a style recalculation reports, runs animations and interleaves with layout, which is composing.
+- An API over the stage contract with fake renderers, or a tree linked with placeholder definitions. Rejected: it would not be the render tree, and placeholders are not allowed.
+- Installing do-nothing layout and paint stages in a tree without them. Rejected: a stage that says it is there and does nothing would hide a missing one.
+- A tree from a `Window` now. Not possible yet: a window has no `Layout` engine, and output functions take a laid-out window.
+
+**What is not done.** STUBS.md, "rendertree v1": a tree from a `Window`, and the parts of an update that only `stylecompose` does.
+
+**Result.** `margen-build rendertree` is green (39 tests; before, the crate built one file of the tree), and so are 12 other crates it touches or that build on it. The engine job is green with no regression: 17 of 17 plumbing programs (`margen_g5_plumbing`: 93 of 93 render tree dumps match), 29 of 29 feature tests, 19,984 of 21,756 web-platform-tests, 1,440 of 1,682 LayoutTests and 1,031 of 1,060 render tree dump tests exact. `check-one-owner`, `check-deps`, `check-ffi`, `check-core-portable` (1,176 occurrences, unchanged) and `check-doc-links` pass.
+
+
 ## 2026-12-22: axtree preparation, second pass: a tree without a frame, and what accessibility asks instead of doing
 
 Work done in `webkit/` and `crates/domtree` ahead of the `axtree` crate, after the first pass (2026-12-17, above). The crate is still not created; [plans/axtree.md](plans/axtree.md) has the status note.
@@ -1860,6 +1886,23 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 **What is not done.** The package's goal, painting on the real engine through the `Window` with `boxpaint` retired, is not reached. The crate has no build of its own and no Rust API, `record` is not on the `margen` crate's `Window`, and `examples/html-to-png` still paints with `boxpaint`. Each needs files outside this package (`rendertree`'s own build of the renderers, the `margen` crate, a render tree in the example) and is a package of its own ([STUBS.md](STUBS.md), "paintcompose (2026-12-22)"; [plans/paintcompose.md](plans/paintcompose.md), "Order from here").
 
 **Result.** Measured on the branch rebased onto `main` at #187, with the files the package does not own applied (below). `margen-build rendertree paintcompose paintlist pixpaint stylecompose boxlayout boxpaint html-to-png` is green (23, 7, 27, 21, 5, 68, 52 and 30 tests). The engine job is green with no regression against its baselines: 17 of 17 plumbing programs, 29 of 29 feature tests, 19,697 of 21,756 web-platform-tests (2,454 of them new, the area "Painting and effects", 2,046 passing), 1,425 of 1,682 LayoutTests (297 new, 239 passing). `check-one-owner` passes with 2,429 translation units in 22 crates (2,342 on `main`: the painters' 86 and `PagePainter.cpp` in `paintlist` are new). Branches of ports Margen does not build were removed from five painter files, so the crate adds no row to the core-portability ratchet's baseline. Prepared with it in files the package does not own, to be applied at the merge: the two new translation units in the engine's source list, the engine test's build target, the `installPageRecorder()` line in `Margen::composeEngine()`, the workspace member, `paintcompose` in the render tree's list of crates above it, the area's reference tests in the engine job's lists with their baselines, the licence records, the crate's row in the size budget, the layer table in [ARCHITECTURE.md](ARCHITECTURE.md), and the crate's rows on the status and crate pages ([STATUS.md](STATUS.md), [CRATES.md](CRATES.md)).
+
+## 2026-12-22: text-autospace and text-spacing-trim keep WebKit's initial values
+
+**Problem.** CSS Text 4 gives `text-autospace` and `text-spacing-trim` the initial value `normal`: a page that says nothing gets a space between ideographs and Latin letters or digits, and full-width punctuation loses the space around it. WebKit ships `no-autospace` and `space-all`. Two web-platform-tests ask for the draft's values.
+
+**Decision.** Both properties take every value of the draft, and the initial values stay WebKit's.
+
+- **`text-autospace: normal` as the initial value was built and measured.** One more web-platform-test passed (`text-autospace-computed.html`, `initial`) and `fast/text/font-fallback.html` of the LayoutTests failed: a run that mixes ideographs and Latin letters no longer matches its reference, which has the same characters in separate elements. The list of passing LayoutTests only grows.
+- **`text-spacing-trim: normal` would be an empty promise.** Text shaping does not collapse or trim the space around punctuation, so the computed value would say what no page shows.
+- **`text-autospace-size` is a plain number, stored beside `text-autospace` in the font description,** because the shapers read the spacing there. It is a factor of the ideographic advance of the font of each glyph, as WebKit's fixed 1/8 was.
+- **Text set upright in one em (`text-combine-upright`) gets no space.** Its characters are not letters or digits to their neighbours; WebKit added the space beside them, which two LayoutTests showed when `normal` was the initial value.
+
+**Alternatives.**
+- `normal` for `text-autospace` only, with the LayoutTest taken off its list. Rejected for now: it changes the width of every mixed line for one test, and the shorthand's test would still fail. The work it needs is in the brief of group 102.
+- Rejecting the values that layout does not act on. Rejected, as in "new CSS values are accepted before layout acts on them" of the same day; [STUBS.md](STUBS.md) lists them.
+
+**Result.** 90 of the 92 tests of groups 7 and 92 pass in the engine job, with no regression in the web-platform-tests or the LayoutTests. The two that remain are [group 102](plans/gaps/css-text-spacing-initial-values.md).
 
 ## 2026-12-22: block layout next to floats (gap-block-floats)
 

@@ -43,15 +43,20 @@
  */
 
 #pragma once
+#include <WebCore/FilterPainter.h>
+#include <WebCore/LayerTreeCompositor.h>
 #include <WebCore/ScrollRectToVisibleOptions.h>
 
 #include <WebCore/AffineTransform.h>
 #include <WebCore/ClipRect.h>
 #include <WebCore/GraphicsLayerEnums.h>
+#include <WebCore/IntRect.h>
 #include <WebCore/LayerFragment.h>
 #include <WebCore/LayoutRect.h>
+#include <WebCore/PaintBehavior.h>
 #include <WebCore/PaintFrequencyTracker.h>
-#include <WebCore/PaintInfo.h>
+#include <WebCore/PaintPhase.h>
+#include <WebCore/RegionContext.h>
 #include <WebCore/RenderBox.h>
 #include <WebCore/RenderLayerSVGAdditions.h>
 #include <WebCore/RenderObjectDocument.h>
@@ -61,6 +66,7 @@
 #include <WebCore/ScrollAlignment.h>
 #include <WebCore/ScrollBehavior.h>
 #include <WebCore/TransformationMatrix.h>
+#include <wtf/HashMap.h>
 #include <wtf/InlineWeakPtr.h>
 #include <wtf/Markable.h>
 #include <wtf/Range.h>
@@ -88,9 +94,12 @@ enum class TransformResolverOption : uint8_t;
 
 class ClipRects;
 class ClipRectsCache;
+class GraphicsContext;
+class GraphicsContextStateSaver;
 class HitTestRequest;
 class HitTestResult;
 class HitTestingTransformState;
+class OverlapTestRequestClient;
 class Region;
 class RegionContext;
 class RenderFragmentedFlow;
@@ -105,6 +114,10 @@ class RenderSVGResourceClipper;
 class RenderView;
 class Scrollbar;
 class TransformationMatrix;
+
+// The same alias as PaintInfo.h declares (repeating an identical typedef is allowed), so that the layer's header names the
+// overlap test requests of a paint without including the paint vocabulary.
+typedef HashMap<OverlapTestRequestClient*, IntRect> OverlapTestRequestMap;
 
 enum BorderRadiusClippingRule { IncludeSelfForBorderRadius, DoNotIncludeSelfForBorderRadius };
 enum IncludeSelfOrNot { IncludeSelf, ExcludeSelf };
@@ -552,6 +565,8 @@ public:
     bool isForcedStackingContext() const { return m_forcedStackingContext; }
     bool isOpportunisticStackingContext() const { return m_isOpportunisticStackingContext; }
 
+    // Null when the view composites nothing.
+    LayerTreeCompositor* layerTreeCompositor() const { SUPPRESS_UNCOUNTED_ARG return renderer().view().layerTreeCompositor(); }
     RenderLayerCompositor& compositor() const { SUPPRESS_UNCOUNTED_ARG return renderer().view().compositor(); }
 
     // Notification from the renderer that its content changed (e.g. current frame of image changed).
@@ -914,7 +929,9 @@ public:
     void setBackingProviderLayerAtEndOfCompositingUpdate(RenderLayer* provider) { m_backingProviderLayerAtEndOfCompositingUpdate = provider; }
     RenderLayerModelObject* repaintContainer() const { return m_repaintContainer.get(); }
 
-    RenderLayerBacking* backing() const LIFETIME_BOUND { return m_backing.get(); }
+    RenderLayerBacking* backing() const LIFETIME_BOUND; // Defined with RenderLayerBacking, for compositing and paint code.
+    // The same backing as the tree sees it.
+    LayerBacking* layerBacking() const LIFETIME_BOUND { return m_backing.get(); }
     RenderLayerBacking* ensureBacking() LIFETIME_BOUND;
     void clearBacking(OptionSet<UpdateBackingSharingFlags>, bool layerBeingDestroyed = false);
 
@@ -1275,7 +1292,8 @@ private:
     void setupClipPath(GraphicsContext&, GraphicsContextStateSaver&, RegionContextStateSaver&, const LayerPaintingInfo&, OptionSet<PaintLayerFlag>&, const LayoutSize& offsetFromRoot);
     void clearLayerClipPath();
 
-    RenderLayerFilters& ensureLayerFilters();
+    // Null when nothing paints (see FilterPainter).
+    LayerFilters* ensureLayerFilters();
     void clearLayerFilters();
 
     void updateLayerScrollableArea();
@@ -1570,8 +1588,8 @@ private:
 
     IntRect m_blockSelectionGapsBounds;
 
-    RefPtr<RenderLayerFilters> m_filters;
-    std::unique_ptr<RenderLayerBacking> m_backing;
+    RefPtr<LayerFilters> m_filters;
+    std::unique_ptr<LayerBacking> m_backing;
     std::unique_ptr<RenderLayerScrollableArea> m_scrollableArea;
 
     struct SVGData {

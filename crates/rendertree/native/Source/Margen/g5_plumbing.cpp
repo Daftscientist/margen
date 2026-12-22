@@ -583,6 +583,8 @@ public:
     void updateFloatPainterAfterSelfPaintingLayerChange(RenderBox&) final { ++m_log.floats; }
     LayoutUnit outOfFlowContainingInlineSize(const RenderBox&) final { ++m_log.outOfFlow; return LayoutUnit(321); }
     bool hasStretchedLogicalHeight(const RenderBox&) final { ++m_log.stretch; return false; }
+    bool percentageLogicalHeightIsResolvable(const RenderBox&) final { ++m_log.height; return true; }
+    bool shouldComputeLogicalHeightFromAspectRatio(const RenderBox&) final { ++m_log.height; return false; }
     void flexItemWillBeRemoved(RenderBox&) final { ++m_log.styleNotifications; }
     void removePercentHeightDescendant(RenderBox&) final { ++m_log.styleNotifications; }
     void clearPercentHeightDescendantsAfterWritingModeChange(RenderBox&) final { ++m_log.styleNotifications; }

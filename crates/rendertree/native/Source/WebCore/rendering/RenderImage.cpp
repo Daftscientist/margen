@@ -28,6 +28,8 @@
 #include "config.h"
 #include "RenderImage.h"
 
+#include "ContainerNodeInlines.h"
+#include "DocumentSVG.h"
 #include "FontCascadeInlines.h"
 #include "GeometryUtilities.h"
 #include "HTMLAreaElement.h"
@@ -40,6 +42,8 @@
 #include "LineSelection.h"
 #include "LogicalSelectionOffsetCachesInlines.h"
 #include "RenderObjectInlines.h"
+#include "SVGDocument.h"
+#include "SVGSVGElement.h"
 #include "SelectionGeometry.h"
 #include <WebCore/RenderReplacedStageClients.h>
 #include <WebCore/RenderReplacedStageState.h>
@@ -217,13 +221,10 @@ IntSize RenderImage::imageSizeForError(CachedImage* newImage) const
     ASSERT_ARG(newImage, newImage);
     ASSERT_ARG(newImage, newImage->imageForRenderer(this));
 
-    FloatSize imageSize;
-    if (newImage->willPaintBrokenImage()) {
-        auto brokenImageAndImageScaleFactor = newImage->brokenImage(protect(document())->deviceScaleFactor());
-        imageSize = brokenImageAndImageScaleFactor.first->size();
-        imageSize.scale(1 / brokenImageAndImageScaleFactor.second);
-    } else
-        imageSize = protect(newImage->imageForRenderer(this))->size();
+    // For an image that is not the broken-image icon, the size it is drawn at, with the orientation the image data gives.
+    FloatSize imageSize = newImage->willPaintBrokenImage()
+        ? newImage->brokenImageSize(protect(document())->deviceScaleFactor())
+        : newImage->imageSize(CachedImage::RendererInputs { .client = &cachedImageClient() });
 
     // imageSize() returns 0 for the error image. We need the true size of the
     // error image, so we have to get it by grabbing image() directly.
@@ -396,8 +397,7 @@ void RenderImage::repaintOrMarkForLayout(ImageSizeChangeType imageSizeChange, co
         if (rect) {
             // The image changed rect is in source image coordinates (pre-zooming),
             // so map from the bounds of the image to the contentsBox.
-            RefPtr<Image> srcImg = imageResource().image(flooredIntSize(contentBoxSize()));
-            FloatSize sourceSize = srcImg->size() / style().usedZoom();
+            FloatSize sourceSize = imageResource().imageSizeForBox(flooredIntSize(contentBoxSize())) / style().usedZoom();
             repaintRect.intersect(enclosingIntRect(mapRect(*rect, FloatRect(FloatPoint(), sourceSize), repaintRect)));
         }
         // FIXME: This needs to account for filter outsets: webkit.org/b/293553.
@@ -449,10 +449,7 @@ bool RenderImage::isShowingAltText() const
 bool RenderImage::isDimensionlessSVG() const
 {
     RefPtr cachedImage = this->cachedImage();
-    if (!cachedImage)
-        return false;
-    RefPtr image = cachedImage->image();
-    return image && image->isDimensionless();
+    return cachedImage && cachedImage->imageIsDimensionless();
 }
 
 bool RenderImage::shouldDisplayBrokenImageIcon() const
@@ -465,11 +462,7 @@ bool RenderImage::shouldDisplayBrokenImageIcon() const
 bool RenderImage::shouldRespectZeroIntrinsicWidth() const
 {
     RefPtr cachedImage = this->cachedImage();
-    if (!cachedImage)
-        return false;
-    if (RefPtr image = cachedImage->image(); image && image->isSVGImage())
-        return image->hasIntrinsicWidth();
-    return false;
+    return cachedImage && cachedImage->imageIsSVG() && cachedImage->imageHasIntrinsicWidth();
 }
 
 #if ENABLE(MULTI_REPRESENTATION_HEIC)
@@ -562,11 +555,10 @@ bool RenderImage::shouldInvalidateContentWidths() const
 
 RenderReplaced* RenderImage::embeddedSVGRoot() const
 {
-    if (RefPtr cachedImage = this->cachedImage()) {
-        if (RefPtr image = cachedImage->image())
-            return image->embeddedSVGRoot();
-    }
-    return nullptr;
+    RefPtr cachedImage = this->cachedImage();
+    RefPtr svgDocument = cachedImage ? cachedImage->imageSVGDocument() : nullptr;
+    RefPtr rootElement = svgDocument ? DocumentSVG::rootElement(*svgDocument) : nullptr;
+    return rootElement ? downcast<RenderReplaced>(rootElement->renderer()) : nullptr;
 }
 
 } // namespace WebCore

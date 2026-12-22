@@ -137,3 +137,41 @@ fn anonymous_block_boxes_wrap_inline_content_next_to_blocks() {
     assert_eq!(rect(after[0].rect), (0.0, 15.0, 50.0, 10.0));
     assert_eq!(border_box(&doc, &layout, "#d").3, 25.0);
 }
+
+/// The width of the text of `#d`, an inline block with the given style.
+fn text_width(style: &str, content: &str) -> f32 {
+    let (doc, layout) = laid_out(&format!("<div id=d style='display: inline-block; {style}'>{content}</div>"));
+    border_box(&doc, &layout, "#d").2
+}
+
+#[test]
+fn text_autospace_adds_space_between_ideographs_and_letters() {
+    // Ahem has the ideograph U+4E00, a 10px square like the letters. The space is 0.125 of its advance by default.
+    for content in ["\u{4E00}A", "A\u{4E00}", "<span>\u{4E00}</span><span>A</span>"] {
+        for (style, width) in [
+            ("", 20.0),
+            ("text-autospace: no-autospace", 20.0),
+            ("text-autospace: normal", 21.25),
+            ("text-autospace: ideograph-alpha", 21.25),
+            ("text-autospace: ideograph-numeric", 20.0),
+            ("text-autospace: normal; text-autospace-size: 0.5", 25.0),
+            ("text-autospace: normal; text-autospace-size: 0", 20.0),
+            ("text-autospace-size: 0.5", 20.0),
+        ] {
+            assert_eq!(text_width(style, content), width, "{content}: {style}");
+        }
+    }
+    assert_eq!(text_width("text-autospace: normal", "\u{4E00}1\u{4E00}"), 32.5);
+    assert_eq!(text_width("text-autospace: normal", "AA"), 20.0);
+}
+
+#[test]
+fn text_combined_upright_gets_no_text_autospace() {
+    let content = "\u{4E00}<span style=\"text-combine-upright: all\">11</span>\u{4E00}";
+    let height = |style: &str| {
+        let (doc, layout) =
+            laid_out(&format!("<div id=d style='writing-mode: vertical-rl; display: inline-block; {style}'>{content}</div>"));
+        border_box(&doc, &layout, "#d").3
+    };
+    assert_eq!(height("text-autospace: normal"), height("text-autospace: no-autospace"));
+}

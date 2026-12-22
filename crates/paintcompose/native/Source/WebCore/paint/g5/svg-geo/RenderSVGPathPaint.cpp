@@ -35,6 +35,7 @@
 #include "RenderSVGPath.h"
 
 #include <WebCore/SvgGeometryShared.h>
+#include "PaintInfo.h"
 #include "RenderObjectNode.h"
 
 #include "Gradient.h"

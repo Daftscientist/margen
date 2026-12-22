@@ -71,6 +71,11 @@ private:
     SingleThreadWeakPtr<RenderBoxModelObject> m_firstLetter;
 };
 
+// The DOM text offset of an offset in the renderer's text, and back. They differ when a ::first-letter renderer has taken the
+// start of the text node.
+unsigned convertOffsetInTextFragmentToNodeOffset(const RenderObject&, unsigned offset);
+unsigned convertNodeOffsetToOffsetInTextFragment(const RenderObject&, unsigned offset);
+
 } // namespace WebCore
 
 SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::RenderTextFragment)

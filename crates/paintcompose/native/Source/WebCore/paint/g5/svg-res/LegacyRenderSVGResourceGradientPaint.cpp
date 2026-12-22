@@ -30,8 +30,10 @@
 #include "config.h"
 #include "LegacyRenderSVGResourceGradient.h"
 
+#include "Gradient.h"
 #include "GradientAttributes.h"
 #include "GraphicsContext.h"
+#include "ImageBuffer.h"
 #include "LegacyRenderSVGResourceGradientInlines.h"
 #include "RenderSVGText.h"
 #include "SVGRenderingContext.h"
@@ -166,7 +168,7 @@ private:
     void postApplyResource(RenderElement&, GraphicsContext*&, const GradientData&, SVGUnitTypes::SVGUnitType gradientUnits, const AffineTransform& gradientTransform, OptionSet<RenderSVGResourceMode>, const Path*, const RenderElement*) final;
 
     GraphicsContext* m_savedContext { nullptr };
-    RefPtr<ImageBuffer> m_imageBuffer;
+    StageOwnedPtr<ImageBuffer> m_imageBuffer;
 };
 
 static inline std::tuple<FloatRect, FloatSize> calculateGradientGeometry(RenderElement& renderer)
@@ -216,7 +218,7 @@ bool TextGradientClipper::applyResource(RenderElement& renderer, const Style::Co
         return false;
 
     m_savedContext = context;
-    context = &protect(m_imageBuffer)->context();
+    context = &protect(*m_imageBuffer)->context();
 
     applyGradientResource(renderer, style, *context, gradientData, resourceMode);
     return true;

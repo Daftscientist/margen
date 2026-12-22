@@ -563,9 +563,6 @@ public:
     RenderBlockFlowRareData& ensureRareBlockFlowData() LIFETIME_BOUND;
     void materializeRareBlockFlowData();
 
-    Layout::InlineContentCache& ensureInlineContentCache();
-    void resetInlineContentCache();
-
 #if ENABLE(TEXT_AUTOSIZING)
     void adjustComputedFontSizes(float size, float visibleWidth);
     void resetComputedFontSize()
@@ -614,9 +611,6 @@ private:
     void paintInlineChildrenImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
     void paintBlockLevelContentInInlineImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 
-    // m_inlineContentCache must be declared before m_lineLayout.
-    // m_lineLayout's destructor runs first which requires the cache to still exist.
-    std::unique_ptr<Layout::InlineContentCache> m_inlineContentCache;
     Variant<
         std::monostate,
         std::unique_ptr<LayoutIntegration::LineLayout>,

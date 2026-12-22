@@ -26,6 +26,7 @@
 
 #include "config.h"
 #include "Editor.h"
+#include "Image.h"
 
 #if PLATFORM(GTK) || PLATFORM(WPE) || PLATFORM(HAIKU)
 #include "CachedImage.h"

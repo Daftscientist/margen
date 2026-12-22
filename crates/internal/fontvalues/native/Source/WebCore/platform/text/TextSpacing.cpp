@@ -37,8 +37,14 @@ bool TextSpacingTrim::shouldTrimSpacing(const CharactersData& charactersData) co
 {
     switch (m_trim) {
     case TrimType::SpaceAll:
-        return false;
     case TrimType::Auto:
+        return false;
+    // FIXME: These collapse the space between adjacent punctuation and trim it at the edges of a line. Doing so needs the
+    // neighbouring characters, which the callers do not fill in, and the line's edges, which only inline layout knows.
+    case TrimType::Normal:
+    case TrimType::SpaceFirst:
+    case TrimType::TrimStart:
+    case TrimType::TrimBoth:
         return false;
     case TrimType::TrimAll:
         return charactersData.currentCharacterClass == CharacterClass::FullWidthOpeningPunctuation || charactersData.currentCharacterClass == CharacterClass::FullWidthClosingPunctuation || charactersData.currentCharacterClass == CharacterClass::FullWidthMiddleDotPunctuation;

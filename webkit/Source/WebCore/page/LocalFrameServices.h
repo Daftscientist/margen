@@ -69,7 +69,7 @@ public:
     DragImage createDragImageForElement(Ref<Element>&& element) final;
     DragImage createDragImageForImage(CachedImage&, float deviceScaleFactor) final;
     bool isAssociatedWithPage(const Page*) const final;
-    RefPtr<ImageBuffer> snapshotElementForViewTransition(RenderLayerModelObject&, const LayoutRect&, const LayoutSize&) final;
+    RefPtr<ViewTransitionSnapshot> snapshotElementForViewTransition(RenderLayerModelObject&, const LayoutRect&, const LayoutSize&) final;
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;

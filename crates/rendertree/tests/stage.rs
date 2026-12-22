@@ -10,7 +10,7 @@
 //! Integrated trees with a registered installer are tested in `tests/integrated.rs`: registering an installer lasts for the
 //! whole process, and the last test here needs a process where none was ever registered.
 
-use rendertree::{
+use rendertree::stage::{
     integrated, AttachmentEvent, AttachmentProbe, AttachmentState, CountingClient, Document, LifecycleProbe, Renderer, RendererBinding,
     StageKind, StageServices, Status, TreeScope,
 };

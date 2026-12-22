@@ -32,8 +32,8 @@
 #include "RenderSVGText.h"
 #include "SVGInlineTextBox.h"
 #include "SVGRootInlineBox.h"
-#include "SVGTextBoxPainter.h"
 #include "SVGTextFragment.h"
+#include "SVGTextFragmentGeometry.h"
 
 namespace WebCore {
 namespace InlineIterator {

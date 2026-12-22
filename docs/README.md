@@ -12,6 +12,7 @@ Start with the [README](../README.md) for what Margen is.
 | [ROADMAP.md](ROADMAP.md) | What works today, what is being worked on, the stages ahead, open questions |
 | [BINDINGS.md](BINDINGS.md) | The web APIs as a C ABI and the language packages on top of it: the design, the supported languages, the public API |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Setup, building, testing, changing engine code, branches and reviews |
+| [BUILDING.md](BUILDING.md) | Building on a remote machine: Depot or GitHub Actions, how to choose, how long it takes |
 
 ## Reference
 

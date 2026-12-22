@@ -65,6 +65,8 @@ namespace FormControlThemeBase {
 WEBCORE_EXPORT bool shouldHaveSpinButton(const HTMLInputElement&);
 WEBCORE_EXPORT Color datePlaceholderTextColor(const Color& textColor, const Color& backgroundColor);
 WEBCORE_EXPORT void setColorWellSwatchBackground(HTMLElement&, Color);
+// The theme that gives the base answers: the one the DOM uses without a render layer.
+WEBCORE_EXPORT FormControlTheme& baseTheme();
 }
 
 } // namespace WebCore

@@ -34,6 +34,7 @@ namespace WebCore {
 
 class LocalFrameViewBase;
 class ImageQualityController;
+class LayerTreeCompositor;
 class RenderLayerCompositor;
 class RenderLayoutState;
 class RenderViewLayoutState;
@@ -151,6 +152,8 @@ public:
     // Notification that this view moved into or out of a native window.
     void setIsInWindow(bool);
 
+    // The view's compositor as the tree sees it; null when nothing composites the view.
+    LayerTreeCompositor* layerTreeCompositor();
     // Compatibility accessor for paint-side callers; the compositor is created by the paint service.
     WEBCORE_EXPORT RenderLayerCompositor& compositor();
     WEBCORE_EXPORT bool NODELETE usesCompositing() const;
