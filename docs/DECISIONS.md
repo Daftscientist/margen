@@ -1360,3 +1360,33 @@ Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a decla
 - A tree header does not include the headers of layout state it only points at: RenderBox.h declares `ShapeOutsideInfo`, and RenderBlock.h no longer includes LineWidth.h.
 
 **Why.** A host that builds and inspects a render tree must be able to hold lines it did not lay out and edit the tree around them without linking the formatting contexts. Splitting by what is read against what is computed, not by directory, puts the border where the data already flows one way; moving bodies unchanged keeps the review small. What still crosses the border (the block owns the `LineLayout` object, the published runs point at layout boxes) is recorded in STUBS.md "G5 modern".
+
+## 2026-12-22: licensing is per file; what Margen writes is `MIT OR Apache-2.0`, WebKit's files keep their licences
+
+**Problem.** The repository said Margen's own code is `LGPL-2.1-or-later` and WebKit's files "keep their own licences", but recorded neither per file: about 17,000 of the 18,000 tracked files had no machine-readable licence, the crates' `Cargo.toml` all said `LGPL-2.1-or-later` whatever their files held (`boxpaint` and the hosts said `MIT OR Apache-2.0`), nothing said which WebKit files are BSD (portable with attribution) and which are LGPL (a rewrite has to be clean-room, 2026-12-21), and a closed-source user could not tell what the licences ask of them.
+
+**Decision.**
+
+- **Licensing is per file, in the REUSE standard.** A file has an `SPDX-License-Identifier` line or is covered by [`REUSE.toml`](../REUSE.toml); the licence texts are in `LICENSES/`; `reuse lint` runs in the Checks workflow. WebKit's files keep the notice they came with and get no tag added: changing 12,000 files' headers would collide with every open branch and with the carrying of WebKit's upstream fixes (`scripts/upstream-sync.py`), so `REUSE.toml` states what each header says.
+- **`scripts/crate-licence.py` is the one place that knows how.** It reads each engine file's header notice (licence, version, "or any later version"), applies the directory rules written at the top of `REUSE.toml`, and writes `REUSE.toml`, `docs/licences.tsv` (every file not under Margen's own licence: licence, `permissive` or `copyleft`, source, owning crate), each crate's `license` (the exact SPDX expression of all its files) and the table in `docs/LICENSING.md`. It fails when any of them is out of date. `REUSE.toml` names the files it read by file name, not by path, so a file moved between `webkit/` and a crate stays covered.
+- **What the project writes itself is `MIT OR Apache-2.0`**: Rust, C headers and shims, scripts, build tooling, tests, documents, and the embedding layer and test programs in `Source/Margen/`. `LICENSE-MIT` and `LICENSE-APACHE` are at the root. The tags of about 220 files that said `LGPL-2.1-or-later` were changed to match (scripts, tests, shims, hand-written headers, the bindings' test double and Node addon, and the `Source/Margen/` files that carry no copyright but Margen's).
+- **What stays LGPL-2.1-or-later:** C++ written as part of the engine library (the stage code with function bodies moved out of WebKit, registrations), because it is compiled into WebCore's library and may contain WebKit code that nobody has checked file by file; and files generated from WebKit's WebIDL (the bindgen and docgen outputs): a generated file has the licence of its inputs. A file can leave this group by changing its tag after someone has checked it.
+- **Contributions: inbound = outbound,** with a `Signed-off-by` line (Developer Certificate of Origin) and no separate contributor agreement ([CONTRIBUTING.md](../CONTRIBUTING.md#licensing-of-your-contribution)).
+- **The LGPL's duties are written in plain words** in `docs/LICENSING.md`: dynamic against static linking, and what a closed-source program must provide. Shipping a shared library is the recommended form; how Cargo's static linking meets the relinking duty is **not settled**.
+
+**Why.**
+
+- Per-file records are the only form that is true for this tree. A crate with no LGPL file (`boxpaint`, `webleaf`, the hosts) can then say so, and `licences.tsv` lists, for every other crate, the files that stand between it and `MIT OR Apache-2.0`, split into those that can be ported with attribution and those that need a clean-room rewrite.
+- Relicensing the project's own code from LGPL to `MIT OR Apache-2.0` costs nothing in obligations (a combined library is distributed under the LGPL either way) and lets the crates written from the specifications, the tools and the glue be used anywhere, which is what the 2026-12-21 rule for new crates already intended.
+- Keeping the LGPL tag on engine C++ of uncertain origin is the safe error: a file wrongly kept as LGPL costs a later retag; a WebKit-derived file wrongly published as `MIT OR Apache-2.0` is a licence violation.
+
+**Alternatives.**
+
+- An SPDX tag in every file. Rejected for WebKit's files for the reason above; it is what contributors do for new files.
+- `LGPL-2.1-or-later` for everything Margen writes, as before. Rejected: it hides which crates are clean of it, and Rust code that no WebKit file ever touched would carry a copyleft licence for no reason.
+- One licence expression for the whole repository. Rejected: it cannot be true.
+
+**Needs the owner.** Legal review of the model, of the notices as the script reads them, of the relicensing, of `LGPL-2.0-only` files next to `LGPL-2.1-or-later` ones, and of the relinking question ([LICENSING.md](LICENSING.md#open-questions-for-the-legal-review)). Not legal advice.
+
+**Result.** `reuse lint` passes (every file has a licence and a copyright holder). `python3 scripts/crate-licence.py` passes: `REUSE.toml`, `docs/licences.tsv`, the crates' `license` fields and the crate table agree with the files. Files were moved nowhere and no test changed.
+
