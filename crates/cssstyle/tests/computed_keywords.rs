@@ -179,3 +179,13 @@ fn box_decoration_break_is_one_property_under_two_names() {
 fn initial_letter_is_one_property_under_two_names() {
     check(&[("initial-letter", "1 2", "1 2"), ("initial-letter", "3", "3"), ("-webkit-initial-letter", "3 4", "3 4")]);
 }
+
+#[test]
+fn margin_trim_computes_both_block_edges_to_block() {
+    check(&[
+        ("margin-trim", "block", "block"),
+        ("margin-trim", "block-end block-start", "block"),
+        ("margin-trim", "block-end", "block-end"),
+        ("margin-trim", "inline", "none"),
+    ]);
+}

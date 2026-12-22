@@ -572,3 +572,15 @@ fn initial_letter_has_its_standard_name() {
     assert_round_trips("initial-letter", &["normal", "1 2", "3"]);
     assert_eq!(parse_declarations("-webkit-initial-letter: 3 4").as_deref(), Some("initial-letter: 3 4;"));
 }
+
+#[test]
+fn margin_trim_has_block_edges_only() {
+    // css/css-box/parsing/margin-trim.html
+    assert_round_trips("margin-trim", &["none", "block", "block-start", "block-end"]);
+    assert_serializes("margin-trim", &[("block-start block-end", "block"), ("block-end block-start", "block")]);
+    assert_rejects(
+        "margin-trim",
+        &["inline", "inline-start", "inline-end", "inline-start inline-end", "block inline", "block-start inline-start"],
+    );
+    assert_rejects("margin-trim", &["block block", "block-start block-start", "block-start block-end block", "none block", "auto"]);
+}
