@@ -398,6 +398,33 @@ pub fn run<T: Send>(job: impl FnOnce() -> T + Send) -> T {
     }
 }
 
+/// Queues `job` for the engine thread and returns at once, without waiting for it. Jobs run in the order they were
+/// queued, together with those of [`run`]. Called on the engine thread itself the job runs in place, as [`run`] does.
+///
+/// For callers that cannot afford to block inside [`run`]: the C library's hand-over of a foreign thread's call, which
+/// must stay free to run the callbacks that call causes (margen-abi, "Threads"). A panic in `job` is caught and
+/// dropped on the engine thread, which keeps running. Panics when the engine thread cannot run jobs (a thread of the
+/// program's own adopted the engine, or the platform host has no threads and the single thread is not WebKit's main
+/// thread); callers that must not unwind catch it with [`margen_platform::thread::catch_panic`].
+pub fn post(job: impl FnOnce() + Send + 'static) {
+    if is_engine_thread() {
+        job();
+        return;
+    }
+    if !platform_thread::available() {
+        run_without_threads(job);
+        return;
+    }
+    start_engine_thread();
+    let task: Job = Box::new(move || {
+        let _ = platform_thread::catch_panic(job);
+    });
+    if let Err(refused) = QUEUE.send(task) {
+        drop(refused);
+        stopped();
+    }
+}
+
 /// Runs one pass of WebKit's run loop on the engine thread: [`HostLoop::run_pending`] there. Returns when to call it
 /// next, as that does. Attaching the loop is part of the call, so a host needs nothing else to drive it.
 pub fn run_pending<T: LoopTime>(now: T) -> Option<T> {
