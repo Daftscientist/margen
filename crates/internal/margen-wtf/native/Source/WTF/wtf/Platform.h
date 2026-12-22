@@ -51,7 +51,6 @@
 /* HAVE() - specific system features (headers, functions or similar) that are present or not */
 #include <wtf/PlatformHave.h>
 
-
 /* ==== Policy decision macros: these define policy choices for a particular port. ==== */
 
 /* USE() - use a particular third-party library or optional OS service */
@@ -60,12 +59,10 @@
 /* ENABLE() - turn on a specific feature of WebKit */
 #include <wtf/PlatformEnable.h>
 
-
 /* ==== Helper macros ==== */
 
 /* Macros for specifing specific calling conventions. */
 #include <wtf/PlatformCallingConventions.h>
-
 
 /* ==== Platform additions: additions to Platform.h from outside the main repository ==== */
 
@@ -84,35 +81,23 @@
 /* IWYU pragma: end_exports */
 #undef WTF_PLATFORM_GUARD_AGAINST_INDIRECT_INCLUSION
 
-
 /* FIXME: The following are currenly positioned at the bottom of this file as they either
    are currently dependent on macros they should not be and need to be refined or do not
    belong as part of Platform.h at all. */
-
 
 #if USE(GLIB)
 #define GLIB_VERSION_MIN_REQUIRED GLIB_VERSION_2_56
 #define GLIB_VERSION_MAX_ALLOWED G_ENCODE_VERSION(2, 74)
 #endif
 
-#if PLATFORM(GTK)
 #if USE(GTK4)
 #define GDK_VERSION_MIN_REQUIRED GDK_VERSION_4_0
 #else
 #define GDK_VERSION_MIN_REQUIRED GDK_VERSION_3_22
 #endif
-#endif
 
 #if USE(SOUP)
 #define SOUP_VERSION_MIN_REQUIRED SOUP_VERSION_3_0
-#endif
-
-#if PLATFORM(COCOA)
-/* Cocoa defines a series of platform macros for debugging. */
-/* Some of them are really annoying because they use common names (e.g. check()). */
-/* Disable those macros so that we are not limited in how we name methods and functions. */
-#undef __ASSERT_MACROS_DEFINE_VERSIONS_WITHOUT_UNDERSCORES
-#define __ASSERT_MACROS_DEFINE_VERSIONS_WITHOUT_UNDERSCORES 0
 #endif
 
 /* FIXME: This does not belong in Platform.h and should instead be included in another mechanism (compiler option, prefix header, config.h, etc) */
@@ -122,9 +107,6 @@
 #define U_SHOW_CPLUSPLUS_HEADER_API 0
 #ifdef __cplusplus
 #define UCHAR_TYPE char16_t
-#endif
-#if PLATFORM(COCOA)
-#define U_DISABLE_RENAMING 1
 #endif
 
 #if COMPILER(MSVC)
@@ -137,9 +119,7 @@
 /* FIXME: Any remaining use of TARGET_OS_IPHONE should be removed outside of Apple only files and replaced with OS() checks. */
 /* Set TARGET_OS_IPHONE to 0 by default to allow using it as a guard
  * in cross-platform the same way as it is used in OS(DARWIN) code. */ 
-#if !defined(TARGET_OS_IPHONE) && !OS(DARWIN)
 #define TARGET_OS_IPHONE 0
-#endif
 
 /* FIXME: This does not belong in Platform.h and should instead be included in another mechanism (compiler option, prefix header, config.h, etc) */
 #if COMPILER(MSVC)
@@ -153,23 +133,11 @@
 #endif
 
 /* FIXME: The availability of RSA_PSS should not depend on the policy decision to USE(GCRYPT). */
-#if PLATFORM(MAC) || PLATFORM(IOS) || PLATFORM(MACCATALYST) || PLATFORM(VISION) || USE(GCRYPT) || USE(OPENSSL)
+#if USE(GCRYPT) || USE(OPENSSL)
 #define HAVE_RSA_PSS 1
 #endif
 
-/* FIXME: Remove dependence on ENABLE(WEB_RTC). */
-#if PLATFORM(COCOA) && ENABLE(WEB_RTC)
-#define USE_LIBWEBRTC 1
-#endif
-
 /* FIXME: This is used to "turn on a specific feature of WebKit", so should be converted to an ENABLE macro. */
-#if PLATFORM(COCOA) || PLATFORM(GTK) || PLATFORM(WPE)
 #define USE_ACCESSIBILITY_CONTEXT_MENUS 1
-#endif
 
-#if OS(WINDOWS)
-// https://github.com/MicrosoftDocs/cpp-docs/blob/main/docs/cpp/empty-bases.md
-#define WTF_EMPTY_BASE_CLASS __declspec(empty_bases)
-#else
 #define WTF_EMPTY_BASE_CLASS
-#endif

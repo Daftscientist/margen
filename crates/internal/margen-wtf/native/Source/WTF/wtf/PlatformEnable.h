@@ -28,10 +28,14 @@
 
 #pragma once
 
+/* Margen: the values of ENABLE() for the one configuration Margen builds, WebKit's GTK port on Linux
+   (the crates and the integrated engine alike). The branches for other ports and systems are removed, with
+   the conditions on them; the values are those WebKit gives that configuration (docs/DECISIONS.md,
+   "OS-agnostic core, part 2"). */
+
 #ifndef WTF_PLATFORM_GUARD_AGAINST_INDIRECT_INCLUSION
 #error "Please #include <wtf/Platform.h> instead of this file directly."
 #endif
-
 
 #define ENABLE(WTF_FEATURE) (defined ENABLE_##WTF_FEATURE && ENABLE_##WTF_FEATURE)
 
@@ -55,7 +59,6 @@
  * Get the list of features enabled by default for a PLATFORM(XXX): gcc -E -dM -I. -DWTF_PLATFORM_XXX "wtf/Platform.h" | grep "ENABLE_\w\+ 1" | cut -d' ' -f2 | sort
  */
 
-
 /* FIXME: This should be renamed to ENABLE_ASSERTS for consistency and so it can be used as ENABLE(ASSERTS). */
 /* ASSERT_ENABLED should be true if we want the current compilation unit to
    do debug assertion checks unconditionally (e.g. treat a debug ASSERT
@@ -68,7 +71,6 @@
 #define ASSERT_ENABLED 1
 #endif
 #endif
-
 
 /* ==== Platform additions: additions to PlatformEnable.h from outside the main repository ==== */
 
@@ -84,29 +86,10 @@
 #endif
 #endif
 
-
-
 /* ==== Platform specific defaults ==== */
 
-/* --------- Apple Cocoa platforms --------- */
-#if PLATFORM(COCOA)
-#include <wtf/PlatformEnableCocoa.h>
-#endif
-
-/* --------- Windows port --------- */
-#if PLATFORM(WIN)
-#include <wtf/PlatformEnableWin.h>
-#endif
-
-/* --------- PlayStation port --------- */
-#if PLATFORM(PLAYSTATION)
-#include <wtf/PlatformEnablePlayStation.h>
-#endif
-
 /* --------- GTK/WPE port --------- */
-#if PLATFORM(GTK) || PLATFORM(WPE)
 #include <wtf/PlatformEnableGlib.h>
-#endif
 
 /* ---------  ENABLE macro defaults --------- */
 
@@ -300,7 +283,7 @@
 /* Enable IPC testing on all ASAN builds and debug builds. Enable it in GLib ports when assertions are enabled. */
 /* In GLib ports, only enable for GCC builds, as this is what we currently test in EWS and clang-18 is significantly */
 /* slow to build when IPC testing is enabled. */
-#if ((ASAN_ENABLED || !defined(NDEBUG)) && PLATFORM(COCOA)) || (ASSERT_ENABLED && (PLATFORM(GTK) || PLATFORM(WPE)) && COMPILER(GCC))
+#if ASSERT_ENABLED && COMPILER(GCC)
 #define ENABLE_IPC_TESTING_API 1
 #endif
 #endif
@@ -456,12 +439,6 @@
 // ORIENTATION_EVENTS should never get enabled on Desktop, only Mobile.
 #if !defined(ENABLE_ORIENTATION_EVENTS)
 #define ENABLE_ORIENTATION_EVENTS 0
-#endif
-
-#if OS(WINDOWS)
-#if !defined(ENABLE_PAN_SCROLLING)
-#define ENABLE_PAN_SCROLLING 1
-#endif
 #endif
 
 #if !defined(ENABLE_PAYMENT_REQUEST)
@@ -639,10 +616,6 @@
 #define ENABLE_WEBGPU PLATFORM(COCOA)
 #endif
 
-#if !defined(ENABLE_WEBGPU_BY_DEFAULT) && ((PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 260000) || PLATFORM(IOS) || PLATFORM(VISION))
-#define ENABLE_WEBGPU_BY_DEFAULT 1
-#endif
-
 #if !defined(ENABLE_WEBXR_HIT_TEST)
 #define ENABLE_WEBXR_HIT_TEST 0
 #endif
@@ -710,14 +683,11 @@
 #define ENABLE_UNPREFIXED_BACKDROP_FILTER 0
 #endif
 
-
 /* FIXME: This section of the file has not been cleaned up yet and needs major work. */
 
 /* FIXME: JSC_OBJC_API_ENABLED does not match the normal ENABLE naming convention. */
-#if !PLATFORM(COCOA)
 #if !defined(JSC_OBJC_API_ENABLED)
 #define JSC_OBJC_API_ENABLED 0
-#endif
 #endif
 
 /* The JIT is enabled by default on all x86-64 & ARM64 platforms. */
@@ -784,11 +754,11 @@
 #if !defined(ENABLE_DFG_JIT) && ENABLE(JIT)
 
 /* Enable the DFG JIT on X86 and X86_64. */
-#if CPU(X86_64) && (OS(DARWIN) || OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(HURD) || OS(WINDOWS))
+#if CPU(X86_64)
 #define ENABLE_DFG_JIT 1
 #endif
 
-#if CPU(ARM64) && (OS(DARWIN) || OS(LINUX) || OS(FREEBSD))
+#if CPU(ARM64)
 #define ENABLE_DFG_JIT 1
 #endif
 
@@ -834,27 +804,14 @@
 #define ENABLE_WEBASSEMBLY_BBQJIT 0
 #endif
 
-#if !defined(ENABLE_WEBASSEMBLY) && (ENABLE(B3_JIT) && PLATFORM(COCOA) && CPU(ADDRESS64))
-#define ENABLE_WEBASSEMBLY 1
-#define ENABLE_WEBASSEMBLY_OMGJIT 1
-#define ENABLE_WEBASSEMBLY_BBQJIT 1
-#endif
-
-#if !defined(ENABLE_WEBASSEMBLY) && CPU(ADDRESS64) && PLATFORM(COCOA) && !ENABLE(C_LOOP)
-#define ENABLE_WEBASSEMBLY 1
-#endif
-
 /* WebAssembly Debugger - GDB Remote Protocol debugging for WebAssembly.
  * Restricted to macOS only. Supports JSC shell TCP socket mode and WebKit RWI integration. */
-#if !defined(ENABLE_WEBASSEMBLY_DEBUGGER) && PLATFORM(MAC) && ENABLE(WEBASSEMBLY)
-#define ENABLE_WEBASSEMBLY_DEBUGGER 1
-#endif
 
 /* The SamplingProfiler is the probabilistic and low-overhead profiler used by
  * JSC to measure where time is spent inside a JavaScript program.
  * In configurations other than Windows and Darwin, because layout of mcontext_t depends on standard libraries (like glibc),
  * sampling profiler is enabled if WebKit uses pthreads and glibc. */
-#if !defined(ENABLE_SAMPLING_PROFILER) && (!ENABLE(C_LOOP) && (OS(WINDOWS) || HAVE(MACHINE_CONTEXT)))
+#if !defined(ENABLE_SAMPLING_PROFILER) && !ENABLE(C_LOOP) && HAVE(MACHINE_CONTEXT)
 #define ENABLE_SAMPLING_PROFILER 1
 #endif
 
@@ -883,10 +840,6 @@
 /* Determine if we need to enable Computed Goto Opcodes or not: */
 #if HAVE(COMPUTED_GOTO) || !ENABLE(C_LOOP)
 #define ENABLE_COMPUTED_GOTO_OPCODES 1
-#endif
-
-#if PLATFORM(COCOA)
-#define ENABLE_OFFLINE_ASM_ALT_ENTRY 1
 #endif
 
 /* Regular Expression Tracing - Set to 1 to trace RegExp's in jsc.  Results dumped at exit */
@@ -985,14 +938,6 @@
 #define ENABLE_GC_VALIDATION 1
 #endif
 
-#if OS(DARWIN) && ENABLE(JIT) && USE(APPLE_INTERNAL_SDK) && CPU(ARM64E) && HAVE(JIT_CAGE) && !PLATFORM(MAC) && !PLATFORM(MACCATALYST)
-#define ENABLE_JIT_CAGE 1
-#endif
-
-#if OS(DARWIN) && CPU(ADDRESS64) && ENABLE(JIT) && (ENABLE(JIT_CAGE) || ASSERT_ENABLED)
-#define ENABLE_JIT_OPERATION_VALIDATION 1
-#endif
-
 #if USE(APPLE_INTERNAL_SDK) && ENABLE(DISASSEMBLER) && CPU(ARM64E) && HAVE(DLADDR)
 #define ENABLE_JIT_OPERATION_DISASSEMBLY 1
 #endif
@@ -1001,11 +946,7 @@
 #define ENABLE_JIT_SIGN_ASSEMBLER_BUFFER 1
 #endif
 
-#if !defined(ENABLE_JIT_SCAN_ASSEMBLER_BUFFER_FOR_ZEROES) && CPU(X86_64) && PLATFORM(MAC)
-#define ENABLE_JIT_SCAN_ASSEMBLER_BUFFER_FOR_ZEROES 1
-#endif
-
-#if !defined(ENABLE_BINDING_INTEGRITY) && !OS(WINDOWS)
+#if !defined(ENABLE_BINDING_INTEGRITY)
 #define ENABLE_BINDING_INTEGRITY 1
 #endif
 
@@ -1017,7 +958,7 @@
    that executes each opcode. It cannot be supported by the CLoop since there's no way to embed the
    OpcodeID word in the CLoop's switch statement cases. It is also currently not implemented for MSVC.
 */
-#if !defined(ENABLE_LLINT_EMBEDDED_OPCODE_ID) && !ENABLE(C_LOOP) && (CPU(X86) || CPU(X86_64) || CPU(ARM64) || (CPU(ARM_THUMB2) && OS(DARWIN)) || CPU(RISCV64))
+#if !defined(ENABLE_LLINT_EMBEDDED_OPCODE_ID) && !ENABLE(C_LOOP) && (CPU(X86) || CPU(X86_64) || CPU(ARM64) || CPU(RISCV64))
 #define ENABLE_LLINT_EMBEDDED_OPCODE_ID 1
 #endif
 
@@ -1075,12 +1016,6 @@
 #define ENABLE_WEBPROCESS_CACHE 0
 #endif
 
-#if !defined(ENABLE_FEATURE_DEFAULT_VALIDATION) && PLATFORM(MAC)
-// FIXME: Check feature flag default values on other platforms once it's
-// possible to make feature status conditional.
-#define ENABLE_FEATURE_DEFAULT_VALIDATION 1
-#endif
-
 #if !defined(ENABLE_EXTENSION_CAPABILITIES) \
     && USE(EXTENSIONKIT)
 #define ENABLE_EXTENSION_CAPABILITIES 1
@@ -1091,44 +1026,11 @@
 #define ENABLE_LINEAR_MEDIA_PLAYER 1
 #endif
 
-#if !defined(ENABLE_WRITING_SUGGESTIONS) \
-    && (PLATFORM(COCOA) && HAVE(INLINE_PREDICTIONS) && !PLATFORM(MACCATALYST))
-#define ENABLE_WRITING_SUGGESTIONS 1
-#endif
-
-#if !defined(ENABLE_ALL_LEGACY_REGISTERED_SPECIAL_URL_SCHEMES) && !PLATFORM(COCOA)
+#if !defined(ENABLE_ALL_LEGACY_REGISTERED_SPECIAL_URL_SCHEMES)
 #define ENABLE_ALL_LEGACY_REGISTERED_SPECIAL_URL_SCHEMES 1
-#endif
-
-#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED < 260000
-#define ENABLE_TILED_CA_DRAWING_AREA 1
 #endif
 
 #if !defined(ENABLE_ALLOW_MULTIPLE_COMMIT_LAYER_TREE_PENDING)
 #define ENABLE_ALLOW_MULTIPLE_COMMIT_LAYER_TREE_PENDING 0
 #endif
 
-#if !defined(ENABLE_TLS_1_2_DEFAULT_MINIMUM) \
-    && ((PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 260000) \
-    || PLATFORM(IOS) || PLATFORM(MACCATALYST) || PLATFORM(VISION) \
-    || PLATFORM(WATCHOS) || PLATFORM(APPLETV))
-#define ENABLE_TLS_1_2_DEFAULT_MINIMUM 1
-#endif
-
-#if !defined(ENABLE_IPC_TESTING_SWIFT) \
-    && (PLATFORM(MAC) && __MAC_OS_X_VERSION_MAX_ALLOWED >= 260500)
-#define ENABLE_IPC_TESTING_SWIFT 1
-#endif
-
-#if PLATFORM(MAC) && __MAC_OS_X_VERSION_MIN_REQUIRED >= 270000
-#define ENABLE_SCROLL_POCKET_IN_FULLSCREEN 1
-#endif
-
-#if !defined(ENABLE_BACK_FORWARD_LIST_SWIFT) \
-    && ((PLATFORM(MAC) && __MAC_OS_X_VERSION_MAX_ALLOWED >= 260500) \
-    || ((PLATFORM(IOS) || PLATFORM(MACCATALYST)) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270000) \
-    || (PLATFORM(VISION) && __VISION_OS_VERSION_MAX_ALLOWED >= 270000) \
-    || (PLATFORM(WATCHOS) && __WATCH_OS_VERSION_MAX_ALLOWED >= 270000) \
-    || (PLATFORM(APPLETV) && __TV_OS_VERSION_MAX_ALLOWED >= 270000))
-#define ENABLE_BACK_FORWARD_LIST_SWIFT 1
-#endif
