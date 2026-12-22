@@ -1,0 +1,85 @@
+# What each argument is, in a few words: the argument's name in snake_case, or Interface.member.name where one member
+# means something else by it, then the words. A name in "options" or "init" is a set of settings.
+attr	the attribute to add or take away
+before	what to put it in front of; nothing means at the end
+bubbles	whether the event also reaches the elements around it
+callback	your function
+cancelable	whether a listener may refuse the event
+child	the child it is about
+class_names	one or more classes, with spaces between them
+condition_text	a condition, as in `@supports`
+count	how many characters
+data	the text
+deep	whether to copy everything inside as well
+descriptor	the property's name, kind of value and first value
+direction	`"forward"`, `"backward"` or `"none"`
+doctype	the doctype of the new document
+document	the page that the new object belongs to
+element	the element
+element_id	the id to look for
+element_name	the name to look for
+end	where it ends
+engine	the engine you ask about
+error	the message; an empty one means that all is well
+event	the event to send
+event_init_dict	the settings of the event
+filter	your function that says which nodes to show
+force	true only adds, false only takes away
+form	the form to collect from
+fragment	the HTML to read
+how	which ends to compare: one of the constants of a range
+html	the HTML to read
+ident	the name to escape
+index	which one, counted from 0
+init	the settings
+key	the step, such as `"50%"`
+listener	your listener
+local_name	the name of the element or attribute
+n	how many steps
+name	the name
+namespace_uri	the namespace, or nothing for plain HTML
+new_medium	the media query to add
+new_parent	the element to put around it
+new_token	the word that takes its place
+node	the node
+nodes	what to put there: elements, or strings that become text
+offset	where to start, counted from 0
+old_medium	the media query to take away
+option	the option to put there
+options	extra settings
+other	the node to compare with
+position	`"beforebegin"`, `"afterbegin"`, `"beforeend"` or `"afterend"`
+prefix	the prefix of the namespace
+priority	`"important"` or nothing
+property	the CSS property, such as `"color"`
+pseudo_element	a part of the element, such as `"::before"`
+public_id	the public id of the doctype
+qualified_name	the name, such as `"href"`
+Document.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
+Element.getElementsByTagName.qualified_name	the name of the element, or `"*"` for all
+replacement	the text to put there
+root	where the walk starts
+rule	the CSS of the rule
+selection_mode	what to select after: `"select"`, `"start"`, `"end"` or `"preserve"`
+selector	the selector of the rule
+selectors	a CSS selector, such as `"a[href]"`
+signals	the signals to follow
+source_range	the range to compare with
+start	where it starts
+style	the declarations of the rule
+submitter	the button that sends the form
+system_id	the address of the doctype
+target	the node to watch
+Document.createProcessingInstruction.target	the name after `<?`
+text	the text
+title	the title of the new document
+to_start	true for the start of the range, false for its end
+token	the word
+tokens	one or more words
+type	the kind of event, such as `"click"`
+unit	the unit, such as `"word"`
+value	the new value
+what_to_show	which kinds of node to show
+where	`"beforebegin"`, `"afterbegin"`, `"beforeend"` or `"afterend"`
+x	how far from the left, in pixels
+y	how far from the top, in pixels

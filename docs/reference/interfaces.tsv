@@ -1,0 +1,122 @@
+# The interfaces of the reference, in the order the pages list them: section, interface, what it is in one sentence.
+# "Most used" comes first; the rest of a section follows its first line.
+Page	Window	A page: the document, its size and its settings.
+Page	Document	The parsed page. Find and make elements here.
+Page	Element	One element, such as `<p>` or `<a>`. Most of what you do is here.
+Page	Node	What every part of the page is: elements, text and comments.
+Page	HTMLElement	What every HTML element adds, such as `title` and `style`.
+Page	DocumentFragment	A bag of nodes to add to a page in one go.
+Page	ShadowRoot	The hidden tree of an element.
+Page	Text	A piece of text.
+Page	Comment	A comment.
+Page	CharacterData	What text and comments share: reading and cutting text.
+Page	Attr	One attribute, as an object.
+Page	DocumentType	The doctype.
+Page	ProcessingInstruction	A `<?...?>` line of XML.
+Page	DOMImplementation	Makes new, empty documents.
+Events	EventTarget	Everything that can hear events.
+Events	EventListener	Your function, ready to be called for an event.
+Events	Event	Something that happened, such as a click.
+Events	SubmitEvent	A form was submitted.
+Events	FormDataEvent	The fields of a form were collected.
+Events	ToggleEvent	A `<details>` or a popover opened or closed.
+Events	AbortController	Stops what you gave its signal to.
+Events	AbortSignal	Tells its listeners to stop.
+Styles	CSSStyleDeclaration	A set of CSS properties: an element's own, a rule's or the computed ones.
+Styles	CSSStyleSheet	One style sheet, whose rules you can change.
+Styles	StyleSheet	What every style sheet has.
+Styles	StyleSheetList	The style sheets of a page.
+Styles	MediaList	The media queries of a style sheet or a rule.
+Styles	CSS	Small helpers: escape a name, ask what is supported.
+Style rules	CSSRule	What every rule has.
+Style rules	CSSStyleRule	A selector and its declarations.
+Style rules	CSSRuleList	The rules of a style sheet or of a group.
+Style rules	CSSGroupingRule	A rule that holds other rules.
+Style rules	CSSConditionRule	A rule that applies when its condition holds.
+Style rules	CSSMediaRule	A `@media` rule.
+Style rules	CSSContainerRule	A `@container` rule.
+Style rules	CSSImportRule	An `@import` rule.
+Style rules	CSSKeyframesRule	A `@keyframes` rule.
+Style rules	CSSKeyframeRule	One step of a `@keyframes` rule.
+Style rules	CSSFontFaceRule	A `@font-face` rule.
+Style rules	CSSPropertyRule	A `@property` rule.
+Style rules	CSSLayerBlockRule	A `@layer` with rules inside.
+Style rules	CSSLayerStatementRule	A `@layer` that only names layers.
+Style rules	CSSScopeRule	A `@scope` rule.
+Style rules	CSSPageRule	A `@page` rule.
+Style rules	CSSCounterStyleRule	A `@counter-style` rule.
+Style rules	CSSNamespaceRule	A `@namespace` rule.
+Style rules	CSSNestedDeclarations	Declarations between nested rules.
+Style rules	CSSFontPaletteValuesRule	A `@font-palette-values` rule.
+Style rules	CSSFontFeatureValuesRule	A `@font-feature-values` rule.
+Style rules	CSSViewTransitionRule	A `@view-transition` rule.
+Forms	HTMLFormElement	A form.
+Forms	HTMLInputElement	A text field, box, button or other input.
+Forms	HTMLButtonElement	A button.
+Forms	HTMLSelectElement	A list to choose from.
+Forms	HTMLOptionElement	One choice of a list.
+Forms	HTMLTextAreaElement	A text field with several lines.
+Forms	HTMLLabelElement	The label of a control.
+Forms	HTMLFieldSetElement	A group of controls.
+Forms	HTMLLegendElement	The heading of a group of controls.
+Forms	HTMLOptGroupElement	A group of choices.
+Forms	HTMLOutputElement	The result of a sum or an action.
+Forms	HTMLMeterElement	A measured value on a scale.
+Forms	HTMLProgressElement	How far a task is.
+Forms	ValidityState	What is right and wrong with a value.
+Forms	FormData	The fields a form would send.
+Forms	HTMLFormControlsCollection	The controls of a form.
+Forms	HTMLOptionsCollection	The options of a list.
+Forms	RadioNodeList	Radio buttons that share a name.
+Links and images	HTMLAnchorElement	A link.
+Links and images	HTMLImageElement	An image.
+Links and images	HTMLLinkElement	A `<link>`, such as one to a style sheet.
+Links and images	HTMLSourceElement	One choice of file for a picture or a video.
+Links and images	HTMLMapElement	An image map.
+Links and images	HTMLAreaElement	One area of an image map.
+Links and images	HTMLBaseElement	The address that relative links start from.
+Tables	HTMLTableElement	A table.
+Tables	HTMLTableRowElement	A row.
+Tables	HTMLTableCellElement	A cell.
+Tables	HTMLTableSectionElement	The head, a body or the foot of a table.
+Tables	HTMLTableCaptionElement	The caption of a table.
+Tables	HTMLTableColElement	A column, or a group of them.
+Lists	NodeList	A list of nodes, as a search gives it.
+Lists	HTMLCollection	A live list of elements.
+Lists	DOMTokenList	A set of words, such as the classes of an element.
+Lists	NamedNodeMap	The attributes of an element.
+Lists	DOMStringMap	The `data-` attributes of an element.
+Walks and ranges	TreeWalker	Walks over a tree, showing only what you ask for.
+Walks and ranges	NodeIterator	Goes through nodes one by one.
+Walks and ranges	NodeFilter	Says which nodes a walk shows.
+Walks and ranges	Range	A piece of the page, from one point to another.
+Walks and ranges	StaticRange	A range that does not follow changes.
+Walks and ranges	AbstractRange	What every range has.
+Walks and ranges	MutationObserver	Tells you what changed in the page.
+Walks and ranges	MutationRecord	One change.
+Other elements	HTMLTemplateElement	A piece of HTML to copy later.
+Other elements	HTMLStyleElement	A `<style>` element.
+Other elements	HTMLScriptElement	A script. Margen never runs it.
+Other elements	HTMLSlotElement	A place in a shadow tree for the host's children.
+Other elements	HTMLDetailsElement	Details that open and close.
+Other elements	HTMLMetaElement	A piece of metadata.
+Other elements	HTMLTitleElement	The title of the page.
+Other elements	HTMLBodyElement	The body.
+Other elements	HTMLHtmlElement	The root element.
+Other elements	HTMLHeadingElement	A heading.
+Other elements	HTMLParagraphElement	A paragraph.
+Other elements	HTMLDivElement	A `<div>`.
+Other elements	HTMLOListElement	A numbered list.
+Other elements	HTMLUListElement	A bulleted list.
+Other elements	HTMLLIElement	An item of a list.
+Other elements	HTMLDListElement	A list of terms.
+Other elements	HTMLMenuElement	A `<menu>`.
+Other elements	HTMLDirectoryElement	The old `<dir>`.
+Other elements	HTMLTimeElement	A date or a time.
+Other elements	HTMLDataElement	A value for programs with text for people.
+Other elements	HTMLQuoteElement	A quote.
+Other elements	HTMLModElement	Inserted or deleted text.
+Other elements	HTMLPreElement	Text with its spaces kept.
+Other elements	HTMLBRElement	A line break.
+Other elements	HTMLHRElement	A dividing line.
+Other elements	HTMLFontElement	The old `<font>`.

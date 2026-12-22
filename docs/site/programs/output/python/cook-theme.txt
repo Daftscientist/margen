@@ -1,0 +1,2 @@
+docs theme-light light
+docs theme-dark dark

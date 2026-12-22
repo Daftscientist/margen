@@ -1,0 +1,50 @@
+# The Rust programs the documentation shows (docs/site/programs/README.md). A workspace of its own, so that they are not
+# part of the crates' build; run.sh builds them.
+[workspace]
+
+[package]
+name = "margen-docs-programs"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+margen = { path = "../../../../crates/margen" }
+# Margen's parts on their own.
+animtimeline = { path = "../../../../crates/animtimeline", optional = true }
+boxlayout = { path = "../../../../crates/boxlayout", optional = true }
+cssparse = { path = "../../../../crates/cssparse", optional = true }
+cssstyle = { path = "../../../../crates/cssstyle", optional = true }
+domtree = { path = "../../../../crates/domtree", optional = true }
+html-to-png = { path = "../../../../examples/html-to-png", optional = true }
+markdom = { path = "../../../../crates/markdom", optional = true }
+
+[features]
+default = ["parts"]
+# The programs that use the parts need the engine's crates; the others need `margen` only.
+parts = ["dep:animtimeline", "dep:boxlayout", "dep:cssparse", "dep:cssstyle", "dep:domtree", "dep:html-to-png", "dep:markdom"]
+
+[[bin]]
+name = "measure"
+required-features = ["parts"]
+
+[[bin]]
+name = "picture"
+required-features = ["parts"]
+
+[[bin]]
+name = "renderer"
+required-features = ["parts"]
+
+[[bin]]
+name = "animate"
+required-features = ["parts"]
+
+[[bin]]
+name = "css-check"
+required-features = ["parts"]
+
+[[bin]]
+name = "home-size"
+required-features = ["parts"]

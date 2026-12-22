@@ -1,0 +1,539 @@
+# One sentence for each member that has no longer description in <Interface>.md. The first column is Interface.member, or
+# a member name alone for every interface that has it and no line of its own. The second column is what the member does.
+#
+# --- names many interfaces share
+form	The form this control belongs to, or null.
+labels	The `<label>` elements of this control.
+name	The name of the control in the submitted form.
+value	The current value, as text.
+defaultValue	The value the page gave the control, which a form reset goes back to.
+disabled	Whether the control is turned off.
+required	Whether the control must have a value before the form is valid.
+readOnly	Whether the user may read the value but not change it.
+multiple	Whether more than one value can be chosen.
+placeholder	The hint shown while the control is empty.
+autocomplete	What the browser may fill in for the user, such as `email`.
+willValidate	Whether the control takes part in form validation.
+validity	What is right and wrong with the value, as a `ValidityState`.
+validationMessage	The message that says what is wrong with the value, or an empty string.
+checkValidity	Says whether the value is valid, and fires `invalid` when it is not.
+setCustomValidity	Marks the control as invalid with your own message; an empty string clears it.
+select	Selects all the text in the control.
+selectionStart	Where the selected text starts.
+selectionEnd	Where the selected text ends.
+selectionDirection	Which way the text was selected: `forward`, `backward` or `none`.
+setSelectionRange	Selects the text between two positions.
+setRangeText	Replaces a part of the text with other text.
+minLength	The least number of characters the value may have.
+maxLength	The greatest number of characters the value may have.
+dirName	The form field that sends the direction of the text.
+formAction	The address this button submits the form to, instead of the form's own.
+formEnctype	How this button encodes the form, instead of the form's own way.
+formMethod	The HTTP method this button submits with, instead of the form's own.
+formNoValidate	Whether this button submits the form without checking it.
+formTarget	Where this button shows the response, instead of the form's own target.
+lastChangeWasUserEdit	Whether the user made the last change, and not a program.
+href	The full address, resolved against the page's own address.
+origin	The scheme, host and port of the address.
+protocol	The scheme of the address, such as `https:`.
+username	The user name in the address.
+password	The password in the address.
+host	The host and port of the address.
+hostname	The host of the address, without the port.
+port	The port of the address, or an empty string for the usual one.
+pathname	The path of the address.
+search	The query of the address, starting with `?`.
+hash	The part of the address after `#`, with the `#`.
+target	Where the link opens, such as `_blank`.
+rel	How the linked page relates to this one, such as `nofollow`.
+relList	The words of `rel`, as a list you can change.
+rev	The old opposite of `rel`: how this page relates to the linked one.
+hreflang	The language of the linked page.
+ping	Addresses to notify when the link is followed.
+referrerPolicy	How much of the page's address is sent along with the request.
+charset	The old way to name the character set of a linked file.
+coords	The corner points of the clickable area.
+shape	The shape of the clickable area: `rect`, `circle` or `poly`.
+alt	The text to use when the image cannot be shown.
+src	The address of the file, resolved against the page's own address.
+srcset	Addresses of the same image in other sizes.
+sizes	How wide the image is shown, for choosing from `srcset`.
+crossOrigin	How a file from another site is asked for.
+width	The `width` attribute.
+height	The `height` attribute.
+align	The old `align` attribute. Use CSS instead.
+vAlign	The old `valign` attribute. Use CSS instead.
+bgColor	The old `bgcolor` attribute. Use CSS instead.
+compact	The old `compact` attribute. Use CSS instead.
+ch	The old `char` attribute, for lining up a column on a character.
+chOff	The old `charoff` attribute, for lining up a column on a character.
+border	The old `border` attribute. Use CSS instead.
+useMap	The image map to use, such as `#map`.
+media	The media query the file or style sheet is for.
+blocking	What waits for this file, such as `render`.
+fetchPriority	How soon the file is wanted: `high`, `low` or `auto`.
+integrity	The hash the file must match.
+sheet	The style sheet that belongs to this node, or null.
+text	The text inside, as a plain string.
+cite	The address of the source.
+dateTime	The date and time for programs, as the `datetime` attribute gives it.
+length	How many there are.
+item	Gives the one at a position, or null past the end.
+namedItem	Gives the one with this id or name, or null.
+rows	The rows, in order.
+insertRow	Adds a row at a position, or at the end, and gives it back.
+deleteRow	Removes the row at a position. Use -1 for the last one.
+elements	The controls that belong to it, in order.
+cssRules	The rules inside, as a live list.
+insertRule	Parses a rule and puts it at a position, 0 being the first.
+deleteRule	Removes the rule at a position.
+style	The declarations inside the rule, which you can change.
+namespaceURI	The namespace, or null.
+prefix	The namespace prefix, or null.
+before	Adds nodes or text just before this one.
+after	Adds nodes or text just after this one.
+replaceWith	Puts nodes or text in the place of this one.
+remove	Takes this out of its parent.
+root	The node the walk started from.
+whatToShow	The kinds of node the walk shows, as a sum of the `SHOW_` constants.
+previousNode	Goes to the node before, in document order, and gives it back.
+nextNode	Goes to the next node, in document order, and gives it back.
+detach	Does nothing. It is kept for old programs.
+hspace	The old `hspace` attribute. Use CSS instead.
+vspace	The old `vspace` attribute. Use CSS instead.
+# --- walking and ranges
+NodeFilter.FILTER_ACCEPT	Show this node.
+NodeFilter.FILTER_REJECT	Leave out this node and everything inside it.
+NodeFilter.FILTER_SKIP	Leave out this node, but look inside it.
+NodeFilter.SHOW_ALL	Show every kind of node.
+NodeFilter.SHOW_ELEMENT	Show elements.
+NodeFilter.SHOW_ATTRIBUTE	Show attributes.
+NodeFilter.SHOW_TEXT	Show text.
+NodeFilter.SHOW_CDATA_SECTION	Show CDATA sections of XML.
+NodeFilter.SHOW_ENTITY_REFERENCE	Has no effect. It is kept for old programs.
+NodeFilter.SHOW_ENTITY	Has no effect. It is kept for old programs.
+NodeFilter.SHOW_PROCESSING_INSTRUCTION	Show processing instructions of XML.
+NodeFilter.SHOW_COMMENT	Show comments.
+NodeFilter.SHOW_DOCUMENT	Show documents.
+NodeFilter.SHOW_DOCUMENT_TYPE	Show the doctype.
+NodeFilter.SHOW_DOCUMENT_FRAGMENT	Show document fragments.
+NodeFilter.SHOW_NOTATION	Has no effect. It is kept for old programs.
+TreeWalker.currentNode	The node the walker is at. Set it to jump somewhere else.
+TreeWalker.parentNode	Goes to the nearest shown parent and gives it back, or null.
+TreeWalker.firstChild	Goes to the first shown child and gives it back, or null.
+TreeWalker.lastChild	Goes to the last shown child and gives it back, or null.
+TreeWalker.previousSibling	Goes to the shown sibling before and gives it back, or null.
+TreeWalker.nextSibling	Goes to the next shown sibling and gives it back, or null.
+NodeIterator.referenceNode	The node the iterator is next to.
+NodeIterator.pointerBeforeReferenceNode	Whether the iterator is before that node or after it.
+Range.constructor	Makes an empty range at the start of the document.
+Range.START_TO_START	Compares the start of one range with the start of the other.
+Range.START_TO_END	Compares the end of this range with the start of the other.
+Range.END_TO_END	Compares the end of one range with the end of the other.
+Range.END_TO_START	Compares the start of this range with the end of the other.
+Range.NODE_BEFORE	The node starts before the range.
+Range.NODE_AFTER	The node ends after the range.
+Range.NODE_BEFORE_AND_AFTER	The node starts before the range and ends after it.
+Range.NODE_INSIDE	The node is inside the range.
+Range.commonAncestorContainer	The deepest node that holds the whole range.
+Range.setStart	Moves the start to a position inside a node.
+Range.setEnd	Moves the end to a position inside a node.
+Range.setStartBefore	Moves the start to just before a node.
+Range.setStartAfter	Moves the start to just after a node.
+Range.setEndBefore	Moves the end to just before a node.
+Range.setEndAfter	Moves the end to just after a node.
+Range.collapse	Makes the range empty, at its start or at its end.
+Range.selectNode	Makes the range hold a node.
+Range.selectNodeContents	Makes the range hold everything inside a node.
+Range.compareBoundaryPoints	Says which of two ranges starts or ends first: -1, 0 or 1.
+Range.deleteContents	Removes what is in the range from the document.
+Range.extractContents	Takes what is in the range out of the document and gives it back.
+Range.cloneContents	Gives a copy of what is in the range.
+Range.insertNode	Puts a node at the start of the range.
+Range.surroundContents	Moves what is in the range into a new parent.
+Range.cloneRange	Gives a copy of the range.
+Range.isPointInRange	Says whether a position is in the range.
+Range.comparePoint	Says whether a position is before (-1), in (0) or after (1) the range.
+Range.intersectsNode	Says whether any part of a node is in the range.
+Range.toString	The text in the range.
+Range.expand	Grows the range to whole words, sentences or blocks.
+Range.compareNode	Says where a node is, as one of the `NODE_` constants.
+Range.createContextualFragment	Parses HTML as if it stood where the range starts.
+AbstractRange.startContainer	The node the range starts in.
+AbstractRange.startOffset	Where in that node the range starts.
+AbstractRange.endContainer	The node the range ends in.
+AbstractRange.endOffset	Where in that node the range ends.
+AbstractRange.collapsed	Whether the range is empty.
+StaticRange.constructor	Makes a range that does not follow changes to the document.
+# --- stopping
+AbortController.constructor	Makes a controller with a signal of its own.
+AbortController.signal	The signal to hand to what should stop.
+AbortSignal.any	Makes a signal that stops when any of these stop.
+AbortSignal.aborted	Whether the signal has been told to stop.
+# --- nodes
+Attr.localName	The attribute's name without its prefix.
+Attr.name	The attribute's name.
+Attr.value	The attribute's value.
+Attr.ownerElement	The element that has the attribute, or null.
+Attr.specified	Always true. It is kept for old programs.
+CharacterData.data	The text.
+CharacterData.length	How long the text is, in UTF-16 units.
+CharacterData.substringData	Gives a part of the text.
+CharacterData.appendData	Adds text at the end.
+CharacterData.insertData	Adds text at a position.
+CharacterData.deleteData	Removes a part of the text.
+CharacterData.replaceData	Replaces a part of the text.
+CharacterData.previousElementSibling	The element just before this text, or null.
+CharacterData.nextElementSibling	The element just after this text, or null.
+Comment.constructor	Makes a comment.
+Text.constructor	Makes a piece of text.
+Text.splitText	Cuts the text in two and gives back the second part.
+Text.wholeText	This text together with the text right next to it.
+Text.assignedSlot	The slot this text is shown in, or null.
+ProcessingInstruction.target	The name after `<?`.
+DocumentType.name	The name of the doctype, `html` for a web page.
+DocumentType.publicId	The public identifier of the doctype, or an empty string.
+DocumentType.systemId	The system identifier of the doctype, or an empty string.
+DOMImplementation.createDocumentType	Makes a doctype.
+DOMImplementation.createDocument	Makes a new XML document.
+DOMImplementation.createHTMLDocument	Makes a new HTML document with a head and a body.
+DOMImplementation.hasFeature	Always true. It is kept for old programs.
+DocumentFragment.constructor	Makes an empty fragment, a parent that disappears when you add it to a page.
+DocumentFragment.children	The elements directly inside, as a live list.
+DocumentFragment.firstElementChild	The first element inside, or null.
+DocumentFragment.lastElementChild	The last element inside, or null.
+DocumentFragment.childElementCount	How many elements are directly inside.
+DocumentFragment.prepend	Adds nodes or text at the start.
+DocumentFragment.append	Adds nodes or text at the end.
+DocumentFragment.replaceChildren	Replaces everything inside with nodes or text.
+DocumentFragment.querySelector	Finds the first element inside that matches a CSS selector.
+DocumentFragment.querySelectorAll	Finds every element inside that matches a CSS selector.
+DocumentFragment.getElementById	Finds the element inside with this id.
+ShadowRoot.mode	Whether a page can reach the shadow tree: `open` or `closed`.
+ShadowRoot.delegatesFocus	Whether focusing the host focuses something inside.
+ShadowRoot.slotAssignment	Whether slots are filled by name or by hand.
+ShadowRoot.clonable	Whether copying the host copies the shadow tree too.
+ShadowRoot.serializable	Whether `getHTML` may write the shadow tree.
+ShadowRoot.host	The element the shadow tree belongs to.
+ShadowRoot.activeElement	The element inside that has the focus, or null.
+ShadowRoot.elementFromPoint	The topmost element inside at a point of the window.
+ShadowRoot.elementsFromPoint	Every element inside at a point of the window, topmost first.
+ShadowRoot.setHTMLUnsafe	Replaces the contents with parsed HTML, shadow trees included.
+ShadowRoot.getHTML	Writes the contents as HTML, with shadow trees if you ask.
+ShadowRoot.innerHTML	The contents as HTML. Setting it parses new contents.
+ShadowRoot.styleSheets	The style sheets inside the shadow tree.
+NamedNodeMap.length	How many attributes there are.
+NamedNodeMap.item	Gives the attribute at a position, or null.
+NamedNodeMap.getNamedItem	Finds an attribute by name.
+NamedNodeMap.getNamedItemNS	Finds an attribute by namespace and name.
+NamedNodeMap.setNamedItem	Adds an attribute, and gives back the one it replaced.
+NamedNodeMap.setNamedItemNS	Adds an attribute by namespace, and gives back the one it replaced.
+NamedNodeMap.removeNamedItem	Removes an attribute by name and gives it back.
+NamedNodeMap.removeNamedItemNS	Removes an attribute by namespace and name, and gives it back.
+DOMStringMap.namedItem	Reads a `data-` attribute by its short name.
+DOMStringMap.setNamedItem	Sets a `data-` attribute by its short name.
+DOMStringMap.deleteNamedProperty	Removes a `data-` attribute by its short name.
+# --- watching changes
+MutationObserver.constructor	Makes an observer that calls you with the changes it saw.
+MutationObserver.observe	Starts watching a node for the changes you name.
+MutationObserver.disconnect	Stops watching.
+MutationObserver.takeRecords	Gives the changes that were not reported yet, and forgets them.
+MutationRecord.type	What changed: `attributes`, `characterData` or `childList`.
+MutationRecord.target	The node that changed.
+MutationRecord.addedNodes	The nodes that were added.
+MutationRecord.removedNodes	The nodes that were removed.
+MutationRecord.previousSibling	The node before the change, or null.
+MutationRecord.nextSibling	The node after the change, or null.
+MutationRecord.attributeName	The attribute that changed, or null.
+MutationRecord.attributeNamespace	The namespace of the attribute that changed, or null.
+MutationRecord.oldValue	The value before the change, if you asked for it.
+# --- links and images
+HTMLAnchorElement.name	The old `name` attribute. Use `id` instead.
+HTMLAnchorElement.type	The kind of file the link leads to, such as `text/css`.
+HTMLAreaElement.noHref	The old `nohref` attribute.
+HTMLBaseElement.href	The address that every relative address in the page starts from.
+HTMLBaseElement.target	Where links open when they do not say.
+HTMLLinkElement.type	The kind of file, such as `text/css`.
+HTMLLinkElement.disabled	Whether the style sheet is turned off.
+HTMLLinkElement.as	What a preloaded file is for, such as `font`.
+HTMLLinkElement.sizes	The sizes of the icon, as a list you can change.
+HTMLLinkElement.imageSrcset	The addresses to preload an image from, by size.
+HTMLLinkElement.imageSizes	How wide the preloaded image is shown.
+HTMLImageElement.isMap	Whether a click on the image is sent to the server.
+HTMLImageElement.naturalWidth	The image's own width, or 0 when it is not loaded.
+HTMLImageElement.naturalHeight	The image's own height, or 0 when it is not loaded.
+HTMLImageElement.complete	Whether there is nothing left to load.
+HTMLImageElement.currentSrc	The address that was chosen from `src` and `srcset`.
+HTMLImageElement.decoding	Whether decoding may happen later: `sync`, `async` or `auto`.
+HTMLImageElement.name	The old `name` attribute. Use `id` instead.
+HTMLImageElement.lowsrc	The old `lowsrc` attribute: a smaller image to show first.
+HTMLImageElement.longDesc	The old `longdesc` attribute: the address of a description.
+HTMLMapElement.areas	The areas of the map, as a live list.
+HTMLMapElement.name	The name an image's `usemap` refers to.
+HTMLSourceElement.type	The kind of file, such as `image/webp`.
+# --- forms
+HTMLFormElement.acceptCharset	The character sets the server takes.
+HTMLFormElement.action	The address the form is sent to.
+HTMLFormElement.enctype	How the form is encoded when it is sent.
+HTMLFormElement.encoding	Another name for `enctype`.
+HTMLFormElement.method	The HTTP method: `get`, `post` or `dialog`.
+HTMLFormElement.name	The form's name.
+HTMLFormElement.noValidate	Whether the form is sent without checking it.
+HTMLFormElement.target	Where the response is shown.
+HTMLFormElement.submit	Sends the form without checking it. Margen sends nothing: there is no network.
+HTMLFormElement.requestSubmit	Checks the form and fires `submit`, as a click on its button does.
+HTMLFormElement.reset	Puts every control back to its first value.
+HTMLFormElement.checkValidity	Says whether every control is valid, and fires `invalid` on those that are not.
+HTMLFieldSetElement.name	The name of the group.
+HTMLFieldSetElement.type	Always `fieldset`.
+HTMLInputElement.accept	The kinds of file the user may choose.
+HTMLInputElement.checked	Whether the box or radio button is ticked now.
+HTMLInputElement.defaultChecked	Whether the page ticked it at first.
+HTMLInputElement.indeterminate	Whether the box shows neither on nor off.
+HTMLInputElement.list	The `<datalist>` with suggestions, or null.
+HTMLInputElement.min	The least value allowed.
+HTMLInputElement.max	The greatest value allowed.
+HTMLInputElement.step	How far apart the allowed values are.
+HTMLInputElement.pattern	The regular expression the value must match.
+HTMLInputElement.size	How many characters wide the control is.
+HTMLInputElement.type	The kind of control, such as `text`, `email` or `checkbox`.
+HTMLInputElement.valueAsNumber	The value as a number, or NaN when it is not one.
+HTMLInputElement.stepUp	Raises the value by one step, or by as many as you say.
+HTMLInputElement.stepDown	Lowers the value by one step, or by as many as you say.
+HTMLInputElement.showPicker	Asks for the control's picker. Margen has no picker to show.
+HTMLInputElement.autofillAvailable	Whether filling in is offered for the control.
+HTMLInputElement.autofilled	Whether the value was filled in for the user.
+HTMLInputElement.autofillVisibility	Whether a filled-in value is shown.
+HTMLInputElement.autofillButtonType	The kind of fill-in button the control shows.
+HTMLInputElement.autofillSpellcheck	Whether a filled-in value is checked for spelling.
+HTMLInputElement.autofilledAndObscured	Whether the value was filled in and is hidden.
+HTMLInputElement.autofilledAndViewable	Whether the value was filled in and is readable.
+HTMLButtonElement.type	What the button does: `submit`, `reset` or `button`.
+HTMLButtonElement.value	The value sent when this button submits the form.
+HTMLLabelElement.htmlFor	The id of the control the label is for.
+HTMLLabelElement.control	The control the label is for, or null.
+HTMLOptGroupElement.disabled	Whether the whole group is turned off.
+HTMLOptGroupElement.label	The heading of the group.
+HTMLOptionElement.label	The text shown for the option.
+HTMLOptionElement.defaultSelected	Whether the page chose the option at first.
+HTMLOptionElement.selected	Whether the option is chosen now.
+HTMLOptionElement.value	The value sent when the option is chosen.
+HTMLOptionElement.index	The option's place in its list.
+HTMLOptionsCollection.setItem	Puts an option at a position, in the place of the one there.
+HTMLOptionsCollection.add	Adds an option at the end, or before another one.
+HTMLOptionsCollection.remove	Removes the option at a position.
+HTMLOptionsCollection.selectedIndex	The place of the chosen option, or -1.
+HTMLOutputElement.htmlFor	The ids of the controls the result comes from.
+HTMLOutputElement.type	Always `output`.
+HTMLOutputElement.value	The result, as text.
+HTMLSelectElement.options	The options, as a live list.
+HTMLSelectElement.size	How many options are shown at once.
+HTMLSelectElement.type	`select-one` or `select-multiple`.
+HTMLSelectElement.length	How many options there are.
+HTMLSelectElement.add	Adds an option at the end, or before another one.
+HTMLSelectElement.remove	Removes the option at a position.
+HTMLSelectElement.setItem	Puts an option at a position, in the place of the one there.
+HTMLSelectElement.selectedOptions	The options that are chosen now.
+HTMLSelectElement.selectedIndex	The place of the first chosen option, or -1.
+HTMLSelectElement.value	The value of the first chosen option. Setting it chooses the option with that value.
+HTMLTextAreaElement.rows	How many lines tall the control is.
+HTMLTextAreaElement.cols	How many characters wide the control is.
+HTMLTextAreaElement.wrap	How long lines are sent: `soft` or `hard`.
+HTMLTextAreaElement.type	Always `textarea`.
+HTMLTextAreaElement.textLength	How long the value is.
+HTMLMeterElement.value	The measured value.
+HTMLMeterElement.min	The least value of the scale.
+HTMLMeterElement.max	The greatest value of the scale.
+HTMLMeterElement.low	Where the low part of the scale ends.
+HTMLMeterElement.high	Where the high part of the scale starts.
+HTMLMeterElement.optimum	The best value on the scale.
+HTMLProgressElement.value	How much is done.
+HTMLProgressElement.max	How much there is to do.
+HTMLProgressElement.position	The share that is done, from 0 to 1, or -1 when it is unknown.
+RadioNodeList.value	The value of the ticked radio button. Setting it ticks the one with that value.
+ValidityState.valueMissing	Whether a required value is missing.
+ValidityState.typeMismatch	Whether the value is not of the control's type, such as an address without `@`.
+ValidityState.patternMismatch	Whether the value does not match the pattern.
+ValidityState.tooShort	Whether the user's value has too few characters.
+ValidityState.tooLong	Whether the user's value has too many characters.
+ValidityState.rangeUnderflow	Whether the value is less than `min`.
+ValidityState.rangeOverflow	Whether the value is greater than `max`.
+ValidityState.stepMismatch	Whether the value is between two steps.
+ValidityState.badInput	Whether the user typed something the control cannot read.
+ValidityState.customError	Whether you set your own message.
+ValidityState.valid	Whether nothing is wrong.
+FormData.constructor	Collects the fields of a form, or makes an empty set.
+FormData.append	Adds a field, next to others with the same name.
+FormData.delete	Removes every field with this name.
+FormData.has	Says whether there is a field with this name.
+FormData.set	Sets a field, in the place of others with the same name.
+# --- events
+FormDataEvent.constructor	Makes a `formdata` event.
+FormDataEvent.formData	The fields that are about to be sent, which you can change.
+SubmitEvent.constructor	Makes a `submit` event.
+SubmitEvent.submitter	The button that submitted the form, or null.
+ToggleEvent.constructor	Makes a `toggle` event.
+ToggleEvent.oldState	The state before: `open` or `closed`.
+ToggleEvent.newState	The state after: `open` or `closed`.
+ToggleEvent.source	The element that caused the change, or null.
+# --- other elements
+HTMLBRElement.clear	The old `clear` attribute. Use CSS instead.
+HTMLBodyElement.aLink	The old `alink` attribute. Use CSS instead.
+HTMLBodyElement.background	The old `background` attribute. Use CSS instead.
+HTMLBodyElement.link	The old `link` attribute. Use CSS instead.
+HTMLBodyElement.text	The old `text` attribute. Use CSS instead.
+HTMLBodyElement.vLink	The old `vlink` attribute. Use CSS instead.
+HTMLDataElement.value	The value for programs, beside the text for people.
+HTMLDetailsElement.name	The group of `<details>` of which only one is open.
+HTMLDetailsElement.open	Whether the details are shown.
+HTMLFontElement.color	The old `color` attribute. Use CSS instead.
+HTMLFontElement.face	The old `face` attribute. Use CSS instead.
+HTMLFontElement.size	The old `size` attribute. Use CSS instead.
+HTMLHRElement.color	The old `color` attribute. Use CSS instead.
+HTMLHRElement.noShade	The old `noshade` attribute. Use CSS instead.
+HTMLHRElement.size	The old `size` attribute. Use CSS instead.
+HTMLHRElement.width	The old `width` attribute. Use CSS instead.
+HTMLHtmlElement.version	The old `version` attribute.
+HTMLLIElement.type	The old `type` attribute. Use CSS instead.
+HTMLLIElement.value	The number of this item in an ordered list.
+HTMLOListElement.start	The number of the first item.
+HTMLOListElement.reversed	Whether the list counts down.
+HTMLOListElement.type	How items are numbered: `1`, `a`, `A`, `i` or `I`.
+HTMLUListElement.type	The old `type` attribute. Use CSS instead.
+HTMLMetaElement.content	The value of the metadata.
+HTMLMetaElement.httpEquiv	The HTTP header the value stands for.
+HTMLMetaElement.name	The name of the metadata, such as `description`.
+HTMLMetaElement.scheme	The old `scheme` attribute.
+HTMLPreElement.width	The old `width` attribute. Use CSS instead.
+HTMLScriptElement.text	The script's text. Margen never runs it.
+HTMLScriptElement.innerText	The script's text, as `innerText` gives it.
+HTMLScriptElement.textContent	The script's text, as `textContent` gives it.
+HTMLScriptElement.htmlFor	The old `for` attribute.
+HTMLScriptElement.event	The old `event` attribute.
+HTMLScriptElement.defer	Whether the script waits for the page to be parsed.
+HTMLScriptElement.type	The kind of script, such as `module`.
+HTMLScriptElement.noModule	Whether the script is only for browsers without modules.
+HTMLSlotElement.name	The name of the slot.
+HTMLSlotElement.assignedNodes	The nodes shown in the slot.
+HTMLSlotElement.assignedElements	The elements shown in the slot.
+HTMLSlotElement.assign	Chooses by hand what the slot shows.
+HTMLStyleElement.disabled	Whether the style sheet is turned off.
+HTMLStyleElement.type	The kind of style sheet, `text/css` or empty.
+HTMLTemplateElement.content	What the template holds, as a fragment to copy.
+HTMLTemplateElement.shadowRootMode	Makes a shadow root from the template while parsing: `open` or `closed`.
+HTMLTemplateElement.shadowRootDelegatesFocus	Whether that shadow root passes focus on.
+HTMLTemplateElement.shadowRootSlotAssignment	How that shadow root fills its slots.
+HTMLTemplateElement.shadowRootClonable	Whether that shadow root is copied with its host.
+HTMLTemplateElement.shadowRootSerializable	Whether `getHTML` may write that shadow root.
+# --- tables
+HTMLTableElement.caption	The caption, or null.
+HTMLTableElement.createCaption	Gives the caption, and makes one if there is none.
+HTMLTableElement.deleteCaption	Removes the caption.
+HTMLTableElement.tHead	The head of the table, or null.
+HTMLTableElement.createTHead	Gives the head of the table, and makes one if there is none.
+HTMLTableElement.deleteTHead	Removes the head of the table.
+HTMLTableElement.tFoot	The foot of the table, or null.
+HTMLTableElement.createTFoot	Gives the foot of the table, and makes one if there is none.
+HTMLTableElement.deleteTFoot	Removes the foot of the table.
+HTMLTableElement.tBodies	The bodies of the table, as a live list.
+HTMLTableElement.createTBody	Adds a body after the last one and gives it back.
+HTMLTableElement.frame	The old `frame` attribute. Use CSS instead.
+HTMLTableElement.rules	The old `rules` attribute. Use CSS instead.
+HTMLTableElement.summary	The old `summary` attribute. Use a caption instead.
+HTMLTableElement.cellPadding	The old `cellpadding` attribute. Use CSS instead.
+HTMLTableElement.cellSpacing	The old `cellspacing` attribute. Use CSS instead.
+HTMLTableRowElement.rowIndex	The row's place in the table, or -1.
+HTMLTableRowElement.sectionRowIndex	The row's place in its head, body or foot, or -1.
+HTMLTableRowElement.cells	The cells, in order.
+HTMLTableRowElement.insertCell	Adds a cell at a position, or at the end, and gives it back.
+HTMLTableRowElement.deleteCell	Removes the cell at a position. Use -1 for the last one.
+HTMLTableCellElement.cellIndex	The cell's place in its row, or -1.
+HTMLTableCellElement.axis	The old `axis` attribute.
+HTMLTableCellElement.colSpan	How many columns the cell covers.
+HTMLTableCellElement.rowSpan	How many rows the cell covers.
+HTMLTableCellElement.headers	The ids of the header cells of this cell.
+HTMLTableCellElement.noWrap	The old `nowrap` attribute. Use CSS instead.
+HTMLTableCellElement.abbr	A short form of the header.
+HTMLTableCellElement.scope	What a header cell is for: `row`, `col` and so on.
+HTMLTableColElement.span	How many columns it stands for.
+# --- style sheets
+CSS.registerProperty	Registers a custom property with a type and a first value.
+CSS.supports	Says whether the engine knows a declaration or a condition.
+CSS.escape	Makes any text safe to use in a selector.
+CSSRule.cssText	The rule as CSS text.
+CSSRule.parentRule	The rule this one is inside, or null.
+CSSRule.parentStyleSheet	The style sheet the rule belongs to, or null.
+CSSRule.type	The old number for the kind of rule, one of the `_RULE` constants.
+CSSRule.STYLE_RULE	A rule with a selector.
+CSSRule.CHARSET_RULE	A `@charset` rule. It is kept for old programs.
+CSSRule.IMPORT_RULE	An `@import` rule.
+CSSRule.MEDIA_RULE	A `@media` rule.
+CSSRule.FONT_FACE_RULE	A `@font-face` rule.
+CSSRule.PAGE_RULE	A `@page` rule.
+CSSRule.KEYFRAMES_RULE	A `@keyframes` rule.
+CSSRule.KEYFRAME_RULE	One step of a `@keyframes` rule.
+CSSRule.MARGIN_RULE	A margin rule inside `@page`.
+CSSRule.NAMESPACE_RULE	A `@namespace` rule.
+CSSRule.COUNTER_STYLE_RULE	A `@counter-style` rule.
+CSSRule.SUPPORTS_RULE	A `@supports` rule.
+CSSRule.FONT_FEATURE_VALUES_RULE	A `@font-feature-values` rule.
+CSSConditionRule.conditionText	The condition, as text.
+CSSContainerRule.containerName	The name of the container asked about.
+CSSContainerRule.containerQuery	The question about the container, as text.
+CSSCounterStyleRule.name	The name of the counter style.
+CSSCounterStyleRule.system	How numbers are written.
+CSSCounterStyleRule.symbols	The symbols to count with.
+CSSCounterStyleRule.additiveSymbols	The symbols to add up, with their weights.
+CSSCounterStyleRule.negative	What to write around a negative number.
+CSSCounterStyleRule.prefix	What to write before the number.
+CSSCounterStyleRule.suffix	What to write after the number.
+CSSCounterStyleRule.range	The numbers the style can write.
+CSSCounterStyleRule.pad	The least width, and what to fill it with.
+CSSCounterStyleRule.speakAs	How the number is read aloud.
+CSSCounterStyleRule.fallback	The style for numbers this one cannot write.
+CSSFontFeatureValuesRule.fontFamily	The font family the names are for.
+CSSFontPaletteValuesRule.name	The name of the palette.
+CSSFontPaletteValuesRule.fontFamily	The font family the palette is for.
+CSSFontPaletteValuesRule.basePalette	The font's own palette to start from.
+CSSFontPaletteValuesRule.overrideColors	The colours that replace the palette's own.
+CSSImportRule.href	The address, as the rule gives it.
+CSSImportRule.media	The media queries of the rule.
+CSSImportRule.styleSheet	The style sheet that was imported, or null when it is not loaded.
+CSSImportRule.layerName	The cascade layer it is imported into, or null.
+CSSImportRule.supportsText	The `supports()` condition, or null.
+CSSKeyframeRule.keyText	When the step applies, such as `50%`.
+CSSKeyframesRule.name	The name of the animation.
+CSSKeyframesRule.appendRule	Parses a step and adds it at the end.
+CSSKeyframesRule.deleteRule	Removes the last step for a moment, such as `50%`.
+CSSKeyframesRule.findRule	Finds the last step for a moment, or null.
+CSSLayerBlockRule.name	The name of the layer, or an empty string.
+CSSLayerStatementRule.nameList	The names of the layers, in order.
+CSSMediaRule.media	The media queries of the rule.
+CSSNamespaceRule.namespaceURI	The namespace.
+CSSNamespaceRule.prefix	The prefix, or an empty string.
+CSSPageRule.selectorText	Which pages the rule is for.
+CSSPropertyRule.name	The name of the custom property.
+CSSPropertyRule.syntax	The type of the property, as text.
+CSSPropertyRule.inherits	Whether children inherit the property.
+CSSPropertyRule.initialValue	The first value, or null.
+CSSScopeRule.start	The selector the scope starts at, or null.
+CSSScopeRule.end	The selector the scope ends at, or null.
+CSSStyleRule.selectorText	The rule's selector.
+CSSViewTransitionRule.navigation	Which navigations have a transition.
+CSSViewTransitionRule.types	The names of the transition's types.
+CSSStyleSheet.constructor	Makes an empty style sheet to fill and adopt.
+CSSStyleSheet.ownerRule	The `@import` rule that loaded the style sheet, or null.
+CSSStyleSheet.replaceSync	Replaces every rule with the rules in the text.
+CSSStyleSheet.rules	Another name for `cssRules`.
+CSSStyleSheet.addRule	Adds a rule from a selector and declarations. Use `insertRule` instead.
+CSSStyleSheet.removeRule	Another name for `deleteRule`.
+MediaList.mediaText	The media queries, as text.
+MediaList.deleteMedium	Removes a media query.
+MediaList.appendMedium	Adds a media query.
+StyleSheet.type	The kind of style sheet, `text/css`.
+StyleSheet.href	The address the style sheet came from, or null.
+StyleSheet.ownerNode	The `<style>` or `<link>` element it came from, or null.
+StyleSheet.parentStyleSheet	The style sheet that imported this one, or null.
+StyleSheet.title	The name of the style sheet, or null.
+StyleSheet.media	The media queries of the style sheet.
+StyleSheet.disabled	Whether the style sheet is turned off.

@@ -1,0 +1,1 @@
+<ul><li data-price="0.30">Plum</li></ul>

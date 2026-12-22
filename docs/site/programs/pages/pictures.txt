@@ -1,0 +1,2 @@
+shop --scale 2
+invoice --width 520 --height 330 --scale 2

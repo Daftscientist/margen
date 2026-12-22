@@ -1,0 +1,2 @@
+https://example.com/fruit
+https://example.com/shop/lemon
