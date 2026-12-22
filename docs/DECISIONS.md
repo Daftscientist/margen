@@ -1171,3 +1171,10 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 - Letting `advance` step a document that has a window. Not done: both the window's clock and the host's would move its animations, and the `Window` crate that should own that choice does not exist yet (STUBS.md, "Window.advance").
 
 **Result.** The area runs 2,452 of 2,710 tests with the same result on three runs. Stepping a page's clock with `advance(ms)` is covered by the crate's own tests only ([STUBS.md](STUBS.md), "animtimeline (2026-12-22)").
+
+## 2026-12-22: two WPT metrics, and testharness tests run under Bun through Margen's own bindings
+
+Owner asked for two separate numbers; decided by the hub.
+
+- **Conformance** is the share of enrolled tests that pass; **coverage** is the share of applicable WPT test files that are enrolled. Applicable means the in-scope directories of `tests/wpt/scope.tsv` (in, later, out, each with a reason); coverage counts files on both sides, because a testharness file does not say how many checks it holds until it runs. Both are in the README, computed by `scripts/verify/wpt-readme.py` and checked in CI. First measurement: conformance 89.6% (13,594 of 15,175), coverage 7.9% (3,239 of 41,030 files).
+- **Raising coverage: testharness tests run under Bun.** Most applicable files are `testharness.js` pages, which need JavaScript. Margen has no JavaScript engine and the library will not gain one for this; instead the WPT runner runs those pages in Bun, with the page's `window` and `document` being Margen's own objects through the Bun bindings (`bun:ffi`) on the real engine, and `testharness.js` reporting through a small Bun adapter. Nothing is added to the library or to any package users install; Bun is a test-tool dependency only. This also exercises the Bun bindings on thousands of real tests. It starts when the bindings run on the real engine (package bindings-engine).

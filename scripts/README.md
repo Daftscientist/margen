@@ -175,3 +175,5 @@ These look obsolete now that the engine is being split into crates. Nothing has 
 | [render-transcript.sh](render-transcript.sh) | Not project tooling; it belongs with personal or agent tooling rather than in the repository. |
 | [syntax-check.sh](syntax-check.sh) | Not a candidate while `margen-vendor` exists: `margen-vendor` runs it inside its Depot container. Running it by hand requires a configured whole-engine build tree. See [Testing](../docs/TESTING.md). |
 | The gate scripts (G1 to G7) as a whole | They measure the split inside the monolithic build. Once every component is a crate that passes its isolation check and [check-one-owner.py](check-one-owner.py), the gates repeat what those checks prove. Keep them until then. |
+
+`verify/wpt-scope.py` lists which WPT directories count towards coverage (`tests/wpt/scope.tsv`) and counts their test files at the pinned revision; `verify/wpt-readme.py` writes the README's conformance and coverage badges and table, and `--check-committed` fails CI when they are stale. See [docs/TESTING.md](../docs/TESTING.md).
