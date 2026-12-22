@@ -42,6 +42,7 @@ css3/filters/backdrop/backdrop-blur-and-subsequent-elements.html
 css3/filters/backdrop/backdrop-filter-fractional-translation-edge.html
 css3/filters/backdrop/backdrop-filter-nested.html
 css3/filters/backdrop/backdrop-filter-uneven-corner-radii.html
+css3/filters/backdrop/backdrop-filter-with-backface-visibility.html
 css3/filters/backdrop/backdrop-filter-with-border-radius-and-reflection.html
 css3/filters/backdrop/backdrop-filter-with-border-radius.html
 css3/filters/backdrop/backdrop-filter-with-clip-path.html
@@ -688,6 +689,7 @@ fast/gradients/css3-color-stop-invalid.html
 fast/gradients/gradient-with-missing-components.html
 fast/gradients/length-and-zoom.html
 fast/gradients/oklab-transparent-keyword-stop.html
+fast/gradients/oklch-shorter-hue-wrap.html
 fast/gradients/radial-two-stops-at-one.html
 fast/gradients/viewport-units-gradient.html
 fast/images/alt-text-with-right-to-left-inline-direction-reordering.html
@@ -698,6 +700,7 @@ fast/images/cached-clipped-pdf.html
 fast/images/exif-orientation-background-image-no-repeat.html
 fast/images/exif-orientation-background-image-repeat.html
 fast/images/exif-orientation-background.html
+fast/images/exif-orientation-border-image.html
 fast/images/exif-orientation-content.html
 fast/images/exif-orientation-element-object-fit.html
 fast/images/exif-orientation-svg-image.html
