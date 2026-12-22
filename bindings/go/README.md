@@ -36,9 +36,9 @@ func init() {
 }
 
 func main() {
-    document, err := margen.NewDocument()
+    document, err := margen.NewDocument(nil)
     if err != nil { log.Fatal(err) }
-    div, _ := document.CreateElement("div")
+    div, _ := document.CreateElement("div", nil)
     div.ClassList().Add("card", "wide")
     div.SetId("main")
     document.AppendChild(div)
@@ -46,7 +46,7 @@ func main() {
     div.AddEventListener("click", margen.NewEventListener(func(event *margen.Event) {
         fmt.Println(event.Type(), "on", event.CurrentTarget())
     }), margen.AddEventListenerOptions{Once: true})
-    event, _ := margen.NewEvent(document, "click", nil)
+    event, _ := margen.NewEvent("click", nil)
     div.DispatchEvent(event)
 }
 ```

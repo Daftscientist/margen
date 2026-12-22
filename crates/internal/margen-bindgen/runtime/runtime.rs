@@ -5,7 +5,11 @@
 
 #![allow(non_camel_case_types, dead_code, clippy::missing_safety_doc)]
 
-use std::fmt;
+// The crates that compile the groups are `no_std` (on `core` and `alloc`), so nothing comes from std's prelude.
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::fmt;
 
 /// The C declarations of `margen/abi.h` (the margen-abi crate) and `margen/common.h` that the wrappers use.
 pub mod ffi {
@@ -137,7 +141,7 @@ impl fmt::Display for DomException {
     }
 }
 
-impl std::error::Error for DomException {}
+impl core::error::Error for DomException {}
 
 impl DomException {
     /// The error of the last failed call on this thread.
@@ -170,7 +174,7 @@ pub fn str_arg(s: &str) -> ffi::margen_str {
 pub fn opt_str_arg(s: Option<&str>) -> ffi::margen_str {
     match s {
         Some(s) => str_arg(s),
-        None => ffi::margen_str { data: std::ptr::null(), len: 0 },
+        None => ffi::margen_str { data: core::ptr::null(), len: 0 },
     }
 }
 
@@ -179,7 +183,7 @@ pub unsafe fn take_string(s: ffi::margen_string) -> Option<String> {
     if s.data.is_null() {
         return None;
     }
-    let bytes = std::slice::from_raw_parts(s.data as *const u8, s.len);
+    let bytes = core::slice::from_raw_parts(s.data as *const u8, s.len);
     let out = String::from_utf8_lossy(bytes).into_owned();
     ffi::margen_string_free(s);
     Some(out)
@@ -190,7 +194,7 @@ pub unsafe fn borrowed_str(s: ffi::margen_str) -> Option<String> {
     if s.data.is_null() {
         return None;
     }
-    let bytes = std::slice::from_raw_parts(s.data as *const u8, s.len);
+    let bytes = core::slice::from_raw_parts(s.data as *const u8, s.len);
     Some(String::from_utf8_lossy(bytes).into_owned())
 }
 
@@ -199,7 +203,7 @@ pub unsafe fn take_string_array(a: ffi::margen_string_array) -> Vec<String> {
     let mut out = Vec::with_capacity(a.len);
     for i in 0..a.len {
         let s = *a.items.add(i);
-        out.push(if s.data.is_null() { String::new() } else { String::from_utf8_lossy(std::slice::from_raw_parts(s.data as *const u8, s.len)).into_owned() });
+        out.push(if s.data.is_null() { String::new() } else { String::from_utf8_lossy(core::slice::from_raw_parts(s.data as *const u8, s.len)).into_owned() });
     }
     ffi::margen_string_array_free(a);
     out
@@ -207,7 +211,7 @@ pub unsafe fn take_string_array(a: ffi::margen_string_array) -> Vec<String> {
 
 /// Copies a returned array of plain values, then frees it.
 pub unsafe fn take_array<T: Copy>(items: *mut T, len: usize, free: impl FnOnce()) -> Vec<T> {
-    let out = if items.is_null() { Vec::new() } else { std::slice::from_raw_parts(items, len).to_vec() };
+    let out = if items.is_null() { Vec::new() } else { core::slice::from_raw_parts(items, len).to_vec() };
     free();
     out
 }
@@ -233,7 +237,7 @@ pub(crate) unsafe extern "C" fn free_boxed<T>(user_data: *mut core::ffi::c_void)
 /// Keeps the C forms of nested arguments (dictionary members, union values) alive for the duration of one call.
 #[derive(Default)]
 pub struct Arena {
-    items: Vec<Box<dyn std::any::Any>>,
+    items: Vec<Box<dyn core::any::Any>>,
 }
 
 impl Arena {

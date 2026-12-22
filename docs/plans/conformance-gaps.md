@@ -28,12 +28,16 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 
 | # | Group | Tests | WPT cases | WPT reftests | LayoutTests | Effort (days) | Tests per day | Stage | Crates | Cause is |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | [Turn on the CSS properties WebKit ships switched off](gaps/settings-flags-off.md) | 235 | 234 |  | 1 | 2 | 117.5 | style | cssparse, cssstyle, animtimeline | checked |
+| 1 | [Turn on the CSS properties WebKit ships switched off](gaps/settings-flags-off.md) **(done: 176 pass, 59 moved to groups 90 to 92)** | 235 | 234 |  | 1 | 2 | 117.5 | style | cssparse, cssstyle, animtimeline | checked |
 | 2 | [Apple system fonts (-apple-system, system-ui design variants, system-font-width)](gaps/lt-apple-system-fonts.md) | 35 |  |  | 35 | 0.5 | 70.0 | harness issue (scope: removed, not fixed) | - | checked |
 | 3 | [WPT case reader counts test calls that are commented out](gaps/harness-commented-calls.md) | 32 | 32 |  |  | 0.5 | 64.0 | harness issue | - | checked |
 | 4 | [grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes](gaps/css-grid-repeat-intrinsic.md) | 106 | 106 |  |  | 2 | 53.0 | style | cssparse, cssstyle, boxlayout | probable |
-| 5 | [CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text](gaps/css-align-flow-keywords.md) | 103 | 103 |  |  | 2.5 | 41.2 | style | cssparse, cssstyle, boxlayout | probable |
+| 5 | [CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text](gaps/css-align-flow-keywords.md) **(done: 103 pass)** | 103 | 103 |  |  | 2.5 | 41.2 | style | cssparse, cssstyle, boxlayout | probable |
 | 6 | [Apple Pay buttons and -webkit-named-image](gaps/lt-apple-pay.md) | 20 |  |  | 20 | 0.5 | 40.0 | harness issue (scope: removed, not fixed) | - | checked |
+| 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) **(not built: needs paths in textshape, svgdom and cssstyle; see the brief)** | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
+| 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 77 | 77 |  |  | 2 | 38.5 | style | cssparse, cssstyle, textshape | checked |
+| 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) **(done: 34 pass)** | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
+
 | 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
 | 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 78 | 78 |  |  | 2 | 39.0 | style | cssparse, cssstyle, textshape | checked |
 | 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
@@ -117,7 +121,23 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 87 | [Bidirectional text in lines with inline boxes](gaps/wpt-ref-bidi-lines.md) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | unconfirmed |
 | 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | unconfirmed |
 | 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | unconfirmed |
+| 90 | [line-clamp, max-lines, block-ellipsis and continue: the current draft](gaps/css-line-clamp-current-draft.md) (opened 2026-12-22) | 38 | 37 |  | 1 | 2 | 19.0 | style | cssparse, cssstyle, svgdom | checked |
+| 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
+| 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
+
+The totals above are those of the first triage. Groups 90 to 92 hold tests of group 1 that still fail for a new cause; they are not new failures, so they are not added to the totals.
+
+## Progress
+
+| Group | Package | Result |
+|---|---|---|
+| 1. Turn on the CSS properties WebKit ships switched off | `gap-css-a` (2026-12-22) | Done. 176 of 235 tests pass; 59 still fail and moved to groups 90 (38), 91 (8) and 92 (13). |
+| 5. CSS Align 3: flow-start and flow-end | `gap-css-a` (2026-12-22) | Done. 103 of 103 pass. |
+| 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size | `gap-css-a` (2026-12-22) | Not built: the cause is confirmed, but the change needs `textshape`, `svgdom` and `cssstyle` files outside the group's paths ([brief](gaps/css-text-autospace-spacing.md)). 79 tests still fail. |
+| 9. Align: overflow-position keywords before normal | `gap-css-a` (2026-12-22) | Done. 34 of 34 pass. |
+
+Together the package made 313 more tests pass, with no regression in either baseline.
 
 ## By stage
 
@@ -180,6 +200,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** style. **Effort:** 2 days; 117.5 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** 0 of 1 LayoutTests.
 - **Brief:** [gaps/settings-flags-off.md](gaps/settings-flags-off.md)
+- **Status:** done (`gap-css-a`, 2026-12-22): seven flags on in `Engine.cpp`, 176 tests pass; `CSSLineClampEnabled` stays off. The 59 that still fail are in groups 90, 91 and 92, and the list is empty.
 
 ### 2. Apple system fonts (-apple-system, system-ui design variants, system-font-width)
 
@@ -236,6 +257,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** style. **Effort:** 2.5 days; 41.2 tests per day. **Cause is:** probable.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-align-flow-keywords.md](gaps/css-align-flow-keywords.md)
+- **Status:** done (`gap-css-a`, 2026-12-22): 103 of 103 pass. The cause also needed the align value types and their conversions in `cssparse`, `svgdom` and `cssstyle` (listed in the brief).
 
 ### 6. Apple Pay buttons and -webkit-named-image
 
@@ -264,6 +286,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** style. **Effort:** 2 days; 39.5 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-text-autospace-spacing.md](gaps/css-text-autospace-spacing.md)
+- **Status:** not built (`gap-css-a`, 2026-12-22): cause confirmed; the change needs paths in `textshape`, `svgdom` and `cssstyle` (listed in the brief) and depends on group 92.
 
 ### 8. font-palette: palette-mix()
 
@@ -292,6 +315,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** style. **Effort:** 1 days; 34.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-align-overflow-position-normal.md](gaps/css-align-overflow-position-normal.md)
+- **Status:** done (`gap-css-a`, 2026-12-22): 34 of 34 pass. The cause also needed the four self-alignment value types and their conversions (listed in the brief), not the parser alone.
 
 ### 10. display: multi-keyword forms of list-item
 
@@ -1403,3 +1427,40 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** style. **Effort:** 3 days; 0.3 tests per day. **Cause is:** unconfirmed.
 - **Also fails in WebKit:** 0 of 1 reftests.
 - **Brief:** [gaps/wpt-ref-anchor-positioning.md](gaps/wpt-ref-anchor-positioning.md)
+
+### 90. line-clamp, max-lines, block-ellipsis and continue: the current draft
+
+- **Tests:** 38 (37 WPT cases, 1 LayoutTest). List: [gaps/tests/css-line-clamp-current-draft.txt](gaps/tests/css-line-clamp-current-draft.txt). Opened 2026-12-22 from group 1.
+- **Examples:**
+  - WPT case: `css/css-overflow/parsing/line-clamp-valid.html \| e.style['line-clamp'] = "auto" should set the property value`
+  - WPT case: `css/css-overflow/parsing/continue-valid.html \| e.style['continue'] = "normal" should set the property value`
+  - LayoutTest: `fast/block/css-line-clamp-simple.html`
+- **Cause:** The four properties are behind `CSSLineClampEnabled`, which stays off because WebKit's longhands follow an older draft: turned on, they accept `block-ellipsis: auto`, `continue: auto` and `max-lines: none`, which three passing tests reject, and they reject the current values.
+- **Crates:** `cssparse`, `cssstyle`, `svgdom`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/cssparse/native/Source/WebCore/style/values/RenderStyleConstants.h`; `crates/svgdom/native/Source/WebCore/style/values/overflow/`; `webkit/Source/Margen/Engine.cpp`
+- **Stage:** style. **Effort:** 2 days; 19.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-line-clamp-current-draft.md](gaps/css-line-clamp-current-draft.md)
+
+### 91. overflow-clip-margin: negative lengths
+
+- **Tests:** 8 (8 WPT cases). List: [gaps/tests/css-overflow-clip-margin-negative.txt](gaps/tests/css-overflow-clip-margin-negative.txt). Opened 2026-12-22 from group 1.
+- **Examples:**
+  - WPT case: `css/css-overflow/parsing/overflow-clip-margin.html \| e.style['overflow-clip-margin'] = "-10px" should set the property value`
+  - WPT case: `css/css-overflow/parsing/overflow-clip-margin-computed.html \| Property overflow-clip-margin value 'calc(100px - 150px)'`
+- **Cause:** The parser takes `<length [0,inf]>` and the computed value stores a non-negative length; the tests accept negative lengths.
+- **Crates:** `cssparse`, `svgdom`
+- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Overflow.cpp`; `crates/svgdom/native/Source/WebCore/style/values/overflow/StyleOverflowClipMargin.h`
+- **Stage:** style. **Effort:** 0.5 days; 16.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-overflow-clip-margin-negative.md](gaps/css-overflow-clip-margin-negative.md)
+
+### 92. text-spacing-trim: normal, space-first, trim-start and trim-both
+
+- **Tests:** 13 (13 WPT cases). List: [gaps/tests/css-text-spacing-trim-values.txt](gaps/tests/css-text-spacing-trim-values.txt). Opened 2026-12-22 from group 1.
+- **Examples:**
+  - WPT case: `css/css-text/parsing/text-spacing-trim-valid.html \| e.style['text-spacing-trim'] = "normal" should set the property value`
+  - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| text-spacing-trim uses discrete animati...`
+- **Cause:** The four values are marked unimplemented in `CSSProperties.json`, and `TextSpacingTrim` in `textshape` has no value for them.
+- **Crates:** `cssparse`, `cssstyle`, `textshape`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/support/textshape/native/Source/WebCore/platform/text/TextSpacing.h`
+- **Stage:** style. **Effort:** 1.5 days; 8.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-text-spacing-trim-values.md](gaps/css-text-spacing-trim-values.md)

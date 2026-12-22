@@ -1,0 +1,113 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+
+fn main() {
+    let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
+    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
+    let dep = |name: &str| PathBuf::from(std::env::var(name).unwrap_or_else(|_| panic!("{name} is not set by a dependency")));
+
+    // The web API of the crates below: each group's include root (margen/<group>.h for C, glue/<group>.h for C++), and
+    // margen-abi's conventions.
+    let abi = dep("DEP_MARGEN_ABI_INCLUDE");
+    let webapi = [dep("DEP_MARGEN_CSSSTYLE_WEBAPI"), dep("DEP_MARGEN_MARKDOM_WEBAPI"), dep("DEP_MARGEN_DOMTREE_WEBAPI")];
+
+    // The Window (include/margen/window.h, defined in shim/window.cpp), on WebKit's flags and the native roots of the
+    // crates it builds documents with.
+    // The init struct borrows its strings, so its Rust type carries their lifetime, which bindgen cannot write.
+    let ffi = margen_build::Ffi::new("window")
+        .dep("margen_abi", "margen_abi::sys")
+        .dep("margen_cssstyle", "cssstyle::sys")
+        .replace("margen_window_init", WINDOW_INIT);
+    let mut build = cc::Build::new();
+    margen_build::Native::new()
+        .dep("margen_cssstyle")
+        .dep("margen_svgdom")
+        .dep("margen_markdom")
+        .dep("margen_domtree")
+        .dep("margen_wtf")
+        .configure(&mut build);
+    ffi.configure(&mut build);
+    for dir in &webapi {
+        build.include(dir);
+    }
+    build.include(manifest.join("include")).include(&abi);
+    build.define("BUILDING_WebCore", None);
+    build.define("STATICALLY_LINKED_WITH_PAL", None);
+    build.define("STATICALLY_LINKED_WITH_WTF", None);
+    build.file(manifest.join("shim/window.cpp"));
+    build.compile("margen_window");
+    ffi.generate();
+
+    // libmargen exports the C API and nothing else. The C functions live in the static libraries of the crates below,
+    // which a linker only takes from when something asks for a symbol, so every public function is named as undefined
+    // (a response file of --undefined options) and then exported by a version script; everything else in the library
+    // stays local. -z defs makes a symbol that nothing defines an error when the library is linked, not when it is loaded.
+    let mut headers = vec![abi.join("margen/abi.h"), manifest.join("include/margen/margen.h"), manifest.join("include/margen/window.h")];
+    headers.push(webapi[2].join("margen/common.h"));
+    headers.push(webapi[2].join("margen/dom.h"));
+    headers.push(webapi[1].join("margen/html.h"));
+    headers.push(webapi[0].join("margen/cssom.h"));
+    let mut names: Vec<String> = headers.iter().flat_map(|h| exported_functions(h)).collect();
+    names.sort();
+    names.dedup();
+    let list = names.join("\n") + "\n";
+    fs::write(out.join("exports.txt"), &list).unwrap();
+    let script = format!("{{\n  global:\n{}  local: *;\n}};\n", names.iter().map(|n| format!("    {n};\n")).collect::<String>());
+    fs::write(out.join("exports.map"), script).unwrap();
+    let undefined: String = names.iter().map(|n| format!("--undefined={n}\n")).collect();
+    fs::write(out.join("undefined.rsp"), undefined).unwrap();
+    println!("cargo:rustc-cdylib-link-arg=-Wl,--version-script={}", out.join("exports.map").display());
+    println!("cargo:rustc-cdylib-link-arg=-Wl,@{}", out.join("undefined.rsp").display());
+    println!("cargo:rustc-cdylib-link-arg=-Wl,-z,defs");
+    println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,libmargen.so");
+    // The tests compare the library's exports with this list.
+    println!("cargo:rustc-env=MARGEN_EXPORTS={}", out.join("exports.txt").display());
+
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=shim");
+    println!("cargo:rerun-if-changed=include");
+    for header in &headers {
+        println!("cargo:rerun-if-changed={}", header.display());
+    }
+}
+
+/// `margen_window_init` (margen/window.h) in Rust, field for field.
+const WINDOW_INIT: &str = "
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct margen_window_init<'a> {
+    pub struct_size: usize,
+    pub html: margen_abi::Str<'a>,
+    pub content_type: margen_abi::Str<'a>,
+    pub base_url: margen_abi::Str<'a>,
+    pub width: u32,
+    pub height: u32,
+    pub device_pixel_ratio: f64,
+    pub media_type: margen_abi::Str<'a>,
+    pub color_scheme: margen_abi::Str<'a>,
+    pub engines: *const margen_engine,
+    pub engine_count: usize,
+}
+";
+
+/// The names of the functions a public header declares with MARGEN_API (not its inline helpers).
+fn exported_functions(header: &Path) -> Vec<String> {
+    let text = fs::read_to_string(header).unwrap_or_else(|e| panic!("{}: {e}", header.display()));
+    let mut names = Vec::new();
+    for line in text.lines() {
+        // common.h declares the array free functions of the number and boolean sequences with a macro.
+        if let Some(args) = line.trim_start().strip_prefix("MARGEN_SEQUENCE(") {
+            if let Some((name, _)) = args.split_once(',') {
+                names.push(format!("margen_{}_array_free", name.trim()));
+            }
+            continue;
+        }
+        let Some(rest) = line.trim_start().strip_prefix("MARGEN_API ") else { continue };
+        let Some(open) = rest.find('(') else { continue };
+        let name: String = rest[..open].chars().rev().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect::<String>().chars().rev().collect();
+        if name.starts_with("margen_") {
+            names.push(name);
+        }
+    }
+    names
+}

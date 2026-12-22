@@ -37,6 +37,6 @@ if [ -n "${NODE_INCLUDE_DIR:-}" ]; then node_include="-I$NODE_INCLUDE_DIR"; fi
 # The test double's real name is libmargen_testdouble; rpath lets node find it without LD_LIBRARY_PATH.
 ${CC:-cc} -std=c11 -O1 -g -fPIC $shared -fvisibility=hidden -Wall -Wextra -Werror \
     -I"$here/addon" -I"$MARGEN_INCLUDE_DIR" $node_include \
-    -o "$out/margen.node" "$here/addon/addon.c" "$here/addon/node_runtime.c" "$here/addon/dom_addon.c" \
+    -o "$out/margen.node" "$here/addon/addon.c" "$here/addon/node_runtime.c" "$here/addon/dom_addon.c" "$here/addon/window_addon.c" \
     -L"$MARGEN_LIB_DIR" -l"$lib_name" -Wl,-rpath,"$MARGEN_LIB_DIR" -lpthread
 echo "$out/margen.node"

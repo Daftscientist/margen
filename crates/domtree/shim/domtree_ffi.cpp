@@ -34,6 +34,9 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
 
+// The web API's handles and their conversions (margen/dom.h, generated in webapi/), for margen_dom_node_web.
+#include "glue/dom.h"
+
 // A node handle of margen/domtree.h is the engine's Node.
 namespace WebCore {
 class Node;
@@ -335,6 +338,11 @@ char* margen_dom_text_control_value(Node* node, size_t* length)
     if (auto* area = dynamicDowncast<HTMLTextAreaElement>(*node))
         return copyOut(area->value(), length);
     return nullptr;
+}
+
+struct margen_node* margen_dom_node_web(Node* node)
+{
+    return margen::glue::toHandle<margen_node>(*node);
 }
 
 } // extern "C"

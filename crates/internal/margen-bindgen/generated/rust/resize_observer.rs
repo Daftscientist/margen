@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 use super::cssom_view::*;
 
@@ -133,15 +138,15 @@ impl ResizeObserverBoxOptions {
 
 /// interface `ResizeObserver`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ResizeObserver(std::ptr::NonNull<ffi::margen_resize_observer>);
+pub struct ResizeObserver(core::ptr::NonNull<ffi::margen_resize_observer>);
 
 unsafe impl Handle for ResizeObserver {
     type Raw = ffi::margen_resize_observer;
     unsafe fn from_owned(raw: *mut ffi::margen_resize_observer) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ResizeObserver)
+        core::ptr::NonNull::new(raw).map(ResizeObserver)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_resize_observer) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_resize_observer_retain(raw)).map(ResizeObserver)
+        core::ptr::NonNull::new(ffi::margen_resize_observer_retain(raw)).map(ResizeObserver)
     }
     fn as_raw(&self) -> *mut ffi::margen_resize_observer {
         self.0.as_ptr()
@@ -183,15 +188,15 @@ impl Eq for ResizeObserver {}
 
 /// interface `ResizeObserverEntry`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ResizeObserverEntry(std::ptr::NonNull<ffi::margen_resize_observer_entry>);
+pub struct ResizeObserverEntry(core::ptr::NonNull<ffi::margen_resize_observer_entry>);
 
 unsafe impl Handle for ResizeObserverEntry {
     type Raw = ffi::margen_resize_observer_entry;
     unsafe fn from_owned(raw: *mut ffi::margen_resize_observer_entry) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ResizeObserverEntry)
+        core::ptr::NonNull::new(raw).map(ResizeObserverEntry)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_resize_observer_entry) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_resize_observer_entry_retain(raw)).map(ResizeObserverEntry)
+        core::ptr::NonNull::new(ffi::margen_resize_observer_entry_retain(raw)).map(ResizeObserverEntry)
     }
     fn as_raw(&self) -> *mut ffi::margen_resize_observer_entry {
         self.0.as_ptr()
@@ -233,15 +238,15 @@ impl Eq for ResizeObserverEntry {}
 
 /// interface `ResizeObserverSize`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct ResizeObserverSize(std::ptr::NonNull<ffi::margen_resize_observer_size>);
+pub struct ResizeObserverSize(core::ptr::NonNull<ffi::margen_resize_observer_size>);
 
 unsafe impl Handle for ResizeObserverSize {
     type Raw = ffi::margen_resize_observer_size;
     unsafe fn from_owned(raw: *mut ffi::margen_resize_observer_size) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(ResizeObserverSize)
+        core::ptr::NonNull::new(raw).map(ResizeObserverSize)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_resize_observer_size) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_resize_observer_size_retain(raw)).map(ResizeObserverSize)
+        core::ptr::NonNull::new(ffi::margen_resize_observer_size_retain(raw)).map(ResizeObserverSize)
     }
     fn as_raw(&self) -> *mut ffi::margen_resize_observer_size {
         self.0.as_ptr()
@@ -283,8 +288,8 @@ impl Eq for ResizeObserverSize {}
 
 unsafe extern "C" fn margen_resize_observer_callback_trampoline(user_data: *mut core::ffi::c_void, entries: ffi::margen_resize_observer_entry_slice, observer: *mut ffi::margen_resize_observer) {
     let f = &*(user_data as *const Box<dyn Fn(&[ResizeObserverEntry], &ResizeObserver)>);
-    let observer_h = std::mem::ManuallyDrop::new(ResizeObserver(std::ptr::NonNull::new(observer).expect("null handle")));
-    f(if entries.items.is_null() { &[] } else { std::slice::from_raw_parts(entries.items as *const ResizeObserverEntry, entries.len) }, &*observer_h)
+    let observer_h = core::mem::ManuallyDrop::new(ResizeObserver(core::ptr::NonNull::new(observer).expect("null handle")));
+    f(if entries.items.is_null() { &[] } else { core::slice::from_raw_parts(entries.items as *const ResizeObserverEntry, entries.len) }, &*observer_h)
 }
 
 /// dictionary `ResizeObserverOptions`. `Default` gives the IDL defaults.
@@ -307,7 +312,7 @@ impl ResizeObserverOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_resize_observer_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_resize_observer_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_resize_observer_options>::uninit();
             ffi::margen_resize_observer_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.r#box = self.box_.to_c();
@@ -321,7 +326,7 @@ impl ResizeObserver {
     pub fn new(document: &Document, callback: impl Fn(&[ResizeObserverEntry], &ResizeObserver) + 'static) -> Result<ResizeObserver, DomException> {
         unsafe {
             let cb1: Box<Box<dyn Fn(&[ResizeObserverEntry], &ResizeObserver)>> = Box::new(Box::new(callback));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_resize_observer>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_resize_observer>::uninit();
             check(ffi::margen_resize_observer_new(document.as_raw(), ffi::margen_resize_observer_callback { invoke: Some(margen_resize_observer_callback_trampoline), user_data: Box::into_raw(cb1) as *mut core::ffi::c_void, free_user_data: Some(free_boxed::<Box<dyn Fn(&[ResizeObserverEntry], &ResizeObserver)>>) }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(ResizeObserver::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -333,7 +338,7 @@ impl ResizeObserver {
         unsafe {
             let mut arena = Arena::default();
             let d2 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_resize_observer_observe(self.as_raw(), target.as_raw(), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_resize_observer_observe(self.as_raw(), target.as_raw(), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }

@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 
 /// The C declarations of `margen/selection.h`.
@@ -83,15 +88,15 @@ pub mod ffi {
 
 /// interface `Selection`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct Selection(std::ptr::NonNull<ffi::margen_selection>);
+pub struct Selection(core::ptr::NonNull<ffi::margen_selection>);
 
 unsafe impl Handle for Selection {
     type Raw = ffi::margen_selection;
     unsafe fn from_owned(raw: *mut ffi::margen_selection) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(Selection)
+        core::ptr::NonNull::new(raw).map(Selection)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_selection) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_selection_retain(raw)).map(Selection)
+        core::ptr::NonNull::new(ffi::margen_selection_retain(raw)).map(Selection)
     }
     fn as_raw(&self) -> *mut ffi::margen_selection {
         self.0.as_ptr()
@@ -169,7 +174,7 @@ impl GetComposedRangesOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_get_composed_ranges_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_get_composed_ranges_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_get_composed_ranges_options>::uninit();
             ffi::margen_get_composed_ranges_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.shadow_roots { let items: Vec<_> = v.iter().map(|x| x.as_raw()).collect(); let (p, l) = arena.keep_vec(items); c.shadow_roots = ffi::margen_shadow_root_slice { items: p, len: l }; }
@@ -189,7 +194,7 @@ pub trait DocumentSelection {
 impl DocumentSelection for Document {
     fn get_selection(&self) -> Result<Option<Selection>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_selection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_selection>::uninit();
             check(ffi::margen_document_get_selection(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Selection::from_owned(result))
@@ -266,7 +271,7 @@ impl Selection {
     /// `Selection.Range getRangeAt(unsigned long index)`
     pub fn get_range_at(&self, index: u32) -> Result<Range, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_range>::uninit();
             check(ffi::margen_selection_get_range_at(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Range::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -303,8 +308,8 @@ impl Selection {
             let mut arena = Arena::default();
             let u1 = options.map(|u| u.to_c(&mut arena));
             let s2: Vec<_> = shadow_roots.iter().map(|x| x.as_raw()).collect();
-            let mut result = std::mem::MaybeUninit::<ffi::margen_static_range_array>::uninit();
-            check(ffi::margen_selection_get_composed_ranges(self.as_raw(), u1.as_ref().map_or(std::ptr::null(), |p| p as *const _), ffi::margen_shadow_root_slice { items: s2.as_ptr(), len: s2.len() }, result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<ffi::margen_static_range_array>::uninit();
+            check(ffi::margen_selection_get_composed_ranges(self.as_raw(), u1.as_ref().map_or(core::ptr::null(), |p| p as *const _), ffi::margen_shadow_root_slice { items: s2.as_ptr(), len: s2.len() }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| StaticRange::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_static_range_array_free(result); v })
         }
@@ -321,7 +326,7 @@ impl Selection {
     /// `Selection.undefined collapse(Node? node, optional unsigned long offset = 0)`
     pub fn collapse(&self, node: Option<&Node>, offset: u32) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_selection_collapse(self.as_raw(), node.map_or(std::ptr::null_mut(), |x| x.as_raw()), offset))?;
+            check(ffi::margen_selection_collapse(self.as_raw(), node.map_or(core::ptr::null_mut(), |x| x.as_raw()), offset))?;
             Ok(())
         }
     }
@@ -329,7 +334,7 @@ impl Selection {
     /// `Selection.undefined setPosition(Node? node, optional unsigned long offset = 0)`
     pub fn set_position(&self, node: Option<&Node>, offset: u32) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_selection_set_position(self.as_raw(), node.map_or(std::ptr::null_mut(), |x| x.as_raw()), offset))?;
+            check(ffi::margen_selection_set_position(self.as_raw(), node.map_or(core::ptr::null_mut(), |x| x.as_raw()), offset))?;
             Ok(())
         }
     }
@@ -385,7 +390,7 @@ impl Selection {
     /// `Selection.boolean containsNode(Node node, optional boolean allowPartialContainment = false)`
     pub fn contains_node(&self, node: &Node, allow_partial_containment: bool) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_selection_contains_node(self.as_raw(), node.as_raw(), allow_partial_containment, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -395,7 +400,7 @@ impl Selection {
     /// `Selection.DOMString toString()`
     pub fn to_string(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_selection_to_string(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())

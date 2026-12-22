@@ -11263,6 +11263,7 @@ SPDX-License-Identifier = "LGPL-2.1-or-later AND BSD-2-Clause"
 path = [
     "crates/internal/margen-bindgen/src/emit_c.rs",
     "crates/internal/margen-bindgen/src/emit_cpp.rs",
+    "crates/internal/margen-bindgen/src/emit_hpp.rs",
     "crates/internal/margen-bindgen/src/emit_rust.rs",
     "crates/internal/margen-docgen/src/editor.rs",
     "scripts/crate-licence.py",

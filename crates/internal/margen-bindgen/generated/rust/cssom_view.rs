@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 use super::html::*;
 
@@ -521,15 +526,15 @@ impl ScrollLogicalPosition {
 
 /// interface `CaretPosition`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct CaretPosition(std::ptr::NonNull<ffi::margen_caret_position>);
+pub struct CaretPosition(core::ptr::NonNull<ffi::margen_caret_position>);
 
 unsafe impl Handle for CaretPosition {
     type Raw = ffi::margen_caret_position;
     unsafe fn from_owned(raw: *mut ffi::margen_caret_position) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(CaretPosition)
+        core::ptr::NonNull::new(raw).map(CaretPosition)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_caret_position) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_caret_position_retain(raw)).map(CaretPosition)
+        core::ptr::NonNull::new(ffi::margen_caret_position_retain(raw)).map(CaretPosition)
     }
     fn as_raw(&self) -> *mut ffi::margen_caret_position {
         self.0.as_ptr()
@@ -571,15 +576,15 @@ impl Eq for CaretPosition {}
 
 /// interface `DOMMatrix`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomMatrix(std::ptr::NonNull<ffi::margen_dom_matrix>);
+pub struct DomMatrix(core::ptr::NonNull<ffi::margen_dom_matrix>);
 
 unsafe impl Handle for DomMatrix {
     type Raw = ffi::margen_dom_matrix;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_matrix) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomMatrix)
+        core::ptr::NonNull::new(raw).map(DomMatrix)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_matrix) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_matrix_retain(raw)).map(DomMatrix)
+        core::ptr::NonNull::new(ffi::margen_dom_matrix_retain(raw)).map(DomMatrix)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_matrix {
         self.0.as_ptr()
@@ -619,7 +624,7 @@ impl PartialEq for DomMatrix {
 
 impl Eq for DomMatrix {}
 
-impl std::ops::Deref for DomMatrix {
+impl core::ops::Deref for DomMatrix {
     type Target = DomMatrixReadOnly;
     fn deref(&self) -> &DomMatrixReadOnly {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -629,15 +634,15 @@ impl std::ops::Deref for DomMatrix {
 
 /// interface `DOMMatrixReadOnly`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomMatrixReadOnly(std::ptr::NonNull<ffi::margen_dom_matrix_read_only>);
+pub struct DomMatrixReadOnly(core::ptr::NonNull<ffi::margen_dom_matrix_read_only>);
 
 unsafe impl Handle for DomMatrixReadOnly {
     type Raw = ffi::margen_dom_matrix_read_only;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_matrix_read_only) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomMatrixReadOnly)
+        core::ptr::NonNull::new(raw).map(DomMatrixReadOnly)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_matrix_read_only) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_matrix_read_only_retain(raw)).map(DomMatrixReadOnly)
+        core::ptr::NonNull::new(ffi::margen_dom_matrix_read_only_retain(raw)).map(DomMatrixReadOnly)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_matrix_read_only {
         self.0.as_ptr()
@@ -679,15 +684,15 @@ impl Eq for DomMatrixReadOnly {}
 
 /// interface `DOMPoint`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomPoint(std::ptr::NonNull<ffi::margen_dom_point>);
+pub struct DomPoint(core::ptr::NonNull<ffi::margen_dom_point>);
 
 unsafe impl Handle for DomPoint {
     type Raw = ffi::margen_dom_point;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_point) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomPoint)
+        core::ptr::NonNull::new(raw).map(DomPoint)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_point) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_point_retain(raw)).map(DomPoint)
+        core::ptr::NonNull::new(ffi::margen_dom_point_retain(raw)).map(DomPoint)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_point {
         self.0.as_ptr()
@@ -727,7 +732,7 @@ impl PartialEq for DomPoint {
 
 impl Eq for DomPoint {}
 
-impl std::ops::Deref for DomPoint {
+impl core::ops::Deref for DomPoint {
     type Target = DomPointReadOnly;
     fn deref(&self) -> &DomPointReadOnly {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -737,15 +742,15 @@ impl std::ops::Deref for DomPoint {
 
 /// interface `DOMPointReadOnly`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomPointReadOnly(std::ptr::NonNull<ffi::margen_dom_point_read_only>);
+pub struct DomPointReadOnly(core::ptr::NonNull<ffi::margen_dom_point_read_only>);
 
 unsafe impl Handle for DomPointReadOnly {
     type Raw = ffi::margen_dom_point_read_only;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_point_read_only) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomPointReadOnly)
+        core::ptr::NonNull::new(raw).map(DomPointReadOnly)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_point_read_only) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_point_read_only_retain(raw)).map(DomPointReadOnly)
+        core::ptr::NonNull::new(ffi::margen_dom_point_read_only_retain(raw)).map(DomPointReadOnly)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_point_read_only {
         self.0.as_ptr()
@@ -787,15 +792,15 @@ impl Eq for DomPointReadOnly {}
 
 /// interface `DOMQuad`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomQuad(std::ptr::NonNull<ffi::margen_dom_quad>);
+pub struct DomQuad(core::ptr::NonNull<ffi::margen_dom_quad>);
 
 unsafe impl Handle for DomQuad {
     type Raw = ffi::margen_dom_quad;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_quad) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomQuad)
+        core::ptr::NonNull::new(raw).map(DomQuad)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_quad) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_quad_retain(raw)).map(DomQuad)
+        core::ptr::NonNull::new(ffi::margen_dom_quad_retain(raw)).map(DomQuad)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_quad {
         self.0.as_ptr()
@@ -837,15 +842,15 @@ impl Eq for DomQuad {}
 
 /// interface `DOMRect`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomRect(std::ptr::NonNull<ffi::margen_dom_rect>);
+pub struct DomRect(core::ptr::NonNull<ffi::margen_dom_rect>);
 
 unsafe impl Handle for DomRect {
     type Raw = ffi::margen_dom_rect;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_rect) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomRect)
+        core::ptr::NonNull::new(raw).map(DomRect)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_rect) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_rect_retain(raw)).map(DomRect)
+        core::ptr::NonNull::new(ffi::margen_dom_rect_retain(raw)).map(DomRect)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_rect {
         self.0.as_ptr()
@@ -885,7 +890,7 @@ impl PartialEq for DomRect {
 
 impl Eq for DomRect {}
 
-impl std::ops::Deref for DomRect {
+impl core::ops::Deref for DomRect {
     type Target = DomRectReadOnly;
     fn deref(&self) -> &DomRectReadOnly {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -895,15 +900,15 @@ impl std::ops::Deref for DomRect {
 
 /// interface `DOMRectList`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomRectList(std::ptr::NonNull<ffi::margen_dom_rect_list>);
+pub struct DomRectList(core::ptr::NonNull<ffi::margen_dom_rect_list>);
 
 unsafe impl Handle for DomRectList {
     type Raw = ffi::margen_dom_rect_list;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_rect_list) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomRectList)
+        core::ptr::NonNull::new(raw).map(DomRectList)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_rect_list) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_rect_list_retain(raw)).map(DomRectList)
+        core::ptr::NonNull::new(ffi::margen_dom_rect_list_retain(raw)).map(DomRectList)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_rect_list {
         self.0.as_ptr()
@@ -945,15 +950,15 @@ impl Eq for DomRectList {}
 
 /// interface `DOMRectReadOnly`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DomRectReadOnly(std::ptr::NonNull<ffi::margen_dom_rect_read_only>);
+pub struct DomRectReadOnly(core::ptr::NonNull<ffi::margen_dom_rect_read_only>);
 
 unsafe impl Handle for DomRectReadOnly {
     type Raw = ffi::margen_dom_rect_read_only;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_rect_read_only) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DomRectReadOnly)
+        core::ptr::NonNull::new(raw).map(DomRectReadOnly)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_dom_rect_read_only) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_dom_rect_read_only_retain(raw)).map(DomRectReadOnly)
+        core::ptr::NonNull::new(ffi::margen_dom_rect_read_only_retain(raw)).map(DomRectReadOnly)
     }
     fn as_raw(&self) -> *mut ffi::margen_dom_rect_read_only {
         self.0.as_ptr()
@@ -1031,7 +1036,7 @@ impl CaretPositionFromPointOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_caret_position_from_point_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_caret_position_from_point_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_caret_position_from_point_options>::uninit();
             ffi::margen_caret_position_from_point_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.shadow_roots { let items: Vec<_> = v.iter().map(|x| x.as_raw()).collect(); let (p, l) = arena.keep_vec(items); c.shadow_roots = ffi::margen_shadow_root_slice { items: p, len: l }; }
@@ -1072,7 +1077,7 @@ impl CheckVisibilityOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_check_visibility_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_check_visibility_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_check_visibility_options>::uninit();
             ffi::margen_check_visibility_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.opacity_property = self.opacity_property;
@@ -1171,7 +1176,7 @@ impl DomMatrixInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_dom_matrix_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_dom_matrix_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_dom_matrix_init>::uninit();
             ffi::margen_dom_matrix_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = self.a { c.has_a = true; c.a = v; }
@@ -1231,7 +1236,7 @@ impl DomPointInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_dom_point_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_dom_point_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_dom_point_init>::uninit();
             ffi::margen_dom_point_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.x = self.x;
@@ -1272,7 +1277,7 @@ impl DomQuadInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_dom_quad_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_dom_quad_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_dom_quad_init>::uninit();
             ffi::margen_dom_quad_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             if let Some(v) = &self.p1 { let nested = v.to_c(arena); c.p1 = arena.keep(nested); }
@@ -1313,7 +1318,7 @@ impl DomRectInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_dom_rect_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_dom_rect_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_dom_rect_init>::uninit();
             ffi::margen_dom_rect_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.x = self.x;
@@ -1351,7 +1356,7 @@ impl ScrollIntoViewOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_scroll_into_view_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_scroll_into_view_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_scroll_into_view_options>::uninit();
             ffi::margen_scroll_into_view_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.behavior = self.behavior.to_c();
@@ -1388,7 +1393,7 @@ impl ScrollToOptions {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_scroll_to_options {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_scroll_to_options>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_scroll_to_options>::uninit();
             ffi::margen_scroll_to_options_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.behavior = self.behavior.to_c();
@@ -1405,8 +1410,8 @@ impl DomMatrix {
         unsafe {
             let mut arena = Arena::default();
             let u1 = init.map(|u| u.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
-            check(ffi::margen_dom_matrix_new(document.as_raw(), u1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            check(ffi::margen_dom_matrix_new(document.as_raw(), u1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1417,8 +1422,8 @@ impl DomMatrix {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
-            check(ffi::margen_dom_matrix_from_matrix(d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            check(ffi::margen_dom_matrix_from_matrix(d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1781,8 +1786,8 @@ impl DomMatrix {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
-            check(ffi::margen_dom_matrix_multiply_self(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            check(ffi::margen_dom_matrix_multiply_self(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1793,8 +1798,8 @@ impl DomMatrix {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
-            check(ffi::margen_dom_matrix_pre_multiply_self(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            check(ffi::margen_dom_matrix_pre_multiply_self(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1803,7 +1808,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix translateSelf(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`
     pub fn translate_self(&self, tx: f64, ty: f64, tz: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_translate_self(self.as_raw(), tx, ty, tz, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1813,7 +1818,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix scaleSelf(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`
     pub fn scale_self(&self, scale_x: f64, scale_y: Option<f64>, scale_z: f64, origin_x: f64, origin_y: f64, origin_z: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_scale_self(self.as_raw(), scale_x, match scale_y { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }, scale_z, origin_x, origin_y, origin_z, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1823,7 +1828,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix scale3dSelf(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`
     pub fn scale3d_self(&self, scale: f64, origin_x: f64, origin_y: f64, origin_z: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_scale3d_self(self.as_raw(), scale, origin_x, origin_y, origin_z, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1833,7 +1838,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix rotateSelf(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)`
     pub fn rotate_self(&self, rot_x: f64, rot_y: Option<f64>, rot_z: Option<f64>) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_rotate_self(self.as_raw(), rot_x, match rot_y { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }, match rot_z { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1843,7 +1848,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix rotateFromVectorSelf(optional unrestricted double x = 0, optional unrestricted double y = 0)`
     pub fn rotate_from_vector_self(&self, x: f64, y: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_rotate_from_vector_self(self.as_raw(), x, y, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1853,7 +1858,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix rotateAxisAngleSelf(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`
     pub fn rotate_axis_angle_self(&self, x: f64, y: f64, z: f64, angle: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_rotate_axis_angle_self(self.as_raw(), x, y, z, angle, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1863,7 +1868,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix skewXSelf(optional unrestricted double sx = 0)`
     pub fn skew_x_self(&self, sx: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_skew_x_self(self.as_raw(), sx, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1873,7 +1878,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix skewYSelf(optional unrestricted double sy = 0)`
     pub fn skew_y_self(&self, sy: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_skew_y_self(self.as_raw(), sy, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1883,7 +1888,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix invertSelf()`
     pub fn invert_self(&self) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_invert_self(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1893,7 +1898,7 @@ impl DomMatrix {
     /// `DOMMatrix.DOMMatrix setMatrixValue(DOMString transformList)`
     pub fn set_matrix_value(&self, document: &Document, transform_list: &str) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_set_matrix_value(document.as_raw(), self.as_raw(), str_arg(transform_list), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -1908,8 +1913,8 @@ impl DomMatrixReadOnly {
         unsafe {
             let mut arena = Arena::default();
             let u1 = init.map(|u| u.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix_read_only>::uninit();
-            check(ffi::margen_dom_matrix_read_only_new(document.as_raw(), u1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix_read_only>::uninit();
+            check(ffi::margen_dom_matrix_read_only_new(document.as_raw(), u1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrixReadOnly::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -1920,8 +1925,8 @@ impl DomMatrixReadOnly {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix_read_only>::uninit();
-            check(ffi::margen_dom_matrix_read_only_from_matrix(d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix_read_only>::uninit();
+            check(ffi::margen_dom_matrix_read_only_from_matrix(d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrixReadOnly::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2122,7 +2127,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix translate(optional unrestricted double tx = 0, optional unrestricted double ty = 0, optional unrestricted double tz = 0)`
     pub fn translate(&self, tx: f64, ty: f64, tz: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_translate(self.as_raw(), tx, ty, tz, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2132,7 +2137,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix scale(optional unrestricted double scaleX = 1, optional unrestricted double scaleY, optional unrestricted double scaleZ = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`
     pub fn scale(&self, scale_x: f64, scale_y: Option<f64>, scale_z: f64, origin_x: f64, origin_y: f64, origin_z: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_scale(self.as_raw(), scale_x, match scale_y { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }, scale_z, origin_x, origin_y, origin_z, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2142,7 +2147,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix scale3d(optional unrestricted double scale = 1, optional unrestricted double originX = 0, optional unrestricted double originY = 0, optional unrestricted double originZ = 0)`
     pub fn scale3d(&self, scale: f64, origin_x: f64, origin_y: f64, origin_z: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_scale3d(self.as_raw(), scale, origin_x, origin_y, origin_z, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2152,7 +2157,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix scaleNonUniform(optional unrestricted double scaleX = 1, optional unrestricted double scaleY = 1)`
     pub fn scale_non_uniform(&self, scale_x: f64, scale_y: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_scale_non_uniform(self.as_raw(), scale_x, scale_y, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2162,7 +2167,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix rotate(optional unrestricted double rotX = 0, optional unrestricted double rotY, optional unrestricted double rotZ)`
     pub fn rotate(&self, rot_x: f64, rot_y: Option<f64>, rot_z: Option<f64>) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_rotate(self.as_raw(), rot_x, match rot_y { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }, match rot_z { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2172,7 +2177,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix rotateFromVector(optional unrestricted double x = 0, optional unrestricted double y = 0)`
     pub fn rotate_from_vector(&self, x: f64, y: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_rotate_from_vector(self.as_raw(), x, y, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2182,7 +2187,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix rotateAxisAngle(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double angle = 0)`
     pub fn rotate_axis_angle(&self, x: f64, y: f64, z: f64, angle: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_rotate_axis_angle(self.as_raw(), x, y, z, angle, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2192,7 +2197,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix skewX(optional unrestricted double sx = 0)`
     pub fn skew_x(&self, sx: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_skew_x(self.as_raw(), sx, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2202,7 +2207,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix skewY(optional unrestricted double sy = 0)`
     pub fn skew_y(&self, sy: f64) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_skew_y(self.as_raw(), sy, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2214,8 +2219,8 @@ impl DomMatrixReadOnly {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
-            check(ffi::margen_dom_matrix_read_only_multiply(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            check(ffi::margen_dom_matrix_read_only_multiply(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2224,7 +2229,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix flipX()`
     pub fn flip_x(&self) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_flip_x(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2234,7 +2239,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix flipY()`
     pub fn flip_y(&self) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_flip_y(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2244,7 +2249,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMMatrix inverse()`
     pub fn inverse(&self) -> Result<DomMatrix, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_matrix>::uninit();
             check(ffi::margen_dom_matrix_read_only_inverse(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2256,8 +2261,8 @@ impl DomMatrixReadOnly {
         unsafe {
             let mut arena = Arena::default();
             let d1 = point.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_point>::uninit();
-            check(ffi::margen_dom_matrix_read_only_transform_point(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_point>::uninit();
+            check(ffi::margen_dom_matrix_read_only_transform_point(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomPoint::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2266,7 +2271,7 @@ impl DomMatrixReadOnly {
     /// `DOMMatrixReadOnly.DOMString toString()`
     pub fn to_string(&self) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_dom_matrix_read_only_to_string(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -2279,7 +2284,7 @@ impl DomPoint {
     /// `DOMPoint.constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)`
     pub fn new(x: f64, y: f64, z: f64, w: f64) -> Result<DomPoint, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_point>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_point>::uninit();
             check(ffi::margen_dom_point_new(x, y, z, w, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomPoint::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2291,8 +2296,8 @@ impl DomPoint {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_point>::uninit();
-            check(ffi::margen_dom_point_from_point(d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_point>::uninit();
+            check(ffi::margen_dom_point_from_point(d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomPoint::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2368,7 +2373,7 @@ impl DomPointReadOnly {
     /// `DOMPointReadOnly.constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double z = 0, optional unrestricted double w = 1)`
     pub fn new(x: f64, y: f64, z: f64, w: f64) -> Result<DomPointReadOnly, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_point_read_only>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_point_read_only>::uninit();
             check(ffi::margen_dom_point_read_only_new(x, y, z, w, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomPointReadOnly::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2380,8 +2385,8 @@ impl DomPointReadOnly {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_point_read_only>::uninit();
-            check(ffi::margen_dom_point_read_only_from_point(d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_point_read_only>::uninit();
+            check(ffi::margen_dom_point_read_only_from_point(d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomPointReadOnly::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2424,8 +2429,8 @@ impl DomPointReadOnly {
         unsafe {
             let mut arena = Arena::default();
             let d1 = matrix.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_point>::uninit();
-            check(ffi::margen_dom_point_read_only_matrix_transform(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_point>::uninit();
+            check(ffi::margen_dom_point_read_only_matrix_transform(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomPoint::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2442,8 +2447,8 @@ impl DomQuad {
             let d2 = p2.map(|d| d.to_c(&mut arena));
             let d3 = p3.map(|d| d.to_c(&mut arena));
             let d4 = p4.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_quad>::uninit();
-            check(ffi::margen_dom_quad_new(d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), d3.as_ref().map_or(std::ptr::null(), |p| p as *const _), d4.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_quad>::uninit();
+            check(ffi::margen_dom_quad_new(d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), d3.as_ref().map_or(core::ptr::null(), |p| p as *const _), d4.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomQuad::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2454,8 +2459,8 @@ impl DomQuad {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_quad>::uninit();
-            check(ffi::margen_dom_quad_from_rect(d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_quad>::uninit();
+            check(ffi::margen_dom_quad_from_rect(d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomQuad::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2466,8 +2471,8 @@ impl DomQuad {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_quad>::uninit();
-            check(ffi::margen_dom_quad_from_quad(d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_quad>::uninit();
+            check(ffi::margen_dom_quad_from_quad(d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomQuad::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2508,7 +2513,7 @@ impl DomQuad {
     /// `DOMQuad.DOMRect getBounds()`
     pub fn get_bounds(&self) -> Result<DomRect, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
             check(ffi::margen_dom_quad_get_bounds(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRect::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2521,7 +2526,7 @@ impl DomRect {
     /// `DOMRect.constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)`
     pub fn new(x: f64, y: f64, width: f64, height: f64) -> Result<DomRect, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
             check(ffi::margen_dom_rect_new(x, y, width, height, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRect::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2533,8 +2538,8 @@ impl DomRect {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
-            check(ffi::margen_dom_rect_from_rect(d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
+            check(ffi::margen_dom_rect_from_rect(d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRect::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2618,7 +2623,7 @@ impl DomRectList {
     /// `DOMRectList.DOMRect? item(unsigned long index)`
     pub fn item(&self, index: u32) -> Result<Option<DomRect>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
             check(ffi::margen_dom_rect_list_item(self.as_raw(), index, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRect::from_owned(result))
@@ -2631,7 +2636,7 @@ impl DomRectReadOnly {
     /// `DOMRectReadOnly.constructor(optional unrestricted double x = 0, optional unrestricted double y = 0, optional unrestricted double width = 0, optional unrestricted double height = 0)`
     pub fn new(x: f64, y: f64, width: f64, height: f64) -> Result<DomRectReadOnly, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect_read_only>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect_read_only>::uninit();
             check(ffi::margen_dom_rect_read_only_new(x, y, width, height, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRectReadOnly::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2643,8 +2648,8 @@ impl DomRectReadOnly {
         unsafe {
             let mut arena = Arena::default();
             let d1 = other.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect_read_only>::uninit();
-            check(ffi::margen_dom_rect_read_only_from_rect(d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect_read_only>::uninit();
+            check(ffi::margen_dom_rect_read_only_from_rect(d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRectReadOnly::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -2741,8 +2746,8 @@ impl DocumentCssomView for Document {
         unsafe {
             let mut arena = Arena::default();
             let d3 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_caret_position>::uninit();
-            check(ffi::margen_document_caret_position_from_point(self.as_raw(), x, y, d3.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_caret_position>::uninit();
+            check(ffi::margen_document_caret_position_from_point(self.as_raw(), x, y, d3.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(CaretPosition::from_owned(result))
         }
@@ -2826,7 +2831,7 @@ pub trait ElementCssomView {
 impl ElementCssomView for Element {
     fn get_client_rects(&self) -> Result<DomRectList, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect_list>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect_list>::uninit();
             check(ffi::margen_element_get_client_rects(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRectList::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2835,7 +2840,7 @@ impl ElementCssomView for Element {
 
     fn get_bounding_client_rect(&self) -> Result<DomRect, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
             check(ffi::margen_element_get_bounding_client_rect(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRect::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2846,8 +2851,8 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_element_check_visibility(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_check_visibility(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
         }
@@ -2857,7 +2862,7 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let u1 = arg.map(|u| u.to_c(&mut arena));
-            check(ffi::margen_element_scroll_into_view(self.as_raw(), u1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_element_scroll_into_view(self.as_raw(), u1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -2866,7 +2871,7 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_element_scroll(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_element_scroll(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -2882,7 +2887,7 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_element_scroll_to(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_element_scroll_to(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -2898,7 +2903,7 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_element_scroll_by(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_element_scroll_by(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -2982,7 +2987,7 @@ impl ElementCssomView for Element {
 
     fn current_css_zoom(&self) -> Result<f64, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<f64>::uninit();
+            let mut result = core::mem::MaybeUninit::<f64>::uninit();
             check(ffi::margen_element_current_css_zoom(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -3098,7 +3103,7 @@ pub trait RangeCssomView {
 impl RangeCssomView for Range {
     fn get_client_rects(&self) -> Result<DomRectList, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect_list>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect_list>::uninit();
             check(ffi::margen_range_get_client_rects(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRectList::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -3107,7 +3112,7 @@ impl RangeCssomView for Range {
 
     fn get_bounding_client_rect(&self) -> Result<DomRect, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
             check(ffi::margen_range_get_bounding_client_rect(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRect::from_owned(result).expect("the engine returned null for a non-nullable object"))

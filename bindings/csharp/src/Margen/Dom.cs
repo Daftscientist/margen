@@ -105,6 +105,36 @@ public sealed unsafe class AddEventListenerOptions
     }
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct ElementCreationOptionsStruct
+{
+    public nuint StructSize;
+}
+
+internal static unsafe class ElementCreationOptionsNative
+{
+    [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void margen_element_creation_options_default(ElementCreationOptionsStruct* result);
+}
+
+/// <summary>
+/// <c>dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)</c>
+/// </summary>
+/// <remarks>A member that is not set takes the IDL default. A nullable member that is null was left out: the engine then behaves as if it were absent.</remarks>
+public sealed unsafe class ElementCreationOptions
+{
+
+    /// <summary>The C struct: first filled with the IDL defaults by the library, then with this object's members. A null dictionary is a NULL pointer, which the engine reads as all defaults.</summary>
+    internal static ElementCreationOptionsStruct* ToNative(ElementCreationOptions? value, Arena arena)
+    {
+        if (value is null)
+            return null;
+        var native = arena.Alloc<ElementCreationOptionsStruct>();
+        ElementCreationOptionsNative.margen_element_creation_options_default(native);
+        return native;
+    }
+}
+
 [StructLayout(LayoutKind.Explicit)]
 internal unsafe struct AddEventListenerOptionsOrBoolValueStruct
 {
@@ -158,6 +188,52 @@ public readonly unsafe struct AddEventListenerOptionsOrBool
                 break;
             case 1:
                 native->Value.MemberBool = (byte)(value._bool_ ? 1 : 0);
+                break;
+        }
+        return native;
+    }
+}
+
+[StructLayout(LayoutKind.Explicit)]
+internal unsafe struct StringOrElementCreationOptionsValueStruct
+{
+    [FieldOffset(0)] public void* MemberElementCreationOptions;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct StringOrElementCreationOptionsStruct
+{
+    public int Tag;
+    public StringOrElementCreationOptionsValueStruct Value;
+}
+
+/// <summary>
+/// <c>(DOMString or ElementCreationOptions)</c>: holds any one of the types. Pass a value of one of them where this is taken; a conversion makes it.
+/// </summary>
+public readonly unsafe struct StringOrElementCreationOptions
+{
+    private readonly int _tag;
+    private readonly ElementCreationOptions? _elementCreationOptions;
+
+    private StringOrElementCreationOptions(ElementCreationOptions value)
+    {
+        _tag = 1;
+        _elementCreationOptions = value;
+    }
+
+    public static implicit operator StringOrElementCreationOptions(ElementCreationOptions value) => new(value);
+
+    /// <summary>The C struct for a value of the union, in memory that lives until the call is over. Null is a NULL pointer, which the engine reads as the default.</summary>
+    internal static StringOrElementCreationOptionsStruct* ToNative(StringOrElementCreationOptions? union, Arena arena)
+    {
+        if (union is not StringOrElementCreationOptions value)
+            return null;
+        var native = arena.Alloc<StringOrElementCreationOptionsStruct>();
+        native->Tag = value._tag;
+        switch (value._tag)
+        {
+            case 1:
+                native->Value.MemberElementCreationOptions = ElementCreationOptions.ToNative(value._elementCreationOptions, arena);
                 break;
         }
         return native;
@@ -393,10 +469,10 @@ internal static unsafe class DocumentNative
     internal static extern IntPtr margen_document_downcast(IntPtr other);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int margen_document_new(out IntPtr result);
+    internal static extern int margen_document_new(IntPtr document, out IntPtr result);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int margen_document_create_element(IntPtr self, MargenStr localName, out IntPtr result);
+    internal static extern int margen_document_create_element(IntPtr self, MargenStr localName, void* options, out IntPtr result);
 }
 
 /// <summary>
@@ -419,23 +495,23 @@ public unsafe class Document : Node
         return cast == IntPtr.Zero ? null : Wrap(DocumentNative.margen_document_retain(cast));
     }
 
-    /// <summary><c>constructor()</c></summary>
-    public Document() : this(Construct())
+    /// <summary><c>[CallWith=CurrentDocument] constructor()</c></summary>
+    public Document(Document? document) : this(Construct(document))
     {
     }
 
-    private static IntPtr Construct()
+    private static IntPtr Construct(Document? document)
     {
         using var arena = new Arena();
-        Runtime.Check(DocumentNative.margen_document_new(out var result));
+        Runtime.Check(DocumentNative.margen_document_new(document?.Handle ?? IntPtr.Zero, out var result));
         return result;
     }
 
-    /// <summary><c>[CEReactions] Element createElement(DOMString localName)</c></summary>
-    public Element CreateElement(string localName)
+    /// <summary><c>[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})</c></summary>
+    public Element CreateElement(string localName, StringOrElementCreationOptions? options = null)
     {
         using var arena = new Arena();
-        Runtime.Check(DocumentNative.margen_document_create_element(Handle, arena.Str(localName), out var result));
+        Runtime.Check(DocumentNative.margen_document_create_element(Handle, arena.Str(localName), StringOrElementCreationOptions.ToNative(options, arena), out var result));
         return Element.Wrap(result)!;
     }
 }
@@ -446,7 +522,7 @@ internal static unsafe class EventNative
     internal static extern IntPtr margen_event_retain(IntPtr self);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int margen_event_new(IntPtr document, MargenStr type_, void* eventInitDict, out IntPtr result);
+    internal static extern int margen_event_new(MargenStr type_, void* eventInitDict, out IntPtr result);
 
     [DllImport(Native.Library, CallingConvention = CallingConvention.Cdecl)]
     internal static extern MargenString margen_event_type(IntPtr self);
@@ -473,15 +549,14 @@ public unsafe class Event : MargenObject
     internal static Event? Wrap(IntPtr handle) => handle == IntPtr.Zero ? null : new Event(handle);
 
     /// <summary><c>constructor(DOMString type, optional EventInit eventInitDict = {})</c></summary>
-    public Event(Document document, string type_, EventInit? eventInitDict = null) : this(Construct(document, type_, eventInitDict))
+    public Event(string type_, EventInit? eventInitDict = null) : this(Construct(type_, eventInitDict))
     {
     }
 
-    private static IntPtr Construct(Document document, string type_, EventInit? eventInitDict = null)
+    private static IntPtr Construct(string type_, EventInit? eventInitDict = null)
     {
         using var arena = new Arena();
-        ArgumentNullException.ThrowIfNull(document);
-        Runtime.Check(EventNative.margen_event_new(document.Handle, arena.Str(type_), EventInit.ToNative(eventInitDict, arena), out var result));
+        Runtime.Check(EventNative.margen_event_new(arena.Str(type_), EventInit.ToNative(eventInitDict, arena), out var result));
         return result;
     }
 

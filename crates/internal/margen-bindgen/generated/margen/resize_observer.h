@@ -9,9 +9,9 @@
 #ifndef MARGEN_RESIZE_OBSERVER_H
 #define MARGEN_RESIZE_OBSERVER_H
 
-#include "common.h"
-#include "dom.h"
-#include "cssom_view.h"
+#include <margen/common.h>
+#include <margen/dom.h>
+#include <margen/cssom_view.h>
 
 #ifdef __cplusplus
 extern "C" {

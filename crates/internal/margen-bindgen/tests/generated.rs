@@ -2,10 +2,11 @@
 //! depends on; refresh it with `scripts/margen-bindgen --sync-test-idl`).
 //!
 //! - snapshots: everything generated for six interfaces, compared with `tests/snapshots/<Interface>.txt`;
-//! - the committed output under `generated/` and `COVERAGE.md` is what the generator produces now;
+//! - the committed output (each crate's `webapi/`, `generated/` and `COVERAGE.md`) is what the generator produces now;
 //! - the output is the same on every run;
 //! - every C header compiles as C11 with warnings as errors;
-//! - the Rust wrappers of every group, the DOM core group among them, compile (the C functions are declared, not linked).
+//! - the Rust wrappers of every group, the DOM core group among them, compile (the C functions are declared, not linked);
+//! - the C++ layer compiles as C++20 with warnings as errors, with uses of each kind of argument and result.
 //!
 //! Set MARGEN_BINDGEN_BLESS=1 to rewrite the snapshot files after an intended change.
 
@@ -75,28 +76,70 @@ fn interface_snapshots() {
 #[test]
 fn committed_output_is_current() {
     // The glue's group headers list the engine headers found by scanning the engine sources, which the tests do not have;
-    // everything else is independent of the engine.
+    // everything else is independent of the engine. Each file is where `groups::output_path` puts it: in the `webapi/`
+    // directory of the crate that compiles it, or in `generated/` while no crate does.
     let out = output();
-    let dir = crate_dir().join("generated");
+    let root = repo_root();
     let mut stale = Vec::new();
     for (name, text) in &out.files {
         if name.starts_with("glue/glue/") {
             continue;
         }
-        if std::fs::read_to_string(dir.join(name)).ok().as_deref() != Some(text.as_str()) {
+        let path = root.join(margen_bindgen::groups::output_path(name));
+        if std::fs::read_to_string(&path).ok().as_deref() != Some(text.as_str()) {
             stale.push(name.clone());
         }
     }
-    for path in margen_bindgen::list_files(&dir) {
-        let name = path.strip_prefix(&dir).unwrap().to_string_lossy().replace('\\', "/");
-        if !name.starts_with("glue/glue/") && !out.files.iter().any(|(n, _)| *n == name) {
-            stale.push(format!("{name} (no longer generated)"));
+    let written: Vec<PathBuf> = out.files.iter().map(|(n, _)| root.join(margen_bindgen::groups::output_path(n))).collect();
+    for dir in margen_bindgen::groups::output_dirs() {
+        let dir = root.join(dir);
+        assert!(dir.is_dir(), "{} is missing; run scripts/margen-bindgen", dir.display());
+        for path in margen_bindgen::list_files(&dir) {
+            if !written.contains(&path) {
+                stale.push(format!("{} (no longer generated)", path.display()));
+            }
         }
     }
     if std::fs::read_to_string(crate_dir().join("COVERAGE.md")).ok().as_deref() != Some(out.coverage.as_str()) {
         stale.push("COVERAGE.md".into());
     }
     assert!(stale.is_empty(), "out of date (run scripts/margen-bindgen): {stale:?}");
+}
+
+#[test]
+fn each_group_is_written_to_the_crate_that_compiles_it() {
+    use margen_bindgen::groups::output_path;
+    assert_eq!(output_path("margen/dom.h"), "crates/domtree/webapi/margen/dom.h");
+    assert_eq!(output_path("glue/dom.cpp"), "crates/domtree/webapi/glue/dom.cpp");
+    assert_eq!(output_path("glue/glue/html.h"), "crates/markdom/webapi/glue/html.h");
+    assert_eq!(output_path("rust/cssom.rs"), "crates/cssstyle/webapi/rust/cssom.rs");
+    // The shared runtime is the runtime group's, exported by domtree.
+    assert_eq!(output_path("margen/common.h"), "crates/domtree/webapi/margen/common.h");
+    assert_eq!(output_path("glue/MargenGlue.h"), "crates/domtree/webapi/glue/MargenGlue.h");
+    assert_eq!(output_path("glue/runtime.cpp"), "crates/domtree/webapi/glue/runtime.cpp");
+    assert_eq!(output_path("rust/runtime.rs"), "crates/domtree/webapi/rust/runtime.rs");
+    // A group whose crate does not compile its glue yet stays with the generator.
+    assert_eq!(output_path("glue/web_animations.cpp"), "crates/internal/margen-bindgen/generated/glue/web_animations.cpp");
+    assert_eq!(output_path("glue/glue/selection.h"), "crates/internal/margen-bindgen/generated/glue/selection.h");
+    assert_eq!(output_path("rust/mod.rs"), "crates/internal/margen-bindgen/generated/rust/mod.rs");
+    // The C++ layer wraps every wired group, so it goes to the crate that links them all.
+    assert_eq!(output_path("cpp/web.hpp"), "crates/margen/webapi/margen/web.hpp");
+    // Every generated file has a place, and no two share one.
+    let mut paths: Vec<String> = output().files.iter().map(|(n, _)| output_path(n)).collect();
+    let n = paths.len();
+    paths.sort();
+    paths.dedup();
+    assert_eq!(paths.len(), n, "two generated files map to one path");
+}
+
+/// The repository root: the directory that holds `crates/`.
+fn repo_root() -> PathBuf {
+    let mut root = crate_dir();
+    while root.file_name().is_some_and(|n| n != "crates") {
+        root.pop();
+    }
+    root.pop();
+    root
 }
 
 #[test]
@@ -142,6 +185,76 @@ fn c_headers_compile() {
 }
 
 #[test]
+fn cpp_layer_compiles() {
+    let out = output();
+    let dir = scratch("cpp");
+    std::fs::create_dir_all(dir.join("margen")).unwrap();
+    for (name, text) in &out.files {
+        let file = name.strip_prefix("margen/").or_else(|| name.strip_prefix("cpp/"));
+        if let Some(file) = file.filter(|f| f.ends_with(".h") || f.ends_with(".hpp")) {
+            std::fs::write(dir.join("margen").join(file), text).unwrap();
+        }
+    }
+    std::fs::write(dir.join("uses.cpp"), CPP_USES).unwrap();
+    let cxx = std::env::var("CXX").ok().into_iter().chain(["c++".to_string()]).find(|c| Command::new(c).arg("--version").output().is_ok()).expect("no C++ compiler");
+    let r = Command::new(&cxx)
+        .args(["-std=c++20", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only"])
+        .arg("-I")
+        .arg(&dir)
+        .arg("-I")
+        .arg(sibling("margen-abi/include"))
+        .arg(dir.join("uses.cpp"))
+        .output()
+        .unwrap_or_else(|e| panic!("cannot run {cxx}: {e}"));
+    assert!(r.status.success(), "the C++ layer does not compile:\n{}", String::from_utf8_lossy(&r.stderr));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Uses of the C++ layer, one for each kind of argument and result, so that the overloads, conversions and implicit
+/// constructions the layer promises keep compiling.
+const CPP_USES: &str = r#"
+#include <margen/web.hpp>
+
+#include <cstdio>
+
+using namespace margen;
+
+void uses(const Document& document, const Element& element)
+{
+    Element div = document.create_element("div");                    // a string in, a handle out
+    element.append_child(div);                                         // a handle in (an Element is a Node)
+    std::optional<Node> first = element.first_child();                 // a nullable handle out
+    std::optional<std::string> title = div.get_attribute("title");     // a nullable string out
+    div.set_attribute("data-x", "1");
+    div.class_list().add({"card", "wide"});                            // a variadic list as a braced list
+    std::vector<std::string_view> names { "a", "b" };
+    div.class_list().remove(names);                                    // or as a span
+    EventListener listener = EventListener::create([&](const Event& event) { std::puts(event.type().c_str()); });
+    div.add_event_listener("click", &listener, true);                  // a union from a bool
+    div.add_event_listener("click", &listener, AddEventListenerOptions { .once = true });  // or from a dictionary
+    div.add_event_listener("click", &listener);                        // a trailing optional argument left out
+    Event event = Event::create("click", EventInit { .bubbles = true }); // a constructor, a dictionary in
+    bool handled = div.dispatch_event(event);
+    std::optional<Element> again = Element::downcast(*first);          // casts
+    MutationObserver observer = MutationObserver::create(document, [](std::span<const MutationRecord> records, const MutationObserver&) {
+        std::printf("%zu\n", records.size());
+    });
+    observer.observe(div, MutationObserverInit { .child_list = true, .subtree = true });
+    std::vector<MutationRecord> records = observer.take_records();      // a list of handles out
+    try {
+        document.create_element("not a name");
+    } catch (const DomException& error) {
+        std::printf("%d %s %s\n", error.code(), error.name().c_str(), error.message().c_str());
+    }
+    (void)title;
+    (void)handled;
+    (void)again;
+    (void)records;
+    (void)(div == element);
+}
+"#;
+
+#[test]
 fn rust_wrappers_compile() {
     // Every group's module (the DOM core group among them) in one crate, plus the Rust worked examples of
     // docs/BINDINGS.md section 22, so that the API the design shows keeps compiling. The C functions are declared, not
@@ -161,7 +274,8 @@ fn rust_wrappers_compile() {
             }
         }
     }
-    let lib = format!("#![deny(warnings)]\n{}\nmod examples;\n", file(out, "rust/mod.rs"));
+    // `no_std`, as the crates that compile the groups are; std is there for the examples' println! only.
+    let lib = format!("#![no_std]\n#![deny(warnings)]\n{}\nextern crate alloc;\nextern crate std;\nmod examples;\n", file(out, "rust/mod.rs"));
     assert!(lib.contains("pub mod dom;"), "{lib}");
     std::fs::write(dir.join("src/lib.rs"), lib).unwrap();
     std::fs::write(dir.join("src/examples.rs"), EXAMPLES).unwrap();
@@ -179,6 +293,7 @@ fn rust_wrappers_compile() {
 
 const EXAMPLES: &str = r#"
 #![allow(dead_code)]
+use std::println;
 use crate::cssom::*;
 use crate::cssom_view::*;
 use crate::dom::*;

@@ -21,6 +21,10 @@
  *    `margen_last_string_length()`, which every function that returns a string by value sets (docs/BINDINGS.md,
  *    section 3). Strings written through a pointer (`margen_string*`) need neither.
  *
+ * And one thing it gets wrong: `toArrayBuffer` and the `read` functions misread an address that JavaScript stores as a
+ * small integer rather than as a double (see ADDRESS), which a string's address read out of memory can be. So an owned
+ * string is not read from JavaScript: `margen_string_copy_and_free` copies its bytes into a buffer of ours and frees it.
+ *
  * Wrappers own one reference to an engine object. Bun runs finalizers on the thread that owns the object, which is the
  * document thread, so a collected wrapper releases its reference directly (no `margen_release_later`).
  */
@@ -35,6 +39,27 @@ const LEFTOVER_REGISTERS_STAY_FREE = process.arch !== 'arm64' && !IS_WINDOWS;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: false });
+
+/**
+ * The `bun:ffi` type of every address passed to the library: handles, string data and buffers. Not `ptr`: Bun reads a
+ * `ptr` argument as a JavaScript number that is stored as a double, and an address below 2^31 (the engine's allocator
+ * hands those out) is stored as an integer, which `ptr` misreads. `u64` reads either, and is passed in the same register.
+ */
+const ADDRESS = 'u64';
+
+/** The functions of margen/window.h, which are written by hand rather than generated. */
+const WINDOW_FUNCTIONS = [
+  ['margen_window_init_default', [ADDRESS], 'void'],
+  ['margen_window_new', [ADDRESS, ADDRESS], 'i32'],
+  ['margen_window_release', [ADDRESS], 'void'],
+  ['margen_window_document', [ADDRESS], 'ptr'],
+  ['margen_window_inner_width', [ADDRESS], 'u32'],
+  ['margen_window_inner_height', [ADDRESS], 'u32'],
+  ['margen_window_device_pixel_ratio', [ADDRESS], 'f64'],
+  ['margen_document_release', [ADDRESS], 'void'],
+];
+/** sizeof(margen_window_init) on 64-bit platforms. */
+const WINDOW_INIT_SIZE = 120;
 
 /** An address for the empty string: `NULL` means null, so an empty string needs a real address. */
 const EMPTY = new Uint8Array(8);
@@ -73,12 +98,6 @@ function load(file) {
     return bytes.length === 0 ? { bytes: EMPTY, length: 0 } : { bytes, length: bytes.length };
   }
 
-  /** Reads an owned string (`data` and `len`, as numbers); null when `data` is 0. Does not free it. */
-  function readString(data, length) {
-    if (!data) return null;
-    return length === 0 ? '' : decoder.decode(new Uint8Array(ffi.toArrayBuffer(data, 0, length)));
-  }
-
   // -------------------------------------------------------------------------------------------------------------------
   // How the parameters are passed: one logical parameter becomes one or two physical arguments
   // -------------------------------------------------------------------------------------------------------------------
@@ -100,21 +119,21 @@ function load(file) {
         if (stackedStruct && LEFTOVER_REGISTERS_STAY_FREE) {
           throw new Error(`${name}: an argument after a string that went on the stack would use a register the stack-passed struct skipped; this signature is not supported`);
         }
-        const type = kind === 'bool' ? 'bool' : kind === 'u32' ? 'u32' : 'ptr';
+        const type = kind === 'bool' ? 'bool' : kind === 'u32' ? 'u32' : ADDRESS;
         types.push(type);
         registers = Math.max(0, registers - 1);
         plan.push({ kind, padded: false });
       } else if (IS_WINDOWS) {
-        types.push('ptr');
+        types.push(ADDRESS);
         plan.push({ kind, padded: false });
       } else if (registers >= 2) {
-        types.push('ptr', 'u64');
+        types.push(ADDRESS, 'u64');
         registers -= 2;
         plan.push({ kind, padded: false });
       } else {
         const padded = registers === 1;
         if (padded) types.push('u64');
-        types.push('ptr', 'u64');
+        types.push(ADDRESS, 'u64');
         stackedStruct = true;
         registers = 0;
         plan.push({ kind, padded });
@@ -147,7 +166,7 @@ function load(file) {
    * which the library writes with its `_default` function.
    */
   function dictionary(fill, members) {
-    want(fill, ['ptr'], 'void');
+    want(fill, [ADDRESS], 'void');
     const layout = [];
     for (const member of members) {
       if (member.flag) layout.push(member.flag);
@@ -231,18 +250,23 @@ function load(file) {
     }
     if (kind.startsWith('handle:')) {
       const release = kind.slice('handle:'.length);
-      want(release, ['ptr'], 'void');
+      want(release, [ADDRESS], 'void');
       return { out: (view) => wrap(view.words64[0], release) };
     }
     throw new Error(`unknown result kind ${kind}`);
   }
 
-  /** Converts an owned string to JavaScript and gives it back to the library. */
+  /**
+   * Converts an owned string (`data` and `len`, as numbers) to JavaScript and gives it back to the library. The library
+   * copies the bytes into a buffer of ours and frees the string in one call (`margen_string_copy_and_free`), so the
+   * address is only ever passed back as an argument, which is safe however JavaScript stores it (see ADDRESS); Bun's
+   * own readers of native memory (`toArrayBuffer`, `read`) are not.
+   */
   function takeString(data, length, nullable) {
     if (!data) return nullable ? null : '';
-    const text = readString(data, length);
-    state.freeString(data, length);
-    return text;
+    const bytes = length === 0 ? EMPTY : new Uint8Array(length);
+    state.copyAndFree(data, length, bytes);
+    return length === 0 ? '' : decoder.decode(bytes);
   }
 
   /** The type `bun:ffi` returns a value of this kind as. */
@@ -311,7 +335,7 @@ function load(file) {
    */
   function bind(name, parameters, result) {
     const kinds = result.status && result.out ? [...parameters, 'out'] : parameters;
-    const physical = physicalParameters(name, kinds.map((kind) => (kind === 'out' ? 'ptr' : kind)));
+    const physical = physicalParameters(name, kinds.map((kind) => (kind === 'out' ? 'handle' : kind)));
     const encoders = parameters.map(encoderOf);
     const hasOut = result.status && result.out;
     const reader = hasOut ? resultReader(result.out) : null;
@@ -321,7 +345,7 @@ function load(file) {
     const returnsPlain = !result.status && (result.returns === 'bool' || result.returns === 'u32');
     want(name, physical.types, returns);
     const releaseOfHandle = returnsHandle ? result.returns.slice('handle:'.length) : null;
-    if (releaseOfHandle) want(releaseOfHandle, ['ptr'], 'void');
+    if (releaseOfHandle) want(releaseOfHandle, [ADDRESS], 'void');
 
     return function call(...values) {
       const args = [];
@@ -380,11 +404,11 @@ function load(file) {
    * the library lends to the callback are retained, so the JavaScript objects own a reference of their own.
    */
   function callback(name, release, parameterTypes) {
-    want(name, ['ptr', 'ptr', 'ptr'], 'ptr');
-    want(release, ['ptr'], 'void');
+    want(name, [ADDRESS, ADDRESS, ADDRESS], 'ptr');
+    want(release, [ADDRESS], 'void');
     for (const c of parameterTypes) {
-      want(`${c}_retain`, ['ptr'], 'ptr');
-      want(`${c}_release`, ['ptr'], 'void');
+      want(`${c}_retain`, [ADDRESS], 'ptr');
+      want(`${c}_release`, [ADDRESS], 'void');
     }
     let trampoline = null;
     return (fn) => {
@@ -410,9 +434,9 @@ function load(file) {
 
   /** `margen_node_downcast`: the same object as a more derived interface, with a reference of its own, or null. */
   function downcast(name, ownRetain, release) {
-    want(name, ['ptr'], 'ptr');
-    want(ownRetain, ['ptr'], 'ptr');
-    want(release, ['ptr'], 'void');
+    want(name, [ADDRESS], 'ptr');
+    want(ownRetain, [ADDRESS], 'ptr');
+    want(release, [ADDRESS], 'void');
     return (other) => {
       const cast = state.symbols[name](other.ptr);
       return cast ? wrap(state.symbols[ownRetain](cast), release) : null;
@@ -433,8 +457,10 @@ function load(file) {
   want('margen_last_error_message', [], 'ptr');
   want('margen_last_string_length', [], 'u64');
   want('margen_drain_release_queue', [], 'void');
-  const freeStringArgs = physicalParameters('margen_string_free', ['rawstr']);
-  want('margen_string_free', freeStringArgs.types, 'void');
+  want('margen_init', [], 'bool');
+  for (const [name, args, returns] of WINDOW_FUNCTIONS) want(name, args, returns);
+  const copyAndFreeArgs = physicalParameters('margen_string_copy_and_free', ['rawstr', 'handle']);
+  want('margen_string_copy_and_free', copyAndFreeArgs.types, 'void');
 
   const library = file || process.env.MARGEN_LIBRARY || `libmargen.${ffi.suffix}`;
   const spec = {};
@@ -450,10 +476,11 @@ function load(file) {
   }
   state.symbols = opened.symbols;
   state.lastStringLength = () => Number(state.symbols.margen_last_string_length());
-  state.freeString = (data, length) => {
+  state.copyAndFree = (data, length, destination) => {
     const args = [];
-    pushStruct(args, [], freeStringArgs.plan[0], data, length);
-    state.symbols.margen_string_free(...args);
+    pushStruct(args, [], copyAndFreeArgs.plan[0], data, length);
+    args.push(pointerOf(destination));
+    state.symbols.margen_string_copy_and_free(...args);
   };
   state.freeUserData = new ffi.JSCallback(
     (userData) => {
@@ -462,6 +489,44 @@ function load(file) {
     { args: ['ptr'], returns: 'void' },
   );
   state.keepAlive.push(state.freeUserData, opened);
+  if (!state.symbols.margen_init()) {
+    throw new Error('Margen can be used from one thread only (docs/BINDINGS.md, section 18)');
+  }
+
+  /**
+   * `margen_window_new`: fills a `margen_window_init` (margen/window.h) from the plain object the Window class passes.
+   * The library writes the defaults and the struct's size first; the offsets are those of the 64-bit platforms.
+   */
+  function windowNew(init) {
+    const struct = new DataView(new ArrayBuffer(WINDOW_INIT_SIZE));
+    const keep = [struct.buffer];
+    state.symbols.margen_window_init_default(pointerOf(struct.buffer));
+    const putString = (offset, value) => {
+      if (value === null || value === undefined) return;
+      const { bytes, length } = encode(value);
+      keep.push(bytes);
+      struct.setBigUint64(offset, BigInt(pointerOf(bytes)), true);
+      struct.setBigUint64(offset + 8, BigInt(length), true);
+    };
+    putString(8, init.html);
+    putString(24, init.contentType);
+    putString(40, init.baseURL);
+    if (init.width !== undefined) struct.setUint32(56, init.width >>> 0, true);
+    if (init.height !== undefined) struct.setUint32(60, init.height >>> 0, true);
+    if (init.devicePixelRatio !== undefined) struct.setFloat64(64, Number(init.devicePixelRatio), true);
+    putString(72, init.mediaType);
+    putString(88, init.colorScheme);
+    const engines = new Int32Array(Math.max(1, init.engines.length));
+    engines.set(init.engines);
+    keep.push(engines);
+    struct.setBigUint64(104, BigInt(pointerOf(engines)), true);
+    struct.setBigUint64(112, BigInt(init.engines.length), true);
+    const out = scratch();
+    const status = state.symbols.margen_window_new(pointerOf(struct.buffer), pointerOf(out.buffer));
+    keep.length = 0;   // the buffers must stay alive until the call has returned
+    if (status !== 0) throw lastError();
+    return wrap(out.words64[0], 'margen_window_release');
+  }
 
   return {
     ...functions,
@@ -471,6 +536,11 @@ function load(file) {
     },
     sameObject: (a, b) => a.ptr === b.ptr,
     drainReleaseQueue: () => state.symbols.margen_drain_release_queue(),
+    windowNew,
+    windowDocument: (window) => wrap(state.symbols.margen_window_document(window.ptr), 'margen_document_release'),
+    windowInnerWidth: (window) => state.symbols.margen_window_inner_width(window.ptr),
+    windowInnerHeight: (window) => state.symbols.margen_window_inner_height(window.ptr),
+    windowDevicePixelRatio: (window) => state.symbols.margen_window_device_pixel_ratio(window.ptr),
   };
 }
 

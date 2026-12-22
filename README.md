@@ -29,14 +29,14 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="32 crates" src="https://img.shields.io/badge/crates-32-536F0A?labelColor=181B17">
-  <img alt="690 test functions in the crates" src="https://img.shields.io/badge/tests-690-536F0A?labelColor=181B17">
-  <img alt="1,021,339 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C021%2C339-536F0A?labelColor=181B17">
+  <img alt="35 crates" src="https://img.shields.io/badge/crates-35-536F0A?labelColor=181B17">
+  <img alt="722 test functions in the crates" src="https://img.shields.io/badge/tests-722-536F0A?labelColor=181B17">
+  <img alt="1,015,970 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C015%2C970-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 89.8%: 14,476 of 16,112 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-89.8%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 91.8%: 14,789 of 16,112 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-91.8%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 10.3%: 4,208 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-10.3%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
@@ -54,7 +54,7 @@
   <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/stylecompose/README.md">stylecompose</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/boxpaint/README.md">boxpaint</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 32 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
+> **Early development, not released.** 35 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). The web's own API (the DOM, the HTML elements and computed styles, through a `Window`) runs on the engine from Rust, C, C++, Python and Bun. Geometry and pictures from that `Window`, painting every kind of page and live interaction are still planned. See [Status](#status).
 
 ## Contents
 
@@ -81,48 +81,38 @@ Margen is WebKit's WebCore with everything that isn't HTML and CSS taken out (no
 
 ## Quick look
 
-**What runs today.** Each crate has a small Rust API, which its tests use. This is the documentation example of `cssstyle`, which runs as one of its tests: parse a page, find an element with a selector, and read its computed style for an 800 by 600 viewport.
+**What runs today.** You create the one object a browser gives a page, a `Window`, with the HTML, the settings of a browser window and the engines you want; from then on it is the web's own API, generated from WebKit's WebIDL. This is the documentation example of the [`margen`](crates/margen/README.md) crate, which runs as one of its tests:
 
 ```rust
-use domtree::Document;
+use margen::{Engine, Window, WindowInit};
 
-let doc = Document::new("http://example.test/");
-cssstyle::set_viewport(&doc, 800, 600);
-let page = "<style>p { margin-left: 2em; width: 10vw } \
-    @media (min-width: 700px) { p { color: green } }</style><p>hi</p>";
-markdom::parse_html_document(&doc, page).unwrap();
-
-let p = doc.node().query_selector("p").unwrap().unwrap();
-assert_eq!(cssstyle::computed_value(&p, "display").unwrap(), "block");
-assert_eq!(cssstyle::computed_value(&p, "margin-left").unwrap(), "32px");
-assert_eq!(cssstyle::computed_value(&p, "width").unwrap(), "80px");
-assert_eq!(cssstyle::computed_value(&p, "color").unwrap(), "rgb(0, 128, 0)");
+let window = Window::new(WindowInit {
+    html: Some("<style>h1 { color: rebeccapurple }</style><article class=card><h1>Hello</h1><a href=leo>Profile</a></article>".into()),
+    base_url: Some("https://example.com/users/".into()),
+    engines: vec![Engine::Style],
+    ..Default::default()
+})
+.unwrap();
+let document = window.document();
+let card = document.query_selector(".card").unwrap().unwrap();
+card.class_list().add(&["active"]).unwrap();
+assert_eq!(card.class_name(), "card active");
+let heading = card.query_selector("h1").unwrap().unwrap();
+let style = window.get_computed_style(&heading, None).unwrap();
+assert_eq!(style.get_property_value("color").unwrap(), "rgb(102, 51, 153)");
 ```
 
+The same calls work from C, C++, Python and Bun through `libmargen`, the shared library the `margen` crate builds; all five run one conformance suite against it. Python and Bun have only the part of the API that suite uses so far, and the `Layout` engine (`getBoundingClientRect()`, the box tree, pictures) is not on the `Window` yet. See [Web APIs in any language](#web-apis-in-any-language).
+
+Each crate also has a small Rust API of its own, which its tests use and which will change:
+
 ```bash
-cargo test -p cssstyle     # this example and the crate's other tests
+cargo test -p margen       # the Window, its exports and the conformance suite in Rust
+cargo test -p cssstyle     # computed styles, style sheets, media queries
 cargo test -p boxlayout    # layout: box positions, sizes and text lines
 cargo test -p pixpaint     # display lists drawn into pixels
 cargo run -p html-to-png -- page.html page.png    # all of them in a row: a page to a picture
 ```
-
-These Rust APIs are deliberately small. They exist to test each crate, and they will change.
-
-**The target API (does not run yet).** The API that programs are meant to use is the web platform's own, generated from WebIDL. In Rust it is designed to read like this (the design is in [docs/BINDINGS.md](docs/BINDINGS.md#20-rust)):
-
-```rust
-// Target API: not available yet.
-let button = document.query_selector("button.primary")?.expect("a button");
-button.class_list().add(&["busy"])?;
-
-let listener = EventListener::new(|event: &Event| println!("{}", event.type_()));
-button.add_event_listener("click", Some(&listener), None)?;
-
-let rect = button.get_bounding_client_rect()?;
-println!("{} x {}", rect.width(), rect.height());
-```
-
-The generator ([`margen-bindgen`](crates/internal/margen-bindgen/README.md)) and packages for JavaScript (Bun first, and Node), Python, Go, C# and Swift ([`bindings/`](bindings/README.md)) exist, but so far they are tested against a small stand-in library, not against the engine; Bun and Python are the supported packages. See [Web APIs in any language](#web-apis-in-any-language).
 
 ## What you can build with it
 
@@ -135,7 +125,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-32 crates exist today (13 crates you use, and `stylecompose`, which owns its code but has no API until it builds on its own; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 3 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+35 crates exist today (14 crates you use, and `stylecompose`, which owns its code but has no API until it builds on its own; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 3 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
 | Crates | State |
 |---|---|
@@ -152,15 +142,15 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | `paintcompose` | Planned. WebKit's own painters, for all that `boxpaint` does not paint yet (images, gradients, rounded corners, shadows, transforms, form controls, scrollbars) |
 | **Extras**<br>`docshot` | **First part.** The snapshot format and its codec; capturing a live document comes later |
 | `pagerun`, `axtree` | Planned |
-| **Language bindings**<br>[`bindings/`](bindings/README.md) | **Not connected yet.** The supported languages are Rust, C, C++, Python and Bun ([the decision](docs/BINDINGS.md#supported-languages-decided-2026-12-21)). The generator and the packages for Bun, Node, Python, Go, C# and Swift are built and tested in CI against a stand-in library, not against the engine, each with the same 34-case conformance suite (a few cases cannot exist in some languages, each skip stated with its reason), its own tests and a per-call cost benchmark. Node, Go, C# and Swift are kept building but not promised; the C++ layer is designed, not written. Rust is not run against the stand-in; nothing has run on Windows or macOS or against the real library |
-| **API documentation**<br>[`docs/reference/`](docs/reference/README.md), [`docs/site/`](docs/site/README.md), [`margen-docgen`](crates/internal/margen-docgen/README.md) | **First part.** A reference page for every one of the 194 interfaces in Rust, C, C++, Python and Bun, with each language's signatures generated from the WebIDL, whether each member is available (1,430 of the web interfaces' 2,030 members are generated in the C ABI, and each of the others says why not), and a specification link on every member. 25 interfaces are described in full in our own words, among them `Window`, `Document`, `Node`, `Element`, `HTMLElement`, `CSSStyleDeclaration`, `DOMTokenList`, `Event`, `EventTarget`, `DOMRect`, the engines and the output functions; a coverage page counts the rest (399 of 1,460 members described). Guides for each language and a C memory guide. Every example is compiled (C, C++) or parsed (Rust, Python, Bun) in CI against the generated declarations; none runs yet, since no binding runs on the engine. The site has search, light and dark themes, and Markdown and `llms.txt` copies for agents; the [docs workflow](.github/workflows/docs.yml) builds it and publishes it to GitHub Pages from `main` |
+| **Language bindings**<br>[`margen`](crates/margen/README.md), [`bindings/`](bindings/README.md) | **First part** (2026-12-22). The web API generated from WebIDL is compiled into the crates that own its C++ (`domtree`, `markdom`, `cssstyle`), and the `margen` crate adds the `Window` (content, settings of a browser window, the `Style` engine) and builds `libmargen`. The supported languages, Rust, C, C++ (header-only C++20 over C), Python and Bun, run the same 34-case conformance suite against it (a few cases cannot exist in some languages, each skip stated with its reason). Rust, C and C++ have the whole generated API, some 1,800 functions; Python and Bun only the part the suite uses so far. Nothing is fetched and no script runs. Not yet: the `Layout` engine and the output functions, bundled fonts, calls from other threads, one package per crate, Windows and macOS ([what is left](docs/STUBS.md#bindings-on-the-real-engine-2026-12-22)). Node, Go, C# and Swift keep building and are tested against a stand-in library only |
+| **API documentation**<br>[`docs/reference/`](docs/reference/README.md), [`docs/site/`](docs/site/README.md), [`margen-docgen`](crates/internal/margen-docgen/README.md) | **First part.** A reference page for every one of the 194 interfaces in Rust, C, C++, Python and Bun, with each language's signatures generated from the WebIDL, whether each member is available (1,420 of the web interfaces' 2,030 members are generated in the C ABI, and each of the others says why not), and a specification link on every member. 25 interfaces are described in full in our own words, among them `Window`, `Document`, `Node`, `Element`, `HTMLElement`, `CSSStyleDeclaration`, `DOMTokenList`, `Event`, `EventTarget`, `DOMRect`, the engines and the output functions; a coverage page counts the rest (389 of 1,450 members described). Guides for each language and a C memory guide. Every example is compiled (C, C++) or parsed (Rust, Python, Bun) in CI against the generated declarations; the bindings run on the engine now, but the examples do not run yet. The site has search, light and dark themes, and Markdown and `llms.txt` copies for agents; the [docs workflow](.github/workflows/docs.yml) builds it and publishes it to GitHub Pages from `main` |
 | **Security checks**<br>[`fuzz/`](fuzz/README.md), [`SECURITY.md`](SECURITY.md) | **Working.** Seven fuzz targets (HTML and XML parsing, CSS parsing, selector matching, style computation) and sanitizer runs of the crates' tests run on Depot; they found two memory-safety bugs in the crates' glue code, both fixed ([what they found](docs/FUZZING.md)). Layout, painting, images, fonts and the bindings are not fuzzed yet. A tool maps WebKit's security fixes to the crates' files |
 | **Platforms**<br>[`margen-platform`](crates/internal/margen-platform/README.md), [`crates/hosts/`](crates/hosts/README.md) | **Parts 1 and 2 done.** What the engine takes from the operating system (clocks, random bytes, memory pages, stack bounds, and optionally threads, locks and fonts) comes through one `no_std` interface that a host implements: `margen-host-std` for Linux, macOS and Windows, `margen-host-test` with no operating system. WebKit's base library uses it, every crate's own Rust is `no_std`, and turning off default features builds the whole chain without the default host. Files, time zones, ICU, memory queries, logging and font discovery still use the operating system, listed per file, and a check fails on any new use ([how](docs/ARCHITECTURE.md#the-platform-what-the-engine-takes-from-outside)). The C++ is built and tested on Linux only |
 | **Licensing**<br>[`LICENSE.md`](LICENSE.md), [`docs/LICENSING.md`](docs/LICENSING.md) | **In review** (2026-12-22): awaiting the owner's legal review. Every file has a recorded licence (the REUSE standard, checked on every push): `MIT OR Apache-2.0` for what Margen's contributors wrote, WebKit's and third parties' files keep theirs, and each crate's `license` is the exact expression of its files. [`docs/licences.tsv`](docs/licences.tsv) says which WebKit files are BSD (portable with attribution) and which are LGPL. The guide says what the LGPL asks of a program that uses the crates. Not yet reviewed by a lawyer; the modification notices in changed LGPL files are not written yet |
 | **Support and internal**<br>[`support/`](crates/support/README.md), [`internal/`](crates/internal/README.md) | **Done.** Fonts and text, image decoding, resource loading, WebKit's base library, Skia and the build and binding tools build and pass their tests; `engine-tests` checks twelve crates together. `webleaf`, Rust libraries measured against WebKit's, is not used by the engine yet |
 | **Release size**<br>[Measurements and budgets](docs/SIZE.md) | The Size workflow measures library archives and the stripped HTML-to-PNG and integrated engine programs on Depot. The engine uses system ICU |
 
-**Checks that run on Depot.** The engine job, the fuzzers and sanitizers, and the size report build C++ on [Depot](https://depot.dev). Their GitHub workflows need the repository's `DEPOT_TOKEN` secret (the `DEPOT_PROJECT` and `DEPOT_ORG` variables are set), which is not set yet: the engine and size workflows fail for lack of it, and the fuzz and sanitizer jobs skip themselves. Until then these checks run by hand with the scripts in [`scripts/`](scripts/README.md) (`margen-build`, `margen-engine`, `margen-fuzz`, `margen-sanitize`).
+**Checks that run on Depot.** The engine job, the bindings' run on the engine, the fuzzers and sanitizers, and the size report build C++ on [Depot](https://depot.dev). Their GitHub workflows need the repository's `DEPOT_TOKEN` secret (the `DEPOT_PROJECT` and `DEPOT_ORG` variables are set), which is not set yet: the engine and size workflows and the bindings workflow's engine job fail for lack of it, and the fuzz and sanitizer jobs skip themselves. Until then these checks run by hand with the scripts in [`scripts/`](scripts/README.md) (`margen-build`, `margen-bindings`, `margen-engine`, `margen-fuzz`, `margen-sanitize`).
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
 
@@ -180,23 +170,23 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
 | CSS selectors | 390 | 491 | 79.4% | 247 | 1,127 | 21.9% |
 | CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
-| CSS block and inline layout | 4,629 | 5,397 | 85.8% | 3,113 | 11,569 | 26.9% |
+| CSS block and inline layout | 4,799 | 5,397 | 88.9% | 3,113 | 11,569 | 26.9% |
 | CSS flexbox, grid, tables and columns | 1,114 | 1,236 | 90.1% | 67 | 7,149 | 0.9% |
-| CSS text and fonts | 1,271 | 1,586 | 80.1% | 178 | 4,525 | 3.9% |
+| CSS text and fonts | 1,297 | 1,586 | 81.8% | 178 | 4,525 | 3.9% |
 | CSS painting and effects | 1,290 | 1,371 | 94.1% | 96 | 5,818 | 1.7% |
-| Animations and transitions | 2,492 | 2,710 | 92.0% | 96 | 1,751 | 5.5% |
+| Animations and transitions | 2,609 | 2,710 | 96.3% | 96 | 1,751 | 5.5% |
 | CSSOM and CSSOM View | 0 | 0 | n/a | 0 | 968 | 0.0% |
 | SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **14,476** | **16,112** | **89.8%** | **4,208** | **41,030** | **10.3%** |
+| **All** | **14,789** | **16,112** | **91.8%** | **4,208** | **41,030** | **10.3%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 ## Web APIs in any language
 
-On top of the crates, Margen will expose the standard web APIs through a C ABI, so you can call them from Rust, C, C++, Python and JavaScript on Bun (the supported languages), or from anything else that can call C.
+On top of the crates, Margen exposes the standard web APIs through a C ABI, so you can call them from Rust, C, C++, Python and JavaScript on Bun (the supported languages), or from anything else that can call C. The DOM, the HTML elements and the CSS object model run on the engine today, through the [`margen`](crates/margen/README.md) crate's `Window` and its shared library, `libmargen`; the other groups below wait for the crates that own their code.
 
 The API surface is generated from WebKit's own WebIDL files, the same files that define these APIs for JavaScript in Safari. So `getBoundingClientRect`, `classList.add` or `new MutationObserver(callback)` have the same meaning, arguments and behaviour; only the spelling follows each language's conventions.
 
@@ -207,7 +197,7 @@ WebIDL (webkit/Source/WebCore/**/*.idl)
 C ABI (stable, handle-based)  ──►  Rust · C++ · Python · Bun · …
 ```
 
-**Documentation.** The [API documentation](https://daftscientist.github.io/margen/) has a page for every interface in each supported language, with that language's signatures, and says on every member whether it works today. `Window`, its engines and the output functions are designed and documented but not implemented yet, and their pages say so. Its sources are [`docs/reference/`](docs/reference/README.md) (descriptions, written once), [`docs/site/`](docs/site/README.md) (guides and theme) and the WebIDL, turned into pages by [`margen-docgen`](crates/internal/margen-docgen/README.md), which also writes the comments editors show (rustdoc, Python docstrings, TypeScript JSDoc, Doxygen) for the bindings to use.
+**Documentation.** The [API documentation](https://daftscientist.github.io/margen/) has a page for every interface in each supported language, with that language's signatures, and says on every member whether it works today. The `Window` and its `Style` engine work; the `Layout` engine and the output functions are designed and documented but not implemented yet, and their pages say so. Its sources are [`docs/reference/`](docs/reference/README.md) (descriptions, written once), [`docs/site/`](docs/site/README.md) (guides and theme) and the WebIDL, turned into pages by [`margen-docgen`](crates/internal/margen-docgen/README.md), which also writes the comments editors show (rustdoc, Python docstrings, TypeScript JSDoc, Doxygen) for the bindings to use.
 
 The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API. The table is in order of priority: the first seven are essential, the next five recommended, and Canvas optional.
 
@@ -288,6 +278,7 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 | Computed styles, no layout | `markdom` + `cssstyle` |
 | Box geometry for your own renderer | Block and inline layout today: `markdom` + `cssstyle` + `boxlayout`. Tables, flex and grid: + `rendertree` and `stylecompose` |
 | HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](examples/html-to-png/README.md). Every page: + `paintcompose` |
+| The web API from your language | `margen`: the `Window`, the DOM, the HTML elements and computed styles, in Rust or through `libmargen` from C, C++, Python and Bun |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings |
 | 2D drawing library | `paintlist` + `pixpaint` (+ `textshape`) |
 
@@ -306,7 +297,7 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 |---|---|
 | [`crates/`](crates/) | The crates you use. [`crates/support/`](crates/support/README.md) holds the shared helpers, [`crates/internal/`](crates/internal/README.md) the plumbing and [`crates/hosts/`](crates/hosts/README.md) the platform hosts. Each C++ crate has `native/`, the C++ it owns; each file exists in one crate only, and is edited there |
 | [`examples/`](examples/) | Programs that join the crates. [`html-to-png`](examples/html-to-png/README.md) takes a page through every step to a picture |
-| [`bindings/`](bindings/README.md) | The language packages over the C ABI (JavaScript on Bun and Node, Python, Go, C#, Swift; Bun and Python are the supported ones), the shared conformance suite, their templates, and the test double they are tested against |
+| [`bindings/`](bindings/README.md) | The language packages over the C ABI (JavaScript on Bun and Node, Python, Go, C#, Swift; Bun and Python are the supported ones, with C and C++ through the headers), the shared conformance suite and its runners, their templates, and the test double the unsupported ones are tested against. Rust is the [`margen`](crates/margen/README.md) crate |
 | [`fuzz/`](fuzz/README.md) | The fuzz targets for the parsers and the style engine, their seed inputs and the inputs of past bugs ([docs/FUZZING.md](docs/FUZZING.md)) |
 | [`webkit/`](webkit/) | The WebKit code no crate has claimed yet; it shrinks as crates take their files. Tag `webkitgtk-2.54.3-pristine` is the untouched import |
 | [`scripts/`](scripts/) | Build and check tooling: `margen-build` (remote builds), `margen-vendor` (syntax checks), `check-one-owner.py`, and the old CMake-build tools ([guide](scripts/README.md)) |

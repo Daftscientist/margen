@@ -83,13 +83,13 @@ MARGEN_API uint32_t margen_selection_range_count(margen_selection* self)
 MARGEN_API margen_string margen_selection_type(margen_selection* self)
 {
     auto& impl = fromHandle<margen_selection>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); }));
 }
 
 MARGEN_API margen_string margen_selection_direction(margen_selection* self)
 {
     auto& impl = fromHandle<margen_selection>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.direction(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.direction(); }));
 }
 
 MARGEN_API margen_status margen_selection_get_range_at(margen_selection* self, uint32_t index, margen_range** result)
@@ -249,7 +249,10 @@ MARGEN_API margen_status margen_selection_to_string(margen_selection* self, marg
     auto& impl = fromHandle<margen_selection>(self);
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.toString(); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.toString(); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_status margen_selection_modify(margen_selection* self, margen_str alter, margen_str direction, margen_str granularity)

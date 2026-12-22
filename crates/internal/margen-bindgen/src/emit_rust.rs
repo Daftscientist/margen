@@ -176,7 +176,7 @@ fn cb_arg_conv(t: &Ty, c: &str, pre: &mut Vec<String>) -> String {
         },
         Ty::Nullable(x) => match &**x {
             Ty::Interface(n) => {
-                pre.push(format!("let {c}_h = std::mem::ManuallyDrop::new(std::ptr::NonNull::new({c}).map({}));", rty(n)));
+                pre.push(format!("let {c}_h = core::mem::ManuallyDrop::new(core::ptr::NonNull::new({c}).map({}));", rty(n)));
                 format!("{c}_h.as_ref()")
             }
             Ty::Str { .. } => {
@@ -192,11 +192,11 @@ fn cb_arg_conv(t: &Ty, c: &str, pre: &mut Vec<String>) -> String {
             format!("&{c}_s")
         }
         Ty::Interface(n) => {
-            pre.push(format!("let {c}_h = std::mem::ManuallyDrop::new({}(std::ptr::NonNull::new({c}).expect(\"null handle\")));", rty(n)));
+            pre.push(format!("let {c}_h = core::mem::ManuallyDrop::new({}(core::ptr::NonNull::new({c}).expect(\"null handle\")));", rty(n)));
             format!("&*{c}_h")
         }
         Ty::Sequence(e) => match e.inner() {
-            Ty::Interface(n) => format!("if {c}.items.is_null() {{ &[] }} else {{ std::slice::from_raw_parts({c}.items as *const {}, {c}.len) }}", rty(n)),
+            Ty::Interface(n) => format!("if {c}.items.is_null() {{ &[] }} else {{ core::slice::from_raw_parts({c}.items as *const {}, {c}.len) }}", rty(n)),
             Ty::Str { .. } => {
                 pre.push(format!("let {c}_v: Vec<String> = (0..{c}.len).map(|i| borrowed_str(*{c}.items.add(i)).unwrap_or_default()).collect();"));
                 format!("&{c}_v")
@@ -205,7 +205,7 @@ fn cb_arg_conv(t: &Ty, c: &str, pre: &mut Vec<String>) -> String {
                 pre.push(format!("let {c}_v: Vec<{}> = (0..{c}.len).map(|i| {}::from_c(*{c}.items.add(i))).collect();", rty(en), rty(en)));
                 format!("&{c}_v")
             }
-            _ => format!("if {c}.items.is_null() {{ &[] }} else {{ std::slice::from_raw_parts({c}.items, {c}.len) }}"),
+            _ => format!("if {c}.items.is_null() {{ &[] }} else {{ core::slice::from_raw_parts({c}.items, {c}.len) }}"),
         },
         _ => unreachable!(),
     }
@@ -274,19 +274,19 @@ fn to_c(m: &Model, t: &Ty, v: &str, omittable: bool, pre: &mut Vec<String>, n: &
         Ty::Nullable(x) => match &**x {
             p if p.is_plain() => opt_scalar(p, v),
             Ty::Str { .. } => format!("opt_str_arg({v})"),
-            Ty::Interface(_) | Ty::CallbackInterface(_) => format!("{v}.map_or(std::ptr::null_mut(), |x| x.as_raw())"),
+            Ty::Interface(_) | Ty::CallbackInterface(_) => format!("{v}.map_or(core::ptr::null_mut(), |x| x.as_raw())"),
             Ty::Dictionary(_) => {
                 pre.push(format!("let d{id} = {v}.map(|d| d.to_c(&mut arena));"));
-                format!("d{id}.as_ref().map_or(std::ptr::null(), |p| p as *const _)")
+                format!("d{id}.as_ref().map_or(core::ptr::null(), |p| p as *const _)")
             }
             Ty::Union(_) => {
                 pre.push(format!("let u{id} = {v}.map(|u| u.to_c(&mut arena));"));
-                format!("u{id}.as_ref().map_or(std::ptr::null(), |p| p as *const _)")
+                format!("u{id}.as_ref().map_or(core::ptr::null(), |p| p as *const _)")
             }
             Ty::Callback(c) => callback_to_c(m, c, v, true, pre, id),
             Ty::Sequence(e) => {
                 pre.push(format!("let s{id}: Vec<_> = {v}.unwrap_or(&[]).iter().map(|x| {}).collect();", elem_to_c(e, "x")));
-                format!("ffi::{} {{ items: if {v}.is_some() {{ s{id}.as_ptr() }} else {{ std::ptr::null() }}, len: s{id}.len() }}", abi::slice(e))
+                format!("ffi::{} {{ items: if {v}.is_some() {{ s{id}.as_ptr() }} else {{ core::ptr::null() }}, len: s{id}.len() }}", abi::slice(e))
             }
             other => to_c(m, other, v, omittable, pre, n),
         },
@@ -295,11 +295,11 @@ fn to_c(m: &Model, t: &Ty, v: &str, omittable: bool, pre: &mut Vec<String>, n: &
         p if p.is_plain() => v.to_string(),
         Ty::Str { .. } if omittable => format!("opt_str_arg({v})"),
         Ty::Str { .. } => format!("str_arg({v})"),
-        Ty::Interface(_) | Ty::CallbackInterface(_) if omittable => format!("{v}.map_or(std::ptr::null_mut(), |x| x.as_raw())"),
+        Ty::Interface(_) | Ty::CallbackInterface(_) if omittable => format!("{v}.map_or(core::ptr::null_mut(), |x| x.as_raw())"),
         Ty::Interface(_) | Ty::CallbackInterface(_) => format!("{v}.as_raw()"),
         Ty::Dictionary(_) if omittable => {
             pre.push(format!("let d{id} = {v}.map(|d| d.to_c(&mut arena));"));
-            format!("d{id}.as_ref().map_or(std::ptr::null(), |p| p as *const _)")
+            format!("d{id}.as_ref().map_or(core::ptr::null(), |p| p as *const _)")
         }
         Ty::Dictionary(_) => {
             pre.push(format!("let d{id} = {v}.to_c(&mut arena);"));
@@ -307,7 +307,7 @@ fn to_c(m: &Model, t: &Ty, v: &str, omittable: bool, pre: &mut Vec<String>, n: &
         }
         Ty::Union(_) if omittable => {
             pre.push(format!("let u{id} = {v}.map(|u| u.to_c(&mut arena));"));
-            format!("u{id}.as_ref().map_or(std::ptr::null(), |p| p as *const _)")
+            format!("u{id}.as_ref().map_or(core::ptr::null(), |p| p as *const _)")
         }
         Ty::Union(_) => format!("{v}.to_c(&mut arena)"),
         Ty::Callback(c) => callback_to_c(m, c, v, false, pre, id),
@@ -330,7 +330,7 @@ fn opt_scalar(p: &Ty, v: &str) -> String {
 
 fn elem_to_c(e: &Ty, x: &str) -> String {
     match e {
-        Ty::Nullable(inner) if matches!(**inner, Ty::Interface(_)) => format!("{x}.map_or(std::ptr::null_mut(), |h| h.as_raw())"),
+        Ty::Nullable(inner) if matches!(**inner, Ty::Interface(_)) => format!("{x}.map_or(core::ptr::null_mut(), |h| h.as_raw())"),
         Ty::Interface(_) => format!("{x}.as_raw()"),
         Ty::Str { .. } => format!("str_arg({x})"),
         Ty::Enum(_) => format!("{x}.to_c()"),
@@ -344,7 +344,7 @@ fn callback_to_c(m: &Model, c: &str, v: &str, nullable: bool, pre: &mut Vec<Stri
     let cty = abi::callback(c);
     if nullable {
         pre.push(format!("let cb{id}: Option<Box<Box<dyn {tr}>>> = {v}.map(Box::new);"));
-        format!("match cb{id} {{ Some(b) => ffi::{cty} {{ invoke: Some({cty}_trampoline), user_data: Box::into_raw(b) as *mut core::ffi::c_void, free_user_data: Some(free_boxed::<Box<dyn {tr}>>) }}, None => ffi::{cty} {{ invoke: None, user_data: std::ptr::null_mut(), free_user_data: None }} }}")
+        format!("match cb{id} {{ Some(b) => ffi::{cty} {{ invoke: Some({cty}_trampoline), user_data: Box::into_raw(b) as *mut core::ffi::c_void, free_user_data: Some(free_boxed::<Box<dyn {tr}>>) }}, None => ffi::{cty} {{ invoke: None, user_data: core::ptr::null_mut(), free_user_data: None }} }}")
     } else {
         pre.push(format!("let cb{id}: Box<Box<dyn {tr}>> = Box::new(Box::new({v}));"));
         format!("ffi::{cty} {{ invoke: Some({cty}_trampoline), user_data: Box::into_raw(cb{id}) as *mut core::ffi::c_void, free_user_data: Some(free_boxed::<Box<dyn {tr}>>) }}")
@@ -501,7 +501,7 @@ fn emit_function(o: &mut String, m: &Model, f: &Function, mode: FnMode) {
             let _ = writeln!(o, "            check(ffi::{}({}))?;", f.c_name, args.join(", "));
             let _ = writeln!(o, "            Ok(())");
         } else {
-            let _ = writeln!(o, "            let mut result = std::mem::MaybeUninit::<{}>::uninit();", ffi_path(&ffi_out(&f.ret)));
+            let _ = writeln!(o, "            let mut result = core::mem::MaybeUninit::<{}>::uninit();", ffi_path(&ffi_out(&f.ret)));
             args.push("result.as_mut_ptr()".into());
             let _ = writeln!(o, "            check(ffi::{}({}))?;", f.c_name, args.join(", "));
             let _ = writeln!(o, "            let result = result.assume_init();\n            Ok({})", from_c(&f.ret, "result"));
@@ -607,7 +607,7 @@ fn owned_elem(e: &Ty) -> String {
 
 fn owned_elem_to_c(e: &Ty, x: &str) -> String {
     match e {
-        Ty::Nullable(inner) if matches!(**inner, Ty::Interface(_)) => format!("{x}.as_ref().map_or(std::ptr::null_mut(), |h| h.as_raw())"),
+        Ty::Nullable(inner) if matches!(**inner, Ty::Interface(_)) => format!("{x}.as_ref().map_or(core::ptr::null_mut(), |h| h.as_raw())"),
         Ty::Interface(_) => format!("{x}.as_raw()"),
         Ty::Str { .. } => format!("str_arg({x})"),
         Ty::Enum(_) => format!("{x}.to_c()"),
@@ -660,7 +660,7 @@ fn emit_dict(o: &mut String, m: &Model, d: &str, input: bool, output: bool) {
     if input {
         let c = abi::dict(d);
         let c_fields: BTreeSet<String> = emit_c::dict_fields(m, d).into_iter().map(|x| x.1).collect();
-        let _ = writeln!(o, "    /// The C form, borrowing from `self`; nested values are kept in `arena`.\n    pub fn to_c(&self, arena: &mut Arena) -> ffi::{c} {{\n        let _ = &arena;\n        unsafe {{\n            let mut c = std::mem::MaybeUninit::<ffi::{c}>::uninit();\n            ffi::{c}_default(c.as_mut_ptr());\n            let mut c = c.assume_init();");
+        let _ = writeln!(o, "    /// The C form, borrowing from `self`; nested values are kept in `arena`.\n    pub fn to_c(&self, arena: &mut Arena) -> ffi::{c} {{\n        let _ = &arena;\n        unsafe {{\n            let mut c = core::mem::MaybeUninit::<ffi::{c}>::uninit();\n            ffi::{c}_default(c.as_mut_ptr());\n            let mut c = c.assume_init();");
         for (n, _, _, f) in &fields {
             let raw = &f.c_name;
             if !c_fields.contains(raw) {
@@ -856,8 +856,8 @@ fn emit_handle(o: &mut String, m: &Model, h: &str, consts: &[(String, String, Ty
     let name = rty(h);
     let c = abi::handle(h);
     let _ =
-        writeln!(o, "/// interface `{h}`: a counted reference to an engine object.\n#[repr(transparent)]\npub struct {name}(std::ptr::NonNull<ffi::{c}>);\n");
-    let _ = writeln!(o, "unsafe impl Handle for {name} {{\n    type Raw = ffi::{c};\n    unsafe fn from_owned(raw: *mut ffi::{c}) -> Option<Self> {{\n        std::ptr::NonNull::new(raw).map({name})\n    }}\n    unsafe fn from_borrowed(raw: *mut ffi::{c}) -> Option<Self> {{\n        std::ptr::NonNull::new(ffi::{c}_retain(raw)).map({name})\n    }}\n    fn as_raw(&self) -> *mut ffi::{c} {{\n        self.0.as_ptr()\n    }}\n}}\n");
+        writeln!(o, "/// interface `{h}`: a counted reference to an engine object.\n#[repr(transparent)]\npub struct {name}(core::ptr::NonNull<ffi::{c}>);\n");
+    let _ = writeln!(o, "unsafe impl Handle for {name} {{\n    type Raw = ffi::{c};\n    unsafe fn from_owned(raw: *mut ffi::{c}) -> Option<Self> {{\n        core::ptr::NonNull::new(raw).map({name})\n    }}\n    unsafe fn from_borrowed(raw: *mut ffi::{c}) -> Option<Self> {{\n        core::ptr::NonNull::new(ffi::{c}_retain(raw)).map({name})\n    }}\n    fn as_raw(&self) -> *mut ffi::{c} {{\n        self.0.as_ptr()\n    }}\n}}\n");
     let _ = writeln!(o, "impl {name} {{\n    pub unsafe fn from_owned(raw: *mut ffi::{c}) -> Option<Self> {{\n        <Self as Handle>::from_owned(raw)\n    }}\n    pub unsafe fn from_borrowed(raw: *mut ffi::{c}) -> Option<Self> {{\n        <Self as Handle>::from_borrowed(raw)\n    }}\n    pub fn as_raw(&self) -> *mut ffi::{c} {{\n        self.0.as_ptr()\n    }}");
     for (cname, idl, ty, value) in consts {
         let lit = match (ty, value) {
@@ -880,7 +880,7 @@ fn emit_handle(o: &mut String, m: &Model, h: &str, consts: &[(String, String, Ty
     );
     if let Some(parent) = m.interfaces[h].parent.as_ref().filter(|p| m.interfaces.contains_key(*p)) {
         let p = rty(parent);
-        let _ = writeln!(o, "impl std::ops::Deref for {name} {{\n    type Target = {p};\n    fn deref(&self) -> &{p} {{\n        // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).\n        unsafe {{ &*(self as *const {name} as *const {p}) }}\n    }}\n}}\n");
+        let _ = writeln!(o, "impl core::ops::Deref for {name} {{\n    type Target = {p};\n    fn deref(&self) -> &{p} {{\n        // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).\n        unsafe {{ &*(self as *const {name} as *const {p}) }}\n    }}\n}}\n");
     }
 }
 
@@ -1115,6 +1115,8 @@ pub fn module(m: &Model, plan: &Plan, decls: &Decls, g: Group) -> String {
     );
     let _ = writeln!(o, "#![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]\n");
     let _ = writeln!(o, "use super::runtime::{{self, ffi as ffi_runtime, *}};");
+    // The crates that compile the groups are `no_std` (on `core` and `alloc`), so nothing comes from std's prelude.
+    let _ = writeln!(o, "use alloc::borrow::ToOwned;\nuse alloc::boxed::Box;\nuse alloc::string::{{String, ToString}};\nuse alloc::vec::Vec;\nuse alloc::{{format, vec}};");
     for dep in &d.deps {
         let _ = writeln!(o, "use super::{}::*;", groups::info(*dep).name);
     }

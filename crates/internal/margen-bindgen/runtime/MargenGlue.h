@@ -21,6 +21,7 @@
 #include <wtf/Ref.h>
 #include <wtf/RefPtr.h>
 #include <wtf/TypeCasts.h>
+#include <wtf/WeakPtr.h>
 #include <wtf/URL.h>
 #include <wtf/ValueOrReference.h>
 #include <wtf/Vector.h>
@@ -28,6 +29,10 @@
 #include <wtf/text/CString.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/WTFString.h>
+
+namespace WebCore {
+class Node;
+}
 
 namespace margen::glue {
 
@@ -106,6 +111,10 @@ template<typename T> margen_string toCString(const std::optional<T>& s) { return
 // A string WebCore returns either by value or by reference (HTMLInputElement::value()).
 template<typename T> margen_string toCString(const WTF::ValueOrReference<T>& s) { return toCString(s.get()); }
 
+// The result of a function whose DOMString is not nullable: a null string becomes the empty string, which is not null in
+// C (section 3), as WebCore's null string (an absent attribute) is "" in JavaScript.
+inline margen_string nonNull(margen_string s) { return s.data ? s : toCString(WTF::emptyString()); }
+
 // A string lent to a callback: valid until the holder is destroyed.
 class BorrowedString {
 public:
@@ -132,8 +141,12 @@ template<typename H> struct HandleTraits;
 template<typename H> using HandleType = typename HandleTraits<H>::Type;
 template<typename H> using HandleRoot = typename HandleTraits<H>::Root;
 
+// Every function that takes or returns a handle passes through these helpers, so they are where a call from the wrong
+// thread is counted and where returned objects are tracked while the test counters are on (margen/abi.h, "Test
+// support").
 template<typename H> HandleType<H>& fromHandle(H* handle)
 {
+    margen::abi::noteCall();
     return static_cast<HandleType<H>&>(*reinterpret_cast<HandleRoot<H>*>(handle));
 }
 
@@ -148,12 +161,41 @@ template<typename H, typename T> H* borrowHandle(const T& object)
     return reinterpret_cast<H*>(const_cast<HandleRoot<H>*>(&root));
 }
 
+// Whether something still keeps an object that has not been freed yet. A node is kept by a reference or by its parent. A
+// document whose last reference is gone has removed its children and waits only for the nodes that still point at it,
+// so it is not kept. Other objects are freed with their last reference. (N is WebCore::Node, named through a template
+// parameter so that the glue of every group can include this header before WebCore's Node.h.)
+template<typename R, typename N = WebCore::Node> bool isKept(R& object)
+{
+    if constexpr (requires { object.isNode(); }) {
+        if (object.isNode()) {
+            auto& node = static_cast<N&>(object);
+            return node.refCount() || node.parentNode();
+        }
+    }
+    return true;
+}
+
+// While the test counters are on, an object handed out is counted for as long as something keeps it: a weak pointer
+// tells whether it still exists, isKept() whether it is only waiting to be freed. Objects that cannot be pointed at
+// weakly live inside another object (an element's DOMTokenList forwards its reference count to the element) and are not
+// counted.
+template<typename R> void trackReturned(R& root)
+{
+    if constexpr (requires { typename R::WeakPtrImplType; }) {
+        if (margen::abi::testing()) [[unlikely]]
+            margen::abi::trackObject(&root, [weak = WTF::WeakPtr { root }] { return weak && isKept(*weak); });
+    }
+}
+
 // A new reference. ref() is not const on every WebCore class, and the engine hands out const references to objects the
 // caller may keep, so the reference count is changed through a const_cast, as WebKit's bindings do.
 template<typename H, typename T> requires (!std::is_pointer_v<T>) H* toHandle(const T& object)
 {
+    margen::abi::noteCall();
     auto& root = const_cast<HandleRoot<H>&>(static_cast<const HandleRoot<H>&>(object));
     root.ref();
+    trackReturned(root);
     return reinterpret_cast<H*>(&root);
 }
 template<typename H, typename T> H* toHandle(const T* object) { return object ? toHandle<H>(*object) : nullptr; }
@@ -163,12 +205,14 @@ template<typename H, typename T> H* toHandle(std::reference_wrapper<T> object) {
 
 template<typename H> void releaseHandle(H* handle)
 {
+    margen::abi::noteCall();
     if (handle)
         reinterpret_cast<HandleRoot<H>*>(handle)->deref();
 }
 
 template<typename H> H* retainHandle(H* handle)
 {
+    margen::abi::noteCall();
     if (handle)
         reinterpret_cast<HandleRoot<H>*>(handle)->ref();
     return handle;

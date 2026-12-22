@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <wtf/HashMap.h>
 #include <wtf/Lock.h>
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
@@ -17,6 +18,45 @@
 #pragma clang diagnostic error "-Wmissing-prototypes"
 
 namespace margen::abi {
+
+// ---- Test support -------------------------------------------------------------------------------------------
+
+std::atomic<bool> testingEnabled { false };
+
+namespace {
+
+std::atomic<int32_t> liveStrings { 0 };
+std::atomic<int32_t> wrongThreadCalls { 0 };
+
+// The objects functions returned while counting, by address, with a test of whether each is still alive (a weak
+// pointer). An address that comes back for a new object replaces the entry of the old one.
+WTF::Lock trackedLock;
+WTF::HashMap<const void*, WTF::Function<bool()>>& tracked() WTF_REQUIRES_LOCK(trackedLock)
+{
+    static WTF::NeverDestroyed<WTF::HashMap<const void*, WTF::Function<bool()>>> objects;
+    return objects.get();
+}
+
+void countString(int32_t change)
+{
+    if (testing())
+        liveStrings.fetch_add(change, std::memory_order_relaxed);
+}
+
+} // namespace
+
+void countWrongThreadCall()
+{
+    wrongThreadCalls.fetch_add(1, std::memory_order_relaxed);
+}
+
+void trackObject(const void* key, WTF::Function<bool()>&& alive)
+{
+    if (!testing())
+        return;
+    WTF::Locker locker { trackedLock };
+    tracked().set(key, WTF::move(alive));
+}
 
 // ---- Strings ------------------------------------------------------------------------------------------------
 
@@ -67,6 +107,7 @@ margen_string toOwned(std::span<const char8_t> utf8)
     if (!utf8.empty())
         std::memcpy(data, utf8.data(), utf8.size());
     data[utf8.size()] = 0;
+    countString(1);
     return { data, utf8.size() };
 }
 
@@ -193,13 +234,22 @@ uint32_t margen_abi_version(void)
 
 void margen_string_free(margen_string string)
 {
+    if (string.data)
+        countString(-1);
     std::free(string.data);
+}
+
+void margen_string_copy_and_free(margen_string string, char* destination)
+{
+    if (string.data && string.len && destination)
+        std::memcpy(destination, string.data, string.len);
+    margen_string_free(string);
 }
 
 void margen_string_array_free(margen_string_array array)
 {
     for (size_t i = 0; i < array.len; ++i)
-        std::free(array.items[i].data);
+        margen_string_free(array.items[i]);
     std::free(array.items);
 }
 
@@ -291,6 +341,35 @@ size_t margen_drain_release_queue(void)
             pending.release(pending.handle);
         count += batch.size();
     }
+}
+
+void margen_testing_enable(void)
+{
+    testingEnabled.store(true, std::memory_order_relaxed);
+}
+
+int32_t margen_testing_live_objects(void)
+{
+    MARGEN_ASSERT_DOCUMENT_THREAD();
+    WTF::Locker locker { trackedLock };
+    tracked().removeIf([](auto& entry) { return !entry.value(); });
+    return static_cast<int32_t>(tracked().size());
+}
+
+int32_t margen_testing_live_strings(void)
+{
+    return liveStrings.load(std::memory_order_relaxed);
+}
+
+int32_t margen_testing_pending_releases(void)
+{
+    WTF::Locker locker { releaseQueueLock };
+    return static_cast<int32_t>(releaseQueue().size());
+}
+
+int32_t margen_testing_wrong_thread_calls(void)
+{
+    return wrongThreadCalls.load(std::memory_order_relaxed);
 }
 
 } // extern "C"

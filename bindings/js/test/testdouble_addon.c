@@ -1,9 +1,9 @@
 /*
- * TEST DOUBLE SUPPORT. Not shipped.
+ * TEST SUPPORT. Not shipped.
  *
- * A second, tiny addon that only the tests load. It reads the counters of the C test double (bindings/testdouble), so a
- * test can tell that objects, strings and callbacks are not leaked, and it releases a handle from a second thread, which
- * JavaScript cannot do. The real library has none of these functions.
+ * A second, tiny addon that only the tests load. It reads the library's test counters (margen_testing_*, which the real
+ * library and the C test double both have), so a test can tell that objects and strings are not leaked, and it releases
+ * a handle from a second thread, which JavaScript cannot do.
  */
 
 #include "node_runtime.h"
@@ -20,10 +20,10 @@ static napi_value counter(napi_env env, int32_t value)
     return result;
 }
 
-static napi_value js_live_objects(napi_env env, napi_callback_info info) { (void)info; return counter(env, margen_testdouble_live_objects()); }
-static napi_value js_live_strings(napi_env env, napi_callback_info info) { (void)info; return counter(env, margen_testdouble_live_strings()); }
-static napi_value js_pending_releases(napi_env env, napi_callback_info info) { (void)info; return counter(env, margen_testdouble_pending_releases()); }
-static napi_value js_wrong_thread_calls(napi_env env, napi_callback_info info) { (void)info; return counter(env, margen_testdouble_wrong_thread_calls()); }
+static napi_value js_live_objects(napi_env env, napi_callback_info info) { (void)info; return counter(env, margen_testing_live_objects()); }
+static napi_value js_live_strings(napi_env env, napi_callback_info info) { (void)info; return counter(env, margen_testing_live_strings()); }
+static napi_value js_pending_releases(napi_env env, napi_callback_info info) { (void)info; return counter(env, margen_testing_pending_releases()); }
+static napi_value js_wrong_thread_calls(napi_env env, napi_callback_info info) { (void)info; return counter(env, margen_testing_wrong_thread_calls()); }
 
 static void* release_on_this_thread(void* handle)
 {
@@ -59,6 +59,7 @@ int32_t node_api_module_get_api_version_v1(void) { return 8; }
 
 napi_value napi_register_module_v1(napi_env env, napi_value exports)
 {
+    margen_testing_enable();
     if (!margen_js_claim_document_thread(env)
         || !margen_js_export(env, exports, "liveObjects", js_live_objects)
         || !margen_js_export(env, exports, "liveStrings", js_live_strings)

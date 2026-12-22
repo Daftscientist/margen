@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 use super::ui_events::*;
 
@@ -111,15 +116,15 @@ pub mod ffi {
 
 /// interface `DataTransfer`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DataTransfer(std::ptr::NonNull<ffi::margen_data_transfer>);
+pub struct DataTransfer(core::ptr::NonNull<ffi::margen_data_transfer>);
 
 unsafe impl Handle for DataTransfer {
     type Raw = ffi::margen_data_transfer;
     unsafe fn from_owned(raw: *mut ffi::margen_data_transfer) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DataTransfer)
+        core::ptr::NonNull::new(raw).map(DataTransfer)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_data_transfer) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_data_transfer_retain(raw)).map(DataTransfer)
+        core::ptr::NonNull::new(ffi::margen_data_transfer_retain(raw)).map(DataTransfer)
     }
     fn as_raw(&self) -> *mut ffi::margen_data_transfer {
         self.0.as_ptr()
@@ -161,15 +166,15 @@ impl Eq for DataTransfer {}
 
 /// interface `DataTransferItem`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DataTransferItem(std::ptr::NonNull<ffi::margen_data_transfer_item>);
+pub struct DataTransferItem(core::ptr::NonNull<ffi::margen_data_transfer_item>);
 
 unsafe impl Handle for DataTransferItem {
     type Raw = ffi::margen_data_transfer_item;
     unsafe fn from_owned(raw: *mut ffi::margen_data_transfer_item) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DataTransferItem)
+        core::ptr::NonNull::new(raw).map(DataTransferItem)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_data_transfer_item) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_data_transfer_item_retain(raw)).map(DataTransferItem)
+        core::ptr::NonNull::new(ffi::margen_data_transfer_item_retain(raw)).map(DataTransferItem)
     }
     fn as_raw(&self) -> *mut ffi::margen_data_transfer_item {
         self.0.as_ptr()
@@ -211,15 +216,15 @@ impl Eq for DataTransferItem {}
 
 /// interface `DataTransferItemList`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DataTransferItemList(std::ptr::NonNull<ffi::margen_data_transfer_item_list>);
+pub struct DataTransferItemList(core::ptr::NonNull<ffi::margen_data_transfer_item_list>);
 
 unsafe impl Handle for DataTransferItemList {
     type Raw = ffi::margen_data_transfer_item_list;
     unsafe fn from_owned(raw: *mut ffi::margen_data_transfer_item_list) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DataTransferItemList)
+        core::ptr::NonNull::new(raw).map(DataTransferItemList)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_data_transfer_item_list) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_data_transfer_item_list_retain(raw)).map(DataTransferItemList)
+        core::ptr::NonNull::new(ffi::margen_data_transfer_item_list_retain(raw)).map(DataTransferItemList)
     }
     fn as_raw(&self) -> *mut ffi::margen_data_transfer_item_list {
         self.0.as_ptr()
@@ -261,15 +266,15 @@ impl Eq for DataTransferItemList {}
 
 /// interface `DragEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct DragEvent(std::ptr::NonNull<ffi::margen_drag_event>);
+pub struct DragEvent(core::ptr::NonNull<ffi::margen_drag_event>);
 
 unsafe impl Handle for DragEvent {
     type Raw = ffi::margen_drag_event;
     unsafe fn from_owned(raw: *mut ffi::margen_drag_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(DragEvent)
+        core::ptr::NonNull::new(raw).map(DragEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_drag_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_drag_event_retain(raw)).map(DragEvent)
+        core::ptr::NonNull::new(ffi::margen_drag_event_retain(raw)).map(DragEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_drag_event {
         self.0.as_ptr()
@@ -313,7 +318,7 @@ impl PartialEq for DragEvent {
 
 impl Eq for DragEvent {}
 
-impl std::ops::Deref for DragEvent {
+impl core::ops::Deref for DragEvent {
     type Target = MouseEvent;
     fn deref(&self) -> &MouseEvent {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -353,7 +358,7 @@ impl ClipboardEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_clipboard_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_clipboard_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_clipboard_event_init>::uninit();
             ffi::margen_clipboard_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -446,7 +451,7 @@ impl DragEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_drag_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_drag_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_drag_event_init>::uninit();
             ffi::margen_drag_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -491,8 +496,8 @@ impl ClipboardEventDragDrop for ClipboardEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_clipboard_event>::uninit();
-            check(ffi::margen_clipboard_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_clipboard_event>::uninit();
+            check(ffi::margen_clipboard_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(ClipboardEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -511,7 +516,7 @@ impl DataTransfer {
     /// `DataTransfer.constructor()`
     pub fn new() -> Result<DataTransfer, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_data_transfer>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_data_transfer>::uninit();
             check(ffi::margen_data_transfer_new(result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DataTransfer::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -555,7 +560,7 @@ impl DataTransfer {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn items(&self, document: &Document) -> Result<DataTransferItemList, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_data_transfer_item_list>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_data_transfer_item_list>::uninit();
             check(ffi::margen_data_transfer_items(document.as_raw(), self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DataTransferItemList::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -573,7 +578,7 @@ impl DataTransfer {
     /// `DataTransfer.attribute FrozenArray<DOMString> types; (getter)`
     pub fn types(&self, document: &Document) -> Result<Vec<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
             check(ffi::margen_data_transfer_types(document.as_raw(), self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string_array(result))
@@ -583,7 +588,7 @@ impl DataTransfer {
     /// `DataTransfer.DOMString getData(DOMString format)`
     pub fn get_data(&self, document: &Document, format: &str) -> Result<String, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_data_transfer_get_data(document.as_raw(), self.as_raw(), str_arg(format), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
@@ -614,7 +619,7 @@ impl DataTransferItemList {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn add(&self, document: &Document, data: &str, type_: &str) -> Result<Option<DataTransferItem>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_data_transfer_item>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_data_transfer_item>::uninit();
             check(ffi::margen_data_transfer_item_list_add(document.as_raw(), self.as_raw(), str_arg(data), str_arg(type_), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DataTransferItem::from_owned(result))
@@ -629,8 +634,8 @@ impl DragEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_drag_event>::uninit();
-            check(ffi::margen_drag_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_drag_event>::uninit();
+            check(ffi::margen_drag_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DragEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }

@@ -1,0 +1,246 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+//
+// The Window of margen/window.h: a document made from the content and settings a program gives, with the engines it
+// asked for. The document is an ordinary WebCore document with no host (no page or frame): it is parsed by the markup
+// layer markdom registers and styled by the style layer cssstyle registers, for the environment this file gives it.
+#include "config.h"
+
+// cssstyle's C functions take the engine's Node as their handle (margen/cssstyle.h, margen/domtree.h).
+namespace WebCore {
+class Node;
+}
+#define MARGEN_DOMTREE_HANDLE_TYPES
+typedef WebCore::Node margen_dom_node;
+#include <margen/cssstyle.h>
+
+#include <margen/margen.h>
+
+#include "CSSComputedStyleDeclaration.h"
+#include "Document.h"
+#include "Element.h"
+#include "HTMLDocument.h"
+#include "ParserContentPolicy.h"
+#include "PseudoElementUtilities.h"
+#include "Settings.h"
+#include "XMLDocument.h"
+#include "glue/cssom.h"
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <wtf/URL.h>
+
+// Every function defined here is declared in margen/window.h, which the compiler checks it against.
+#pragma clang diagnostic error "-Wmissing-prototypes"
+
+using namespace WebCore;
+using margen::glue::fromC;
+using margen::glue::setLastError;
+
+struct margen_window {
+    WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(margen_window);
+
+    unsigned references { 1 };
+    Ref<Document> document;
+    bool style { false };
+    margen_cssstyle_environment_values environment { };
+};
+
+namespace {
+
+margen_status notSupported(ASCIILiteral message)
+{
+    return setLastError(MARGEN_NOT_SUPPORTED_ERR, message);
+}
+
+bool equals(margen_str value, ASCIILiteral name)
+{
+    return value.len == name.length() && !std::memcmp(value.data, name.characters(), value.len);
+}
+
+// The document a window starts with, for its content type, or null for a type it cannot hold.
+RefPtr<Document> createDocument(margen_str contentType, const Settings& settings, const URL& url)
+{
+    if (!contentType.data || equals(contentType, "text/html"_s))
+        return HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, settings, url);
+    if (equals(contentType, "application/xhtml+xml"_s))
+        return XMLDocument::createXHTML(XMLDocument::HostConstruction { }, nullptr, settings, url);
+    if (equals(contentType, "application/xml"_s) || equals(contentType, "text/xml"_s))
+        return XMLDocument::create(XMLDocument::HostConstruction { }, nullptr, settings, url);
+    return nullptr;
+}
+
+} // namespace
+
+extern "C" {
+
+void margen_window_init_default(margen_window_init* out)
+{
+    if (!out)
+        return;
+    *out = margen_window_init { };
+    out->struct_size = sizeof(margen_window_init);
+    out->width = 1280;
+    out->height = 720;
+    out->device_pixel_ratio = 1;
+}
+
+margen_status margen_window_new(const margen_window_init* init, margen_window** result)
+{
+    if (!result)
+        return margen::glue::nullArgument("result");
+    *result = nullptr;
+    if (!margen_init())
+        return setLastError(MARGEN_INVALID_STATE_ERR, "windows belong to the document thread, the thread that created the first window: create this one there"_s);
+
+    // A caller built against an older header passes a shorter struct; the fields it does not know keep their defaults.
+    margen_window_init values;
+    margen_window_init_default(&values);
+    if (init) {
+        if (init->struct_size < offsetof(margen_window_init, html))
+            return margen::glue::typeError("margen_window_init.struct_size is not set: initialise the struct with margen_window_init_default");
+        std::memcpy(&values, init, std::min(init->struct_size, sizeof values));
+        values.struct_size = sizeof values;
+    }
+
+    bool style = false;
+    bool layout = false;
+    if (values.engine_count && !values.engines)
+        return margen::glue::nullArgument("engines");
+    for (size_t i = 0; i < values.engine_count; ++i) {
+        switch (values.engines[i]) {
+        case MARGEN_ENGINE_STYLE:
+            style = true;
+            break;
+        case MARGEN_ENGINE_LAYOUT:
+            layout = true;
+            break;
+        default:
+            return margen::glue::typeError("engines holds a value that is not a margen_engine");
+        }
+    }
+    if (layout && !style)
+        return notSupported("Layout needs Style: add MARGEN_ENGINE_STYLE to engines"_s);
+    if (layout)
+        return notSupported("Layout (the boxlayout crate) is not part of this library yet: leave MARGEN_ENGINE_LAYOUT out of engines"_s);
+
+    if (!values.width || !values.height)
+        return setLastError(MARGEN_RANGE_ERROR, "width and height must be at least one CSS pixel"_s);
+    if (!(values.device_pixel_ratio > 0) || !std::isfinite(values.device_pixel_ratio))
+        return setLastError(MARGEN_RANGE_ERROR, "device_pixel_ratio must be a number above zero"_s);
+    int mediaType = 0;
+    if (values.media_type.data && !equals(values.media_type, "screen"_s)) {
+        if (!equals(values.media_type, "print"_s))
+            return margen::glue::typeError("media_type must be \"screen\" or \"print\"");
+        mediaType = 1;
+    }
+    int colorScheme = 0;
+    if (values.color_scheme.data && !equals(values.color_scheme, "light"_s)) {
+        if (!equals(values.color_scheme, "dark"_s))
+            return margen::glue::typeError("color_scheme must be \"light\" or \"dark\"");
+        colorScheme = 1;
+    }
+
+    URL url = values.base_url.data ? URL { fromC(values.base_url) } : aboutBlankURL();
+    if (!url.isValid())
+        return setLastError(MARGEN_SYNTAX_ERR, makeString("base_url is not a valid URL: "_s, fromC(values.base_url)));
+
+    // The document keeps its settings; a window has the engine's defaults.
+    Ref settings = Settings::create();
+    RefPtr document = createDocument(values.content_type, settings.get(), url);
+    if (!document)
+        return notSupported("content_type must be \"text/html\", \"application/xhtml+xml\" or \"application/xml\""_s);
+
+    margen_cssstyle_environment_values environment { values.width, values.height, 1, static_cast<float>(values.device_pixel_ratio), colorScheme, mediaType };
+    margen_cssstyle_set_environment(document.get(), &environment);
+
+    // Parsed as a browser parses a page, with no script engine: <script> elements and event handler attributes stay in
+    // the tree, inert, for the program to read. Without content the document stays empty, to be built with the DOM.
+    if (values.html.data)
+        document->setMarkupUnsafe(fromC(values.html), { ParserContentPolicy::AllowScriptingContent });
+
+    *result = new margen_window { 1, document.releaseNonNull(), style, environment };
+    return MARGEN_OK;
+}
+
+margen_window* margen_window_retain(margen_window* self)
+{
+    MARGEN_ASSERT_DOCUMENT_THREAD();
+    if (self)
+        ++self->references;
+    return self;
+}
+
+void margen_window_release(margen_window* self)
+{
+    MARGEN_ASSERT_DOCUMENT_THREAD();
+    if (self && !--self->references)
+        delete self;
+}
+
+static void releaseWindow(void* handle)
+{
+    margen_window_release(static_cast<margen_window*>(handle));
+}
+
+void margen_window_release_later(margen_window* self)
+{
+    margen_release_later(self, releaseWindow);
+}
+
+margen_document* margen_window_document(margen_window* self)
+{
+    return margen::glue::toHandle<margen_document>(self->document.get());
+}
+
+uint32_t margen_window_inner_width(margen_window* self)
+{
+    MARGEN_ASSERT_DOCUMENT_THREAD();
+    return self->environment.width;
+}
+
+uint32_t margen_window_inner_height(margen_window* self)
+{
+    MARGEN_ASSERT_DOCUMENT_THREAD();
+    return self->environment.height;
+}
+
+double margen_window_device_pixel_ratio(margen_window* self)
+{
+    MARGEN_ASSERT_DOCUMENT_THREAD();
+    return self->environment.device_scale_factor;
+}
+
+bool margen_window_has_engine(margen_window* self, margen_engine engine)
+{
+    MARGEN_ASSERT_DOCUMENT_THREAD();
+    return engine == MARGEN_ENGINE_STYLE && self->style;
+}
+
+margen_status margen_window_get_computed_style(margen_window* self, margen_element* element, margen_str pseudoElement, margen_css_style_declaration** result)
+{
+    if (!result)
+        return margen::glue::nullArgument("result");
+    *result = nullptr;
+    if (!element)
+        return margen::glue::nullArgument("element");
+    if (!self->style)
+        return notSupported("getComputedStyle needs the Style engine (the cssstyle crate): add MARGEN_ENGINE_STYLE to the window's engines"_s);
+    auto& target = margen::glue::fromHandle(element);
+    // As window.getComputedStyle does: a pseudo-element name that does not start with ':' is ignored, and one that names
+    // no pseudo-element gives an empty declaration.
+    auto name = fromC(pseudoElement);
+    if (!name.startsWith(':')) {
+        *result = margen::glue::toHandle<margen_css_style_declaration>(CSSComputedStyleDeclaration::create(target, std::nullopt));
+        return MARGEN_OK;
+    }
+    auto resolved = Style::resolveComputedPseudoElement(target, name);
+    if (!resolved.element) {
+        *result = margen::glue::toHandle<margen_css_style_declaration>(CSSComputedStyleDeclaration::createEmpty(target));
+        return MARGEN_OK;
+    }
+    *result = margen::glue::toHandle<margen_css_style_declaration>(CSSComputedStyleDeclaration::create(resolved.element.releaseNonNull(), resolved.identifier));
+    return MARGEN_OK;
+}
+
+} // extern "C"

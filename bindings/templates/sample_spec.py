@@ -175,19 +175,25 @@ def build():
     ])
     # The IDL names the parameter qualifiedName but the C header calls it name; the name only matters to humans.
 
+    # The constructor's C function takes the document it runs in first, as every constructor marked
+    # [CallWith=CurrentDocument] does (docs/BINDINGS.md, section 13). The engine refuses null; the test double makes a
+    # new document from nothing for it, so that a language without a Window can still start a test.
     document_i = interface("Document", parent="Node", root="EventTarget", constructor={
         "c_name": f"{document}_new",
-        "params": [],
-        "idl": "constructor()",
+        "params": [param("document", t_handle("Document", nullable=True))],
+        "idl": "[CallWith=CurrentDocument] constructor()",
     }, members=[
-        operation(document, "create_element", [param("local_name", t_string())], t_handle("Element"),
-                  "[CEReactions] Element createElement(DOMString localName)"),
+        operation(document, "create_element", [
+            param("local_name", t_string()),
+            param("options", t_union("StringOrElementCreationOptions"), optional=True),
+        ], t_handle("Element"),
+                  "[CEReactions] Element createElement(DOMString localName, "
+                  "optional (DOMString or ElementCreationOptions) options = {})"),
     ])
 
     event_i = interface("Event", constructor={
         "c_name": f"{event}_new",
         "params": [
-            param("document", t_handle("Document")),
             param("type", t_string()),
             param("event_init_dict", t_dict("EventInit"), optional=True),
         ],
@@ -242,6 +248,16 @@ def build():
         },
     ]
 
+    # ElementCreationOptions has no member the engine reads (WebKit leaves out `is` and `customElementRegistry`), so
+    # the struct is only its size, as in the engine's header.
+    dictionaries.append({
+        "name": type_names("ElementCreationOptions"),
+        "c": "margen_element_creation_options",
+        "c_default": "margen_element_creation_options_default",
+        "idl": "dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)",
+        "fields": [],
+    })
+
     unions = [{
         "name": type_names("AddEventListenerOptionsOrBool"),
         "c": "margen_add_event_listener_options_or_bool",
@@ -254,6 +270,19 @@ def build():
              "tag_const": "MARGEN_ADD_EVENT_LISTENER_OPTIONS_OR_BOOL_BOOL", "tag_value": 1, "type": t_bool()},
         ],
     }]
+
+    # Only the dictionary form of createElement's options is in the sample: the templates have no string union member yet.
+    # The tag values are the engine's.
+    unions.append({
+        "name": type_names("StringOrElementCreationOptions"),
+        "c": "margen_string_or_element_creation_options",
+        "idl": "(DOMString or ElementCreationOptions)",
+        "members": [
+            {"name": names("element_creation_options"), "c_field": "element_creation_options",
+             "tag_const": "MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS", "tag_value": 1,
+             "type": t_dict("ElementCreationOptions")},
+        ],
+    })
 
     return {
         "group": "dom",

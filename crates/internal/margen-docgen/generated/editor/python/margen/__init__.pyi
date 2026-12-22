@@ -3880,12 +3880,11 @@ class Document(Node):
         ...
     @property
     def domain(self) -> str:
-        """The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
-        Margen follows the specification's checks.
+        """The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access.
+
+        Note: only reading it is in Margen's API. Setting it is implemented in WebKit's page runtime, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real engine").
 
         Returns: the host, or the empty string for documents with no host (such as `about:blank`).
-
-        Raises: setting it raises `SecurityError` (`margen.SecurityError`) when the new value is not a suffix of the current host, and in documents with no host.
 
         Example:
         ```python
@@ -3895,66 +3894,6 @@ class Document(Node):
         See: https://daftscientist.github.io/margen/python/reference/Document.html#domain
         See: https://html.spec.whatwg.org/#dom-document-domain
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
-        """
-        ...
-    @domain.setter
-    def domain(self, value: str) -> None:
-        ...
-    @property
-    def referrer(self) -> str:
-        """The address of the page that linked to this one. A Margen window is never reached by following a link, so this is the
-        empty string.
-
-        Returns: the empty string.
-
-        Example:
-        ```python
-        from_ = document.referrer
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#referrer
-        See: https://html.spec.whatwg.org/#dom-document-referrer
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer
-        """
-        ...
-    @property
-    def cookie(self) -> str:
-        """The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
-        cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
-        gives the empty string and setting has no lasting effect.
-
-        Returns: the cookies as one string.
-
-        Raises: `SecurityError` (`margen.SecurityError`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
-
-        Example:
-        ```python
-        cookies = document.cookie
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#cookie
-        See: https://html.spec.whatwg.org/#dom-document-cookie
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
-        """
-        ...
-    @cookie.setter
-    def cookie(self, value: str) -> None:
-        ...
-    @property
-    def last_modified(self) -> str:
-        """When the document was last changed, as its server reported it, in the form `MM/DD/YYYY hh:mm:ss`. Content passed as a
-        string has no such date, so this is the time the document was made, on the window's clock.
-
-        Returns: the date and time as a string.
-
-        Example:
-        ```python
-        modified = document.last_modified
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#lastModified
-        See: https://html.spec.whatwg.org/#dom-document-lastmodified
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/lastModified
         """
         ...
     @property
@@ -4231,21 +4170,6 @@ class Document(Node):
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/writeln
         """
         ...
-    def has_focus(self) -> bool:
-        """Whether this document, or something inside it, has focus.
-
-        Returns: true if the document's window is focused and the focus is in this document.
-
-        Example:
-        ```python
-        focused = document.has_focus()
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#hasFocus
-        See: https://html.spec.whatwg.org/#dom-document-hasfocus
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/hasFocus
-        """
-        ...
     @property
     def design_mode(self) -> str:
         """Whether the whole document is editable, as if every element had `contenteditable`. Set it to `"on"` or `"off"`; other
@@ -4266,98 +4190,6 @@ class Document(Node):
         ...
     @design_mode.setter
     def design_mode(self, value: str) -> None:
-        ...
-    def exec_command(self, command_id: str, show_ui: bool = False, value: str | None = None) -> bool:
-        """Runs an editing command (`"bold"`, `"insertText"`, `"delete"`, ...) on the current selection in editable content
-        (`contenteditable` elements, or the whole document with `designMode`). This is an old API that each browser implements a
-        little differently; Margen behaves as WebKit does.
-
-        Returns: true if the command ran, false if it is unknown or not possible here.
-
-        Example:
-        ```python
-        done = document.exec_command("bold")
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#execCommand
-        See: https://html.spec.whatwg.org/#dom-document-execcommand
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand
-        """
-        ...
-    def query_command_enabled(self, command_id: str) -> bool:
-        """Whether an editing command could run now, on the current selection.
-
-        Returns: true if `execCommand` with this command would do something.
-
-        Example:
-        ```python
-        enabled = document.query_command_enabled("bold")
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandEnabled
-        See: https://html.spec.whatwg.org/#dom-document-querycommandenabled
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandEnabled
-        """
-        ...
-    def query_command_indeterm(self, command_id: str) -> bool:
-        """Whether an editing command's state is mixed for the current selection (part bold, part not).
-
-        Returns: true if the state is mixed.
-
-        Example:
-        ```python
-        mixed = document.query_command_indeterm("bold")
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandIndeterm
-        See: https://html.spec.whatwg.org/#dom-document-querycommandindeterm
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandIndeterm
-        """
-        ...
-    def query_command_state(self, command_id: str) -> bool:
-        """Whether an editing command's state is on for the current selection (the selection is bold, for `"bold"`).
-
-        Returns: true if it is on.
-
-        Example:
-        ```python
-        bold = document.query_command_state("bold")
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandState
-        See: https://html.spec.whatwg.org/#dom-document-querycommandstate
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandState
-        """
-        ...
-    def query_command_supported(self, command_id: str) -> bool:
-        """Whether the editing command is one this engine knows.
-
-        Returns: true if it is supported.
-
-        Example:
-        ```python
-        supported = document.query_command_supported("insertText")
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandSupported
-        See: https://html.spec.whatwg.org/#dom-document-querycommandsupported
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandSupported
-        """
-        ...
-    def query_command_value(self, command_id: str) -> str:
-        """The value of an editing command for the current selection, such as the font name for `"fontName"`.
-
-        Returns: the value as a string, or the empty string if the command has none.
-
-        Example:
-        ```python
-        font = document.query_command_value("fontName")
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Document.html#queryCommandValue
-        See: https://html.spec.whatwg.org/#dom-document-querycommandvalue
-        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandValue
-        """
         ...
     @property
     def fg_color(self) -> str:

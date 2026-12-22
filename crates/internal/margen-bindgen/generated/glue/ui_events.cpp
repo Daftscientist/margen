@@ -409,7 +409,7 @@ MARGEN_API margen_status margen_composition_event_new(margen_str type, const mar
 MARGEN_API margen_string margen_composition_event_data(margen_composition_event* self)
 {
     auto& impl = fromHandle<margen_composition_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.data(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.data(); }));
 }
 
 MARGEN_API margen_status margen_focus_event_new(margen_str type, const margen_focus_event_init* event_init_dict, margen_focus_event** result)
@@ -441,7 +441,7 @@ MARGEN_API margen_status margen_input_event_new(margen_str type, const margen_in
 MARGEN_API margen_string margen_input_event_input_type(margen_input_event* self)
 {
     auto& impl = fromHandle<margen_input_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.inputType(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.inputType(); }));
 }
 
 MARGEN_API margen_string margen_input_event_data(margen_input_event* self)
@@ -478,13 +478,13 @@ MARGEN_API margen_status margen_keyboard_event_new(margen_str type, const margen
 MARGEN_API margen_string margen_keyboard_event_key(margen_keyboard_event* self)
 {
     auto& impl = fromHandle<margen_keyboard_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.key(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.key(); }));
 }
 
 MARGEN_API margen_string margen_keyboard_event_code(margen_keyboard_event* self)
 {
     auto& impl = fromHandle<margen_keyboard_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.code(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.code(); }));
 }
 
 MARGEN_API uint32_t margen_keyboard_event_location(margen_keyboard_event* self)
@@ -542,7 +542,7 @@ MARGEN_API margen_status margen_keyboard_event_get_modifier_state(margen_keyboar
 MARGEN_API margen_string margen_keyboard_event_key_identifier(margen_keyboard_event* self)
 {
     auto& impl = fromHandle<margen_keyboard_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.keyIdentifier(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.keyIdentifier(); }));
 }
 
 MARGEN_API uint32_t margen_keyboard_event_char_code(margen_keyboard_event* self)
@@ -700,7 +700,7 @@ MARGEN_API margen_node* margen_mouse_event_to_element(margen_mouse_event* self)
 MARGEN_API margen_string margen_text_event_data(margen_text_event* self)
 {
     auto& impl = fromHandle<margen_text_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.data(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.data(); }));
 }
 
 MARGEN_API margen_status margen_ui_event_new(margen_str type, const margen_ui_event_init* event_init_dict, margen_ui_event** result)
