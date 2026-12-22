@@ -1,10 +1,11 @@
 # syntax=docker/dockerfile:1.10
 # The language bindings against the real engine, on a Depot builder (scripts/margen-bindings): builds libmargen (the
-# margen crate), runs the margen crate's tests (the Window, the library's exports and Rust's conformance runner), then the
-# shared conformance suite in C, C++, Python and Bun against the library (bindings/conformance/run-engine.sh), and checks
-# that every supported language ran every case. Node, Go, .NET and Swift run their thread tests and a per-call cost
-# measurement against the library too, in the same step. The results and logs are the output; the build itself never
-# fails, the script reads summary.txt.
+# margen crate), runs the margen crate's tests (the Window, the library's exports, the threads and semantics tests and
+# Rust's conformance runner), once more with the C++ under AddressSanitizer for all but the exports, then the shared
+# conformance suite in C, C++, Python and Bun against the library (bindings/conformance/run-engine.sh), and checks that
+# every supported language ran every case. Node runs its thread tests and the shared suite against the library in the
+# same step, and Go, C# and Swift all of their tests. The results and logs are the output; the build itself never fails,
+# the script reads summary.txt.
 FROM ubuntu:24.04 AS toolchain
 # The cargo runner's packages (.depot/cargo.Dockerfile: the engine's C++ and the libraries it links), Python for the
 # Python package and the suite's checker, unzip for Bun's release archive.
@@ -12,6 +13,7 @@ RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq 
       build-essential clang-20 lld-20 pkg-config libglib2.0-dev libicu-dev libharfbuzz-dev libxml2-dev \
       libpng-dev libjpeg-turbo8-dev libwebp-dev liblcms2-dev curl ca-certificates git \
       libfontconfig-dev libfreetype-dev libexpat1-dev zlib1g-dev python3 unzip \
+      libclang-rt-20-dev llvm-20 \
       golang-go dotnet-sdk-8.0 nodejs \
       binutils libcurl4-openssl-dev libedit2 libsqlite3-0 libncurses-dev tzdata \
  && rm -rf /var/lib/apt/lists/*
@@ -41,8 +43,16 @@ RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
     mkdir -p /out/reports; sccache --start-server >/dev/null; j=${JOBS:-$(nproc)}; \
     step() { name=$1; shift; s=$(date +%s); if "$@" > /out/$name.log 2>&1; then r=OK; else r=FAIL; fi; \
              echo "$name=$r $(( $(date +%s)-s ))s" | tee -a /out/summary.txt; }; \
+    under_asan() { env CARGO_TARGET_DIR=target/asan ASAN_OPTIONS=detect_leaks=0 ASAN_SYMBOLIZER_PATH=/usr/lib/llvm-20/bin/llvm-symbolizer \
+             CFLAGS="-fsanitize=address -fno-omit-frame-pointer -O1 -g1" CXXFLAGS="-fsanitize=address -fno-omit-frame-pointer -O1 -g1" \
+             RUSTFLAGS="-C linker=clang-20 -C link-arg=-fuse-ld=lld -C link-arg=-fsanitize=address" \
+             cargo test --release -j $j "$@"; }; \
+    rust_tests() { MARGEN_CONFORMANCE_REPORT=/out/reports/rust.txt cargo test --release -j $j -p margen \
+             && echo "== again, the C++ under AddressSanitizer" \
+             && under_asan -p margen --test semantics --test threads --test conformance --test window \
+             && under_asan -p margen-abi --test hand_over; }; \
     step build cargo build --release -j $j -p margen; \
-    step rust env MARGEN_CONFORMANCE_REPORT=/out/reports/rust.txt cargo test --release -j $j -p margen; \
+    step rust rust_tests; \
     step languages sh bindings/conformance/run-engine.sh target/release/libmargen.so /out/reports; \
     step check python3 bindings/conformance/check.py --engine /out/reports; \
     sccache --show-stats > /out/sccache.txt 2>&1
@@ -56,6 +66,19 @@ RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
 #
 # (and csharp-result, swift-result). The export holds <language>.log and <language>.summary (one line, "go=OK" or
 # "go=FAIL", plus the seconds); the build itself never fails, as for the engine run.
+FROM ghcr.io/astral-sh/uv:bookworm AS python-free-threaded
+RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends build-essential \
+ && rm -rf /var/lib/apt/lists/*
+RUN uv python install 3.13t && ln -s "$(uv python find 3.13t)" /usr/local/bin/python3
+WORKDIR /src
+COPY bindings bindings
+COPY crates crates
+ARG CACHEBUST
+RUN mkdir /out; s=$(date +%s); if sh -c 'python3 -VV && python3 -c "import sys; assert not sys._is_gil_enabled()" && sh bindings/python/test/run.sh' > /out/python-free-threaded.log 2>&1; then r=OK; else r=FAIL; fi; \
+    echo "python-free-threaded=$r $(( $(date +%s)-s ))s" > /out/python-free-threaded.summary
+FROM scratch AS python-free-threaded-result
+COPY --from=python-free-threaded /out /
+
 FROM golang:1.22-bookworm AS go
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends python3 build-essential \
  && rm -rf /var/lib/apt/lists/*

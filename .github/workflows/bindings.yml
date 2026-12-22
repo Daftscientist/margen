@@ -4,8 +4,9 @@
 #    language runs the shared conformance suite (bindings/conformance) and its own tests, and measures what a call costs;
 #    the "every language ran every case" job checks the reports;
 #  - against the real engine (the engine job): libmargen is built from the crates on a Depot builder
-#    (scripts/margen-bindings), and the supported languages (Rust, C, C++, Python and Bun) run the same suite against it;
-#    Node, Go, C# and Swift run their thread tests and a per-call cost measurement against it too.
+#    (scripts/margen-bindings), and the supported languages (Rust, C, C++, Python and Bun) run the same suite against it,
+#    the Rust tests a second time with the C++ under AddressSanitizer; Go, C# and Swift run all of their tests against it
+#    too, and Node the shared suite with its thread tests.
 #
 # The engine job needs the repository secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG; pull requests from
 # forks get no secrets, so for them it reports that it was skipped. See bindings/README.md.
@@ -103,21 +104,29 @@ jobs:
           path: results
 
   python:
-    name: Python
+    # 3.13t is the free-threaded build (no interpreter lock), where the threads tests run truly at once.
+    name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13t"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - run: sh bindings/python/test/run.sh
+      # One report and one cost measurement for the table below: the usual build's.
       - name: Measure the cost of a call
+        if: matrix.python-version == '3.12'
         run: |
           mkdir -p results
           cp bindings/python/build/conformance.txt results/python.txt
           sh bindings/python/bench/bench.sh | tee results/bench-python.txt
       - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
         with:
           name: results-python
           path: results
