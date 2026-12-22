@@ -64,7 +64,7 @@ The crates the steps share live in [`crates/support/`](../crates/support/README.
 | Parse CSS | `cssparse` |
 | Computed styles, no layout | `markdom` + `cssstyle` |
 | Box geometry for your own renderer | Block, inline and table layout and positioning today: `markdom` + `cssstyle` + `boxlayout`. Flex, grid and columns: + `rendertree` and `stylecompose` |
-| HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](../examples/html-to-png/README.md). Every page: + `rendertree`, `stylecompose` and `paintcompose`, once they build on their own |
+| HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](../examples/html-to-png/README.md). Every page: + `rendertree`, `stylecompose` and `paintcompose`, once `paintcompose` builds on its own and the render tree can be laid out in a program built from the crates |
 | The web API from your language | `margen`: the `Window`, the DOM, the HTML elements and computed styles, in Rust or through `libmargen` from C, C++, Python and Bun |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings |
 | 2D drawing library | `paintlist` + `pixpaint` (+ `textshape`) |
