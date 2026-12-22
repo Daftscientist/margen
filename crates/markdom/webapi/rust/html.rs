@@ -1787,6 +1787,11 @@ impl AutofillVisibility {
 #[repr(transparent)]
 pub struct CommandEvent(core::ptr::NonNull<ffi::margen_command_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CommandEvent {}
+unsafe impl Sync for CommandEvent {}
+
 unsafe impl Handle for CommandEvent {
     type Raw = ffi::margen_command_event;
     unsafe fn from_owned(raw: *mut ffi::margen_command_event) -> Option<Self> {
@@ -1849,6 +1854,11 @@ impl core::ops::Deref for CommandEvent {
 #[repr(transparent)]
 pub struct DomStringMap(core::ptr::NonNull<ffi::margen_dom_string_map>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomStringMap {}
+unsafe impl Sync for DomStringMap {}
+
 unsafe impl Handle for DomStringMap {
     type Raw = ffi::margen_dom_string_map;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_string_map) -> Option<Self> {
@@ -1899,6 +1909,11 @@ impl Eq for DomStringMap {}
 #[repr(transparent)]
 pub struct FormData(core::ptr::NonNull<ffi::margen_form_data>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for FormData {}
+unsafe impl Sync for FormData {}
+
 unsafe impl Handle for FormData {
     type Raw = ffi::margen_form_data;
     unsafe fn from_owned(raw: *mut ffi::margen_form_data) -> Option<Self> {
@@ -1948,6 +1963,11 @@ impl Eq for FormData {}
 /// interface `FormDataEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct FormDataEvent(core::ptr::NonNull<ffi::margen_form_data_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for FormDataEvent {}
+unsafe impl Sync for FormDataEvent {}
 
 unsafe impl Handle for FormDataEvent {
     type Raw = ffi::margen_form_data_event;
@@ -2011,6 +2031,11 @@ impl core::ops::Deref for FormDataEvent {
 #[repr(transparent)]
 pub struct HtmlAnchorElement(core::ptr::NonNull<ffi::margen_html_anchor_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlAnchorElement {}
+unsafe impl Sync for HtmlAnchorElement {}
+
 unsafe impl Handle for HtmlAnchorElement {
     type Raw = ffi::margen_html_anchor_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_anchor_element) -> Option<Self> {
@@ -2072,6 +2097,11 @@ impl core::ops::Deref for HtmlAnchorElement {
 /// interface `HTMLAreaElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlAreaElement(core::ptr::NonNull<ffi::margen_html_area_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlAreaElement {}
+unsafe impl Sync for HtmlAreaElement {}
 
 unsafe impl Handle for HtmlAreaElement {
     type Raw = ffi::margen_html_area_element;
@@ -2135,6 +2165,11 @@ impl core::ops::Deref for HtmlAreaElement {
 #[repr(transparent)]
 pub struct HtmlbrElement(core::ptr::NonNull<ffi::margen_htmlbr_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlbrElement {}
+unsafe impl Sync for HtmlbrElement {}
+
 unsafe impl Handle for HtmlbrElement {
     type Raw = ffi::margen_htmlbr_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmlbr_element) -> Option<Self> {
@@ -2196,6 +2231,11 @@ impl core::ops::Deref for HtmlbrElement {
 /// interface `HTMLBaseElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlBaseElement(core::ptr::NonNull<ffi::margen_html_base_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlBaseElement {}
+unsafe impl Sync for HtmlBaseElement {}
 
 unsafe impl Handle for HtmlBaseElement {
     type Raw = ffi::margen_html_base_element;
@@ -2259,6 +2299,11 @@ impl core::ops::Deref for HtmlBaseElement {
 #[repr(transparent)]
 pub struct HtmlBodyElement(core::ptr::NonNull<ffi::margen_html_body_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlBodyElement {}
+unsafe impl Sync for HtmlBodyElement {}
+
 unsafe impl Handle for HtmlBodyElement {
     type Raw = ffi::margen_html_body_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_body_element) -> Option<Self> {
@@ -2320,6 +2365,11 @@ impl core::ops::Deref for HtmlBodyElement {
 /// interface `HTMLButtonElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlButtonElement(core::ptr::NonNull<ffi::margen_html_button_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlButtonElement {}
+unsafe impl Sync for HtmlButtonElement {}
 
 unsafe impl Handle for HtmlButtonElement {
     type Raw = ffi::margen_html_button_element;
@@ -2383,6 +2433,11 @@ impl core::ops::Deref for HtmlButtonElement {
 #[repr(transparent)]
 pub struct HtmldListElement(core::ptr::NonNull<ffi::margen_htmld_list_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmldListElement {}
+unsafe impl Sync for HtmldListElement {}
+
 unsafe impl Handle for HtmldListElement {
     type Raw = ffi::margen_htmld_list_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmld_list_element) -> Option<Self> {
@@ -2444,6 +2499,11 @@ impl core::ops::Deref for HtmldListElement {
 /// interface `HTMLDataElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlDataElement(core::ptr::NonNull<ffi::margen_html_data_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDataElement {}
+unsafe impl Sync for HtmlDataElement {}
 
 unsafe impl Handle for HtmlDataElement {
     type Raw = ffi::margen_html_data_element;
@@ -2507,6 +2567,11 @@ impl core::ops::Deref for HtmlDataElement {
 #[repr(transparent)]
 pub struct HtmlDataListElement(core::ptr::NonNull<ffi::margen_html_data_list_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDataListElement {}
+unsafe impl Sync for HtmlDataListElement {}
+
 unsafe impl Handle for HtmlDataListElement {
     type Raw = ffi::margen_html_data_list_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_data_list_element) -> Option<Self> {
@@ -2568,6 +2633,11 @@ impl core::ops::Deref for HtmlDataListElement {
 /// interface `HTMLDetailsElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlDetailsElement(core::ptr::NonNull<ffi::margen_html_details_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDetailsElement {}
+unsafe impl Sync for HtmlDetailsElement {}
 
 unsafe impl Handle for HtmlDetailsElement {
     type Raw = ffi::margen_html_details_element;
@@ -2631,6 +2701,11 @@ impl core::ops::Deref for HtmlDetailsElement {
 #[repr(transparent)]
 pub struct HtmlDirectoryElement(core::ptr::NonNull<ffi::margen_html_directory_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDirectoryElement {}
+unsafe impl Sync for HtmlDirectoryElement {}
+
 unsafe impl Handle for HtmlDirectoryElement {
     type Raw = ffi::margen_html_directory_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_directory_element) -> Option<Self> {
@@ -2692,6 +2767,11 @@ impl core::ops::Deref for HtmlDirectoryElement {
 /// interface `HTMLDivElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlDivElement(core::ptr::NonNull<ffi::margen_html_div_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDivElement {}
+unsafe impl Sync for HtmlDivElement {}
 
 unsafe impl Handle for HtmlDivElement {
     type Raw = ffi::margen_html_div_element;
@@ -2755,6 +2835,11 @@ impl core::ops::Deref for HtmlDivElement {
 #[repr(transparent)]
 pub struct HtmlDocument(core::ptr::NonNull<ffi::margen_html_document>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlDocument {}
+unsafe impl Sync for HtmlDocument {}
+
 unsafe impl Handle for HtmlDocument {
     type Raw = ffi::margen_html_document;
     unsafe fn from_owned(raw: *mut ffi::margen_html_document) -> Option<Self> {
@@ -2816,6 +2901,11 @@ impl core::ops::Deref for HtmlDocument {
 /// interface `HTMLElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlElement(core::ptr::NonNull<ffi::margen_html_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlElement {}
+unsafe impl Sync for HtmlElement {}
 
 unsafe impl Handle for HtmlElement {
     type Raw = ffi::margen_html_element;
@@ -2879,6 +2969,11 @@ impl core::ops::Deref for HtmlElement {
 #[repr(transparent)]
 pub struct HtmlFieldSetElement(core::ptr::NonNull<ffi::margen_html_field_set_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlFieldSetElement {}
+unsafe impl Sync for HtmlFieldSetElement {}
+
 unsafe impl Handle for HtmlFieldSetElement {
     type Raw = ffi::margen_html_field_set_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_field_set_element) -> Option<Self> {
@@ -2940,6 +3035,11 @@ impl core::ops::Deref for HtmlFieldSetElement {
 /// interface `HTMLFontElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlFontElement(core::ptr::NonNull<ffi::margen_html_font_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlFontElement {}
+unsafe impl Sync for HtmlFontElement {}
 
 unsafe impl Handle for HtmlFontElement {
     type Raw = ffi::margen_html_font_element;
@@ -3003,6 +3103,11 @@ impl core::ops::Deref for HtmlFontElement {
 #[repr(transparent)]
 pub struct HtmlFormControlsCollection(core::ptr::NonNull<ffi::margen_html_form_controls_collection>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlFormControlsCollection {}
+unsafe impl Sync for HtmlFormControlsCollection {}
+
 unsafe impl Handle for HtmlFormControlsCollection {
     type Raw = ffi::margen_html_form_controls_collection;
     unsafe fn from_owned(raw: *mut ffi::margen_html_form_controls_collection) -> Option<Self> {
@@ -3064,6 +3169,11 @@ impl core::ops::Deref for HtmlFormControlsCollection {
 /// interface `HTMLFormElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlFormElement(core::ptr::NonNull<ffi::margen_html_form_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlFormElement {}
+unsafe impl Sync for HtmlFormElement {}
 
 unsafe impl Handle for HtmlFormElement {
     type Raw = ffi::margen_html_form_element;
@@ -3127,6 +3237,11 @@ impl core::ops::Deref for HtmlFormElement {
 #[repr(transparent)]
 pub struct HtmlhrElement(core::ptr::NonNull<ffi::margen_htmlhr_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlhrElement {}
+unsafe impl Sync for HtmlhrElement {}
+
 unsafe impl Handle for HtmlhrElement {
     type Raw = ffi::margen_htmlhr_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmlhr_element) -> Option<Self> {
@@ -3188,6 +3303,11 @@ impl core::ops::Deref for HtmlhrElement {
 /// interface `HTMLHeadElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlHeadElement(core::ptr::NonNull<ffi::margen_html_head_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlHeadElement {}
+unsafe impl Sync for HtmlHeadElement {}
 
 unsafe impl Handle for HtmlHeadElement {
     type Raw = ffi::margen_html_head_element;
@@ -3251,6 +3371,11 @@ impl core::ops::Deref for HtmlHeadElement {
 #[repr(transparent)]
 pub struct HtmlHeadingElement(core::ptr::NonNull<ffi::margen_html_heading_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlHeadingElement {}
+unsafe impl Sync for HtmlHeadingElement {}
+
 unsafe impl Handle for HtmlHeadingElement {
     type Raw = ffi::margen_html_heading_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_heading_element) -> Option<Self> {
@@ -3312,6 +3437,11 @@ impl core::ops::Deref for HtmlHeadingElement {
 /// interface `HTMLHtmlElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlHtmlElement(core::ptr::NonNull<ffi::margen_html_html_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlHtmlElement {}
+unsafe impl Sync for HtmlHtmlElement {}
 
 unsafe impl Handle for HtmlHtmlElement {
     type Raw = ffi::margen_html_html_element;
@@ -3375,6 +3505,11 @@ impl core::ops::Deref for HtmlHtmlElement {
 #[repr(transparent)]
 pub struct HtmlImageElement(core::ptr::NonNull<ffi::margen_html_image_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlImageElement {}
+unsafe impl Sync for HtmlImageElement {}
+
 unsafe impl Handle for HtmlImageElement {
     type Raw = ffi::margen_html_image_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_image_element) -> Option<Self> {
@@ -3436,6 +3571,11 @@ impl core::ops::Deref for HtmlImageElement {
 /// interface `HTMLInputElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlInputElement(core::ptr::NonNull<ffi::margen_html_input_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlInputElement {}
+unsafe impl Sync for HtmlInputElement {}
 
 unsafe impl Handle for HtmlInputElement {
     type Raw = ffi::margen_html_input_element;
@@ -3499,6 +3639,11 @@ impl core::ops::Deref for HtmlInputElement {
 #[repr(transparent)]
 pub struct HtmlliElement(core::ptr::NonNull<ffi::margen_htmlli_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlliElement {}
+unsafe impl Sync for HtmlliElement {}
+
 unsafe impl Handle for HtmlliElement {
     type Raw = ffi::margen_htmlli_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmlli_element) -> Option<Self> {
@@ -3560,6 +3705,11 @@ impl core::ops::Deref for HtmlliElement {
 /// interface `HTMLLabelElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlLabelElement(core::ptr::NonNull<ffi::margen_html_label_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlLabelElement {}
+unsafe impl Sync for HtmlLabelElement {}
 
 unsafe impl Handle for HtmlLabelElement {
     type Raw = ffi::margen_html_label_element;
@@ -3623,6 +3773,11 @@ impl core::ops::Deref for HtmlLabelElement {
 #[repr(transparent)]
 pub struct HtmlLegendElement(core::ptr::NonNull<ffi::margen_html_legend_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlLegendElement {}
+unsafe impl Sync for HtmlLegendElement {}
+
 unsafe impl Handle for HtmlLegendElement {
     type Raw = ffi::margen_html_legend_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_legend_element) -> Option<Self> {
@@ -3684,6 +3839,11 @@ impl core::ops::Deref for HtmlLegendElement {
 /// interface `HTMLLinkElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlLinkElement(core::ptr::NonNull<ffi::margen_html_link_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlLinkElement {}
+unsafe impl Sync for HtmlLinkElement {}
 
 unsafe impl Handle for HtmlLinkElement {
     type Raw = ffi::margen_html_link_element;
@@ -3747,6 +3907,11 @@ impl core::ops::Deref for HtmlLinkElement {
 #[repr(transparent)]
 pub struct HtmlMapElement(core::ptr::NonNull<ffi::margen_html_map_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlMapElement {}
+unsafe impl Sync for HtmlMapElement {}
+
 unsafe impl Handle for HtmlMapElement {
     type Raw = ffi::margen_html_map_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_map_element) -> Option<Self> {
@@ -3808,6 +3973,11 @@ impl core::ops::Deref for HtmlMapElement {
 /// interface `HTMLMenuElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlMenuElement(core::ptr::NonNull<ffi::margen_html_menu_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlMenuElement {}
+unsafe impl Sync for HtmlMenuElement {}
 
 unsafe impl Handle for HtmlMenuElement {
     type Raw = ffi::margen_html_menu_element;
@@ -3871,6 +4041,11 @@ impl core::ops::Deref for HtmlMenuElement {
 #[repr(transparent)]
 pub struct HtmlMetaElement(core::ptr::NonNull<ffi::margen_html_meta_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlMetaElement {}
+unsafe impl Sync for HtmlMetaElement {}
+
 unsafe impl Handle for HtmlMetaElement {
     type Raw = ffi::margen_html_meta_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_meta_element) -> Option<Self> {
@@ -3932,6 +4107,11 @@ impl core::ops::Deref for HtmlMetaElement {
 /// interface `HTMLMeterElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlMeterElement(core::ptr::NonNull<ffi::margen_html_meter_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlMeterElement {}
+unsafe impl Sync for HtmlMeterElement {}
 
 unsafe impl Handle for HtmlMeterElement {
     type Raw = ffi::margen_html_meter_element;
@@ -3995,6 +4175,11 @@ impl core::ops::Deref for HtmlMeterElement {
 #[repr(transparent)]
 pub struct HtmlModElement(core::ptr::NonNull<ffi::margen_html_mod_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlModElement {}
+unsafe impl Sync for HtmlModElement {}
+
 unsafe impl Handle for HtmlModElement {
     type Raw = ffi::margen_html_mod_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_mod_element) -> Option<Self> {
@@ -4056,6 +4241,11 @@ impl core::ops::Deref for HtmlModElement {
 /// interface `HTMLOListElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmloListElement(core::ptr::NonNull<ffi::margen_htmlo_list_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmloListElement {}
+unsafe impl Sync for HtmloListElement {}
 
 unsafe impl Handle for HtmloListElement {
     type Raw = ffi::margen_htmlo_list_element;
@@ -4119,6 +4309,11 @@ impl core::ops::Deref for HtmloListElement {
 #[repr(transparent)]
 pub struct HtmlOptGroupElement(core::ptr::NonNull<ffi::margen_html_opt_group_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlOptGroupElement {}
+unsafe impl Sync for HtmlOptGroupElement {}
+
 unsafe impl Handle for HtmlOptGroupElement {
     type Raw = ffi::margen_html_opt_group_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_opt_group_element) -> Option<Self> {
@@ -4180,6 +4375,11 @@ impl core::ops::Deref for HtmlOptGroupElement {
 /// interface `HTMLOptionElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlOptionElement(core::ptr::NonNull<ffi::margen_html_option_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlOptionElement {}
+unsafe impl Sync for HtmlOptionElement {}
 
 unsafe impl Handle for HtmlOptionElement {
     type Raw = ffi::margen_html_option_element;
@@ -4243,6 +4443,11 @@ impl core::ops::Deref for HtmlOptionElement {
 #[repr(transparent)]
 pub struct HtmlOptionsCollection(core::ptr::NonNull<ffi::margen_html_options_collection>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlOptionsCollection {}
+unsafe impl Sync for HtmlOptionsCollection {}
+
 unsafe impl Handle for HtmlOptionsCollection {
     type Raw = ffi::margen_html_options_collection;
     unsafe fn from_owned(raw: *mut ffi::margen_html_options_collection) -> Option<Self> {
@@ -4304,6 +4509,11 @@ impl core::ops::Deref for HtmlOptionsCollection {
 /// interface `HTMLOutputElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlOutputElement(core::ptr::NonNull<ffi::margen_html_output_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlOutputElement {}
+unsafe impl Sync for HtmlOutputElement {}
 
 unsafe impl Handle for HtmlOutputElement {
     type Raw = ffi::margen_html_output_element;
@@ -4367,6 +4577,11 @@ impl core::ops::Deref for HtmlOutputElement {
 #[repr(transparent)]
 pub struct HtmlParagraphElement(core::ptr::NonNull<ffi::margen_html_paragraph_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlParagraphElement {}
+unsafe impl Sync for HtmlParagraphElement {}
+
 unsafe impl Handle for HtmlParagraphElement {
     type Raw = ffi::margen_html_paragraph_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_paragraph_element) -> Option<Self> {
@@ -4428,6 +4643,11 @@ impl core::ops::Deref for HtmlParagraphElement {
 /// interface `HTMLPictureElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlPictureElement(core::ptr::NonNull<ffi::margen_html_picture_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlPictureElement {}
+unsafe impl Sync for HtmlPictureElement {}
 
 unsafe impl Handle for HtmlPictureElement {
     type Raw = ffi::margen_html_picture_element;
@@ -4491,6 +4711,11 @@ impl core::ops::Deref for HtmlPictureElement {
 #[repr(transparent)]
 pub struct HtmlPreElement(core::ptr::NonNull<ffi::margen_html_pre_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlPreElement {}
+unsafe impl Sync for HtmlPreElement {}
+
 unsafe impl Handle for HtmlPreElement {
     type Raw = ffi::margen_html_pre_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_pre_element) -> Option<Self> {
@@ -4552,6 +4777,11 @@ impl core::ops::Deref for HtmlPreElement {
 /// interface `HTMLProgressElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlProgressElement(core::ptr::NonNull<ffi::margen_html_progress_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlProgressElement {}
+unsafe impl Sync for HtmlProgressElement {}
 
 unsafe impl Handle for HtmlProgressElement {
     type Raw = ffi::margen_html_progress_element;
@@ -4615,6 +4845,11 @@ impl core::ops::Deref for HtmlProgressElement {
 #[repr(transparent)]
 pub struct HtmlQuoteElement(core::ptr::NonNull<ffi::margen_html_quote_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlQuoteElement {}
+unsafe impl Sync for HtmlQuoteElement {}
+
 unsafe impl Handle for HtmlQuoteElement {
     type Raw = ffi::margen_html_quote_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_quote_element) -> Option<Self> {
@@ -4676,6 +4911,11 @@ impl core::ops::Deref for HtmlQuoteElement {
 /// interface `HTMLScriptElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlScriptElement(core::ptr::NonNull<ffi::margen_html_script_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlScriptElement {}
+unsafe impl Sync for HtmlScriptElement {}
 
 unsafe impl Handle for HtmlScriptElement {
     type Raw = ffi::margen_html_script_element;
@@ -4739,6 +4979,11 @@ impl core::ops::Deref for HtmlScriptElement {
 #[repr(transparent)]
 pub struct HtmlSelectElement(core::ptr::NonNull<ffi::margen_html_select_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSelectElement {}
+unsafe impl Sync for HtmlSelectElement {}
+
 unsafe impl Handle for HtmlSelectElement {
     type Raw = ffi::margen_html_select_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_select_element) -> Option<Self> {
@@ -4800,6 +5045,11 @@ impl core::ops::Deref for HtmlSelectElement {
 /// interface `HTMLSelectedContentElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlSelectedContentElement(core::ptr::NonNull<ffi::margen_html_selected_content_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSelectedContentElement {}
+unsafe impl Sync for HtmlSelectedContentElement {}
 
 unsafe impl Handle for HtmlSelectedContentElement {
     type Raw = ffi::margen_html_selected_content_element;
@@ -4863,6 +5113,11 @@ impl core::ops::Deref for HtmlSelectedContentElement {
 #[repr(transparent)]
 pub struct HtmlSlotElement(core::ptr::NonNull<ffi::margen_html_slot_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSlotElement {}
+unsafe impl Sync for HtmlSlotElement {}
+
 unsafe impl Handle for HtmlSlotElement {
     type Raw = ffi::margen_html_slot_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_slot_element) -> Option<Self> {
@@ -4924,6 +5179,11 @@ impl core::ops::Deref for HtmlSlotElement {
 /// interface `HTMLSourceElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlSourceElement(core::ptr::NonNull<ffi::margen_html_source_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSourceElement {}
+unsafe impl Sync for HtmlSourceElement {}
 
 unsafe impl Handle for HtmlSourceElement {
     type Raw = ffi::margen_html_source_element;
@@ -4987,6 +5247,11 @@ impl core::ops::Deref for HtmlSourceElement {
 #[repr(transparent)]
 pub struct HtmlSpanElement(core::ptr::NonNull<ffi::margen_html_span_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlSpanElement {}
+unsafe impl Sync for HtmlSpanElement {}
+
 unsafe impl Handle for HtmlSpanElement {
     type Raw = ffi::margen_html_span_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_span_element) -> Option<Self> {
@@ -5048,6 +5313,11 @@ impl core::ops::Deref for HtmlSpanElement {
 /// interface `HTMLStyleElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlStyleElement(core::ptr::NonNull<ffi::margen_html_style_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlStyleElement {}
+unsafe impl Sync for HtmlStyleElement {}
 
 unsafe impl Handle for HtmlStyleElement {
     type Raw = ffi::margen_html_style_element;
@@ -5111,6 +5381,11 @@ impl core::ops::Deref for HtmlStyleElement {
 #[repr(transparent)]
 pub struct HtmlTableCaptionElement(core::ptr::NonNull<ffi::margen_html_table_caption_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableCaptionElement {}
+unsafe impl Sync for HtmlTableCaptionElement {}
+
 unsafe impl Handle for HtmlTableCaptionElement {
     type Raw = ffi::margen_html_table_caption_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_table_caption_element) -> Option<Self> {
@@ -5172,6 +5447,11 @@ impl core::ops::Deref for HtmlTableCaptionElement {
 /// interface `HTMLTableCellElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTableCellElement(core::ptr::NonNull<ffi::margen_html_table_cell_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableCellElement {}
+unsafe impl Sync for HtmlTableCellElement {}
 
 unsafe impl Handle for HtmlTableCellElement {
     type Raw = ffi::margen_html_table_cell_element;
@@ -5235,6 +5515,11 @@ impl core::ops::Deref for HtmlTableCellElement {
 #[repr(transparent)]
 pub struct HtmlTableColElement(core::ptr::NonNull<ffi::margen_html_table_col_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableColElement {}
+unsafe impl Sync for HtmlTableColElement {}
+
 unsafe impl Handle for HtmlTableColElement {
     type Raw = ffi::margen_html_table_col_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_table_col_element) -> Option<Self> {
@@ -5296,6 +5581,11 @@ impl core::ops::Deref for HtmlTableColElement {
 /// interface `HTMLTableElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTableElement(core::ptr::NonNull<ffi::margen_html_table_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableElement {}
+unsafe impl Sync for HtmlTableElement {}
 
 unsafe impl Handle for HtmlTableElement {
     type Raw = ffi::margen_html_table_element;
@@ -5359,6 +5649,11 @@ impl core::ops::Deref for HtmlTableElement {
 #[repr(transparent)]
 pub struct HtmlTableRowElement(core::ptr::NonNull<ffi::margen_html_table_row_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableRowElement {}
+unsafe impl Sync for HtmlTableRowElement {}
+
 unsafe impl Handle for HtmlTableRowElement {
     type Raw = ffi::margen_html_table_row_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_table_row_element) -> Option<Self> {
@@ -5420,6 +5715,11 @@ impl core::ops::Deref for HtmlTableRowElement {
 /// interface `HTMLTableSectionElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTableSectionElement(core::ptr::NonNull<ffi::margen_html_table_section_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTableSectionElement {}
+unsafe impl Sync for HtmlTableSectionElement {}
 
 unsafe impl Handle for HtmlTableSectionElement {
     type Raw = ffi::margen_html_table_section_element;
@@ -5483,6 +5783,11 @@ impl core::ops::Deref for HtmlTableSectionElement {
 #[repr(transparent)]
 pub struct HtmlTemplateElement(core::ptr::NonNull<ffi::margen_html_template_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTemplateElement {}
+unsafe impl Sync for HtmlTemplateElement {}
+
 unsafe impl Handle for HtmlTemplateElement {
     type Raw = ffi::margen_html_template_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_template_element) -> Option<Self> {
@@ -5544,6 +5849,11 @@ impl core::ops::Deref for HtmlTemplateElement {
 /// interface `HTMLTextAreaElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTextAreaElement(core::ptr::NonNull<ffi::margen_html_text_area_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTextAreaElement {}
+unsafe impl Sync for HtmlTextAreaElement {}
 
 unsafe impl Handle for HtmlTextAreaElement {
     type Raw = ffi::margen_html_text_area_element;
@@ -5607,6 +5917,11 @@ impl core::ops::Deref for HtmlTextAreaElement {
 #[repr(transparent)]
 pub struct HtmlTimeElement(core::ptr::NonNull<ffi::margen_html_time_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTimeElement {}
+unsafe impl Sync for HtmlTimeElement {}
+
 unsafe impl Handle for HtmlTimeElement {
     type Raw = ffi::margen_html_time_element;
     unsafe fn from_owned(raw: *mut ffi::margen_html_time_element) -> Option<Self> {
@@ -5668,6 +5983,11 @@ impl core::ops::Deref for HtmlTimeElement {
 /// interface `HTMLTitleElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlTitleElement(core::ptr::NonNull<ffi::margen_html_title_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlTitleElement {}
+unsafe impl Sync for HtmlTitleElement {}
 
 unsafe impl Handle for HtmlTitleElement {
     type Raw = ffi::margen_html_title_element;
@@ -5731,6 +6051,11 @@ impl core::ops::Deref for HtmlTitleElement {
 #[repr(transparent)]
 pub struct HtmluListElement(core::ptr::NonNull<ffi::margen_htmlu_list_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmluListElement {}
+unsafe impl Sync for HtmluListElement {}
+
 unsafe impl Handle for HtmluListElement {
     type Raw = ffi::margen_htmlu_list_element;
     unsafe fn from_owned(raw: *mut ffi::margen_htmlu_list_element) -> Option<Self> {
@@ -5792,6 +6117,11 @@ impl core::ops::Deref for HtmluListElement {
 /// interface `HTMLUnknownElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct HtmlUnknownElement(core::ptr::NonNull<ffi::margen_html_unknown_element>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlUnknownElement {}
+unsafe impl Sync for HtmlUnknownElement {}
 
 unsafe impl Handle for HtmlUnknownElement {
     type Raw = ffi::margen_html_unknown_element;
@@ -5855,6 +6185,11 @@ impl core::ops::Deref for HtmlUnknownElement {
 #[repr(transparent)]
 pub struct RadioNodeList(core::ptr::NonNull<ffi::margen_radio_node_list>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for RadioNodeList {}
+unsafe impl Sync for RadioNodeList {}
+
 unsafe impl Handle for RadioNodeList {
     type Raw = ffi::margen_radio_node_list;
     unsafe fn from_owned(raw: *mut ffi::margen_radio_node_list) -> Option<Self> {
@@ -5916,6 +6251,11 @@ impl core::ops::Deref for RadioNodeList {
 /// interface `SubmitEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct SubmitEvent(core::ptr::NonNull<ffi::margen_submit_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for SubmitEvent {}
+unsafe impl Sync for SubmitEvent {}
 
 unsafe impl Handle for SubmitEvent {
     type Raw = ffi::margen_submit_event;
@@ -5979,6 +6319,11 @@ impl core::ops::Deref for SubmitEvent {
 #[repr(transparent)]
 pub struct ToggleEvent(core::ptr::NonNull<ffi::margen_toggle_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ToggleEvent {}
+unsafe impl Sync for ToggleEvent {}
+
 unsafe impl Handle for ToggleEvent {
     type Raw = ffi::margen_toggle_event;
     unsafe fn from_owned(raw: *mut ffi::margen_toggle_event) -> Option<Self> {
@@ -6040,6 +6385,11 @@ impl core::ops::Deref for ToggleEvent {
 /// interface `ValidityState`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ValidityState(core::ptr::NonNull<ffi::margen_validity_state>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ValidityState {}
+unsafe impl Sync for ValidityState {}
 
 unsafe impl Handle for ValidityState {
     type Raw = ffi::margen_validity_state;

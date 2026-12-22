@@ -243,7 +243,7 @@ enum class AutofillVisibility : std::underlying_type_t<margen_autofill_visibilit
     Hidden = MARGEN_AUTOFILL_VISIBILITY_HIDDEN,
 };
 
-/* callback MutationCallback: called by the engine on the document thread; its arguments are borrowed for the call. */
+/* callback MutationCallback: called by the engine on the thread whose call caused it; its arguments are borrowed for the call. */
 using MutationCallback = std::function<void(std::span<const MutationRecord>, const MutationObserver&)>;
 
 /* interface AbortController: a counted reference to an engine object. Copying takes a new reference; the destructor releases it. */
@@ -1674,7 +1674,7 @@ public:
 
     /* The C++ function a EventListener calls. */
     using Function = std::function<void(const Event&)>;
-    /* A EventListener that calls `function`. The engine calls it on the document thread; what it throws is reported to the
+    /* A EventListener that calls `function`. The engine calls it on the thread whose call caused it; what it throws is reported to the
        callback error handler (set_callback_error_handler) and does not reach the engine. */
     static EventListener create(Function function);
 
@@ -1995,7 +1995,7 @@ public:
 
     /* The C++ function a NodeFilter calls. */
     using Function = std::function<uint16_t(const Node&)>;
-    /* A NodeFilter that calls `function`. The engine calls it on the document thread; what it throws is reported to the
+    /* A NodeFilter that calls `function`. The engine calls it on the thread whose call caused it; what it throws is reported to the
        callback error handler (set_callback_error_handler) and does not reach the engine. */
     static NodeFilter create(Function function);
 

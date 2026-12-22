@@ -752,6 +752,11 @@ impl ScrollAxis {
 #[repr(transparent)]
 pub struct Animation(core::ptr::NonNull<ffi::margen_animation>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Animation {}
+unsafe impl Sync for Animation {}
+
 unsafe impl Handle for Animation {
     type Raw = ffi::margen_animation;
     unsafe fn from_owned(raw: *mut ffi::margen_animation) -> Option<Self> {
@@ -814,6 +819,11 @@ impl core::ops::Deref for Animation {
 #[repr(transparent)]
 pub struct AnimationEffect(core::ptr::NonNull<ffi::margen_animation_effect>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AnimationEffect {}
+unsafe impl Sync for AnimationEffect {}
+
 unsafe impl Handle for AnimationEffect {
     type Raw = ffi::margen_animation_effect;
     unsafe fn from_owned(raw: *mut ffi::margen_animation_effect) -> Option<Self> {
@@ -863,6 +873,11 @@ impl Eq for AnimationEffect {}
 /// interface `AnimationEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct AnimationEvent(core::ptr::NonNull<ffi::margen_animation_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AnimationEvent {}
+unsafe impl Sync for AnimationEvent {}
 
 unsafe impl Handle for AnimationEvent {
     type Raw = ffi::margen_animation_event;
@@ -926,6 +941,11 @@ impl core::ops::Deref for AnimationEvent {
 #[repr(transparent)]
 pub struct AnimationPlaybackEvent(core::ptr::NonNull<ffi::margen_animation_playback_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AnimationPlaybackEvent {}
+unsafe impl Sync for AnimationPlaybackEvent {}
+
 unsafe impl Handle for AnimationPlaybackEvent {
     type Raw = ffi::margen_animation_playback_event;
     unsafe fn from_owned(raw: *mut ffi::margen_animation_playback_event) -> Option<Self> {
@@ -988,6 +1008,11 @@ impl core::ops::Deref for AnimationPlaybackEvent {
 #[repr(transparent)]
 pub struct AnimationTimeline(core::ptr::NonNull<ffi::margen_animation_timeline>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AnimationTimeline {}
+unsafe impl Sync for AnimationTimeline {}
+
 unsafe impl Handle for AnimationTimeline {
     type Raw = ffi::margen_animation_timeline;
     unsafe fn from_owned(raw: *mut ffi::margen_animation_timeline) -> Option<Self> {
@@ -1037,6 +1062,11 @@ impl Eq for AnimationTimeline {}
 /// interface `CSSAnimation`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssAnimation(core::ptr::NonNull<ffi::margen_css_animation>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssAnimation {}
+unsafe impl Sync for CssAnimation {}
 
 unsafe impl Handle for CssAnimation {
     type Raw = ffi::margen_css_animation;
@@ -1100,6 +1130,11 @@ impl core::ops::Deref for CssAnimation {
 #[repr(transparent)]
 pub struct CssTransition(core::ptr::NonNull<ffi::margen_css_transition>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssTransition {}
+unsafe impl Sync for CssTransition {}
+
 unsafe impl Handle for CssTransition {
     type Raw = ffi::margen_css_transition;
     unsafe fn from_owned(raw: *mut ffi::margen_css_transition) -> Option<Self> {
@@ -1161,6 +1196,11 @@ impl core::ops::Deref for CssTransition {
 /// interface `DocumentTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DocumentTimeline(core::ptr::NonNull<ffi::margen_document_timeline>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DocumentTimeline {}
+unsafe impl Sync for DocumentTimeline {}
 
 unsafe impl Handle for DocumentTimeline {
     type Raw = ffi::margen_document_timeline;
@@ -1224,6 +1264,11 @@ impl core::ops::Deref for DocumentTimeline {
 #[repr(transparent)]
 pub struct KeyframeEffect(core::ptr::NonNull<ffi::margen_keyframe_effect>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for KeyframeEffect {}
+unsafe impl Sync for KeyframeEffect {}
+
 unsafe impl Handle for KeyframeEffect {
     type Raw = ffi::margen_keyframe_effect;
     unsafe fn from_owned(raw: *mut ffi::margen_keyframe_effect) -> Option<Self> {
@@ -1285,6 +1330,11 @@ impl core::ops::Deref for KeyframeEffect {
 /// interface `ScrollTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ScrollTimeline(core::ptr::NonNull<ffi::margen_scroll_timeline>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ScrollTimeline {}
+unsafe impl Sync for ScrollTimeline {}
 
 unsafe impl Handle for ScrollTimeline {
     type Raw = ffi::margen_scroll_timeline;
@@ -1348,6 +1398,11 @@ impl core::ops::Deref for ScrollTimeline {
 #[repr(transparent)]
 pub struct TransitionEvent(core::ptr::NonNull<ffi::margen_transition_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for TransitionEvent {}
+unsafe impl Sync for TransitionEvent {}
+
 unsafe impl Handle for TransitionEvent {
     type Raw = ffi::margen_transition_event;
     unsafe fn from_owned(raw: *mut ffi::margen_transition_event) -> Option<Self> {
@@ -1409,6 +1464,11 @@ impl core::ops::Deref for TransitionEvent {
 /// interface `ViewTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ViewTimeline(core::ptr::NonNull<ffi::margen_view_timeline>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ViewTimeline {}
+unsafe impl Sync for ViewTimeline {}
 
 unsafe impl Handle for ViewTimeline {
     type Raw = ffi::margen_view_timeline;

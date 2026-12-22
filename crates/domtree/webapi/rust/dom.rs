@@ -1348,6 +1348,11 @@ impl SlotAssignmentMode {
 #[repr(transparent)]
 pub struct AbortController(core::ptr::NonNull<ffi::margen_abort_controller>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AbortController {}
+unsafe impl Sync for AbortController {}
+
 unsafe impl Handle for AbortController {
     type Raw = ffi::margen_abort_controller;
     unsafe fn from_owned(raw: *mut ffi::margen_abort_controller) -> Option<Self> {
@@ -1397,6 +1402,11 @@ impl Eq for AbortController {}
 /// interface `AbortSignal`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct AbortSignal(core::ptr::NonNull<ffi::margen_abort_signal>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AbortSignal {}
+unsafe impl Sync for AbortSignal {}
 
 unsafe impl Handle for AbortSignal {
     type Raw = ffi::margen_abort_signal;
@@ -1460,6 +1470,11 @@ impl core::ops::Deref for AbortSignal {
 #[repr(transparent)]
 pub struct AbstractRange(core::ptr::NonNull<ffi::margen_abstract_range>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AbstractRange {}
+unsafe impl Sync for AbstractRange {}
+
 unsafe impl Handle for AbstractRange {
     type Raw = ffi::margen_abstract_range;
     unsafe fn from_owned(raw: *mut ffi::margen_abstract_range) -> Option<Self> {
@@ -1509,6 +1524,11 @@ impl Eq for AbstractRange {}
 /// interface `Attr`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Attr(core::ptr::NonNull<ffi::margen_attr>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Attr {}
+unsafe impl Sync for Attr {}
 
 unsafe impl Handle for Attr {
     type Raw = ffi::margen_attr;
@@ -1572,6 +1592,11 @@ impl core::ops::Deref for Attr {
 #[repr(transparent)]
 pub struct CdataSection(core::ptr::NonNull<ffi::margen_cdata_section>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CdataSection {}
+unsafe impl Sync for CdataSection {}
+
 unsafe impl Handle for CdataSection {
     type Raw = ffi::margen_cdata_section;
     unsafe fn from_owned(raw: *mut ffi::margen_cdata_section) -> Option<Self> {
@@ -1633,6 +1658,11 @@ impl core::ops::Deref for CdataSection {
 /// interface `CharacterData`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CharacterData(core::ptr::NonNull<ffi::margen_character_data>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CharacterData {}
+unsafe impl Sync for CharacterData {}
 
 unsafe impl Handle for CharacterData {
     type Raw = ffi::margen_character_data;
@@ -1696,6 +1726,11 @@ impl core::ops::Deref for CharacterData {
 #[repr(transparent)]
 pub struct Comment(core::ptr::NonNull<ffi::margen_comment>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Comment {}
+unsafe impl Sync for Comment {}
+
 unsafe impl Handle for Comment {
     type Raw = ffi::margen_comment;
     unsafe fn from_owned(raw: *mut ffi::margen_comment) -> Option<Self> {
@@ -1757,6 +1792,11 @@ impl core::ops::Deref for Comment {
 /// interface `CustomEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CustomEvent(core::ptr::NonNull<ffi::margen_custom_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CustomEvent {}
+unsafe impl Sync for CustomEvent {}
 
 unsafe impl Handle for CustomEvent {
     type Raw = ffi::margen_custom_event;
@@ -1820,6 +1860,11 @@ impl core::ops::Deref for CustomEvent {
 #[repr(transparent)]
 pub struct DomImplementation(core::ptr::NonNull<ffi::margen_dom_implementation>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomImplementation {}
+unsafe impl Sync for DomImplementation {}
+
 unsafe impl Handle for DomImplementation {
     type Raw = ffi::margen_dom_implementation;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_implementation) -> Option<Self> {
@@ -1870,6 +1915,11 @@ impl Eq for DomImplementation {}
 #[repr(transparent)]
 pub struct DomTokenList(core::ptr::NonNull<ffi::margen_dom_token_list>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomTokenList {}
+unsafe impl Sync for DomTokenList {}
+
 unsafe impl Handle for DomTokenList {
     type Raw = ffi::margen_dom_token_list;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_token_list) -> Option<Self> {
@@ -1919,6 +1969,11 @@ impl Eq for DomTokenList {}
 /// interface `Document`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Document(core::ptr::NonNull<ffi::margen_document>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Document {}
+unsafe impl Sync for Document {}
 
 unsafe impl Handle for Document {
     type Raw = ffi::margen_document;
@@ -1982,6 +2037,11 @@ impl core::ops::Deref for Document {
 #[repr(transparent)]
 pub struct DocumentFragment(core::ptr::NonNull<ffi::margen_document_fragment>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DocumentFragment {}
+unsafe impl Sync for DocumentFragment {}
+
 unsafe impl Handle for DocumentFragment {
     type Raw = ffi::margen_document_fragment;
     unsafe fn from_owned(raw: *mut ffi::margen_document_fragment) -> Option<Self> {
@@ -2043,6 +2103,11 @@ impl core::ops::Deref for DocumentFragment {
 /// interface `DocumentType`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DocumentType(core::ptr::NonNull<ffi::margen_document_type>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DocumentType {}
+unsafe impl Sync for DocumentType {}
 
 unsafe impl Handle for DocumentType {
     type Raw = ffi::margen_document_type;
@@ -2106,6 +2171,11 @@ impl core::ops::Deref for DocumentType {
 #[repr(transparent)]
 pub struct Element(core::ptr::NonNull<ffi::margen_element>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Element {}
+unsafe impl Sync for Element {}
+
 unsafe impl Handle for Element {
     type Raw = ffi::margen_element;
     unsafe fn from_owned(raw: *mut ffi::margen_element) -> Option<Self> {
@@ -2168,6 +2238,11 @@ impl core::ops::Deref for Element {
 #[repr(transparent)]
 pub struct Event(core::ptr::NonNull<ffi::margen_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Event {}
+unsafe impl Sync for Event {}
+
 unsafe impl Handle for Event {
     type Raw = ffi::margen_event;
     unsafe fn from_owned(raw: *mut ffi::margen_event) -> Option<Self> {
@@ -2226,6 +2301,11 @@ impl Eq for Event {}
 #[repr(transparent)]
 pub struct EventListener(core::ptr::NonNull<ffi::margen_event_listener>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for EventListener {}
+unsafe impl Sync for EventListener {}
+
 unsafe impl Handle for EventListener {
     type Raw = ffi::margen_event_listener;
     unsafe fn from_owned(raw: *mut ffi::margen_event_listener) -> Option<Self> {
@@ -2275,6 +2355,11 @@ impl Eq for EventListener {}
 /// interface `EventTarget`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct EventTarget(core::ptr::NonNull<ffi::margen_event_target>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for EventTarget {}
+unsafe impl Sync for EventTarget {}
 
 unsafe impl Handle for EventTarget {
     type Raw = ffi::margen_event_target;
@@ -2326,6 +2411,11 @@ impl Eq for EventTarget {}
 #[repr(transparent)]
 pub struct HtmlCollection(core::ptr::NonNull<ffi::margen_html_collection>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for HtmlCollection {}
+unsafe impl Sync for HtmlCollection {}
+
 unsafe impl Handle for HtmlCollection {
     type Raw = ffi::margen_html_collection;
     unsafe fn from_owned(raw: *mut ffi::margen_html_collection) -> Option<Self> {
@@ -2375,6 +2465,11 @@ impl Eq for HtmlCollection {}
 /// interface `MutationObserver`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct MutationObserver(core::ptr::NonNull<ffi::margen_mutation_observer>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for MutationObserver {}
+unsafe impl Sync for MutationObserver {}
 
 unsafe impl Handle for MutationObserver {
     type Raw = ffi::margen_mutation_observer;
@@ -2426,6 +2521,11 @@ impl Eq for MutationObserver {}
 #[repr(transparent)]
 pub struct MutationRecord(core::ptr::NonNull<ffi::margen_mutation_record>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for MutationRecord {}
+unsafe impl Sync for MutationRecord {}
+
 unsafe impl Handle for MutationRecord {
     type Raw = ffi::margen_mutation_record;
     unsafe fn from_owned(raw: *mut ffi::margen_mutation_record) -> Option<Self> {
@@ -2476,6 +2576,11 @@ impl Eq for MutationRecord {}
 #[repr(transparent)]
 pub struct NamedNodeMap(core::ptr::NonNull<ffi::margen_named_node_map>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for NamedNodeMap {}
+unsafe impl Sync for NamedNodeMap {}
+
 unsafe impl Handle for NamedNodeMap {
     type Raw = ffi::margen_named_node_map;
     unsafe fn from_owned(raw: *mut ffi::margen_named_node_map) -> Option<Self> {
@@ -2525,6 +2630,11 @@ impl Eq for NamedNodeMap {}
 /// interface `Node`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Node(core::ptr::NonNull<ffi::margen_node>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Node {}
+unsafe impl Sync for Node {}
 
 unsafe impl Handle for Node {
     type Raw = ffi::margen_node;
@@ -2624,6 +2734,11 @@ impl core::ops::Deref for Node {
 #[repr(transparent)]
 pub struct NodeFilter(core::ptr::NonNull<ffi::margen_node_filter>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for NodeFilter {}
+unsafe impl Sync for NodeFilter {}
+
 unsafe impl Handle for NodeFilter {
     type Raw = ffi::margen_node_filter;
     unsafe fn from_owned(raw: *mut ffi::margen_node_filter) -> Option<Self> {
@@ -2706,6 +2821,11 @@ impl Eq for NodeFilter {}
 #[repr(transparent)]
 pub struct NodeIterator(core::ptr::NonNull<ffi::margen_node_iterator>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for NodeIterator {}
+unsafe impl Sync for NodeIterator {}
+
 unsafe impl Handle for NodeIterator {
     type Raw = ffi::margen_node_iterator;
     unsafe fn from_owned(raw: *mut ffi::margen_node_iterator) -> Option<Self> {
@@ -2756,6 +2876,11 @@ impl Eq for NodeIterator {}
 #[repr(transparent)]
 pub struct NodeList(core::ptr::NonNull<ffi::margen_node_list>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for NodeList {}
+unsafe impl Sync for NodeList {}
+
 unsafe impl Handle for NodeList {
     type Raw = ffi::margen_node_list;
     unsafe fn from_owned(raw: *mut ffi::margen_node_list) -> Option<Self> {
@@ -2805,6 +2930,11 @@ impl Eq for NodeList {}
 /// interface `ProcessingInstruction`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ProcessingInstruction(core::ptr::NonNull<ffi::margen_processing_instruction>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ProcessingInstruction {}
+unsafe impl Sync for ProcessingInstruction {}
 
 unsafe impl Handle for ProcessingInstruction {
     type Raw = ffi::margen_processing_instruction;
@@ -2867,6 +2997,11 @@ impl core::ops::Deref for ProcessingInstruction {
 /// interface `Range`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct Range(core::ptr::NonNull<ffi::margen_range>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Range {}
+unsafe impl Sync for Range {}
 
 unsafe impl Handle for Range {
     type Raw = ffi::margen_range;
@@ -2946,6 +3081,11 @@ impl core::ops::Deref for Range {
 #[repr(transparent)]
 pub struct ShadowRoot(core::ptr::NonNull<ffi::margen_shadow_root>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ShadowRoot {}
+unsafe impl Sync for ShadowRoot {}
+
 unsafe impl Handle for ShadowRoot {
     type Raw = ffi::margen_shadow_root;
     unsafe fn from_owned(raw: *mut ffi::margen_shadow_root) -> Option<Self> {
@@ -3007,6 +3147,11 @@ impl core::ops::Deref for ShadowRoot {
 /// interface `StaticRange`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct StaticRange(core::ptr::NonNull<ffi::margen_static_range>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for StaticRange {}
+unsafe impl Sync for StaticRange {}
 
 unsafe impl Handle for StaticRange {
     type Raw = ffi::margen_static_range;
@@ -3070,6 +3215,11 @@ impl core::ops::Deref for StaticRange {
 #[repr(transparent)]
 pub struct Text(core::ptr::NonNull<ffi::margen_text>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Text {}
+unsafe impl Sync for Text {}
+
 unsafe impl Handle for Text {
     type Raw = ffi::margen_text;
     unsafe fn from_owned(raw: *mut ffi::margen_text) -> Option<Self> {
@@ -3132,6 +3282,11 @@ impl core::ops::Deref for Text {
 #[repr(transparent)]
 pub struct TreeWalker(core::ptr::NonNull<ffi::margen_tree_walker>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for TreeWalker {}
+unsafe impl Sync for TreeWalker {}
+
 unsafe impl Handle for TreeWalker {
     type Raw = ffi::margen_tree_walker;
     unsafe fn from_owned(raw: *mut ffi::margen_tree_walker) -> Option<Self> {
@@ -3181,6 +3336,11 @@ impl Eq for TreeWalker {}
 /// interface `XMLDocument`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct XmlDocument(core::ptr::NonNull<ffi::margen_xml_document>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for XmlDocument {}
+unsafe impl Sync for XmlDocument {}
 
 unsafe impl Handle for XmlDocument {
     type Raw = ffi::margen_xml_document;
@@ -3253,8 +3413,8 @@ unsafe extern "C" fn margen_event_listener_handle_event_trampoline(user_data: *m
 }
 
 impl EventListener {
-    /// A EventListener that calls `f`. The engine calls it on the document thread.
-    pub fn new(f: impl Fn(&Event) + 'static) -> EventListener {
+    /// A EventListener that calls `f`. The engine calls it on the thread whose call caused the event, while that call waits.
+    pub fn new(f: impl Fn(&Event) + Send + 'static) -> EventListener {
         let b: Box<Box<dyn Fn(&Event)>> = Box::new(Box::new(f));
         unsafe {
             EventListener::from_owned(ffi::margen_event_listener_new(Some(margen_event_listener_handle_event_trampoline), Box::into_raw(b) as *mut core::ffi::c_void, Some(free_boxed::<Box<dyn Fn(&Event)>>)))
@@ -3270,8 +3430,8 @@ unsafe extern "C" fn margen_node_filter_accept_node_trampoline(user_data: *mut c
 }
 
 impl NodeFilter {
-    /// A NodeFilter that calls `f`. The engine calls it on the document thread.
-    pub fn new(f: impl Fn(&Node) -> u16 + 'static) -> NodeFilter {
+    /// A NodeFilter that calls `f`. The engine calls it on the thread whose call caused the event, while that call waits.
+    pub fn new(f: impl Fn(&Node) -> u16 + Send + 'static) -> NodeFilter {
         let b: Box<Box<dyn Fn(&Node) -> u16>> = Box::new(Box::new(f));
         unsafe {
             NodeFilter::from_owned(ffi::margen_node_filter_new(Some(margen_node_filter_accept_node_trampoline), Box::into_raw(b) as *mut core::ffi::c_void, Some(free_boxed::<Box<dyn Fn(&Node) -> u16>>)))
@@ -6481,7 +6641,7 @@ impl HtmlCollection {
 
 impl MutationObserver {
     /// `MutationObserver.constructor(MutationCallback callback)`
-    pub fn new(document: &Document, callback: impl Fn(&[MutationRecord], &MutationObserver) + 'static) -> Result<MutationObserver, DomException> {
+    pub fn new(document: &Document, callback: impl Fn(&[MutationRecord], &MutationObserver) + Send + 'static) -> Result<MutationObserver, DomException> {
         unsafe {
             let cb1: Box<Box<dyn Fn(&[MutationRecord], &MutationObserver)>> = Box::new(Box::new(callback));
             let mut result = core::mem::MaybeUninit::<*mut ffi::margen_mutation_observer>::uninit();

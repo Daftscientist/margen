@@ -309,6 +309,11 @@ pub mod ffi {
 #[repr(transparent)]
 pub struct ClipboardEvent(core::ptr::NonNull<ffi::margen_clipboard_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ClipboardEvent {}
+unsafe impl Sync for ClipboardEvent {}
+
 unsafe impl Handle for ClipboardEvent {
     type Raw = ffi::margen_clipboard_event;
     unsafe fn from_owned(raw: *mut ffi::margen_clipboard_event) -> Option<Self> {
@@ -370,6 +375,11 @@ impl core::ops::Deref for ClipboardEvent {
 /// interface `CompositionEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CompositionEvent(core::ptr::NonNull<ffi::margen_composition_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CompositionEvent {}
+unsafe impl Sync for CompositionEvent {}
 
 unsafe impl Handle for CompositionEvent {
     type Raw = ffi::margen_composition_event;
@@ -433,6 +443,11 @@ impl core::ops::Deref for CompositionEvent {
 #[repr(transparent)]
 pub struct FocusEvent(core::ptr::NonNull<ffi::margen_focus_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for FocusEvent {}
+unsafe impl Sync for FocusEvent {}
+
 unsafe impl Handle for FocusEvent {
     type Raw = ffi::margen_focus_event;
     unsafe fn from_owned(raw: *mut ffi::margen_focus_event) -> Option<Self> {
@@ -495,6 +510,11 @@ impl core::ops::Deref for FocusEvent {
 #[repr(transparent)]
 pub struct InputEvent(core::ptr::NonNull<ffi::margen_input_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for InputEvent {}
+unsafe impl Sync for InputEvent {}
+
 unsafe impl Handle for InputEvent {
     type Raw = ffi::margen_input_event;
     unsafe fn from_owned(raw: *mut ffi::margen_input_event) -> Option<Self> {
@@ -556,6 +576,11 @@ impl core::ops::Deref for InputEvent {
 /// interface `KeyboardEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct KeyboardEvent(core::ptr::NonNull<ffi::margen_keyboard_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for KeyboardEvent {}
+unsafe impl Sync for KeyboardEvent {}
 
 unsafe impl Handle for KeyboardEvent {
     type Raw = ffi::margen_keyboard_event;
@@ -627,6 +652,11 @@ impl core::ops::Deref for KeyboardEvent {
 #[repr(transparent)]
 pub struct MouseEvent(core::ptr::NonNull<ffi::margen_mouse_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for MouseEvent {}
+unsafe impl Sync for MouseEvent {}
+
 unsafe impl Handle for MouseEvent {
     type Raw = ffi::margen_mouse_event;
     unsafe fn from_owned(raw: *mut ffi::margen_mouse_event) -> Option<Self> {
@@ -693,6 +723,11 @@ impl core::ops::Deref for MouseEvent {
 #[repr(transparent)]
 pub struct TextEvent(core::ptr::NonNull<ffi::margen_text_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for TextEvent {}
+unsafe impl Sync for TextEvent {}
+
 unsafe impl Handle for TextEvent {
     type Raw = ffi::margen_text_event;
     unsafe fn from_owned(raw: *mut ffi::margen_text_event) -> Option<Self> {
@@ -755,6 +790,11 @@ impl core::ops::Deref for TextEvent {
 #[repr(transparent)]
 pub struct UiEvent(core::ptr::NonNull<ffi::margen_ui_event>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for UiEvent {}
+unsafe impl Sync for UiEvent {}
+
 unsafe impl Handle for UiEvent {
     type Raw = ffi::margen_ui_event;
     unsafe fn from_owned(raw: *mut ffi::margen_ui_event) -> Option<Self> {
@@ -816,6 +856,11 @@ impl core::ops::Deref for UiEvent {
 /// interface `WheelEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct WheelEvent(core::ptr::NonNull<ffi::margen_wheel_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for WheelEvent {}
+unsafe impl Sync for WheelEvent {}
 
 unsafe impl Handle for WheelEvent {
     type Raw = ffi::margen_wheel_event;

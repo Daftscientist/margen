@@ -111,6 +111,11 @@ pub mod ffi {
 #[repr(transparent)]
 pub struct IntersectionObserver(core::ptr::NonNull<ffi::margen_intersection_observer>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for IntersectionObserver {}
+unsafe impl Sync for IntersectionObserver {}
+
 unsafe impl Handle for IntersectionObserver {
     type Raw = ffi::margen_intersection_observer;
     unsafe fn from_owned(raw: *mut ffi::margen_intersection_observer) -> Option<Self> {
@@ -160,6 +165,11 @@ impl Eq for IntersectionObserver {}
 /// interface `IntersectionObserverEntry`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct IntersectionObserverEntry(core::ptr::NonNull<ffi::margen_intersection_observer_entry>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for IntersectionObserverEntry {}
+unsafe impl Sync for IntersectionObserverEntry {}
 
 unsafe impl Handle for IntersectionObserverEntry {
     type Raw = ffi::margen_intersection_observer_entry;
@@ -305,7 +315,7 @@ impl IntersectionObserverInit {
 
 impl IntersectionObserver {
     /// `IntersectionObserver.constructor(IntersectionObserverCallback callback, optional IntersectionObserverInit options = {})`
-    pub fn new(document: &Document, callback: impl Fn(&[IntersectionObserverEntry], &IntersectionObserver) + 'static, options: Option<&IntersectionObserverInit>) -> Result<IntersectionObserver, DomException> {
+    pub fn new(document: &Document, callback: impl Fn(&[IntersectionObserverEntry], &IntersectionObserver) + Send + 'static, options: Option<&IntersectionObserverInit>) -> Result<IntersectionObserver, DomException> {
         unsafe {
             let mut arena = Arena::default();
             let cb1: Box<Box<dyn Fn(&[IntersectionObserverEntry], &IntersectionObserver)>> = Box::new(Box::new(callback));

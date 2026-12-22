@@ -528,6 +528,11 @@ impl ScrollLogicalPosition {
 #[repr(transparent)]
 pub struct CaretPosition(core::ptr::NonNull<ffi::margen_caret_position>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CaretPosition {}
+unsafe impl Sync for CaretPosition {}
+
 unsafe impl Handle for CaretPosition {
     type Raw = ffi::margen_caret_position;
     unsafe fn from_owned(raw: *mut ffi::margen_caret_position) -> Option<Self> {
@@ -577,6 +582,11 @@ impl Eq for CaretPosition {}
 /// interface `DOMMatrix`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DomMatrix(core::ptr::NonNull<ffi::margen_dom_matrix>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomMatrix {}
+unsafe impl Sync for DomMatrix {}
 
 unsafe impl Handle for DomMatrix {
     type Raw = ffi::margen_dom_matrix;
@@ -636,6 +646,11 @@ impl core::ops::Deref for DomMatrix {
 #[repr(transparent)]
 pub struct DomMatrixReadOnly(core::ptr::NonNull<ffi::margen_dom_matrix_read_only>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomMatrixReadOnly {}
+unsafe impl Sync for DomMatrixReadOnly {}
+
 unsafe impl Handle for DomMatrixReadOnly {
     type Raw = ffi::margen_dom_matrix_read_only;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_matrix_read_only) -> Option<Self> {
@@ -685,6 +700,11 @@ impl Eq for DomMatrixReadOnly {}
 /// interface `DOMPoint`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DomPoint(core::ptr::NonNull<ffi::margen_dom_point>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomPoint {}
+unsafe impl Sync for DomPoint {}
 
 unsafe impl Handle for DomPoint {
     type Raw = ffi::margen_dom_point;
@@ -744,6 +764,11 @@ impl core::ops::Deref for DomPoint {
 #[repr(transparent)]
 pub struct DomPointReadOnly(core::ptr::NonNull<ffi::margen_dom_point_read_only>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomPointReadOnly {}
+unsafe impl Sync for DomPointReadOnly {}
+
 unsafe impl Handle for DomPointReadOnly {
     type Raw = ffi::margen_dom_point_read_only;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_point_read_only) -> Option<Self> {
@@ -794,6 +819,11 @@ impl Eq for DomPointReadOnly {}
 #[repr(transparent)]
 pub struct DomQuad(core::ptr::NonNull<ffi::margen_dom_quad>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomQuad {}
+unsafe impl Sync for DomQuad {}
+
 unsafe impl Handle for DomQuad {
     type Raw = ffi::margen_dom_quad;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_quad) -> Option<Self> {
@@ -843,6 +873,11 @@ impl Eq for DomQuad {}
 /// interface `DOMRect`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DomRect(core::ptr::NonNull<ffi::margen_dom_rect>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomRect {}
+unsafe impl Sync for DomRect {}
 
 unsafe impl Handle for DomRect {
     type Raw = ffi::margen_dom_rect;
@@ -902,6 +937,11 @@ impl core::ops::Deref for DomRect {
 #[repr(transparent)]
 pub struct DomRectList(core::ptr::NonNull<ffi::margen_dom_rect_list>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomRectList {}
+unsafe impl Sync for DomRectList {}
+
 unsafe impl Handle for DomRectList {
     type Raw = ffi::margen_dom_rect_list;
     unsafe fn from_owned(raw: *mut ffi::margen_dom_rect_list) -> Option<Self> {
@@ -951,6 +991,11 @@ impl Eq for DomRectList {}
 /// interface `DOMRectReadOnly`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DomRectReadOnly(core::ptr::NonNull<ffi::margen_dom_rect_read_only>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DomRectReadOnly {}
+unsafe impl Sync for DomRectReadOnly {}
 
 unsafe impl Handle for DomRectReadOnly {
     type Raw = ffi::margen_dom_rect_read_only;

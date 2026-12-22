@@ -90,6 +90,11 @@ pub mod ffi {
 #[repr(transparent)]
 pub struct Selection(core::ptr::NonNull<ffi::margen_selection>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Selection {}
+unsafe impl Sync for Selection {}
+
 unsafe impl Handle for Selection {
     type Raw = ffi::margen_selection;
     unsafe fn from_owned(raw: *mut ffi::margen_selection) -> Option<Self> {

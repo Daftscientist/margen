@@ -118,6 +118,11 @@ pub mod ffi {
 #[repr(transparent)]
 pub struct DataTransfer(core::ptr::NonNull<ffi::margen_data_transfer>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DataTransfer {}
+unsafe impl Sync for DataTransfer {}
+
 unsafe impl Handle for DataTransfer {
     type Raw = ffi::margen_data_transfer;
     unsafe fn from_owned(raw: *mut ffi::margen_data_transfer) -> Option<Self> {
@@ -167,6 +172,11 @@ impl Eq for DataTransfer {}
 /// interface `DataTransferItem`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DataTransferItem(core::ptr::NonNull<ffi::margen_data_transfer_item>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DataTransferItem {}
+unsafe impl Sync for DataTransferItem {}
 
 unsafe impl Handle for DataTransferItem {
     type Raw = ffi::margen_data_transfer_item;
@@ -218,6 +228,11 @@ impl Eq for DataTransferItem {}
 #[repr(transparent)]
 pub struct DataTransferItemList(core::ptr::NonNull<ffi::margen_data_transfer_item_list>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DataTransferItemList {}
+unsafe impl Sync for DataTransferItemList {}
+
 unsafe impl Handle for DataTransferItemList {
     type Raw = ffi::margen_data_transfer_item_list;
     unsafe fn from_owned(raw: *mut ffi::margen_data_transfer_item_list) -> Option<Self> {
@@ -267,6 +282,11 @@ impl Eq for DataTransferItemList {}
 /// interface `DragEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DragEvent(core::ptr::NonNull<ffi::margen_drag_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DragEvent {}
+unsafe impl Sync for DragEvent {}
 
 unsafe impl Handle for DragEvent {
     type Raw = ffi::margen_drag_event;

@@ -140,6 +140,11 @@ impl ResizeObserverBoxOptions {
 #[repr(transparent)]
 pub struct ResizeObserver(core::ptr::NonNull<ffi::margen_resize_observer>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ResizeObserver {}
+unsafe impl Sync for ResizeObserver {}
+
 unsafe impl Handle for ResizeObserver {
     type Raw = ffi::margen_resize_observer;
     unsafe fn from_owned(raw: *mut ffi::margen_resize_observer) -> Option<Self> {
@@ -190,6 +195,11 @@ impl Eq for ResizeObserver {}
 #[repr(transparent)]
 pub struct ResizeObserverEntry(core::ptr::NonNull<ffi::margen_resize_observer_entry>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ResizeObserverEntry {}
+unsafe impl Sync for ResizeObserverEntry {}
+
 unsafe impl Handle for ResizeObserverEntry {
     type Raw = ffi::margen_resize_observer_entry;
     unsafe fn from_owned(raw: *mut ffi::margen_resize_observer_entry) -> Option<Self> {
@@ -239,6 +249,11 @@ impl Eq for ResizeObserverEntry {}
 /// interface `ResizeObserverSize`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ResizeObserverSize(core::ptr::NonNull<ffi::margen_resize_observer_size>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ResizeObserverSize {}
+unsafe impl Sync for ResizeObserverSize {}
 
 unsafe impl Handle for ResizeObserverSize {
     type Raw = ffi::margen_resize_observer_size;
@@ -323,7 +338,7 @@ impl ResizeObserverOptions {
 
 impl ResizeObserver {
     /// `ResizeObserver.constructor(ResizeObserverCallback callback)`
-    pub fn new(document: &Document, callback: impl Fn(&[ResizeObserverEntry], &ResizeObserver) + 'static) -> Result<ResizeObserver, DomException> {
+    pub fn new(document: &Document, callback: impl Fn(&[ResizeObserverEntry], &ResizeObserver) + Send + 'static) -> Result<ResizeObserver, DomException> {
         unsafe {
             let cb1: Box<Box<dyn Fn(&[ResizeObserverEntry], &ResizeObserver)>> = Box::new(Box::new(callback));
             let mut result = core::mem::MaybeUninit::<*mut ffi::margen_resize_observer>::uninit();

@@ -486,6 +486,11 @@ pub mod ffi {
 #[repr(transparent)]
 pub struct CssConditionRule(core::ptr::NonNull<ffi::margen_css_condition_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssConditionRule {}
+unsafe impl Sync for CssConditionRule {}
+
 unsafe impl Handle for CssConditionRule {
     type Raw = ffi::margen_css_condition_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_condition_rule) -> Option<Self> {
@@ -547,6 +552,11 @@ impl core::ops::Deref for CssConditionRule {
 /// interface `CSSContainerRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssContainerRule(core::ptr::NonNull<ffi::margen_css_container_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssContainerRule {}
+unsafe impl Sync for CssContainerRule {}
 
 unsafe impl Handle for CssContainerRule {
     type Raw = ffi::margen_css_container_rule;
@@ -610,6 +620,11 @@ impl core::ops::Deref for CssContainerRule {
 #[repr(transparent)]
 pub struct CssCounterStyleRule(core::ptr::NonNull<ffi::margen_css_counter_style_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssCounterStyleRule {}
+unsafe impl Sync for CssCounterStyleRule {}
+
 unsafe impl Handle for CssCounterStyleRule {
     type Raw = ffi::margen_css_counter_style_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_counter_style_rule) -> Option<Self> {
@@ -671,6 +686,11 @@ impl core::ops::Deref for CssCounterStyleRule {
 /// interface `CSSFontFaceDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFontFaceDescriptors(core::ptr::NonNull<ffi::margen_css_font_face_descriptors>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFontFaceDescriptors {}
+unsafe impl Sync for CssFontFaceDescriptors {}
 
 unsafe impl Handle for CssFontFaceDescriptors {
     type Raw = ffi::margen_css_font_face_descriptors;
@@ -734,6 +754,11 @@ impl core::ops::Deref for CssFontFaceDescriptors {
 #[repr(transparent)]
 pub struct CssFontFaceRule(core::ptr::NonNull<ffi::margen_css_font_face_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFontFaceRule {}
+unsafe impl Sync for CssFontFaceRule {}
+
 unsafe impl Handle for CssFontFaceRule {
     type Raw = ffi::margen_css_font_face_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_font_face_rule) -> Option<Self> {
@@ -795,6 +820,11 @@ impl core::ops::Deref for CssFontFaceRule {
 /// interface `CSSFontFeatureValuesRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFontFeatureValuesRule(core::ptr::NonNull<ffi::margen_css_font_feature_values_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFontFeatureValuesRule {}
+unsafe impl Sync for CssFontFeatureValuesRule {}
 
 unsafe impl Handle for CssFontFeatureValuesRule {
     type Raw = ffi::margen_css_font_feature_values_rule;
@@ -858,6 +888,11 @@ impl core::ops::Deref for CssFontFeatureValuesRule {
 #[repr(transparent)]
 pub struct CssFontPaletteValuesRule(core::ptr::NonNull<ffi::margen_css_font_palette_values_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFontPaletteValuesRule {}
+unsafe impl Sync for CssFontPaletteValuesRule {}
+
 unsafe impl Handle for CssFontPaletteValuesRule {
     type Raw = ffi::margen_css_font_palette_values_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_font_palette_values_rule) -> Option<Self> {
@@ -919,6 +954,11 @@ impl core::ops::Deref for CssFontPaletteValuesRule {
 /// interface `CSSFunctionDeclarations`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFunctionDeclarations(core::ptr::NonNull<ffi::margen_css_function_declarations>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFunctionDeclarations {}
+unsafe impl Sync for CssFunctionDeclarations {}
 
 unsafe impl Handle for CssFunctionDeclarations {
     type Raw = ffi::margen_css_function_declarations;
@@ -982,6 +1022,11 @@ impl core::ops::Deref for CssFunctionDeclarations {
 #[repr(transparent)]
 pub struct CssFunctionDescriptors(core::ptr::NonNull<ffi::margen_css_function_descriptors>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFunctionDescriptors {}
+unsafe impl Sync for CssFunctionDescriptors {}
+
 unsafe impl Handle for CssFunctionDescriptors {
     type Raw = ffi::margen_css_function_descriptors;
     unsafe fn from_owned(raw: *mut ffi::margen_css_function_descriptors) -> Option<Self> {
@@ -1043,6 +1088,11 @@ impl core::ops::Deref for CssFunctionDescriptors {
 /// interface `CSSFunctionRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFunctionRule(core::ptr::NonNull<ffi::margen_css_function_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFunctionRule {}
+unsafe impl Sync for CssFunctionRule {}
 
 unsafe impl Handle for CssFunctionRule {
     type Raw = ffi::margen_css_function_rule;
@@ -1106,6 +1156,11 @@ impl core::ops::Deref for CssFunctionRule {
 #[repr(transparent)]
 pub struct CssGroupingRule(core::ptr::NonNull<ffi::margen_css_grouping_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssGroupingRule {}
+unsafe impl Sync for CssGroupingRule {}
+
 unsafe impl Handle for CssGroupingRule {
     type Raw = ffi::margen_css_grouping_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_grouping_rule) -> Option<Self> {
@@ -1167,6 +1222,11 @@ impl core::ops::Deref for CssGroupingRule {
 /// interface `CSSImportRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssImportRule(core::ptr::NonNull<ffi::margen_css_import_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssImportRule {}
+unsafe impl Sync for CssImportRule {}
 
 unsafe impl Handle for CssImportRule {
     type Raw = ffi::margen_css_import_rule;
@@ -1230,6 +1290,11 @@ impl core::ops::Deref for CssImportRule {
 #[repr(transparent)]
 pub struct CssKeyframeRule(core::ptr::NonNull<ffi::margen_css_keyframe_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssKeyframeRule {}
+unsafe impl Sync for CssKeyframeRule {}
+
 unsafe impl Handle for CssKeyframeRule {
     type Raw = ffi::margen_css_keyframe_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_keyframe_rule) -> Option<Self> {
@@ -1291,6 +1356,11 @@ impl core::ops::Deref for CssKeyframeRule {
 /// interface `CSSKeyframesRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssKeyframesRule(core::ptr::NonNull<ffi::margen_css_keyframes_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssKeyframesRule {}
+unsafe impl Sync for CssKeyframesRule {}
 
 unsafe impl Handle for CssKeyframesRule {
     type Raw = ffi::margen_css_keyframes_rule;
@@ -1354,6 +1424,11 @@ impl core::ops::Deref for CssKeyframesRule {
 #[repr(transparent)]
 pub struct CssLayerBlockRule(core::ptr::NonNull<ffi::margen_css_layer_block_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssLayerBlockRule {}
+unsafe impl Sync for CssLayerBlockRule {}
+
 unsafe impl Handle for CssLayerBlockRule {
     type Raw = ffi::margen_css_layer_block_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_layer_block_rule) -> Option<Self> {
@@ -1415,6 +1490,11 @@ impl core::ops::Deref for CssLayerBlockRule {
 /// interface `CSSLayerStatementRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssLayerStatementRule(core::ptr::NonNull<ffi::margen_css_layer_statement_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssLayerStatementRule {}
+unsafe impl Sync for CssLayerStatementRule {}
 
 unsafe impl Handle for CssLayerStatementRule {
     type Raw = ffi::margen_css_layer_statement_rule;
@@ -1478,6 +1558,11 @@ impl core::ops::Deref for CssLayerStatementRule {
 #[repr(transparent)]
 pub struct CssMediaRule(core::ptr::NonNull<ffi::margen_css_media_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssMediaRule {}
+unsafe impl Sync for CssMediaRule {}
+
 unsafe impl Handle for CssMediaRule {
     type Raw = ffi::margen_css_media_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_media_rule) -> Option<Self> {
@@ -1539,6 +1624,11 @@ impl core::ops::Deref for CssMediaRule {
 /// interface `CSSNamespaceRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssNamespaceRule(core::ptr::NonNull<ffi::margen_css_namespace_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssNamespaceRule {}
+unsafe impl Sync for CssNamespaceRule {}
 
 unsafe impl Handle for CssNamespaceRule {
     type Raw = ffi::margen_css_namespace_rule;
@@ -1602,6 +1692,11 @@ impl core::ops::Deref for CssNamespaceRule {
 #[repr(transparent)]
 pub struct CssNestedDeclarations(core::ptr::NonNull<ffi::margen_css_nested_declarations>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssNestedDeclarations {}
+unsafe impl Sync for CssNestedDeclarations {}
+
 unsafe impl Handle for CssNestedDeclarations {
     type Raw = ffi::margen_css_nested_declarations;
     unsafe fn from_owned(raw: *mut ffi::margen_css_nested_declarations) -> Option<Self> {
@@ -1663,6 +1758,11 @@ impl core::ops::Deref for CssNestedDeclarations {
 /// interface `CSSPageDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssPageDescriptors(core::ptr::NonNull<ffi::margen_css_page_descriptors>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPageDescriptors {}
+unsafe impl Sync for CssPageDescriptors {}
 
 unsafe impl Handle for CssPageDescriptors {
     type Raw = ffi::margen_css_page_descriptors;
@@ -1726,6 +1826,11 @@ impl core::ops::Deref for CssPageDescriptors {
 #[repr(transparent)]
 pub struct CssPageRule(core::ptr::NonNull<ffi::margen_css_page_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPageRule {}
+unsafe impl Sync for CssPageRule {}
+
 unsafe impl Handle for CssPageRule {
     type Raw = ffi::margen_css_page_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_page_rule) -> Option<Self> {
@@ -1787,6 +1892,11 @@ impl core::ops::Deref for CssPageRule {
 /// interface `CSSPositionTryDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssPositionTryDescriptors(core::ptr::NonNull<ffi::margen_css_position_try_descriptors>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPositionTryDescriptors {}
+unsafe impl Sync for CssPositionTryDescriptors {}
 
 unsafe impl Handle for CssPositionTryDescriptors {
     type Raw = ffi::margen_css_position_try_descriptors;
@@ -1850,6 +1960,11 @@ impl core::ops::Deref for CssPositionTryDescriptors {
 #[repr(transparent)]
 pub struct CssPositionTryRule(core::ptr::NonNull<ffi::margen_css_position_try_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPositionTryRule {}
+unsafe impl Sync for CssPositionTryRule {}
+
 unsafe impl Handle for CssPositionTryRule {
     type Raw = ffi::margen_css_position_try_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_position_try_rule) -> Option<Self> {
@@ -1912,6 +2027,11 @@ impl core::ops::Deref for CssPositionTryRule {
 #[repr(transparent)]
 pub struct CssPropertyRule(core::ptr::NonNull<ffi::margen_css_property_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPropertyRule {}
+unsafe impl Sync for CssPropertyRule {}
+
 unsafe impl Handle for CssPropertyRule {
     type Raw = ffi::margen_css_property_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_property_rule) -> Option<Self> {
@@ -1973,6 +2093,11 @@ impl core::ops::Deref for CssPropertyRule {
 /// interface `CSSRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssRule(core::ptr::NonNull<ffi::margen_css_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssRule {}
+unsafe impl Sync for CssRule {}
 
 unsafe impl Handle for CssRule {
     type Raw = ffi::margen_css_rule;
@@ -2050,6 +2175,11 @@ impl Eq for CssRule {}
 #[repr(transparent)]
 pub struct CssRuleList(core::ptr::NonNull<ffi::margen_css_rule_list>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssRuleList {}
+unsafe impl Sync for CssRuleList {}
+
 unsafe impl Handle for CssRuleList {
     type Raw = ffi::margen_css_rule_list;
     unsafe fn from_owned(raw: *mut ffi::margen_css_rule_list) -> Option<Self> {
@@ -2099,6 +2229,11 @@ impl Eq for CssRuleList {}
 /// interface `CSSScopeRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssScopeRule(core::ptr::NonNull<ffi::margen_css_scope_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssScopeRule {}
+unsafe impl Sync for CssScopeRule {}
 
 unsafe impl Handle for CssScopeRule {
     type Raw = ffi::margen_css_scope_rule;
@@ -2162,6 +2297,11 @@ impl core::ops::Deref for CssScopeRule {
 #[repr(transparent)]
 pub struct CssStartingStyleRule(core::ptr::NonNull<ffi::margen_css_starting_style_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStartingStyleRule {}
+unsafe impl Sync for CssStartingStyleRule {}
+
 unsafe impl Handle for CssStartingStyleRule {
     type Raw = ffi::margen_css_starting_style_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_starting_style_rule) -> Option<Self> {
@@ -2224,6 +2364,11 @@ impl core::ops::Deref for CssStartingStyleRule {
 #[repr(transparent)]
 pub struct CssStyleDeclaration(core::ptr::NonNull<ffi::margen_css_style_declaration>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStyleDeclaration {}
+unsafe impl Sync for CssStyleDeclaration {}
+
 unsafe impl Handle for CssStyleDeclaration {
     type Raw = ffi::margen_css_style_declaration;
     unsafe fn from_owned(raw: *mut ffi::margen_css_style_declaration) -> Option<Self> {
@@ -2273,6 +2418,11 @@ impl Eq for CssStyleDeclaration {}
 /// interface `CSSStyleProperties`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssStyleProperties(core::ptr::NonNull<ffi::margen_css_style_properties>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStyleProperties {}
+unsafe impl Sync for CssStyleProperties {}
 
 unsafe impl Handle for CssStyleProperties {
     type Raw = ffi::margen_css_style_properties;
@@ -2336,6 +2486,11 @@ impl core::ops::Deref for CssStyleProperties {
 #[repr(transparent)]
 pub struct CssStyleRule(core::ptr::NonNull<ffi::margen_css_style_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStyleRule {}
+unsafe impl Sync for CssStyleRule {}
+
 unsafe impl Handle for CssStyleRule {
     type Raw = ffi::margen_css_style_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_style_rule) -> Option<Self> {
@@ -2397,6 +2552,11 @@ impl core::ops::Deref for CssStyleRule {
 /// interface `CSSStyleSheet`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssStyleSheet(core::ptr::NonNull<ffi::margen_css_style_sheet>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStyleSheet {}
+unsafe impl Sync for CssStyleSheet {}
 
 unsafe impl Handle for CssStyleSheet {
     type Raw = ffi::margen_css_style_sheet;
@@ -2460,6 +2620,11 @@ impl core::ops::Deref for CssStyleSheet {
 #[repr(transparent)]
 pub struct CssSupportsRule(core::ptr::NonNull<ffi::margen_css_supports_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssSupportsRule {}
+unsafe impl Sync for CssSupportsRule {}
+
 unsafe impl Handle for CssSupportsRule {
     type Raw = ffi::margen_css_supports_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_supports_rule) -> Option<Self> {
@@ -2521,6 +2686,11 @@ impl core::ops::Deref for CssSupportsRule {
 /// interface `CSSViewTransitionRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssViewTransitionRule(core::ptr::NonNull<ffi::margen_css_view_transition_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssViewTransitionRule {}
+unsafe impl Sync for CssViewTransitionRule {}
 
 unsafe impl Handle for CssViewTransitionRule {
     type Raw = ffi::margen_css_view_transition_rule;
@@ -2584,6 +2754,11 @@ impl core::ops::Deref for CssViewTransitionRule {
 #[repr(transparent)]
 pub struct MediaList(core::ptr::NonNull<ffi::margen_media_list>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for MediaList {}
+unsafe impl Sync for MediaList {}
+
 unsafe impl Handle for MediaList {
     type Raw = ffi::margen_media_list;
     unsafe fn from_owned(raw: *mut ffi::margen_media_list) -> Option<Self> {
@@ -2634,6 +2809,11 @@ impl Eq for MediaList {}
 #[repr(transparent)]
 pub struct StyleSheet(core::ptr::NonNull<ffi::margen_style_sheet>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for StyleSheet {}
+unsafe impl Sync for StyleSheet {}
+
 unsafe impl Handle for StyleSheet {
     type Raw = ffi::margen_style_sheet;
     unsafe fn from_owned(raw: *mut ffi::margen_style_sheet) -> Option<Self> {
@@ -2683,6 +2863,11 @@ impl Eq for StyleSheet {}
 /// interface `StyleSheetList`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct StyleSheetList(core::ptr::NonNull<ffi::margen_style_sheet_list>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for StyleSheetList {}
+unsafe impl Sync for StyleSheetList {}
 
 unsafe impl Handle for StyleSheetList {
     type Raw = ffi::margen_style_sheet_list;
