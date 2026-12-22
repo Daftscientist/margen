@@ -50,6 +50,7 @@ public:
         StartTag,
         EndTag,
         Comment,
+        ProcessingInstruction,
         Character,
         EndOfFile,
     };
@@ -136,6 +137,28 @@ public:
     void appendToComment(ASCIILiteral);
     void appendToComment(char16_t);
 
+    // ProcessingInstruction ("<?target data>").
+    //
+    // A token starts as a processing instruction as soon as "<?" is read and collects its target. Markup that
+    // turns out not to be a processing instruction (a target with a character that is not allowed in it, or
+    // one that starts with "xml") is turned into the bogus comment it would otherwise have been.
+
+    enum class ProcessingInstructionPart : uint8_t { Target, Data };
+
+    const DataVector& processingInstructionTarget() const LIFETIME_BOUND;
+    const DataVector& processingInstructionData() const LIFETIME_BOUND;
+    ProcessingInstructionPart processingInstructionPart() const;
+
+    void beginProcessingInstruction();
+    void appendToProcessingInstructionTarget(char16_t);
+    // The target is complete; further characters belong to the data.
+    void beginProcessingInstructionData();
+    void appendToProcessingInstructionData(char16_t);
+    // The ">" was read: removes the one "?" that may end the data ("<?target data?>").
+    void endProcessingInstruction();
+    // The token becomes a comment whose text is "?" followed by the target read so far.
+    void convertProcessingInstructionToBogusComment();
+
 private:
     DataVector m_data;
     char16_t m_data8BitCheck { 0 };
@@ -148,6 +171,10 @@ private:
 
     // For DOCTYPE
     std::unique_ptr<DoctypeData> m_doctypeData;
+
+    // For ProcessingInstruction: the target is in m_data, the data is here.
+    DataVector m_processingInstructionData;
+    ProcessingInstructionPart m_processingInstructionPart { ProcessingInstructionPart::Target };
 };
 
 const HTMLToken::Attribute* findAttribute(const Vector<HTMLToken::Attribute>&, StringView name);
@@ -157,6 +184,8 @@ inline void HTMLToken::clear()
     m_type = Type::Uninitialized;
     m_data.clear();
     m_data8BitCheck = 0;
+    m_processingInstructionData.clear();
+    m_processingInstructionPart = ProcessingInstructionPart::Target;
 }
 
 inline HTMLToken::Type HTMLToken::type() const
@@ -431,6 +460,71 @@ inline void HTMLToken::appendToComment(char16_t character)
     ASSERT(m_type == Type::Comment);
     m_data.append(character);
     m_data8BitCheck |= character;
+}
+
+inline const HTMLToken::DataVector& HTMLToken::processingInstructionTarget() const
+{
+    ASSERT(m_type == Type::ProcessingInstruction);
+    return m_data;
+}
+
+inline const HTMLToken::DataVector& HTMLToken::processingInstructionData() const
+{
+    ASSERT(m_type == Type::ProcessingInstruction);
+    return m_processingInstructionData;
+}
+
+inline auto HTMLToken::processingInstructionPart() const -> ProcessingInstructionPart
+{
+    ASSERT(m_type == Type::ProcessingInstruction);
+    return m_processingInstructionPart;
+}
+
+inline void HTMLToken::beginProcessingInstruction()
+{
+    ASSERT(m_type == Type::Uninitialized);
+    m_type = Type::ProcessingInstruction;
+    m_processingInstructionPart = ProcessingInstructionPart::Target;
+}
+
+inline void HTMLToken::appendToProcessingInstructionTarget(char16_t character)
+{
+    ASSERT(character);
+    ASSERT(m_type == Type::ProcessingInstruction);
+    ASSERT(m_processingInstructionPart == ProcessingInstructionPart::Target);
+    m_data.append(character);
+    m_data8BitCheck |= character;
+}
+
+inline void HTMLToken::beginProcessingInstructionData()
+{
+    ASSERT(m_type == Type::ProcessingInstruction);
+    ASSERT(m_processingInstructionPart == ProcessingInstructionPart::Target);
+    m_processingInstructionPart = ProcessingInstructionPart::Data;
+}
+
+inline void HTMLToken::appendToProcessingInstructionData(char16_t character)
+{
+    ASSERT(character);
+    ASSERT(m_type == Type::ProcessingInstruction);
+    ASSERT(m_processingInstructionPart == ProcessingInstructionPart::Data);
+    m_processingInstructionData.append(character);
+}
+
+inline void HTMLToken::endProcessingInstruction()
+{
+    ASSERT(m_type == Type::ProcessingInstruction);
+    ASSERT(m_processingInstructionPart == ProcessingInstructionPart::Data);
+    if (!m_processingInstructionData.isEmpty() && m_processingInstructionData.last() == '?')
+        m_processingInstructionData.removeLast();
+}
+
+inline void HTMLToken::convertProcessingInstructionToBogusComment()
+{
+    ASSERT(m_type == Type::ProcessingInstruction);
+    ASSERT(m_processingInstructionPart == ProcessingInstructionPart::Target);
+    m_data.insert(0, '?');
+    m_type = Type::Comment;
 }
 
 inline const HTMLToken::Attribute* findAttribute(const HTMLToken::AttributeList& attributes, std::span<const char16_t> name)

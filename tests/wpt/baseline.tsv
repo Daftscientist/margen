@@ -12436,7 +12436,7 @@ html/syntax/parsing/resources/html5test-com.dat | &notinva;	PASS
 html/syntax/parsing/resources/html5test-com.dat | <!--foo--bar-->	PASS
 html/syntax/parsing/resources/html5test-com.dat | <!DOCTYPE html>	PASS
 html/syntax/parsing/resources/html5test-com.dat | <![CDATA[x]]>	PASS
-html/syntax/parsing/resources/html5test-com.dat | <?import namespace="foo" implementation="#bar">	FAIL
+html/syntax/parsing/resources/html5test-com.dat | <?import namespace="foo" implementation="#bar">	PASS
 html/syntax/parsing/resources/html5test-com.dat | <a href='\nbar'></a>	PASS
 html/syntax/parsing/resources/html5test-com.dat | <div \"foo=''>	PASS
 html/syntax/parsing/resources/html5test-com.dat | <div foo<bar=''>	PASS
@@ -12555,8 +12555,8 @@ html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerH
 html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in title)	FAIL
 html/syntax/parsing/resources/plain-text-unsafe.dat | \x00filler\x00text (innerHTML in xmp)	FAIL
 html/syntax/parsing/resources/plain-text-unsafe.dat | \x00x (innerHTML in math annotation-xml)	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <?something>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <?something>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><? 	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?--internal>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?-100>	PASS
@@ -12566,119 +12566,119 @@ html/syntax/parsing/resources/processing-instructions.dat | <body><?100%>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?1st-place>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?2-factor>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?99-problems>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?A---------------- data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?A---------------->	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?S_S-S_S data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?S_S-S_S>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?UPPERCASE data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?UPPERCASE>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?A---------------- data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?A---------------->	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?S_S-S_S data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?S_S-S_S>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?UPPERCASE data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?UPPERCASE>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?XML-stylesheet>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?XML>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?_ data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?_-_ data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?_-_>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?_>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?_prefix data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?_prefix>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?_x132 data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?_x132>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?a$><?b$><?good?>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?_ data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?_-_ data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?_-_>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?_>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?_prefix data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?_prefix>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?_x132 data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?_x132>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?a$><?b$><?good?>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?a+b>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?a-b-c data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?a-b-c>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?a0-b1-c2 data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?a0-b1-c2>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?a-b-c data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?a-b-c>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?a0-b1-c2 data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?a0-b1-c2>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?a<b>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?all-KINDS-of-CaSeS data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?all-KINDS-of-CaSeS>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?b_ data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?b_>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?config-v2 data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?config-v2>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?all-KINDS-of-CaSeS data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?all-KINDS-of-CaSeS>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?b_ data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?b_>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?config-v2 data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?config-v2>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?data.v1>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?error!code>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?error-⚠️>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?fire-🔥>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?hey   there?>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?hey there?>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?hey?there>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\nthere=1?>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\rthere=1?>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\tthere=1?>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\x0cthere=1?>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?level-99 data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?level-99>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?hey   there?>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?hey there?>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?hey?there>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\nthere=1?>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\rthere=1?>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\tthere=1?>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?hey\x0cthere=1?>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?level-99 data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?level-99>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?lit$$4x>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?lit$123456789>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?m-0 data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?m-0>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?module-handler data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?module-handler>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?m-0 data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?m-0>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?module-handler data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?module-handler>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?namespace:tag>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?not|or>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?one><?two>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?page-404 data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?page-404>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?one><?two>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?page-404 data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?page-404>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?price$value>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?r2-d2 data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?r2-d2>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?something ? >	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?something ?\t   ??>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?something else is good>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?something good>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?something x >	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?something>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?something><span>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?start	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?start 	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?start ? ?	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?start data	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?start?	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?t d > ?>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?r2-d2 data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?r2-d2>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?something ? >	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?something ?\t   ??>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?something else is good>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?something good>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?something x >	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?something>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?something><span>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?start	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?start 	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?start ? ?	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?start data	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?start?	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?t d > ?>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?tag#id>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?true&false>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?user@domain>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?user_name data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?user_name>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?v-123 data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?v-123>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?user_name data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?user_name>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?v-123 data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?v-123>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?v1-✅>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?view-port data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?view-port>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?x data>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?view-port data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?view-port>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?x data>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?x=y>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?x>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?x>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?xML>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?xla- data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?xla->	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?xla- data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?xla->	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?xml-STYLesheet>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?xml-stylesheet>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?xml>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><?z0123456789 data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?z0123456789>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?zz2op data>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <body><?zz2op>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><?z0123456789 data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?z0123456789>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?zz2op data>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <body><?zz2op>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?·middle-dot>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?́accent-start>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?͵greek-numeral>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?٥-star>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><?🚀-launch>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <body><template><?something></template>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <body><template><?something></template>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><textarea><?something></textarea>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <body><title><?something></title>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <div><?something good></div>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <div><?something></div>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <head><?something>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <html><?something><head>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <html><body></body></html><?something>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <html><body></body><?something>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <html><head></head><?something><body>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <noscript><?pi>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <div><?something good></div>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <div><?something></div>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <head><?something>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <html><?something><head>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <html><body></body></html><?something>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <html><body></body><?something>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <html><head></head><?something><body>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <noscript><?pi>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <script><?something></script>	PASS
 html/syntax/parsing/resources/processing-instructions.dat | <style><?something></style>	PASS
-html/syntax/parsing/resources/processing-instructions.dat | <table><?something></table>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <table><tr><?something></tr></table>	FAIL
-html/syntax/parsing/resources/processing-instructions.dat | <template><?pi>	FAIL
+html/syntax/parsing/resources/processing-instructions.dat | <table><?something></table>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <table><tr><?something></tr></table>	PASS
+html/syntax/parsing/resources/processing-instructions.dat | <template><?pi>	PASS
 html/syntax/parsing/resources/quirks01.dat | <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN"\n   "http://www.w3.org/TR/html4/strict.dtd"><p><table>	PASS
 html/syntax/parsing/resources/quirks01.dat | <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Frameset//EN"\n"http://www.w3.org/TR/xhtml1/DTD/xhtml1-frameset.dtd"><p><table>	PASS
 html/syntax/parsing/resources/quirks01.dat | <!DOCTYPE html PUBLIC "html"><p><table>	PASS
@@ -12917,10 +12917,10 @@ html/syntax/parsing/resources/tests1.dat | </body>	PASS
 html/syntax/parsing/resources/tests1.dat | </head>	PASS
 html/syntax/parsing/resources/tests1.dat | </html>	PASS
 html/syntax/parsing/resources/tests1.dat | </strong></b></em></i></u></strike></s></blink></tt></pre></big></small></font></select></h1></h2></h3></h4></h5></h6></body></br></a></img></title></span></style></script></table></th></td></tr></frame></area></link></param></hr></input></col></base></meta></basefont></bgsound></embed></spacer></p></dd></dt></caption></colgroup></tbody></tfoot></thead></address></blockquote></center></dir></div></dl></fieldset></listing></menu></ol></ul></li></nobr></wbr></form></button></marquee></object></html></frameset></head></iframe></image></isindex></noembed></noframes></noscript></optgroup></option></plaintext></textarea>	PASS
-html/syntax/parsing/resources/tests1.dat | <?	FAIL
+html/syntax/parsing/resources/tests1.dat | <?	PASS
 html/syntax/parsing/resources/tests1.dat | <?#	PASS
-html/syntax/parsing/resources/tests1.dat | <?COM--MENT?>	FAIL
-html/syntax/parsing/resources/tests1.dat | <?COMMENT?>	FAIL
+html/syntax/parsing/resources/tests1.dat | <?COM--MENT?>	PASS
+html/syntax/parsing/resources/tests1.dat | <?COMMENT?>	PASS
 html/syntax/parsing/resources/tests1.dat | <DIV>	PASS
 html/syntax/parsing/resources/tests1.dat | <DIV> abc	PASS
 html/syntax/parsing/resources/tests1.dat | <DIV> abc <B>	PASS

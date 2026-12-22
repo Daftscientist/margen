@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | document |
 | Crates | `htmlparse`, `markdom`, `domtree` |
 | Effort estimate | 3 days |
+| Status | done (2026-12-22) |
 | How sure the cause is | checked (the expected trees of all 88 cases read against the tokenizer and tree builder; the rule below is derived from them) |
 
 ### Cause
@@ -28,15 +29,16 @@ Worked out from every case in `processing-instructions.dat`, `tests1.dat` and `h
 
 The tree builder inserts the node wherever it inserts a comment today: after `&lt;html>`, in `&lt;head>`, in tables, in templates (into the content fragment), after `&lt;/body>` and `&lt;/html>`, and before the root element in the initial modes.
 
-### Why this package could not finish
+### What was done
 
-The cause is confirmed, but the fix needs a new token type, and the files that must change for that are outside this package's `owned_paths`. Nothing was changed in code, so the build is exactly as before. A follow-up package needs to own, besides the paths in "May edit":
+Status: done on 2026-12-22. All 88 tests pass in the engine job (web-platform-tests 14,345 to 14,433 of 16,146; LayoutTests unchanged at 926 of 1,108; no regression). The cause was confirmed first by reading the expected trees against the tokenizer; the 88 cases are the 84 of `processing-instructions.dat` that failed plus 4 in `html5test-com.dat` and `tests1.dat`.
 
-- `crates/markdom/native/Source/WebCore/html/parser/AtomHTMLToken.h`: the constructor from `HTMLToken` switches over every token type and has no case for a processing instruction, so a new type there would reach `ASSERT_NOT_REACHED`; it also needs the target and the data.
-- `crates/markdom/native/Source/WebCore/html/parser/HTMLConstructionSite.h`: the three `insertComment` functions need a processing-instruction counterpart (`attachLater` is private, so the tree builder cannot create the node itself).
-- `crates/htmlparse/shim/htmlparse_ffi.cpp` and `crates/htmlparse/src/lib.rs`: the token list the Rust API returns switches over the token types; it needs a `Token::ProcessingInstruction { target, data }` (and a test and a line in the crate README, which lists the tokens).
+- **Tokenizer** (`HTMLTokenizer.cpp`, `HTMLToken.h`): "<?" starts a `ProcessingInstruction` token. It is read inside the bogus comment state, with the token's type telling the two apart, because the list of tokenizer states is in `HTMLTokenizer.h`, which this package did not own. Markup that is not a processing instruction is turned into the bogus comment it used to be, with the text read so far, so the comment text is exactly what the old rule gave.
+- **Tree builder** (`AtomHTMLToken.h`, `HTMLConstructionSite`, `HTMLTreeBuilder.cpp`): the token goes where a comment goes, in every insertion mode and in foreign content; the three `insertComment` functions of the construction site take both token types.
+- **htmlparse** (`htmlparse_ffi.cpp`, `lib.rs`): `Token::ProcessingInstruction { target, data }`, with tests and a line in the crate's README. The shim also had a bug that mattered here: it never gave the tokenizer the end-of-file marker that the document parser appends, so any markup cut off by the end of the input (an unfinished comment, tag or processing instruction) was lost instead of finished or dropped by its rule. It now appends the marker.
+- **`wpt.cpp`** already printed the node as `<?target data?>`; `ProcessingInstruction.cpp` needed no change (a target starting with `xml` never reaches it, so `xml-stylesheet` is not handled in HTML).
 
-Doing it without those files would mean hiding the node inside a comment token, which cannot be told apart from a real comment, so it was not done.
+One thing in the rule the tests do not decide: a target that starts with `xml` is a bogus comment from its third letter on, so `<?xml` followed by the end of the input gives a comment, while `<?xm` followed by the end gives nothing. See [DECISIONS.md](../../DECISIONS.md#2026-12-22-html-processing-instructions-are-nodes-and-targets-starting-with-xml-stay-comments).
 
 ### Brief
 
@@ -57,7 +59,7 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### May edit
 
-The list below is not enough; see "Why this package could not finish" above for the four more files the work needs.
+Before the work, these files, and four more that the first attempt could not edit (`AtomHTMLToken.h`, `HTMLConstructionSite.h`, `htmlparse_ffi.cpp`, `htmlparse/src/lib.rs`):
 
 - `crates/htmlparse/native/Source/WebCore/html/parser/HTMLTokenizer.cpp`
 - `crates/htmlparse/native/Source/WebCore/html/parser/HTMLToken.h`

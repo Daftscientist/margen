@@ -48,6 +48,7 @@
 #include "HTMLUnknownElement.h"
 #include "NodeName.h"
 #include "NotImplemented.h"
+#include "ProcessingInstruction.h"
 #include "SVGElementInlines.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
@@ -477,24 +478,30 @@ void HTMLConstructionSite::insertDoctype(AtomHTMLToken&& token)
         setCompatibilityModeFromDoctype(token.name(), publicId, systemId);
 }
 
+// A comment token and a processing instruction token are inserted by the same rules, in the same places.
+static Ref<CharacterData> createCommentOrProcessingInstruction(Document& document, AtomHTMLToken&& token)
+{
+    if (token.type() == HTMLToken::Type::ProcessingInstruction)
+        return ProcessingInstruction::create(document, String(token.processingInstructionTarget()), WTF::move(token.processingInstructionData()));
+    ASSERT(token.type() == HTMLToken::Type::Comment);
+    return Comment::create(document, WTF::move(token.comment()));
+}
+
 void HTMLConstructionSite::insertComment(AtomHTMLToken&& token)
 {
-    ASSERT(token.type() == HTMLToken::Type::Comment);
-    attachLater(protect(currentNode()), Comment::create(protect(ownerDocumentForCurrentNode()), WTF::move(token.comment())));
+    attachLater(protect(currentNode()), createCommentOrProcessingInstruction(protect(ownerDocumentForCurrentNode()), WTF::move(token)));
 }
 
 void HTMLConstructionSite::insertCommentOnDocument(AtomHTMLToken&& token)
 {
-    ASSERT(token.type() == HTMLToken::Type::Comment);
-    attachLater(protect(m_attachmentRoot), Comment::create(protect(m_document), WTF::move(token.comment())));
+    attachLater(protect(m_attachmentRoot), createCommentOrProcessingInstruction(protect(m_document), WTF::move(token)));
 }
 
 void HTMLConstructionSite::insertCommentOnHTMLHtmlElement(AtomHTMLToken&& token)
 {
-    ASSERT(token.type() == HTMLToken::Type::Comment);
     Ref parent = m_openElements.rootNode();
     Ref parentDocument = parent->document();
-    attachLater(WTF::move(parent), Comment::create(parentDocument, WTF::move(token.comment())));
+    attachLater(WTF::move(parent), createCommentOrProcessingInstruction(parentDocument, WTF::move(token)));
 }
 
 void HTMLConstructionSite::insertHTMLHeadElement(AtomHTMLToken&& token)
