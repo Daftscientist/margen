@@ -26,6 +26,10 @@
 #include "config.h"
 #include "TableFormattingGeometry.h"
 
+#include "InlineDisplayContent.h"
+#include "InlineFormattingContext.h"
+#include "InlineFormattingContextAdapter.h"
+
 #include "LayoutBoxGeometry.h"
 #include "LayoutContext.h"
 #include "LayoutDescendantIterator.h"
@@ -130,21 +134,36 @@ InlineLayoutUnit TableFormattingGeometry::usedBaselineForCell(const ElementBox& 
     // The baseline of a cell is defined as the baseline of the first in-flow line box in the cell,
     // or the first in-flow table-row in the cell, whichever comes first.
     // If there is no such line box, the baseline is the bottom of content edge of the cell box.
-    if (cellBox.establishesInlineFormattingContext()) {
-        // FIXME: Check for baseline value based on display content.
-        ASSERT_NOT_IMPLEMENTED_YET();
-        return { };
-    }
-    for (auto& cellDescendant : descendantsOfType<ElementBox>(cellBox)) {
-        if (cellDescendant.establishesInlineFormattingContext()) {
-            // FIXME: Check for baseline value based on display content.
-            ASSERT_NOT_IMPLEMENTED_YET();
-            return { };
-        }
-        if (cellDescendant.establishesTableFormattingContext())
-            return layoutState().formattingStateForTableFormattingContext(cellDescendant).tableGrid().rows().list()[0].baseline();
-    }
+    // It is measured from the top of the cell's border box.
+    if (auto baseline = firstLineBaseline(cellBox))
+        return *baseline;
     return formattingContext().geometryForBox(cellBox).contentBoxBottom();
+}
+
+std::optional<InlineLayoutUnit> TableFormattingGeometry::firstLineBaseline(const ElementBox& box) const
+{
+    // Lines are laid out in the coordinates of their root's border box, and so are its in-flow children.
+    if (box.establishesInlineFormattingContext()) {
+        auto* contentLayout = layoutState().inlineContentLayout(box);
+        if (!contentLayout || !contentLayout->result || contentLayout->result->displayContent.lines.isEmpty())
+            return { };
+        auto& firstLine = contentLayout->result->displayContent.lines.first();
+        return firstLine.lineBoxLogicalRect().y() + firstLine.baseline();
+    }
+    if (box.establishesTableFormattingContext()) {
+        auto& rows = layoutState().formattingStateForTableFormattingContext(box).tableGrid().rows().list();
+        if (rows.isEmpty())
+            return { };
+        return rows[0].baseline();
+    }
+    for (CheckedPtr child = box.firstInFlowChild(); child; child = child->nextInFlowSibling()) {
+        CheckedPtr childBox = dynamicDowncast<ElementBox>(*child);
+        if (!childBox || !layoutState().hasBoxGeometry(*childBox))
+            continue;
+        if (auto baseline = firstLineBaseline(*childBox))
+            return BoxGeometry::borderBoxTop(layoutState().geometryForBox(*childBox)) + *baseline;
+    }
+    return { };
 }
 
 LayoutUnit TableFormattingGeometry::horizontalSpaceForCellContent(const TableGridCell& cell) const

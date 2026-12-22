@@ -13,11 +13,17 @@
 #include "FontCascadeInlines.h"
 #include "FormattingContext.h"
 #include "HTMLElement.h"
+#include "HTMLImageElement.h"
 #include "HTMLNames.h"
+#include "HTMLParserIdioms.h"
+#include "HTMLTableCellElement.h"
+#include "HTMLTableColElement.h"
+#include "HTMLTableElement.h"
 #include "InlineDisplayContent.h"
 #include "InlineFormattingContext.h"
 #include "InlineFormattingContextAdapter.h"
 #include "LayoutBoxGeometry.h"
+#include "LayoutBoxInlines.h"
 #include "LayoutChildIterator.h"
 #include "LayoutContext.h"
 #include "LayoutElementBox.h"
@@ -130,8 +136,7 @@ private:
         if (!element.isHTMLElement())
             return true; // SVG and MathML.
         static constexpr std::array tags {
-            &HTMLNames::imgTag, &HTMLNames::videoTag, &HTMLNames::audioTag, &HTMLNames::canvasTag, &HTMLNames::iframeTag,
-            &HTMLNames::frameTag, &HTMLNames::framesetTag, &HTMLNames::embedTag, &HTMLNames::objectTag, &HTMLNames::inputTag,
+            &HTMLNames::videoTag, &HTMLNames::audioTag, &HTMLNames::frameTag, &HTMLNames::framesetTag, &HTMLNames::embedTag, &HTMLNames::objectTag, &HTMLNames::inputTag,
             &HTMLNames::textareaTag, &HTMLNames::selectTag, &HTMLNames::buttonTag, &HTMLNames::meterTag, &HTMLNames::progressTag,
             &HTMLNames::fieldsetTag, &HTMLNames::legendTag, &HTMLNames::detailsTag, &HTMLNames::summaryTag, &HTMLNames::marqueeTag,
             &HTMLNames::attachmentTag, &HTMLNames::modelTag,
@@ -143,16 +148,100 @@ private:
         return false;
     }
 
-    // The boxes the children of `parent` make, appended to `children`. An element with display: contents makes no box;
-    // its children take its place.
+    // The nodes that make boxes as children of `parent`, in order: elements and text. An element with display: contents
+    // makes no box and its children take its place; an element with display: none (or no style) makes none.
+    using Items = Vector<Ref<Node>>;
+    static void collectItems(const ContainerNode& parent, Items& items)
+    {
+        for (RefPtr child = parent.firstChild(); child; child = child->nextSibling()) {
+            if (RefPtr element = dynamicDowncast<Element>(*child)) {
+                auto* style = resolvedStyle(*element);
+                if (!style || style->display() == Style::DisplayType::None)
+                    continue;
+                if (style->display() == Style::DisplayType::Contents) {
+                    collectItems(*element, items);
+                    continue;
+                }
+                items.append(*element);
+            } else if (is<Text>(*child))
+                items.append(*child);
+        }
+    }
+
+    static Items itemsOf(const ContainerNode& parent)
+    {
+        Items items;
+        collectItems(parent, items);
+        return items;
+    }
+
+    // The display of an element item, or nothing for text.
+    static std::optional<Style::DisplayType> displayOf(Node& node)
+    {
+        RefPtr element = dynamicDowncast<Element>(node);
+        if (!element)
+            return std::nullopt;
+        auto* style = resolvedStyle(*element);
+        return style ? std::optional { style->display().value } : std::nullopt;
+    }
+
+    static bool isWhitespaceText(Node& node)
+    {
+        auto* text = dynamicDowncast<Text>(node);
+        return text && text->containsOnlyASCIIWhitespace();
+    }
+
+    static bool isInternalTableDisplay(Style::DisplayType display)
+    {
+        return display == Style::DisplayType::TableRowGroup || display == Style::DisplayType::TableHeaderGroup
+            || display == Style::DisplayType::TableFooterGroup || display == Style::DisplayType::TableRow
+            || display == Style::DisplayType::TableCell || display == Style::DisplayType::TableColumnGroup
+            || display == Style::DisplayType::TableColumn || display == Style::DisplayType::TableCaption;
+    }
+
+    static bool isInternalTablePart(Node& node)
+    {
+        auto display = displayOf(node);
+        return display && isInternalTableDisplay(*display);
+    }
+
+    // The boxes the children of `parent` make, appended to `children`.
     void appendChildren(const ContainerNode& parent, const ElementBox& parentBox, bool parentIsInlineBox, Children& children)
     {
-        for (RefPtr child = parent.firstChild(); child && m_unsupported.isNull(); child = child->nextSibling()) {
-            if (RefPtr element = dynamicDowncast<Element>(*child))
-                appendElement(*element, parentBox, parentIsInlineBox, children);
-            else if (RefPtr text = dynamicDowncast<Text>(*child))
-                appendText(*text, parentBox, parentIsInlineBox, children);
+        appendItems(itemsOf(parent), parentBox, parentIsInlineBox, children);
+    }
+
+    // The boxes `items` make as children of `parentBox`. A run of internal table parts outside a table (a table row or
+    // cell whose parent is not a table, as with display: table-cell on a div) is wrapped in an anonymous table (CSS 2
+    // 17.2.1, rule 3); the white space between the parts belongs to the run.
+    void appendItems(const Items& items, const ElementBox& parentBox, bool parentIsInlineBox, Children& children)
+    {
+        for (size_t index = 0; index < items.size() && m_unsupported.isNull();) {
+            if (!isInternalTablePart(items[index])) {
+                appendItem(items[index++], parentBox, parentIsInlineBox, children);
+                continue;
+            }
+            auto last = index;
+            for (auto next = index; next < items.size() && (isInternalTablePart(items[next]) || isWhitespaceText(items[next])); ++next) {
+                if (isInternalTablePart(items[next]))
+                    last = next;
+            }
+            Items run;
+            for (auto runIndex = index; runIndex <= last; ++runIndex)
+                run.append(items[runIndex]);
+            index = last + 1;
+            // The anonymous table is inline-level when its parent is an inline box, block-level otherwise.
+            auto anonymousTableStyle = Style::ComputedStyle::createAnonymousStyleWithDisplay(parentBox.style(), parentIsInlineBox ? Style::DisplayType::InlineTable : Style::DisplayType::BlockTable);
+            appendTable(nullptr, WTF::move(anonymousTableStyle), run, parentBox, parentIsInlineBox, children);
         }
+    }
+
+    void appendItem(Node& node, const ElementBox& parentBox, bool parentIsInlineBox, Children& children)
+    {
+        if (RefPtr element = dynamicDowncast<Element>(node))
+            appendElement(*element, parentBox, parentIsInlineBox, children);
+        else if (RefPtr text = dynamicDowncast<Text>(node))
+            appendText(*text, parentBox, parentIsInlineBox, children);
     }
 
     // RenderTreeUpdater::textRendererIsNeeded: white space between blocks, before any inline content of a block, or after
@@ -251,12 +340,10 @@ private:
             appendChildren(element, parentBox, parentIsInlineBox, children);
             return;
         }
-        if (element.shadowRoot())
-            return fail(element, "elements with a shadow tree are not laid out without the render tree yet"_s);
-        if (needsSpecialRenderer(element))
-            return fail(element, "replaced elements, form controls and elements with a special renderer are not laid out without the render tree yet"_s);
-        if (style->position() == PositionType::Fixed || style->position() == PositionType::Sticky)
-            return fail(element, "fixed and sticky positioning are not laid out without the render tree yet"_s);
+        if (reportIfUnsupported(element, *style))
+            return;
+        if (isReplaced(element))
+            return appendReplaced(element, *style, parentIsInlineBox, children);
 
         auto attributes = elementAttributes(element);
         auto clonedStyle = Style::ComputedStyle::clone(*style);
@@ -271,13 +358,16 @@ private:
             return;
         }
 
+        if (display == Style::DisplayType::BlockTable || display == Style::DisplayType::InlineTable)
+            return appendTable(&element, Style::ComputedStyle::clone(*style), itemsOf(element), parentBox, parentIsInlineBox, children);
+
         auto isSupportedDisplay = display == Style::DisplayType::BlockFlow
             || display == Style::DisplayType::BlockFlowRoot
             || display == Style::DisplayType::BlockFlowListItem
             || display == Style::DisplayType::InlineFlow
             || display == Style::DisplayType::InlineFlowRoot;
         if (!isSupportedDisplay)
-            return fail(element, "tables, flex, grid and ruby are not laid out without the render tree yet"_s);
+            return fail(element, "flex, grid, multi-column and ruby layout are not laid out without the render tree yet"_s);
 
         auto box = makeUnique<ElementBox>(WTF::move(attributes), WTF::move(clonedStyle));
         auto isInlineBox = box->isInlineBox() && box->isInFlow();
@@ -291,6 +381,393 @@ private:
         attachChildren(*box, WTF::move(grandchildren));
         setBox(element, *box);
         children.append(WTF::move(box));
+    }
+
+    // The checks every element that makes a box goes through, table parts included. Reports the element and returns
+    // true when this layout cannot lay it out.
+    bool reportIfUnsupported(Element& element, const Style::ComputedStyle& style)
+    {
+        if (element.shadowRoot()) {
+            fail(element, "elements with a shadow tree are not laid out without the render tree yet"_s);
+            return true;
+        }
+        if (needsSpecialRenderer(element)) {
+            fail(element, "form controls, media, embedded content and elements with a special renderer are not laid out without the render tree yet"_s);
+            return true;
+        }
+        if (is<HTMLImageElement>(element) && !(style.logicalWidth().tryFixed() && style.logicalHeight().tryFixed())) {
+            // Without the render tree nothing loads the image, so its natural size is unknown; it is known not to
+            // matter only when both the width and the height are given.
+            fail(element, "an image is laid out without the render tree only when both its width and height are given"_s);
+            return true;
+        }
+        // A sticky box is offset against the scrollport of its nearest scrolling ancestor, which the layout core does not
+        // know about (the render tree's layers do). Fixed boxes need no scrolling: nothing here is ever scrolled, so the
+        // viewport is the initial containing block, as the layout core takes it.
+        if (style.position() == PositionType::Sticky) {
+            fail(element, "sticky positioning is not laid out without the render tree yet"_s);
+            return true;
+        }
+        // Columns are laid out by the render tree's fragmented flows (RenderMultiColumnFlow), which the layout core has no
+        // counterpart for.
+        if (style.specifiesColumns()) {
+            fail(element, "multi-column layout is not laid out without the render tree yet"_s);
+            return true;
+        }
+        return false;
+    }
+
+    // The replaced elements this layout sizes without the render tree: those whose natural size needs no loaded
+    // resource (see reportIfUnsupported for images).
+    static bool isReplaced(const Element& element)
+    {
+        return element.hasTagName(HTMLNames::imgTag) || element.hasTagName(HTMLNames::canvasTag) || element.hasTagName(HTMLNames::iframeTag);
+    }
+
+    // A replaced element: one box, sized by the layout core from its natural size (CSS 2 10.3.2 and 10.6.2), with no
+    // boxes for its children (a canvas's fallback content and an iframe's are not rendered). As RenderReplaced, the
+    // inner display type is ignored: it is an atomic inline-level box or a block-level one.
+    void appendReplaced(Element& element, const Style::ComputedStyle& style, bool parentIsInlineBox, Children& children)
+    {
+        auto replacedStyle = Style::ComputedStyle::clone(style);
+        if (!style.display().isInlineType())
+            replacedStyle.setDisplay(Style::DisplayType::BlockFlow);
+        else
+            replacedStyle.setDisplay(Style::DisplayType::InlineFlow);
+        auto [nodeType, replacedAttributes] = [&]() -> std::pair<Box::NodeType, ElementBox::ReplacedAttributes> {
+            if (element.hasTagName(HTMLNames::canvasTag)) {
+                // HTMLCanvasElement::size: the width and height attributes, 300 by 150 when absent or invalid. The
+                // natural ratio follows from them.
+                auto dimension = [&](const QualifiedName& name, int fallback) {
+                    auto value = parseHTMLNonNegativeInteger(element.attributeWithoutSynchronization(name));
+                    return value ? static_cast<int>(*value) : fallback;
+                };
+                auto size = LayoutSize { dimension(HTMLNames::widthAttr, 300), dimension(HTMLNames::heightAttr, 150) };
+                auto ratio = size.height() ? std::optional<LayoutUnit> { size.width() / size.height() } : std::nullopt;
+                return { Box::NodeType::ReplacedElement, { size, ratio } };
+            }
+            if (element.hasTagName(HTMLNames::iframeTag)) {
+                // An iframe has no natural size or ratio; CSS 2 10.3.2 and 10.6.2 then give it 300 by 150, which is this
+                // size without a ratio. (The layout core's IFrame node type is for the integration, where the render tree
+                // sizes the iframe; here it is a plain replaced box.)
+                return { Box::NodeType::ReplacedElement, { LayoutSize { 300, 150 }, std::nullopt } };
+            }
+            // An image with both sizes given (reportIfUnsupported): its natural size is never read.
+            auto width = LayoutUnit { style.logicalWidth().tryFixed()->resolveZoom(style.usedZoomForLength()) };
+            auto height = LayoutUnit { style.logicalHeight().tryFixed()->resolveZoom(style.usedZoomForLength()) };
+            return { Box::NodeType::Image, { LayoutSize { width, height }, std::nullopt } };
+        }();
+        auto box = makeUnique<ElementBox>(Box::ElementAttributes { nodeType, Box::IsAnonymous::No }, WTF::move(replacedAttributes), WTF::move(replacedStyle));
+        if (parentIsInlineBox && box->isBlockLevelBox() && box->isInFlow())
+            return fail(element, "a block inside an inline box (a continuation in the render tree) is not laid out without the render tree yet"_s);
+        setBox(element, *box);
+        children.append(WTF::move(box));
+    }
+
+    // A table: the table wrapper box, which takes the table's place among its siblings, around the table box, which holds
+    // the column groups and the row groups (Layout::TreeBuilder::buildTableStructure, and RenderTreeBuilder::Table for
+    // the anonymous table boxes). `element` is null for an anonymous table around misparented table parts. The items
+    // are the table's children; parts in the wrong place get the anonymous boxes CSS 2 17.2.1 gives them.
+    void appendTable(Element* element, Style::ComputedStyle&& tableStyle, const Items& items, const ElementBox& parentBox, bool parentIsInlineBox, Children& children)
+    {
+        // The table wrapper box takes the table's position, float, insets and vertical margins (CSS 2 17.4); its other
+        // properties inherit from the table. The horizontal margins stay on the table box, so that auto margins center
+        // the table inside the wrapper, which is as wide as its containing block.
+        // The element the messages name: the table, or for an anonymous table the first part it wraps.
+        Ref subject = element ? *element : downcast<Element>(items.first().get());
+        auto isInlineTable = tableStyle.display() == Style::DisplayType::InlineTable;
+        // An inline table is an atomic inline-level box whose wrapper the line builder would have to lay out as a table
+        // wrapper; the layout core has no path for that yet (the render tree lays inline tables out itself).
+        if (isInlineTable)
+            return fail(subject, "inline tables are not laid out without the render tree yet"_s);
+        if (parentIsInlineBox)
+            return fail(subject, "a table inside an inline box (a continuation in the render tree) is not laid out without the render tree yet"_s);
+
+        auto wrapperStyle = Style::ComputedStyle::createAnonymousStyleWithDisplay(tableStyle, Style::DisplayType::BlockFlow);
+        wrapperStyle.setPosition(tableStyle.position());
+        wrapperStyle.setFloating(tableStyle.floating());
+        wrapperStyle.setInsetBox(Style::InsetBox { tableStyle.insetBox() });
+        wrapperStyle.setMarginTop(Style::MarginEdge { tableStyle.marginTop() });
+        wrapperStyle.setMarginBottom(Style::MarginEdge { tableStyle.marginBottom() });
+        auto wrapper = makeUnique<ElementBox>(Box::ElementAttributes { Box::NodeType::TableWrapperBox, Box::IsAnonymous::Yes }, WTF::move(wrapperStyle));
+
+        tableStyle.setPosition(PositionType::Static);
+        tableStyle.setFloating(Float::None);
+        tableStyle.setMarginTop(Style::ComputedStyle::initialMarginTop());
+        tableStyle.setMarginBottom(Style::ComputedStyle::initialMarginBottom());
+        // As Layout::TreeBuilder: the width of an HTML table is that of its border box (RenderTable sizes every table so).
+        if (is<HTMLTableElement>(element))
+            tableStyle.setBoxSizing(BoxSizing::BorderBox);
+        auto table = makeUnique<ElementBox>(Box::ElementAttributes { Box::NodeType::TableBox, element ? Box::IsAnonymous::No : Box::IsAnonymous::Yes }, WTF::move(tableStyle));
+
+        auto parts = TableParts { };
+        appendTableParts(items, *table, parts);
+        if (!m_unsupported.isNull())
+            return;
+        finishTableParts(parts, subject);
+        if (!m_unsupported.isNull())
+            return;
+        if (parts.columnGroup)
+            table->appendChild(makeUniqueRefFromNonNullUniquePtr(WTF::move(parts.columnGroup)));
+        for (auto& section : parts.sections)
+            table->appendChild(makeUniqueRefFromNonNullUniquePtr(WTF::move(section)));
+
+        if (element)
+            setBox(*element, *table);
+        wrapper->appendChild(makeUniqueRefFromNonNullUniquePtr(WTF::move(table)));
+        children.append(WTF::move(wrapper));
+    }
+
+    struct TableParts {
+        std::unique_ptr<ElementBox> columnGroup;
+        Vector<std::unique_ptr<ElementBox>> sections;
+        // Indexes into `sections` of the first header and footer groups, which are placed first and last (CSS 2 17.2).
+        std::optional<size_t> header;
+        std::optional<size_t> footer;
+        // The row span each cell asked for (HTML's rowspan; 0 is "to the end of the row group"), resolved once the rows
+        // of its row group are known.
+        Vector<std::pair<ElementBox*, unsigned>> requestedRowSpans;
+    };
+
+    // The children of a table box: one column group, then the row groups. Rows and other content outside a row group
+    // go into anonymous row groups (CSS 2 17.2.1, rule 2), columns outside a column group into an anonymous one.
+    void appendTableParts(const Items& items, const ElementBox& tableBox, TableParts& parts)
+    {
+        Items pendingRowGroupContent;
+        auto flushAnonymousRowGroup = [&] {
+            trimWhitespace(pendingRowGroupContent);
+            if (pendingRowGroupContent.isEmpty())
+                return;
+            auto section = makeUnique<ElementBox>(Box::ElementAttributes { Box::NodeType::GenericElement, Box::IsAnonymous::Yes }, Style::ComputedStyle::createAnonymousStyleWithDisplay(tableBox.style(), Style::DisplayType::TableRowGroup));
+            appendRowGroupContent(pendingRowGroupContent, *section, parts);
+            parts.sections.append(WTF::move(section));
+            pendingRowGroupContent.clear();
+        };
+
+        for (size_t index = 0; index < items.size() && m_unsupported.isNull(); ++index) {
+            auto& item = items[index];
+            auto display = displayOf(item);
+            if (!display || !isTableGroupOrColumnDisplay(*display)) {
+                if (display == Style::DisplayType::TableCaption)
+                    return fail(downcast<Element>(item.get()), "table captions are not laid out without the render tree yet"_s);
+                pendingRowGroupContent.append(item);
+                continue;
+            }
+            flushAnonymousRowGroup();
+            Ref element = downcast<Element>(item.get());
+            auto& style = *resolvedStyle(element);
+            if (reportIfUnsupported(element, style))
+                return;
+            if (*display == Style::DisplayType::TableColumnGroup || *display == Style::DisplayType::TableColumn) {
+                if (parts.columnGroup && (*display == Style::DisplayType::TableColumnGroup || !parts.columnGroup->isAnonymous()))
+                    return fail(element, "a table with more than one column group is not laid out without the render tree yet"_s);
+                if (!parts.sections.isEmpty())
+                    return fail(element, "table columns after the row groups are not laid out without the render tree yet"_s);
+                if (*display == Style::DisplayType::TableColumnGroup) {
+                    parts.columnGroup = makeUnique<ElementBox>(elementAttributes(element), Style::ComputedStyle::clone(style));
+                    for (auto& column : itemsOf(element)) {
+                        if (displayOf(column) == Style::DisplayType::TableColumn)
+                            parts.columnGroup->appendChild(makeColumn(downcast<Element>(column.get())));
+                    }
+                    continue;
+                }
+                if (!parts.columnGroup)
+                    parts.columnGroup = makeUnique<ElementBox>(Box::ElementAttributes { Box::NodeType::GenericElement, Box::IsAnonymous::Yes }, Style::ComputedStyle::createAnonymousStyleWithDisplay(tableBox.style(), Style::DisplayType::TableColumnGroup));
+                parts.columnGroup->appendChild(makeColumn(element));
+                continue;
+            }
+            auto section = makeUnique<ElementBox>(elementAttributes(element), Style::ComputedStyle::clone(style));
+            appendRowGroupContent(itemsOf(element), *section, parts);
+            if (*display == Style::DisplayType::TableHeaderGroup && !parts.header)
+                parts.header = parts.sections.size();
+            else if (*display == Style::DisplayType::TableFooterGroup && !parts.footer)
+                parts.footer = parts.sections.size();
+            setBox(element, *section);
+            parts.sections.append(WTF::move(section));
+        }
+        flushAnonymousRowGroup();
+    }
+
+    static bool isTableGroupOrColumnDisplay(Style::DisplayType display)
+    {
+        return display == Style::DisplayType::TableRowGroup || display == Style::DisplayType::TableHeaderGroup
+            || display == Style::DisplayType::TableFooterGroup || display == Style::DisplayType::TableColumnGroup
+            || display == Style::DisplayType::TableColumn;
+    }
+
+    // A column, with the width and span of an HTML <col> (as Layout::TreeBuilder sets them).
+    UniqueRef<Box> makeColumn(Element& element)
+    {
+        // A column makes no box of its own (it only sizes the grid), so none of the checks of reportIfUnsupported apply.
+        auto column = makeUniqueRef<ElementBox>(elementAttributes(element), Style::ComputedStyle::clone(*resolvedStyle(element)));
+        if (RefPtr columnElement = dynamicDowncast<HTMLTableColElement>(element)) {
+            auto width = columnElement->width();
+            if (!width.isEmpty())
+                column->setColumnWidth(parseHTMLInteger(width).value_or(0));
+            if (columnElement->span() > 1)
+                column->setColumnSpan(columnElement->span());
+        }
+        return column;
+    }
+
+    // White space at the start and end of a run of content that anonymous table boxes wrap is not part of the table
+    // (CSS 2 17.2.1, rule 1).
+    static void trimWhitespace(Items& items)
+    {
+        while (!items.isEmpty() && isWhitespaceText(items.last()))
+            items.removeLast();
+        size_t leading = 0;
+        while (leading < items.size() && isWhitespaceText(items[leading]))
+            ++leading;
+        items.removeAt(0, leading);
+    }
+
+    // The rows of a row group. Content between rows goes into anonymous rows.
+    void appendRowGroupContent(const Items& items, ElementBox& section, TableParts& parts)
+    {
+        Items pendingRowContent;
+        auto flushAnonymousRow = [&] {
+            trimWhitespace(pendingRowContent);
+            if (pendingRowContent.isEmpty())
+                return;
+            auto row = makeUnique<ElementBox>(Box::ElementAttributes { Box::NodeType::GenericElement, Box::IsAnonymous::Yes }, Style::ComputedStyle::createAnonymousStyleWithDisplay(section.style(), Style::DisplayType::TableRow));
+            appendRowContent(pendingRowContent, *row, parts);
+            section.appendChild(makeUniqueRefFromNonNullUniquePtr(WTF::move(row)));
+            pendingRowContent.clear();
+        };
+        for (auto& item : items) {
+            if (!m_unsupported.isNull())
+                return;
+            if (displayOf(item) != Style::DisplayType::TableRow) {
+                pendingRowContent.append(item);
+                continue;
+            }
+            flushAnonymousRow();
+            Ref element = downcast<Element>(item.get());
+            if (reportIfUnsupported(element, *resolvedStyle(element)))
+                return;
+            auto row = makeUnique<ElementBox>(elementAttributes(element), Style::ComputedStyle::clone(*resolvedStyle(element)));
+            appendRowContent(itemsOf(element), *row, parts);
+            setBox(element, *row);
+            section.appendChild(makeUniqueRefFromNonNullUniquePtr(WTF::move(row)));
+        }
+        flushAnonymousRow();
+    }
+
+    // The cells of a row. Content between cells goes into anonymous cells, which lay it out as block containers do.
+    void appendRowContent(const Items& items, ElementBox& row, TableParts& parts)
+    {
+        Items pendingCellContent;
+        auto flushAnonymousCell = [&] {
+            trimWhitespace(pendingCellContent);
+            if (pendingCellContent.isEmpty())
+                return;
+            auto cell = makeUnique<ElementBox>(Box::ElementAttributes { Box::NodeType::GenericElement, Box::IsAnonymous::Yes }, Style::ComputedStyle::createAnonymousStyleWithDisplay(row.style(), Style::DisplayType::TableCell));
+            Children cellChildren;
+            appendItems(pendingCellContent, *cell, false, cellChildren);
+            attachChildren(*cell, WTF::move(cellChildren));
+            row.appendChild(makeUniqueRefFromNonNullUniquePtr(WTF::move(cell)));
+            pendingCellContent.clear();
+        };
+        for (auto& item : items) {
+            if (!m_unsupported.isNull())
+                return;
+            if (displayOf(item) != Style::DisplayType::TableCell) {
+                pendingCellContent.append(item);
+                continue;
+            }
+            flushAnonymousCell();
+            Ref element = downcast<Element>(item.get());
+            if (reportIfUnsupported(element, *resolvedStyle(element)))
+                return;
+            auto cell = makeUnique<ElementBox>(elementAttributes(element), Style::ComputedStyle::clone(*resolvedStyle(element)));
+            // As Layout::TreeBuilder: the spans of HTML cells.
+            if (RefPtr cellElement = dynamicDowncast<HTMLTableCellElement>(element.get())) {
+                if (cellElement->colSpan() > 1)
+                    cell->setColumnSpan(cellElement->colSpan());
+                if (cellElement->rowSpan() != 1)
+                    parts.requestedRowSpans.append({ cell.get(), cellElement->rowSpan() });
+            }
+            Children cellChildren;
+            appendChildren(element, *cell, false, cellChildren);
+            if (!m_unsupported.isNull())
+                return;
+            attachChildren(*cell, WTF::move(cellChildren));
+            setBox(element, *cell);
+            row.appendChild(makeUniqueRefFromNonNullUniquePtr(WTF::move(cell)));
+        }
+        flushAnonymousCell();
+    }
+
+    // Puts the header group first and the footer group last, resolves the row spans against the rows of each row group,
+    // and fills the rows that have fewer cells than the widest one with anonymous cells (the "missing cells" of CSS 2
+    // 17.5, as Layout::TreeBuilder::buildTableStructure does), since the table formatting context reads every slot of
+    // its grid.
+    void finishTableParts(TableParts& parts, const Element& table)
+    {
+        if (parts.footer && *parts.footer != parts.sections.size() - 1) {
+            auto footer = WTF::move(parts.sections[*parts.footer]);
+            parts.sections.removeAt(*parts.footer);
+            parts.sections.append(WTF::move(footer));
+            if (parts.header && *parts.header > *parts.footer)
+                --*parts.header;
+        }
+        if (parts.header && *parts.header) {
+            auto header = WTF::move(parts.sections[*parts.header]);
+            parts.sections.removeAt(*parts.header);
+            parts.sections.insert(0, WTF::move(header));
+        }
+
+        // A row group with no rows has nothing for the grid; it makes no box (the table formatting context sizes every
+        // row group from its rows).
+        parts.sections.removeAllMatching([&](auto& section) {
+            if (section->firstChild())
+                return false;
+            if (!section->isAnonymous())
+                m_boxForNode.removeIf([&](auto& entry) { return entry.value.get() == section.get(); });
+            return true;
+        });
+
+        HashMap<const Box*, unsigned> requestedRowSpan;
+        for (auto& [cell, span] : parts.requestedRowSpans)
+            requestedRowSpan.add(cell, span);
+
+        size_t columnCount = 0;
+        Vector<Vector<size_t>> occupiedSlotsPerRow;
+        for (auto& section : parts.sections) {
+            Vector<ElementBox*> rows;
+            for (auto* row = section->firstChild(); row; row = row->nextSibling())
+                rows.append(const_cast<ElementBox*>(&downcast<ElementBox>(*row)));
+            Vector<size_t> occupied(FillWith { }, rows.size(), 0u);
+            for (size_t rowIndex = 0; rowIndex < rows.size(); ++rowIndex) {
+                for (auto* cell = rows[rowIndex]->firstChild(); cell; cell = cell->nextSibling()) {
+                    auto& cellBox = const_cast<Box&>(*cell);
+                    auto rowsLeft = rows.size() - rowIndex;
+                    auto span = requestedRowSpan.contains(&cellBox) ? requestedRowSpan.get(&cellBox) : 1u;
+                    auto usedSpan = !span ? rowsLeft : std::min<size_t>(span, rowsLeft);
+                    if (usedSpan > 1)
+                        cellBox.setRowSpan(usedSpan);
+                    for (size_t spanned = 0; spanned < usedSpan; ++spanned)
+                        occupied[rowIndex + spanned] += cellBox.columnSpan();
+                }
+                columnCount = std::max(columnCount, occupied[rowIndex]);
+            }
+            occupiedSlotsPerRow.append(WTF::move(occupied));
+        }
+
+        if (!columnCount) {
+            if (!parts.sections.isEmpty())
+                return fail(table, "a table with rows but no cells is not laid out without the render tree yet"_s);
+            return;
+        }
+        for (size_t sectionIndex = 0; sectionIndex < parts.sections.size(); ++sectionIndex) {
+            size_t rowIndex = 0;
+            for (auto* row = parts.sections[sectionIndex]->firstChild(); row; row = row->nextSibling(), ++rowIndex) {
+                auto& rowBox = const_cast<ElementBox&>(downcast<ElementBox>(*row));
+                for (auto missing = columnCount - occupiedSlotsPerRow[sectionIndex][rowIndex]; missing; --missing)
+                    rowBox.appendChild(makeUniqueRef<ElementBox>(Box::ElementAttributes { Box::NodeType::GenericElement, Box::IsAnonymous::Yes }, Style::ComputedStyle::createAnonymousStyleWithDisplay(rowBox.style(), Style::DisplayType::TableCell)));
+            }
+        }
     }
 
     // RenderBlock::makeChildrenNonInline: when a block container has both block-level and inline-level children, every run
@@ -427,10 +904,23 @@ std::unique_ptr<RendererFreeDocumentLayout> RendererFreeDocumentLayout::layout(D
     return documentLayout;
 }
 
+// The box whose border box a box's position is relative to. That is its containing block, except inside a table: the
+// table formatting context places row groups in the table box, rows in their row group, and cells in their row group too
+// (the grid is one flow of rows, but each row group starts again from zero), while the containing block of a row, a row
+// group and a cell is the table box.
+static const ElementBox& positionParent(const Box& box)
+{
+    if (box.isTableCell())
+        return box.parent().parent();
+    if (box.isTableRow() || box.isTableBody() || box.isTableHeader() || box.isTableFooter())
+        return box.parent();
+    return FormattingContext::containingBlock(box);
+}
+
 LayoutPoint RendererFreeDocumentLayout::absoluteBorderBoxTopLeft(const Box& box) const
 {
     auto topLeft = LayoutPoint { };
-    for (const Box* current = &box; !is<InitialContainingBlock>(*current); current = &FormattingContext::containingBlock(*current))
+    for (const Box* current = &box; !is<InitialContainingBlock>(*current); current = &positionParent(*current))
         topLeft.moveBy(Layout::BoxGeometry::borderBoxTopLeft(m_layoutState->geometryForBox(*current)));
     return topLeft;
 }
@@ -451,9 +941,11 @@ std::optional<RendererFreeDocumentLayout::BoxGeometry> RendererFreeDocumentLayou
         return std::nullopt;
     auto& geometry = m_layoutState->geometryForBox(*box);
     auto topLeft = absoluteBorderBoxTopLeft(*box);
+    // A table's vertical margins are on its wrapper box (see BoxTreeBuilder::appendTable).
+    auto& verticalMargins = box->isTableBox() ? m_layoutState->geometryForBox(box->parent()) : geometry;
     return BoxGeometry {
         { topLeft, LayoutSize { geometry.borderBoxWidth(), geometry.borderBoxHeight() } },
-        geometry.marginBefore(), geometry.marginEnd(), geometry.marginAfter(), geometry.marginStart(),
+        verticalMargins.marginBefore(), geometry.marginEnd(), verticalMargins.marginAfter(), geometry.marginStart(),
         geometry.borderBefore(), geometry.borderEnd(), geometry.borderAfter(), geometry.borderStart(),
         geometry.paddingBefore(), geometry.paddingEnd(), geometry.paddingAfter(), geometry.paddingStart(),
     };
@@ -501,6 +993,202 @@ Vector<FloatRect> RendererFreeDocumentLayout::lineBoxes(const Node& node) const
         lines.append(rect);
     }
     return lines;
+}
+
+std::optional<LayoutRect> RendererFreeDocumentLayout::absoluteBorderBox(const Box& box) const
+{
+    // An inline box is in pieces on its lines; only boxes with one rectangle have one here.
+    if (!is<ElementBox>(box) || box.isInlineBox() || !m_layoutState->hasBoxGeometry(box))
+        return std::nullopt;
+    auto& geometry = m_layoutState->geometryForBox(box);
+    return LayoutRect { absoluteBorderBoxTopLeft(box), LayoutSize { geometry.borderBoxWidth(), geometry.borderBoxHeight() } };
+}
+
+Vector<FloatRect> RendererFreeDocumentLayout::clientRects(const Node& node) const
+{
+    CheckedPtr box = m_boxForNode.get(&node);
+    if (!box || !is<Element>(node))
+        return { };
+    if (box->isInlineBox())
+        return fragments(node).map([](auto& fragment) { return fragment.rect; });
+    if (auto borderBox = absoluteBorderBox(*box))
+        return { FloatRect { *borderBox } };
+    return { };
+}
+
+static bool isBody(const Element& element)
+{
+    return element.document().bodyOrFrameset() == &element;
+}
+
+// The style that says how a box is positioned: a table's is on its wrapper box.
+static const Style::ComputedStyle& positioningStyle(const Box& box)
+{
+    return box.isTableBox() ? box.parent().style() : box.style();
+}
+
+static bool isContainingBlockForAbsolutelyPositionedBoxes(const Box& box)
+{
+    return box.isContainingBlockForOutOfFlowPosition() || (box.isTableBox() && box.parent().isContainingBlockForOutOfFlowPosition());
+}
+
+// https://drafts.csswg.org/cssom-view/#dom-htmlelement-offsetparent
+RefPtr<Element> RendererFreeDocumentLayout::offsetParent(const Element& element) const
+{
+    CheckedPtr box = m_boxForNode.get(&element);
+    if (!box || element.document().documentElement() == &element || isBody(element))
+        return nullptr;
+    auto position = positioningStyle(*box).position();
+    if (position == PositionType::Fixed)
+        return nullptr;
+    for (RefPtr ancestor = element.parentElement(); ancestor; ancestor = ancestor->parentElement()) {
+        // An ancestor without a box (display: contents) is not a box the element is placed in.
+        CheckedPtr ancestorBox = m_boxForNode.get(ancestor.get());
+        if (!ancestorBox)
+            continue;
+        if (isBody(*ancestor) || isContainingBlockForAbsolutelyPositionedBoxes(*ancestorBox))
+            return ancestor;
+        if (position == PositionType::Static && (ancestor->hasTagName(HTMLNames::tdTag) || ancestor->hasTagName(HTMLNames::thTag) || ancestor->hasTagName(HTMLNames::tableTag)))
+            return ancestor;
+    }
+    return nullptr;
+}
+
+// The scrollable overflow of `container`'s descendants that `scrollContainer` contains: their border boxes and the text
+// on their lines. A descendant that clips its own overflow contributes its border box only, and an out-of-flow box
+// whose containing block is outside the scroll container does not count.
+void RendererFreeDocumentLayout::addScrollableOverflow(const ElementBox& container, const ElementBox& scrollContainer, LayoutRect& area) const
+{
+    auto isInsideScrollContainer = [&](const Box& box) {
+        for (const Box* current = &box; ; current = &current->parent()) {
+            if (current == &scrollContainer)
+                return true;
+            if (is<InitialContainingBlock>(*current))
+                return false;
+        }
+    };
+    if (container.establishesInlineFormattingContext()) {
+        if (auto* contentLayout = m_layoutState->inlineContentLayout(container); contentLayout && contentLayout->result) {
+            auto topLeft = absoluteBorderBoxTopLeft(container);
+            for (auto& displayBox : contentLayout->result->displayContent.boxes) {
+                // The root inline box spans the line, not its content.
+                if (displayBox.isRootInlineBox())
+                    continue;
+                auto rect = displayBox.visualRectIgnoringBlockDirection();
+                rect.moveBy(topLeft);
+                area.unite(LayoutRect { rect });
+            }
+        }
+    }
+    for (auto* child = container.firstChild(); child; child = child->nextSibling()) {
+        auto* childBox = dynamicDowncast<ElementBox>(*child);
+        if (!childBox)
+            continue;
+        if (childBox->isOutOfFlowPositioned() && !isInsideScrollContainer(FormattingContext::containingBlock(*childBox)))
+            continue;
+        if (auto borderBox = absoluteBorderBox(*childBox))
+            area.unite(*borderBox);
+        auto clipsOverflow = childBox->style().overflowX() != Overflow::Visible || childBox->style().overflowY() != Overflow::Visible;
+        if (!clipsOverflow)
+            addScrollableOverflow(*childBox, scrollContainer, area);
+    }
+}
+
+// As LayoutUnit's snapSizeToPixel: the size of a box at `location` once both its edges are rounded to whole pixels.
+static int snappedSize(LayoutUnit size, LayoutUnit location)
+{
+    return (location + size).round() - location.round();
+}
+
+auto RendererFreeDocumentLayout::elementMetrics(const Node& node) const -> std::optional<ElementMetrics>
+{
+    RefPtr element = dynamicDowncast<Element>(node);
+    if (!element)
+        return std::nullopt;
+    auto metrics = ElementMetrics { };
+    CheckedPtr box = m_boxForNode.get(&node);
+    if (!box)
+        return metrics;
+
+    // https://drafts.csswg.org/cssom-view/#dom-element-getboundingclientrect
+    auto rects = clientRects(node);
+    if (!rects.isEmpty()) {
+        metrics.boundingClientRect = rects.first();
+        bool first = true;
+        for (auto& rect : rects) {
+            if (rect.isEmpty())
+                continue;
+            if (first)
+                metrics.boundingClientRect = rect;
+            else
+                metrics.boundingClientRect.unite(rect);
+            first = false;
+        }
+    }
+
+    // RenderBoxModelObject::adjustedPositionRelativeToOffsetParent: from the offset parent's padding edge, except that
+    // <body> and tables are measured from their border edge, and a static <body> from the edge of the root element
+    // (as it is placed there, unless the element is absolutely positioned and so placed against its containing block).
+    auto firstBorderBox = LayoutRect { rects.isEmpty() ? FloatRect { } : rects.first() };
+    if (auto geometry = boxGeometry(node); geometry && !box->isInlineBox())
+        firstBorderBox = geometry->borderBox;
+    metrics.offsetParent = offsetParent(*element);
+    auto origin = LayoutPoint { };
+    if (RefPtr parent = metrics.offsetParent) {
+        CheckedPtr parentBox = m_boxForNode.get(parent.get());
+        auto parentBorderBox = absoluteBorderBox(*parentBox).value_or(LayoutRect { });
+        if (isBody(*parent) && positioningStyle(*parentBox).position() == PositionType::Static) {
+            if (!box->isOutOfFlowPositioned()) {
+                if (auto rootBorderBox = absoluteBorderBox(parentBox->parent()))
+                    origin = rootBorderBox->location();
+            }
+        } else {
+            origin = parentBorderBox.location();
+            if (!isBody(*parent) && !parentBox->isTableBox()) {
+                auto& parentGeometry = m_layoutState->geometryForBox(*parentBox);
+                origin.move(parentGeometry.borderStart(), parentGeometry.borderBefore());
+            }
+        }
+    }
+    auto offsetLeft = firstBorderBox.x() - origin.x();
+    auto offsetTop = firstBorderBox.y() - origin.y();
+    metrics.offsetLeft = offsetLeft.round();
+    metrics.offsetTop = offsetTop.round();
+    auto bounds = LayoutRect { metrics.boundingClientRect };
+    metrics.offsetWidth = snappedSize(bounds.width(), offsetLeft);
+    metrics.offsetHeight = snappedSize(bounds.height(), offsetTop);
+
+    if (box->isInlineBox())
+        return metrics;
+    auto borderBox = absoluteBorderBox(*box);
+    if (!borderBox)
+        return metrics;
+    auto& geometry = m_layoutState->geometryForBox(*box);
+    auto paddingBox = LayoutRect { borderBox->x() + geometry.borderStart(), borderBox->y() + geometry.borderBefore(),
+        borderBox->width() - geometry.borderStart() - geometry.borderEnd(), borderBox->height() - geometry.borderBefore() - geometry.borderAfter() };
+    metrics.clientLeft = geometry.borderStart().round();
+    metrics.clientTop = geometry.borderBefore().round();
+    metrics.clientWidth = snappedSize(paddingBox.width(), paddingBox.x());
+    metrics.clientHeight = snappedSize(paddingBox.height(), paddingBox.y());
+
+    // Element::clientWidth and scrollWidth: the root element (<body> in quirks mode) reports the viewport, and scrolls
+    // the document.
+    auto isViewportElement = m_document->inQuirksMode() ? isBody(*element) : m_document->documentElement() == element;
+    if (isViewportElement) {
+        metrics.clientWidth = m_viewportSize.width().round();
+        metrics.clientHeight = m_viewportSize.height().round();
+        auto area = LayoutRect { { }, m_viewportSize };
+        addScrollableOverflow(*m_initialContainingBlock, *m_initialContainingBlock, area);
+        metrics.scrollWidth = area.maxX().round();
+        metrics.scrollHeight = area.maxY().round();
+        return metrics;
+    }
+    auto area = paddingBox;
+    if (auto* elementBox = dynamicDowncast<ElementBox>(box.get()))
+        addScrollableOverflow(*elementBox, *elementBox, area);
+    metrics.scrollWidth = snappedSize(area.maxX() - paddingBox.x(), paddingBox.x());
+    metrics.scrollHeight = snappedSize(area.maxY() - paddingBox.y(), paddingBox.y());
+    return metrics;
 }
 
 } // namespace Layout

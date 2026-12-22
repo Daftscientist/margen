@@ -29,15 +29,15 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="35 crates" src="https://img.shields.io/badge/crates-35-536F0A?labelColor=181B17">
-  <img alt="737 test functions in the crates" src="https://img.shields.io/badge/tests-737-536F0A?labelColor=181B17">
-  <img alt="1,113,653 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C113%2C653-536F0A?labelColor=181B17">
+  <img alt="36 crates" src="https://img.shields.io/badge/crates-36-536F0A?labelColor=181B17">
+  <img alt="792 test functions in the crates" src="https://img.shields.io/badge/tests-792-536F0A?labelColor=181B17">
+  <img alt="1,117,187 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C117%2C187-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 92.5%: 14,908 of 16,112 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-92.5%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 10.3%: 4,208 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-10.3%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 89.3%: 17,229 of 19,302 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-89.3%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-18.0%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -134,7 +134,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
 | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives |
 | `stylecompose` | **In the whole engine** (2026-12-22). WebKit's own restyling: after a change to the document or a style sheet, only what changed is restyled and its boxes rebuilt, so the next read of geometry is up to date. The crate owns this code and tests its boundary; the code is built and tested with the whole engine by the engine job. It cannot be built on its own until `rendertree` builds the box tree on its own, so a program made from the crates stays correct after a change but redoes the work |
-| **3. Layout**<br>`boxlayout` | **First part.** Block and inline layout, floats and line breaking, without a render tree. Tables, flex and grid are not built yet |
+| **3. Layout**<br>`boxlayout` | **Part 1 done, part 2 partly done.** On its own, without a render tree: block and inline layout, floats, line breaking, absolute and fixed positioning, tables, canvases, iframes and sized images, and the numbers behind `getBoundingClientRect`, `offset*`, `client*` and `scroll*` (the `Window` does not ask the crate for them yet). In the whole engine, WebKit lays out flex, grid, tables, columns, positioned and replaced elements, and the engine job measures those WPT areas. Flex, grid and columns on their own are not built yet |
 | `rendertree` | **In the whole engine** (2026-12-22). The tree of boxes built from the DOM and computed style, with WebKit's own renderers, tree builder and render tree dump: on 93 LayoutTests pages the tree equals the one WebKitGTK builds, and editing the page rebuilds it without running layout. The crate owns this code and tests its boundary; the engine job builds and tests the tree. Its own build compiles the contract between the render stages only, so it has no API for the tree yet |
 | **4. Paint**<br>`boxpaint` | **First part** (2026-12-21). New code in safe Rust: the boxes `boxlayout` lays out become drawing commands in CSS painting order (backgrounds, borders, text, floats, `z-index`, clipping). With it, simple pages render from an HTML string to a PNG: the [html-to-png example](examples/html-to-png/README.md) |
 | `paintlist` | **First part.** Display lists are recorded, dumped and replayed |
@@ -154,7 +154,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 Every crate runs its engine code on one engine thread, started on first use, so crates share one program. How Stage 1 was reached is in [docs/plans/stage1-link.md](docs/plans/stage1-link.md) and in each crate's README.
 
-**The whole engine, tested.** The crates' code, put back together as one CMake build of the whole engine, is built, linked and tested by the [engine workflow](.github/workflows/engine.yml): the plumbing programs that check how the crates' parts are wired, the feature tests, the web-platform-tests subset below and 1,108 of WebKit's own reference tests, of which 926 pass ([docs/TESTING.md](docs/TESTING.md)). A test that passed and stops passing fails the run. The workflow is set up to run on every pull request; see the note on Depot above, since no run has finished on GitHub yet, and the figures here are from a measurement on 2026-12-22. Before the crates became the source (2026-12-16) the same build passed the reference tests in `tests/golden/` (last fully verified 2026-11-25, commit `a4f3408a`); those results remain the target the crates must match.
+**The whole engine, tested.** The crates' code, put back together as one CMake build of the whole engine, is built, linked and tested by the [engine workflow](.github/workflows/engine.yml): the plumbing programs that check how the crates' parts are wired, the feature tests, the web-platform-tests subset below and 1,385 of WebKit's own reference tests, of which 1,159 pass ([docs/TESTING.md](docs/TESTING.md)). A test that passed and stops passing fails the run. The workflow is set up to run on every pull request; see the note on Depot above, since no run has finished on GitHub yet, and the figures here are from a measurement on 2026-12-22. Before the crates became the source (2026-12-16) the same build passed the reference tests in `tests/golden/` (last fully verified 2026-11-25, commit `a4f3408a`); those results remain the target the crates must match.
 
 ### Web-platform-tests results
 
@@ -170,8 +170,8 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
 | CSS selectors | 446 | 491 | 90.8% | 247 | 1,127 | 21.9% |
 | CSS cascade, values and syntax | 401 | 417 | 96.2% | 409 | 1,860 | 22.0% |
-| CSS block and inline layout | 4,829 | 5,397 | 89.5% | 3,113 | 11,569 | 26.9% |
-| CSS flexbox, grid, tables and columns | 1,114 | 1,236 | 90.1% | 67 | 7,149 | 0.9% |
+| CSS block and inline layout | 4,900 | 5,526 | 88.7% | 3,242 | 11,569 | 28.0% |
+| CSS flexbox, grid, tables and columns | 3,364 | 4,297 | 78.3% | 3,128 | 7,149 | 43.8% |
 | CSS text and fonts | 1,297 | 1,586 | 81.8% | 178 | 4,525 | 3.9% |
 | CSS painting and effects | 1,323 | 1,371 | 96.5% | 96 | 5,818 | 1.7% |
 | Animations and transitions | 2,609 | 2,710 | 96.3% | 96 | 1,751 | 5.5% |
@@ -179,7 +179,7 @@ A curated subset of [web-platform-tests](https://web-platform-tests.org/), run a
 | SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
 | Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
 | Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
-| **All** | **14,908** | **16,112** | **92.5%** | **4,208** | **41,030** | **10.3%** |
+| **All** | **17,229** | **19,302** | **89.3%** | **7,398** | **41,030** | **18.0%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
@@ -246,7 +246,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | Crate | Takes | Gives |
 |---|---|---|
 | [`rendertree`](crates/rendertree/README.md) | DOM and computed styles | The tree of boxes to lay out. Runs in the whole engine today; on its own, so far only the contract between the render stages |
-| [`boxlayout`](crates/boxlayout/README.md) | A document with computed styles and a viewport size | Positions and sizes of boxes and text lines: block and inline layout and floats today; flex, grid and tables are planned |
+| [`boxlayout`](crates/boxlayout/README.md) | A document with computed styles and a viewport size | Positions and sizes of boxes and text lines, and the geometry elements report to script: block and inline layout, floats, positioning, tables and sized replaced elements today; flex, grid and columns are planned |
 
 ### 4. Boxes into pixels
 
@@ -282,7 +282,7 @@ The crates the steps share live in [`crates/support/`](crates/support/README.md)
 | Parse HTML into a DOM | `markdom` (pulls in `domtree`, `htmlparse`, `cssparse`) |
 | Parse CSS | `cssparse` |
 | Computed styles, no layout | `markdom` + `cssstyle` |
-| Box geometry for your own renderer | Block and inline layout today: `markdom` + `cssstyle` + `boxlayout`. Tables, flex and grid: + `rendertree` and `stylecompose` |
+| Box geometry for your own renderer | Block, inline and table layout and positioning today: `markdom` + `cssstyle` + `boxlayout`. Flex, grid and columns: + `rendertree` and `stylecompose` |
 | HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](examples/html-to-png/README.md). Every page: + `paintcompose` |
 | The web API from your language | `margen`: the `Window`, the DOM, the HTML elements and computed styles, in Rust or through `libmargen` from C, C++, Python and Bun |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings |

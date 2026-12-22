@@ -46,6 +46,8 @@ public:
     LayoutUnit verticalSpaceForCellContent(const TableGridCell&, std::optional<LayoutUnit> availableVerticalSpace) const;
 
 private:
+    // The baseline of the first line box or table row in a box's in-flow content, from the top of its border box.
+    std::optional<InlineLayoutUnit> firstLineBaseline(const ElementBox&) const;
     const TableFormattingContext& formattingContext() const LIFETIME_BOUND { return downcast<TableFormattingContext>(FormattingGeometry::formattingContext()); }
 };
 

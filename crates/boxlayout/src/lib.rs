@@ -1,5 +1,5 @@
-//! WebKit's layout algorithms (the layout formatting contexts: block and inline layout, floats, margin collapsing and
-//! line building) laying out a [`domtree`] document styled by [`cssstyle`], in a viewport the caller gives.
+//! WebKit's layout algorithms (the layout formatting contexts: block, inline and table layout, floats, positioning,
+//! margin collapsing and line building) laying out a [`domtree`] document styled by [`cssstyle`], in a viewport the caller gives.
 //!
 //! ```
 //! use domtree::Document;
@@ -23,10 +23,13 @@
 //! [`layout`] builds the layout boxes straight from the DOM and the computed style of its elements, following the
 //! render tree's rules for the boxes it supports, and runs the layout formatting contexts on them from the initial
 //! containing block (the viewport). Supported: block containers (`block`, `flow-root`, `list-item` without its
-//! marker), inline boxes, `inline-block`, line breaks, text, floats, relative positioning, `display: none` and
-//! `display: contents`. A document that needs anything else (tables, flex, grid, ruby, replaced elements and form
-//! controls, fixed or sticky positioning, shadow trees, a block inside an inline box) is reported as
+//! marker), inline boxes, `inline-block`, line breaks, text, floats, relative, absolute and fixed positioning, tables
+//! (without captions), `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`.
+//! A document that needs anything else (flex, grid, multi-column, ruby, table captions and inline tables, other
+//! replaced elements and form controls, sticky positioning, shadow trees, a block inside an inline box) is reported as
 //! [`LayoutError::Unsupported`] instead of being laid out wrongly.
+//!
+//! [`Layout::client_rects`] and [`Layout::element_metrics`] give the geometry elements report to script (CSSOM View).
 //!
 //! Every function runs on the [engine thread](margen_wtf::engine), after the [`cssstyle::STYLE_LAYER`].
 
@@ -156,6 +159,40 @@ pub struct Fragment {
     pub line: usize,
 }
 
+/// The geometry an element reports to script ([CSSOM View](https://drafts.csswg.org/cssom-view/#extension-to-the-element-interface)),
+/// as the engine computes it: what `Element.getBoundingClientRect()`, `offsetParent`, `offsetTop`, `clientWidth`,
+/// `scrollHeight` and the like return. Nothing in this layout is scrolled or transformed, so viewport coordinates are
+/// those of the initial containing block, the scroll positions are 0 and transforms are not applied; scrollbars take no
+/// space.
+#[derive(Debug)]
+pub struct ElementMetrics {
+    /// `getBoundingClientRect()`: the smallest rectangle around the client rects that have an area.
+    pub bounding_client_rect: Rect,
+    /// `offsetParent`: the nearest positioned ancestor, `<body>`, or for a static element a `<td>`, `<th>` or `<table>`.
+    pub offset_parent: Option<Node>,
+    /// `offsetLeft` and `offsetTop`: from the offset parent's padding edge (its border edge for `<body>` and tables, and
+    /// the root element's for a static `<body>`).
+    pub offset_left: i32,
+    pub offset_top: i32,
+    /// `offsetWidth` and `offsetHeight`: the size of the bounding rectangle.
+    pub offset_width: i32,
+    pub offset_height: i32,
+    /// `clientLeft` and `clientTop`: the widths of the left and top borders.
+    pub client_left: i32,
+    pub client_top: i32,
+    /// `clientWidth` and `clientHeight`: the size of the padding box (the viewport's for the root element, or for `<body>`
+    /// in quirks mode). 0 for an inline box.
+    pub client_width: i32,
+    pub client_height: i32,
+    /// `scrollWidth` and `scrollHeight`: the padding box together with the border boxes and text of the descendants it
+    /// contains, from its top left corner (the document's size, at least the viewport, for the root element).
+    pub scroll_width: i32,
+    pub scroll_height: i32,
+    /// `scrollLeft` and `scrollTop`: always 0, as nothing is scrolled.
+    pub scroll_left: i32,
+    pub scroll_top: i32,
+}
+
 /// The layout of a document: the geometry of the boxes its nodes generate. It describes the document as it was when laid
 /// out; after the document or its style changes, lay it out again.
 pub struct Layout {
@@ -242,6 +279,66 @@ impl Layout {
                 .collect();
             unsafe { margen_boxlayout_lines_free(raw) };
             lines
+        })
+    }
+}
+
+impl Layout {
+    /// `Element.getClientRects()`: the border box of each piece of the element's box (one per line for an inline box,
+    /// otherwise one). Empty when the node is not an element or makes no box.
+    pub fn client_rects(&self, element: &Node) -> Vec<Rect> {
+        let (layout, node) = (self.raw, NativePtr::new(element.as_ptr()));
+        run(move || {
+            let mut raw = core::ptr::null_mut::<f32>();
+            let count = unsafe { margen_boxlayout_client_rects(layout.get(), node.get(), &mut raw) };
+            if raw.is_null() {
+                return Vec::new();
+            }
+            let rects = unsafe { core::slice::from_raw_parts(raw, count * 4) }
+                .chunks_exact(4)
+                .map(|v| Rect { x: v[0], y: v[1], width: v[2], height: v[3] })
+                .collect();
+            unsafe { margen_boxlayout_rects_free(raw) };
+            rects
+        })
+    }
+
+    /// The geometry `element` reports to script (see [`ElementMetrics`]), or `None` when the node is not an element. An
+    /// element that makes no box reports zeros and no offset parent.
+    pub fn element_metrics(&self, element: &Node) -> Option<ElementMetrics> {
+        let (layout, node) = (self.raw, NativePtr::new(element.as_ptr()));
+        // The metrics cross back from the engine thread as plain values; the offset parent as the pointer it hands over.
+        let (bounds, sizes, offset_parent) = run(move || {
+            let mut raw = core::mem::MaybeUninit::<margen_boxlayout_metrics>::zeroed();
+            if unsafe { margen_boxlayout_element_metrics(layout.get(), node.get(), raw.as_mut_ptr()) } == 0 {
+                return None;
+            }
+            let m = unsafe { raw.assume_init() };
+            let bounds = Rect { x: m.bounding_x, y: m.bounding_y, width: m.bounding_width, height: m.bounding_height };
+            let sizes = [
+                m.offset_left, m.offset_top, m.offset_width, m.offset_height, m.client_left, m.client_top, m.client_width,
+                m.client_height, m.scroll_width, m.scroll_height,
+            ];
+            Some((bounds, sizes, NativePtr::new(m.offset_parent)))
+        })?;
+        let [offset_left, offset_top, offset_width, offset_height, client_left, client_top, client_width, client_height, scroll_width, scroll_height] = sizes;
+        // SAFETY: the native side hands over one reference to the offset parent.
+        let offset_parent = (!offset_parent.is_null()).then(|| unsafe { Node::from_raw(offset_parent.get()) });
+        Some(ElementMetrics {
+            bounding_client_rect: bounds,
+            offset_parent,
+            offset_left,
+            offset_top,
+            offset_width,
+            offset_height,
+            client_left,
+            client_top,
+            client_width,
+            client_height,
+            scroll_width,
+            scroll_height,
+            scroll_left: 0,
+            scroll_top: 0,
         })
     }
 }

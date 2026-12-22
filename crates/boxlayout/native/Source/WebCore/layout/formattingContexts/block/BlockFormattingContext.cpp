@@ -196,6 +196,11 @@ void BlockFormattingContext::layoutOutOfFlowContent(const ConstraintsForOutOfFlo
             if (elementBox->hasInFlowOrFloatingChild())
                 formattingContext->layoutInFlowContent(formattingGeometry().constraintsForInFlowContent(*elementBox));
             computeOutOfFlowVerticalGeometry(*elementBox, containingBlockConstraints);
+            // The box is positioned and establishes a block formatting context, so it is the formatting context root of
+            // its own out-of-flow descendants (see collectOutOfFlowDescendantsIfNeeded): now that its size is known, they
+            // are placed, as an in-flow root's are once its height is known (layoutInFlowContent).
+            if (elementBox->establishesBlockFormattingContext())
+                BlockFormattingContext { *elementBox, layoutState().ensureBlockFormattingState(*elementBox) }.layoutOutOfFlowContent(formattingGeometry().constraintsForOutOfFlowContent(*elementBox));
         } else
             computeOutOfFlowVerticalGeometry(outOfFlowBox, containingBlockConstraints);
     }

@@ -234,7 +234,8 @@ LayoutUnit ElementBox::intrinsicRatio() const
 
 bool ElementBox::hasAspectRatio() const
 {
-    return isImage();
+    // A replaced box built with a natural ratio (a canvas, by the renderer-free layout) keeps it too.
+    return isImage() || (m_replacedData && m_replacedData->intrinsicRatio);
 }
 
 }

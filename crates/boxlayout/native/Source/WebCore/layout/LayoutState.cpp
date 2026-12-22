@@ -137,6 +137,12 @@ const InlineContentLayout* LayoutState::inlineContentLayout(const ElementBox& fo
     return iterator == m_inlineContentLayouts.end() ? nullptr : iterator->value.get();
 }
 
+InlineContentLayout* LayoutState::inlineContentLayout(const ElementBox& formattingContextRoot)
+{
+    auto iterator = m_inlineContentLayouts.find(formattingContextRoot);
+    return iterator == m_inlineContentLayouts.end() ? nullptr : iterator->value.get();
+}
+
 BlockFormattingState& LayoutState::ensureBlockFormattingState(const ElementBox& formattingContextRoot)
 {
     ASSERT(formattingContextRoot.establishesBlockFormattingContext());

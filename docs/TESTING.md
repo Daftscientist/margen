@@ -39,8 +39,8 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Build | The whole engine and its 22 programs build and link |
 | Plumbing | 16 of 16 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 91.8%: 14,789 of 16,112 enrolled tests pass. Coverage 10.3%: 4,208 of 41,030 applicable test files are enrolled |
-| LayoutTests reftests | 926 of 1,108 tests pass (83.6%); 903 of the passes are not blank versus blank |
+| Web-platform-tests subset | Conformance 89.3%: 17,229 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
+| LayoutTests reftests | 1,159 of 1,385 tests pass (83.7%) |
 
 ### Web-platform-tests subset, by area
 
@@ -52,6 +52,8 @@ The conditional rules and media queries area is the reftests of `css/css-conditi
 
 The generated content area (added 2026-12-22 with the `stylecompose` crate) holds the reftests of `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/` and `css/CSS2/lists/`: the boxes of `::before` and `::after`, counters and quotes, list markers, the other pseudo-elements and the values of `display`, which the style composer builds into the box tree. The web-platform-tests of restyling after a change are script tests and are not in it; the plumbing program `margen_stylecompose_plumbing` checks that ground.
 
+The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,317 of its 3,190 tests pass in the baseline (flexbox 832 of 931, grid 1,056 of 1,590, columns 245 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
+
 The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision. The rest of the HTML parsing failures are mostly NULL characters in foreign content (the group of processing instructions, 88 tests, was fixed on 2026-12-22). What is left, grouped by cause and with a brief for each, is in [plans/conformance-gaps.md](plans/conformance-gaps.md).
 
 ### LayoutTests, by directory
@@ -61,9 +63,14 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 | `fast/block` | 109 | 121 |
 | `fast/css` | 296 | 335 |
 | `fast/css-generated-content` | 9 | 17 |
+| `fast/css-grid-layout` | 40 | 41 |
+| `fast/flexbox` | 20 | 21 |
 | `fast/inline` | 184 | 198 |
 | `fast/lists` | 14 | 17 |
+| `fast/multicol` | 99 | 137 |
+| `fast/replaced` | 1 | 3 |
 | `fast/selectors` | 14 | 15 |
+| `fast/table` | 73 | 75 |
 | `fast/text` | 300 | 405 |
 
 Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script.

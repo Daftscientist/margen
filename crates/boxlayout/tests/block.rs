@@ -187,8 +187,13 @@ fn a_document_needs_a_viewport() {
 fn boxes_this_layout_does_not_build_yet_are_reported() {
     for (markup, element) in [
         ("<div style='display: flex'></div>", "<div>"),
-        ("<table><tr><td>x</td></tr></table>", "<table>"),
+        ("<div style='display: grid'></div>", "<div>"),
+        ("<div style='columns: 2'>x</div>", "<div>"),
+        ("<div style='position: sticky'></div>", "<div>"),
         ("<img src=x.png>", "<img>"),
+        ("<img src=x.png width=10>", "<img>"),
+        ("<video></video>", "<video>"),
+        ("<input>", "<input>"),
         ("<span>a<div>block in inline</div></span>", "<div>"),
     ] {
         let doc = document(&format!("<!DOCTYPE html>{markup}"), 800, 600);

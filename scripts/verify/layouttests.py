@@ -39,7 +39,8 @@ LIST = os.path.join(ROOT, "tests", "layouttests", "tests.tsv")
 EXCLUDED = os.path.join(ROOT, "tests", "layouttests", "excluded.tsv")
 BASELINE = os.path.join(ROOT, "tests", "layouttests", "pass.txt")
 DIRECTORIES = ["fast/block", "fast/inline", "fast/css", "fast/selectors", "fast/text", "fast/css-generated-content",
-               "fast/lists", "fast/dynamic"]
+               "fast/lists", "fast/dynamic", "fast/flexbox", "fast/css-grid-layout", "fast/table", "fast/multicol",
+               "fast/replaced"]
 EXTENSIONS = (".html", ".htm", ".xhtml", ".xht", ".svg")
 CHUNK = 200
 EDGE_TIMEOUT = 40.0

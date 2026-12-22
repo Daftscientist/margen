@@ -344,10 +344,10 @@ VerticalGeometry FormattingGeometry::outOfFlowNonReplacedVerticalGeometry(const 
     CheckedRef style = layoutBox.style();
     auto& boxGeometry = formattingContext.geometryForBox(layoutBox);
     auto containingBlockHeight = verticalConstraints.logicalHeight;
-    auto containingBlockWidth = horizontalConstraints.logicalWidth;
 
-    auto top = computedValue(style->logicalTop(), containingBlockWidth, style->usedZoomForLength());
-    auto bottom = computedValue(style->logicalBottom(), containingBlockWidth, style->usedZoomForLength());
+    // Percentages of 'top' and 'bottom' refer to the height of the containing block (CSS 2 9.3.2).
+    auto top = computedValue(style->logicalTop(), containingBlockHeight, style->usedZoomForLength());
+    auto bottom = computedValue(style->logicalBottom(), containingBlockHeight, style->usedZoomForLength());
     auto height = overriddenVerticalValues.height ? overriddenVerticalValues.height.value() : computedHeight(layoutBox, containingBlockHeight);
     auto computedVerticalMargin = FormattingGeometry::computedVerticalMargin(layoutBox, horizontalConstraints);
     UsedVerticalMargin::NonCollapsedValues usedVerticalMargin; 
@@ -591,10 +591,10 @@ VerticalGeometry FormattingGeometry::outOfFlowReplacedVerticalGeometry(const Ele
     CheckedRef style = replacedBox.style();
     auto& boxGeometry = formattingContext.geometryForBox(replacedBox);
     auto containingBlockHeight = verticalConstraints.logicalHeight;
-    auto containingBlockWidth = horizontalConstraints.logicalWidth;
 
-    auto top = computedValue(style->logicalTop(), containingBlockWidth, style->usedZoomForLength());
-    auto bottom = computedValue(style->logicalBottom(), containingBlockWidth, style->usedZoomForLength());
+    // Percentages of 'top' and 'bottom' refer to the height of the containing block (CSS 2 9.3.2).
+    auto top = computedValue(style->logicalTop(), containingBlockHeight, style->usedZoomForLength());
+    auto bottom = computedValue(style->logicalBottom(), containingBlockHeight, style->usedZoomForLength());
     auto height = inlineReplacedContentHeightAndMargin(replacedBox, horizontalConstraints, verticalConstraints, overriddenVerticalValues).contentHeight;
     auto computedVerticalMargin = FormattingGeometry::computedVerticalMargin(replacedBox, horizontalConstraints);
     std::optional<LayoutUnit> usedMarginBefore = computedVerticalMargin.before;

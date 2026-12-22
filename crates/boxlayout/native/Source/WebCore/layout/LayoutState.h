@@ -93,6 +93,9 @@ public:
     // its lines and display boxes. The render tree integration keeps its own (LayoutIntegration::InlineContent).
     void setInlineContentLayout(const ElementBox& formattingContextRoot, std::unique_ptr<InlineContentLayout>);
     const InlineContentLayout* inlineContentLayout(const ElementBox& formattingContextRoot) const;
+    // The same, for the formatting context that placed the root and moves it afterwards (a table cell's content is moved
+    // down by the cell's vertical alignment once the row height is known).
+    InlineContentLayout* inlineContentLayout(const ElementBox& formattingContextRoot);
     template<typename Function> void forEachInlineContentLayout(Function&&) const;
 
     BlockFormattingState& ensureBlockFormattingState(const ElementBox& formattingContextRoot) LIFETIME_BOUND;
