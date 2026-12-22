@@ -36,3 +36,11 @@ The property is not in the list.
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (`gap-css-c`, 2026-12-22)
+
+The cause was right. 12 of 12 tests pass in the engine job.
+
+- The specified value keeps the order the keywords were written in; the computed value writes `auto-phrase` last.
+- Text layout does not transform spaces ([STUBS.md](../../STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)).
+- The value types, their storage and their conversions are outside the package's paths; they came as the package's needs-outside patch.

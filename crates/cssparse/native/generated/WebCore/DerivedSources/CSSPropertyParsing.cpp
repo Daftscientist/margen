@@ -527,7 +527,7 @@ static bool isKeywordValidForBaselineSource(CSSValueID keyword)
 static bool isKeywordValidForBlockEllipsis(CSSValueID keyword)
 {
     switch (keyword) {
-    case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueEllipsis:
     case CSSValueID::CSSValueNoEllipsis:
         return true;
     default:
@@ -769,6 +769,16 @@ static bool isKeywordValidForColumnGap(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForColumnHeight(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueAuto:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForColumnRuleStyle(CSSValueID keyword)
 {
     switch (keyword) {
@@ -815,6 +825,18 @@ static bool isKeywordValidForColumnWidth(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForColumnWrap(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueNowrap:
+    case CSSValueID::CSSValueWrap:
         return true;
     default:
         return false;
@@ -868,8 +890,10 @@ static bool isKeywordValidForContentVisibility(CSSValueID keyword)
 static bool isKeywordValidForContinue(CSSValueID keyword)
 {
     switch (keyword) {
-    case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueCollapse:
     case CSSValueID::CSSValueDiscard:
+    case CSSValueID::CSSValueNormal:
+    case CSSValueID::CSSValueWebkitLegacy:
         return true;
     default:
         return false;
@@ -1021,6 +1045,17 @@ static bool isKeywordValidForFlowTolerance(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForFontSynthesisPosition(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueNone:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForGlyphOrientationVertical(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1045,6 +1080,16 @@ static bool isKeywordValidForHyphenateCharacter(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForHyphenateLimitLines(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueNoLimit:
         return true;
     default:
         return false;
@@ -1095,6 +1140,17 @@ static bool isKeywordValidForInputSecurity(CSSValueID keyword)
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
     case CSSValueID::CSSValueNone:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForInteractivity(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueInert:
         return true;
     default:
         return false;
@@ -1231,16 +1287,6 @@ static bool isKeywordValidForMathStyle(CSSValueID keyword)
     }
 }
 
-static bool isKeywordValidForMaxLines(CSSValueID keyword)
-{
-    switch (keyword) {
-    case CSSValueID::CSSValueNone:
-        return true;
-    default:
-        return false;
-    }
-}
-
 static bool isKeywordValidForMixBlendMode(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1306,6 +1352,7 @@ static bool isKeywordValidForOffsetPosition(CSSValueID keyword)
 static bool isKeywordValidForOutlineColor(CSSValueID keyword)
 {
     switch (keyword) {
+    case CSSValueID::CSSValueAuto:
     case CSSValueID::CSSValueWebkitFocusRingColor:
         return true;
     default:
@@ -1550,6 +1597,17 @@ static bool isKeywordValidForRy(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForScrollAxisLock(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueNone:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForScrollBehavior(CSSValueID keyword)
 {
     switch (keyword) {
@@ -1561,11 +1619,32 @@ static bool isKeywordValidForScrollBehavior(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForScrollMarkerGroup(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueNone:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForScrollSnapStop(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAlways:
     case CSSValueID::CSSValueNormal:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForScrollTargetGroup(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueNone:
         return true;
     default:
         return false;
@@ -1668,6 +1747,7 @@ static bool isKeywordValidForTextAlign(CSSValueID keyword, CSS::PropertyParserSt
     case CSSValueID::CSSValueCenter:
     case CSSValueID::CSSValueEnd:
     case CSSValueID::CSSValueJustify:
+    case CSSValueID::CSSValueJustifyAll:
     case CSSValueID::CSSValueLeft:
     case CSSValueID::CSSValueMatchParent:
     case CSSValueID::CSSValueRight:
@@ -1799,6 +1879,16 @@ static bool isKeywordValidForTextDecorationThickness(CSSValueID keyword)
 }
 
 static bool isKeywordValidForTextEmphasisStyle(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueNone:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool isKeywordValidForTextFit(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueNone:
@@ -2002,6 +2092,20 @@ static bool isKeywordValidForUnicodeBidi(CSSValueID keyword)
     }
 }
 
+static bool isKeywordValidForUserSelect(CSSValueID keyword)
+{
+    switch (keyword) {
+    case CSSValueID::CSSValueAll:
+    case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueContain:
+    case CSSValueID::CSSValueNone:
+    case CSSValueID::CSSValueText:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool isKeywordValidForVectorEffect(CSSValueID keyword)
 {
     switch (keyword) {
@@ -2104,6 +2208,7 @@ static bool isKeywordValidForWordBreak(CSSValueID keyword, CSS::PropertyParserSt
     case CSSValueID::CSSValueBreakAll:
     case CSSValueID::CSSValueBreakWord:
     case CSSValueID::CSSValueKeepAll:
+    case CSSValueID::CSSValueManual:
     case CSSValueID::CSSValueNormal:
         return true;
     case CSSValueID::CSSValueAutoPhrase:
@@ -2255,16 +2360,6 @@ static bool isKeywordValidForWebkitHyphenateLimitBefore(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
-        return true;
-    default:
-        return false;
-    }
-}
-
-static bool isKeywordValidForWebkitHyphenateLimitLines(CSSValueID keyword)
-{
-    switch (keyword) {
-    case CSSValueID::CSSValueNoLimit:
         return true;
     default:
         return false;
@@ -2475,19 +2570,6 @@ static bool isKeywordValidForWebkitUserModify(CSSValueID keyword)
     case CSSValueID::CSSValueReadOnly:
     case CSSValueID::CSSValueReadWrite:
     case CSSValueID::CSSValueReadWritePlaintextOnly:
-        return true;
-    default:
-        return false;
-    }
-}
-
-static bool isKeywordValidForWebkitUserSelect(CSSValueID keyword)
-{
-    switch (keyword) {
-    case CSSValueID::CSSValueAll:
-    case CSSValueID::CSSValueAuto:
-    case CSSValueID::CSSValueNone:
-    case CSSValueID::CSSValueText:
         return true;
     default:
         return false;
@@ -4592,6 +4674,15 @@ static RefPtr<CSSValue> consumeCaretColor(CSSParserTokenRange& range, CSS::Prope
     return consumeColor(range, state, { .allowedColorTypes = { CSS::ColorType::Absolute, CSS::ColorType::Current, CSS::ColorType::System } });
 }
 
+static RefPtr<CSSValue> consumeColumnHeight(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // auto
+    if (auto result = consumeIdent(range, isKeywordValidForColumnHeight))
+        return result;
+    // <length [0,inf]>
+    return CSSPrimitiveValueResolver<CSS::Length<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+}
+
 static RefPtr<CSSValue> consumeColumnRuleWidth(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
     // medium | thick | thin
@@ -4830,15 +4921,6 @@ static RefPtr<CSSValue> consumeFill(CSSParserTokenRange& range, CSS::PropertyPar
     return consumeMatchAllOrdered(range, state);
 }
 
-static RefPtr<CSSValue> consumeFlexBasis(CSSParserTokenRange& range, CSS::PropertyParserState& state)
-{
-    // auto | content | fit-content | intrinsic | max-content | min-content | min-intrinsic | stretch | -webkit-fill-available | -webkit-fit-content | -webkit-max-content | -webkit-min-content
-    if (auto result = consumeIdent(range, isKeywordValidForFlexBasis))
-        return result;
-    // <length-percentage [0,inf]>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
-}
-
 static RefPtr<CSSValue> consumeFlowTolerance(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
     // infinite | normal
@@ -4948,6 +5030,15 @@ static RefPtr<CSSValue> consumeHyphenateCharacter(CSSParserTokenRange& range)
         return result;
     // <string>
     return consumeString(range);
+}
+
+static RefPtr<CSSValue> consumeHyphenateLimitLines(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // no-limit
+    if (auto result = consumeIdent(range, isKeywordValidForHyphenateLimitLines))
+        return result;
+    // <integer [0,inf]>
+    return CSSPrimitiveValueResolver<CSS::Integer<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state);
 }
 
 static RefPtr<CSSValue> consumeListStyleImage(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -5174,7 +5265,7 @@ static RefPtr<CSSValue> consumeOffsetRotate(CSSParserTokenRange& range, CSS::Pro
 
 static RefPtr<CSSValue> consumeOutlineColor(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
-    // -webkit-focus-ring-color
+    // auto | -webkit-focus-ring-color
     if (auto result = consumeIdent(range, isKeywordValidForOutlineColor))
         return result;
     // <color>
@@ -5327,6 +5418,53 @@ static RefPtr<CSSValue> consumeRy(CSSParserTokenRange& range, CSS::PropertyParse
         return result;
     // <length-percentage [0,inf]>
     return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+}
+
+static RefPtr<CSSValue> consumeScrollMarkerGroup(CSSParserTokenRange& range)
+{
+    // none
+    if (auto result = consumeIdent(range, isKeywordValidForScrollMarkerGroup))
+        return result;
+    // [ [ before | after ] [ links | tabs ]? ]
+    auto consumeMatchAllOrdered = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+        auto consumeTerm0 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+            // before | after
+            switch (auto keyword = range.peek().id(); keyword) {
+            case CSSValueID::CSSValueBefore:
+            case CSSValueID::CSSValueAfter:
+                range.consumeIncludingWhitespace();
+                return CSSKeywordValue::create(CSS::Keyword { keyword });
+            default:
+                return nullptr;
+            }
+        };
+        auto consumeTerm1 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+            // links | tabs
+            switch (auto keyword = range.peek().id(); keyword) {
+            case CSSValueID::CSSValueLinks:
+            case CSSValueID::CSSValueTabs:
+                range.consumeIncludingWhitespace();
+                return CSSKeywordValue::create(CSS::Keyword { keyword });
+            default:
+                return nullptr;
+            }
+        };
+        CSSValueListBuilder list;
+        // [ before | after ]
+        auto value0 = consumeTerm0(range);
+        if (value0)
+            list.append(value0.releaseNonNull());
+        else
+            return { };
+        // [ links | tabs ]?
+        auto value1 = consumeTerm1(range);
+        if (value1)
+            list.append(value1.releaseNonNull());
+        if (list.size() == 1)
+            return WTF::move(list[0]); // single item optimization
+        return CSSValueList::createSpaceSeparated(WTF::move(list));
+    };
+    return consumeMatchAllOrdered(range);
 }
 
 static RefPtr<CSSValue> consumeScrollSnapAlign(CSSParserTokenRange& range)
@@ -5731,6 +5869,62 @@ static RefPtr<CSSValue> consumeTextEmphasisStyle(CSSParserTokenRange& range)
         return CSSValueList::createSpaceSeparated(WTF::move(list));
     };
     return consumeMatchOneOrMoreAnyOrder(range);
+}
+
+static RefPtr<CSSValue> consumeTextFit(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // none
+    if (auto result = consumeIdent(range, isKeywordValidForTextFit))
+        return result;
+    // [ [ grow | shrink ] [ consistent | per-line | per-line-all ]? <percentage [0,inf]>? ]
+    auto consumeMatchAllOrdered = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeTerm0 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+            // grow | shrink
+            switch (auto keyword = range.peek().id(); keyword) {
+            case CSSValueID::CSSValueGrow:
+            case CSSValueID::CSSValueShrink:
+                range.consumeIncludingWhitespace();
+                return CSSKeywordValue::create(CSS::Keyword { keyword });
+            default:
+                return nullptr;
+            }
+        };
+        auto consumeTerm1 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+            // consistent | per-line | per-line-all
+            switch (auto keyword = range.peek().id(); keyword) {
+            case CSSValueID::CSSValueConsistent:
+            case CSSValueID::CSSValuePerLine:
+            case CSSValueID::CSSValuePerLineAll:
+                range.consumeIncludingWhitespace();
+                return CSSKeywordValue::create(CSS::Keyword { keyword });
+            default:
+                return nullptr;
+            }
+        };
+        auto consumeTerm2 = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+            // <percentage [0,inf]>
+            return CSSPrimitiveValueResolver<CSS::Percentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state);
+        };
+        CSSValueListBuilder list;
+        // [ grow | shrink ]
+        auto value0 = consumeTerm0(range);
+        if (value0)
+            list.append(value0.releaseNonNull());
+        else
+            return { };
+        // [ consistent | per-line | per-line-all ]?
+        auto value1 = consumeTerm1(range);
+        if (value1)
+            list.append(value1.releaseNonNull());
+        // <percentage [0,inf]>?
+        auto value2 = consumeTerm2(range, state);
+        if (value2)
+            list.append(value2.releaseNonNull());
+        if (list.size() == 1)
+            return WTF::move(list[0]); // single item optimization
+        return CSSValueList::createSpaceSeparated(WTF::move(list));
+    };
+    return consumeMatchAllOrdered(range, state);
 }
 
 static RefPtr<CSSValue> consumeTextIndent(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -6389,15 +6583,6 @@ static RefPtr<CSSValue> consumeWebkitHyphenateLimitBefore(CSSParserTokenRange& r
 {
     // auto
     if (auto result = consumeIdent(range, isKeywordValidForWebkitHyphenateLimitBefore))
-        return result;
-    // <number [0,inf]>
-    return CSSPrimitiveValueResolver<CSS::Number<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state);
-}
-
-static RefPtr<CSSValue> consumeWebkitHyphenateLimitLines(CSSParserTokenRange& range, CSS::PropertyParserState& state)
-{
-    // no-limit
-    if (auto result = consumeIdent(range, isKeywordValidForWebkitHyphenateLimitLines))
         return result;
     // <number [0,inf]>
     return CSSPrimitiveValueResolver<CSS::Number<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state);
@@ -7150,7 +7335,33 @@ static RefPtr<CSSValue> consumeHeight(CSSParserTokenRange& range, CSS::PropertyP
     if (auto result = consumeIdent(range, isKeywordValidForHeight))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeLeft(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7204,7 +7415,33 @@ static RefPtr<CSSValue> consumeMaxHeight(CSSParserTokenRange& range, CSS::Proper
     if (auto result = consumeIdent(range, isKeywordValidForMaxHeight))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeMaxWidth(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7213,7 +7450,33 @@ static RefPtr<CSSValue> consumeMaxWidth(CSSParserTokenRange& range, CSS::Propert
     if (auto result = consumeIdent(range, isKeywordValidForMaxWidth))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeMinHeight(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7222,7 +7485,33 @@ static RefPtr<CSSValue> consumeMinHeight(CSSParserTokenRange& range, CSS::Proper
     if (auto result = consumeIdent(range, isKeywordValidForMinHeight))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeMinWidth(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7231,7 +7520,33 @@ static RefPtr<CSSValue> consumeMinWidth(CSSParserTokenRange& range, CSS::Propert
     if (auto result = consumeIdent(range, isKeywordValidForMinWidth))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeRight(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7294,7 +7609,33 @@ static RefPtr<CSSValue> consumeWidth(CSSParserTokenRange& range, CSS::PropertyPa
     if (auto result = consumeIdent(range, isKeywordValidForWidth))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeBlockSize(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7303,7 +7644,33 @@ static RefPtr<CSSValue> consumeBlockSize(CSSParserTokenRange& range, CSS::Proper
     if (auto result = consumeIdent(range, isKeywordValidForBlockSize))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeBorderBlockEndWidth(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7655,7 +8022,33 @@ static RefPtr<CSSValue> consumeInlineSize(CSSParserTokenRange& range, CSS::Prope
     if (auto result = consumeIdent(range, isKeywordValidForInlineSize))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeInsetBlockEnd(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7736,7 +8129,33 @@ static RefPtr<CSSValue> consumeMaxBlockSize(CSSParserTokenRange& range, CSS::Pro
     if (auto result = consumeIdent(range, isKeywordValidForMaxBlockSize))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeMaxInlineSize(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7745,7 +8164,33 @@ static RefPtr<CSSValue> consumeMaxInlineSize(CSSParserTokenRange& range, CSS::Pr
     if (auto result = consumeIdent(range, isKeywordValidForMaxInlineSize))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeMinBlockSize(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7754,7 +8199,33 @@ static RefPtr<CSSValue> consumeMinBlockSize(CSSParserTokenRange& range, CSS::Pro
     if (auto result = consumeIdent(range, isKeywordValidForMinBlockSize))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeMinInlineSize(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -7763,7 +8234,33 @@ static RefPtr<CSSValue> consumeMinInlineSize(CSSParserTokenRange& range, CSS::Pr
     if (auto result = consumeIdent(range, isKeywordValidForMinInlineSize))
         return result;
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 static RefPtr<CSSValue> consumeScrollPaddingBlockEnd(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -8515,7 +9012,7 @@ RefPtr<CSSValue> CSSPropertyParsing::consumeFontWeight(CSSParserTokenRange& rang
 
 RefPtr<CSSValue> CSSPropertyParsing::consumeBlockEllipsis(CSSParserTokenRange& range)
 {
-    // auto | no-ellipsis
+    // ellipsis | no-ellipsis
     if (auto result = consumeIdent(range, isKeywordValidForBlockEllipsis))
         return result;
     // <string>
@@ -8578,6 +9075,67 @@ RefPtr<CSSValue> CSSPropertyParsing::consumeContinue(CSSParserTokenRange& range)
     return consumeIdent(range, isKeywordValidForContinue);
 }
 
+RefPtr<CSSValue> CSSPropertyParsing::consumeFlexBasis(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    // auto | content | fit-content | intrinsic | max-content | min-content | min-intrinsic | stretch | -webkit-fill-available | -webkit-fit-content | -webkit-max-content | -webkit-min-content
+    if (auto result = consumeIdent(range, isKeywordValidForFlexBasis))
+        return result;
+    // <length-percentage [0,inf]>
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    if (auto result = consumeFitContentFunction(range, state))
+        return result;
+    // stretch(<length-percentage [0,inf]>)
+    auto consumeStretchFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueStretch)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueStretch, WTF::move(*result));
+    };
+    return consumeStretchFunction(range, state);
+}
+
 RefPtr<CSSValue> CSSPropertyParsing::consumeLineHeight(CSSParserTokenRange& range, CSS::PropertyParserState& state)
 {
     // normal
@@ -8600,15 +9158,6 @@ RefPtr<CSSValue> CSSPropertyParsing::consumeListStyleType(CSSParserTokenRange& r
         return result;
     // <string>
     return consumeString(range);
-}
-
-RefPtr<CSSValue> CSSPropertyParsing::consumeMaxLines(CSSParserTokenRange& range, CSS::PropertyParserState& state)
-{
-    // none
-    if (auto result = consumeIdent(range, isKeywordValidForMaxLines))
-        return result;
-    // <integer [1,inf]>
-    return CSSPrimitiveValueResolver<CSS::Integer<CSS::Range{1, CSS::Range::infinity}>>::consumeAndResolve(range, state);
 }
 
 RefPtr<CSSValue> CSSPropertyParsing::consumePerspective(CSSParserTokenRange& range, CSS::PropertyParserState& state)
@@ -11360,7 +11909,33 @@ RefPtr<CSSValue> CSSPropertyParsing::consumeWidthOrHeight(CSSParserTokenRange& r
         break;
     }
     // <length-percentage [0,inf] anchor-size=['allowed']>
-    return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+    if (auto result = CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(range, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Allow, .unitlessZeroLength = UnitlessZeroQuirk::Allow }))
+        return result;
+    // fit-content(<length-percentage [0,inf]>)
+    auto consumeFitContentFunction = [](CSSParserTokenRange& range, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+        auto consumeParameters = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> std::optional<CSSValueListBuilder> {
+            auto consumeParameter = [](CSSParserTokenRange& args, CSS::PropertyParserState& state) -> RefPtr<CSSValue> {
+                // <length-percentage [0,inf]>
+                return CSSPrimitiveValueResolver<CSS::LengthPercentage<CSS::Range{0, CSS::Range::infinity}>>::consumeAndResolve(args, state, { .anchorPolicy = AnchorPolicy::Forbid, .anchorSizePolicy = AnchorSizePolicy::Forbid, .unitlessZeroLength = UnitlessZeroQuirk::Allow });
+            };
+            auto parameter = consumeParameter(args, state);
+            if (!parameter)
+                return { };
+            return CSSValueListBuilder { parameter.releaseNonNull() };
+        };
+        if (range.peek().functionId() != CSSValueID::CSSValueFitContent)
+            return { };
+        CSSParserTokenRange rangeCopy = range;
+        CSSParserTokenRange args = consumeFunction(rangeCopy);
+        auto result = consumeParameters(args, state);
+        if (!result)
+            return { };
+        if (!args.atEnd())
+            return { };
+        range = rangeCopy;
+        return CSSFunctionValue::create(CSSValueID::CSSValueFitContent, WTF::move(*result));
+    };
+    return consumeFitContentFunction(range, state);
 }
 
 RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRange& range, CSSPropertyID id, CSS::PropertyParserState& state)
@@ -11597,6 +12172,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeIdent(range, isKeywordValidForColumnFill);
     case CSSPropertyID::CSSPropertyColumnGap:
         return CSSPropertyParsing::consumeColumnGap(range, state);
+    case CSSPropertyID::CSSPropertyColumnHeight:
+        return consumeColumnHeight(range, state);
     case CSSPropertyID::CSSPropertyColumnRuleStyle:
         return consumeIdent(range, isKeywordValidForColumnRuleStyle);
     case CSSPropertyID::CSSPropertyColumnRuleWidth:
@@ -11605,6 +12182,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeIdent(range, isKeywordValidForColumnSpan);
     case CSSPropertyID::CSSPropertyColumnWidth:
         return CSSPropertyParsing::consumeColumnWidth(range, state);
+    case CSSPropertyID::CSSPropertyColumnWrap:
+        return consumeIdent(range, isKeywordValidForColumnWrap);
     case CSSPropertyID::CSSPropertyContain:
         return consumeContain(range);
     case CSSPropertyID::CSSPropertyContainerName:
@@ -11653,7 +12232,7 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
     case CSSPropertyID::CSSPropertyFillRule:
         return consumeIdent(range, isKeywordValidForFillRule);
     case CSSPropertyID::CSSPropertyFlexBasis:
-        return consumeFlexBasis(range, state);
+        return CSSPropertyParsing::consumeFlexBasis(range, state);
     case CSSPropertyID::CSSPropertyFlexDirection:
         return consumeIdent(range, isKeywordValidForFlexDirection);
     case CSSPropertyID::CSSPropertyFlexGrow:
@@ -11668,6 +12247,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeFlowTolerance(range, state);
     case CSSPropertyID::CSSPropertyFontLanguageOverride:
         return consumeFontLanguageOverride(range, state);
+    case CSSPropertyID::CSSPropertyFontSynthesisPosition:
+        return consumeIdent(range, isKeywordValidForFontSynthesisPosition);
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         return consumeGlyphOrientationVertical(range, state);
     case CSSPropertyID::CSSPropertyGridAutoColumns:
@@ -11689,6 +12270,10 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeHangingPunctuation(range);
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
         return consumeHyphenateCharacter(range);
+    case CSSPropertyID::CSSPropertyHyphenateLimitChars:
+        return consumeHyphenateLimitChars(range, state);
+    case CSSPropertyID::CSSPropertyHyphenateLimitLines:
+        return consumeHyphenateLimitLines(range, state);
     case CSSPropertyID::CSSPropertyHyphens:
         return consumeIdent(range, isKeywordValidForHyphens);
     case CSSPropertyID::CSSPropertyImageOrientation:
@@ -11697,6 +12282,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeIdent(range, isKeywordValidForImageRendering);
     case CSSPropertyID::CSSPropertyInputSecurity:
         return consumeIdent(range, isKeywordValidForInputSecurity);
+    case CSSPropertyID::CSSPropertyInteractivity:
+        return consumeIdent(range, isKeywordValidForInteractivity);
     case CSSPropertyID::CSSPropertyIsolation:
         return consumeIdent(range, isKeywordValidForIsolation);
     case CSSPropertyID::CSSPropertyJustifyContent:
@@ -11754,7 +12341,7 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
     case CSSPropertyID::CSSPropertyMathStyle:
         return consumeIdent(range, isKeywordValidForMathStyle);
     case CSSPropertyID::CSSPropertyMaxLines:
-        return CSSPropertyParsing::consumeMaxLines(range, state);
+        return consumeMaxLines(range, state);
     case CSSPropertyID::CSSPropertyMixBlendMode:
         return consumeIdent(range, isKeywordValidForMixBlendMode);
     case CSSPropertyID::CSSPropertyObjectFit:
@@ -11848,14 +12435,20 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeRy(range, state);
     case CSSPropertyID::CSSPropertyScale:
         return consumeScale(range, state);
+    case CSSPropertyID::CSSPropertyScrollAxisLock:
+        return consumeIdent(range, isKeywordValidForScrollAxisLock);
     case CSSPropertyID::CSSPropertyScrollBehavior:
         return consumeIdent(range, isKeywordValidForScrollBehavior);
+    case CSSPropertyID::CSSPropertyScrollMarkerGroup:
+        return consumeScrollMarkerGroup(range);
     case CSSPropertyID::CSSPropertyScrollSnapAlign:
         return consumeScrollSnapAlign(range);
     case CSSPropertyID::CSSPropertyScrollSnapStop:
         return consumeIdent(range, isKeywordValidForScrollSnapStop);
     case CSSPropertyID::CSSPropertyScrollSnapType:
         return consumeScrollSnapType(range, state);
+    case CSSPropertyID::CSSPropertyScrollTargetGroup:
+        return consumeIdent(range, isKeywordValidForScrollTargetGroup);
     case CSSPropertyID::CSSPropertyScrollTimelineAxis:
         return CSSPropertyParsing::consumeScrollTimelineAxis(range);
     case CSSPropertyID::CSSPropertyScrollTimelineName:
@@ -11917,6 +12510,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeTextEmphasisPosition(range);
     case CSSPropertyID::CSSPropertyTextEmphasisStyle:
         return consumeTextEmphasisStyle(range);
+    case CSSPropertyID::CSSPropertyTextFit:
+        return consumeTextFit(range, state);
     case CSSPropertyID::CSSPropertyTextGroupAlign:
         return consumeIdent(range, isKeywordValidForTextGroupAlign);
     case CSSPropertyID::CSSPropertyTextIndent:
@@ -11986,6 +12581,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeTriggerScope(range, state);
     case CSSPropertyID::CSSPropertyUnicodeBidi:
         return consumeIdent(range, isKeywordValidForUnicodeBidi);
+    case CSSPropertyID::CSSPropertyUserSelect:
+        return consumeIdent(range, isKeywordValidForUserSelect);
     case CSSPropertyID::CSSPropertyVectorEffect:
         return consumeIdent(range, isKeywordValidForVectorEffect);
     case CSSPropertyID::CSSPropertyVerticalAlign:
@@ -12010,6 +12607,8 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeWillChange(range, state);
     case CSSPropertyID::CSSPropertyWordBreak:
         return consumeIdent(range, isKeywordValidForWordBreak, state);
+    case CSSPropertyID::CSSPropertyWordSpaceTransform:
+        return consumeWordSpaceTransform(range, state);
     case CSSPropertyID::CSSPropertyWrapInside:
         return consumeIdent(range, isKeywordValidForWrapInside);
     case CSSPropertyID::CSSPropertyZIndex:
@@ -12051,8 +12650,6 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeWebkitHyphenateLimitAfter(range, state);
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
         return consumeWebkitHyphenateLimitBefore(range, state);
-    case CSSPropertyID::CSSPropertyWebkitHyphenateLimitLines:
-        return consumeWebkitHyphenateLimitLines(range, state);
     case CSSPropertyID::CSSPropertyWebkitInitialLetter:
         return consumeWebkitInitialLetter(range, state);
     case CSSPropertyID::CSSPropertyWebkitLineAlign:
@@ -12101,8 +12698,6 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeIdent(range, isKeywordValidForWebkitUserDrag);
     case CSSPropertyID::CSSPropertyWebkitUserModify:
         return consumeIdent(range, isKeywordValidForWebkitUserModify);
-    case CSSPropertyID::CSSPropertyWebkitUserSelect:
-        return consumeIdent(range, isKeywordValidForWebkitUserSelect);
     case CSSPropertyID::CSSPropertyBorderBottomLeftRadius:
         return consumeBorderBottomLeftRadius(range, state);
     case CSSPropertyID::CSSPropertyBorderBottomRightRadius:
@@ -12501,6 +13096,8 @@ bool CSSPropertyParsing::parseStylePropertyShorthand(CSSParserTokenRange& range,
         return CSS::PropertyParserCustom::consumeCoalescingPairShorthand(range, state, scrollPaddingInlineShorthand(), result);
     case CSSPropertyID::CSSPropertyScrollTimeline:
         return CSS::PropertyParserCustom::consumeScrollTimelineShorthand(range, state, scrollTimelineShorthand(), result);
+    case CSSPropertyID::CSSPropertyTextAlignAll:
+        return CSS::PropertyParserCustom::consumeTextAlignAllShorthand(range, state, textAlignAllShorthand(), result);
     case CSSPropertyID::CSSPropertyTextBox:
         return CSS::PropertyParserCustom::consumeTextBoxShorthand(range, state, textBoxShorthand(), result);
     case CSSPropertyID::CSSPropertyTextDecoration:
@@ -12683,6 +13280,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForColumnFill(keyword);
     case CSSPropertyID::CSSPropertyColumnGap:
         return isKeywordValidForColumnGap(keyword);
+    case CSSPropertyID::CSSPropertyColumnHeight:
+        return isKeywordValidForColumnHeight(keyword);
     case CSSPropertyID::CSSPropertyColumnRuleStyle:
         return isKeywordValidForColumnRuleStyle(keyword);
     case CSSPropertyID::CSSPropertyColumnRuleWidth:
@@ -12691,6 +13290,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForColumnSpan(keyword);
     case CSSPropertyID::CSSPropertyColumnWidth:
         return isKeywordValidForColumnWidth(keyword);
+    case CSSPropertyID::CSSPropertyColumnWrap:
+        return isKeywordValidForColumnWrap(keyword);
     case CSSPropertyID::CSSPropertyContain:
         return isKeywordValidForContain(keyword);
     case CSSPropertyID::CSSPropertyContainerName:
@@ -12723,12 +13324,16 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForFloat(keyword);
     case CSSPropertyID::CSSPropertyFlowTolerance:
         return isKeywordValidForFlowTolerance(keyword);
+    case CSSPropertyID::CSSPropertyFontSynthesisPosition:
+        return isKeywordValidForFontSynthesisPosition(keyword);
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
         return isKeywordValidForGlyphOrientationVertical(keyword);
     case CSSPropertyID::CSSPropertyHangingPunctuation:
         return isKeywordValidForHangingPunctuation(keyword);
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
         return isKeywordValidForHyphenateCharacter(keyword);
+    case CSSPropertyID::CSSPropertyHyphenateLimitLines:
+        return isKeywordValidForHyphenateLimitLines(keyword);
     case CSSPropertyID::CSSPropertyHyphens:
         return isKeywordValidForHyphens(keyword);
     case CSSPropertyID::CSSPropertyImageOrientation:
@@ -12737,6 +13342,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForImageRendering(keyword);
     case CSSPropertyID::CSSPropertyInputSecurity:
         return isKeywordValidForInputSecurity(keyword);
+    case CSSPropertyID::CSSPropertyInteractivity:
+        return isKeywordValidForInteractivity(keyword);
     case CSSPropertyID::CSSPropertyIsolation:
         return isKeywordValidForIsolation(keyword);
     case CSSPropertyID::CSSPropertyLineBreak:
@@ -12761,8 +13368,6 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForMathShift(keyword);
     case CSSPropertyID::CSSPropertyMathStyle:
         return isKeywordValidForMathStyle(keyword);
-    case CSSPropertyID::CSSPropertyMaxLines:
-        return isKeywordValidForMaxLines(keyword);
     case CSSPropertyID::CSSPropertyMixBlendMode:
         return isKeywordValidForMixBlendMode(keyword);
     case CSSPropertyID::CSSPropertyObjectFit:
@@ -12811,10 +13416,16 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForRx(keyword);
     case CSSPropertyID::CSSPropertyRy:
         return isKeywordValidForRy(keyword);
+    case CSSPropertyID::CSSPropertyScrollAxisLock:
+        return isKeywordValidForScrollAxisLock(keyword);
     case CSSPropertyID::CSSPropertyScrollBehavior:
         return isKeywordValidForScrollBehavior(keyword);
+    case CSSPropertyID::CSSPropertyScrollMarkerGroup:
+        return isKeywordValidForScrollMarkerGroup(keyword);
     case CSSPropertyID::CSSPropertyScrollSnapStop:
         return isKeywordValidForScrollSnapStop(keyword);
+    case CSSPropertyID::CSSPropertyScrollTargetGroup:
+        return isKeywordValidForScrollTargetGroup(keyword);
     case CSSPropertyID::CSSPropertyScrollbarGutter:
         return isKeywordValidForScrollbarGutter(keyword);
     case CSSPropertyID::CSSPropertyScrollbarWidth:
@@ -12853,6 +13464,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForTextDecorationThickness(keyword);
     case CSSPropertyID::CSSPropertyTextEmphasisStyle:
         return isKeywordValidForTextEmphasisStyle(keyword);
+    case CSSPropertyID::CSSPropertyTextFit:
+        return isKeywordValidForTextFit(keyword);
     case CSSPropertyID::CSSPropertyTextGroupAlign:
         return isKeywordValidForTextGroupAlign(keyword);
     case CSSPropertyID::CSSPropertyTextJustify:
@@ -12885,6 +13498,8 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForTriggerScope(keyword);
     case CSSPropertyID::CSSPropertyUnicodeBidi:
         return isKeywordValidForUnicodeBidi(keyword);
+    case CSSPropertyID::CSSPropertyUserSelect:
+        return isKeywordValidForUserSelect(keyword);
     case CSSPropertyID::CSSPropertyVectorEffect:
         return isKeywordValidForVectorEffect(keyword);
     case CSSPropertyID::CSSPropertyVerticalAlign:
@@ -12929,8 +13544,6 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForWebkitHyphenateLimitAfter(keyword);
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
         return isKeywordValidForWebkitHyphenateLimitBefore(keyword);
-    case CSSPropertyID::CSSPropertyWebkitHyphenateLimitLines:
-        return isKeywordValidForWebkitHyphenateLimitLines(keyword);
     case CSSPropertyID::CSSPropertyWebkitInitialLetter:
         return isKeywordValidForWebkitInitialLetter(keyword);
     case CSSPropertyID::CSSPropertyWebkitLineAlign:
@@ -12967,8 +13580,6 @@ bool CSSPropertyParsing::isKeywordValidForStyleProperty(CSSPropertyID id, CSSVal
         return isKeywordValidForWebkitUserDrag(keyword);
     case CSSPropertyID::CSSPropertyWebkitUserModify:
         return isKeywordValidForWebkitUserModify(keyword);
-    case CSSPropertyID::CSSPropertyWebkitUserSelect:
-        return isKeywordValidForWebkitUserSelect(keyword);
     case CSSPropertyID::CSSPropertyBorderBottomStyle:
         return isKeywordValidForBorderBottomStyle(keyword);
     case CSSPropertyID::CSSPropertyBorderBottomWidth:
@@ -13173,10 +13784,12 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyColumnCount:
     case CSSPropertyID::CSSPropertyColumnFill:
     case CSSPropertyID::CSSPropertyColumnGap:
+    case CSSPropertyID::CSSPropertyColumnHeight:
     case CSSPropertyID::CSSPropertyColumnRuleStyle:
     case CSSPropertyID::CSSPropertyColumnRuleWidth:
     case CSSPropertyID::CSSPropertyColumnSpan:
     case CSSPropertyID::CSSPropertyColumnWidth:
+    case CSSPropertyID::CSSPropertyColumnWrap:
     case CSSPropertyID::CSSPropertyContain:
     case CSSPropertyID::CSSPropertyContainerName:
     case CSSPropertyID::CSSPropertyContainerType:
@@ -13193,13 +13806,16 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyFlexWrap:
     case CSSPropertyID::CSSPropertyFloat:
     case CSSPropertyID::CSSPropertyFlowTolerance:
+    case CSSPropertyID::CSSPropertyFontSynthesisPosition:
     case CSSPropertyID::CSSPropertyGlyphOrientationVertical:
     case CSSPropertyID::CSSPropertyHangingPunctuation:
     case CSSPropertyID::CSSPropertyHyphenateCharacter:
+    case CSSPropertyID::CSSPropertyHyphenateLimitLines:
     case CSSPropertyID::CSSPropertyHyphens:
     case CSSPropertyID::CSSPropertyImageOrientation:
     case CSSPropertyID::CSSPropertyImageRendering:
     case CSSPropertyID::CSSPropertyInputSecurity:
+    case CSSPropertyID::CSSPropertyInteractivity:
     case CSSPropertyID::CSSPropertyIsolation:
     case CSSPropertyID::CSSPropertyLineBreak:
     case CSSPropertyID::CSSPropertyLineHeight:
@@ -13212,7 +13828,6 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyMaskType:
     case CSSPropertyID::CSSPropertyMathShift:
     case CSSPropertyID::CSSPropertyMathStyle:
-    case CSSPropertyID::CSSPropertyMaxLines:
     case CSSPropertyID::CSSPropertyMixBlendMode:
     case CSSPropertyID::CSSPropertyObjectFit:
     case CSSPropertyID::CSSPropertyOffsetAnchor:
@@ -13237,8 +13852,11 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyRubyOverhang:
     case CSSPropertyID::CSSPropertyRx:
     case CSSPropertyID::CSSPropertyRy:
+    case CSSPropertyID::CSSPropertyScrollAxisLock:
     case CSSPropertyID::CSSPropertyScrollBehavior:
+    case CSSPropertyID::CSSPropertyScrollMarkerGroup:
     case CSSPropertyID::CSSPropertyScrollSnapStop:
+    case CSSPropertyID::CSSPropertyScrollTargetGroup:
     case CSSPropertyID::CSSPropertyScrollbarGutter:
     case CSSPropertyID::CSSPropertyScrollbarWidth:
     case CSSPropertyID::CSSPropertyShapeRendering:
@@ -13258,6 +13876,7 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyTextDecorationStyle:
     case CSSPropertyID::CSSPropertyTextDecorationThickness:
     case CSSPropertyID::CSSPropertyTextEmphasisStyle:
+    case CSSPropertyID::CSSPropertyTextFit:
     case CSSPropertyID::CSSPropertyTextGroupAlign:
     case CSSPropertyID::CSSPropertyTextJustify:
     case CSSPropertyID::CSSPropertyTextOverflow:
@@ -13274,6 +13893,7 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyTransitionProperty:
     case CSSPropertyID::CSSPropertyTriggerScope:
     case CSSPropertyID::CSSPropertyUnicodeBidi:
+    case CSSPropertyID::CSSPropertyUserSelect:
     case CSSPropertyID::CSSPropertyVectorEffect:
     case CSSPropertyID::CSSPropertyVerticalAlign:
     case CSSPropertyID::CSSPropertyViewTransitionClass:
@@ -13296,7 +13916,6 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyWebkitCursorVisibility:
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitAfter:
     case CSSPropertyID::CSSPropertyWebkitHyphenateLimitBefore:
-    case CSSPropertyID::CSSPropertyWebkitHyphenateLimitLines:
     case CSSPropertyID::CSSPropertyWebkitInitialLetter:
     case CSSPropertyID::CSSPropertyWebkitLineAlign:
     case CSSPropertyID::CSSPropertyWebkitLineBoxContain:
@@ -13315,7 +13934,6 @@ bool CSSPropertyParsing::isKeywordFastPathEligibleStyleProperty(CSSPropertyID id
     case CSSPropertyID::CSSPropertyWebkitTextStrokeWidth:
     case CSSPropertyID::CSSPropertyWebkitUserDrag:
     case CSSPropertyID::CSSPropertyWebkitUserModify:
-    case CSSPropertyID::CSSPropertyWebkitUserSelect:
     case CSSPropertyID::CSSPropertyBorderBottomStyle:
     case CSSPropertyID::CSSPropertyBorderBottomWidth:
     case CSSPropertyID::CSSPropertyBorderLeftStyle:

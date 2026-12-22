@@ -317,18 +317,18 @@ css/CSS2/floats/float-nowrap-3.html	PASS
 css/CSS2/floats/float-nowrap-4.html	FAIL
 css/CSS2/floats/float-nowrap-5.html	PASS
 css/CSS2/floats/float-nowrap-6.html	PASS
-css/CSS2/floats/float-nowrap-7.html	FAIL
-css/CSS2/floats/float-nowrap-8.html	FAIL
-css/CSS2/floats/float-nowrap-9.html	FAIL
+css/CSS2/floats/float-nowrap-7.html	PASS
+css/CSS2/floats/float-nowrap-8.html	PASS
+css/CSS2/floats/float-nowrap-9.html	PASS
 css/CSS2/floats/float-nowrap-hyphen-rewind-1.html	PASS
 css/CSS2/floats/float-root.html	PASS
 css/CSS2/floats/float-table-align-left-quirk.html	PASS
 css/CSS2/floats/float-under-flatten-under-preserve-3d.html	PASS
-css/CSS2/floats/float-wider-than-line-inside-inline-with-block.html	FAIL
+css/CSS2/floats/float-wider-than-line-inside-inline-with-block.html	PASS
 css/CSS2/floats/float-with-absolutely-positioned-child-with-static-inset.html	PASS
 css/CSS2/floats/floated-table-wider-than-specified.html	PASS
 css/CSS2/floats/floats-in-table-caption-001.html	PASS
-css/CSS2/floats/floats-line-wrap-shifted-001.html	FAIL
+css/CSS2/floats/floats-line-wrap-shifted-001.html	PASS
 css/CSS2/floats/floats-placement-001.html	PASS
 css/CSS2/floats/floats-placement-002.html	PASS
 css/CSS2/floats/floats-placement-003.html	PASS
@@ -386,7 +386,7 @@ css/CSS2/floats/floats-wrap-top-below-inline-002r.xht	PASS
 css/CSS2/floats/floats-wrap-top-below-inline-003l.xht	PASS
 css/CSS2/floats/floats-wrap-top-below-inline-003r.xht	PASS
 css/CSS2/floats/floats-zero-height-wrap-001.xht	PASS
-css/CSS2/floats/floats-zero-height-wrap-002.xht	FAIL
+css/CSS2/floats/floats-zero-height-wrap-002.xht	PASS
 css/CSS2/floats/intrinsic-size-float-and-line.html	PASS
 css/CSS2/floats/negative-block-margin-pushing-float-out-of-block-formatting-context.html	PASS
 css/CSS2/floats/negative-margin-float-positioning.html	PASS
@@ -1458,7 +1458,7 @@ css/CSS2/normal-flow/block-in-inline-empty-003.xht	PASS
 css/CSS2/normal-flow/block-in-inline-empty-004.xht	PASS
 css/CSS2/normal-flow/block-in-inline-first-line-001.html	PASS
 css/CSS2/normal-flow/block-in-inline-first-line-002.html	PASS
-css/CSS2/normal-flow/block-in-inline-float-between-001.xht	FAIL
+css/CSS2/normal-flow/block-in-inline-float-between-001.xht	PASS
 css/CSS2/normal-flow/block-in-inline-float-in-layer-001.html	FAIL
 css/CSS2/normal-flow/block-in-inline-margins-001a.xht	PASS
 css/CSS2/normal-flow/block-in-inline-margins-001b.xht	PASS
@@ -1502,7 +1502,7 @@ css/CSS2/normal-flow/blocks-022.xht	PASS
 css/CSS2/normal-flow/blocks-025.xht	PASS
 css/CSS2/normal-flow/blocks-026.xht	PASS
 css/CSS2/normal-flow/child-bottom-margin-in-unresolvable-percentage-height.html	PASS
-css/CSS2/normal-flow/clearance-covers-the-margin-of-a-collapsed-through-block-in-inline.html	FAIL
+css/CSS2/normal-flow/clearance-covers-the-margin-of-a-collapsed-through-block-in-inline.html	PASS
 css/CSS2/normal-flow/float-percentage-resolution-quirks-mode.html	PASS
 css/CSS2/normal-flow/height-001.xht	PASS
 css/CSS2/normal-flow/height-002.xht	PASS
@@ -2343,12 +2343,12 @@ css/CSS2/text/white-space-collapsing-002.xht	PASS
 css/CSS2/text/white-space-collapsing-003.xht	PASS
 css/CSS2/text/white-space-collapsing-004.xht	PASS
 css/CSS2/text/white-space-collapsing-005.xht	PASS
-css/CSS2/text/white-space-collapsing-bidi-001.xht	FAIL
+css/CSS2/text/white-space-collapsing-bidi-001.xht	PASS
 css/CSS2/text/white-space-collapsing-bidi-002.xht	PASS
 css/CSS2/text/white-space-collapsing-bidi-003.xht	PASS
 css/CSS2/text/white-space-collapsing-breaks-001.xht	PASS
 css/CSS2/text/white-space-generated-content-before-001.xht	PASS
-css/CSS2/text/white-space-mixed-001.xht	FAIL
+css/CSS2/text/white-space-mixed-001.xht	PASS
 css/CSS2/text/white-space-mixed-002.xht	PASS
 css/CSS2/text/white-space-mixed-003.xht	PASS
 css/CSS2/text/white-space-normal-001.xht	PASS
@@ -2542,7 +2542,7 @@ css/CSS2/visuren/emptyspan-2.html	PASS
 css/CSS2/visuren/emptyspan-3.html	PASS
 css/CSS2/visuren/emptyspan-4.html	PASS
 css/CSS2/visuren/fixed-pos-stacking-001.xht	PASS
-css/CSS2/visuren/float-inside-inline-between-blocks-1.html	FAIL
+css/CSS2/visuren/float-inside-inline-between-blocks-1.html	PASS
 css/CSS2/visuren/inherit-static-offset-001.xht	PASS
 css/CSS2/visuren/inherit-static-offset-002.xht	PASS
 css/CSS2/visuren/inherit-static-offset-003.xht	PASS
@@ -7592,15 +7592,15 @@ css/css-flexbox/parsing/flex-basis-computed.html | Property flex-basis value 'co
 css/css-flexbox/parsing/flex-basis-computed.html | Property flex-basis value 'fit-content'	PASS
 css/css-flexbox/parsing/flex-basis-computed.html | Property flex-basis value 'max-content'	PASS
 css/css-flexbox/parsing/flex-basis-computed.html | Property flex-basis value 'min-content'	PASS
-css/css-flexbox/parsing/flex-basis-fit-content-function.html | Property flex-basis value 'fit-content(10px)'	FAIL
-css/css-flexbox/parsing/flex-basis-fit-content-function.html | Property flex-basis value 'fit-content(20%)'	FAIL
-css/css-flexbox/parsing/flex-basis-fit-content-function.html | Property flex-basis value 'fit-content(calc(10px + 0.5em))'	FAIL
+css/css-flexbox/parsing/flex-basis-fit-content-function.html | Property flex-basis value 'fit-content(10px)'	PASS
+css/css-flexbox/parsing/flex-basis-fit-content-function.html | Property flex-basis value 'fit-content(20%)'	PASS
+css/css-flexbox/parsing/flex-basis-fit-content-function.html | Property flex-basis value 'fit-content(calc(10px + 0.5em))'	PASS
 css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content()" should not set the property value	PASS
 css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(-10px)" should not set the property value	PASS
-css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(10%)" should set the property value	FAIL
-css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(10px)" should set the property value	FAIL
+css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(10%)" should set the property value	PASS
+css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(10px)" should set the property value	PASS
 css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(auto)" should not set the property value	PASS
-css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(calc(10% - 0.5em))" should set the property value	FAIL
+css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(calc(10% - 0.5em))" should set the property value	PASS
 css/css-flexbox/parsing/flex-basis-invalid.html | e.style['flex-basis'] = "-1px" should not set the property value	PASS
 css/css-flexbox/parsing/flex-basis-invalid.html | e.style['flex-basis'] = "-2%" should not set the property value	PASS
 css/css-flexbox/parsing/flex-basis-invalid.html | e.style['flex-basis'] = "3px 4%" should not set the property value	PASS
@@ -7608,15 +7608,15 @@ css/css-flexbox/parsing/flex-basis-invalid.html | e.style['flex-basis'] = "ancho
 css/css-flexbox/parsing/flex-basis-invalid.html | e.style['flex-basis'] = "anchor-size(--a width, 10px)" should not set the property value	PASS
 css/css-flexbox/parsing/flex-basis-invalid.html | e.style['flex-basis'] = "auto content" should not set the property value	PASS
 css/css-flexbox/parsing/flex-basis-invalid.html | e.style['flex-basis'] = "none" should not set the property value	PASS
-css/css-flexbox/parsing/flex-basis-stretch-function.html | Property flex-basis value 'stretch(10px)'	FAIL
-css/css-flexbox/parsing/flex-basis-stretch-function.html | Property flex-basis value 'stretch(20%)'	FAIL
-css/css-flexbox/parsing/flex-basis-stretch-function.html | Property flex-basis value 'stretch(calc(10px + 0.5em))'	FAIL
+css/css-flexbox/parsing/flex-basis-stretch-function.html | Property flex-basis value 'stretch(10px)'	PASS
+css/css-flexbox/parsing/flex-basis-stretch-function.html | Property flex-basis value 'stretch(20%)'	PASS
+css/css-flexbox/parsing/flex-basis-stretch-function.html | Property flex-basis value 'stretch(calc(10px + 0.5em))'	PASS
 css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch()" should not set the property value	PASS
 css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(-10px)" should not set the property value	PASS
-css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(10%)" should set the property value	FAIL
-css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(10px)" should set the property value	FAIL
+css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(10%)" should set the property value	PASS
+css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(10px)" should set the property value	PASS
 css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(auto)" should not set the property value	PASS
-css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(calc(10% - 0.5em))" should set the property value	FAIL
+css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(calc(10% - 0.5em))" should set the property value	PASS
 css/css-flexbox/parsing/flex-basis-valid.html | e.style['flex-basis'] = "1px" should set the property value	PASS
 css/css-flexbox/parsing/flex-basis-valid.html | e.style['flex-basis'] = "400%" should set the property value	PASS
 css/css-flexbox/parsing/flex-basis-valid.html | e.style['flex-basis'] = "auto" should set the property value	PASS
@@ -8181,23 +8181,23 @@ css/css-fonts/parsing/font-style-valid.html | e.style['font-style'] = "oblique c
 css/css-fonts/parsing/font-style-valid.html | e.style['font-style'] = "oblique calc(90deg)" should set the property value	PASS
 css/css-fonts/parsing/font-style-valid.html | e.style['font-style'] = "oblique" should set the property value	PASS
 css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'none'	PASS
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'oblique-only position'	FAIL
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'oblique-only small-caps position'	FAIL
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'oblique-only small-caps'	FAIL
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'oblique-only'	FAIL
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'position'	FAIL
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'small-caps position'	FAIL
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'oblique-only position'	PASS
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'oblique-only small-caps position'	PASS
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'oblique-only small-caps'	PASS
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'oblique-only'	PASS
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'position'	PASS
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'small-caps position'	PASS
 css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'small-caps'	PASS
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'style position'	FAIL
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'style small-caps position'	FAIL
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'style position'	PASS
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'style small-caps position'	PASS
 css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'style small-caps'	PASS
 css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'style'	PASS
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight oblique-only small-caps position'	FAIL
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight oblique-only small-caps'	FAIL
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight oblique-only'	FAIL
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight position'	FAIL
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight oblique-only small-caps position'	PASS
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight oblique-only small-caps'	PASS
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight oblique-only'	PASS
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight position'	PASS
 css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight small-caps'	PASS
-css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight style small-caps position'	FAIL
+css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight style small-caps position'	PASS
 css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight style small-caps'	PASS
 css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight style'	PASS
 css/css-fonts/parsing/font-synthesis-computed.html | Property font-synthesis value 'weight'	PASS
@@ -8215,8 +8215,8 @@ css/css-fonts/parsing/font-synthesis-invalid.html | e.style['font-synthesis'] = 
 css/css-fonts/parsing/font-synthesis-invalid.html | e.style['font-synthesis'] = "style oblique-only" should not set the property value	PASS
 css/css-fonts/parsing/font-synthesis-position-invalid.html | e.style['font-synthesis-position'] = "auto none" should not set the property value	PASS
 css/css-fonts/parsing/font-synthesis-position-invalid.html | e.style['font-synthesis-position'] = "normal" should not set the property value	PASS
-css/css-fonts/parsing/font-synthesis-position-valid.html | e.style['font-synthesis-position'] = "auto" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-position-valid.html | e.style['font-synthesis-position'] = "none" should set the property value	FAIL
+css/css-fonts/parsing/font-synthesis-position-valid.html | e.style['font-synthesis-position'] = "auto" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-position-valid.html | e.style['font-synthesis-position'] = "none" should set the property value	PASS
 css/css-fonts/parsing/font-synthesis-small-caps-invalid.html | e.style['font-synthesis-small-caps'] = "auto none" should not set the property value	PASS
 css/css-fonts/parsing/font-synthesis-small-caps-invalid.html | e.style['font-synthesis-small-caps'] = "normal" should not set the property value	PASS
 css/css-fonts/parsing/font-synthesis-small-caps-valid.html | e.style['font-synthesis-small-caps'] = "auto" should set the property value	PASS
@@ -8227,21 +8227,21 @@ css/css-fonts/parsing/font-synthesis-style-invalid.html | e.style['font-synthesi
 css/css-fonts/parsing/font-synthesis-style-invalid.html | e.style['font-synthesis-style'] = "oblique-only auto" should not set the property value	PASS
 css/css-fonts/parsing/font-synthesis-style-valid.html | e.style['font-synthesis-style'] = "auto" should set the property value	PASS
 css/css-fonts/parsing/font-synthesis-style-valid.html | e.style['font-synthesis-style'] = "none" should set the property value	PASS
-css/css-fonts/parsing/font-synthesis-style-valid.html | e.style['font-synthesis-style'] = "oblique-only" should set the property value	FAIL
+css/css-fonts/parsing/font-synthesis-style-valid.html | e.style['font-synthesis-style'] = "oblique-only" should set the property value	PASS
 css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "none" should set the property value	PASS
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "oblique-only small-caps weight " should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "oblique-only weight small-caps" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "oblique-only weight" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "oblique-only" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position oblique-only" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position style" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position weight oblique-only" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position weight small-caps oblique-only" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position weight small-caps style" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position weight style" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position" should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "small-caps oblique-only weight " should set the property value	FAIL
-css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "small-caps oblique-only" should set the property value	FAIL
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "oblique-only small-caps weight " should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "oblique-only weight small-caps" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "oblique-only weight" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "oblique-only" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position oblique-only" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position style" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position weight oblique-only" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position weight small-caps oblique-only" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position weight small-caps style" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position weight style" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "position" should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "small-caps oblique-only weight " should set the property value	PASS
+css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "small-caps oblique-only" should set the property value	PASS
 css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "small-caps style weight " should set the property value	PASS
 css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "small-caps style" should set the property value	PASS
 css/css-fonts/parsing/font-synthesis-valid.html | e.style['font-synthesis'] = "small-caps weight" should set the property value	PASS
@@ -13212,9 +13212,9 @@ css/css-overflow/parsing/block-ellipsis-invalid.html | e.style['block-ellipsis']
 css/css-overflow/parsing/block-ellipsis-invalid.html | e.style['block-ellipsis'] = "no-ellipsis auto" should not set the property value	PASS
 css/css-overflow/parsing/block-ellipsis-invalid.html | e.style['block-ellipsis'] = "none auto" should not set the property value	PASS
 css/css-overflow/parsing/block-ellipsis-invalid.html | e.style['block-ellipsis'] = "none" should not set the property value	PASS
-css/css-overflow/parsing/block-ellipsis-valid.html | e.style['block-ellipsis'] = "\" etc., etc. \"" should set the property value	FAIL
-css/css-overflow/parsing/block-ellipsis-valid.html | e.style['block-ellipsis'] = "ellipsis" should set the property value	FAIL
-css/css-overflow/parsing/block-ellipsis-valid.html | e.style['block-ellipsis'] = "no-ellipsis" should set the property value	FAIL
+css/css-overflow/parsing/block-ellipsis-valid.html | e.style['block-ellipsis'] = "\" etc., etc. \"" should set the property value	PASS
+css/css-overflow/parsing/block-ellipsis-valid.html | e.style['block-ellipsis'] = "ellipsis" should set the property value	PASS
+css/css-overflow/parsing/block-ellipsis-valid.html | e.style['block-ellipsis'] = "no-ellipsis" should set the property value	PASS
 css/css-overflow/parsing/continue-invalid.html | e.style['continue'] = "auto -webkit-legacy" should not set the property value	PASS
 css/css-overflow/parsing/continue-invalid.html | e.style['continue'] = "auto collapse" should not set the property value	PASS
 css/css-overflow/parsing/continue-invalid.html | e.style['continue'] = "auto discard" should not set the property value	PASS
@@ -13224,10 +13224,10 @@ css/css-overflow/parsing/continue-invalid.html | e.style['continue'] = "none" sh
 css/css-overflow/parsing/continue-invalid.html | e.style['continue'] = "normal -webkit-legacy" should not set the property value	PASS
 css/css-overflow/parsing/continue-invalid.html | e.style['continue'] = "normal collapse" should not set the property value	PASS
 css/css-overflow/parsing/continue-invalid.html | e.style['continue'] = "normal discard" should not set the property value	PASS
-css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "-webkit-legacy" should set the property value	FAIL
-css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "collapse" should set the property value	FAIL
-css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "discard" should set the property value	FAIL
-css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "normal" should set the property value	FAIL
+css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "-webkit-legacy" should set the property value	PASS
+css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "collapse" should set the property value	PASS
+css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "discard" should set the property value	PASS
+css/css-overflow/parsing/continue-valid.html | e.style['continue'] = "normal" should set the property value	PASS
 css/css-overflow/parsing/line-clamp-invalid.html | e.style['line-clamp'] = "-5" should not set the property value	PASS
 css/css-overflow/parsing/line-clamp-invalid.html | e.style['line-clamp'] = "-webkit-legacy" should not set the property value	PASS
 css/css-overflow/parsing/line-clamp-invalid.html | e.style['line-clamp'] = "0 -webkit-legacy" should not set the property value	PASS
@@ -13235,31 +13235,31 @@ css/css-overflow/parsing/line-clamp-invalid.html | e.style['line-clamp'] = "0" s
 css/css-overflow/parsing/line-clamp-invalid.html | e.style['line-clamp'] = "3 none" should not set the property value	PASS
 css/css-overflow/parsing/line-clamp-invalid.html | e.style['line-clamp'] = "none 2" should not set the property value	PASS
 css/css-overflow/parsing/line-clamp-invalid.html | e.style['line-clamp'] = "none no-ellipsis" should not set the property value	PASS
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "1 -webkit-legacy" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "1" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 auto -webkit-legacy" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 auto ellipsis" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 ellipsis auto -webkit-legacy" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 ellipsis auto" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "6" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "7 no-ellipsis" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "8 auto" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "8 ellipsis" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "9 \" etc., etc. \"" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "\" etc., etc. \" 12" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "\" etc., etc. \"" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto -webkit-legacy" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto 11" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto 3 ellipsis" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto ellipsis 3" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis 11" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis 3 auto" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis auto 3" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "no-ellipsis -webkit-legacy" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "no-ellipsis 10" should set the property value	FAIL
-css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "none" should set the property value	FAIL
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "1 -webkit-legacy" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "1" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 auto -webkit-legacy" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 auto ellipsis" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 ellipsis auto -webkit-legacy" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "3 ellipsis auto" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "6" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "7 no-ellipsis" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "8 auto" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "8 ellipsis" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "9 \" etc., etc. \"" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "\" etc., etc. \" 12" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "\" etc., etc. \"" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto -webkit-legacy" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto 11" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto 3 ellipsis" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto ellipsis 3" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "auto" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis 11" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis 3 auto" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis auto 3" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "ellipsis" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "no-ellipsis -webkit-legacy" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "no-ellipsis 10" should set the property value	PASS
+css/css-overflow/parsing/line-clamp-valid.html | e.style['line-clamp'] = "none" should set the property value	PASS
 css/css-overflow/parsing/max-lines-invalid.html | e.style['max-lines'] = "-5" should not set the property value	PASS
 css/css-overflow/parsing/max-lines-invalid.html | e.style['max-lines'] = "0" should not set the property value	PASS
 css/css-overflow/parsing/max-lines-invalid.html | e.style['max-lines'] = "1 none" should not set the property value	PASS
@@ -13268,15 +13268,15 @@ css/css-overflow/parsing/max-lines-invalid.html | e.style['max-lines'] = "auto a
 css/css-overflow/parsing/max-lines-invalid.html | e.style['max-lines'] = "none 2" should not set the property value	PASS
 css/css-overflow/parsing/max-lines-invalid.html | e.style['max-lines'] = "none none" should not set the property value	PASS
 css/css-overflow/parsing/max-lines-invalid.html | e.style['max-lines'] = "none" should not set the property value	PASS
-css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "1" should set the property value	FAIL
-css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "6" should set the property value	FAIL
-css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "7 auto" should set the property value	FAIL
-css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "auto 8" should set the property value	FAIL
-css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "auto" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px border-box'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px content-box'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px padding-box'	FAIL
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px'	FAIL
+css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "1" should set the property value	PASS
+css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "6" should set the property value	PASS
+css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "7 auto" should set the property value	PASS
+css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "auto 8" should set the property value	PASS
+css/css-overflow/parsing/max-lines-valid.html | e.style['max-lines'] = "auto" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px border-box'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px content-box'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px padding-box'	PASS
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '-10px'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '0px'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px border-box'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value '10px content-box'	PASS
@@ -13288,7 +13288,7 @@ css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'border-box'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(0.5em + 100px)'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 100px)'	PASS
-css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 150px)'	FAIL
+css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 150px)'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'calc(100px - 50px)'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box 0px'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'content-box 10px'	PASS
@@ -13298,9 +13298,9 @@ css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box calc(0.5em + 100px)'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box calc(100px - 100px)'	PASS
 css/css-overflow/parsing/overflow-clip-margin-computed.html | Property overflow-clip-margin value 'padding-box'	PASS
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px border-box" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px content-box" should set the property value	FAIL
-css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px" should set the property value	FAIL
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px border-box" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px content-box" should set the property value	PASS
+css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "-10px" should set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "0px content-box" should set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px border-box" should set the property value	PASS
 css/css-overflow/parsing/overflow-clip-margin.html | e.style['overflow-clip-margin'] = "10px content-box" should set the property value	PASS
@@ -13385,12 +13385,12 @@ css/css-overflow/parsing/overflow-valid.html | e.style['overflow-x'] = "scroll" 
 css/css-overflow/parsing/overflow-valid.html | e.style['overflow-x'] = "visible" should set the property value	PASS
 css/css-overflow/parsing/overflow-valid.html | e.style['overflow-y'] = "auto" should set the property value	PASS
 css/css-overflow/parsing/overflow-valid.html | e.style['overflow-y'] = "clip" should set the property value	PASS
-css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'auto'	FAIL
-css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'inherit'	FAIL
-css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'initial'	FAIL
-css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'none'	FAIL
-css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'revert'	FAIL
-css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'unset'	FAIL
+css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'auto'	PASS
+css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'inherit'	PASS
+css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'initial'	PASS
+css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'none'	PASS
+css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'revert'	PASS
+css/css-overflow/parsing/scroll-axis-lock-computed.html | Property scroll-axis-lock value 'unset'	PASS
 css/css-overflow/parsing/scroll-axis-lock-invalid.html | e.style['scroll-axis-lock'] = "10" should not set the property value	PASS
 css/css-overflow/parsing/scroll-axis-lock-invalid.html | e.style['scroll-axis-lock'] = "all" should not set the property value	PASS
 css/css-overflow/parsing/scroll-axis-lock-invalid.html | e.style['scroll-axis-lock'] = "always" should not set the property value	PASS
@@ -13399,23 +13399,23 @@ css/css-overflow/parsing/scroll-axis-lock-invalid.html | e.style['scroll-axis-lo
 css/css-overflow/parsing/scroll-axis-lock-invalid.html | e.style['scroll-axis-lock'] = "default" should not set the property value	PASS
 css/css-overflow/parsing/scroll-axis-lock-invalid.html | e.style['scroll-axis-lock'] = "proximity" should not set the property value	PASS
 css/css-overflow/parsing/scroll-axis-lock-invalid.html | e.style['scroll-axis-lock'] = "true" should not set the property value	PASS
-css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "auto" should set the property value	FAIL
-css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "inherit" should set the property value	FAIL
-css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "initial" should set the property value	FAIL
-css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "none" should set the property value	FAIL
-css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "revert" should set the property value	FAIL
-css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "unset" should set the property value	FAIL
-css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'after'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'before'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'inherit'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'initial'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'none'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'revert'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'unset'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.tentative.html | Property scroll-marker-group value 'after links'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.tentative.html | Property scroll-marker-group value 'after tabs'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.tentative.html | Property scroll-marker-group value 'before links'	FAIL
-css/css-overflow/parsing/scroll-markers-computed.tentative.html | Property scroll-marker-group value 'before tabs'	FAIL
+css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "auto" should set the property value	PASS
+css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "inherit" should set the property value	PASS
+css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "initial" should set the property value	PASS
+css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "none" should set the property value	PASS
+css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "revert" should set the property value	PASS
+css/css-overflow/parsing/scroll-axis-lock-valid.html | e.style['scroll-axis-lock'] = "unset" should set the property value	PASS
+css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'after'	PASS
+css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'before'	PASS
+css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'inherit'	PASS
+css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'initial'	PASS
+css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'none'	PASS
+css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'revert'	PASS
+css/css-overflow/parsing/scroll-markers-computed.html | Property scroll-marker-group value 'unset'	PASS
+css/css-overflow/parsing/scroll-markers-computed.tentative.html | Property scroll-marker-group value 'after links'	PASS
+css/css-overflow/parsing/scroll-markers-computed.tentative.html | Property scroll-marker-group value 'after tabs'	PASS
+css/css-overflow/parsing/scroll-markers-computed.tentative.html | Property scroll-marker-group value 'before links'	PASS
+css/css-overflow/parsing/scroll-markers-computed.tentative.html | Property scroll-marker-group value 'before tabs'	PASS
 css/css-overflow/parsing/scroll-markers-invalid.html | e.style['scroll-marker-group'] = "10" should not set the property value	PASS
 css/css-overflow/parsing/scroll-markers-invalid.html | e.style['scroll-marker-group'] = "before, after" should not set the property value	PASS
 css/css-overflow/parsing/scroll-markers-invalid.html | e.style['scroll-marker-group'] = "default" should not set the property value	PASS
@@ -13429,30 +13429,30 @@ css/css-overflow/parsing/scroll-markers-invalid.tentative.html | e.style['scroll
 css/css-overflow/parsing/scroll-markers-invalid.tentative.html | e.style['scroll-marker-group'] = "before before" should not set the property value	PASS
 css/css-overflow/parsing/scroll-markers-invalid.tentative.html | e.style['scroll-marker-group'] = "links after" should not set the property value	PASS
 css/css-overflow/parsing/scroll-markers-invalid.tentative.html | e.style['scroll-marker-group'] = "tabs before" should not set the property value	PASS
-css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "after" should set the property value	FAIL
-css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "before" should set the property value	FAIL
-css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "inherit" should set the property value	FAIL
-css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "initial" should set the property value	FAIL
-css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "none" should set the property value	FAIL
-css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "revert" should set the property value	FAIL
-css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "unset" should set the property value	FAIL
-css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'auto'	FAIL
-css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'inherit'	FAIL
-css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'initial'	FAIL
-css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'none'	FAIL
-css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'revert'	FAIL
-css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'unset'	FAIL
+css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "after" should set the property value	PASS
+css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "before" should set the property value	PASS
+css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "inherit" should set the property value	PASS
+css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "initial" should set the property value	PASS
+css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "none" should set the property value	PASS
+css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "revert" should set the property value	PASS
+css/css-overflow/parsing/scroll-markers-valid.html | e.style['scroll-marker-group'] = "unset" should set the property value	PASS
+css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'auto'	PASS
+css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'inherit'	PASS
+css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'initial'	PASS
+css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'none'	PASS
+css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'revert'	PASS
+css/css-overflow/parsing/scroll-target-group-computed.html | Property scroll-target-group value 'unset'	PASS
 css/css-overflow/parsing/scroll-target-group-invalid.html | e.style['scroll-target-group'] = "10" should not set the property value	PASS
 css/css-overflow/parsing/scroll-target-group-invalid.html | e.style['scroll-target-group'] = "all" should not set the property value	PASS
 css/css-overflow/parsing/scroll-target-group-invalid.html | e.style['scroll-target-group'] = "auto, auto" should not set the property value	PASS
 css/css-overflow/parsing/scroll-target-group-invalid.html | e.style['scroll-target-group'] = "default" should not set the property value	PASS
 css/css-overflow/parsing/scroll-target-group-invalid.html | e.style['scroll-target-group'] = "true" should not set the property value	PASS
-css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "auto" should set the property value	FAIL
-css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "inherit" should set the property value	FAIL
-css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "initial" should set the property value	FAIL
-css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "none" should set the property value	FAIL
-css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "revert" should set the property value	FAIL
-css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "unset" should set the property value	FAIL
+css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "auto" should set the property value	PASS
+css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "inherit" should set the property value	PASS
+css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "initial" should set the property value	PASS
+css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "none" should set the property value	PASS
+css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "revert" should set the property value	PASS
+css/css-overflow/parsing/scroll-target-group-valid.html | e.style['scroll-target-group'] = "unset" should set the property value	PASS
 css/css-overflow/parsing/scrollbar-gutter-invalid.html | e.style['scrollbar-gutter'] = "" should not set the property value	PASS
 css/css-overflow/parsing/scrollbar-gutter-invalid.html | e.style['scrollbar-gutter'] = "0" should not set the property value	PASS
 css/css-overflow/parsing/scrollbar-gutter-invalid.html | e.style['scrollbar-gutter'] = "1 2 3" should not set the property value	PASS
@@ -13841,9 +13841,9 @@ css/css-sizing/parsing/height-valid.html | e.style['height'] = "0.5em" should se
 css/css-sizing/parsing/height-valid.html | e.style['height'] = "10%" should set the property value	PASS
 css/css-sizing/parsing/height-valid.html | e.style['height'] = "auto" should set the property value	PASS
 css/css-sizing/parsing/height-valid.html | e.style['height'] = "calc(10% - 0.5em)" should set the property value	PASS
-css/css-sizing/parsing/height-valid.html | e.style['height'] = "fit-content(0.5em)" should set the property value	FAIL
-css/css-sizing/parsing/height-valid.html | e.style['height'] = "fit-content(10%)" should set the property value	FAIL
-css/css-sizing/parsing/height-valid.html | e.style['height'] = "fit-content(calc(10% - 0.5em))" should set the property value	FAIL
+css/css-sizing/parsing/height-valid.html | e.style['height'] = "fit-content(0.5em)" should set the property value	PASS
+css/css-sizing/parsing/height-valid.html | e.style['height'] = "fit-content(10%)" should set the property value	PASS
+css/css-sizing/parsing/height-valid.html | e.style['height'] = "fit-content(calc(10% - 0.5em))" should set the property value	PASS
 css/css-sizing/parsing/height-valid.html | e.style['height'] = "max-content" should set the property value	PASS
 css/css-sizing/parsing/height-valid.html | e.style['height'] = "min-content" should set the property value	PASS
 css/css-sizing/parsing/max-height-computed.html | Property max-height value '10px'	PASS
@@ -13851,10 +13851,10 @@ css/css-sizing/parsing/max-height-computed.html | Property max-height value '20%
 css/css-sizing/parsing/max-height-computed.html | Property max-height value 'calc(10% + 40px)'	PASS
 css/css-sizing/parsing/max-height-computed.html | Property max-height value 'calc(10px + 0.5em)'	PASS
 css/css-sizing/parsing/max-height-computed.html | Property max-height value 'calc(10px - 0.5em)'	PASS
-css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(10px)'	FAIL
-css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(20%)'	FAIL
-css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(calc(10% + 40px))'	FAIL
-css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(calc(10px + 0.5em))'	FAIL
+css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(10px)'	PASS
+css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(20%)'	PASS
+css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(calc(10% + 40px))'	PASS
+css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(calc(10px + 0.5em))'	PASS
 css/css-sizing/parsing/max-height-computed.html | Property max-height value 'max-content'	PASS
 css/css-sizing/parsing/max-height-computed.html | Property max-height value 'min-content'	PASS
 css/css-sizing/parsing/max-height-computed.html | Property max-height value 'none'	PASS
@@ -13866,9 +13866,9 @@ css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "0" shoul
 css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "0.5em" should set the property value	PASS
 css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "10%" should set the property value	PASS
 css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "calc(10% - 0.5em)" should set the property value	PASS
-css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "fit-content(0.5em)" should set the property value	FAIL
-css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "fit-content(10%)" should set the property value	FAIL
-css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "fit-content(calc(10% - 0.5em))" should set the property value	FAIL
+css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "fit-content(0.5em)" should set the property value	PASS
+css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "fit-content(10%)" should set the property value	PASS
+css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "fit-content(calc(10% - 0.5em))" should set the property value	PASS
 css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "max-content" should set the property value	PASS
 css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "min-content" should set the property value	PASS
 css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "none" should set the property value	PASS
@@ -13901,10 +13901,10 @@ css/css-sizing/parsing/max-width-computed.html | Property max-width value '20%'	
 css/css-sizing/parsing/max-width-computed.html | Property max-width value 'calc(10% + 40px)'	PASS
 css/css-sizing/parsing/max-width-computed.html | Property max-width value 'calc(10px + 0.5em)'	PASS
 css/css-sizing/parsing/max-width-computed.html | Property max-width value 'calc(10px - 0.5em)'	PASS
-css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(10px)'	FAIL
-css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(20%)'	FAIL
-css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(calc(10% + 40px))'	FAIL
-css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(calc(10px + 0.5em))'	FAIL
+css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(10px)'	PASS
+css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(20%)'	PASS
+css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(calc(10% + 40px))'	PASS
+css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(calc(10px + 0.5em))'	PASS
 css/css-sizing/parsing/max-width-computed.html | Property max-width value 'max-content'	PASS
 css/css-sizing/parsing/max-width-computed.html | Property max-width value 'min-content'	PASS
 css/css-sizing/parsing/max-width-computed.html | Property max-width value 'none'	PASS
@@ -13916,9 +13916,9 @@ css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "0" should 
 css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "0.5em" should set the property value	PASS
 css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "10%" should set the property value	PASS
 css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "calc(10% - 0.5em)" should set the property value	PASS
-css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "fit-content(0.5em)" should set the property value	FAIL
-css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "fit-content(10%)" should set the property value	FAIL
-css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "fit-content(calc(10% - 0.5em))" should set the property value	FAIL
+css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "fit-content(0.5em)" should set the property value	PASS
+css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "fit-content(10%)" should set the property value	PASS
+css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "fit-content(calc(10% - 0.5em))" should set the property value	PASS
 css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "max-content" should set the property value	PASS
 css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "min-content" should set the property value	PASS
 css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "none" should set the property value	PASS
@@ -13927,10 +13927,10 @@ css/css-sizing/parsing/min-height-computed.html | Property min-height value '20%
 css/css-sizing/parsing/min-height-computed.html | Property min-height value 'calc(10% + 40px)'	PASS
 css/css-sizing/parsing/min-height-computed.html | Property min-height value 'calc(10px + 0.5em)'	PASS
 css/css-sizing/parsing/min-height-computed.html | Property min-height value 'calc(10px - 0.5em)'	PASS
-css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(10px)'	FAIL
-css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(20%)'	FAIL
-css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(calc(10% + 40px))'	FAIL
-css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(calc(10px + 0.5em))'	FAIL
+css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(10px)'	PASS
+css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(20%)'	PASS
+css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(calc(10% + 40px))'	PASS
+css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(calc(10px + 0.5em))'	PASS
 css/css-sizing/parsing/min-height-computed.html | Property min-height value 'max-content'	PASS
 css/css-sizing/parsing/min-height-computed.html | Property min-height value 'min-content'	PASS
 css/css-sizing/parsing/min-height-invalid.html | e.style['min-height'] = "-0.5em" should not set the property value	PASS
@@ -13949,9 +13949,9 @@ css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "0.5em" s
 css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "10%" should set the property value	PASS
 css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "auto" should set the property value	PASS
 css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "calc(10% - 0.5em)" should set the property value	PASS
-css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "fit-content(0.5em)" should set the property value	FAIL
-css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "fit-content(10%)" should set the property value	FAIL
-css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "fit-content(calc(10% - 0.5em))" should set the property value	FAIL
+css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "fit-content(0.5em)" should set the property value	PASS
+css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "fit-content(10%)" should set the property value	PASS
+css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "fit-content(calc(10% - 0.5em))" should set the property value	PASS
 css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "max-content" should set the property value	PASS
 css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "min-content" should set the property value	PASS
 css/css-sizing/parsing/min-size-invalid.html | e.style['min-size'] = "-10px" should not set the property value	PASS
@@ -13983,10 +13983,10 @@ css/css-sizing/parsing/min-width-computed.html | Property min-width value '20%'	
 css/css-sizing/parsing/min-width-computed.html | Property min-width value 'calc(10% + 40px)'	PASS
 css/css-sizing/parsing/min-width-computed.html | Property min-width value 'calc(10px + 0.5em)'	PASS
 css/css-sizing/parsing/min-width-computed.html | Property min-width value 'calc(10px - 0.5em)'	PASS
-css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(10px)'	FAIL
-css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(20%)'	FAIL
-css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(calc(10% + 40px))'	FAIL
-css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(calc(10px + 0.5em))'	FAIL
+css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(10px)'	PASS
+css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(20%)'	PASS
+css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(calc(10% + 40px))'	PASS
+css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(calc(10px + 0.5em))'	PASS
 css/css-sizing/parsing/min-width-computed.html | Property min-width value 'max-content'	PASS
 css/css-sizing/parsing/min-width-computed.html | Property min-width value 'min-content'	PASS
 css/css-sizing/parsing/min-width-invalid.html | e.style['min-width'] = "-0.5em" should not set the property value	PASS
@@ -14005,9 +14005,9 @@ css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "0.5em" sho
 css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "10%" should set the property value	PASS
 css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "auto" should set the property value	PASS
 css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "calc(10% - 0.5em)" should set the property value	PASS
-css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "fit-content(0.5em)" should set the property value	FAIL
-css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "fit-content(10%)" should set the property value	FAIL
-css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "fit-content(calc(10% - 0.5em))" should set the property value	FAIL
+css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "fit-content(0.5em)" should set the property value	PASS
+css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "fit-content(10%)" should set the property value	PASS
+css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "fit-content(calc(10% - 0.5em))" should set the property value	PASS
 css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "max-content" should set the property value	PASS
 css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "min-content" should set the property value	PASS
 css/css-sizing/parsing/size-invalid.html | e.style['size'] = "100px 200px 300px" should not set the property value	PASS
@@ -14035,9 +14035,9 @@ css/css-sizing/parsing/width-valid.html | e.style['width'] = "0.5em" should set 
 css/css-sizing/parsing/width-valid.html | e.style['width'] = "10%" should set the property value	PASS
 css/css-sizing/parsing/width-valid.html | e.style['width'] = "auto" should set the property value	PASS
 css/css-sizing/parsing/width-valid.html | e.style['width'] = "calc(10% - 0.5em)" should set the property value	PASS
-css/css-sizing/parsing/width-valid.html | e.style['width'] = "fit-content(0.5em)" should set the property value	FAIL
-css/css-sizing/parsing/width-valid.html | e.style['width'] = "fit-content(10%)" should set the property value	FAIL
-css/css-sizing/parsing/width-valid.html | e.style['width'] = "fit-content(calc(10% - 0.5em))" should set the property value	FAIL
+css/css-sizing/parsing/width-valid.html | e.style['width'] = "fit-content(0.5em)" should set the property value	PASS
+css/css-sizing/parsing/width-valid.html | e.style['width'] = "fit-content(10%)" should set the property value	PASS
+css/css-sizing/parsing/width-valid.html | e.style['width'] = "fit-content(calc(10% - 0.5em))" should set the property value	PASS
 css/css-sizing/parsing/width-valid.html | e.style['width'] = "max-content" should set the property value	PASS
 css/css-sizing/parsing/width-valid.html | e.style['width'] = "min-content" should set the property value	PASS
 css/css-tables/absolute-tables-007.html	PASS
@@ -14226,17 +14226,17 @@ css/css-text/parsing/hyphenate-character-valid.html | e.style['hyphenate-charact
 css/css-text/parsing/hyphenate-character-valid.html | e.style['hyphenate-character'] = "\"\"" should set the property value	PASS
 css/css-text/parsing/hyphenate-character-valid.html | e.style['hyphenate-character'] = "\"\\1400\"" should set the property value	PASS
 css/css-text/parsing/hyphenate-character-valid.html | e.style['hyphenate-character'] = "auto" should set the property value	PASS
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5 2 3'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5 2 calc(3.1)'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5 2'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto 2 2'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto 2 auto'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto 2'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto auto 2'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto auto auto'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto auto'	FAIL
-css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto'	FAIL
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5 2 3'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5 2 calc(3.1)'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5 2'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto 2 2'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto 2 auto'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto 2'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto auto 2'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto auto auto'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto auto'	PASS
+css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto'	PASS
 css/css-text/parsing/hyphenate-limit-chars-invalid.html | e.style['hyphenate-limit-chars'] = "1 1.2" should not set the property value	PASS
 css/css-text/parsing/hyphenate-limit-chars-invalid.html | e.style['hyphenate-limit-chars'] = "1 2 1.2" should not set the property value	PASS
 css/css-text/parsing/hyphenate-limit-chars-invalid.html | e.style['hyphenate-limit-chars'] = "1 2 3 4" should not set the property value	PASS
@@ -14245,22 +14245,22 @@ css/css-text/parsing/hyphenate-limit-chars-invalid.html | e.style['hyphenate-lim
 css/css-text/parsing/hyphenate-limit-chars-invalid.html | e.style['hyphenate-limit-chars'] = "1.2" should not set the property value	PASS
 css/css-text/parsing/hyphenate-limit-chars-invalid.html | e.style['hyphenate-limit-chars'] = "none" should not set the property value	PASS
 css/css-text/parsing/hyphenate-limit-chars-invalid.html | e.style['hyphenate-limit-chars'] = "normal" should not set the property value	PASS
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5 2 2" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5 2 3" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5 2" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto 2 2" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto 2 auto" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto 2" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto auto 2" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto auto auto" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto auto" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value '0'	FAIL
-css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value '4'	FAIL
-css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value 'calc(2 + 2)'	FAIL
-css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value 'calc(4.1)'	FAIL
-css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value 'no-limit'	FAIL
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5 2 2" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5 2 3" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5 2" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto 2 2" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto 2 auto" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto 2" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto auto 2" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto auto auto" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto auto" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value '0'	PASS
+css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value '4'	PASS
+css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value 'calc(2 + 2)'	PASS
+css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value 'calc(4.1)'	PASS
+css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value 'no-limit'	PASS
 css/css-text/parsing/hyphenate-limit-lines-invalid.html | e.style['hyphenate-limit-lines'] = "-1" should not set the property value	PASS
 css/css-text/parsing/hyphenate-limit-lines-invalid.html | e.style['hyphenate-limit-lines'] = "1 2" should not set the property value	PASS
 css/css-text/parsing/hyphenate-limit-lines-invalid.html | e.style['hyphenate-limit-lines'] = "1.2" should not set the property value	PASS
@@ -14269,9 +14269,9 @@ css/css-text/parsing/hyphenate-limit-lines-invalid.html | e.style['hyphenate-lim
 css/css-text/parsing/hyphenate-limit-lines-invalid.html | e.style['hyphenate-limit-lines'] = "auto" should not set the property value	PASS
 css/css-text/parsing/hyphenate-limit-lines-invalid.html | e.style['hyphenate-limit-lines'] = "no-limit 2" should not set the property value	PASS
 css/css-text/parsing/hyphenate-limit-lines-invalid.html | e.style['hyphenate-limit-lines'] = "none" should not set the property value	PASS
-css/css-text/parsing/hyphenate-limit-lines-valid.html | e.style['hyphenate-limit-lines'] = "0" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-lines-valid.html | e.style['hyphenate-limit-lines'] = "4" should set the property value	FAIL
-css/css-text/parsing/hyphenate-limit-lines-valid.html | e.style['hyphenate-limit-lines'] = "no-limit" should set the property value	FAIL
+css/css-text/parsing/hyphenate-limit-lines-valid.html | e.style['hyphenate-limit-lines'] = "0" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-lines-valid.html | e.style['hyphenate-limit-lines'] = "4" should set the property value	PASS
+css/css-text/parsing/hyphenate-limit-lines-valid.html | e.style['hyphenate-limit-lines'] = "no-limit" should set the property value	PASS
 css/css-text/parsing/hyphens-computed.html | Property hyphens value 'auto'	PASS
 css/css-text/parsing/hyphens-computed.html | Property hyphens value 'manual'	PASS
 css/css-text/parsing/hyphens-computed.html | Property hyphens value 'none'	PASS
@@ -14351,13 +14351,13 @@ css/css-text/parsing/text-align-all-invalid.html | e.style['text-align-all'] = "
 css/css-text/parsing/text-align-all-invalid.html | e.style['text-align-all'] = "left right" should not set the property value	PASS
 css/css-text/parsing/text-align-all-invalid.html | e.style['text-align-all'] = "match-parent match-parent" should not set the property value	PASS
 css/css-text/parsing/text-align-all-invalid.html | e.style['text-align-all'] = "start end" should not set the property value	PASS
-css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "center" should set the property value	FAIL
-css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "end" should set the property value	FAIL
-css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "justify" should set the property value	FAIL
-css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "left" should set the property value	FAIL
-css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "match-parent" should set the property value	FAIL
-css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "right" should set the property value	FAIL
-css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "start" should set the property value	FAIL
+css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "center" should set the property value	PASS
+css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "end" should set the property value	PASS
+css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "justify" should set the property value	PASS
+css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "left" should set the property value	PASS
+css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "match-parent" should set the property value	PASS
+css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "right" should set the property value	PASS
+css/css-text/parsing/text-align-all-valid.html | e.style['text-align-all'] = "start" should set the property value	PASS
 css/css-text/parsing/text-align-computed.html | Property text-align value 'center'	PASS
 css/css-text/parsing/text-align-computed.html | Property text-align value 'end'	PASS
 css/css-text/parsing/text-align-computed.html | Property text-align value 'justify'	PASS
@@ -14394,7 +14394,7 @@ css/css-text/parsing/text-align-last-valid.html | e.style['text-align-last'] = "
 css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "center" should set the property value	PASS
 css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "end" should set the property value	PASS
 css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "justify" should set the property value	PASS
-css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "justify-all" should set the property value	FAIL
+css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "justify-all" should set the property value	PASS
 css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "left" should set the property value	PASS
 css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "match-parent" should set the property value	PASS
 css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "right" should set the property value	PASS
@@ -14491,32 +14491,32 @@ css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "re
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha ideograph-numeric" should set the property value	FAIL
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha" should set the property value	FAIL
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation" should set the property value	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow consistent 300%'	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow consistent'	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow per-line 200%'	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow per-line'	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow per-line-all'	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow'	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'none'	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'shrink consistent 20%'	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'shrink per-line 40%'	FAIL
-css/css-text/parsing/text-fit-computed.html | Property text-fit value 'shrink'	FAIL
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow consistent 300%'	PASS
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow consistent'	PASS
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow per-line 200%'	PASS
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow per-line'	PASS
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow per-line-all'	PASS
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow'	PASS
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'none'	PASS
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'shrink consistent 20%'	PASS
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'shrink per-line 40%'	PASS
+css/css-text/parsing/text-fit-computed.html | Property text-fit value 'shrink'	PASS
 css/css-text/parsing/text-fit-invalid.html | e.style['text-fit'] = "consistent 100%" should not set the property value	PASS
 css/css-text/parsing/text-fit-invalid.html | e.style['text-fit'] = "grow 150% consistent" should not set the property value	PASS
 css/css-text/parsing/text-fit-invalid.html | e.style['text-fit'] = "grow consistent 1.0" should not set the property value	PASS
 css/css-text/parsing/text-fit-invalid.html | e.style['text-fit'] = "larger" should not set the property value	PASS
 css/css-text/parsing/text-fit-invalid.html | e.style['text-fit'] = "smaller" should not set the property value	PASS
 css/css-text/parsing/text-fit-invalid.html | e.style['text-fit'] = "stretch per-line" should not set the property value	PASS
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow consistent 300%" should set the property value	FAIL
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow consistent" should set the property value	FAIL
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow per-line 132%" should set the property value	FAIL
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow per-line" should set the property value	FAIL
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow per-line-all" should set the property value	FAIL
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow" should set the property value	FAIL
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "none" should set the property value	FAIL
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "shrink consistent 50%" should set the property value	FAIL
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "shrink per-line 4%" should set the property value	FAIL
-css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "shrink" should set the property value	FAIL
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow consistent 300%" should set the property value	PASS
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow consistent" should set the property value	PASS
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow per-line 132%" should set the property value	PASS
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow per-line" should set the property value	PASS
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow per-line-all" should set the property value	PASS
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "grow" should set the property value	PASS
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "none" should set the property value	PASS
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "shrink consistent 50%" should set the property value	PASS
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "shrink per-line 4%" should set the property value	PASS
+css/css-text/parsing/text-fit-valid.html | e.style['text-fit'] = "shrink" should set the property value	PASS
 css/css-text/parsing/text-group-align-invalid.html | e.style['text-group-align'] = "5px" should not set the property value	PASS
 css/css-text/parsing/text-group-align-invalid.html | e.style['text-group-align'] = "auto" should not set the property value	PASS
 css/css-text/parsing/text-group-align-invalid.html | e.style['text-group-align'] = "center start" should not set the property value	PASS
@@ -14870,7 +14870,7 @@ css/css-text/parsing/white-space-valid.html | e.style['white-space'] = "nowrap" 
 css/css-text/parsing/white-space-valid.html | e.style['white-space'] = "pre" should set the property value	PASS
 css/css-text/parsing/white-space-valid.html | e.style['white-space'] = "pre-line" should set the property value	PASS
 css/css-text/parsing/white-space-valid.html | e.style['white-space'] = "pre-wrap" should set the property value	PASS
-css/css-text/parsing/word-break-computed.html | Property word-break value 'auto-phrase'	FAIL
+css/css-text/parsing/word-break-computed.html | Property word-break value 'auto-phrase'	PASS
 css/css-text/parsing/word-break-computed.html | Property word-break value 'break-all'	PASS
 css/css-text/parsing/word-break-computed.html | Property word-break value 'break-word'	PASS
 css/css-text/parsing/word-break-computed.html | Property word-break value 'keep-all'	PASS
@@ -14883,30 +14883,30 @@ css/css-text/parsing/word-break-invalid.html | e.style['word-break'] = "keep-all
 css/css-text/parsing/word-break-invalid.html | e.style['word-break'] = "normal break-word" should not set the property value	PASS
 css/css-text/parsing/word-break-invalid.html | e.style['word-break'] = "normal keep-all" should not set the property value	PASS
 css/css-text/parsing/word-break-invalid.html | e.style['word-break'] = "word-break" should not set the property value	PASS
-css/css-text/parsing/word-break-valid.html | e.style['word-break'] = "auto-phrase" should set the property value	FAIL
+css/css-text/parsing/word-break-valid.html | e.style['word-break'] = "auto-phrase" should set the property value	PASS
 css/css-text/parsing/word-break-valid.html | e.style['word-break'] = "break-all" should set the property value	PASS
 css/css-text/parsing/word-break-valid.html | e.style['word-break'] = "break-word" should set the property value	PASS
 css/css-text/parsing/word-break-valid.html | e.style['word-break'] = "keep-all" should set the property value	PASS
-css/css-text/parsing/word-break-valid.html | e.style['word-break'] = "manual" should set the property value	FAIL
+css/css-text/parsing/word-break-valid.html | e.style['word-break'] = "manual" should set the property value	PASS
 css/css-text/parsing/word-break-valid.html | e.style['word-break'] = "normal" should set the property value	PASS
-css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'ideographic-space auto-phrase'	FAIL
-css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'ideographic-space'	FAIL
-css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'none'	FAIL
-css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'space auto-phrase'	FAIL
-css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'space'	FAIL
+css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'ideographic-space auto-phrase'	PASS
+css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'ideographic-space'	PASS
+css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'none'	PASS
+css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'space auto-phrase'	PASS
+css/css-text/parsing/word-space-transform-computed.html | Property word-space-transform value 'space'	PASS
 css/css-text/parsing/word-space-transform-invalid.html | e.style['word-space-transform'] = "auto" should not set the property value	PASS
 css/css-text/parsing/word-space-transform-invalid.html | e.style['word-space-transform'] = "auto-phrase" should not set the property value	PASS
 css/css-text/parsing/word-space-transform-invalid.html | e.style['word-space-transform'] = "none auto-phrase" should not set the property value	PASS
 css/css-text/parsing/word-space-transform-invalid.html | e.style['word-space-transform'] = "normal" should not set the property value	PASS
 css/css-text/parsing/word-space-transform-invalid.html | e.style['word-space-transform'] = "space ideographic-space" should not set the property value	PASS
 css/css-text/parsing/word-space-transform-invalid.html | e.style['word-space-transform'] = "spaces" should not set the property value	PASS
-css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "auto-phrase ideographic-space" should set the property value	FAIL
-css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "auto-phrase space" should set the property value	FAIL
-css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "ideographic-space auto-phrase" should set the property value	FAIL
-css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "ideographic-space" should set the property value	FAIL
-css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "none" should set the property value	FAIL
-css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "space auto-phrase" should set the property value	FAIL
-css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "space" should set the property value	FAIL
+css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "auto-phrase ideographic-space" should set the property value	PASS
+css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "auto-phrase space" should set the property value	PASS
+css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "ideographic-space auto-phrase" should set the property value	PASS
+css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "ideographic-space" should set the property value	PASS
+css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "none" should set the property value	PASS
+css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "space auto-phrase" should set the property value	PASS
+css/css-text/parsing/word-space-transform-valid.html | e.style['word-space-transform'] = "space" should set the property value	PASS
 css/css-text/parsing/word-spacing-computed.html | Property word-spacing value '-20px'	PASS
 css/css-text/parsing/word-spacing-computed.html | Property word-spacing value '-5%'	PASS
 css/css-text/parsing/word-spacing-computed.html | Property word-spacing value '0'	PASS
@@ -15965,22 +15965,22 @@ css/css-ui/parsing/field-sizing-invalid.html | e.style['field-sizing'] = "normal
 css/css-ui/parsing/field-sizing-invalid.html | e.style['field-sizing'] = "normal" should not set the property value	PASS
 css/css-ui/parsing/field-sizing-valid.html | e.style['field-sizing'] = "content" should set the property value	PASS
 css/css-ui/parsing/field-sizing-valid.html | e.style['field-sizing'] = "fixed" should set the property value	PASS
-css/css-ui/parsing/interactivity-computed.html | Property interactivity value 'auto'	FAIL
-css/css-ui/parsing/interactivity-computed.html | Property interactivity value 'inert'	FAIL
+css/css-ui/parsing/interactivity-computed.html | Property interactivity value 'auto'	PASS
+css/css-ui/parsing/interactivity-computed.html | Property interactivity value 'inert'	PASS
 css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "auto inert" should not set the property value	PASS
-css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "auto" should set the property value	FAIL
-css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "inert" should set the property value	FAIL
-css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "inherit" should set the property value	FAIL
-css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "initial" should set the property value	FAIL
+css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "auto" should set the property value	PASS
+css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "inert" should set the property value	PASS
+css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "inherit" should set the property value	PASS
+css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "initial" should set the property value	PASS
 css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "none" should not set the property value	PASS
 css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "normal" should not set the property value	PASS
-css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "revert" should set the property value	FAIL
-css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "unset" should set the property value	FAIL
+css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "revert" should set the property value	PASS
+css/css-ui/parsing/interactivity.html | e.style['interactivity'] = "unset" should set the property value	PASS
 css/css-ui/parsing/outline-color-computed.html | Property outline-color value 'red'	PASS
 css/css-ui/parsing/outline-color-invalid.html | e.style['outline-color'] = "50%" should not set the property value	PASS
 css/css-ui/parsing/outline-color-invalid.html | e.style['outline-color'] = "invert" should not set the property value	PASS
 css/css-ui/parsing/outline-color-invalid.html | e.style['outline-color'] = "none" should not set the property value	PASS
-css/css-ui/parsing/outline-color-valid.html | e.style['outline-color'] = "auto" should set the property value	FAIL
+css/css-ui/parsing/outline-color-valid.html | e.style['outline-color'] = "auto" should set the property value	PASS
 css/css-ui/parsing/outline-color-valid.html | e.style['outline-color'] = "rgba(10, 20, 30, 0.4)" should set the property value	PASS
 css/css-ui/parsing/outline-invalid.html | e.style['outline'] = "double invert groove" should not set the property value	PASS
 css/css-ui/parsing/outline-invalid.html | e.style['outline'] = "invert solid rgba(10, 20, 30, 0.4)" should not set the property value	PASS
@@ -16072,18 +16072,18 @@ css/css-ui/parsing/resize-valid.html | e.style['resize'] = "both" should set the
 css/css-ui/parsing/resize-valid.html | e.style['resize'] = "horizontal" should set the property value	PASS
 css/css-ui/parsing/resize-valid.html | e.style['resize'] = "none" should set the property value	PASS
 css/css-ui/parsing/resize-valid.html | e.style['resize'] = "vertical" should set the property value	PASS
-css/css-ui/parsing/user-select-computed-contain.html | Property user-select value 'contain'	FAIL
-css/css-ui/parsing/user-select-computed.html | Property user-select value 'all'	FAIL
-css/css-ui/parsing/user-select-computed.html | Property user-select value 'auto'	FAIL
-css/css-ui/parsing/user-select-computed.html | Property user-select value 'none'	FAIL
-css/css-ui/parsing/user-select-computed.html | Property user-select value 'text'	FAIL
+css/css-ui/parsing/user-select-computed-contain.html | Property user-select value 'contain'	PASS
+css/css-ui/parsing/user-select-computed.html | Property user-select value 'all'	PASS
+css/css-ui/parsing/user-select-computed.html | Property user-select value 'auto'	PASS
+css/css-ui/parsing/user-select-computed.html | Property user-select value 'none'	PASS
+css/css-ui/parsing/user-select-computed.html | Property user-select value 'text'	PASS
 css/css-ui/parsing/user-select-invalid.html | e.style['user-select'] = "text contain" should not set the property value	PASS
 css/css-ui/parsing/user-select-invalid.html | e.style['user-select'] = "visible" should not set the property value	PASS
-css/css-ui/parsing/user-select-valid-contain.html | e.style['user-select'] = "contain" should set the property value	FAIL
-css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "all" should set the property value	FAIL
-css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "auto" should set the property value	FAIL
-css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "none" should set the property value	FAIL
-css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "text" should set the property value	FAIL
+css/css-ui/parsing/user-select-valid-contain.html | e.style['user-select'] = "contain" should set the property value	PASS
+css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "all" should set the property value	PASS
+css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "auto" should set the property value	PASS
+css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "none" should set the property value	PASS
+css/css-ui/parsing/user-select-valid.html | e.style['user-select'] = "text" should set the property value	PASS
 css/css-variables/css-vars-custom-property-case-sensitive-001.html	PASS
 css/css-variables/css-vars-custom-property-inheritance.html	PASS
 css/css-variables/registered-property-light-dark.html	PASS
@@ -19787,10 +19787,10 @@ web-animations/animation-model/animation-types/accumulation-per-property-001.htm
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-gap: "normal" onto "200px"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-gap: length	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-gap: length of rem	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-height: "1px" onto "auto"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-height: "auto" onto "1px"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-height: length	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-height: length of rem	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-height: "1px" onto "auto"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-height: "auto" onto "1px"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-height: length	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-height: length of rem	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-rule-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-rule-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-rule-color supports animating as color of hsl()	PASS
@@ -19805,8 +19805,8 @@ web-animations/animation-model/animation-types/accumulation-per-property-001.htm
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-width: "auto" onto "1px"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-width: length	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-width: length of rem	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-wrap: "nowrap" onto "wrap"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-wrap: "wrap" onto "nowrap"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-wrap: "nowrap" onto "wrap"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-001.html | column-wrap: "wrap" onto "nowrap"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | columns: length	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | columns: length of rem	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-001.html | columns: positive integer	PASS
@@ -20361,10 +20361,10 @@ web-animations/animation-model/animation-types/addition-per-property-001.html | 
 web-animations/animation-model/animation-types/addition-per-property-001.html | column-gap: "normal" onto "200px"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | column-gap: length	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | column-gap: length of rem	PASS
-web-animations/animation-model/animation-types/addition-per-property-001.html | column-height: "1px" onto "auto"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | column-height: "auto" onto "1px"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | column-height: length	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | column-height: length of rem	FAIL
+web-animations/animation-model/animation-types/addition-per-property-001.html | column-height: "1px" onto "auto"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | column-height: "auto" onto "1px"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | column-height: length	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | column-height: length of rem	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | column-rule-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | column-rule-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | column-rule-color supports animating as color of hsl()	PASS
@@ -20379,8 +20379,8 @@ web-animations/animation-model/animation-types/addition-per-property-001.html | 
 web-animations/animation-model/animation-types/addition-per-property-001.html | column-width: "auto" onto "1px"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | column-width: length	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | column-width: length of rem	PASS
-web-animations/animation-model/animation-types/addition-per-property-001.html | column-wrap: "nowrap" onto "wrap"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-001.html | column-wrap: "wrap" onto "nowrap"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-001.html | column-wrap: "nowrap" onto "wrap"	PASS
+web-animations/animation-model/animation-types/addition-per-property-001.html | column-wrap: "wrap" onto "nowrap"	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | columns: length	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | columns: length of rem	PASS
 web-animations/animation-model/animation-types/addition-per-property-001.html | columns: positive integer	PASS
@@ -20986,11 +20986,11 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-gap uses discrete animation when animating between "normal" and "200px" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-gap uses discrete animation when animating between "normal" and "200px" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-gap uses discrete animation when animating between "normal" and "200px" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height supports animating as a length	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height supports animating as a length of rem	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height uses discrete animation when animating between "auto" and "1px" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height uses discrete animation when animating between "auto" and "1px" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height uses discrete animation when animating between "auto" and "1px" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height supports animating as a length	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height supports animating as a length of rem	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height uses discrete animation when animating between "auto" and "1px" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height uses discrete animation when animating between "auto" and "1px" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-height uses discrete animation when animating between "auto" and "1px" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-rule-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-rule-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-rule-color supports animating as color of hsl()	PASS
@@ -21007,9 +21007,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-001.ht
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-width uses discrete animation when animating between "auto" and "1px" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-width uses discrete animation when animating between "auto" and "1px" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-width uses discrete animation when animating between "auto" and "1px" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-wrap uses discrete animation when animating between "nowrap" and "wrap" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-wrap uses discrete animation when animating between "nowrap" and "wrap" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-wrap uses discrete animation when animating between "nowrap" and "wrap" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-wrap uses discrete animation when animating between "nowrap" and "wrap" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-wrap uses discrete animation when animating between "nowrap" and "wrap" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-001.html | column-wrap uses discrete animation when animating between "nowrap" and "wrap" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | columns supports animating as a length	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | columns supports animating as a length of rem	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-001.html | columns supports animating as a positive integer	PASS

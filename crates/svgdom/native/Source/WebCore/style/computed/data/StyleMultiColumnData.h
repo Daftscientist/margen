@@ -51,11 +51,13 @@ public:
 
     ColumnWidth columnWidth { CSS::Keyword::Auto { } };
     ColumnCount columnCount { CSS::Keyword::Auto { } };
+    ColumnHeight columnHeight { CSS::Keyword::Auto { } };
     BorderValue columnRule;
     Color visitedLinkColumnRuleColor;
 
     PREFERRED_TYPE(ColumnFill) unsigned columnFill : 1;
     PREFERRED_TYPE(ColumnSpan) unsigned columnSpan : 1;
+    PREFERRED_TYPE(ColumnWrap) unsigned columnWrap : 2;
     PREFERRED_TYPE(ColumnAxis) unsigned columnAxis : 2;
     PREFERRED_TYPE(ColumnProgression) unsigned columnProgression : 2;
 

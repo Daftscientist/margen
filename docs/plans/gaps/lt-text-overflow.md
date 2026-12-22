@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | layout |
 | Crates | `boxlayout` |
 | Effort estimate | 2 days |
-| How sure the cause is | unconfirmed (first guess from the failing output or the pixel difference; confirm before building) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -19,6 +19,15 @@ The ellipsis is put in a different place when the line has an atomic inline or w
 1. Triage the 4 tests with css-text-overflow-string.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+
+### Result
+
+Done on 2026-12-22 (package `gap-inline-floats`): 2 of 4 pass. The first guess (the place of the ellipsis) is wrong: the ellipsis is right in all four. The list keeps the 2 tests that do not pass in this tree.
+
+| Test | Cause | State |
+|---|---|---|
+| `text-overflow-input-focus-placeholder`, `-value` | WebKit focuses the element with `autofocus` in its rendering update, which Margen does not run, so `:focus` does not match. | Pass since the merge of `gap-inline-floats`, which does it after the page is laid out. |
+| `text-overflow-ellipsis-behind-floats`, `-full-truncate-rtl` | 0 pixels differ. The tests declare a minimum difference ([306384](https://webkit.org/b/306384)), and the runner follows the declaration. | Fail in the runner; the rendering is right. |
 
 ### Done when
 

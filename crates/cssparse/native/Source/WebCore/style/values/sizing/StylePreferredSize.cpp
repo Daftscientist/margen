@@ -33,20 +33,12 @@ namespace Style {
 
 MinimumSize PreferredSize::asMinimumSize() const
 {
-    return WTF::switchOn(*this,
-        [&](const auto& value) {
-            return MinimumSize { value };
-        }
-    );
+    return convertPreservingFunctionArgument<MinimumSize>(*this);
 }
 
 FlexBasis PreferredSize::asFlexBasis() const
 {
-    return WTF::switchOn(*this,
-        [&](const auto& value) {
-            return FlexBasis { value };
-        }
-    );
+    return convertPreservingFunctionArgument<FlexBasis>(*this);
 }
 
 } // namespace Style

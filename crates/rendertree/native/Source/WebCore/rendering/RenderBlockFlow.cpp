@@ -76,6 +76,7 @@ bool RenderBlock::s_canPropagateFloatIntoSibling = false;
 struct SameSizeAsMarginInfo {
     uint32_t bitfields : 16;
     LayoutUnit margins[2];
+    LayoutUnit marginBeforeWithClearance;
 };
 
 static_assert(sizeof(MarginValues) == sizeof(LayoutUnit[4]), "MarginValues should stay small");
@@ -690,6 +691,15 @@ FloatingObject& RenderBlockFlow::insertFloatingBox(RenderBox& floatBox)
         return *it->get();
 
     return *m_floatingObjects->add(FloatingObject::create(floatBox));
+}
+
+void RenderBlockFlow::placeFloatingBox(FloatingObject& floatingObject, const LayoutRect& frameRect, LayoutSize marginOffset)
+{
+    if (!m_floatingObjects) {
+        ASSERT_NOT_REACHED();
+        return;
+    }
+    m_floatingObjects->place(floatingObject, frameRect, marginOffset);
 }
 
 void RenderBlockFlow::removeFloatingBox(RenderBox& floatBox)

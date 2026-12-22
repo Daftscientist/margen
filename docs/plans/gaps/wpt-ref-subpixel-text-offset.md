@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | layout |
 | Crates | `boxlayout`, `textshape` |
 | Effort estimate | 2.5 days |
-| How sure the cause is | probable (test and failure line read; engine code not traced to the line) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -22,6 +22,17 @@ In these 14 tests the text beside an inline-block, a float or a table cell is dr
 Note: Also includes vertical-align-sub-001 and -super-001 (an absolutely positioned span with a sub-pixel vertical offset). Several may disappear with fonts-determinism.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+
+### Result
+
+Done on 2026-12-22 (package `gap-inline-floats`): 0 of 14 pass. The first guess (one operation that rounds differently) is wrong. With the Ahem font the pages of the ten tests are identical, so every box is in the right place; and the display and inline-block-baseline tests fail in WebKit too. The list keeps the 14 tests that do not pass in this tree.
+
+| Test | Cause | State |
+|---|---|---|
+| `display-008`, `-009`, `-012`, `-013`; `inline-block-baseline-001`, `-002` | WebKit lays out text in units of 1/64 px and starts a new text run at each inline-block. The width of the text before it is rounded to that unit, so the run starts up to 1/64 px from where the reference, one uninterrupted text, has the same letters. One glyph then falls into the next sub-pixel step of the rasterizer (36 to 72 pixels, at most 64 levels). | Fails. Same layout; the `display` tests fail in WebKit trunk too. |
+| `float-applies-to-008`, `floats-147` | The same sub-pixel step for one glyph (41 and 57 pixels, at most 64 levels). It depends on the widths of the font: both pass when `serif` is Liberation Serif. | Fails. Same layout. |
+| `vertical-align-sub-001`, `-super-001` | Green text covers red text at a position that differs by a fraction of a pixel, so red shows through at the anti-aliased edges (at most 64 levels). Identical with Ahem. | Fails, also in WebKit trunk. |
+| `inline-block-baseline-003` to `-006` | The tests ask for a baseline at the higher of the bottom margin edge and the last line when `overflow` is not `visible`. WebKit follows the text of CSS 2.2, which gives the bottom margin edge (`shouldUseMarginBoxAsBaseline` in `webkit/Source/WebCore/layout/integration/LayoutIntegrationBoxGeometryUpdater.cpp`), so "words" sits higher. | Fails, also in WebKit trunk. Kept as WebKit has it. |
 
 ### Done when
 

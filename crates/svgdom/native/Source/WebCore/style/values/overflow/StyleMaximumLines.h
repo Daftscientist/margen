@@ -30,12 +30,49 @@
 namespace WebCore {
 namespace Style {
 
-// <'max-lines`> = none | <integer [1,∞]>
-// https://www.w3.org/TR/css-overflow-4/#propdef-max-lines.
-struct MaximumLines : ValueOrKeyword<Integer<CSS::Range{1,CSS::Range::infinity}>, CSS::Keyword::None> {
-    using Base::Base;
+// <'max-lines'> = auto || <integer [1,∞]>
+// https://drafts.csswg.org/css-overflow-4/#propdef-max-lines
+// The number is the line after which the box is clamped; auto, with or without a number, also clamps where the
+// content overflows the box.
+struct MaximumLines {
+    using Count = Integer<CSS::Range { 1, CSS::Range::infinity }>;
 
-    constexpr bool isNone() const { return isKeyword(); }
+    constexpr MaximumLines(CSS::Keyword::Auto)
+    {
+    }
+
+    constexpr MaximumLines(Count count)
+        : m_count { count }
+    {
+    }
+
+    constexpr MaximumLines(Count count, CSS::Keyword::Auto)
+        : m_count { count }
+        , m_hasAuto { true }
+    {
+    }
+
+    // The number of lines, if one was given.
+    constexpr std::optional<Count> tryValue() const { return m_count; }
+    constexpr bool isAuto() const { return !m_count; }
+    constexpr bool hasAuto() const { return !m_count || m_hasAuto; }
+
+    template<typename... F> decltype(auto) switchOn(F&&... f) const
+    {
+        auto visitor = WTF::makeVisitor(std::forward<F>(f)...);
+
+        if (!m_count)
+            return visitor(CSS::Keyword::Auto { });
+        if (!m_hasAuto)
+            return visitor(*m_count);
+        return visitor(SpaceSeparatedTuple { *m_count, CSS::Keyword::Auto { } });
+    }
+
+    constexpr bool operator==(const MaximumLines&) const = default;
+
+private:
+    std::optional<Count> m_count;
+    bool m_hasAuto { false };
 };
 
 } // namespace Style

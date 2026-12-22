@@ -1727,6 +1727,60 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Enabling `startTime` in the IDL now. Rejected: `margen-bindgen`'s test requires its generated output to be current, so the change would touch every crate's generated files for one member nothing in the package reads through bindings.
 - Making `rect` an SVG element that animates outside an `<svg>` root. Rejected: no page does that, and the cause lies in the style path of another package.
 
+## 2026-12-22: new CSS values are accepted before layout acts on them; where WPT contradicts itself, the test that passes decides (gap-css-c)
+
+**Context.** Twelve groups of the conformance gap list need property values that parse and compute but that layout, painting or scrolling do not implement. Two of the values, gradients in `cursor` and `opacity: auto`, are required by one web-platform-test and forbidden by another of the same revision.
+
+**Decision.**
+- **The parser and the computed value follow the tests; what does nothing yet is listed.** Each value that the rest of the engine ignores has a row in [STUBS.md](STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22). Layout maps such a value to the nearest one it has (`fit-content(10px)` as `fit-content`, `user-select: contain` as `text`, `continue: collapse` as `discard`).
+- **`cursor` with a gradient and `opacity: auto` stay invalid.** Accepting them gains three cases and loses six that pass today. `cursor-invalid.html` says in so many words that the property takes no generated images, and the `opacity: auto` tests are tentative. They are [group 101](plans/gaps/wpt-contradicting-value-tests.md).
+- **The prefixed names become aliases.** `-webkit-user-select` and `-webkit-hyphenate-limit-lines` are now aliases of the standard properties, so a style has one value for both names. The initial value of `user-select` is `auto` instead of `text`; `usedUserSelect` turns it into `text`, so selection does not change.
+- **`text-align-all` is a shorthand of `text-align`, not the other way round.** WebKit's `text-align` longhand is the inherited value that CSS Text 4 calls `text-align-all`. With `text-align` as a shorthand, as in the specification, it would also reset `text-align-last`, and every reader of the longhand would change. A declaration block never writes `text-align-all` back: `text-align: center` stays that.
+- **The argument of `fit-content()` lives in the size value itself.** `Style::PrimitiveData` keeps the keyword, the number and the number's unit in the bytes it already had, so the box data of every element keeps its size.
+- **`line-clamp` follows the current draft and its flag is on.** `continue: auto`, `block-ellipsis: auto` and `max-lines: none` of the older draft are gone.
+
+**Why.** Script and `getComputedStyle` can use a value that parses, and the tests of the target revision measure that. An honest list of what has no effect is worth more than rejecting the value, except where rejecting it is what the tests ask for.
+
+**Alternatives.**
+- Accepting the two contradicted values and recording six regressions. Rejected: a baseline only improves, and the stricter tests are the ones with a stated reason.
+- Rejecting every value that layout does not implement, so that `@supports` stays exact. Rejected for these groups, as it was for part B: WebKit itself ships parsed values ahead of layout behind flags, and the groups measure the computed value.
+- Storing the argument of `fit-content()` in a separate field of the box data. Rejected: one more field for each size property, for a rare value, on every element.
+
+**Result.** 274 more web-platform-tests (17,613 to 17,887 of 19,302) and one more LayoutTest (non-blank passes 1,162 to 1,163 of 1,385) pass in the engine job with the package's patch, with no regression.
+
+## 2026-12-22: hyphenation with the TeX patterns for English, built in
+
+**Problem.** `hyphens: auto` did nothing: WebKit asks Core Foundation on macOS and libhyphen with the dictionaries of the system on Linux, and Margen has neither.
+
+**Decision.** `Hyphenation.cpp` (`boxlayout`) holds the patterns for American English of the hyph-utf8 package (`hyph-en-us`, 2005-05-30) and Liang's algorithm, behind WebKit's own interface (`canHyphenate`, `lastHyphenLocation`). The notice of the patterns allows copies as long as it stays with them; it is in the file.
+
+- The patterns are in the source, because a crate reads no files ([ARCHITECTURE.md](ARCHITECTURE.md)) and a page should break its lines the same way on every machine.
+- Only `en`, `en-US` and `en_US` use them. British English breaks words elsewhere, so `en-GB` stays without hyphenation instead of getting wrong breaks.
+- The exceptions are stored as a bit for each position, not as strings, so that layouts on several threads can look them up without sharing a reference count.
+
+**Alternatives.**
+- libhyphen with the dictionaries of the system. Rejected: a file read in a crate, a new library, and other line breaks on another machine.
+- Skipping the nine tests and recording that there is no hyphenation. Rejected: `hyphens: auto` is common on real pages, and the change is one file.
+- Patterns supplied by the host. Not done: it needs an interface in the public API. It is the way to more languages.
+
+**Result.** 3 of the 9 LayoutTests of [group 66](plans/gaps/lt-hyphenation.md#result) pass. The others have the breaks of another dictionary, or the widths of another font, written into the reference.
+
+## 2026-12-22: inline layout and floats: where a test disagrees with WebKit's own tests
+
+**Problem.** Four web-platform-tests of the inline layout and float groups want the opposite of what a LayoutTest of WebKit holds. Only one of each pair can pass.
+
+**Decision.** Margen keeps WebKit's behaviour:
+
+| Web-platform-test that fails | What it wants | LayoutTest that holds the opposite |
+|---|---|---|
+| `css/CSS2/floats/float-nowrap-4.html` | Content with `text-overflow: ellipsis` moves below a float it does not fit beside | `fast/css/text-overflow-ellipsis-behind-floats.html`, `text-overflow-ellipsis-full-truncate-rtl.html` |
+| `css/CSS2/text/white-space-processing-048.xht` | No line break between a float and the text after it | `fast/inline/float-prevents-adjacent-content-on-zero-width-line.html` |
+| `css/CSS2/text/text-indent-intrinsic-003.xht`, `-004.xht` | With a negative indent the min-content width can be larger than the max-content width | `fast/text/min-max-content-negative-text-indent.html` |
+
+**Why.** The changes for `float-nowrap-4` and `text-indent-intrinsic` were built and run, and broke the LayoutTests in the table. `white-space-processing-048` and its LayoutTest have the same content (text, a float, text, and no other place to break) and want opposite lines. Pages are written for browsers that behave like WebKit here, and a special case for one test would be a rule no specification has.
+
+**What did change.** A float no longer makes a place to break unbreakable content, a float without height shortens the line at its position, white space collapses across bidi control characters, and two fixes of WebKit after 2.54.3 are in (suspended floats of a line that is built again, `321274@main`; the margin that clearance covers, `fe53385f31`, of which the half in `RenderBlockFlow` is outside the layout core).
+
 ## 2026-12-22: paintcompose is a crate now: it owns WebKit's painters, and record(window_or_element) goes through a page painter that the painters install
 
 **Problem.** The package `paintcompose` asks for the crate made from WebKit's own paint code (the paint halves the G5 packages split out, `RenderLayer` painting, backgrounds, borders, shadows, gradients, images, transforms, clipping, opacity, filters, text decoration), recording into `paintlist`, with `pixpaint` as the rasteriser; `paintlist.record(window_or_element)` of the public API is to use it, and it is to replace `boxpaint`. The painters are the paint half of the renderer classes. `rendertree` owns those since the same day ("rendertree owns the render tree's tree half", above), but its own build compiles the stage contract only, so the painters cannot be linked on their own, exactly as the style composer cannot ("stylecompose is a crate now", above). And `record` has a layering question of its own: the public API puts it in `paintlist`, which is below the DOM, the render tree and the painters.

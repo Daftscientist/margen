@@ -1997,3 +1997,27 @@ symbols
 
 // CSS Lists Level 3, the reversed() counter name
 reversed
+
+// CSS Overflow Level 5: scroll-marker-group
+links
+tabs
+
+// CSS Overflow Level 4: continue (line-clamp); discard is in SVGCSSValueKeywords.in
+-webkit-legacy
+
+// CSS Fonts Level 4: font-synthesis (the position longhand)
+position
+
+// CSS Fonts Level 5: text-fit
+grow
+shrink
+consistent
+per-line
+per-line-all
+
+// CSS Text Level 4: text-align, word-space-transform
+justify-all
+ideographic-space
+
+// CSS UI Level 4: interactivity
+inert

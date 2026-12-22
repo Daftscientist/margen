@@ -88,9 +88,9 @@ struct CSSPropertyParsing {
     static RefPtr<CSSValue> consumeColumnGap(CSSParserTokenRange&, CSS::PropertyParserState&);
     static RefPtr<CSSValue> consumeColumnWidth(CSSParserTokenRange&, CSS::PropertyParserState&);
     static RefPtr<CSSValue> consumeContinue(CSSParserTokenRange&);
+    static RefPtr<CSSValue> consumeFlexBasis(CSSParserTokenRange&, CSS::PropertyParserState&);
     static RefPtr<CSSValue> consumeLineHeight(CSSParserTokenRange&, CSS::PropertyParserState&);
     static RefPtr<CSSValue> consumeListStyleType(CSSParserTokenRange&, CSS::PropertyParserState&);
-    static RefPtr<CSSValue> consumeMaxLines(CSSParserTokenRange&, CSS::PropertyParserState&);
     static RefPtr<CSSValue> consumePerspective(CSSParserTokenRange&, CSS::PropertyParserState&);
     static RefPtr<CSSValue> consumeRowGap(CSSParserTokenRange&, CSS::PropertyParserState&);
     static RefPtr<CSSValue> consumeScrollTimelineAxis(CSSParserTokenRange&);

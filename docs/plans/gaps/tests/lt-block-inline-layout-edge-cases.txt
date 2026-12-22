@@ -1,4 +1,3 @@
 layouttest	fast/block/positioning/border-change-relayout-test.html
 layouttest	fast/css/vertical-align-baseline-rowspan-010.html
 layouttest	fast/inline/list-marker-inside-container-with-margin.html
-layouttest	fast/inline/out-of-flow-with-static-position-in-ifc.html

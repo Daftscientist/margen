@@ -705,7 +705,9 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
 #endif
         return false;
     };
-    if (isInertSubtreeRoot(m_element.get()))
+    // interactivity: inert makes the box inert like the inert attribute does. effectiveInert is inherited, so a
+    // descendant cannot undo it with interactivity: auto.
+    if (isInertSubtreeRoot(m_element.get()) || style.interactivity() == Interactivity::Inert)
         style.setEffectiveInert(true);
 
     if (RefPtr element = m_element) {

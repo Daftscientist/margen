@@ -61,6 +61,7 @@ public:
 
     InlineLayoutUnit inlineItemWidth(const InlineItem&, InlineLayoutUnit contentLogicalLeft, bool useFirstLineStyle) const;
 
+    bool isAtSoftWrapOpportunity(const InlineItem& previous, const InlineItem& next) const;
     size_t nextWrapOpportunity(size_t startIndex, const InlineItemRange& layoutRange, std::span<const InlineItem>) const;
 
     static std::pair<InlineLayoutUnit, InlineLayoutUnit> textEmphasisForInlineBox(const Box&, const ElementBox& rootBox);
@@ -72,8 +73,6 @@ public:
     bool NODELETE shouldDiscardRemainingContentInBlockDirection() const;
 
 private:
-    bool isAtSoftWrapOpportunity(const InlineItem& previous, const InlineItem& next) const;
-
     const InlineFormattingContext& formattingContext() const LIFETIME_BOUND { return m_inlineFormattingContext; }
 
 private:

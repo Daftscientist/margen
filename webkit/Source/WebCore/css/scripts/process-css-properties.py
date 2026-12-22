@@ -1317,6 +1317,10 @@ class StyleProperty:
             'AppleVisualEffect': 'AppleVisualEffect.h',
             'Kerning': 'TextFlags.h',
             'FontOpticalSizing': 'TextFlags.h',
+            'FontSynthesisLonghandValue': 'TextFlags.h',
+            # Types that share a header with a closely related type.
+            'Style::ColumnHeight': 'StyleColumnWidth.h',
+            'Style::HyphenateLimitChars': 'StyleHyphenateLimitEdge.h',
             'UnicodeBidi': 'UnicodeBidi.h',
         }
 

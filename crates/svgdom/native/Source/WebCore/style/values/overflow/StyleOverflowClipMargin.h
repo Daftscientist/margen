@@ -34,10 +34,10 @@
 namespace WebCore {
 namespace Style {
 
-// <'overflow-clip-margin'> = <visual-box> || <length [0,∞]>
+// <'overflow-clip-margin'> = <visual-box> || <length> (negative lengths draw the clip edge inside the reference box)
 // https://drafts.csswg.org/css-overflow/#overflow-clip-margin
 struct OverflowClipMargin {
-    using Length = Style::Length<CSS::NonnegativeUnzoomed, float>;
+    using Length = Style::Length<CSS::AllUnzoomed, float>;
 
     OverflowClipMargin(CSS::ValueLiteral<CSS::LengthUnit::Px> length)
         : m_value { length }

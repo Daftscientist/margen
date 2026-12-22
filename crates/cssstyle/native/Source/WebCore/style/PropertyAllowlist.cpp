@@ -96,6 +96,7 @@ bool isValidMarkerStyleProperty(CSSPropertyID id)
     case CSSPropertyFontSynthesisWeight:
     case CSSPropertyFontSynthesisStyle:
     case CSSPropertyFontSynthesisSmallCaps:
+    case CSSPropertyFontSynthesisPosition:
     case CSSPropertyFontVariantAlternates:
     case CSSPropertyFontVariantCaps:
     case CSSPropertyFontVariantEastAsian:

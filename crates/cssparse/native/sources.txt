@@ -160,6 +160,7 @@ native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Shapes.cpp
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+String.cpp
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Symbol.cpp
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Syntax.cpp
+native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Text.cpp
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+TextDecoration.cpp
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Timeline.cpp
 native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Transform.cpp

@@ -100,9 +100,7 @@ static inline void populateRootRendererWithFloatsFromIFC(auto& rootBlockContaine
         }
 
         auto [marginBoxVisualRect, borderBoxVisualRect] = Layout::IntegrationUtils::toMarginAndBorderBoxVisualRect(floatItem.boxGeometry(), rootBlockContainer.borderBoxSize(), blockFormattingContextRootWritingMode);
-        floatingObject.setFrameRect(marginBoxVisualRect);
-        floatingObject.setMarginOffset({ borderBoxVisualRect.x() - marginBoxVisualRect.x(), borderBoxVisualRect.y() - marginBoxVisualRect.y() });
-        floatingObject.setIsPlaced(true);
+        rootBlockContainer.placeFloatingBox(floatingObject, marginBoxVisualRect, { borderBoxVisualRect.x() - marginBoxVisualRect.x(), borderBoxVisualRect.y() - marginBoxVisualRect.y() });
     }
 }
 
@@ -199,7 +197,7 @@ void layoutWithFormattingContextForBlockInInline(const Layout::ElementBox& block
         auto& blockGeometry = layoutState.ensureGeometryForBox(block);
         auto borderBoxTop = LayoutUnit { };
 
-        auto contentOffsetAfterSelfCollapsingBlock = blockRenderer->isSelfCollapsingBlock() ? positionAndMargin.childLogicalTop - positionAndMargin.containerLogicalBottom : 0_lu;
+        auto contentOffsetAfterSelfCollapsingBlock = blockRenderer->isSelfCollapsingBlock() ? std::max(0_lu, positionAndMargin.childLogicalTop - positionAndMargin.containerLogicalBottom) : 0_lu;
         if (contentOffsetAfterSelfCollapsingBlock) {
             // This is where "next line top position" diverges from "current line's bottom".
             // See the last paragraph at https://www.w3.org/TR/CSS22/box.html#collapsing-margins
@@ -209,13 +207,22 @@ void layoutWithFormattingContextForBlockInInline(const Layout::ElementBox& block
             blockGeometry.setVerticalMargin({ { }, { } });
         } else {
             borderBoxTop = positionAndMargin.childLogicalTop - blockLineLogicalTopLeft.y();
-            blockGeometry.setVerticalMargin({ borderBoxTop, { } });
+            auto advanceAfter = LayoutUnit { };
+            if (blockRenderer->isSelfCollapsingBlock())
+                advanceAfter = std::max(0_lu, positionAndMargin.containerLogicalBottom - positionAndMargin.childLogicalTop - blockRenderer->logicalHeight());
+            blockGeometry.setVerticalMargin({ borderBoxTop, advanceAfter });
         }
         blockGeometry.setTopLeft(LayoutPoint { blockGeometry.marginStart(), borderBoxTop });
 
         updateIFCLineClamp(inlineLayoutState, renderTreeLayoutState);
         populateIFCWithNewlyPlacedFloats(blockRenderer.get(), placedFloats, blockLineLogicalTopLeft);
-        parentBlockLayoutState.marginState() = toMarginState(positionAndMargin.marginInfo);
+        auto marginState = toMarginState(positionAndMargin.marginInfo);
+        // This box's clearance sits above its margin before, so that margin is behind the position the content after
+        // the box starts at, even though the box keeps it for that content (CSS 2.2 8.3.1, 9.5.2). A negative margin
+        // before is not above the border box at all, which is why this is the positive part only.
+        if (auto marginBeforeWithClearance = rootBlockContainer->selfCollapsingMarginBeforeWithClear(blockRenderer.ptr()))
+            marginState.marginBeforeWithClearance = *marginBeforeWithClearance;
+        parentBlockLayoutState.marginState() = marginState;
     };
     updateIFCAfterLayout();
 }

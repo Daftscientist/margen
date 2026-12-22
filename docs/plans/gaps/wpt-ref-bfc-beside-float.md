@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | layout |
 | Crates | `boxlayout` |
 | Effort estimate | 3 days |
-| How sure the cause is | probable (test and failure line read; engine code not traced to the line) |
+| How sure the cause is | checked (every test rendered next to its reference; see the result below) |
 
 ### Cause
 
@@ -21,6 +21,17 @@ A block with overflow or display: flow-root beside a float must shrink to the sp
 Note: 6 tests: floats-wrap-bfc-006, the four wrap-bfc-with-margin tests and new-fc-beside-float-with-margin-rtl. Same area as wpt-ref-float-does-not-fit: do them in one package if the same person has the float code open.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
+
+### Result
+
+Done on 2026-12-22 (package `gap-inline-floats`): 0 of 6 pass. The cause was right for five tests, the files were not: the code is `computedClearDeltaForChild` and `clearFloatsIfNeeded` (`webkit/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp`) and `RenderBox::shrinkLogicalWidthToAvoidFloats`, outside this package. WebKit trunk fails all six. The list keeps the 6 tests that do not pass in this tree.
+
+| Test | Cause | State |
+|---|---|---|
+| `new-fc-beside-float-with-margin-rtl` | A negative margin on the side of the float still makes the box wider (`shrinkLogicalWidthToAvoidFloats` subtracts it from the free width), so the box does not fit beside the float and moves below it. | Fails, also in WebKit trunk. |
+| `floats-wrap-bfc-006` | The floats are right. The table grows to the width of its caption (190px), the reference keeps the table at the width of its cell (100px). | Fails, also in WebKit trunk. Table layout, not floats. |
+| `floats-wrap-bfc-with-margin-006`, `-007` | `computedClearDeltaForChild` compares the border box with the room inside the container. A negative margin on the side without a float gives more room, which is not counted, so the box moves below the float. | Fail, also in WebKit trunk. |
+| `floats-wrap-bfc-with-margin-008`, `-009` | The float only covers the margin of the parent, so the container has its full width free and the function returns before it looks at the box, which overflows onto the float. | Fail, also in WebKit trunk. |
 
 ### Done when
 
