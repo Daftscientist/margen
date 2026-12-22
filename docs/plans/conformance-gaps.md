@@ -113,7 +113,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 83 | [A block inside an inline together with floats or a relative position](gaps/wpt-ref-block-in-inline.md) **(2 of 4 pass)** | 4 |  | 4 |  | 3 | 1.3 | paint | paintcompose | checked |
 | 84 | [Paint singletons](gaps/lt-paint-edge-cases.md) | 2 |  |  | 2 | 1.5 | 1.3 | paint | boxpaint | unconfirmed |
 | 85 | [Auto margins on a block box, and max-height separating margins](gaps/wpt-ref-block-width-margin-edge.md) **(1 of 2 passes)** | 2 |  | 2 |  | 1.5 | 1.3 | layout | boxlayout | checked |
-| 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) **(0 of 2 pass)** | 2 |  | 2 |  | 1.5 | 1.3 | paint | paintcompose | checked |
+| 86 | [Root element: display none on html, and margin collapsing through the root](gaps/wpt-ref-root-element.md) **(1 of 2 passes)** | 2 |  | 2 |  | 1.5 | 1.3 | paint | paintcompose | checked |
 | 87 | [Bidirectional text in lines with inline boxes](gaps/wpt-ref-bidi-lines.md) **(1 of 2 passes)** | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | checked |
 | 88 | [:host inside :is()/:not() in declarative shadow DOM, and :visited inside :is()/:where()](gaps/wpt-ref-shadow-and-visited-selectors.md) **(done: 2 of 2 pass)** | 2 |  | 2 |  | 2 | 1.0 | document | domtree, cssparse | checked |
 | 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | checked |
@@ -176,7 +176,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 80. text-box-edge and text-box-trim | `gap-block-floats` (2026-12-22) | 0 of 4 pass. One reference has the metrics of another font, two follow an older draft, one needs `line-fit-edge`, which is off as in WebKit. ([brief](gaps/lt-text-box-trim.md#result)) |
 | 83. A block inside an inline together with floats or a relative position | `gap-block-floats` (2026-12-22) | 2 of 4 pass, both before. The layout is right; floats in an inline box with an offset or a layer are painted without them. ([brief](gaps/wpt-ref-block-in-inline.md#result)) |
 | 85. Auto margins on a block box, and max-height separating margins | `gap-block-floats` (2026-12-22) | 1 of 2 passes. The other contradicts a test that passes. ([brief](gaps/wpt-ref-block-width-margin-edge.md#result)) |
-| 86. Root element: display none on html, and margin collapsing through the root | `gap-block-floats` (2026-12-22) | 0 of 2 pass. One needs two lines in `paintcompose` (a separate patch), one contradicts CSS Backgrounds 3. ([brief](gaps/wpt-ref-root-element.md#result)) |
+| 86. Root element: display none on html, and margin collapsing through the root | `gap-block-floats` (2026-12-22) | 1 of 2 passes. The background image of the root element starts at its box now. The other contradicts CSS Backgrounds 3. ([brief](gaps/wpt-ref-root-element.md#result)) |
 | 82. white-space: mixed collapse and preserve in one block | `gap-inline-floats` (2026-12-22) | 2 of 3 pass. One stray pixel of paint, the metrics of group 16, and one conflict with a test of WebKit. ([brief](gaps/wpt-ref-white-space-mixed.md#result)) |
 | 87. Bidirectional text in lines with inline boxes | `gap-inline-floats` (2026-12-22) | 1 of 2 passes. White space did not collapse across bidi control characters; the other test has the right layout. ([brief](gaps/wpt-ref-bidi-lines.md#result)) |
 
@@ -1492,8 +1492,8 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Examples:**
   - WPT reftest: `css/CSS2/box-display/root-box-003.xht`
   - WPT reftest: `css/CSS2/margin-padding-clear/margin-collapse-020.xht`
-- **Cause:** Checked: the background image of the root element is placed from the corner of the canvas instead of the root element's box. The `display: none` test contradicts CSS Backgrounds 3.
-- **Status:** 0 of 2 pass (`gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-root-element.md#result) names the cause of every test that fails.
+- **Cause:** Checked: the background image of the root element was placed from the corner of the canvas instead of the root element's box. The `display: none` test contradicts CSS Backgrounds 3.
+- **Status:** 1 of 2 passes (`gap-block-floats`, 2026-12-22). The [brief](gaps/wpt-ref-root-element.md#result) names the cause of every test that fails.
 - **Crates:** `paintcompose`
 - **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp`
 - **Stage:** paint. **Effort:** 1.5 days; 1.3 tests per day. **Cause is:** checked.

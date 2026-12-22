@@ -855,7 +855,7 @@ css/CSS2/margin-padding-clear/margin-collapse-015a.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-016.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-017.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-019.xht	PASS
-css/CSS2/margin-padding-clear/margin-collapse-020.xht	FAIL
+css/CSS2/margin-padding-clear/margin-collapse-020.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-021.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-022.xht	PASS
 css/CSS2/margin-padding-clear/margin-collapse-025.xht	PASS
@@ -2599,7 +2599,7 @@ css/compositing/root-element-background-image-transparency-001.html	PASS
 css/compositing/root-element-background-image-transparency-002.html	PASS
 css/compositing/root-element-background-image-transparency-003.html	PASS
 css/compositing/root-element-background-image-transparency-004.html	PASS
-css/compositing/root-element-background-margin-opacity.html	FAIL
+css/compositing/root-element-background-margin-opacity.html	PASS
 css/compositing/root-element-background-transparency.html	FAIL
 css/compositing/root-element-blend-mode.html	PASS
 css/compositing/root-element-filter.html	PASS
@@ -3767,7 +3767,7 @@ css/css-backgrounds/background-attachment-350.html	PASS
 css/css-backgrounds/background-attachment-fixed-border-radius-offset.html	PASS
 css/css-backgrounds/background-attachment-fixed-inside-transform-1.html	FAIL
 css/css-backgrounds/background-attachment-local-hidden.html	FAIL
-css/css-backgrounds/background-attachment-margin-root-001.html	FAIL
+css/css-backgrounds/background-attachment-margin-root-001.html	PASS
 css/css-backgrounds/background-attachment-margin-root-002.html	PASS
 css/css-backgrounds/background-clip-002.html	PASS
 css/css-backgrounds/background-clip-003.html	PASS
@@ -3867,9 +3867,9 @@ css/css-backgrounds/background-image-no-repeat-does-not-wrap.html	PASS
 css/css-backgrounds/background-image-table-cells-straddling-no-repeat.html	PASS
 css/css-backgrounds/background-image-table-cells-zoomed.html	PASS
 css/css-backgrounds/background-image-with-border-radius-fidelity.html	PASS
-css/css-backgrounds/background-margin-root.html	FAIL
+css/css-backgrounds/background-margin-root.html	PASS
 css/css-backgrounds/background-margin-transformed-root.html	FAIL
-css/css-backgrounds/background-margin-will-change-root.html	FAIL
+css/css-backgrounds/background-margin-will-change-root.html	PASS
 css/css-backgrounds/background-multiple-layers-table-cell.html	PASS
 css/css-backgrounds/background-none-none-and-color.html	PASS
 css/css-backgrounds/background-origin-002.html	PASS
@@ -3898,7 +3898,7 @@ css/css-backgrounds/background-position-negative-percentage-comparison.html	PASS
 css/css-backgrounds/background-position-subpixel-at-border.tentative.html	PASS
 css/css-backgrounds/background-position-three-four-values.html	PASS
 css/css-backgrounds/background-position/background-position-bottom-right-repeat-round.html	PASS
-css/css-backgrounds/background-position/background-position-right-in-body.html	FAIL
+css/css-backgrounds/background-position/background-position-right-in-body.html	PASS
 css/css-backgrounds/background-position/subpixel-position-center.tentative.html	PASS
 css/css-backgrounds/background-repeat-round-1a.html	PASS
 css/css-backgrounds/background-repeat-round-1b.html	PASS

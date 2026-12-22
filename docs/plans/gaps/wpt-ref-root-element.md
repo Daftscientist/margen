@@ -22,11 +22,11 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### Result
 
-Done on 2026-12-22 (package `gap-block-floats`): 0 of 2 pass. The first guess was wrong for both tests: neither is about layout.
+Done on 2026-12-22 (package `gap-block-floats`): 1 of 2 passes. The first guess was wrong for both tests: neither is about layout.
 
 | Test | Cause | State |
 |---|---|---|
-| `margin-collapse-020` | The margins are right. The background image of the root element starts at the corner of the canvas instead of the corner of the root element's box: `BackgroundPainter` adds the margins of the root element only when the view has an extended background. | Fails, also in Safari. A change of two lines in `BackgroundPainter::calculateFillTileGeometry` (`paintcompose`) passes it and five more web-platform-tests in `css-backgrounds` and `compositing`, with no regression. It is a separate patch, `gap-block-floats.background-painter.patch`, because another crate owns the file. |
+| `margin-collapse-020` | The margins are right. The background image of the root element started at the corner of the canvas instead of the corner of the root element's box: `BackgroundPainter::calculateFillTileGeometry` added the margins of the root element only when the view has an extended background. Five more web-platform-tests in `css-backgrounds` and `compositing` pass with it. | Passes. |
 | `root-box-003` | Wants the background of a root element with `display: none` on the canvas. CSS Backgrounds 3, 2.11 says that the canvas is transparent then. | Fails, also in Chrome, Firefox and Safari. The test is older than the rule. |
 
 ### Done when
