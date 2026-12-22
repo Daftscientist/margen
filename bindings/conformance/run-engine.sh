@@ -23,10 +23,14 @@ run() {
     if "$@"; then echo "$language: done"; else echo "$language: FAILED"; failed=1; fi
 }
 
+# The struct layouts of Python and Bun against the real headers, before any call can write through them.
+run layout python3 "$here/layout/check.py" --require-bun
 run c sh -c "sh '$here/c/test/run.sh' '$library' && cp '$here/c/build/conformance.txt' '$reports/c.txt'"
 run cpp sh -c "sh '$here/cpp/test/run.sh' '$library' && cp '$here/cpp/build/conformance.txt' '$reports/cpp.txt'"
 # Only the suite: the package's own tests (test_dom.py) check what the test double counts.
-run python sh -c "cd '$here/python' && MARGEN_LIBRARY='$library' MARGEN_CONFORMANCE_REPORT='$reports/python.txt' \
-    python3 -m unittest discover -s tests -p 'test_conformance.py'"
+# PYTHONMALLOC=malloc and the fault handler: a write past the end of a ctypes buffer (a struct declared smaller than the
+# engine's) is invisible under pymalloc, which pads blocks, and aborts with "double free or corruption" under malloc.
+run python sh -c "cd '$here/python' && PYTHONMALLOC=malloc PYTHONFAULTHANDLER=1 MARGEN_LIBRARY='$library' \
+    MARGEN_CONFORMANCE_REPORT='$reports/python.txt' python3 -X faulthandler -m unittest discover -s tests -p 'test_conformance.py'"
 run bun sh -c "MARGEN_LIBRARY='$library' MARGEN_CONFORMANCE_REPORT='$reports/bun.txt' bun '$here/js/test/conformance.mjs'"
 exit $failed

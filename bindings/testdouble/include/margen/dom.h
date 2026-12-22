@@ -60,11 +60,16 @@ MARGEN_API margen_document* margen_document_downcast(margen_event_target* object
 
 /* ---- Dictionaries (section 5) ---- */
 
+/* The members, their order and their types are the engine's (crates/domtree/webapi/margen/dom.h): bindings/layout/check.py
+   fails when a struct here differs in size or offsets. */
+typedef struct margen_abort_signal margen_abort_signal;
+
 typedef struct margen_event_init {
     size_t struct_size;   /* sizeof(margen_event_init) */
     bool bubbles;         /* default: false */
     bool cancelable;      /* default: false */
     bool composed;        /* default: false */
+    bool trusted;         /* default: false */
 } margen_event_init;
 MARGEN_API void margen_event_init_default(margen_event_init* out);
 
@@ -74,6 +79,8 @@ typedef struct margen_add_event_listener_options {
     bool has_passive;     /* passive: no default */
     bool passive;
     bool once;            /* default: false */
+    margen_abort_signal* signal; /* absent unless set */
+    bool webkit_trusted_only; /* default: false */
 } margen_add_event_listener_options;
 MARGEN_API void margen_add_event_listener_options_default(margen_add_event_listener_options* out);
 

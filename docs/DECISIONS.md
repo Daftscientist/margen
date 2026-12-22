@@ -1583,3 +1583,19 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Answering `Element.getBoundingClientRect()` and the rest from this crate through domtree's `DocumentLayoutQueries`. Not done here: those queries belong to the render layer interface, which only the render tree implements, and letting a layout crate answer them is a change to `domtree` (STUBS.md, "boxlayout, part 2").
 
 **What is not done.** Flex, grid and columns without a render tree; table captions and inline tables; images whose size comes from the file; sticky positioning; scrolling. Each is a row in STUBS.md, "boxlayout, part 2".
+
+## 2026-12-22: dictionary and union layouts in the bindings come from the C headers
+
+**Problem.** The Python and Bun bindings declared the C structs of dictionaries themselves, from a member list written by hand in `bindings/templates/sample_spec.py`. The list had drifted from `margen/dom.h`: `AddEventListenerOptions` lacked `signal` and `webkit_trusted_only` (16 bytes where the engine's struct is 32, so `margen_add_event_listener_options_default` wrote 16 bytes past the buffer), `EventInit` lacked `trusted`, and the `(DOMString or ElementCreationOptions)` union was 16 bytes where the header's is 24. Under the default allocator the overrun lands in padding; under `PYTHONMALLOC=malloc` it aborted with "double free or corruption". The test double's header was a second hand copy with the same omissions, so no test saw it.
+
+**Decision.**
+- `sample_spec.py` reads the members, their order and their kinds from the header (`bindings/templates/cheader.py`) and writes them into the spec as `layout` (dictionaries) and `value_layout` (unions). The Python, Bun and C# templates declare the whole struct from it; the members a caller can set (`fields`) are the booleans of the layout, minus a short list of members the bindings leave at their default (`UNBOUND`: `EventInit.trusted`, `AddEventListenerOptions.webkit_trusted_only`). A member of a type the reader does not know stops the generator instead of being guessed.
+- The Bun backend works out offsets and sizes from the layout (`lib/backends/layout.js`) instead of assuming one byte per member, and `margen_window_init`'s offsets come from the same code.
+- `bindings/layout/check.py` compares `sizeof` and `offsetof` from the C compiler, on the real headers and on the test double's, with the Python classes and with Bun's layout code. It runs in the generated-files job, in the Python and Bun test runs and in the engine run; the engine run also puts Python under `PYTHONMALLOC=malloc` and the fault handler.
+- The test double's `dom.h` structs now have the engine's members.
+
+**Why.** A struct declared by a binding has to be the engine's struct in full, so the one place that says what it is has to be the header, and a test has to fail when a copy differs. Bytes written by the engine past a too-small buffer are corruption that only some allocators show.
+
+**Alternatives.** Having `margen-bindgen` write the layout into the spec from WebIDL: the right end state, which is what the spec's reader will be when the generator fills the templates; the header is what it writes the C side from, so this step reads the header it will produce. Only the check (no change to how layouts are made): rejected, it would leave a list that has to be kept equal by hand.
+
+**What is not done.** Go, Swift and the Node addon use the C headers directly and need no layout; Python and Bun still bind only the three dictionaries of the sample.

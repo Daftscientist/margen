@@ -2,14 +2,9 @@
 [StructLayout(LayoutKind.Explicit)]
 internal unsafe struct {{name.idl}}ValueStruct
 {
-{{#members}}
-{{#type.kind==dict}}
-    [FieldOffset(0)] public void* Member{{name.pascal}};
-{{/type.kind==dict}}
-{{#type.kind==bool}}
-    [FieldOffset(0)] public byte Member{{name.pascal}};
-{{/type.kind==bool}}
-{{/members}}
+{{#value_layout}}
+    [FieldOffset(0)] public {{cs}} Member{{name.pascal}};
+{{/value_layout}}
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -68,12 +63,12 @@ public readonly unsafe struct {{name.idl}}
 {{#members}}
 {{#type.kind==dict}}
             case {{tag_value}}:
-                native->Value.Member{{name.pascal}} = {{type.interface}}.ToNative(value._{{name.camel}}, arena);
+                native->Value.Member{{c_name.pascal}} = {{type.interface}}.ToNative(value._{{name.camel}}, arena);
                 break;
 {{/type.kind==dict}}
 {{#type.kind==bool}}
             case {{tag_value}}:
-                native->Value.Member{{name.pascal}} = (byte)(value._{{name.local}} ? 1 : 0);
+                native->Value.Member{{c_name.pascal}} = (byte)(value._{{name.local}} ? 1 : 0);
                 break;
 {{/type.kind==bool}}
 {{/members}}

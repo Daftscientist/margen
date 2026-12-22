@@ -15,6 +15,73 @@
    "c": "margen_event_init",
    "c_default": "margen_event_init_default",
    "idl": "dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }",
+   "layout": [
+    {
+     "name": {
+      "snake": "struct_size",
+      "py": "struct_size",
+      "camel": "structSize",
+      "pascal": "StructSize",
+      "local": "structSize"
+     },
+     "c_field": "struct_size",
+     "kind": "size",
+     "py": "c_size_t",
+     "cs": "nuint"
+    },
+    {
+     "name": {
+      "snake": "bubbles",
+      "py": "bubbles",
+      "camel": "bubbles",
+      "pascal": "Bubbles",
+      "local": "bubbles"
+     },
+     "c_field": "bubbles",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    },
+    {
+     "name": {
+      "snake": "cancelable",
+      "py": "cancelable",
+      "camel": "cancelable",
+      "pascal": "Cancelable",
+      "local": "cancelable"
+     },
+     "c_field": "cancelable",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    },
+    {
+     "name": {
+      "snake": "composed",
+      "py": "composed",
+      "camel": "composed",
+      "pascal": "Composed",
+      "local": "composed"
+     },
+     "c_field": "composed",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    },
+    {
+     "name": {
+      "snake": "trusted",
+      "py": "trusted",
+      "camel": "trusted",
+      "pascal": "Trusted",
+      "local": "trusted"
+     },
+     "c_field": "trusted",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    }
+   ],
    "fields": [
     {
      "name": {
@@ -29,7 +96,8 @@
       "kind": "bool"
      },
      "default": false,
-     "has_flag": null
+     "has_flag": null,
+     "has_flag_name": null
     },
     {
      "name": {
@@ -44,7 +112,8 @@
       "kind": "bool"
      },
      "default": false,
-     "has_flag": null
+     "has_flag": null,
+     "has_flag_name": null
     },
     {
      "name": {
@@ -59,7 +128,8 @@
       "kind": "bool"
      },
      "default": false,
-     "has_flag": null
+     "has_flag": null,
+     "has_flag_name": null
     }
    ]
   },
@@ -75,6 +145,99 @@
    "c": "margen_add_event_listener_options",
    "c_default": "margen_add_event_listener_options_default",
    "idl": "dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; } (capture is inherited)",
+   "layout": [
+    {
+     "name": {
+      "snake": "struct_size",
+      "py": "struct_size",
+      "camel": "structSize",
+      "pascal": "StructSize",
+      "local": "structSize"
+     },
+     "c_field": "struct_size",
+     "kind": "size",
+     "py": "c_size_t",
+     "cs": "nuint"
+    },
+    {
+     "name": {
+      "snake": "capture",
+      "py": "capture",
+      "camel": "capture",
+      "pascal": "Capture",
+      "local": "capture"
+     },
+     "c_field": "capture",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    },
+    {
+     "name": {
+      "snake": "has_passive",
+      "py": "has_passive",
+      "camel": "hasPassive",
+      "pascal": "HasPassive",
+      "local": "hasPassive"
+     },
+     "c_field": "has_passive",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    },
+    {
+     "name": {
+      "snake": "passive",
+      "py": "passive",
+      "camel": "passive",
+      "pascal": "Passive",
+      "local": "passive"
+     },
+     "c_field": "passive",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    },
+    {
+     "name": {
+      "snake": "once",
+      "py": "once",
+      "camel": "once",
+      "pascal": "Once",
+      "local": "once"
+     },
+     "c_field": "once",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    },
+    {
+     "name": {
+      "snake": "signal",
+      "py": "signal",
+      "camel": "signal",
+      "pascal": "Signal",
+      "local": "signal"
+     },
+     "c_field": "signal",
+     "kind": "ptr",
+     "py": "c_void_p",
+     "cs": "void*"
+    },
+    {
+     "name": {
+      "snake": "webkit_trusted_only",
+      "py": "webkit_trusted_only",
+      "camel": "webkitTrustedOnly",
+      "pascal": "WebkitTrustedOnly",
+      "local": "webkitTrustedOnly"
+     },
+     "c_field": "webkit_trusted_only",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    }
+   ],
    "fields": [
     {
      "name": {
@@ -89,7 +252,8 @@
       "kind": "bool"
      },
      "default": false,
-     "has_flag": null
+     "has_flag": null,
+     "has_flag_name": null
     },
     {
      "name": {
@@ -104,7 +268,14 @@
       "kind": "bool"
      },
      "default": null,
-     "has_flag": "has_passive"
+     "has_flag": "has_passive",
+     "has_flag_name": {
+      "snake": "has_passive",
+      "py": "has_passive",
+      "camel": "hasPassive",
+      "pascal": "HasPassive",
+      "local": "hasPassive"
+     }
     },
     {
      "name": {
@@ -119,7 +290,8 @@
       "kind": "bool"
      },
      "default": false,
-     "has_flag": null
+     "has_flag": null,
+     "has_flag_name": null
     }
    ]
   },
@@ -135,6 +307,21 @@
    "c": "margen_element_creation_options",
    "c_default": "margen_element_creation_options_default",
    "idl": "dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)",
+   "layout": [
+    {
+     "name": {
+      "snake": "struct_size",
+      "py": "struct_size",
+      "camel": "structSize",
+      "pascal": "StructSize",
+      "local": "structSize"
+     },
+     "c_field": "struct_size",
+     "kind": "size",
+     "py": "c_size_t",
+     "cs": "nuint"
+    }
+   ],
    "fields": []
   }
  ],
@@ -150,6 +337,34 @@
    },
    "c": "margen_add_event_listener_options_or_bool",
    "idl": "(AddEventListenerOptions or boolean)",
+   "value_layout": [
+    {
+     "name": {
+      "snake": "add_event_listener_options",
+      "py": "add_event_listener_options",
+      "camel": "addEventListenerOptions",
+      "pascal": "AddEventListenerOptions",
+      "local": "addEventListenerOptions"
+     },
+     "c_field": "add_event_listener_options",
+     "kind": "ptr",
+     "py": "c_void_p",
+     "cs": "void*"
+    },
+    {
+     "name": {
+      "snake": "bool_value",
+      "py": "bool_value",
+      "camel": "boolValue",
+      "pascal": "BoolValue",
+      "local": "boolValue"
+     },
+     "c_field": "bool_value",
+     "kind": "bool",
+     "py": "c_bool",
+     "cs": "byte"
+    }
+   ],
    "members": [
     {
      "name": {
@@ -160,6 +375,13 @@
       "local": "addEventListenerOptions"
      },
      "c_field": "add_event_listener_options",
+     "c_name": {
+      "snake": "add_event_listener_options",
+      "py": "add_event_listener_options",
+      "camel": "addEventListenerOptions",
+      "pascal": "AddEventListenerOptions",
+      "local": "addEventListenerOptions"
+     },
      "tag_const": "MARGEN_ADD_EVENT_LISTENER_OPTIONS_OR_BOOL_ADD_EVENT_LISTENER_OPTIONS",
      "tag_value": 0,
      "type": {
@@ -179,6 +401,13 @@
       "local": "bool_"
      },
      "c_field": "bool_value",
+     "c_name": {
+      "snake": "bool_value",
+      "py": "bool_value",
+      "camel": "boolValue",
+      "pascal": "BoolValue",
+      "local": "boolValue"
+     },
      "tag_const": "MARGEN_ADD_EVENT_LISTENER_OPTIONS_OR_BOOL_BOOL",
      "tag_value": 1,
      "type": {
@@ -198,6 +427,34 @@
    },
    "c": "margen_string_or_element_creation_options",
    "idl": "(DOMString or ElementCreationOptions)",
+   "value_layout": [
+    {
+     "name": {
+      "snake": "string",
+      "py": "string",
+      "camel": "string",
+      "pascal": "String",
+      "local": "string_"
+     },
+     "c_field": "string",
+     "kind": "str",
+     "py": "Str",
+     "cs": "MargenStr"
+    },
+    {
+     "name": {
+      "snake": "element_creation_options",
+      "py": "element_creation_options",
+      "camel": "elementCreationOptions",
+      "pascal": "ElementCreationOptions",
+      "local": "elementCreationOptions"
+     },
+     "c_field": "element_creation_options",
+     "kind": "ptr",
+     "py": "c_void_p",
+     "cs": "void*"
+    }
+   ],
    "members": [
     {
      "name": {
@@ -208,6 +465,13 @@
       "local": "elementCreationOptions"
      },
      "c_field": "element_creation_options",
+     "c_name": {
+      "snake": "element_creation_options",
+      "py": "element_creation_options",
+      "camel": "elementCreationOptions",
+      "pascal": "ElementCreationOptions",
+      "local": "elementCreationOptions"
+     },
      "tag_const": "MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS",
      "tag_value": 1,
      "type": {

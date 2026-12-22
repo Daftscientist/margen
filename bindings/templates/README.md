@@ -7,7 +7,7 @@ python3 render.py              # write every generated file from sample-dom.json
 python3 render.py python go    # only some languages
 python3 render.py --check      # write nothing; fail if a generated file is out of date
 python3 render.py --spec my.json --out /tmp/out
-python3 sample_spec.py         # rewrite sample-dom.json (it is written by hand, in this script)
+python3 sample_spec.py         # rewrite sample-dom.json (written by this script; dictionary and union layouts are read from the C headers)
 python3 -m unittest test_templates
 ```
 
@@ -92,11 +92,14 @@ A type is `{"kind": ...}` plus extra keys for some kinds.
 | Key | Meaning |
 |---|---|
 | `name`, `c`, `c_default`, `idl` | the name; the C struct; the C function that fills a struct with the IDL defaults; the WebIDL text |
-| `fields` | the members, each with `name`, `c_field`, `type`, `default` and `has_flag` |
+| `layout` | every member of the C struct, in the order of the header: `name`, `c_field`, `kind` (`size`, `bool`, `u32`, `i32` for an enum, `ptr`, `str`, `str_slice`) and the spelling of its type in languages that declare the struct (`py`, `cs`). Read from the header by `cheader.py`, never written by hand: a template that declares the struct must declare all of it |
+| `fields` | the members the binding lets a caller set (the booleans of `layout`), each with `name`, `c_field`, `type`, `default`, `has_flag` and `has_flag_name` |
 
 A field with no IDL default has `default: null` and `has_flag` set to the name of the `bool` member of the C struct that says whether it was given (`has_passive`). The other fields have `has_flag: null`. A dictionary that inherits has the inherited fields repeated first.
 
 ### Unions
+
+A union has `value_layout` too: every member of the C union inside the struct (`name`, `c_field`, `kind`, `py`, `cs`), because the union is as large as its largest member, whether or not the binding can build that member (a string, for the `(DOMString or ElementCreationOptions)` union).
 
 `name`, `c`, `idl`, and `members`. Each member has `name`, `c_field` (the member of the C union), `tag_const` and `tag_value` (the tag that says which member is set) and `type`.
 

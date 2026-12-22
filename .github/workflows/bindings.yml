@@ -41,6 +41,8 @@ jobs:
       - run: python3 bindings/conformance/check.py --validate
       - run: python3 bindings/conformance/check.py --adapters
       - run: python3 bindings/conformance/check.py --self-test
+      # The dictionary and union structs that Python and Bun declare match the C headers in size and member offsets.
+      - run: python3 bindings/layout/check.py
 
   engine:
     name: Supported languages against the real engine
