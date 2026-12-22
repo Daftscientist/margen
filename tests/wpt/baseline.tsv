@@ -3561,7 +3561,7 @@ css/css-animations/parsing/animation-range-shorthand.html | Property animation-r
 css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'normal'	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "#ff0000" should not set the property value	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "-1s" should not set the property value	PASS
-css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "0% 100%" should set the property value	FAIL
+css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "0% 100%" should set the property value	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "0s entry 50%" should not set the property value	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "0s, 1s 2s 3s" should not set the property value	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "10% normal" should set the property value	PASS
@@ -3591,7 +3591,7 @@ css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-r
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "entry 50%" should set the property value	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "entry 50px exit 100px" should set the property value	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "entry calc(10% - 10%) entry calc(50% + 50%)" should set the property value	PASS
-css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "entry normal" should set the property value	FAIL
+css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "entry normal" should set the property value	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "entry" should set the property value	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "entry, exit" should set the property value	PASS
 css/css-animations/parsing/animation-range-shorthand.html | e.style['animation-range'] = "entry-crossing 0% entry-crossing 100%" should set the property value	PASS
@@ -6873,8 +6873,8 @@ css/css-fonts/parsing/font-feature-settings-invalid.html | e.style['font-feature
 css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "'c2sc'" should set the property value	PASS
 css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"!@#$\"" should set the property value	PASS
 css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"PKRN\"" should set the property value	PASS
-css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"\\22\\22\\22\\22\"" should set the property value	FAIL
-css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"\\22\\7d\\2f\\2a\"" should set the property value	FAIL
+css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"\\22\\22\\22\\22\"" should set the property value	PASS
+css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"\\22\\7d\\2f\\2a\"" should set the property value	PASS
 css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"a bc\"" should set the property value	PASS
 css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"dlig\" 1" should set the property value	PASS
 css/css-fonts/parsing/font-feature-settings-valid.html | e.style['font-feature-settings'] = "\"dlig\" 1, \"smcp\" on, \"dlig\" 0" should set the property value	PASS
@@ -10590,7 +10590,7 @@ css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "none insi
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "none none inside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "none url(\"https://example.com/\")" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "none" should set the property value	PASS
-css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "outside outside" should set the property value	FAIL
+css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "outside outside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "square linear-gradient(red,blue) inside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "square url(\"https://example.com/\") inside" should set the property value	PASS
 css/css-lists/parsing/list-style-valid.html | e.style['list-style'] = "square" should set the property value	PASS

@@ -1494,7 +1494,7 @@ Package bindings-engine; decided by the worker, following docs/BINDINGS.md "The 
 **Alternatives.**
 - Keep turning `clip` into `hidden` and mark the six tests as known failures. Rejected: the specification changed, and the tests follow it.
 - Keep a lone logical keyword in the computed value and resolve it in lists. Rejected for the reason above; keeping the keyword everywhere would break the passing list case and make the computed value depend on the writing mode at used-value time.
-- Make `hasPotentiallyScrollableOverflow` test both axes in this change. Not done: it is in `svgdom`, outside the package; the one-line change is in [STUBS.md](STUBS.md#cssstyle-overflow-clip-next-to-a-scrolling-axis-2026-12-22).
+- Make `hasPotentiallyScrollableOverflow` test both axes in this change. Not done: it is in `svgdom`, outside the package. Done afterwards by `gap-style-followups` (entry "style follow-ups" below).
 
 **Result.** 6 more tests pass in the engine job (web-platform-tests 14,789 to 14,795 of 16,112), with no regression in either baseline.
 
@@ -1583,3 +1583,22 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Answering `Element.getBoundingClientRect()` and the rest from this crate through domtree's `DocumentLayoutQueries`. Not done here: those queries belong to the render layer interface, which only the render tree implements, and letting a layout crate answer them is a change to `domtree` (STUBS.md, "boxlayout, part 2").
 
 **What is not done.** Flex, grid and columns without a render tree; table captions and inline tables; images whose size comes from the file; sticky positioning; scrolling. Each is a row in STUBS.md, "boxlayout, part 2".
+
+## 2026-12-22: style follow-ups: a `.foo-*` rule is invalidated by the class prefix, `hasPotentiallyScrollableOverflow` tests both axes, and `:visited` inside `:is()` waits for the matcher (gap-style-followups)
+
+**Context.** Three follow-ups that the packages before it could not reach: the style invalidation of `.foo-*` (gap-selectors), the one reader of `overflow` written for the old `clip` pairing (gap-style-builder), and `:visited` inside `:is()` and `:where()` (gap-selectors).
+
+**Decision.**
+- **A class-prefix selector is a class feature recorded under its own key.** `RuleFeature.cpp` records `.foo-*` in the same class features as `.foo`, under the prefix followed by a space (`classPrefixInvalidationKey`). A class name never contains whitespace, so the key cannot be a class and a `.foo-*` rule cannot be mistaken for a `.foo-` one. `ClassChangeInvalidation.cpp` turns a change of the class `foo-bar-baz` into the changes of `foo-bar-baz`, `foo-` and `foo-bar-` too, so the existing lookup finds the rules; it does this only when a rule set has a prefix selector (`RuleFeatureSet::usesClassPrefixRules`), so a page without one pays nothing. The feature is a class feature in every position, so `.foo-* > span` (the parent's class) invalidates as `.foo > span` does.
+- **A `.foo-*` rule has no bucket.** `RuleSet.cpp` and `RuleData.cpp` get an explicit `ClassPrefix` case: no bucket (the buckets are keyed by one name) and no match from the rule hash (the hash stands for one class name), so the selector is always checked and a rule with no other bucketable simple selector stays in the list for every element.
+- **`hasPotentiallyScrollableOverflow` tests both axes**, as the package that changed `clip` wrote it down: a box scrolls when either axis is neither `clip` nor `visible`. Only `RenderElementInlines.h` changed.
+- **`:visited` inside `:is()` stays unmatched, with its cause written down precisely.** The fix needs the matcher to be told whether it builds the unvisited or the visited style, which is `SelectorChecker` in `domtree`, besides the rule collector in `cssstyle`; this package could edit only the second. The change, the reftest's cases and the files are in [the group's brief](plans/gaps/wpt-ref-shadow-and-visited-selectors.md). Nothing was weakened: script still cannot read which links are visited.
+
+**Why.** The key by prefix keeps the invalidation code that looks classes up unchanged apart from one expansion, and the key cannot clash with a real class. Doing the expansion only when a prefix rule exists costs nothing for pages that do not use the selector. A privacy leak is worse than a failing reftest, so the visited change is not made half-way.
+
+**Alternatives.**
+- A separate map of prefix features next to `classRules`, with its own cache in the scope's rule sets. Rejected: more state in three more files for the same lookup.
+- Treating any class change as affecting a `.foo-*` rule (a flag on the feature set that invalidates the element on every class change). Rejected: it restyles on every class change of a page that has one such rule.
+- Matching `:visited` inside `:is()` in this package by editing the matcher. Not done: the matcher is outside the package's files, and the change is a privacy rule that the package that owns the matcher should make and test.
+
+**Verified.** In a document with a render tree (the engine job's plumbing program `margen_g4_p3_plumbing`, extended for this and run with and without the change) a `.foo-*` rule applies after the class gains a name with the prefix, stops after it loses it, does not apply to `foo` or `afoo-x`, applies to `foo-` itself, and a `.bar-* > span` rule follows the parent's class; without the change the program fails. The extension is in `pkgs/gap-style-followups.needs-outside.patch` because the program is outside the package's files, so the tree has no test that sees the invalidation (STUBS.md, "Selectors").

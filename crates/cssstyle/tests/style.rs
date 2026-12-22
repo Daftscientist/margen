@@ -289,6 +289,10 @@ fn changes_to_the_tree_are_seen_by_the_next_read() {
     assert_eq!(value(&doc, "#s", "margin-left"), "0px");
 }
 
+/// What `.foo-*` matches as an element's classes change: the prefix rule follows the element's own class and an
+/// ancestor's. A document read here has no renderer, and such a document discards its computed styles whenever the tree
+/// changes, so this test does not depend on the style invalidation. Whether a class change restyles a render tree is
+/// seen only in a document with one (a layout after each class change), which this crate's tests do not have.
 #[test]
 fn a_class_prefix_rule_follows_changes_to_the_class_attribute() {
     let doc = document(
