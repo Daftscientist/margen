@@ -1,0 +1,21 @@
+# CMake package file of the Margen SDK: find_package(margen CONFIG REQUIRED), then link margen::margen (C and C++), or
+# margen::margen_cxx for margen/margen.hpp (C++20). The SDK is found wherever its folder was unpacked, if CMAKE_PREFIX_PATH
+# or margen_DIR names it.
+get_filename_component(_margen_prefix "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+
+if(NOT TARGET margen::margen)
+  add_library(margen::margen SHARED IMPORTED)
+  set_target_properties(margen::margen PROPERTIES
+    IMPORTED_LOCATION "${_margen_prefix}/lib/@LIBRARY@"
+    IMPORTED_SONAME "@LIBRARY@"
+    INTERFACE_INCLUDE_DIRECTORIES "${_margen_prefix}/include")
+endif()
+
+if(NOT TARGET margen::margen_cxx)
+  add_library(margen::margen_cxx INTERFACE IMPORTED)
+  set_target_properties(margen::margen_cxx PROPERTIES
+    INTERFACE_LINK_LIBRARIES margen::margen
+    INTERFACE_COMPILE_FEATURES cxx_std_20)
+endif()
+
+unset(_margen_prefix)
