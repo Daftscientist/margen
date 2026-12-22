@@ -1979,3 +1979,21 @@ The repository will have no Depot credentials (the owner's decision), so the bin
 - **Closures given to `margen_abi::callback::into_user_data` must be `Send`.** The generated bindings asked for it already; now a hand-written one cannot leave it out.
 
 **Not changed:** the examples, size, fuzz, sanitizer and release workflows still build on Depot only, so they do not run on GitHub ([STATUS.md](STATUS.md)).
+
+## 2026-12-22: the reference tests use the bundled fonts, and the system font is sans-serif
+
+**Problem.** The runners of the web-platform-tests and the LayoutTests included the machine's fontconfig configuration, so a result depended on the fonts of the CI image and could differ from what a Margen program draws. And `font: caption` and the other system font keywords gave the default serif.
+
+**Decision.**
+- Both runners write their configuration with `tests/fonts/runner_fonts.py`: the bundled fonts, five more faces in `tests/fonts/extra`, and the suite's own fonts. Nothing of the machine is read.
+- A family that is not installed gets no substitute. The first version of the configuration gave every pattern the fallback fonts with a strong binding. Skia took Noto Sans for the missing family, and `font-family: Missing, Ahem` never reached Ahem.
+- The LayoutTests add the fonts and the font names of the test runner of WebKit's Linux ports. The default font stays Margen's; named fonts, `monospace` and fallback are WebKit's, because the pages are written for them.
+- With no desktop font set, the system font keywords answer `system-ui`, at 16px and normal weight. The bundle answers that with Noto Sans.
+- The bundled Noto Sans, Noto Serif and Noto Sans Mono keep the outline of the missing glyph. The subsets had an empty one, so a character that no font has was invisible, where the font guide says it shows as a box.
+
+**Alternatives.**
+- The bundle alone, without the extra faces. Rejected: eight LayoutTests and two web-platform-tests need a real bold face, and two LayoutTests need Ahom and Grantha.
+- The bundled fonts before WebKit's in the fallback order of the LayoutTests. Rejected: it fixes two tests that WebKit's own Linux ports fail, and breaks eight that pass.
+- Bold faces in the bundle itself. Not decided here: it would make every program larger.
+
+**Cost.** 2.1 MB of fonts in the repository. The reference tests draw bold text with a real bold face, and a program with only the bundle draws a synthetic one. One web-platform-test of the subset no longer passes; its old pass compared missing-glyph boxes. Each changed result is in [tests/fonts/README.md](../tests/fonts/README.md#what-changed-when-the-runners-stopped-using-the-machines-fonts).

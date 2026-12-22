@@ -67,7 +67,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 37 | [Selectors: :has-slotted](gaps/sel-has-slotted.md) **(done: 19 pass; needs the pseudo-class entry, see the brief)** | 19 | 19 |  |  | 3 | 6.3 | document | cssparse, domtree | checked |
 | 38 | [Web animations: image values animate discretely, not as cross-fades](gaps/wa-discrete-image.md) **(done)** | 12 | 12 |  |  | 2 | 6.0 | style | cssstyle | checked |
 | 39 | [Computed values that keep a keyword or an angle](gaps/css-computed-value-keywords.md) | 6 | 6 |  |  | 1.5 | 4.0 | style | cssstyle, cssparse, fontcore, boxlayout | checked |
-| 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, cssstyle | unconfirmed |
+| 40 | [System font keywords (caption, icon, menu, message-box, small-caption, status-bar) and -webkit-*-control](gaps/lt-system-font-keywords.md) | 9 |  |  | 9 | 1.5 | 6.0 | style | textshape, fontcore, fontvalues | checked (done) |
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
 | 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) **(done: 6 pass)** | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | checked |
@@ -121,11 +121,11 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) **(done: 8 pass)** (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
 
 | 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) **(done: 13 pass)** (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
-| 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
+| 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | checked (done) |
 | 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
 | 96 | [Reversed counters count down: counter-reset: reversed(name) without an integer](gaps/css-counter-reversed-count-down.md) **(done: 56 of 62 pass)** (opened 2026-12-22) | 62 |  | 62 |  | 3 | 20.7 | layout | rendertree | checked |
-| 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | layout | textshape | checked |
+| 97 | [Pages that need the default font to match another font](gaps/lt-default-font-metrics.md) (opened 2026-12-22) | 4 |  |  | 4 | 1 | 4.0 | harness issue | - | checked (1 of 4 done) |
 | 100 | [fit-content() and stretch(): the argument in layout](gaps/fit-content-function-layout.md) (opened 2026-12-22) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout, svgdom | checked |
 | 101 | [Values one WPT test requires and another forbids: cursor with gradients, opacity: auto](gaps/wpt-contradicting-value-tests.md) (opened 2026-12-22) | 5 | 5 |  |  | 0.5 | 10.0 | harness issue | - | checked |
 | 102 | [text-autospace and text-spacing-trim: the initial value normal](gaps/css-text-spacing-initial-values.md) (opened 2026-12-22) | 2 | 2 |  |  | 3 | 0.7 | layout | cssparse, fontvalues, fontcore, boxlayout | checked |
@@ -824,10 +824,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - LayoutTest: `fast/text/text-styles/-webkit-control.html`
   - LayoutTest: `fast/text/text-styles/icon.html`
   - LayoutTest: `fast/text/text-styles/status-bar.html`
-- **Cause:** The engine has no system font database: font: caption and the other keywords resolve to the default serif instead of one sans-serif size, so the glyphs and the width differ from the reference.
-- **Crates:** `textshape`, `cssstyle`
-- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/`; `webkit/Source/WebCore/platform/graphics/`
-- **Stage:** style. **Effort:** 1.5 days; 6.0 tests per day. **Cause is:** unconfirmed.
+- **Cause:** With no desktop font set, the font of these keywords was the standard family at 16px: the default serif. Each page checks that its text differs from text in the default font.
+- **Crates:** `textshape`, `fontcore`, `fontvalues`
+- **Files:** `crates/support/fontcore/native/Source/WebCore/platform/graphics/glib/SystemFontDatabaseGLib.cpp`; `crates/internal/fontvalues/native/Source/WebCore/platform/graphics/SystemFontDatabase.cpp`; `crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaFontSet.cpp`
+- **Stage:** style. **Effort:** 1.5 days; 6.0 tests per day. **Cause is:** checked. **Status:** done (`gap-test-fonts`, 2026-12-22): 9 of 9 pass. The keywords answer `system-ui`, which is Noto Sans in the bundle. All have one size, 16px. See [DECISIONS.md](../DECISIONS.md#2026-12-22-the-reference-tests-use-the-bundled-fonts-and-the-system-font-is-sans-serif).
 - **Also fails in WebKit:** 0 of 9 LayoutTests.
 - **Brief:** [gaps/lt-system-font-keywords.md](gaps/lt-system-font-keywords.md)
 
@@ -1578,7 +1578,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The test declares a web font (`ahem-ex-500.otf`, ex-height and cap-height 0.5em) and expects `from-font` to compute to its metrics. `margen_wpt` starts no font load, so the default font answers: "0.536" where the test expects "0.5", "cap-height 0.714" where it expects "cap-height 0.5". The engine's resolution of `from-font` is right.
 - **Crates:** none (the test runner or the test lists)
 - **Files:** `webkit/Source/Margen/wpt.cpp`; `scripts/verify/wpt_cases.py`
-- **Stage:** harness issue. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** probable.
+- **Stage:** harness issue. **Effort:** 1.5 days; 2.0 tests per day. **Cause is:** checked. **Status:** done (`gap-test-fonts`, 2026-12-22): 3 of 3 pass. The runner loads the fonts a page asks for with `document.fonts.load()` before it checks anything.
 - **Brief:** [gaps/wpt-web-font-in-runner.md](gaps/wpt-web-font-in-runner.md)
 
 ### 94. Grid lanes: how many times an intrinsic auto repeat repeats
@@ -1624,10 +1624,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Examples:**
   - LayoutTest: `fast/text/system-font-fallback.html`
   - LayoutTest: `fast/multicol/multicol-intrusive-float-orphan.html`
-- **Cause:** Three tests name macOS fonts and fall back to the default font; they pass only when its vertical metrics equal those of the sans-serif or Arabic font on the same page. The fourth has a line break written into its reference that needs the text widths of Times.
-- **Crates:** `textshape`
-- **Files:** `crates/support/textshape/native/Source/WebCore/platform/graphics/skia/`
-- **Stage:** layout. **Effort:** 1 day; 4.0 tests per day. **Cause is:** checked.
+- **Cause:** Three tests name macOS fonts and fell back to the default font. The fourth has a line break written into its reference that needs the text widths of Times.
+- **Crates:** none (the test fonts)
+- **Files:** `tests/layouttests/fonts.conf`; `tests/fonts/fonts.conf`
+- **Stage:** harness issue. **Effort:** 1 day; 4.0 tests per day. **Cause is:** checked. **Status:** 1 of 4 passes (`gap-test-fonts`, 2026-12-22): `system-font-fallback`. WebKit's own Linux ports fail `complex-small-caps-non-bmp-capitalize` and `combining-character-sequence-vertical`; `multicol-intrusive-float-orphan` needs a default font as narrow as Times. The brief says why for each. The list also holds `css/css-flexbox/css-flexbox-test1.html`, which the bundled fonts moved here.
 - **Brief:** [gaps/lt-default-font-metrics.md](gaps/lt-default-font-metrics.md)
 
 ### 100. fit-content() and stretch(): the argument in layout

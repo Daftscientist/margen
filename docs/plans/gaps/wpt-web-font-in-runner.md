@@ -8,7 +8,8 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | harness issue |
 | Crates | none (the test runner or the test lists) |
 | Effort estimate | 1.5 days |
-| How sure the cause is | probable (the failure lines and the code read; the runner not yet run with the font loaded) |
+| How sure the cause is | checked |
+| Status | done (`gap-test-fonts`, 2026-12-22): 3 of 3 pass |
 
 ### Cause
 
@@ -19,6 +20,13 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 - `cap-height from-font`: computed "cap-height 0.714", expected "cap-height 0.5"
 
 The engine's code for the value is right: it keeps `from-font` in the style and resolves it against the primary font when the value is read (`FontSizeAdjust::resolvedMetricValue`). The case `ic-height from-font`, which expects "ic-height 1" for a font without ideographic metrics, passes.
+
+### Result
+
+- `wpt_cases.py` reads each `document.fonts.load("...")` call of a page that has one literal argument, and gives the fonts to every case of the page. `margen_wpt` makes the same call on the document's font face set after it has loaded the page, and waits for the loads. The file provider of the runner already served the font file.
+- `font-size-adjust-computed.html` is the only page of the subset that this changes.
+- `ic-height from-font` passed before for the wrong reason: the default font has no ideograph, and the engine then answers 1. With the right font it gave 0.999998. Skia measures text above 256px at 64px and scales the result up, which loses two millionths. `textshape` now measures large text without that error (`skiaGlyphAdvances`, with a test), and the case passes.
+- The cases with a comparison function (`ch-width`, `ic-width`) are still left out: only JavaScript can run them.
 
 ### Brief
 
