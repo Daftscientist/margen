@@ -683,6 +683,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "margen-examples"
+version = "0.0.1"
+dependencies = [
+ "margen",
+]
+
+[[package]]
 name = "margen-fonts"
 version = "0.0.1"
 dependencies = [

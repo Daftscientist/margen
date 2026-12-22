@@ -1,0 +1,80 @@
+# Builds and runs every example, in Rust, C, C++, Python and Bun, against the real engine (examples/README.md).
+#
+# libmargen is built from the crates on a Depot builder (examples/Dockerfile, like scripts/margen-bindings does for the
+# bindings workflow), every example is built and run there (examples/run.sh), and the outputs shown in docs/EXAMPLES.md
+# are compared with what the examples printed (examples/check-docs.py).
+#
+# The job needs the repository secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG; pull requests from forks
+# get no secrets, so for them it reports that it was skipped. The shell side of this job is the same on a machine of your
+# own: build libmargen with `cargo build --release -p margen`, then `sh examples/run.sh target/release/libmargen.so
+# build/examples`.
+
+name: Examples
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: examples-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: Every example against the real engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+      DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+      DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Depot credentials
+        id: credentials
+        env:
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then echo "available=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -n "$HEAD_REPOSITORY" ] && [ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]; then
+            echo "::notice::Pull requests from forks have no Depot credentials; the examples run after the merge."
+            echo "available=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "::notice::The secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG are not set, so the examples are not run (see the top of this file)."
+          echo "available=false" >> "$GITHUB_OUTPUT"
+      - uses: depot/setup-action@v1
+        if: steps.credentials.outputs.available == 'true'
+      - name: Build libmargen, run every example and check docs/EXAMPLES.md
+        if: steps.credentials.outputs.available == 'true'
+        run: |
+          tool=examples
+          source scripts/depot-env.sh
+          out="$root/build/.margen-examples"; rm -rf "$out"; mkdir -p "$out"
+          depot_run examples/Dockerfile || true   # the build itself never fails; summary.txt says what did
+          if [ ! -f "$out/summary.txt" ]; then
+            echo "The remote build did not finish. End of its log:"; tail -20 "$out/depot.log"; exit 1
+          fi
+          cat "$out/summary.txt"
+          status=0
+          for step in build examples docs; do
+            if ! grep -q "^$step=OK" "$out/summary.txt"; then
+              status=1; echo "--- $step failed (end of $step.log)"; tail -40 "$out/$step.log"
+            fi
+          done
+          exit $status
+      - name: Summarize the results
+        if: always() && steps.credentials.outputs.available == 'true'
+        run: |
+          { echo "## Every example against the real engine"; echo; echo '```'
+            cat build/.margen-examples/summary.txt 2>/dev/null
+            grep -hE "^[a-z]+/[a-z_]+: (ok|FAILED|did not compile)" build/.margen-examples/examples.log 2>/dev/null || true
+            echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.credentials.outputs.available == 'true'
+        with:
+          name: example-outputs
+          path: build/.margen-examples
