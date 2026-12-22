@@ -174,7 +174,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AccessibilityRenderObject.h
     dom/AccessibilityRole.h
     accessibility/AccessibilityScrollView.h
-    accessibility/AccessibilitySearchCriteriaIPC.h
 
     animation/AcceleratedEffectStackUpdater.h
     animation/AcceleratedTimelinesUpdater.h
