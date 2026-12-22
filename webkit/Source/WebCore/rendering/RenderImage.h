@@ -155,6 +155,29 @@ private:
     float m_imageDevicePixelRatio { 1 };
 
     friend class RenderImageScaleObserver;
+
+    // If we'll be displaying either alt text or an image, add some padding. Used by the alt text and error sizes
+    // (RenderImage.cpp) and by the missing image state (paint/g5/e/RenderImagePaint.cpp).
+    static constexpr unsigned short paddingWidth = 4;
+    static constexpr unsigned short paddingHeight = 4;
+
+    // G5 E. The original bodies of the members above that RenderImage executes through the typed RenderReplaced
+    // families (rendering/stage/e/RenderReplacedStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/e/ and paint/g5/e/ and called only by
+    // IntegratedRenderReplacedLayout and IntegratedRenderReplacedPaint.
+    friend class IntegratedRenderReplacedLayout;
+    friend class IntegratedRenderReplacedPaint;
+
+private:
+    LayoutUnit computeReplacedLogicalWidthImplementation(IsComputingIntrinsicSize isComputingIntrinsicSize) const;
+    LayoutUnit computeReplacedLogicalHeightImplementation(std::optional<LayoutUnit> estimatedUsedWidth) const;
+    void layoutImplementation();
+    FloatSize preferredAspectRatioAsSizeImplementation() const;
+
+    void paintReplacedImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    bool foregroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect& localRect, unsigned maxDepthToTest) const;
+    bool computeBackgroundIsKnownToBeObscuredImplementation(const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore

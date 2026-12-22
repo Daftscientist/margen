@@ -1,0 +1,35 @@
+Applied in this package's branch (g5-eqm owns the E, Q and M additions to Sources.txt, Headers.cmake and
+webkit/Source/Margen). Other packages split at the same time add lines next to these; the hub keeps all of them.
+
+WebCore/Sources.txt, alphabetical blocks, additions only:
+layout/algorithms/g5/e/RenderImageLayout.cpp @no-unify
+layout/algorithms/g5/e/RenderReplacedLayout.cpp @no-unify
+layout/algorithms/g5/e/RenderReplicaLayout.cpp @no-unify
+layout/algorithms/g5/e/RenderWidgetLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderFragmentContainerLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderFragmentContainerSetLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderFragmentedFlowLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderMultiColumnFlowLayout.cpp @no-unify
+layout/algorithms/g5/m/RenderMultiColumnSetLayout.cpp @no-unify
+layout/algorithms/g5/q/RenderLayerScrollableAreaLayout.cpp @no-unify
+paint/g5/e/RenderImagePaint.cpp @no-unify
+paint/g5/e/RenderReplacedPaint.cpp @no-unify
+paint/g5/e/RenderReplicaPaint.cpp @no-unify
+paint/g5/e/RenderWidgetPaint.cpp @no-unify
+paint/g5/m/RenderMultiColumnSetPaint.cpp @no-unify
+paint/g5/q/RenderLayerScrollableAreaPaint.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/e/RenderReplacedStageClients.h
+    rendering/stage/e/RenderReplacedStageState.h
+    rendering/stage/m/RenderFragmentStageClients.h
+    rendering/stage/m/RenderFragmentStageState.h
+    rendering/stage/q/RenderLayerScrollableAreaStageClients.h
+    rendering/stage/q/RenderLayerScrollableAreaStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/e/RenderReplacedStageRegistration.cpp
+    ../WebCore/paint/g5/m/RenderFragmentStageRegistration.cpp
+    ../WebCore/paint/g5/q/RenderLayerScrollableAreaStageRegistration.cpp
+
+No plumbing check yet (docs/STUBS.md "G5 E+Q+M").

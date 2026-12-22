@@ -1998,6 +1998,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/c/NativeControlStageClients.h
     rendering/stage/c/RenderListMarkerText.h
     rendering/stage/c/TextControlStageClients.h
+    rendering/stage/e/RenderReplacedStageClients.h
+    rendering/stage/e/RenderReplacedStageState.h
     rendering/stage/f/RenderDeprecatedFlexibleBoxStageClients.h
     rendering/stage/f/RenderDeprecatedFlexibleBoxStageState.h
     rendering/stage/f/RenderFlexibleBoxStageClients.h
@@ -2008,6 +2010,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/h/RenderLayerStageState.h
     rendering/stage/i1/InlineRendererStageClients.h
     rendering/stage/i1/InlineRendererStageState.h
+    rendering/stage/m/RenderFragmentStageClients.h
+    rendering/stage/m/RenderFragmentStageState.h
+    rendering/stage/q/RenderLayerScrollableAreaStageClients.h
+    rendering/stage/q/RenderLayerScrollableAreaStageState.h
     rendering/stage/t/RenderTableStageClients.h
     rendering/stage/t/RenderTableStageState.h
     rendering/stage/ud/TreeBuilderStageClients.h

@@ -29,15 +29,12 @@
 
 #include "HitTestResult.h"
 #include "RenderBoxInlines.h"
-#include "RenderBoxModelObjectInlines.h"
 #include "RenderIterator.h"
-#include "RenderLayoutState.h"
-#include "RenderMultiColumnSet.h"
 #include "RenderMultiColumnSpannerPlaceholder.h"
-#include "RenderTreeBuilder.h"
 #include "RenderView.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "TransformState.h"
+#include <WebCore/RenderFragmentStageClients.h>
+#include <WebCore/RenderFragmentStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -52,6 +49,45 @@ RenderMultiColumnFlow::RenderMultiColumnFlow(Document& document, Style::Computed
 }
 
 RenderMultiColumnFlow::~RenderMultiColumnFlow() = default;
+
+// Forwarding members (G5 M): the original signatures stay here (vtable slots and every caller outside
+// the halves). The bodies are RenderMultiColumnFlow::<name>Implementation in layout/algorithms/g5/m/ and
+// paint/g5/m/, reached through the typed families (rendering/stage/m/RenderFragmentStageClients.h).
+
+void RenderMultiColumnFlow::layout()
+{
+    renderFragmentLayoutClient(*this).layout(*this);
+}
+
+void RenderMultiColumnFlow::fragmentedFlowDescendantBoxLaidOut(RenderBox* descendant)
+{
+    renderFragmentLayoutClient(*this).fragmentedFlowDescendantBoxLaidOut(*this, descendant);
+}
+
+RenderBox::LogicalExtentComputedValues RenderMultiColumnFlow::computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const
+{
+    return renderFragmentLayoutClient(*this).computeLogicalHeight(*this, logicalHeight, logicalTop);
+}
+
+void RenderMultiColumnFlow::setPageBreak(const RenderBlock* block, LayoutUnit offset, LayoutUnit spaceShortage)
+{
+    renderFragmentLayoutClient(*this).setPageBreak(*this, block, offset, spaceShortage);
+}
+
+void RenderMultiColumnFlow::updateMinimumPageHeight(const RenderBlock* block, LayoutUnit offset, LayoutUnit minHeight)
+{
+    renderFragmentLayoutClient(*this).updateMinimumPageHeight(*this, block, offset, minHeight);
+}
+
+void RenderMultiColumnFlow::updateSpaceShortageForSizeContainment(const RenderBlock* block, LayoutUnit offset, LayoutUnit shortage)
+{
+    renderFragmentLayoutClient(*this).updateSpaceShortageForSizeContainment(*this, block, offset, shortage);
+}
+
+bool RenderMultiColumnFlow::addForcedFragmentBreak(const RenderBlock* block, LayoutUnit offset, RenderBox* unused, bool unused2, LayoutUnit* offsetBreakAdjustment)
+{
+    return renderFragmentLayoutClient(*this).addForcedFragmentBreak(*this, block, offset, unused, unused2, offsetBreakAdjustment);
+}
 
 ASCIILiteral RenderMultiColumnFlow::renderName() const
 {    
@@ -109,27 +145,6 @@ RenderMultiColumnSpannerPlaceholder* RenderMultiColumnFlow::findColumnSpannerPla
     return m_spannerMap.get(spanner);
 }
 
-void RenderMultiColumnFlow::layout()
-{
-    ASSERT(!m_inLayout);
-    m_inLayout = true;
-    m_lastSetWorkedOn = nullptr;
-    if (RenderBox* first = firstColumnSetOrSpanner()) {
-        if (CheckedPtr multiColumnSet = dynamicDowncast<RenderMultiColumnSet>(*first)) {
-            m_lastSetWorkedOn = multiColumnSet.get();
-            multiColumnSet->beginFlow(this);
-        }
-    }
-    RenderFragmentedFlow::layout();
-    if (RenderMultiColumnSet* lastSet = lastMultiColumnSet()) {
-        if (!nextColumnSetOrSpannerSiblingOf(lastSet))
-            lastSet->endFlow(this, logicalHeight());
-        lastSet->expandToEncompassFragmentedFlowContentsIfNeeded();
-    }
-    m_inLayout = false;
-    m_lastSetWorkedOn = nullptr;
-}
-
 void RenderMultiColumnFlow::addFragmentToThread(RenderFragmentContainer* fragmentContainer)
 {
     auto* columnSet = downcast<RenderMultiColumnSet>(fragmentContainer);
@@ -152,67 +167,9 @@ void RenderMultiColumnFlow::willBeRemovedFromTree()
     RenderFragmentedFlow::willBeRemovedFromTree();
 }
 
-void RenderMultiColumnFlow::fragmentedFlowDescendantBoxLaidOut(RenderBox* descendant)
-{
-    CheckedPtr placeholder = dynamicDowncast<RenderMultiColumnSpannerPlaceholder>(*descendant);
-    if (!placeholder)
-        return;
-
-    CheckedPtr container = placeholder->containingBlock();
-
-    for (RenderBox* prev = previousColumnSetOrSpannerSiblingOf(placeholder->spanner()); prev; prev = previousColumnSetOrSpannerSiblingOf(prev)) {
-        if (CheckedPtr multiColumnSet = dynamicDowncast<RenderMultiColumnSet>(*prev)) {
-            multiColumnSet->endFlow(container.get(), placeholder->logicalTop());
-            break;
-        }
-    }
-
-    for (RenderBox* next = nextColumnSetOrSpannerSiblingOf(placeholder->spanner()); next; next = nextColumnSetOrSpannerSiblingOf(next)) {
-        if (CheckedPtr multiColumnSet = dynamicDowncast<RenderMultiColumnSet>(*next)) {
-            m_lastSetWorkedOn = multiColumnSet.get();
-            multiColumnSet->beginFlow(container.get());
-            break;
-        }
-    }
-}
-
-RenderBox::LogicalExtentComputedValues RenderMultiColumnFlow::computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const
-{
-    // We simply remain at our intrinsic height.
-    return { logicalHeight, logicalTop, ComputedMarginValues() };
-}
-
 LayoutUnit RenderMultiColumnFlow::initialLogicalWidth() const
 {
     return columnWidth();
-}
-
-void RenderMultiColumnFlow::setPageBreak(const RenderBlock* block, LayoutUnit offset, LayoutUnit spaceShortage)
-{
-    // Only positive values are interesting (and allowed) here. Zero space shortage may be reported
-    // when we're at the top of a column and the element has zero height. Ignore this, and also
-    // ignore any negative values, which may occur when we set an early break in order to honor
-    // widows in the next column.
-    if (spaceShortage <= 0)
-        return;
-
-    if (auto* multicolSet = downcast<RenderMultiColumnSet>(fragmentAtBlockOffset(block, offset)))
-        multicolSet->recordSpaceShortage(spaceShortage);
-}
-
-void RenderMultiColumnFlow::updateMinimumPageHeight(const RenderBlock* block, LayoutUnit offset, LayoutUnit minHeight)
-{
-    if (!hasValidFragmentInfo())
-        return;
-
-    if (auto* multicolSet = downcast<RenderMultiColumnSet>(fragmentAtBlockOffset(block, offset)))
-        multicolSet->updateMinimumColumnHeight(minHeight);
-}
-
-void RenderMultiColumnFlow::updateSpaceShortageForSizeContainment(const RenderBlock* block, LayoutUnit offset, LayoutUnit shortage)
-{
-    if (auto* multicolSet = downcast<RenderMultiColumnSet>(fragmentAtBlockOffset(block, offset)))
-        multicolSet->updateSpaceShortageForSizeContainment(shortage);
 }
 
 RenderFragmentContainer* RenderMultiColumnFlow::fragmentAtBlockOffset(const RenderBox* box, LayoutUnit offset, bool extendLastFragment) const
@@ -270,17 +227,6 @@ void RenderMultiColumnFlow::setFragmentRangeForBox(const RenderBox& box, RenderF
     }
 
     RenderFragmentedFlow::setFragmentRangeForBox(box, startFragment, endFragment);
-}
-
-bool RenderMultiColumnFlow::addForcedFragmentBreak(const RenderBlock* block, LayoutUnit offset, RenderBox* /*breakChild*/, bool /*isBefore*/, LayoutUnit* offsetBreakAdjustment)
-{
-    if (auto* multicolSet = downcast<RenderMultiColumnSet>(fragmentAtBlockOffset(block, offset))) {
-        multicolSet->addForcedBreak(offset);
-        if (offsetBreakAdjustment)
-            *offsetBreakAdjustment = pageLogicalHeightForOffset(offset) ? pageRemainingLogicalHeightForOffset(offset, IncludePageBoundary) : 0_lu;
-        return true;
-    }
-    return false;
 }
 
 LayoutSize RenderMultiColumnFlow::offsetFromContainer(const RenderElement& enclosingContainer, const LayoutPoint& physicalPoint, bool* offsetDependsOnPoint) const

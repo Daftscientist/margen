@@ -242,6 +242,20 @@ protected:
     bool m_fragmentsHaveUniformLogicalWidth : 1;
     bool m_fragmentsHaveUniformLogicalHeight : 1;
     bool m_pageLogicalSizeChanged : 1;
+
+    // G5 M. The original bodies of the members above that RenderFragmentedFlow executes through the typed RenderFragment
+    // families (rendering/stage/m/RenderFragmentStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/m/ and paint/g5/m/ and called only by
+    // IntegratedRenderFragmentLayout and IntegratedRenderFragmentPaint.
+    friend class IntegratedRenderFragmentLayout;
+    friend class IntegratedRenderFragmentPaint;
+
+private:
+    void layoutImplementation();
+    void updateLogicalWidthImplementation();
+    RenderBox::LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit, LayoutUnit logicalTop) const;
+    bool addForcedFragmentBreakImplementation(const RenderBlock* block, LayoutUnit offsetBreakInFragmentedFlow, RenderBox*, bool, LayoutUnit* offsetBreakAdjustment);
+    void addFragmentsVisualEffectOverflowImplementation(const RenderBox& box);
 };
 
 } // namespace WebCore

@@ -1,0 +1,11 @@
+rendering/stage/e/RenderReplacedStageClients.h
+rendering/stage/e/RenderReplacedStageState.h
+layout/algorithms/g5/e/RenderImageLayout.cpp
+layout/algorithms/g5/e/RenderReplacedLayout.cpp
+layout/algorithms/g5/e/RenderReplicaLayout.cpp
+layout/algorithms/g5/e/RenderWidgetLayout.cpp
+paint/g5/e/RenderImagePaint.cpp
+paint/g5/e/RenderReplacedPaint.cpp
+paint/g5/e/RenderReplacedStageRegistration.cpp
+paint/g5/e/RenderReplicaPaint.cpp
+paint/g5/e/RenderWidgetPaint.cpp

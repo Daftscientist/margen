@@ -30,22 +30,13 @@
 #include "config.h"
 #include "RenderFragmentedFlow.h"
 
-#include "HitTestRequest.h"
-#include "HitTestResult.h"
-#include "Node.h"
 #include "RenderBoxFragmentInfo.h"
 #include "RenderBoxInlines.h"
-#include "RenderBoxModelObjectInlines.h"
-#include "RenderFragmentContainer.h"
-#include "RenderInline.h"
-#include "RenderLayer.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
-#include "RenderTheme.h"
-#include "RenderView.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "TransformState.h"
+#include <WebCore/RenderFragmentStageClients.h>
+#include <WebCore/RenderFragmentStageState.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -65,6 +56,95 @@ RenderFragmentedFlow::RenderFragmentedFlow(Type type, Document& document, Style:
 }
 
 RenderFragmentedFlow::~RenderFragmentedFlow() = default;
+
+RenderFragmentStageBundle::RenderFragmentStageBundle(RenderStageServices& services)
+    : context(services)
+    , layout(services.family<RenderFragmentLayoutClient>())
+    , paint(services.family<RenderFragmentPaintClient>())
+{
+}
+
+// The typed clients are shared by the renderers of a services context (a few bundles at most, the last
+// used one is remembered): a request resolves the renderer's services, then the bundle of those, then
+// asks the handle, which yields no client once its service was detached, shut down or replaced.
+// Executing a family operation without its service stops explicitly: a required layout or paint
+// operation is never replaced by a silent default.
+static RenderFragmentStageBundle& renderFragmentStageBundle(RenderStageServices& services)
+{
+    static NeverDestroyed<Vector<std::unique_ptr<RenderFragmentStageBundle>>> bundles;
+    static RenderFragmentStageBundle* last = nullptr;
+    if (last && last->context.get() == &services)
+        return *last;
+    last = nullptr;
+    bundles->removeAllMatching([](auto& bundle) { return !bundle->context; });
+    for (auto& bundle : bundles.get()) {
+        if (bundle->context.get() == &services) {
+            last = bundle.get();
+            return *last;
+        }
+    }
+    bundles->append(makeUnique<RenderFragmentStageBundle>(services));
+    last = bundles->last().get();
+    return *last;
+}
+
+// The lookups take the renderer whose services they resolve (declared in rendering/stage/m/RenderFragmentStageState.h).
+// The IfAvailable entries serve the operations a tree without that service can still reach (a style change, say), where
+// "no service" has a truthful answer: there was never any layout or painting to update.
+RenderFragmentLayoutClient* renderFragmentLayoutClientIfAvailable(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    return services ? renderFragmentStageBundle(*services).layout.get() : nullptr;
+}
+
+RenderFragmentPaintClient* renderFragmentPaintClientIfAvailable(const RenderObject& renderer)
+{
+    auto* services = renderStageServices(renderer);
+    return services ? renderFragmentStageBundle(*services).paint.get() : nullptr;
+}
+
+RenderFragmentLayoutClient& renderFragmentLayoutClient(const RenderObject& renderer)
+{
+    auto* client = renderFragmentLayoutClientIfAvailable(renderer);
+    RELEASE_ASSERT_WITH_MESSAGE(client, "Fragment layout capability is unavailable");
+    return *client;
+}
+
+RenderFragmentPaintClient& renderFragmentPaintClient(const RenderObject& renderer)
+{
+    auto* client = renderFragmentPaintClientIfAvailable(renderer);
+    RELEASE_ASSERT_WITH_MESSAGE(client, "Fragment paint capability is unavailable");
+    return *client;
+}
+
+// Forwarding members (G5 M): the original signatures stay here (vtable slots and every caller outside
+// the halves). The bodies are RenderFragmentedFlow::<name>Implementation in layout/algorithms/g5/m/ and
+// paint/g5/m/, reached through the typed families (rendering/stage/m/RenderFragmentStageClients.h).
+
+void RenderFragmentedFlow::layout()
+{
+    renderFragmentLayoutClient(*this).layout(*this);
+}
+
+void RenderFragmentedFlow::updateLogicalWidth()
+{
+    renderFragmentLayoutClient(*this).updateLogicalWidth(*this);
+}
+
+RenderBox::LogicalExtentComputedValues RenderFragmentedFlow::computeLogicalHeight(LayoutUnit unused, LayoutUnit logicalTop) const
+{
+    return renderFragmentLayoutClient(*this).computeLogicalHeight(*this, unused, logicalTop);
+}
+
+bool RenderFragmentedFlow::addForcedFragmentBreak(const RenderBlock* block, LayoutUnit offsetBreakInFragmentedFlow, RenderBox* unused, bool unused2, LayoutUnit* offsetBreakAdjustment)
+{
+    return renderFragmentLayoutClient(*this).addForcedFragmentBreak(*this, block, offsetBreakInFragmentedFlow, unused, unused2, offsetBreakAdjustment);
+}
+
+void RenderFragmentedFlow::addFragmentsVisualEffectOverflow(const RenderBox& box)
+{
+    renderFragmentLayoutClient(*this).addFragmentsVisualEffectOverflow(*this, box);
+}
 
 void RenderFragmentedFlow::styleDidChange(Style::Difference diff, const Style::ComputedStyle* oldStyle)
 {
@@ -136,57 +216,6 @@ void RenderFragmentedFlow::validateFragments()
 
     updateLogicalWidth(); // Called to get the maximum logical width for the fragment.
     updateFragmentsFragmentedFlowPortionRect();
-}
-
-void RenderFragmentedFlow::layout()
-{
-    StackStats::LayoutCheckPoint layoutCheckPoint;
-
-    m_pageLogicalSizeChanged = m_fragmentsInvalidated && everHadLayout();
-
-    validateFragments();
-
-    RenderBlockFlow::layout();
-
-    m_pageLogicalSizeChanged = false;
-}
-
-void RenderFragmentedFlow::updateLogicalWidth()
-{
-    LayoutUnit logicalWidth = initialLogicalWidth();
-    for (auto& fragment : m_fragmentList) {
-        ASSERT(!fragment.needsLayout() || fragment.isRenderFragmentContainerSet());
-        logicalWidth = std::max(fragment.pageLogicalWidth(), logicalWidth);
-    }
-    setLogicalWidth(logicalWidth);
-
-    // If the fragments have non-uniform logical widths, then insert inset information for the RenderFragmentedFlow.
-    for (auto& fragment : m_fragmentList) {
-        LayoutUnit fragmentLogicalWidth = fragment.pageLogicalWidth();
-        LayoutUnit logicalLeft = writingMode().isLogicalLeftInlineStart() ? 0_lu
-            : logicalWidth - fragmentLogicalWidth;
-        fragment.setRenderBoxFragmentInfo(*this, logicalLeft, fragmentLogicalWidth, false);
-    }
-}
-
-RenderBox::LogicalExtentComputedValues RenderFragmentedFlow::computeLogicalHeight(LayoutUnit, LayoutUnit logicalTop) const
-{
-    LogicalExtentComputedValues computedValues;
-    computedValues.position = logicalTop;
-    computedValues.extent = 0;
-
-    const LayoutUnit maxFlowSize = RenderFragmentedFlow::maxLogicalHeight();
-    for (auto& fragment : m_fragmentList) {
-        ASSERT(!fragment.needsLayout() || fragment.isRenderFragmentContainerSet());
-
-        LayoutUnit distanceToMaxSize = maxFlowSize - computedValues.extent;
-        computedValues.extent += std::min(distanceToMaxSize, fragment.logicalHeightOfAllFragmentedFlowContent());
-
-        // If we reached the maximum size there's no point in going further.
-        if (computedValues.extent == maxFlowSize)
-            return computedValues;
-    }
-    return computedValues;
 }
 
 bool RenderFragmentedFlow::nodeAtPoint(const HitTestRequest& request, HitTestResult& result, const HitTestLocation& locationInContainer, const LayoutPoint& accumulatedOffset, HitTestAction hitTestAction)
@@ -415,59 +444,6 @@ void RenderFragmentedFlow::removeRenderBoxFragmentInfo(const RenderBox& box)
 #endif
 
     m_fragmentRangeMap.remove(box);
-}
-
-void RenderFragmentedFlow::logicalWidthChangedInFragmentsForBlock(const RenderBlock& block, RelayoutChildren& relayoutChildren)
-{
-    if (!hasValidFragmentInfo())
-        return;
-
-    auto it = m_fragmentRangeMap.find(block);
-    if (it == m_fragmentRangeMap.end())
-        return;
-
-    RenderFragmentContainerRange& range = it->value;
-    bool rangeInvalidated = range.rangeInvalidated();
-    range.clearRangeInvalidated();
-
-    // If there will be a relayout anyway skip the next steps because they only verify
-    // the state of the ranges.
-    if (relayoutChildren == RelayoutChildren::Yes)
-        return;
-
-    // Not necessary for the flow thread, since we already computed the correct info for it.
-    // If the fragments have changed invalidate the children.
-    if (&block == this) {
-        relayoutChildren = m_pageLogicalSizeChanged ? RelayoutChildren::Yes : RelayoutChildren::No;
-        return;
-    }
-
-    RenderFragmentContainer* startFragment = nullptr;
-    RenderFragmentContainer* endFragment = nullptr;
-    if (!getFragmentRangeForBox(block, startFragment, endFragment))
-        return;
-
-    for (auto it = m_fragmentList.find(*startFragment), end = m_fragmentList.end(); it != end; ++it) {
-        RenderFragmentContainer& fragment = *it;
-        ASSERT(!fragment.needsLayout() || fragment.isRenderFragmentContainerSet());
-
-        // We have no information computed for this fragment so we need to do it.
-        std::unique_ptr<RenderBoxFragmentInfo> oldInfo = fragment.takeRenderBoxFragmentInfo(block);
-        if (!oldInfo) {
-            relayoutChildren = rangeInvalidated ? RelayoutChildren::Yes : RelayoutChildren::No;
-            return;
-        }
-
-        LayoutUnit oldLogicalWidth = oldInfo->logicalWidth();
-        auto* newInfo = block.renderBoxFragmentInfo(&fragment);
-        if (!newInfo || newInfo->logicalWidth() != oldLogicalWidth) {
-            relayoutChildren = RelayoutChildren::Yes;
-            return;
-        }
-
-        if (&fragment == endFragment)
-            break;
-    }
 }
 
 LayoutUnit RenderFragmentedFlow::contentLogicalWidthOfFirstFragment() const
@@ -723,31 +699,6 @@ void RenderFragmentedFlow::updateFragmentsFragmentedFlowPortionRect()
     }
 }
 
-// Even if we require the break to occur at offsetBreakInFragmentedFlow, because fragments may have min/max-height values,
-// it is possible that the break will occur at a different offset than the original one required.
-// offsetBreakAdjustment measures the different between the requested break offset and the current break offset.
-bool RenderFragmentedFlow::addForcedFragmentBreak(const RenderBlock* block, LayoutUnit offsetBreakInFragmentedFlow, RenderBox*, bool, LayoutUnit* offsetBreakAdjustment)
-{
-    // We need to update the fragments flow thread portion rect because we are going to process
-    // a break on these fragments.
-    updateFragmentsFragmentedFlowPortionRect();
-
-    // Simulate a fragment break at offsetBreakInFragmentedFlow. If it points inside an auto logical height fragment,
-    // then it determines the fragment computed auto height.
-    RenderFragmentContainer* fragment = fragmentAtBlockOffset(block, offsetBreakInFragmentedFlow);
-    if (!fragment)
-        return false;
-
-    LayoutUnit currentFragmentOffsetInFragmentedFlow = isHorizontalWritingMode() ? fragment->fragmentedFlowPortionRect().y() : fragment->fragmentedFlowPortionRect().x();
-
-    currentFragmentOffsetInFragmentedFlow += isHorizontalWritingMode() ? fragment->fragmentedFlowPortionRect().height() : fragment->fragmentedFlowPortionRect().width();
-
-    if (offsetBreakAdjustment)
-        *offsetBreakAdjustment = std::max<LayoutUnit>(0, currentFragmentOffsetInFragmentedFlow - offsetBreakInFragmentedFlow);
-
-    return false;
-}
-
 void RenderFragmentedFlow::collectLayerFragments(LayerFragments& layerFragments, const LayoutRect& layerBoundingBox, const LayoutRect& dirtyRect) const
 {
     ASSERT(!m_fragmentsInvalidated || isSkippedContent());
@@ -895,123 +846,7 @@ void RenderFragmentedFlow::flipForWritingModeLocalCoordinates(LayoutRect& rect) 
         rect.setX(0 - rect.maxX());
 }
 
-void RenderFragmentedFlow::addFragmentsVisualEffectOverflow(const RenderBox& box)
-{
-    RenderFragmentContainer* startFragment = nullptr;
-    RenderFragmentContainer* endFragment = nullptr;
-    if (!getFragmentRangeForBox(box, startFragment, endFragment))
-        return;
-
-    for (auto iter = m_fragmentList.find(*startFragment), end = m_fragmentList.end(); iter != end; ++iter) {
-        RenderFragmentContainer& fragment = *iter;
-
-        LayoutRect borderBox = box.borderBoxRect();
-        borderBox = box.applyVisualEffectOverflow(borderBox);
-        borderBox = fragment.rectFlowPortionForBox(box, borderBox);
-
-        fragment.addVisualOverflowForBox(box, borderBox);
-        if (&fragment == endFragment)
-            break;
-    }
-}
-
-void RenderFragmentedFlow::addFragmentsVisualOverflowFromTheme(const RenderBlock& block)
-{
-    RenderFragmentContainer* startFragment = nullptr;
-    RenderFragmentContainer* endFragment = nullptr;
-    if (!getFragmentRangeForBox(block, startFragment, endFragment))
-        return;
-
-    for (auto iter = m_fragmentList.find(*startFragment), end = m_fragmentList.end(); iter != end; ++iter) {
-        RenderFragmentContainer& fragment = *iter;
-
-        LayoutRect borderBox = block.borderBoxRect();
-        borderBox = fragment.rectFlowPortionForBox(block, borderBox);
-
-        FloatRect inflatedRect = borderBox;
-        block.theme().adjustRepaintRect(block, inflatedRect);
-
-        fragment.addVisualOverflowForBox(block, snappedIntRect(LayoutRect(inflatedRect)));
-        if (&fragment == endFragment)
-            break;
-    }
-}
-
-void RenderFragmentedFlow::addFragmentsOverflowFromChild(const RenderBox& box, const RenderBox& child, const LayoutSize& delta)
-{
-    RenderFragmentContainer* startFragment = nullptr;
-    RenderFragmentContainer* endFragment = nullptr;
-    if (!getFragmentRangeForBox(child, startFragment, endFragment))
-        return;
-
-    RenderFragmentContainer* containerStartFragment = nullptr;
-    RenderFragmentContainer* containerEndFragment = nullptr;
-    if (!getFragmentRangeForBox(box, containerStartFragment, containerEndFragment))
-        return;
-
-    for (auto iter = m_fragmentList.find(*startFragment), end = m_fragmentList.end(); iter != end; ++iter) {
-        RenderFragmentContainer& fragment = *iter;
-        if (!fragmentInRange(&fragment, containerStartFragment, containerEndFragment)) {
-            if (&fragment == endFragment)
-                break;
-            continue;
-        }
-
-        LayoutRect childLayoutOverflowRect = fragment.layoutOverflowRectForBoxForPropagation(child);
-        childLayoutOverflowRect.move(delta);
-        
-        fragment.addLayoutOverflowForBox(box, childLayoutOverflowRect);
-
-        if (child.hasSelfPaintingLayer() || box.hasNonVisibleOverflow()) {
-            if (&fragment == endFragment)
-                break;
-            continue;
-        }
-        LayoutRect childVisualOverflowRect = fragment.visualOverflowRectForBoxForPropagation(child);
-        childVisualOverflowRect.move(delta);
-        fragment.addVisualOverflowForBox(box, childVisualOverflowRect);
-
-        if (&fragment == endFragment)
-            break;
-    }
-}
     
-void RenderFragmentedFlow::addFragmentsLayoutOverflow(const RenderBox& box, const LayoutRect& layoutOverflow)
-{
-    RenderFragmentContainer* startFragment = nullptr;
-    RenderFragmentContainer* endFragment = nullptr;
-    if (!getFragmentRangeForBox(box, startFragment, endFragment))
-        return;
-
-    for (auto iter = m_fragmentList.find(*startFragment), end = m_fragmentList.end(); iter != end; ++iter) {
-        RenderFragmentContainer& fragment = *iter;
-        LayoutRect layoutOverflowInFragment = fragment.rectFlowPortionForBox(box, layoutOverflow);
-
-        fragment.addLayoutOverflowForBox(box, layoutOverflowInFragment);
-
-        if (&fragment == endFragment)
-            break;
-    }
-}
-
-void RenderFragmentedFlow::addFragmentsVisualOverflow(const RenderBox& box, const LayoutRect& visualOverflow)
-{
-    RenderFragmentContainer* startFragment = nullptr;
-    RenderFragmentContainer* endFragment = nullptr;
-    if (!getFragmentRangeForBox(box, startFragment, endFragment))
-        return;
-    
-    for (RenderFragmentContainerList::iterator iter = m_fragmentList.find(*startFragment); iter != m_fragmentList.end(); ++iter) {
-        RenderFragmentContainer& fragment = *iter;
-        LayoutRect visualOverflowInFragment = fragment.rectFlowPortionForBox(box, visualOverflow);
-        
-        fragment.addVisualOverflowForBox(box, visualOverflowInFragment);
-        
-        if (&fragment == endFragment)
-            break;
-    }
-}
-
 void RenderFragmentedFlow::clearFragmentsOverflow(const RenderBox& box)
 {
     RenderFragmentContainer* startFragment = nullptr;

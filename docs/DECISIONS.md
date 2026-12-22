@@ -1140,3 +1140,18 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 
 **Why.** The first goal needs a render tree that a host can build and inspect without pulling in layout or painting; moving only what is really layout or paint keeps the bodies byte-identical and the review small, and a one-line classification per file records why the rest stays.
 
+
+## 2026-12-22: scrollable-area updates that need layout do nothing without it; configured-out renderers are not split (G5 E, M and Q)
+
+**Context.** Splitting RenderLayerScrollableArea left four operations that the style change path and scrolling queries reach on any tree: working out the scroll dimensions, whether the overflow is composited, the scrollbars after a style change, and the scrollbar steps. The families of B1 to B4 stop with a capability assertion when their service is missing, which is right for operations only layout calls, but a tree built with no layout engine must still take a style change without stopping (docs/cut/G5-design.md). RenderVTTCue, a replaced renderer, is compiled only with video, which is off here, so a split of it cannot be compiled or checked.
+
+**Decision.**
+- **An operation that only brings layout results up to date answers "nothing to do" when the tree never had a layout service.** The four scrollable-area operations are forwarded through the `IfAvailable` lookup and return when it is empty. Every operation that does the layout or painting itself keeps the capability assertion.
+- **A renderer that is configured out is classified as a whole file, not split.** RenderVTTCue is classified boxlayout and listed in STUBS.md; it is split when video is built and the split can be compiled.
+- **A constant that both a tree file and a half use moves to the class header**, not into a third file: the default replaced size (RenderReplaced.h) and the image padding (RenderImage.h).
+
+**Why.** The first keeps tree creation and editing independent of layout, which is the rule the split exists for, without hiding a missing service from the operations whose result matters. The second avoids shipping code that nobody compiled. The third keeps each constant defined once.
+
+**Alternatives.**
+- Asserting in all four operations. Rejected: a style change on a tree with no layout would stop.
+- Splitting RenderVTTCue untested. Rejected: a split that cannot be compiled can only be wrong silently.

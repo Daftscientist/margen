@@ -132,6 +132,22 @@ private:
     
     bool m_progressionIsInline { false };
     bool m_progressionIsReversed { false };
+
+    // G5 M. The original bodies of the members above that RenderMultiColumnFlow executes through the typed RenderFragment
+    // families (rendering/stage/m/RenderFragmentStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/m/ and paint/g5/m/ and called only by
+    // IntegratedRenderFragmentLayout and IntegratedRenderFragmentPaint.
+    friend class IntegratedRenderFragmentLayout;
+    friend class IntegratedRenderFragmentPaint;
+
+private:
+    void layoutImplementation();
+    void fragmentedFlowDescendantBoxLaidOutImplementation(RenderBox* descendant);
+    RenderBox::LogicalExtentComputedValues computeLogicalHeightImplementation(LayoutUnit logicalHeight, LayoutUnit logicalTop) const;
+    void setPageBreakImplementation(const RenderBlock* block, LayoutUnit offset, LayoutUnit spaceShortage);
+    void updateMinimumPageHeightImplementation(const RenderBlock* block, LayoutUnit offset, LayoutUnit minHeight);
+    void updateSpaceShortageForSizeContainmentImplementation(const RenderBlock* block, LayoutUnit offset, LayoutUnit shortage);
+    bool addForcedFragmentBreakImplementation(const RenderBlock* block, LayoutUnit offset, RenderBox*, bool, LayoutUnit* offsetBreakAdjustment);
 };
 
 } // namespace WebCore

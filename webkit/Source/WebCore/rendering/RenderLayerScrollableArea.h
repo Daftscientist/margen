@@ -329,6 +329,24 @@ private:
 
 
     std::unique_ptr<ScrollAnchoringController> m_scrollAnchoringController;
+
+    // G5 Q. The original bodies of the members above that RenderLayerScrollableArea executes through the typed RenderLayerScrollableArea
+    // families (rendering/stage/q/RenderLayerScrollableAreaStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/q/ and paint/g5/q/ and called only by
+    // IntegratedRenderLayerScrollableAreaLayout and IntegratedRenderLayerScrollableAreaPaint.
+    friend class IntegratedRenderLayerScrollableAreaLayout;
+    friend class IntegratedRenderLayerScrollableAreaPaint;
+
+private:
+    void computeScrollDimensionsImplementation();
+    void computeHasCompositedScrollableOverflowImplementation(LayoutUpToDate layoutUpToDate);
+    void updateScrollbarsAfterStyleChangeImplementation(const Style::ComputedStyle* oldStyle);
+    std::optional<ScrollbarUpdateScope> updateScrollInfoAfterLayoutImplementation();
+    void updateScrollbarStepsImplementation();
+
+    void paintOverflowControlsImplementation(GraphicsContext& context, OptionSet<PaintBehavior> paintBehavior, const IntPoint& paintOffset, const IntRect& damageRect, bool paintingOverlayControls);
+    void paintScrollCornerImplementation(GraphicsContext& context, const IntPoint& paintOffset, const IntRect& scrollCornerRect, const IntRect& damageRect);
+    void paintResizerImplementation(GraphicsContext& context, const LayoutPoint& paintOffset, const IntRect& resizerRect, const LayoutRect& damageRect);
 };
 
 } // namespace WebCore

@@ -1,0 +1,33 @@
+package	path	stage	symbol_regex	evidence
+e	rendering/MotionPath.cpp	rendertree	.*	E: the motion path of an element (position and rotation along an offset path, from the containing block and reference box); geometry only, as a whole file, not split
+e	rendering/MotionPath.h	rendertree	.*	E: the motion path data and entry points, as a whole file
+e	style/values/shapes/PathOperation.cpp	rendertree	.*	E: the path operation style values (reference, shape, box and ray paths) and their path geometry, as a whole file; no layout or paint code (cssparse owns the file)
+e	style/values/shapes/PathOperation.h	rendertree	.*	E: the path operation style values, as a whole file
+e	rendering/ReferencedSVGResources.cpp	rendertree	.*	E: the references from a renderer to SVG resource elements (clip path, mask, marker, filter, paint server) and their change notifications, as a whole file
+e	rendering/ReferencedSVGResources.h	rendertree	.*	E: the references from a renderer to SVG resource elements, as a whole file
+e	rendering/RenderHighlight.cpp	rendertree	.*	E: the highlight and selection range of a render tree and its iterator (state of renderers), as a whole file; no layout or paint code
+e	rendering/RenderHighlight.h	rendertree	.*	E: the highlight and selection range, as a whole file
+e	rendering/RenderImageResource.cpp	rendertree	.*	E: the image a renderer shows (cached image, animation, container context, size), as a whole file; resource facts only
+e	rendering/RenderImageResource.h	rendertree	.*	E: the image a renderer shows, as a whole file
+e	rendering/RenderReplaced.cpp	rendertree	.*	E: construction, the intrinsic size, style changes, selection and highlight state, repaint rects, hit testing and the request for the layout and paint families; 10 forwarders
+e	rendering/RenderReplaced.h	rendertree	.*	E: unchanged members; the default replaced size (moved here from the .cpp), private ...Implementation declarations and the two family friends
+e	rendering/RenderImage.cpp	rendertree	.*	E: construction, the image resource and error state, alt text, style changes, image change notifications, selection geometry, hit testing, the image map and the area focus; 8 forwarders
+e	rendering/RenderImage.h	rendertree	.*	E: unchanged members; the image padding constants (moved here from the .cpp), private ...Implementation declarations and the two family friends
+e	rendering/RenderWidget.cpp	rendertree	.*	E: the widget and its geometry, the widget hierarchy updates, style changes, selection state, hit testing and compositing facts; 3 forwarders
+e	rendering/RenderWidget.h	rendertree	.*	E: unchanged members; private ...Implementation declarations and the two family friends
+e	rendering/RenderWidgetInlines.h	rendertree	.*	E: inline accessors of the widget, unchanged
+e	rendering/RenderReplica.cpp	rendertree	.*	E: construction; layout, intrinsic width contributions and paint of the replica are forwarders
+e	rendering/RenderReplica.h	rendertree	.*	E: unchanged members; private ...Implementation declarations and the two family friends
+e	rendering/RenderVTTCue.cpp	boxlayout	.*	E: placement of a text track cue in its container (layout and repositioning), as a whole file, not split: it is compiled only with ENABLE(VIDEO), which is off, so a split could not be compiled here (STUBS.md G5 E)
+e	rendering/RenderVTTCue.h	boxlayout	.*	E: the text track cue renderer, as a whole file (configured out)
+e	rendering/stage/e/RenderReplacedStageClients.h	rendertree	.*	typed E output (family interfaces)
+e	rendering/stage/e/RenderReplacedStageState.h	rendertree	.*	typed E output (per-context family handles)
+e	layout/algorithms/g5/e/RenderImageLayout.cpp	boxlayout	.*	typed E output (RenderImage layout bodies moved unchanged)
+e	layout/algorithms/g5/e/RenderReplacedLayout.cpp	boxlayout	.*	typed E output (RenderReplaced layout bodies moved unchanged, integrated layout family)
+e	layout/algorithms/g5/e/RenderReplicaLayout.cpp	boxlayout	.*	typed E output (RenderReplica layout bodies moved unchanged)
+e	layout/algorithms/g5/e/RenderWidgetLayout.cpp	boxlayout	.*	typed E output (RenderWidget layout bodies moved unchanged)
+e	paint/g5/e/RenderImagePaint.cpp	paint	.*	typed E output (RenderImage paint bodies moved unchanged)
+e	paint/g5/e/RenderReplacedPaint.cpp	paint	.*	typed E output (RenderReplaced paint bodies moved unchanged, integrated paint family)
+e	paint/g5/e/RenderReplacedStageRegistration.cpp	paint	.*	typed E output (integration-only registrar)
+e	paint/g5/e/RenderReplicaPaint.cpp	paint	.*	typed E output (RenderReplica paint bodies moved unchanged)
+e	paint/g5/e/RenderWidgetPaint.cpp	paint	.*	typed E output (RenderWidget paint bodies moved unchanged)

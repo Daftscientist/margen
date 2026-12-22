@@ -25,6 +25,11 @@
 
 namespace WebCore {
 
+// The size of a replaced element that has no intrinsic size of its own (CSS 2.1, section 10.3.2): 300 by 150.
+// The tree half uses it for the initial intrinsic size, the layout half when it resolves a missing one.
+inline constexpr int cDefaultWidth = 300;
+inline constexpr int cDefaultHeight = 150;
+
 class RenderReplaced : public RenderBox {
     WTF_MAKE_TZONE_ALLOCATED(RenderReplaced);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderReplaced);
@@ -140,6 +145,26 @@ private:
     bool hasReplacedLogicalHeight() const;
 
     mutable LayoutSize m_intrinsicSize;
+
+    // G5 E. The original bodies of the members above that RenderReplaced executes through the typed RenderReplaced
+    // families (rendering/stage/e/RenderReplacedStageClients.h). The members keep their signatures and forward to the
+    // family; these bodies are defined in layout/algorithms/g5/e/ and paint/g5/e/ and called only by
+    // IntegratedRenderReplacedLayout and IntegratedRenderReplacedPaint.
+    friend class IntegratedRenderReplacedLayout;
+    friend class IntegratedRenderReplacedPaint;
+
+private:
+    void layoutImplementation();
+    std::optional<double> preferredAspectRatioImplementation() const;
+    FloatSize preferredAspectRatioAsSizeImplementation() const;
+    LayoutUnit computeReplacedLogicalWidthImplementation(IsComputingIntrinsicSize isComputingIntrinsicSize) const;
+    LayoutUnit computeReplacedLogicalHeightImplementation(std::optional<LayoutUnit> estimatedUsedWidth) const;
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidthsImplementation() const;
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicKeywordLogicalWidthsImplementation() const;
+    void computeIntrinsicLogicalWidthContributionsImplementation();
+    void layoutShadowContentImplementation(const LayoutSize& oldSize);
+
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore
