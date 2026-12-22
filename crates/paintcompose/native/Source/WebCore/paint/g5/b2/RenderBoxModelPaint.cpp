@@ -122,6 +122,45 @@ InterpolationQuality RenderBoxModelObject::chooseInterpolationQualityImplementat
     return view().imageQualityController().chooseInterpolationQuality(context, const_cast<RenderBoxModelObject*>(this), image, layer, size);
 }
 
+// The transform and offset from a renderer to one of its containers. Text is masked flat, so three points say it all.
+static AffineTransform affineTransformToContainer(const RenderLayerModelObject& renderer, const RenderLayerModelObject& container)
+{
+    auto map = [&](FloatPoint point) {
+        return renderer.localToContainerPoint(point, &container, { MapCoordinatesMode::UseTransforms });
+    };
+    auto origin = map({ });
+    auto x = map({ 1, 0 }) - origin;
+    auto y = map({ 0, 1 }) - origin;
+    return { x.width(), x.height(), y.width(), y.height(), origin.x(), origin.y() };
+}
+
+// paint() leaves out what has a self-painting layer. The text in there belongs to the element all the same
+// (CSS Backgrounds 4, 3.2), so paint it too, clipped as its layers clip it. The context is that of `parent`.
+static void paintTextOfDescendantLayers(const RenderLayerModelObject& parent, const PaintInfo& parentInfo)
+{
+    for (CheckedPtr<RenderObject> descendant = parent.nextInPreOrder(&parent); descendant;) {
+        CheckedPtr renderer = dynamicDowncast<RenderLayerModelObject>(*descendant);
+        if (!renderer || !renderer->hasLayer()) {
+            descendant = descendant->nextInPreOrder(&parent);
+            continue;
+        }
+
+        GraphicsContextStateSaver stateSaver(parentInfo.context());
+        auto transform = affineTransformToContainer(*renderer, parent);
+        if (transform.isInvertible()) {
+            auto info = parentInfo;
+            info.applyTransform(transform);
+            CheckedPtr box = dynamicDowncast<RenderBox>(*renderer);
+            if (box && box->hasNonVisibleOverflow())
+                info.context().clip(box->overflowClipRect({ }));
+            if (renderer->hasSelfPaintingLayer())
+                renderer->paint(info, box ? LayoutPoint { -box->locationOffset() } : LayoutPoint { });
+            paintTextOfDescendantLayers(*renderer, info);
+        }
+        descendant = descendant->nextInPreOrderAfterChildren(&parent);
+    }
+}
+
 void RenderBoxModelObject::paintMaskForTextFillBoxImplementation(GraphicsContext& context, const FloatRect& paintRect, const InlineIterator::InlineBoxIterator& inlineBox, const LayoutRect& scrolledPaintRect)
 {
     // Now add the text to the clip. We do this by painting using a special paint phase that signals to
@@ -141,6 +180,10 @@ void RenderBoxModelObject::paintMaskForTextFillBoxImplementation(GraphicsContext
     auto* renderBox = dynamicDowncast<RenderBox>(*this);
     auto localOffset = renderBox ? renderBox->locationOffset() : LayoutSize();
     paint(maskInfo, scrolledPaintRect.location() - localOffset);
+
+    GraphicsContextStateSaver stateSaver(context);
+    maskInfo.applyTransform(AffineTransform::makeTranslation(toFloatSize(FloatPoint { scrolledPaintRect.location() })));
+    paintTextOfDescendantLayers(*this, maskInfo);
 }
 
 bool RenderBoxModelObject::fixedBackgroundPaintsInLocalCoordinatesImplementation() const

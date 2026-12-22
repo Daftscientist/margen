@@ -85,6 +85,7 @@
 #include "HitTestResult.h"
 #include "HitTestingTransformState.h"
 #include "ImageDocument.h"
+#include "InlineIteratorInlineBox.h"
 #include "LegacyRenderSVGForeignObject.h"
 #include "LegacyRenderSVGImage.h"
 #include "LegacyRenderSVGResourceClipper.h"
@@ -545,6 +546,42 @@ bool RenderLayer::setupFontSubpixelQuantization(GraphicsContext& context, bool& 
     return false;
 }
 
+// The box `clip-path` measures from, for a box or an inline (CSS Masking 1, 5.1), with the corners that `border-radius`
+// and `corner-shape` give it. The box is the inner edge of the shape.
+static BorderShape clipPathReferenceShape(const RenderBoxModelObject& renderer, const LayoutRect& borderBox, CSSBoxType boxType)
+{
+    CheckedRef style = renderer.style();
+    switch (boxType) {
+    case CSSBoxType::MarginBox: {
+        auto marginBox = borderBox;
+        marginBox.expand(LayoutBoxExtent { renderer.marginTop(), renderer.marginRight(), renderer.marginBottom(), renderer.marginLeft() });
+        auto shape = BorderShape::shapeForOffsetRect(style, borderBox, marginBox, { });
+        // The corners of a margin box grow less than the box, the smaller their radius is (CSS Shapes 1, 3.2).
+        if (CheckedPtr box = dynamicDowncast<RenderBox>(renderer))
+            shape.setRadii(computeRoundedRectForBoxShape(CSSBoxType::MarginBox, *box).radii());
+        return shape.shapeWithBorderWidths({ });
+    }
+    case CSSBoxType::PaddingBox:
+        return BorderShape::shapeForBorderRect(style, borderBox);
+    case CSSBoxType::FillBox:
+    case CSSBoxType::ContentBox:
+        return renderer.borderShapeForContentClipping(borderBox);
+    case CSSBoxType::BorderBox:
+    case CSSBoxType::StrokeBox:
+    case CSSBoxType::ViewBox:
+    case CSSBoxType::BoxMissing:
+        break;
+    }
+    return BorderShape::shapeForBorderRect(style, borderBox).shapeWithBorderWidths({ });
+}
+
+// An inline that is broken over several lines is measured by its first box.
+static LayoutRect firstBoxOfInline(const RenderInline& renderer)
+{
+    auto box = InlineIterator::lineLeftmostInlineBoxFor(renderer);
+    return box ? LayoutRect { box->visualRect() } : LayoutRect { };
+}
+
 void RenderLayer::setupClipPath(GraphicsContext& context, GraphicsContextStateSaver& stateSaver, RegionContextStateSaver& regionContextStateSaver, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag>& paintFlags, const LayoutSize& offsetFromRoot)
 {
     bool isCollectingEventRegion = paintFlags.contains(PaintLayerFlag::CollectingEventRegion);
@@ -559,9 +596,28 @@ void RenderLayer::setupClipPath(GraphicsContext& context, GraphicsContextStateSa
     auto& style = renderer().style();
     LayoutSize paintingOffsetFromRoot = LayoutSize(snapSizeToDevicePixel(offsetFromRoot + paintingInfo.subpixelOffset, LayoutPoint(), renderer().document().deviceScaleFactor()));
     ASSERT(!WTF::holdsAlternative<CSS::Keyword::None>(style.clipPath()));
-    if (WTF::holdsAlternative<Style::BasicShapePath>(style.clipPath()) || (WTF::holdsAlternative<Style::BoxPath>(style.clipPath()) && is<RenderBox>(renderer()))) {
-        // clippedContentBounds is used as the reference box for inlines, which is also poorly specified: https://github.com/w3c/csswg-drafts/issues/6383.
-        auto [path, windRule] = computeClipPath(paintingOffsetFromRoot, clippedContentBounds);
+    CheckedPtr inlineRenderer = dynamicDowncast<RenderInline>(renderer());
+    if (WTF::holdsAlternative<Style::BasicShapePath>(style.clipPath()) || (WTF::holdsAlternative<Style::BoxPath>(style.clipPath()) && is<RenderBoxModelObject>(renderer()))) {
+        auto [path, windRule] = [&] -> std::pair<Path, WindRule> {
+            CheckedPtr boxModelRenderer = dynamicDowncast<RenderBoxModelObject>(renderer());
+            float deviceScaleFactor = renderer().document().deviceScaleFactor();
+            auto borderBox = inlineRenderer ? firstBoxOfInline(*inlineRenderer) : rendererBorderBoxRect();
+            borderBox.move(paintingOffsetFromRoot);
+            return WTF::switchOn(style.clipPath(),
+                [&](const Style::BoxPath& boxPath) -> std::pair<Path, WindRule> {
+                    return { clipPathReferenceShape(*boxModelRenderer, borderBox, boxPath.referenceBox()).pathForInnerShape(deviceScaleFactor), WindRule::NonZero };
+                },
+                [&](const Style::BasicShapePath& shape) -> std::pair<Path, WindRule> {
+                    if (!inlineRenderer)
+                        return computeClipPath(paintingOffsetFromRoot, clippedContentBounds);
+                    auto referenceBox = clipPathReferenceShape(*boxModelRenderer, borderBox, shape.referenceBox()).snappedInnerRect(deviceScaleFactor);
+                    return { Style::path(shape.shape(), referenceBox, style.usedZoomForLength()), Style::windRule(shape.shape()) };
+                },
+                [&](const auto&) -> std::pair<Path, WindRule> {
+                    return { Path(), WindRule::NonZero };
+                }
+            );
+        }();
 
         if (isCollectingEventRegion) {
             regionContextStateSaver.pushClip(path);
@@ -605,8 +661,12 @@ void RenderLayer::setupClipPath(GraphicsContext& context, GraphicsContextStateSa
 
     if (auto* svgClipper = renderer().legacySVGClipperResourceFromStyle()) {
         // Use the border box as the reference box, even though this is not clearly specified: https://github.com/w3c/csswg-drafts/issues/5786.
-        // clippedContentBounds is used as the reference box for inlines, which is also poorly specified: https://github.com/w3c/csswg-drafts/issues/6383.
         auto referenceBox = referenceBoxRectForClipPath(CSSBoxType::BorderBox, offsetFromRoot, clippedContentBounds);
+        if (inlineRenderer) {
+            auto borderBox = firstBoxOfInline(*inlineRenderer);
+            borderBox.move(offsetFromRoot);
+            referenceBox = borderBox;
+        }
         auto snappedReferenceBox = snapRectToDevicePixelsIfNeeded(referenceBox, renderer());
         auto offset = snappedReferenceBox.location();
 

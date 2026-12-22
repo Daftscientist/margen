@@ -272,8 +272,9 @@ void GraphicsContextSkia::drawNativeImage(const NativeImage& nativeImage, const 
     if (!imageRect.intersects(normalizedSrcRect))
         return;
 
-    if (options.orientation().usesWidthAsHeight())
-        normalizedSrcRect = normalizedSrcRect.transposedRect();
+    // The source is a part of the image as it is seen. Skia needs the same part of the image as it is stored.
+    if (options.orientation() != ImageOrientation::Orientation::None)
+        normalizedSrcRect = valueOrDefault(options.orientation().transformFromDefault(imageSize).inverse()).mapRect(normalizedSrcRect);
 
     if (!makeGLContextCurrentIfNeeded())
         return;

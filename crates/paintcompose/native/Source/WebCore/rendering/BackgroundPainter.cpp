@@ -27,6 +27,7 @@
 #include "StyleImageRenderer.h"
 #include "BackgroundPainter.h"
 
+#include "BitmapImage.h"
 #include "BorderPainter.h"
 #include "BorderShape.h"
 #include "CachedImage.h"
@@ -44,6 +45,7 @@
 #include "RenderImage.h"
 #include "RenderLayer.h"
 #include "RenderLayerBacking.h"
+#include "RenderLayerInlines.h"
 #include "RenderObjectInlines.h"
 #include "RenderTableCell.h"
 #include "RenderView.h"
@@ -110,7 +112,26 @@ void BackgroundPainter::paintRootBoxFillLayers() const
     auto backgroundColor = style.visitedDependentBackgroundColorApplyingColorFilter();
     auto compositeOp = document().compositeOperatorForBackgroundColor(backgroundColor, m_renderer);
 
-    paintFillLayers(backgroundColor, style.backgroundLayers(), style.usedZoomForLength(), view().backgroundRect(), BleedAvoidance::None, compositeOp, rootBackgroundRenderer);
+    auto paint = [&](const BackgroundPainter& painter) {
+        painter.paintFillLayers(backgroundColor, style.backgroundLayers(), style.usedZoomForLength(), view().backgroundRect(), BleedAvoidance::None, compositeOp, rootBackgroundRenderer);
+    };
+
+    // A transform on the root element does not apply to the background of the canvas (CSS Transforms 1, 3). The context is
+    // the transformed one, with its origin at the corner of the root element, so go back to the view.
+    CheckedPtr layer = m_renderer.layer();
+    if (!layer || !layer->paintsWithTransform(m_paintInfo.paintBehavior) || !layer->transform() || !layer->transform()->isAffine() || !layer->transform()->isInvertible())
+        return paint(*this);
+
+    auto transform = layer->transform()->toAffineTransform();
+    auto location = toLayoutSize(layer->location());
+    GraphicsContextStateSaver stateSaver(m_paintInfo.context());
+    m_paintInfo.context().concatCTM(*transform.inverse());
+    m_paintInfo.context().translate(-location);
+
+    auto paintInfoOfView = m_paintInfo;
+    paintInfoOfView.rect = LayoutRect { transform.mapRect(FloatRect { m_paintInfo.rect }) };
+    paintInfoOfView.rect.move(location);
+    paint(BackgroundPainter { m_renderer, paintInfoOfView });
 }
 
 bool BackgroundPainter::paintsOwnBackground(const RenderBoxModelObject& renderer)
@@ -334,6 +355,9 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
         if (layerClip == FillBox::BorderBox && bleedAvoidance == BleedAvoidance::UseTransparencyLayer)
             return { };
 
+        if (layerClip == FillBox::NoClip)
+            return { };
+
         if (bleedAvoidance == BleedAvoidance::BackgroundOverBorder)
             return FillBox::PaddingBox;
 
@@ -532,7 +556,19 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
         auto& clientForBackgroundImage = backgroundObject ? *backgroundObject : m_renderer;
         StyleImageRenderer(*bgImage).setContainerContextForRenderer(clientForBackgroundImage, geometry.tileSizeWithoutPixelSnapping, m_renderer.style().usedZoom());
 
-        geometry.clip(LayoutRect(pixelSnappedRect));
+        if (layerClip == FillBox::NoClip) {
+            // `mask-clip: no-clip`: a repeated image goes on as far as anything is painted.
+            auto paintedArea = intersection(m_paintInfo.rect, enclosingLayoutRect(FloatRect { context.clipBounds() }));
+            if (geometry.repeatsHorizontally) {
+                geometry.destinationRect.setX(paintedArea.x());
+                geometry.destinationRect.setWidth(paintedArea.width());
+            }
+            if (geometry.repeatsVertically) {
+                geometry.destinationRect.setY(paintedArea.y());
+                geometry.destinationRect.setHeight(paintedArea.height());
+            }
+        } else
+            geometry.clip(LayoutRect(pixelSnappedRect));
         RefPtr<Image> image;
         bool isFirstLine = inlineBoxIterator && inlineBoxIterator->lineBox()->isFirst();
         if (!geometry.destinationRect.isEmpty() && (image = StyleImageRenderer(*bgImage).image(backgroundObject ? backgroundObject : &m_renderer, geometry.tileSize, context, isFirstLine))) {
@@ -594,7 +630,10 @@ static inline std::optional<LayoutUnit> NODELETE getSpace(LayoutUnit areaSize, L
 
 static void pixelSnapBackgroundImageGeometryForPainting(LayoutRect& destinationRect, LayoutSize& tileSize, LayoutSize& phase, LayoutSize& space, float scaleFactor)
 {
-    tileSize = LayoutSize(snapRectToDevicePixels(LayoutRect(destinationRect.location(), tileSize), scaleFactor).size());
+    // A tile that is not empty covers at least one device pixel, or a repeated image would vanish.
+    auto snappedTileSize = snapRectToDevicePixels(LayoutRect(destinationRect.location(), tileSize), scaleFactor).size();
+    float devicePixel = 1 / scaleFactor;
+    tileSize = { LayoutUnit(tileSize.width() > 0 ? std::max(snappedTileSize.width(), devicePixel) : 0), LayoutUnit(tileSize.height() > 0 ? std::max(snappedTileSize.height(), devicePixel) : 0) };
     phase = LayoutSize(snapRectToDevicePixels(LayoutRect(destinationRect.location(), phase), scaleFactor).size());
     space = LayoutSize(snapRectToDevicePixels(LayoutRect(LayoutPoint(), space), scaleFactor).size());
     destinationRect = LayoutRect(snapRectToDevicePixels(destinationRect, scaleFactor));
@@ -653,6 +692,10 @@ template<typename Layer> BackgroundImageGeometry BackgroundPainter::calculateFil
                 LayoutRect extendedBackgroundRect = protect(view)->frameView().extendedBackgroundRectForPainting();
                 left += (renderer.marginLeft() - extendedBackgroundRect.x());
                 top += (renderer.marginTop() - extendedBackgroundRect.y());
+            } else {
+                // The background covers the canvas from its origin, but its image starts at the root element's box (CSS Backgrounds 3, 2.11.1).
+                left += renderer.marginLeft();
+                top += renderer.marginTop();
             }
         } else {
             positioningAreaSize = borderBoxRect.size() - LayoutSize(left + right, top + bottom);
@@ -786,12 +829,27 @@ template<typename Layer> BackgroundImageGeometry BackgroundPainter::calculateFil
         phase.expand(std::max<LayoutUnit>(attachmentPoint.x() - destinationRect.x(), 0), std::max<LayoutUnit>(attachmentPoint.y() - destinationRect.y(), 0));
     }
 
-    destinationRect.intersect(borderBoxRect);
+    if (fillLayer.clip() != FillBox::NoClip)
+        destinationRect.intersect(borderBoxRect);
 
     auto tileSizeWithoutPixelSnapping = tileSize;
     pixelSnapBackgroundImageGeometryForPainting(destinationRect, tileSize, phase, spaceSize, deviceScaleFactor);
 
-    return BackgroundImageGeometry(destinationRect, tileSizeWithoutPixelSnapping, tileSize, phase, spaceSize, fixedAttachment);
+    BackgroundImageGeometry geometry(destinationRect, tileSizeWithoutPixelSnapping, tileSize, phase, spaceSize, fixedAttachment);
+    geometry.repeatsHorizontally = backgroundRepeatX != FillRepeat::NoRepeat;
+    geometry.repeatsVertically = backgroundRepeatY != FillRepeat::NoRepeat;
+    return geometry;
+}
+
+LayoutSize BackgroundPainter::orientedImageSize(const RenderBoxModelObject& renderer, Style::Image& image, const LayoutSize& positioningAreaSize, RenderBoxModelObject::ScaleByUsedZoom scaleByUsedZoom)
+{
+    auto size = renderer.calculateImageIntrinsicDimensions(&image, positioningAreaSize, scaleByUsedZoom);
+    if (renderer.imageOrientation() != ImageOrientation::Orientation::None || !image.hasCachedImage())
+        return size;
+    RefPtr bitmapImage = dynamicDowncast<BitmapImage>(image.cachedImage()->image());
+    if (bitmapImage && bitmapImage->size(ImageOrientation::Orientation::None) != bitmapImage->size())
+        return size.transposedSize();
+    return size;
 }
 
 template<typename Layer> LayoutSize BackgroundPainter::calculateFillTileSize(const RenderBoxModelObject& renderer, const Layer& fillLayer, Style::ZoomFactor zoom, const LayoutSize& positioningAreaSize)
@@ -799,16 +857,37 @@ template<typename Layer> LayoutSize BackgroundPainter::calculateFillTileSize(con
     RefPtr image = fillLayer.image().tryStyleImage();
     auto devicePixelSize = LayoutUnit { 1.0 / protect(renderer)->document().deviceScaleFactor() };
 
+    // An SVG image can have a width, a height, both or neither, and a ratio or none (CSS Images 3, 4.1).
     LayoutSize imageIntrinsicSize;
+    FloatSize imageRatio;
+    bool hasNaturalAspectRatio = image && image->imageHasNaturalAspectRatio();
+    if (hasNaturalAspectRatio) {
+        // An image without a width or a height is measured by its ratio: the size that follows from the ratio is rounded,
+        // and rounds to nothing in one direction for an extreme ratio.
+        float naturalWidth = 0;
+        float naturalHeight = 0;
+        FloatSize naturalRatio;
+        StyleImageRenderer(*image).computeIntrinsicDimensions(&renderer, naturalWidth, naturalHeight, naturalRatio);
+        if (!naturalWidth || !naturalHeight)
+            imageRatio = naturalRatio;
+    }
     if (image) {
-        imageIntrinsicSize = renderer.calculateImageIntrinsicDimensions(image.get(), positioningAreaSize, RenderBoxModelObject::ScaleByUsedZoom::Yes);
+        // `image-orientation` does not apply to a mask.
+        if constexpr (std::is_same_v<Layer, Style::BackgroundLayer>)
+            imageIntrinsicSize = orientedImageSize(renderer, *image, positioningAreaSize, RenderBoxModelObject::ScaleByUsedZoom::Yes);
+        else
+            imageIntrinsicSize = renderer.calculateImageIntrinsicDimensions(image.get(), positioningAreaSize, RenderBoxModelObject::ScaleByUsedZoom::Yes);
         imageIntrinsicSize.scale(1 / image->imageScaleFactor(), 1 / image->imageScaleFactor());
     } else
         imageIntrinsicSize = positioningAreaSize;
 
     auto handleKeyword = [&](auto keyword) -> LayoutSize {
+        // An image without a ratio fills the positioning area (CSS Backgrounds 3, 2.9).
+        if (image && !hasNaturalAspectRatio)
+            return positioningAreaSize;
+
         // Scale computation needs higher precision than what LayoutUnit can offer.
-        FloatSize localImageIntrinsicSize = imageIntrinsicSize;
+        FloatSize localImageIntrinsicSize = imageRatio.isEmpty() ? FloatSize { imageIntrinsicSize } : imageRatio;
         FloatSize localPositioningAreaSize = positioningAreaSize;
 
         float horizontalScaleFactor = localImageIntrinsicSize.width() ? (localPositioningAreaSize.width() / localImageIntrinsicSize.width()) : 1;
@@ -818,7 +897,11 @@ template<typename Layer> LayoutSize BackgroundPainter::calculateFillTileSize(con
         if (localImageIntrinsicSize.isEmpty())
             return { };
 
-        return LayoutSize(localImageIntrinsicSize.scaled(scaleFactor).expandedTo({ devicePixelSize, devicePixelSize }));
+        // A tile that is too thin for a layout unit shows nothing. Any other tile covers a device pixel.
+        LayoutSize tileSize { localImageIntrinsicSize.scaled(scaleFactor) };
+        if (tileSize.isEmpty())
+            return { };
+        return tileSize.expandedTo({ devicePixelSize, devicePixelSize });
     };
 
     return WTF::switchOn(fillLayer.size(),
@@ -851,13 +934,17 @@ template<typename Layer> LayoutSize BackgroundPainter::calculateFillTileSize(con
             }
 
             // If one of the values is auto we have to use the appropriate
-            // scale to maintain our aspect ratio.
-            bool hasNaturalAspectRatio = image && image->imageHasNaturalAspectRatio();
+            // scale to maintain our aspect ratio. Without a ratio, auto is the image's own size in that direction,
+            // which calculateImageIntrinsicDimensions() takes from the positioning area if the image has none.
             if (layerWidth.isAuto() && !layerHeight.isAuto()) {
-                if (hasNaturalAspectRatio && imageIntrinsicSize.height())
+                if (!hasNaturalAspectRatio)
+                    tileSize.setWidth(imageIntrinsicSize.width());
+                else if (imageIntrinsicSize.height())
                     tileSize.setWidth(imageIntrinsicSize.width() * tileSize.height() / imageIntrinsicSize.height());
             } else if (!layerWidth.isAuto() && layerHeight.isAuto()) {
-                if (hasNaturalAspectRatio && imageIntrinsicSize.width())
+                if (!hasNaturalAspectRatio)
+                    tileSize.setHeight(imageIntrinsicSize.height());
+                else if (imageIntrinsicSize.width())
                     tileSize.setHeight(imageIntrinsicSize.height() * tileSize.width() / imageIntrinsicSize.width());
             } else if (layerWidth.isAuto() && layerHeight.isAuto()) {
                 // If both width and height are auto, use the image's intrinsic size.
@@ -1005,7 +1092,8 @@ void BackgroundPainter::paintBoxShadow(const LayoutRect& paintRect, const Style:
 
             auto shapeForInnerHole = BorderShape(outerRectExpandedToObscureOpenEdges, borderWidthsWithSpread, borderShape.radii());
             if (shapeForInnerHole.snappedInnerRect(deviceScaleFactor).isEmpty()) {
-                shapeForInnerHole.fillOuterShape(context, shadowColor, deviceScaleFactor);
+                // The shadow covers everything inside the border.
+                borderShape.fillInnerShape(context, shadowColor, deviceScaleFactor);
                 continue;
             }
 

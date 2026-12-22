@@ -27,6 +27,7 @@
 #include "StyleImageRenderer.h"
 #include "BorderPainter.h"
 
+#include "BackgroundPainter.h"
 #include "BorderData.h"
 #include "BorderEdge.h"
 #include "BorderShape.h"
@@ -456,7 +457,7 @@ bool BorderPainter::paintNinePieceImageImpl(const LayoutRect& rect, const Style:
     rectWithOutsets.expand(style.imageOutsets(ninePieceImage, deviceScaleFactor));
     LayoutRect destination = LayoutRect(snapRectToDevicePixels(rectWithOutsets, deviceScaleFactor));
 
-    auto source = modelObject->calculateImageIntrinsicDimensions(image.get(), destination.size(), RenderBoxModelObject::ScaleByUsedZoom::No);
+    auto source = BackgroundPainter::orientedImageSize(*modelObject, *image, destination.size(), RenderBoxModelObject::ScaleByUsedZoom::No);
 
     // If both values are ‘auto’ then the intrinsic width and/or height of the image should be used, if any.
     StyleImageRenderer(*image).setContainerContextForRenderer(m_renderer, source, style.usedZoom());
