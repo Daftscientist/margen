@@ -398,7 +398,8 @@ def cause_of(row, causes):
         return "no dump: %s" % row["status"]
     if row["test"] in causes:
         return causes[row["test"]]
-    if row["gtk"] != "-":
+    # ImageOnlyFailure and Slow say nothing about the text of the dump.
+    if {"Failure", "Crash", "Timeout"} & set(re.findall(r"\w+", row["gtk"])):
         return "WebKitGTK does not pass it either (its TestExpectations: %s)" % row["gtk"]
     return "not looked at yet"
 

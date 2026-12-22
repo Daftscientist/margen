@@ -11,7 +11,7 @@ Measured on 2026-12-22 by the engine job. These numbers are separate from those 
 | Result | Tests | Meaning |
 |---|---:|---|
 | Exact | 1,029 of 1,060 | The dump is WebKit's, character for character. Only this is a pass |
-| Same tree | 28 | The same boxes with the same nesting, but a position, a size or a run of text differs. Not a pass |
+| Same tree | 28 | The same boxes with the same nesting, but a position, a size, a run of text or another attribute after the geometry (a colour, a border, a cell's span) differs. Not a pass |
 | Failed | 3 | The boxes or layers differ |
 
 Why the other 31 tests do not pass:
