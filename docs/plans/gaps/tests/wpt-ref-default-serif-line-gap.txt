@@ -1,0 +1,12 @@
+wpt-reftest	css/CSS2/box-display/block-in-inline-001.xht
+wpt-reftest	css/CSS2/box-display/block-in-inline-002.xht
+wpt-reftest	css/CSS2/box-display/box-generation-001.xht
+wpt-reftest	css/CSS2/box-display/box-generation-002.xht
+wpt-reftest	css/CSS2/linebox/inline-formatting-context-002.xht
+wpt-reftest	css/CSS2/linebox/inline-formatting-context-003.xht
+wpt-reftest	css/CSS2/linebox/inline-formatting-context-004.xht
+wpt-reftest	css/CSS2/linebox/inline-formatting-context-005.xht
+wpt-reftest	css/CSS2/linebox/inline-formatting-context-006.xht
+wpt-reftest	css/CSS2/linebox/inline-formatting-context-007.xht
+wpt-reftest	css/CSS2/margin-padding-clear/margin-collapse-037.xht
+wpt-reftest	css/css-pseudo/first-letter-001.html

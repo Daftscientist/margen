@@ -1,0 +1,14 @@
+wpt-reftest	css/css-content/quotes-005.html
+wpt-reftest	css/css-content/quotes-006.html
+wpt-reftest	css/css-content/quotes-007.html
+wpt-reftest	css/css-content/quotes-012.html
+wpt-reftest	css/css-content/quotes-014.html
+wpt-reftest	css/css-content/quotes-017.html
+wpt-reftest	css/css-content/quotes-018.html
+wpt-reftest	css/css-content/quotes-019.html
+wpt-reftest	css/css-content/quotes-020.html
+wpt-reftest	css/css-content/quotes-023.html
+wpt-reftest	css/css-content/quotes-025.html
+wpt-reftest	css/css-content/quotes-027.html
+wpt-reftest	css/css-lists/content-property/marker-text-matches-upper-latin.html
+wpt-reftest	css/css-pseudo/first-line-with-inline-block.html

@@ -4,5 +4,4 @@ layouttest	fast/text/font-collection.html
 layouttest	fast/text/font-kerning.html
 layouttest	fast/text/multiple-feature-properties.html
 layouttest	fast/text/otsvg-spacing.html
-layouttest	fast/text/postscript-bold.html
 layouttest	fast/text/synthetic-bold-transformed.html

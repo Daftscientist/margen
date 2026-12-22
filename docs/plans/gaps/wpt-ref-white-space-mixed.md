@@ -22,6 +22,8 @@ Note: Three tests: white-space-processing-048, white-space-mixed-001 and -002.
 
 Start by running the tests of this group in the engine job (`scripts/margen-engine --steps build,wpt,layouttests`) and reading the first failure line of three of them, to confirm the cause above before you change code.
 
+Updated 2026-12-22 by the package `gap-font-strut`: since the default serif is Liberation Serif, which has the metrics of Times ([group 16](wpt-ref-default-font-strut.md#result)), `css/CSS2/text/white-space-mixed-002.xht` passes in the engine job and left the list; 2 tests remain. The change was in the font, so the cause above still stands for the rest.
+
 ### Done when
 
 - every test of [tests/wpt-ref-white-space-mixed.txt](tests/wpt-ref-white-space-mixed.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
