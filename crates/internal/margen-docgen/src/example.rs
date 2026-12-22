@@ -862,7 +862,8 @@ fn c_arg(r: &Resolved, ra: &ResolvedArg, pre: &mut Vec<String>, n: &mut usize) -
             Ty::Union(u) => abi::union_c(u),
             t => abi::scalar(t),
         };
-        let name = format!("{}_items", naming::snake(&p.idl_name));
+        // One array per variadic call; the second and later ones in an example are numbered so the names differ.
+        let name = if *n == 1 { format!("{}_items", naming::snake(&p.idl_name)) } else { format!("{}_items_{n}", naming::snake(&p.idl_name)) };
         pre.push(format!("{elem} {name}[] = {{ {} }};", items.join(", ")));
         return format!("({}){{ {name}, {} }}", abi::slice(&e), items.len());
     }

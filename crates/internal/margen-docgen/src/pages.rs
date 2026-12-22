@@ -269,7 +269,7 @@ fn c_result_note(t: &Ty, via: &str) -> Option<String> {
         ),
         Ty::Sequence(e) => format!("{via} a `{0}` you own: `{0}_free` frees the array and everything in it.", abi::array(e)),
         Ty::Dictionary(d) => format!("{via} a `{0}` whose strings and handles you own: release them with `{0}_clear`.", abi::dict_result(d)),
-        Ty::Union(u) => format!("{via} a `{}` whose string or handle, if it holds one, you own.", abi::union_result(u)),
+        Ty::Union(u) => format!("{via} a `{0}` whose string or handle, if it holds one, you own: release it with `{0}_clear`.", abi::union_result(u)),
         _ => return None,
     })
 }

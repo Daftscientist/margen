@@ -4810,7 +4810,7 @@ margen_status margen_html_element_set_cuebackground(margen_html_element* self, b
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
- * @note Returns a margen_bool_or_f64_or_string_result whose string or handle, if it holds one, you own.
+ * @note Returns a margen_bool_or_f64_or_string_result whose string or handle, if it holds one, you own: release it with margen_bool_or_f64_or_string_result_clear.
  *
  * @note Never fails.
  *
@@ -6567,7 +6567,7 @@ margen_status margen_html_font_element_set_size(margen_html_font_element* self, 
  *
  * @note name is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
- * @note On success *result is a margen_radio_node_list_or_element_result whose string or handle, if it holds one, you own.
+ * @note On success *result is a margen_radio_node_list_or_element_result whose string or handle, if it holds one, you own: release it with margen_radio_node_list_or_element_result_clear.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
@@ -6998,7 +6998,7 @@ margen_status margen_html_form_element_item(margen_html_form_element* self, uint
  *
  * @note name is borrowed for the duration of the call; nothing you pass is kept or freed.
  *
- * @note On success *result is a margen_radio_node_list_or_element_result whose string or handle, if it holds one, you own.
+ * @note On success *result is a margen_radio_node_list_or_element_result whose string or handle, if it holds one, you own: release it with margen_radio_node_list_or_element_result_clear.
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *

@@ -1284,11 +1284,11 @@ pub fn extract_examples(docs: &Docs) -> Result<Vec<File>, String> {
         }
     }
     for g in &docs.guides {
-        for (n, b) in crate::guides::code_blocks(g).into_iter().enumerate() {
+        for (n, b) in crate::guides::code_blocks(api, g).into_iter().enumerate() {
             if !b.checked {
                 continue;
             }
-            out.push(wrap_example(api, b.lang, &format!("guides/{}-{}", g.slug, n + 1), &b.code, &[], true, &c_prelude));
+            out.push(wrap_example(api, b.lang, &format!("guides/{}-{}", g.slug, n + 1), &b.code, &b.free, !b.generated, &c_prelude));
         }
     }
     out.sort();
@@ -1310,7 +1310,8 @@ fn ext(lang: Lang) -> &'static str {
 fn wrap_example(api: &Api, lang: Lang, base: &str, code: &str, free: &[(String, Ty)], hand: bool, c_prelude: &str) -> File {
     let path = format!("{}/{base}.{}", lang.slug(), ext(lang));
     let has_fn = match lang {
-        Lang::C | Lang::Cpp => code.contains("int main") || code.lines().any(|l| l.starts_with("static ") || l.starts_with("int ") || l.starts_with("void ") || l.starts_with("margen_status ")),
+        // A file with its own includes is complete; so is one that defines a function at the top level.
+        Lang::C | Lang::Cpp => code.contains("#include") || code.contains("int main") || code.lines().any(|l| l.starts_with("static ") || l.starts_with("int ") || l.starts_with("void ") || l.starts_with("margen_status ")),
         Lang::Rust => code.contains("fn "),
         _ => true,
     };

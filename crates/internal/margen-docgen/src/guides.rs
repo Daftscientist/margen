@@ -17,12 +17,17 @@
 //!   other block (`sh`, `html`, `css`, `text`, `webidl`) appears on every page. Language blocks are checked by the docs
 //!   workflow (compiled or parsed, see [`crate::editor::extract_examples`]) unless the tag says `nocheck`, and the page
 //!   says so under each checked block.
+//! - An `example` block is written once in the web's notation, as in the reference ([`crate::example`]), and shown in
+//!   each language with that language's real signatures. A variable used before it is assigned is an object the reader
+//!   already has: named after its interface (`window`, `document`, `event`), or else an element.
 //! - `::: c cpp` ... `:::` keeps a passage for the languages named.
 //! - `{{Element.querySelector}}` becomes the member's name in the page's language, linked to its reference entry;
 //!   `{{Element}}` links the interface.
 
 use crate::api::Api;
+use crate::example::Example;
 use crate::lang::{self, Lang};
+use margen_bindgen::types::Ty;
 use std::path::Path;
 
 #[derive(Clone, Debug)]
@@ -41,6 +46,11 @@ pub struct CodeBlock {
     pub lang: Lang,
     pub code: String,
     pub checked: bool,
+    /// Rendered from an `example` block, rather than written by hand in this language.
+    pub generated: bool,
+    /// For a rendered block, the objects it uses without making them (the reader's `window`, `element`), named as in
+    /// the language, with their types: a checked file declares them as parameters.
+    pub free: Vec<(String, Ty)>,
 }
 
 pub fn load(dir: &Path) -> Result<Vec<Guide>, String> {
@@ -101,8 +111,13 @@ pub fn check_note(lang: Lang) -> &'static str {
     }
 }
 
-/// The code blocks of a guide in every language, for the checks.
-pub fn code_blocks(g: &Guide) -> Vec<CodeBlock> {
+/// The interface of a variable in a guide's `example` block that is not named after one (`link`, `card`): guides talk
+/// about elements most.
+pub const EXAMPLE_CONTEXT: &str = "Element";
+
+/// The code blocks of a guide in every language, for the checks: the hand-written ones, and each `example` block as
+/// it is shown in every language.
+pub fn code_blocks(api: &Api, g: &Guide) -> Vec<CodeBlock> {
     let mut out = Vec::new();
     let mut lines = g.body.lines();
     while let Some(l) = lines.next() {
@@ -116,7 +131,13 @@ pub fn code_blocks(g: &Guide) -> Vec<CodeBlock> {
                 code.push(m);
             }
             if let Some(lang) = lang {
-                out.push(CodeBlock { lang, code: code.join("\n"), checked });
+                out.push(CodeBlock { lang, code: code.join("\n"), checked, generated: false, free: Vec::new() });
+            } else if info.trim() == "example" {
+                let Ok(r) = Example::parse(&code.join("\n")).and_then(|e| e.resolve(api, EXAMPLE_CONTEXT)) else { continue };
+                for lang in g.languages.iter().copied() {
+                    let free = r.vars.iter().filter(|v| v.free).map(|v| (crate::example::var_ident(lang, &v.name), v.ty.inner().clone())).collect();
+                    out.push(CodeBlock { lang, code: r.render(api, lang), checked: true, generated: true, free });
+                }
             }
         }
     }
@@ -178,6 +199,11 @@ pub fn render(api: &Api, g: &Guide, lang: Lang) -> Result<String, String> {
                 code.push(m);
             }
             if !keep {
+                continue;
+            }
+            if info.trim() == "example" {
+                let r = Example::parse(&code.join("\n")).and_then(|e| e.resolve(api, EXAMPLE_CONTEXT)).map_err(|e| format!("{}: example: {e}", g.slug))?;
+                out.push_str(&format!("```{}\n{}\n```\n\n*{}*\n", lang.code(), r.render(api, lang).trim_end(), check_note(lang)));
                 continue;
             }
             match blang {

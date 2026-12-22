@@ -115,5 +115,15 @@ pub fn check(docs: &Docs) -> Vec<String> {
             }
         }
     }
+    // Every guide renders in every language it is for: its `{{...}}` links name real members and its `example`
+    // blocks call real members with the right number of arguments.
+    for g in &docs.guides {
+        for lang in &g.languages {
+            if let Err(e) = guides::render(&docs.api, g, *lang) {
+                problems.push(format!("docs/site/guides/{}.md ({}): {e}", g.slug, lang.title()));
+                break;
+            }
+        }
+    }
     problems
 }
