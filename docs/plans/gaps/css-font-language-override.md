@@ -37,3 +37,12 @@ Note: 14 parsing and computed cases plus 7 animation-types cases.
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight packages `cssom-live`, `fonts-determinism` own part of the same paths; start after they merge or coordinate the paths
+
+### Result (`gap-css-b`, 2026-12-22)
+
+The cause was right. All 21 tests pass in the engine job (14 parsing and computed-value cases, 7 animation cases).
+
+- `font-language-override` is `normal | <string>`, inherited, animated discretely, stored in the inherited rare data as `Style::FontLanguageOverride`.
+- The parser (`consumeFontLanguageOverride` in `CSSPropertyParserConsumer+Font.cpp`) accepts a string of one to four printable ASCII characters, an OpenType language system tag padded with spaces, and drops trailing spaces, so "ENG " is "ENG". `""`, `"turkish"` and `"ENG  "` are invalid.
+- The parser function, the value type and its storage are outside the package's paths; they came as the package's needs-outside patch.
+- Text shaping does not read the value yet ([STUBS.md](../../STUBS.md#css-values-kept-for-the-computed-value-only-2026-12-22)).
