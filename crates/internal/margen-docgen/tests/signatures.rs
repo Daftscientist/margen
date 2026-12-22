@@ -108,9 +108,18 @@ fn squash(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Where margen-bindgen writes the groups: the `webapi/` directory of the crate that compiles each, or its own
+/// `generated/` for the groups no crate compiles yet (its `groups::output_path`).
+const BINDGEN_OUTPUT: [&str; 4] = ["crates/domtree/webapi", "crates/markdom/webapi", "crates/cssstyle/webapi", "crates/internal/margen-bindgen/generated"];
+
+/// The text of every file with extension `ext` in the subdirectory `sub` of each of margen-bindgen's output directories.
+fn bindgen_output(sub: &str, ext: &str) -> String {
+    BINDGEN_OUTPUT.iter().map(|dir| common::read_dir_text(&format!("{dir}/{sub}"), ext)).collect::<Vec<_>>().join("\n")
+}
+
 #[test]
 fn c_signatures_are_the_generated_headers() {
-    let headers = squash(&common::read_dir_text("crates/internal/margen-bindgen/generated/margen", "h"));
+    let headers = squash(&bindgen_output("margen", "h"));
     // Functions are declared `MARGEN_API ...;`; constants are `#define`s.
     let missing: Vec<_> = all_signatures(Lang::C)
         .into_iter()
@@ -121,7 +130,7 @@ fn c_signatures_are_the_generated_headers() {
 
 #[test]
 fn rust_signatures_are_the_generated_wrappers() {
-    let wrappers = squash(&common::read_dir_text("crates/internal/margen-bindgen/generated/rust", "rs"));
+    let wrappers = squash(&bindgen_output("rust", "rs"));
     let missing: Vec<_> = all_signatures(Lang::Rust)
         .into_iter()
         // Inherited members are documented on the interface that declares them, as a trait method there.
