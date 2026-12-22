@@ -844,6 +844,9 @@ static bool canMatchFeaturelessHost(const CSSSelector& simpleSelector)
     case CSSSelector::PseudoClass::WebKitAny:
     case CSSSelector::PseudoClass::Not:
         return anySubjectCanMatchFeaturelessHost(*selectorList);
+    case CSSSelector::PseudoClass::HasSlotted:
+        // Only a slot matches, and a slot cannot be a shadow host.
+        return false;
     default:
         // :has() and :nth-child(... of S) are checked by what they do with the host.
         return true;
@@ -1079,6 +1082,25 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
             }
         case CSSSelector::PseudoClass::Has:
             return matchHasPseudoClass(checkingContext, element, *selector.selectorList(), context.mustMatchHostPseudoClass);
+        case CSSSelector::PseudoClass::HasSlotted: {
+            // A slot with assigned nodes; with an argument, with an assigned element that matches it. The argument is
+            // matched in the tree of the assigned element, not in the shadow tree of the slot.
+            auto* slot = dynamicDowncast<HTMLSlotElement>(element.ptr());
+            if (!slot)
+                return false;
+            auto* assignedNodes = slot->assignedNodes();
+            if (!assignedNodes || assignedNodes->isEmpty())
+                return false;
+            auto* selectorList = selector.selectorList();
+            if (!selectorList)
+                return true;
+            for (auto& weakNode : *assignedNodes) {
+                RefPtr assignedElement = dynamicDowncast<Element>(weakNode.get());
+                if (assignedElement && matchSelectorList(checkingContext, context, *assignedElement, *selectorList))
+                    return true;
+            }
+            return false;
+        }
         case CSSSelector::PseudoClass::PlaceholderShown:
             if (auto* formControl = dynamicDowncast<HTMLTextFormControlElement>(element.get()))
                 return formControl->isPlaceholderVisible();

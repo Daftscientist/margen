@@ -1032,6 +1032,28 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumePseudo(CSSParserTo
             selector->setSelectorList(makeUnique<CSSSelectorList>(WTF::move(selectorList)));
             return selector;
         }
+        case CSSSelector::PseudoClass::HasSlotted: {
+            // :has-slotted(S) (https://github.com/w3c/csswg-drafts/pull/10586) matches a slot that has an assigned
+            // node matching S. The assigned nodes are siblings of each other, so S may relate its parts with "+" and
+            // "~" but not with ">" or a descendant combinator: ":has-slotted(div + div)" but not ":has-slotted(div > span)".
+            SetForScope resistDefaultNamespace(m_resistDefaultNamespace, true);
+            auto selectorList = consumeSelectorList(block, [&](CSSParserTokenRange& range) -> std::unique_ptr<MutableCSSSelector> {
+                auto complexSelector = consumeComplexSelector(range);
+                if (!complexSelector)
+                    return nullptr;
+                // The relation of a simple selector is the one to the selector before it, so the leftmost has none.
+                for (auto* simple = complexSelector.get(); simple && simple->precedingInComplexSelector(); simple = simple->precedingInComplexSelector()) {
+                    auto relation = simple->selector().relation();
+                    if (relation != CSSSelector::Relation::Subselector && relation != CSSSelector::Relation::DirectAdjacent && relation != CSSSelector::Relation::IndirectAdjacent)
+                        return nullptr;
+                }
+                return complexSelector;
+            });
+            if (selectorList.isEmpty() || !block.atEnd())
+                return nullptr;
+            selector->setSelectorList(makeUnique<CSSSelectorList>(WTF::move(selectorList)));
+            return selector;
+        }
         case CSSSelector::PseudoClass::Dir: {
             const CSSParserToken& ident = block.consumeIncludingWhitespace();
             if (ident.type() != IdentToken || !block.atEnd())

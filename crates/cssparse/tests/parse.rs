@@ -62,6 +62,22 @@ fn selector_grammar_edge_cases() {
     assert_eq!(parse_selector_list(":where(# x%=[y0)"), None);
 }
 
+#[test]
+fn has_slotted_is_parsed_with_an_optional_argument() {
+    for valid in [":has-slotted", ":has-slotted(bar)", ":has-slotted(*)", ":has-slotted(.class)", ":has-slotted(#id)", ":has-slotted([attr=\"foo\"])",
+        ":has-slotted(:first-child)", ":has-slotted(div + div)", ":has-slotted(div ~ div)", ":has-slotted(div:has(> span))", ":has-slotted(foo):hover",
+        ":has-slotted(foo):first-child", ":has-slotted(foo):lang(en)", ":has-slotted(foo) + :has-slotted(bar)", ":not(:has-slotted(foo))",
+        ":has-slotted(:not(:nth-last-of-type(2)):not([slot=\"foo\"]))"] {
+        assert_eq!(parse_selector_list(valid).as_deref(), Some(valid), "{valid}");
+    }
+    // a list of arguments is serialized with ", "
+    assert_eq!(parse_selector_list(":has-slotted(a,b)").as_deref(), Some(":has-slotted(a, b)"));
+    // the assigned nodes are siblings: no ">" or descendant combinator; the argument is not empty and not a pseudo-element
+    for invalid in ["::has-slotted(foo)", ":has-slotted()", ":has-slotted(0)", ":has-slotted(div > span)", ":has-slotted(div span)", ":has-slotted(a, b > c)"] {
+        assert_eq!(parse_selector_list(invalid), None, "{invalid}");
+    }
+}
+
 use cssparse::rule_type::{IMPORT, LAYER_BLOCK, LAYER_STATEMENT, MEDIA, NAMESPACE, STYLE, SUPPORTS};
 use cssparse::Rule;
 

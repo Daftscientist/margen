@@ -190,6 +190,7 @@ SelectorSpecificity simpleSelectorSpecificity(const CSSSelector& simpleSelector,
         case CSSSelector::PseudoClass::NthChild:
         case CSSSelector::PseudoClass::NthLastChild:
         case CSSSelector::PseudoClass::Host:
+        case CSSSelector::PseudoClass::HasSlotted:
             return SelectorSpecificityIncrement::ClassB + maxSpecificity(simpleSelector.selectorList());
         default:
             return SelectorSpecificityIncrement::ClassB;
@@ -522,6 +523,7 @@ String CSSSelector::selectorText(StringView separator, StringView rightSide) con
             // Handle serialization of functional variants.
             switch (selector->pseudoClass()) {
             case PseudoClass::Host:
+            case PseudoClass::HasSlotted:
                 if (auto* selectorList = selector->selectorList()) {
                     builder.append('(');
                     selectorList->buildSelectorsText(builder);
