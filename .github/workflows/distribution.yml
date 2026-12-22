@@ -1,0 +1,45 @@
+# The checks of the release tooling that need no engine build: the packaging tool's own tests, the third-party notices file against
+# Cargo's list of what the library is made of, and the release configuration. A release itself (building libmargen, packing it,
+# trying every package in a clean image) is release.yml, which runs on a version tag or by hand; docs/DISTRIBUTION.md says how.
+name: Distribution
+
+on:
+  push:
+  pull_request:
+    paths:
+      - 'distribution/**'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/distribution.yml'
+      - '.depot/release.Dockerfile*'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'docs/licences.tsv'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: distribution-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tooling:
+    name: Release tooling
+    # A pull request from a branch of this repository is already checked by the push to that branch.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The packaging tool's tests
+        run: python3 -m unittest discover -s distribution/tests -v
+
+      - name: THIRD_PARTY_NOTICES.md is what the crates in the library say it is
+        # Written by distribution/notices.py from `cargo metadata` and docs/licences.tsv; `--write` brings it up to date.
+        run: python3 distribution/notices.py --check
+
+      - name: A rehearsal tag for the workspace version is accepted
+        run: python3 distribution/package.py plan --tag "test-v$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')"
