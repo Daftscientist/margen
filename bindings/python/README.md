@@ -2,11 +2,11 @@
 
 Python bindings for Margen's web APIs: the same `Document`, `Element`, `EventTarget`, `Event` and friends that a web page's script has, with the same names and behaviour, called from Python.
 
-Status: **tested** against the C test double in `../testdouble` (Python 3.12 in CI and locally): the shared conformance suite (`../conformance`, all 34 cases), the package's own tests, and a per-call cost benchmark (`bench/bench.sh`). Not yet run against the real library, which is still being built.
+Status: **tested** (Python 3.12) against the C test double in `../testdouble` and against the engine's library, `libmargen`: the shared conformance suite (`../conformance`, all 34 cases) runs on both, and the package's own tests and a per-call cost benchmark (`bench/bench.sh`) run on the test double. It binds a sample of the web API (about 20 members of 7 interfaces, plus the `Window`); [STUBS.md](../../docs/STUBS.md#bindings-on-the-real-engine-2026-12-22) says what is left. A release packs it as the wheel `margen-engine`, with the library inside (`pip install margen-engine`, [docs/INSTALL.md](../../docs/INSTALL.md#python)).
 
 ## How it works
 
-The bindings use `ctypes` only, so there is nothing to compile and no package to install. They load Margen's shared library and call its C functions (the ABI is described in `docs/BINDINGS.md`).
+The bindings use `ctypes` only, so there is nothing to compile. They load Margen's shared library and call its C functions (the ABI is described in `docs/BINDINGS.md`).
 
 | File | What it is |
 |---|---|
@@ -33,7 +33,7 @@ div.add_event_listener("click", margen.EventListener(on_click), margen.AddEventL
 div.dispatch_event(margen.Event(document, "click"))
 ```
 
-Point `MARGEN_LIBRARY` at the shared library, or call `margen.load("/path/to/libmargen.so")` once at the start.
+The wheel from PyPI carries the library and finds it itself. For a library you built, point `MARGEN_LIBRARY` at it, or call `margen.load("/path/to/libmargen.so")` once at the start.
 
 ### How the web platform maps to Python
 

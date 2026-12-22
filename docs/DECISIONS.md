@@ -1584,6 +1584,29 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 
 **What is not done.** Flex, grid and columns without a render tree; table captions and inline tables; images whose size comes from the file; sticky positioning; scrolling. Each is a row in STUBS.md, "boxlayout, part 2".
 
+## 2026-12-22: distribution: one prebuilt library, packed for each supported language
+
+**Problem.** The engine is WebKit's C++: compiling it takes a long time and a large toolchain. A user of Margen from Rust, C, C++, Python or Bun has to be able to install it without that, with the library checked, with its licences, and with a way to build it themselves when no prebuilt one exists for their machine.
+
+**Decision.**
+- **One library, `libmargen`, packed once for each language.** `cargo build --release -p margen` makes the shared library every supported language loads, and `distribution/package.py` packs it: the SDK archive for C and C++ (headers, CMake and pkg-config files, licences), the Python wheel, the npm package `@margen/margen-linux-x64` that holds the library for Bun, and the npm package `margen`. The same file that passed the conformance suite is what each package carries. A release is built once, on one commit, and each package is installed in a clean image and run through the suite before anything is published.
+- **The Rust crates carry no C++.** `margen-abi` and `margen` are published from sources staged from the workspace's with a few exact text replacements, each checked to occur once. The build script of `margen-abi` gets the library from `MARGEN_SDK_DIR`, else downloads the SDK of the crate's own release and compares its SHA-256 with the digest written into the crate, else builds the engine from source at the release's commit. A digest that does not match stops the build and is never tried against the source build. The crates are 82 KB and 166 KB, against crates.io's 10 MB.
+- **One package per language, not per crate.** The crates divide the source. The library, the wheel and the npm package are one thing, because `libmargen` is one file holding the web API of `domtree`, `markdom` and `cssstyle`. This settles the "one package per crate" row of STUBS.md's bindings section.
+- **The Python project is `margen-engine`, the module is `margen`.** `margen` on PyPI is another project's (a generated client library). The import name stays what the documentation, the conformance suite and the other languages call it. The npm package is `margen`, with its platform packages under the scope `@margen`; the crates are `margen` and `margen-abi`.
+- **The wheel and the npm package bundle the system libraries** (glib, ICU, libxml2, pcre2, zlib, liblzma), each renamed with a hash of its contents so a copy loaded by another package is not mistaken for it, with its notice. `auditwheel repair` alone would leave out glib, which its policy treats as always present; a machine without it would not load the wheel. The SDK does not bundle them and names them.
+- **Licences travel.** Every package carries the project's licence files, the text of every licence named, and `THIRD_PARTY_NOTICES.md`, which `distribution/notices.py` writes from `cargo metadata` and `docs/licences.tsv` and a check keeps current.
+- **Releases are tags.** `vX.Y.Z` (the workspace's version, which the planner checks) builds, tries and publishes, in an environment that can require approval. `test-vX.Y.Z`, or a manual run, does everything but publish; `distribution/dry-run` is the same on a developer's machine.
+- **Linux on x86-64 only**, because the engine builds only there. The targets are a table in `distribution/release.json`.
+
+**Alternatives.**
+- A static library per target for the Rust crates (the brief for this package asked for one). Rejected: the engine's C++ runtime, ICU and the other libraries would have to be linked into every Rust program, with their flags passed through the build script, and the artifact would not be the one the other four languages are tested with. The shared library is already built, exports only the C API and is covered by the conformance suite in every language.
+- Letting `auditwheel` bundle the libraries alone. Rejected, as above.
+- Several libraries, one per crate, so that a package per crate means something. Rejected: the crates compile into each other's glue and share one engine thread and one set of name tables; separate libraries would each carry their own copy.
+- Publishing the workspace's own crates. Rejected: they compile WebKit's C++ and cannot be built by a user from crates.io in any reasonable time, which is the problem this solves.
+- Falling back to the source build when a checksum fails. Rejected: a file that does not match is a broken mirror or an attack, and quietly compiling instead would hide it.
+
+**What is not done.** No release has been published, and the registry accounts do not exist (DISTRIBUTION.md, "What a release needs"). Only Linux on x86-64 has packages. The Python and Bun packages have the sample of the API the bindings have, and their release step fails until the bindings' dictionary layout is fixed (STUBS.md, "Distribution"). Node, Go, C# and Swift have no packages: they are not supported languages.
+
 ## 2026-12-22: display keeps the keywords layout does not implement as flags; intrinsic auto repeats compute to none outside grid lanes; size stays the @page descriptor (gap-css-b)
 
 **Context.** Five groups of the conformance gap list need values that parse and compute but that layout does not implement: the multi-keyword forms of `display: list-item` (`inline list-item`, `flow-root list-item`), `display: run-in`, `repeat(auto-fill, auto)` and the other intrinsic auto repeats of CSS Grid 3, `font-language-override`, and the CSS Sizing 4 shorthands `size`, `min-size` and `max-size`. The web-platform-tests check the specified and the computed values.

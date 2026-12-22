@@ -1,7 +1,7 @@
 {
   "name": "margen",
   "version": "0.0.0",
-  "description": "JavaScript bindings for Margen's web APIs (DOM, CSSOM, events, ...) over its C ABI: bun:ffi under Bun, a Node-API addon under Node",
+  "description": "Margen's web APIs (DOM, CSSOM, events, ...) for JavaScript on Bun, over the engine's C ABI, with the engine prebuilt",
   "main": "lib/index.js",
   "exports": { ".": "./lib/index.js" },
   "license": "LGPL-2.1-or-later",

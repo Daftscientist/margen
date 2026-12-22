@@ -74,6 +74,10 @@ The supported languages run the same 34-case [conformance suite](../../bindings/
 
 Node, Go, C# and Swift keep building and run the suite against the C test double only ([bindings/README.md](../../bindings/README.md)).
 
+## Installing it without compiling the engine
+
+The engine is WebKit's C++, so building this crate from the repository takes a long time. A release publishes it prebuilt: the C and C++ SDK archive, a Python wheel (`margen-engine`), npm packages for Bun, and Rust crates (`margen` and `margen-abi`, with no C++ in them) whose build downloads `libmargen`, checks its SHA-256 and links it, or builds the engine from source when there is none for your machine. One package per language, not one per crate: this crate's library is the one file all of them load. **Nothing is published yet**; what is, and how to install each language, is in [docs/INSTALL.md](../../docs/INSTALL.md), and how a release is made is in [docs/DISTRIBUTION.md](../../docs/DISTRIBUTION.md). [`distribution/package.py`](../../distribution/package.py) stages the published crates from this one.
+
 ## What works today, and what is planned
 
 **Works today:**
@@ -87,7 +91,6 @@ Node, Go, C# and Swift keep building and run the suite against the C test double
 
 - The `Layout` engine, `boxes`, `record` and `rasterize`, when `boxlayout` and the painting crates join the window.
 - The `Load` engine, through which the host loads a page's style sheets, fonts and images (today nothing is loaded, the decided default), `fonts` with Margen's bundled fonts by default, and a clock on the window.
-- One package per crate, as the design asks; today `margen` holds everything.
 - Rust handles that are `Send` and `Sync`, and calls from other threads handed to the window's thread.
 - Python as a generated CPython extension, for speed.
 - Windows and macOS builds of the library.
