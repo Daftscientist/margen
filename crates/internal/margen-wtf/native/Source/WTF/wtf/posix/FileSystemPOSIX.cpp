@@ -46,11 +46,6 @@
 #include <glib.h>
 #endif
 
-#if OS(HAIKU)
-#include "FindDirectory.h"
-#include "Path.h"
-#endif
-
 namespace WTF {
 
 namespace FileSystemImpl {
@@ -73,11 +68,6 @@ FileHandle openFile(const String& path, FileOpenMode mode, FileAccessPermission 
     case FileOpenMode::ReadWrite:
         platformFlag |= (O_RDWR | O_CREAT);
         break;
-#if OS(DARWIN)
-    case FileOpenMode::EventsOnly:
-        platformFlag |= O_EVTONLY;
-        break;
-#endif
     }
 
     if (failIfFileExists)
@@ -94,7 +84,7 @@ FileHandle openFile(const String& path, FileOpenMode mode, FileAccessPermission 
 
 std::optional<WallTime> fileCreationTime(const String& path)
 {
-#if (OS(LINUX) && HAVE(STATX)) || OS(DARWIN) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD)
+#if OS(LINUX) && HAVE(STATX)
     CString fsRep = fileSystemRepresentation(path);
     if (!fsRep.data() || fsRep.data()[0] == '\0')
         return std::nullopt;
@@ -106,13 +96,6 @@ std::optional<WallTime> fileCreationTime(const String& path)
         return std::nullopt;
 
     return WallTime::fromRawSeconds(fileInfo.stx_btime.tv_sec);
-#elif OS(DARWIN) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU)
-    struct stat fileInfo;
-
-    if (stat(fsRep.data(), &fileInfo) == -1)
-        return std::nullopt;
-
-    return WallTime::fromRawSeconds(fileInfo.st_birthtime);
 #endif
 #endif
 
@@ -149,22 +132,10 @@ CString fileSystemRepresentation(const String& path)
 }
 #endif
 
-#if !PLATFORM(COCOA)
 static const char* temporaryFileDirectory()
 {
 #if USE(GLIB)
     return g_get_tmp_dir();
-#elif OS(HAIKU)
-    static char buffer[B_PATH_NAME_LENGTH];
-    static std::once_flag once;
-    std::call_once(once, [] {
-        BPath path;
-        if (find_directory(B_SYSTEM_TEMP_DIRECTORY, &path) == B_OK)
-            strlcpy(buffer, path.Path(), sizeof(buffer));
-        else
-            strlcpy(buffer, "/tmp", sizeof(buffer));
-    });
-    return buffer;
 #else
     if (auto* tmpDir = getenv("TMPDIR"))
         return tmpDir;
@@ -194,7 +165,6 @@ std::pair<String, FileHandle> openTemporaryFile(StringView prefix, StringView su
 
     return { String::fromUTF8(buffer.span().data()), WTF::move(handle) };
 }
-#endif // !PLATFORM(COCOA)
 
 std::optional<int32_t> getFileDeviceId(const String& path)
 {

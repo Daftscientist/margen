@@ -80,17 +80,6 @@ public:
     Vector<PlatformMouseEvent> coalescedEvents() const { return m_coalescedEvents; }
     Vector<PlatformMouseEvent> predictedEvents() const { return m_predictedEvents; }
 
-#if PLATFORM(MAC)
-    int eventNumber() const { return m_eventNumber; }
-    int menuTypeForEvent() const { return m_menuTypeForEvent; }
-#endif
-
-#if PLATFORM(WIN)
-    WEBCORE_EXPORT PlatformMouseEvent(HWND, UINT, WPARAM, LPARAM, bool didActivateWebView = false);
-    void setClickCount(int count) { m_clickCount = count; }
-    bool didActivateWebView() const { return m_didActivateWebView; }
-#endif
-
 #if PLATFORM(GTK)
     enum class IsTouch : bool { No, Yes };
 
@@ -114,12 +103,7 @@ protected:
     Vector<PlatformMouseEvent> m_predictedEvents;
     MouseEventInputSource m_inputSource { MouseEventInputSource::UserDriven };
     CanInitiateDrag m_canInitiateDrag { CanInitiateDrag::Yes };
-#if PLATFORM(MAC)
-    int m_eventNumber { 0 };
-    int m_menuTypeForEvent { 0 };
-#elif PLATFORM(WIN)
-    bool m_didActivateWebView { false };
-#elif PLATFORM(GTK)
+#if PLATFORM(GTK)
     IsTouch m_isTouchEvent { IsTouch::No };
 #endif
 };

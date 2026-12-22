@@ -41,10 +41,5 @@ static_assert(sizeof(Ref<DummyStruct>) == sizeof(DummyStruct*));
 
 static_assert(sizeof(RefPtr<DummyStruct>) == sizeof(DummyStruct*));
 
-#if OS(DARWIN) && CPU(ADDRESS64)
-// NaN boxing encoding relies on this.
-static_assert(MACH_VM_MAX_ADDRESS <= (1ull << 48));
-#endif
-
 } // namespace WTF
 

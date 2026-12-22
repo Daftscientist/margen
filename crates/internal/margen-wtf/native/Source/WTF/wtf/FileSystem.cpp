@@ -40,13 +40,11 @@
 #include <wtf/text/ParsingUtilities.h>
 #include <wtf/text/StringBuilder.h>
 
-#if !OS(WINDOWS)
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/param.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#endif
 
 #if HAVE(STD_FILESYSTEM) || HAVE(STD_EXPERIMENTAL_FILESYSTEM)
 #include <wtf/StdFilesystem.h>
@@ -274,15 +272,12 @@ bool filesHaveSameVolume(const String& fileA, const String& fileB)
     return result;
 }
 
-#if !PLATFORM(MAC)
 
 void setMetadataURL(const String&, const String&, const String&)
 {
 }
 
-#endif
 
-#if !PLATFORM(IOS_FAMILY)
 bool isSafeToUseMemoryMapForPath(const String&)
 {
     return true;
@@ -292,9 +287,7 @@ bool makeSafeToUseMemoryMapForPath(const String&)
 {
     return true;
 }
-#endif
 
-#if !PLATFORM(COCOA)
 
 String createTemporaryZipArchive(const String&)
 {
@@ -316,7 +309,6 @@ bool markPurgeable(const String&)
     return false;
 }
 
-#endif
 
 std::optional<MappedFileData> mapFile(const String& filePath, MappedFileMode mode)
 {
@@ -373,17 +365,11 @@ MappedFileData createMappedFileData(const String& path, size_t bytesSize, FileHa
 void finalizeMappedFileData(MappedFileData& mappedFileData, size_t bytesSize)
 {
     auto* map = mappedFileData.mutableSpan().data();
-#if OS(WINDOWS)
-    DWORD oldProtection;
-    VirtualProtect(map, bytesSize, FILE_MAP_READ, &oldProtection);
-    FlushViewOfFile(map, bytesSize);
-#else
     // Drop the write permission.
     mprotect(map, bytesSize, PROT_READ);
 
     // Flush (asynchronously) to file, turning this into clean memory.
     msync(map, bytesSize, MS_ASYNC);
-#endif
 }
 
 MappedFileData mapToFile(const String& path, size_t bytesSize, NOESCAPE const Function<void(const Function<bool(std::span<const uint8_t>)>&)>& apply, FileHandle* outputHandle)
@@ -490,26 +476,10 @@ bool deleteEmptyDirectory(const String& path)
     if (ec || fileStatus.type() != std::filesystem::file_type::directory)
         return false;
 
-#if PLATFORM(MAC)
-    bool containsSingleDSStoreFile = false;
-    auto entries = std::filesystem::directory_iterator(fsPath, ec);
-    for (auto it = std::filesystem::begin(entries), end = std::filesystem::end(entries); !ec && it != end; it.increment(ec)) {
-        if (it->path().filename() == ".DS_Store")
-            containsSingleDSStoreFile = true;
-        else {
-            containsSingleDSStoreFile = false;
-            break;
-        }
-    }
-    if (containsSingleDSStoreFile)
-        std::filesystem::remove(fsPath / ".DS_Store", ec);
-#endif
-
     // remove() returns false on error so no need to check ec.
     return std::filesystem::remove(fsPath, ec);
 }
 
-#if !PLATFORM(PLAYSTATION)
 bool moveFile(const String& oldPath, const String& newPath)
 {
     auto fsOldPath = toStdFileSystemPath(oldPath);
@@ -530,7 +500,6 @@ bool moveFile(const String& oldPath, const String& newPath)
         return false;
     return std::filesystem::remove_all(fsOldPath, ec);
 }
-#endif
 
 std::optional<uint64_t> fileSize(const String& path)
 {
@@ -566,7 +535,6 @@ std::optional<uint64_t> directorySize(const String& path)
     return size;
 }
 
-#if !PLATFORM(PLAYSTATION)
 std::optional<uint64_t> volumeFreeSpace(const String& path)
 {
     std::error_code ec;
@@ -584,7 +552,6 @@ std::optional<uint64_t> volumeCapacity(const String& path)
         return std::nullopt;
     return spaceInfo.capacity;
 }
-#endif
 
 bool createSymbolicLink(const String& targetPath, const String& symbolicLinkPath)
 {
@@ -631,14 +598,12 @@ std::optional<uint64_t> hardLinkCount(const String& path)
     return ec ? std::nullopt : std::make_optional(linkCount);
 }
 
-#if !PLATFORM(PLAYSTATION)
 bool deleteNonEmptyDirectory(const String& path)
 {
     std::error_code ec;
     std::filesystem::remove_all(toStdFileSystemPath(path), ec);
     return !ec;
 }
-#endif
 
 std::optional<WallTime> fileModificationTime(const String& path)
 {
@@ -738,16 +703,13 @@ FileHandle createDumpFile(StringView filename, StringView extension, StringView 
     return openFile(makeString(path, pathSeparator, filename, extension), FileOpenMode::ReadWrite);
 }
 
-#if !PLATFORM(PLAYSTATION)
 String realPath(const String& path)
 {
     std::error_code ec;
     auto canonicalPath = std::filesystem::canonical(toStdFileSystemPath(path), ec);
     return ec ? path : fromStdFileSystemPath(canonicalPath);
 }
-#endif
 
-#if !PLATFORM(PLAYSTATION)
 Vector<String> listDirectory(const String& path)
 {
     Vector<String> fileNames;
@@ -786,7 +748,6 @@ void traverseDirectory(const String& path, NOESCAPE const Function<void(const St
         }
     }
 }
-#endif
 
 #if !ENABLE(FILESYSTEM_POSIX_FAST_PATH)
 
@@ -832,7 +793,6 @@ String pathByAppendingComponents(StringView path, std::span<const StringView> co
 
 #endif
 
-#if !OS(WINDOWS) && !PLATFORM(COCOA) && !PLATFORM(PLAYSTATION) && !PLATFORM(GLIB)
 
 String createTemporaryDirectory()
 {
@@ -850,7 +810,6 @@ String createTemporaryDirectory()
     return stringFromFileSystemRepresentation(newTempDir.span().data());
 }
 
-#endif // !OS(WINDOWS) && !PLATFORM(COCOA)
 
 #endif // HAVE(STD_FILESYSTEM) || HAVE(STD_EXPERIMENTAL_FILESYSTEM)
 

@@ -29,11 +29,7 @@
 #include <wtf/LockAlgorithmInlines.h>
 #include <wtf/StackShotProfiler.h>
 
-#if OS(WINDOWS)
-#include <windows.h>
-#else
 #include <unistd.h>
-#endif
 
 namespace WTF {
 
@@ -84,11 +80,7 @@ bool Lock::tryLockWithTimeout(Seconds timeout)
     unsigned maxRetries = (timeout < Seconds::infinity()) ? timeout.value() : std::numeric_limits<unsigned>::max();
     unsigned tryCount = 0;
     while (!tryLock() && tryCount++ <= maxRetries) {
-#if OS(WINDOWS)
-        Sleep(1000);
-#else
         ::sleep(1);
-#endif
     }
     return isHeld();
 }

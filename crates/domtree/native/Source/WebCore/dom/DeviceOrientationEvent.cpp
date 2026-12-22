@@ -85,28 +85,6 @@ std::optional<double> DeviceOrientationEvent::gamma() const
     return m_orientation->gamma();
 }
 
-#if PLATFORM(IOS_FAMILY)
-
-std::optional<double> DeviceOrientationEvent::compassHeading() const
-{
-    return m_orientation->compassHeading();
-}
-
-std::optional<double> DeviceOrientationEvent::compassAccuracy() const
-{
-    return m_orientation->compassAccuracy();
-}
-
-void DeviceOrientationEvent::initDeviceOrientationEvent(const AtomString& type, bool bubbles, bool cancelable, std::optional<double> alpha, std::optional<double> beta, std::optional<double> gamma, std::optional<double> compassHeading, std::optional<double> compassAccuracy)
-{
-    if (isBeingDispatched())
-        return;
-
-    initEvent(type, bubbles, cancelable);
-    m_orientation = DeviceOrientationData::create(alpha, beta, gamma, compassHeading, compassAccuracy);
-}
-
-#else
 
 std::optional<bool> DeviceOrientationEvent::absolute() const
 {
@@ -122,6 +100,5 @@ void DeviceOrientationEvent::initDeviceOrientationEvent(const AtomString& type, 
     m_orientation = DeviceOrientationData::create(alpha, beta, gamma, absolute);
 }
 
-#endif
 
 } // namespace WebCore

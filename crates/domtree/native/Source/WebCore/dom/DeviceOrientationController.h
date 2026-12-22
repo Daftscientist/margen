@@ -46,15 +46,8 @@ public:
 
     void didChangeDeviceOrientation(DeviceOrientationData*);
 
-#if PLATFORM(IOS_FAMILY)
-    // FIXME: We should look to reconcile the iOS and OpenSource differences with this class
-    // so that we can either remove these methods or remove the PLATFORM(IOS_FAMILY)-guard.
-    void suspendUpdates();
-    void resumeUpdates();
-#else
     bool hasLastData() override;
     RefPtr<Event> getLastEvent() override;
-#endif
     DeviceClient& NODELETE client() final;
 
     static DeviceOrientationController* from(Page*);

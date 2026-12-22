@@ -35,20 +35,6 @@
 typedef struct CGRect CGRect;
 #endif
 
-#if PLATFORM(MAC)
-typedef struct CGRect NSRect;
-#endif
-
-#if PLATFORM(IOS_FAMILY)
-#ifndef NSRect
-#define NSRect CGRect
-#endif
-#endif
-
-#if PLATFORM(WIN)
-typedef struct tagRECT RECT;
-#endif
-
 #if USE(CAIRO) || PLATFORM(GTK)
 typedef struct _cairo_rectangle_int cairo_rectangle_int_t;
 #endif
@@ -201,11 +187,6 @@ public:
     [[nodiscard]] WEBCORE_EXPORT IntRect NODELETE toRectWithExtentsClippedToNumericLimits() const;
 
     friend bool operator==(const IntRect&, const IntRect&) = default;
-
-#if PLATFORM(WIN)
-    WEBCORE_EXPORT IntRect(const RECT&);
-    WEBCORE_EXPORT operator RECT() const;
-#endif
 
 #if USE(CAIRO) || PLATFORM(GTK)
     IntRect(const cairo_rectangle_int_t&);

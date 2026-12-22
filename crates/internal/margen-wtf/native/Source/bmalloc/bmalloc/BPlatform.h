@@ -27,12 +27,6 @@
 
 #include "BCompiler.h"
 
-#ifdef __APPLE__
-#include <Availability.h>
-#include <AvailabilityMacros.h>
-#include <TargetConditionals.h>
-#endif
-
 #if defined(__has_include)
 #if __has_include(<WebKitAdditions/pas_mte_additions.h>)
 // FIXME: Properly support using WKA in modules.
@@ -54,10 +48,6 @@
 #define BPLATFORM(PLATFORM) (defined BPLATFORM_##PLATFORM && BPLATFORM_##PLATFORM)
 #define BOS(OS) (defined BOS_##OS && BOS_##OS)
 
-#ifdef __APPLE__
-#define BOS_DARWIN 1
-#endif
-
 #if defined(__unix) || defined(__unix__)
 #define BOS_UNIX 1
 #endif
@@ -66,52 +56,15 @@
 #define BOS_LINUX 1
 #endif
 
-#if defined(__FreeBSD__) || defined(__DragonFly__) || defined(__FreeBSD_kernel__)
+#if defined(__FreeBSD_kernel__)
 #define BOS_FREEBSD 1
 #endif
 
-#if defined(WIN32) || defined(_WIN32)
-#define BOS_WINDOWS 1
-#endif
-
-#if defined(__HAIKU__)
-#define BOS_HAIKU 1
-#endif
-
 #if BOS(DARWIN)
-#if TARGET_OS_IOS
-#define BOS_IOS 1
-#define BPLATFORM_IOS 1
-#if TARGET_OS_SIMULATOR
-#define BPLATFORM_IOS_SIMULATOR 1
-#endif
-#if defined(TARGET_OS_MACCATALYST) && TARGET_OS_MACCATALYST
-#define BPLATFORM_MACCATALYST 1
-#endif
-#endif
-#if TARGET_OS_IPHONE
-#define BPLATFORM_IOS_FAMILY 1
-#if TARGET_OS_SIMULATOR
-#define BPLATFORM_IOS_FAMILY_SIMULATOR 1
-#endif
-#elif TARGET_OS_MAC
-#define BOS_MAC 1
-#define BPLATFORM_MAC 1
-#endif
 #endif
 
 #if BPLATFORM(MAC) || BPLATFORM(IOS_FAMILY)
 #define BPLATFORM_COCOA 1
-#endif
-
-#if defined(TARGET_OS_WATCH) && TARGET_OS_WATCH
-#define BOS_WATCHOS 1
-#define BPLATFORM_WATCHOS 1
-#endif
-
-#if defined(TARGET_OS_TV) && TARGET_OS_TV
-#define BOS_APPLETV 1
-#define BPLATFORM_APPLETV 1
 #endif
 
 #if defined(__SCE__)
@@ -300,11 +253,7 @@
 #error "Unsupported pointer width"
 #endif
 #elif BCOMPILER(MSVC)
-#if defined(_WIN64)
-#define BCPU_ADDRESS64 1
-#else
 #define BCPU_ADDRESS32 1
-#endif
 #else
 #error "Unsupported compiler for bmalloc"
 #endif

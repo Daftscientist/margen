@@ -34,10 +34,6 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringHash.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(UserStyleSheet);
@@ -48,13 +44,6 @@ static WTF::URL generateUserStyleUniqueURL()
     return { { }, makeString("user-style:"_s, ++identifier) };
 }
 
-#if PLATFORM(COCOA)
-NO_RETURN_DUE_TO_CRASH NEVER_INLINE static void crashDueToApplicationCreatingUserStyleSheetFromBackgroundThread()
-{
-    RELEASE_ASSERT_NOT_REACHED("Terminating process due to improper usage of WebKit APIs off the main thread.");
-}
-#endif
-
 static HashCountedSet<String>& styleStrings()
 {
     static NeverDestroyed<HashCountedSet<String>> set;
@@ -63,14 +52,6 @@ static HashCountedSet<String>& styleStrings()
 
 static String internedStyleString(const String& string)
 {
-#if PLATFORM(COCOA)
-    if (!linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::EnableUserScriptAndUserStyleInterning))
-        return string;
-
-    // FIXME: replace this main thread check with a locked HashCountedSet once String becomes fully thread-safe.
-    if (!isMainRunLoop())
-        crashDueToApplicationCreatingUserStyleSheetFromBackgroundThread();
-#endif
 
     if (string.isEmpty())
         return emptyString();
@@ -81,10 +62,6 @@ static String internedStyleString(const String& string)
 
 static void removeStyleString(const String& string)
 {
-#if PLATFORM(COCOA)
-    if (!linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::EnableUserScriptAndUserStyleInterning))
-        return;
-#endif
 
     styleStrings().remove(string);
 }

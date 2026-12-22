@@ -32,11 +32,6 @@
 #include <wtf/Platform.h>
 #include <wtf/text/WTFString.h>
 
-#if PLATFORM(COCOA)
-OBJC_CLASS NSURLConnection;
-OBJC_CLASS NSURLSessionTaskMetrics;
-#endif
-
 namespace WebCore {
 
 class ResourceHandle;
@@ -154,10 +149,5 @@ private:
     AdditionalNetworkLoadMetricsForWebInspector() { }
     AdditionalNetworkLoadMetricsForWebInspector(NetworkLoadPriority&&, String&& remoteAddress, String&& connectionIdentifier, String&& tlsProtocol, String&& tlsCipher, HTTPHeaderMap&& requestHeaders, uint64_t requestHeaderBytesSent, uint64_t responseHeaderBytesReceived, uint64_t requestBodyBytesSent, bool isProxyConnection);
 };
-
-#if PLATFORM(COCOA)
-Box<NetworkLoadMetrics> copyTimingData(NSURLConnection *, const ResourceHandle&);
-WEBCORE_EXPORT Box<NetworkLoadMetrics> copyTimingData(NSURLSessionTaskMetrics *incompleteMetrics, const NetworkLoadMetrics&);
-#endif
 
 } // namespace WebCore

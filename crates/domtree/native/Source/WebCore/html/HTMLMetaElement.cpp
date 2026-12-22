@@ -185,12 +185,6 @@ void HTMLMetaElement::process(const AtomString& oldValue)
         document->processDisabledAdaptations(contentValue);
     else if (equalLettersIgnoringASCIICase(nameValue, "theme-color"_s))
         document->metaElementThemeColorChanged(*this);
-#if PLATFORM(IOS_FAMILY)
-    else if (equalLettersIgnoringASCIICase(nameValue, "format-detection"_s))
-        document->processFormatDetection(contentValue);
-    else if (equalLettersIgnoringASCIICase(nameValue, "apple-mobile-web-app-orientations"_s))
-        document->processWebAppOrientations();
-#endif
     else if (equalLettersIgnoringASCIICase(nameValue, "referrer"_s))
         document->processReferrerPolicy(contentValue, ReferrerPolicySource::MetaTag);
     else if (equalLettersIgnoringASCIICase(nameValue, "confluence-request-time"_s))

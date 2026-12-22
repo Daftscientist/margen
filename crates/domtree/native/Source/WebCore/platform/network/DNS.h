@@ -30,12 +30,7 @@
 #include <wtf/HashTraits.h>
 #include <wtf/StdLibExtras.h>
 
-#if OS(WINDOWS)
-#include <winsock2.h>
-#include <ws2tcpip.h>
-#else
 #include <netinet/in.h>
-#endif
 
 namespace WebCore {
 

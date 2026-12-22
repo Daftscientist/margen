@@ -30,33 +30,6 @@
 
 DECLARE_SYSTEM_HEADER
 
-#if PLATFORM(COCOA)
-
-// FIXME: Remove the `!__has_feature(modules)` condition once all configurations have a modularized <os/reason_private.h> (rdar://165816838)
-#if USE(APPLE_INTERNAL_SDK) && !__has_feature(modules)
-#include <os/reason_private.h>
-#else
-
-#include <stdint.h>
-
-WTF_EXTERN_C_BEGIN
-
-void abort_with_reason(uint32_t reasonNamespace, uint64_t reasonCode, const char *reasonString, uint64_t reasonFlags) __attribute__((noreturn, cold));
-
-int os_fault_with_payload(uint32_t reasonNamespace, uint64_t reasonCode, void *payload, uint32_t payloadSize, const char *reasonString, uint64_t reasonFlags) __attribute__((cold));
-
-int terminate_with_reason(int pid, uint32_t reasonNamespace, uint64_t reasonCode, const char *reasonString, uint64_t reasonFlags);
-
-WTF_EXTERN_C_END
-
-#define OS_REASON_FLAG_NO_CRASH_REPORT     0x1
-#define OS_REASON_FLAG_SECURITY_SENSITIVE  0x1000
-#define OS_REASON_WEBKIT 31
-
-#endif // USE(APPLE_INTERNAL_SDK) && !__has_feature(modules)
-
-#else
 
 #define abort_with_reason(reason_namespace, reason_code, reason_string, reason_flags)  CRASH()
 
-#endif // PLATFORM(COCOA)

@@ -29,7 +29,7 @@
 #include <wtf/Noncopyable.h>
 #include <wtf/Platform.h>
 
-#if (OS(LINUX) || OS(FREEBSD) || OS(HURD)) && (COMPILER(GCC) || COMPILER(CLANG))
+#if OS(LINUX) && (COMPILER(GCC) || COMPILER(CLANG))
 #define HAVE_WEAK_LSAN 1
 #endif
 

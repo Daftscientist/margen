@@ -35,10 +35,6 @@
 #include <wtf/MmapSpan.h>
 #endif
 
-#if OS(WINDOWS)
-#include <wtf/win/Win32Handle.h>
-#endif
-
 namespace WTF {
 
 namespace FileSystemImpl {
@@ -73,21 +69,11 @@ public:
     size_t size() const { return m_fileData.span().size(); }
     std::span<const uint8_t> span() const LIFETIME_BOUND { return m_fileData.span(); }
     std::span<uint8_t> mutableSpan() LIFETIME_BOUND { return m_fileData.mutableSpan(); }
-#elif OS(WINDOWS)
-    MappedFileData(std::span<uint8_t>, Win32Handle&&);
-    
-    const Win32Handle& fileMapping() const LIFETIME_BOUND { return m_fileMapping; }
-    size_t size() const { return m_fileData.size(); }
-    std::span<const uint8_t> span() const LIFETIME_BOUND { return m_fileData; }
-    std::span<uint8_t> mutableSpan() LIFETIME_BOUND { return m_fileData; }
 #endif
 
 private:
 #if HAVE(MMAP)
     MmapSpan<uint8_t> m_fileData;
-#elif OS(WINDOWS)
-    std::span<uint8_t> m_fileData;
-    Win32Handle m_fileMapping;
 #endif
     bool m_isValid { false };
 };

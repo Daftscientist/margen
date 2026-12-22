@@ -37,7 +37,6 @@ SettingsBase::SettingsBase() = default;
 
 SettingsBase::~SettingsBase() = default;
 
-#if !PLATFORM(COCOA)
 
 void SettingsBase::initializeDefaultFontFamilies()
 {
@@ -58,7 +57,6 @@ uint64_t SettingsBase::defaultMaximumSourceBufferSize()
 }
 #endif
 
-#endif
 
 const String& SettingsBase::standardFontFamily(UScriptCode script) const
 {

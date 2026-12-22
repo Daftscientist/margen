@@ -41,11 +41,6 @@
 #include <wtf/text/AtomString.h>
 #include <wtf/threads/Signals.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/Entitlements.h>
-#include <wtf/darwin/LibraryPathDiagnostics.h>
-#endif
-
 #if BENABLE(LIBPAS)
 #define USE_LIBPAS_THREAD_SUSPEND_LOCK 1
 #include <bmalloc/pas_thread_suspend_lock.h>
@@ -100,23 +95,7 @@ static std::optional<size_t> NODELETE stackSize(ThreadType threadType)
     // Return the stack size for the created thread based on its type.
     // If the stack size is not specified, then use the system default. Platforms can tune the values here.
     // Enable STACK_STATS in StackStats.h to create a build that will track the information for tuning.
-#if PLATFORM(PLAYSTATION)
-    if (threadType == ThreadType::JavaScript)
-        return 512 * KB;
-#elif OS(DARWIN) && (ASAN_ENABLED || ASSERT_ENABLED)
-    if (threadType == ThreadType::Compiler)
-        return 1 * MB; // ASan / Debug build needs more stack space.
-#elif OS(WINDOWS)
-    // WebGL conformance tests need more stack space <https://webkit.org/b/261297>
-    if (threadType == ThreadType::Graphics)
-#if defined(NDEBUG)
-        return 2 * MB;
-#else
-        return 4 * MB;
-#endif
-#else
     UNUSED_PARAM(threadType);
-#endif
 
 #if defined(DEFAULT_THREAD_STACK_SIZE_IN_KB) && DEFAULT_THREAD_STACK_SIZE_IN_KB > 0
     return DEFAULT_THREAD_STACK_SIZE_IN_KB * 1024;
@@ -130,23 +109,13 @@ static std::optional<size_t> NODELETE stackSize(ThreadType threadType)
 #endif
 }
 
-#if PLATFORM(COCOA)
-// uid 1 is reserved for the main thread, assigned in Thread::initializeCurrentTLS
-// when pthread_main_np() returns true. ++s_uid yields >= 2 for every non-main thread.
-std::atomic<uint32_t> ThreadLike::s_uid { 1 };
-#else
 // On platforms without a way to detect the main thread before initializeMainThread()
 // has run, ++s_uid yields uids starting at 1 — the first Thread to be lazily
 // constructed gets uid 1 which currently is the main thread.
 std::atomic<uint32_t> ThreadLike::s_uid { 0 };
-#endif
 
 uint32_t ThreadLike::currentSequence()
 {
-#if PLATFORM(COCOA)
-    if (uint32_t uid = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dispatch_get_specific(&s_uid))))
-        return uid;
-#endif
     return Thread::currentSingleton().uid();
 }
 
@@ -190,11 +159,7 @@ const char* Thread::normalizeThreadName(const char* threadName)
     if (size != notFound)
         result = result.substring(size + 1);
 
-#if OS(WINDOWS)
-    constexpr const size_t kVisualStudioThreadNameLimit = 32 - 1;
-    if (result.length() > kVisualStudioThreadNameLimit)
-        result = result.right(kVisualStudioThreadNameLimit);
-#elif OS(LINUX)
+#if OS(LINUX)
     constexpr const size_t kLinuxThreadNameLimit = 16 - 1;
     if (result.length() > kLinuxThreadNameLimit)
         result = result.right(kLinuxThreadNameLimit);
@@ -462,7 +427,7 @@ void Thread::dump(PrintStream& out) const
     out.print("Thread:", RawPointer(this));
 }
 
-#if !HAVE(FAST_TLS) && !OS(WINDOWS)
+#if !HAVE(FAST_TLS)
 ThreadSpecificKey Thread::s_key = InvalidThreadSpecificKey;
 #endif
 
@@ -480,14 +445,11 @@ void initialize()
 #endif
         Gigacage::ensureGigacage();
         Config::AssertNotFrozenScope assertScope;
-#if !HAVE(FAST_TLS) && !OS(WINDOWS)
+#if !HAVE(FAST_TLS)
         Thread::initializeTLSKey();
 #endif
         initializeDates();
         Thread::initializePlatformThreading();
-#if PLATFORM(COCOA)
-        initializeLibraryPathDiagnostics();
-#endif
 #if USE(WINDOWS_EVENT_LOOP)
         RunLoop::registerRunLoopMessageWindowClass();
 #endif

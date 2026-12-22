@@ -313,12 +313,6 @@ static bool shouldInsertAsSeparateMarker(const DocumentMarker& marker)
         return true;
 #endif
 
-#if PLATFORM(IOS_FAMILY)
-    case DocumentMarkerType::DictationPhraseWithAlternatives:
-    case DocumentMarkerType::DictationResult:
-        return true;
-#endif
-
     case DocumentMarkerType::TransparentContent:
         return DOMLayerRegistry::render().layoutQueries(std::get<DocumentMarker::TransparentContentData>(marker.data()).node->document()).isReplacedRenderer(*std::get<DocumentMarker::TransparentContentData>(marker.data()).node);
 
@@ -805,38 +799,14 @@ void DocumentMarkerController::shiftMarkers(Node& node, unsigned startOffset, in
     for (size_t i = 0; i != list->size(); ) {
         auto& marker = list->at(i);
 
-#if PLATFORM(IOS_FAMILY)
-        // FIXME: No obvious reason this should be iOS-specific. Remove the #if at some point.
-        auto targetStartOffset = clampTo<unsigned>(static_cast<int>(marker.startOffset()) + delta);
-        auto targetEndOffset = clampTo<unsigned>(static_cast<int>(marker.endOffset()) + delta);
-#endif
-
         if (marker.startOffset() >= startOffset) {
             // There is no need to adjust or remove the marker if it's before the start of the
             // text being removed.
-
-#if PLATFORM(IOS_FAMILY)
-            if (targetStartOffset >= node.length() || targetEndOffset <= 0) {
-                list->removeAt(i);
-                continue;
-            }
-#endif
 
             ASSERT((int)marker.startOffset() + delta >= 0);
             marker.shiftOffsets(delta);
             didShiftMarker = true;
         }
-#if PLATFORM(IOS_FAMILY)
-        // FIXME: No obvious reason this should be iOS-specific. Remove the #if at some point.
-        else if (marker.endOffset() > startOffset) {
-            if (targetEndOffset <= marker.startOffset()) {
-                list->removeAt(i);
-                continue;
-            }
-            marker.setEndOffset(std::min(targetEndOffset, node.length()));
-            didShiftMarker = true;
-        }
-#endif
 
         ++i;
     }

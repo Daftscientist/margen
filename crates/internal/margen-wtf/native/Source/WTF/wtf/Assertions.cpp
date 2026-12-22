@@ -49,18 +49,6 @@
 #include <CoreFoundation/CFString.h>
 #endif // USE(CF)
 
-#if OS(WINDOWS)
-#include <crtdbg.h>
-#include <windows.h>
-#endif
-
-#if OS(DARWIN)
-#include <array>
-#include <sys/sysctl.h>
-#include <unistd.h>
-#include <wtf/OSObjectPtr.h>
-#endif
-
 #if ENABLE(JOURNALD_LOG)
 #include <stdlib.h>
 #include <unistd.h>
@@ -68,10 +56,6 @@
 
 #if !RELEASE_LOG_DISABLED && !USE(OS_LOG)
 #include <wtf/StringPrintStream.h>
-#endif
-
-#if PLATFORM(COCOA)
-#import <wtf/spi/cocoa/OSLogSPI.h>
 #endif
 
 WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
@@ -98,12 +82,8 @@ ALLOW_NONLITERAL_FORMAT_BEGIN
 #endif
 
     // Do the format once to get the length.
-#if OS(WINDOWS)
-    int result = _vscprintf(formatSpan.data(), args);
-#else
     char ch;
     int result = vsnprintf(&ch, 1, formatSpan.data(), args);
-#endif
 
     if (!result) {
         va_end(argsCopy);
@@ -126,32 +106,12 @@ ALLOW_NONLITERAL_FORMAT_END
     return StringImpl::create(buffer.subspan(0, buffer.size() - 1));
 }
 
-#if PLATFORM(COCOA) || OS(ANDROID)
-void disableForwardingVPrintfStdErrToOSLog()
-{
-    g_wtfConfig.disableForwardingVPrintfStdErrToOSLog = true;
-}
-#endif
-
 } // namespace WTF
 
 extern "C" {
 
-#if PLATFORM(COCOA)
-static os_log_t webkitSubsystemForGenericOSLog()
-{
-    SUPPRESS_RETAINPTR_CTOR_ADOPT static NeverDestroyed<OSObjectPtr<os_log_t>> subsystem = adoptOSObject(os_log_create(LOG_CHANNEL_WEBKIT_SUBSYSTEM, "Generic"));
-    return subsystem.get().get();
-}
-#endif
-
 static void logToStderr([[maybe_unused]] WTFLogChannel* channel, const char* buffer)
 {
-#if PLATFORM(COCOA)
-    os_log(channel ? channel->osLogChannel : webkitSubsystemForGenericOSLog(), "%s", buffer);
-#elif OS(ANDROID)
-    __android_log_write(ANDROID_LOG_VERBOSE, LOG_CHANNEL_WEBKIT_SUBSYSTEM, buffer);
-#endif
     fputs(buffer, stderr);
 }
 
@@ -176,25 +136,6 @@ ALLOW_NONLITERAL_FORMAT_BEGIN
         logToStderr(channel, buffer.span().data());
         return;
     }
-
-#if PLATFORM(COCOA)
-    if (!g_wtfConfig.disableForwardingVPrintfStdErrToOSLog) {
-        os_log_t osLogChannel = channel ? channel->osLogChannel : webkitSubsystemForGenericOSLog();
-        va_list copyOfArgs;
-        va_copy(copyOfArgs, args);
-        os_log_with_args(osLogChannel, OS_LOG_TYPE_DEFAULT, formatSpan.data(), copyOfArgs, __builtin_return_address(0));
-        va_end(copyOfArgs);
-    }
-#endif
-
-#if OS(ANDROID)
-    if (!g_wtfConfig.disableForwardingVPrintfStdErrToOSLog) {
-        va_list copyOfArgs;
-        va_copy(copyOfArgs, args);
-        __android_log_vprint(ANDROID_LOG_ERROR, LOG_CHANNEL_WEBKIT_SUBSYSTEM, formatSpan.data(), copyOfArgs);
-        va_end(copyOfArgs);
-    }
-#endif
 
     // Fall through to write to stderr in the same manner as other platforms.
 
@@ -261,14 +202,10 @@ static void printf_stderr_common(const char* format, ...)
 
 static void printCallSite(const char* file, int line, const char* function)
 {
-#if OS(WINDOWS) && defined(_DEBUG)
-    _CrtDbgReport(_CRT_WARN, file, line, NULL, "%s\n", function);
-#else
     // By using this format, which matches the format used by MSVC for compiler errors, developers
     // using Visual Studio can double-click the file/line number in the Output Window to have the
     // editor navigate to that line of code. It seems fine for other developers, too.
     printf_stderr_common("%s(%d) : %s\n", file, line, function);
-#endif
 }
 
 void WTFReportNotImplementedYet(const char* file, int line, const char* function)
@@ -373,29 +310,16 @@ void WTFPrintBacktrace(std::span<void* const> stack)
     WTFPrintBacktraceWithPrefixAndPrintStream(out, stack, "");
 }
 
-#if !defined(NDEBUG) || !(OS(DARWIN) || PLATFORM(PLAYSTATION))
 void WTFCrash()
 {
 #if ASAN_ENABLED
     __builtin_trap();
-#elif OS(DARWIN) && CPU(ARM64)
-    WTFBreakpointTrap();
-    __builtin_trap(); // Suppress NO_RETURN_DUE_TO_CRASH warning.
 #else
     *(int *)(uintptr_t)0xbbadbeef = 0;
     // More reliable, but doesn't say BBADBEEF.
     __builtin_trap();
 #endif // ASAN_ENABLED
 }
-#else
-// We need to keep WTFCrash() around (even on non-debug OS(DARWIN) builds) as a workaround
-// for presently shipping (circa early 2016) SafariForWebKitDevelopment binaries which still
-// expects to link to it.
-void WTFCrash()
-{
-    CRASH();
-}
-#endif // !defined(NDEBUG) || !(OS(DARWIN) || PLATFORM(PLAYSTATION))
 
 #if ENABLE(CONJECTURE_ASSERT)
 int wtfConjectureAssertIsEnabled = 0;
@@ -416,16 +340,7 @@ void WTFCrashWithSecurityImplication()
 
 bool WTFIsDebuggerAttached()
 {
-#if OS(DARWIN)
-    struct kinfo_proc info;
-    std::array mib { CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid() };
-    size_t size = sizeof(info);
-    if (sysctl(mib.data(), mib.size(), &info, &size, nullptr, 0) == -1)
-        return false;
-    return info.kp_proc.p_flag & P_TRACED;
-#else
     return false;
-#endif
 }
 
 void WTFReportFatalError(const char* file, int line, const char* function, const char* format, ...)
@@ -680,79 +595,6 @@ void WTFInitializeLogChannelStatesFromString(WTFLogChannel* channels[], size_t c
 
 } // extern "C"
 
-#if !ASAN_ENABLED && (OS(DARWIN) || PLATFORM(PLAYSTATION)) && (CPU(X86_64) || CPU(ARM64))
-
-void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister reason, UCPURegister misc1, UCPURegister misc2, UCPURegister misc3, UCPURegister misc4, UCPURegister misc5, UCPURegister misc6)
-{
-    register UCPURegister reasonGPR __asm__(CRASH_GPR0) = reason;
-    register UCPURegister misc1GPR __asm__(CRASH_GPR1) = misc1;
-    register UCPURegister misc2GPR __asm__(CRASH_GPR2) = misc2;
-    register UCPURegister misc3GPR __asm__(CRASH_GPR3) = misc3;
-    register UCPURegister misc4GPR __asm__(CRASH_GPR4) = misc4;
-    register UCPURegister misc5GPR __asm__(CRASH_GPR5) = misc5;
-    register UCPURegister misc6GPR __asm__(CRASH_GPR6) = misc6;
-    __asm__ volatile (WTF_FATAL_CRASH_INST : : "r"(reasonGPR), "r"(misc1GPR), "r"(misc2GPR), "r"(misc3GPR), "r"(misc4GPR), "r"(misc5GPR), "r"(misc6GPR));
-    __builtin_unreachable();
-}
-
-void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister reason, UCPURegister misc1, UCPURegister misc2, UCPURegister misc3, UCPURegister misc4, UCPURegister misc5)
-{
-    register UCPURegister reasonGPR __asm__(CRASH_GPR0) = reason;
-    register UCPURegister misc1GPR __asm__(CRASH_GPR1) = misc1;
-    register UCPURegister misc2GPR __asm__(CRASH_GPR2) = misc2;
-    register UCPURegister misc3GPR __asm__(CRASH_GPR3) = misc3;
-    register UCPURegister misc4GPR __asm__(CRASH_GPR4) = misc4;
-    register UCPURegister misc5GPR __asm__(CRASH_GPR5) = misc5;
-    __asm__ volatile (WTF_FATAL_CRASH_INST : : "r"(reasonGPR), "r"(misc1GPR), "r"(misc2GPR), "r"(misc3GPR), "r"(misc4GPR), "r"(misc5GPR));
-    __builtin_unreachable();
-}
-
-void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister reason, UCPURegister misc1, UCPURegister misc2, UCPURegister misc3, UCPURegister misc4)
-{
-    register UCPURegister reasonGPR __asm__(CRASH_GPR0) = reason;
-    register UCPURegister misc1GPR __asm__(CRASH_GPR1) = misc1;
-    register UCPURegister misc2GPR __asm__(CRASH_GPR2) = misc2;
-    register UCPURegister misc3GPR __asm__(CRASH_GPR3) = misc3;
-    register UCPURegister misc4GPR __asm__(CRASH_GPR4) = misc4;
-    __asm__ volatile (WTF_FATAL_CRASH_INST : : "r"(reasonGPR), "r"(misc1GPR), "r"(misc2GPR), "r"(misc3GPR), "r"(misc4GPR));
-    __builtin_unreachable();
-}
-
-void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister reason, UCPURegister misc1, UCPURegister misc2, UCPURegister misc3)
-{
-    register UCPURegister reasonGPR __asm__(CRASH_GPR0) = reason;
-    register UCPURegister misc1GPR __asm__(CRASH_GPR1) = misc1;
-    register UCPURegister misc2GPR __asm__(CRASH_GPR2) = misc2;
-    register UCPURegister misc3GPR __asm__(CRASH_GPR3) = misc3;
-    __asm__ volatile (WTF_FATAL_CRASH_INST : : "r"(reasonGPR), "r"(misc1GPR), "r"(misc2GPR), "r"(misc3GPR));
-    __builtin_unreachable();
-}
-
-void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister reason, UCPURegister misc1, UCPURegister misc2)
-{
-    register UCPURegister reasonGPR __asm__(CRASH_GPR0) = reason;
-    register UCPURegister misc1GPR __asm__(CRASH_GPR1) = misc1;
-    register UCPURegister misc2GPR __asm__(CRASH_GPR2) = misc2;
-    __asm__ volatile (WTF_FATAL_CRASH_INST : : "r"(reasonGPR), "r"(misc1GPR), "r"(misc2GPR));
-    __builtin_unreachable();
-}
-
-void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister reason, UCPURegister misc1)
-{
-    register UCPURegister reasonGPR __asm__(CRASH_GPR0) = reason;
-    register UCPURegister misc1GPR __asm__(CRASH_GPR1) = misc1;
-    __asm__ volatile (WTF_FATAL_CRASH_INST : : "r"(reasonGPR), "r"(misc1GPR));
-    __builtin_unreachable();
-}
-
-void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister reason)
-{
-    register UCPURegister reasonGPR __asm__(CRASH_GPR0) = reason;
-    __asm__ volatile (WTF_FATAL_CRASH_INST : : "r"(reasonGPR));
-    __builtin_unreachable();
-}
-
-#else
 
 void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister, UCPURegister, UCPURegister, UCPURegister, UCPURegister, UCPURegister, UCPURegister) { CRASH(); }
 void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister, UCPURegister, UCPURegister, UCPURegister, UCPURegister, UCPURegister) { CRASH(); }
@@ -762,7 +604,6 @@ void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister, UCPURegis
 void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister, UCPURegister) { CRASH(); }
 void WTFCrashWithInfoImpl(int, const char*, const char*, UCPURegister) { CRASH(); }
 
-#endif // (OS(DARWIN) || PLATFORM(PLAYSTATION)) && (CPU(X64_64) || CPU(ARM64))
 
 namespace WTF {
 

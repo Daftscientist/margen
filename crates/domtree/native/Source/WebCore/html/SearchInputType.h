@@ -68,17 +68,7 @@ public:
     bool itemIsLabel(unsigned listIndex) const override;
     bool itemIsSelected(unsigned listIndex) const override;
     bool shouldPopOver() const override { return false; }
-#if !PLATFORM(COCOA)
     void setTextFromItem(unsigned listIndex) override;
-#endif
-#if PLATFORM(WIN)
-    int clientInsetLeft() const override;
-    int clientInsetRight() const override;
-    LayoutUnit clientPaddingLeft() const override;
-    LayoutUnit clientPaddingRight() const override;
-    FontSelector* fontSelector() const override;
-    HostWindow* hostWindow() const override;
-#endif
 
     Vector<RecentSearch>& recentSearches() LIFETIME_BOUND { return m_recentSearches; }
 

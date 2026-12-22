@@ -153,11 +153,7 @@ bool ColorInputType::isMouseFocusable() const
 bool ColorInputType::isKeyboardFocusable(const FocusEventData&) const
 {
     ASSERT(element());
-#if PLATFORM(IOS_FAMILY)
-    return protect(element())->isTextFormControlFocusable();
-#else
     return false;
-#endif
 }
 
 void ColorInputType::setPopupIsVisible(bool visible)

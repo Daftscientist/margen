@@ -52,9 +52,7 @@ public:
 
     void disconnectImageElement() { m_imageElement = nullptr; }
 
-#if !PLATFORM(IOS_FAMILY)
     void imageClicked(int x, int y);
-#endif
 
 private:
     ImageDocument(DocumentHost&, const Settings&, const URL&);
@@ -64,13 +62,11 @@ private:
     LayoutSize imageSize();
 
     void createDocumentStructure();
-#if !PLATFORM(IOS_FAMILY)
     void resizeImageToFit();
     void restoreImageSize();
     bool imageFitsInWindow();
     float scale();
     void didChangeViewSize() final;
-#endif
 
     void imageUpdated();
 
@@ -79,10 +75,8 @@ private:
     // Whether enough of the image has been loaded to determine its size.
     bool m_imageSizeIsKnown;
 
-#if !PLATFORM(IOS_FAMILY)
     // Whether the image is shrunk to fit or not.
     bool m_didShrinkImage;
-#endif
 
     // Whether the image should be shrunk or not.
     bool m_shouldShrinkImage;

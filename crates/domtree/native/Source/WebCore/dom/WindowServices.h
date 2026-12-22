@@ -66,10 +66,6 @@ public:
     virtual bool hasTransientActivation() const = 0;
     virtual bool consumeTransientActivation() = 0;
     virtual void notifyActivated(MonotonicTime) = 0;
-#if PLATFORM(IOS_FAMILY)
-    virtual void incrementScrollEventListenersCount() = 0;
-    virtual void decrementScrollEventListenersCount(unsigned count) = 0;
-#endif
     virtual MonotonicTime lastActivationTimestamp() const = 0;
     virtual bool hasHistoryActionActivation() const = 0;
     virtual bool consumeHistoryActionUserActivation() = 0;

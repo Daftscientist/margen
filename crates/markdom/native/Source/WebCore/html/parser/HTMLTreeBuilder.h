@@ -92,11 +92,6 @@ private:
 
     bool NODELETE isParsingFragmentOrTemplateContents() const;
 
-#if ENABLE(TELEPHONE_NUMBER_DETECTION) && PLATFORM(IOS_FAMILY)
-    void insertPhoneNumberLink(const String&);
-    void linkifyPhoneNumbers(const String&);
-#endif
-
     void processToken(AtomHTMLToken&&);
 
     void processDoctypeToken(AtomHTMLToken&&);

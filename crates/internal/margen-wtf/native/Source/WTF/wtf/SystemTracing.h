@@ -33,11 +33,6 @@
 #define HAVE_KDEBUG_H 1
 #endif
 
-#if OS(DARWIN)
-#include <cinttypes>
-#include <sys/types.h>
-#endif
-
 // No namespaces because this file has to be includable from C and Objective-C.
 
 // Reserved kdebug codes. Do not change these.
@@ -187,7 +182,7 @@ enum TracePointCode {
     WakeUpAndApplyDisplayListStart,
     WakeUpAndApplyDisplayListEnd,
 
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
     GTKWPEPortRange = 20000,
 
     LayerTreeHostRenderingUpdateStart,

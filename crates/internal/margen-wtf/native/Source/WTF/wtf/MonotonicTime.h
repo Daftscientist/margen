@@ -50,11 +50,6 @@ public:
     // This is the epoch. So, x.secondsSinceEpoch() should be the same as x - MonotonicTime().
     constexpr MonotonicTime() = default;
 
-#if OS(DARWIN)
-    WTF_EXPORT_PRIVATE static MonotonicTime fromMachAbsoluteTime(uint64_t);
-    WTF_EXPORT_PRIVATE uint64_t toMachAbsoluteTime() const;
-#endif
-
     WTF_EXPORT_PRIVATE static MonotonicTime now();
     
     WTF_EXPORT_PRIVATE void dump(PrintStream&) const;

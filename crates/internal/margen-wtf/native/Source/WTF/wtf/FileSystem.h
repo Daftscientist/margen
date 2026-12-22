@@ -42,10 +42,6 @@
 #include <wtf/WallTime.h>
 #include <wtf/text/WTFString.h>
 
-#if OS(WINDOWS)
-#include <windows.h>
-#endif
-
 #if USE(CF)
 #include <wtf/RetainPtr.h>
 #endif
@@ -66,19 +62,12 @@ class MappedFileData;
 
 enum class MappedFileMode : bool;
 
-#if OS(WINDOWS)
-typedef FILE_ID_128 PlatformFileID;
-#else
 typedef ino_t PlatformFileID;
-#endif
 
 enum class FileOpenMode : uint8_t {
     Read,
     Truncate,
     ReadWrite,
-#if OS(DARWIN)
-    EventsOnly,
-#endif
 };
 
 enum class FileAccessPermission : bool {
@@ -86,11 +75,7 @@ enum class FileAccessPermission : bool {
     All
 };
 
-#if OS(WINDOWS)
-constexpr char pathSeparator = '\\';
-#else
 constexpr char pathSeparator = '/';
-#endif
 
 WTF_EXPORT_PRIVATE bool fileExists(const String&);
 WTF_EXPORT_PRIVATE bool deleteFile(const String&);
@@ -134,9 +119,7 @@ WTF_EXPORT_PRIVATE Vector<String> listDirectory(const String& path); // Returns 
 WTF_EXPORT_PRIVATE void traverseDirectory(const String& path, NOESCAPE const Function<void(const String& fileName, FileType)>&);
 
 WTF_EXPORT_PRIVATE CString fileSystemRepresentation(const String&);
-#if !PLATFORM(WIN)
 WTF_EXPORT_PRIVATE String stringFromFileSystemRepresentation(const char*);
-#endif
 
 using Salt = std::array<uint8_t, 8>;
 WTF_EXPORT_PRIVATE std::optional<Salt> readOrMakeSalt(const String& path);
@@ -146,9 +129,6 @@ WTF_EXPORT_PRIVATE std::optional<uint64_t> overwriteEntireFile(const String& pat
 // Prefix is what the filename should be prefixed with, not the full path.
 WTF_EXPORT_PRIVATE std::pair<String, FileHandle> openTemporaryFile(StringView prefix, StringView suffix = { }, const String& temporaryDirectory = { });
 WTF_EXPORT_PRIVATE String createTemporaryFile(StringView prefix, StringView suffix = { });
-#if PLATFORM(COCOA)
-WTF_EXPORT_PRIVATE std::pair<FileHandle, CString> createTemporaryFileInDirectory(const String& directory, const String& suffix);
-#endif
 WTF_EXPORT_PRIVATE FileHandle openFile(const String& path, FileOpenMode, FileAccessPermission = FileAccessPermission::All, OptionSet<FileLockMode> = { }, bool failIfFileExists = false);
 
 WTF_EXPORT_PRIVATE bool hardLink(const String& targetPath, const String& linkPath);
@@ -179,26 +159,8 @@ WTF_EXPORT_PRIVATE CString webkitTopLevelDirectory();
 #endif
 #endif // USE(GLIB)
 
-#if OS(WINDOWS)
-WTF_EXPORT_PRIVATE String localUserSpecificStorageDirectory();
-WTF_EXPORT_PRIVATE String roamingUserSpecificStorageDirectory();
-WTF_EXPORT_PRIVATE String createTemporaryDirectory();
-#endif
-
-#if PLATFORM(COCOA)
-WTF_EXPORT_PRIVATE NSString *createTemporaryDirectory(NSString *directoryPrefix = nil);
-WTF_EXPORT_PRIVATE NSString *systemDirectoryPath();
-
-// Allow reading cloud files with no local copy.
-enum class PolicyScope : uint8_t { Process, Thread };
-WTF_EXPORT_PRIVATE bool setAllowsMaterializingDatalessFiles(bool, PolicyScope);
-WTF_EXPORT_PRIVATE std::optional<bool> allowsMaterializingDatalessFiles(PolicyScope);
-#endif
-
 // Impl for systems that do not already have createTemporaryDirectory
-#if !OS(WINDOWS) && !PLATFORM(COCOA) && !PLATFORM(PLAYSTATION) && !PLATFORM(GLIB)
 WTF_EXPORT_PRIVATE String createTemporaryDirectory();
-#endif
 
 WTF_EXPORT_PRIVATE bool deleteNonEmptyDirectory(const String&);
 

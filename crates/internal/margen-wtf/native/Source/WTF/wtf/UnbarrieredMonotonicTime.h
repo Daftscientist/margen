@@ -55,11 +55,7 @@ class PrintStream;
 // UnbarrieredMonotonicTime is expected to have the same timer resolution as
 // MonotonicTime (unlike the coarse ApproximateTime).
 
-#if OS(DARWIN) && CPU(ARM64)
-#define USE_HARDWARE_UNBARRIERED_MONOTONIC_TIME 1
-#else
 #define USE_HARDWARE_UNBARRIERED_MONOTONIC_TIME 0
-#endif
 
 class UnbarrieredMonotonicTime final : public GenericTimeMixin<UnbarrieredMonotonicTime> {
 public:

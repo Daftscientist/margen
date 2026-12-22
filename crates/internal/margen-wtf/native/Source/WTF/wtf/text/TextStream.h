@@ -96,10 +96,6 @@ public:
     // Deprecated. Use the NumberRespectingIntegers FormattingFlag instead.
     WTF_EXPORT_PRIVATE TextStream& operator<<(const FormatNumberRespectingIntegers&);
 
-#if PLATFORM(COCOA)
-    WTF_EXPORT_PRIVATE TextStream& operator<<(id);
-#endif
-
     OptionSet<Formatting> formattingFlags() const { return m_formattingFlags; }
     void setFormattingFlags(OptionSet<Formatting> flags) { m_formattingFlags = flags; }
 
@@ -410,14 +406,6 @@ WTF_EXPORT_PRIVATE TextStream& operator<<(TextStream&, const MediaTime&);
 WTF_EXPORT_PRIVATE TextStream& operator<<(TextStream&, const ObjectIdentifierGenericBase<uint64_t>&);
 WTF_EXPORT_PRIVATE TextStream& operator<<(TextStream&, const ObjectIdentifierGenericBase<UUID>&);
 WTF_EXPORT_PRIVATE TextStream& operator<<(TextStream&, const URL&);
-
-#if PLATFORM(COCOA)
-
-WTF_EXPORT_PRIVATE TextStream& operator<<(TextStream&, CGRect);
-WTF_EXPORT_PRIVATE TextStream& operator<<(TextStream&, CGSize);
-WTF_EXPORT_PRIVATE TextStream& operator<<(TextStream&, CGPoint);
-
-#endif // PLATFORM(COCOA)
 
 template<typename, typename = void, typename = void, typename = void, typename = void, size_t = 0>
 struct supports_text_stream_insertion : std::false_type { };

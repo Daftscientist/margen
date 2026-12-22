@@ -35,10 +35,6 @@
 #include <wtf/RawPtrTraits.h>
 #include <wtf/StdLibExtras.h>
 
-#if OS(DARWIN)
-#include <mach/vm_param.h>
-#endif
-
 namespace WTF {
 
 #if HAVE(36BIT_ADDRESS)

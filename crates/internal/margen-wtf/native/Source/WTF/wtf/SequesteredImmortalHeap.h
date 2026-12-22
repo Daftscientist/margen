@@ -48,10 +48,6 @@
 #include <wtf/Lock.h>
 #include <wtf/PageBlock.h>
 
-#if OS(DARWIN)
-#include <pthread/tsd_private.h>
-#endif
-
 namespace WTF {
 
 static constexpr size_t inlineGranuleSize { 512 * KB };

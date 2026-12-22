@@ -52,17 +52,9 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
 #error "Set at most one data-log file target"
 #endif
 
-#if OS(WINDOWS) && DATA_LOG_TO_DARWIN_TEMP_DIR
-#error "Cannot log to Darwin temp dir on Windows"
-#endif
-
 // Note that we will append ".<pid>.txt" where <pid> is the PID.
 #define DATA_LOG_DEFAULT_BASENAME "WTFLog"
-#if OS(WINDOWS)
-#define DATA_LOG_DEFAULT_PATH "%localappdata%\\Temp\\"
-#else
 #define DATA_LOG_DEFAULT_PATH "/tmp/"
-#endif
 
 namespace WTF {
 

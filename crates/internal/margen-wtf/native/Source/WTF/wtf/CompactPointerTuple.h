@@ -32,10 +32,6 @@
 #include <wtf/MathExtras.h>
 #include <wtf/StdLibExtras.h>
 
-#if OS(DARWIN)
-#include <mach/vm_param.h>
-#endif
-
 namespace WTF {
 
 // The goal of this class is folding a pointer and 2 bytes value into 8 bytes in both 32bit and 64bit architectures.

@@ -55,7 +55,6 @@ constexpr auto scriptCodeLimit = static_cast<UScriptCode>(255);
 
 static std::array<uint32_t, (scriptCodeLimit + 31) / 32> allowedIDNScriptBits;
 
-#if !PLATFORM(COCOA)
 
 // Cocoa has an implementation that reads this from a file in /Library or ~/Library.
 void loadIDNAllowedScriptList()
@@ -64,7 +63,6 @@ void loadIDNAllowedScriptList()
     std::call_once(flag, initializeDefaultIDNAllowedScriptList);
 }
 
-#endif // !PLATFORM(COCOA)
 
 template<UScriptCode> bool isLookalikeCharacterOfScriptType(char32_t);
 

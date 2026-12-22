@@ -28,25 +28,12 @@
 
 #include <wtf/text/WTFString.h>
 
-#if PLATFORM(COCOA)
-#include <notify.h>
-#include <wtf/BlockPtr.h>
-#include <wtf/darwin/DispatchExtras.h>
-#endif
-
 namespace PAL {
 
 void registerNotifyCallback(ASCIILiteral notifyID, Function<void()>&& callback)
 {
-#if PLATFORM(COCOA)
-    int token;
-    notify_register_dispatch(notifyID.characters(), &token, mainDispatchQueueSingleton(), makeBlockPtr([callback = WTF::move(callback)](int) {
-        callback();
-    }).get());
-#else
     UNUSED_PARAM(notifyID);
     UNUSED_PARAM(callback);
-#endif
 }
 
 #if !LOG_DISABLED || !RELEASE_LOG_DISABLED

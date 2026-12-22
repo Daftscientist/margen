@@ -830,16 +830,6 @@ bool isColorKeywordAllowed(CSSValueID id, const CSSParserContext& context)
             return false;
         }
 
-#if PLATFORM(COCOA)
-    case CSSValueAppleSystemTertiaryFill:
-#endif
-#if PLATFORM(IOS_FAMILY)
-    case CSSValueAppleSystemQuaternaryFill:
-#endif
-#if PLATFORM(MAC)
-    case CSSValueAppleSystemOpaqueFill:
-    case CSSValueAppleSystemOpaqueSecondaryFill:
-#endif
     case CSSValueInternalDocumentTextColor:
         switch (context.mode) {
         case UASheetMode:

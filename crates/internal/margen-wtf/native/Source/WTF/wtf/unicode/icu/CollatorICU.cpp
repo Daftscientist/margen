@@ -38,11 +38,6 @@
 #include <wtf/NeverDestroyed.h>
 #include <wtf/text/StringView.h>
 
-#if OS(DARWIN) && USE(CF)
-#include <wtf/RetainPtr.h>
-#include <wtf/cf/TypeCastsCF.h>
-#endif
-
 namespace WTF {
 
 static Lock cachedCollatorLock;
@@ -50,49 +45,12 @@ static UCollator* cachedCollator WTF_GUARDED_BY_LOCK(cachedCollatorLock);
 static char* cachedCollatorLocale;
 static bool cachedCollatorShouldSortLowercaseFirst;
 
-#if !(OS(DARWIN) && USE(CF))
 
 static inline const char* resolveDefaultLocale(const char* locale)
 {
     return locale;
 }
 
-#else
-
-static inline CString copyShortASCIIString(CFStringRef string)
-{
-    if (!string)
-        return CString(""_s);
-
-    std::span<char> buffer;
-    auto result = CString::newUninitialized(CFStringGetLength(string) + 1, buffer);
-    if (!CFStringGetCString(string, buffer.data(), buffer.size(), kCFStringEncodingASCII))
-        return CString(""_s);
-    return result;
-}
-
-static CString copyDefaultLocale()
-{
-#if !PLATFORM(IOS_FAMILY)
-    RetainPtr locale = checked_cf_cast<CFStringRef>(CFLocaleGetValue(adoptCF(CFLocaleCopyCurrent()).get(), kCFLocaleCollatorIdentifier));
-    return copyShortASCIIString(locale.get());
-#else
-    // FIXME: Documentation claims the code above would work on iOS 4.0 and later. After test that works, we should remove this and use that instead.
-    return copyShortASCIIString(adoptCF(checked_cf_cast<CFStringRef>(CFPreferencesCopyValue(CFSTR("AppleCollationOrder"), kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost))).get());
-#endif
-}
-
-static inline const char* resolveDefaultLocale(const char* locale)
-{
-    if (locale)
-        return locale;
-    // Since iOS and OS X don't set UNIX locale to match the user's selected locale, the ICU default locale is not the right one.
-    // So, instead of passing null to ICU, we pass the name of the user's selected locale.
-    static NeverDestroyed<CString> defaultLocale = copyDefaultLocale();
-    return defaultLocale.get().data();
-}
-
-#endif
 
 static inline bool localesMatch(const char* a, const char* b)
 {

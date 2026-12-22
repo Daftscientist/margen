@@ -208,11 +208,7 @@ ImageDrawResult Image::drawTiled(GraphicsContext& ctxt, const FloatRect& destRec
     // tile size is large (<rdar://problem/4691859>, <rdar://problem/6239505>).
     // Memory consumption depends on the transformed tile size which can get
     // larger than the original tile if user zooms in enough.
-#if PLATFORM(IOS_FAMILY)
-    const float maxPatternTilePixels = 512 * 512;
-#else
     const float maxPatternTilePixels = 2048 * 2048;
-#endif
     FloatRect transformedTileSize = ctxt.getCTM().mapRect(FloatRect(FloatPoint(), scaledTileSize));
     float transformedTileSizePixels = transformedTileSize.width() * transformedTileSize.height();
     FloatRect currentTileRect = oneTileRect;
