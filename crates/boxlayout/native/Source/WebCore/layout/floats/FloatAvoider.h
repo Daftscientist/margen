@@ -45,7 +45,8 @@ public:
     void NODELETE setBlockStart(LayoutUnit);
     void resetInlineStart() { m_absoluteTopLeft.setX(initialInlineStart()); }
 
-    bool NODELETE overflowsContainingBlock() const;
+    // CSS 2.2 9.5.1 rule 7: a left float may not stick out at the right edge, unless it is already as far to the left as possible (and the mirror for right floats).
+    bool NODELETE overflowsContainingBlockWhileConstrainedByFloats() const;
 
     LayoutUnit blockStart() const;
     LayoutUnit inlineStart() const;
@@ -56,6 +57,7 @@ public:
 private:
     LayoutUnit borderBoxWidth() const { return m_borderBoxWidth; }
     LayoutUnit NODELETE initialInlineStart() const;
+    bool NODELETE overflowsContainingBlock() const;
 
     LayoutUnit marginBefore() const { return m_margin.vertical.before; }
     LayoutUnit marginAfter() const { return m_margin.vertical.after; }

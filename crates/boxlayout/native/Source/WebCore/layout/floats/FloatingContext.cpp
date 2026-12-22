@@ -183,7 +183,7 @@ static FloatPair::InlineStartEndIndex findAvailablePosition(FloatAvoider& floatA
             floatAvoider.resetInlineStart();
         floatAvoider.setBlockStart(inlineStartEndFloatPair.highestBlockAxisPosition());
 
-        if (!inlineStartEndFloatPair.intersects(floatAvoider) && !floatAvoider.overflowsContainingBlock())
+        if (!inlineStartEndFloatPair.intersects(floatAvoider) && !floatAvoider.overflowsContainingBlockWhileConstrainedByFloats())
             return *innerMostInlineStartAndEnd;
 
         // Is this float pair is outside of our containing block's content box? In some cases we _may_ overlap them.
@@ -260,10 +260,10 @@ LayoutPoint FloatingContext::positionForFloat(const Box& layoutBox, const BoxGeo
     auto absoluteCoordinates = this->absoluteCoordinates(layoutBox, borderBoxTopLeft);
     auto absoluteTopLeft = absoluteCoordinates.topLeft;
     auto blockStartCandidate = absoluteTopLeft.y();
-    // Incoming float cannot be placed higher than existing floats (margin box of the last float).
-    // Take the static position (where the box would go if it wasn't floating) and adjust it with the last float.
-    auto lastFloatAbsoluteTop = placedFloats().last()->absoluteRectWithMargin().top();
-    auto lastOrClearedFloatPosition = std::max(clearPosition().value_or(lastFloatAbsoluteTop), lastFloatAbsoluteTop);
+    // Incoming float cannot be placed higher than existing floats (margin box of the lowest float).
+    // Take the static position (where the box would go if it wasn't floating) and adjust it with the lowest float.
+    auto lowestFloatTop = *placedFloats().lowestTopPositionOnBlockAxis();
+    auto lastOrClearedFloatPosition = std::max(clearPosition().value_or(lowestFloatTop), lowestFloatTop);
     if (blockStartCandidate - boxGeometry.marginBefore() < lastOrClearedFloatPosition)
         blockStartCandidate = lastOrClearedFloatPosition + boxGeometry.marginBefore();
 

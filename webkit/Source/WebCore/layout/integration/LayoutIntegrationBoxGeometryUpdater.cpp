@@ -151,12 +151,14 @@ void BoxGeometryUpdater::setListMarkerOffsetForMarkerOutside(const RenderListMar
                 offset -= (ancestor->borderStart() + ancestor->paddingStart());
             if (is<RenderListItem>(*ancestor))
                 break;
-            offset -= (ancestor->marginStart());
-            if (ancestor->isFlexItem()) {
+            // The position of a flex item covers its margin and the border and padding of the flex container. It is not known yet
+            // when the item is laid out for the first time. The item is then taken to be at the start of the container.
+            if (ancestor->isFlexItem() && ancestor->logicalLeft()) {
                 offset -= ancestor->logicalLeft();
                 hasAccountedForBorderAndPadding = true;
                 continue;
             }
+            offset -= (ancestor->marginStart());
             hasAccountedForBorderAndPadding = false;
         }
         return offset;

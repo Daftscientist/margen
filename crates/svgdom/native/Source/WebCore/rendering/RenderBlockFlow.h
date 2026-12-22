@@ -273,7 +273,11 @@ public:
 
     LayoutUnit clearFloatsIfNeeded(RenderBox& child, MarginInfo&, LayoutUnit oldTopPosMargin, LayoutUnit oldTopNegMargin, LayoutUnit yPos);
     LayoutUnit estimateLogicalTopPosition(RenderBox& child, const MarginInfo&, LayoutUnit& estimateWithoutPagination);
-    void marginBeforeEstimateForChild(RenderBox&, LayoutUnit&, LayoutUnit&) const;
+    // Adds the margins that are expected to collapse with the top margin of the child to the given margins. Returns whether the
+    // child is expected to have no height of its own, so that the margins of its next sibling collapse with them as well.
+    bool marginBeforeEstimateForChild(RenderBox&, LayoutUnit& positiveMarginBefore, LayoutUnit& negativeMarginBefore, const RenderBlockFlow& estimatingBlock, const MarginInfo&) const;
+    // Whether a descendant whose top margin collapses to the given margins ends up above a float that it clears.
+    bool needsClearanceWithMarginBefore(const RenderBox& descendant, const MarginInfo&, LayoutUnit positiveMargin, LayoutUnit negativeMargin) const;
     LayoutUnit handleAfterSideOfBlock(MarginInfo&, LayoutUnit contentBoxLogicalHeight);
     void setCollapsedBottomMargin(const MarginInfo&);
 
@@ -304,6 +308,10 @@ public:
 
     LayoutUnit lowestFloatLogicalBottom() const; // Defaults to FloatingObject::FloatLeftRight
     LayoutUnit lowestFloatLogicalBottom(FloatingObjectType) const;
+
+    // How far the border box of a child that avoids floats is from the content edge on its start (end) side, given its margin there.
+    LayoutUnit startInsetForFloatAvoider(LayoutUnit marginStart, LayoutUnit logicalTop, LayoutUnit logicalHeight) const;
+    LayoutUnit endInsetForFloatAvoider(LayoutUnit marginEnd, LayoutUnit logicalTop, LayoutUnit logicalHeight) const;
 
     void removeFloatingObjects();
     void markAllDescendantsWithFloatsForLayout(RenderBox* floatToRemove = nullptr, bool inLayout = true);
@@ -492,7 +500,10 @@ private:
     bool NODELETE hasOverhangingFloat(RenderBox&);
     void addIntrudingFloats(RenderBlockFlow* prev, RenderBlockFlow* container, LayoutUnit xoffset, LayoutUnit yoffset);
     inline bool hasOverhangingFloats() const;
+    LayoutUnit logicalBottomOfFloatsToClear(UsedClear) const;
     LayoutUnit computedClearDeltaForChild(RenderBox& child, LayoutUnit yPos);
+    // Whether there is a float, with or without any width, on the given side of the line.
+    bool hasFloatForLine(FloatingObjectType logicalSide, LayoutUnit logicalTop, LayoutUnit logicalHeight) const;
 
     void determineLogicalLeftPositionForChild(RenderBox& child, ApplyLayoutDeltaMode = DoNotApplyLayoutDelta);
     

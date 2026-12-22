@@ -505,21 +505,37 @@ void RenderBlockFlow::layoutBlockImplementation(RelayoutChildren relayoutChildre
     if (CheckedPtr fragmentedFlow = dynamicDowncast<RenderFragmentedFlow>(*this))
         fragmentedFlow->applyBreakAfterContent(afterPaddingEdge);
 
+    // Size containment lays the box out as if it had no contents, which gives it another auto height.
+    if (shouldApplySizeContainment())
+        overrideLogicalHeightForSizeContainment();
+    auto autoHeight = logicalHeight();
     updateLogicalHeight();
     LayoutUnit newHeight = logicalHeight();
 
-    auto undoBottomMarginCollapsingIfMinHeightApplied = [&] {
-        // When min-height increases the block's height beyond the auto height, the last
-        // child's bottom margin can no longer collapse through the parent (CSS2 8.3.1).
-        // Reset the propagated after-margin to just the parent's own margin.
-        if (newHeight <= oldHeight || !style().logicalHeight().isAuto())
+    auto undoBottomMarginCollapsingIfNeeded = [&] {
+        auto positiveMarginAfter = std::max(0_lu, marginAfter());
+        auto negativeMarginAfter = std::max(0_lu, -marginAfter());
+        auto marginAfterHasQuirk = style().marginAfter().hasQuirk();
+        // The after-margin is still the block's own margin: no child margin was propagated into it, or the propagated one changed nothing.
+        if (maxPositiveMarginAfter() == positiveMarginAfter && maxNegativeMarginAfter() == negativeMarginAfter && hasMarginAfterQuirk() == marginAfterHasQuirk)
             return;
-        auto& logicalMinHeight = style().logicalMinHeight();
-        if (logicalMinHeight.isAuto() || logicalMinHeight.isPossiblyZero())
+        auto lastChildMarginCollapsesThrough = [&] {
+            // A block size that comes from the aspect ratio is not an auto block size for margin collapsing.
+            // https://drafts.csswg.org/css-sizing-4/#aspect-ratio-margin-collapse
+            if (shouldComputeLogicalHeightFromAspectRatio())
+                return false;
+            // The last child's bottom margin does not collapse through the block when min-height makes the block taller than its
+            // auto height (CSS 2.2, 8.3.1). WebKit trunk treats a max-height that makes it shorter the same way ("==" instead of
+            // "<="), but two web platform tests contradict each other there: see docs/DECISIONS.md, gap-block-floats.
+            return constrainLogicalHeightByMinMax(autoHeight, autoHeight - borderAndPaddingLogicalHeight()) <= autoHeight;
+        };
+        if (lastChildMarginCollapsesThrough())
             return;
-        setMaxMarginAfterValues(std::max(0_lu, marginAfter()), std::max(0_lu, -marginAfter()));
+        // Reset the propagated after-margin, and whether it is quirky, to the block's own margin.
+        setMaxMarginAfterValues(positiveMarginAfter, negativeMarginAfter);
+        setHasMarginAfterQuirk(marginAfterHasQuirk);
     };
-    undoBottomMarginCollapsingIfMinHeightApplied();
+    undoBottomMarginCollapsingIfNeeded();
 
     LayoutUnit alignContentShift;
     auto shouldApplyAlignContent = [&] {
@@ -1159,9 +1175,15 @@ void RenderBlockFlow::determineLogicalLeftPositionForChild(RenderBox& child, App
     LayoutUnit newPosition = startPosition + childMarginStart;
 
     LayoutUnit positionToAvoidFloats;
-    
-    if (child.avoidsFloats() && containsFloats())
+
+    auto shouldAvoidFloats = child.avoidsFloats() && containsFloats();
+    if (shouldAvoidFloats)
         positionToAvoidFloats = startOffsetForLine(logicalTopForChild(child), logicalHeightForChild(child));
+
+    // This is the case where a float at the content edge has no width (see startInsetForFloatAvoider()).
+    auto negativeMarginIsStoppedByFloat = [&] {
+        return shouldAvoidFloats && childMarginStart < 0 && !startInsetForFloatAvoider(childMarginStart, logicalTopForChild(child), logicalHeightForChild(child));
+    };
 
     // If the child has an offset from the content edge to avoid floats then use that, otherwise let any negative
     // margin pull it back over the content edge or any positive margin push it out.
@@ -1170,7 +1192,7 @@ void RenderBlockFlow::determineLogicalLeftPositionForChild(RenderBox& child, App
 
     if (style().textAlign() == Style::TextAlign::WebKitCenter || child.style().marginStart(writingMode()).isAuto())
         newPosition = std::max(newPosition, positionToAvoidFloats + childMarginStart);
-    else if (positionToAvoidFloats > initialStartPosition)
+    else if (positionToAvoidFloats > initialStartPosition || negativeMarginIsStoppedByFloat())
         newPosition = std::max(newPosition, positionToAvoidFloats);
 
     // justify-self self-alignment shifts a block-level box within its containing
@@ -1595,53 +1617,71 @@ LayoutUnit RenderBlockFlow::clearFloatsIfNeeded(RenderBox& child, MarginInfo& ma
     return yPos + heightIncrease;
 }
 
-void RenderBlockFlow::marginBeforeEstimateForChild(RenderBox& child, LayoutUnit& positiveMarginBefore, LayoutUnit& negativeMarginBefore) const
+bool RenderBlockFlow::marginBeforeEstimateForChild(RenderBox& child, LayoutUnit& positiveMarginBefore, LayoutUnit& negativeMarginBefore, const RenderBlockFlow& estimatingBlock, const MarginInfo& marginInfo) const
 {
     // Give up if in quirks mode and we're a body/table cell and the top margin of the child box is quirky.
     // Give up if the child specified -webkit-margin-collapse: separate that prevents collapsing.
     if (document().inQuirksMode() && hasMarginBeforeQuirk(child) && (isRenderTableCell() || isBody()))
-        return;
+        return false;
 
     LayoutUnit beforeChildMargin = marginBeforeForChild(child);
     positiveMarginBefore = std::max(positiveMarginBefore, beforeChildMargin);
     negativeMarginBefore = std::max(negativeMarginBefore, -beforeChildMargin);
 
     CheckedPtr childBlock = dynamicDowncast<RenderBlockFlow>(child);
-    if (!childBlock)
-        return;
-    
-    if (childBlock->childrenInline() || childBlock->isWritingModeRoot())
-        return;
+    if (!childBlock || childBlock->isWritingModeRoot())
+        return false;
 
     if (!MarginInfo { *childBlock }.canCollapseMarginBeforeWithChildren())
-        return;
+        return false;
 
-    RenderBox* grandchildBox = childBlock->firstChildBox();
-    for (; grandchildBox; grandchildBox = grandchildBox->nextSiblingBox()) {
-        if (!grandchildBox->isFloatingOrOutOfFlowPositioned())
-            break;
-    }
-    
-    if (!grandchildBox)
-        return;
+    if (childBlock->childrenInline()) {
+        // Any inline content may end the run of adjoining margins.
+        for (auto* inlineChild = childBlock->firstChild(); inlineChild; inlineChild = inlineChild->nextSibling()) {
+            if (!inlineChild->isFloatingOrOutOfFlowPositioned())
+                return false;
+        }
+    } else {
+        for (auto* grandchildBox = childBlock->firstChildBox(); grandchildBox; grandchildBox = grandchildBox->nextSiblingBox()) {
+            if (grandchildBox->isFloatingOrOutOfFlowPositioned())
+                continue;
 
-    // Make sure to update the block margins now for the grandchild box so that we're looking at current values.
-    if (grandchildBox->needsLayout()) {
-        grandchildBox->computeAndSetBlockDirectionMargins(*this);
-        if (auto* grandchildBlock = dynamicDowncast<RenderBlock>(*grandchildBox)) {
-            grandchildBlock->setHasMarginBeforeQuirk(grandchildBox->style().marginBefore().hasQuirk());
-            grandchildBlock->setHasMarginAfterQuirk(grandchildBox->style().marginAfter().hasQuirk());
+            // Make sure to update the block margins now for the grandchild box so that we're looking at current values.
+            if (grandchildBox->needsLayout()) {
+                grandchildBox->computeAndSetBlockDirectionMargins(*this);
+                if (auto* grandchildBlock = dynamicDowncast<RenderBlock>(*grandchildBox)) {
+                    grandchildBlock->setHasMarginBeforeQuirk(grandchildBox->style().marginBefore().hasQuirk());
+                    grandchildBlock->setHasMarginAfterQuirk(grandchildBox->style().marginAfter().hasQuirk());
+                }
+            }
+
+            // Collapse the margin of the grandchild box with our own to produce an estimate.
+            auto positiveMarginBeforeGrandchild = positiveMarginBefore;
+            auto negativeMarginBeforeGrandchild = negativeMarginBefore;
+            auto adjoinsNextSibling = childBlock->marginBeforeEstimateForChild(*grandchildBox, positiveMarginBefore, negativeMarginBefore, estimatingBlock, marginInfo);
+
+            // Whether a box needs clearance depends on where its margins would take it (CSS 2.2, 9.5.2). If they take it past
+            // the floats there is no clearance. Otherwise clearance keeps its margins from collapsing with ours.
+            if (estimatingBlock.needsClearanceWithMarginBefore(*grandchildBox, marginInfo, positiveMarginBefore, negativeMarginBefore)) {
+                positiveMarginBefore = positiveMarginBeforeGrandchild;
+                negativeMarginBefore = negativeMarginBeforeGrandchild;
+                return false;
+            }
+
+            if (!adjoinsNextSibling)
+                return false;
+
+            // The bottom margin of the grandchild does not move the grandchild itself, only what follows.
+            auto marginAfterGrandchild = childBlock->marginAfterForChild(*grandchildBox);
+            positiveMarginBefore = std::max(positiveMarginBefore, marginAfterGrandchild);
+            negativeMarginBefore = std::max(negativeMarginBefore, -marginAfterGrandchild);
         }
     }
 
-    // If we have a 'clear' value but also have a margin we may not actually require clearance to move past any floats.
-    // If that's the case we want to be sure we estimate the correct position including margins after any floats rather
-    // than use 'clearance' later which could give us the wrong position.
-    if (StyleComputedValueAdapter::usedClear(*grandchildBox) != UsedClear::None && !childBlock->marginBeforeForChild(*grandchildBox))
-        return;
-
-    // Collapse the margin of the grandchild box with our own to produce an estimate.
-    childBlock->marginBeforeEstimateForChild(*grandchildBox, positiveMarginBefore, negativeMarginBefore);
+    // The child has no in-flow content that would separate its top margin from its bottom margin. If the child itself does not
+    // separate them either, the margins of the next sibling collapse with ours too (CSS 2.2, 8.3.1).
+    auto& childMinHeight = childBlock->style().logicalMinHeight();
+    return !childBlock->borderAndPaddingLogicalHeight() && childBlock->style().logicalHeight().isAuto() && (childMinHeight.isAuto() || childMinHeight.isKnownZero());
 }
 
 LayoutUnit RenderBlockFlow::estimateLogicalTopPosition(RenderBox& child, const MarginInfo& marginInfo, LayoutUnit& estimateWithoutPagination)
@@ -1654,7 +1694,7 @@ LayoutUnit RenderBlockFlow::estimateLogicalTopPosition(RenderBox& child, const M
         LayoutUnit negativeMarginBefore;
         if (child.selfNeedsLayout()) {
             // Try to do a basic estimation of how the collapse is going to go.
-            marginBeforeEstimateForChild(child, positiveMarginBefore, negativeMarginBefore);
+            marginBeforeEstimateForChild(child, positiveMarginBefore, negativeMarginBefore, *this, marginInfo);
         } else {
             // Use the cached collapsed margin values from a previous layout. Most of the time they
             // will be right.
@@ -2695,6 +2735,60 @@ void RenderBlockFlow::addIntrudingFloats(RenderBlockFlow* previousBlock, RenderB
     }
 }
 
+LayoutUnit RenderBlockFlow::logicalBottomOfFloatsToClear(UsedClear usedClear) const
+{
+    switch (usedClear) {
+    case UsedClear::None:
+        break;
+    case UsedClear::Left:
+        return lowestFloatLogicalBottom(FloatingObject::FloatLeft);
+    case UsedClear::Right:
+        return lowestFloatLogicalBottom(FloatingObject::FloatRight);
+    case UsedClear::Both:
+        return lowestFloatLogicalBottom();
+    }
+    return { };
+}
+
+bool RenderBlockFlow::needsClearanceWithMarginBefore(const RenderBox& descendant, const MarginInfo& marginInfo, LayoutUnit positiveMargin, LayoutUnit negativeMargin) const
+{
+    auto usedClear = StyleComputedValueAdapter::usedClear(descendant);
+    if (usedClear == UsedClear::None || !containsFloats())
+        return false;
+    auto descendantLogicalTop = logicalHeight() + std::max(marginInfo.positiveMargin(), positiveMargin) - std::max(marginInfo.negativeMargin(), negativeMargin);
+    return logicalBottomOfFloatsToClear(usedClear) > descendantLogicalTop;
+}
+
+bool RenderBlockFlow::hasFloatForLine(FloatingObject::Type logicalSide, LayoutUnit logicalTop, LayoutUnit logicalHeight) const
+{
+    return m_floatingObjects && m_floatingObjects->hasObjectsForLine(logicalSide, logicalTop, logicalHeight);
+}
+
+// A float takes up the margin of the box next to it. While the box makes room for floats, a negative margin only pulls it out of
+// its container on a side without any float, not even one without any width.
+static LayoutUnit insetForFloatAvoider(LayoutUnit margin, LayoutUnit floatInset, NOESCAPE const auto& makesRoomNextToFloat)
+{
+    if (floatInset > 0)
+        return std::max(margin, floatInset);
+    return margin < 0 && makesRoomNextToFloat() ? 0_lu : margin;
+}
+
+LayoutUnit RenderBlockFlow::startInsetForFloatAvoider(LayoutUnit marginStart, LayoutUnit logicalTop, LayoutUnit logicalHeight) const
+{
+    return insetForFloatAvoider(marginStart, startOffsetForLine(logicalTop, logicalHeight) - startOffsetForContent(), [&] {
+        return availableLogicalWidthForLine(logicalTop, logicalHeight) < availableLogicalWidthForContent()
+            && hasFloatForLine(writingMode().isLogicalLeftInlineStart() ? FloatingObject::FloatLeft : FloatingObject::FloatRight, logicalTop, logicalHeight);
+    });
+}
+
+LayoutUnit RenderBlockFlow::endInsetForFloatAvoider(LayoutUnit marginEnd, LayoutUnit logicalTop, LayoutUnit logicalHeight) const
+{
+    return insetForFloatAvoider(marginEnd, endOffsetForLine(logicalTop, logicalHeight) - endOffsetForContent(), [&] {
+        return availableLogicalWidthForLine(logicalTop, logicalHeight) < availableLogicalWidthForContent()
+            && hasFloatForLine(writingMode().isLogicalLeftInlineStart() ? FloatingObject::FloatRight : FloatingObject::FloatLeft, logicalTop, logicalHeight);
+    });
+}
+
 LayoutUnit RenderBlockFlow::computedClearDeltaForChild(RenderBox& child, LayoutUnit logicalTop)
 {
     // There is no need to compute clearance if we have no floats.
@@ -2704,20 +2798,7 @@ LayoutUnit RenderBlockFlow::computedClearDeltaForChild(RenderBox& child, LayoutU
     // At least one float is present. We need to perform the clearance computation.
     UsedClear usedClear = StyleComputedValueAdapter::usedClear(child);
     bool clearSet = usedClear != UsedClear::None;
-    LayoutUnit logicalBottom;
-    switch (usedClear) {
-    case UsedClear::None:
-        break;
-    case UsedClear::Left:
-        logicalBottom = lowestFloatLogicalBottom(FloatingObject::FloatLeft);
-        break;
-    case UsedClear::Right:
-        logicalBottom = lowestFloatLogicalBottom(FloatingObject::FloatRight);
-        break;
-    case UsedClear::Both:
-        logicalBottom = lowestFloatLogicalBottom();
-        break;
-    }
+    LayoutUnit logicalBottom = logicalBottomOfFloatsToClear(usedClear);
 
     // We also clear floats if we are too big to sit on the same line as a float (and wish to avoid floats by default).
     LayoutUnit result = clearSet ? std::max<LayoutUnit>(0, logicalBottom - logicalTop) : 0_lu;
@@ -2762,14 +2843,24 @@ LayoutUnit RenderBlockFlow::computedClearDeltaForChild(RenderBox& child, LayoutU
                 //   |  margin left  |   border box   |
                 //   |   float    ||       available       |
                 //
+                // A negative margin on a side without floats gives the border box more room there.
+                //
                 auto childLogicalHeight = logicalHeightForChild(child);
+                auto startInset = startInsetForFloatAvoider(marginStartForChild(child), newLogicalTop, childLogicalHeight);
+                // The used end margin of a box with a definite width only balances the widths (CSS 2.2, 10.3.3). The specified one tells how far the box may extend.
+                auto specifiedMarginEnd = Style::evaluateMinimum<LayoutUnit>(child.style().marginEnd(writingMode()), availableLogicalWidthForContent(), child.style().usedZoomForLength());
+                auto endInset = endInsetForFloatAvoider(specifiedMarginEnd, newLogicalTop, childLogicalHeight);
+                // Other browsers keep a box without any width next to a float that leaves no room, unless it has a negative margin.
+                if (!availableLogicalWidthAtNewLogicalTopOffset && (marginStartForChild(child) < 0 || specifiedMarginEnd < 0))
+                    return false;
                 // No end-side float: the child's margin can only push its border box into the container's overflow, not into a float.
-                if (endOffsetForLine(newLogicalTop, childLogicalHeight) <= endOffsetForContent())
-                    return childBorderBoxLogicalWidth <= availableLogicalWidthAtNewLogicalTopOffset;
-
-                auto positionToAvoidFloats = startOffsetForLine(newLogicalTop, childLogicalHeight) - startOffsetForContent();
-                auto marginOffset = std::max(marginStartForChild(child), positionToAvoidFloats) - positionToAvoidFloats;
-                return marginOffset + childBorderBoxLogicalWidth <= availableLogicalWidthAtNewLogicalTopOffset;
+                if (endOffsetForLine(newLogicalTop, childLogicalHeight) <= endOffsetForContent()) {
+                    startInset = std::min(startInset, startOffsetForLine(newLogicalTop, childLogicalHeight) - startOffsetForContent());
+                    return childBorderBoxLogicalWidth <= std::max(0_lu, availableLogicalWidthForContent() - startInset - std::min(endInset, 0_lu));
+                }
+                // The border box has to end before the float, whatever the end margin is.
+                endInset = endOffsetForLine(newLogicalTop, childLogicalHeight) - endOffsetForContent();
+                return childBorderBoxLogicalWidth <= availableLogicalWidthForContent() - startInset - endInset;
             };
             if (fitsNextToFloat()) {
                 // Even though we may not be moving, if the logical width did shrink because of the presence of new floats, then
@@ -3124,8 +3215,15 @@ void RenderBlockFlow::layoutInlineContent(RelayoutChildren relayoutChildren, Lay
     auto oldContentTopAndBottomIncludingInkOverflow = inlineContentTopAndBottomIncludingInkOverflow();
     m_previousInlineLayoutContentTopAndBottomIncludingInkOverflow = { };
 
-    auto mayRunSimpleBlockContentInInlineLayout = inlineContentStatus.onlyBlockContentNeedsLayout && *inlineContentStatus.onlyBlockContentNeedsLayout;
-    if (mayRunSimpleBlockContentInInlineLayout) {
+    auto mayRunSimpleBlockContentInInlineLayout = [&] {
+        if (!inlineContentStatus.onlyBlockContentNeedsLayout || !*inlineContentStatus.onlyBlockContentNeedsLayout)
+            return false;
+        // layoutSimpleBlockContentInInline() keeps the previous used height, which layoutBlock() would take for the content
+        // height under min-height or max-height.
+        auto& logicalMinHeight = style().logicalMinHeight();
+        return style().logicalMaxHeight().isNone() && (logicalMinHeight.isAuto() || logicalMinHeight.isKnownZero());
+    };
+    if (mayRunSimpleBlockContentInInlineLayout()) {
         auto marginInfo = MarginInfo { *this, MarginInfo::IgnoreScrollbarForAfterMargin::No };
         if (layoutSimpleBlockContentInInline(marginInfo)) {
             setLogicalHeight(previousHeight);

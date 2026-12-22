@@ -172,6 +172,9 @@ public:
     bool hasRightObjects() const { return m_rightObjectsCount > 0; }
     const FloatingObjectSet& set() const LIFETIME_BOUND { return m_set; }
 
+    // Whether a float of this type is next to the line. Unlike the offsets below this includes floats without any width.
+    bool hasObjectsForLine(FloatingObjectType, LayoutUnit logicalTop, LayoutUnit logicalHeight) const;
+
     LayoutUnit logicalLeftOffset(LayoutUnit fixedOffset, LayoutUnit logicalTop, LayoutUnit logicalHeight);
     LayoutUnit logicalRightOffset(LayoutUnit fixedOffset, LayoutUnit logicalTop, LayoutUnit logicalHeight);
 
