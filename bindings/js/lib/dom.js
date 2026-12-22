@@ -36,9 +36,23 @@ const { native, kHandle, TOKEN, Handle, handleOf, handleOrNull, guardCallback } 
  */
 
 /**
+ * `dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)`
+ *
+ * A dictionary is a plain object; members left out take the IDL default.
+ *
+ * @typedef {object} ElementCreationOptions
+ */
+
+/**
  * `(AddEventListenerOptions or boolean)`: pass any one of the types.
  *
  * @typedef {AddEventListenerOptions|boolean} AddEventListenerOptionsOrBool
+ */
+
+/**
+ * `(DOMString or ElementCreationOptions)`: pass any one of the types.
+ *
+ * @typedef {ElementCreationOptions} StringOrElementCreationOptions
  */
 
 /**
@@ -203,19 +217,20 @@ class Document extends Node {
   }
 
   /**
-   * `constructor()`
+   * `[CallWith=CurrentDocument] constructor()`
    */
-  constructor() {
-    super(TOKEN, native.margen_document_new());
+  constructor(document) {
+    super(TOKEN, native.margen_document_new(handleOrNull(document, Document, 'document')));
   }
 
   /**
-   * `[CEReactions] Element createElement(DOMString localName)`
+   * `[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`
    * @param {string} localName
+   * @param {StringOrElementCreationOptions} [options]
    * @returns {Element}
    */
-  createElement(localName) {
-    const result = native.margen_document_create_element(this[kHandle], localName);
+  createElement(localName, options) {
+    const result = native.margen_document_create_element(this[kHandle], localName, options);
     return Element._wrap(result);
   }
 }
@@ -227,8 +242,8 @@ class Event extends Handle {
   /**
    * `constructor(DOMString type, optional EventInit eventInitDict = {})`
    */
-  constructor(document, type_, eventInitDict) {
-    super(TOKEN, native.margen_event_new(handleOf(document, Document, 'document'), type_, eventInitDict));
+  constructor(type_, eventInitDict) {
+    super(TOKEN, native.margen_event_new(type_, eventInitDict));
   }
 
   /**

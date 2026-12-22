@@ -24,10 +24,10 @@ margen.load();
 const LANGUAGE = margen.backend();   // 'node' or 'bun': the suite names its languages the same way
 
 // ---------------------------------------------------------------------------------------------------------------------
-// What only the test double can tell: object, string and callback counts, and the thread rule
+// What the library counts for tests (margen_testing_*): live objects and strings, queued releases, the thread rule
 // ---------------------------------------------------------------------------------------------------------------------
 
-function testDoubleCounters() {
+function testingCounters() {
   if (LANGUAGE === 'node') {
     // A second addon, only for tests; it also drops a reference from a thread of its own, which JavaScript cannot do.
     const addon = require(process.env.MARGEN_TESTDOUBLE_ADDON);
@@ -41,20 +41,22 @@ function testDoubleCounters() {
   }
   const { dlopen } = require('bun:ffi');
   const { symbols } = dlopen(process.env.MARGEN_LIBRARY, {
-    margen_testdouble_live_objects: { args: [], returns: 'i32' },
-    margen_testdouble_live_strings: { args: [], returns: 'i32' },
-    margen_testdouble_pending_releases: { args: [], returns: 'i32' },
-    margen_testdouble_wrong_thread_calls: { args: [], returns: 'i32' },
+    margen_testing_enable: { args: [], returns: 'void' },
+    margen_testing_live_objects: { args: [], returns: 'i32' },
+    margen_testing_live_strings: { args: [], returns: 'i32' },
+    margen_testing_pending_releases: { args: [], returns: 'i32' },
+    margen_testing_wrong_thread_calls: { args: [], returns: 'i32' },
   });
+  symbols.margen_testing_enable();
   return {
-    'liveObjects': symbols.margen_testdouble_live_objects,
-    'liveStrings': symbols.margen_testdouble_live_strings,
-    'pendingReleases': symbols.margen_testdouble_pending_releases,
-    'wrongThreadCalls': symbols.margen_testdouble_wrong_thread_calls,
+    'liveObjects': symbols.margen_testing_live_objects,
+    'liveStrings': symbols.margen_testing_live_strings,
+    'pendingReleases': symbols.margen_testing_pending_releases,
+    'wrongThreadCalls': symbols.margen_testing_wrong_thread_calls,
     'dropOnOtherThread': null,
   };
 }
-const counters = testDoubleCounters();
+const counters = testingCounters();
 
 const sleep = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -116,7 +118,7 @@ const callbackFreed = new FinalizationRegistry((ctx) => {
 });
 
 const OPERATIONS = {
-  'Document.new': () => new margen.Document(),
+  'Document.new': () => new margen.Window().document,   // an empty HTML document
   'Document.createElement': (ctx, on, a) => on.createElement(...a),
   'Node.nodeName': (ctx, on) => on.nodeName,
   'Node.firstChild': (ctx, on) => on.firstChild,

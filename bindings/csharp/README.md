@@ -22,7 +22,7 @@ The package uses P/Invoke, with unmanaged function pointers for callbacks. It lo
 ```csharp
 using Margen;
 
-var document = new Document();
+var document = new Document(null);
 var div = document.CreateElement("div");
 div.ClassList.Add("card", "wide");
 div.Id = "main";
@@ -30,7 +30,7 @@ document.AppendChild(div);
 
 div.AddEventListener("click", new EventListener(e => Console.WriteLine($"{e.Type} on {e.CurrentTarget}")),
     new AddEventListenerOptions { Once = true });
-div.DispatchEvent(new Event(document, "click"));
+div.DispatchEvent(new Event("click"));
 ```
 
 The library is found through `Library.Load("/path/to/libmargen.so")`, the environment variable `MARGEN_LIBRARY`, or the platform's usual search for `margen`.

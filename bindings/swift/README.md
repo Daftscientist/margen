@@ -31,7 +31,7 @@ swift build -Xcc -I/path/to/include -Xlinker -L/path/to/lib
 ```swift
 import Margen
 
-let document = try Document()
+let document = try Document(nil)
 let div = try document.createElement("div")
 try div.classList.add("card", "wide")
 try div.setId("main")
@@ -40,7 +40,7 @@ try document.appendChild(div)
 try div.addEventListener("click", EventListener { event in
     print("\(event.type) on \(String(describing: event.currentTarget))")
 }, .addEventListenerOptions(AddEventListenerOptions(once: true)))
-try div.dispatchEvent(try Event(document, "click"))
+try div.dispatchEvent(try Event("click"))
 ```
 
 ### How the web platform maps to Swift

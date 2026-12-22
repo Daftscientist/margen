@@ -1,7 +1,13 @@
-# Builds and tests every language binding against the C test double (bindings/testdouble).
-# The engine is not linked into the bindings yet, so this is the whole test: each language runs the same shared
-# conformance suite (bindings/conformance) and its own tests, and measures what a call costs. The last job checks that
-# every language reported every case of the suite. See bindings/README.md.
+# Builds and tests every language binding, twice:
+#
+#  - against the C test double (bindings/testdouble), which is quick and needs only each language's toolchain: every
+#    language runs the shared conformance suite (bindings/conformance) and its own tests, and measures what a call costs;
+#    the "every language ran every case" job checks the reports;
+#  - against the real engine (the engine job): libmargen is built from the crates on a Depot builder
+#    (scripts/margen-bindings), and the supported languages (Rust, C, C++, Python and Bun) run the same suite against it.
+#
+# The engine job needs the repository secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG; pull requests from
+# forks get no secrets, so for them it reports that it was skipped. See bindings/README.md.
 
 name: Bindings
 
@@ -35,6 +41,63 @@ jobs:
       - run: python3 bindings/conformance/check.py --validate
       - run: python3 bindings/conformance/check.py --adapters
       - run: python3 bindings/conformance/check.py --self-test
+
+  engine:
+    name: Supported languages against the real engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+      DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+      DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Depot credentials
+        id: credentials
+        env:
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then echo "available=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -n "$HEAD_REPOSITORY" ] && [ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]; then
+            echo "::notice::Pull requests from forks have no Depot credentials; the engine run happens after the merge."
+            echo "available=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "::error::The secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG are needed (see .github/workflows/bindings.yml)."
+          exit 1
+      - uses: depot/setup-action@v1
+        if: steps.credentials.outputs.available == 'true'
+      - name: Build libmargen and run the suite in every supported language
+        if: steps.credentials.outputs.available == 'true'
+        run: scripts/margen-bindings
+      - name: Summarize the results
+        if: always() && steps.credentials.outputs.available == 'true'
+        run: |
+          { echo "## Supported languages against the real engine"; echo; echo '```'
+            cat build/.margen-bindings/summary.txt 2>/dev/null
+            for r in build/.margen-bindings/reports/*.txt; do python3 bindings/conformance/check.py "$(basename "$r" .txt)" "$r" | tail -1; done
+            echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.credentials.outputs.available == 'true'
+        with:
+          name: engine-results
+          path: build/.margen-bindings
+
+  c-cpp:
+    name: C and C++
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh bindings/c/test/run.sh
+      - run: sh bindings/cpp/test/run.sh
+      - run: |
+          mkdir -p results
+          cp bindings/c/build/conformance.txt results/c.txt
+          cp bindings/cpp/build/conformance.txt results/cpp.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-c-cpp
+          path: results
 
   python:
     name: Python
@@ -161,7 +224,7 @@ jobs:
   # skip only a case that the suite says it cannot run, with the reason), and prints the cost of a call in each.
   conformance:
     name: Every language ran every case
-    needs: [python, node, bun, go, csharp, swift]
+    needs: [c-cpp, python, node, bun, go, csharp, swift]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

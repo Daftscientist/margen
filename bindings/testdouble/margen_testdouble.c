@@ -9,7 +9,9 @@
  *   - strings are UTF-8 with a length, owned strings end in NUL and are freed with margen_string_free (section 3);
  *   - failing calls return a status and set the per-thread last error (section 9);
  *   - callbacks run synchronously on the calling thread, and user data is freed once (section 8);
- *   - margen_release_later queues a release from any thread, margen_drain_release_queue runs it (section 18).
+ *   - margen_release_later queues a release from any thread, margen_drain_release_queue runs it (section 18);
+ *   - the signatures are the real library's for every function it has (crates/margen/include/margen/margen.h), and the
+ *     counters have the real library's names too (margen_testing_*), so one language test runs against either.
  *
  * It is not a DOM: there is no parser, no style, no tree invariants beyond "a node has one parent".
  * SPDX-License-Identifier: LGPL-2.1-or-later
@@ -20,6 +22,7 @@
 
 #include <margen/dom.h>
 #include <margen/testdouble.h>
+#include <margen/window.h>
 
 #include <pthread.h>
 #include <stdarg.h>
@@ -58,6 +61,13 @@ int32_t margen_testdouble_live_strings(void) { return atomic_load(&g_live_string
 int32_t margen_testdouble_wrong_thread_calls(void) { return atomic_load(&g_wrong_thread_calls); }
 int32_t margen_testdouble_on_document_thread(void) { return on_document_thread(); }
 
+void margen_testing_enable(void) { }
+int32_t margen_testing_live_objects(void) { return atomic_load(&g_live_objects); }
+int32_t margen_testing_live_strings(void) { return atomic_load(&g_live_strings); }
+int32_t margen_testing_wrong_thread_calls(void) { return atomic_load(&g_wrong_thread_calls); }
+
+bool margen_init(void) { return on_document_thread(); }
+
 /* ------------------------------------------------------------------------------------------------------------------
  * Strings and errors
  * ---------------------------------------------------------------------------------------------------------------- */
@@ -65,7 +75,7 @@ int32_t margen_testdouble_on_document_thread(void) { return on_document_thread()
 /* The length of the string most recently returned by value on this thread (margen_last_string_length). */
 static __thread size_t t_last_string_length;
 
-int32_t margen_abi_version(void) { return MARGEN_ABI_VERSION; }
+uint32_t margen_abi_version(void) { return MARGEN_ABI_VERSION; }
 
 size_t margen_last_string_length(void) { return t_last_string_length; }
 
@@ -92,6 +102,13 @@ void margen_string_free(margen_string s)
         return;
     free(s.data);
     atomic_fetch_sub(&g_live_strings, 1);
+}
+
+void margen_string_copy_and_free(margen_string s, char* destination)
+{
+    if (s.data && s.len && destination)
+        memcpy(destination, s.data, s.len);
+    margen_string_free(s);
 }
 
 void margen_string_array_free(margen_string_array a)
@@ -325,7 +342,7 @@ void margen_release_later(void* handle, void (*release)(void* handle))
     pthread_mutex_unlock(&g_queue_lock);
 }
 
-void margen_drain_release_queue(void)
+size_t margen_drain_release_queue(void)
 {
     check_thread();
     pthread_mutex_lock(&g_queue_lock);
@@ -337,6 +354,7 @@ void margen_drain_release_queue(void)
     for (size_t i = 0; i < count; i++)
         batch[i].release(batch[i].handle);
     free(batch);
+    return count;
 }
 
 int32_t margen_testdouble_pending_releases(void)
@@ -347,9 +365,17 @@ int32_t margen_testdouble_pending_releases(void)
     return count;
 }
 
+int32_t margen_testing_pending_releases(void) { return margen_testdouble_pending_releases(); }
+
 /* ------------------------------------------------------------------------------------------------------------------
  * Dictionaries
  * ---------------------------------------------------------------------------------------------------------------- */
+
+void margen_element_creation_options_default(margen_element_creation_options* out)
+{
+    memset(out, 0, sizeof *out);
+    out->struct_size = sizeof *out;
+}
 
 void margen_event_init_default(margen_event_init* out)
 {
@@ -459,12 +485,9 @@ margen_status margen_event_target_dispatch_event(margen_event_target* self, marg
  * Event
  * ---------------------------------------------------------------------------------------------------------------- */
 
-margen_status margen_event_new(margen_document* document, margen_str type, const margen_event_init* init,
-                               margen_event** result)
+margen_status margen_event_new(margen_str type, const margen_event_init* init, margen_event** result)
 {
     check_thread();
-    if (!document)
-        return fail(MARGEN_TYPE_ERROR, "An Event needs a document.");
     obj* o = new_obj(KIND_EVENT);
     o->event_type = dup_str(type);
     /* Only read members inside the caller's struct_size (section 19). */
@@ -497,9 +520,10 @@ margen_event_target* margen_event_current_target(margen_event* self)
  * Document, Node, Element
  * ---------------------------------------------------------------------------------------------------------------- */
 
-margen_status margen_document_new(margen_document** result)
+margen_status margen_document_new(margen_document* document, margen_document** result)
 {
     check_thread();
+    (void)document;   /* the engine needs it (the document the constructor runs in); the test double does not */
     *result = (margen_document*)new_obj(KIND_DOCUMENT);
     return MARGEN_OK;
 }
@@ -527,10 +551,14 @@ static char* lowercase_copy(margen_str s)
     return copy;
 }
 
-margen_status margen_document_create_element(margen_document* self, margen_str local_name, margen_element** result)
+margen_status margen_document_create_element(margen_document* self, margen_str local_name,
+                                             const margen_string_or_element_creation_options* options, margen_element** result)
 {
     check_thread();
     (void)self;
+    if (options && options->tag != MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_STRING
+        && options->tag != MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS)
+        return fail(MARGEN_TYPE_ERROR, "Unknown union tag %d.", (int)options->tag);
     if (!valid_name(local_name))
         return fail(MARGEN_INVALID_CHARACTER_ERR, "The string contains invalid characters.");
     obj* o = new_obj(KIND_ELEMENT);
@@ -594,6 +622,13 @@ margen_status margen_node_append_child(margen_node* self, margen_node* node, mar
     for (obj* ancestor = parent; ancestor; ancestor = ancestor->parent) {
         if (ancestor == child)
             return fail(MARGEN_HIERARCHY_REQUEST_ERR, "The new child element contains the parent.");
+    }
+    /* A document has one element child at most, as on the web (also when it is the element being appended again). */
+    if (parent->kind == KIND_DOCUMENT && child->kind == KIND_ELEMENT) {
+        for (size_t i = 0; i < parent->child_count; i++) {
+            if (parent->children[i]->kind == KIND_ELEMENT)
+                return fail(MARGEN_HIERARCHY_REQUEST_ERR, "The operation would yield an incorrect node tree.");
+        }
     }
     retain_obj(child);   /* the parent's reference; taken first so detaching cannot free the child */
     detach(child);
@@ -759,3 +794,91 @@ margen_status margen_dom_token_list_add(margen_dom_token_list* self, margen_str_
     free(value);
     return MARGEN_OK;
 }
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Window (margen/window.h): an empty document and the settings it was given
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+struct margen_window {
+    int refcount;
+    obj* document;      /* owns one reference */
+    uint32_t width;
+    uint32_t height;
+    double device_pixel_ratio;
+    bool style;
+};
+
+void margen_window_init_default(margen_window_init* out)
+{
+    memset(out, 0, sizeof *out);
+    out->struct_size = sizeof *out;
+    out->width = 1280;
+    out->height = 720;
+    out->device_pixel_ratio = 1;
+}
+
+margen_status margen_window_new(const margen_window_init* init, margen_window** result)
+{
+    if (!margen_init())
+        return fail(MARGEN_INVALID_STATE_ERR, "Windows belong to the document thread.");
+    margen_window_init values;
+    margen_window_init_default(&values);
+    if (init) {
+        if (init->struct_size < sizeof(size_t))
+            return fail(MARGEN_TYPE_ERROR, "margen_window_init.struct_size is not set.");
+        memcpy(&values, init, init->struct_size < sizeof values ? init->struct_size : sizeof values);
+    }
+    if (values.html.data)
+        return fail(MARGEN_NOT_SUPPORTED_ERR, "The test double has no HTML parser: leave html out.");
+    bool style = false;
+    for (size_t i = 0; i < values.engine_count; i++) {
+        if (values.engines[i] == MARGEN_ENGINE_STYLE)
+            style = true;
+        else if (values.engines[i] == MARGEN_ENGINE_LAYOUT)
+            return fail(MARGEN_NOT_SUPPORTED_ERR, "Layout is not part of this library yet.");
+        else
+            return fail(MARGEN_TYPE_ERROR, "engines holds a value that is not a margen_engine.");
+    }
+    if (!values.width || !values.height)
+        return fail(MARGEN_RANGE_ERROR, "width and height must be at least one CSS pixel.");
+    margen_window* window = calloc(1, sizeof *window);
+    window->refcount = 1;
+    window->document = new_obj(KIND_DOCUMENT);
+    window->width = values.width;
+    window->height = values.height;
+    window->device_pixel_ratio = values.device_pixel_ratio;
+    window->style = style;
+    *result = window;
+    return MARGEN_OK;
+}
+
+margen_window* margen_window_retain(margen_window* self)
+{
+    check_thread();
+    self->refcount++;
+    return self;
+}
+
+void margen_window_release(margen_window* self)
+{
+    check_thread();
+    if (self && --self->refcount == 0) {
+        release_obj(self->document);
+        free(self);
+    }
+}
+
+static void release_window(void* handle) { margen_window_release(handle); }
+
+void margen_window_release_later(margen_window* self) { margen_release_later(self, release_window); }
+
+margen_document* margen_window_document(margen_window* self)
+{
+    check_thread();
+    return (margen_document*)retain_obj(self->document);
+}
+
+uint32_t margen_window_inner_width(margen_window* self) { check_thread(); return self->width; }
+uint32_t margen_window_inner_height(margen_window* self) { check_thread(); return self->height; }
+double margen_window_device_pixel_ratio(margen_window* self) { check_thread(); return self->device_pixel_ratio; }
+bool margen_window_has_engine(margen_window* self, margen_engine engine) { check_thread(); return engine == MARGEN_ENGINE_STYLE && self->style; }

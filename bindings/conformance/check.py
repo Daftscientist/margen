@@ -5,9 +5,11 @@
     check.py --adapters                    every language's runner mentions every operation the cases use
     check.py LANGUAGE REPORT               REPORT, written by LANGUAGE's runner, covers every case
     check.py --all DIRECTORY               DIRECTORY/<language>.txt covers every case, for every language
+    check.py --engine DIRECTORY            the same for every language that runs the suite against the real engine
     check.py --self-test
 
-A runner writes one line per case: `ok ID`, `na ID reason`, or `not ok ID message`. The check fails when a case has no
+`languages` in the case file are the languages that run the suite against the C test double; `engineLanguages` are
+the ones that run it against libmargen, the real engine (the supported languages). A runner writes one line per case: `ok ID`, `na ID reason`, or `not ok ID message`. The check fails when a case has no
 line, a line names an unknown case, a case failed, or a language says `na` for a case that does not list it under
 `notApplicable` (a language may skip only what the case file says it cannot do, and says why there).
 
@@ -31,7 +33,15 @@ RUNNERS = {
     "go": ["go/margen/conformance_test.go"],
     "csharp": ["csharp/tests/Margen.Tests/ConformanceTests.cs"],
     "swift": ["swift/Tests/MargenTests/ConformanceTests.swift"],
+    "rust": ["../crates/margen/tests/conformance.rs"],
+    "c": ["c/test/conformance.c"],
+    "cpp": ["cpp/test/conformance.cpp"],
 }
+
+
+def all_languages(spec):
+    """Every language of the suite, against the test double or the engine, each once."""
+    return list(dict.fromkeys(spec.get("languages", []) + spec.get("engineLanguages", [])))
 
 LISTENER_ACTIONS = {"log", "keep", "throw", "appendChild"}
 LOG_KINDS = {"type", "currentTargetIs", "eventClass", "text"}
@@ -51,7 +61,7 @@ def load_cases(path=None):
 def validate(spec):
     """Returns a list of problems with the case file; empty when it is well formed."""
     problems = []
-    languages = spec.get("languages", [])
+    languages = all_languages(spec)
     ops = set(spec.get("ops", []))
     if spec.get("format") != 1:
         problems.append("format must be 1")
@@ -190,7 +200,7 @@ def check_report(spec, language, text):
     """Returns the problems in one language's report; empty when it covers the whole suite."""
     results, problems = parse_report(text)
     cases = {case["id"]: case for case in spec["cases"]}
-    if language not in spec["languages"]:
+    if language not in all_languages(spec):
         return [f"{language} is not a language of the suite"]
     for cid in sorted(cases.keys() - results.keys()):
         problems.append(f"{language} did not report {cid}")
@@ -210,7 +220,7 @@ def check_report(spec, language, text):
 
 def check_adapters(spec):
     problems = []
-    for language in spec["languages"]:
+    for language in all_languages(spec):
         files = RUNNERS.get(language)
         if not files:
             problems.append(f"no runner is registered for {language}")
@@ -283,16 +293,18 @@ def main(argv):
         problems = check_adapters(spec)
         if not problems:
             print(f"every runner handles all {len(spec['ops'])} operations")
-    elif len(argv) == 2 and argv[0] == "--all":
+    elif len(argv) == 2 and argv[0] in ("--all", "--engine"):
         problems = []
-        for language in spec["languages"]:
+        languages = spec["languages"] if argv[0] == "--all" else spec["engineLanguages"]
+        for language in languages:
             path = Path(argv[1]) / f"{language}.txt"
             if not path.is_file():
                 problems.append(f"{language} left no report at {path}")
             else:
                 problems += check_report(spec, language, path.read_text(encoding="utf-8"))
         if not problems:
-            print(f"every language reported all {len(spec['cases'])} cases")
+            against = "the test double" if argv[0] == "--all" else "the engine"
+            print(f"every language reported all {len(spec['cases'])} cases against {against}: {', '.join(languages)}")
     elif len(argv) == 2 and not argv[0].startswith("-"):
         problems = check_report(spec, argv[0], Path(argv[1]).read_text(encoding="utf-8"))
         if not problems:

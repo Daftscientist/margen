@@ -106,4 +106,7 @@ bool margen_js_register_runtime(napi_env env, napi_value exports);
 /* Defined in the generated file: registers every function of one group (`dom`, ...). */
 bool margen_js_register_dom(napi_env env, napi_value exports);
 
+/* The Window (window_addon.c). */
+bool margen_js_register_window(napi_env env, napi_value exports);
+
 #endif /* MARGEN_NODE_RUNTIME_H */

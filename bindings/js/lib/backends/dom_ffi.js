@@ -34,10 +34,19 @@ function define(rt) {
     { name: 'once', member: 'once', flag: null },
   ]);
 
+  // dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)
+  const margen_element_creation_options = rt.dictionary('margen_element_creation_options_default', [
+  ]);
+
   // (AddEventListenerOptions or boolean)
   const margen_add_event_listener_options_or_bool = rt.union('AddEventListenerOptionsOrBool', [
     { tag: 0, kind: 'dict', dictionary: margen_add_event_listener_options, interface: 'AddEventListenerOptions' },
     { tag: 1, kind: 'bool' },
+  ]);
+
+  // (DOMString or ElementCreationOptions)
+  const margen_string_or_element_creation_options = rt.union('StringOrElementCreationOptions', [
+    { tag: 1, kind: 'dict', dictionary: margen_element_creation_options, interface: 'ElementCreationOptions' },
   ]);
 
   // EventTarget
@@ -62,11 +71,11 @@ function define(rt) {
 
   // Document
   functions.margen_document_downcast = rt.downcast('margen_document_downcast', 'margen_document_retain', 'margen_document_release');
-  functions.margen_document_new = bind('margen_document_new', [], { status: true, out: 'handle:margen_document_release' });
-  functions.margen_document_create_element = bind('margen_document_create_element', ['handle', 'str'], { status: true, out: 'handle:margen_element_release' });
+  functions.margen_document_new = bind('margen_document_new', ['handle'], { status: true, out: 'handle:margen_document_release' });
+  functions.margen_document_create_element = bind('margen_document_create_element', ['handle', 'str', margen_string_or_element_creation_options], { status: true, out: 'handle:margen_element_release' });
 
   // Event
-  functions.margen_event_new = bind('margen_event_new', ['handle', 'str', margen_event_init], { status: true, out: 'handle:margen_event_release' });
+  functions.margen_event_new = bind('margen_event_new', ['str', margen_event_init], { status: true, out: 'handle:margen_event_release' });
   functions.margen_event_type = bind('margen_event_type', ['handle'], { returns: 'string' });
   functions.margen_event_bubbles = bind('margen_event_bubbles', ['handle'], { returns: 'bool' });
   functions.margen_event_current_target = bind('margen_event_current_target', ['handle'], { returns: 'handle:margen_event_target_release' });

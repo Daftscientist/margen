@@ -92,7 +92,8 @@ def load(path: Optional[str] = None) -> ctypes.CDLL:
     """Loads the Margen shared library and checks its ABI version. Called for you on first use.
 
     The first thread that loads the library is the document thread: every web API call has to be made from it
-    (docs/BINDINGS.md, section 18). Dropping a handle on another thread is allowed, it is released later.
+    (docs/BINDINGS.md, section 18), and loading sets the engine up on it (`margen_init`). Dropping a handle on another
+    thread is allowed, it is released later.
 
     `path` names the library file. Without it, the environment variable `MARGEN_LIBRARY` is used, then the platform's
     usual search for `margen`. Calling `load` again after a successful load returns the same library.
@@ -116,13 +117,17 @@ def load(path: Optional[str] = None) -> ctypes.CDLL:
                 "could not load the Margen library (set MARGEN_LIBRARY to its path, or call margen.load(path)): "
                 + "; ".join(errors)
             )
-        library.margen_abi_version.restype = c_int32
+        library.margen_abi_version.restype = c_uint32
         library.margen_abi_version.argtypes = []
         version = library.margen_abi_version()
         if version != ABI_VERSION:
             raise AbiMismatchError(
                 f"the Margen library has ABI version {version}, these Python bindings need {ABI_VERSION}"
             )
+        library.margen_init.restype = c_bool
+        library.margen_init.argtypes = []
+        if not library.margen_init():
+            raise RuntimeError("the Margen engine belongs to another thread of this process: load it from that thread")
         _library = library
         _engine_thread = threading.get_ident()
         return library
@@ -169,12 +174,13 @@ _string_free = Function("margen_string_free", [OwnedString], None)
 _last_error_name = Function("margen_last_error_name", [], OwnedString)
 _last_error_message = Function("margen_last_error_message", [], OwnedString)
 _release_later = Function("margen_release_later", [c_void_p, c_void_p], None)
-_drain_release_queue = Function("margen_drain_release_queue", [], None)
+_drain_release_queue = Function("margen_drain_release_queue", [], c_size_t)
 
 
-def drain_release_queue() -> None:
-    """Runs the releases that other threads queued. The host calls this from its loop, on the document thread."""
-    _drain_release_queue()
+def drain_release_queue() -> int:
+    """Runs the releases that other threads queued, and returns how many. The host calls this from its loop, on the
+    document thread."""
+    return _drain_release_queue()
 
 
 # ---------------------------------------------------------------------------------------------------------------------

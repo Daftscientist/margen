@@ -178,7 +178,7 @@ public sealed class ConformanceTests : EngineTest
 
     private static readonly Dictionary<string, Operation> Operations = new()
     {
-        ["Document.new"] = (s, on, a, step) => new Document(),
+        ["Document.new"] = (s, on, a, step) => new Document(null),
         ["Document.createElement"] = (s, on, a, step) => ((Document)on!).CreateElement(Text(a[0])),
         ["Node.nodeName"] = (s, on, a, step) => ((Node)on!).NodeName,
         ["Node.firstChild"] = (s, on, a, step) => ((Node)on!).FirstChild,
@@ -199,7 +199,7 @@ public sealed class ConformanceTests : EngineTest
             return null;
         },
         ["EventTarget.dispatchEvent"] = (s, on, a, step) => ((EventTarget)on!).DispatchEvent((Event)a[0]!),
-        ["Event.new"] = (s, on, a, step) => new Event((Document)a[0]!, Text(a[1]), a.Count > 2 ? (EventInit?)a[2] : null),
+        ["Event.new"] = (s, on, a, step) => new Event(Text(a[0]), a.Count > 1 ? (EventInit?)a[1] : null),
         ["Event.type"] = (s, on, a, step) => ((Event)on!).Type,
         ["Event.bubbles"] = (s, on, a, step) => ((Event)on!).Bubbles,
         ["Event.currentTarget"] = (s, on, a, step) => ((Event)on!).CurrentTarget,

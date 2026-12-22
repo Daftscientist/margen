@@ -72,7 +72,7 @@ describe('the library', () => {
 
 describe('handles', () => {
   test('create and navigate', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const div = document.createElement('div');
     assert.equal(div.tagName, 'DIV');
     assert.equal(div.firstChild, null);
@@ -84,7 +84,7 @@ describe('handles', () => {
   });
 
   test('handles are released when the wrapper is collected', async () => {
-    let document = new margen.Document();
+    let document = new margen.Window().document;
     let div = document.createElement('div');
     assert.equal(counters.liveObjects(), 2);
     div = null;
@@ -93,7 +93,7 @@ describe('handles', () => {
   });
 
   test('the tree keeps children alive', async () => {
-    let document = new margen.Document();
+    let document = new margen.Window().document;
     document.appendChild(document.createElement('p'));
     let child = document.firstChild;
     document = null;
@@ -103,7 +103,7 @@ describe('handles', () => {
   });
 
   test('downcast', async () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const element = document.createElement('span');
     const asNode = document.appendChild(element);
     assert.ok(asNode instanceof margen.Node);
@@ -116,7 +116,7 @@ describe('handles', () => {
   });
 
   test('an element is a node and an event target', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const element = document.createElement('div');
     assert.ok(element instanceof margen.Node);
     assert.ok(element instanceof margen.EventTarget);
@@ -130,16 +130,16 @@ describe('handles', () => {
   });
 
   test('arguments are checked', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     assert.throws(() => document.appendChild({}), TypeError);
     assert.throws(() => document.appendChild(null), TypeError);
-    assert.throws(() => document.appendChild(new margen.Event(document, 'x')), /not a Node/);
+    assert.throws(() => document.appendChild(new margen.Event('x')), /not a Node/);
   });
 });
 
 describe('strings', () => {
   test('attributes round-trip UTF-8', () => {
-    const div = new margen.Document().createElement('div');
+    const div = new margen.Window().document.createElement('div');
     const text = 'héllo 世界 \u{1F600}';
     div.id = text;
     assert.equal(div.id, text);
@@ -148,25 +148,25 @@ describe('strings', () => {
   });
 
   test('null string', () => {
-    const div = new margen.Document().createElement('div');
+    const div = new margen.Window().document.createElement('div');
     assert.equal(div.getAttribute('missing'), null);
   });
 
   test('attribute names are case-insensitive', () => {
-    const div = new margen.Document().createElement('div');
+    const div = new margen.Window().document.createElement('div');
     div.setAttribute('Title', 't');
     assert.equal(div.getAttribute('TITLE'), 't');
   });
 
   test('strings are passed with their length', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     document.createElement('a');
     // The test double checks every byte of a name. If the binding stopped at the NUL ("a") this would succeed.
     assert.throws(() => document.createElement('a\0b'), margen.InvalidCharacterError);
   });
 
   test('values are converted like DOMString', () => {
-    const div = new margen.Document().createElement('div');
+    const div = new margen.Window().document.createElement('div');
     div.id = 42;
     assert.equal(div.id, '42');
     div.id = undefined;
@@ -175,14 +175,14 @@ describe('strings', () => {
   });
 
   test('a lone surrogate does not fail', () => {
-    const div = new margen.Document().createElement('div');
+    const div = new margen.Window().document.createElement('div');
     div.id = 'a\ud800b';
     assert.equal(div.id[0], 'a');
     assert.equal(div.id, 'a�b', 'it becomes U+FFFD, as TextEncoder does');
   });
 
   test('sequences of strings', () => {
-    const div = new margen.Document().createElement('div');
+    const div = new margen.Window().document.createElement('div');
     const classes = div.classList;
     classes.add('a', 'b', 'a');
     assert.equal(classes.value, 'a b');
@@ -194,7 +194,7 @@ describe('strings', () => {
 
 describe('errors', () => {
   test('invalid character', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     assert.throws(() => document.createElement('not a name'), (error) => {
       assert.ok(error instanceof margen.InvalidCharacterError);
       assert.ok(error instanceof margen.DomException);
@@ -207,7 +207,7 @@ describe('errors', () => {
   });
 
   test('hierarchy request', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const parent = document.createElement('div');
     const child = document.createElement('div');
     parent.appendChild(child);
@@ -215,7 +215,7 @@ describe('errors', () => {
   });
 
   test('SyntaxError keeps its web name without hiding the global one', () => {
-    const div = new margen.Document().createElement('div');
+    const div = new margen.Window().document.createElement('div');
     assert.throws(() => div.classList.add(''), (error) => {
       assert.ok(error instanceof margen.SyntaxError);
       assert.ok(!(error instanceof globalThis.SyntaxError));
@@ -226,7 +226,7 @@ describe('errors', () => {
   });
 
   test('a failed call changes nothing', () => {
-    const classes = new margen.Document().createElement('div').classList;
+    const classes = new margen.Window().document.createElement('div').classList;
     classes.add('ok');
     assert.throws(() => classes.add('fine', 'has space'), margen.InvalidCharacterError);
     assert.equal(classes.value, 'ok');
@@ -247,16 +247,16 @@ describe('errors', () => {
 
 describe('dictionaries and unions', () => {
   test('EventInit', () => {
-    const document = new margen.Document();
-    assert.equal(new margen.Event(document, 'click').bubbles, false, 'no dictionary: the defaults');
-    assert.equal(new margen.Event(document, 'click', { bubbles: true }).bubbles, true);
-    assert.equal(new margen.Event(document, 'click', {}).bubbles, false);
-    assert.equal(new margen.Event(document, 'click', null).bubbles, false);
-    assert.equal(new margen.Event(document, 'click', { bubbles: 1 }).bubbles, true, 'ToBoolean');
+    const document = new margen.Window().document;
+    assert.equal(new margen.Event('click').bubbles, false, 'no dictionary: the defaults');
+    assert.equal(new margen.Event('click', { bubbles: true }).bubbles, true);
+    assert.equal(new margen.Event('click', {}).bubbles, false);
+    assert.equal(new margen.Event('click', null).bubbles, false);
+    assert.equal(new margen.Event('click', { bubbles: 1 }).bubbles, true, 'ToBoolean');
   });
 
   test('a union takes a dictionary, a boolean, null or nothing', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const div = document.createElement('div');
     const calls = [];
     const listener = new margen.EventListener((event) => calls.push(event.type));
@@ -264,57 +264,57 @@ describe('dictionaries and unions', () => {
     div.addEventListener('b', listener, true);
     div.addEventListener('c', listener, null);
     div.addEventListener('d', listener);
-    for (const name of ['a', 'a', 'b']) div.dispatchEvent(new margen.Event(document, name));
+    for (const name of ['a', 'a', 'b']) div.dispatchEvent(new margen.Event(name));
     assert.deepEqual(calls, ['a', 'b'], "'a' was once; 'b' ran once");
   });
 
   test('a union rejects other types', () => {
-    const div = new margen.Document().createElement('div');
+    const div = new margen.Window().document.createElement('div');
     const listener = makeListener();
     assert.throws(() => div.addEventListener('a', listener, 'capture'), /expected one of/);
   });
 
   test('a function can stand in for a listener', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const div = document.createElement('div');
     let seen = 0;
     div.addEventListener('x', () => { seen++; });
-    div.dispatchEvent(new margen.Event(document, 'x'));
+    div.dispatchEvent(new margen.Event('x'));
     assert.equal(seen, 1);
   });
 });
 
 describe('callbacks', () => {
   test('the listener receives the event', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const div = document.createElement('div');
     const seen = [];
     const weakDiv = new WeakRef(div);   // a closure holding its own target would be a loop the collector cannot see
     div.addEventListener('click', new margen.EventListener((event) => {
       seen.push([event.type, event instanceof margen.Event, event.currentTarget.equals(weakDiv.deref())]);
     }));
-    assert.equal(div.dispatchEvent(new margen.Event(document, 'click')), true);
+    assert.equal(div.dispatchEvent(new margen.Event('click')), true);
     assert.deepEqual(seen, [['click', true, true]]);
   });
 
   test('an event may be kept after the callback', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const div = document.createElement('div');
     const kept = [];
     div.addEventListener('x', (event) => kept.push(event));
-    div.dispatchEvent(new margen.Event(document, 'x'));
+    div.dispatchEvent(new margen.Event('x'));
     assert.equal(kept[0].type, 'x', 'the wrapper holds its own reference');
   });
 
   test('an exception in a listener is reported and dispatch goes on', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const div = document.createElement('div');
     const order = [];
     margen.setCallbackErrorHandler(collectError);
     try {
       div.addEventListener('x', () => { order.push('bad'); throw new Error('boom'); });
       div.addEventListener('x', () => order.push('good'));
-      div.dispatchEvent(new margen.Event(document, 'x'));
+      div.dispatchEvent(new margen.Event('x'));
     } finally {
       margen.setCallbackErrorHandler();
     }
@@ -333,7 +333,7 @@ describe('callbacks', () => {
     // shows when that reference was dropped.
     const registry = { collected: 0 };
     const finalization = new FinalizationRegistry(() => { registry.collected++; });
-    let document = new margen.Document();
+    let document = new margen.Window().document;
     let div = document.createElement('div');
     (() => {
       const token = {};
@@ -356,19 +356,19 @@ describe('callbacks', () => {
   });
 
   test('a listener may change the tree', () => {
-    const document = new margen.Document();
+    const document = new margen.Window().document;
     const div = document.createElement('div');
     div.addEventListener('x', (event) => {
       margen.Node.downcast(event.currentTarget).appendChild(document.createElement('i'));
     });
-    div.dispatchEvent(new margen.Event(document, 'x'));
+    div.dispatchEvent(new margen.Event('x'));
     assert.ok(div.hasChildNodes());
   });
 });
 
 describe('threads', () => {
   test('a release off the document thread is queued, then run on it', async () => {
-    let document = new margen.Document();
+    let document = new margen.Window().document;
     let div = document.createElement('div');
     assert.equal(counters.liveObjects(), 2);
     // Another thread drops one reference of the div: it must not release at once.
