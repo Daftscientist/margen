@@ -121,8 +121,17 @@ typedef void (*margen_free_fn)(void* user_data);
 MARGEN_API void margen_release_later(void* handle, void (*release)(void* handle));
 MARGEN_API size_t margen_drain_release_queue(void);
 
-/* Makes the calling thread the document thread, if no thread is yet. Returns true on the document thread. */
+/* Any thread may call any function: the real library hands a call from another thread to its document thread, and the
+ * double lets one thread at a time into its functions (see margen_testdouble.c). */
 MARGEN_API bool margen_init(void);
+MARGEN_API bool margen_init_document_thread(void);
+MARGEN_API bool margen_is_document_thread(void);
+
+/* Run a job on the document thread and wait for it (the double runs it on the calling thread, one at a time with the
+ * API's other calls), or queue it and return at once (the double runs it on a thread of its own). */
+typedef void (*margen_job_fn)(void* context);
+MARGEN_API bool margen_run_on_document_thread(margen_job_fn job, void* context);
+MARGEN_API bool margen_post_to_document_thread(margen_job_fn job, void* context);
 
 /* ---------------------------------------------------------------------------------------------------------------------
  * Nullable numbers and booleans (section 3).

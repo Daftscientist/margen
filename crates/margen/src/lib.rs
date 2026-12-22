@@ -23,9 +23,43 @@
 //!
 //! # Threads
 //!
-//! The engine belongs to one thread, the document thread. The first [`Window`] (or [`init`]) makes the calling thread
-//! that thread; from then on every handle must be used on it. The handles hold engine objects that count their
-//! references without synchronisation, so they are neither `Send` nor `Sync`.
+//! Any thread can use anything. The engine runs on one thread of its own, the document thread, which starts with the
+//! first [`Window`] (or [`init`]). A call made on that thread runs directly. A call made on any other thread is handed
+//! to it and waits for the result, so a [`Window`] and every handle that comes from it is [`Send`] and [`Sync`], and
+//! several threads may use one document at once: their calls run one at a time, in the order they arrive.
+//!
+//! A listener or other callback runs on the thread whose call caused it, while that call waits: the closure you give
+//! to `add_event_listener` runs on whichever thread calls `dispatch_event`. So the closures are `Send`, and a
+//! callback may call the engine again. [`Window::batch`] runs a closure on the document thread, where its calls are
+//! direct and the callbacks it causes run on the document thread too: use it for many calls in a row, so they cost one
+//! hand-over (about eight microseconds) instead of one each.
+//!
+//! ```
+//! use margen::{Window, WindowInit};
+//! use std::sync::{Arc, Mutex};
+//!
+//! let window = Window::new(WindowInit { html: Some("<p id=a>one</p><p id=b>two</p>".into()), ..Default::default() }).unwrap();
+//! let document = window.document();
+//! let heard = Arc::new(Mutex::new(Vec::new()));
+//! let workers: Vec<_> = (0..4)
+//!     .map(|n| {
+//!         let document = document.clone();
+//!         let heard = heard.clone();
+//!         std::thread::spawn(move || {
+//!             let paragraph = document.query_selector("#a").unwrap().unwrap();
+//!             paragraph.set_attribute(&format!("data-n{n}"), "x").unwrap(); // from another thread: handed over
+//!             heard.lock().unwrap().push(paragraph.has_attribute(&format!("data-n{n}")).unwrap());
+//!         })
+//!     })
+//!     .collect();
+//! for worker in workers {
+//!     worker.join().unwrap();
+//! }
+//! assert_eq!(*heard.lock().unwrap(), [true; 4]);
+//! // Twenty calls, one hand-over:
+//! let ids = window.batch(|document| (0..20).map(|_| document.query_selector("#b").unwrap().unwrap().id()).collect::<Vec<_>>()).unwrap();
+//! assert_eq!(ids.len(), 20);
+//! ```
 //!
 //! # What runs
 //!
@@ -53,23 +87,26 @@ pub mod sys {
     include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
 
-/// Makes the calling thread the document thread and sets the engine up on it: the name tables, the DOM, the HTML and
-/// XML parsers, the style engine. Returns false on any thread other than the document thread. [`Window::new`] calls it
-/// for you.
+/// Starts the engine thread, if it is not running yet, and sets the engine up on it: the name tables, the DOM, the HTML
+/// and XML parsers, the style engine. Any thread may call it, and any number of times. Returns false only if the engine
+/// cannot run, because a thread of the program's own took the document thread (`margen_wtf::engine::adopt`).
+/// [`Window::new`] calls it for you.
 pub fn init() -> bool {
-    if margen_wtf::engine::adopt().is_err() {
-        return false;
-    }
-    // The markup layer brings the DOM and the name tables; the style layer the SVG namespace it needs.
-    markdom::MARKUP_LAYER.ensure();
-    cssstyle::STYLE_LAYER.ensure();
-    true
+    // The set-up runs on the engine thread, whichever thread asks. The markup layer brings the DOM and the name tables;
+    // the style layer the SVG namespace it needs.
+    margen_platform::thread::catch_panic(|| {
+        margen_wtf::engine::run(|| {
+            markdom::MARKUP_LAYER.ensure();
+            cssstyle::STYLE_LAYER.ensure();
+        })
+    })
+    .is_ok()
 }
 
 /// `margen_init` (margen/margen.h): [`init`] for C. A panic is reported as `false`, never unwound into the caller.
 #[no_mangle]
 pub extern "C" fn margen_init() -> bool {
-    margen_platform::thread::catch_panic(init).unwrap_or(false)
+    init()
 }
 
 /// An engine a [`Window`] runs, named by the highest stage it adds.
@@ -129,6 +166,14 @@ impl Default for WindowInit {
     }
 }
 
+fn engine_unavailable() -> DomException {
+    DomException {
+        code: margen_abi::sys::MARGEN_INVALID_STATE_ERR as i32,
+        name: "InvalidStateError".into(),
+        message: "the engine cannot run: another thread of the program is the document thread, and must make every call itself".into(),
+    }
+}
+
 /// The object a browser gives a page: a document made from the content and settings in [`WindowInit`], with the
 /// engines it lists. From [`Window::document`] on, everything is the standard DOM and CSSOM.
 pub struct Window(NonNull<sys::margen_window>);
@@ -137,11 +182,7 @@ impl Window {
     /// Parses `init.html` into a new document, as a browser would, and checks the engine list.
     pub fn new(init: WindowInit) -> Result<Window, DomException> {
         if !self::init() {
-            return Err(DomException {
-                code: margen_abi::sys::MARGEN_INVALID_STATE_ERR as i32,
-                name: "InvalidStateError".into(),
-                message: "windows belong to the document thread, the thread that created the first window: create this one there".into(),
-            });
+            return Err(engine_unavailable());
         }
         let engines: Vec<sys::margen_engine> = init.engines.iter().map(|e| e.raw()).collect();
         let raw = sys::margen_window_init {
@@ -158,7 +199,7 @@ impl Window {
             engine_count: engines.len(),
         };
         let mut window = core::ptr::null_mut();
-        // SAFETY: every string and the engine list outlive the call; on the document thread.
+        // SAFETY: every string and the engine list outlive the call; the call is handed to the document thread when made elsewhere.
         runtime::check(unsafe { sys::margen_window_new(&raw, &mut window) })?;
         Ok(Window(NonNull::new(window).expect("margen_window_new gives a window when it succeeds")))
     }
@@ -194,10 +235,19 @@ impl Window {
     pub fn get_computed_style(&self, element: &dom::Element, pseudo_element: Option<&str>) -> Result<cssom::CssStyleDeclaration, DomException> {
         let mut result = core::ptr::null_mut();
         let pseudo = Str::from_option(pseudo_element);
-        // SAFETY: the element is a live handle; on the document thread.
+        // SAFETY: the element is a live handle; the call is handed to the document thread when made elsewhere.
         runtime::check(unsafe { sys::margen_window_get_computed_style(self.0.as_ptr(), element.as_raw().cast(), pseudo, &mut result) })?;
         // SAFETY: a new reference on success.
         Ok(unsafe { cssom::CssStyleDeclaration::from_owned(result.cast()) }.expect("a style declaration on success"))
+    }
+
+    /// Runs `f` on the document thread, with the window's document, and returns its result; waits for it when called from
+    /// another thread. Inside `f` every call is direct, and the callbacks it causes run on the document thread, so many
+    /// calls in a row cost one hand-over instead of one each. Fails with `InvalidStateError` only when the engine cannot
+    /// run it (`margen_wtf::engine::adopt` was used).
+    pub fn batch<R: Send>(&self, f: impl FnOnce(&dom::Document) -> R + Send) -> Result<R, DomException> {
+        let document = self.document();
+        margen_abi::run_on_document_thread(move || f(&document)).ok_or_else(engine_unavailable)
     }
 
     /// The raw handle, for the C functions of `margen/window.h`. The window keeps its reference.
@@ -205,6 +255,11 @@ impl Window {
         self.0.as_ptr()
     }
 }
+
+// SAFETY: every function of margen/window.h hands a call made on another thread to the document thread and waits for it
+// (margen/abi.h, "Threads"), so a window may be used, shared and dropped from any thread.
+unsafe impl Send for Window {}
+unsafe impl Sync for Window {}
 
 impl Clone for Window {
     fn clone(&self) -> Self {
@@ -219,7 +274,7 @@ impl Drop for Window {
     }
 }
 
-/// Runs every release queued from another thread (`margen_release_later`); call it on the document thread.
+/// Runs every release queued from another thread (`margen_release_later`); any thread may call it.
 pub fn drain_release_queue() -> usize {
     margen_abi::drain_release_queue()
 }
