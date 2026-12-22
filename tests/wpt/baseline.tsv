@@ -78905,6 +78905,7 @@ css/css-grid/grid-item-non-auto-height-stretch-001.html	PASS
 css/css-grid/grid-item-non-auto-height-stretch-002.html	PASS
 css/css-grid/grid-item-non-auto-height-stretch-003.html	PASS
 css/css-grid/grid-item-non-auto-height-stretch-004.html	PASS
+css/css-grid/grid-item-percentage-quirk-002.html	PASS
 css/css-grid/grid-items/anonymous-grid-item-001.html	PASS
 css/css-grid/grid-items/aspect-ratio-001.html	PASS
 css/css-grid/grid-items/aspect-ratio-002.html	PASS

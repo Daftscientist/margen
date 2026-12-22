@@ -20,8 +20,8 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 65.6%: 226,344 of 345,119 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-65.6%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 47.6%: 19,547 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-47.6%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 65.6%: 226,345 of 345,120 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-65.6%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 47.6%: 19,548 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-47.6%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -120,7 +120,7 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 | CSS selectors | 5,465 | 6,301 | 86.7% | 616 | 1,127 | 54.7% |
 | CSS cascade, values and syntax | 11,043 | 17,908 | 61.7% | 1,277 | 1,860 | 68.7% |
 | CSS block and inline layout | 24,081 | 39,377 | 61.2% | 4,465 | 11,569 | 38.6% |
-| CSS flexbox, grid, tables and columns | 7,507 | 28,156 | 26.7% | 4,553 | 7,149 | 63.7% |
+| CSS flexbox, grid, tables and columns | 7,508 | 28,157 | 26.7% | 4,554 | 7,149 | 63.7% |
 | CSS text and fonts | 7,620 | 14,920 | 51.1% | 688 | 4,525 | 15.2% |
 | CSS painting and effects | 31,092 | 56,628 | 54.9% | 3,354 | 5,818 | 57.6% |
 | Animations and transitions | 5,097 | 11,362 | 44.9% | 884 | 1,751 | 50.5% |
@@ -128,16 +128,16 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 | SVG | 480 | 4,029 | 11.9% | 445 | 883 | 50.4% |
 | Events, selection and observers | 334 | 1,584 | 21.1% | 351 | 835 | 42.0% |
 | Images | 1 | 1 | 100.0% | 1 | 68 | 1.5% |
-| **All** | **226,344** | **345,119** | **65.6%** | **19,547** | **41,030** | **47.6%** |
+| **All** | **226,345** | **345,120** | **65.6%** | **19,548** | **41,030** | **47.6%** |
 
-Measured on 2026-12-22 against web-platform-tests `4f52a077`. The script tests that run in Bun were measured by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun) at commit [`0fb0e646`](https://github.com/Daftscientist/margen/commit/0fb0e6469a706cfaeaf7df66719702a960a46874), and the other tests by the engine job, as the baseline had them at commit [`86226620`](https://github.com/Daftscientist/margen/commit/862266205228d73b751b62847a9673402862a4e1). The [engine workflow](.github/workflows/engine.yml) updates this table on every merge to `main`. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-22 at commit [`2da4fa02`](https://github.com/Daftscientist/margen/commit/2da4fa022f0560342e22930827edaafd9757e0d5), against web-platform-tests `4f52a077`. The script tests that run in Bun were measured by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun), run by hand, and the other tests by the engine job. The [engine workflow](.github/workflows/engine.yml) updates this table on every merge to `main`, with the script tests as [the baseline](tests/wpt/baseline.tsv) has them. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
 
 ### One test suite, five languages
 
-Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Then the same calls are made again from Rust, C and C++, and from Python as far as its package goes, through the API you would use. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
+Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Margen's own `window` and `document`, and every call they make is written down with its answer. Bun reaches the engine through a layer made for these tests, not through the `margen` package for Bun, so that package is not tested here. Then the same calls are made again from Rust, C and C++, and from Python as far as its package goes, through the API you would use. Each language must get the same strings, the same errors, the same callbacks in the same order, and the same object when the same node comes back.
 
 <p align="center">
   <picture>

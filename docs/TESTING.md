@@ -33,15 +33,15 @@ The job is fast enough for every pull request. On the 64-core builder, compiling
 
 ## Results
 
-Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the README's, which the workflow rewrites after every merge; the build, plumbing, feature-test and LayoutTests rows were measured on the paintcompose branch the same day, with the fonts of the CI image.
+Measured on 2026-12-22 by the engine job, except the script tests, which that job does not run: the results of the row that includes them are from [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun), run by hand. The web-platform-tests figures are the README's. The engine workflow rewrites those after every merge, with the script tests as the baseline has them. The build, plumbing, feature-test and LayoutTests rows were measured on the paintcompose branch the same day, with the fonts of the CI image.
 
 | Step | Result |
 |---|---|
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset, the engine job's part | 19,984 of 21,756 enrolled tests pass (91.9%) |
-| Web-platform-tests subset, with the script tests run under Bun | Conformance 65.6%: 226,344 of 345,119 enrolled tests pass. Coverage 47.6%: 19,547 of 41,030 applicable test files are enrolled. Before the script tests were enrolled the two were 91.9% and 24.0%: conformance fell because the subset now has the tests of parts that the window lacks, not because a test stopped passing |
+| Web-platform-tests subset, the engine job's part | 19,985 of 21,757 enrolled tests pass (91.9%) |
+| Web-platform-tests subset, with the script tests run under Bun | Conformance 65.6%: 226,345 of 345,120 enrolled tests pass. Coverage 47.6%: 19,548 of 41,030 applicable test files are enrolled. Before the script tests were enrolled the two were 91.9% and 24.0%: conformance fell because the subset now has the tests of parts that the window lacks, not because a test stopped passing |
 | LayoutTests reftests | 1,440 of 1,682 tests pass (85.6%) |
 | LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
 
@@ -55,7 +55,7 @@ The conditional rules and media queries area is the reftests of `css/css-conditi
 
 The generated content area (added 2026-12-22 with the `stylecompose` crate) holds the reftests of `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/` and `css/CSS2/lists/`: the boxes of `::before` and `::after`, counters and quotes, list markers, the other pseudo-elements and the values of `display`, which the style composer builds into the box tree. The web-platform-tests of restyling after a change are script tests and are not in it; the plumbing program `margen_stylecompose_plumbing` checks that ground.
 
-The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,317 of its 3,190 tests pass in the baseline (flexbox 832 of 931, grid 1,056 of 1,590, columns 245 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
+The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,335 of its 3,191 tests pass in the baseline (flexbox 832 of 931, grid 1,073 of 1,591, columns 246 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
 
 The painting area (added 2026-12-22 with the `paintcompose` crate) holds the reftests of `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/` and `css/css-masking/`: backgrounds, borders and their images, shadows, colours, gradients, transforms, blending and masks, as WebKit's own painters draw them. Of its 2,454 tests, 2,046 pass: `css-backgrounds` 423 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 35 of 48, `css-masking` 328 of 389. The plumbing program `margen_paintcompose_plumbing` checks the display list the painters record against the engine's own picture.
 
