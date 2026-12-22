@@ -28,23 +28,18 @@ accessibility/AXAttributeCacheScope.cpp
 accessibility/AXComputedObjectAttributeCache.cpp
 accessibility/AXDetachedRuntimeHost.cpp
 accessibility/AXCoreObject.cpp @header:RenderStyleGetters
-accessibility/AXCrossProcessSearch.cpp
-accessibility/AXGeometryManager.cpp
-accessibility/AXLiveRegionManager.cpp
-accessibility/AXLocalFrame.cpp
 accessibility/AXLogger.cpp
 accessibility/AXLoggerBase.cpp
 accessibility/AXObjectCache.cpp @header:RenderStyleGetters
 accessibility/AXObjectRareData.cpp
+accessibility/AXPlatformBridge.cpp
 accessibility/AXRemoteFrame.cpp
 accessibility/AXSearchManager.cpp
 accessibility/AXStitchUtilities.cpp @header:RenderStyleGetters
 accessibility/AXTableHelpers.cpp @header:RenderStyleGetters
 accessibility/AXTextMarker.cpp
-accessibility/AXTextRun.cpp
 accessibility/AXTextStateChangeIntent.cpp
 accessibility/AXTreeDump.cpp
-accessibility/AXTreeStore.cpp
 accessibility/AXUtilities.cpp
 accessibility/AXImageMapHelpers.cpp
 accessibility/AXListHelpers.cpp @header:RenderStyleGetters
@@ -66,8 +61,6 @@ accessibility/AccessibilitySpinButton.cpp
 accessibility/AccessibilitySpinButtonPart.cpp
 accessibility/AccessibilityTableColumn.cpp
 accessibility/AccessibilityTableHeaderContainer.cpp
-accessibility/isolatedtree/AXIsolatedObject.cpp
-accessibility/isolatedtree/AXIsolatedTree.cpp @header:RenderStyleGetters
 animation/AcceleratedEffectStackUpdater.cpp
 animation/AcceleratedTimelinesUpdater.cpp
 animation/AnimationEffect.cpp
