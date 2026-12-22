@@ -321799,7 +321799,7 @@ html/syntax/charset/with-inheritance.html | Check undefined (6)	FAIL
 html/syntax/charset/with-inheritance.html | Check undefined (7)	FAIL
 html/syntax/charset/with-inheritance.html | Check undefined (8)	FAIL
 html/syntax/charset/with-inheritance.html | Check undefined (9)	FAIL
-html/syntax/parsing-html-fragments/fragment-parse-form-in-template-001.html | management of form element pointer inside of a <template>	FAIL
+html/syntax/parsing-html-fragments/fragment-parse-form-in-template-001.html | management of form element pointer inside of a <template>	PASS
 html/syntax/parsing-html-fragments/fragment-parse-form-in-template-002.html | management of form element pointer inside of template contents	PASS
 html/syntax/parsing-html-fragments/fragment-parse-form-owner-001.html | parser-assigned form owner in a DOMParser document	FAIL
 html/syntax/parsing-html-fragments/fragment-parse-form-owner-001.html | parser-assigned form owner in a document parse	FAIL
@@ -321881,10 +321881,10 @@ html/syntax/parsing/adoption_agency_check_the_end_tag_name.html | The algorithm 
 html/syntax/parsing/ambiguous-ampersand.html | Check div structure: document.write	FAIL
 html/syntax/parsing/ambiguous-ampersand.html | Check div structure: network	PASS
 html/syntax/parsing/ambiguous-ampersand.html | Check number of divs	FAIL
-html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed at the start of a fragment with <annotation-xml> context (non-integration-point MathML element)	FAIL
-html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed at the start of a fragment with <ms> context (MathML text integration point)	FAIL
-html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed at the start of a fragment with <path> context (non-integration-point SVG element)	FAIL
-html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed at the start of a fragment with <title> context (SVG HTML integration point)	FAIL
+html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed at the start of a fragment with <annotation-xml> context (non-integration-point MathML element)	PASS
+html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed at the start of a fragment with <ms> context (MathML text integration point)	PASS
+html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed at the start of a fragment with <path> context (non-integration-point SVG element)	PASS
+html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed at the start of a fragment with <title> context (SVG HTML integration point)	PASS
 html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed when fragment-parsing with <desc> context (SVG HTML integration point)	PASS
 html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed when fragment-parsing with <foreignObject> context (SVG HTML integration point)	PASS
 html/syntax/parsing/cdata-in-integration-point-fragment.html | CDATA allowed when fragment-parsing with <mi> context (MathML text integration point)	PASS

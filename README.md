@@ -20,7 +20,7 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 64.7%: 224,063 of 346,059 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-64.7%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 64.7%: 224,068 of 346,059 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-64.7%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 43.3%: 17,779 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-43.3%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
@@ -114,7 +114,7 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 
 | Area | Tests passing | Tests enrolled | Conformance | Files enrolled | Files applicable | Coverage |
 |---|---:|---:|---:|---:|---:|---:|
-| HTML parsing and serialization | 5,210 | 7,863 | 66.3% | 331 | 554 | 59.7% |
+| HTML parsing and serialization | 5,215 | 7,863 | 66.3% | 331 | 554 | 59.7% |
 | DOM | 56,545 | 68,541 | 82.5% | 915 | 1,257 | 72.8% |
 | HTML elements and rendering | 69,814 | 85,309 | 81.8% | 1,372 | 2,666 | 51.5% |
 | CSS selectors | 5,465 | 6,311 | 86.6% | 625 | 1,127 | 55.5% |
@@ -128,7 +128,7 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 | SVG | 526 | 4,115 | 12.8% | 461 | 883 | 52.2% |
 | Events, selection and observers | 335 | 1,771 | 18.9% | 418 | 835 | 50.1% |
 | Images | 1 | 2 | 50.0% | 2 | 68 | 2.9% |
-| **All** | **224,063** | **346,059** | **64.7%** | **17,779** | **41,030** | **43.3%** |
+| **All** | **224,068** | **346,059** | **64.7%** | **17,779** | **41,030** | **43.3%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
@@ -151,12 +151,12 @@ Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Mar
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|
-| Python | 10,381 | 50,559 | 33 | 927,166 | 9,058,482 | 0 |
-| Rust | 10,381 | 9,109,041 | 1,517 | 927,166 | 0 | 0 |
-| C | 10,381 | 9,109,041 | 1,517 | 927,166 | 0 | 0 |
-| C++ | 10,381 | 9,109,041 | 1,517 | 927,166 | 0 | 0 |
+| Python | 10,381 | 50,559 | 33 | 927,137 | 9,058,448 | 0 |
+| Rust | 10,381 | 9,109,007 | 1,517 | 927,137 | 0 | 0 |
+| C | 10,381 | 9,109,007 | 1,517 | 927,137 | 0 | 0 |
+| C++ | 10,381 | 9,109,007 | 1,517 | 927,137 | 0 | 0 |
 
-Replayed on 2026-12-22 at commit [`0f3b57a3`](https://github.com/Daftscientist/margen/commit/0f3b57a3437b3903c1102beb18e36cf28d95c807) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,602 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Replayed on 2026-12-22 at commit [`f92ebebc`](https://github.com/Daftscientist/margen/commit/f92ebebcd78fcf755c14de3eb8428d22fb85a8d0) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,757 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.6% of the calls, and a replay stops at the first change it cannot make.
 <!-- replay-results:end -->
 
