@@ -1,0 +1,7 @@
+# Reftests that only reach their final state when script runs, and are left out of the selection for that reason
+# (scripts/reftest-manifest.py reads this file; reason "needs-script" in excluded.tsv; docs/TESTING.md says why).
+# Format: test <TAB> what the page does. Entries are for pages the "script" rule cannot see: the script is an inline
+# event handler, not a <script> element. Add a test only when its handler changes what the page shows, and its
+# reference shows the changed page: never because it fails. Sorted by test path.
+css/CSS2/text/letter-spacing-102.xht	onload sets letter-spacing on a span; the reference has the style from the start
+css/selectors/invalidation/any-link-attribute-removal.html	onload removes the href of the link; the reference has no href from the start

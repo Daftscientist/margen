@@ -81,6 +81,20 @@ The README's table is the current one, updated after every merge. The failures a
 
 Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script.
 
+## Reftests: which are run and how one is judged
+
+A reftest is a page with a reference page that must look the same (`rel=match`) or different (`rel=mismatch`). [`scripts/reftest-manifest.py`](../scripts/reftest-manifest.py) finds them in the pinned WPT checkout and writes [`tests/reftests/excluded.tsv`](../tests/reftests/excluded.tsv), a row for each one it leaves out and why. [`scripts/run-reftests.py`](../scripts/run-reftests.py) runs the rest through `margen_reftest` (800 by 600 pixels, scripting off, an exact comparison unless the test says `<meta name=fuzzy>`).
+
+**Left out by a rule.** The test or one of its references has a `<script>` element, `reftest-wait`, an iframe, object, embed, video, audio or canvas, a remote URL, or is a print test. The rules read the files, never the results.
+
+**Left out by a list.** Scripting is off, so an inline event handler never runs. A page that only reaches its final state when one runs would be compared in its start state against a reference that shows the final one, and the test would count as an engine failure that the engine cannot fix. The rule for `<script>` does not see those pages, and a rule for every inline handler would also drop reftests that pass without the handler running, so [`tests/reftests/needs-script.tsv`](../tests/reftests/needs-script.tsv) names each page and what its handler does. Two are listed: `css/CSS2/text/letter-spacing-102.xht` (onload sets `letter-spacing` on a span) and `css/selectors/invalidation/any-link-attribute-removal.html` (onload removes the `href` of a link). They are in `excluded.tsv` with the reason `needs-script`. They are left out of the totals, not counted as passes, and the reason is in [STUBS.md](STUBS.md). An entry is added only when the handler decides what the page shows; a test that fails for another reason does not go on the list.
+
+**A pass.** A test passes when every `rel=mismatch` reference differs and at least one `rel=match` reference is equal and, if that reference has references of its own, they hold too. References may loop back: `text-indent-115.xht` matches a reference that matches a second one that matches the first again. Reaching a file that is already on the chain ends the chain there, so a loop passes when every comparison in it passes, and a failing comparison or a mismatch that holds the wrong way inside a loop still fails the test.
+
+**The quick sample.** [`tests/reftests/quick.txt`](../tests/reftests/quick.txt) is a fixed sample. When the manifest is regenerated it keeps the sample and drops only the tests that are no longer selected; `--resample-quick` draws it again.
+
+The runner's judging and the list are tested without the engine or a WPT checkout: `python3 -I tests/reftests/test_run_reftests.py` (chains and loops, on synthetic graphs) and `python3 -I tests/reftests/test_reftest_manifest.py` (the list).
+
 ## Web-platform-tests: conformance and coverage
 
 Two numbers say where Margen stands on web-platform-tests (WPT). They answer different questions, so they are reported separately, as the two badges at the top of the [README](../README.md) and in its [per-area table](../README.md#web-platform-tests-results).
