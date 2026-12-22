@@ -13,6 +13,7 @@
 #include "FontCascadeInlines.h"
 #include "FormattingContext.h"
 #include "HTMLElement.h"
+#include "HTMLImageElement.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "HTMLTableCellElement.h"
@@ -135,8 +136,7 @@ private:
         if (!element.isHTMLElement())
             return true; // SVG and MathML.
         static constexpr std::array tags {
-            &HTMLNames::imgTag, &HTMLNames::videoTag, &HTMLNames::audioTag, &HTMLNames::canvasTag, &HTMLNames::iframeTag,
-            &HTMLNames::frameTag, &HTMLNames::framesetTag, &HTMLNames::embedTag, &HTMLNames::objectTag, &HTMLNames::inputTag,
+            &HTMLNames::videoTag, &HTMLNames::audioTag, &HTMLNames::frameTag, &HTMLNames::framesetTag, &HTMLNames::embedTag, &HTMLNames::objectTag, &HTMLNames::inputTag,
             &HTMLNames::textareaTag, &HTMLNames::selectTag, &HTMLNames::buttonTag, &HTMLNames::meterTag, &HTMLNames::progressTag,
             &HTMLNames::fieldsetTag, &HTMLNames::legendTag, &HTMLNames::detailsTag, &HTMLNames::summaryTag, &HTMLNames::marqueeTag,
             &HTMLNames::attachmentTag, &HTMLNames::modelTag,
@@ -340,19 +340,10 @@ private:
             appendChildren(element, parentBox, parentIsInlineBox, children);
             return;
         }
-        if (element.shadowRoot())
-            return fail(element, "elements with a shadow tree are not laid out without the render tree yet"_s);
-        if (needsSpecialRenderer(element))
-            return fail(element, "replaced elements, form controls and elements with a special renderer are not laid out without the render tree yet"_s);
-        // A sticky box is offset against the scrollport of its nearest scrolling ancestor, which the layout core does not
-        // know about (the render tree's layers do). Fixed boxes need no scrolling: nothing here is ever scrolled, so the
-        // viewport is the initial containing block, as the layout core takes it.
-        if (style->position() == PositionType::Sticky)
-            return fail(element, "sticky positioning is not laid out without the render tree yet"_s);
-        // Columns are laid out by the render tree's fragmented flows (RenderMultiColumnFlow), which the layout core has no
-        // counterpart for.
-        if (style->specifiesColumns())
-            return fail(element, "multi-column layout is not laid out without the render tree yet"_s);
+        if (reportIfUnsupported(element, *style))
+            return;
+        if (isReplaced(element))
+            return appendReplaced(element, *style, parentIsInlineBox, children);
 
         auto attributes = elementAttributes(element);
         auto clonedStyle = Style::ComputedStyle::clone(*style);
@@ -388,6 +379,87 @@ private:
         if (!m_unsupported.isNull())
             return;
         attachChildren(*box, WTF::move(grandchildren));
+        setBox(element, *box);
+        children.append(WTF::move(box));
+    }
+
+    // The checks every element that makes a box goes through, table parts included. Reports the element and returns
+    // true when this layout cannot lay it out.
+    bool reportIfUnsupported(Element& element, const Style::ComputedStyle& style)
+    {
+        if (element.shadowRoot()) {
+            fail(element, "elements with a shadow tree are not laid out without the render tree yet"_s);
+            return true;
+        }
+        if (needsSpecialRenderer(element)) {
+            fail(element, "form controls, media, embedded content and elements with a special renderer are not laid out without the render tree yet"_s);
+            return true;
+        }
+        if (is<HTMLImageElement>(element) && !(style.logicalWidth().tryFixed() && style.logicalHeight().tryFixed())) {
+            // Without the render tree nothing loads the image, so its natural size is unknown; it is known not to
+            // matter only when both the width and the height are given.
+            fail(element, "an image is laid out without the render tree only when both its width and height are given"_s);
+            return true;
+        }
+        // A sticky box is offset against the scrollport of its nearest scrolling ancestor, which the layout core does not
+        // know about (the render tree's layers do). Fixed boxes need no scrolling: nothing here is ever scrolled, so the
+        // viewport is the initial containing block, as the layout core takes it.
+        if (style.position() == PositionType::Sticky) {
+            fail(element, "sticky positioning is not laid out without the render tree yet"_s);
+            return true;
+        }
+        // Columns are laid out by the render tree's fragmented flows (RenderMultiColumnFlow), which the layout core has no
+        // counterpart for.
+        if (style.specifiesColumns()) {
+            fail(element, "multi-column layout is not laid out without the render tree yet"_s);
+            return true;
+        }
+        return false;
+    }
+
+    // The replaced elements this layout sizes without the render tree: those whose natural size needs no loaded
+    // resource (see reportIfUnsupported for images).
+    static bool isReplaced(const Element& element)
+    {
+        return element.hasTagName(HTMLNames::imgTag) || element.hasTagName(HTMLNames::canvasTag) || element.hasTagName(HTMLNames::iframeTag);
+    }
+
+    // A replaced element: one box, sized by the layout core from its natural size (CSS 2 10.3.2 and 10.6.2), with no
+    // boxes for its children (a canvas's fallback content and an iframe's are not rendered). As RenderReplaced, the
+    // inner display type is ignored: it is an atomic inline-level box or a block-level one.
+    void appendReplaced(Element& element, const Style::ComputedStyle& style, bool parentIsInlineBox, Children& children)
+    {
+        auto replacedStyle = Style::ComputedStyle::clone(style);
+        if (!style.display().isInlineType())
+            replacedStyle.setDisplay(Style::DisplayType::BlockFlow);
+        else
+            replacedStyle.setDisplay(Style::DisplayType::InlineFlow);
+        auto [nodeType, replacedAttributes] = [&]() -> std::pair<Box::NodeType, ElementBox::ReplacedAttributes> {
+            if (element.hasTagName(HTMLNames::canvasTag)) {
+                // HTMLCanvasElement::size: the width and height attributes, 300 by 150 when absent or invalid. The
+                // natural ratio follows from them.
+                auto dimension = [&](const QualifiedName& name, int fallback) {
+                    auto value = parseHTMLNonNegativeInteger(element.attributeWithoutSynchronization(name));
+                    return value ? static_cast<int>(*value) : fallback;
+                };
+                auto size = LayoutSize { dimension(HTMLNames::widthAttr, 300), dimension(HTMLNames::heightAttr, 150) };
+                auto ratio = size.height() ? std::optional<LayoutUnit> { size.width() / size.height() } : std::nullopt;
+                return { Box::NodeType::ReplacedElement, { size, ratio } };
+            }
+            if (element.hasTagName(HTMLNames::iframeTag)) {
+                // An iframe has no natural size or ratio; CSS 2 10.3.2 and 10.6.2 then give it 300 by 150, which is this
+                // size without a ratio. (The layout core's IFrame node type is for the integration, where the render tree
+                // sizes the iframe; here it is a plain replaced box.)
+                return { Box::NodeType::ReplacedElement, { LayoutSize { 300, 150 }, std::nullopt } };
+            }
+            // An image with both sizes given (reportIfUnsupported): its natural size is never read.
+            auto width = LayoutUnit { style.logicalWidth().tryFixed()->resolveZoom(style.usedZoomForLength()) };
+            auto height = LayoutUnit { style.logicalHeight().tryFixed()->resolveZoom(style.usedZoomForLength()) };
+            return { Box::NodeType::Image, { LayoutSize { width, height }, std::nullopt } };
+        }();
+        auto box = makeUnique<ElementBox>(Box::ElementAttributes { nodeType, Box::IsAnonymous::No }, WTF::move(replacedAttributes), WTF::move(replacedStyle));
+        if (parentIsInlineBox && box->isBlockLevelBox() && box->isInFlow())
+            return fail(element, "a block inside an inline box (a continuation in the render tree) is not laid out without the render tree yet"_s);
         setBox(element, *box);
         children.append(WTF::move(box));
     }
@@ -484,6 +556,8 @@ private:
             flushAnonymousRowGroup();
             Ref element = downcast<Element>(item.get());
             auto& style = *resolvedStyle(element);
+            if (reportIfUnsupported(element, style))
+                return;
             if (*display == Style::DisplayType::TableColumnGroup || *display == Style::DisplayType::TableColumn) {
                 if (parts.columnGroup && (*display == Style::DisplayType::TableColumnGroup || !parts.columnGroup->isAnonymous()))
                     return fail(element, "a table with more than one column group is not laid out without the render tree yet"_s);
@@ -524,6 +598,7 @@ private:
     // A column, with the width and span of an HTML <col> (as Layout::TreeBuilder sets them).
     UniqueRef<Box> makeColumn(Element& element)
     {
+        // A column makes no box of its own (it only sizes the grid), so none of the checks of reportIfUnsupported apply.
         auto column = makeUniqueRef<ElementBox>(elementAttributes(element), Style::ComputedStyle::clone(*resolvedStyle(element)));
         if (RefPtr columnElement = dynamicDowncast<HTMLTableColElement>(element)) {
             auto width = columnElement->width();
@@ -569,6 +644,8 @@ private:
             }
             flushAnonymousRow();
             Ref element = downcast<Element>(item.get());
+            if (reportIfUnsupported(element, *resolvedStyle(element)))
+                return;
             auto row = makeUnique<ElementBox>(elementAttributes(element), Style::ComputedStyle::clone(*resolvedStyle(element)));
             appendRowContent(itemsOf(element), *row, parts);
             setBox(element, *row);
@@ -601,6 +678,8 @@ private:
             }
             flushAnonymousCell();
             Ref element = downcast<Element>(item.get());
+            if (reportIfUnsupported(element, *resolvedStyle(element)))
+                return;
             auto cell = makeUnique<ElementBox>(elementAttributes(element), Style::ComputedStyle::clone(*resolvedStyle(element)));
             // As Layout::TreeBuilder: the spans of HTML cells.
             if (RefPtr cellElement = dynamicDowncast<HTMLTableCellElement>(element.get())) {

@@ -191,6 +191,9 @@ fn boxes_this_layout_does_not_build_yet_are_reported() {
         ("<div style='columns: 2'>x</div>", "<div>"),
         ("<div style='position: sticky'></div>", "<div>"),
         ("<img src=x.png>", "<img>"),
+        ("<img src=x.png width=10>", "<img>"),
+        ("<video></video>", "<video>"),
+        ("<input>", "<input>"),
         ("<span>a<div>block in inline</div></span>", "<div>"),
     ] {
         let doc = document(&format!("<!DOCTYPE html>{markup}"), 800, 600);
