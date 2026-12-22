@@ -15,7 +15,7 @@ public class HandleTests : EngineTest
     [Fact]
     public void CreateAndNavigate() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         var div = document.CreateElement("div");
         Assert.Equal("DIV", div.TagName);
         Assert.Null(div.FirstChild);
@@ -31,9 +31,9 @@ public class HandleTests : EngineTest
     {
         OnDocumentThread(() =>
         {
-            var document = new Document(null);
+            var document = TestWindows.NewDocument();
             document.CreateElement("div");
-            Assert.Equal(2, TestDouble.margen_testdouble_live_objects());
+            Assert.Equal(2, TestDouble.margen_testing_live_objects());
         });
         Settle(0, "the wrappers are unreachable now");
     }
@@ -41,13 +41,13 @@ public class HandleTests : EngineTest
     [Fact]
     public void DisposeReleasesAtOnce() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         var div = document.CreateElement("div");
         div.Dispose();
-        Assert.Equal(1, TestDouble.margen_testdouble_live_objects());
+        Assert.Equal(1, TestDouble.margen_testing_live_objects());
         Assert.Throws<ObjectDisposedException>(() => div.TagName);
         document.Dispose();
-        Assert.Equal(0, TestDouble.margen_testdouble_live_objects());
+        Assert.Equal(0, TestDouble.margen_testing_live_objects());
     });
 
     [Fact]
@@ -56,7 +56,7 @@ public class HandleTests : EngineTest
         Node? child = null;
         OnDocumentThread(() =>
         {
-            var document = new Document(null);
+            var document = TestWindows.NewDocument();
             document.AppendChild(document.CreateElement("p"));
             child = document.FirstChild;
         });
@@ -68,7 +68,7 @@ public class HandleTests : EngineTest
     [Fact]
     public void Downcast() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         var element = document.CreateElement("span");
         var asNode = document.AppendChild(element);
         Assert.IsType<Node>(asNode);
@@ -82,7 +82,7 @@ public class HandleTests : EngineTest
     [Fact]
     public void AnElementIsANodeAndAnEventTarget() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         var element = document.CreateElement("div");
         Assert.IsAssignableFrom<Node>(element);
         Assert.IsAssignableFrom<EventTarget>(element);
@@ -93,7 +93,7 @@ public class HandleTests : EngineTest
     [Fact]
     public void ANullArgumentIsRejected() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         Assert.Throws<ArgumentNullException>(() => document.AppendChild(null!));
     });
 }
@@ -103,7 +103,7 @@ public class StringTests : EngineTest
     [Fact]
     public void AttributesRoundTripUtf8() => OnDocumentThread(() =>
     {
-        var div = new Document(null).CreateElement("div");
+        var div = TestWindows.NewDocument().CreateElement("div");
         const string text = "héllo 世界 \U0001F600";
         div.Id = text;
         Assert.Equal(text, div.Id);
@@ -113,12 +113,12 @@ public class StringTests : EngineTest
 
     [Fact]
     public void NullString() => OnDocumentThread(() =>
-        Assert.Null(new Document(null).CreateElement("div").GetAttribute("missing")));
+        Assert.Null(TestWindows.NewDocument().CreateElement("div").GetAttribute("missing")));
 
     [Fact]
     public void AttributeNamesAreCaseInsensitive() => OnDocumentThread(() =>
     {
-        var div = new Document(null).CreateElement("div");
+        var div = TestWindows.NewDocument().CreateElement("div");
         div.SetAttribute("Title", "t");
         Assert.Equal("t", div.GetAttribute("TITLE"));
     });
@@ -126,7 +126,7 @@ public class StringTests : EngineTest
     [Fact]
     public void StringsArePassedWithTheirLength() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         document.CreateElement("a");
         // The test double checks every byte of a name. If the binding stopped at the NUL ("a") this would succeed.
         Assert.Throws<InvalidCharacterError>(() => document.CreateElement("a\0b"));
@@ -135,7 +135,7 @@ public class StringTests : EngineTest
     [Fact]
     public void ALoneSurrogateDoesNotFail() => OnDocumentThread(() =>
     {
-        var div = new Document(null).CreateElement("div");
+        var div = TestWindows.NewDocument().CreateElement("div");
         div.Id = "a\ud800b";
         Assert.Equal("a�b", div.Id);   // it becomes U+FFFD, as Encoding.UTF8 does
     });
@@ -143,7 +143,7 @@ public class StringTests : EngineTest
     [Fact]
     public void SequencesOfStrings() => OnDocumentThread(() =>
     {
-        var div = new Document(null).CreateElement("div");
+        var div = TestWindows.NewDocument().CreateElement("div");
         var classes = div.ClassList;
         classes.Add("a", "b", "a");
         Assert.Equal("a b", classes.Value);
@@ -158,7 +158,7 @@ public class ErrorTests : EngineTest
     [Fact]
     public void InvalidCharacter() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         var error = Assert.Throws<InvalidCharacterError>(() => document.CreateElement("not a name"));
         Assert.IsAssignableFrom<DomException>(error);
         Assert.Equal(5, error.Code);
@@ -170,7 +170,7 @@ public class ErrorTests : EngineTest
     [Fact]
     public void HierarchyRequest() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         var parent = document.CreateElement("div");
         var child = document.CreateElement("div");
         parent.AppendChild(child);
@@ -180,7 +180,7 @@ public class ErrorTests : EngineTest
     [Fact]
     public void SyntaxErrorKeepsItsWebName() => OnDocumentThread(() =>
     {
-        var div = new Document(null).CreateElement("div");
+        var div = TestWindows.NewDocument().CreateElement("div");
         var error = Assert.Throws<SyntaxError>(() => div.ClassList.Add(""));
         Assert.Equal(12, error.Code);
         Assert.Equal("SyntaxError", error.Name);
@@ -189,7 +189,7 @@ public class ErrorTests : EngineTest
     [Fact]
     public void AFailedCallChangesNothing() => OnDocumentThread(() =>
     {
-        var classes = new Document(null).CreateElement("div").ClassList;
+        var classes = TestWindows.NewDocument().CreateElement("div").ClassList;
         classes.Add("ok");
         Assert.Throws<InvalidCharacterError>(() => classes.Add("fine", "has space"));
         Assert.Equal("ok", classes.Value);
@@ -201,7 +201,7 @@ public class DictionaryAndUnionTests : EngineTest
     [Fact]
     public void EventInitDictionary() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         Assert.False(new Event("click").Bubbles);   // no dictionary: the defaults
         Assert.True(new Event("click", new EventInit { Bubbles = true }).Bubbles);
         Assert.False(new Event("click", new EventInit()).Bubbles);
@@ -210,7 +210,7 @@ public class DictionaryAndUnionTests : EngineTest
     [Fact]
     public void AUnionTakesADictionaryABooleanOrNothing() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         var div = document.CreateElement("div");
         var calls = new List<string>();
         var listener = new EventListener(e => calls.Add(e.Type));
@@ -230,7 +230,7 @@ public class CallbackTests : EngineTest
     [Fact]
     public void TheListenerReceivesTheEvent() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         var div = document.CreateElement("div");
         var seen = new List<string>();
         // The delegate must not hold div: the engine keeps it alive as long as div lives, so the pair would never be
@@ -246,7 +246,7 @@ public class CallbackTests : EngineTest
         Event? kept = null;
         OnDocumentThread(() =>
         {
-            var document = new Document(null);
+            var document = TestWindows.NewDocument();
             var div = document.CreateElement("div");
             div.AddEventListener("x", new EventListener(e => kept = e));
             div.DispatchEvent(new Event("x"));
@@ -265,7 +265,7 @@ public class CallbackTests : EngineTest
         {
             OnDocumentThread(() =>
             {
-                var document = new Document(null);
+                var document = TestWindows.NewDocument();
                 var div = document.CreateElement("div");
                 var order = new List<string>();
                 div.AddEventListener("x", new EventListener(_ =>
@@ -288,7 +288,7 @@ public class CallbackTests : EngineTest
     [Fact]
     public void AListenerMayChangeTheTree() => OnDocumentThread(() =>
     {
-        var document = new Document(null);
+        var document = TestWindows.NewDocument();
         var div = document.CreateElement("div");
         div.AddEventListener("x", new EventListener(e =>
             Node.Downcast(e.CurrentTarget!)!.AppendChild(document.CreateElement("i"))));
@@ -302,7 +302,7 @@ public class CallbackTests : EngineTest
         WeakReference weak = null!;
         OnDocumentThread(() =>
         {
-            var document = new Document(null);
+            var document = TestWindows.NewDocument();
             var div = document.CreateElement("div");
             var marker = new object();
             weak = new WeakReference(marker);
@@ -320,22 +320,21 @@ public class CallbackTests : EngineTest
     }
 }
 
-public class ThreadTests : EngineTest
+public class FinalizerTests : EngineTest
 {
     [Fact]
-    public void AReleaseOnTheFinalizerThreadIsQueuedThenRunOnTheDocumentThread()
+    public void AFinalizerReleasesAtOnceNotThroughTheQueue()
     {
         OnDocumentThread(() =>
         {
-            var document = new Document(null);
+            var document = TestWindows.NewDocument();
             document.CreateElement("div");
         });
-        // The finalizer thread is not the document thread: the release must be queued, not run.
+        // The finalizer thread is not the engine's thread: the library hands the release over, so nothing waits in the
+        // queue and nothing needs draining.
         GC.Collect();
         GC.WaitForPendingFinalizers();
-        Assert.True(TestDouble.margen_testdouble_pending_releases() > 0, "the finalizer queued the release");
-        OnDocumentThread(Library.DrainReleaseQueue);
-        Assert.Equal(0, TestDouble.margen_testdouble_pending_releases());
-        Assert.Equal(0, TestDouble.margen_testdouble_live_objects());
+        Assert.Equal(0, TestDouble.margen_testing_pending_releases());
+        Assert.Equal(0, TestDouble.margen_testing_live_objects());
     }
 }

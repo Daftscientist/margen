@@ -486,6 +486,11 @@ pub mod ffi {
 #[repr(transparent)]
 pub struct CssConditionRule(core::ptr::NonNull<ffi::margen_css_condition_rule>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssConditionRule {}
+unsafe impl Sync for CssConditionRule {}
+
 unsafe impl Handle for CssConditionRule {
     type Raw = ffi::margen_css_condition_rule;
     unsafe fn from_owned(raw: *mut ffi::margen_css_condition_rule) -> Option<Self> {
@@ -522,8 +527,11 @@ impl Drop for CssConditionRule {
 }
 
 impl Clone for CssConditionRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_condition_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_condition_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssConditionRule cloned on a thread the engine cannot be reached from");
         CssConditionRule(self.0)
     }
 }
@@ -547,6 +555,11 @@ impl core::ops::Deref for CssConditionRule {
 /// interface `CSSContainerRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssContainerRule(core::ptr::NonNull<ffi::margen_css_container_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssContainerRule {}
+unsafe impl Sync for CssContainerRule {}
 
 unsafe impl Handle for CssContainerRule {
     type Raw = ffi::margen_css_container_rule;
@@ -584,8 +597,11 @@ impl Drop for CssContainerRule {
 }
 
 impl Clone for CssContainerRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_container_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_container_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssContainerRule cloned on a thread the engine cannot be reached from");
         CssContainerRule(self.0)
     }
 }
@@ -609,6 +625,11 @@ impl core::ops::Deref for CssContainerRule {
 /// interface `CSSCounterStyleRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssCounterStyleRule(core::ptr::NonNull<ffi::margen_css_counter_style_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssCounterStyleRule {}
+unsafe impl Sync for CssCounterStyleRule {}
 
 unsafe impl Handle for CssCounterStyleRule {
     type Raw = ffi::margen_css_counter_style_rule;
@@ -646,8 +667,11 @@ impl Drop for CssCounterStyleRule {
 }
 
 impl Clone for CssCounterStyleRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_counter_style_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_counter_style_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssCounterStyleRule cloned on a thread the engine cannot be reached from");
         CssCounterStyleRule(self.0)
     }
 }
@@ -671,6 +695,11 @@ impl core::ops::Deref for CssCounterStyleRule {
 /// interface `CSSFontFaceDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFontFaceDescriptors(core::ptr::NonNull<ffi::margen_css_font_face_descriptors>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFontFaceDescriptors {}
+unsafe impl Sync for CssFontFaceDescriptors {}
 
 unsafe impl Handle for CssFontFaceDescriptors {
     type Raw = ffi::margen_css_font_face_descriptors;
@@ -708,8 +737,11 @@ impl Drop for CssFontFaceDescriptors {
 }
 
 impl Clone for CssFontFaceDescriptors {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_font_face_descriptors_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_font_face_descriptors_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFontFaceDescriptors cloned on a thread the engine cannot be reached from");
         CssFontFaceDescriptors(self.0)
     }
 }
@@ -733,6 +765,11 @@ impl core::ops::Deref for CssFontFaceDescriptors {
 /// interface `CSSFontFaceRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFontFaceRule(core::ptr::NonNull<ffi::margen_css_font_face_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFontFaceRule {}
+unsafe impl Sync for CssFontFaceRule {}
 
 unsafe impl Handle for CssFontFaceRule {
     type Raw = ffi::margen_css_font_face_rule;
@@ -770,8 +807,11 @@ impl Drop for CssFontFaceRule {
 }
 
 impl Clone for CssFontFaceRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_font_face_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_font_face_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFontFaceRule cloned on a thread the engine cannot be reached from");
         CssFontFaceRule(self.0)
     }
 }
@@ -795,6 +835,11 @@ impl core::ops::Deref for CssFontFaceRule {
 /// interface `CSSFontFeatureValuesRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFontFeatureValuesRule(core::ptr::NonNull<ffi::margen_css_font_feature_values_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFontFeatureValuesRule {}
+unsafe impl Sync for CssFontFeatureValuesRule {}
 
 unsafe impl Handle for CssFontFeatureValuesRule {
     type Raw = ffi::margen_css_font_feature_values_rule;
@@ -832,8 +877,11 @@ impl Drop for CssFontFeatureValuesRule {
 }
 
 impl Clone for CssFontFeatureValuesRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_font_feature_values_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_font_feature_values_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFontFeatureValuesRule cloned on a thread the engine cannot be reached from");
         CssFontFeatureValuesRule(self.0)
     }
 }
@@ -857,6 +905,11 @@ impl core::ops::Deref for CssFontFeatureValuesRule {
 /// interface `CSSFontPaletteValuesRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFontPaletteValuesRule(core::ptr::NonNull<ffi::margen_css_font_palette_values_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFontPaletteValuesRule {}
+unsafe impl Sync for CssFontPaletteValuesRule {}
 
 unsafe impl Handle for CssFontPaletteValuesRule {
     type Raw = ffi::margen_css_font_palette_values_rule;
@@ -894,8 +947,11 @@ impl Drop for CssFontPaletteValuesRule {
 }
 
 impl Clone for CssFontPaletteValuesRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_font_palette_values_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_font_palette_values_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFontPaletteValuesRule cloned on a thread the engine cannot be reached from");
         CssFontPaletteValuesRule(self.0)
     }
 }
@@ -919,6 +975,11 @@ impl core::ops::Deref for CssFontPaletteValuesRule {
 /// interface `CSSFunctionDeclarations`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFunctionDeclarations(core::ptr::NonNull<ffi::margen_css_function_declarations>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFunctionDeclarations {}
+unsafe impl Sync for CssFunctionDeclarations {}
 
 unsafe impl Handle for CssFunctionDeclarations {
     type Raw = ffi::margen_css_function_declarations;
@@ -956,8 +1017,11 @@ impl Drop for CssFunctionDeclarations {
 }
 
 impl Clone for CssFunctionDeclarations {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_function_declarations_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_function_declarations_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFunctionDeclarations cloned on a thread the engine cannot be reached from");
         CssFunctionDeclarations(self.0)
     }
 }
@@ -981,6 +1045,11 @@ impl core::ops::Deref for CssFunctionDeclarations {
 /// interface `CSSFunctionDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFunctionDescriptors(core::ptr::NonNull<ffi::margen_css_function_descriptors>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFunctionDescriptors {}
+unsafe impl Sync for CssFunctionDescriptors {}
 
 unsafe impl Handle for CssFunctionDescriptors {
     type Raw = ffi::margen_css_function_descriptors;
@@ -1018,8 +1087,11 @@ impl Drop for CssFunctionDescriptors {
 }
 
 impl Clone for CssFunctionDescriptors {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_function_descriptors_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_function_descriptors_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFunctionDescriptors cloned on a thread the engine cannot be reached from");
         CssFunctionDescriptors(self.0)
     }
 }
@@ -1043,6 +1115,11 @@ impl core::ops::Deref for CssFunctionDescriptors {
 /// interface `CSSFunctionRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssFunctionRule(core::ptr::NonNull<ffi::margen_css_function_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssFunctionRule {}
+unsafe impl Sync for CssFunctionRule {}
 
 unsafe impl Handle for CssFunctionRule {
     type Raw = ffi::margen_css_function_rule;
@@ -1080,8 +1157,11 @@ impl Drop for CssFunctionRule {
 }
 
 impl Clone for CssFunctionRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_function_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_function_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssFunctionRule cloned on a thread the engine cannot be reached from");
         CssFunctionRule(self.0)
     }
 }
@@ -1105,6 +1185,11 @@ impl core::ops::Deref for CssFunctionRule {
 /// interface `CSSGroupingRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssGroupingRule(core::ptr::NonNull<ffi::margen_css_grouping_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssGroupingRule {}
+unsafe impl Sync for CssGroupingRule {}
 
 unsafe impl Handle for CssGroupingRule {
     type Raw = ffi::margen_css_grouping_rule;
@@ -1142,8 +1227,11 @@ impl Drop for CssGroupingRule {
 }
 
 impl Clone for CssGroupingRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_grouping_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_grouping_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssGroupingRule cloned on a thread the engine cannot be reached from");
         CssGroupingRule(self.0)
     }
 }
@@ -1167,6 +1255,11 @@ impl core::ops::Deref for CssGroupingRule {
 /// interface `CSSImportRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssImportRule(core::ptr::NonNull<ffi::margen_css_import_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssImportRule {}
+unsafe impl Sync for CssImportRule {}
 
 unsafe impl Handle for CssImportRule {
     type Raw = ffi::margen_css_import_rule;
@@ -1204,8 +1297,11 @@ impl Drop for CssImportRule {
 }
 
 impl Clone for CssImportRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_import_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_import_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssImportRule cloned on a thread the engine cannot be reached from");
         CssImportRule(self.0)
     }
 }
@@ -1229,6 +1325,11 @@ impl core::ops::Deref for CssImportRule {
 /// interface `CSSKeyframeRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssKeyframeRule(core::ptr::NonNull<ffi::margen_css_keyframe_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssKeyframeRule {}
+unsafe impl Sync for CssKeyframeRule {}
 
 unsafe impl Handle for CssKeyframeRule {
     type Raw = ffi::margen_css_keyframe_rule;
@@ -1266,8 +1367,11 @@ impl Drop for CssKeyframeRule {
 }
 
 impl Clone for CssKeyframeRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_keyframe_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_keyframe_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssKeyframeRule cloned on a thread the engine cannot be reached from");
         CssKeyframeRule(self.0)
     }
 }
@@ -1291,6 +1395,11 @@ impl core::ops::Deref for CssKeyframeRule {
 /// interface `CSSKeyframesRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssKeyframesRule(core::ptr::NonNull<ffi::margen_css_keyframes_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssKeyframesRule {}
+unsafe impl Sync for CssKeyframesRule {}
 
 unsafe impl Handle for CssKeyframesRule {
     type Raw = ffi::margen_css_keyframes_rule;
@@ -1328,8 +1437,11 @@ impl Drop for CssKeyframesRule {
 }
 
 impl Clone for CssKeyframesRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_keyframes_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_keyframes_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssKeyframesRule cloned on a thread the engine cannot be reached from");
         CssKeyframesRule(self.0)
     }
 }
@@ -1353,6 +1465,11 @@ impl core::ops::Deref for CssKeyframesRule {
 /// interface `CSSLayerBlockRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssLayerBlockRule(core::ptr::NonNull<ffi::margen_css_layer_block_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssLayerBlockRule {}
+unsafe impl Sync for CssLayerBlockRule {}
 
 unsafe impl Handle for CssLayerBlockRule {
     type Raw = ffi::margen_css_layer_block_rule;
@@ -1390,8 +1507,11 @@ impl Drop for CssLayerBlockRule {
 }
 
 impl Clone for CssLayerBlockRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_layer_block_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_layer_block_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssLayerBlockRule cloned on a thread the engine cannot be reached from");
         CssLayerBlockRule(self.0)
     }
 }
@@ -1415,6 +1535,11 @@ impl core::ops::Deref for CssLayerBlockRule {
 /// interface `CSSLayerStatementRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssLayerStatementRule(core::ptr::NonNull<ffi::margen_css_layer_statement_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssLayerStatementRule {}
+unsafe impl Sync for CssLayerStatementRule {}
 
 unsafe impl Handle for CssLayerStatementRule {
     type Raw = ffi::margen_css_layer_statement_rule;
@@ -1452,8 +1577,11 @@ impl Drop for CssLayerStatementRule {
 }
 
 impl Clone for CssLayerStatementRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_layer_statement_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_layer_statement_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssLayerStatementRule cloned on a thread the engine cannot be reached from");
         CssLayerStatementRule(self.0)
     }
 }
@@ -1477,6 +1605,11 @@ impl core::ops::Deref for CssLayerStatementRule {
 /// interface `CSSMediaRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssMediaRule(core::ptr::NonNull<ffi::margen_css_media_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssMediaRule {}
+unsafe impl Sync for CssMediaRule {}
 
 unsafe impl Handle for CssMediaRule {
     type Raw = ffi::margen_css_media_rule;
@@ -1514,8 +1647,11 @@ impl Drop for CssMediaRule {
 }
 
 impl Clone for CssMediaRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_media_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_media_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssMediaRule cloned on a thread the engine cannot be reached from");
         CssMediaRule(self.0)
     }
 }
@@ -1539,6 +1675,11 @@ impl core::ops::Deref for CssMediaRule {
 /// interface `CSSNamespaceRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssNamespaceRule(core::ptr::NonNull<ffi::margen_css_namespace_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssNamespaceRule {}
+unsafe impl Sync for CssNamespaceRule {}
 
 unsafe impl Handle for CssNamespaceRule {
     type Raw = ffi::margen_css_namespace_rule;
@@ -1576,8 +1717,11 @@ impl Drop for CssNamespaceRule {
 }
 
 impl Clone for CssNamespaceRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_namespace_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_namespace_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssNamespaceRule cloned on a thread the engine cannot be reached from");
         CssNamespaceRule(self.0)
     }
 }
@@ -1601,6 +1745,11 @@ impl core::ops::Deref for CssNamespaceRule {
 /// interface `CSSNestedDeclarations`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssNestedDeclarations(core::ptr::NonNull<ffi::margen_css_nested_declarations>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssNestedDeclarations {}
+unsafe impl Sync for CssNestedDeclarations {}
 
 unsafe impl Handle for CssNestedDeclarations {
     type Raw = ffi::margen_css_nested_declarations;
@@ -1638,8 +1787,11 @@ impl Drop for CssNestedDeclarations {
 }
 
 impl Clone for CssNestedDeclarations {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_nested_declarations_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_nested_declarations_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssNestedDeclarations cloned on a thread the engine cannot be reached from");
         CssNestedDeclarations(self.0)
     }
 }
@@ -1663,6 +1815,11 @@ impl core::ops::Deref for CssNestedDeclarations {
 /// interface `CSSPageDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssPageDescriptors(core::ptr::NonNull<ffi::margen_css_page_descriptors>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPageDescriptors {}
+unsafe impl Sync for CssPageDescriptors {}
 
 unsafe impl Handle for CssPageDescriptors {
     type Raw = ffi::margen_css_page_descriptors;
@@ -1700,8 +1857,11 @@ impl Drop for CssPageDescriptors {
 }
 
 impl Clone for CssPageDescriptors {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_page_descriptors_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_page_descriptors_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPageDescriptors cloned on a thread the engine cannot be reached from");
         CssPageDescriptors(self.0)
     }
 }
@@ -1725,6 +1885,11 @@ impl core::ops::Deref for CssPageDescriptors {
 /// interface `CSSPageRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssPageRule(core::ptr::NonNull<ffi::margen_css_page_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPageRule {}
+unsafe impl Sync for CssPageRule {}
 
 unsafe impl Handle for CssPageRule {
     type Raw = ffi::margen_css_page_rule;
@@ -1762,8 +1927,11 @@ impl Drop for CssPageRule {
 }
 
 impl Clone for CssPageRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_page_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_page_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPageRule cloned on a thread the engine cannot be reached from");
         CssPageRule(self.0)
     }
 }
@@ -1787,6 +1955,11 @@ impl core::ops::Deref for CssPageRule {
 /// interface `CSSPositionTryDescriptors`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssPositionTryDescriptors(core::ptr::NonNull<ffi::margen_css_position_try_descriptors>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPositionTryDescriptors {}
+unsafe impl Sync for CssPositionTryDescriptors {}
 
 unsafe impl Handle for CssPositionTryDescriptors {
     type Raw = ffi::margen_css_position_try_descriptors;
@@ -1824,8 +1997,11 @@ impl Drop for CssPositionTryDescriptors {
 }
 
 impl Clone for CssPositionTryDescriptors {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_position_try_descriptors_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_position_try_descriptors_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPositionTryDescriptors cloned on a thread the engine cannot be reached from");
         CssPositionTryDescriptors(self.0)
     }
 }
@@ -1849,6 +2025,11 @@ impl core::ops::Deref for CssPositionTryDescriptors {
 /// interface `CSSPositionTryRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssPositionTryRule(core::ptr::NonNull<ffi::margen_css_position_try_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPositionTryRule {}
+unsafe impl Sync for CssPositionTryRule {}
 
 unsafe impl Handle for CssPositionTryRule {
     type Raw = ffi::margen_css_position_try_rule;
@@ -1886,8 +2067,11 @@ impl Drop for CssPositionTryRule {
 }
 
 impl Clone for CssPositionTryRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_position_try_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_position_try_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPositionTryRule cloned on a thread the engine cannot be reached from");
         CssPositionTryRule(self.0)
     }
 }
@@ -1911,6 +2095,11 @@ impl core::ops::Deref for CssPositionTryRule {
 /// interface `CSSPropertyRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssPropertyRule(core::ptr::NonNull<ffi::margen_css_property_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssPropertyRule {}
+unsafe impl Sync for CssPropertyRule {}
 
 unsafe impl Handle for CssPropertyRule {
     type Raw = ffi::margen_css_property_rule;
@@ -1948,8 +2137,11 @@ impl Drop for CssPropertyRule {
 }
 
 impl Clone for CssPropertyRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_property_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_property_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssPropertyRule cloned on a thread the engine cannot be reached from");
         CssPropertyRule(self.0)
     }
 }
@@ -1973,6 +2165,11 @@ impl core::ops::Deref for CssPropertyRule {
 /// interface `CSSRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssRule(core::ptr::NonNull<ffi::margen_css_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssRule {}
+unsafe impl Sync for CssRule {}
 
 unsafe impl Handle for CssRule {
     type Raw = ffi::margen_css_rule;
@@ -2032,8 +2229,11 @@ impl Drop for CssRule {
 }
 
 impl Clone for CssRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssRule cloned on a thread the engine cannot be reached from");
         CssRule(self.0)
     }
 }
@@ -2049,6 +2249,11 @@ impl Eq for CssRule {}
 /// interface `CSSRuleList`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssRuleList(core::ptr::NonNull<ffi::margen_css_rule_list>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssRuleList {}
+unsafe impl Sync for CssRuleList {}
 
 unsafe impl Handle for CssRuleList {
     type Raw = ffi::margen_css_rule_list;
@@ -2082,8 +2287,11 @@ impl Drop for CssRuleList {
 }
 
 impl Clone for CssRuleList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_rule_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_rule_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssRuleList cloned on a thread the engine cannot be reached from");
         CssRuleList(self.0)
     }
 }
@@ -2099,6 +2307,11 @@ impl Eq for CssRuleList {}
 /// interface `CSSScopeRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssScopeRule(core::ptr::NonNull<ffi::margen_css_scope_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssScopeRule {}
+unsafe impl Sync for CssScopeRule {}
 
 unsafe impl Handle for CssScopeRule {
     type Raw = ffi::margen_css_scope_rule;
@@ -2136,8 +2349,11 @@ impl Drop for CssScopeRule {
 }
 
 impl Clone for CssScopeRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_scope_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_scope_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssScopeRule cloned on a thread the engine cannot be reached from");
         CssScopeRule(self.0)
     }
 }
@@ -2161,6 +2377,11 @@ impl core::ops::Deref for CssScopeRule {
 /// interface `CSSStartingStyleRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssStartingStyleRule(core::ptr::NonNull<ffi::margen_css_starting_style_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStartingStyleRule {}
+unsafe impl Sync for CssStartingStyleRule {}
 
 unsafe impl Handle for CssStartingStyleRule {
     type Raw = ffi::margen_css_starting_style_rule;
@@ -2198,8 +2419,11 @@ impl Drop for CssStartingStyleRule {
 }
 
 impl Clone for CssStartingStyleRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_starting_style_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_starting_style_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStartingStyleRule cloned on a thread the engine cannot be reached from");
         CssStartingStyleRule(self.0)
     }
 }
@@ -2223,6 +2447,11 @@ impl core::ops::Deref for CssStartingStyleRule {
 /// interface `CSSStyleDeclaration`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssStyleDeclaration(core::ptr::NonNull<ffi::margen_css_style_declaration>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStyleDeclaration {}
+unsafe impl Sync for CssStyleDeclaration {}
 
 unsafe impl Handle for CssStyleDeclaration {
     type Raw = ffi::margen_css_style_declaration;
@@ -2256,8 +2485,11 @@ impl Drop for CssStyleDeclaration {
 }
 
 impl Clone for CssStyleDeclaration {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_style_declaration_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_style_declaration_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStyleDeclaration cloned on a thread the engine cannot be reached from");
         CssStyleDeclaration(self.0)
     }
 }
@@ -2273,6 +2505,11 @@ impl Eq for CssStyleDeclaration {}
 /// interface `CSSStyleProperties`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssStyleProperties(core::ptr::NonNull<ffi::margen_css_style_properties>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStyleProperties {}
+unsafe impl Sync for CssStyleProperties {}
 
 unsafe impl Handle for CssStyleProperties {
     type Raw = ffi::margen_css_style_properties;
@@ -2310,8 +2547,11 @@ impl Drop for CssStyleProperties {
 }
 
 impl Clone for CssStyleProperties {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_style_properties_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_style_properties_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStyleProperties cloned on a thread the engine cannot be reached from");
         CssStyleProperties(self.0)
     }
 }
@@ -2335,6 +2575,11 @@ impl core::ops::Deref for CssStyleProperties {
 /// interface `CSSStyleRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssStyleRule(core::ptr::NonNull<ffi::margen_css_style_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStyleRule {}
+unsafe impl Sync for CssStyleRule {}
 
 unsafe impl Handle for CssStyleRule {
     type Raw = ffi::margen_css_style_rule;
@@ -2372,8 +2617,11 @@ impl Drop for CssStyleRule {
 }
 
 impl Clone for CssStyleRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_style_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_style_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStyleRule cloned on a thread the engine cannot be reached from");
         CssStyleRule(self.0)
     }
 }
@@ -2397,6 +2645,11 @@ impl core::ops::Deref for CssStyleRule {
 /// interface `CSSStyleSheet`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssStyleSheet(core::ptr::NonNull<ffi::margen_css_style_sheet>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssStyleSheet {}
+unsafe impl Sync for CssStyleSheet {}
 
 unsafe impl Handle for CssStyleSheet {
     type Raw = ffi::margen_css_style_sheet;
@@ -2434,8 +2687,11 @@ impl Drop for CssStyleSheet {
 }
 
 impl Clone for CssStyleSheet {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_style_sheet_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_style_sheet_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssStyleSheet cloned on a thread the engine cannot be reached from");
         CssStyleSheet(self.0)
     }
 }
@@ -2459,6 +2715,11 @@ impl core::ops::Deref for CssStyleSheet {
 /// interface `CSSSupportsRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssSupportsRule(core::ptr::NonNull<ffi::margen_css_supports_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssSupportsRule {}
+unsafe impl Sync for CssSupportsRule {}
 
 unsafe impl Handle for CssSupportsRule {
     type Raw = ffi::margen_css_supports_rule;
@@ -2496,8 +2757,11 @@ impl Drop for CssSupportsRule {
 }
 
 impl Clone for CssSupportsRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_supports_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_supports_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssSupportsRule cloned on a thread the engine cannot be reached from");
         CssSupportsRule(self.0)
     }
 }
@@ -2521,6 +2785,11 @@ impl core::ops::Deref for CssSupportsRule {
 /// interface `CSSViewTransitionRule`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssViewTransitionRule(core::ptr::NonNull<ffi::margen_css_view_transition_rule>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssViewTransitionRule {}
+unsafe impl Sync for CssViewTransitionRule {}
 
 unsafe impl Handle for CssViewTransitionRule {
     type Raw = ffi::margen_css_view_transition_rule;
@@ -2558,8 +2827,11 @@ impl Drop for CssViewTransitionRule {
 }
 
 impl Clone for CssViewTransitionRule {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_view_transition_rule_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_view_transition_rule_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssViewTransitionRule cloned on a thread the engine cannot be reached from");
         CssViewTransitionRule(self.0)
     }
 }
@@ -2583,6 +2855,11 @@ impl core::ops::Deref for CssViewTransitionRule {
 /// interface `MediaList`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct MediaList(core::ptr::NonNull<ffi::margen_media_list>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for MediaList {}
+unsafe impl Sync for MediaList {}
 
 unsafe impl Handle for MediaList {
     type Raw = ffi::margen_media_list;
@@ -2616,8 +2893,11 @@ impl Drop for MediaList {
 }
 
 impl Clone for MediaList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_media_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_media_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "MediaList cloned on a thread the engine cannot be reached from");
         MediaList(self.0)
     }
 }
@@ -2633,6 +2913,11 @@ impl Eq for MediaList {}
 /// interface `StyleSheet`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct StyleSheet(core::ptr::NonNull<ffi::margen_style_sheet>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for StyleSheet {}
+unsafe impl Sync for StyleSheet {}
 
 unsafe impl Handle for StyleSheet {
     type Raw = ffi::margen_style_sheet;
@@ -2666,8 +2951,11 @@ impl Drop for StyleSheet {
 }
 
 impl Clone for StyleSheet {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_style_sheet_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_style_sheet_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "StyleSheet cloned on a thread the engine cannot be reached from");
         StyleSheet(self.0)
     }
 }
@@ -2683,6 +2971,11 @@ impl Eq for StyleSheet {}
 /// interface `StyleSheetList`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct StyleSheetList(core::ptr::NonNull<ffi::margen_style_sheet_list>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for StyleSheetList {}
+unsafe impl Sync for StyleSheetList {}
 
 unsafe impl Handle for StyleSheetList {
     type Raw = ffi::margen_style_sheet_list;
@@ -2716,8 +3009,11 @@ impl Drop for StyleSheetList {
 }
 
 impl Clone for StyleSheetList {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_style_sheet_list_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_style_sheet_list_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "StyleSheetList cloned on a thread the engine cannot be reached from");
         StyleSheetList(self.0)
     }
 }

@@ -752,6 +752,11 @@ impl ScrollAxis {
 #[repr(transparent)]
 pub struct Animation(core::ptr::NonNull<ffi::margen_animation>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for Animation {}
+unsafe impl Sync for Animation {}
+
 unsafe impl Handle for Animation {
     type Raw = ffi::margen_animation;
     unsafe fn from_owned(raw: *mut ffi::margen_animation) -> Option<Self> {
@@ -788,8 +793,11 @@ impl Drop for Animation {
 }
 
 impl Clone for Animation {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "Animation cloned on a thread the engine cannot be reached from");
         Animation(self.0)
     }
 }
@@ -813,6 +821,11 @@ impl core::ops::Deref for Animation {
 /// interface `AnimationEffect`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct AnimationEffect(core::ptr::NonNull<ffi::margen_animation_effect>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AnimationEffect {}
+unsafe impl Sync for AnimationEffect {}
 
 unsafe impl Handle for AnimationEffect {
     type Raw = ffi::margen_animation_effect;
@@ -846,8 +859,11 @@ impl Drop for AnimationEffect {
 }
 
 impl Clone for AnimationEffect {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_effect_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_effect_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AnimationEffect cloned on a thread the engine cannot be reached from");
         AnimationEffect(self.0)
     }
 }
@@ -863,6 +879,11 @@ impl Eq for AnimationEffect {}
 /// interface `AnimationEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct AnimationEvent(core::ptr::NonNull<ffi::margen_animation_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AnimationEvent {}
+unsafe impl Sync for AnimationEvent {}
 
 unsafe impl Handle for AnimationEvent {
     type Raw = ffi::margen_animation_event;
@@ -900,8 +921,11 @@ impl Drop for AnimationEvent {
 }
 
 impl Clone for AnimationEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AnimationEvent cloned on a thread the engine cannot be reached from");
         AnimationEvent(self.0)
     }
 }
@@ -925,6 +949,11 @@ impl core::ops::Deref for AnimationEvent {
 /// interface `AnimationPlaybackEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct AnimationPlaybackEvent(core::ptr::NonNull<ffi::margen_animation_playback_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AnimationPlaybackEvent {}
+unsafe impl Sync for AnimationPlaybackEvent {}
 
 unsafe impl Handle for AnimationPlaybackEvent {
     type Raw = ffi::margen_animation_playback_event;
@@ -962,8 +991,11 @@ impl Drop for AnimationPlaybackEvent {
 }
 
 impl Clone for AnimationPlaybackEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_playback_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_playback_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AnimationPlaybackEvent cloned on a thread the engine cannot be reached from");
         AnimationPlaybackEvent(self.0)
     }
 }
@@ -987,6 +1019,11 @@ impl core::ops::Deref for AnimationPlaybackEvent {
 /// interface `AnimationTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct AnimationTimeline(core::ptr::NonNull<ffi::margen_animation_timeline>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for AnimationTimeline {}
+unsafe impl Sync for AnimationTimeline {}
 
 unsafe impl Handle for AnimationTimeline {
     type Raw = ffi::margen_animation_timeline;
@@ -1020,8 +1057,11 @@ impl Drop for AnimationTimeline {
 }
 
 impl Clone for AnimationTimeline {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_animation_timeline_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_animation_timeline_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "AnimationTimeline cloned on a thread the engine cannot be reached from");
         AnimationTimeline(self.0)
     }
 }
@@ -1037,6 +1077,11 @@ impl Eq for AnimationTimeline {}
 /// interface `CSSAnimation`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssAnimation(core::ptr::NonNull<ffi::margen_css_animation>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssAnimation {}
+unsafe impl Sync for CssAnimation {}
 
 unsafe impl Handle for CssAnimation {
     type Raw = ffi::margen_css_animation;
@@ -1074,8 +1119,11 @@ impl Drop for CssAnimation {
 }
 
 impl Clone for CssAnimation {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_animation_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_animation_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssAnimation cloned on a thread the engine cannot be reached from");
         CssAnimation(self.0)
     }
 }
@@ -1099,6 +1147,11 @@ impl core::ops::Deref for CssAnimation {
 /// interface `CSSTransition`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct CssTransition(core::ptr::NonNull<ffi::margen_css_transition>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for CssTransition {}
+unsafe impl Sync for CssTransition {}
 
 unsafe impl Handle for CssTransition {
     type Raw = ffi::margen_css_transition;
@@ -1136,8 +1189,11 @@ impl Drop for CssTransition {
 }
 
 impl Clone for CssTransition {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_css_transition_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_css_transition_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "CssTransition cloned on a thread the engine cannot be reached from");
         CssTransition(self.0)
     }
 }
@@ -1161,6 +1217,11 @@ impl core::ops::Deref for CssTransition {
 /// interface `DocumentTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct DocumentTimeline(core::ptr::NonNull<ffi::margen_document_timeline>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for DocumentTimeline {}
+unsafe impl Sync for DocumentTimeline {}
 
 unsafe impl Handle for DocumentTimeline {
     type Raw = ffi::margen_document_timeline;
@@ -1198,8 +1259,11 @@ impl Drop for DocumentTimeline {
 }
 
 impl Clone for DocumentTimeline {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_document_timeline_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_document_timeline_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "DocumentTimeline cloned on a thread the engine cannot be reached from");
         DocumentTimeline(self.0)
     }
 }
@@ -1223,6 +1287,11 @@ impl core::ops::Deref for DocumentTimeline {
 /// interface `KeyframeEffect`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct KeyframeEffect(core::ptr::NonNull<ffi::margen_keyframe_effect>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for KeyframeEffect {}
+unsafe impl Sync for KeyframeEffect {}
 
 unsafe impl Handle for KeyframeEffect {
     type Raw = ffi::margen_keyframe_effect;
@@ -1260,8 +1329,11 @@ impl Drop for KeyframeEffect {
 }
 
 impl Clone for KeyframeEffect {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_keyframe_effect_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_keyframe_effect_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "KeyframeEffect cloned on a thread the engine cannot be reached from");
         KeyframeEffect(self.0)
     }
 }
@@ -1285,6 +1357,11 @@ impl core::ops::Deref for KeyframeEffect {
 /// interface `ScrollTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ScrollTimeline(core::ptr::NonNull<ffi::margen_scroll_timeline>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ScrollTimeline {}
+unsafe impl Sync for ScrollTimeline {}
 
 unsafe impl Handle for ScrollTimeline {
     type Raw = ffi::margen_scroll_timeline;
@@ -1322,8 +1399,11 @@ impl Drop for ScrollTimeline {
 }
 
 impl Clone for ScrollTimeline {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_scroll_timeline_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_scroll_timeline_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ScrollTimeline cloned on a thread the engine cannot be reached from");
         ScrollTimeline(self.0)
     }
 }
@@ -1347,6 +1427,11 @@ impl core::ops::Deref for ScrollTimeline {
 /// interface `TransitionEvent`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct TransitionEvent(core::ptr::NonNull<ffi::margen_transition_event>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for TransitionEvent {}
+unsafe impl Sync for TransitionEvent {}
 
 unsafe impl Handle for TransitionEvent {
     type Raw = ffi::margen_transition_event;
@@ -1384,8 +1469,11 @@ impl Drop for TransitionEvent {
 }
 
 impl Clone for TransitionEvent {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_transition_event_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_transition_event_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "TransitionEvent cloned on a thread the engine cannot be reached from");
         TransitionEvent(self.0)
     }
 }
@@ -1409,6 +1497,11 @@ impl core::ops::Deref for TransitionEvent {
 /// interface `ViewTimeline`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct ViewTimeline(core::ptr::NonNull<ffi::margen_view_timeline>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for ViewTimeline {}
+unsafe impl Sync for ViewTimeline {}
 
 unsafe impl Handle for ViewTimeline {
     type Raw = ffi::margen_view_timeline;
@@ -1446,8 +1539,11 @@ impl Drop for ViewTimeline {
 }
 
 impl Clone for ViewTimeline {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_view_timeline_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_view_timeline_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "ViewTimeline cloned on a thread the engine cannot be reached from");
         ViewTimeline(self.0)
     }
 }

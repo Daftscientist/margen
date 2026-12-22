@@ -65,12 +65,14 @@ MARGEN_API margen_css_rule* margen_css_style_declaration_parent_rule(margen_css_
 
 MARGEN_API margen_string margen_css_style_declaration_css_text(margen_css_style_declaration* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_css_text, self);
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.cssText(); }));
 }
 
 MARGEN_API margen_status margen_css_style_declaration_set_css_text(margen_css_style_declaration* self, margen_str value)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_set_css_text, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     auto v_1 = fromC(value);
@@ -79,18 +81,21 @@ MARGEN_API margen_status margen_css_style_declaration_set_css_text(margen_css_st
 
 MARGEN_API margen_css_rule_list* margen_css_style_declaration_css_rules(margen_css_style_declaration* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_css_rules, self);
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     return callDirect<margen_css_rule_list*>([&]() -> decltype(auto) { return impl.cssRules(); });
 }
 
 MARGEN_API uint32_t margen_css_style_declaration_length(margen_css_style_declaration* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_length, self);
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.length(); });
 }
 
 MARGEN_API margen_status margen_css_style_declaration_item(margen_css_style_declaration* self, uint32_t index, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_item, self, index, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     auto v_1 = index;
@@ -104,6 +109,7 @@ MARGEN_API margen_status margen_css_style_declaration_item(margen_css_style_decl
 
 MARGEN_API margen_status margen_css_style_declaration_get_property_value(margen_css_style_declaration* self, margen_str property, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_get_property_value, self, property, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     auto v_1 = fromC(property);
@@ -117,6 +123,7 @@ MARGEN_API margen_status margen_css_style_declaration_get_property_value(margen_
 
 MARGEN_API margen_status margen_css_style_declaration_get_property_priority(margen_css_style_declaration* self, margen_str property, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_get_property_priority, self, property, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     auto v_1 = fromC(property);
@@ -130,6 +137,7 @@ MARGEN_API margen_status margen_css_style_declaration_get_property_priority(marg
 
 MARGEN_API margen_status margen_css_style_declaration_set_property(margen_css_style_declaration* self, margen_str property, margen_str value, margen_str priority)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_set_property, self, property, value, priority);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     auto v_1 = fromC(property);
@@ -140,6 +148,7 @@ MARGEN_API margen_status margen_css_style_declaration_set_property(margen_css_st
 
 MARGEN_API margen_status margen_css_style_declaration_remove_property(margen_css_style_declaration* self, margen_str property, margen_string* result)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_remove_property, self, property, result);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     auto v_1 = fromC(property);
@@ -153,6 +162,7 @@ MARGEN_API margen_status margen_css_style_declaration_remove_property(margen_css
 
 MARGEN_API margen_css_rule* margen_css_style_declaration_parent_rule(margen_css_style_declaration* self)
 {
+    MARGEN_ON_DOCUMENT_THREAD(margen_css_style_declaration_parent_rule, self);
     auto& impl = fromHandle<margen_css_style_declaration>(self);
     return callDirect<margen_css_rule*>([&]() -> decltype(auto) { return impl.parentRule(); });
 }

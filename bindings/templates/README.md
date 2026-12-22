@@ -121,6 +121,6 @@ A member has `kind` (`getter`, `setter` or `operation`), `name`, `c_name` (the C
 ## Adding a language
 
 1. Copy the closest existing language's template folder. Python (dynamic, ctypes), C# (static, P/Invoke) and Swift (static, C module) are the easiest to read; Node and Go show what to do when the language cannot call C directly, and Bun shows what to do when its FFI cannot pass a struct by value (see `docs/DECISIONS.md`).
-2. Write the hand-written runtime layer by the rules of `docs/BINDINGS.md`: strings, ownership, errors, callbacks, the document thread.
+2. Write the hand-written runtime layer by the rules of `docs/BINDINGS.md`: strings, ownership, errors, callbacks, threads.
 3. Add the language's outputs to `OUTPUTS` in `render.py` and render.
 4. Write a test against the C test double (`bindings/testdouble`) and make it check that nothing is leaked.

@@ -33,17 +33,17 @@ fn the_counters_follow_strings_releases_and_calls_from_other_threads() {
         assert_eq!(testing::wrong_thread_calls(), 0, "queueing a release is allowed from any thread");
     });
 
-    // A call from another thread is counted. Debug builds stop at the assertion instead, which is the check there; the
-    // thread is joined before the document thread runs again, so the two never touch the object at once.
-    if !cfg!(debug_assertions) {
-        let raw = on_document_thread(|| new_object("elsewhere").unwrap().into_raw() as usize);
-        std::thread::spawn(move || unsafe {
-            let object = raw as *mut margen_test_object;
-            margen_test_object_release(margen_test_object_retain(object));
-        })
-        .join()
-        .unwrap();
-        assert_eq!(testing::wrong_thread_calls(), 2, "the retain and the release");
-        on_document_thread(|| unsafe { margen_test_object_release(raw as *mut margen_test_object) });
-    }
+    // A call from another thread is handed to the document thread, so it is counted as that and not as a call on the
+    // wrong thread. (Debug builds used to stop at an assertion here.)
+    let raw = on_document_thread(|| new_object("elsewhere").unwrap().into_raw() as usize);
+    let handed_over = testing::handed_over_calls();
+    std::thread::spawn(move || unsafe {
+        let object = raw as *mut margen_test_object;
+        margen_test_object_release(margen_test_object_retain(object));
+    })
+    .join()
+    .unwrap();
+    assert_eq!(testing::handed_over_calls(), handed_over + 2, "the retain and the release");
+    assert_eq!(testing::wrong_thread_calls(), 0, "and neither reached the engine on the wrong thread");
+    on_document_thread(|| unsafe { margen_test_object_release(raw as *mut margen_test_object) });
 }

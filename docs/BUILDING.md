@@ -60,7 +60,7 @@ On the runner, the workflow uses the same images as Depot: the toolchain stage o
 - **crates**: [`scripts/gha-build/crates.sh`](../scripts/gha-build/crates.sh), the build-and-test loop that the Depot Dockerfile runs too (`cargo build --release -p <crate>`, then `cargo test --release -p <crate>`).
 - **engine**: `scripts/margen-engine --stage`, as on Depot, with the same context (`webkit/`, `scripts/`, `tests/`, `crates/`) and the same baselines. No build tree is kept between runs, so when `--steps` leaves out `build` the tool adds it and says so: `--steps wpt` runs `build,wpt`.
 
-[`scripts/gha-build/runner.sh`](../scripts/gha-build/runner.sh) holds the runner's side of these steps.
+[`scripts/gha-build/runner.sh`](../scripts/gha-build/runner.sh) holds the runner's side of these steps. The [bindings workflow](../.github/workflows/bindings.yml)'s engine job uses it too: [`scripts/gha-build/bindings.sh`](../scripts/gha-build/bindings.sh), which `scripts/margen-bindings` runs on Depot, in the image of [`.depot/bindings.Dockerfile`](../.depot/bindings.Dockerfile).
 
 | Setting | Default |
 |---|---|
@@ -101,7 +101,7 @@ Exit codes are the same on both. `margen-build`: 0 when every crate built and pa
 | Engine build tree | kept on the builder | none: each run configures afresh |
 | Engine compiler cache (ccache) | kept on the builder | GitHub Actions cache: restored at the start, saved at the end, older entries deleted |
 | Test-suite checkouts (WPT, LayoutTests) | kept on the builder | GitHub Actions cache, keyed by the pinned revisions and saved only once completely fetched |
-| Toolchain images | Depot's layer cache | `ghcr.io/<owner>/<repository>-<cargo or engine>-toolchain:<hash of the Dockerfile>` |
+| Toolchain images | Depot's layer cache | `ghcr.io/<owner>/<repository>-<cargo, engine or bindings>-toolchain:<hash of the Dockerfile>` |
 
 A GitHub Actions cache entry written on one branch can be read only on that branch, and entries written on `main` everywhere. That is why the tools start the workflow on `main`. A pull request's engine run reads `main`'s caches. The repository's cache space is limited (10 GB) and the oldest entries go first, so the engine job keeps only the two newest of its compiler caches.
 

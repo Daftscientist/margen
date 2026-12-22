@@ -111,6 +111,11 @@ pub mod ffi {
 #[repr(transparent)]
 pub struct IntersectionObserver(core::ptr::NonNull<ffi::margen_intersection_observer>);
 
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for IntersectionObserver {}
+unsafe impl Sync for IntersectionObserver {}
+
 unsafe impl Handle for IntersectionObserver {
     type Raw = ffi::margen_intersection_observer;
     unsafe fn from_owned(raw: *mut ffi::margen_intersection_observer) -> Option<Self> {
@@ -143,8 +148,11 @@ impl Drop for IntersectionObserver {
 }
 
 impl Clone for IntersectionObserver {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_intersection_observer_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_intersection_observer_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "IntersectionObserver cloned on a thread the engine cannot be reached from");
         IntersectionObserver(self.0)
     }
 }
@@ -160,6 +168,11 @@ impl Eq for IntersectionObserver {}
 /// interface `IntersectionObserverEntry`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct IntersectionObserverEntry(core::ptr::NonNull<ffi::margen_intersection_observer_entry>);
+
+// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
+// section 18), so a handle may be used from any thread, and from several at once.
+unsafe impl Send for IntersectionObserverEntry {}
+unsafe impl Sync for IntersectionObserverEntry {}
 
 unsafe impl Handle for IntersectionObserverEntry {
     type Raw = ffi::margen_intersection_observer_entry;
@@ -193,8 +206,11 @@ impl Drop for IntersectionObserverEntry {
 }
 
 impl Clone for IntersectionObserverEntry {
+    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
+    /// a copy that took no reference would release one too many.
     fn clone(&self) -> Self {
-        unsafe { ffi::margen_intersection_observer_entry_retain(self.0.as_ptr()) };
+        let second = unsafe { ffi::margen_intersection_observer_entry_retain(self.0.as_ptr()) };
+        assert!(!second.is_null(), "IntersectionObserverEntry cloned on a thread the engine cannot be reached from");
         IntersectionObserverEntry(self.0)
     }
 }
@@ -305,7 +321,7 @@ impl IntersectionObserverInit {
 
 impl IntersectionObserver {
     /// `IntersectionObserver.constructor(IntersectionObserverCallback callback, optional IntersectionObserverInit options = {})`
-    pub fn new(document: &Document, callback: impl Fn(&[IntersectionObserverEntry], &IntersectionObserver) + 'static, options: Option<&IntersectionObserverInit>) -> Result<IntersectionObserver, DomException> {
+    pub fn new(document: &Document, callback: impl Fn(&[IntersectionObserverEntry], &IntersectionObserver) + Send + 'static, options: Option<&IntersectionObserverInit>) -> Result<IntersectionObserver, DomException> {
         unsafe {
             let mut arena = Arena::default();
             let cb1: Box<Box<dyn Fn(&[IntersectionObserverEntry], &IntersectionObserver)>> = Box::new(Box::new(callback));

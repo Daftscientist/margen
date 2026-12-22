@@ -49,12 +49,39 @@ static int on_document_thread(void)
     return pthread_equal(g_document_thread, pthread_self());
 }
 
-/* Called first thing in every API function except release_later. */
-static void check_thread(void)
+/* Any thread may call any function (docs/BINDINGS.md, section 18). The real library hands a call from another thread to
+ * its document thread, which runs one call at a time; the double has no thread of its own, so it gets the same
+ * observable behaviour by letting one thread at a time into the API: a recursive lock that every API function takes
+ * first and gives back when it returns. A callback runs on the calling thread, inside the call, and may call the API
+ * again (that is why the lock is recursive). Called first thing in every API function except release_later. */
+static pthread_mutex_t g_api_lock;
+static pthread_once_t g_api_lock_once = PTHREAD_ONCE_INIT;
+
+static void make_api_lock(void)
 {
-    if (!on_document_thread())
-        atomic_fetch_add(&g_wrong_thread_calls, 1);
+    pthread_mutexattr_t attributes;
+    pthread_mutexattr_init(&attributes);
+    pthread_mutexattr_settype(&attributes, PTHREAD_MUTEX_RECURSIVE);
+    pthread_mutex_init(&g_api_lock, &attributes);
+    pthread_mutexattr_destroy(&attributes);
 }
+
+typedef struct api_guard { int unused; } api_guard;
+
+static api_guard api_lock(void)
+{
+    pthread_once(&g_api_lock_once, make_api_lock);
+    pthread_mutex_lock(&g_api_lock);
+    return (api_guard) { 0 };
+}
+
+static void api_unlock(api_guard* guard)
+{
+    (void)guard;
+    pthread_mutex_unlock(&g_api_lock);
+}
+
+#define check_thread() api_guard api_guard_ __attribute__((cleanup(api_unlock), unused)) = api_lock()
 
 int32_t margen_testdouble_live_objects(void) { return atomic_load(&g_live_objects); }
 int32_t margen_testdouble_live_strings(void) { return atomic_load(&g_live_strings); }
@@ -65,8 +92,53 @@ void margen_testing_enable(void) { }
 int32_t margen_testing_live_objects(void) { return atomic_load(&g_live_objects); }
 int32_t margen_testing_live_strings(void) { return atomic_load(&g_live_strings); }
 int32_t margen_testing_wrong_thread_calls(void) { return atomic_load(&g_wrong_thread_calls); }
+/* The double has no engine thread, so nothing is handed over and no callback is delivered to a waiting caller. */
+int32_t margen_testing_handed_over_calls(void) { return 0; }
+int32_t margen_testing_callbacks_on_caller(void) { return 0; }
 
-bool margen_init(void) { return on_document_thread(); }
+bool margen_init(void) { return true; }
+bool margen_init_document_thread(void) { return on_document_thread(); }
+bool margen_is_document_thread(void) { return on_document_thread(); }
+
+/* Jobs run on a thread of their own, as the real library's run on its engine thread, so that a test can tell the two
+ * apart. The API lock is taken by the job's own calls, not held for the whole job. */
+typedef struct posted_job { margen_job_fn job; void* context; } posted_job;
+
+static void* run_posted_job(void* argument)
+{
+    posted_job* posted = argument;
+    posted->job(posted->context);
+    free(posted);
+    return NULL;
+}
+
+bool margen_run_on_document_thread(margen_job_fn job, void* context)
+{
+    posted_job* posted = malloc(sizeof *posted);
+    pthread_t thread;
+    posted->job = job;
+    posted->context = context;
+    if (pthread_create(&thread, NULL, run_posted_job, posted)) {
+        free(posted);
+        return false;
+    }
+    pthread_join(thread, NULL);
+    return true;
+}
+
+bool margen_post_to_document_thread(margen_job_fn job, void* context)
+{
+    posted_job* posted = malloc(sizeof *posted);
+    pthread_t thread;
+    posted->job = job;
+    posted->context = context;
+    if (pthread_create(&thread, NULL, run_posted_job, posted)) {
+        free(posted);
+        return false;
+    }
+    pthread_detach(thread);
+    return true;
+}
 
 /* ------------------------------------------------------------------------------------------------------------------
  * Strings and errors
@@ -250,7 +322,8 @@ static void release_obj(obj* o);
 static obj* retain_obj(obj* o)
 {
     check_thread();
-    o->refcount++;
+    if (o)
+        o->refcount++;
     return o;
 }
 
@@ -283,7 +356,7 @@ static void destroy_obj(obj* o)
 
 static void release_obj(obj* o)
 {
-    if (--o->refcount == 0)
+    if (o && --o->refcount == 0)
         destroy_obj(o);
 }
 

@@ -10,8 +10,8 @@ Anything that can receive events: every node (and so every document and element)
 it, or passes through it on the way to a descendant.
 
 Events in Margen are the web's: the same types, the same capture and bubble phases, the same order of listeners. They
-run synchronously on the window's thread, from inside the call that caused them (`dispatchEvent`, `click()`, or the
-window's `pointer` and `key` input).
+run synchronously, from inside the call that caused them (`dispatchEvent`, `click()`, or the window's `pointer` and
+`key` input), on the thread that made that call.
 
 ## constructor
 

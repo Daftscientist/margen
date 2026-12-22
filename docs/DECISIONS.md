@@ -239,7 +239,7 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 ## 2026-12-16: language packages over the C ABI
 
 - **Decided:** each language (Python, Node, Go, C#, Swift) has a small hand-written runtime layer in `bindings/<lang>/`; the per-interface code is generated from shared templates in `bindings/templates/`.
-- Releasing a handle from a thread other than the document's thread is queued (`margen_release_later`) and runs when the document thread drains the queue.
+- Releasing a handle from a thread other than the document's thread is queued (`margen_release_later`) and runs when the document thread drains the queue. (Changed 2026-12-22, "any thread can call anything": every binding now releases at once, from any thread.)
 - An exception or panic inside a callback is reported and never unwinds into the engine.
 - Attributes map to each language's idiomatic properties (getters and setters).
 - Bindings never hold an event listener's target strongly; the READMEs explain the reference-cycle problem this avoids.
@@ -1903,6 +1903,82 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Rejecting the values that layout does not act on. Rejected, as in "new CSS values are accepted before layout acts on them" of the same day; [STUBS.md](STUBS.md) lists them.
 
 **Result.** 90 of the 92 tests of groups 7 and 92 pass in the engine job, with no regression in the web-platform-tests or the LayoutTests. The two that remain are [group 102](plans/gaps/css-text-spacing-initial-values.md).
+
+## 2026-12-22: any thread can call anything; the engine has its own thread
+
+Package thread-safety-bindings; decided by the worker, following docs/BINDINGS.md "The public API" ("any thread can use any object") and section 18.
+
+- **The library starts the engine's thread, and every call from another thread is handed to it.** `margen_init()` no longer makes the caller's thread the document thread (`engine::adopt`); it runs the setup on the engine thread `margen-wtf` already starts on first use (`engine::run`). Each exported function begins with `MARGEN_ON_DOCUMENT_THREAD(...)`, which falls through on the document thread (a direct call, 4 ns of overhead) and otherwise hands the whole call to it and waits. The generator writes the line into every function, `retain`, `release`, `downcast` and the clear functions that release handles; the hand-written functions of `margen-abi` and the `Window` have it too. A failure to hand over gives `MARGEN_INVALID_STATE_ERR`, zero, `false` or `NULL`, never a crash and never a call on the wrong thread.
+- **A callback runs on the thread whose call caused it.** While a caller waits, the engine can send it work: a listener, an observer callback, a node filter and the `free_user_data` of a callback are run by the waiting thread, and a call a callback makes goes back to the engine the same way. The alternative, running callbacks on the engine thread, would put every host language's callback (Python's ctypes trampolines, bun:ffi's `JSCallback`, Go's exported functions) on a thread it does not own, and bun:ffi cannot take that call at all. The price is that a `batch` function that runs on the engine thread has its callbacks there; JavaScript has no `batch` for that reason.
+- **Calls are serialised on the engine thread, and the last error stays with the caller.** The engine snapshots the call's error and last string length and the caller's thread takes them over when it wakes, so `check(status)` after a handed-over call reads that call's error, as it does after a direct one.
+- **The hand-over is a short spin, then a wait.** A caller and the engine thread each look for the other's answer for a few microseconds before sleeping on a condition variable. That took the hand-over from 8.6 microseconds to 2.9 on the Depot builder; the cost stays three orders of magnitude over a direct call, which is why `batch` exists (`margen_run_on_document_thread`, `Window::batch`, `window.batch`) and why the documentation says to put many calls in one.
+- **Handles are `Send` and `Sync`, closures are `Send`.** `Handle<I>` in `margen-abi`, every generated Rust handle and the `Window` can be moved and shared; the closures a callback takes must be `Send` because they may run on any thread that dispatches. The `Rc` and `RefCell` in the shared suite's Rust runner became `Arc` and `Mutex`.
+- **`margen_init_document_thread()` stays as the way for a program to give the engine its own thread** (its WebKit main thread). Calls from other threads then fail with `InvalidStateError` instead of being handed over, because there is no thread to hand them to.
+- **The test double lets one thread at a time in** (a recursive lock), runs jobs on a thread of its own, and counts no wrong-thread calls, so that the suite's threading cases and each language's own thread tests mean the same against the double as against the engine.
+- **Release stays two ways.** Every binding releases at once, through the hand-over, because that is correct on any thread (Python's cycle collector is the exception, below). `margen_release_later` and `margen_drain_release_queue` remain for a host that must not wait, and the shared suite's queue case stays in C and C++ and is not applicable in Rust and Python, with the reason in the case file.
+
+**Alternatives.**
+
+- A lock around the engine, with the caller running the call itself. Rejected: WebKit's atom strings and per-thread state belong to one thread, so a call made on another thread corrupts them however it is locked.
+- Running callbacks on the engine thread. Rejected, above.
+- Per-language message queues (an actor in Swift, a channel in Go, a task in C#) in front of the single-threaded library. Rejected for the native layer: one hand-over in the library serves every language, and an async variant is a thin wrapper over it.
+- Spinning for longer, or forever. Rejected: a caller that waits tens of microseconds is not helped by burning a core, and a library that spins in a program with many threads costs the others.
+
+**Result.** `margen-abi` passes 49 tests, nine of them new (direct and handed-over calls, 16 threads on shared objects, errors per thread, callbacks on the calling thread, re-entrant callbacks, user data freed by the freeing thread, jobs and posts, releases from finaliser threads, the cost). `margen`'s thread tests cover eight threads building one document, a window made, used and dropped on three threads, listeners on the dispatching thread, batches, concurrent re-entrant listeners, and the cost. The five supported languages run the shared suite against the engine on Depot, and each has its own thread tests and semantics suite (the sanitizers where the language has native code). What is left is in [STUBS.md](STUBS.md#threads-and-concurrency-2026-12-22).
+
+## 2026-12-22: Go, C#, Swift and Node take calls from any thread; async variants are thin layers
+
+Package thread-safety-bindings, second part; decided by the worker, following the entry above. The native layer already took calls from any thread; this part removes the thread rules the four unsupported languages kept from before, and adds the async variants of the languages that have them.
+
+- **No language pins its calls to one thread any more.** Go dropped `runtime.LockOSThread` for the whole program; the one thing a goroutine needs is that the call and the read of its error happen on the same OS thread (the last error is kept per thread), so a call that returns a status pins its goroutine for its own length (`arena.pin`). C# and Swift dropped their document-thread checks, and Node keeps its error factory and thread record in the instance data of each Node environment (`napi_set_instance_data`) instead of in the process, so a worker thread can load the addon and use documents of its own.
+- **Every wrapper releases at once, on the thread that drops it.** A finaliser on the Go runtime's, .NET's or Node's own thread calls the release function directly: the library hands the call to the engine thread. The queued release (`margen_release_later`) stays for C and C++; the shared case that tests it is not applicable in Rust, Python, Bun, Node, Go, C# and Swift, each with the reason in the case file.
+- **Async variants are layers over the blocking call, not a second implementation.** Python has `<name>_async` coroutines and `run_async`, C# has `<Name>Async` returning `Task` and `Library.RunAsync`, Swift has an `async` overload of each operation on a public `Engine` actor, and Node and Bun have `<name>Async` promises and `runAsync`. Each runs its call on one ordered executor (a worker thread in Python and C#, the actor in Swift, a later turn of the event loop in JavaScript), so calls start in the order they were made and the caller does not wait for the engine. The order is a promise: a program that awaits one call, then another, sees them applied in that order.
+- **A JavaScript promise variant is not parallel.** JavaScript has one thread, and the call it makes waits for the hand-over; the variant gives the event loop its turns between calls (timers, other promises and I/O run), not parallelism. A program that wants the engine to work while its own JavaScript runs needs the engine in a worker, which is the `Bun: a worker that owns the engine` row of STUBS.md.
+- **The Swift wrappers are `@unchecked Sendable`.** A wrapper holds one pointer to a thread-safe library object, and nothing else it holds changes after it is made, so sharing it across tasks is safe; the compiler cannot see that, so the checked form is not available.
+- **Go gets no async variant.** A goroutine that waits for a call costs almost nothing, and a channel API would be a second way to do what `go` already does.
+- **These packages run against the real library too.** Go, C# and Swift run their whole suites against `libmargen`, and Node the shared suite with its thread, promise and cost tests (the rest of its tests count objects in a way that holds only for the test double). That shows the real hand-over, not only the test double's lock, is safe from these runtimes. They are still compiled against the test double's headers, whose dictionary layouts are checked against the engine's. A hand-written `Window` (empty, default settings) makes a document in Go, C# and Swift.
+- **Finalisers and locks.** Python's table of live callbacks takes a reentrant lock: a garbage collection that starts while it is held can release the last wrapper of a listener, and the engine then frees the listener on the same thread.
+- **Rust is checked with AddressSanitizer on the C++ side**, where the memory the Rust tests exercise is allocated and freed; the Rust code is not instrumented, which would need the nightly compiler. `libmargen` is linked without `-z defs` in a sanitizer build, because a sanitized shared library leaves the runtime's symbols to the program that loads it.
+- **The free-threaded Python build is tested** (3.13t), where the threads tests run at once and not taking turns on the interpreter lock.
+
+**Alternatives.**
+
+- Keeping `LockOSThread` for Go and routing every call through one goroutine. Rejected: it would make a goroutine wait for a goroutine that waits for the engine thread, two hand-overs for one call.
+- A single C# `TaskScheduler` for every continuation. Rejected: the caller's continuation then runs on the engine worker, and a callback that blocks would block the next call; continuations run asynchronously on the thread pool.
+- Promises that run on a real worker thread in Node. Rejected for now: it needs the engine in a worker, which the Node addon does not do; the variant is honest about being event-loop turns.
+
+**Result.** Node 39 tests, Go, C# (40 tests) and Swift (28) each have a thread test file (many threads on one document, a failure reads its own error, a listener runs on the calling thread, finalisers release without a queue) and a cost measurement; Python has four asyncio tests. Numbers are in [bindings/README.md](../bindings/README.md#on-and-off-the-document-thread). What is left is in [STUBS.md](STUBS.md#threads-and-concurrency-2026-12-22).
+
+## 2026-12-22: the thread that makes a window is not the document thread
+
+Package thread-safety-bindings; decided by the worker, for the owner to confirm. [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21) said calls on the thread that created the window go straight in. That cannot hold together with "any thread can use any object": WebKit's per-thread tables tie the engine to one thread for good, and a call from a second thread can only reach it if that thread is waiting for work, which the program's own thread is not (it is running the program, or blocked joining its workers).
+
+- **The library starts the engine's thread.** Every thread of the program is handed over, the one that made the window included. The sentence in "The public API" now says so.
+- **The price** is a few microseconds on each call made outside `batch`, where the same call on the engine's thread costs tens of nanoseconds. The per-call targets in "The public API" hold only for direct calls.
+- **A program with one thread can have direct calls** by giving Margen that thread first: `margen_init_document_thread()` (C and C++). Other threads' calls then fail with `InvalidStateError`. It now records the choice with `margen-wtf`, so that a `Window` can be made on that thread (it could not before this fix, and a call from another thread arriving first never returned).
+- **A panic inside `batch` is resumed on the calling thread** in Rust, as C++ rethrows an exception and Python raises it.
+
+**Alternatives.** Making the creating thread the document thread and running other threads' calls when it next calls into the library: rejected, a program that waits for its workers would deadlock. A lock around the engine, run on whichever thread calls: rejected above (atom strings belong to one thread).
+
+## 2026-12-22: what review of the any-thread work changed
+
+Package thread-safety-bindings; decided by the worker.
+
+- **`engine::run` reaches a waiting engine thread.** While the engine thread waits for a callback it reads only the queue of the call that caused it, so a Rust job asked for inside the callback (a new `Window`, `margen::init`, any crate's Rust API) waited for ever in the engine's own queue. `margen-abi` tells `margen-wtf` how to reach the engine thread then (`engine::set_waiting_route`).
+- **`engine::post` queues on the engine thread too,** as `margen_post_to_document_thread` says, except on a thread the program adopted, which has no queue. A job of `margen_run_on_document_thread` started inside a callback has its callbacks on the engine thread, like any other such job.
+- **A copy that takes no reference must not release one.** On a thread the engine cannot be reached from, `retain` returns null: Rust's `clone` panics, and a C++ copy is empty, like a moved-from handle.
+- **Go and C# keep every wrapper alive until its call returns** (`runtime.KeepAlive`, `GC.KeepAlive`): their finalisers run on another thread, which would otherwise release an object a call is using.
+- **Python queues what its cycle collector finds.** A release waits for the engine, and a collection runs on whichever thread happens to allocate, perhaps holding a lock a listener wants. The package queues those releases and the next call makes them. A wrapper whose last name goes away is still released at once. Using `margen_release_later` instead was rejected: its queue needs a call that drains it, and the package's own queue keeps `free_user_data` on a Python thread. Posting the release to the engine thread was rejected: it would call Python from that thread, at interpreter exit too.
+
+## 2026-12-22: the bindings' engine run is on GitHub's own runners
+
+The repository will have no Depot credentials (the owner's decision), so the bindings workflow's engine job, which skipped itself without them and showed green, tested nothing.
+
+- **The job builds on a GitHub-hosted runner,** the way the engine workflow does since #186: the toolchain stage of `.depot/bindings.Dockerfile` as an image on ghcr.io, sccache on the GitHub Actions cache, and one script with the steps, `scripts/gha-build/bindings.sh`, which `scripts/margen-bindings` runs on Depot too. The Rust semantics suite and the AddressSanitizer pass therefore run in CI, for pull requests from forks as well.
+- **It runs for pull requests, on `main` and by hand,** not for each push to a branch: from an empty compiler cache it takes hours, and the pull request runs it anyway.
+- **Closures given to `margen_abi::callback::into_user_data` must be `Send`.** The generated bindings asked for it already; now a hand-written one cannot leave it out.
+
+**Not changed:** the examples, size, fuzz, sanitizer and release workflows still build on Depot only, so they do not run on GitHub ([STATUS.md](STATUS.md)).
 
 ## 2026-12-22: palette-mix() is a function value; a computed match-parent carries its used value (gap-css-d)
 

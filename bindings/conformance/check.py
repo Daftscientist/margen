@@ -218,6 +218,12 @@ def check_report(spec, language, text):
     return problems
 
 
+def only_in_cases_it_skips(spec, language, op):
+    """Whether `language` is not applicable to every case that has a step with `op` (and at least one case has it)."""
+    using = [case for case in spec["cases"] if any(step.get("op") == op for step in case.get("steps", []))]
+    return bool(using) and all(language in case.get("notApplicable", {}) for case in using)
+
+
 def check_adapters(spec):
     problems = []
     for language in all_languages(spec):
@@ -233,6 +239,8 @@ def check_adapters(spec):
             else:
                 text += path.read_text(encoding="utf-8")
         for op in spec["ops"]:
+            if only_in_cases_it_skips(spec, language, op):
+                continue   # the runner never meets it: every case that uses it is not applicable to this language
             if not any(f"{quote}{op}{quote}" in text for quote in "\"'`"):
                 problems.append(f"{language}: the runner does not handle {op}")
     return problems
