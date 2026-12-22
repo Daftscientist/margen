@@ -35,7 +35,9 @@
 #include "LegacyRenderSVGShapeInlines.h"
 #include "PaintInfo.h"
 #include "SVGElementTypeHelpers.h"
+#include "SVGPathByteStreamSource.h"
 #include "SVGPathElement.h"
+#include "SVGPathParser.h"
 #include "SVGResources.h"
 #include "SVGResourcesCache.h"
 #include "SVGSubpathData.h"
@@ -219,9 +221,18 @@ void LegacyRenderSVGPath::processMarkerPositions()
     ASSERT(hasPath());
 
     SVGMarkerData markerData(m_markerPositions, SVGResourcesCache::cachedResourcesForRenderer(*this)->markerReverseStart());
-    path().applyElements([&markerData](const PathElement& pathElement) {
-        SVGMarkerData::updateFromPathElement(markerData, pathElement);
-    });
+    if (RefPtr pathElement = dynamicDowncast<SVGPathElement>(graphicsElement())) {
+        auto& byteStream = pathElement->pathByteStream();
+        if (byteStream.isEmpty())
+            return;
+        SVGPathByteStreamSource source(byteStream);
+        SVGMarkerPathConsumer consumer(markerData);
+        SVGPathParser::parse(source, consumer);
+    } else {
+        path().applyElements([&markerData](const PathElement& pathElement) {
+            SVGMarkerData::updateFromPathElement(markerData, pathElement);
+        });
+    }
     markerData.pathIsDone();
 }
 

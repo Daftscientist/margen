@@ -21,6 +21,7 @@
 
 #include "FloatConversion.h"
 #include "Path.h"
+#include "SVGPathConsumer.h"
 #include <array>
 #include <cmath>
 #include <optional>
@@ -49,7 +50,7 @@ struct MarkerPosition {
     float angle;
 };
 
-// Collects the vertices of a path, and gives each one the marker SVG 2 puts there with the angle of orient="auto":
+// Collects the vertices of a shape, and gives each one the marker SVG 2 puts there with the angle of orient="auto":
 // https://w3c.github.io/svgwg/svg2-draft/painting.html#RenderingMarkers
 class SVGMarkerData {
 public:
@@ -62,6 +63,23 @@ public:
     static void updateFromPathElement(SVGMarkerData& markerData, const PathElement& element)
     {
         markerData.addElement(element);
+    }
+
+    // For an element that goes on with the path command of the element before it, as the curves of one arc do. There is no
+    // vertex between the two.
+    void continueCommand(const PathElement& element)
+    {
+        if (m_segments.isEmpty()) {
+            addElement(element);
+            return;
+        }
+        auto segmentBefore = m_segments.takeLast();
+        addElement(element);
+        m_vertices.removeAt(m_vertices.size() - 2);
+        if (segmentBefore.startDirection)
+            m_segments.last().startDirection = segmentBefore.startDirection;
+        if (!m_segments.last().endDirection)
+            m_segments.last().endDirection = segmentBefore.endDirection;
     }
 
     void pathIsDone()
@@ -146,9 +164,14 @@ private:
         }
         case PathElement::Type::CloseSubpath: {
             auto subpathStart = m_vertices[m_subpathStart].position;
+            m_isClosed = true;
+            if (start == subpathStart && !m_segments.isEmpty()) {
+                // The subpath is back at its start already, and that vertex is the closing one.
+                finishSubpath();
+                break;
+            }
             auto closeDirection = direction(start, subpathStart);
             addSegment(subpathStart, { closeDirection, closeDirection });
-            m_isClosed = true;
             finishSubpath();
             break;
         }
@@ -224,6 +247,45 @@ private:
     size_t m_subpathStart { 0 };
     bool m_isClosed { false };
     bool m_reverseStart;
+};
+
+// Feeds path data to SVGMarkerData. A Path does not do for a <path> element: an arc is several curves there, and it can
+// leave out subpaths of no length.
+class SVGMarkerPathConsumer final : public SVGPathConsumer {
+public:
+    explicit SVGMarkerPathConsumer(SVGMarkerData& markerData)
+        : m_markerData(markerData)
+    {
+    }
+
+private:
+    void incrementPathSegmentCount() final { m_isInsideCommand = false; }
+    bool continueConsuming() final { return true; }
+
+    void moveTo(const FloatPoint& point, bool, PathCoordinateMode) final { add({ PathElement::Type::MoveToPoint, { point } }); }
+    void lineTo(const FloatPoint& point, PathCoordinateMode) final { add({ PathElement::Type::AddLineToPoint, { point } }); }
+    void curveToCubic(const FloatPoint& point1, const FloatPoint& point2, const FloatPoint& target, PathCoordinateMode) final { add({ PathElement::Type::AddCurveToPoint, { point1, point2, target } }); }
+    void closePath() final { add({ PathElement::Type::CloseSubpath, { } }); }
+
+    // Normalized parsing, which gives absolute positions, makes none of these calls.
+    void lineToHorizontal(float, PathCoordinateMode) final { ASSERT_NOT_REACHED(); }
+    void lineToVertical(float, PathCoordinateMode) final { ASSERT_NOT_REACHED(); }
+    void curveToCubicSmooth(const FloatPoint&, const FloatPoint&, PathCoordinateMode) final { ASSERT_NOT_REACHED(); }
+    void curveToQuadratic(const FloatPoint&, const FloatPoint&, PathCoordinateMode) final { ASSERT_NOT_REACHED(); }
+    void curveToQuadraticSmooth(const FloatPoint&, PathCoordinateMode) final { ASSERT_NOT_REACHED(); }
+    void arcTo(float, float, float, bool, bool, const FloatPoint&, PathCoordinateMode) final { ASSERT_NOT_REACHED(); }
+
+    void add(const PathElement& element)
+    {
+        if (m_isInsideCommand)
+            m_markerData.continueCommand(element);
+        else
+            SVGMarkerData::updateFromPathElement(m_markerData, element);
+        m_isInsideCommand = true;
+    }
+
+    SVGMarkerData& m_markerData;
+    bool m_isInsideCommand { false };
 };
 
 } // namespace WebCore
