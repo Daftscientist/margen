@@ -193,7 +193,7 @@ The Web Animations API without a script engine, `@starting-style` and the cascad
 
 ## animtimeline (2026-12-22)
 
-The tests of `css/css-animations`, `css/css-transitions` and `web-animations` are an area of the WPT subset, "Animations and transitions": 2,569 of 2,710 pass ([tests/wpt/README.md](../tests/wpt/README.md), [TESTING.md](TESTING.md); [DECISIONS.md](DECISIONS.md), "the WPT runner sets the current time"). The area runs the tests that are plain `test()` calls and the reftests. What it leaves out and what still fails:
+The tests of `css/css-animations`, `css/css-transitions` and `web-animations` are an area of the WPT subset, "Animations and transitions": 2,609 of 2,710 pass ([tests/wpt/README.md](../tests/wpt/README.md), [TESTING.md](TESTING.md); [DECISIONS.md](DECISIONS.md), "the WPT runner sets the current time"). The area runs the tests that are plain `test()` calls and the reftests. What it leaves out and what still fails:
 
 | What | Status |
 |---|---|

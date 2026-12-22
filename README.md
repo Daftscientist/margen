@@ -31,7 +31,7 @@
   <!-- readme-stats:begin -->
   <img alt="35 crates" src="https://img.shields.io/badge/crates-35-536F0A?labelColor=181B17">
   <img alt="722 test functions in the crates" src="https://img.shields.io/badge/tests-722-536F0A?labelColor=181B17">
-  <img alt="1,016,152 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C016%2C152-536F0A?labelColor=181B17">
+  <img alt="1,016,173 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C016%2C173-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
