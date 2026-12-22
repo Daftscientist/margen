@@ -59,9 +59,9 @@ def table(summary, document="README.md"):
               "differences per language that are not the binding's fault, [listed with their reasons](%stests/wpt/replay-known.tsv)." % (
                   summary["date"], at, up, n(max(s["known"] for s in summary["languages"].values())), up)]
     if full:
-        most = max(summary["languages"].values(), key=lambda s: s["delivered"])
-        lines.append("Of the %s callbacks, %s are mutation records that the replay delivered itself, as a host's event loop "
-                     "does." % (n(most["callbacks"]), n(most["delivered"])))
+        lines.append("Not in the callbacks column: up to %s deliveries of mutation records per language, where the replay "
+                     "called the function itself, as a host's event loop does." % (
+                         n(max(s["delivered"] for s in summary["languages"].values()))))
     for key, name in LANGUAGES:
         s = summary["languages"][key]
         if s["traces_complete"] < s["traces"]:
@@ -129,7 +129,7 @@ def selftest():
     assert "C++'s package has a first part of the API, so 1 of its replays" in t and "makes 70.0% of the calls" in t, t
     full = table(s, os.path.join("docs", "TESTING.md"))
     assert "| C++ | 2 | 1 | 7 | 1 | 3 | 3 | 4 | 0 |" in full and "](../tests/wpt/replay-known.tsv)" in full, full
-    assert "Of the 1 callbacks, 1 are mutation records" in full and "mutation records" not in t, full
+    assert "up to 1 deliveries of mutation records" in full and "mutation records" not in t, full
     s["languages"]["rust"]["translated"] = 8
     assert validate(s), "a total that does not add up is caught"
     del s["languages"]["c"]

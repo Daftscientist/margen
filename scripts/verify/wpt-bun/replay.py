@@ -28,7 +28,10 @@ This script sends the engine steps of a trace to each replayer in order and comp
   - identity: an object is the same object in the language exactly when it is the same in the trace;
   - callbacks: the replayer registers its own listener, filter or observer for each one the page made; when the engine
     calls it, the call must be the one the trace has next, with the same arguments, and then the steps the page took
-    inside it are replayed before it returns.
+    inside it are replayed before it returns. Mutation records, which the replayer delivers to its callback itself, are
+    compared the same way and counted apart, as delivered.
+
+A replayer that takes longer than STEP_TIMEOUT over one step is stopped, which counts as a difference.
 
 A step the language's API has no member for is counted as not in the API. After such a step, if it could have changed
 the document (a setter, or an operation that does not only read), the rest of the trace is not replayed in that
@@ -55,6 +58,9 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
+import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -64,7 +70,7 @@ LANGUAGE_NAMES = {"python": "Python", "rust": "Rust", "c": "C", "cpp": "C++"}
 COLUMNS = ["engine_steps", "translated", "callbacks", "delivered", "js_only", "not_in_api", "not_reached", "known", "mismatches"]
 KNOWN = os.path.join(os.path.abspath(os.path.join(HERE, "..", "..", "..")), "tests", "wpt", "replay-known.tsv")
 MAX_REPORTED = 20
-STEP_TIMEOUT = 60.0     # seconds a replayer may take to answer one step
+STEP_TIMEOUT = 60.0     # seconds a replayer may take over one step before it is stopped
 
 # Operations and static functions whose name says that they only read, or that they make an object of their own (which is
 # in no document yet): a language that does not have one has not changed the document by skipping it, so the replay of the
@@ -141,10 +147,44 @@ def same_number(a, b, kind):
     return x == y and math.copysign(1, x) == math.copysign(1, y)
 
 
+class Watchdog:
+    """Kills a replayer that takes longer than `seconds` over one step. The replay reads and writes the replayer's pipes
+    without a limit of its own; killing the process ends whichever of the two it is waiting in.
+
+    One thread per replay looks at the clock now and then, because a timer for each of a replay's many steps would cost
+    more than the step."""
+
+    def __init__(self, proc, seconds):
+        self.proc, self.seconds = proc, seconds
+        self.deadline = None    # when the step in progress is overdue; None between steps
+        self.expired = False
+        self.finished = threading.Event()
+        self.thread = threading.Thread(target=self.watch, daemon=True)
+        self.thread.start()
+
+    def step_begins(self):
+        self.deadline = time.monotonic() + self.seconds
+
+    def step_ends(self):
+        self.deadline = None
+
+    def watch(self):
+        while not self.finished.wait(min(1.0, self.seconds / 4)):
+            deadline = self.deadline
+            if deadline is not None and time.monotonic() > deadline:
+                self.expired = True
+                self.proc.kill()
+                return
+
+    def stop(self):
+        self.finished.set()
+        self.thread.join()
+
+
 class Session:
     """One trace replayed in one language."""
 
-    def __init__(self, api, trace, language, command, page, known=(), engine_exit=0):
+    def __init__(self, api, trace, language, command, page, known=(), engine_exit=0, step_timeout=STEP_TIMEOUT):
         self.api, self.trace, self.language, self.page = api, trace, language, page
         self.command = command
         self.engine_exit = engine_exit   # how the C replay of this trace exited (replay_page)
@@ -157,6 +197,9 @@ class Session:
         self.diverged = None    # the C function of the first step that could not be made and may change the document
         self.failed = False     # the replayer stopped before the end of the trace
         self.proc = None
+        self.step_timeout = step_timeout
+        self.watchdog = None
+        self.stderr = None      # the file the replayer's standard error goes to
 
     # ---- Reporting ---------------------------------------------------------------------------------------------------
 
@@ -169,20 +212,38 @@ class Session:
 
     # ---- The replayer process ----------------------------------------------------------------------------------------
 
+    def stopped(self):
+        """The error for a replayer that no longer reads or answers."""
+        try:
+            self.proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:   # it closed its pipes and lives on
+            self.proc.kill()
+            self.proc.wait()
+        if self.watchdog.expired:
+            return ReplayerFailed("the replayer gave no answer for %g seconds and was stopped %s" % (
+                self.step_timeout, self.last_words()))
+        return ReplayerFailed("the replayer exited (status %s) %s" % (self.proc.returncode, self.last_words()))
+
+    def last_words(self):
+        """The end of what the replayer wrote to its standard error."""
+        self.stderr.seek(0, os.SEEK_END)
+        self.stderr.seek(max(0, self.stderr.tell() - 300))
+        return self.stderr.read().decode("utf-8", "replace").strip()
+
     def send(self, message):
+        self.watchdog.step_begins()
         line = json.dumps(message, ensure_ascii=False, separators=(",", ":")) + "\n"
         try:
             self.proc.stdin.write(line.encode("utf-8", "replace"))
             self.proc.stdin.flush()
-        except (BrokenPipeError, OSError) as e:
-            raise ReplayerFailed("the replayer stopped: %s" % e)
+        except OSError:
+            raise self.stopped()
 
     def receive(self):
         line = self.proc.stdout.readline()
+        self.watchdog.step_ends()
         if not line:
-            self.proc.wait(timeout=5)
-            err = self.proc.stderr.read().decode("utf-8", "replace")[-300:] if self.proc.stderr else ""
-            raise ReplayerFailed("the replayer exited (status %s) %s" % (self.proc.returncode, err.strip()))
+            raise self.stopped()
         try:
             answer = json.loads(line.decode("utf-8", "replace"))
         except ValueError:
@@ -387,7 +448,6 @@ class Session:
             self.diverged = next((s["fn"] for s in inside if s["t"] == "engine" and self.may_change(s)), None)
             return
         answer = self.answered(step, message, [step])
-        self.counts["delivered"] += "r" in answer
         if "err" in answer:
             self.mismatch(step, "the replayer could not deliver the records: %s" % answer["err"])
 
@@ -402,7 +462,9 @@ class Session:
             self.send({"op": "return", "value": 0})
             return
         cb = expected.popleft()
-        self.counts["callbacks"] += 1
+        # A delivery's callback is called by the replayer itself, so it says nothing about the engine calling the function
+        # that the binding registered: the two are counted apart.
+        self.counts["delivered" if step["t"] == "callback" else "callbacks"] += 1
         if answer.get("cb") != cb.get("callback"):
             self.mismatch(cb, "callback %s called where Bun's engine called %s" % (answer.get("cb"), cb.get("callback")))
         else:
@@ -447,12 +509,18 @@ class Session:
                 self.mismatch(step, d)
 
     def run(self):
-        try:
-            self.proc = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                         stderr=subprocess.PIPE, env=dict(os.environ, LC_ALL="C.UTF-8"))
-        except OSError as e:
-            self.mismatch({}, "the replayer could not start: %s" % e)
-            return
+        # Standard error goes to a file: a pipe that nobody reads during the replay would fill up and block the replayer.
+        with tempfile.TemporaryFile() as self.stderr:
+            try:
+                self.proc = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                             stderr=self.stderr, env=dict(os.environ, LC_ALL="C.UTF-8"))
+            except OSError as e:
+                self.mismatch({}, "the replayer could not start: %s" % e)
+                return
+            self.replay()
+
+    def replay(self):
+        self.watchdog = Watchdog(self.proc, self.step_timeout)
         try:
             self.run_steps(self.trace.top)
             self.send({"op": "end"})
@@ -462,6 +530,7 @@ class Session:
             done = self.counts["translated"] + self.counts["not_in_api"]
             self.counts["not_reached"] = max(0, self.trace.engine_steps - done)
         finally:
+            self.watchdog.stop()    # from here the wait below has a limit of its own
             try:
                 self.proc.stdin.close()
             except OSError:
@@ -472,11 +541,10 @@ class Session:
                 self.proc.kill()
                 self.proc.wait()
             if self.proc.returncode not in (0, None) and not self.failed:
-                err = self.proc.stderr.read().decode("utf-8", "replace")[-300:] if self.proc.stderr else ""
                 # C has no wrapper between the replayer and the engine, so when its replay of this trace ended the same
                 # way, the fault is the engine's and not this language's binding.
                 self.mismatch({}, "the replayer exited with status %s after the last step %s" % (
-                    self.proc.returncode, err.strip().replace("\n", " | ")),
+                    self.proc.returncode, self.last_words().replace("\n", " | ")),
                     known=self.language != "c" and self.proc.returncode == self.engine_exit)
 
 
@@ -536,7 +604,7 @@ def page_of(trace_file):
 
 
 SELFTEST_REPLAYER = """
-import json, os, sys
+import json, os, sys, time
 def answer(a): print(json.dumps(a), flush=True)
 def serve():
     for line in sys.stdin:
@@ -548,6 +616,10 @@ def serve():
         elif fn == "margen_document_create_element": answer({"r": {"o": 1}})
         elif fn == "margen_element_id": answer({"r": "wrong"})
         elif fn == "margen_element_class_name": answer({"r": "right"})
+        elif fn == "margen_element_slot": time.sleep(60)
+        elif fn == "margen_element_local_name":
+            print("a long complaint " * 20000 + "the end", file=sys.stderr, flush=True)   # more than a pipe holds
+            answer({"r": "p"})
         elif fn == "margen_mutation_observer_new": answer({"r": {"o": 4}})
         elif fn == "margen_mutation_observer_take_records": answer({"r": [{"o": 5}]})
         elif op == "deliver":
@@ -563,7 +635,6 @@ serve()
 
 def selftest():
     """The comparison and the counting, against a made-up replayer that gets some answers wrong."""
-    import tempfile
     api = load_api()
     document, element = {"h": 1}, {"h": 2}
 
@@ -575,13 +646,13 @@ def selftest():
     dispatch = engine(6, "margen_event_target_dispatch_event", True, args=[element])
     callback = {"t": "callback", "id": 7, "in": None, "during": 6, "kind": "event-listener", "callback": 1, "args": [{"h": 3}]}
 
-    def replayed(steps, known=(), language="c", exit_status=0, engine_exit=0, options=()):
+    def replayed(steps, known=(), language="c", exit_status=0, engine_exit=0, options=(), step_timeout=STEP_TIMEOUT):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "t.jsonl")
             with open(path, "w") as f:
                 f.write("".join(json.dumps(s) + "\n" for s in steps))
             session = Session(api, Trace(path), language, [sys.executable, "-c", SELFTEST_REPLAYER, str(exit_status), *options],
-                              "a.html", known, engine_exit)
+                              "a.html", known, engine_exit, step_timeout)
             session.run()
         counts = dict(session.counts)
         assert counts["translated"] + counts["not_in_api"] + counts["not_reached"] == counts["engine_steps"], counts
@@ -612,7 +683,7 @@ def selftest():
                 "args": [[{"h": 8}], {"h": 7}]}
     inside = engine(5, "margen_document_create_element", element, in_=4, self_=document, args=["p", None])
     counts, _ = replayed(observing + [delivery, inside])
-    assert (counts["translated"], counts["callbacks"], counts["delivered"], counts["mismatches"]) == (4, 1, 1, 0), counts
+    assert (counts["translated"], counts["callbacks"], counts["delivered"], counts["mismatches"]) == (4, 0, 1, 0), counts
     assert replayed(observing + [delivery], options=["no delivery"])[0]["mismatches"] == 1
     # Records the language never got cannot be delivered; what the callback did to the document is then missing.
     counts, session = replayed([window, delivery, engine(5, "margen_element_set_id", None, in_=4, args=["x"])])
@@ -629,6 +700,13 @@ def selftest():
     ended = lambda **how: tuple(replayed([window, create], exit_status=3, **how)[0][c] for c in ("mismatches", "known"))  # noqa: E731
     assert ended() == (1, 0) and ended(language="rust") == (1, 0) and ended(language="rust", engine_exit=4) == (1, 0)
     assert ended(language="rust", engine_exit=3) == (0, 1) and ended(engine_exit=3) == (1, 0)
+    # A replayer that does not answer is stopped, and the steps after that are counted as not reached.
+    counts, session = replayed([window, create, engine(3, "margen_element_slot", ""), engine(4, "margen_element_id", "x")], step_timeout=0.5)
+    assert (counts["translated"], counts["not_reached"], counts["mismatches"]) == (2, 2, 1), counts
+    assert "gave no answer for 0.5 seconds" in session.problems[0], session.problems
+    # One that writes a lot to its standard error goes on; the end of it is reported when it fails.
+    counts, session = replayed([window, create, engine(3, "margen_element_local_name", "p")], exit_status=3)
+    assert (counts["translated"], counts["mismatches"]) == (3, 1) and session.problems[0].endswith("the end"), session.problems
     # Numbers.
     assert same_number("NaN", "NaN", "f64") and same_number(1, 1.0, "f64") and not same_number(0, "-0", "f64")
     read_known()
