@@ -126,9 +126,10 @@ def same_number(a, b, kind):
 class Session:
     """One trace replayed in one language."""
 
-    def __init__(self, api, trace, language, command, page, known=()):
+    def __init__(self, api, trace, language, command, page, known=(), engine_exit=0):
         self.api, self.trace, self.language, self.page = api, trace, language, page
         self.command = command
+        self.engine_exit = engine_exit   # how the C replay of this trace exited (replay_page)
         self.known = [text for p, l, text in known if p in ("*", page) and l in ("*", language)]
         self.lacking = collections.Counter()   # C functions the language's API does not have -> steps
         self.counts = collections.Counter({c: 0 for c in COLUMNS})
@@ -141,9 +142,9 @@ class Session:
 
     # ---- Reporting ---------------------------------------------------------------------------------------------------
 
-    def mismatch(self, step, what):
+    def mismatch(self, step, what, known=False):
         where = ("step %s %s" % (step["id"], step.get("fn") or step.get("kind") or "")) if step.get("id") else "the replayer"
-        known = any(text in "%s: %s" % (where, what) for text in self.known)
+        known = known or any(text in "%s: %s" % (where, what) for text in self.known)
         self.counts["known" if known else "mismatches"] += 1
         if len(self.problems) < MAX_REPORTED:
             self.problems.append("%s\t%s\t%s\t%s%s" % (self.page, self.language, where, what, "\t(known)" if known else ""))
@@ -425,8 +426,11 @@ class Session:
                 self.proc.wait()
             if self.proc.returncode not in (0, None) and not self.failed:
                 err = self.proc.stderr.read().decode("utf-8", "replace")[-300:] if self.proc.stderr else ""
+                # C has no wrapper between the replayer and the engine, so when its replay of this trace ended the same
+                # way, the fault is the engine's and not this language's binding.
                 self.mismatch({}, "the replayer exited with status %s after the last step %s" % (
-                    self.proc.returncode, err.strip().replace("\n", " | ")))
+                    self.proc.returncode, err.strip().replace("\n", " | ")),
+                    known=self.language != "c" and self.proc.returncode == self.engine_exit)
 
 
 def short(v):
@@ -465,12 +469,15 @@ def replay_page(args):
         _API, _KNOWN = load_api(), read_known()
     trace = Trace(trace_path)
     rows, problems, lacking = [], [], []
-    for language, command in replayers:
-        session = Session(_API, trace, language, command, page, _KNOWN)
+    engine_exit = 0
+    for language, command in sorted(replayers, key=lambda r: r[0] != "c"):   # C first: the others are judged by its exit
+        session = Session(_API, trace, language, command, page, _KNOWN, engine_exit)
         try:
             session.run()
         except Exception as e:   # noqa: BLE001  (a fault of this script: reported for the page, the others go on)
             session.mismatch({}, "replay.py failed: %s: %s" % (type(e).__name__, e))
+        if language == "c" and session.proc is not None and not session.failed:
+            engine_exit = session.proc.returncode
         rows.append([page, language] + [session.counts[c] for c in COLUMNS])
         problems += session.problems
         lacking.append((language, session.lacking, session.diverged))
@@ -482,13 +489,14 @@ def page_of(trace_file):
 
 
 SELFTEST_REPLAYER = """
-import json, sys
+import json, os, sys
 def answer(a): print(json.dumps(a), flush=True)
 def serve():
     for line in sys.stdin:
         step = json.loads(line)
         op, fn = step["op"], step.get("fn", "")
-        if op in ("return", "end"): return
+        if op == "end": os._exit(int(sys.argv[1]) if len(sys.argv) > 1 else 0)
+        if op == "return": return
         if op == "window": answer({"r": {"o": 0}})
         elif fn == "margen_document_create_element": answer({"r": {"o": 1}})
         elif fn == "margen_element_id": answer({"r": "wrong"})
@@ -515,12 +523,13 @@ def selftest():
     dispatch = engine(6, "margen_event_target_dispatch_event", True, args=[element])
     callback = {"t": "callback", "id": 7, "in": None, "during": 6, "kind": "event-listener", "callback": 1, "args": [{"h": 3}]}
 
-    def replayed(steps, known=()):
+    def replayed(steps, known=(), language="c", exit_status=0, engine_exit=0):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "t.jsonl")
             with open(path, "w") as f:
                 f.write("".join(json.dumps(s) + "\n" for s in steps))
-            session = Session(api, Trace(path), "c", [sys.executable, "-c", SELFTEST_REPLAYER], "a.html", known)
+            session = Session(api, Trace(path), language, [sys.executable, "-c", SELFTEST_REPLAYER, str(exit_status)],
+                              "a.html", known, engine_exit)
             session.run()
         counts = dict(session.counts)
         assert counts["translated"] + counts["not_in_api"] + counts["not_reached"] == counts["engine_steps"], counts
@@ -548,6 +557,10 @@ def selftest():
     assert (counts["not_in_api"], counts["not_reached"], counts["translated"]) == (1, 0, 3), counts
     counts, _ = replayed([window, create, dispatch, callback, engine(8, "margen_element_set_id", None, in_=7, args=["x"])])
     assert (counts["not_in_api"], counts["not_reached"], counts["mismatches"]) == (1, 1, 0), counts
+    # A replayer that ends badly is a difference; it is known only when the C replay of the trace ended the same way.
+    ended = lambda **how: tuple(replayed([window, create], exit_status=3, **how)[0][c] for c in ("mismatches", "known"))  # noqa: E731
+    assert ended() == (1, 0) and ended(language="rust") == (1, 0) and ended(language="rust", engine_exit=4) == (1, 0)
+    assert ended(language="rust", engine_exit=3) == (0, 1) and ended(engine_exit=3) == (1, 0)
     # Numbers.
     assert same_number("NaN", "NaN", "f64") and same_number(1, 1.0, "f64") and not same_number(0, "-0", "f64")
     read_known()

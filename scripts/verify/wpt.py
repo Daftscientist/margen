@@ -16,19 +16,20 @@ The subset (tests/wpt/README.md) has twelve areas (the last holds the pages run 
 Writes to --out:
   results.tsv    id <TAB> area <TAB> status (PASS FAIL ERROR CRASH TIMEOUT), sorted by id
   details.tsv    id <TAB> status <TAB> detail, for every case that did not pass
-  areas.json     per area and overall: passed, total (read by scripts/verify/wpt-readme.py)
+  areas.json     per area and overall: passed, total, of the tests this run made (read by scripts/verify/wpt-readme.py)
   compare.txt    the comparison with tests/wpt/baseline.tsv
 Exit status 1 when a case the baseline lists as PASS does not pass, or a baseline case is missing from the run.
 
 Usage: scripts/verify/wpt.py --out DIR [--workers N] [--update-baseline] [--bun auto|require|off|only]
                              [--traces DIR] [--pages FILE]       (BUILD_DIR selects the build tree)
 
---bun auto (the default) runs the Bun part when `bun` is on PATH and MARGEN_LIBRARY names libmargen.so; when it cannot
-run, the run says so and compares the other two parts only, and the Bun part's baseline rows are checked by the job that
-has Bun (scripts/verify/wpt-bun/margen-wpt-bun). `require` fails at once without them, `off` runs the other two parts
-only and leaves the Bun part's tests out of the comparison, and `only` runs the Bun part alone (the other two need the
-integrated engine's build). --traces writes each Bun page's trace
-of calls into the C interface, for the binding replayers. --pages runs the listed Bun pages only (with --bun only).
+--bun auto (the default) runs the Bun part when `bun` is on PATH and MARGEN_LIBRARY names libmargen.so. When it cannot
+run, the run says so and compares the other two parts only; results.tsv then has the Bun part's tests with their status
+in the baseline, for the README's metrics, and the job that has Bun checks them (scripts/verify/wpt-bun/margen-wpt-bun).
+`require` fails at once without them, `off` runs the other two parts only and leaves the Bun part's tests out of the
+comparison, and `only` runs the Bun part alone (the other two need the integrated engine's build). --traces writes each
+Bun page's trace of calls into the C interface, for the binding replayers. --pages runs the listed Bun pages only (with
+--bun only).
 With --bun only, --update-baseline changes only the Bun part's rows, and adds new rows; no other row changes.
 """
 import argparse
@@ -317,13 +318,20 @@ def main():
                 details[test] = (status, "")
         with open(os.path.join(args.out, "bun-summary.txt")) as f:
             print(f.read(), end="", flush=True)
-    elif args.bun == "auto":
-        print("the Bun part did not run (it needs bun on PATH and MARGEN_LIBRARY naming libmargen.so): its tests in the "
-              "baseline are not checked by this run (scripts/verify/wpt-bun/margen-wpt-bun checks them)", flush=True)
+    # The enrolled Bun tests of a run without Bun. They go into results.tsv with their status in the baseline, so that the
+    # README's metrics, which are made from it, cover every enrolled test; they count neither in this run's totals nor in
+    # its comparison.
+    carried = {}
+    if args.bun == "auto" and not bun_ran:
+        carried = {t: s for t, s in read_baseline().items() if is_bun_test(t)}
+        print("the Bun part did not run (it needs bun on PATH and MARGEN_LIBRARY naming libmargen.so): its %d tests in the "
+              "baseline are not checked by this run (scripts/verify/wpt-bun/margen-wpt-bun checks them); results.tsv has "
+              "them with their status in the baseline" % len(carried), flush=True)
 
+    written = dict({t: (BUN_AREA, s) for t, s in carried.items()}, **results)
     with open(os.path.join(args.out, "results.tsv"), "w", encoding="utf-8") as f:
-        for test in sorted(results):
-            f.write("%s\t%s\t%s\n" % (test, results[test][0], results[test][1]))
+        for test in sorted(written):
+            f.write("%s\t%s\t%s\n" % (test, written[test][0], written[test][1]))
     with open(os.path.join(args.out, "details.tsv"), "w", encoding="utf-8") as f:
         for test in sorted(details):
             f.write("%s\t%s\t%s\n" % (test, details[test][0], details[test][1]))
@@ -333,7 +341,7 @@ def main():
         areas[area]["passed"] += status == "PASS"
     summary = {"areas": areas, "passed": sum(a["passed"] for a in areas.values()),
                "total": sum(a["total"] for a in areas.values()), "wpt_revision": open(os.path.join(ROOT, "tests", "reftests", "WPT_REV")).read().split()[-1],
-               "left_out_not_literal": skipped}
+               "left_out_not_literal": skipped, "in_results_from_baseline": len(carried)}
     with open(os.path.join(args.out, "areas.json"), "w") as f:
         json.dump(summary, f, indent=1)
     for area, counts in areas.items():
@@ -341,10 +349,8 @@ def main():
                                              100.0 * counts["passed"] / max(1, counts["total"])))
 
     baseline = read_baseline()
-    unchecked = 0
     if args.bun == "auto" and not bun_ran:
-        unchecked = sum(1 for t in baseline if is_bun_test(t))
-        baseline = {t: s for t, s in baseline.items() if not is_bun_test(t)}
+        baseline = {t: s for t, s in baseline.items() if t not in carried}
     elif args.bun == "off" or (args.bun == "only" and args.pages):
         # Compare only what this run could have run.
         owned = (lambda t: not is_bun_test(t)) if args.bun == "off" else (lambda t: scope.test_file_of(t) in set(pages))
@@ -352,8 +358,8 @@ def main():
     elif args.bun == "only":
         baseline = {t: s for t, s in baseline.items() if is_bun_test(t)}
     lines, failed = compare(results, baseline)
-    if unchecked:
-        lines.insert(0, "NOT CHECKED: %d tests of the Bun part in the baseline (this run has no Bun)" % unchecked)
+    if carried:
+        lines.insert(0, "NOT CHECKED: %d tests of the Bun part in the baseline (this run has no Bun)" % len(carried))
     if args.update_baseline:
         # Only a run without regressions may become the baseline: a regression is fixed, not accepted.
         if failed:
