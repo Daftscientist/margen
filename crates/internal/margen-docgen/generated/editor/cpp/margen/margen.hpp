@@ -367,6 +367,22 @@ class NodeFilter {
 public:
     /** Makes a `NodeFilter` that calls `function` for `acceptNode`. */
     explicit NodeFilter(std::function<std::uint16_t(const Node&)> function);
+    static constexpr std::uint16_t FILTER_ACCEPT = 1;
+    static constexpr std::uint16_t FILTER_REJECT = 2;
+    static constexpr std::uint16_t FILTER_SKIP = 3;
+    static constexpr std::uint32_t SHOW_ALL = 4294967295;
+    static constexpr std::uint32_t SHOW_ELEMENT = 1;
+    static constexpr std::uint32_t SHOW_ATTRIBUTE = 2;
+    static constexpr std::uint32_t SHOW_TEXT = 4;
+    static constexpr std::uint32_t SHOW_CDATA_SECTION = 8;
+    static constexpr std::uint32_t SHOW_ENTITY_REFERENCE = 16;
+    static constexpr std::uint32_t SHOW_ENTITY = 32;
+    static constexpr std::uint32_t SHOW_PROCESSING_INSTRUCTION = 64;
+    static constexpr std::uint32_t SHOW_COMMENT = 128;
+    static constexpr std::uint32_t SHOW_DOCUMENT = 256;
+    static constexpr std::uint32_t SHOW_DOCUMENT_TYPE = 512;
+    static constexpr std::uint32_t SHOW_DOCUMENT_FRAGMENT = 1024;
+    static constexpr std::uint32_t SHOW_NOTATION = 2048;
 };
 
 // Dictionaries: option bags with the WebIDL defaults; members left alone keep them.

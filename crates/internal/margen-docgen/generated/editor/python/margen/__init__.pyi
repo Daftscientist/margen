@@ -1265,6 +1265,30 @@ class NamedNodeMap:
         """
         ...
 
+class NodeFilter:
+    """The `NodeFilter` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/NodeFilter.html
+    See: https://dom.spec.whatwg.org/#interface-nodefilter
+    See: https://developer.mozilla.org/en-US/docs/Web/API/NodeFilter
+    """
+    FILTER_ACCEPT: Final = 1
+    FILTER_REJECT: Final = 2
+    FILTER_SKIP: Final = 3
+    SHOW_ALL: Final = 4294967295
+    SHOW_ELEMENT: Final = 1
+    SHOW_ATTRIBUTE: Final = 2
+    SHOW_TEXT: Final = 4
+    SHOW_CDATA_SECTION: Final = 8
+    SHOW_ENTITY_REFERENCE: Final = 16
+    SHOW_ENTITY: Final = 32
+    SHOW_PROCESSING_INSTRUCTION: Final = 64
+    SHOW_COMMENT: Final = 128
+    SHOW_DOCUMENT: Final = 256
+    SHOW_DOCUMENT_TYPE: Final = 512
+    SHOW_DOCUMENT_FRAGMENT: Final = 1024
+    SHOW_NOTATION: Final = 2048
+
 class NodeIterator:
     """The `NodeIterator` interface, as the specification defines it.
 

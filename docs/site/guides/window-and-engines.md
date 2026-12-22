@@ -161,4 +161,4 @@ window.advance(16)
 
 For a document on its own, with no window and no engines, `new Document()` gives an empty XML document and
 `document.implementation.createHTMLDocument()` an empty HTML one. The web's `Document.parseHTMLUnsafe(html)`, which
-parses a string into a document, is planned; until then, make a DOM-only window.
+parses a string into a document, is not in Margen's engine; make a DOM-only window instead.

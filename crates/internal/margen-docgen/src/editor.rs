@@ -899,7 +899,14 @@ pub fn cpp_header(docs: &Docs) -> String {
             let r = if ret == Ty::Undefined { "void".to_string() } else { cpp_field(api, &ret, true, None).0 };
             let idoc = interface_doc(docs, Lang::Cpp, i);
             o.push_str(&block_comment(&idoc, &DOXYGEN_CPP, ""));
-            let _ = writeln!(o, "class {0} {{\npublic:\n    /** Makes a `{1}` that calls `function` for `{op}`. */\n    explicit {0}(std::function<{r}({2})> function);\n}};", rty(&i.name), i.name, a.join(", "));
+            let _ = writeln!(o, "class {0} {{\npublic:\n    /** Makes a `{1}` that calls `function` for `{op}`. */\n    explicit {0}(std::function<{r}({2})> function);", rty(&i.name), i.name, a.join(", "));
+            // Its constants (NodeFilter's SHOW_ELEMENT, FILTER_ACCEPT, ...), as on the reference page.
+            for m in i.members.iter().filter(|m| m.kind == MemberKind::Constant) {
+                for sig in lang::signatures(api, Lang::Cpp, i, m) {
+                    let _ = writeln!(o, "    {sig}");
+                }
+            }
+            let _ = writeln!(o, "}};");
         }
     }
     let _ = writeln!(o, "\n// Dictionaries: option bags with the WebIDL defaults; members left alone keep them.");
@@ -1028,6 +1035,17 @@ pub fn python_stub(docs: &Docs, owners: &Owners, package: &str) -> String {
     }
     for i in &ifaces {
         if i.kind == IfaceKind::CallbackInterface {
+            // A callback interface is a plain function in Python; its constants (NodeFilter.SHOW_ELEMENT) are on a
+            // class of the same name.
+            let consts: Vec<&Member> = i.members.iter().filter(|m| m.kind == MemberKind::Constant).collect();
+            if !consts.is_empty() {
+                let _ = writeln!(body, "class {}:", i.name);
+                body.push_str(&python_docstring(&interface_doc(docs, Lang::Python, i), "    "));
+                for m in consts {
+                    let _ = writeln!(body, "    {}: Final = {}", m.name, m.constant.as_ref().map(|c| c.value.to_string()).unwrap_or_default());
+                }
+                let _ = writeln!(body);
+            }
             continue;
         }
         let module_functions = i.kind == IfaceKind::Namespace && i.margen_only;
@@ -1161,6 +1179,11 @@ pub fn typescript(docs: &Docs, owners: &Owners) -> String {
                         args.iter().map(|(n, t)| format!("{}: {}", lang::js_param(n), lang::ts_type(api, t))).collect::<Vec<_>>().join(", "),
                         lang::ts_type(api, &ret)
                     );
+                    // Its constants live on a value of the same name, as in lib.dom.d.ts (`NodeFilter.SHOW_ELEMENT`).
+                    let consts: Vec<String> = i.members.iter().filter(|m| m.kind == MemberKind::Constant).flat_map(|m| lang::signatures(api, Lang::Bun, i, m)).collect();
+                    if !consts.is_empty() {
+                        let _ = writeln!(body, "    export const {}: {{\n{}\n    }};\n", i.name, consts.iter().map(|c| format!("        {c}")).collect::<Vec<_>>().join("\n"));
+                    }
                 }
                 continue;
             }

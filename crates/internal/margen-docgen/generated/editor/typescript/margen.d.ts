@@ -1332,6 +1332,25 @@ declare module "margen" {
      */
     export type NodeFilter = ((node: Node) => number) | { acceptNode(node: Node): number };
 
+    export const NodeFilter: {
+        readonly FILTER_ACCEPT: 1;
+        readonly FILTER_REJECT: 2;
+        readonly FILTER_SKIP: 3;
+        readonly SHOW_ALL: 4294967295;
+        readonly SHOW_ELEMENT: 1;
+        readonly SHOW_ATTRIBUTE: 2;
+        readonly SHOW_TEXT: 4;
+        readonly SHOW_CDATA_SECTION: 8;
+        readonly SHOW_ENTITY_REFERENCE: 16;
+        readonly SHOW_ENTITY: 32;
+        readonly SHOW_PROCESSING_INSTRUCTION: 64;
+        readonly SHOW_COMMENT: 128;
+        readonly SHOW_DOCUMENT: 256;
+        readonly SHOW_DOCUMENT_TYPE: 512;
+        readonly SHOW_DOCUMENT_FRAGMENT: 1024;
+        readonly SHOW_NOTATION: 2048;
+    };
+
     /**
      * The `NodeIterator` interface, as the specification defines it.
      *

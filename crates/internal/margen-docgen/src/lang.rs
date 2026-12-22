@@ -727,7 +727,7 @@ pub fn ts_signature(api: &Api, iface: &Interface, f: &Function) -> String {
 /// in every language but C and Rust, where they are two functions).
 pub fn signatures(api: &Api, lang: Lang, iface: &Interface, m: &Member) -> Vec<String> {
     if m.kind == MemberKind::Constant {
-        return constant_signature(lang, iface, m).into_iter().collect();
+        return constant_signature(lang, m).into_iter().collect();
     }
     let mut fs: Vec<&Function> = m.functions.iter().collect();
     match lang {
@@ -753,19 +753,17 @@ pub fn signatures(api: &Api, lang: Lang, iface: &Interface, m: &Member) -> Vec<S
     }
 }
 
-fn constant_signature(lang: Lang, iface: &Interface, m: &Member) -> Option<String> {
+fn constant_signature(lang: Lang, m: &Member) -> Option<String> {
     let c = m.constant.as_ref()?;
     let v = c.value.to_string();
     Some(match lang {
         Lang::C => format!("#define {} (({}){v})", c.c_name, if c.ty.is_plain() { margen_bindgen::abi::scalar(&c.ty) } else { "int64_t".into() }),
+        // A Rust float literal needs its point: `1.0`, not `1`.
+        Lang::Rust if matches!(c.ty, Ty::Float { .. }) && !v.contains(['.', 'e', 'E']) => format!("pub const {}: {} = {v}.0;", m.name, rust_scalar(&c.ty)),
         Lang::Rust => format!("pub const {}: {} = {v};", m.name, if c.ty.is_plain() { rust_scalar(&c.ty) } else { "i64".into() }),
         Lang::Cpp => format!("static constexpr {} {} = {v};", if c.ty.is_plain() { cpp_scalar(&c.ty) } else { "std::int64_t".into() }, m.name),
         Lang::Python => format!("{}: Final = {v}", m.name),
         Lang::Bun => format!("readonly {}: {v};", m.name),
-    })
-    .map(|s| {
-        let _ = iface;
-        s
     })
 }
 
