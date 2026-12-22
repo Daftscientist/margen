@@ -31,16 +31,19 @@
 //! }
 //! ```
 //!
+//! Times are any [`LoopTime`]: `std::time::Instant` with the default feature `std-host` (as above), or
+//! [`margen_platform::Instant`] (the platform host's monotonic clock), which needs no `std`.
+//!
 //! The loop is WebKit's main run loop, so everything WebKit schedules on the main thread goes through it.
 //! It is bound to the thread that attached it: [`HostLoop`] and [`Timer`] cannot leave that thread, while a
 //! [`Dispatcher`] can be sent anywhere.
 
-use std::ffi::c_void;
-use std::fmt;
-use std::marker::PhantomData;
-use std::ptr::NonNull;
-use std::sync::OnceLock;
-use std::time::{Duration, Instant};
+use alloc::boxed::Box;
+use core::ffi::c_void;
+use core::fmt;
+use core::marker::PhantomData;
+use core::ptr::{self, NonNull};
+use core::time::Duration;
 
 // The C functions of the run loop, declared in margen/wtf.h (src/host_loop.cpp defines them).
 use crate::sys as ffi;
@@ -72,14 +75,16 @@ impl fmt::Display for AttachError {
     }
 }
 
-impl std::error::Error for AttachError {}
+impl core::error::Error for AttachError {}
 
 impl HostLoop {
     /// Attaches the run loop to the calling thread. The first thread in the process to call this (or to
     /// initialize WebKit in any other way) becomes WebKit's main thread; calling it there again returns
     /// another handle to the same loop, and calling it on any other thread fails.
     pub fn attach() -> Result<HostLoop, AttachError> {
-        anchor();
+        // Fix the anchor of std instants now, while the clocks are read close together.
+        #[cfg(feature = "std-host")]
+        host_instant::anchor();
         // SAFETY: no preconditions; WTF initializes itself once per process.
         if unsafe { ffi::margen_host_loop_attach() } {
             Ok(HostLoop { _thread_bound: PhantomData })
@@ -96,14 +101,14 @@ impl HostLoop {
     /// is scheduled (the waker will be called when something is).
     ///
     /// `now` must come from the loop's clock: the real monotonic clock (`Instant::now()`) unless the host
-    /// installed its own with [`HostLoop::set_clock`].
-    pub fn run_pending(&self, now: Instant) -> Option<Instant> {
-        let now_seconds = to_seconds(now);
+    /// installed its own with [`HostLoop::set_clock`]. The deadline comes back in the same type.
+    pub fn run_pending<T: LoopTime>(&self, now: T) -> Option<T> {
+        let now_seconds = now.to_loop_seconds();
         let mut next = 0.0;
         // SAFETY: the loop is attached and this is its thread (HostLoop is not Send); `next` is writable.
         let scheduled = unsafe { ffi::margen_run_pending_work(now_seconds, &mut next) };
-        // "Run again now" comes back as the very time passed in; give back the caller's own Instant.
-        scheduled.then(|| if next == now_seconds { now } else { from_seconds(next) })
+        // "Run again now" comes back as the very time passed in; give back the caller's own time.
+        scheduled.then(|| if next == now_seconds { now } else { T::from_loop_seconds(next) })
     }
 
     /// Sets the function called when the loop has new work: a function was dispatched to it, or a timer
@@ -121,7 +126,7 @@ impl HostLoop {
     /// Removes the waker set with [`HostLoop::set_waker`].
     pub fn clear_waker(&self) {
         // SAFETY: on the loop's thread; no context to release.
-        unsafe { ffi::margen_host_loop_set_waker(None, None, std::ptr::null_mut()) }
+        unsafe { ffi::margen_host_loop_set_waker(None, None, ptr::null_mut()) }
     }
 
     /// Sets the clock the loop's timers are scheduled against: a timer started with delay `d` fires at
@@ -130,22 +135,23 @@ impl HostLoop {
     /// same clock to [`HostLoop::run_pending`]. The clock may be called from any thread that starts a
     /// timer and must not use the loop itself. Set it before starting timers: deadlines already scheduled
     /// are not recomputed.
-    pub fn set_clock(&self, clock: impl Fn() -> Instant + Send + Sync + 'static) {
-        let context = Box::into_raw(Box::new(Box::new(clock) as Box<dyn Fn() -> Instant + Send + Sync>));
-        // SAFETY: as in set_waker, for a Box<Box<dyn Fn() -> Instant + Send + Sync>>.
+    pub fn set_clock<T: LoopTime>(&self, clock: impl Fn() -> T + Send + Sync + 'static) {
+        let seconds = move || clock().to_loop_seconds();
+        let context = Box::into_raw(Box::new(Box::new(seconds) as Box<dyn Fn() -> f64 + Send + Sync>));
+        // SAFETY: as in set_waker, for a Box<Box<dyn Fn() -> f64 + Send + Sync>>.
         unsafe { ffi::margen_host_loop_set_clock(Some(call_clock), Some(drop_clock), context.cast()) }
     }
 
     /// Restores the real monotonic clock after [`HostLoop::set_clock`].
     pub fn clear_clock(&self) {
         // SAFETY: on the loop's thread; no context to release.
-        unsafe { ffi::margen_host_loop_set_clock(None, None, std::ptr::null_mut()) }
+        unsafe { ffi::margen_host_loop_set_clock(None, None, ptr::null_mut()) }
     }
 
     /// The current time on the loop's clock.
-    pub fn now(&self) -> Instant {
+    pub fn now<T: LoopTime>(&self) -> T {
         // SAFETY: the loop is attached.
-        from_seconds(unsafe { ffi::margen_host_loop_now() })
+        T::from_loop_seconds(unsafe { ffi::margen_host_loop_now() })
     }
 
     /// A handle for dispatching functions to this loop from any thread.
@@ -328,12 +334,12 @@ unsafe extern "C" fn drop_shared_fn(context: *mut c_void) {
 }
 
 unsafe extern "C" fn call_clock(context: *mut c_void) -> f64 {
-    let clock = unsafe { &*(context as *const Box<dyn Fn() -> Instant + Send + Sync>) };
-    to_seconds(clock())
+    let clock = unsafe { &*(context as *const Box<dyn Fn() -> f64 + Send + Sync>) };
+    clock()
 }
 
 unsafe extern "C" fn drop_clock(context: *mut c_void) {
-    drop(unsafe { Box::from_raw(context as *mut Box<dyn Fn() -> Instant + Send + Sync>) });
+    drop(unsafe { Box::from_raw(context as *mut Box<dyn Fn() -> f64 + Send + Sync>) });
 }
 
 unsafe extern "C" fn call_once_fn(context: *mut c_void) {
@@ -354,53 +360,113 @@ unsafe extern "C" fn drop_local_fn(context: *mut c_void) {
     drop(unsafe { Box::from_raw(context as *mut Box<dyn Fn()>) });
 }
 
-// Conversion between `Instant` and the native side's seconds. `Instant` has no public epoch, so both
-// clocks are read once and later times are converted through their difference from that anchor.
+/// A time the run loop takes and gives back: a point on the loop's clock, which WTF counts in seconds of its
+/// monotonic clock (`MonotonicTime`, the platform host's [`margen_platform::time::monotonic_nanos`]).
+///
+/// Implemented for [`margen_platform::Instant`], which is that clock itself, and, with the feature `std-host`, for
+/// `std::time::Instant` (through margen-host-std), so a program on `std` passes `Instant::now()`.
+pub trait LoopTime: Copy + Send + 'static {
+    /// This time as seconds on WTF's monotonic clock.
+    fn to_loop_seconds(self) -> f64;
 
-fn anchor() -> (Instant, f64) {
-    static ANCHOR: OnceLock<(Instant, f64)> = OnceLock::new();
-    // SAFETY: margen_monotonic_now has no preconditions.
-    *ANCHOR.get_or_init(|| (Instant::now(), unsafe { ffi::margen_monotonic_now() }))
+    /// The earliest time whose [`to_loop_seconds`](Self::to_loop_seconds) is at or after `seconds`, so that a
+    /// deadline handed back to the native side is never seen as slightly before itself.
+    fn from_loop_seconds(seconds: f64) -> Self;
 }
 
-fn to_seconds(time: Instant) -> f64 {
-    let (instant, seconds) = anchor();
-    match time.checked_duration_since(instant) {
-        Some(after) => seconds + after.as_secs_f64(),
-        None => seconds - instant.duration_since(time).as_secs_f64(),
+impl LoopTime for margen_platform::Instant {
+    fn to_loop_seconds(self) -> f64 {
+        // As WTF reads the clock (CurrentTime.cpp): nanoseconds over 1e9.
+        self.as_nanos() as f64 / 1.0e9
+    }
+
+    fn from_loop_seconds(seconds: f64) -> Self {
+        let mut time = margen_platform::Instant::from_nanos(if seconds > 0.0 { (seconds * 1.0e9) as u64 } else { 0 });
+        // f64 seconds lose precision as the clock grows; step forward until the round trip is not early.
+        while time.to_loop_seconds() < seconds {
+            time += Duration::from_nanos(1);
+        }
+        time
     }
 }
 
-/// The earliest `Instant` whose [`to_seconds`] is at or after `seconds`, so that a deadline handed back to
-/// the native side is never seen as slightly before itself.
-fn from_seconds(seconds: f64) -> Instant {
-    let (instant, anchor_seconds) = anchor();
-    let offset = seconds - anchor_seconds;
-    let mut time = if offset >= 0.0 {
-        instant + Duration::from_secs_f64(offset)
-    } else {
-        instant.checked_sub(Duration::from_secs_f64(-offset)).unwrap_or(instant)
-    };
-    // Duration has nanosecond resolution and f64 seconds lose precision as uptime grows; step forward by
-    // nanoseconds until the round trip is not early (a few steps at most).
-    while to_seconds(time) < seconds {
-        time += Duration::from_nanos(1);
+/// `std::time::Instant`, which margen-host-std names for this crate (it has no `std` of its own). `Instant` has no
+/// public epoch, so both clocks are read once and later times are converted through their difference from that
+/// anchor.
+#[cfg(feature = "std-host")]
+mod host_instant {
+    use core::time::Duration;
+
+    use margen_host_std::Instant;
+    use margen_platform::OnceLock;
+
+    use super::LoopTime;
+    use crate::sys as ffi;
+
+    pub(super) fn anchor() -> (Instant, f64) {
+        static ANCHOR: OnceLock<(Instant, f64)> = OnceLock::new();
+        // SAFETY: margen_monotonic_now has no preconditions.
+        *ANCHOR.get_or_init(|| (Instant::now(), unsafe { ffi::margen_monotonic_now() }))
     }
-    time
+
+    impl LoopTime for Instant {
+        fn to_loop_seconds(self) -> f64 {
+            let (instant, seconds) = anchor();
+            match self.checked_duration_since(instant) {
+                Some(after) => seconds + after.as_secs_f64(),
+                None => seconds - instant.duration_since(self).as_secs_f64(),
+            }
+        }
+
+        fn from_loop_seconds(seconds: f64) -> Self {
+            let (instant, anchor_seconds) = anchor();
+            let offset = seconds - anchor_seconds;
+            let mut time = if offset >= 0.0 {
+                instant + Duration::from_secs_f64(offset)
+            } else {
+                instant.checked_sub(Duration::from_secs_f64(-offset)).unwrap_or(instant)
+            };
+            // Duration has nanosecond resolution and f64 seconds lose precision as uptime grows; step forward by
+            // nanoseconds until the round trip is not early (a few steps at most).
+            while time.to_loop_seconds() < seconds {
+                time += Duration::from_nanos(1);
+            }
+            time
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn deadlines_survive_the_round_trip() {
+            let base = Instant::now();
+            for nanos in [0u64, 1, 999, 1_000_000, 1_234_567_891, 86_400_000_000_007] {
+                let time = base + Duration::from_nanos(nanos);
+                let seconds = time.to_loop_seconds();
+                let back = Instant::from_loop_seconds(seconds);
+                assert!(back.to_loop_seconds() >= seconds);
+                assert!(back.saturating_duration_since(time) < Duration::from_micros(1), "{nanos} ns");
+            }
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use core::time::Duration;
+
+    use super::LoopTime;
+    use margen_platform::Instant;
 
     #[test]
-    fn deadlines_survive_the_round_trip() {
-        let base = Instant::now();
+    fn platform_instants_survive_the_round_trip() {
         for nanos in [0u64, 1, 999, 1_000_000, 1_234_567_891, 86_400_000_000_007] {
-            let time = base + Duration::from_nanos(nanos);
-            let seconds = to_seconds(time);
-            let back = from_seconds(seconds);
-            assert!(to_seconds(back) >= seconds);
+            let time = Instant::from_nanos(nanos);
+            let seconds = time.to_loop_seconds();
+            let back = Instant::from_loop_seconds(seconds);
+            assert!(back.to_loop_seconds() >= seconds);
             assert!(back.saturating_duration_since(time) < Duration::from_micros(1), "{nanos} ns");
         }
     }

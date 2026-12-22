@@ -8,20 +8,27 @@ repository.workspace = true
 links = "margen_textshape"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "gfxtypes/std-host", "webnames/std-host", "paintlist/std-host", "resload/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../../internal/margen-wtf" }
+margen-wtf = { path = "../../internal/margen-wtf", default-features = false }
 # Geometry and colours (Color in FontPaletteValues, FloatPoint in GlyphBuffer, TabSize and WritingMode in TextRun).
-gfxtypes = { path = "../../internal/gfxtypes" }
+gfxtypes = { path = "../../internal/gfxtypes", default-features = false }
 # The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).
-webnames = { path = "../../internal/webnames" }
+webnames = { path = "../../internal/webnames", default-features = false }
 # The drawing vocabulary: FontCascade::primary_paint_font() hands out a Font as the paintlist::PaintFont that graphics
 # contexts draw glyphs of, and the text drawing code (FontCascadePaint.cpp: drawText, emphasis marks, the glyph display
 # lists) draws through paintlist's GraphicsContext and records with its display list recorder; glyph outlines are its Paths.
-paintlist = { path = "../../paintlist" }
+paintlist = { path = "../../paintlist", default-features = false }
 # Skia's fonts: typefaces found through fontconfig and loaded with FreeType, which the font backend measures and shapes.
 margen-skia = { path = "../../internal/margen-skia" }
 # SharedBuffer: font files and font tables are bytes in a SharedBuffer (web fonts, OpenType tables, WOFF).
-resload = { path = "../resload" }
+resload = { path = "../resload", default-features = false }
 
 [build-dependencies]
 margen-build = { path = "../../internal/margen-build" }

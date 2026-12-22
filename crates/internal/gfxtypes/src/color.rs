@@ -1,6 +1,7 @@
 //! Colours: WebCore's `Color`, its colour spaces, conversion between them, serialization, luminance, compositing
 //! and interpolation.
 
+use alloc::string::String;
 use crate::ffi;
 
 /// A colour space a [`Color`] can be expressed in (WebCore's `ColorSpace`, the spaces of CSS Color 4 plus the

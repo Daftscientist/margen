@@ -195,6 +195,9 @@ impl Ffi {
             // The headers' comments are plain C comments; carry them over as the Rust documentation.
             .clang_arg("-fparse-all-comments")
             .clang_args(self.include.iter().map(|dir| format!("-I{}", dir.display())))
+            // The crates are no_std: C types and Option through `core`, never `std`.
+            .use_core()
+            .ctypes_prefix("::core::ffi")
             // Only this crate's declarations; the types of the headers below come from their own crates.
             .allowlist_recursively(false)
             .derive_default(true)

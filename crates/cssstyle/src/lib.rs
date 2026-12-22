@@ -26,9 +26,14 @@
 //! Every function runs after [`STYLE_LAYER`]. Ensure it (or call [`set_viewport`] or [`set_environment`]) before inserting
 //! style sheets into a document: a style sheet inserted while no style layer is registered is not seen later.
 
+#![no_std]
+
+extern crate alloc;
+
+use alloc::string::String;
 use domtree::{Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};
-use std::os::raw::{c_char, c_int, c_uint};
+use core::ffi::{c_char, c_int, c_uint};
 
 // The native code calls the SVG classes, the CSS model and the font backend; name the crates so their static libraries
 // are part of the link.
@@ -191,7 +196,7 @@ pub fn set_viewport(document: &Document, width: u32, height: u32) {
 
 /// Copies a string the native side allocated and frees it. Runs on the engine thread, inside the job that got it.
 fn take(ptr: *mut c_char, len: usize) -> String {
-    let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
+    let s = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
     unsafe { margen_style_string_free(ptr) };
     s
 }
@@ -237,7 +242,7 @@ pub mod cssom {
 
     /// The result of a CSSOM edit: the `DOMException` code it throws (12 for `SyntaxError`, 1 for `IndexSizeError`...), or
     /// `-1` when the edit does not apply to the node (see [`DomError`]).
-    pub type Result<T> = std::result::Result<T, DomError>;
+    pub type Result<T> = core::result::Result<T, DomError>;
 
     fn check(code: c_int) -> Result<()> {
         if code == 0 { Ok(()) } else { Err(DomError(code)) }

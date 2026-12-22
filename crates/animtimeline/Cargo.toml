@@ -8,21 +8,28 @@ repository.workspace = true
 links = "margen_animtimeline"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "domtree/std-host", "cssstyle/std-host", "cssparse/std-host", "resload/std-host", "svgdom/std-host", "textshape/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../internal/margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
 # The DOM: documents and elements carry the animation state, and the animation layer registers with its layer registry.
-domtree = { path = "../domtree" }
+domtree = { path = "../domtree", default-features = false }
 # Computed style, the cascade that resolves keyframes, and the interpolation of style values.
-cssstyle = { path = "../cssstyle" }
+cssstyle = { path = "../cssstyle", default-features = false }
 # The CSS model: parsed @keyframes rules, animation and transition values, easing functions.
-cssparse = { path = "../cssparse" }
+cssparse = { path = "../cssparse", default-features = false }
 # Cached images and fonts that computed styles hold.
-resload = { path = "../support/resload" }
+resload = { path = "../support/resload", default-features = false }
 # The animation data and time headers (WebAnimationTime, WebAnimationTypes) that svgdom, the lowest crate that includes
 # them, holds.
-svgdom = { path = "../svgdom" }
+svgdom = { path = "../svgdom", default-features = false }
 # Fonts that computed styles hold (font-size and other font properties animate).
-textshape = { path = "../support/textshape" }
+textshape = { path = "../support/textshape", default-features = false }
 
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.

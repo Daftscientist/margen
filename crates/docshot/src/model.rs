@@ -12,6 +12,7 @@
 //! [`Snapshot::decode`](crate::Snapshot::decode) call it, so a decoded snapshot is always
 //! consistent.
 
+use alloc::{string::String, vec::Vec};
 use crate::sections::Sections;
 
 /// The value of a signed reference column that means "no row" (no string, no box, no style, ...).

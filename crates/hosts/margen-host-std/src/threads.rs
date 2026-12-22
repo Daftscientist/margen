@@ -8,7 +8,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock, PoisonError};
 use std::thread::JoinHandle;
 
-use margen_platform::{JoinError, RawCondvar, RawMutex, SpawnError, ThreadHandle, Threads, TlsDestructor, TlsKey};
+use std::panic::{self, AssertUnwindSafe};
+
+use margen_platform::{
+    JoinError, PanicPayload, RawCondvar, RawMutex, SpawnError, ThreadHandle, Threads, TlsDestructor, TlsKey,
+};
 
 use crate::stack;
 use crate::sync::{StdCondvar, StdMutex};
@@ -203,5 +207,74 @@ impl Threads for StdThreads {
 
     fn new_condvar(&self) -> Box<dyn RawCondvar> {
         Box::new(StdCondvar::new())
+    }
+
+    fn catch_panic(&self, body: &mut dyn FnMut()) -> Result<(), PanicPayload> {
+        // The engine hands the payload to the thread that asked for the work, which resumes it; nothing observes
+        // the state `body` leaves behind in between.
+        panic::catch_unwind(AssertUnwindSafe(body))
+    }
+
+    fn resume_panic(&self, payload: PanicPayload) -> ! {
+        panic::resume_unwind(payload)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Barrier;
+
+    use margen_platform::{thread, Once, OnceLock};
+
+    // The host installs itself before main (the default feature auto-install), so margen-platform's own
+    // one-time initialisation and panic forwarding run on these threads.
+
+    #[test]
+    fn once_runs_its_function_once_across_threads() {
+        static ONCE: Once = Once::new();
+        static RUNS: AtomicUsize = AtomicUsize::new(0);
+        static VALUE: OnceLock<u32> = OnceLock::new();
+        let start = Barrier::new(8);
+        std::thread::scope(|scope| {
+            for i in 0..8 {
+                let start = &start;
+                scope.spawn(move || {
+                    start.wait();
+                    ONCE.call_once(|| {
+                        std::thread::sleep(std::time::Duration::from_millis(5));
+                        RUNS.fetch_add(1, Ordering::SeqCst);
+                    });
+                    assert!(ONCE.is_completed(), "call_once returns after the function has run");
+                    assert!(*VALUE.get_or_init(|| i) < 8);
+                });
+            }
+        });
+        assert_eq!(RUNS.load(Ordering::SeqCst), 1);
+        assert_eq!(VALUE.set(99), Err(99), "a set cell keeps its value");
+    }
+
+    #[test]
+    fn a_panicking_once_is_poisoned_and_a_once_lock_retries() {
+        let once = Once::new();
+        assert!(catch_unwind(AssertUnwindSafe(|| once.call_once(|| panic!("first")))).is_err());
+        assert!(!once.is_completed());
+        assert!(catch_unwind(AssertUnwindSafe(|| once.call_once(|| ()))).is_err(), "poisoned");
+
+        let cell = OnceLock::new();
+        assert!(catch_unwind(AssertUnwindSafe(|| cell.get_or_init(|| -> u8 { panic!("first") }))).is_err());
+        assert_eq!(cell.get(), None);
+        assert_eq!(*cell.get_or_init(|| 7), 7, "the next initialiser runs");
+    }
+
+    #[test]
+    fn a_caught_panic_is_resumed_on_another_thread() {
+        let caught = std::thread::spawn(|| thread::catch_panic(|| -> u8 { panic!("in a job") }).err().expect("caught"))
+            .join()
+            .expect("the panic did not escape catch_panic");
+        let resumed = catch_unwind(AssertUnwindSafe(move || thread::resume_panic(caught))).expect_err("resumed");
+        assert_eq!(resumed.downcast_ref::<&str>(), Some(&"in a job"));
+        assert_eq!(thread::catch_panic(|| 6 * 7).ok(), Some(42));
     }
 }

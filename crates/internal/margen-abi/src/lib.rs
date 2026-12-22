@@ -20,6 +20,10 @@
 //!
 //! [`include/margen/abi.h`]: https://github.com/Daftscientist/margen/blob/main/crates/margen-abi/include/margen/abi.h
 
+#![no_std]
+
+extern crate alloc;
+
 // The runtime is C++ on top of WTF; make sure WTF's static library is part of every link.
 extern crate margen_wtf;
 
@@ -29,8 +33,8 @@ mod handle;
 mod string;
 pub mod sys;
 
-use std::ffi::c_void;
-use std::fmt;
+use core::ffi::c_void;
+use core::fmt;
 
 pub use error::{check, set_last_error, status_name, DomException, ErrorCode};
 pub use handle::{Handle, Interface};
@@ -58,7 +62,7 @@ impl fmt::Display for AbiVersionMismatch {
     }
 }
 
-impl std::error::Error for AbiVersionMismatch {}
+impl core::error::Error for AbiVersionMismatch {}
 
 /// Check once, at start-up, that the linked library has the ABI these bindings were generated for.
 pub fn check_abi_version() -> Result<(), AbiVersionMismatch> {

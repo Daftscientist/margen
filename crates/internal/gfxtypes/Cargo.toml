@@ -8,8 +8,15 @@ repository.workspace = true
 links = "margen_gfxtypes"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../margen-wtf" }
+margen-wtf = { path = "../margen-wtf", default-features = false }
 
 [build-dependencies]
 margen-build = { path = "../margen-build" }

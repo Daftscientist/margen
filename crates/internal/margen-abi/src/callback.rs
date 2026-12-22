@@ -14,8 +14,8 @@
 //! The engine calls `free_user_data` exactly once, on the document thread, when it no longer needs the callback;
 //! that drops the closure.
 
-use std::ffi::c_void;
-use std::panic::{catch_unwind, AssertUnwindSafe};
+use alloc::{boxed::Box, format, string::String};
+use core::ffi::c_void;
 
 use crate::sys;
 
@@ -47,9 +47,12 @@ pub unsafe fn call<F: 'static, R>(user_data: *mut c_void, invoke: impl FnOnce(&F
     abort_on_panic("a callback", || invoke(closure))
 }
 
-/// Run `f`; if it panics, print what panicked and abort instead of unwinding.
+/// Run `f`; if it panics, report what panicked and abort instead of unwinding.
+///
+/// The panic is caught through the platform host ([`margen_platform::thread::catch_panic`]). On a host that does
+/// not catch panics it goes on to the `extern "C"` trampoline that called this, and Rust aborts there.
 pub fn abort_on_panic<R>(what: &str, f: impl FnOnce() -> R) -> R {
-    match catch_unwind(AssertUnwindSafe(f)) {
+    match margen_platform::thread::catch_panic(f) {
         Ok(value) => value,
         Err(payload) => {
             let message = payload
@@ -57,8 +60,18 @@ pub fn abort_on_panic<R>(what: &str, f: impl FnOnce() -> R) -> R {
                 .copied()
                 .or_else(|| payload.downcast_ref::<String>().map(String::as_str))
                 .unwrap_or("(no message)");
-            eprintln!("margen: panic in {what}, which cannot unwind into the engine: {message}");
-            std::process::abort();
+            abort(&format!("margen: panic in {what}, which cannot unwind into the engine: {message}"))
         }
     }
+}
+
+/// Stops the program with `message`, without `std`: a panic that starts in an `extern "C"` function cannot unwind
+/// out of it, so the panic handler reports the message (on `std`, on standard error) and Rust aborts the process.
+fn abort(message: &str) -> ! {
+    extern "C" fn panic_without_unwinding(message: *const u8, len: usize) -> ! {
+        // SAFETY: the pointer and length of the `&str` below, which outlives this call.
+        let message = unsafe { core::str::from_utf8_unchecked(core::slice::from_raw_parts(message, len)) };
+        panic!("{message}")
+    }
+    panic_without_unwinding(message.as_ptr(), message.len())
 }

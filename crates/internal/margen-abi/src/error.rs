@@ -1,7 +1,8 @@
 //! Status codes and [`DomException`], the Rust form of a failed call.
 
-use std::ffi::CStr;
-use std::fmt;
+use alloc::{borrow::ToOwned, string::String};
+use core::ffi::CStr;
+use core::fmt;
 
 use crate::string::Str;
 use crate::sys;
@@ -133,7 +134,7 @@ impl fmt::Display for DomException {
     }
 }
 
-impl std::error::Error for DomException {}
+impl core::error::Error for DomException {}
 
 /// `Ok(())` for `MARGEN_OK`, otherwise the [`DomException`] for the status.
 pub fn check(status: i32) -> Result<(), DomException> {

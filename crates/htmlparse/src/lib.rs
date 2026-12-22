@@ -11,7 +11,12 @@
 //! assert!(tokens.iter().any(|t| matches!(t, Token::Characters(s) if s == "Hi & bye")));
 //! ```
 
-use std::os::raw::c_char;
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{string::String, vec::Vec};
+use core::ffi::c_char;
 
 // The tokenizer's native code needs WTF; make sure its static library is part of the link.
 extern crate margen_wtf;
@@ -41,7 +46,7 @@ unsafe fn text(ptr: *const c_char, len: usize) -> String {
     if len == 0 {
         return String::new();
     }
-    String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned()
+    String::from_utf8_lossy(core::slice::from_raw_parts(ptr as *const u8, len)).into_owned()
 }
 
 /// Tokenize an HTML document or fragment. The last token is always [`Token::Eof`].
@@ -69,7 +74,7 @@ pub fn tokenize(html: &str) -> Vec<Token> {
                 2 => {
                     // An empty std::vector has a null data pointer, which from_raw_parts rejects.
                     let attrs: &[margen_html_attr] =
-                        if raw.attr_count == 0 { &[] } else { std::slice::from_raw_parts(raw.attrs, raw.attr_count) };
+                        if raw.attr_count == 0 { &[] } else { core::slice::from_raw_parts(raw.attrs, raw.attr_count) };
                     out.push(Token::StartTag {
                         name: text(raw.name, raw.name_len),
                         attributes: attrs.iter().map(|a| (text(a.name, a.name_len), text(a.value, a.value_len))).collect(),

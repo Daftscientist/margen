@@ -1,7 +1,9 @@
 //! End-to-end checks of the built Skia: draw into a raster surface and read the pixels back, and match a font through
 //! fontconfig and measure one of its glyphs. Each call goes through Skia's real code (`shim/probe.cpp`).
 
-use std::ffi::{CStr, CString};
+use alloc::{string::String, vec, vec::Vec};
+use alloc::ffi::CString;
+use core::ffi::CStr;
 
 use crate::sys::*;
 

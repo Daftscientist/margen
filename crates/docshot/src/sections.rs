@@ -1,7 +1,8 @@
 //! Which parts of a document a snapshot holds.
 
-use std::fmt;
-use std::ops::{BitAnd, BitOr, BitOrAssign};
+use alloc::vec::Vec;
+use core::fmt;
+use core::ops::{BitAnd, BitOr, BitOrAssign};
 
 /// A set of snapshot sections, stored as the bit mask written in the `sections` header field.
 ///

@@ -59,8 +59,9 @@ pub mod tls;
 pub use fonts::{FontData, FontFace, FontStyle, Fonts};
 pub use host::{host, install, install_default, installed, AlreadyInstalled};
 pub use stack::StackRange;
-pub use thread::{JoinError, SpawnError, ThreadHandle, Threads};
-pub use sync::{RawCondvar, RawMutex};
+pub use time::Instant;
+pub use thread::{JoinError, PanicPayload, SpawnError, ThreadHandle, Threads};
+pub use sync::{Condvar, Mutex, Once, OnceLock, RawCondvar, RawMutex};
 pub use tls::{TlsDestructor, TlsKey};
 
 use core::ptr::NonNull;
