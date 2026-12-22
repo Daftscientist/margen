@@ -25,7 +25,7 @@ MARGEN_BUILDER=gha scripts/margen-build cssparse htmlparse  # always on GitHub A
 MARGEN_BUILDER=gha scripts/margen-engine --steps build,plumbing
 ```
 
-Both build what is in your working tree, including changes you have not committed.
+Both build what is in your working tree, including changes you have not committed. On GitHub Actions that means pushing it to the repository, where [others can see it](#what-becomes-public).
 
 ## Depot
 
@@ -48,15 +48,17 @@ The repository is public, so GitHub's standard runners cost nothing: four cores,
 
 A run goes like this ([`scripts/gha-build/client.sh`](../scripts/gha-build/client.sh)):
 
-1. The working tree is written as one commit on top of your `HEAD`, through a temporary index. Your branch, index and `HEAD` are not touched. Uncommitted and untracked files are included; files that git ignores are not.
+1. Your changes are written as one commit on top of your `HEAD`, through a temporary index. Your branch, index and `HEAD` are not touched. Uncommitted and untracked files are included where the build reads them ([below](#what-becomes-public)); files that git ignores are not.
 2. The commit is pushed to a throwaway ref, `refs/margen-build/<mode>-<checkout>-<hash>-<time>-<random>`. It is not a branch, so the push starts none of the repository's other workflows (GitHub runs push workflows for branches and tags only).
 3. The [remote build workflow](../.github/workflows/remote-build.yml) is started on `main` with that commit and the request. It runs on `main` whichever branch asked, so that every run uses the same caches.
-4. The tool waits for the run, cancelling it if it takes longer than the time limit, downloads its results and deletes the throwaway ref. The ref is also deleted when the build fails or the tool is interrupted (which cancels the run too), and a ref left behind by a run that was killed is deleted at the start of the next run from the same checkout.
+4. The tool waits for the run, cancelling it if it takes longer than the time limit, downloads its results and deletes the throwaway ref. The ref is also deleted when the build fails or the tool is interrupted (which cancels the run too), and a ref left behind by a run that was killed is deleted at the start of the next run from the same checkout. If the ref cannot be deleted, the tool prints the command that does it.
+
+The tool prints the run's address on standard error when the run starts, so you can follow it while you wait.
 
 On the runner, the workflow uses the same images as Depot: the toolchain stage of the same Dockerfile, built once per version of the Dockerfile and kept in the repository's packages on `ghcr.io`. It then runs the same steps in a container of that image:
 
 - **crates**: [`scripts/gha-build/crates.sh`](../scripts/gha-build/crates.sh), the build-and-test loop that the Depot Dockerfile runs too (`cargo build --release -p <crate>`, then `cargo test --release -p <crate>`).
-- **engine**: `scripts/margen-engine --stage`, as on Depot, with the same context (`webkit/`, `scripts/`, `tests/`, `crates/`) and the same baselines.
+- **engine**: `scripts/margen-engine --stage`, as on Depot, with the same context (`webkit/`, `scripts/`, `tests/`, `crates/`) and the same baselines. No build tree is kept between runs, so when `--steps` leaves out `build` the tool adds it and says so: `--steps wpt` runs `build,wpt`.
 
 [`scripts/gha-build/runner.sh`](../scripts/gha-build/runner.sh) holds the runner's side of these steps.
 
@@ -70,6 +72,15 @@ On the runner, the workflow uses the same images as Depot: the toolchain stage o
 | `MARGEN_GHA_CACHE` | `shared`: the name of the set of caches the run uses. Another name starts with empty caches and keeps its own, to measure a cold build or to try a change to the build without filling the shared caches. |
 
 To use it from a fork, enable Actions on the fork and keep its `main` up to date with this repository; the tool pushes to your fork's `origin` and runs the fork's workflow.
+
+### What becomes public
+
+Everyone who can read the repository can see what this backend pushes, and this repository is public. That also holds when the tool falls back to GitHub Actions by itself; set `MARGEN_BUILDER=depot` to rule that out. What is pushed:
+
+- the commits of your branch, also those you have not pushed yet;
+- your uncommitted changes and untracked files, only in the places the build reads. For `margen-build` these are `Cargo.toml`, `Cargo.lock`, `.cargo/`, `crates/`, `examples/`, `bindings/conformance/cases.json`, `.depot/` and `scripts/gha-build/`; for `margen-engine` they are `webkit/`, `scripts/`, `tests/`, `crates/` and `.depot/`.
+
+Deleting the throwaway ref does not erase the commit. GitHub can go on serving it to anyone who has its id, which the run's log shows, and the run's logs and results stay on the run's page until they expire. Keep secrets, and code you do not want to publish, out of those places, or build on Depot.
 
 ## What both write
 
@@ -127,4 +138,4 @@ The [engine workflow](../.github/workflows/engine.yml) runs on every pull reques
 - **The run's progress**: `gha.log` has the address of the run on GitHub; the job's log there shows every step.
 - **"could not start .github/workflows/remote-build.yml"**: the workflow must exist on the branch named by `MARGEN_GHA_WORKFLOW_REF` (`main` by default), and GitHub must know it, which it does once the file is on the default branch.
 - **Left-over throwaway refs**: `git ls-remote origin 'refs/margen-build/*'` lists them and `git push origin --delete <ref>` deletes one. The next run from the same checkout deletes its own.
-- **No result on GitHub Actions**: the run may have hit the time limit or a runner problem; `gha.log` says which, and the run's page has the details.
+- **No result on GitHub Actions**: the run may have hit the time limit or a runner problem; `gha.log` says which, and the run's page has the details. A run that stopped part of the way keeps the crates it finished: `margen-build` prints their lines, names each crate that has no result, and exits with 1.

@@ -55,7 +55,7 @@ build_on_depot() {
 build_on_gha() {
   gha_check margen-build
   log=$out/gha.log
-  gha_run margen-build crates margen-build "$out" crates="$*" > "$log" 2>&1
+  gha_run margen-build crates margen-build "$out" crates="$*" 3>&2 > "$log" 2>&1
 }
 
 # Ctrl-C ends the tool, whatever status the Depot CLI makes of it: it must not count as "no result" below.
@@ -84,4 +84,10 @@ while read -r crate build _ test _ _; do
     grep -E "error|FAILED|panicked|undefined symbol" "$out/$crate.test.log" | head -30
   fi
 done < "$out/results.txt"
+# A remote run that was cancelled or hit its time limit hands back the results it had: every crate asked for needs a line.
+for crate in $*; do
+  awk -v crate="$crate" '$1 == crate {found = 1} END {exit !found}' "$out/results.txt" && continue
+  status=1; echo "--- $crate: no result (the remote build stopped early; see $log)"
+  [ ! -f "$out/$crate.build.log" ] || tail -5 "$out/$crate.build.log"
+done
 exit $status

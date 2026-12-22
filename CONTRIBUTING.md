@@ -38,7 +38,7 @@ scripts/margen-build cssparse htmlparse
 It has two backends, which give the same results ([docs/BUILDING.md](docs/BUILDING.md)):
 
 - **Depot**: a 16-core [Depot](https://depot.dev) builder. Needs the Depot CLI, `depot login`, and `depot init` in the repo root once (this writes `depot.json`, which is not committed).
-- **GitHub Actions**: a GitHub-hosted runner, free for this public repository. Needs only the [GitHub CLI](https://cli.github.com), logged in with `gh auth login`.
+- **GitHub Actions**: a GitHub-hosted runner, free for this public repository. Needs only the [GitHub CLI](https://cli.github.com), logged in with `gh auth login`. It pushes your commits and changes to the repository, where anyone can see them, possibly also after the build ([what becomes public](docs/BUILDING.md#what-becomes-public)).
 
 By default it uses Depot when you have a Depot login, and GitHub Actions only when you do not or when Depot gives no result; set `MARGEN_BUILDER=depot` or `MARGEN_BUILDER=gha` to choose.
 

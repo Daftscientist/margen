@@ -4,8 +4,11 @@
 # docs/BUILDING.md describes both backends for users; this file is the mechanics.
 #
 # The GitHub Actions backend, in order:
-#   1. The working tree, as it is (uncommitted and untracked files included, git-ignored files left out), is written as one
-#      commit on top of HEAD, through a temporary index, so the checkout's own index, HEAD and branch are untouched.
+#   1. HEAD plus the working tree's changes to what the build reads (_gha_paths; uncommitted and untracked files included,
+#      git-ignored files left out) is written as one commit on top of HEAD, through a temporary index, so the checkout's
+#      own index, HEAD and branch are untouched. Changes anywhere else stay on this machine, as they do with Depot: what
+#      is pushed can be read by everyone who can read the repository, and GitHub may serve the commit by its id for a
+#      while after its ref is gone.
 #   2. That commit is pushed to a throwaway ref, refs/margen-build/<id>-<nonce>. The ref is outside refs/heads/, so the push
 #      starts no workflow: GitHub runs push workflows for branches and tags only, and every other workflow here has a bare
 #      `push:` trigger. <id> is the mode, the checkout's directory name and a short hash of the machine and path, so a
@@ -17,6 +20,8 @@
 #      time limit passes, when it is cancelled.
 #   5. Its artifact is downloaded (gh run download) into the output directory, and the ref is deleted, also when the run
 #      fails or this script is interrupted.
+# gha_run's stdout is the caller's log. The few lines a person waiting should see (what is pushed where, the run's address, a
+# ref that could not be deleted) also go to file descriptor 3, which the caller points at its own stderr.
 # What it needs: git and the GitHub CLI, logged in (`gh auth login`) with the repo and workflow scopes. No repository secret.
 #
 # Settings:
@@ -69,11 +74,46 @@ _gha_find_run() {
     -q ".[] | select(.displayTitle == \"$1\") | .databaseId" 2>/dev/null | head -1
 }
 
+# _gha_tell MESSAGE: to the log and to the person waiting.
+_gha_tell() { echo "$1"; { echo "$1" >&3; } 2> /dev/null || true; }
+
+# _gha_paths MODE: what the build of MODE reads from the checkout: the context Depot gets
+# (.depot/cargo.Dockerfile.dockerignore, .depot/engine.Dockerfile.dockerignore), and the image and scripts the runner uses.
+_gha_paths() {
+  case "$1" in
+    crates) printf '%s\n' Cargo.toml Cargo.lock .cargo crates examples bindings/conformance/cases.json .depot scripts/gha-build ;;
+    engine) printf '%s\n' webkit scripts tests crates .depot ;;
+  esac
+}
+
+# _gha_tree MODE INDEX: prints the tree to build: HEAD with the working tree's changes to _gha_paths. INDEX is a scratch
+# file. It starts as a copy of the checkout's index, whose file times spare git rehashing every unchanged file, and is reset
+# to HEAD so that changes staged elsewhere are left out.
+_gha_tree() {
+  local path
+  cp "$(git rev-parse --git-path index)" "$2" 2>/dev/null
+  export GIT_INDEX_FILE=$2
+  git read-tree --reset HEAD || return 1
+  while read -r path; do
+    # git add refuses a path that is neither in the working tree nor in the index.
+    [ -e "$path" ] || [ -n "$(git ls-files -- "$path" | head -1)" ] || continue
+    git add -A -- "$path" || return 1
+  done < <(_gha_paths "$1")
+  git write-tree
+}
+
 _gha_cleanup() {
   [ -n "${_gha_ref:-}" ] || return 0
-  git push -q "$_gha_remote" --delete "$_gha_ref" > /dev/null 2>&1 || true
-  echo "deleted $_gha_ref"
+  local ref=$_gha_ref left
   _gha_ref=""
+  if git push -q "$_gha_remote" --delete "$ref" > /dev/null 2>&1; then
+    echo "deleted $ref"
+  elif left=$(git ls-remote "$_gha_remote" "$ref" 2>/dev/null) && [ -z "$left" ]; then
+    # The push that should have created it failed, or it was deleted by hand.
+    echo "$ref is not on the remote"
+  else
+    _gha_tell "warning: could not delete the throwaway ref; delete it with: git push $_gha_remote --delete $ref"
+  fi
 }
 
 _gha_interrupted() {
@@ -114,10 +154,9 @@ gha_run() {
     git push -q "$_gha_remote" --delete "$f" > /dev/null 2>&1 && echo "deleted the stale ref $f"
   done
 
-  # 1. The working tree as a commit, through a copy of the index (so the stat cache spares rehashing unchanged files).
+  # 1. The working tree as a commit.
   tmp=$(mktemp -d) || return 1
-  cp "$(git rev-parse --git-path index)" "$tmp/index" 2>/dev/null
-  if ! tree=$(GIT_INDEX_FILE="$tmp/index" git add -A . && GIT_INDEX_FILE="$tmp/index" git write-tree); then
+  if ! tree=$(_gha_tree "$mode" "$tmp/index"); then
     rm -rf "$tmp"; echo "$tool: could not record the working tree"; return 1
   fi
   rm -rf "$tmp"
@@ -127,7 +166,8 @@ gha_run() {
   _gha_ref="refs/margen-build/$request" _gha_run="" _gha_watch="" _gha_dispatched=""
   trap _gha_cleanup EXIT
   trap _gha_interrupted INT TERM
-  echo "pushing $commit to $_gha_ref on $_gha_repo"
+  _gha_tell "$tool: building on GitHub Actions. This pushes your commits and changes to github.com/$_gha_repo, where anyone who can read the repository can see them, possibly also after the build (docs/BUILDING.md)."
+  echo "pushing $commit to $_gha_ref"
   git push -q "$_gha_remote" "$commit:$_gha_ref" || { echo "$tool: git push to $_gha_remote failed"; _gha_cleanup; return 1; }
 
   # 3. The request.
@@ -148,10 +188,10 @@ gha_run() {
   done
   [ -n "$run" ] || { echo "$tool: the dispatched run did not appear"; _gha_cleanup; return 1; }
   _gha_run=$run
-  echo "run: https://github.com/$_gha_repo/actions/runs/$run"
+  _gha_tell "$tool: run https://github.com/$_gha_repo/actions/runs/$run"
   # In the background, so that an interrupt or a TERM is handled at once: bash runs a trap only after the foreground
   # command ends, and `wait` is the exception.
-  timeout "$((limit * 60))" gh run watch "$run" -R "$_gha_repo" -i "$poll" > /dev/null 2>&1 &
+  timeout "$((limit * 60))" gh run watch "$run" -R "$_gha_repo" -i "$poll" > /dev/null 2>&1 3>&- &
   _gha_watch=$!
   if ! wait "$_gha_watch"; then
     # gh run watch ends with the run; a time-out (or an API error) leaves it going.
