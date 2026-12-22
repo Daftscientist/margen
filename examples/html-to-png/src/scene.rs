@@ -369,6 +369,13 @@ impl Builder<'_> {
         if display == "list-item" && is_set("list-style-type", "none") {
             self.note("the list marker", element);
         }
+        // A replaced element has a box, which is painted like any other. What it shows is not drawn.
+        let name = element.node_name();
+        for (replaced, content) in [("img", "the image"), ("canvas", "the drawing"), ("iframe", "the document")] {
+            if name.eq_ignore_ascii_case(replaced) {
+                self.note(content, element);
+            }
+        }
         if !paint_box.text_decoration.is_none() && is_set("text-decoration-style", "solid") {
             self.note("`text-decoration-style` (the line is drawn solid)", element);
         }

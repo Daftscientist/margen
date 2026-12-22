@@ -1577,6 +1577,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/NullGraphicsContext.h
     platform/graphics/NullImageBufferBackend.h
     platform/graphics/NullPaintBackend.h
+    platform/graphics/PagePainter.h
     platform/graphics/PaintBackend.h
     platform/graphics/PaintBehavior.h
     platform/graphics/PaintFont.h
@@ -1973,6 +1974,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/shapes/ShapeOutsideInfo.h
 
     paint/compose/IntegratedCompositing.h
+    paint/compose/PageRecorder.h
     paint/compose/PaintCompositingClient.h
 
     rendering/stage/BoxLayoutNativeAPI.h

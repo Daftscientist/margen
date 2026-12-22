@@ -32,6 +32,16 @@ Done on 2026-12-22 (package `gap-inline-floats`): 3 of 9 pass. The cause was rig
 | `simple-line-layout-hyphen-limit-before`, `-limit-lines`, `simple-line-layout-hyphenation-constrains` | The reference has the breaks of the dictionary of macOS written in: "ses-quipedalian", "lumi-nescent", "locu-tion". The TeX patterns give "sesquipedalian", "lu-minescent", "lo-cution". | Fail, also in WebKit trunk. |
 | `simple-line-layout-hyphen-limit-after` | The same. | Fails. |
 
+#### Render tree dump tests
+
+Seven [render tree dump tests](../../../tests/layouttests/dumps/README.md) use `hyphens: auto` too. They are not in the list of this group. They set `-webkit-locale: 'en_US'`, with an underscore, and at first were not hyphenated: `canHyphenate` compared that name with `equalLettersIgnoringASCIICase`, which sets the lower-case bit of every character and so can never match an underscore. `en` and `en-US` worked. It uses `equalIgnoringASCIICase` for that name now, and 5 of the 7 are exact.
+
+| Test | State |
+|---|---|
+| `hyphenate-avoid-orphaned-word`, `hyphenate-character`, `hyphenate-first-word`, `hyphenate-limit-before-after`, `hyphens` | Exact. |
+| `hyphenate-locale` | Same tree only. `en_US` is hyphenated, but WebKit's dictionaries give "reciproc-ity" and the TeX exceptions "reci-procity". The lines in `en_GB` are not hyphenated, because there are no British patterns. |
+| `hyphenate-limit-lines` | Same tree only. Margen breaks "Re-public", as TeX does. libhyphen does not match the capital, so WebKitGTK leaves "Republic" whole there. With that behaviour tried in Margen, the test was exact; it is not kept, because it hyphenates capitalized words worse ([DECISIONS.md](../../DECISIONS.md#2026-12-22-hyphenation-with-the-tex-patterns-for-english-built-in)). |
+
 ### Done when
 
 - every test of [tests/lt-hyphenation.txt](tests/lt-hyphenation.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause

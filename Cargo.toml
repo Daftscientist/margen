@@ -15,6 +15,7 @@ members = [
     "crates/loader",
     "crates/margen",
     "crates/markdom",
+    "crates/paintcompose",
     "crates/paintlist",
     "crates/pixpaint",
     "crates/rendertree",

@@ -2,6 +2,8 @@
 
 Reference tests from WebKit's own test suite, `LayoutTests/`, rendered through the integrated engine and compared pixel by pixel. They complement the web-platform-tests reftests ([`tests/reftests/`](../reftests/), [`tests/wpt/`](../wpt/)): WebKit wrote them for its own layout and text code, which is the code Margen is made of. How they fit with the other checks is in [docs/TESTING.md](../../docs/TESTING.md).
 
+This page is about the reference tests. WebKit's render tree dump tests, which compare the layout of a page as text, run in the same step and are described in [dumps/README.md](dumps/README.md). Their results are counted apart.
+
 One script runs them: [`scripts/verify/layouttests.py`](../../scripts/verify/layouttests.py). The engine job ([`scripts/margen-engine`](../../scripts/margen-engine)) calls it on every pull request.
 
 | File | What it is |
@@ -13,16 +15,16 @@ One script runs them: [`scripts/verify/layouttests.py`](../../scripts/verify/lay
 
 ## Which tests
 
-A LayoutTests reftest is a page `foo.html` with a reference `foo-expected.html` (the two must render the same) or `foo-expected-mismatch.html` (they must differ). `--select` takes every such pair in `fast/block`, `fast/inline`, `fast/css`, `fast/selectors`, `fast/text`, `fast/css-generated-content`, `fast/lists`, `fast/dynamic`, and the layout modes beyond block and inline: `fast/flexbox`, `fast/css-grid-layout`, `fast/table`, `fast/multicol` and `fast/replaced`; it leaves a pair out if the test or its reference uses something the engine does not have, by the rules of [`scripts/reftest-manifest.py`](../../scripts/reftest-manifest.py): scripts (WebKit's test controller, `testRunner`, needs them too), frames, plugins, media and canvas. The choice looks only at the files, never at whether a test passes. At the pinned revision that is 1,389 comparisons of 1,385 tests; 504 tests are left out, 488 of them for scripts (all 18 reftests of `fast/dynamic` among them: they change the page from a script).
+A LayoutTests reftest is a page `foo.html` with a reference `foo-expected.html` (the two must render the same) or `foo-expected-mismatch.html` (they must differ). `--select` takes every such pair in `fast/block`, `fast/inline`, `fast/css`, `fast/selectors`, `fast/text`, `fast/css-generated-content`, `fast/lists`, `fast/dynamic`, and the layout modes beyond block and inline: `fast/flexbox`, `fast/css-grid-layout`, `fast/table`, `fast/multicol` and `fast/replaced`, and the painting directories: `fast/backgrounds`, `fast/borders`, `fast/box-decoration-break`, `fast/box-shadow`, `fast/clip`, `fast/gradients`, `fast/images`, `fast/layers`, `fast/masking`, `fast/reflections`, `fast/transforms`, and `css3/background`, `css3/blending`, `css3/color`, `css3/filters`, `css3/images`, `css3/masking`, `css3/text-decoration`; it leaves a pair out if the test or its reference uses something the engine does not have, by the rules of [`scripts/reftest-manifest.py`](../../scripts/reftest-manifest.py): scripts (WebKit's test controller, `testRunner`, needs them too), frames, plugins, media and canvas. The choice looks only at the files, never at whether a test passes. At the pinned revision that is 1,686 comparisons of 1,682 tests; 722 tests are left out, 701 of them for scripts (all 18 reftests of `fast/dynamic` among them: they change the page from a script).
 
 [`scripts/verify/fetch-suites.sh`](../../scripts/verify/fetch-suites.sh) fetches those directories (and `LayoutTests/resources`) at the pinned revision into `third_party/webkit-layouttests/`, a sparse checkout without history.
 
 ## How they are compared
 
 - `margen_reftest` renders both pages at 800x600, device pixel ratio 1, with the system fonts of the CI image ([`.depot/engine.Dockerfile`](../../.depot/engine.Dockerfile)) and the Ahem test font from `LayoutTests/resources`.
-- The comparison is exact unless the test or its reference declares a tolerance, `<meta name="fuzzy" content="maxDifference=A-B; totalPixels=C-D">`, which WebKit's own test runner reads the same way: the largest difference of a colour channel must be within A to B and the number of differing pixels within C to D. The tolerance of each comparison is recorded in `tests.tsv`; 37 comparisons have one.
+- The comparison is exact unless the test or its reference declares a tolerance, `<meta name="fuzzy" content="maxDifference=A-B; totalPixels=C-D">`, which WebKit's own test runner reads the same way: the largest difference of a colour channel must be within A to B and the number of differing pixels within C to D. The tolerance of each comparison is recorded in `tests.tsv`; 120 comparisons have one.
 - A test with both a match and a mismatch reference passes only if both comparisons pass.
-- A crash or hang affects only the comparison that was running; the run continues.
+- A crash or hang affects only the comparison that was running, which fails; the run continues. [`dumps/test_runner.py`](dumps/test_runner.py) tests this on every run, for both suites. An empty `tests.tsv` is an error.
 
 ## The baseline
 
@@ -41,4 +43,4 @@ scripts/verify/layouttests.py                     # with a local build: BUILD_DI
 scripts/verify/layouttests.py --select            # after changing WEBKIT_REV or the directories
 ```
 
-Results go to `--out` (default `build/layouttests/`): `results.tsv` (test, status, the comparison details), `pass.txt` and `summary.txt`.
+Results go to `--out` (default `build/layouttests/`): `results.tsv` (test, status, the comparison details), `pass.txt` and `summary.txt`, and `dumps/` for the render tree dump tests.

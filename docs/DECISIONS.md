@@ -1141,6 +1141,17 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 **Why.** The first goal needs a render tree that a host can build and inspect without pulling in layout or painting; moving only what is really layout or paint keeps the bodies byte-identical and the review small, and a one-line classification per file records why the rest stays.
 
 
+## 2026-12-22: a visited link is matched by :not(:link)
+
+Since #191 a rule that looks at a link's state inside `:is()`, `:where()` or `:not()` is matched once per link state. `fast/selectors/061.html` has a visited link and the rule `:not(:link) { background-color: lime }`, and says "This anchor should have a green background". WebKit's dump has red, Margen now has green. The visited colour is painted and shown in the dump, and script still reads the unvisited one.
+
+## 2026-12-22: white space where a dump disagrees with the web-platform-tests
+
+Two of WebKit's render tree dumps stopped matching when the inline layout work (#189) landed. Both differences are kept:
+
+- `fast/text/whitespace/018.html`: a line does not break in front of a preserved space that may not wrap, not even at collapsible spaces before it (Unicode line breaking rule LB7). The page is an early copy of `css/CSS2/text/white-space-mixed-001.xht` by the same author. The web-platform-tests keep the reviewed version, with a reference page, and it passes only with this rule.
+- `fast/css/text-overflow-ellipsis-bidi.html`: a collapsible space after a bidi formatting character collapses into the space before that character, because CSS Text ignores those characters when it collapses white space. `css/CSS2/text/white-space-collapsing-bidi-001.xht` tests this.
+
 ## 2026-12-22: scrollable-area updates that need layout do nothing without it; configured-out renderers are not split (G5 E, M and Q)
 
 **Context.** Splitting RenderLayerScrollableArea left four operations that the style change path and scrolling queries reach on any tree: working out the scroll dimensions, whether the overflow is composited, the scrollbars after a style change, and the scrollbar steps. The families of B1 to B4 stop with a capability assertion when their service is missing, which is right for operations only layout calls, but a tree built with no layout engine must still take a style change without stopping (docs/cut/G5-design.md). RenderVTTCue, a replaced renderer, is compiled only with video, which is off here, so a split of it cannot be compiled or checked.
@@ -1708,6 +1719,23 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Changing how the strut rounds. Rejected: the rounding is the same as upstream's, and a change would move every other font.
 - Editing the metrics in the bundled font file. Rejected: a page that names the family would get them too, and the whole-engine build, which does the reference tests, does not use the bundled file.
 
+## 2026-12-22: `:visited` inside `:is()`: a rule is matched once per link state (gap-visited-is)
+
+**Context.** A rule such as `:is(.a + :visited, .b:link)` belongs to the visited style for one branch and to the unvisited style for the other. The style system keeps one link-match mask per rule, read from the selector before any element is matched, so it cannot split such a rule, and `:visited` inside a functional pseudo-class never matched ("style follow-ups", above).
+
+**Decision.**
+- **The caller tells the matcher which link state to assume**, with `SelectorChecker::LinkMatchPass` in the checking context. The unvisited pass never matches `:visited`; the visited pass matches `:visited` and not `:link` on the relevant link. The default, unrestricted, keeps today's matching.
+- **The matcher reports when a second look is needed.** In the default pass it sets `linkStateUsedInFunctionalPseudoClass` when `:link` or `:visited` inside a functional pseudo-class was evaluated on the relevant link. Only those rules need the two passes.
+- **Only the relevant link can be visited.** An element that `:nth-child(... of S)` counts or that is assigned to a `:has-slotted(S)` slot is matched as an unvisited link, as a sibling already was.
+- **The rule collector matches those rules once per link state** and keeps the result with the match (`MatchedRule::linkMatchType`): a match in the unvisited pass styles the unvisited style, one in the visited pass the visited style, one in both passes both. The rule's own mask still limits it, so `@scope (:visited)` rules stay in the visited style.
+- **A match in the visited pass only reaches the visited style**, which is used for painting and which script never reads. No pass looks at the history, so neither a match nor a computed style depends on it.
+
+**Why.** A flag found while matching costs nothing for the other rules and needs no field in the size-checked `RuleData`.
+
+**Alternatives.** Working out a mask for each branch of `:is()` before matching: rejected, because the branch that matches depends on the element. A flag in `RuleData` set when the rule is added: rejected, because it repeats in a second place what the matcher already knows.
+
+**What is not done.** A scoping root of `@scope` is still matched once, so `:visited` inside `:is()` in the prelude of `@scope` never matches (docs/STUBS.md).
+
 ## 2026-12-22: U+0000 reaches the tree builder, U+FFFD clears frameset-ok, and the animation gaps' real causes (gap-parser-anim)
 
 **Decision.** Four changes to the HTML parser and one to the animation timing, and a correction of two guesses in the briefs.
@@ -1756,6 +1784,7 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 
 - The patterns are in the source, because a crate reads no files ([ARCHITECTURE.md](ARCHITECTURE.md)) and a page should break its lines the same way on every machine.
 - Only `en`, `en-US` and `en_US` use them. British English breaks words elsewhere, so `en-GB` stays without hyphenation instead of getting wrong breaks.
+- Letter case does not matter, as in TeX: "Republic" breaks like "republic". libhyphen compares letters as they are, so WebKitGTK does not find the breaks of a word that need its capital letter. One render tree dump test shows the difference (`fast/text/hyphenate-limit-lines.html`).
 - The exceptions are stored as a bit for each position, not as strings, so that layouts on several threads can look them up without sharing a reference count.
 
 **Alternatives.**
@@ -1780,3 +1809,54 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 **Why.** The changes for `float-nowrap-4` and `text-indent-intrinsic` were built and run, and broke the LayoutTests in the table. `white-space-processing-048` and its LayoutTest have the same content (text, a float, text, and no other place to break) and want opposite lines. Pages are written for browsers that behave like WebKit here, and a special case for one test would be a rule no specification has.
 
 **What did change.** A float no longer makes a place to break unbreakable content, a float without height shortens the line at its position, white space collapses across bidi control characters, and two fixes of WebKit after 2.54.3 are in (suspended floats of a line that is built again, `321274@main`; the margin that clearance covers, `fe53385f31`, of which the half in `RenderBlockFlow` is outside the layout core).
+
+## 2026-12-22: render tree dumps are compared under the conditions of WebKit's test runner
+
+**Problem.** WebKit's render tree dump tests hold positions and sizes in pixels, which depend on the fonts, the scrollbars and the platform. Run with the fonts of the CI image, most would differ for reasons that say nothing about the engine.
+
+**Decision.**
+- The expected file is the one WebKitGTK's runner picks: `platform/gtk`, `platform/glib`, `platform/wk2`, then the file next to the test. No expected file is edited, and none of another platform is used.
+- The run takes the fonts, font configuration and font settings of WebKitGTK's runner from the pinned checkout, turns hinting off and gives scrollbars 15 pixels. Only the test program does this; the engine is not changed.
+- Only a dump that is equal character for character is a pass. "Same tree", which ignores positions, sizes and lines of text, is a separate result with its own baseline.
+- A test that WebKitGTK skips is left out. A test that WebKitGTK expects to fail runs, and is reported as such.
+- A crash, a hang or a page without a dump fails the job, whether or not the test is in a baseline.
+
+**Why.** Margen's code is WebKitGTK's, so its results are the ones to compare with. With no change to the engine, the number of exact dumps went from 155 with the runner's fonts alone to 883 without hinting, 994 with the scrollbars and 1,028 with the font settings, all of the same 1,064 tests: the differences came from the conditions. The 18 tests that WebKitGTK expects to fail all differ here too.
+
+**Cost.** The checkout grows by the fonts (51 MB) and the expected results of three platforms. The run says how the engine lays out with these fonts, not with those of the CI image; the reference tests do that.
+
+**Alternatives.**
+- Ignoring text widths and positions. Rejected as a pass: it hides most layout faults. It is kept as the "same tree" result.
+- Making our own expected files. Rejected: they would record what the engine does today, not what is right.
+- Restoring WebKit's mock scrollbar theme in the engine. Not done: it is test code in the product, for two tests.
+
+## 2026-12-22: paintcompose is a crate now: it owns WebKit's painters, and record(window_or_element) goes through a page painter that the painters install
+
+**Problem.** The package `paintcompose` asks for the crate made from WebKit's own paint code (the paint halves the G5 packages split out, `RenderLayer` painting, backgrounds, borders, shadows, gradients, images, transforms, clipping, opacity, filters, text decoration), recording into `paintlist`, with `pixpaint` as the rasteriser; `paintlist.record(window_or_element)` of the public API is to use it, and it is to replace `boxpaint`. The painters are the paint half of the renderer classes. `rendertree` owns those since the same day ("rendertree owns the render tree's tree half", above), but its own build compiles the stage contract only, so the painters cannot be linked on their own, exactly as the style composer cannot ("stylecompose is a crate now", above). And `record` has a layering question of its own: the public API puts it in `paintlist`, which is below the DOM, the render tree and the painters.
+
+**Decision.**
+
+- **The crate exists now, as the owner of the painters.** 99 files moved with `git mv` to `crates/paintcompose/native` at the same `Source/` paths, with their records: the paint halves under `paint/g5/` (not the stage registrations, the style adapters and the plumbing test), the painters and paint helpers under `rendering/` (`BackgroundPainter`, `BorderPainter`, `OutlinePainter`, `NinePieceImagePainter`, `TextPainter`, `TextDecorationPainter`, `TextPaintStyle`, `InlineBoxPainter`, `EllipsisBoxPainter`, `ImageQualityController`, `TransformPaintScope`), the painter of a block's lines (`layout/integration/inline/LayoutIntegrationInlineContentPainter`) and `paint/compose/`. The rules of the stylecompose decision apply unchanged: no build script and no Rust API until `rendertree` builds the renderers on its own; the boundary is tested in the crate; the behaviour is tested by the engine job from a file the crate owns.
+- **Six painter files stay in `webkit/` until the render tree stops including them.** `TextBoxPainter`, `StyledMarkedText`, `GlyphDisplayListCache`, `RenderLayerFilters`, `CSSFilterRenderer` and `svg/SVGTextBoxPainter` were moved with the others at first. rendertree v1 merged while this package was in review, and seven of its files include those six headers (its `unclaimed-headers.tsv` lists them as headers in `webkit/`). With the files in this crate the render tree would have depended on the crate above it, and both crates' boundary tests failed. The includes are the render tree's to cut, and two of them are real uses (a `RenderLayer` holds a `RenderLayerFilters` and asks `CSSFilterRenderer` whether a filter is the identity), so the six files went back to `webkit/` exactly as they were. The painters in the crate include five of their headers as unclaimed ones. `rendertree`'s boundary test names `paintcompose` as a crate above the render tree, next to `stylecompose` and `boxlayout`.
+- **`record(window_or_element)` is `paintlist`'s function and the painters' work, joined by an interface that `paintlist` declares.** `PagePainter` (in `paintlist`: `pictureSize(target)` and `paint(target, context)`) is implemented by `paintcompose` and installed with `installPageRecorder()`, the way a rasteriser installs a `PaintBackend`. `recordPage()` makes the recorder and answers "no page painter" or "not paintable", never an empty list. So the dependency points down (the painters know `paintlist`), `paintlist` includes no DOM header (the target is `EventTarget`, forward declared), and a program without the painters is told which crate to add.
+- **The target is the engine's `EventTarget`.** Every handle of the web API is the address of its object's `EventTarget` part ([BINDINGS.md](BINDINGS.md)), so the C function takes a window or element handle as it is, with a typed opaque pointer and no `void*`. A window is recognised by its interface (`DOMWindow`) and gives the picture of its document's view; an element gives its own picture. Anything else, including a document and a text node, is refused: the API says window or element.
+- **Both are painted the way WebKit paints a snapshot.** The entry calls the view's `paintContents` in document coordinates with `PaintBehavior::FlattenCompositingLayers` and `Snapshotting`, as `LocalFrameView::paintContentsForSnapshot` does, after `updateLayoutAndStyleIfNeededRecursive()`, and restores the view's paint behaviour. A window's picture is its visible content rectangle at the current scroll position. An element's picture is WebKit's element image: the subtree painted alone, in the rectangle `subtreePaintRootRect` gives (the border box with positioned descendants), so nothing of the page behind it is in the list.
+- **The window's own scrollbars are not recorded.** They are the view's (`ScrollView::paint`), not the document's, and overlay scrollbars change with time, so a list that held them could not be compared or cached. The first version of the entry called the view's `paint` and failed for that reason: two recordings of one window differed.
+- **`boxpaint` stays until the painters can be linked into a program.** The condition the package sets is met on the whole engine: the painters pass `boxpaint`'s six Ahem reference pages (two checks adjusted to WebKit's choices, listed in STUBS) and the painting reference tests have a baseline. But `examples/html-to-png` lays out with `boxlayout` and no render tree, and only `boxpaint` paints that. Retiring it now would take away the one path from HTML to a PNG in a program built from the crates. It is retired, with its tests kept, when the example paints through this crate.
+- **The checks compare the list with the engine, and the picture with the CSS.** `margen_paintcompose_plumbing` draws each recorded list into a bitmap and requires the pixels the engine paints directly; it checks pixels that follow from the CSS by arithmetic (text in Ahem) for each family and for `boxpaint`'s pages; and it reads the item names for painting order. Display-list dumps as golden files (the plan's first idea) are not used: the dump changes with every WebKit version and says less than the pixels.
+- **New files' licences.** `PagePainter.h/.cpp` and the engine test are `MIT OR Apache-2.0` (written from scratch). `PageRecorder.h/.cpp` is `LGPL-2.1-or-later`: it follows the body of `LocalFrameView::paintContentsForSnapshot`.
+
+**Alternatives.**
+
+- `record` in `paintcompose`, and `paintlist` only the list. Rejected: the public API (2026-12-21) names the function by its output, the display list, and a host that draws lists itself should not need to name the painters' crate.
+- `paintlist` depending on `paintcompose` to implement `record` directly. Rejected: it turns the layer table upside down; every user of display lists (`pixpaint`, `boxpaint`'s example) would link the DOM and the render tree.
+- Recording with `LocalFrameView::paint` (content and scrollbars). Rejected for the reason above.
+- Painting an element as a crop of the window's picture. Rejected: the page behind and in front of the element would be in it. WebKit already has the right operation for an element's image.
+- Rewriting `examples/html-to-png` on the whole engine so that `boxpaint` can be retired today. Rejected: the example exists to show the crates working together; the whole engine is not a crate.
+- Keeping the six painter files in the crate and listing the render tree's includes of them as allowed, in either boundary test. Rejected: that is the wrong-direction dependency the tests exist to catch, written down as permitted.
+- Cutting the six includes out of the render tree's files in this package. Rejected: they are another crate's files, and what a layer does about its filters is that crate's design decision.
+- Taking the compositor (`RenderLayerBacking`, `RenderLayerCompositor`) into the crate now. Rejected: they include the page, and a display list needs none of them (recording flattens layers). They are the `compositing` feature of the plan.
+
+**What is not done.** The package's goal, painting on the real engine through the `Window` with `boxpaint` retired, is not reached. The crate has no build of its own and no Rust API, `record` is not on the `margen` crate's `Window`, and `examples/html-to-png` still paints with `boxpaint`. Each needs files outside this package (`rendertree`'s own build of the renderers, the `margen` crate, a render tree in the example) and is a package of its own ([STUBS.md](STUBS.md), "paintcompose (2026-12-22)"; [plans/paintcompose.md](plans/paintcompose.md), "Order from here").
+
+**Result.** Measured on the branch rebased onto `main` at #187, with the files the package does not own applied (below). `margen-build rendertree paintcompose paintlist pixpaint stylecompose boxlayout boxpaint html-to-png` is green (23, 7, 27, 21, 5, 68, 52 and 30 tests). The engine job is green with no regression against its baselines: 17 of 17 plumbing programs, 29 of 29 feature tests, 19,697 of 21,756 web-platform-tests (2,454 of them new, the area "Painting and effects", 2,046 passing), 1,425 of 1,682 LayoutTests (297 new, 239 passing). `check-one-owner` passes with 2,429 translation units in 22 crates (2,342 on `main`: the painters' 86 and `PagePainter.cpp` in `paintlist` are new). Branches of ports Margen does not build were removed from five painter files, so the crate adds no row to the core-portability ratchet's baseline. Prepared with it in files the package does not own, to be applied at the merge: the two new translation units in the engine's source list, the engine test's build target, the `installPageRecorder()` line in `Margen::composeEngine()`, the workspace member, `paintcompose` in the render tree's list of crates above it, the area's reference tests in the engine job's lists with their baselines, the licence records, the crate's row in the size budget, the layer table in [ARCHITECTURE.md](ARCHITECTURE.md), and the crate's rows on the status and crate pages ([STATUS.md](STATUS.md), [CRATES.md](CRATES.md)).

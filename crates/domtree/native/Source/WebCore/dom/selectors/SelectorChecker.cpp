@@ -1198,17 +1198,39 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
         case CSSSelector::PseudoClass::WebKitAutofillStrongPasswordViewable:
             return isAutofilledStrongPasswordViewable(element);
         case CSSSelector::PseudoClass::AnyLink:
-        case CSSSelector::PseudoClass::Link:
-            // :visited and :link matches are separated later when applying the style. Here both classes match all links...
             return element->isLink();
+        case CSSSelector::PseudoClass::Link: {
+            // :visited and :link matches are separated later when applying the style (see LinkMatchPass). Here :link
+            // matches all links...
+            if (!element->isLink())
+                return false;
+            // ...except the relevant link in the visited pass.
+            if (context.visitedMatchType == VisitedMatchType::Enabled) {
+                if (checkingContext.linkMatchPass == LinkMatchPass::Visited)
+                    return false;
+                if (checkingContext.linkMatchPass == LinkMatchPass::Unrestricted && context.inFunctionalPseudoClass)
+                    checkingContext.linkStateUsedInFunctionalPseudoClass = true;
+            }
+            return true;
+        }
         case CSSSelector::PseudoClass::Visited: {
-            // ...except if :visited matching is disabled for ancestor/sibling matching.
-            // Inside functional pseudo class except for :not, :visited never matches.
-            if (context.inFunctionalPseudoClass)
+            // :visited matches only the relevant link: never after a sibling combinator nor above the first link ancestor.
+            if (!element->isLink() || context.visitedMatchType != VisitedMatchType::Enabled)
                 return false;
-            auto match = element->isLink() && context.visitedMatchType == VisitedMatchType::Enabled;
-            if (!match)
+            switch (checkingContext.linkMatchPass) {
+            case LinkMatchPass::Unrestricted:
+                // Inside a functional pseudo-class the rule's link match mask cannot keep a :visited match out of the
+                // unvisited style, so it does not match here. The caller can match again in one pass per link state.
+                if (context.inFunctionalPseudoClass) {
+                    checkingContext.linkStateUsedInFunctionalPseudoClass = true;
+                    return false;
+                }
+                break;
+            case LinkMatchPass::Unvisited:
                 return false;
+            case LinkMatchPass::Visited:
+                break;
+            }
             // Track that :visited matched during scoping root evaluation
             if (checkingContext.isEvaluatingScopingRoot)
                 checkingContext.scopingRootMatchesVisited = true;
@@ -1528,6 +1550,10 @@ bool SelectorChecker::matchSelectorList(CheckingContext& checkingContext, const 
 {
     for (auto& subselector : selectorList) {
         LocalContext subcontext(context);
+        // A sibling counted by :nth-child(... of S) or an element assigned to a :has-slotted(S) slot is not the relevant
+        // link, so :visited never matches it and :link always does, whichever link state the pass assumes.
+        if (&element != context.element)
+            subcontext.visitedMatchType = VisitedMatchType::Disabled;
         subcontext.element = &element;
         subcontext.selector = &subselector;
         subcontext.inFunctionalPseudoClass = true;

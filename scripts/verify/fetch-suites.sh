@@ -11,7 +11,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 # The subset's testharness tests and the helpers they load. fetch-wpt.sh sets its own sparse list, so these are added after.
-WPT_EXTRA=(html/syntax/parsing dom/nodes)
+# The painting area's reftests are in two more modules (tests/wpt/README.md).
+WPT_EXTRA=(html/syntax/parsing dom/nodes css/css-borders css/compositing)
 scripts/fetch-wpt.sh
 git -C third_party/wpt sparse-checkout add "${WPT_EXTRA[@]}"
 
@@ -20,7 +21,12 @@ LT_DIRS=(LayoutTests/fast/block LayoutTests/fast/inline LayoutTests/fast/css Lay
   LayoutTests/fast/css-generated-content LayoutTests/fast/lists LayoutTests/fast/dynamic
   LayoutTests/fast/flexbox LayoutTests/fast/css-grid-layout LayoutTests/fast/table LayoutTests/fast/multicol
   LayoutTests/fast/replaced
-  LayoutTests/resources LayoutTests/fast/images/resources)
+  LayoutTests/fast/backgrounds LayoutTests/fast/borders LayoutTests/fast/box-decoration-break LayoutTests/fast/box-shadow
+  LayoutTests/fast/clip LayoutTests/fast/gradients LayoutTests/fast/images LayoutTests/fast/layers LayoutTests/fast/masking
+  LayoutTests/fast/reflections LayoutTests/fast/transforms LayoutTests/css3/background LayoutTests/css3/blending
+  LayoutTests/css3/color LayoutTests/css3/filters LayoutTests/css3/images LayoutTests/css3/masking
+  LayoutTests/css3/text-decoration LayoutTests/css3/resources
+  LayoutTests/resources)
 REV="$(grep -vE '^\s*(#|$)' tests/layouttests/WEBKIT_REV | head -1)"
 DEST=third_party/webkit-layouttests
 # Only the one commit is fetched (WebKit's history is far too large to clone), and only the blobs the sparse set needs.

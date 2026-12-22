@@ -106,15 +106,8 @@ TextPaintStyle computeTextPaintStyle(const RenderText& renderer, const Style::Co
     }
 
     if (lineStyle.insideSubmitButton()) {
-        auto focusControllerActive = true;
-#if PLATFORM(MAC)
-        RefPtr pageHost = renderer.document().pageHost();
-        focusControllerActive = pageHost && pageHost->interaction().isPageActive();
-#endif
-        if (focusControllerActive) {
-            paintStyle.fillColor = RenderTheme::singleton().submitButtonTextColor(renderer);
-            return paintStyle;
-        }
+        paintStyle.fillColor = RenderTheme::singleton().submitButtonTextColor(renderer);
+        return paintStyle;
     }
 
     paintStyle.fillColor = lineStyle.visitedDependentTextFillColorApplyingColorFilter(paintInfo.paintBehavior);

@@ -38,9 +38,9 @@ const BELOW: [&str; 15] = [
 ];
 
 /// The crates above the render tree, which may include its headers: the style composer builds and updates renderers,
-/// and the layout engine is where the renderers' layout halves go (docs/DECISIONS.md, 2026-12-18, "the renderers are
-/// split by family").
-const ABOVE: [&str; 2] = ["stylecompose", "boxlayout"];
+/// the layout engine is where the renderers' layout halves go, and the painters hold their paint halves
+/// (docs/DECISIONS.md, 2026-12-18, "the renderers are split by family").
+const ABOVE: [&str; 3] = ["stylecompose", "boxlayout", "paintcompose"];
 
 /// Preprocessor terms that are never true in Margen's build: other ports, and features that are off in it
 /// (PlatformEnable.h and cmakeconfig.h). An include inside a block that only such a term can open is not part of a

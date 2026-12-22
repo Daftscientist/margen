@@ -69,7 +69,6 @@ cargo test -p rendertree
 
 - **The crate's own build of the tree.** It needs the 46 headers of [unclaimed-headers.tsv](unclaimed-headers.tsv) in a crate (most are the paint, compositing and theme halves of the renderers, which go to the painters, and the scrolling and editing classes no crate has taken), and the tree files to stop naming the 23 headers of [upper-headers.tsv](upper-headers.tsv) (the layout engine's state and the drawing types). Both lists only shrink.
 - **A Rust API for the tree, behind the `Window`.** The public API is the web's, from one `Window` ([docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21)); a box tree or render tree read from a window comes as an output function of a crate (`boxes(window)` in `boxlayout`). It needs the crate's own build first.
-- **The area's tests in the suites.** The LayoutTests the engine job runs are reference tests compared as pixels; the render tree dumps above run in the crate's engine test instead. Adding render-tree-dump tests to the suites' lists is a change of the suites' runner.
 - The details, with what removes each limit, are in [docs/STUBS.md](../../docs/STUBS.md) ("rendertree v1") and the plan in [docs/plans/rendertree.md](../../docs/plans/rendertree.md).
 
 ## Rust API

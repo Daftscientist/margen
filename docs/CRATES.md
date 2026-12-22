@@ -34,7 +34,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | Crate | Takes | Gives |
 |---|---|---|
 | [`boxpaint`](../crates/boxpaint/README.md) | Laid-out boxes with the style that painting reads | Drawing commands in CSS painting order, as plain data |
-| `paintcompose` (planned) | A laid-out document | A display list of the page, with everything a browser paints |
+| [`paintcompose`](../crates/paintcompose/README.md) | A laid-out window, or one element of it | A display list with everything a browser paints. Runs in the whole engine today; on its own once `rendertree` builds the box tree on its own |
 | [`paintlist`](../crates/paintlist/README.md) | Drawing calls (shapes, paths, text runs, images) | A recorded display list, for your own renderer or `pixpaint` |
 | [`pixpaint`](../crates/pixpaint/README.md) | A display list | Pixels (Skia, on the CPU) |
 
@@ -64,7 +64,7 @@ The crates the steps share live in [`crates/support/`](../crates/support/README.
 | Parse CSS | `cssparse` |
 | Computed styles, no layout | `markdom` + `cssstyle` |
 | Box geometry for your own renderer | Block, inline and table layout and positioning today: `markdom` + `cssstyle` + `boxlayout`. Flex, grid and columns: + `rendertree` and `stylecompose` |
-| HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](../examples/html-to-png/README.md). Every page: + `paintcompose` |
+| HTML to PNG | Simple pages today: `markdom` + `cssstyle` + `boxlayout` + `boxpaint` + `paintlist` + `pixpaint`, joined in [`examples/html-to-png`](../examples/html-to-png/README.md). Every page: + `rendertree`, `stylecompose` and `paintcompose`, once they build on their own |
 | The web API from your language | `margen`: the `Window`, the DOM, the HTML elements and computed styles, in Rust or through `libmargen` from C, C++, Python and Bun |
 | An interactive UI driven from your language | + `pagerun`, `axtree`, and the bindings |
 | 2D drawing library | `paintlist` + `pixpaint` (+ `textshape`) |

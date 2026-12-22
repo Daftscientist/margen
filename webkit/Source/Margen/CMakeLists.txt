@@ -89,6 +89,16 @@ if (NOT MARGEN_PROFILE_CORE)
     set(margen_reftest_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
     WEBKIT_EXECUTABLE_DECLARE(margen_reftest)
     WEBKIT_EXECUTABLE(margen_reftest)
+
+    # Render tree dumps of pages, for WebKit's render tree dump tests (scripts/verify/layouttest_dumps.py).
+    set(margen_treedump_SOURCES treedump.cpp ${margen_COMMON_SOURCES})
+    set(margen_treedump_FRAMEWORKS ${margen_FRAMEWORKS})
+    set(margen_treedump_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+    WEBKIT_EXECUTABLE_DECLARE(margen_treedump)
+    WEBKIT_EXECUTABLE(margen_treedump)
+    target_compile_options(margen_treedump PRIVATE -Wall -Wextra -Werror)
+    # The LayoutTests runner needs both programs, so building margen_reftest builds this one too.
+    add_dependencies(margen_reftest margen_treedump)
 endif ()
 
 # Web-platform-tests cases that need no JavaScript (scripts/verify/wpt.py, tests/wpt/README.md).
@@ -238,6 +248,15 @@ WEBKIT_EXECUTABLE_DECLARE(margen_stylecompose_plumbing)
 WEBKIT_EXECUTABLE(margen_stylecompose_plumbing)
 set_target_properties(margen_stylecompose_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_stylecompose_plumbing PRIVATE -Wall -Wextra -Werror)
+
+# The painters' check (crates/paintcompose): a window or one element recorded into a display list is the picture the engine paints.
+set(margen_paintcompose_plumbing_SOURCES paintcompose_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_paintcompose_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_paintcompose_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_paintcompose_plumbing)
+WEBKIT_EXECUTABLE(margen_paintcompose_plumbing)
+set_target_properties(margen_paintcompose_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_paintcompose_plumbing PRIVATE -Wall -Wextra -Werror)
 
 if (NOT MARGEN_PROFILE_CORE)
     # Scriptable driver for poking at a page (development tool).
