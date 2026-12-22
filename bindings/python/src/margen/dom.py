@@ -15,7 +15,7 @@ from typing import Callable, Optional, Sequence, Union
 
 from ._runtime import (
     T_BOOL, T_POINTER, T_STATUS, T_STR, T_STR_SLICE, T_STRING, T_U32,
-    Function, Handle, OwnedString, call_callback, check, free_user_data, pointer_to, register_callback, str_arg,
+    Function, Handle, OwnedString, Str, StrSlice, call_callback, check, free_user_data, pointer_to, register_callback, str_arg,
     str_slice_arg, take_string,
 )
 
@@ -28,6 +28,7 @@ class _EventInitC(ctypes.Structure):
         ("bubbles", c_bool),
         ("cancelable", c_bool),
         ("composed", c_bool),
+        ("trusted", c_bool),
     ]
 
 
@@ -64,6 +65,8 @@ class _AddEventListenerOptionsC(ctypes.Structure):
         ("has_passive", c_bool),
         ("passive", c_bool),
         ("once", c_bool),
+        ("signal", c_void_p),
+        ("webkit_trusted_only", c_bool),
     ]
 
 
@@ -160,6 +163,7 @@ StringOrElementCreationOptions = Union[ElementCreationOptions]
 
 class _StringOrElementCreationOptionsValue(ctypes.Union):
     _fields_ = [
+        ("string", Str),
         ("element_creation_options", c_void_p),
     ]
 

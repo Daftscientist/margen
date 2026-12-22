@@ -22,6 +22,12 @@ function define(rt) {
 
   // dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }
   const margen_event_init = rt.dictionary('margen_event_init_default', [
+    { member: 'struct_size', kind: 'size' },
+    { member: 'bubbles', kind: 'bool' },
+    { member: 'cancelable', kind: 'bool' },
+    { member: 'composed', kind: 'bool' },
+    { member: 'trusted', kind: 'bool' },
+  ], [
     { name: 'bubbles', member: 'bubbles', flag: null },
     { name: 'cancelable', member: 'cancelable', flag: null },
     { name: 'composed', member: 'composed', flag: null },
@@ -29,6 +35,14 @@ function define(rt) {
 
   // dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; } (capture is inherited)
   const margen_add_event_listener_options = rt.dictionary('margen_add_event_listener_options_default', [
+    { member: 'struct_size', kind: 'size' },
+    { member: 'capture', kind: 'bool' },
+    { member: 'has_passive', kind: 'bool' },
+    { member: 'passive', kind: 'bool' },
+    { member: 'once', kind: 'bool' },
+    { member: 'signal', kind: 'ptr' },
+    { member: 'webkit_trusted_only', kind: 'bool' },
+  ], [
     { name: 'capture', member: 'capture', flag: null },
     { name: 'passive', member: 'passive', flag: 'has_passive' },
     { name: 'once', member: 'once', flag: null },
@@ -36,16 +50,18 @@ function define(rt) {
 
   // dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)
   const margen_element_creation_options = rt.dictionary('margen_element_creation_options_default', [
+    { member: 'struct_size', kind: 'size' },
+  ], [
   ]);
 
   // (AddEventListenerOptions or boolean)
-  const margen_add_event_listener_options_or_bool = rt.union('AddEventListenerOptionsOrBool', [
+  const margen_add_event_listener_options_or_bool = rt.union('AddEventListenerOptionsOrBool', ['ptr', 'bool'], [
     { tag: 0, kind: 'dict', dictionary: margen_add_event_listener_options, interface: 'AddEventListenerOptions' },
     { tag: 1, kind: 'bool' },
   ]);
 
   // (DOMString or ElementCreationOptions)
-  const margen_string_or_element_creation_options = rt.union('StringOrElementCreationOptions', [
+  const margen_string_or_element_creation_options = rt.union('StringOrElementCreationOptions', ['str', 'ptr'], [
     { tag: 1, kind: 'dict', dictionary: margen_element_creation_options, interface: 'ElementCreationOptions' },
   ]);
 

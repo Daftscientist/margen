@@ -15,6 +15,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cheader  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 
 # Words that are reserved in at least one of the target languages, as lower camel case. A parameter called one of these
@@ -90,6 +93,49 @@ def t_union(interface):
 def to_snake(pascal):
     """Words split at case changes, acronyms kept together: DOMTokenList is dom_token_list (docs/BINDINGS.md, section 16)."""
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", pascal).lower()
+
+
+# ---- Dictionaries and unions, from the C header ---------------------------------------------------------------------
+
+# Members of a dictionary's C struct that the bindings do not let a caller set. They stay in the layout, so the struct
+# has the size the engine expects, and keep the default the library writes.
+UNBOUND = {("EventInit", "trusted"), ("AddEventListenerOptions", "webkit_trusted_only")}
+
+
+def layout_entry(member):
+    kind = member["kind"]
+    return {"name": names(member["c_field"]), "c_field": member["c_field"], "kind": kind,
+            "py": cheader.PYTHON_TYPES[kind], "cs": cheader.CSHARP_TYPES[kind]}
+
+
+def dictionary(header_text, pascal, idl):
+    snake = to_snake(pascal)
+    members = cheader.parse_struct(header_text, f"margen_{snake}")
+    if not members or members[0]["c_field"] != "struct_size":
+        raise ValueError(f"{pascal}: a dictionary's C struct starts with struct_size")
+    fields = []
+    for index, member in enumerate(members):
+        field = member["c_field"]
+        if member["kind"] != "bool" or field.startswith("has_") or (pascal, field) in UNBOUND:
+            continue
+        flagged = members[index - 1]["c_field"] == f"has_{field}"
+        match = re.search(r"default: (true|false)", member["comment"])
+        if not flagged and not match:
+            raise ValueError(f"{pascal}.{field}: no `default:` comment in the header and no has_{field} flag")
+        fields.append({"name": names(field), "c_field": field, "type": t_bool(),
+                       "default": None if flagged else match.group(1) == "true",
+                       "has_flag": f"has_{field}" if flagged else None,
+                       "has_flag_name": names(f"has_{field}") if flagged else None})
+    return {"name": type_names(pascal), "c": f"margen_{snake}", "c_default": f"margen_{snake}_default", "idl": idl,
+            "layout": [layout_entry(m) for m in members], "fields": fields}
+
+
+def value_layout(header_text, pascal):
+    """Every member of the union inside a tagged union's C struct, which the C union is as large as."""
+    members = cheader.parse_struct(header_text, f"margen_{to_snake(pascal)}")
+    if [m["c_field"] for m in members] != ["tag", "value"] or members[1]["kind"] != "union":
+        raise ValueError(f"{pascal}: expected a tag and a value union")
+    return [layout_entry(m) for m in members[1]["members"]]
 
 
 # ---- Members --------------------------------------------------------------------------------------------------------
@@ -220,53 +266,30 @@ def build():
                   "[CEReactions] undefined add(DOMString... tokens)"),
     ])
 
+    # The members, their order and their types come from the C header the engine exports (cheader.py), never from a
+    # list kept here: `layout` is every member of the C struct, `fields` the booleans the bindings let a caller set.
+    header = cheader.find_header("dom.h").read_text(encoding="utf-8")
     dictionaries = [
-        {
-            "name": type_names("EventInit"),
-            "c": "margen_event_init",
-            "c_default": "margen_event_init_default",
-            "idl": "dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }",
-            "fields": [
-                {"name": names("bubbles"), "c_field": "bubbles", "type": t_bool(), "default": False, "has_flag": None},
-                {"name": names("cancelable"), "c_field": "cancelable", "type": t_bool(), "default": False,
-                 "has_flag": None},
-                {"name": names("composed"), "c_field": "composed", "type": t_bool(), "default": False, "has_flag": None},
-            ],
-        },
-        {
-            "name": type_names("AddEventListenerOptions"),
-            "c": "margen_add_event_listener_options",
-            "c_default": "margen_add_event_listener_options_default",
-            "idl": "dictionary AddEventListenerOptions : EventListenerOptions "
-                   "{ boolean passive; boolean once = false; } (capture is inherited)",
-            "fields": [
-                {"name": names("capture"), "c_field": "capture", "type": t_bool(), "default": False, "has_flag": None},
-                {"name": names("passive"), "c_field": "passive", "type": t_bool(), "default": None,
-                 "has_flag": "has_passive"},
-                {"name": names("once"), "c_field": "once", "type": t_bool(), "default": False, "has_flag": None},
-            ],
-        },
+        dictionary(header, "EventInit",
+                   "dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }"),
+        dictionary(header, "AddEventListenerOptions",
+                   "dictionary AddEventListenerOptions : EventListenerOptions "
+                   "{ boolean passive; boolean once = false; } (capture is inherited)"),
+        # ElementCreationOptions has no member the engine reads (WebKit leaves out `is` and `customElementRegistry`), so
+        # the struct is only its size, as in the engine's header.
+        dictionary(header, "ElementCreationOptions", "dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)"),
     ]
-
-    # ElementCreationOptions has no member the engine reads (WebKit leaves out `is` and `customElementRegistry`), so
-    # the struct is only its size, as in the engine's header.
-    dictionaries.append({
-        "name": type_names("ElementCreationOptions"),
-        "c": "margen_element_creation_options",
-        "c_default": "margen_element_creation_options_default",
-        "idl": "dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)",
-        "fields": [],
-    })
 
     unions = [{
         "name": type_names("AddEventListenerOptionsOrBool"),
         "c": "margen_add_event_listener_options_or_bool",
         "idl": "(AddEventListenerOptions or boolean)",
+        "value_layout": value_layout(header, "AddEventListenerOptionsOrBool"),
         "members": [
-            {"name": names("add_event_listener_options"), "c_field": "add_event_listener_options",
+            {"name": names("add_event_listener_options"), "c_field": "add_event_listener_options", "c_name": names("add_event_listener_options"),
              "tag_const": "MARGEN_ADD_EVENT_LISTENER_OPTIONS_OR_BOOL_ADD_EVENT_LISTENER_OPTIONS", "tag_value": 0,
              "type": t_dict("AddEventListenerOptions")},
-            {"name": names("bool"), "c_field": "bool_value",
+            {"name": names("bool"), "c_field": "bool_value", "c_name": names("bool_value"),
              "tag_const": "MARGEN_ADD_EVENT_LISTENER_OPTIONS_OR_BOOL_BOOL", "tag_value": 1, "type": t_bool()},
         ],
     }]
@@ -277,8 +300,9 @@ def build():
         "name": type_names("StringOrElementCreationOptions"),
         "c": "margen_string_or_element_creation_options",
         "idl": "(DOMString or ElementCreationOptions)",
+        "value_layout": value_layout(header, "StringOrElementCreationOptions"),
         "members": [
-            {"name": names("element_creation_options"), "c_field": "element_creation_options",
+            {"name": names("element_creation_options"), "c_field": "element_creation_options", "c_name": names("element_creation_options"),
              "tag_const": "MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS", "tag_value": 1,
              "type": t_dict("ElementCreationOptions")},
         ],
