@@ -22,4 +22,4 @@ The eight Noto subsets come from the following OpenType files.
 
 To rebuild the subsets with fontTools 4.60.1, run `python3 subset.py DIRECTORY` here with the originals in that directory. The [script](subset.py) checks their [digests](sources.sha256), removes hints, keeps the shaping tables for the selected characters and fixes emoji at weight 400. The CJK subset uses one regional design with vertical forms.
 
-The two Poppins weights and the named Ahem reference face are unchanged copies of the [page fixtures](../../../examples/html-to-png/tests/fonts/README.md). See the [font notices and licences](../../../LICENSES/README.md).
+The two Poppins weights and the named Ahem reference face are unchanged copies of the [page fixtures](../../../examples/html-to-png/tests/fonts/README.md). See the [font notices and licences](notices/README.md).

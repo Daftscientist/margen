@@ -9446,6 +9446,12 @@ docs/assets/brand/fonts/inter/Inter_400Regular.ttf	OFL-1.1	permissive	rule	third
 docs/assets/brand/fonts/inter/Inter_700Bold.ttf	OFL-1.1	permissive	rule	third-party	-
 docs/assets/brand/fonts/poppins/Poppins_400Regular.ttf	OFL-1.1	permissive	rule	third-party	-
 docs/assets/brand/fonts/poppins/Poppins_700Bold.ttf	OFL-1.1	permissive	rule	third-party	-
+docs/assets/readme/source/font.css	OFL-1.1	permissive	rule	third-party	-
+docs/assets/readme/source/logos/bun.svg	CC0-1.0	permissive	rule	third-party	-
+docs/assets/readme/source/logos/c-plusplus.svg	CC0-1.0	permissive	rule	third-party	-
+docs/assets/readme/source/logos/c.svg	CC0-1.0	permissive	rule	third-party	-
+docs/assets/readme/source/logos/python.svg	CC0-1.0	permissive	rule	third-party	-
+docs/assets/readme/source/logos/rust.svg	CC0-1.0	permissive	rule	third-party	-
 examples/html-to-png/tests/fonts/Ahem.ttf	CC0-1.0	permissive	rule	third-party	html-to-png
 examples/html-to-png/tests/fonts/Poppins_400Regular.ttf	OFL-1.1	permissive	rule	third-party	html-to-png
 examples/html-to-png/tests/fonts/Poppins_700Bold.ttf	OFL-1.1	permissive	rule	third-party	html-to-png

@@ -458,8 +458,8 @@ std::optional<FontPlatformData> SkiaFontCache::createFontPlatformData(const Font
     // family, so a machine without it keeps fontconfig's `serif`.
     if (isGenericSerif)
         typeface = fontManager().matchFamilyStyle(defaultSerifFamily.characters(), skFontStyle);
-    if (!typeface)
 #endif
+    if (!typeface)
         typeface = fontManager().matchFamilyStyle(familyName.utf8().data(), skFontStyle);
     if (!typeface)
         return std::nullopt;
