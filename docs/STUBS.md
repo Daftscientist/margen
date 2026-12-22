@@ -64,7 +64,7 @@ Rows for permanent simplifications (pixel buffers, the Margen network layer, Res
 | `FormData` file lengths, `BlobDataFileReference` | Read file sizes and modification times through WTF's `FileSystem`, as in WebKit: I/O inside a crate. Removed when a host interface answers them. |
 | `ThreadableBlobRegistry::isBlobURLCreatorSecureContext`, `CachedResourceRequest`'s video `Accept` types | Answer from lookups installed by `registerEngineDOMLayers()`; without them a blob creator's secure context is unknown and no video image types are offered. Designed: the answers need documents and image decoders above `resload`. |
 
-## textshape (updated 2026-12-21)
+## textshape (updated 2026-12-22)
 
 The Cargo font backend now uses the [bundled set](FONTS.md) for named fonts and fallback. The old fontconfig lookup and the missing metrics for unconfigured generic families are resolved there. Text drawing goes through `paintlist`, with outlines supplied by the paint backend.
 

@@ -1293,7 +1293,7 @@ Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a decla
 - Resolving the conditions that hold on Linux too (`OS(LINUX)`, `PLATFORM(GTK)`), which would empty the os-cfg count of many more files. Rejected: the code would stay exactly as it is, just no longer marked as system-specific, which hides the work instead of doing it.
 - Excluding Skia and the vendored libraries from the ratchet. Not done here: the ratchet is `scripts/check-core-portable.py`, outside this package, and counting them keeps the font and file layer of Skia visible.
 
-## 2026-12-21: font lists and repeatable shaping in the crates
+## 2026-12-22: font lists and repeatable shaping in the crates
 
 **Decision.** The Rust pipeline uses [margen-fonts](../crates/support/margen-fonts/README.md) for font bytes. An omitted list selects the bundle. An explicit list includes only its sources. Host catalogues come through `margen_platform::Fonts`. A directory selects descendants in that catalogue and a file selects a locator. Each source sorts by locator and collection index so directory enumeration order cannot change fallback.
 
