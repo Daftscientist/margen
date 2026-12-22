@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Margen contributors
 """Run the curated web-platform-tests subset against the integrated engine and compare it with the baseline.
 
-The subset (tests/wpt/README.md) has eleven areas and three parts:
+The subset (tests/wpt/README.md) has twelve areas (the last holds the pages run under Bun) and three parts:
 
   - the reference tests of the areas' directories, which need no JavaScript and run as written through margen_reftest
     (scripts/run-reftests.py);
