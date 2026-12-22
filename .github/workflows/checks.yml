@@ -41,6 +41,22 @@ jobs:
       - name: Markdown links and anchors resolve
         run: python3 scripts/check-doc-links.py
 
+      - name: The web-platform-tests scope file is well formed
+        # tests/wpt/scope.tsv says which directories of web-platform-tests count towards coverage. This checks its format
+        # and that every test the subset enrolls lies in a directory that is in scope. Recounting the tests needs the
+        # web-platform-tests checkout and is done by hand: scripts/verify/wpt-scope.py --check.
+        run: |
+          python3 -I scripts/verify/wpt-scope.py --selftest
+          python3 -I scripts/verify/wpt-scope.py --lint
+
+      - name: The README's web-platform-tests numbers match the result files
+        # Conformance and coverage are read from the README and checked against tests/wpt/baseline.tsv, the counts in
+        # tests/wpt/scope.tsv and the pinned revision. A stale README fails here; scripts/verify/wpt-readme.py
+        # --baseline --write brings it up to date (docs/TESTING.md, "Keeping the README right").
+        run: |
+          python3 -I scripts/verify/wpt-readme.py --selftest
+          python3 -I scripts/verify/wpt-readme.py --check-committed
+
       - name: The snapshot schema document names every field
         run: python3 scripts/check-snapshot-doc.py
 

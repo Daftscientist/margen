@@ -35,7 +35,8 @@
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="Web-platform-tests subset: 13,594 of 15,175 passing (89.6%)" src="https://img.shields.io/badge/WPT%20subset-89.6%25%20passing-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 89.6%: 13,594 of 15,175 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-89.6%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 7.9%: 3,239 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-7.9%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -167,16 +168,25 @@ Every crate runs its engine code on one engine thread, started on first use, so 
 A curated subset of [web-platform-tests](https://web-platform-tests.org/), run against the whole engine. Margen has no JavaScript engine, so the script-based tests are read without running them and checked through the engine's own DOM and CSSOM; how, and what each area contains, is in [tests/wpt/README.md](tests/wpt/README.md).
 
 <!-- wpt-results:begin -->
-| Area | Passed | Total | Pass rate |
-|---|---:|---:|---:|
-| HTML parsing | 1,838 | 1,941 | 94.7% |
-| DOM | 963 | 963 | 100.0% |
-| CSSOM | 3,894 | 4,458 | 87.3% |
-| Selectors | 324 | 382 | 84.8% |
-| Cascade and computed style | 1,832 | 2,318 | 79.0% |
-| Block and inline layout | 2,291 | 2,403 | 95.3% |
-| Animations and transitions | 2,452 | 2,710 | 90.5% |
-| **All** | **13,594** | **15,175** | **89.6%** |
+**Conformance** is the share of the enrolled tests that pass. **Coverage** is the share of the applicable test files that are enrolled: the applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)), and a file is enrolled when any of its tests is in the subset. Both are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
+
+| Area | Tests passing | Tests enrolled | Conformance | Files enrolled | Files applicable | Coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| HTML parsing and serialization | 1,838 | 1,941 | 94.7% | 1 | 554 | 0.2% |
+| DOM | 963 | 963 | 100.0% | 1 | 1,257 | 0.1% |
+| HTML elements and rendering | 0 | 0 | n/a | 0 | 2,666 | 0.0% |
+| CSS selectors | 324 | 382 | 84.8% | 138 | 1,127 | 12.2% |
+| CSS cascade, values and syntax | 44 | 44 | 100.0% | 36 | 1,860 | 1.9% |
+| CSS block and inline layout | 4,299 | 4,942 | 87.0% | 2,626 | 11,569 | 22.7% |
+| CSS flexbox, grid, tables and columns | 1,114 | 1,237 | 90.1% | 67 | 7,149 | 0.9% |
+| CSS text and fonts | 1,271 | 1,585 | 80.2% | 178 | 4,525 | 3.9% |
+| CSS painting and effects | 1,289 | 1,371 | 94.0% | 96 | 5,818 | 1.7% |
+| Animations and transitions | 2,452 | 2,710 | 90.5% | 96 | 1,751 | 5.5% |
+| CSSOM and CSSOM View | 0 | 0 | n/a | 0 | 968 | 0.0% |
+| SVG | 0 | 0 | n/a | 0 | 883 | 0.0% |
+| Events, selection and observers | 0 | 0 | n/a | 0 | 835 | 0.0% |
+| Images | 0 | 0 | n/a | 0 | 68 | 0.0% |
+| **All** | **13,594** | **15,175** | **89.6%** | **3,239** | **41,030** | **7.9%** |
 
 Measured on 2026-12-22 at commit [`ca509a15`](https://github.com/Daftscientist/margen/commit/ca509a152231f9663ec2f8eebdc9cc0f65c6c3fe), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. What each area contains and how the tests run without a JavaScript engine: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
