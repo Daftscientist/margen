@@ -215,7 +215,7 @@ Style::PreferredSize RenderTableCell::logicalWidthFromColumns(RenderTableCol* fi
     unsigned colSpanCount = colSpan();
     LayoutUnit colWidthSum;
     for (unsigned i = 1; i <= colSpanCount; i++) {
-        auto& colWidth = tableCol->style().logicalWidth();
+        auto colWidth = tableCol->constrainedLogicalWidth();
 
         auto fixedColWidth = colWidth.tryFixed();
 
