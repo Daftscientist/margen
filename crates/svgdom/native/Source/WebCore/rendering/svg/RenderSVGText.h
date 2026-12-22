@@ -134,6 +134,21 @@ private:
     Vector<SVGTextLayoutAttributes*> m_layoutAttributes;
     FloatRect m_objectBoundingBox;
     mutable std::optional<LayoutRect> m_cachedVisualOverflowRect;
+
+    // G5 S1C. The original bodies of the members above that RenderSVGText executes through the typed layout and paint
+    // families (rendering/stage/svg-res/SVGTextStageClients.h). The members keep their signatures and forward to the
+    // family; the bodies are defined in layout/algorithms/g5/svg-res/ and paint/g5/svg-res/ and called only by
+    // IntegratedSVGTextLayout and IntegratedSVGTextPaint (in the family files there).
+    friend class IntegratedSVGTextLayout;
+    friend class IntegratedSVGTextPaint;
+
+    void subtreeChildWasAddedImplementation(RenderObject* child);
+    void subtreeChildWillBeRemovedImplementation(RenderObject* child, Vector<SVGTextLayoutAttributes*, 2>& affectedAttributes);
+    void subtreeChildWasRemovedImplementation(const Vector<SVGTextLayoutAttributes*, 2>& affectedAttributes);
+    void subtreeTextDidChangeImplementation(RenderSVGInlineText* text);
+    void layoutImplementation();
+    void paintImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
+    void paintInlineChildrenImplementation(PaintInfo& paintInfo, const LayoutPoint& paintOffset);
 };
 
 } // namespace WebCore

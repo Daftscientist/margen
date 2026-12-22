@@ -37,6 +37,8 @@
 #include "SVGGraphicsElement.h"
 #include "SVGLengthContext.h"
 #include "StyleTransformResolver.h"
+#include <WebCore/SVGResourceStageClients.h>
+#include <WebCore/SVGResourceStageState.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -56,26 +58,18 @@ void RenderSVGResourceMarker::invalidateMarker()
     repaintAllClients();
 }
 
-FloatRect RenderSVGResourceMarker::computeViewport() const
-{
-    Ref useMarkerElement = markerElement();
-    SVGLengthContext lengthContext(useMarkerElement.ptr());
-    return { 0, 0, useMarkerElement->markerWidth().value(lengthContext), useMarkerElement->markerHeight().value(lengthContext) };
-}
+// Forwarding members: the original signatures stay here (vtable slots and every caller outside the halves). The bodies
+// are the <name>Implementation members, defined in layout/algorithms/g5/svg-res/RenderSVGResourceMarkerLayout.cpp and
+// reached through the typed families of rendering/stage/svg-res/SVGResourceStageClients.h.
 
 bool RenderSVGResourceMarker::updateLayoutSizeIfNeeded()
 {
-    auto previousViewportSize = viewportSize();
-    m_viewport = computeViewport();
-    return selfNeedsLayout() || previousViewportSize != viewportSize();
+    return svgResourceLayoutClient(*this).updateLayoutSizeIfNeeded(*this);
 }
 
 void RenderSVGResourceMarker::layout()
 {
-    // RenderSVGResourceContainer inherits from RenderSVGHiddenContainer which has a no-op layout() implementation.
-    // Markers are always painted indirectly, but their children need to be laid out such as they would be regular
-    // children of a SVG container element, thus skip RenderSVGHiddenContainer::layout() and use RenderSVGContainer::layout().
-    RenderSVGContainer::layout();
+    svgResourceLayoutClient(*this).layout(*this);
 }
 
 void RenderSVGResourceMarker::updateFromStyle()
