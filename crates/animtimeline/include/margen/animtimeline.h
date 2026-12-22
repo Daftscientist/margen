@@ -71,7 +71,7 @@ typedef struct margen_keyframe_property {
 
 /*
  * A keyframe given by the host. has_offset is 0 for a keyframe without an offset. easing is CSS text (length 0:
- * linear). composite: 0 auto, 1 replace, 2 add, 3 accumulate.
+ * linear). composite: 0 auto, 1 replace, 2 add, 3 accumulate; another value is a TypeError.
  */
 typedef struct margen_keyframe {
     int has_offset;
@@ -88,6 +88,10 @@ typedef struct margen_keyframe {
  * 2 end_delay, 4 fill, 8 iteration_start, 16 iterations, 32 duration (a number of milliseconds), 64 duration
  * "auto", 128 direction, 256 easing. Delay, end_delay and duration are in milliseconds. fill: 0 auto, 1 none,
  * 2 forwards, 3 backwards, 4 both. direction: 0 normal, 1 reverse, 2 alternate, 3 alternate-reverse.
+ *
+ * As the web's bindings do, the functions that take a timing refuse (with a TypeError) a delay, end_delay or
+ * iteration_start that is NaN or infinite, and a fill or direction that is not one of the values above, when that
+ * member is present. iterations and duration may be infinite.
  */
 typedef struct margen_timing {
     uint32_t present;

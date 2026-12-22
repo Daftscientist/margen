@@ -1,2 +1,0 @@
-wpt-reftest	css/CSS2/text/letter-spacing-102.xht
-wpt-reftest	css/selectors/invalidation/any-link-attribute-removal.html

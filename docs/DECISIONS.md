@@ -1361,6 +1361,16 @@ Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a decla
 
 **Why.** A host that builds and inspects a render tree must be able to hold lines it did not lay out and edit the tree around them without linking the formatting contexts. Splitting by what is read against what is computed, not by directory, puts the border where the data already flows one way; moving bodies unchanged keeps the review small. What still crosses the border (the block owns the `LineLayout` object, the published runs point at layout boxes) is recorded in STUBS.md "G5 modern".
 
+## 2026-12-22: reftests whose page changes itself in an inline event handler are left out as needs-script
+
+**Problem.** `docs/PHASE1-GOAL.md` lets the reftest selection change only by a mechanical exclusion rule. The "script" rule looks for a `<script` element. Two reftests (`css/CSS2/text/letter-spacing-102.xht`, `css/selectors/invalidation/any-link-attribute-removal.html`) get their final look from an `onload` attribute, which that rule cannot see. The runner takes its screenshot before such a handler has changed the page, so it compares the page's first state against a reference that shows the changed one, and the two can never match without running script.
+
+**Decision.** The manifest builder reads `tests/reftests/needs-script.tsv` and gives the reason `needs-script` to each test it lists. An entry is added only when its handler changes what the page shows and its reference shows the changed page, never because the test fails. The reason is the same as the "script" rule's: the page needs script to reach its final state.
+
+**Why a list and not a rule.** Matching every `on*` attribute would leave out pages whose handlers change nothing visible, which pass today. The handlers that matter are told apart by reading the page against its reference, which a pattern cannot do. The list is short, sorted, and each row says what the handler does. A test that leaves the selection this way is out of the ratchet by an explicit, reviewable row, and `scripts/reftest-manifest.py` fails if a row names a file that is not a reftest of the pinned revision.
+
+**What is not done.** Other pages with inline handlers have not been audited one by one; they stay in the selection and are judged by their results.
+
 ## 2026-12-22: licensing is per file; what Margen writes is `MIT OR Apache-2.0`, WebKit's files keep their licences
 
 **Problem.** The repository said Margen's own code is `LGPL-2.1-or-later` and WebKit's files "keep their own licences", but recorded neither per file: about 17,000 of the 18,000 tracked files had no machine-readable licence, the crates' `Cargo.toml` all said `LGPL-2.1-or-later` whatever their files held (`boxpaint` and the hosts said `MIT OR Apache-2.0`), nothing said which WebKit files are BSD (portable with attribution) and which are LGPL (a rewrite has to be clean-room, 2026-12-21), and a closed-source user could not tell what the licences ask of them.

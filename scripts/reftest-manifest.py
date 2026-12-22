@@ -4,16 +4,18 @@
 """Build the reftest manifest from the pinned WPT checkout.
 
 Finds every reftest (a file with <link rel=match|mismatch>), resolves its reference graph, and applies
-the mechanical exclusion rules from docs/PHASE1-GOAL.md. Rules look only at file text and names, never at
-results. Output is deterministic for a given WPT revision.
+the mechanical exclusion rules from docs/PHASE1-GOAL.md, and the tests listed in tests/reftests/needs-script.tsv
+(pages that only reach their final state when an inline event handler runs; see docs/TESTING.md). Rules look only
+at file text and names, never at results. Output is deterministic for a given WPT revision.
 
 Writes:
   tests/reftests/excluded.tsv          test <TAB> reason   (committed)
-  tests/reftests/quick.txt             fixed sample of selected tests (committed)
+  tests/reftests/quick.txt             fixed sample of selected tests (committed); kept as it is when it exists,
+                                       minus the tests that are no longer selected (--resample-quick draws it anew)
   build/reftests/manifest.jsonl        one node per line: {"path", "refs":[{"rel","ref","fuzzy"}]} (generated)
   build/reftests/selected.txt          selected test paths, sorted (generated)
 
-Usage: scripts/reftest-manifest.py [--quick-size 600]
+Usage: scripts/reftest-manifest.py [--quick-size 600] [--resample-quick]
 """
 import argparse
 import json
@@ -52,6 +54,17 @@ RULES = [
         r"""|<(?:\w+:)?(?:img|source|image|use|feImage|input|link\b[^>]*rel\s*=\s*["']?stylesheet)\b[^>]*\b(?:src|href|xlink:href)\s*=\s*["']?https?://""",
         re.I)),
 ]
+
+
+def load_needs_script():
+    """{test: what its handler does} from tests/reftests/needs-script.tsv (test <TAB> note; # starts a comment)."""
+    listed = {}
+    with open(os.path.join(ROOT, "tests", "reftests", "needs-script.tsv")) as f:
+        for line in f:
+            if line.strip() and not line.startswith("#"):
+                test, _, note = line.rstrip("\n").partition("\t")
+                listed[test] = note
+    return listed
 
 
 def parse_fuzzy(value):
@@ -133,6 +146,8 @@ def parse_node(rel, text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick-size", type=int, default=600)
+    ap.add_argument("--resample-quick", action="store_true",
+                    help="draw tests/reftests/quick.txt anew (every Nth selected test) instead of keeping it")
     args = ap.parse_args()
 
     if not os.path.isdir(WPT):
@@ -182,6 +197,11 @@ def main():
                 stack.extend(r["ref"] for r in node["refs"] if r["ref"])
         return order
 
+    needs_script = load_needs_script()
+    unknown = sorted(set(needs_script) - set(tests))
+    if unknown:
+        sys.exit("tests/reftests/needs-script.tsv lists files that are not reftests of this WPT revision: " + ", ".join(unknown))
+
     excluded, selected = [], []
     for rel in tests:
         reason = None
@@ -205,6 +225,8 @@ def main():
                         break
                 if reason:
                     break
+        if not reason and rel in needs_script:
+            reason = "needs-script"
         (excluded if reason else selected).append((rel, reason))
 
     os.makedirs(os.path.join(ROOT, "build", "reftests"), exist_ok=True)
@@ -225,14 +247,24 @@ def main():
         for rel in sorted(needed):
             f.write(json.dumps(nodes[rel], sort_keys=True) + "\n")
 
+    quick_path = os.path.join(ROOT, "tests", "reftests", "quick.txt")
     step = max(1, -(-len(sel_paths) // args.quick_size))
-    quick = sel_paths[::step]
-    with open(os.path.join(ROOT, "tests", "reftests", "quick.txt"), "w") as f:
+    if os.path.exists(quick_path) and not args.resample_quick:
+        # The quick sample is fixed (docs/PHASE1-GOAL.md): a rule that excludes a test must not move every
+        # later sample point, so keep the earlier sample and drop only what is no longer selected.
+        selected_set = set(sel_paths)
+        with open(quick_path) as f:
+            quick = [line.strip() for line in f if line.strip() in selected_set]
+        step = None
+    else:
+        quick = sel_paths[::step]
+    with open(quick_path, "w") as f:
         f.write("\n".join(quick) + "\n")
 
     by_dir = Counter("/".join(p.split("/")[:2]) for p in sel_paths)
-    print("reftests found: %d   selected: %d   excluded: %d   quick sample: %d (every %dth)"
-          % (len(tests), len(sel_paths), len(excluded), len(quick), step))
+    print("reftests found: %d   selected: %d   excluded: %d   quick sample: %d (%s)"
+          % (len(tests), len(sel_paths), len(excluded), len(quick),
+             "kept from the committed list" if step is None else "every %dth" % step))
     print("excluded by reason:")
     for reason, n in Counter(r.split(":")[0] if r.startswith("ref:") is False else r for _, r in excluded).most_common():
         print("  %6d  %s" % (n, reason))
