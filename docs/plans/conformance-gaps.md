@@ -40,7 +40,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 10 | [display: multi-keyword forms of list-item](gaps/display-list-item-keywords.md) | 64 | 64 |  |  | 2 | 32.0 | style | cssparse, cssstyle, boxlayout | checked |
 | 11 | [HTML parser: &lt;?...> makes a processing instruction, not a comment](gaps/html-processing-instructions.md) | 88 | 88 |  |  | 3 | 29.3 | document | htmlparse, markdom, domtree | checked |
 | 12 | [display: run-in](gaps/display-run-in.md) | 54 | 54 |  |  | 2 | 27.0 | style | cssparse, cssstyle | checked |
-| 13 | [Element.animate() and updateTiming(): the argument checks that JavaScript bindings do](gaps/wa-input-validation.md) | 40 | 40 |  |  | 1.5 | 26.7 | style | animtimeline | probable |
+| 13 | [Element.animate() and updateTiming(): the argument checks that JavaScript bindings do](gaps/wa-input-validation.md) | 40 | 40 |  |  | 1.5 | 26.7 | style | animtimeline | checked |
 | 14 | [font-language-override](gaps/css-font-language-override.md) | 21 | 21 |  |  | 1 | 21.0 | style | cssparse, cssstyle, textshape | checked |
 | 15 | [CSS Sizing 4: size, min-size and max-size](gaps/css-size-shorthands.md) | 38 | 38 |  |  | 2 | 19.0 | style | cssparse, cssstyle | checked |
 | 16 | [Inline content sits one pixel low with the default serif font](gaps/wpt-ref-default-font-strut.md) | 35 |  | 35 |  | 2 | 17.5 | layout | boxlayout, textshape | probable |
@@ -205,7 +205,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** The reader that turns testharness calls into cases does not remove JavaScript comments, so lines such as // test_valid_value("float", "start") become cases that no browser runs and nothing can pass.
 - **Crates:** none (the test runner or the test lists)
 - **Files:** `scripts/verify/wpt_cases.py`
-- **Stage:** harness issue. **Effort:** 0.5 days; 64.0 tests per day. **Cause is:** checked.
+- **Stage:** harness issue. **Effort:** 0.5 days; 64.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). The reader blanks comments before it reads the calls. Measured: 32 failing cases left the run, so did 2 passing ones that were commented out as well (34 in all, out of the baseline too), and 2 tests the reader had hidden after a comment ending in "function" came in (1 passes, 1 fails and belongs to group 8). WPT cases 16,146 to 16,114, failing 1,801 to 1,770 on the current main.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/harness-commented-calls.md](gaps/harness-commented-calls.md)
 
@@ -342,10 +342,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `web-animations/interfaces/Animatable/animate.html \| Element.animate() does not accept empty property-indexed...`
   - WPT case: `web-animations/interfaces/Animatable/animate.html \| Element.animate() does not accept invalid easing: 'steps...`
   - WPT case: `web-animations/interfaces/AnimationEffect/updateTiming.html \| Throws when setting the endDelay to negative i...`
-- **Cause:** WebKit does these checks in its generated JavaScript bindings (finite numbers, easing syntax, composite names, keyframe offset order) and Margen has no bindings, so the Rust and C API accept the values (infinite or NaN delay, endDelay and iterationStart, easings such as "inherit", "var(--x)", "steps(0.1, start)" or cubic-bezier with x outside 0 to 1, an invalid composite, property-indexed keyframes not loosely sorted) and nothing throws a TypeError.
+- **Cause:** WebKit does the checks of finite numbers and composite names in its generated JavaScript bindings and Margen has no bindings. The C and Rust API did accept a NaN or infinite delay, endDelay and iterationStart and read an unknown fill, direction or composite value as its default (fixed, below). But the 40 tests do not go through that API: `margen_wpt` calls the engine's `bindingsUpdateTiming` and `setKeyframesFromHost`, and the engine already refused every invalid easing, the offsets out of order and the negative members. Three causes remain, in files outside this crate: the finite checks are not on the runner's path (12 tests); the case reader drops the easing of a keyframes argument that has no property and sorts a property-indexed argument by offset (23 easing tests and 2 offset tests never send the invalid value); `margen_wpt` reads an unknown composite name as `auto` (3).
 - **Crates:** `animtimeline`
-- **Files:** `crates/animtimeline/src/web_animations.rs`; `crates/animtimeline/shim/animtimeline_ffi.cpp`; `crates/animtimeline/include/margen/animtimeline.h`
-- **Stage:** style. **Effort:** 1.5 days; 26.7 tests per day. **Cause is:** probable.
+- **Files:** `crates/animtimeline/src/web_animations.rs`; `crates/animtimeline/shim/animtimeline_ffi.cpp`; `crates/animtimeline/include/margen/animtimeline.h`; also needed, and outside the first attempt's paths: `webkit/Source/Margen/wpt.cpp`, `scripts/verify/wpt_animation_cases.py`, and `crates/animtimeline/native/Source/WebCore/animation/AnimationEffect.cpp` if the finite checks move into the engine
+- **Stage:** style. **Effort:** 1.5 days; 26.7 tests per day. **Cause is:** checked. **Status:** not done for the tests; the C and Rust API checks are done (2026-12-22), and the three remaining changes are written out in the brief.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/wa-input-validation.md](gaps/wa-input-validation.md)
 

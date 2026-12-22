@@ -550,6 +550,36 @@ static OptionalEffectTiming optionalEffectTiming(const margen_timing& timing)
     return result;
 }
 
+// The checks that the generated JavaScript bindings of the web do before the engine sees an argument, and that a host
+// calling this ABI must not skip: the Web IDL conversion of a `double` member of EffectTiming (delay, endDelay and
+// iterationStart; `iterations` and `duration` are unrestricted doubles, which may be infinite, and the engine rejects their
+// NaN and negative values itself) refuses NaN and the infinities, and a value of an enumeration (fill, direction, composite)
+// that is not one of its members is a TypeError. The easing syntax, the keyframe offsets and the ranges of the timing members
+// are checked by the engine's own steps for updating the timing and processing keyframes, which both entry points run next.
+static bool timingConvertsToBindingTypes(const margen_timing& timing)
+{
+    if ((timing.present & 1) && !std::isfinite(timing.delay))
+        return false;
+    if ((timing.present & 2) && !std::isfinite(timing.end_delay))
+        return false;
+    if ((timing.present & 8) && !std::isfinite(timing.iteration_start))
+        return false;
+    if ((timing.present & 4) && (timing.fill < 0 || timing.fill > 4))
+        return false;
+    if ((timing.present & 128) && (timing.direction < 0 || timing.direction > 3))
+        return false;
+    return true;
+}
+
+static bool keyframesConvertToBindingTypes(const margen_keyframe* keyframes, size_t count)
+{
+    for (size_t i = 0; i < count; ++i) {
+        if (keyframes[i].composite < 0 || keyframes[i].composite > 3)
+            return false;
+    }
+    return true;
+}
+
 // A keyframe effect for `element`, with the request's keyframes, timing and composite operation, and an animation of it on the
 // document's timeline. Stores the animation as an owning handle in *out. Returns 0, or the WebKit ExceptionCode + 1 of the
 // exception the web call would throw (a TypeError for bad keyframes or timing, a SyntaxError for a pseudo-element
@@ -561,6 +591,10 @@ int margen_animation_animate(Node* elementNode, const margen_animate_request* re
     if (!element)
         return static_cast<int>(ExceptionCode::TypeError) + 1;
     Ref document = element->document();
+
+    if (!timingConvertsToBindingTypes(request->timing) || !keyframesConvertToBindingTypes(request->keyframes, request->keyframe_count)
+        || request->composite < 0 || request->composite > 2)
+        return static_cast<int>(ExceptionCode::TypeError) + 1;
 
     Ref effect = KeyframeEffect::create(*element, std::nullopt);
     if (auto pseudoElement = fromUTF8(request->pseudo_element, request->pseudo_element_len); !pseudoElement.isEmpty()) {
@@ -672,6 +706,8 @@ int margen_animation_update_timing(WebAnimation* handle, const margen_timing* ti
     RefPtr document = effect ? effect->document() : nullptr;
     if (!document)
         return static_cast<int>(ExceptionCode::InvalidStateError) + 1;
+    if (!timingConvertsToBindingTypes(*timing))
+        return static_cast<int>(ExceptionCode::TypeError) + 1;
     return exceptionCode(effect->bindingsUpdateTiming(*document, optionalEffectTiming(*timing)));
 }
 
@@ -722,6 +758,8 @@ int margen_animation_set_keyframes(WebAnimation* handle, const margen_keyframe* 
     RefPtr<Document> document = effect->document();
     if (!document)
         return static_cast<int>(ExceptionCode::InvalidStateError) + 1;
+    if (!keyframesConvertToBindingTypes(keyframes, count))
+        return static_cast<int>(ExceptionCode::TypeError) + 1;
     return exceptionCode(effect->setKeyframesFromHost(*document, hostKeyframes(keyframes, count)));
 }
 

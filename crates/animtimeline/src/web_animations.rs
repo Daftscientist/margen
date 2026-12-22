@@ -114,6 +114,11 @@ pub enum Duration {
 
 /// `OptionalEffectTiming`: the timing members to set. A member left `None` keeps the effect's value (the web's default for a
 /// new effect: no delay, `fill: auto`, one iteration, `duration: auto`, `direction: normal`, `easing: linear`).
+///
+/// Giving a member a value the web refuses fails the call with a `TypeError`: a `delay`, `end_delay` or `iteration_start` that
+/// is NaN or infinite, a negative `iteration_start`, `iterations` or `duration`, a NaN `iterations` or `duration`, or an
+/// `easing` that is not a CSS `<easing-function>` (no CSS-wide keyword, no `var()`, no list, a `cubic-bezier()` with an x
+/// outside 0 to 1, a `steps()` count that is not a whole number of at least 1). `iterations` and `duration` may be infinite.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Timing {
     pub delay: Option<f64>,
@@ -380,7 +385,7 @@ fn create(element: &Node, keyframes: &[Keyframe], options: &AnimateOptions, play
 
 /// `element.animate(keyframes, options)`: an animation of `keyframes` on `element`, on the document's timeline, playing from
 /// the next [`update`](crate::update). Fails as the web does: a `TypeError` for an offset outside 0 to 1 or out of order, for
-/// an easing that does not parse, or for a negative duration or iteration count; a `SyntaxError` for a pseudo-element
+/// an easing that does not parse, for a timing member the web refuses (see [`Timing`]); a `SyntaxError` for a pseudo-element
 /// selector that does not parse. A property the engine does not know, or a value that does not parse for it, is left out.
 ///
 /// A relevant animation lives on after you drop the handle, as one made by a style sheet does; drop it, or call
@@ -450,8 +455,8 @@ impl Animation {
         })
     }
 
-    /// `effect.updateTiming(timing)`: sets the members of `timing` that are given. Fails with a `TypeError` for a negative
-    /// iteration start, iterations or duration, or an easing that does not parse.
+    /// `effect.updateTiming(timing)`: sets the members of `timing` that are given. Fails with a `TypeError` for a member the web
+    /// refuses (see [`Timing`]); nothing is changed then.
     pub fn update_timing(&self, timing: &Timing) -> Result<(), AnimationError> {
         result(self.call(|animation| {
             let raw = timing.raw();
