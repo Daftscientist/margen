@@ -457,3 +457,18 @@ WTF's threads, thread-local storage, locks, conditions, clocks, pages, stack bou
 | Thread names, priorities, suspension | Not in the interface. Ignored, or (suspending another thread) refused; only JavaScriptCore needed suspension. |
 | Stack bounds of foreign threads under margen-host-std | `std` cannot say where a thread's stack is. Threads the host starts (the engine thread among them) are exact; any other thread gets 256 KiB below its first query, which stops recursion early, never late. |
 | Memory protection under margen-host-std | Not offered (pages come from the global allocator): guard pages are ordinary pages and `protect` changes nothing. |
+
+## platforms, part 2 (2026-12-22)
+
+The ratchet is at 1175 occurrences in 348 files (from 2910 in 599). Every remaining group, with why it stays and what removes it, is in [DECISIONS.md](DECISIONS.md), 2026-12-22 "OS-agnostic core, part 2". These rows update the "platforms" rows above; nothing was stubbed.
+
+| What | Status |
+|---|---|
+| Rust `std` in the crates' own Rust | **Done**, except `resload`: every core crate is `#![no_std]` on `core` and `alloc`, and the engine thread uses `margen_platform`'s threads and locks. `resload` keeps `std` for `FormEntry::File`, which holds a `std::path::Path`; removed when that field takes a string path, with its tests (`tests/values.rs`). Supersedes the row above |
+| The default host in a no-OS build | **Done**: every crate above margen-wtf has a `std-host` default feature that passes the host on, so `default-features = false` on the crates a program uses leaves margen-host-std out of the whole chain |
+| OS conditions in shared headers | Branches for other systems and ports are **removed** (every build is the GTK port on Linux); conditions that hold on Linux stay and are counted. Supersedes the row above |
+| `std::call_once` and the C++ library's locks elsewhere | **Done** in the WebCore and PAL files of the core crates and WTF's compiled files. Left: the macros of `Assertions.h`, `DebugHeap.h`, `RefTrackerMixin.h` and `StackShotProfiler.h` (compiled out here, and they cannot include `wtf/Threading.h`), `<mutex>` in `Lock.h` and `Locker.h` for `std::unique_lock`, bmalloc's `Mutex.h`, and the shims `rendertree_ffi.cpp` and `gfxtypes_ffi.cpp`, which belong to their crates' owners. Supersedes the row above |
+| Memory protection under margen-host-std | Not offered, as above; WTF's configuration page, which the integrated engine makes read-only after start-up, now asks the host and so stays writable with margen-host-std |
+| WTF's lowest accessible address | One page under margen-platform: the kernel's `mmap_min_addr` is a file the core may not read. Nothing in this configuration reads the value (only 36-bit `CompactPtr`, an Apple configuration) |
+| Generated settings | `Settings.cpp` (domtree) and `Settings.h` (cssparse) keep every port's defaults, because they are generated from `Settings.yaml`. Removed when the generator runs for this one configuration |
+| Skia's port files and textshape's font files | Not edited: Skia is kept as upstream has it, and the font files are being reworked by the dep-diet package. Same removal as the Skia and textshape rows above |
