@@ -41,7 +41,7 @@ Note: text-spacing-trim itself is in settings-flags-off; text-spacing needs that
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
 
-### Status (package `gap-css-a`, 2026-12-22): not built
+### Earlier status (package `gap-css-a`, 2026-12-22): not built then
 
 The cause is confirmed (failure lines: `CSS.supports is false for this value` for every value with `punctuation` or `replace`, `computed "no-autospace", expected "normal"` for the initial value, and `property not set` for `text-spacing` and `text-autospace-size`). The paths of this brief are not enough to build it, so `gap-css-a` left it for a package that holds these paths as well:
 
@@ -51,3 +51,14 @@ The cause is confirmed (failure lines: `CSS.supports is false for this value` fo
 - The initial value `normal` turns on spacing between ideographs and Latin letters or digits in every page. That is a layout change for any text that mixes them, so it must be measured against the reftests on its own, and recorded in `docs/DECISIONS.md` whichever way it goes.
 
 Effort stays at about 2 days, plus the text-spacing-trim group it depends on.
+
+### Result (`gap-text-spacing`, 2026-12-22)
+
+The cause was right. 77 of 79 tests pass in the engine job; the other two are the initial values and moved to [css-text-spacing-initial-values](css-text-spacing-initial-values.md).
+
+- `text-autospace` takes `punctuation`, `insert` and `replace` and writes its keywords in one order.
+- `text-autospace-size` is a new inherited property, a factor of the font's ideographic advance (`0.125` unless set). Text shaping and inline layout read it.
+- `text-spacing` is a shorthand of `text-spacing-trim` and `text-autospace`. It is written as the empty string when only one of the two is `auto`, which the shorthand cannot say.
+- Text set upright with `text-combine-upright` gets no space from `text-autospace`.
+- `punctuation` and `replace` are kept for the computed value: layout does not act on `punctuation`, and treats `replace` like `insert` ([STUBS.md](../../STUBS.md#css-feature-flags-2026-12-22)).
+- The spacing of a font is in `fontvalues` (`TextSpacing.h`, `FontDescription.h`), what shaping does with it in `fontcore`, the value types in `svgdom` and the style builder in `cssstyle`.

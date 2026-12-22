@@ -2409,7 +2409,7 @@ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef FOR_EACH
 
 #define TYPE TextSpacingTrim::TrimType
-#define FOR_EACH(CASE) CASE(SpaceAll) CASE(TrimAll) CASE(Auto)
+#define FOR_EACH(CASE) CASE(SpaceAll) CASE(TrimAll) CASE(Auto) CASE(Normal) CASE(SpaceFirst) CASE(TrimStart) CASE(TrimBoth)
 DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
 #undef TYPE
 #undef FOR_EACH
