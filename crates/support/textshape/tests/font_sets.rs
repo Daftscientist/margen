@@ -175,3 +175,18 @@ fn empty_and_invalid_sources_do_not_leak_the_default_set() {
     });
     assert_eq!(installed_family("Noto Sans").as_deref(), Some("Noto Sans"));
 }
+
+/// A digit of Noto Sans Mono is 0.6em wide. An error of any size matters: layout rounds a width up to the next 1/64px, so
+/// the text would no longer be as wide as `1ch`.
+#[test]
+fn text_widths_have_no_rounding_error() {
+    textshape::install();
+    for (size, width) in [(10.0, 6.0), (15.0, 9.0), (20.0, 12.0), (35.0, 21.0)] {
+        let mut desc = FontDescription::new();
+        desc.set_size(size, size);
+        desc.set_families(&[Family::Generic("monospace".into())]);
+        let font = FontCascade::new(&desc);
+        assert_eq!(font.width("1"), width, "at {size}px");
+        assert_eq!(font.width("12345678"), 8.0 * width, "at {size}px");
+    }
+}

@@ -39,8 +39,8 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 95.0%: 20,671 of 21,756 enrolled tests pass. Coverage 24.0%: 9,852 of 41,030 applicable test files are enrolled |
-| LayoutTests reftests | 1,461 of 1,682 tests pass (86.9%) |
+| Web-platform-tests subset | Conformance 95.0%: 20,675 of 21,756 enrolled tests pass. Coverage 24.0%: 9,852 of 41,030 applicable test files are enrolled |
+| LayoutTests reftests | 1,463 of 1,682 tests pass (87.0%) |
 | LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
 
 ### Web-platform-tests subset, by area
@@ -53,7 +53,7 @@ The conditional rules and media queries area is the reftests of `css/css-conditi
 
 The generated content area (added 2026-12-22 with the `stylecompose` crate) holds the reftests of `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/` and `css/CSS2/lists/`: the boxes of `::before` and `::after`, counters and quotes, list markers, the other pseudo-elements and the values of `display`, which the style composer builds into the box tree. The web-platform-tests of restyling after a change are script tests and are not in it; the plumbing program `margen_stylecompose_plumbing` checks that ground.
 
-The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,815 of its 3,190 tests pass in the baseline (flexbox 854 of 931, grid 1,531 of 1,590, columns 246 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
+The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,817 of its 3,190 tests pass in the baseline (flexbox 854 of 931, grid 1,533 of 1,590, columns 246 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
 
 The painting area (added 2026-12-22 with the `paintcompose` crate) holds the reftests of `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/` and `css/css-masking/`: backgrounds, borders and their images, shadows, colours, gradients, transforms, blending and masks, as WebKit's own painters draw them. Of its 2,454 tests, 2,048 pass: `css-backgrounds` 424 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 36 of 48, `css-masking` 328 of 389. The plumbing program `margen_paintcompose_plumbing` checks the display list the painters record against the engine's own picture.
 
@@ -76,13 +76,13 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 | `fast/box-decoration-break` | 3 | 3 |
 | `fast/box-shadow` | 17 | 18 |
 | `fast/clip` | 3 | 4 |
-| `fast/css` | 299 | 335 |
+| `fast/css` | 300 | 335 |
 | `fast/css-generated-content` | 9 | 17 |
 | `fast/css-grid-layout` | 40 | 41 |
 | `fast/flexbox` | 20 | 21 |
 | `fast/gradients` | 14 | 27 |
 | `fast/images` | 17 | 33 |
-| `fast/inline` | 191 | 198 |
+| `fast/inline` | 192 | 198 |
 | `fast/layers` | 4 | 4 |
 | `fast/lists` | 16 | 17 |
 | `fast/masking` | 2 | 2 |

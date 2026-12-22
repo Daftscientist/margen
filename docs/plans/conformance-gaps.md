@@ -71,7 +71,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 41 | [overflow: clip with a scrolling axis stays clip](gaps/css-overflow-clip-keyword.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssstyle | checked |
 | 42 | [SVG pathLength as a CSS property](gaps/svg-path-length.md) | 6 | 6 |  |  | 1 | 6.0 | style | cssparse, cssstyle, svgdom | checked |
 | 43 | [getComputedTiming().startTime and endTime](gaps/wa-computed-timing-start-time.md) **(done: 6 pass)** | 6 | 6 |  |  | 1 | 6.0 | style | animtimeline | checked |
-| 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) **(0 of 14 pass)** | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | checked |
+| 44 | [Text after an inline-block or float is offset by a fraction of a pixel](gaps/wpt-ref-subpixel-text-offset.md) **(3 of 14 pass)** | 14 |  | 14 |  | 2.5 | 5.6 | layout | boxlayout, textshape | checked |
 | 45 | [Selectors: forgiving lists, :is()/:where() edge cases and ::part() followed by pseudo-classes](gaps/sel-grammar-edge-cases.md) **(done: 8 pass)** | 8 | 8 |  |  | 1.5 | 5.3 | document | cssparse | checked |
 | 46 | [stroke-linejoin animates discretely, with miter-clip and arcs](gaps/svg-stroke-linejoin-animation.md) **(done: 5 pass; the cause was the runner)** | 5 | 5 |  |  | 1 | 5.0 | style | none (WPT runner) | checked |
 | 47 | [background-clip: border-area](gaps/css-background-clip-border-area.md) | 7 | 7 |  |  | 1.5 | 4.7 | style | cssparse, cssstyle, paintlist | checked |

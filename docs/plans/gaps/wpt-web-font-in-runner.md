@@ -25,7 +25,7 @@ The engine's code for the value is right: it keeps `from-font` in the style and 
 
 - `wpt_cases.py` reads each `document.fonts.load("...")` call of a page that has one literal argument, and gives the fonts to every case of the page. `margen_wpt` makes the same call on the document's font face set after it has loaded the page, and waits for the loads. The file provider of the runner already served the font file.
 - `font-size-adjust-computed.html` is the only page of the subset that this changes.
-- `ic-height from-font` passed before for the wrong reason: the default font has no ideograph, and the engine then answers 1. With the right font it gave 0.999998. Skia measures text above 256px at 64px and scales the result up, which loses two millionths. `textshape` now measures large text without that error (`skiaGlyphAdvances`, with a test), and the case passes.
+- `ic-height from-font` passed before for the wrong reason: the default font has no ideograph, and the engine then answers 1. With the right font it gave 0.999998. Skia measures text above 256px at 64px and scales the result up, which loses two millionths. `textshape` now measures text without that error (`skiaGlyphAdvances`, with tests), and the case passes. The [decision](../../DECISIONS.md#2026-12-22-the-reference-tests-use-the-bundled-fonts-and-the-system-font-is-sans-serif) says what else that changed.
 - The cases with a comparison function (`ch-width`, `ic-width`) are still left out: only JavaScript can run them.
 
 ### Brief

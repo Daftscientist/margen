@@ -33,18 +33,18 @@ Measured on 2026-12-22. The tests that pass because of an engine or runner chang
 
 | Suite | Gained | Lost |
 |---|---:|---:|
-| WPT subset, against its baseline | 0 | 1 |
+| WPT subset | 1 | 1 |
 | LayoutTests, not counting blank pages | 25 | 0 |
-| All 18,596 WPT reftests (run by hand, no baseline in CI) | 32 | 21 |
+| All 18,596 WPT reftests (run by hand, no baseline in CI) | 28 | 16 |
 
 The LayoutTests gained the emoji, Japanese, Chinese and Vietnamese pages for which the CI image had no font. Four LayoutTests that passed with both pages blank now draw text and fail: `emoji-gender-5`, `-8` and `-9`, and `international/synthesized-italic-vertical`. Those passes were wrong, and WebKit lists all four as failing.
 
 The one page the WPT subset lost is `css/css-flexbox/css-flexbox-test1.html`. Its old pass was wrong: the image had no font for the full-width digits it is about, and both pages showed the same missing-glyph boxes. The digits are drawn now. The last digit of a box reaches one pixel into the next box. A flex item paints its background over the item before it and covers that pixel, where the reference paints all backgrounds first.
 
-The other 20 of the full run are not in the subset:
+The other 15 of the full run are not in the subset:
 
 - **The old pass was wrong (3).** `white-space/trailing-ideographic-space-003`, `-006` and `-008` showed missing-glyph boxes for Japanese text. With the text drawn, the line breaks before the space that should hang.
-- **No font for the text (7).** `CSS2/fonts/font-family-013` and `fonts-013` need Times New Roman, Arial and Courier New. `font-feature-settings-tibetan`, `css3-text-line-break-opclns-201` and `letter-spacing-ligatures-004` need Tibetan, Thai and Khmer, `font-variant-emoji-1` a colour emoji font next to a text one, and `matching/font-unicode-PUA-primary-font` an Arial without the private characters.
-- **The size of the font (10).** Lines with Arabic or Hebrew fallback text, or in Noto Sans Mono, are taller than before and not a whole number of pixels, and the two pages round differently: `css3-counter-styles-016`, `-016a`, `-102` and `-105`, `tab-size-inheritance-001`, `white-space-pre-wrap-trailing-spaces-021`, `available-size-001` and `-012`, `text-combine-upright-rtl-002`. `font-variant-ligatures-11` compares with Arabic presentation forms, which the bundled Arabic subset leaves out.
+- **No font for the text (8).** `CSS2/fonts/font-family-013` and `fonts-013` need Times New Roman, Arial and Courier New. `font-feature-settings-tibetan`, `css3-text-line-break-opclns-201` and `letter-spacing-ligatures-004` need Tibetan or Khmer, `font-variant-emoji-1` a colour emoji font next to a text one, `matching/font-unicode-PUA-primary-font` an Arial, and `font-variant-ligatures-11` the Arabic presentation forms that the bundled Arabic subset leaves out.
+- **A small difference with the new font (4).** In `tab-size-inheritance-001` and `white-space-pre-wrap-trailing-spaces-021` a box is one pixel higher or lower than in the reference with Noto Sans Mono. In `css3-counter-styles-016` and `text-combine-upright-rtl-002` the Hebrew text looks the same and differs in some pixels at its edges. The cause in the engine was not looked into.
 
-Of the 32 gained, 13 are counter styles in scripts such as Georgian and Thai. The bundle has no font for them, so both pages show missing-glyph boxes: these passes say little.
+Of the 28 gained, 8 are counter styles in scripts such as Georgian and Myanmar. The bundle has no font for them, so both pages show missing-glyph boxes: these passes say little.

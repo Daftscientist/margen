@@ -449,6 +449,7 @@ fast/css/first-letter-from-ancestors-not-apply-inline-elements.html
 fast/css/first-letter-ignores-display-property.html
 fast/css/first-letter-skip-out-of-flow.html
 fast/css/fixed-table-layout-cell-padding.htm
+fast/css/focus-ring-border-radius-outline-offset.html
 fast/css/focus-ring-outline-offset.html
 fast/css/font-face-multiple-missing-glyphs.html
 fast/css/font-fallback-private-use-area-apple-logo-exception.html
@@ -799,6 +800,7 @@ fast/inline/inline-containing-collapsed-whitespace-treated-as-empty-vertical-rl.
 fast/inline/inline-containing-collapsed-whitespace-treated-as-empty.html
 fast/inline/inline-content-should-fit-the-line.html
 fast/inline/inline-content-with-float-clear.html
+fast/inline/inline-outline-with-border-radius.html
 fast/inline/inline-root-with-negative-margin-and-sibling-float.html
 fast/inline/inline-with-outline-offset.html
 fast/inline/input-button-content-center.html

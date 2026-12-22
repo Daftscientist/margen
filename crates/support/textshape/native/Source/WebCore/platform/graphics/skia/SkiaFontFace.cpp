@@ -55,13 +55,18 @@ FontBackendKey skiaFontBackendKey()
 
 void skiaGlyphAdvances(const SkFont& font, std::span<const SkGlyphID> glyphs, std::span<SkScalar> advances)
 {
-    // Skia measures text above this size at 64px and scales the result up (SkStrikeSpec::MakeCanonicalized). For a font
-    // of 1000 units per em, one unit at 64px is not a whole number of the units FreeType computes in, and a glyph one em
-    // wide came out as 999.998px at 1000px. At the units per em divided by a power of two there is no rounding.
+    // FreeType rounds the size of one font unit. For a font of 1000 units per em, a glyph 0.6em wide came out as
+    // 9.00006px at 15px, which layout rounds up to the next 1/64px, so the text was wider than 1ch. At the units per em
+    // divided by a power of two there is no rounding, and advances without hinting scale from there to any size. Skia takes
+    // those with slight hinting too, which is the default.
+    // Skia itself measures text above 256px at 64px and scales the result up (SkStrikeSpec::MakeCanonicalized), also
+    // with stronger hinting, so that text is always measured here.
     constexpr SkScalar largestExactlyMeasuredSize = 256;
     auto size = font.getSize();
     SkScalar measuredSize = font.getTypeface() ? font.getTypeface()->getUnitsPerEm() : 0;
-    if (size <= largestExactlyMeasuredSize || measuredSize <= 0) {
+    bool advancesAreHinted = font.getEdging() == SkFont::Edging::kAlias || font.getHinting() > SkFontHinting::kSlight;
+    bool scales = !advancesAreHinted || size > largestExactlyMeasuredSize;
+    if (!scales || measuredSize <= 0) {
         font.getWidths({ glyphs.data(), glyphs.size() }, { advances.data(), advances.size() });
         return;
     }
