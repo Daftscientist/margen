@@ -109,6 +109,9 @@ LayoutUnit RenderTableSection::calcRowLogicalHeight()
         } else {
         // Non-specified lengths are ignored because the row already accounts for the cells intrinsic logical height.
             m_rowPos[r + 1] = std::max(m_rowPos[r], 0_lu);
+            // A percentage height of a cell can stand for the height of the row here. The row's own height still counts.
+            if (CheckedPtr rowRenderer = m_grid[r].rowRenderer; rowRenderer && rowRenderer->style().logicalHeight().isSpecified())
+                m_rowPos[r + 1] = std::max(m_rowPos[r + 1], m_rowPos[r] + resolveLogicalHeightForRow(rowRenderer->style().logicalHeight(), rowRenderer->style().usedZoomForLength()));
         }
 
         Row& row = m_grid[r].row;
@@ -592,6 +595,7 @@ void RenderTableSection::layoutRows()
     updateLayerTransform();
 
     computeOverflowFromCells(numberOfRows, numberOfEffectiveColumns);
+    layoutOutOfFlowBoxes(RelayoutChildren::Yes);
 }
 
 void RenderTableSection::computeOverflowFromCells()
