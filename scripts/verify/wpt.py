@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Margen contributors
 """Run the curated web-platform-tests subset against the integrated engine and compare it with the baseline.
 
-The subset (tests/wpt/README.md) has seven areas. Three of its parts need no JavaScript and run as written: the
+The subset (tests/wpt/README.md) has nine areas. Three of its parts need no JavaScript and run as written: the
 reference tests of the areas' directories, through margen_reftest (scripts/run-reftests.py). The rest are testharness.js
 tests, which cannot run without a JavaScript engine; their data is read instead (scripts/verify/wpt_cases.py) and
 margen_wpt performs each case with the engine's DOM and CSSOM.
@@ -41,9 +41,10 @@ CASE_TIMEOUT = 60.0
 AREAS = [
     ("HTML parsing", []),
     ("DOM", []),
-    ("CSSOM", []),
+    ("CSSOM", ["css/cssom/"]),
     ("Selectors", ["css/selectors/"]),
-    ("Cascade and computed style", ["css/css-cascade/"]),
+    ("Cascade and computed style", ["css/css-cascade/", "css/css-variables/"]),
+    ("Conditional rules and media queries", ["css/css-conditional/", "css/mediaqueries/"]),
     ("Block and inline layout", ["css/CSS2/%s/" % d for d in (
         "normal-flow", "linebox", "floats", "floats-clear", "margin-padding-clear", "visudet", "visuren", "box-display",
         "text")]),

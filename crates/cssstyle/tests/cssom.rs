@@ -36,10 +36,10 @@ fn an_inserted_rule_is_seen_by_styles_already_computed() {
 
     let style_element = element(&doc, "style");
     let sheet = StyleSheet::of(&style_element).unwrap();
-    assert_eq!(sheet.rule_count().unwrap(), 1);
+    assert_eq!(sheet.rule_count(), 1);
     // Appended after the first rule, so it wins; a rule of its own specificity at the front would lose.
     assert_eq!(sheet.insert_rule("p { color: blue }", 1).unwrap(), 1);
-    assert_eq!(sheet.rule_count().unwrap(), 2);
+    assert_eq!(sheet.rule_count(), 2);
     assert_eq!(value(&p, "color"), BLUE);
     assert_eq!(sheet.insert_rule("p { color: green }", 0).unwrap(), 0);
     assert_eq!(value(&p, "color"), BLUE);
@@ -80,7 +80,7 @@ fn a_deleted_rule_is_forgotten_by_styles_already_computed() {
     assert_eq!(value(&p, "display"), "block");
     sheet.delete_rule(0).unwrap();
     assert_eq!(value(&p, "color"), BLACK);
-    assert_eq!(sheet.rule_count().unwrap(), 0);
+    assert_eq!(sheet.rule_count(), 0);
 }
 
 #[test]
@@ -91,7 +91,7 @@ fn changing_the_declarations_of_a_rule_is_seen_by_every_element_it_matches() {
 
     let style_element = element(&doc, "style");
     let sheet = StyleSheet::of(&style_element).unwrap();
-    let rule = sheet.rule_style(0);
+    let rule = sheet.rule_style(0).unwrap();
     assert_eq!(rule.property("color").unwrap(), "red");
     rule.set_property("color", "green").unwrap();
     assert_eq!((value(&a, "color"), value(&b, "color")), (GREEN.to_string(), GREEN.to_string()));
@@ -113,7 +113,7 @@ fn changing_the_declarations_of_a_rule_is_seen_by_every_element_it_matches() {
     rule.set_property("font-size", "10px").unwrap();
     assert_eq!(value(&a, "margin-left"), "20px");
     // The second rule is a different block.
-    sheet.rule_style(1).set_property("padding-left", "8px").unwrap();
+    sheet.rule_style(1).unwrap().set_property("padding-left", "8px").unwrap();
     assert_eq!(value(&x, "padding-left"), "8px");
 }
 
@@ -124,7 +124,7 @@ fn a_changed_custom_property_reaches_the_values_that_use_it() {
     assert_eq!(value(&p, "color"), RED);
     let style_element = element(&doc, "style");
     let sheet = StyleSheet::of(&style_element).unwrap();
-    sheet.rule_style(0).set_property("--accent", "blue").unwrap();
+    sheet.rule_style(0).unwrap().set_property("--accent", "blue").unwrap();
     assert_eq!(value(&p, "--accent"), "blue");
     assert_eq!(value(&p, "color"), BLUE);
 }
@@ -136,14 +136,14 @@ fn a_disabled_sheet_takes_no_part_in_the_cascade() {
     assert_eq!(value(&p, "color"), BLUE);
     let (first, second) = (element(&doc, "#one"), element(&doc, "#two"));
     let (one, two) = (StyleSheet::of(&first).unwrap(), StyleSheet::of(&second).unwrap());
-    assert!(!two.disabled().unwrap());
-    two.set_disabled(true).unwrap();
-    assert!(two.disabled().unwrap());
+    assert!(!two.disabled());
+    two.set_disabled(true);
+    assert!(two.disabled());
     assert_eq!(value(&p, "color"), RED);
-    one.set_disabled(true).unwrap();
+    one.set_disabled(true);
     assert_eq!((value(&p, "color"), value(&p, "margin-left")), (BLACK.to_string(), "0px".to_string()));
-    one.set_disabled(false).unwrap();
-    two.set_disabled(false).unwrap();
+    one.set_disabled(false);
+    two.set_disabled(false);
     assert_eq!(value(&p, "color"), BLUE);
     assert_eq!(value(&p, "margin-left"), "4px");
 }
@@ -178,11 +178,11 @@ fn edits_that_do_not_apply_are_refused_with_the_codes_of_the_web() {
     assert_eq!(sheet.insert_rule("not a rule", 0), Err(DomError(12)));
     assert_eq!(sheet.insert_rule("p { color: blue }", 2), Err(DomError(1)));
     assert_eq!(sheet.delete_rule(1), Err(DomError(1)));
-    assert_eq!(sheet.rule_count().unwrap(), 1);
+    assert_eq!(sheet.rule_count(), 1);
     // Only `<style>` elements have a sheet; only style rules have declarations.
     let paragraph = element(&doc, "#p");
     assert!(StyleSheet::of(&paragraph).is_none());
-    assert_eq!(sheet.rule_style(7).set_property("color", "red"), Err(DomError(-1)));
+    assert_eq!(sheet.rule_style(7).err(), Some(DomError(-1)));
     // A value that does not parse is ignored, as `style.color = "nonsense"` is.
     inline_style(&paragraph).set_property("color", "nonsense").unwrap();
     assert_eq!(value(&paragraph, "color"), RED);
