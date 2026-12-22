@@ -18,7 +18,8 @@ python3 docs/site/programs/check.py     # no engine needed: is every result up t
 ```
 
 After `--record`, look at what changed before you commit it. The [docs workflow](../../../.github/workflows/docs.yml)
-runs the last line on every push, and the first one where Depot is available.
+runs the last line on every push. For a pull request and on `main` it also runs every program (`ci.sh`), and fails when
+one prints something else than the site shows.
 
 With an engine of your own, `run.sh LIBRARY HTML_TO_PNG OUTPUT_DIR` does the same work without Depot.
 

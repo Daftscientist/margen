@@ -1,11 +1,11 @@
 # The documentation site. Without an engine: margen-docgen checks the sources against the API and against the recorded
 # results of the programs, its tests run, the site is built, and Chrome opens every page of it on a phone and uses it as
-# a visitor would. With an engine, on Depot: every program that the site shows runs, and must print what the site says.
-# On a push to main the site is published to GitHub Pages.
+# a visitor would. With an engine: every program that the site shows runs, and must print what the site says. On a push to
+# main the site is published to GitHub Pages.
 #
-# The Depot job needs the repository secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG, like the examples
-# workflow, and says so when they are missing. On your own machine: docs/site/programs/README.md and
-# docs/site/checks/README.md.
+# The engine is built on a GitHub-hosted runner, in the toolchain image of the bindings workflow and with its compiler cache.
+# No job needs a secret, so all of them also run for pull requests from forks. On your own machine:
+# docs/site/programs/README.md and docs/site/checks/README.md.
 name: Docs
 
 on:
@@ -84,34 +84,55 @@ jobs:
 
   programs:
     name: Every program on the real engine
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    # Not for a push to a branch: its pull request runs this too. With the compiler cache of a recent run it takes minutes,
+    # from an empty one hours.
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      # The toolchain image is kept on ghcr.io, built the first time a version of its Dockerfile is used.
+      packages: write
     env:
-      DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
-      DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
-      DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+      CACHE_NAME: shared
     steps:
       - uses: actions/checkout@v4
-      - name: Check the Depot credentials
-        id: credentials
-        run: |
-          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::DEPOT_TOKEN, DEPOT_PROJECT and DEPOT_ORG are not set (or this is a fork), so the programs did not run here. Their recorded results are still checked against the programs."
-            echo "available=false" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: depot/setup-action@v1
-        if: steps.credentials.outputs.available == 'true'
+        with:
+          # The checkout is mounted into the build container: keep the token out of .git/config.
+          persist-credentials: false
+      - name: Choose a disk with room
+        run: scripts/gha-build/runner.sh prepare 40
+      - name: Get the toolchain image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/gha-build/runner.sh image bindings
+      - name: Restore the Cargo registry
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.WORK }}/cargo-registry
+          key: cargo-registry-shared-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-registry-shared-
+      - name: Give sccache the cache service
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const v of ['ACTIONS_RESULTS_URL', 'ACTIONS_RUNTIME_TOKEN', 'ACTIONS_CACHE_URL'])
+              if (process.env[v]) core.exportVariable(v, process.env[v]);
+            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
       - name: Build the engine, run every program and compare with the site
-        if: steps.credentials.outputs.available == 'true'
-        run: docs/site/programs/remote.sh
+        run: docs/site/programs/ci.sh
+      - name: Summarize the results
+        if: always()
+        run: |
+          { echo "## Every program on the real engine"; echo; echo '```'
+            cat "$WORK/out/summary.txt" 2>/dev/null || echo "The programs were not run."
+            grep -hE "^[a-z]+/[a-z-]+: " "$WORK/out/programs.log" 2>/dev/null || true
+            echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: always() && steps.credentials.outputs.available == 'true'
+        if: always()
         with:
           name: program-results
-          path: build/.margen-docs
+          path: ${{ env.WORK }}/out
 
   deploy:
     name: Publish to GitHub Pages
