@@ -53,6 +53,11 @@ class Common(unittest.TestCase):
         self.assertEqual(live_objects(), 0, "objects leaked by an earlier test")
 
     def tearDown(self):
+        # An `await` of an `_async` call can return before the thread that made the call has dropped its last reference
+        # to the arguments and the result. A job queued behind it finishes only after that thread has let go.
+        executor = _runtime._async_executor
+        if executor:
+            executor.submit(lambda: None).result()
         self.assertEqual(live_objects(), 0, "this test leaked objects")
         self.assertEqual(_td.margen_testing_live_strings(), 0, "this test leaked strings")
         self.assertEqual(_td.margen_testing_wrong_thread_calls(), 0)

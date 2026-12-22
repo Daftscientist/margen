@@ -152,6 +152,48 @@ await checkAsync('timers and promises run between engine calls, and a listener r
   assert.equal(heardOn, 'the JavaScript thread', 'the callback ran before dispatchEvent returned, on this thread');
 });
 
+await checkAsync('workers use documents of their own at the same time, and their listeners run on them', async () => {
+  // Every worker is another JavaScript thread with its own copy of the package; they all share the engine's one thread.
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'margen-workers-'));
+  const workers = [];
+  try {
+    const script = path.join(directory, 'worker.cjs');
+    fs.writeFileSync(script, `
+      const margen = require(${JSON.stringify(path.join(here, '..', 'lib'))});
+      self.onmessage = (message) => {
+        const document = new margen.Window().document;
+        const root = document.createElement('div');
+        let wrong = 0;
+        let heard = 0;
+        root.addEventListener('ping', () => { heard += 1; root.id = 'heard'; });
+        for (let n = 0; n < 200; n += 1) {
+          const child = document.createElement('span');
+          child.setAttribute('data-n', String(n));
+          root.appendChild(child);
+          root.classList.add('c' + message.data + '-' + n);
+          if (child.getAttribute('data-n') !== String(n)) wrong += 1;
+          try { document.createElement('two words'); wrong += 1; } catch (error) {
+            if (error.name !== 'InvalidCharacterError') wrong += 1;
+          }
+          root.dispatchEvent(new margen.Event('ping'));
+        }
+        postMessage({ wrong, heard, id: root.id, classes: root.classList.length });
+      };
+    `);
+    const results = await Promise.all(Array.from({ length: 6 }, (_, index) => new Promise((resolve, reject) => {
+      const worker = new Worker(script);
+      workers.push(worker);
+      worker.onmessage = (message) => resolve(message.data);
+      worker.onerror = (error) => reject(new Error(error.message));
+      worker.postMessage(index);
+    })));
+    for (const result of results) assert.deepEqual(result, { wrong: 0, heard: 200, id: 'heard', classes: 200 });
+  } finally {
+    for (const worker of workers) worker.terminate();
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 await checkAsync('what a call costs from the JavaScript thread (never the engine thread)', async () => {
   const margen = require('../lib');
   const div = new margen.Window().document.createElement('div');
