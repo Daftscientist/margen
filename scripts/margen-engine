@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
-# margen-engine: build the integrated engine on Depot and run its checks there. Nothing is compiled locally.
+# margen-engine: build the integrated engine on a remote machine (Depot or GitHub Actions) and run its checks there. Nothing is
+# compiled locally.
 #
 # Usage: scripts/margen-engine [--steps LIST] [--targets 'T...']
 #   --steps LIST    comma-separated, in this order (default: all of them):
@@ -26,12 +27,17 @@
 #   features.log             the feature test output
 #   wpt/                     results.tsv (test <TAB> area <TAB> status), areas.json (per-area counts), the runners' logs
 #   layouttests/             results.tsv, pass.txt, the runner's log
-# Environment: DEPOT_PROJECT (else ~/bin/margen-depot-project, else the id in depot.json), DEPOT_TOKEN (else
+# Backend (MARGEN_BUILDER): depot, gha (a GitHub-hosted runner, through .github/workflows/remote-build.yml; needs the GitHub CLI,
+# logged in), or unset for depot when a Depot login is set up, else gha; gha also when Depot was chosen that way and gave no
+# result. Same steps, results and exit status (docs/BUILDING.md).
+# Environment for Depot: DEPOT_PROJECT (else ~/bin/margen-depot-project, else the id in depot.json), DEPOT_TOKEN (else
 # ~/.config/depot/depot.yaml), MARGEN_ENGINE_CACHE_NS (a suffix for the build cache mounts: a separate tree, for testing a change to
-# this stage without disturbing the shared one).
+# this stage without disturbing the shared one). For GitHub Actions: the MARGEN_GHA_* settings of scripts/gha-build/client.sh.
 #
 # How it runs: `depot build` of .depot/engine.Dockerfile with webkit/, scripts/, tests/ and crates/ as the context. In the container
-# this script runs again as `margen-engine --stage`, holding the cache mounts (one run at a time per Depot project):
+# this script runs again as `margen-engine --stage`, holding the cache mounts (one run at a time per Depot project). On GitHub
+# Actions the same stage runs in a container of that Dockerfile's toolchain image, with the same context; /cache/src and
+# /cache/build start empty each run there, and /cache/ccache and /cache/suites come from the GitHub Actions cache:
 #   1. The engine tree is reassembled as scripts/margen-vendor does it (webkit/ with every crates/<c>/native/Source/X placed back at
 #      webkit/Source/X) and synced into /cache/src by content, without keeping times, so ninja sees exactly what changed since the
 #      previous run, whichever branch made it.
@@ -70,7 +76,7 @@ step_build() {
   say "sync: engine tree = webkit/ + $placed crate files; $n paths differ from the previous run's copy ($((SECONDS - t)) s)"
 
   cd /cache/src || fin "fail: no source tree"
-  export CCACHE_DIR=/cache/ccache CCACHE_MAXSIZE=40G CCACHE_BASEDIR=/cache/src
+  export CCACHE_DIR=/cache/ccache CCACHE_MAXSIZE=${CCACHE_MAXSIZE:-40G} CCACHE_BASEDIR=/cache/src
   stamp=$(cat scripts/configure.sh scripts/env.sh | sha256sum | cut -c1-64)
   if [ -f "$B/build.ninja" ] && [ "$(cat "$B/.margen-engine-configure" 2>/dev/null)" = "$stamp" ]; then
     say "configure: reused the build tree"
@@ -189,7 +195,7 @@ stage() {
 
 if [ "${1:-}" = --stage ]; then stage; exit 0; fi
 
-usage() { sed -n '4,37p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '4,35p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 STEPS=build,plumbing,features,wpt,layouttests TARGETS="" EXEC="" UPDATE=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -206,26 +212,55 @@ cd "$root" || exit 2
 [ -f .depot/engine.Dockerfile ] || { echo "missing .depot/engine.Dockerfile" >&2; exit 2; }
 
 mkdir -p build && exec 9> build/.margen-engine.lock && flock 9
+. scripts/gha-build/client.sh
+
+# The Depot settings, looked up without failing: they also decide the default backend.
 PROJECT=${DEPOT_PROJECT:-}
 [ -n "$PROJECT" ] || { [ -x "$HOME/bin/margen-depot-project" ] && PROJECT=$("$HOME/bin/margen-depot-project"); }
 [ -n "$PROJECT" ] || PROJECT=$(python3 -c 'import json;print(json.load(open("depot.json"))["id"])' 2>/dev/null)
-[ -n "$PROJECT" ] || { echo "margen-engine: no Depot project: set DEPOT_PROJECT (or a depot.json with its id)" >&2; exit 2; }
 cfg=${DEPOT_CONFIG:-$HOME/.config/depot/depot.yaml}
 DEPOT_TOKEN=${DEPOT_TOKEN:-$(awk '/^api_token:/{print $2}' "$cfg" 2>/dev/null)}
 export DEPOT_TOKEN
 DEPOT=${DEPOT_BIN:-$(command -v depot || echo "$HOME/.depot/bin/depot")}
-[ -x "$DEPOT" ] || { echo "margen-engine: Depot CLI not found (https://depot.dev/docs/cli/installation)" >&2; exit 2; }
+depot_ready=0
+[ -x "$DEPOT" ] && [ -n "$PROJECT" ] && [ -n "$DEPOT_TOKEN" ] && depot_ready=1
+builder=$(margen_choose_builder margen-engine "$depot_ready") || exit 2
 
 out="$root/build/.margen-engine"
 rm -rf "$out" && mkdir -p "$out"
 start=$SECONDS
-"$DEPOT" build --project "$PROJECT" -f .depot/engine.Dockerfile \
-  --build-arg STEPS="$STEPS" --build-arg TARGETS="$TARGETS" --build-arg EXEC="$EXEC" --build-arg UPDATE="$UPDATE" \
-  --build-arg CACHE_NS="${MARGEN_ENGINE_CACHE_NS:+-$MARGEN_ENGINE_CACHE_NS}" --build-arg CACHEBUST="$(date +%s%N)" \
-  --progress plain --output type=local,dest="$out/result" . > "$out/depot.log" 2>&1
+
+run_on_depot() {
+  [ -n "$PROJECT" ] || { echo "margen-engine: no Depot project: set DEPOT_PROJECT (or a depot.json with its id)" >&2; exit 2; }
+  [ -x "$DEPOT" ] || { echo "margen-engine: Depot CLI not found (https://depot.dev/docs/cli/installation)" >&2; exit 2; }
+  log=$out/depot.log
+  "$DEPOT" build --project "$PROJECT" -f .depot/engine.Dockerfile \
+    --build-arg STEPS="$STEPS" --build-arg TARGETS="$TARGETS" --build-arg EXEC="$EXEC" --build-arg UPDATE="$UPDATE" \
+    --build-arg CACHE_NS="${MARGEN_ENGINE_CACHE_NS:+-$MARGEN_ENGINE_CACHE_NS}" --build-arg CACHEBUST="$(date +%s%N)" \
+    --progress plain --output type=local,dest="$out/result" . > "$log" 2>&1
+}
+
+# On GitHub Actions the same stage runs in a container of the same image (remote-build.yml, engine job). The cache is
+# GitHub's, so MARGEN_ENGINE_CACHE_NS does not apply there.
+run_on_gha() {
+  gha_check margen-engine
+  log=$out/gha.log
+  gha_run margen-engine engine margen-engine "$out/result" \
+    steps="$STEPS" targets="$TARGETS" exec="$EXEC" update="$UPDATE" > "$log" 2>&1
+}
+
+# Ctrl-C ends the tool, whatever status the Depot CLI makes of it: it must not count as "no result" below.
+trap 'exit 130' INT
+"run_on_$builder"
 drc=$?
+if [ ! -f "$out/result/status" ] && [ "$builder" = depot ] && [ -z "${MARGEN_BUILDER:-}" ] && [ -z "${DEPOT_BIN:-}" ] && gha_ready; then
+  # Depot was chosen by default and gave no result at all (an account or builder problem): try GitHub Actions once.
+  echo "margen-engine: the Depot build did not finish (exit $drc); running on GitHub Actions instead" >&2
+  rm -rf "$out/result"
+  builder=gha; run_on_gha; drc=$?
+fi
 r="$out/result"
-if [ ! -f "$r/status" ]; then echo "margen-engine: depot build failed (exit $drc); end of $out/depot.log:"; tail -20 "$out/depot.log"; exit 2; fi
+if [ ! -f "$r/status" ]; then echo "margen-engine: the remote build failed (exit $drc); end of $log:"; tail -20 "$log"; exit 2; fi
 cat "$r/summary.txt"
 echo "wall: $((SECONDS - start)) s; results in $r"
 [ "$(cat "$r/status")" = ok ] || exit 2

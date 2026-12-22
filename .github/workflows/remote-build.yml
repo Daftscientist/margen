@@ -1,0 +1,248 @@
+# The GitHub Actions build backend of scripts/margen-build and scripts/margen-engine (docs/BUILDING.md).
+#
+# scripts/margen-build and scripts/margen-engine start this workflow when they build on GitHub Actions
+# (MARGEN_BUILDER=gha, or Depot not available): they push the working tree as a throwaway commit, dispatch this workflow
+# on main with that commit and the request, wait for it, download its artifact and delete the commit's ref
+# (scripts/gha-build/client.sh). The engine workflow (engine.yml) also calls it, when it has no Depot credentials or
+# Depot gave no result.
+#
+# Two modes, one job each:
+#   crates   build and test each crate of `crates` on its own: scripts/gha-build/crates.sh, the loop the Depot backend
+#            runs, in the toolchain image of .depot/cargo.Dockerfile, with sccache on the GitHub Actions cache.
+#            Artifact margen-build: <crate>.build.log, <crate>.test.log, results.txt, sccache.txt.
+#   engine   the engine stage of scripts/margen-engine (build, plumbing, features, wpt, layouttests, as `steps` says) in
+#            the toolchain image of .depot/engine.Dockerfile, with its compiler cache (ccache) and the test-suite
+#            checkouts kept in the GitHub Actions cache. Artifact margen-engine (or `artifact`): build/.margen-engine/result.
+#
+# Dispatched runs run on main whichever branch asked, so that they all share one set of caches (a cache written by a run
+# on another ref is visible to that ref only). No secret is needed: the images go to this repository's packages on
+# ghcr.io with the workflow's own token, and the containers get no token beyond the cache service's.
+name: Remote build
+run-name: ${{ inputs.request || github.workflow }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: "Unique name of the request; the run is named after it so that the client can find it"
+        required: true
+      sha:
+        description: "The commit to build (the client pushes it to a throwaway ref first)"
+        required: true
+      mode:
+        description: "crates or engine"
+        required: true
+        default: crates
+      crates:
+        description: "crates mode: the Cargo packages to build and test, separated by spaces"
+        default: ""
+      steps:
+        description: "engine mode: the steps of scripts/margen-engine, separated by commas"
+        default: build,plumbing,features,wpt,layouttests
+      targets:
+        description: "engine mode: extra CMake targets"
+        default: ""
+      exec:
+        description: "engine mode: a command to run in the built tree (scripts/margen-engine --exec)"
+        default: ""
+      update:
+        description: "engine mode: 1 to write the suites' baselines from this run (--update-baselines)"
+        default: ""
+      cache:
+        description: "Name of the set of caches to use (letters, digits, dots, dashes); another name starts empty"
+        default: shared
+  workflow_call:
+    # The same inputs; the commit is the caller's.
+    inputs:
+      request:
+        type: string
+        default: ""
+      sha:
+        type: string
+        default: ""
+      mode:
+        type: string
+        required: true
+      exec:
+        type: string
+        default: ""
+      update:
+        type: string
+        default: ""
+      crates:
+        type: string
+        default: ""
+      steps:
+        type: string
+        default: build,plumbing,features,wpt,layouttests
+      targets:
+        type: string
+        default: ""
+      cache:
+        type: string
+        default: shared
+      artifact:
+        description: "Name of the engine results artifact"
+        type: string
+        default: margen-engine
+
+permissions:
+  contents: read
+  # The toolchain images are kept on ghcr.io, built the first time a version of their Dockerfile is used.
+  packages: write
+  # The engine job deletes its older compiler caches, so that they do not crowd out the others.
+  actions: write
+
+jobs:
+  crates:
+    name: Build and test crates
+    if: inputs.mode == 'crates'
+    runs-on: ubuntu-24.04
+    # From an empty compiler cache a crate with much C++ below it (domtree) takes half an hour on four cores.
+    timeout-minutes: 345
+    steps:
+      - name: Check out the requested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          # The checkout is mounted into the build container: keep the token out of .git/config.
+          persist-credentials: false
+
+      - name: Choose a disk with room
+        env:
+          CACHE_NAME: ${{ inputs.cache }}
+        run: scripts/gha-build/runner.sh prepare 25
+
+      - name: Get the toolchain image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/gha-build/runner.sh image cargo
+
+      - name: Restore the Cargo registry
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.WORK }}/cargo-registry
+          key: cargo-registry-${{ inputs.cache }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-registry-${{ inputs.cache }}-
+
+      - name: Give sccache the cache service
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const v of ['ACTIONS_RESULTS_URL', 'ACTIONS_RUNTIME_TOKEN', 'ACTIONS_CACHE_URL'])
+              if (process.env[v]) core.exportVariable(v, process.env[v]);
+            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
+
+      - name: Build and test
+        env:
+          CRATES: ${{ inputs.crates }}
+          CACHE_NAME: ${{ inputs.cache }}
+        run: scripts/gha-build/runner.sh crates
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: margen-build
+          path: ${{ env.WORK }}/out
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Fail when a crate failed
+        # The client reads results.txt itself; this makes the run's status say the same.
+        run: |
+          [ -s "$WORK/out/results.txt" ] || { echo "::error::no results"; exit 1; }
+          if grep -vE ' build=OK [0-9]+s test=OK ' "$WORK/out/results.txt"; then echo "::error::a crate failed"; exit 1; fi
+
+  engine:
+    name: Build and test the integrated engine
+    if: inputs.mode == 'engine'
+    runs-on: ubuntu-24.04
+    # From an empty compiler cache the build takes an hour and a half on a standard runner; GitHub's limit for a job is six.
+    timeout-minutes: 355
+    steps:
+      - name: Check out the requested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+
+      - name: Choose a disk with room
+        env:
+          CACHE_NAME: ${{ inputs.cache }}
+        run: scripts/gha-build/runner.sh prepare 60
+
+      - name: Get the toolchain image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/gha-build/runner.sh image engine
+
+      - name: Restore the test-suite checkouts
+        id: suites
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WORK }}/cache/suites
+          key: engine-suites-${{ hashFiles('tests/reftests/WPT_REV', 'tests/layouttests/WEBKIT_REV', 'scripts/fetch-wpt.sh', 'scripts/verify/fetch-suites.sh') }}
+
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.WORK }}/cache/ccache
+          key: engine-ccache-${{ inputs.cache }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: engine-ccache-${{ inputs.cache }}-
+
+      - name: Build and test
+        env:
+          STEPS: ${{ inputs.steps }}
+          TARGETS: ${{ inputs.targets }}
+          EXEC: ${{ inputs.exec }}
+          UPDATE: ${{ inputs.update }}
+          CCACHE_MAXSIZE: 5G
+        run: scripts/gha-build/runner.sh engine
+
+      - name: Save the compiler cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.WORK }}/cache/ccache
+          key: engine-ccache-${{ inputs.cache }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save the test-suite checkouts
+        if: always() && steps.suites.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.WORK }}/cache/suites
+          key: ${{ steps.suites.outputs.cache-primary-key }}
+
+      - name: Delete older compiler caches
+        # Each run saves a new one (a cache entry cannot be replaced); the two newest of this ref are enough.
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_NAME: ${{ inputs.cache }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=engine-ccache-$CACHE_NAME-&ref=$GITHUB_REF&sort=created_at&direction=desc&per_page=100" \
+            -q '.actions_caches[2:][] | .id' | while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" && echo "deleted cache $id"
+          done
+
+      - name: Summarize the results
+        if: always()
+        run: scripts/gha-build/runner.sh summary "$WORK/out" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact || 'margen-engine' }}
+          path: ${{ env.WORK }}/out
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail when a step failed
+        # As scripts/margen-engine's exit status: the stage ran (status ok) and every step passed (rc 0). The engine
+        # workflow relies on this to fail a pull request.
+        run: |
+          [ "$(cat "$WORK/out/status" 2>/dev/null)" = ok ] || { echo "::error::the engine stage did not finish: $(cat "$WORK/out/status" 2>/dev/null)"; exit 1; }
+          [ "$(cat "$WORK/out/rc" 2>/dev/null)" = 0 ] || { echo "::error::$(grep -m1 '^result:' "$WORK/out/summary.txt")"; exit 1; }

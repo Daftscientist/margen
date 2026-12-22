@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1.10
-# Remote cargo runner on Depot builders: builds and tests each crate in $CRATES on its own, through Depot Cache (sccache).
+# Remote cargo runner: builds and tests each crate in $CRATES on its own (scripts/gha-build/crates.sh).
+# On Depot (scripts/margen-build) the check stage runs, with Depot Cache as the compiler cache (sccache). The GitHub Actions
+# backend (.github/workflows/remote-build.yml) builds only the toolchain stage and runs the same script in it.
 FROM ubuntu:24.04 AS toolchain
 # libpng, libjpeg-turbo, libwebp (with its demuxer) and lcms2 are the codec and colour libraries imgcodec's decoders link;
 # imgcodec finds them with pkg-config. The last line is what the engine's Skia links besides libpng and libjpeg
@@ -19,22 +21,17 @@ RUN curl -fsSL https://github.com/mozilla/sccache/releases/download/${SCCACHE_VE
 FROM toolchain AS check
 WORKDIR /src
 COPY . .
+# The build-and-test loop, shared with the GitHub Actions backend; margen-build passes scripts/gha-build as the
+# "steps" build context.
+COPY --from=steps crates.sh /usr/local/bin/margen-crates
 ARG CRATES
 ARG DEPOT_ORG
 ARG JOBS=
 ARG CACHEBUST
 RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
     --mount=type=cache,target=/root/.cargo/registry \
-    export SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG RUSTC_WRAPPER=sccache CARGO_INCREMENTAL=0; \
-    mkdir -p /out; sccache --start-server >/dev/null; \
-    for c in $CRATES; do \
-      s=$(date +%s); \
-      if cargo build --release -j ${JOBS:-$(nproc)} -p $c > /out/$c.build.log 2>&1; then b=OK; else b=FAIL; fi; bt=$(( $(date +%s)-s )); \
-      t=SKIP; tt=0; if [ $b = OK ]; then s=$(date +%s); if cargo test --release -j ${JOBS:-$(nproc)} -p $c > /out/$c.test.log 2>&1; then t=OK; else t=FAIL; fi; tt=$(( $(date +%s)-s )); fi; \
-      n=$(grep -h "^test result" /out/$c.test.log 2>/dev/null | awk '{p+=$4} END{print p+0}'); \
-      echo "$c build=$b ${bt}s test=$t ${tt}s tests_passed=$n" | tee -a /out/results.txt; \
-    done; \
-    sccache --show-stats > /out/sccache.txt 2>&1
+    SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG \
+    CRATES="$CRATES" JOBS="$JOBS" OUT=/out margen-crates
 
 FROM scratch
 COPY --from=check /out /

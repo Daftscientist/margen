@@ -1,50 +1,77 @@
 #!/bin/bash
 # margen-build <crate...>
 #
-# Build and test each named crate on its own, on a remote Depot builder, and
-# print one result line per crate:
+# Build and test each named crate on its own, on a remote machine, and print one result line per crate:
 #
 #   cssparse build=OK 10s test=OK 0s tests_passed=18
 #
-# Why remote: compiling a crate's WebKit C++ needs more CPU and memory than a
-# laptop comfortably has. The builder shares a compiler cache
-# (sccache on Depot Cache), so unchanged C++ is not recompiled.
+# Why remote: compiling a crate's WebKit C++ needs more CPU and memory than a laptop comfortably has. Both backends
+# run the same commands (scripts/gha-build/crates.sh) in the same image (.depot/cargo.Dockerfile) with a shared compiler
+# cache (sccache), so unchanged C++ is not recompiled. docs/BUILDING.md describes them.
 #
-# What is sent: only Cargo.toml, Cargo.lock, .cargo/, crates/ and examples/ (see
-# .depot/cargo.Dockerfile.dockerignore), so the upload is small.
+# Backend, chosen by MARGEN_BUILDER:
+#   depot   a Depot builder, with Depot Cache. Sends only Cargo.toml, Cargo.lock, .cargo/, crates/ and examples/
+#           (.depot/cargo.Dockerfile.dockerignore). Setup once: install the Depot CLI, run `depot login`, and in the repo
+#           root `depot init` (writes depot.json, which is git-ignored), or export DEPOT_PROJECT.
+#   gha     a GitHub-hosted runner, through .github/workflows/remote-build.yml, with the GitHub Actions cache. Pushes the
+#           working tree as a throwaway commit and deletes it afterwards (scripts/gha-build/client.sh). Needs the GitHub
+#           CLI, logged in (`gh auth login`); no Depot account and no repository secret.
+#   unset   depot when a Depot login is set up, else gha; gha also when Depot was chosen that way and gave no result.
 #
-# Setup (once):
-#   1. Install the Depot CLI and run `depot login`.
-#   2. In the repo root run `depot init` to pick your Depot project
-#      (writes depot.json, which is git-ignored), or export DEPOT_PROJECT.
-#
-# Output: full logs in ./.margen-build/<crate>.{build,test}.log; on failure
-# the end of the failing log is printed. Exit status 0 only if every crate
-# built and passed its tests. One run at a time per checkout (it waits).
+# Output: full logs in ./.margen-build/<crate>.{build,test}.log, the remote run's log in ./.margen-build/depot.log or
+# gha.log; on failure the end of the failing log is printed. Exit status 0 only if every crate built and passed its
+# tests, 1 if one did not or the remote build did not finish, 2 on a usage or setup error. One run at a time per
+# checkout (it waits).
 set -uo pipefail
 [ $# -ge 1 ] || { echo "usage: margen-build <crate...>" >&2; exit 2; }
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "margen-build: run inside a Margen checkout" >&2; exit 2; }
 cd "$root"
+. scripts/gha-build/client.sh
 mkdir -p .margen-build.lock.d && exec 9>.margen-build.lock.d/lock && flock 9
 
+# The Depot settings, looked up without failing: they also decide the default backend.
 DEPOT=${DEPOT_BIN:-$(command -v depot || echo "$HOME/.depot/bin/depot")}
-[ -x "$DEPOT" ] || { echo "margen-build: Depot CLI not found (https://depot.dev/docs/cli/installation)" >&2; exit 2; }
 project=${DEPOT_PROJECT:-$(python3 -c 'import json;print(json.load(open("depot.json"))["id"])' 2>/dev/null)}
-[ -n "$project" ] || { echo "margen-build: no Depot project; run 'depot init' here or export DEPOT_PROJECT" >&2; exit 2; }
 cfg=${DEPOT_CONFIG:-$HOME/.config/depot/depot.yaml}
 export DEPOT_TOKEN=${DEPOT_TOKEN:-$(awk '/^api_token:/{print $2}' "$cfg" 2>/dev/null)}
 org=${DEPOT_ORG:-$(awk '/^org_id:/{print $2}' "$cfg" 2>/dev/null)}
-[ -n "$DEPOT_TOKEN" ] && [ -n "$org" ] || { echo "margen-build: not logged in to Depot; run 'depot login'" >&2; exit 2; }
+depot_ready=0
+[ -x "$DEPOT" ] && [ -n "$project" ] && [ -n "$DEPOT_TOKEN" ] && [ -n "$org" ] && depot_ready=1
+builder=$(margen_choose_builder margen-build "$depot_ready") || exit 2
 
 out="$root/.margen-build"; rm -rf "$out"; mkdir -p "$out"
-"$DEPOT" build --project "$project" -f .depot/cargo.Dockerfile \
-  --secret id=DEPOT_TOKEN,env=DEPOT_TOKEN \
-  --build-arg CRATES="$*" --build-arg DEPOT_ORG="$org" --build-arg CACHEBUST="$(date +%s%N)" \
-  --progress plain --output type=local,dest="$out" . > "$out/depot.log" 2>&1
+
+build_on_depot() {
+  [ -x "$DEPOT" ] || { echo "margen-build: Depot CLI not found (https://depot.dev/docs/cli/installation)" >&2; exit 2; }
+  [ -n "$project" ] || { echo "margen-build: no Depot project; run 'depot init' here or export DEPOT_PROJECT" >&2; exit 2; }
+  [ -n "$DEPOT_TOKEN" ] && [ -n "$org" ] || { echo "margen-build: not logged in to Depot; run 'depot login'" >&2; exit 2; }
+  log=$out/depot.log
+  "$DEPOT" build --project "$project" -f .depot/cargo.Dockerfile --build-context steps=scripts/gha-build \
+    --secret id=DEPOT_TOKEN,env=DEPOT_TOKEN \
+    --build-arg CRATES="$*" --build-arg DEPOT_ORG="$org" --build-arg CACHEBUST="$(date +%s%N)" \
+    --progress plain --output type=local,dest="$out" . > "$log" 2>&1
+}
+
+build_on_gha() {
+  gha_check margen-build
+  log=$out/gha.log
+  gha_run margen-build crates margen-build "$out" crates="$*" > "$log" 2>&1
+}
+
+# Ctrl-C ends the tool, whatever status the Depot CLI makes of it: it must not count as "no result" below.
+trap 'exit 130' INT
+"build_on_$builder" "$@"
 rc=$?
+if [ ! -f "$out/results.txt" ] && [ "$builder" = depot ] && [ -z "${MARGEN_BUILDER:-}" ] && [ -z "${DEPOT_BIN:-}" ] && gha_ready; then
+  # Depot was chosen by default and gave no result at all (an account or builder problem): try GitHub Actions once.
+  # The Depot log is kept beside the new results.
+  echo "margen-build: the Depot build did not finish (exit $rc); building on GitHub Actions instead" >&2
+  find "$out" -mindepth 1 ! -name depot.log -delete
+  builder=gha; build_on_gha "$@"; rc=$?
+fi
 if [ ! -f "$out/results.txt" ]; then
-  echo "margen-build: the remote build did not finish (exit $rc). End of $out/depot.log:"
-  tail -20 "$out/depot.log"; exit 1
+  echo "margen-build: the remote build did not finish (exit $rc). End of $log:"
+  tail -20 "$log"; exit 1
 fi
 cat "$out/results.txt"
 status=0
