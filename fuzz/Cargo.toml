@@ -3,7 +3,7 @@ name = "margen-fuzz"
 description = "libFuzzer targets for Margen's parsers and style engine (cargo-fuzz layout; not part of the main workspace)"
 version = "0.0.1"
 edition = "2021"
-license = "LGPL-2.1-or-later"
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/Daftscientist/margen"
 publish = false
 

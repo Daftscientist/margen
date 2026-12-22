@@ -3,7 +3,7 @@ name = "margen-docgen"
 description = "Writes Margen's API documentation (reference pages in five languages, guides, the static site, llms.txt and editor docs) from WebKit's WebIDL and docs/reference (a host tool, not linked into any crate)"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "LGPL-2.1-or-later AND (MIT OR Apache-2.0)"
 repository.workspace = true
 
 # A plain host tool like margen-bindgen, whose IDL parser, model and binding plan it reuses so that every signature it

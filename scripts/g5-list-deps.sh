@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # List the native dependencies of linked artifacts (G5 isolation evidence).
 # Usage: scripts/g5-list-deps.sh [--crate NAME] ARTIFACT...

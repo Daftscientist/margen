@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Sourced by margen-sanitize and margen-fuzz: finds the Depot CLI, project, token and organisation the same way margen-build
 # does, and defines depot_run, which runs one remote build and leaves its exported files in $out.

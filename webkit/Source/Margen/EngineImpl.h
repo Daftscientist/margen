@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 
 // Page::Impl, shared by Engine.cpp and EngineInteraction.cpp (the interaction operations of the full profile).

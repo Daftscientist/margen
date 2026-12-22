@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # G5 gate: render tree and box layout separated from the page runtime, paint
 # backends, composition and (for the render tree) layout algorithms.

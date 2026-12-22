@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
 # Regenerate the C++ header for the snapshot schema. The generated header is committed so builds do not
 # need flatc; `scripts/gen-snapshot-schema.sh --check` fails when it is out of date (used by check-phase1).
