@@ -18,16 +18,20 @@
 #include "FrameInlines.h"
 #include "FrameSelection.h"
 #include "FrameView.h"
+#include "GraphicsContext.h"
 #include "HTMLFrameOwnerElement.h"
+#include "ImageBuffer.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
+#include "PixelBuffer.h"
 #include "Page.h"
 #include "ProgressTracker.h"
 #include "RemoteFrame.h"
 #include "RemoteFrameView.h"
 #include "RenderView.h"
 #include "Settings.h"
+#include "SharedBuffer.h"
 #include "SVGImage.h"
 #include "TextCheckingHelper.h"
 #include "VisiblePosition.h"
@@ -176,6 +180,24 @@ Vector<Ref<Document>> AccessibilityRuntimeHostImpl::localFrameTreeDocumentsFromM
             documents.append(frameDocument.releaseNonNull());
     }
     return documents;
+}
+
+std::optional<FrameIdentifier> AccessibilityRuntimeHostImpl::frameIdentifier(const Document& document) const
+{
+    RefPtr frame = document.frame();
+    if (!frame)
+        return std::nullopt;
+    return frame->frameID();
+}
+
+RefPtr<Document> AccessibilityRuntimeHostImpl::documentOfFrame(const LocalFrame& frame) const
+{
+    return frame.document();
+}
+
+RefPtr<Widget> AccessibilityRuntimeHostImpl::remoteFrameView(const RemoteFrame& frame) const
+{
+    return frame.view();
 }
 
 double AccessibilityRuntimeHostImpl::loadingProgress(const Document& document) const
@@ -343,6 +365,11 @@ bool AccessibilityRuntimeHostImpl::unifiedTextCheckerEnabled(const Document& doc
     return WebCore::unifiedTextCheckerEnabled(document.frame());
 }
 
+void AccessibilityRuntimeHostImpl::checkTextOfParagraph(TextCheckerClient& checker, StringView text, OptionSet<TextCheckingType> types, Vector<TextCheckingResult>& results, const VisibleSelection& currentSelection) const
+{
+    WebCore::checkTextOfParagraph(checker, text, types, results, currentSelection);
+}
+
 RefPtr<Node> AccessibilityRuntimeHostImpl::compositionNode(const Document& document) const
 {
     RefPtr frame = document.frame();
@@ -432,6 +459,26 @@ RefPtr<Document> AccessibilityRuntimeHostImpl::svgImageDocument(Image& image) co
         return nullptr;
 
     return frameView->frame().document();
+}
+
+RefPtr<SharedBuffer> AccessibilityRuntimeHostImpl::imagePixelData(Image& image, const FloatSize& drawnSize, const IntRect& extractionRect) const
+{
+    // The drawing half of AccessibilityObject::imageData, unchanged.
+    auto imageBuffer = ImageBuffer::create(drawnSize, RenderingMode::Unaccelerated, RenderingPurpose::Unspecified, 1.0f, DestinationColorSpace::SRGB(), PixelFormat::BGRA8);
+    if (!imageBuffer)
+        return nullptr;
+
+    // Draw the source image scaled into the buffer.
+    imageBuffer->context().drawImage(image, FloatRect({ }, drawnSize), FloatRect({ }, image.size()));
+
+    // Extract pixels as unpremultiplied RGBA8.
+    PixelBufferFormat format { AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColorSpace::SRGB() };
+    auto pixelBuffer = imageBuffer->getPixelBuffer(format, extractionRect);
+    if (!pixelBuffer)
+        return nullptr;
+
+    std::span<const uint8_t> bytes = pixelBuffer->bytes();
+    return SharedBuffer::create(bytes);
 }
 
 // ---- simulated input and per-frame answers ----
