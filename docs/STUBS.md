@@ -703,3 +703,14 @@ The package `stylecompose-2` was to give the crate its build script, its depende
 | Sticky positioning | Reported as unsupported: a sticky box is offset against the scrollport of its nearest scrolling ancestor, which only the render tree's layers know. Fixed boxes are laid out against the viewport (the initial containing block), which is right because nothing here scrolls. Removed with the frame view's layout and the layers' scrolling (plan, part 3). |
 | The geometry for script without scrolling | `Layout::element_metrics` reports `scrollLeft` and `scrollTop` as 0 (nothing scrolls), scrollbars take no space (a box with `overflow: scroll` reports its whole padding box as its client size), and transforms are not applied to client rects. Scroll sizes count the descendants' border boxes and text; the end padding a scroll container adds (CSS Overflow 3) and the descendants' margins are not counted. Removed with the layers' scrolling (the scrollable area family Q, plan part 3). |
 | `Element`'s geometry members without a render tree | The geometry is in this crate's API (`Layout::client_rects`, `Layout::element_metrics`), but `Element.getBoundingClientRect()`, `offsetTop` and the rest still ask the render layer's `DocumentLayoutQueries` (domtree), which only the render tree answers. The `Window`'s `Layout` engine is not built yet either ("Bindings on the real engine" above). Removed when the window drives this crate's geometry, `domtree` lets a layout crate answer those queries for a document without a render tree, and the `cssom_view` glue builds in this crate ([BINDINGS.md](BINDINGS.md), section 17). |
+
+## The loader (2026-12-22)
+
+The host hook, the controls, record and replay, and the files adapter are built and tested in Rust, C and C++ ([`crates/loader`](../crates/loader/README.md), [`crates/adapters/load-files`](../crates/adapters/load-files/README.md)).
+
+| What | Status |
+|---|---|
+| A `Window`'s Load engine (`window.loaded()`, `ready_state`, the `load` event) | Not built. A `Window` still fetches nothing; see the row on the loader hook on the `Window` above. |
+| Python and Bun bindings for the loader | Not built. |
+| `fetch` web-platform tests | Not run. |
+| SVG documents by URL | Not loaded. `CachedSVGDocument.cpp` is unclaimed by any crate. |
