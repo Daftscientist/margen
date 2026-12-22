@@ -8,7 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle`, `boxlayout` |
 | Effort estimate | 2 days |
-| Status | done for the 5 parsing tests (2026-12-22); the count-down is not done, see below |
+| Status | done (2026-12-22): the 5 parsing tests pass; the count-down is group 96, [css-counter-reversed-count-down.md](css-counter-reversed-count-down.md) |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -39,4 +39,4 @@ counter-reset does not accept reversed(&lt;name>) with an optional integer.
 
 ### Result
 
-The 5 tests of `counter-reset-valid.html` pass; `counter-reset-reversed-not-list-item-start.html` (a reftest with an explicit start value) passes too. Not done: the count-down of a reversed counter that has no integer. The specification calculates its starting value from the elements that increment it, inside `planCounter` and `CounterNode` in `rendering/` (outside this package's paths), so the counter starts at 0 for now. About 60 other reftests of `css/css-lists` test exactly that (`counter-reset-reversed-*`, `foo-counter-reversed-*`, `li-value-reversed-*`); they are in no group of the plan and should be one new group with `rendering/RenderCounter.cpp`, `rendering/CounterNode.cpp` and `rendering/RenderListItem.cpp` as its files. Recorded in `docs/STUBS.md`.
+The 5 tests of `counter-reset-valid.html` pass; `counter-reset-reversed-not-list-item-start.html` (a reftest with an explicit start value) passes too. The count-down of a reversed counter that has no integer was done afterwards by the package `gap-counter-reversed`: it is [group 96](css-counter-reversed-count-down.md), with the 62 reftests of `css/css-lists` (`counter-reset-reversed-*`, `foo-counter-reversed-*`, `li-value-reversed-*`) that test it.

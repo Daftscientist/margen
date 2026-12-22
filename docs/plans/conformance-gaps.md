@@ -123,9 +123,10 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | probable |
 | 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
 | 95 | [size as a shorthand of width and height: the name is the @page descriptor](gaps/css-size-shorthand-name.md) (opened 2026-12-22) | 10 | 10 |  |  | 2 | 5.0 | style | cssparse, cssstyle | checked |
+| 96 | [Reversed counters count down: counter-reset: reversed(name) without an integer](gaps/css-counter-reversed-count-down.md) **(done: 56 of 62 pass)** (opened 2026-12-22) | 62 |  | 62 |  | 3 | 20.7 | layout | rendertree | checked |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either.
 
 ## Progress
 
@@ -148,6 +149,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 15. CSS Sizing 4: size, min-size and max-size | `gap-css-b` (2026-12-22) | Done. 28 of 38 pass; the 10 of `size` moved to group 95. |
 
 | 88. :host inside :is()/:not(), and :visited inside :is()/:where() | `gap-selectors` (2026-12-22) | 1 of 2 pass. `featureless-004` passes; `is-where-visited` does not: it needs the rule collector in `cssstyle` to match one rule as an unvisited and as a visited style, and the matcher in `domtree` to be told which one ([brief](gaps/wpt-ref-shadow-and-visited-selectors.md)). |
+| 96. Reversed counters count down | `gap-counter-reversed` (2026-12-22) | Done for 56 of 62 reftests (WPT 14,973 of 16,112 cases pass, no regression). The 6 that remain are named in the [brief](gaps/css-counter-reversed-count-down.md). `fast/css/counters/counter-list-item.html` of the LayoutTests, which expects two different numbers for one counter, no longer passes and was removed from `tests/layouttests/pass.txt` ([DECISIONS.md](../DECISIONS.md#2026-12-22-the-list-item-number-comes-from-the-counter-tree)). |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
@@ -1094,7 +1096,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** counter-reset does not accept reversed(&lt;name>) with an optional integer.
 - **Crates:** `cssparse`, `cssstyle`, `boxlayout`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Lists.cpp`; `crates/cssstyle/native/Source/WebCore/style/`
-- **Stage:** style. **Effort:** 2 days; 2.5 tests per day. **Cause is:** checked. **Status:** done for the 5 parsing tests (2026-12-22): `reversed()` is read, serialized and computed, and one more reftest passes (`counter-reset-reversed-not-list-item-start.html`, 24 gained with group 29; no regression). The count-down (the starting value of a reversed counter without an integer) is not done: about 60 reftests of `css/css-lists` (`counter-reset-reversed-*`, `foo-counter-reversed-*`, `li-value-reversed-*`) still fail, and they are in no group list. See [STUBS.md](../STUBS.md#symbols-and-reversed-counters-2026-12-22).
+- **Stage:** style. **Effort:** 2 days; 2.5 tests per day. **Cause is:** checked. **Status:** done for the 5 parsing tests (2026-12-22): `reversed()` is read, serialized and computed, and one more reftest passes (`counter-reset-reversed-not-list-item-start.html`, 24 gained with group 29; no regression). The count-down (the starting value of a reversed counter without an integer) is group 96.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-counter-reversed.md](gaps/css-counter-reversed.md)
 
@@ -1527,3 +1529,16 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `webkit/Source/WebCore/css/scripts/process-css-properties.py`; `crates/cssstyle/native/Source/WebCore/style/StyleBuilder.cpp`
 - **Stage:** style. **Effort:** 2 days; 5.0 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/css-size-shorthand-name.md](gaps/css-size-shorthand-name.md)
+
+### 96. Reversed counters count down: counter-reset: reversed(name) without an integer
+
+- **Tests:** 62 (62 WPT reftests). List: [gaps/tests/css-counter-reversed-count-down.txt](gaps/tests/css-counter-reversed-count-down.txt). Opened 2026-12-22 from group 63.
+- **Examples:**
+  - WPT reftest: `css/css-lists/counter-reset-reversed-list-item.html`
+  - WPT reftest: `css/css-lists/li-value-reversed-016.html`
+  - WPT reftest: `css/css-lists/foo-counter-reversed-008a.html`
+- **Cause:** A reversed counter without an integer starts at 0 instead of a value calculated from its scope, and `RenderListItem` numbers lists with its own code.
+- **Crates:** `rendertree`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/RenderCounter.cpp`; `crates/rendertree/native/Source/WebCore/rendering/CounterNode.cpp`; `crates/rendertree/native/Source/WebCore/rendering/RenderListItem.cpp`
+- **Stage:** layout. **Effort:** 3 days; 20.7 tests per day. **Cause is:** checked. **Status:** done for 56 of 62 (2026-12-22): web-platform-tests 14,973 of 16,112 cases pass after the change (56 more than the baseline for this change; the rest of the difference to the baseline comes from other merged changes), no regression against `tests/wpt/baseline.tsv`. 6 reftests still fail (`foo-counter-reversed-007a`, `007b`, `009a`, `009b`, `li-value-reversed-009a`, `009b`, all with an `<ol>` directly inside an `<ol>`); the brief says why each fails. LayoutTests: 925 of 1,108, `fast/css/counters/counter-list-item.html` no longer passes (it expects two numbers for one counter) and was removed from the baseline by hand. See [DECISIONS.md](../DECISIONS.md#2026-12-22-the-list-item-number-comes-from-the-counter-tree) and [STUBS.md](../STUBS.md#reversed-counters-count-down-2026-12-22).
+- **Brief:** [gaps/css-counter-reversed-count-down.md](gaps/css-counter-reversed-count-down.md)
