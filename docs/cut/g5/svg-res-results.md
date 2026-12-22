@@ -1,6 +1,6 @@
 # G5 S1B, S2B and S1C: the SVG resource and SVG text renderers' layout and paint halves
 
-Package g5-svg-res, branch `agent/g5-svg-res`, base `main` 44457d77 (after U and D, #143). One package covers three
+Package g5-svg-res, branch `agent/g5-svg-res`, base `main` 186563b4 (after U and D, #143, and E, M and Q, #145). One package covers three
 families of docs/cut/G5-packages.md: S1B (modern SVG resources, masks and filters), S2B (legacy SVG resources and
 effects) and S1C (SVG text and glyph geometry, without SVGTextBoxPainter).
 
@@ -151,7 +151,7 @@ branch (this package owns Sources.txt, Headers.cmake and webkit/Source/Margen): 
   object references a paint object or the other way; the registrar references only the family install functions.
 - `scripts/margen-vendor --syntax-check` of every touched and new source (the 22 tree files, 24 half sources, the family
   files, SVGStages.cpp and the registrar): all OK.
-- Engine job (`scripts/margen-engine`, on Depot, on this branch rebased onto main 44457d77): the whole engine builds and
+- Engine job (`scripts/margen-engine`, on Depot, on this branch rebased onto main 186563b4): the whole engine builds and
   links (144 steps); plumbing 15 of 15, feature tests 29 of 29, WPT subset 11142 of 12465 and LayoutTests 903 of 1074,
   both with no regression against their baselines. That is the first link of the new files together with the tree files
   that call the forward-less moved members (RenderLayerPaint.cpp, RenderElementPaint.cpp, SVGResourceImage.cpp,
