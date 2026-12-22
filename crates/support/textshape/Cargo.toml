@@ -1,6 +1,6 @@
 [package]
 name = "textshape"
-description = "WebKit's font backend on Skia: installed fonts and system fallback through fontconfig, Skia typefaces, glyph metrics and text shaping with HarfBuzz, behind fontcore's font backend interface"
+description = "WebKit's font backend on Skia: the font set (bundled fonts by default, or the fonts a program lists) with its fallback, Skia typefaces, glyph metrics and text shaping with HarfBuzz, behind fontcore's font backend interface"
 version.workspace = true
 edition.workspace = true
 license = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)"
@@ -16,25 +16,29 @@ default = ["std-host"]
 std-host = ["margen-wtf/std-host", "fontvalues/std-host", "gfxtypes/std-host", "webnames/std-host", "fontcore/std-host", "resload/std-host"]
 
 [dependencies]
+margen-fonts = { path = "../margen-fonts" }
 margen-wtf = { path = "../../internal/margen-wtf", default-features = false }
 # The font values the backend resolves: font descriptions, face selection, generic families, feature settings.
 fontvalues = { path = "../../internal/fontvalues", default-features = false }
 # Geometry (glyph bounds, glyph positions).
 gfxtypes = { path = "../../internal/gfxtypes", default-features = false }
-# The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...), turned into fontconfig's.
+# The generic font family names (WebKitFontFamilyNames: -webkit-serif, -webkit-monospace, ...).
 webnames = { path = "../../internal/webnames", default-features = false }
 # The font classes this crate is the backend of: it implements their FontBackend interface (FontBackend.h).
 fontcore = { path = "../fontcore", default-features = false }
-# Skia's fonts: typefaces found through fontconfig and loaded with FreeType, which the font backend measures and shapes.
+# Skia's fonts: typefaces loaded from memory with FreeType, which the font backend measures and shapes.
 margen-skia = { path = "../../internal/margen-skia" }
 # SharedBuffer: font files and font tables are bytes in a SharedBuffer (web fonts, OpenType tables).
 resload = { path = "../resload", default-features = false }
-
-[dev-dependencies]
-# The text drawing test draws a run of text into a recorder (paintlist's FontCascade::drawText, over this backend's fonts).
-paintlist = { path = "../../paintlist" }
 
 [build-dependencies]
 margen-build = { path = "../../internal/margen-build" }
 cc = { version = "1", features = ["parallel"] }
 pkg-config = "0.3"
+
+[dev-dependencies]
+# The text drawing test draws a run of text into a recorder (paintlist's FontCascade::drawText, over this backend's fonts).
+paintlist = { path = "../../paintlist" }
+# The determinism test runs the same page on hosts with and without installed fonts.
+margen-host-test.workspace = true
+margen-platform = { path = "../../internal/margen-platform" }

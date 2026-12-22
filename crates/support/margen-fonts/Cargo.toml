@@ -1,0 +1,11 @@
+[package]
+name = "margen-fonts"
+description = "Margen's bundled fonts and ordered font sources for textshape"
+version.workspace = true
+edition.workspace = true
+license = "CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)"
+repository.workspace = true
+links = "margen_fonts"
+
+[dependencies]
+margen-platform = { path = "../../internal/margen-platform" }

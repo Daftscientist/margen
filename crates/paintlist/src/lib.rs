@@ -423,7 +423,7 @@ pub trait TextPainting {
 impl TextPainting for fontcore::FontCascade {
     fn primary_paint_font(&self) -> PaintFont {
         let cascade = NativePtr::from_const(self.native_cascade());
-        let font = run(move || NativePtr::from_const(unsafe { margen_paintlist_cascade_primary_paint_font(cascade.get()) }));
+        let font = self.in_fonts(move || run(move || NativePtr::from_const(unsafe { margen_paintlist_cascade_primary_paint_font(cascade.get()) })));
         // SAFETY: the shim took a reference for us, which the PaintFont now owns.
         PaintFont { native: font }
     }
@@ -433,7 +433,7 @@ impl TextPainting for fontcore::FontCascade {
         let context = context.native_context();
         let text = text.to_owned();
         // SAFETY: the cascade and the context are alive for the call.
-        run(move || unsafe { margen_paintlist_cascade_draw_text(cascade.get(), context.get(), text.as_ptr().cast(), text.len(), rtl, origin.x, origin.y) })
+        self.in_fonts(move || run(move || unsafe { margen_paintlist_cascade_draw_text(cascade.get(), context.get(), text.as_ptr().cast(), text.len(), rtl, origin.x, origin.y) }))
     }
 }
 

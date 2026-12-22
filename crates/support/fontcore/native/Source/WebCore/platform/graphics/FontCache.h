@@ -88,6 +88,7 @@ class FontCascade;
 class OpenTypeVerticalData;
 #if USE(SKIA)
 class FontCacheBackend;
+class FontBackendFontSet;
 #endif
 
 enum class IsForPlatformFont : bool;
@@ -214,6 +215,13 @@ public:
     // null when no backend is installed. The backend keeps its own per-thread state there (for Skia: the font manager,
     // the HarfBuzz fonts and the fallback font cache, which upstream are members of this class).
     WEBCORE_EXPORT FontCacheBackend* backend();
+
+    // Margen: the backend's font set (FontBackend.h) fonts are found in; null without a backend or with a backend that has
+    // no sets. Selecting another set forgets the fonts and cascades this cache found in the previous one, without
+    // advancing the generation (cascades that are alive keep the ranges they realized, which hold their own faces), and
+    // returns the previous set.
+    WEBCORE_EXPORT RefPtr<FontBackendFontSet> activeFontSet();
+    WEBCORE_EXPORT RefPtr<FontBackendFontSet> selectFontSet(Ref<FontBackendFontSet>&&);
 #endif
 
     void invalidate();

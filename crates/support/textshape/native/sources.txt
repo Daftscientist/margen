@@ -5,6 +5,7 @@ native/Source/WebCore/platform/graphics/skia/SkiaCustomFont.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaFontBackend.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaFontCache.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaFontFace.cpp
+native/Source/WebCore/platform/graphics/skia/SkiaFontSet.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.cpp
 native/Source/WebCore/platform/graphics/skia/SkiaShaping.cpp

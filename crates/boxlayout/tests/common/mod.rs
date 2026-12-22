@@ -4,30 +4,11 @@
 
 use boxlayout::{BoxGeometry, Fragment, Layout, Rect};
 use domtree::{Document, Node};
-use std::path::PathBuf;
-use std::sync::OnceLock;
 
-/// Install the Skia font backend, as a host does, and point fontconfig at a configuration that lists only the Ahem font
-/// of tests/data, before the first font lookup of the test process (the font cache reads the configuration once, when
-/// it is created). Ahem's glyphs are boxes one em wide with an ascent of 0.8em and a descent of 0.2em, so text widths
-/// and line heights are exact.
+/// Install the Skia font backend, as a host does. The tests rely on the bundled Ahem, picked by name: its glyphs are
+/// boxes one em wide with an ascent of 0.8em and a descent of 0.2em, so text widths and line heights are exact.
 fn private_fonts() {
     textshape::install();
-    static CONFIG: OnceLock<PathBuf> = OnceLock::new();
-    CONFIG.get_or_init(|| {
-        let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data");
-        let dir = std::env::temp_dir().join(format!("boxlayout-fonts-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).expect("create the fontconfig directory");
-        let config = dir.join("fonts.conf");
-        let text = format!(
-            "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n  <dir>{}</dir>\n  <cachedir>{}</cachedir>\n</fontconfig>\n",
-            fonts.display(),
-            dir.join("cache").display()
-        );
-        std::fs::write(&config, text).expect("write fonts.conf");
-        std::env::set_var("FONTCONFIG_FILE", &config);
-        config
-    });
 }
 
 /// A document parsed from `markup` with a viewport of `width` x `height` CSS pixels.

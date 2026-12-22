@@ -102,7 +102,7 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `docshot` (`crates/docshot`) | `MIT OR Apache-2.0` | 49 | 0 | 0 |
 | `domtree` (`crates/domtree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 17 | 923 | 392 |
 | `engine-tests` (`crates/internal/engine-tests`) | `MIT OR Apache-2.0` | 7 | 0 | 0 |
-| `fontcore` (`crates/support/fontcore`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 13 | 54 | 19 |
+| `fontcore` (`crates/support/fontcore`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 14 | 54 | 19 |
 | `fontvalues` (`crates/internal/fontvalues`) | `LGPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 19 | 25 | 3 |
 | `gfxtypes` (`crates/internal/gfxtypes`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 25 | 181 | 29 |
 | `html-to-png` (`examples/html-to-png`) | `CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 27 | 3 | 0 |
@@ -114,6 +114,7 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `margen-bindgen` (`crates/internal/margen-bindgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 347 | 0 | 44 |
 | `margen-build` (`crates/internal/margen-build`) | `MIT OR Apache-2.0` | 6 | 0 | 0 |
 | `margen-docgen` (`crates/internal/margen-docgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 34 | 0 | 42 |
+| `margen-fonts` (`crates/support/margen-fonts`) | `CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 8 | 11 | 0 |
 | `margen-fuzz` (`fuzz`) | `MIT OR Apache-2.0` | 533 | 0 | 0 |
 | `margen-host-std` (`crates/hosts/margen-host-std`) | `MIT OR Apache-2.0` | 12 | 0 | 0 |
 | `margen-host-test` (`crates/hosts/margen-host-test`) | `MIT OR Apache-2.0` | 4 | 0 | 0 |
@@ -127,12 +128,12 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `resload` (`crates/support/resload`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 14 | 102 | 32 |
 | `stylecompose` (`crates/stylecompose`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 9 | 15 | 16 |
 | `svgdom` (`crates/svgdom`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 10 | 226 | 327 |
-| `textshape` (`crates/support/textshape`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 12 | 23 | 2 |
+| `textshape` (`crates/support/textshape`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 13 | 23 | 7 |
 | `webdata` (`crates/internal/webdata`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 12 | 62 | 6 |
 | `webleaf` (`crates/support/webleaf`) | `BSD-3-Clause AND CC-BY-4.0 AND CC0-1.0 AND OFL-1.1 AND Unicode-3.0 AND (MIT OR Apache-2.0)` | 35 | 34 | 0 |
 | `webnames` (`crates/internal/webnames`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 11 | 22 | 4 |
 
-**Crates with no copyleft file today:** `boxpaint`, `docshot`, `engine-tests`, `html-to-png`, `leaf-compare`, `margen-build`, `margen-fuzz`, `margen-host-std`, `margen-host-test`, `margen-platform`, `margen-skia`, `webleaf`.
+**Crates with no copyleft file today:** `boxpaint`, `docshot`, `engine-tests`, `html-to-png`, `leaf-compare`, `margen-build`, `margen-fonts`, `margen-fuzz`, `margen-host-std`, `margen-host-test`, `margen-platform`, `margen-skia`, `webleaf`.
 
 <!-- crate-table:end -->
 

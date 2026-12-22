@@ -13,6 +13,7 @@
 #include "config.h"
 #include "ComplexTextController.h"
 #include "Font.h"
+#include "FontBackend.h"
 #include "FontCache.h"
 #include "FontCascade.h"
 #include "FontCascadeDescription.h"
@@ -31,12 +32,15 @@ namespace WebCore {
 class FontGenericFamilies;
 class FontCascadeDescription;
 class FontCascade;
+class FontBackendFontSet;
 }
 #define MARGEN_FONTVALUES_HANDLE_TYPES
 typedef WebCore::FontGenericFamilies margen_fontvalues_generic_families;
 typedef WebCore::FontCascadeDescription margen_fontvalues_description;
 #define MARGEN_FONTCORE_HANDLE_TYPES
 typedef WebCore::FontCascade margen_fontcore_cascade;
+#define MARGEN_FONTCORE_FONT_SET_TYPE
+typedef WebCore::FontBackendFontSet margen_fontcore_font_set;
 #include <margen/fontcore.h>
 
 // Every C function defined here is declared in margen/fontcore.h, which the compiler checks it against.
@@ -209,6 +213,30 @@ char* margen_fontcore_installed_family(const char* family, size_t length, size_t
     if (!font)
         return nullptr;
     return copyOut(familyOf(*font), familyLength);
+}
+
+// The active font set of the thread's font cache, as an owned reference (null when the backend has none).
+margen_fontcore_font_set* margen_fontcore_font_set_current()
+{
+    return FontCache::forCurrentThread().activeFontSet().leakRef();
+}
+
+margen_fontcore_font_set* margen_fontcore_font_set_exchange(margen_fontcore_font_set* replacement)
+{
+    if (!replacement)
+        return margen_fontcore_font_set_current();
+    return FontCache::forCurrentThread().selectFontSet(Ref { *replacement }).leakRef();
+}
+
+bool margen_fontcore_font_set_is_current(const margen_fontcore_font_set* fontSet)
+{
+    return fontSet && FontCache::forCurrentThread().activeFontSet() == fontSet;
+}
+
+void margen_fontcore_font_set_free(margen_fontcore_font_set* fontSet)
+{
+    if (fontSet)
+        adoptRef(*fontSet);
 }
 
 } // extern "C"

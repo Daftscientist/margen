@@ -26,7 +26,8 @@
 #include "config.h"
 #include "SkiaSystemFallbackFontCache.h"
 
-#if USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN)
+// Margen: not part of the Cargo build, whose fonts are the font set (SkiaFontSet.h) and not fontconfig
+#if USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !defined(MARGEN_FONT_SET)
 #include "SkiaFontBackend.h"
 #include <fontconfig/fontconfig.h>
 #include <wtf/FileSystem.h>

@@ -76,10 +76,10 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | | `webnames` | The tables of HTML, SVG and XML element and attribute names, and event names | yes |
 | | `fontvalues` | The font values: font descriptions, families and generic families, weights and the other selection values, feature and variation settings, palettes, text flags and spacing, the system font table (filled by the font backend). No font is loaded here, so the CSS and style crates need no font backend | yes |
 | Resources | `resload` | Requests and responses, HTTP cache rules, form data, blob data, integrity metadata, and the memory cache of loaded resources, filled through the application's fetch callback. It sits just above Values, because the font crates and `imgcodec` read bytes through its `SharedBuffer`, and below `cssparse`, whose style sheets carry its loader options. The cached image is here, with the drawable image installed from above; the other cached resources (style sheets, fonts, SVG documents) are with the crates that own those objects | yes |
-| Fonts | `fontcore` | The fonts, with no font backend: fonts and font cascades with their fallback, the font cache, glyph pages, text runs, bidi, and the two shapers that measure text. Everything that reads font files (finding installed fonts, metrics, glyphs, shaping a run) goes through one interface, `FontBackend.h`, that a font backend implements and the host installs; without one every font is an empty face. Style and layout use this crate and never see a backend | yes |
-| Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw or measure text: CPU raster, fonts through fontconfig and FreeType. Skia only, no WebCore code | yes |
+| Fonts | `fontcore` | The fonts, with no font backend: fonts and font cascades with their fallback, the font cache, glyph pages, text runs, bidi, and the two shapers that measure text. Everything that reads font files (finding fonts, metrics, glyphs, shaping a run) goes through one interface, `FontBackend.h`, that a font backend implements and the host installs; without one every font is an empty face. Style and layout use this crate and never see a backend | yes |
+| Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw or measure text: CPU raster, fonts through FreeType from the font set (bundled fonts by default, system fonts on request). Skia only, no WebCore code | yes |
 | | `paintlist` | A drawing vocabulary and display list, with no backend. First part: recording, dumping and replaying lists; the bitmap image layer is still in the engine tree. It also draws a font cascade's text runs (`FontCascade::drawText`) through its graphics context | yes |
-| | `textshape` | The font backend on Skia: installed fonts and system fallback through fontconfig, Skia typefaces, glyph metrics, and shaping with HarfBuzz, behind `fontcore`'s `FontBackend.h`. The host installs it (`textshape::install()`); drawing its glyphs into pixels is the paint backend's (`pixpaint`) | yes |
+| | `textshape` | The font backend on Skia: the fonts come from a font set (the bundled fonts of `margen-fonts` by default, or the system fonts when the program asks for them; fontconfig is not used), with Skia typefaces, glyph metrics, fallback within the set, and shaping with HarfBuzz, behind `fontcore`'s `FontBackend.h`. The host installs it (`textshape::install()`); drawing its glyphs into pixels is the paint backend's (`pixpaint`) | yes |
 | | `imgcodec` | Image decoding: PNG, JPEG, GIF, WebP, BMP and ICO/CUR files to plain pixels with their size, frames and timing, with no paint backend. It reads bytes through `resload`'s `SharedBuffer`. Turning frames into drawable images (the bitmap-image layer) comes later, with `paintlist` | yes |
 | | `pixpaint` | Turns a display list into pixels with Skia on the CPU: the Skia paint backend, which installs itself into `paintlist`'s registry. First part: raster surfaces, paths, gradients, images and glyphs, checked pixel by pixel; filters and form controls are compiled but not offered yet | yes |
 | Parsing | `cssparse` | CSS parser and stylesheet model. Today it also holds the style sheet cache entries; it uses `webnames`, `webdata`, `gfxtypes`, `fontvalues` and `resload`, and no drawing or font backend code | yes |
@@ -125,7 +125,7 @@ The rules that matter most:
 
 - **Parsing, the DOM, style and layout draw nothing and load no fonts.** `htmlparse`, `cssparse`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `rendertree` and `boxlayout` never reach Skia (`margen-skia`), a paint crate (`paintlist`, `pixpaint`), the font backend (`textshape`) or fontconfig. The values they need (colours, paths, filter operations, font descriptions) are in the Values layer, and they reach fonts through `fontcore`, whose font backend interface (`FontBackend.h`) a backend implements and the host installs: `textshape` on Skia, installed by the Margen platform strategies and by the tests that need real fonts.
 - **The HTML tokenizer stands alone:** `htmlparse` is `htmlparse`, `margen-wtf` and the name tables of `webnames`.
-- **fontconfig is an operating system library**, so it stays out of the engine core ([DECISIONS.md](DECISIONS.md), "the core is fully OS- and architecture-independent"). Only Skia's font manager (`margen-skia`) and the Skia font backend (`textshape`) link it; in this table it counts as a dependency of the crates whose `build.rs` asks pkg-config for it.
+- **fontconfig is an operating system library**, so it stays out of the engine core ([DECISIONS.md](DECISIONS.md), "the core is fully OS- and architecture-independent"). Only Skia's font manager (`margen-skia`) links it; the Skia font backend (`textshape`) does not use it, because its fonts come from the font set, and in this table it counts as a dependency of the crates whose `build.rs` asks pkg-config for it.
 
 Only normal dependencies count. Build dependencies (`margen-build`, `cc`) run at build time, and development dependencies are for a crate's own tests, which may use crates above it (a layout test installs the `textshape` font backend to lay text out in a real font).
 
@@ -145,6 +145,7 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `margen-bindgen` | — | — | — |
 | `margen-docgen` | `margen-bindgen` | — | — |
 | `margen-skia` | `fontconfig` | — | — |
+| `margen-fonts` | `margen-platform` | — | — |
 | `gfxtypes` | `margen-wtf` | — | — |
 | `webdata` | `margen-wtf` | — | — |
 | `webnames` | `margen-wtf` | — | — |
@@ -152,7 +153,7 @@ The DOM keeps what the paint layer draws as handles it only passes on. A loaded 
 | `resload` | `margen-wtf`, `gfxtypes`, `webdata` | — | — |
 | `fontcore` | `margen-wtf`, `gfxtypes`, `webnames`, `fontvalues`, `resload` | `margen-skia`, `paintlist`, `pixpaint`, `textshape`, `fontconfig` | — |
 | `paintlist` | `margen-wtf`, `gfxtypes`, `webdata`, `resload`, `fontcore` | `margen-skia`, `pixpaint`, `textshape`, `fontconfig` | — |
-| `textshape` | `margen-wtf`, `gfxtypes`, `webnames`, `fontvalues`, `resload`, `fontcore`, `margen-skia`, `fontconfig` | `pixpaint`, `paintlist` | — |
+| `textshape` | `margen-wtf`, `gfxtypes`, `webnames`, `fontvalues`, `resload`, `fontcore`, `margen-skia`, `margen-fonts` | `pixpaint`, `paintlist` | — |
 | `imgcodec` | `margen-wtf`, `gfxtypes`, `resload` | `margen-skia`, `paintlist`, `fontconfig` | — |
 | `pixpaint` | `margen-wtf`, `gfxtypes`, `imgcodec`, `paintlist`, `textshape`, `margen-skia` | — | — |
 | `htmlparse` | `margen-wtf`, `webnames` | `cssparse`, `margen-skia`, `pixpaint`, `paintlist`, `fontconfig` | — |

@@ -1,7 +1,11 @@
 //! WebKit's font backend on Skia: the implementation of fontcore's font backend interface (`FontBackend.h`) that
-//! finds installed fonts through fontconfig, loads them as Skia typefaces, measures their glyphs with Skia, shapes
-//! complex text with HarfBuzz and loads web fonts. A host installs it once with [`install`]; until then fontcore's
-//! fonts are empty faces.
+//! finds fonts in a font set, loads them as Skia typefaces, measures their glyphs with Skia, shapes complex text with
+//! HarfBuzz and loads web fonts. A host installs it once with [`install`]; until then fontcore's fonts are empty faces.
+//!
+//! Fonts are deterministic. The default font set is the bundled fonts of [`margen_fonts`] (Noto, Poppins and the Ahem
+//! reference face): no installed font changes how a page measures or shapes, and fontconfig is not used at all. A
+//! program that wants other fonts assembles a [`FontList`] (bytes, files of the host's catalogue, or the host's
+//! installed fonts with `add_system`), opens it as a [`FontSet`] and runs its text jobs with [`FontSet::run`].
 //!
 //! The font classes themselves (fonts, font cascades with their fallback, the font cache, the two shapers) are
 //! fontcore's, and the font values are fontvalues'; both are re-exported here, so that a program that uses fonts
@@ -25,31 +29,35 @@
 extern crate alloc;
 
 // The native code needs WTF, the font classes (fontcore), the font values, the generic family names, SharedBuffer
-// (resload) and Skia's fonts; naming the crates makes their static libraries, and the system libraries Skia links,
-// part of the link.
+// (resload), the font list (margen-fonts) and Skia's fonts; naming the crates makes their static libraries, and the
+// system libraries Skia links, part of the link.
 extern crate fontcore;
 extern crate fontvalues;
 extern crate gfxtypes;
+extern crate margen_fonts;
 extern crate margen_skia;
 extern crate margen_wtf;
 extern crate resload;
 extern crate webnames;
 
-/// The crate's C function, generated from `include/margen/textshape.h` (see `margen_build::Ffi`).
+mod font_set;
+
+/// The crate's C functions, generated from `include/margen/textshape.h` (see `margen_build::Ffi`).
 #[doc(hidden)]
 #[allow(non_camel_case_types, non_upper_case_globals, non_snake_case, dead_code)]
 pub mod sys {
     include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 }
 
-/// Installs the Skia font backend for the process: from then on fonts are the installed fonts fontconfig lists (set
-/// `FONTCONFIG_FILE` before the first font lookup to use a configuration of your own). Call it before the first font
-/// is made; calling it again does nothing.
+/// Installs the Skia font backend for the process: from then on fonts are those of the font set, the bundled fonts
+/// unless a program selects another with [`FontSet::run`]. Call it before the first font is made; calling it again
+/// does nothing.
 pub fn install() {
     // SAFETY: installing has no preconditions; the native side installs once.
     unsafe { sys::margen_textshape_install() }
 }
 
+pub use font_set::{FontCascadeExt, FontSet};
 pub use fontcore::{installed_family, FontCascade, FontInfo, GlyphInfo, ShapedGlyph, ShapedRun, Shaper};
 // The font values, from the crate that holds them.
 pub use fontvalues::{
@@ -57,3 +65,4 @@ pub use fontvalues::{
     size_adjusted, spacing_class, FaceCapabilities, Family, FontDescription, FontRequest, GenericFamilies, GenericFamily, Script, SizeAdjustMetric, SizeMetrics, SpacingClass,
     BOLD_WEIGHT, ITALIC_SLOPE, NORMAL_WEIGHT, NORMAL_WIDTH,
 };
+pub use margen_fonts::FontList;

@@ -5,6 +5,7 @@ WebCore/FontVariationsSkia.h	Source/WebCore/platform/graphics/skia/FontVariation
 WebCore/HbUniquePtr.h	Source/WebCore/platform/graphics/harfbuzz/HbUniquePtr.h
 WebCore/RefPtrFontconfig.h	Source/WebCore/platform/graphics/freetype/RefPtrFontconfig.h
 WebCore/SkiaFontBackend.h	Source/WebCore/platform/graphics/skia/SkiaFontBackend.h
+WebCore/SkiaFontSet.h	Source/WebCore/platform/graphics/skia/SkiaFontSet.h
 WebCore/SkiaHarfBuzzFont.h	Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFont.h
 WebCore/SkiaHarfBuzzFontCache.h	Source/WebCore/platform/graphics/skia/SkiaHarfBuzzFontCache.h
 WebCore/SkiaSpanExtras.h	Source/WebCore/platform/graphics/skia/SkiaSpanExtras.h
