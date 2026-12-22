@@ -31,10 +31,10 @@
 
 #if !USE(LIBHYPHEN)
 
-#include <mutex>
 #include <wtf/ASCIICType.h>
 #include <wtf/HashMap.h>
 #include <wtf/NeverDestroyed.h>
+#include <wtf/Threading.h>
 #include <wtf/text/AtomString.h>
 #include <wtf/text/StringHash.h>
 #include <wtf/text/StringView.h>
@@ -285,8 +285,8 @@ public:
     static const EnglishHyphenator& singleton()
     {
         static LazyNeverDestroyed<EnglishHyphenator> hyphenator;
-        static std::once_flag onceFlag;
-        std::call_once(onceFlag, [] {
+        static OnceFlag onceFlag;
+        callOnce(onceFlag, [] {
             hyphenator.construct();
         });
         return hyphenator;
