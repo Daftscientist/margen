@@ -1,5 +1,5 @@
 {
- "commit": "20dd26819f1ed6d757ca1d1a86b93ff18f7fe5e7",
+ "commit": "0a59896b79a45fdd9dea720b6016a3a233755941",
  "date": "2026-12-22",
  "languages": {
   "c": {
@@ -7,7 +7,7 @@
    "delivered": 145,
    "engine_steps": 9085843,
    "js_only": 918818,
-   "known": 1553,
+   "known": 1522,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
@@ -21,7 +21,7 @@
    "delivered": 145,
    "engine_steps": 9085843,
    "js_only": 918818,
-   "known": 1774,
+   "known": 1586,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
@@ -49,7 +49,7 @@
    "delivered": 145,
    "engine_steps": 9085843,
    "js_only": 918818,
-   "known": 1486,
+   "known": 1518,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
