@@ -10,7 +10,7 @@ use crate::sys::*;
 use crate::{result, run, take, time, Animation, AnimationError};
 use domtree::Node;
 use margen_wtf::engine::NativePtr;
-use std::os::raw::{c_char, c_int};
+use core::ffi::{c_char, c_int};
 
 /// `FillMode`: which values an effect applies outside its active interval.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -144,7 +144,7 @@ impl Timing {
             duration: 0.0,
             fill: 0,
             direction: 0,
-            easing: std::ptr::null(),
+            easing: core::ptr::null(),
             easing_len: 0,
         };
         if let Some(delay) = self.delay {
@@ -292,17 +292,17 @@ impl AnimationError {
     /// The web's name of the exception: `"TypeError"`, `"InvalidStateError"`, `"SyntaxError"`...
     pub fn name(&self) -> &'static str {
         // SAFETY: the shim answers with a static string.
-        run(|| unsafe { std::ffi::CStr::from_ptr(margen_animation_exception_name(self.0)) }).to_str().unwrap_or("Error")
+        run(|| unsafe { core::ffi::CStr::from_ptr(margen_animation_exception_name(self.0)) }).to_str().unwrap_or("Error")
     }
 }
 
-impl std::fmt::Display for AnimationError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Display for AnimationError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "{}", self.name())
     }
 }
 
-impl std::error::Error for AnimationError {}
+impl core::error::Error for AnimationError {}
 
 /// The keyframes of a call, as the ABI holds them. `properties` owns the arrays that the raw keyframes point into, so it
 /// must live as long as they are used.
@@ -369,7 +369,7 @@ fn create(element: &Node, keyframes: &[Keyframe], options: &AnimateOptions, play
             pseudo_element_len: pseudo_element.len(),
             play: play as c_int,
         };
-        let mut out: *mut margen_animation = std::ptr::null_mut();
+        let mut out: *mut margen_animation = core::ptr::null_mut();
         let code = unsafe { margen_animation_animate(target.get(), &request, &mut out) };
         (code, NativePtr::new(out))
     });
@@ -411,7 +411,7 @@ impl Animation {
     /// `Animation.id`: empty unless set. For an animation made by [`animate`] it is the id you gave.
     pub fn id(&self) -> String {
         self.call(|animation| {
-            let (mut id, mut len) = (std::ptr::null_mut(), 0usize);
+            let (mut id, mut len) = (core::ptr::null_mut(), 0usize);
             unsafe { margen_animation_id(animation, &mut id, &mut len) };
             take(id, len)
         })
@@ -425,7 +425,7 @@ impl Animation {
     /// without an effect.
     pub fn effect_timing(&self) -> Option<EffectTiming> {
         self.call(|animation| {
-            let mut raw = unsafe { std::mem::zeroed::<margen_effect_timing>() };
+            let mut raw = unsafe { core::mem::zeroed::<margen_effect_timing>() };
             (unsafe { margen_animation_effect_timing(animation, 0, &mut raw) } == 0).then(|| effect_timing(&raw))
         })
     }
@@ -434,7 +434,7 @@ impl Animation {
     /// times that follow from it.
     pub fn computed_timing(&self) -> Option<ComputedTiming> {
         self.call(|animation| {
-            let mut raw = unsafe { std::mem::zeroed::<margen_effect_timing>() };
+            let mut raw = unsafe { core::mem::zeroed::<margen_effect_timing>() };
             if unsafe { margen_animation_effect_timing(animation, 1, &mut raw) } != 0 {
                 return None;
             }
@@ -462,15 +462,15 @@ impl Animation {
     /// implicit keyframes filled in from the element's style).
     pub fn keyframes(&self) -> Vec<ComputedKeyframe> {
         self.call(|animation| {
-            let mut out: *mut margen_computed_keyframe = std::ptr::null_mut();
+            let mut out: *mut margen_computed_keyframe = core::ptr::null_mut();
             let count = unsafe { margen_animation_keyframes(animation, &mut out) };
             if out.is_null() {
                 return Vec::new();
             }
-            let keyframes = unsafe { std::slice::from_raw_parts(out, count) }
+            let keyframes = unsafe { core::slice::from_raw_parts(out, count) }
                 .iter()
                 .map(|raw| {
-                    let mut properties: Vec<(String, String)> = unsafe { std::slice::from_raw_parts(raw.properties, raw.property_count) }
+                    let mut properties: Vec<(String, String)> = unsafe { core::slice::from_raw_parts(raw.properties, raw.property_count) }
                         .iter()
                         .map(|property| (take(property.name as *mut c_char, property.name_len), take(property.value as *mut c_char, property.value_len)))
                         .collect();
