@@ -41,7 +41,6 @@ WebCore/AccessibilityRenderObject.h	Source/WebCore/accessibility/AccessibilityRe
 WebCore/AccessibilitySVGObject.h	Source/WebCore/accessibility/AccessibilitySVGObject.h
 WebCore/AccessibilityScrollView.h	Source/WebCore/accessibility/AccessibilityScrollView.h
 WebCore/AccessibilityScrollbar.h	Source/WebCore/accessibility/AccessibilityScrollbar.h
-WebCore/AccessibilitySearchCriteriaIPC.h	Source/WebCore/accessibility/AccessibilitySearchCriteriaIPC.h
 WebCore/AccessibilitySlider.h	Source/WebCore/accessibility/AccessibilitySlider.h
 WebCore/AccessibilitySpinButton.h	Source/WebCore/accessibility/AccessibilitySpinButton.h
 WebCore/AccessibilitySpinButtonPart.h	Source/WebCore/accessibility/AccessibilitySpinButtonPart.h

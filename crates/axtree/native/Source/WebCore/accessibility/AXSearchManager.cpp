@@ -29,7 +29,6 @@
 #include "AXLogger.h"
 #include "AXLoggerBase.h"
 #include "AXObjectCacheInlines.h"
-#include "AXRemoteFrame.h"
 #include "AXTreeStoreInlines.h"
 #include "AXUtilities.h"
 #include "AccessibilityObject.h"
@@ -313,37 +312,30 @@ DidTimeout AXSearchManager::revealHiddenMatchWithTimeout(AXCoreObject& matchedOb
     return didTimeout;
 }
 
-AccessibilitySearchResultStream AXSearchManager::findMatchingObjectsAsStream(AccessibilitySearchCriteria&& criteria, RemoteFrameSearchCallback&& remoteFrameCallback)
+AXCoreObject::AccessibilityChildrenVector AXSearchManager::findMatchingObjects(const AccessibilitySearchCriteria& criteria)
 {
-    return findMatchingObjectsInternalAsStream(criteria, remoteFrameCallback);
-}
-
-AccessibilitySearchResultStream AXSearchManager::findMatchingObjectsInternalAsStream(const AccessibilitySearchCriteria& criteria, const RemoteFrameSearchCallback& remoteFrameCallback)
-{
-    AXTRACE("AXSearchManager::findMatchingObjectsInternalAsStream"_s);
+    AXTRACE("AXSearchManager::findMatchingObjects"_s);
     AXLOG(criteria);
 
-    AccessibilitySearchResultStream stream;
-    stream.setResultsLimit(criteria.resultsLimit);
+    AXCoreObject::AccessibilityChildrenVector results;
 
     if (!criteria.searchKeys.size())
-        return stream;
+        return results;
 
     RefPtr anchorObject = criteria.anchorObject.get();
     if (!anchorObject)
-        return stream;
+        return results;
 
     if (anchorObject->isIgnored() && criteria.immediateDescendantsOnly) {
-        // If the anchor is ignored (e.g. a FrameHost for a cross-origin iframe with
-        // ENABLE_ACCESSIBILITY_LOCAL_FRAME), it's not really in the outwardly exposed
+        // If the anchor is ignored (e.g. the scroll view of an iframe), it's not really in the outwardly exposed
         // accessibility tree, and thus doesn't have any true immediate descendants.
         // Allowing these searches would cause issues for ATs, e.g. infinite navigation
         // loops in VoiceOver.
-        return stream;
+        return results;
     }
 
     // Track how many local results we've found to determine when to stop searching.
-    unsigned localResultCount = 0;
+    unsigned resultCount = 0;
 
     bool shouldCheckForRevealableText = !criteria.visibleOnly && !criteria.immediateDescendantsOnly && !criteria.searchText.isEmpty();
     auto matchWithinRevealableContainer = [&] (AXCoreObject& object) -> bool {
@@ -355,8 +347,8 @@ AccessibilitySearchResultStream AXSearchManager::findMatchingObjectsInternalAsSt
             while ((descendant = descendant ? descendant->nextInPreOrder(/* updateChildren */ true, /* stayWithin */ revealableContainer.ptr(), /* crossFrame */ true) : nullptr)) {
                 if (match(*descendant, criteria) && containsPlainText(descendant->revealableText(), criteria.searchText, FindOption::CaseInsensitive)) {
                     if (revealHiddenMatchWithTimeout(*descendant, 100_ms) == DidTimeout::No) {
-                        stream.appendLocalResult(*descendant);
-                        ++localResultCount;
+                        results.append(*descendant);
+                        ++resultCount;
                         return true;
                     }
                 }
@@ -365,11 +357,11 @@ AccessibilitySearchResultStream AXSearchManager::findMatchingObjectsInternalAsSt
         return false;
     };
 
-    auto addMatchToStream = [&](Ref<AXCoreObject> matchObject) -> bool {
+    auto addMatchToResults = [&](Ref<AXCoreObject> matchObject) -> bool {
         if (match(matchObject, criteria) && matchText(matchObject, criteria.searchText)) {
-            stream.appendLocalResult(matchObject);
-            ++localResultCount;
-            return localResultCount >= criteria.resultsLimit;
+            results.append(matchObject);
+            ++resultCount;
+            return resultCount >= criteria.resultsLimit;
         }
         return false;
     };
@@ -419,8 +411,8 @@ AccessibilitySearchResultStream AXSearchManager::findMatchingObjectsInternalAsSt
         startObject = startObject->crossFrameParentObjectUnignored();
     }
 
-    if (startObject && matchWithinRevealableContainer(*startObject) && localResultCount >= criteria.resultsLimit)
-        return stream;
+    if (startObject && matchWithinRevealableContainer(*startObject) && resultCount >= criteria.resultsLimit)
+        return results;
 
     // The outer loop steps up the parent chain each time (unignored is important here because otherwise elements would be searched twice)
     for (RefPtr stopSearchElement = anchorObject->crossFrameParentObjectUnignored(); startObject && startObject != stopSearchElement; startObject = startObject->crossFrameParentObjectUnignored()) {
@@ -435,30 +427,28 @@ AccessibilitySearchResultStream AXSearchManager::findMatchingObjectsInternalAsSt
         while (!searchStack.isEmpty()) {
             Ref searchObject = searchStack.takeLast();
 
-            UNUSED_PARAM(remoteFrameCallback);
-
-            if (addMatchToStream(searchObject))
+            if (addMatchToResults(searchObject))
                 break;
 
-            if (matchWithinRevealableContainer(searchObject.get()) && localResultCount >= criteria.resultsLimit)
+            if (matchWithinRevealableContainer(searchObject.get()) && resultCount >= criteria.resultsLimit)
                 break;
 
             if (!criteria.immediateDescendantsOnly)
                 appendChildrenToArray(searchObject, isForward, nullptr, searchStack);
         }
 
-        if (localResultCount >= criteria.resultsLimit)
+        if (resultCount >= criteria.resultsLimit)
             break;
 
         // When moving backwards, the parent object needs to be checked, because technically it's "before" the starting element.
-        if (!isForward && startObject != anchorObject && addMatchToStream(*startObject))
+        if (!isForward && startObject != anchorObject && addMatchToResults(*startObject))
             break;
 
         previousObject = startObject;
     }
 
-    AXLOG(makeString("Stream total entries count: %zu. Local result count: %u"_s, stream.entryCount(), localResultCount));
-    return stream;
+    AXLOG(makeString("Result count: %u"_s, resultCount));
+    return results;
 }
 
 std::optional<AXTextMarkerRange> AXSearchManager::findMatchingRange(AccessibilitySearchCriteria&& criteria)
@@ -499,21 +489,18 @@ std::optional<AXTextMarkerRange> AXSearchManager::findMatchingRange(Accessibilit
     }
 
     // Didn't find a matching range for startObject, thus move to the next/previous object.
-    auto stream = findMatchingObjectsInternalAsStream(criteria, /* remoteFrameSearchCallback */ { });
-    // Misspelling search is local-only, so just get the first local result from the stream.
-    for (const auto& entry : stream.entries()) {
-        if (RefPtr object = entry.objectIfLocalResult()) {
-            auto axID = object->objectID();
-            AX_ASSERT(m_misspellingRanges.contains(axID));
-            const auto& ranges = m_misspellingRanges.get(axID);
-            if (ranges.isEmpty()) {
-                AX_ASSERT_NOT_REACHED();
-                return std::nullopt;
-            }
-            return forward ? ranges[0] : ranges.last();
-        }
+    auto matches = findMatchingObjects(criteria);
+    if (matches.isEmpty())
+        return std::nullopt;
+
+    auto axID = matches.first()->objectID();
+    AX_ASSERT(m_misspellingRanges.contains(axID));
+    const auto& ranges = m_misspellingRanges.get(axID);
+    if (ranges.isEmpty()) {
+        AX_ASSERT_NOT_REACHED();
+        return std::nullopt;
     }
-    return std::nullopt;
+    return forward ? ranges[0] : ranges.last();
 }
 
 } // namespace WebCore

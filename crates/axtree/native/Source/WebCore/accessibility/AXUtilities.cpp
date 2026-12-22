@@ -48,11 +48,6 @@
 #include "StylePropertiesInlines.h"
 #include <wtf/CheckedPtr.h>
 #include <wtf/RefPtr.h>
-#if ENABLE(TREE_DEBUGGING)
-#include <unistd.h>
-#include <wtf/Seconds.h>
-#include <wtf/WeakRandomNumber.h>
-#endif
 
 namespace WebCore {
 
@@ -250,17 +245,6 @@ void dumpAccessibilityTreeToStderr(Document& document)
 #if ENABLE(TREE_DEBUGGING)
 // Debugger entry points (call them from lldb or gdb). They lived in the render tree's paint code, which sits below
 // accessibility and must not include accessibility headers, so they moved here next to dumpAccessibilityTreeToStderr.
-void printAccessibilityTreeForLiveDocumentsAfterDelay()
-{
-    // This is useful when debugging pages with frames and site isolation enabled. If all processes
-    // dump their tree at once, they will interleave in stderr, making it hard to understand.
-    // It's still possible for this to happen with this random delay, but is much less likely.
-    auto randomSeconds = Seconds { static_cast<double>(weakRandomNumber<unsigned>() % 21) };
-    sleep(randomSeconds);
-
-    printAccessibilityTreeForLiveDocuments();
-}
-
 void printAccessibilityTreeForLiveDocuments()
 {
     for (auto& document : Document::allDocuments()) {
@@ -268,9 +252,9 @@ void printAccessibilityTreeForLiveDocuments()
             continue;
         if (document->host()) {
             if (document->host()->isRootFrame())
-                WTFLogAlways("\nPID %d: Accessibility tree for root document %p %s", getpid(), document.ptr(), document->url().string().utf8().data());
+                WTFLogAlways("\nAccessibility tree for root document %p %s", document.ptr(), document->url().string().utf8().data());
             else
-                WTFLogAlways("\nPID %d: Accessibility tree for non-root document %p %s", getpid(), document.ptr(), document->url().string().utf8().data());
+                WTFLogAlways("\nAccessibility tree for non-root document %p %s", document.ptr(), document->url().string().utf8().data());
             dumpAccessibilityTreeToStderr(document.get());
         }
     }

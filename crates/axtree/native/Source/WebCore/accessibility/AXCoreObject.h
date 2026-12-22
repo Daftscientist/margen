@@ -148,7 +148,6 @@ enum class AccessibilityTextSource {
     Heading,
 };
 
-using AXEditingStyleValueVariant = Variant<String, bool, int>;
 
 enum class AccessibilityObjectInclusion : uint8_t {
     IncludeObject,

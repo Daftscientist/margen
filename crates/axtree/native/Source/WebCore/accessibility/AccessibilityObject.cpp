@@ -53,7 +53,6 @@
 #include "CustomElementDefaultARIA.h"
 #include "DOMTokenList.h"
 #include "EditingInlines.h"
-#include "EditingStyle.h"
 #include "ElementInlines.h"
 #include "ElementIterator.h"
 #include "Event.h"
@@ -100,7 +99,6 @@
 #include "RenderTableCell.h"
 #include "RenderText.h"
 #include "RenderTextControl.h"
-#include "RenderTheme.h"
 #include "RenderView.h"
 #include "RenderWidget.h"
 #include "RenderedPosition.h"
@@ -1468,11 +1466,8 @@ IntRect AccessibilityObject::boundingBoxForQuads(RenderObject* obj, const Vector
     FloatRect result;
     for (const auto& quad : quads) {
         FloatRect r = quad.enclosingBoundingBox();
-        if (!r.isEmpty()) {
-            if (obj->style().hasUsedAppearance())
-                obj->theme().inflateRectForControlRenderer(downcast<RenderElement>(*obj), r);
+        if (!r.isEmpty())
             result.unite(r);
-        }
     }
     return snappedIntRect(LayoutRect(result));
 }
@@ -3397,28 +3392,6 @@ AccessibilityButtonState AccessibilityObject::checkboxOrRadioValue() const
     }
 
     return AccessibilityButtonState::Off;
-}
-
-HashMap<String, AXEditingStyleValueVariant> AccessibilityObject::resolvedEditingStyles() const
-{
-    RefPtr document = this->document();
-    if (!document)
-        return { };
-
-    CheckedPtr host = runtimeHost();
-    if (!host)
-        return { };
-
-    auto selectionStyle = EditingStyle::styleAtSelectionStart(host->selection(*document));
-    if (!selectionStyle)
-        return { };
-
-    HashMap<String, AXEditingStyleValueVariant> styles;
-    styles.add("bold"_s, selectionStyle->hasStyle(CSSPropertyFontWeight, "bold"_s));
-    styles.add("italic"_s, selectionStyle->hasStyle(CSSPropertyFontStyle, "italic"_s));
-    styles.add("underline"_s, selectionStyle->hasStyle(CSSPropertyWebkitTextDecorationsInEffect, "underline"_s));
-    styles.add("fontsize"_s, selectionStyle->legacyFontSize(*document));
-    return styles;
 }
 
 // This is a 1-dimensional scroll offset helper function that's applied

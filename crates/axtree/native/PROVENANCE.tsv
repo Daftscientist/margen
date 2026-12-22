@@ -31,7 +31,7 @@ native/Source/WebCore/accessibility/AXPlatformBridge.h	-	added	-	-
 native/Source/WebCore/accessibility/AXRemoteFrame.cpp	webkit/Source/WebCore/accessibility/AXRemoteFrame.cpp	modified	webkit/Source/WebCore/accessibility/AXRemoteFrame.cpp	-
 native/Source/WebCore/accessibility/AXRemoteFrame.h	webkit/Source/WebCore/accessibility/AXRemoteFrame.h	modified	webkit/Source/WebCore/accessibility/AXRemoteFrame.h	-
 native/Source/WebCore/accessibility/AXSearchManager.cpp	webkit/Source/WebCore/accessibility/AXSearchManager.cpp	modified	webkit/Source/WebCore/accessibility/AXSearchManager.cpp	7e81129bb axtree prep: accessibility reaches the page, editor and loader through the runtime host (#96)
-native/Source/WebCore/accessibility/AXSearchManager.h	webkit/Source/WebCore/accessibility/AXSearchManager.h	identical	webkit/Source/WebCore/accessibility/AXSearchManager.h	-
+native/Source/WebCore/accessibility/AXSearchManager.h	webkit/Source/WebCore/accessibility/AXSearchManager.h	modified	webkit/Source/WebCore/accessibility/AXSearchManager.h	-
 native/Source/WebCore/accessibility/AXStitchGroup.h	webkit/Source/WebCore/accessibility/AXStitchGroup.h	identical	webkit/Source/WebCore/accessibility/AXStitchGroup.h	-
 native/Source/WebCore/accessibility/AXStitchUtilities.cpp	webkit/Source/WebCore/accessibility/AXStitchUtilities.cpp	identical	webkit/Source/WebCore/accessibility/AXStitchUtilities.cpp	-
 native/Source/WebCore/accessibility/AXStitchUtilities.h	webkit/Source/WebCore/accessibility/AXStitchUtilities.h	identical	webkit/Source/WebCore/accessibility/AXStitchUtilities.h	-
@@ -75,7 +75,6 @@ native/Source/WebCore/accessibility/AccessibilityScrollView.cpp	webkit/Source/We
 native/Source/WebCore/accessibility/AccessibilityScrollView.h	webkit/Source/WebCore/accessibility/AccessibilityScrollView.h	modified	webkit/Source/WebCore/accessibility/AccessibilityScrollView.h	7e81129bb axtree prep: accessibility reaches the page, editor and loader through the runtime host (#96)
 native/Source/WebCore/accessibility/AccessibilityScrollbar.cpp	webkit/Source/WebCore/accessibility/AccessibilityScrollbar.cpp	modified	webkit/Source/WebCore/accessibility/AccessibilityScrollbar.cpp	7e81129bb axtree prep: accessibility reaches the page, editor and loader through the runtime host (#96)
 native/Source/WebCore/accessibility/AccessibilityScrollbar.h	webkit/Source/WebCore/accessibility/AccessibilityScrollbar.h	identical	webkit/Source/WebCore/accessibility/AccessibilityScrollbar.h	-
-native/Source/WebCore/accessibility/AccessibilitySearchCriteriaIPC.h	webkit/Source/WebCore/accessibility/AccessibilitySearchCriteriaIPC.h	identical	webkit/Source/WebCore/accessibility/AccessibilitySearchCriteriaIPC.h	-
 native/Source/WebCore/accessibility/AccessibilitySlider.cpp	webkit/Source/WebCore/accessibility/AccessibilitySlider.cpp	modified	webkit/Source/WebCore/accessibility/AccessibilitySlider.cpp	7e81129bb axtree prep: accessibility reaches the page, editor and loader through the runtime host (#96)
 native/Source/WebCore/accessibility/AccessibilitySlider.h	webkit/Source/WebCore/accessibility/AccessibilitySlider.h	identical	webkit/Source/WebCore/accessibility/AccessibilitySlider.h	-
 native/Source/WebCore/accessibility/AccessibilitySpinButton.cpp	webkit/Source/WebCore/accessibility/AccessibilitySpinButton.cpp	identical	webkit/Source/WebCore/accessibility/AccessibilitySpinButton.cpp	-

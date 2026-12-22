@@ -2088,16 +2088,7 @@ String AXCoreObject::infoStringForTesting()
 AXCoreObject::AccessibilityChildrenVector AXCoreObject::findMatchingObjectsWithin(AccessibilitySearchCriteria&& criteria)
 {
     criteria.anchorObject = this;
-    auto stream = AXSearchManager().findMatchingObjectsAsStream(WTF::move(criteria));
-
-    AccessibilityChildrenVector results;
-    for (const auto& entry : stream.entries()) {
-        if (RefPtr object = entry.objectIfLocalResult()) {
-            results.append(object.releaseNonNull());
-            continue;
-        }
-    }
-    return results;
+    return AXSearchManager().findMatchingObjects(criteria);
 }
 
 namespace Accessibility {

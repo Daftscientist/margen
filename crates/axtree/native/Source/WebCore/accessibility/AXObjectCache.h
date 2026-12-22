@@ -33,7 +33,6 @@
 #include <WebCore/AXTextStateChangeIntent.h>
 #include <WebCore/AXTreeStore.h>
 #include <WebCore/AccessibilityObject.h>
-#include <WebCore/AccessibilityRemoteToken.h>
 #include <WebCore/SimpleRange.h>
 #include <WebCore/StyleChange.h>
 #include <WebCore/Timer.h>
@@ -100,31 +99,18 @@ enum class AXStreamOptions : uint16_t;
 enum class AXProperty : uint16_t;
 enum class LiveRegionStatus: uint8_t;
 
-
 struct AXTreeData {
     String liveTree;
-    String isolatedTree;
     // Captures warnings about the tree state that could result in poor user-facing
-    // behavior. These are gathered while capturing the structural tree data stored
-    // in the other member variables.
+    // behavior. These are gathered while the tree above is written.
     Vector<String> warnings;
 
     void dumpToStderr() const
     {
         for (const String& warning : warnings)
             SAFE_FPRINTF(stderr, "WARNING: %s\n", warning.utf8());
-        SAFE_FPRINTF(stderr, "==AX Trees (PID %d)==\n%s\n%s\n", getpid(), liveTree.utf8(), isolatedTree.utf8());
+        SAFE_FPRINTF(stderr, "==AX Tree==\n%s\n", liveTree.utf8());
     }
-};
-
-// When this is updated, WebCoreArgumentCoders.serialization.in must be updated as well.
-struct AXDebugInfo {
-    AccessibilityMode accessibilityMode;
-    String liveTree;
-    String isolatedTree;
-    Vector<String> warnings;
-    uint64_t remoteTokenHash;
-    uint64_t webProcessLocalTokenHash;
 };
 
 // When this is updated, WebCoreArgumentCoders.serialization.in must be updated as well.
