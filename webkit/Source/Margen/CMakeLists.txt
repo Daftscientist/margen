@@ -37,6 +37,7 @@ set(margen_COMMON_SOURCES
     ../WebCore/paint/g5/h/RenderLayerStageRegistration.cpp
     ../WebCore/paint/g5/i1/InlineRendererStageRegistration.cpp
     ../WebCore/paint/g5/m/RenderFragmentStageRegistration.cpp
+    ../WebCore/paint/g5/modern/LineLayoutStageRegistration.cpp
     ../WebCore/paint/g5/p0/G5IntegratedStageRegistration.cpp
     ../WebCore/paint/g5/q/RenderLayerScrollableAreaStageRegistration.cpp
     ../WebCore/paint/g5/svg-res/SVGStageRegistration.cpp
@@ -149,7 +150,7 @@ set_target_properties(margen_g4_p3_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g4_p3_plumbing PRIVATE -Wall -Wextra -Werror)
 
 # G5 internal stage contract/lifetime check; optional, separate from features.
-set(margen_g5_plumbing_SOURCES g5_plumbing.cpp g5_family_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g5_plumbing_SOURCES g5_plumbing.cpp g5_family_plumbing.cpp g5_modern_plumbing.cpp ${margen_COMMON_SOURCES})
 set(margen_g5_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
 set(margen_g5_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
 WEBKIT_EXECUTABLE_DECLARE(margen_g5_plumbing)

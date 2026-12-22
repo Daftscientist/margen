@@ -1,0 +1,267 @@
+package	path	stage	symbol_regex	evidence
+modern	layout/FormattingState.cpp	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/FormattingState.h	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/LayoutContext.cpp	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/LayoutContext.h	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/LayoutPhase.cpp	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/LayoutPhase.h	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/LayoutState.cpp	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/LayoutState.h	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/LayoutUnits.cpp	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/LayoutUnits.h	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/MarginTypes.h	boxlayout	.*	L1: layout state, layout context and layout units, as a whole file, not split
+modern	layout/Verification.cpp	boxlayout	.*	L1: debug comparison of layout box geometry with renderer geometry, as a whole file, not split
+modern	layout/floats/FloatAvoider.cpp	boxlayout	.*	L1: float placement, as a whole file, not split
+modern	layout/floats/FloatAvoider.h	boxlayout	.*	L1: float placement, as a whole file, not split
+modern	layout/floats/FloatingContext.cpp	boxlayout	.*	L1: float placement, as a whole file, not split
+modern	layout/floats/FloatingContext.h	boxlayout	.*	L1: float placement, as a whole file, not split
+modern	layout/floats/PlacedFloats.cpp	boxlayout	.*	L1: float placement, as a whole file, not split
+modern	layout/floats/PlacedFloats.h	boxlayout	.*	L1: float placement, as a whole file, not split
+modern	layout/formattingContexts/FormattingConstraints.h	boxlayout	.*	L1: formatting context base (geometry, quirks, constraints), as a whole file, not split
+modern	layout/formattingContexts/FormattingContext.cpp	boxlayout	.*	L1: formatting context base (geometry, quirks, constraints), as a whole file, not split
+modern	layout/formattingContexts/FormattingContext.h	boxlayout	.*	L1: formatting context base (geometry, quirks, constraints), as a whole file, not split
+modern	layout/formattingContexts/FormattingGeometry.cpp	boxlayout	.*	L1: formatting context base (geometry, quirks, constraints), as a whole file, not split
+modern	layout/formattingContexts/FormattingGeometry.h	boxlayout	.*	L1: formatting context base (geometry, quirks, constraints), as a whole file, not split
+modern	layout/formattingContexts/FormattingQuirks.cpp	boxlayout	.*	L1: formatting context base (geometry, quirks, constraints), as a whole file, not split
+modern	layout/formattingContexts/FormattingQuirks.h	boxlayout	.*	L1: formatting context base (geometry, quirks, constraints), as a whole file, not split
+modern	layout/formattingContexts/block/BlockFormattingContext.cpp	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockFormattingContext.h	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockFormattingGeometry.cpp	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockFormattingGeometry.h	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockFormattingQuirks.cpp	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockFormattingQuirks.h	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockFormattingState.cpp	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockFormattingState.h	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockLayoutState.h	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockMarginCollapse.cpp	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/BlockMarginCollapse.h	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/PrecomputedBlockMarginCollapse.cpp	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/tablewrapper/TableWrapperBlockFormattingContext.cpp	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/tablewrapper/TableWrapperBlockFormattingContext.h	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/tablewrapper/TableWrapperBlockFormattingQuirks.cpp	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/block/tablewrapper/TableWrapperBlockFormattingQuirks.h	boxlayout	.*	L1: block formatting context, as a whole file, not split
+modern	layout/formattingContexts/flex/FlexFormattingContext.cpp	boxlayout	.*	L1: flex formatting context, as a whole file, not split
+modern	layout/formattingContexts/flex/FlexFormattingContext.h	boxlayout	.*	L1: flex formatting context, as a whole file, not split
+modern	layout/formattingContexts/flex/FlexFormattingUtils.cpp	boxlayout	.*	L1: flex formatting context, as a whole file, not split
+modern	layout/formattingContexts/flex/FlexFormattingUtils.h	boxlayout	.*	L1: flex formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/AxisConstraint.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridAreaLines.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridFormattingContext.cpp	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridFormattingContext.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridItemRect.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridItemSizingFunctions.cpp	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridItemSizingFunctions.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridLayout.cpp	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridLayout.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridLayoutConstraints.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridLayoutState.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridLayoutUtils.cpp	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridLayoutUtils.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridSizeTypes.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/GridTypeAliases.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/ImplicitGrid.cpp	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/ImplicitGrid.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/PlacedGridItem.cpp	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/PlacedGridItem.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/TrackSizingAlgorithm.cpp	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/TrackSizingAlgorithm.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/TrackSizingFunctions.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/UnplacedGridItem.cpp	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/UnplacedGridItem.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/grid/UsedTrackSizes.h	boxlayout	.*	L1: grid formatting context, as a whole file, not split
+modern	layout/formattingContexts/inline/AbstractLineBuilder.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/AbstractLineBuilder.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/AvailableLineWidthOverride.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineContentAligner.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineContentAligner.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineContentBreaker.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineContentBreaker.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineContentCache.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineContentConstrainer.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineContentConstrainer.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineFormattingConstraints.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineFormattingContext.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineFormattingContext.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineFormattingUtils.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineFormattingUtils.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineItem.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineItem.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineItemsBuilder.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineItemsBuilder.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLayoutState.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLevelBox.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLevelBoxInlines.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLine.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLine.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLineBox.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLineBox.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLineBoxBuilder.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLineBoxBuilder.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLineBoxVerticalAligner.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLineBoxVerticalAligner.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLineBuilder.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLineBuilder.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineLineTypes.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineQuirks.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineQuirks.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineRect.h	rendertree	.*	L2: the rectangle type of the published line geometry, as a whole file
+modern	layout/formattingContexts/inline/InlineSoftLineBreakItem.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineTextItem.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/InlineTextItem.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/IntrinsicWidthHandler.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/IntrinsicWidthHandler.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/LineLayoutResult.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/RangeBasedLineBuilder.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/RangeBasedLineBuilder.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/TextOnlySimpleLineBuilder.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/TextOnlySimpleLineBuilder.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/display/InlineDisplayBox.h	rendertree	.*	L2: published line geometry (the display boxes and lines of a block), as a whole file. Layout writes it; tree, hit testing and paint read it. It still names boxes by Layout::Box (STUBS.md G5 modern)
+modern	layout/formattingContexts/inline/display/InlineDisplayBoxInlines.h	rendertree	.*	L2: published line geometry (the display boxes and lines of a block), as a whole file. Layout writes it; tree, hit testing and paint read it. It still names boxes by Layout::Box (STUBS.md G5 modern)
+modern	layout/formattingContexts/inline/display/InlineDisplayContent.cpp	rendertree	.*	L2: published line geometry (the display boxes and lines of a block), as a whole file. Layout writes it; tree, hit testing and paint read it. It still names boxes by Layout::Box (STUBS.md G5 modern)
+modern	layout/formattingContexts/inline/display/InlineDisplayContent.h	rendertree	.*	L2: published line geometry (the display boxes and lines of a block), as a whole file. Layout writes it; tree, hit testing and paint read it. It still names boxes by Layout::Box (STUBS.md G5 modern)
+modern	layout/formattingContexts/inline/display/InlineDisplayContentBuilder.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/display/InlineDisplayContentBuilder.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/display/InlineDisplayLine.h	rendertree	.*	L2: published line geometry (the display boxes and lines of a block), as a whole file. Layout writes it; tree, hit testing and paint read it. It still names boxes by Layout::Box (STUBS.md G5 modern)
+modern	layout/formattingContexts/inline/display/InlineDisplayLineBuilder.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/display/InlineDisplayLineBuilder.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/invalidation/InlineDamage.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/invalidation/InlineInvalidation.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/invalidation/InlineInvalidation.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/ruby/RubyFormattingContext.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/ruby/RubyFormattingContext.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/text/TextBreakingPositionCache.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/text/TextBreakingPositionCache.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/text/TextBreakingPositionContext.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/text/TextUtil.cpp	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/inline/text/TextUtil.h	boxlayout	.*	L2: inline formatting context (line building, breaking, alignment, display content building, damage, ruby, text measuring), as a whole file, not split
+modern	layout/formattingContexts/table/TableFormattingConstraints.h	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableFormattingContext.cpp	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableFormattingContext.h	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableFormattingGeometry.cpp	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableFormattingGeometry.h	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableFormattingQuirks.cpp	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableFormattingQuirks.h	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableFormattingState.cpp	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableFormattingState.h	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableGrid.cpp	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableGrid.h	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/formattingContexts/table/TableLayout.cpp	boxlayout	.*	L1: table formatting context, as a whole file, not split
+modern	layout/integration/LayoutIntegrationBoxGeometryUpdater.cpp	boxlayout	.*	L3: copies renderer geometry into box geometries before a layout and back after it, as a whole file, not split
+modern	layout/integration/LayoutIntegrationBoxGeometryUpdater.h	boxlayout	.*	L3: copies renderer geometry into box geometries before a layout and back after it, as a whole file, not split
+modern	layout/integration/LayoutIntegrationBoxTreeUpdater.cpp	boxlayout	.*	L3: builds and updates the layout box tree from the render tree, as a whole file, not split
+modern	layout/integration/LayoutIntegrationBoxTreeUpdater.h	boxlayout	.*	L3: builds and updates the layout box tree from the render tree, as a whole file, not split
+modern	layout/integration/LayoutIntegrationCoverage.cpp	boxlayout	.*	L3: decides which content the formatting contexts can lay out, and the layout settings of a document, as a whole file, not split
+modern	layout/integration/LayoutIntegrationCoverage.h	boxlayout	.*	L3: decides which content the formatting contexts can lay out, and the layout settings of a document, as a whole file, not split
+modern	layout/integration/LayoutIntegrationFormattingContextLayout.cpp	boxlayout	.*	L3: runs a formatting context on a renderer subtree, as a whole file, not split
+modern	layout/integration/LayoutIntegrationFormattingContextLayout.h	boxlayout	.*	L3: runs a formatting context on a renderer subtree, as a whole file, not split
+modern	layout/integration/LayoutIntegrationUtils.cpp	boxlayout	.*	L3: layout queries the formatting contexts ask of renderers, as a whole file, not split
+modern	layout/integration/LayoutIntegrationUtils.h	boxlayout	.*	L3: layout queries the formatting contexts ask of renderers, as a whole file, not split
+modern	layout/integration/flex/LayoutIntegrationFlexLayout.cpp	boxlayout	.*	L3: flex layout through the flex formatting context, as a whole file, not split
+modern	layout/integration/flex/LayoutIntegrationFlexLayout.h	boxlayout	.*	L3: flex layout through the flex formatting context, as a whole file, not split
+modern	layout/integration/grid/LayoutIntegrationGridCoverage.cpp	boxlayout	.*	L3: decides which grids the grid formatting context can lay out, as a whole file, not split
+modern	layout/integration/grid/LayoutIntegrationGridCoverage.h	boxlayout	.*	L3: decides which grids the grid formatting context can lay out, as a whole file, not split
+modern	layout/integration/grid/LayoutIntegrationGridLayout.cpp	boxlayout	.*	L3: grid layout through the grid formatting context, as a whole file, not split
+modern	layout/integration/grid/LayoutIntegrationGridLayout.h	boxlayout	.*	L3: grid layout through the grid formatting context, as a whole file, not split
+modern	layout/integration/inline/InlineIteratorBox.cpp	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorBox.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorBoxInlines.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorBoxLegacyPath.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorBoxModernPath.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorBoxModernPathInlines.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorInlineBox.cpp	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorInlineBox.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorLineBox.cpp	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorLineBox.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorLineBoxInlines.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorLineBoxLegacyPath.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorLineBoxLegacyPathInlines.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorLineBoxModernPath.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorLogicalOrderTraversal.cpp	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorLogicalOrderTraversal.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorSVGTextBox.cpp	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorSVGTextBox.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorTextBox.cpp	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorTextBox.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/InlineIteratorTextBoxInlines.h	rendertree	.*	L3: read-only iterator over the published line model (modern lines and legacy SVG text boxes), as a whole file; it has no layout code
+modern	layout/integration/inline/LayoutIntegrationInlineContent.cpp	rendertree	.*	L3: the published line model of one block (display lines and boxes with their lookup tables), as a whole file. Layout writes it; tree, hit testing and paint read it
+modern	layout/integration/inline/LayoutIntegrationInlineContent.h	rendertree	.*	L3: the published line model of one block (display lines and boxes with their lookup tables), as a whole file. Layout writes it; tree, hit testing and paint read it
+modern	layout/integration/inline/LayoutIntegrationInlineContentBuilder.cpp	boxlayout	.*	L3: builds the published line model from a line layout result, as a whole file, not split
+modern	layout/integration/inline/LayoutIntegrationInlineContentBuilder.h	boxlayout	.*	L3: builds the published line model from a line layout result, as a whole file, not split
+modern	layout/integration/inline/LayoutIntegrationLineLayout.cpp	rendertree	.*	L3: LineLayout tree half. Finding the lines of a renderer, the line and box iterators, line counts, content heights, baselines, inline box rectangles, hit testing and the debug output of the lines, read from the published line model; the five layout members tree code calls are forwarders to the typed LineLayout family
+modern	layout/integration/inline/LayoutIntegrationLineLayout.h	rendertree	.*	L3: unchanged members; private ...Implementation declarations and the family friend. It still holds the layout state of the lines as members and includes their headers (STUBS.md G5 modern)
+modern	layout/integration/inline/LayoutIntegrationPagination.cpp	boxlayout	.*	L3: adjusts lines for page and column breaks, as a whole file, not split
+modern	layout/integration/inline/LayoutIntegrationPagination.h	boxlayout	.*	L3: adjusts lines for page and column breaks, as a whole file, not split
+modern	layout/integration/inline/LineSelection.h	rendertree	.*	L3: selection geometry of a line, computed from the line iterators, as a whole file
+modern	layout/layouttree/FormattingContextBoxIterator.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutBox.cpp	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutBox.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutBoxGeometry.cpp	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutBoxGeometry.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutBoxInlines.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutChildIterator.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutContainingBlockChainIterator.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutDescendantIterator.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutElementBox.cpp	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutElementBox.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutGeometryRect.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutInitialContainingBlock.cpp	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutInitialContainingBlock.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutInlineTextBox.cpp	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutInlineTextBox.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutIterator.h	boxlayout	.*	L1: the layout box tree and box geometry, as a whole file, not split
+modern	layout/layouttree/LayoutTreeBuilder.cpp	boxlayout	.*	L1: builds a layout box tree from a render tree, as a whole file, not split
+modern	layout/layouttree/LayoutTreeBuilder.h	boxlayout	.*	L1: builds a layout box tree from a render tree, as a whole file, not split
+modern	rendering/BidiRun.cpp	boxlayout	.*	I2: a bidi run of the legacy line layout, as a whole file, not split
+modern	rendering/BidiRun.h	boxlayout	.*	I2: a bidi run of the legacy line layout, as a whole file, not split
+modern	rendering/InlineWalker.h	rendertree	.*	I2: walks the inline descendants of a block in tree order, as a whole file; tree, layout and paint code use it
+modern	rendering/LegacyInlineBox.cpp	rendertree	.*	I2: a box of the legacy (SVG text) line model: tree links, stored geometry and overflow, selection queries, as a whole file; it has no layout or paint code
+modern	rendering/LegacyInlineBox.h	rendertree	.*	I2: a box of the legacy (SVG text) line model: tree links, stored geometry and overflow, selection queries, as a whole file; it has no layout or paint code
+modern	rendering/LegacyInlineBoxInlines.h	rendertree	.*	I2: a box of the legacy (SVG text) line model: tree links, stored geometry and overflow, selection queries, as a whole file; it has no layout or paint code
+modern	rendering/LegacyInlineFlowBox.cpp	rendertree	.*	I2: LegacyInlineFlowBox tree half. The children of an inline box on a legacy line, its teardown, position, stored overflow and leaf and selection queries
+modern	rendering/LegacyInlineFlowBox.h	rendertree	.*	I2: a box of the legacy (SVG text) line model: tree links, stored geometry and overflow, selection queries, as a whole file; it has no layout or paint code
+modern	rendering/LegacyInlineIterator.cpp	boxlayout	.*	I2: the bidi iterator and resolver of the legacy line layout, as a whole file, not split
+modern	rendering/LegacyInlineIterator.h	boxlayout	.*	I2: the bidi iterator and resolver of the legacy line layout, as a whole file, not split
+modern	rendering/LegacyInlineIteratorInlines.h	boxlayout	.*	I2: the bidi iterator and resolver of the legacy line layout, as a whole file, not split
+modern	rendering/LegacyInlineTextBox.cpp	rendertree	.*	I2: a box of the legacy (SVG text) line model: tree links, stored geometry and overflow, selection queries, as a whole file; it has no layout or paint code
+modern	rendering/LegacyInlineTextBox.h	rendertree	.*	I2: a box of the legacy (SVG text) line model: tree links, stored geometry and overflow, selection queries, as a whole file; it has no layout or paint code
+modern	rendering/LegacyLineLayout.cpp	rendertree	.*	I2: LegacyLineLayout tree half. The stored line of an SVG text block: the root inline box, the line count and the teardown of the line
+modern	rendering/LegacyLineLayout.h	rendertree	.*	I2: unchanged class; it still declares the layout members of the legacy line layout (STUBS.md G5 modern). The two line breaking includes are replaced by the forward declaration of the bidi resolver
+modern	rendering/LegacyRootInlineBox.cpp	rendertree	.*	I2: a box of the legacy (SVG text) line model: tree links, stored geometry and overflow, selection queries, as a whole file; it has no layout or paint code
+modern	rendering/LegacyRootInlineBox.h	rendertree	.*	I2: a box of the legacy (SVG text) line model: tree links, stored geometry and overflow, selection queries, as a whole file; it has no layout or paint code
+modern	rendering/LineClampUpdater.h	boxlayout	.*	I2: sets the line clamp of the layout state for the duration of a block layout, as a whole file
+modern	rendering/LogicalSelectionOffsetCaches.h	rendertree	.*	I2: cached selection offsets of a containing block chain, read by selection geometry, as a whole file
+modern	rendering/LogicalSelectionOffsetCachesInlines.h	rendertree	.*	I2: cached selection offsets of a containing block chain, read by selection geometry, as a whole file
+modern	rendering/line/BreakingContext.h	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/LineBreaker.cpp	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/LineBreaker.h	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/LineInfo.cpp	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/LineInfo.h	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/LineInlineHeaders.h	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/LineWidth.cpp	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/LineWidth.h	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/TrailingObjects.cpp	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/TrailingObjects.h	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/line/WordTrailingSpace.h	boxlayout	.*	I2: line breaking of the legacy line layout (breaking context, line info, line width, trailing objects), as a whole file, not split
+modern	rendering/shapes/BoxLayoutShape.cpp	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/BoxLayoutShape.h	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/LayoutShape.cpp	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/LayoutShape.h	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/PolygonLayoutShape.cpp	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/PolygonLayoutShape.h	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/RasterLayoutShape.cpp	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/RasterLayoutShape.h	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/RectangleLayoutShape.cpp	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/RectangleLayoutShape.h	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/ShapeInterval.h	boxlayout	.*	L1: shape geometry for shape-outside (line segments excluded by a float shape), as a whole file, not split
+modern	rendering/shapes/ShapeOutsideInfo.cpp	boxlayout	.*	L1: the shape-outside state of a float, computed during layout and read by float placement, as a whole file. RenderBox keeps it in a map in its layout half (STUBS.md G5 modern)
+modern	rendering/shapes/ShapeOutsideInfo.h	boxlayout	.*	L1: the shape-outside state of a float, computed during layout and read by float placement, as a whole file. RenderBox keeps it in a map in its layout half (STUBS.md G5 modern)
+modern	layout/integration/LayoutIntegrationMarginInfo.h	boxlayout	.*	L3: margin state handed from block layout to the formatting context layout (added by BL-1, in no family list), as a whole file
+modern	rendering/stage/modern/LineLayoutStageClients.h	rendertree	.*	typed modern output (the LineLayout layout family interface)
+modern	rendering/stage/modern/LineLayoutStageState.h	rendertree	.*	typed modern output (per-context family handle)
+modern	rendering/stage/modern/LayoutIntegrationLayerPaintScope.h	rendertree	.*	typed modern output (which display boxes belong to the layer being walked; moved unchanged out of the painter header)
+modern	rendering/stage/modern/LayoutIntegrationLayerPaintScope.cpp	rendertree	.*	typed modern output (LayerPaintScope bodies moved unchanged out of the painter source; hit testing and painting both use them)
+modern	layout/algorithms/g5/modern/LineLayoutLayout.cpp	boxlayout	.*	typed modern output (LineLayout layout bodies moved unchanged, integrated layout family)
+modern	layout/algorithms/g5/modern/LegacyLineLayoutLayout.cpp	boxlayout	.*	typed modern output (LegacyLineLayout layout bodies moved unchanged)
+modern	layout/algorithms/g5/modern/LegacyInlineFlowBoxLayout.cpp	boxlayout	.*	typed modern output (LegacyInlineFlowBox overflow computation moved unchanged)
+modern	paint/g5/modern/LayoutIntegrationLineLayoutPaint.cpp	paint	.*	typed modern output (LineLayout::paint, moved unchanged by BL-1 and from paint/g5/l3/ by this package)
+modern	paint/g5/modern/LineLayoutStageRegistration.cpp	paint	.*	typed modern output (integration-only registrar)

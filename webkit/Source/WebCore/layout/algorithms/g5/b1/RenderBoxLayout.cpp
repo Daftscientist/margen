@@ -64,6 +64,7 @@
 #include "RenderTableCell.h"
 #include "RenderTableCellInlines.h"
 #include "RenderView.h"
+#include "ShapeOutsideInfo.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
