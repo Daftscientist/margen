@@ -53,6 +53,13 @@ static bool isReplacedNullCharacter(const SegmentedString& source, char16_t char
     return character == replacementCharacter && !source.isEmpty() && !source.currentCharacter();
 }
 
+// Buffers a U+0000 that was in the input. The end-of-file marker has the same value, so bufferCharacter(), which asserts that
+// it is not given the marker, cannot take it.
+static void bufferNullCharacter(HTMLToken& token)
+{
+    token.appendToCharacter(Latin1Character { 0 });
+}
+
 // https://html.spec.whatwg.org/multipage/parsing.html#data-state
 // In the Data state, '<' switches to TagOpenState, '&' switches to a character
 // reference, and '\0' is a parse error. '\r' and '\n' require special handling
@@ -279,7 +286,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
             // why it must not be replaced here: a U+FFFD that comes from U+0000 leaves the frameset-ok flag alone, one that
             // was in the input clears it.
             if (m_forceNullCharacterReplacement)
-                bufferCharacter('\0');
+                bufferNullCharacter(m_token);
             ADVANCE_TO(DataState);
         }
         bufferCharacter(character);
@@ -1516,7 +1523,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
         if (isReplacedNullCharacter(source, character)) {
             // As in the Data state: foreign content makes U+FFFD of it, an HTML integration point ignores it.
             if (m_forceNullCharacterReplacement)
-                bufferCharacter('\0');
+                bufferNullCharacter(m_token);
             ADVANCE_TO(CDATASectionState);
         }
         bufferCharacter(character);

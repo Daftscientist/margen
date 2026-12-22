@@ -749,13 +749,13 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| background-image uses d...`
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-001.html \| border-image-source use...`
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| list-style-image uses d...`
-- **Cause:** background-image, border-image-source, list-style-image and list-style with url() values flip at the wrong time or not at all: the tests sample "test-1" and then "test-2" and get "test-2" first, as WebKit blends an image pair as a cross-fade and the computed value of a cross-fade is not either url.
+- **Cause:** background-image, border-image-source, list-style-image and list-style with url() values do not flip at the halfway point: the tests sample "test-1" and then "test-2" and get "test-2" first, because `crossfadeBlend` returns the second image whatever the progress when either image has no cached resource (nothing loads in these tests).
 - **Crates:** `animtimeline`, `cssstyle`
-- **Files:** `crates/animtimeline/native/Source/WebCore/animation/CSSPropertyAnimation.cpp`
+- **Files:** `crates/cssstyle/native/Source/WebCore/style/values/images/StyleImageWrapper.cpp`
 - **Stage:** style. **Effort:** 2 days; 6.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/wa-discrete-image.md](gaps/wa-discrete-image.md)
-- **Status:** not done in the committed state: 12 tests still fail. The change is in `crates/cssstyle/native/Source/WebCore/style/values/images/StyleImageWrapper.cpp`, outside the package's paths (the file `CSSPropertyAnimation.cpp` of the brief does not exist; the blending of images lives in `cssstyle`): `crossfadeBlend` returned the second image whatever the progress when either image has no cached resource, and nothing loads here, so the tests read "test-2" at the first sample. With the one-hunk patch (`gap-parser-anim.needs-outside.patch`, flipping at the halfway point) all 12 pass in the engine job.
+- **Status:** not done in the committed state: 12 tests still fail. The file is outside the package's paths (the blending of images lives in `cssstyle`). With the one-hunk patch (`gap-parser-anim.needs-outside.patch`, flipping at the halfway point) all 12 pass in the engine job.
 
 ### 39. Computed values that keep a keyword or an angle
 
@@ -864,13 +864,13 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `web-animations/animation-model/animation-types/accumulation-per-property-002.html \| stroke-linejoin: "round"...`
   - WPT case: `web-animations/animation-model/animation-types/addition-per-property-002.html \| stroke-linejoin: "round" ont...`
   - WPT case: `web-animations/animation-model/animation-types/interpolation-per-property-002.html \| stroke-linejoin uses di...`
-- **Cause:** stroke-linejoin stays at miter while the tests expect the other keyword to be reached at 50%: the animation type of the property is not discrete.
+- **Cause:** The WPT runner made SVG-namespace elements for the tags `rect` and `path`, where `createElement` in an HTML document makes an HTML element; an SVG element outside an `<svg>` root takes no part in animations here, so `stroke-linejoin` stayed at miter. The property itself is already discrete.
 - **Crates:** `animtimeline`, `cssstyle`
-- **Files:** `crates/animtimeline/native/Source/WebCore/animation/CSSPropertyAnimation.cpp`
+- **Files:** `webkit/Source/Margen/wpt.cpp`
 - **Stage:** style. **Effort:** 1 days; 5.0 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/svg-stroke-linejoin-animation.md](gaps/svg-stroke-linejoin-animation.md)
-- **Status:** done (`gap-parser-anim`, 2026-12-22): 5 tests pass, and the list is empty. The cause above was wrong: `stroke-linejoin` is `"animation-type": "discrete"` already, and it animates on an HTML element. The WPT runner made SVG-namespace elements for the tags `rect` and `path` (`createElement(t, 'rect')` in the tests makes an HTML element), and an SVG element outside an `<svg>` root takes no part in animations here. The runner now makes HTML elements ([DECISIONS.md](../DECISIONS.md)).
+- **Status:** done (`gap-parser-anim`, 2026-12-22): 5 tests pass, and the list is empty. The runner now makes HTML elements ([DECISIONS.md](../DECISIONS.md)). The first triage's cause (the animation type of the property) was wrong.
 
 ### 47. background-clip: border-area
 

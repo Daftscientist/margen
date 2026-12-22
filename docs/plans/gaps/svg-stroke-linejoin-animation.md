@@ -12,11 +12,11 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 ### Cause
 
-stroke-linejoin stays at miter while the tests expect the other keyword to be reached at 50%: the animation type of the property is not discrete.
+The WPT runner made SVG-namespace elements for the tags `rect` and `path`, where `createElement` in an HTML document makes an HTML element; an SVG element outside an `<svg>` root takes no part in animations here, so `stroke-linejoin` stayed at miter. The property itself is already discrete.
 
 ### Brief
 
-1. Mark stroke-linejoin as discrete in the animation property wrapper table.
+1. In the WPT runner (`webkit/Source/Margen/wpt.cpp`, `element` step), make HTML elements for the tags `rect` and `path` too.
 
 Note: All 5 cases are in web-animations animation-types (interpolation, accumulation, addition).
 
@@ -26,7 +26,7 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 Done 2026-12-22 (`gap-parser-anim`). All 5 tests pass in the engine job, with no regression.
 
-The cause above was wrong. `stroke-linejoin` and `stroke-linecap` are `"animation-type": "discrete"` in `CSSProperties.json` already and their wrapper is `DiscreteWrapper`. The tests make their element with `createElement(t, 'rect')` in an HTML document, which is an HTML element; the WPT runner made an SVG-namespace `rect` outside an `<svg>` root, and an SVG element there takes no part in animations (the failure line read "stroke-linejoin of the element is miter, expected round"; the same case on a `div` passed, and on a `rect` inside an `<svg>` too). The runner (`webkit/Source/Margen/wpt.cpp`, `element` step) makes HTML elements for every tag now. Why an SVG element without an `<svg>` root does not animate is not looked for (docs/STUBS.md). No `animtimeline` or `cssstyle` file changed.
+The first triage's cause (the animation type of the property is not discrete) was wrong. `stroke-linejoin` and `stroke-linecap` are `"animation-type": "discrete"` in `CSSProperties.json` already and their wrapper is `DiscreteWrapper`. The tests make their element with `createElement(t, 'rect')` in an HTML document, which is an HTML element; the WPT runner made an SVG-namespace `rect` outside an `<svg>` root, and an SVG element there takes no part in animations (the failure line read "stroke-linejoin of the element is miter, expected round"; the same case on a `div` passed, and on a `rect` inside an `<svg>` too). The runner (`webkit/Source/Margen/wpt.cpp`, `element` step) makes HTML elements for every tag now. Why an SVG element without an `<svg>` root does not animate is not looked for (docs/STUBS.md). No `animtimeline` or `cssstyle` file changed.
 
 ### Done when
 
@@ -37,7 +37,7 @@ The cause above was wrong. `stroke-linejoin` and `stroke-linecap` are `"animatio
 
 ### May edit
 
-- `crates/animtimeline/native/Source/WebCore/animation/CSSPropertyAnimation.cpp`
+- `webkit/Source/Margen/wpt.cpp`
 - tests next to the code you change, and this brief if the cause turns out to be different
 
 ### Read only

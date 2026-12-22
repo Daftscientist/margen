@@ -113,19 +113,16 @@ void updateTokenizerForAdjustedCurrentNode(HTMLTokenizer& tokenizer, bool inText
 
 }
 
-// Inserts a form element for the "form" start tag. Inside template contents the form element pointer is neither read nor set
-// (a form inside a template is not "the" form of the document), so whatever the pointer held stays. The tree builder gets here
-// through the "in body" and "in table" rules, which both do this.
+// Inserts a form element for the "form" start tag, which the "in body" and "in table" rules handle alike. Inside template
+// contents the form element pointer is neither read nor set (a form inside a template is not "the" form of the document),
+// so there the form is inserted like any other element.
 // https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody
 static void insertFormElement(HTMLConstructionSite& tree, AtomHTMLToken&& token, bool inTemplateContents)
 {
-    RefPtr formBefore = tree.form();
-    tree.insertHTMLFormElement(WTF::move(token));
-    if (!inTemplateContents || tree.form() == formBefore.get())
-        return;
-    tree.takeForm();
-    if (formBefore)
-        tree.setForm(formBefore.get());
+    if (inTemplateContents)
+        tree.insertHTMLElement(WTF::move(token));
+    else
+        tree.insertHTMLFormElement(WTF::move(token));
 }
 
 static inline TextPosition NODELETE uninitializedPositionValue1()
