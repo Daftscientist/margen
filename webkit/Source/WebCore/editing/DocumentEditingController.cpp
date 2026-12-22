@@ -8,6 +8,7 @@
 #include "DocumentView.h"
 #include "FrameSelection.h"
 #include "Editor.h"
+#include "GraphicsContext.h"
 #include "Page.h"
 #include "LocalFrame.h"
 #include "FrameDestructionObserverInlines.h"

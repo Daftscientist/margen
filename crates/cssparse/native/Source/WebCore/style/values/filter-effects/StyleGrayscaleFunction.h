@@ -29,7 +29,6 @@
 
 namespace WebCore {
 
-class FilterEffect;
 class FilterOperation;
 
 namespace CSS {
@@ -68,7 +67,6 @@ template<> struct ToStyle<CSS::Grayscale> { auto operator()(const CSS::Grayscale
 
 // MARK: - Evaluation
 
-template<> struct Evaluation<Grayscale, Ref<FilterEffect>> { auto operator()(const Grayscale&) -> Ref<FilterEffect>; };
 
 // MARK: - Platform
 

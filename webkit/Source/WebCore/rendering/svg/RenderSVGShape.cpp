@@ -30,6 +30,7 @@
 #include "config.h"
 #include "RenderSVGShape.h"
 
+#include "EventRegion.h"
 #include "FloatPoint.h"
 #include "FloatQuad.h"
 #include "GraphicsContext.h"
@@ -37,6 +38,7 @@
 #include "HitTestRequestStyle.h"
 #include "HitTestResult.h"
 #include "LegacyRenderSVGResourceMarker.h"
+#include "PaintInfo.h"
 #include "PointerEventsHitRules.h"
 #include "RenderObjectDocument.h"
 #include "RenderObjectNode.h"

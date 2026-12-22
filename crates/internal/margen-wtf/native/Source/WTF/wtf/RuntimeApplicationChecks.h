@@ -31,18 +31,10 @@
 #include <wtf/Platform.h>
 #include <wtf/ProcessID.h>
 
-#if HAVE(AUDIT_TOKEN)
-#include <mach/message.h>
-#endif
-
 namespace WTF {
 
 WTF_EXPORT_PRIVATE void NODELETE setLegacyPresentingApplicationPID(int);
 WTF_EXPORT_PRIVATE int legacyPresentingApplicationPID();
-
-#if HAVE(AUDIT_TOKEN)
-WTF_EXPORT_PRIVATE ProcessID NODELETE pidFromAuditToken(const audit_token_t&);
-#endif
 
 enum class AuxiliaryProcessType : uint8_t {
     WebContent,
@@ -98,6 +90,3 @@ using WTF::setAuxiliaryProcessType;
 using WTF::setAuxiliaryProcessTypeForTesting;
 using WTF::setLegacyPresentingApplicationPID;
 
-#if HAVE(AUDIT_TOKEN)
-using WTF::pidFromAuditToken;
-#endif

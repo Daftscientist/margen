@@ -23,6 +23,7 @@
 
 #include "FilterEffectGeometry.h"
 #include "FilterEffectVector.h"
+#include "RenderingResource.h"
 #include "SVGAnimatedPropertyImpl.h"
 #include "SVGElement.h"
 #include "SVGNames.h"
@@ -59,8 +60,8 @@ public:
     virtual bool isIdentity() const { return false; }
     // §16.3: this element's own configuration introduces taint (e.g. flood-color is currentColor).
     virtual bool taintsOrigin() const { return false; }
-    // The filter effect of this primitive, built by the render layer on first use (SVGFilterEffectBuilder) and kept until an
-    // attribute change needs a rebuild. Null without a render layer.
+    // The filter effect of this primitive, built by the render layer on first use and kept until an attribute change needs a
+    // rebuild. Painting code: the render layer defines it (SVGFilterEffectBuilder.cpp) and is its only caller.
     RefPtr<FilterEffect> filterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext);
 
     void primitiveAttributeChanged(const QualifiedName&);
@@ -77,7 +78,8 @@ protected:
     void childrenChanged(const ChildChange&) override;
     void primitiveAttributeOnChildChanged(const Element&, const QualifiedName&);
 
-    // §16.3: combine self-taint with input taint; also wires §16.4 in2-taint on FEDisplacementMap.
+    // §16.3: combine self-taint with input taint; also wires §16.4 in2-taint on FEDisplacementMap. Defined with
+    // filterEffect() in the render layer.
     void updateTaintsOrigin(FilterEffect&, const FilterEffectVector& inputs) const;
 
 private:
@@ -87,7 +89,8 @@ private:
     bool rendererIsNeeded(const Style::ComputedStyle&) override;
     bool childShouldCreateRenderer(const Node&) const override { return false; }
 
-    RefPtr<FilterEffect> m_effect;
+    // The effect the render layer built, kept as the RenderingResource it is: the SVG DOM only passes it back to the layer.
+    RefPtr<RenderingResource> m_effect;
 
     // Spec: If the x/y attribute is not specified, the effect is as if a value of "0%" were specified.
     // Spec: If the width/height attribute is not specified, the effect is as if a value of "100%" were specified.

@@ -27,7 +27,7 @@
 #include "SkiaSystemFallbackFontCache.h"
 
 #if USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN)
-#include "FontCache.h"
+#include "SkiaFontBackend.h"
 #include <fontconfig/fontconfig.h>
 #include <wtf/FileSystem.h>
 #include <wtf/HashTraits.h>
@@ -210,7 +210,7 @@ sk_sp<SkTypeface> SkiaSystemFallbackFontCache::fontForCharacterCluster(const Str
         return nullptr;
 
     return m_typefaceCache.ensure({ font->path, font->ttcIndex }, [font] -> sk_sp<SkTypeface> {
-        return FontCache::forCurrentThread().fontManager().makeFromFile(font->path.utf8().data(), font->ttcIndex);
+        return SkiaFontCache::forCurrentThread().fontManager().makeFromFile(font->path.utf8().data(), font->ttcIndex);
     }).iterator->value;
 }
 

@@ -26,14 +26,10 @@
 
 #include <WebCore/ColorComponents.h>
 #include <WebCore/FilterEffect.h>
+// Margen: the primitive's parameter values are in gfxtypes, where the SVG DOM reads them.
+#include <WebCore/FilterEffectValues.h>
 
 namespace WebCore {
-
-enum class TurbulenceType : uint8_t {
-    Unknown,
-    FractalNoise,
-    Turbulence
-};
 
 class FETurbulence final : public FilterEffect {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(FETurbulence);

@@ -397,12 +397,6 @@ void setViewportFeature(ViewportArguments& arguments, StringView key, StringView
         arguments.maxZoom = findScaleValue(key, value, internalErrorHandler);
     else if (equalLettersIgnoringASCIICase(key, "user-scalable"_s))
         arguments.userZoom = findBooleanValue(key, value, internalErrorHandler);
-#if PLATFORM(IOS_FAMILY)
-    else if (equalLettersIgnoringASCIICase(key, "minimal-ui"_s)) {
-        // FIXME: Ignore silently for now. This code should eventually be removed
-        // so we start giving the warning in the web inspector as for other unimplemented keys.
-    }
-#endif
     else if (equalLettersIgnoringASCIICase(key, "shrink-to-fit"_s))
         arguments.shrinkToFit = findBooleanValue(key, value, internalErrorHandler);
     else if (equalLettersIgnoringASCIICase(key, "viewport-fit"_s))

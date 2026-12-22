@@ -56,7 +56,6 @@ void ConcurrentWorkQueue::dispatch(Function<void()>&& function)
     WorkQueueBase::dispatch(WTF::move(function));
 }
 
-#if !PLATFORM(COCOA)
 void WorkQueueBase::dispatchSync(Function<void()>&& function)
 {
     BinarySemaphore semaphore;
@@ -162,7 +161,6 @@ void ConcurrentWorkQueue::apply(size_t iterations, WTF::Function<void(size_t ind
     Locker locker { lock };
     condition.wait(lock, [&] { return !activeThreads; });
 }
-#endif
 
 WorkQueue& WorkQueue::mainSingleton()
 {

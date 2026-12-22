@@ -1,6 +1,7 @@
 //! Threads, when the host has them.
 
 use alloc::boxed::Box;
+use core::any::Any;
 
 use crate::sync::{RawCondvar, RawMutex};
 use crate::tls::{TlsDestructor, TlsKey};
@@ -81,7 +82,28 @@ pub trait Threads: Sync {
 
     /// A new condition variable.
     fn new_condvar(&self) -> Box<dyn RawCondvar>;
+
+    /// Runs `body` and, if it panics, stops the panic there and returns what it carried, so that the engine can
+    /// carry a panic from the thread that ran a job back to the thread that asked for it ([`resume_panic`]
+    /// (Self::resume_panic) continues it there). A host on Rust's `std` uses `std::panic::catch_unwind`.
+    ///
+    /// The default catches nothing: `body` runs, and a panic goes on unwinding (or aborts, as the program's panic
+    /// strategy says). Override both methods or neither.
+    fn catch_panic(&self, body: &mut dyn FnMut()) -> Result<(), PanicPayload> {
+        body();
+        Ok(())
+    }
+
+    /// Continues, on the calling thread, a panic that [`catch_panic`](Self::catch_panic) stopped. A host on Rust's
+    /// `std` uses `std::panic::resume_unwind`.
+    fn resume_panic(&self, payload: PanicPayload) -> ! {
+        drop(payload);
+        panic!("margen-platform: a panic was caught on another thread")
+    }
 }
+
+/// What a panic carried, as [`Threads::catch_panic`] hands it over: the value given to `panic!`.
+pub type PanicPayload = Box<dyn Any + Send>;
 
 /// Whether the host has threads.
 pub fn available() -> bool {
@@ -120,6 +142,34 @@ pub fn current_id() -> u64 {
     match host().threads() {
         Some(threads) => threads.current_id(),
         None => SINGLE_THREAD_ID,
+    }
+}
+
+/// Runs `body`; if it panics and the host can catch panics ([`Threads::catch_panic`]), returns what the panic
+/// carried instead, to be continued on another thread with [`resume_panic`]. On a single-threaded host, and on a
+/// host that does not catch panics, a panic in `body` goes on as usual.
+pub fn catch_panic<T>(body: impl FnOnce() -> T) -> Result<T, PanicPayload> {
+    let Some(threads) = host().threads() else {
+        return Ok(body());
+    };
+    let mut body = Some(body);
+    let mut result = None;
+    threads.catch_panic(&mut || {
+        if let Some(body) = body.take() {
+            result = Some(body());
+        }
+    })?;
+    Ok(result.expect("Threads::catch_panic returned without running its body"))
+}
+
+/// Continues a panic that [`catch_panic`] stopped, on the calling thread (see [`Threads::resume_panic`]).
+pub fn resume_panic(payload: PanicPayload) -> ! {
+    match host().threads() {
+        Some(threads) => threads.resume_panic(payload),
+        None => {
+            drop(payload);
+            panic!("margen-platform: a panic was caught on another thread")
+        }
     }
 }
 

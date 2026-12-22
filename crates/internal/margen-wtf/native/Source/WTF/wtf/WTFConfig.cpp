@@ -32,24 +32,14 @@
 #include <wtf/PageBlock.h>
 #include <wtf/StdLibExtras.h>
 
-#if OS(DARWIN)
-#include <dlfcn.h>
-#include <mach-o/getsect.h>
-#include <mach-o/ldsyms.h>
-#endif
-
-#if OS(WINDOWS)
-#include <windows.h>
-#endif
-
 #if defined(__has_include)
 #if __has_include(<libproc.h>)
 #endif // __has_include(<libproc.h>)
 #endif // defined(__has_include)
 
-#if PLATFORM(COCOA)
-#include <wtf/spi/cocoa/MachVMSPI.h>
-#include <mach/mach.h>
+#if USE(MARGEN_PLATFORM)
+// Margen: the configuration page is protected through the program's host (margen/platform.h).
+#include <margen/platform.h>
 #elif OS(LINUX)
 #include <sys/mman.h>
 #endif
@@ -62,14 +52,6 @@
 #endif
 
 #include <wtf/Threading.h>
-
-#if OS(DARWIN) && BUSE(LIBPAS)
-#if HAVE(36BIT_ADDRESS) && !PAS_HAVE(36BIT_ADDRESS)
-#error HAVE(36BIT_ADDRESS) is true, but PAS_HAVE(36BIT_ADDRESS) is false. They should match.
-#elif !HAVE(36BIT_ADDRESS) && PAS_HAVE(36BIT_ADDRESS)
-#error HAVE(36BIT_ADDRESS) is false, but PAS_HAVE(36BIT_ADDRESS) is true. They should match.
-#endif
-#endif // OS(DARWIN) && BUSE(LIBPAS)
 
 WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
 
@@ -97,47 +79,12 @@ void makePagesFreezable(void* base, size_t size)
 {
     RELEASE_ASSERT(roundUpToMultipleOf(pageSize(), size) == size);
 
-#if PLATFORM(COCOA)
-    mach_vm_address_t addr = std::bit_cast<uintptr_t>(base);
-    auto flags = VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE | VM_FLAGS_PERMANENT;
-
-    auto attemptVMMapping = [&] {
-        auto result = mach_vm_map(mach_task_self(), &addr, size, pageSize() - 1, flags, MEMORY_OBJECT_NULL, 0, false, VM_PROT_READ | VM_PROT_WRITE, VM_PROT_READ | VM_PROT_WRITE, VM_INHERIT_DEFAULT);
-        return result;
-    };
-
-    auto result = attemptVMMapping();
-#if PLATFORM(IOS_FAMILY_SIMULATOR)
-    if (result != KERN_SUCCESS) {
-        flags &= ~VM_FLAGS_PERMANENT; // See rdar://75747788.
-        result = attemptVMMapping();
-    }
-#endif
-    RELEASE_ASSERT(result == KERN_SUCCESS);
-#else
     UNUSED_PARAM(base);
     UNUSED_PARAM(size);
-#endif
 }
 
 void setPermissionsOfConfigPage()
 {
-#if PLATFORM(COCOA)
-    static OnceFlag onceFlag;
-    callOnce(onceFlag, [] {
-        constexpr size_t preWTFConfigSize = Gigacage::startOffsetOfGigacageConfig + Gigacage::reservedBytesForGigacageConfig;
-
-        // We may have potentially initialized some of g_config, namely the
-        // gigacage config, prior to reaching this function. We need to
-        // preserve these config contents across the mach_vm_map.
-        uint8_t preWTFConfigContents[preWTFConfigSize];
-        memcpySpan(std::span<uint8_t> { preWTFConfigContents, preWTFConfigSize }, std::span<uint8_t> { std::bit_cast<uint8_t*>(&WebConfig::g_config), preWTFConfigSize });
-
-        makePagesFreezable(&WebConfig::g_config, ConfigSizeToProtect);
-
-        memcpySpan(std::span<uint8_t> { std::bit_cast<uint8_t*>(&WebConfig::g_config), preWTFConfigSize }, std::span<uint8_t> { preWTFConfigContents, preWTFConfigSize });
-    });
-#endif // PLATFORM(COCOA)
 }
 
 void Config::initialize()
@@ -146,26 +93,8 @@ void Config::initialize()
     []() -> void {
         uintptr_t onePage = pageSize(); // At least, first one page must be unmapped.
         uintptr_t address = 0;
-#if OS(DARWIN)
-#ifdef __LP64__
-        using Header = struct mach_header_64;
-#else
-        using Header = struct mach_header;
-#endif
-        const auto* header = static_cast<const Header*>(dlsym(RTLD_MAIN_ONLY, MH_EXECUTE_SYM));
-        if (header) {
-            unsigned long size = 0;
-            const auto* data = getsegmentdata(header, "__PAGEZERO", &size);
-            if (!data && size) {
-                // If __PAGEZERO starts with 0 address and it has size. [0, size] region cannot be
-                // mapped for accessible pages.
-                address = reinterpret_cast<uintptr_t>(data) + size;
-            }
-        }
-#elif OS(WINDOWS)
-        SYSTEM_INFO sysInfo;
-        GetSystemInfo(&sysInfo);
-        address = reinterpret_cast<uintptr_t>(sysInfo.lpMinimumApplicationAddress);
+#if USE(MARGEN_PLATFORM)
+        // Margen: the host does not say how low the system maps memory; the first page is unmapped everywhere.
 #elif OS(LINUX)
         FILE* file = fopen("/proc/sys/vm/mmap_min_addr", "r");
         if (file) {
@@ -216,14 +145,10 @@ void permanentlyFreezePages(void* base, size_t size, FreezePagePermission permis
     RELEASE_ASSERT(roundUpToMultipleOf(pageSize(), size) == size);
 
     int result = 0;
-#if PLATFORM(COCOA)
-    enum {
-        DontUpdateMaximumPermission = false,
-        UpdateMaximumPermission = true
-    };
-
-    // There's no going back now!
-    result = vm_protect(mach_task_self(), reinterpret_cast<vm_address_t>(base), size, UpdateMaximumPermission, permission == FreezePagePermission::ReadOnly ? VM_PROT_READ : VM_PROT_NONE);
+#if USE(MARGEN_PLATFORM)
+    // Margen: through the host, which may offer no memory protection (margen-host-std does not). The pages then stay
+    // writable, as on the systems WebKit has no protection for; protection only turns a stray write into a fault.
+    margen_platform_pages_protect(base, size, permission == FreezePagePermission::ReadOnly, false);
 #elif OS(LINUX)
     result = mprotect(base, size, permission == FreezePagePermission::ReadOnly ? PROT_READ : PROT_NONE);
 #else

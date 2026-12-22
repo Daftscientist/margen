@@ -23,6 +23,11 @@
 //! Every answer comes from the engine's own C++: a surface is what `ImageBuffer::create` gives with the Skia backend
 //! installed, and its pixels are what `ImageBuffer::getPixelBuffer` reads.
 
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{vec, vec::Vec};
 use margen_wtf::engine::{run, NativePtr};
 use paintlist::{GraphicsContext, Image};
 

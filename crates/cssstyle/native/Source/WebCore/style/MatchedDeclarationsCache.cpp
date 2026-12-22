@@ -183,11 +183,7 @@ void MatchedDeclarationsCache::add(const Style::ComputedStyle& style, const Styl
         addResult.iterator->value.append(Entry { &matchResult, Style::ComputedStyle::clonePtr(style), Style::ComputedStyle::clonePtr(parentStyle) });
 
     // Protect against unlimited growth.
-#if PLATFORM(WPE)
-    constexpr size_t maximumSize = 1024;
-#else
     constexpr size_t maximumSize = 16 * 1024;
-#endif
     if (m_entries.size() > maximumSize)
         m_entries.remove(m_entries.random());
 }

@@ -28,6 +28,7 @@
 
 #if USE(SKIA)
 #include "FontRenderOptions.h"
+#include "FontRenderOptionsSkia.h"
 #include "GLContext.h"
 #include "GLFence.h"
 #include "GraphicsContextSkia.h"
@@ -128,7 +129,7 @@ std::unique_ptr<ImageBufferSkiaAcceleratedBackend> ImageBufferSkiaAcceleratedBac
         flags |= SkSurfaceProps::kDynamicMSAA_Flag;
         msaaSampleCount = 1;
     }
-    SkSurfaceProps properties = FontRenderOptions::singleton().createSurfaceProps(flags);
+    SkSurfaceProps properties = createSurfaceProps(FontRenderOptions::singleton(), flags);
     auto surface = SkSurfaces::RenderTarget(grContext, skgpu::Budgeted::kYes, imageInfo, msaaSampleCount, kTopLeft_GrSurfaceOrigin, &properties);
     if (!surface || !surface->getCanvas())
         return nullptr;

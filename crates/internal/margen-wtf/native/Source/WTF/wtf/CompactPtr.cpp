@@ -25,6 +25,7 @@
 
 #include "config.h"
 #include <wtf/CompactPtr.h>
+#include <wtf/Threading.h>
 
 namespace WTF {
 
@@ -40,8 +41,8 @@ static OutsizedCompactPtrManager* outsizedCompactPtrManager;
 
 static void ensureOutsizedCompactPtrManager()
 {
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         // WTF::initialize() is only needed to ensure that lowestAccessibleAddress()
         // is ready for use.
         WTF::initialize();

@@ -40,11 +40,6 @@
 #endif
 #endif
 
-#if PLATFORM(MAC) || PLATFORM(IOS_FAMILY)
-// Probabilistic Guard Malloc is not really enabled on older platforms but opt those to system malloc too for consistency.
-#define HAVE_PROBABILISTIC_GUARD_MALLOC 1
-#endif
-
 namespace WTF {
 
 // Non-template tag type for compatibility with MallocSpan.

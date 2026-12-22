@@ -4,13 +4,23 @@
 #include "config.h"
 #include "PaintBackend.h"
 #include "FilterEffectApplier.h"
-#include "PathStream.h"
+#include "PathBackend.h"
+#include "PathImpl.h"
 #include <wtf/NeverDestroyed.h>
 namespace WebCore {
 static std::unique_ptr<PaintBackend>& installedBackend()
 {
     static NeverDestroyed<std::unique_ptr<PaintBackend>> backend;
     return backend.get();
+}
+// The installed backend's paths, for Path (gfxtypes), which asks through PathBackend.h and names no paint backend.
+static Ref<PathImpl> createInstalledBackendPathImpl()
+{
+    return installedBackend()->createPlatformPathImpl();
+}
+static Ref<PathImpl> createInstalledBackendPathImplFromStream(const PathStream& stream)
+{
+    return installedBackend()->createPlatformPathImpl(stream);
 }
 void installPaintBackend(std::unique_ptr<PaintBackend>&& backend)
 {
@@ -22,18 +32,7 @@ void installPaintBackend(std::unique_ptr<PaintBackend>&& backend)
         return;
     }
     installed = WTF::move(backend);
-}
-Ref<PathImpl> createBackendPathImpl()
-{
-    if (auto& backend = installedBackend())
-        return backend->createPlatformPathImpl();
-    return PathStream::create();
-}
-Ref<PathImpl> createBackendPathImpl(const PathStream& stream)
-{
-    if (auto& backend = installedBackend())
-        return backend->createPlatformPathImpl(stream);
-    return stream.copy();
+    installPlatformPathFactory({ createInstalledBackendPathImpl, createInstalledBackendPathImplFromStream });
 }
 std::unique_ptr<FilterEffectApplier> createBackendFilterEffectApplier(const FilterEffect& effect, FilterRenderingMode mode)
 {
@@ -54,6 +53,7 @@ void releaseBackendMemory(WTF::Critical critical)
 }
 std::unique_ptr<PaintBackend> uninstallPaintBackendForTesting()
 {
+    installPlatformPathFactory({ });
     return std::exchange(installedBackend(), nullptr);
 }
 bool hasPaintBackend()

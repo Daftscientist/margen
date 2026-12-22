@@ -19,6 +19,8 @@
 #include "config.h"
 #include "SelectionData.h"
 
+#include "Image.h"
+
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/glib/GUniquePtr.h>
 #include <wtf/text/CString.h>
@@ -50,6 +52,16 @@ SelectionData::SelectionData(const String& text, const String& markup, const URL
 static void replaceNonBreakingSpaceWithSpace(String& string)
 {
     string = makeStringByReplacingAll(string, noBreakSpace, space);
+}
+
+void SelectionData::setImage(RefPtr<Image>&& newImage)
+{
+    m_image = WTF::move(newImage);
+}
+
+void SelectionData::clearImage()
+{
+    m_image = nullptr;
 }
 
 void SelectionData::setText(const String& newText)

@@ -18,16 +18,6 @@
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
 
-#if PLATFORM(COCOA)
-// The embedder's handle for an accessibility object that lives in another process (the same type as in loader/LocalFrameLoaderClient.h,
-// which declares it identically).
-#ifdef __OBJC__
-typedef id RemoteAXObjectRef;
-#else
-typedef void* RemoteAXObjectRef;
-#endif
-#endif
-
 namespace WebCore {
 
 class AXNotificationSink;
@@ -196,13 +186,6 @@ public:
     // (frame->settings().preventKeyboardDOMEventDispatch(); false without a frame, and a write to nothing).
     virtual bool preventKeyboardDOMEventDispatch(const Document&) const = 0;
     virtual void setPreventKeyboardDOMEventDispatch(Document&, bool) = 0;
-#if PLATFORM(COCOA)
-    // AccessibilityObject.cpp: remoteParent, remoteFrameOffset (frame->loader().client().accessibilityRemoteObject() and
-    // accessibilityRemoteFrameOffset(): the embedder's answers for a frame whose parent lives in another process).
-    // Null and the zero point for a document without a frame.
-    virtual RetainPtr<RemoteAXObjectRef> remoteParentObject(const Document&) const = 0;
-    virtual IntPoint remoteFrameOffset(const Document&) const = 0;
-#endif
 };
 
 // The two operations that need no Page, Frame or runtime host: today one builds a standalone FrameSelection

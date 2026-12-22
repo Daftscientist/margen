@@ -28,10 +28,6 @@
 
 #include <wtf/NeverDestroyed.h>
 
-#if PLATFORM(COCOA)
-#include "MediaSessionManagerCocoa.h"
-#endif
-
 namespace WebCore {
 
 DeprecatedGlobalSettings& DeprecatedGlobalSettings::singleton()
@@ -80,23 +76,6 @@ void DeprecatedGlobalSettings::setTrackingPreventionEnabled(bool flag)
 {
     singleton().m_trackingPreventionEnabled = flag;
 }
-
-#if PLATFORM(IOS_FAMILY)
-void DeprecatedGlobalSettings::setAudioSessionCategoryOverride(unsigned sessionCategory)
-{
-    AudioSession::singleton().setCategoryOverride(static_cast<AudioSession::CategoryType>(sessionCategory));
-}
-
-unsigned DeprecatedGlobalSettings::audioSessionCategoryOverride()
-{
-    return static_cast<unsigned>(AudioSession::singleton().categoryOverride());
-}
-
-void DeprecatedGlobalSettings::setNetworkInterfaceName(const String& networkInterfaceName)
-{
-    singleton().m_networkInterfaceName = networkInterfaceName;
-}
-#endif
 
 #if USE(AUDIO_SESSION)
 void DeprecatedGlobalSettings::setShouldManageAudioSessionCategory(bool flag)

@@ -24,6 +24,7 @@
 
 #include "config.h"
 #include <wtf/SequesteredImmortalHeap.h>
+#include <wtf/Threading.h>
 
 #if USE(PROTECTED_JIT)
 
@@ -131,8 +132,8 @@ SequesteredImmortalHeap& SequesteredImmortalHeap::instance()
 {
     // FIXME: this storage is not contained within the sequestered region
     static LazyNeverDestroyed<SequesteredImmortalHeap> instance;
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         instance.construct();
     });
     return instance.get();

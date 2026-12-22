@@ -237,9 +237,6 @@ void HTMLElement::collectPresentationalHintsForAttribute(const QualifiedName& na
             addPropertyToPresentationalHintStyle(style, CSSPropertyOverflowWrap, CSSValueBreakWord);
             addPropertyToPresentationalHintStyle(style, CSSPropertyWebkitNbspMode, CSSValueSpace);
             addPropertyToPresentationalHintStyle(style, CSSPropertyLineBreak, CSSValueAfterWhiteSpace);
-#if PLATFORM(IOS_FAMILY)
-            addPropertyToPresentationalHintStyle(style, CSSPropertyWebkitTextSizeAdjust, CSSValueNone);
-#endif
             break;
         }
         addPropertyToPresentationalHintStyle(style, CSSPropertyWebkitUserModify, userModifyValue);
@@ -682,17 +679,9 @@ String HTMLElement::accessKeyLabel() const
 
     StringBuilder result;
 
-#if PLATFORM(COCOA)
-    auto modifiers = EventHandler::accessKeyModifiers();
-    if (modifiers.contains(PlatformEvent::Modifier::ControlKey))
-        result.append(upArrowhead);
-    if (modifiers.contains(PlatformEvent::Modifier::AltKey))
-        result.append(WTF::Unicode::optionKey);
-#else
     // Currently accessKeyModifier in non-cocoa platforms is hardcoded to Alt, so no reason to do extra work here.
     // If this ever becomes configurable, make this code use EventHandler::accessKeyModifiers().
     result.append("Alt+"_s);
-#endif
 
     result.append(accessKey);
     return result.toString();

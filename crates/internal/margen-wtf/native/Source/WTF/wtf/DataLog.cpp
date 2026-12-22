@@ -26,7 +26,6 @@
 #include "config.h"
 #include <wtf/DataLog.h>
 
-#include <mutex>
 #include <stdarg.h>
 #include <string.h>
 #include <wtf/Assertions.h>
@@ -34,6 +33,7 @@
 #include <wtf/LockedPrintStream.h>
 #include <wtf/ProcessID.h>
 #include <wtf/text/StringCommon.h>
+#include <wtf/Threading.h>
 
 WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
 
@@ -52,17 +52,9 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
 #error "Set at most one data-log file target"
 #endif
 
-#if OS(WINDOWS) && DATA_LOG_TO_DARWIN_TEMP_DIR
-#error "Cannot log to Darwin temp dir on Windows"
-#endif
-
 // Note that we will append ".<pid>.txt" where <pid> is the PID.
 #define DATA_LOG_DEFAULT_BASENAME "WTFLog"
-#if OS(WINDOWS)
-#define DATA_LOG_DEFAULT_PATH "%localappdata%\\Temp\\"
-#else
 #define DATA_LOG_DEFAULT_PATH "/tmp/"
-#endif
 
 namespace WTF {
 
@@ -124,8 +116,8 @@ static void initializeLogFileOnce()
 
 static void initializeLogFile()
 {
-    static std::once_flag once;
-    std::call_once(
+    static OnceFlag once;
+    callOnce(
         once,
         [] {
             initializeLogFileOnce();

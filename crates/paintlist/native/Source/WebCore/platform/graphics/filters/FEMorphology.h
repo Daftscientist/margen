@@ -23,14 +23,10 @@
 #pragma once
 
 #include <WebCore/FilterEffect.h>
+// Margen: the primitive's parameter values are in gfxtypes, where the SVG DOM reads them.
+#include <WebCore/FilterEffectValues.h>
 
 namespace WebCore {
-
-enum class MorphologyOperatorType : uint8_t {
-    Unknown,
-    Erode,
-    Dilate
-};
 
 class FEMorphology final : public FilterEffect {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(FEMorphology);

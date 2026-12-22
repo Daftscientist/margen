@@ -34,6 +34,7 @@
 
 #if USE(SKIA)
 #include "Font.h"
+#include "FontSkia.h"
 #include "GraphicsContextSkia.h"
 #include "Path.h"
 #include "PathSkia.h"
@@ -44,8 +45,10 @@ namespace WebCore {
 
 static Path skiaPathForGlyph(const Font& font, Glyph glyph)
 {
-    const auto& skFont = font.platformData().skFont();
-    if (auto skPath = skFont.getPath(glyph))
+    auto* skFont = skiaFont(font);
+    if (!skFont)
+        return { };
+    if (auto skPath = skFont->getPath(glyph))
         return { PathSkia::create(WTF::move(*skPath)) };
 
     return { };
@@ -58,12 +61,12 @@ void installSkiaGlyphPaths()
 
 void FontCascade::drawGlyphs(GraphicsContext& graphicsContext, const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& position, FontSmoothingMode smoothingMode)
 {
-    auto blob = font.buildTextBlob(glyphs, advances, smoothingMode);
+    auto blob = buildTextBlob(font, glyphs, advances, smoothingMode);
     if (!blob)
         return;
 
     static_cast<GraphicsContextSkia*>(&graphicsContext)->drawSkiaText(blob, SkFloatToScalar(position.x()), SkFloatToScalar(position.y()),
-        font.enableAntialiasing(smoothingMode), font.platformData().orientation() == FontOrientation::Vertical);
+        enableAntialiasing(font, smoothingMode), font.platformData().orientation() == FontOrientation::Vertical);
 }
 
 bool FontCascade::canUseGlyphDisplayList(const Style::ComputedStyle&)

@@ -21,6 +21,8 @@
 
 #include "AffineTransform.h"
 #include "PatternAttributes.h"
+#include "GraphicsContext.h"
+#include "Pattern.h"
 #include "RenderSVGResourcePaintServer.h"
 #include "SVGPatternElement.h"
 

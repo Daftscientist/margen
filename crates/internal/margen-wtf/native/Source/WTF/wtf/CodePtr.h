@@ -91,16 +91,9 @@ public:
         : m_value(encodeFunc(ptr))
     { }
 
-#if OS(WINDOWS) && CPU(X86_64)
-    template<typename Out, typename... In>
-    constexpr CodePtr(Out(SYSV_ABI *ptr)(In...))
-        : m_value(encodeFunc(ptr))
-    { }
-#endif
-
 // MSVC doesn't seem to treat functions with different calling conventions as
 // different types; these methods already defined for fastcall, below.
-#if CALLING_CONVENTION_IS_STDCALL && !OS(WINDOWS)
+#if CALLING_CONVENTION_IS_STDCALL
     template<typename Out, typename... In>
     constexpr CodePtr(Out(CDECL *ptr)(In...))
         : m_value(encodeFunc(ptr))

@@ -148,7 +148,6 @@ bool userPrefersSimplifiedChinese()
     return *cachedUserPrefersSimplifiedChinese;
 }
 
-#if !PLATFORM(COCOA)
 
 void overrideUserPreferredLanguages(const Vector<String>& override)
 {
@@ -243,7 +242,6 @@ size_t indexOfBestMatchingLanguageInList(const String& language, const Vector<St
     return notFound;
 }
 
-#endif // !PLATFORM(COCOA)
 
 String displayNameForLanguageLocale(const String& localeName)
 {

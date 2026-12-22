@@ -26,8 +26,6 @@
 
 #include "ContainerNodeInlines.h"
 #include "ElementChildIteratorInlines.h"
-#include "LegacyRenderSVGResourceLinearGradient.h"
-#include "LegacyRenderSVGResourceRadialGradient.h"
 #include "NodeName.h"
 #include "RenderSVGResourceGradient.h"
 #include "SVGElementTypeHelpers.h"

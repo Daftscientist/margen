@@ -363,10 +363,6 @@ bool CachedResource::isExpired() const
 
 static inline bool shouldCacheSchemeIndefinitely(StringView scheme)
 {
-#if PLATFORM(COCOA)
-    if (equalLettersIgnoringASCIICase(scheme, "applewebdata"_s))
-        return true;
-#endif
 #if USE(SOUP)
     if (equalLettersIgnoringASCIICase(scheme, "resource"_s))
         return true;

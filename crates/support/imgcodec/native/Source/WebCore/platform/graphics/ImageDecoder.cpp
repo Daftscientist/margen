@@ -29,6 +29,7 @@
 #include "ScalableImageDecoder.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
+#include <wtf/Threading.h>
 
 #if USE(CG)
 #include "ImageDecoderCG.h"
@@ -61,8 +62,8 @@ static void platformRegisterFactories(FactoryVector& factories)
 static FactoryVector& installedFactories()
 {
     static NeverDestroyed<FactoryVector> factories;
-    static std::once_flag registerDefaults;
-    std::call_once(registerDefaults, [&] {
+    static OnceFlag registerDefaults;
+    callOnce(registerDefaults, [&] {
         platformRegisterFactories(factories);
     });
 

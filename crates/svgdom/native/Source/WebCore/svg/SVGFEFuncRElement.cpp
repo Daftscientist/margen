@@ -21,7 +21,6 @@
 #include "config.h"
 #include "SVGFEFuncRElement.h"
 
-#include "ImageBuffer.h"
 #include "SVGNames.h"
 #include <wtf/TZoneMallocInlines.h>
 

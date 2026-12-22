@@ -45,11 +45,6 @@
 #include <dlfcn.h>
 #endif
 
-#if OS(WINDOWS)
-#include <windows.h>
-#include <wtf/win/DbgHelperWin.h>
-#endif
-
 WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
 
 namespace WTF {
@@ -126,13 +121,6 @@ public:
         char** symbols = backtrace_symbols(m_stack.data(), m_stack.size());
         if (!symbols)
             return;
-#elif OS(WINDOWS)
-        HANDLE hProc = GetCurrentProcess();
-        uint8_t symbolData[sizeof(SYMBOL_INFO) + MAX_SYM_NAME * sizeof(TCHAR)] = { 0 };
-        auto symbolInfo = reinterpret_cast<SYMBOL_INFO*>(symbolData);
-
-        symbolInfo->SizeOfStruct = sizeof(SYMBOL_INFO);
-        symbolInfo->MaxNameLen = MAX_SYM_NAME;
 #endif
         for (size_t i = 0; i < m_stack.size(); ++i) {
             const char* name = nullptr;
@@ -142,9 +130,6 @@ public:
 #if HAVE(BACKTRACE_SYMBOLS)
             if (!name || !strcmp(name, "<redacted>"))
                 name = symbols[i];
-#elif OS(WINDOWS)
-            if (!name && DbgHelper::SymFromAddress(hProc, reinterpret_cast<DWORD64>(m_stack[i]), nullptr, symbolInfo))
-                name = symbolInfo->Name;
 #endif
             functor(i + 1, m_stack[i], name);
         }

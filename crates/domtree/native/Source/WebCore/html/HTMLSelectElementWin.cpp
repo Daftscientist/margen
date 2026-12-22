@@ -26,34 +26,3 @@
 #include "config.h"
 #include "HTMLSelectElement.h"
 
-#if OS(WINDOWS)
-
-#include "Element.h"
-#include "KeyboardEvent.h"
-
-namespace WebCore {
-
-bool HTMLSelectElement::platformHandleKeydownEvent(KeyboardEvent* event)
-{
-    // Allow (Shift) F4 and (Ctrl/Shift) Alt/AltGr + Up/Down arrow to pop the menu, matching Firefox.
-    bool eventShowsMenu = ((!event->altKey() && !event->ctrlKey() && event->keyIdentifier() == "F4"_s)
-        || event->altKey()) && (event->keyIdentifier() == "Down"_s || event->keyIdentifier() == "Up"_s);
-    if (!eventShowsMenu)
-        return false;
-
-    // Save the selection so it can be compared to the new selection when dispatching change events during setSelectedIndex,
-    // which gets called from RenderMenuList::valueChanged, which gets called after the user makes a selection from the menu.
-    saveLastSelection();
-    showPopup();
-
-    int index = selectedIndex();
-    ASSERT(index >= 0);
-    ASSERT_WITH_SECURITY_IMPLICATION(index < static_cast<int>(listItems().size()));
-    setSelectedIndex(index);
-    event->setDefaultHandled();
-    return true;
-}
-
-}
-
-#endif

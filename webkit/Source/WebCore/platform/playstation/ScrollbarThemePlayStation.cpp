@@ -26,6 +26,7 @@
 #include "config.h"
 #include "ScrollbarThemePlayStation.h"
 
+#include "GraphicsContext.h"
 #include "HostWindow.h"
 #include "NotImplemented.h"
 #include "ScrollView.h"

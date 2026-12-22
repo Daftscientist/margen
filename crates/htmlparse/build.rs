@@ -8,9 +8,9 @@ fn main() {
     // generated from.
     let ffi = margen_build::Ffi::new("htmlparse");
     let mut build = cc::Build::new();
-    // This crate's sources, then the native roots of the crates below it: cssparse for WebCore's config.h, the export macros and the name tables
-    // (headers only), and WTF.
-    margen_build::Native::new().root(&native).dep("margen_cssparse").dep("margen_wtf").configure(&mut build);
+    // This crate's sources, then the native roots of the crates below it: webnames for QualifiedName and the HTML name
+    // table (headers only), and margen-wtf for WTF, WebCore's config.h and the export macros.
+    margen_build::Native::new().root(&native).dep("margen_webnames").dep("margen_wtf").configure(&mut build);
     ffi.configure(&mut build);
     build.define("BUILDING_WebCore", None);
     for source in margen_build::Native::sources(&manifest) {

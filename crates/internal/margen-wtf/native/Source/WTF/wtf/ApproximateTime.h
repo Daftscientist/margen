@@ -46,11 +46,6 @@ public:
     // This is the epoch. So, x.secondsSinceEpoch() should be the same as x - ApproximateTime().
     constexpr ApproximateTime() = default;
 
-#if OS(DARWIN)
-    WTF_EXPORT_PRIVATE static ApproximateTime fromMachApproximateTime(uint64_t);
-    WTF_EXPORT_PRIVATE uint64_t toMachApproximateTime() const;
-#endif
-
     WTF_EXPORT_PRIVATE static ApproximateTime now();
 
     WTF_EXPORT_PRIVATE void dump(PrintStream&) const;

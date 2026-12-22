@@ -39,6 +39,7 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>
 #include <wtf/text/MakeString.h>
+#include <wtf/Threading.h>
 
 #if ENABLE(MODEL_ELEMENT)
 #include "DeprecatedGlobalSettings.h"
@@ -81,27 +82,11 @@ static String normalizedImageMIMEType(const String&);
 // <rdar://problem/7879510> Mail should use standard image mimetypes
 // and we fix sniffing so that it corrects items such as image/jpg -> image/jpeg.
 constexpr SortedArraySet supportedImageMIMETypeSet { WTF::toArray<ComparableCaseFoldingASCIILiteral>({
-#if PLATFORM(IOS_FAMILY)
-    "application/bmp"_s,
-    "application/jpg"_s,
-    "application/png"_s,
-    "application/tif"_s,
-    "application/tiff"_s,
-    "application/x-bmp"_s,
-    "application/x-jpg"_s,
-    "application/x-png"_s,
-    "application/x-tif"_s,
-    "application/x-tiff"_s,
-    "application/x-win-bitmap"_s,
-#endif
     "image/apng"_s,
 #if HAVE(AVIF) || USE(AVIF)
     "image/avif"_s,
 #endif
     "image/bmp"_s,
-#if PLATFORM(IOS_FAMILY)
-    "image/gi_"_s,
-#endif
     "image/gif"_s,
 #if HAVE(HEIC)
     "image/heic"_s,
@@ -109,49 +94,25 @@ constexpr SortedArraySet supportedImageMIMETypeSet { WTF::toArray<ComparableCase
     "image/heif"_s,
     "image/heif-sequence"_s,
 #endif
-#if PLATFORM(IOS_FAMILY)
-    "image/jp_"_s,
-    "image/jpe_"_s,
-#endif
     "image/jpeg"_s,
     "image/jpg"_s,
 #if HAVE(JPEGXL) || USE(JPEGXL)
     "image/jxl"_s,
 #endif
-#if PLATFORM(IOS_FAMILY)
-    "image/ms-bmp"_s,
-    "image/pipeg"_s,
-#endif
 #if USE(CG)
     "image/pjpeg"_s,
 #endif
     "image/png"_s,
-#if PLATFORM(IOS_FAMILY)
-    "image/tif"_s,
-#endif
 #if USE(CG)
     "image/tiff"_s,
 #endif
     "image/vnd.microsoft.icon"_s,
-#if PLATFORM(IOS_FAMILY)
-    "image/vnd.switfview-jpeg"_s,
-#endif
     "image/webp"_s,
 #if ENABLE(MULTI_REPRESENTATION_HEIC)
     "image/x-apple-adaptive-glyph"_s,
 #endif
-#if PLATFORM(IOS_FAMILY)
-    "image/x-bmp"_s,
-#endif
     "image/x-icon"_s,
-#if PLATFORM(IOS_FAMILY)
-    "image/x-ms-bmp"_s,
-    "image/x-tif"_s,
-    "image/x-tiff"_s,
-    "image/x-win-bitmap"_s,
-    "image/x-windows-bmp"_s,
-#endif
-#if PLATFORM(IOS_FAMILY) || !USE(CG)
+#if !USE(CG)
     "image/x-xbitmap"_s,
 #endif
 }) };
@@ -228,11 +189,9 @@ HashSet<String, ASCIICaseInsensitiveHash>& MIMETypeRegistry::supportedNonImageMI
             "text/"_s,
             "application/xml"_s,
             "application/xhtml+xml"_s,
-#if !PLATFORM(IOS_FAMILY)
             "application/vnd.wap.xhtml+xml"_s,
             "application/rss+xml"_s,
             "application/atom+xml"_s,
-#endif
             "application/json"_s,
             "image/svg+xml"_s,
             "multipart/x-mixed-replace"_s,
@@ -273,14 +232,9 @@ static constexpr SortedArraySet unsupportedTextMIMETypesSet { WTF::toArray<Compa
     "text/directory"_s,
     "text/ldif"_s,
     "text/qif"_s,
-#if !PLATFORM(IOS_FAMILY)
     "text/rtf"_s,
-#endif
     "text/vcalendar"_s,
     "text/vcard"_s,
-#if PLATFORM(IOS_FAMILY)
-    "text/vnd.sun.j2me.app-descriptor"_s,
-#endif
     "text/x-calendar"_s,
     "text/x-csv"_s,
     "text/x-qif"_s,
@@ -431,8 +385,8 @@ bool MIMETypeRegistry::isSupportedImageMIMEType(const String& mimeType)
         return false;
 #if USE(CG) && ASSERT_ENABLED
     // Ensure supportedImageMIMETypeSet matches defaultSupportedImageTypes().
-    static std::once_flag onceFlag;
-    std::call_once(onceFlag, [] {
+    static OnceFlag onceFlag;
+    callOnce(onceFlag, [] {
         for (auto& imageType : supportedImageTypes()) {
             auto mimeType = MIMETypeForImageType(imageType);
             ASSERT_IMPLIES(!mimeType.isEmpty(), supportedImageMIMETypeSet.contains(mimeType));
@@ -471,20 +425,6 @@ std::unique_ptr<ThreadGlobalSlot> MIMETypeRegistryThreadGlobalData::createThread
 
 std::unique_ptr<MIMETypeRegistryThreadGlobalData> MIMETypeRegistry::createMIMETypeRegistryThreadGlobalData()
 {
-#if PLATFORM(COCOA)
-    RetainPtr<CFArrayRef> supportedTypes = adoptCF(CGImageDestinationCopyTypeIdentifiers());
-    HashSet<String, ASCIICaseInsensitiveHash> supportedImageMIMETypesForEncoding;
-    CFIndex count = CFArrayGetCount(supportedTypes.get());
-    for (CFIndex i = 0; i < count; i++) {
-        RetainPtr supportedType = checked_cf_cast<CFStringRef>(CFArrayGetValueAtIndex(supportedTypes.get(), i));
-        if (!isSupportedImageType(supportedType.get()))
-            continue;
-        String mimeType = MIMETypeForImageType(supportedType.get());
-        if (mimeType.isEmpty())
-            continue;
-        supportedImageMIMETypesForEncoding.add(mimeType);
-    }
-#else
     HashSet<String, ASCIICaseInsensitiveHash> supportedImageMIMETypesForEncoding = std::initializer_list<String> {
 #if USE(CG)
         // FIXME: Add Windows support for all the supported UTI's when a way to convert from MIMEType to UTI reliably is found.
@@ -500,7 +440,6 @@ std::unique_ptr<MIMETypeRegistryThreadGlobalData> MIMETypeRegistry::createMIMETy
         "image/webp"_s,
 #endif
     };
-#endif
     return makeUnique<MIMETypeRegistryThreadGlobalData>(WTF::move(supportedImageMIMETypesForEncoding));
 }
 

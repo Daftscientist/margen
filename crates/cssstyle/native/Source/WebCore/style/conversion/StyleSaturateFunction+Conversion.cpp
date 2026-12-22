@@ -28,7 +28,6 @@
 #include "AnimationUtilities.h"
 #include "CSSFilterFunctionDescriptor.h"
 #include "CSSSaturateFunction.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"

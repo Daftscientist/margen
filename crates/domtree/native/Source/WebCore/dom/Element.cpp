@@ -142,14 +142,6 @@
 #if ENABLE(MATHML)
 #endif
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
-#if PLATFORM(IOS_FAMILY)
-#import <pal/system/ios/UserInterfaceIdiom.h>
-#endif
-
 #if ENABLE(SPATIAL_PORTAL)
 #endif
 
@@ -3334,13 +3326,6 @@ void Element::focusForBindings(FocusOptions&& options)
 
 void Element::findTargetAndUpdateFocusAppearance(SelectionRestorationMode selectionMode, SelectionRevealMode revealMode)
 {
-#if PLATFORM(IOS_FAMILY)
-    // Focusing a form element triggers animation in UIKit to scroll to the right position.
-    // Calling updateFocusAppearance() would generate an unnecessary call to ScrollView::setScrollPosition(),
-    // which would jump us around during this animation. See <rdar://problem/6699741>.
-    if (revealMode == SelectionRevealMode::Reveal && is<HTMLFormControlElement>(*this))
-        revealMode = SelectionRevealMode::RevealUpToMainFrame;
-#endif
 
     RefPtr target = focusAppearanceUpdateTarget();
     if (!target)
@@ -3418,11 +3403,7 @@ void Element::dispatchFocusOutEventIfNeeded(RefPtr<Element>&& newFocusedElement)
 
 void Element::dispatchFocusEvent(RefPtr<Element>&& oldFocusedElement, const FocusOptions& options)
 {
-#if PLATFORM(COCOA)
-    static bool dispatchEventBeforeNotifyingClient = WTF::linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::DispatchFocusEventBeforeNotifyingClient);
-#else
     static bool dispatchEventBeforeNotifyingClient = false;
-#endif
 
     auto dispatchEvent = [&](Element& element) {
         Ref beforefocusEvent = Event::create(eventNames().webkitbeforefocusEvent, Event::CanBubble::Yes, Event::IsCancelable::No, Event::IsComposed::Yes);
@@ -4133,35 +4114,9 @@ void Element::webkitRequestFullscreen()
 // FIXME: Only KeyboardLock option is currently considered.
 void Element::requestFullscreen(FullscreenOptions&& options, RefPtr<DeferredPromise>&& promise)
 {
-#if PLATFORM(IOS_FAMILY)
-    bool optionsEnabled = document().settings().fullScreenKeyboardLock() && PAL::currentUserInterfaceIdiomIsDesktop();
-#else
     bool optionsEnabled = document().settings().fullScreenKeyboardLock();
-#endif
 
     if (optionsEnabled) {
-#if PLATFORM(IOS_FAMILY)
-        // Registers a callback to exit fullscreen mode
-        protect(document().page())->addHardwareKeyboardAttachmentObserver([weakThis = WeakPtr { *this }](bool attached) {
-            RefPtr protectedThis = weakThis.get();
-            if (!protectedThis)
-                return;
-
-            if (attached)
-                return;
-
-            // Exit the fullscreen API when the hardware keyboard is detached.
-            protect(protectedThis->document())->postTask([weakThis](ScriptExecutionContext&) {
-                RefPtr protectedThis = weakThis.get();
-                if (!protectedThis)
-                    return;
-
-                Ref document = protectedThis->document();
-                if (protect(document->fullscreen())->fullscreenElement())
-                    protect(document->fullscreen())->fullyExitFullscreen();
-            });
-        });
-#endif
         // Set the desired keyboard lock mode while entering fullscreen.
         protect(document())->fullscreen().setKeyboardLockMode(options.keyboardLock);
     }

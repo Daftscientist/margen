@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "FEGaussianBlur.h"
+#include "FilterEffectValues.h"
 #include "SVGFEConvolveMatrixElement.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include <wtf/TZoneMalloc.h>

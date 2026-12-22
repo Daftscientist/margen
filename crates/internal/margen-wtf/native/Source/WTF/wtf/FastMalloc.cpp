@@ -31,19 +31,11 @@
 #include <wtf/Atomics.h>
 #include <wtf/CheckedArithmetic.h>
 #include <wtf/PageBlock.h>
+#include <wtf/Threading.h>
 
-#if OS(WINDOWS)
-#include <windows.h>
-#include <psapi.h>
-#else
 #if HAVE(RESOURCE_H)
 #include <sys/resource.h>
 #endif // HAVE(RESOURCE_H)
-#endif
-
-#if OS(HAIKU)
-#include <OS.h>
-#endif
 
 #if ENABLE(MALLOC_HEAP_BREAKDOWN)
 #include <wtf/Atomics.h>
@@ -52,10 +44,6 @@
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackShot.h>
-
-#if PLATFORM(COCOA)
-#include <notify.h>
-#endif
 
 #endif
 
@@ -156,8 +144,8 @@ public:
 
 AvoidRecordingScope::AvoidRecordingScope()
 {
-    static std::once_flag onceKey;
-    std::call_once(onceKey, [] {
+    static OnceFlag onceKey;
+    callOnce(onceKey, [] {
         // The value stored in TLS is initially 0.
         threadSpecificKeyCreate(&avoidRecordingCountKey, [](void*) { });
     });
@@ -605,27 +593,13 @@ FastMallocStatistics fastMallocStatistics()
     statistics.freeListBytes = 0;
     statistics.reservedVMBytes = 0;
 
-#if OS(WINDOWS)
-    PROCESS_MEMORY_COUNTERS resourceUsage;
-    GetProcessMemoryInfo(GetCurrentProcess(), &resourceUsage, sizeof(resourceUsage));
-    statistics.committedVMBytes = resourceUsage.PeakWorkingSetSize;
-#elif OS(HAIKU)
-    ssize_t cookie = nullptr;
-    statistics.committedVMBytes = 0;
-    area_info info;
-    while (get_next_area_info(B_CURRENT_TEAM, &cookie, &info) == B_OK)
-        statistics.committedVMBytes += info.ram_size;
-#elif HAVE(RESOURCE_H)
+#if HAVE(RESOURCE_H)
     struct rusage resourceUsage;
     getrusage(RUSAGE_SELF, &resourceUsage);
 
-#if OS(DARWIN)
-    statistics.committedVMBytes = resourceUsage.ru_maxrss;
-#else
     statistics.committedVMBytes = resourceUsage.ru_maxrss * 1024;
-#endif // OS(DARWIN)
 
-#endif // OS(WINDOWS)
+#endif
     return statistics;
 }
 
@@ -648,13 +622,6 @@ void fastDisableScavenger()
 {
     bmalloc::api::disableScavenger();
 }
-
-#if HAVE(QOS_CLASSES)
-void fastSetScavengerThreadQOSClass(unsigned qosClass)
-{
-    bmalloc::api::setScavengerThreadQOSClass(static_cast<qos_class_t>(qosClass));
-}
-#endif
 
 void forceEnablePGM(uint16_t guardMallocRate)
 {

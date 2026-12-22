@@ -28,33 +28,6 @@
 #include "BPlatform.h"
 #include "Logging.h"
 
-#if BUSE(OS_LOG)
-#include <os/log.h>
-#endif
-
-#if defined(NDEBUG) && (BOS(DARWIN) || BPLATFORM(PLAYSTATION))
-
-#if BASAN_ENABLED
-#define BBreakpointTrap()  __builtin_trap()
-#elif BCPU(X86_64) || BCPU(X86)
-#define BBreakpointTrap()  __asm__ volatile ("int3")
-#elif BCPU(ARM_THUMB2)
-#define BBreakpointTrap()  __asm__ volatile ("bkpt #0")
-#elif BCPU(ARM64)
-#define BBreakpointTrap()  __asm__ volatile ("brk #0xbb08")
-#else
-#error "Unsupported CPU".
-#endif
-
-// Crash with a SIGTRAP i.e EXC_BREAKPOINT.
-// We are not using __builtin_trap because it is only guaranteed to abort, but not necessarily
-// trigger a SIGTRAP. Instead, we use inline asm to ensure that we trigger the SIGTRAP.
-#define BCRASH() do { \
-        BBreakpointTrap(); \
-        __builtin_unreachable(); \
-    } while (false)
-
-#else // not defined(NDEBUG) && (BOS(DARWIN) || BPLATFORM(PLAYSTATION))
 
 #if BASAN_ENABLED
 #define BCRASH() __builtin_trap()
@@ -73,19 +46,13 @@
 #endif // defined(__GNUC__)
 #endif // BASAN_ENABLED
 
-#endif // defined(NDEBUG) && (BOS(DARWIN) || BPLATFORM(PLAYSTATION))
 
 #define BASSERT_IMPL(x) do { \
     if (!(x)) \
         BCRASH(); \
 } while (0)
 
-#if BUSE(OS_LOG)
-#define BMALLOC_LOGGING_PREFIX "bmalloc: "
-#define BLOG_ERROR(format, ...) os_log_error(OS_LOG_DEFAULT, BMALLOC_LOGGING_PREFIX format, __VA_ARGS__)
-#else
 #define BLOG_ERROR(format, ...) bmalloc::reportAssertionFailureWithMessage(__FILE__, __LINE__, __PRETTY_FUNCTION__, format, __VA_ARGS__)
-#endif
 
 #if defined(NDEBUG)
 #define RELEASE_BASSERT_WITH_MESSAGE(x, format, ...) BASSERT_IMPL(x)

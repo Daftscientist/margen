@@ -25,8 +25,8 @@
 
 #include "config.h"
 #include <wtf/unicode/icu/ICUHelpers.h>
+#include <wtf/Threading.h>
 
-#include <mutex>
 #include <span>
 
 namespace WTF {
@@ -35,8 +35,8 @@ namespace ICU {
 static std::span<const uint8_t, U_MAX_VERSION_LENGTH> version()
 {
     static UVersionInfo versions { };
-    static std::once_flag onceKey;
-    std::call_once(onceKey, [&] {
+    static OnceFlag onceKey;
+    callOnce(onceKey, [&] {
         u_getVersion(versions);
     });
     return std::span { versions };

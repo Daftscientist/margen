@@ -41,9 +41,6 @@ CString safeStrerror(int errnum)
 
 WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
 
-#if OS(WINDOWS)
-    strerror_s(cstringBuffer.data(), cstringBuffer.size(), errnum);
-#else
     auto ret = strerror_r(errnum, cstringBuffer.data(), cstringBuffer.size());
 
     if constexpr (std::is_same<decltype(ret), char*>::value) {
@@ -58,7 +55,6 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
         if (ret)
             snprintf(cstringBuffer.data(), cstringBuffer.size(), "%s %d", "Unknown error", errnum);
     }
-#endif // OS(WINDOWS)
 
 WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
 

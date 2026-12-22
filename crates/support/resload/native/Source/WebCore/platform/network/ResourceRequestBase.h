@@ -263,7 +263,7 @@ public:
     const std::optional<int>& inspectorInitiatorNodeIdentifier() const LIFETIME_BOUND { return m_inspectorInitiatorNodeIdentifier; }
     void setInspectorInitiatorNodeIdentifier(int inspectorInitiatorNodeIdentifier) { m_inspectorInitiatorNodeIdentifier = inspectorInitiatorNodeIdentifier; }
 
-#if !PLATFORM(COCOA) && !USE(SOUP)
+#if !USE(SOUP)
     bool encodingRequiresPlatformData() const { return true; }
 #endif
 
@@ -346,9 +346,6 @@ bool equalIgnoringHeaderFields(const ResourceRequestBase&, const ResourceRequest
 inline bool operator==(const ResourceRequest& a, const ResourceRequest& b) { return ResourceRequestBase::equal(a, b); }
 
 WEBCORE_EXPORT unsigned initializeMaximumHTTPConnectionCountPerHost();
-#if PLATFORM(IOS_FAMILY)
-WEBCORE_EXPORT void initializeHTTPConnectionSettingsOnStartup();
-#endif
 
 } // namespace WebCore
 

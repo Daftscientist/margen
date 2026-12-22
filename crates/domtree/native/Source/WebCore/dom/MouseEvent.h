@@ -31,13 +31,6 @@
 #include <WebCore/PlatformMouseEvent.h>
 
 #include <wtf/Platform.h>
-#if ENABLE(TOUCH_EVENTS) && PLATFORM(IOS_FAMILY)
-// FIXME: Properly support using WKA in modules.
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wnon-modular-include-in-module"
-#include <WebKitAdditions/PlatformTouchEventIOS.h>
-#pragma clang diagnostic pop
-#endif
 
 namespace WebCore {
 
@@ -108,11 +101,6 @@ public:
     static Ref<MouseEvent> createForBindings();
 
     static Ref<MouseEvent> create(const AtomString& eventType, const MouseEventInit&);
-
-#if ENABLE(TOUCH_EVENTS) && PLATFORM(IOS_FAMILY)
-    enum class ShouldComputeMovementDelta : bool { No, Yes };
-    static Ref<MouseEvent> create(const PlatformTouchEvent&, unsigned touchIndex, Ref<DOMWindow>&&, IsCancelable = IsCancelable::Yes, ShouldComputeMovementDelta = ShouldComputeMovementDelta::No);
-#endif
 
     virtual ~MouseEvent();
 

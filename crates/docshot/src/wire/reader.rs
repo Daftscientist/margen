@@ -6,7 +6,8 @@
 //! offsets, vector lengths and tables, vtables inside the buffer with an even size of at least
 //! 4 bytes, fields inside their table, and strings terminated by a zero byte.
 
-use std::fmt;
+use alloc::{format, string::String, vec::Vec};
+use core::fmt;
 
 /// A structural problem in the FlatBuffers bytes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -18,7 +19,7 @@ impl fmt::Display for WireError {
     }
 }
 
-pub(crate) type Result<T> = std::result::Result<T, WireError>;
+pub(crate) type Result<T> = core::result::Result<T, WireError>;
 
 fn err<T>(message: impl Into<String>) -> Result<T> {
     Err(WireError(message.into()))

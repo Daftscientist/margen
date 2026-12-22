@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2024 Igalia S.L.
+ * Copyright (c) 2026 Margen contributors
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,110 +24,65 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+// FontRenderOptions in Skia's types, for the Skia font backend and the Skia paint backend. Upstream FontRenderOptions
+// stores Skia values (skia/FontRenderOptionsSkia.cpp); fontcore's FontRenderOptions keeps the engine's own values and
+// the same option logic, and these functions convert its answers.
+
 #include "config.h"
-#include "FontRenderOptions.h"
+#include "FontRenderOptionsSkia.h"
 
 #if USE(SKIA)
 
 namespace WebCore {
 
-FontRenderOptions::FontRenderOptions() = default;
-
-void FontRenderOptions::setHinting(std::optional<Hinting> hinting)
+SkFontHinting skiaFontHinting(FontRenderOptions::Hinting hinting)
 {
-    switch (hinting.value_or(Hinting::Medium)) {
-    case Hinting::None:
-        m_hinting = SkFontHinting::kNone;
-        break;
-    case Hinting::Slight:
-        m_hinting = SkFontHinting::kSlight;
-        break;
-    case Hinting::Medium:
-        m_hinting = SkFontHinting::kNormal;
-        break;
-    case Hinting::Full:
-        m_hinting = SkFontHinting::kFull;
-        break;
-    }
-}
-
-SkFontHinting FontRenderOptions::hinting() const
-{
-    if (m_isHintingDisabledForTesting)
+    switch (hinting) {
+    case FontRenderOptions::Hinting::None:
         return SkFontHinting::kNone;
-
-    if (m_followSystemSettings)
-        return m_hinting;
-
-    return SkFontHinting::kSlight;
-}
-
-void FontRenderOptions::setAntialias(std::optional<Antialias> antialias)
-{
-    switch (antialias.value_or(Antialias::Normal)) {
-    case Antialias::None:
-        m_antialias = SkFont::Edging::kAlias;
-        break;
-    case Antialias::Normal:
-        m_antialias = SkFont::Edging::kAntiAlias;
-        break;
-    case Antialias::Subpixel:
-        m_antialias = SkFont::Edging::kSubpixelAntiAlias;
-        break;
+    case FontRenderOptions::Hinting::Slight:
+        return SkFontHinting::kSlight;
+    case FontRenderOptions::Hinting::Medium:
+        return SkFontHinting::kNormal;
+    case FontRenderOptions::Hinting::Full:
+        return SkFontHinting::kFull;
     }
+    RELEASE_ASSERT_NOT_REACHED();
 }
 
-SkFont::Edging FontRenderOptions::antialias() const
+SkFont::Edging skiaFontEdging(FontRenderOptions::Antialias antialias)
 {
-    if (m_followSystemSettings)
-        return m_antialias;
-
-    return SkFont::Edging::kAntiAlias;
-}
-
-void FontRenderOptions::setSubpixelOrder(std::optional<SubpixelOrder> subpixelOrder)
-{
-    switch (subpixelOrder.value_or(SubpixelOrder::Unknown)) {
-    case SubpixelOrder::Unknown:
-        m_subpixelOrder = kUnknown_SkPixelGeometry;
-        break;
-    case SubpixelOrder::HorizontalRGB:
-        m_subpixelOrder = kRGB_H_SkPixelGeometry;
-        break;
-    case SubpixelOrder::HorizontalBGR:
-        m_subpixelOrder = kBGR_H_SkPixelGeometry;
-        break;
-    case SubpixelOrder::VerticalRGB:
-        m_subpixelOrder = kRGB_V_SkPixelGeometry;
-        break;
-    case SubpixelOrder::VerticalBGR:
-        m_subpixelOrder = kBGR_V_SkPixelGeometry;
-        break;
+    switch (antialias) {
+    case FontRenderOptions::Antialias::None:
+        return SkFont::Edging::kAlias;
+    case FontRenderOptions::Antialias::Normal:
+        return SkFont::Edging::kAntiAlias;
+    case FontRenderOptions::Antialias::Subpixel:
+        return SkFont::Edging::kSubpixelAntiAlias;
     }
+    RELEASE_ASSERT_NOT_REACHED();
 }
 
-SkPixelGeometry FontRenderOptions::subpixelOrder() const
+SkPixelGeometry skiaPixelGeometry(FontRenderOptions::SubpixelOrder subpixelOrder)
 {
-    if (m_followSystemSettings)
-        return m_subpixelOrder;
-
-    return kUnknown_SkPixelGeometry;
+    switch (subpixelOrder) {
+    case FontRenderOptions::SubpixelOrder::Unknown:
+        return kUnknown_SkPixelGeometry;
+    case FontRenderOptions::SubpixelOrder::HorizontalRGB:
+        return kRGB_H_SkPixelGeometry;
+    case FontRenderOptions::SubpixelOrder::HorizontalBGR:
+        return kBGR_H_SkPixelGeometry;
+    case FontRenderOptions::SubpixelOrder::VerticalRGB:
+        return kRGB_V_SkPixelGeometry;
+    case FontRenderOptions::SubpixelOrder::VerticalBGR:
+        return kBGR_V_SkPixelGeometry;
+    }
+    RELEASE_ASSERT_NOT_REACHED();
 }
 
-bool FontRenderOptions::useSubpixelPositioning() const
+SkSurfaceProps createSurfaceProps(const FontRenderOptions& options, uint32_t flags)
 {
-    // Subpixel positioning is not a system setting, it's set when device scale factor is >= 2.
-    // So, we only apply it when not following system settings to force subpixel position with
-    // linear metrics and no hinting.
-    if (!m_followSystemSettings)
-        return m_useSubpixelPositioning;
-
-    return false;
-}
-
-void FontRenderOptions::disableHintingForTesting()
-{
-    m_isHintingDisabledForTesting = true;
+    return { flags, skiaPixelGeometry(options.subpixelOrder()), s_skiaTextContrast, s_skiaTextGamma };
 }
 
 } // namespace WebCore

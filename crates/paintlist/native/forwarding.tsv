@@ -21,14 +21,10 @@ WebCore/FELighting.h	Source/WebCore/platform/graphics/filters/FELighting.h
 WebCore/Filter.h	Source/WebCore/platform/graphics/filters/Filter.h
 WebCore/FilterEffect.h	Source/WebCore/platform/graphics/filters/FilterEffect.h
 WebCore/FilterEffectApplier.h	Source/WebCore/platform/graphics/filters/FilterEffectApplier.h
-WebCore/FilterEffectGeometry.h	Source/WebCore/platform/graphics/filters/FilterEffectGeometry.h
-WebCore/FilterEffectVector.h	Source/WebCore/platform/graphics/filters/FilterEffectVector.h
 WebCore/FilterFunction.h	Source/WebCore/platform/graphics/filters/FilterFunction.h
 WebCore/FilterImage.h	Source/WebCore/platform/graphics/filters/FilterImage.h
 WebCore/FilterImageBackingStore.h	Source/WebCore/platform/graphics/FilterImageBackingStore.h
 WebCore/FilterImageVector.h	Source/WebCore/platform/graphics/filters/FilterImageVector.h
-WebCore/FilterOperation.h	Source/WebCore/platform/graphics/filters/FilterOperation.h
-WebCore/FilterOperations.h	Source/WebCore/platform/graphics/filters/FilterOperations.h
 WebCore/FilterRenderingMode.h	Source/WebCore/platform/graphics/filters/FilterRenderingMode.h
 WebCore/FilterResults.h	Source/WebCore/platform/graphics/filters/FilterResults.h
 WebCore/FilterStyle.h	Source/WebCore/platform/graphics/filters/FilterStyle.h
@@ -36,8 +32,6 @@ WebCore/GCGLExtension.h	Source/WebCore/platform/graphics/GCGLExtension.h
 WebCore/GCGLSpan.h	Source/WebCore/platform/graphics/GCGLSpan.h
 WebCore/GeneratedImage.h	Source/WebCore/platform/graphics/GeneratedImage.h
 WebCore/Gradient.h	Source/WebCore/platform/graphics/Gradient.h
-WebCore/GradientColorStop.h	Source/WebCore/platform/graphics/GradientColorStop.h
-WebCore/GradientColorStops.h	Source/WebCore/platform/graphics/GradientColorStops.h
 WebCore/GradientImage.h	Source/WebCore/platform/graphics/GradientImage.h
 WebCore/GradientRendererCache.h	Source/WebCore/platform/graphics/GradientRendererCache.h
 WebCore/GraphicsClient.h	Source/WebCore/platform/GraphicsClient.h
@@ -59,7 +53,6 @@ WebCore/ImageBufferPlatformBackend.h	Source/WebCore/platform/graphics/ImageBuffe
 WebCore/ImageBufferResourceLimits.h	Source/WebCore/platform/graphics/ImageBufferResourceLimits.h
 WebCore/ImageControlsButtonPart.h	Source/WebCore/platform/graphics/controls/ImageControlsButtonPart.h
 WebCore/InnerSpinButtonPart.h	Source/WebCore/platform/graphics/controls/InnerSpinButtonPart.h
-WebCore/LayerHostingContextIdentifier.h	Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h
 WebCore/LayerTreeAsTextOptions.h	Source/WebCore/platform/graphics/LayerTreeAsTextOptions.h
 WebCore/LightSource.h	Source/WebCore/platform/graphics/filters/LightSource.h
 WebCore/MenuListButtonPart.h	Source/WebCore/platform/graphics/controls/MenuListButtonPart.h
@@ -72,9 +65,6 @@ WebCore/NullGraphicsContext.h	Source/WebCore/platform/graphics/NullGraphicsConte
 WebCore/NullImageBufferBackend.h	Source/WebCore/platform/graphics/NullImageBufferBackend.h
 WebCore/NullPaintBackend.h	Source/WebCore/platform/graphics/NullPaintBackend.h
 WebCore/PaintBackend.h	Source/WebCore/platform/graphics/PaintBackend.h
-WebCore/Path.h	Source/WebCore/platform/graphics/Path.h
-WebCore/PathImpl.h	Source/WebCore/platform/graphics/PathImpl.h
-WebCore/PathStream.h	Source/WebCore/platform/graphics/PathStream.h
 WebCore/PathUtilities.h	Source/WebCore/platform/graphics/PathUtilities.h
 WebCore/Pattern.h	Source/WebCore/platform/graphics/Pattern.h
 WebCore/PixelBuffer.h	Source/WebCore/platform/graphics/PixelBuffer.h
@@ -82,13 +72,11 @@ WebCore/PixelBufferConversion.h	Source/WebCore/platform/graphics/PixelBufferConv
 WebCore/PlatformControl.h	Source/WebCore/platform/graphics/controls/PlatformControl.h
 WebCore/PlatformGraphicsContext.h	Source/WebCore/platform/graphics/PlatformGraphicsContext.h
 WebCore/PlatformLayer.h	Source/WebCore/platform/graphics/PlatformLayer.h
-WebCore/PlatformLayerIdentifier.h	Source/WebCore/platform/graphics/PlatformLayerIdentifier.h
 WebCore/PlatformPath.h	Source/WebCore/platform/graphics/PlatformPath.h
 WebCore/PointLightSource.h	Source/WebCore/platform/graphics/filters/PointLightSource.h
 WebCore/PreparedGlyphRun.h	Source/WebCore/platform/graphics/PreparedGlyphRun.h
 WebCore/ProcessIdentity.h	Source/WebCore/platform/ProcessIdentity.h
 WebCore/ProgressBarPart.h	Source/WebCore/platform/graphics/controls/ProgressBarPart.h
-WebCore/RenderingResource.h	Source/WebCore/platform/graphics/RenderingResource.h
 WebCore/SampledGradientBuilder.h	Source/WebCore/platform/graphics/SampledGradientBuilder.h
 WebCore/ScreenDataOverrides.h	Source/WebCore/platform/graphics/ScreenDataOverrides.h
 WebCore/SearchFieldCancelButtonPart.h	Source/WebCore/platform/graphics/controls/SearchFieldCancelButtonPart.h
@@ -103,7 +91,6 @@ WebCore/SourceBrushLogicalGradient.h	Source/WebCore/platform/graphics/SourceBrus
 WebCore/SourceGraphic.h	Source/WebCore/platform/graphics/filters/SourceGraphic.h
 WebCore/SourceImage.h	Source/WebCore/platform/graphics/SourceImage.h
 WebCore/SpotLightSource.h	Source/WebCore/platform/graphics/filters/SpotLightSource.h
-WebCore/StyleAppearance.h	Source/WebCore/platform/StyleAppearance.h
 WebCore/SwitchPart.h	Source/WebCore/platform/graphics/controls/SwitchPart.h
 WebCore/SystemImage.h	Source/WebCore/platform/graphics/SystemImage.h
 WebCore/TextAreaPart.h	Source/WebCore/platform/graphics/controls/TextAreaPart.h

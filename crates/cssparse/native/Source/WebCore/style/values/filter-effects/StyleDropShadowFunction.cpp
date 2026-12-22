@@ -28,7 +28,7 @@
 
 #include "CSSDropShadowFunction.h"
 #include "CSSFilterFunctionDescriptor.h"
-#include "FEDropShadow.h"
+#include "FilterOutsets.h"
 #include "FilterOperation.h"
 #include "StyleColor.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -58,7 +58,7 @@ IntOutsets DropShadow::calculateOutsets(ZoomFactor zoom) const
     auto y = Style::roundForImpreciseConversion<int>(evaluate<float>(this->location.y(), zoom));
     auto stdDeviation = Style::roundForImpreciseConversion<int>(evaluate<float>(this->stdDeviation, zoom));
 
-    return FEDropShadow::calculateOutsets(FloatSize(x, y), FloatSize(stdDeviation, stdDeviation));
+    return dropShadowOutsets(FloatSize(x, y), FloatSize(stdDeviation, stdDeviation));
 }
 
 // MARK: - Evaluation

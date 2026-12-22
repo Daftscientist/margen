@@ -32,10 +32,6 @@
 #include <wtf/RefCountedAndCanMakeWeakPtr.h>
 #include <wtf/TZoneMallocInlines.h>
 
-#if PLATFORM(WPE)
-#include <wtf/SystemTracing.h>
-#endif
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(EventLoopTask);
@@ -319,9 +315,6 @@ void EventLoop::scheduleToRunIfNeeded()
 
 void EventLoop::run(std::optional<ApproximateTime> deadline)
 {
-#if PLATFORM(WPE)
-    WTFBeginSignpost(this, EventLoopRun, "tasks: %zu", m_tasks.size());
-#endif
 
     microtaskQueue().setIsScheduledToRun(false);
     bool didPerformMicrotaskCheckpoint = false;
@@ -361,9 +354,6 @@ void EventLoop::run(std::optional<ApproximateTime> deadline)
     if (!didPerformMicrotaskCheckpoint)
         performMicrotaskCheckpoint();
 
-#if PLATFORM(WPE)
-    WTFEndSignpost(this, EventLoopRun);
-#endif
 }
 
 void EventLoop::clearAllTasks()

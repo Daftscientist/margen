@@ -46,6 +46,7 @@
 
 #if USE(SKIA)
 #include "FontRenderOptions.h"
+#include "FontRenderOptionsSkia.h"
 #include "SkiaUtilities.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN // GLib/Win port
 #include <skia/core/SkImage.h>
@@ -595,7 +596,7 @@ GrBackendTexture BitmapTexture::createSkiaBackendTexture() const
 
 sk_sp<SkSurface> BitmapTexture::createSkiaSurface(GrDirectContext* grContext, GrSurfaceOrigin origin, unsigned sampleCount) const
 {
-    auto properties = FontRenderOptions::singleton().createSurfaceProps();
+    auto properties = createSurfaceProps(FontRenderOptions::singleton());
     return SkiaUtilities::createSurface(grContext, *this, properties, origin, sampleCount);
 }
 #endif

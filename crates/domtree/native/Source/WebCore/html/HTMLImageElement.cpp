@@ -877,16 +877,17 @@ Image* HTMLImageElement::image() const
 
 bool HTMLImageElement::allowsAnimation() const
 {
-    if (RefPtr image = this->image())
-        return image->allowsAnimation().value_or(document().pageHost() ? document().pageHost()->styleEnvironment().imageAnimationEnabled() : false);
-    return false;
+    RefPtr cachedImage = this->cachedImage();
+    if (!cachedImage || !cachedImage->image())
+        return false;
+    return cachedImage->imageAllowsAnimation().value_or(document().pageHost() ? document().pageHost()->styleEnvironment().imageAnimationEnabled() : false);
 }
 
 #if ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
 void HTMLImageElement::setAllowsAnimation(std::optional<bool> allowsAnimation)
 {
-    if (RefPtr image = this->image()) {
-        image->setAllowsAnimation(allowsAnimation);
+    if (RefPtr cachedImage = this->cachedImage(); cachedImage && cachedImage->image()) {
+        cachedImage->setImageAllowsAnimation(allowsAnimation);
         if (auto* handle = rendererHandle())
             handle->repaint();
 
@@ -1049,14 +1050,14 @@ bool HTMLImageElement::originClean(const SecurityOrigin& origin) const
     if (!cachedImage)
         return true;
 
-    RefPtr image = cachedImage->image();
-    if (!image)
+    // Margen: the cached image answers for the image it draws, so the DOM needs no drawing code.
+    if (!cachedImage->image())
         return true;
 
-    if (image->renderingTaintsOrigin())
+    if (cachedImage->imageRenderingTaintsOrigin())
         return false;
 
-    if (image->sourceURL().protocolIsData())
+    if (cachedImage->imageSourceURL().protocolIsData())
         return true;
 
     if (cachedImage->isCORSCrossOrigin())

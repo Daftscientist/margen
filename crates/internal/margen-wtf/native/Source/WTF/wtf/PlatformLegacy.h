@@ -27,16 +27,19 @@
 
 #pragma once
 
+/* Margen: the values of PLATFORM() for the one configuration Margen builds, WebKit's GTK port on Linux
+   (the crates and the integrated engine alike). The branches for other ports and systems are removed, with
+   the conditions on them; the values are those WebKit gives that configuration (docs/DECISIONS.md,
+   "OS-agnostic core, part 2"). */
+
 #ifndef WTF_PLATFORM_GUARD_AGAINST_INDIRECT_INCLUSION
 #error "Please #include <wtf/Platform.h> instead of this file directly."
 #endif
-
 
 /* PLATFORM() - handles OS, operating environment, graphics API, and
    CPU. This macro will be phased out in favor of platform adaptation
    macros, policy decision macros, and top-level port definitions. */
 #define PLATFORM(WTF_FEATURE) (defined WTF_PLATFORM_##WTF_FEATURE && WTF_PLATFORM_##WTF_FEATURE)
-
 
 /* FIXME: these are all mixes of OS, operating environment and policy choices. */
 /* PLATFORM(GTK) */
@@ -54,44 +57,5 @@
 #define WTF_PLATFORM_WPE 1
 #elif defined(BUILDING_JSCONLY__)
 /* JSCOnly does not provide PLATFORM() macro */
-#elif OS(MACOS)
-#define WTF_PLATFORM_MAC 1
-#elif OS(IOS_FAMILY)
-#if OS(IOS)
-/* PLATFORM(IOS) - iOS and iPadOS only (iPhone and iPad), not including macCatalyst, not including watchOS, not including tvOS, not including visionOS */
-#define WTF_PLATFORM_IOS 1
-#endif
-/* PLATFORM(IOS_FAMILY) - iOS family, including iOS, iPadOS, macCatalyst, tvOS, watchOS, visionOS */
-#define WTF_PLATFORM_IOS_FAMILY 1
-#if TARGET_OS_SIMULATOR
-#if OS(IOS)
-#define WTF_PLATFORM_IOS_SIMULATOR 1
-#endif
-#define WTF_PLATFORM_IOS_FAMILY_SIMULATOR 1
-#endif
-#if defined(TARGET_OS_MACCATALYST) && TARGET_OS_MACCATALYST
-#define WTF_PLATFORM_MACCATALYST 1
-#endif
-#elif OS(WINDOWS)
-#define WTF_PLATFORM_WIN 1
 #endif
 
-/* PLATFORM(COCOA) */
-#if PLATFORM(MAC) || PLATFORM(IOS_FAMILY)
-#define WTF_PLATFORM_COCOA 1
-#endif
-
-/* PLATFORM(APPLETV) */
-#if defined(TARGET_OS_TV) && TARGET_OS_TV
-#define WTF_PLATFORM_APPLETV 1
-#endif
-
-/* PLATFORM(WATCHOS) */
-#if defined(TARGET_OS_WATCH) && TARGET_OS_WATCH
-#define WTF_PLATFORM_WATCHOS 1
-#endif
-
-/* PLATFORM(VISION) */
-#if defined(TARGET_OS_VISION) && TARGET_OS_VISION
-#define WTF_PLATFORM_VISION 1
-#endif

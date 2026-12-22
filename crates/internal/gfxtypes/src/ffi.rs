@@ -1,6 +1,7 @@
 //! The C functions of `include/margen/gfxtypes.h` (defined in `shim/gfxtypes_ffi.cpp`), and helpers for the strings they return.
 
-use std::os::raw::c_char;
+use alloc::string::String;
+use core::ffi::c_char;
 
 // The value structs under the names the crate's modules use.
 pub use crate::sys::{
@@ -17,7 +18,7 @@ pub unsafe fn take_string(ptr: *mut c_char, len: usize) -> Option<String> {
     if ptr.is_null() {
         return None;
     }
-    let bytes = std::slice::from_raw_parts(ptr as *const u8, len);
+    let bytes = core::slice::from_raw_parts(ptr as *const u8, len);
     let string = String::from_utf8_lossy(bytes).into_owned();
     margen_gfx_string_free(ptr);
     Some(string)

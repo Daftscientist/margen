@@ -1,0 +1,17 @@
+WebCore/FontBaseline.h	Source/WebCore/platform/graphics/FontBaseline.h
+WebCore/FontCascadeDescription.h	Source/WebCore/platform/graphics/FontCascadeDescription.h
+WebCore/FontDescription.h	Source/WebCore/platform/graphics/FontDescription.h
+WebCore/FontFamilySpecificationNull.h	Source/WebCore/platform/graphics/FontFamilySpecificationNull.h
+WebCore/FontFeatureValues.h	Source/WebCore/platform/graphics/FontFeatureValues.h
+WebCore/FontGenericFamilies.h	Source/WebCore/platform/graphics/FontGenericFamilies.h
+WebCore/FontMetrics.h	Source/WebCore/platform/graphics/FontMetrics.h
+WebCore/FontPalette.h	Source/WebCore/platform/graphics/FontPalette.h
+WebCore/FontPaletteValues.h	Source/WebCore/platform/graphics/FontPaletteValues.h
+WebCore/FontSelectionAlgorithm.h	Source/WebCore/platform/graphics/FontSelectionAlgorithm.h
+WebCore/FontSizeAdjust.h	Source/WebCore/platform/graphics/FontSizeAdjust.h
+WebCore/FontTaggedSettings.h	Source/WebCore/platform/graphics/FontTaggedSettings.h
+WebCore/LocaleToScriptMapping.h	Source/WebCore/platform/text/LocaleToScriptMapping.h
+WebCore/RangeZoomOptions.h	Source/WebCore/platform/graphics/RangeZoomOptions.h
+WebCore/SystemFontDatabase.h	Source/WebCore/platform/graphics/SystemFontDatabase.h
+WebCore/TextFlags.h	Source/WebCore/platform/text/TextFlags.h
+WebCore/TextSpacing.h	Source/WebCore/platform/text/TextSpacing.h

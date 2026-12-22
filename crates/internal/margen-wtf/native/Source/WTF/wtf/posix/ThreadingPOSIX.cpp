@@ -45,10 +45,6 @@
 #include <wtf/ThreadingPrimitives.h>
 #include <wtf/WTFConfig.h>
 
-#if OS(HAIKU)
-#include <OS.h>
-#endif
-
 #if OS(LINUX)
 #include <sched.h>
 #include <sys/prctl.h>
@@ -73,7 +69,7 @@
 #endif
 #endif
 
-#if !OS(DARWIN) && OS(UNIX)
+#if OS(UNIX)
 
 #include <semaphore.h>
 #include <sys/mman.h>
@@ -86,20 +82,10 @@
 
 #endif
 
-#if OS(DARWIN)
-#include <mach/mach_traps.h>
-#include <mach/thread_switch.h>
-#endif
-
-#if OS(QNX)
-#define SA_RESTART 0
-#endif
-
 namespace WTF {
 
 Thread::~Thread() = default;
 
-#if !OS(DARWIN)
 class Semaphore final {
     WTF_MAKE_NONCOPYABLE(Semaphore);
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(Semaphore);
@@ -190,7 +176,6 @@ void Thread::signalHandlerSuspendResume(int, siginfo_t*, void* ucontext)
     globalSemaphoreForSuspendResume->post();
 }
 
-#endif // !OS(DARWIN)
 
 void Thread::initializePlatformThreading()
 {
@@ -206,7 +191,6 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
     }
     g_wtfConfig.isThreadSuspendResumeSignalConfigured = true;
 
-#if !OS(DARWIN)
     globalSemaphoreForSuspendResume.construct(0);
 
     // Signal handlers are process global configuration.
@@ -235,7 +219,6 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
 
     bool signalIsInstalled = attemptToSetSignal(g_wtfConfig.sigThreadSuspendResume);
     RELEASE_ASSERT(signalIsInstalled);
-#endif
 }
 
 #if OS(LINUX)
@@ -247,13 +230,11 @@ ThreadIdentifier Thread::currentID()
 
 void Thread::initializeCurrentThreadEvenIfNonWTFCreated()
 {
-#if !OS(DARWIN)
     RELEASE_ASSERT(g_wtfConfig.isThreadSuspendResumeSignalConfigured);
     sigset_t mask;
     sigemptyset(&mask);
     sigaddset(&mask, g_wtfConfig.sigThreadSuspendResume);
     pthread_sigmask(SIG_UNBLOCK, &mask, 0);
-#endif
 }
 
 static void* wtfThreadEntryPoint(void* context)
@@ -261,24 +242,6 @@ static void* wtfThreadEntryPoint(void* context)
     Thread::entryPoint(reinterpret_cast<Thread::NewThreadContext*>(context));
     return nullptr;
 }
-
-#if HAVE(QOS_CLASSES)
-dispatch_qos_class_t Thread::dispatchQOSClass(QOS qos)
-{
-    switch (qos) {
-    case QOS::UserInteractive:
-        return adjustedQOSClass(QOS_CLASS_USER_INTERACTIVE);
-    case QOS::UserInitiated:
-        return adjustedQOSClass(QOS_CLASS_USER_INITIATED);
-    case QOS::Default:
-        return adjustedQOSClass(QOS_CLASS_DEFAULT);
-    case QOS::Utility:
-        return adjustedQOSClass(QOS_CLASS_UTILITY);
-    case QOS::Background:
-        return adjustedQOSClass(QOS_CLASS_BACKGROUND);
-    }
-}
-#endif
 
 #if HAVE(SCHEDULING_POLICIES)
 static int NODELETE schedPolicy(Thread::SchedulingPolicy schedulingPolicy)
@@ -354,9 +317,6 @@ bool Thread::establishHandle(NewThreadContext& context, StackAllocationSpecifica
     pthread_t threadHandle;
     pthread_attr_t attr;
     pthread_attr_init(&attr);
-#if HAVE(QOS_CLASSES)
-    pthread_attr_set_qos_class_np(&attr, dispatchQOSClass(qos), 0);
-#endif
 #if HAVE(SCHEDULING_POLICIES)
     pthread_attr_setschedpolicy(&attr, schedPolicy(schedulingPolicy));
 #endif
@@ -385,9 +345,7 @@ bool Thread::establishHandle(NewThreadContext& context, StackAllocationSpecifica
         return false;
     }
 
-#if !HAVE(QOS_CLASSES)
     UNUSED_PARAM(qos);
-#endif
 #if !HAVE(SCHEDULING_POLICIES)
     UNUSED_PARAM(schedulingPolicy);
 #endif
@@ -464,8 +422,6 @@ void Thread::initializeCurrentThreadInternal(const char* threadName)
 {
 #if HAVE(PTHREAD_SETNAME_NP)
     pthread_setname_np(normalizeThreadName(threadName));
-#elif OS(HAIKU)
-    rename_thread(find_thread(nullptr), normalizeThreadName(threadName));
 #elif OS(LINUX)
     prctl(PR_SET_NAME, normalizeThreadName(threadName));
 #else
@@ -494,19 +450,7 @@ void Thread::changePriority(int delta)
 #if HAVE(THREAD_TIME_CONSTRAINTS)
 void Thread::setThreadTimeConstraints(MonotonicTime period, MonotonicTime nominalComputation, MonotonicTime constraint, bool isPreemptable)
 {
-#if OS(DARWIN)
-    thread_time_constraint_policy policy { };
-    policy.period = period.toMachAbsoluteTime();
-    policy.computation = nominalComputation.toMachAbsoluteTime();
-    policy.constraint = constraint.toMachAbsoluteTime();
-    policy.preemptible = isPreemptable;
-    if (auto error = thread_policy_set(machThread(), THREAD_TIME_CONSTRAINT_POLICY, (thread_policy_t)&policy, THREAD_TIME_CONSTRAINT_POLICY_COUNT)) {
-        UNUSED_VARIABLE(error);
-        LOG_ERROR("Thread %p failed to set time constraints with error %d", this, error);
-    }
-#else
     ASSERT_NOT_REACHED();
-#endif
 }
 #endif
 
@@ -551,11 +495,7 @@ Thread& Thread::initializeCurrentTLS()
 {
     // Not a WTF-created thread, Thread is not established yet.
     WTF::initialize();
-#if PLATFORM(COCOA)
-    Ref thread = adoptRef(*new Thread(defaultQOS, SchedulingPolicy::Other, pthread_main_np() ? IsMain::Yes : IsMain::No));
-#else
     Ref thread = adoptRef(*new Thread(defaultQOS, SchedulingPolicy::Other));
-#endif
     thread->establishPlatformSpecificHandle(pthread_self());
     thread->initializeInThread();
     initializeCurrentThreadEvenIfNonWTFCreated();
@@ -575,12 +515,6 @@ bool Thread::signal(int signalNumber)
 auto Thread::suspend(const ThreadSuspendLocker&) -> Expected<void, PlatformSuspendError>
 {
     RELEASE_ASSERT_WITH_MESSAGE(this != &Thread::currentSingleton(), "We do not support suspending the current thread itself.");
-#if OS(DARWIN)
-    kern_return_t result = thread_suspend(m_platformThread);
-    if (result != KERN_SUCCESS)
-        return makeUnexpected(result);
-    return { };
-#else
     if (!m_suspendCount) {
         targetThread.store(this);
 
@@ -599,14 +533,10 @@ auto Thread::suspend(const ThreadSuspendLocker&) -> Expected<void, PlatformSuspe
     }
     ++m_suspendCount;
     return { };
-#endif
 }
 
 void Thread::resume(const ThreadSuspendLocker&)
 {
-#if OS(DARWIN)
-    thread_resume(m_platformThread);
-#else
     if (m_suspendCount == 1) {
         // When allowing sigThreadSuspendResume interrupt in the signal handler by sigsuspend and SigThreadSuspendResume is actually issued,
         // the signal handler itself will be called once again.
@@ -622,68 +552,20 @@ void Thread::resume(const ThreadSuspendLocker&)
         globalSemaphoreForSuspendResume->wait();
     }
     --m_suspendCount;
-#endif
 }
-
-#if OS(DARWIN)
-struct ThreadStateMetadata {
-    WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(ThreadStateMetadata);
-    unsigned userCount;
-    thread_state_flavor_t flavor;
-};
-
-static ThreadStateMetadata NODELETE threadStateMetadata()
-{
-#if CPU(X86)
-    unsigned userCount = sizeof(PlatformRegisters) / sizeof(int);
-    thread_state_flavor_t flavor = i386_THREAD_STATE;
-#elif CPU(X86_64)
-    unsigned userCount = x86_THREAD_STATE64_COUNT;
-    thread_state_flavor_t flavor = x86_THREAD_STATE64;
-#elif CPU(PPC)
-    unsigned userCount = PPC_THREAD_STATE_COUNT;
-    thread_state_flavor_t flavor = PPC_THREAD_STATE;
-#elif CPU(PPC64)
-    unsigned userCount = PPC_THREAD_STATE64_COUNT;
-    thread_state_flavor_t flavor = PPC_THREAD_STATE64;
-#elif CPU(ARM)
-    unsigned userCount = ARM_THREAD_STATE_COUNT;
-    thread_state_flavor_t flavor = ARM_THREAD_STATE;
-#elif CPU(ARM64)
-    unsigned userCount = ARM_THREAD_STATE64_COUNT;
-    thread_state_flavor_t flavor = ARM_THREAD_STATE64;
-#else
-#error Unknown Architecture
-#endif
-    return ThreadStateMetadata { userCount, flavor };
-}
-#endif // OS(DARWIN)
 
 size_t Thread::getRegisters(const ThreadSuspendLocker&, PlatformRegisters& registers)
 {
-#if OS(DARWIN)
-    auto metadata = threadStateMetadata();
-    kern_return_t result = thread_get_state(m_platformThread, metadata.flavor, (thread_state_t)&registers, &metadata.userCount);
-    if (result != KERN_SUCCESS) {
-        WTFReportFatalError(__FILE__, __LINE__, WTF_PRETTY_FUNCTION, "JavaScript garbage collection failed because thread_get_state returned an error (%d). This is probably the result of running inside Rosetta, which is not supported.", result);
-        CRASH_WITH_INFO(result, KERN_SUCCESS);
-    }
-    return metadata.userCount * sizeof(uintptr_t);
-#else
     ASSERT_WITH_MESSAGE(m_suspendCount, "We can get registers only if the thread is suspended.");
     ASSERT(m_platformRegisters);
     registers = *m_platformRegisters;
     return sizeof(PlatformRegisters);
-#endif
 }
 
 void Thread::establishPlatformSpecificHandle(pthread_t handle)
 {
     Locker locker { m_mutex };
     m_handle = handle;
-#if OS(DARWIN)
-    m_platformThread = pthread_mach_thread_np(handle);
-#endif
 }
 
 #if !HAVE(FAST_TLS)
@@ -818,14 +700,9 @@ void ThreadCondition::broadcast()
 
 void Thread::yield()
 {
-#if OS(DARWIN)
-    constexpr mach_msg_timeout_t timeoutInMS = 1;
-    thread_switch(MACH_PORT_NULL, SWITCH_OPTION_DEPRESS, timeoutInMS);
-#else
     // A one nanosecond sleep costs a whole timer slack period, 50us by default on Linux (see PR_SET_TIMERSLACK)
     struct timespec minimalSleep { 0, 1 };
     nanosleep(&minimalSleep, nullptr);
-#endif
 }
 
 } // namespace WTF

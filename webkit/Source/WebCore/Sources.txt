@@ -1615,6 +1615,7 @@ platform/graphics/Path.cpp
 platform/graphics/PathImpl.cpp
 platform/graphics/PathSegment.cpp
 platform/graphics/PathSegmentData.cpp
+platform/graphics/PathBackend.cpp
 platform/graphics/PathStream.cpp
 platform/graphics/PathTraversalState.cpp
 platform/graphics/PathUtilities.cpp
@@ -1645,6 +1646,13 @@ platform/graphics/TransparencyLayerContextSwitcher.cpp
 platform/graphics/VelocityData.cpp
 platform/graphics/WOFFFileFormat.cpp
 platform/graphics/WidthIterator.cpp
+platform/graphics/backend/ComplexTextControllerOnBackend.cpp
+platform/graphics/backend/FontBackend.cpp
+platform/graphics/backend/FontCacheOnBackend.cpp
+platform/graphics/backend/FontCustomPlatformDataOnBackend.cpp
+platform/graphics/backend/FontOnBackend.cpp
+platform/graphics/backend/FontPlatformDataOnBackend.cpp
+platform/graphics/backend/GlyphPageOnBackend.cpp
 platform/graphics/controls/ApplePayButtonPart.cpp
 platform/graphics/controls/ControlFactory.cpp
 platform/graphics/controls/ControlPart.cpp
@@ -1688,6 +1696,7 @@ platform/graphics/filters/FilterFunction.cpp
 platform/graphics/filters/FilterImage.cpp
 platform/graphics/filters/FilterOperation.cpp
 platform/graphics/filters/FilterOperations.cpp
+platform/graphics/filters/FilterOutsets.cpp
 platform/graphics/filters/FilterRenderingMode.cpp
 platform/graphics/filters/FilterResults.cpp
 platform/graphics/filters/PointLightSource.cpp
@@ -1804,6 +1813,7 @@ rendering/BorderPainter.cpp @header:RenderStyleGetters @cost:6
 rendering/BorderShape.cpp @header:RenderStyleGetters @cost:5
 rendering/BreakablePositions.cpp
 rendering/CSSFilterRenderer.cpp @header:RenderStyleGetters @cost:6
+rendering/StyleFilterEffects.cpp
 rendering/CaretRectComputation.cpp @header:RenderStyleGetters @cost:6
 rendering/ClipRect.cpp
 rendering/ContentfulPaintChecker.cpp
@@ -2372,6 +2382,7 @@ style/values/images/kinds/StyleColorImage.cpp
 style/values/images/kinds/StyleNamedImage.cpp
 style/values/images/kinds/StylePaintImage.cpp @header:RenderStyleGetters @cost:6
 style/conversion/StyleGradient+Conversion.cpp @header:RenderStyleGetters @cost:6
+style/conversion/StyleGradient+Platform.cpp @no-unify
 style/values/images/StyleImageOrNone.cpp
 style/values/images/StyleImageOrientation.cpp
 style/values/images/StyleImageWrapper.cpp

@@ -27,6 +27,7 @@
 #include "RenderScrollbar.h"
 
 #include "ContainerNodeInlines.h"
+#include "GraphicsContext.h"
 #include "LocalFrameViewBase.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderObjectInlines.h"

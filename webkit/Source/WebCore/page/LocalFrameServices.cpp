@@ -13,6 +13,7 @@
 #include "AXNotificationSink.h"
 #include "CSSFontSelector.h"
 #include "CachedCSSStyleSheet.h"
+#include "CachedImage.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "ColorChooser.h"
@@ -54,6 +55,7 @@
 #include "FontFaceSet.h"
 #include "HTMLNames.h"
 #include "HostWindow.h"
+#include "Image.h"
 #include "ImageBuffer.h"
 #include "ImageDocument.h"
 #include "IntersectionObserver.h"
@@ -346,9 +348,14 @@ String LocalFrameServices::readPasteboardMarkup(Pasteboard& pasteboard, WebConte
     return reader.takeMarkup();
 }
 
-DragImageRef LocalFrameServices::createDragImageForElement(Ref<Element>&& element)
+DragImage LocalFrameServices::createDragImageForElement(Ref<Element>&& element)
 {
-    return createDragImageForNode(m_frame, WTF::move(element));
+    return DragImage { createDragImageForNode(m_frame, WTF::move(element)) };
+}
+
+DragImage LocalFrameServices::createDragImageForImage(CachedImage& image, float deviceScaleFactor)
+{
+    return DragImage { createDragImageFromImage(protect(image.image()).get(), ImageOrientation::Orientation::None, hostWindow(), deviceScaleFactor) };
 }
 RefPtr<ImageBuffer> LocalFrameServices::snapshotElementForViewTransition(RenderLayerModelObject& renderer, const LayoutRect& snapshotRect, const LayoutSize& subpixelOffset)
 {

@@ -30,10 +30,6 @@
 #include <wtf/ForbidHeapAllocation.h>
 #include <wtf/Noncopyable.h>
 
-#if OS(DARWIN)
-#include <pthread.h>
-#endif
-
 namespace WTF {
 
 /**
@@ -99,14 +95,6 @@ public:
 private:
     void assertIsOnStack()
     {
-#if OS(DARWIN) && ASSERT_ENABLED
-        auto self = pthread_self();
-        void* origin = pthread_get_stackaddr_np(self);
-        rlim_t size = pthread_get_stacksize_np(self);
-
-        ASSERT(origin, this < origin);
-        ASSERT(size, reinterpret_cast<uintptr_t>(origin) - reinterpret_cast<uintptr_t>(this) < size);
-#endif
     }
 
     T& m_ref;

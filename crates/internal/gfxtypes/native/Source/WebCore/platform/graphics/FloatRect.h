@@ -34,16 +34,8 @@
 typedef struct CGRect CGRect;
 #endif
 
-#if PLATFORM(MAC)
-typedef struct CGRect NSRect;
-#endif // PLATFORM(MAC)
-
 #if USE(CAIRO)
 typedef struct _cairo_rectangle cairo_rectangle_t;
-#endif
-
-#if PLATFORM(WIN)
-typedef struct tagRECT RECT;
 #endif
 
 namespace WTF {
@@ -225,10 +217,6 @@ public:
 #if USE(CAIRO)
     FloatRect(const cairo_rectangle_t&);
     operator cairo_rectangle_t() const;
-#endif
-
-#if PLATFORM(WIN)
-    WEBCORE_EXPORT FloatRect(const RECT&);
 #endif
 
     static constexpr FloatRect infiniteRect();

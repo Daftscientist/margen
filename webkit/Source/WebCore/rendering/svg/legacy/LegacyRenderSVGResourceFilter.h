@@ -25,6 +25,7 @@
 
 #include "FilterResults.h"
 #include "GraphicsContextSwitcher.h"
+#include "GraphicsContext.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "SVGFilterRenderer.h"
 #include "SVGUnitTypes.h"

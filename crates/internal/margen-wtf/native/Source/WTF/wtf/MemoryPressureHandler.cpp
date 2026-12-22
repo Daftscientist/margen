@@ -35,21 +35,12 @@
 #include <wtf/NeverDestroyed.h>
 #include <wtf/RAMSize.h>
 
-#if PLATFORM(COCOA)
-#include <wtf/darwin/DispatchExtras.h>
-#endif
-
 namespace WTF {
 
 WTF_EXPORT_PRIVATE bool MemoryPressureHandler::ReliefLogger::s_loggingEnabled = false;
 
-#if PLATFORM(IOS_FAMILY)
-static const double s_conservativeThresholdFraction = 0.5;
-static const double s_strictThresholdFraction = 0.65;
-#else
 static const double s_conservativeThresholdFraction = 0.33;
 static const double s_strictThresholdFraction = 0.5;
-#endif
 static const std::optional<double> s_killThresholdFraction;
 static const Seconds s_pollInterval = 30_s;
 
@@ -67,15 +58,10 @@ static MemoryPressureHandler* memoryPressureHandlerIfExists()
 }
 
 MemoryPressureHandler::MemoryPressureHandler()
-#if (OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(QNX)) && !OS(ANDROID)
+#if OS(LINUX)
     : m_holdOffTimer(RunLoop::mainSingleton(), "MemoryPressureHandler::HoldOffTimer"_s, this, &MemoryPressureHandler::holdOffTimerFired)
-#elif OS(WINDOWS)
-    : m_windowsMeasurementTimer(RunLoop::mainSingleton(), "MemoryPressureHandler::WindowsMeasurementTimer"_s, this, &MemoryPressureHandler::windowsMeasurementTimerFired)
 #endif
 {
-#if PLATFORM(COCOA)
-    setDispatchQueue(mainDispatchQueueSingleton());
-#endif
 }
 
 void MemoryPressureHandler::setMemoryFootprintPollIntervalForTesting(Seconds pollInterval)
@@ -224,9 +210,6 @@ void MemoryPressureHandler::setMemoryFootprintNotificationThresholds(Vector<uint
 void MemoryPressureHandler::measurementTimerFired()
 {
     size_t footprint = memoryFootprint();
-#if PLATFORM(COCOA)
-    RELEASE_LOG(MemoryPressure, "Current memory footprint: %zu MB", footprint / MB);
-#endif
 
     while (m_memoryFootprintNotificationThresholds.size() && footprint > m_memoryFootprintNotificationThresholds.last()) {
         auto notificationThreshold = m_memoryFootprintNotificationThresholds.takeLast();
@@ -367,9 +350,7 @@ void MemoryPressureHandler::ReliefLogger::logMemoryUsageChange()
         m_initialMemory->physical, currentMemory->physical, physicalDiff);
 }
 
-#if !OS(WINDOWS)
 void MemoryPressureHandler::platformInitialize() { }
-#endif
 
 MemoryPressureHandlerConfiguration::MemoryPressureHandlerConfiguration()
     : baseThreshold(std::min(3 * GB, ramSize()))

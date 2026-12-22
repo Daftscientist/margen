@@ -22,11 +22,9 @@
 #include "config.h"
 #include "SVGFEGaussianBlurElement.h"
 
-#include "FEGaussianBlur.h"
 #include "NodeDocument.h"
 #include "NodeName.h"
 #include "SVGDocumentExtensions.h"
-#include "SVGFilterRenderer.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "SVGPropertyOwnerRegistry.h"

@@ -14,7 +14,7 @@ Every crate whose C++ touches WebKit's thread-bound state runs it on the process
 | [tests/names_before_dom.rs](tests/names_before_dom.rs) | Uses the name tables before the DOM: the order that once stopped a program when those crates had engine threads of their own |
 | [tests/host_loop.rs](tests/host_loop.rs) | Drives WebKit's run loop as a host does: dispatched work waits for the host, then runs on the engine thread and builds a DOM there |
 
-Text is measured with `textshape`'s test fonts and images come from `imgcodec`'s samples, so the results do not depend on the machine's fonts.
+Text is measured with `textshape`'s test fonts (the tests install the `textshape` font backend) and images come from `imgcodec`'s samples, so the results do not depend on the machine's fonts.
 
 ## Crates it pulls in
 

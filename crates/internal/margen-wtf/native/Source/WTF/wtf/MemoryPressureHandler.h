@@ -34,14 +34,6 @@
 #include <wtf/Function.h>
 #include <wtf/RunLoop.h>
 
-#if OS(WINDOWS)
-#include <wtf/win/Win32Handle.h>
-#endif
-
-#if PLATFORM(COCOA)
-#include <wtf/darwin/DispatchOSObject.h>
-#endif
-
 namespace WTF {
 
 enum class SystemMemoryPressureStatus : uint8_t {
@@ -98,7 +90,7 @@ public:
     WTF_EXPORT_PRIVATE void NODELETE setMemoryFootprintPollIntervalForTesting(Seconds);
     WTF_EXPORT_PRIVATE void setShouldUsePeriodicMemoryMonitor(bool);
 
-#if OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(QNX)
+#if OS(LINUX)
     WTF_EXPORT_PRIVATE void triggerMemoryPressureEvent(bool isCritical);
 #endif
 
@@ -114,18 +106,12 @@ public:
     bool isUnderMemoryWarning() const
     {
         return m_memoryPressureStatus == SystemMemoryPressureStatus::Warning
-#if PLATFORM(MAC)
-            || m_memoryUsagePolicy == MemoryUsagePolicy::Conservative
-#endif
             || m_isSimulatingMemoryWarning;
     }
 
     bool isUnderMemoryPressure() const
     {
         return m_memoryPressureStatus == SystemMemoryPressureStatus::Critical
-#if PLATFORM(MAC)
-            || m_memoryUsagePolicy >= MemoryUsagePolicy::Strict
-#endif
             || m_isSimulatingMemoryPressure;
     }
 
@@ -136,14 +122,6 @@ public:
     SystemMemoryPressureStatus memoryPressureStatus() const { return m_memoryPressureStatus; }
 
     WTF_EXPORT_PRIVATE MemoryUsagePolicy currentMemoryUsagePolicy();
-
-#if PLATFORM(COCOA)
-    void setDispatchQueue(OSObjectPtr<dispatch_queue_t>&& queue)
-    {
-        RELEASE_ASSERT(!m_installed);
-        m_dispatchQueue = WTF::move(queue);
-    }
-#endif
 
     class ReliefLogger {
         WTF_DEPRECATED_MAKE_FAST_ALLOCATED(ReliefLogger);
@@ -258,24 +236,11 @@ private:
 
     Configuration m_configuration;
 
-#if OS(WINDOWS)
-    friend VOID CALLBACK lowMemoryNotificationCallback(PVOID, BOOLEAN);
-    void windowsMeasurementTimerFired();
-    void windowsLowMemoryNotificationFired();
-    void beginWaitingForLowMemoryNotification();
-    RunLoop::Timer m_windowsMeasurementTimer;
-    Win32Handle m_lowMemoryHandle;
-    HANDLE m_lowMemoryWaitHandle { nullptr };
-#endif
-
-#if (OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(QNX)) && !OS(ANDROID)
+#if OS(LINUX)
     RunLoop::Timer m_holdOffTimer;
     void holdOffTimerFired();
 #endif
 
-#if PLATFORM(COCOA)
-    OSObjectPtr<dispatch_queue_t> m_dispatchQueue;
-#endif
 };
 
 } // namespace WTF

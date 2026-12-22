@@ -19,7 +19,7 @@ cargo run -p html-to-png -- page.html page.png --width 800 --height 600
 | 2 | [`cssstyle`](../../crates/cssstyle/README.md) | The computed style of every element is resolved against the viewport |
 | 3 | [`boxlayout`](../../crates/boxlayout/README.md) | Blocks, floats and lines of text are placed, without a render tree |
 | 4 | [`boxpaint`](../../crates/boxpaint/README.md) | The boxes become drawing commands in CSS painting order |
-| 5 | [`paintlist`](../../crates/paintlist/README.md), [`textshape`](../../crates/support/textshape/README.md) | The commands are recorded as a display list; text is shaped into glyphs |
+| 5 | [`paintlist`](../../crates/paintlist/README.md), [`textshape`](../../crates/support/textshape/README.md) | The commands are recorded as a display list; text is shaped into glyphs by the `textshape` font backend, which the example installs |
 | 6 | [`pixpaint`](../../crates/pixpaint/README.md) | The display list is replayed into pixels with Skia |
 | 7 | this example | The pixels are written as a PNG file |
 

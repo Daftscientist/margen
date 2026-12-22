@@ -47,6 +47,10 @@
 //! assert_eq!(back.to_layout_text(), "RenderView (anonymous) at (0,0) size 800x600\n");
 //! ```
 
+#![no_std]
+
+extern crate alloc;
+
 mod decode;
 mod encode;
 mod json;
@@ -61,7 +65,8 @@ mod wire {
     pub(crate) mod reader;
 }
 
-use std::fmt;
+use alloc::{string::String, vec::Vec};
+use core::fmt;
 
 pub use model::{
     BoxRow, Boxes, Fragment, Fragments, Image, ImageKind, Images, Insets, Line, Lines, Matrix, Node, NodeKind, Nodes,
@@ -129,8 +134,8 @@ impl fmt::Display for DecodeError {
     }
 }
 
-impl std::error::Error for DecodeError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl core::error::Error for DecodeError {
+    fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
         match self {
             DecodeError::Invalid(e) => Some(e),
             _ => None,

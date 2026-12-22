@@ -31,7 +31,6 @@
 
 #pragma once
 
-#include <mutex>
 #include <optional>
 #include <stdint.h>
 #include <wtf/Atomics.h>
@@ -57,16 +56,8 @@
 #include <wtf/WordLock.h>
 #include <wtf/text/AtomStringTable.h>
 
-#if USE(PTHREADS) && !OS(DARWIN)
+#if USE(PTHREADS)
 #include <signal.h>
-#endif
-
-#if OS(WINDOWS)
-#include <array>
-#endif
-
-#if HAVE(QOS_CLASSES)
-#include <dispatch/dispatch.h>
 #endif
 
 // X11 headers define a bunch of macros with common terms, interfering with WebCore and WTF enum values.
@@ -98,7 +89,7 @@ class WTF_CAPABILITY("is current") Thread : public ThreadSafeRefCountedAndCanMak
 public:
     friend class ThreadGroup;
     friend WTF_EXPORT_PRIVATE void initialize();
-#if OS(LINUX)
+#if OS(LINUX) && !USE(MARGEN_PLATFORM)
     friend class HighPriorityThreads;
 #endif
 
@@ -127,10 +118,6 @@ public:
     static constexpr QOS defaultQOS = defaultThreadQOS;
     static constexpr SchedulingPolicy defaultSchedulingPolicy = defaultThreadSchedulingPolicy;
 
-#if HAVE(QOS_CLASSES)
-    static dispatch_qos_class_t dispatchQOSClass(QOS);
-#endif
-
     // Returns nullptr if thread creation failed.
     // The thread name must be a literal since on some platforms it's passed in to the thread.
     WTF_EXPORT_PRIVATE static Ref<Thread> create(ASCIILiteral threadName, Function<void()>&&, ThreadType = ThreadType::Unknown, QOS = defaultQOS, SchedulingPolicy = defaultSchedulingPolicy, StackAllocationSpecification = { });
@@ -145,35 +132,6 @@ public:
 
     uint32_t uid() const { return m_uid; }
 
-#if OS(WINDOWS)
-    // Returns ThreadIdentifier directly. It is useful if the user only cares about identity
-    // of threads. At that time, users should know that holding this ThreadIdentifier does not ensure
-    // that the thread information is alive. While Thread::currentSingleton() is not safe if it is called
-    // from the destructor of the other TLS data, currentID() always returns meaningful thread ID.
-    WTF_EXPORT_PRIVATE static ThreadIdentifier currentID();
-
-    ThreadIdentifier id() const { return m_id; }
-
-    class SpecificStorage {
-    public:
-        using DestroyFunction = void (*)(void*);
-        WTF_EXPORT_PRIVATE static bool allocateKey(int& key, DestroyFunction);
-        WTF_EXPORT_PRIVATE void* get(int key);
-        WTF_EXPORT_PRIVATE void set(int key, void* value);
-        void destroySlots();
-
-    private:
-        static constexpr size_t s_maxKeys = 32;
-        static Atomic<size_t> s_numberOfKeys;
-        static std::array<Atomic<DestroyFunction>, s_maxKeys> s_destroyFunctions;
-        std::array<void*, s_maxKeys> m_slots { };
-    };
-
-    SpecificStorage& specificStorage() LIFETIME_BOUND { return m_specificStorage; };
-
-    struct ThreadHolder;
-#endif
-
     WTF_EXPORT_PRIVATE void changePriority(int);
     WTF_EXPORT_PRIVATE int waitForCompletion();
     WTF_EXPORT_PRIVATE void detach();
@@ -182,12 +140,8 @@ public:
     // margen-platform cannot suspend another thread: suspend() always fails with 1. Nothing in Margen suspends threads
     // (WebKit does it for JavaScriptCore's garbage collector and sampling profiler, which Margen does not have).
     using PlatformSuspendError = int;
-#elif OS(DARWIN)
-    using PlatformSuspendError = kern_return_t;
 #elif USE(PTHREADS)
     using PlatformSuspendError = int;
-#elif OS(WINDOWS)
-    using PlatformSuspendError = DWORD;
 #endif
 
     WTF_EXPORT_PRIVATE Expected<void, PlatformSuspendError> suspend(const ThreadSuspendLocker&);
@@ -215,10 +169,6 @@ public:
     bool isRealtime() const { return m_schedulingPolicy == SchedulingPolicy::Realtime; }
 
     QOS qos() const { return m_qos; }
-
-#if HAVE(QOS_CLASSES)
-    WTF_EXPORT_PRIVATE static void setGlobalMaxQOSClass(qos_class_t);
-#endif
 
 #if HAVE(THREAD_TIME_CONSTRAINTS)
     // Set thread timing constraints, which allows the scheduler to demote
@@ -287,10 +237,6 @@ public:
         m_savedLastStackTop = lastStackTop;
     }
 
-#if OS(DARWIN)
-    mach_port_t machThread() { return m_platformThread; }
-#endif
-
     bool isCompilationThread() const { return m_isCompilationThread; }
     bool isJSThread() const { return m_isJSThread; }
     GCThreadType gcThreadType() const { return static_cast<GCThreadType>(m_gcThreadType); }
@@ -300,11 +246,7 @@ public:
     ThreadLikeAssertion threadLikeAssertion() const { return createThreadLikeAssertion(m_uid); }
 
     // Returns nullptr if thread-specific storage was not initialized.
-#if OS(WINDOWS)
-    WTF_EXPORT_PRIVATE static Thread* currentMayBeNull();
-#else
     static Thread* currentMayBeNull();
-#endif
 
 private:
     void updateSchedulingAttributes(SchedulingState) const;
@@ -334,12 +276,8 @@ protected:
     void establishPlatformSpecificHandle(PlatformThreadHandle, ThreadIdentifier);
 #endif
 
-#if USE(PTHREADS) && !OS(DARWIN)
+#if USE(PTHREADS)
     static void signalHandlerSuspendResume(int, siginfo_t*, void* ucontext);
-#endif
-
-#if HAVE(QOS_CLASSES)
-    static qos_class_t adjustedQOSClass(qos_class_t);
 #endif
 
     static const char* NODELETE normalizeThreadName(const char* threadName);
@@ -370,7 +308,7 @@ protected:
     // For pthread, the Thread instance is ref'ed and held in thread-specific storage. It will be deref'ed by destructTLS at thread destruction time.
     // It employs pthreads-specific 2-pass destruction to reliably remove Thread.
 
-#if !HAVE(FAST_TLS) && !OS(WINDOWS)
+#if !HAVE(FAST_TLS)
     static WTF_EXPORT_PRIVATE ThreadSpecificKey s_key;
     // One time initialization for this class as a whole.
     // This method must be called before initializeTLS() and it is not thread-safe.
@@ -407,20 +345,12 @@ protected:
     const uint32_t m_uid;
 #if USE(MARGEN_PLATFORM)
     ThreadIdentifier m_id { 0 };
-#elif OS(WINDOWS)
-    ThreadIdentifier m_id { 0 };
-#elif OS(DARWIN)
-    mach_port_t m_platformThread { MACH_PORT_NULL };
 #elif USE(PTHREADS)
 #if OS(LINUX)
     ThreadIdentifier m_id { 0 };
 #endif
     PlatformRegisters* m_platformRegisters { nullptr };
     unsigned m_suspendCount { 0 };
-#endif
-
-#if OS(WINDOWS)
-    SpecificStorage m_specificStorage;
 #endif
 
     AtomStringTable* m_currentAtomStringTable { nullptr };
@@ -436,7 +366,6 @@ public:
     RefPtr<ClientData> m_clientData { nullptr };
 };
 
-#if !OS(WINDOWS)
 inline Thread* Thread::currentMayBeNull()
 {
 #if !HAVE(FAST_TLS)
@@ -446,7 +375,6 @@ inline Thread* Thread::currentMayBeNull()
     return static_cast<Thread*>(_pthread_getspecific_direct(WTF_THREAD_DATA_KEY));
 #endif
 }
-#endif
 
 inline Thread& Thread::currentSingleton()
 {
@@ -456,7 +384,7 @@ inline Thread& Thread::currentSingleton()
     // WRT JavaScriptCore:
     //    Thread::initializeTLSKey() is initially called from initialize(), ensuring
     //    this is initially called in a callOnce locked context.
-#if !HAVE(FAST_TLS) && !OS(WINDOWS)
+#if !HAVE(FAST_TLS)
     if (Thread::s_key == InvalidThreadSpecificKey) [[unlikely]]
         WTF::initialize();
 #endif

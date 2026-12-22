@@ -24,17 +24,12 @@
 #pragma once
 
 #include <WebCore/FilterEffect.h>
+// Margen: the primitive's parameter values are in gfxtypes, where the SVG DOM reads them.
+#include <WebCore/FilterEffectValues.h>
 #include <WebCore/FloatPoint.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
-
-enum class EdgeModeType : uint8_t {
-    Unknown,
-    Duplicate,
-    Wrap,
-    None
-};
 
 class FEConvolveMatrix final : public FilterEffect {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(FEConvolveMatrix);

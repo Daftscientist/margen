@@ -8,19 +8,29 @@ repository.workspace = true
 links = "margen_domtree"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "cssparse/std-host", "webnames/std-host", "resload/std-host", "webdata/std-host", "htmlparse/std-host", "fontcore/std-host", "margen-abi/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../internal/margen-wtf" }
-cssparse = { path = "../cssparse" }
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
+cssparse = { path = "../cssparse", default-features = false }
 # The name tables, built on the engine thread before the DOM's first call (the DOM initializer).
-webnames = { path = "../internal/webnames" }
+webnames = { path = "../internal/webnames", default-features = false }
 # Resource requests and responses, form data, blobs, the cached resources and the memory cache.
-resload = { path = "../support/resload" }
+resload = { path = "../support/resload", default-features = false }
 # Origins and the security policy, URL scheme rules, MIME and content types, text decoding.
-webdata = { path = "../internal/webdata" }
+webdata = { path = "../internal/webdata", default-features = false }
 # Headers only: the DOM uses htmlparse's SegmentedString and Attribute types.
-htmlparse = { path = "../htmlparse" }
+htmlparse = { path = "../htmlparse", default-features = false }
+# The font classes, with no font backend: FontCascade in popup menus, date and time fields and the DOM layer registry,
+# FontSelector in Document, Font in CachedFont.
+fontcore = { path = "../support/fontcore", default-features = false }
 # The C ABI conventions of margen/localization.h (strings, callbacks, status codes) and their Rust side.
-margen-abi = { path = "../internal/margen-abi" }
+margen-abi = { path = "../internal/margen-abi", default-features = false }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

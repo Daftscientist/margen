@@ -8,7 +8,7 @@
 //! them into pixels) alike.
 
 use boxpaint::{PaintItem, Point, Rect};
-use paintlist::{GraphicsContext, Path};
+use paintlist::{GraphicsContext, Path, TextPainting};
 
 use crate::scene::Scene;
 use crate::Error;
@@ -44,7 +44,7 @@ pub fn draw(items: &[PaintItem], scene: &Scene, context: &mut dyn GraphicsContex
             }
             PaintItem::Text { text, fragment, origin, color } => {
                 // The painter names the run; the scene has its characters and the font layout measured them in.
-                // The font layer shapes the run into glyphs and draws them (the engine's `FontCascade::drawText`).
+                // paintlist shapes the run into glyphs with the font and draws them (the engine's `FontCascade::drawText`).
                 if let Some((font, run)) = scene.text_run(text, fragment) {
                     context.set_fill_color(color.to_array());
                     font.draw_text(context, &run.text, run.right_to_left, point(origin));

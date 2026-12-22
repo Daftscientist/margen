@@ -89,10 +89,6 @@
 #include <wtf/unicode/UTF8Conversion.h>
 #include <wtf/unicode/icu/ICUHelpers.h>
 
-#if OS(WINDOWS)
-#include <windows.h>
-#endif
-
 namespace WTF {
 
 static Lock innerTimeZoneOverrideLock;
@@ -119,7 +115,6 @@ const std::array<int8_t, 12> daysInMonths {
     31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 };
 
-#if !OS(WINDOWS) || HAVE(TM_GMTOFF)
 static inline void getLocalTime(const time_t* localTime, struct tm* localTM)
 {
 #if HAVE(LOCALTIME_R)
@@ -128,7 +123,6 @@ static inline void getLocalTime(const time_t* localTime, struct tm* localTM)
     localtime_s(localTime, localTM);
 #endif
 }
-#endif
 
 static void appendTwoDigitNumber(StringBuilder& builder, int number)
 {
@@ -197,25 +191,6 @@ int equivalentYearForDST(int year)
 
 static int32_t calculateUTCOffset()
 {
-#if OS(WINDOWS)
-    TIME_ZONE_INFORMATION timeZoneInformation;
-    DWORD rc = 0;
-
-    SYSTEMTIME systemTime;
-    ::GetSystemTime(&systemTime);
-    rc = ::GetTimeZoneInformationForYear(systemTime.wYear, nullptr, &timeZoneInformation);
-    if (rc == TIME_ZONE_ID_INVALID)
-        return 0;
-
-    int32_t bias = timeZoneInformation.Bias;
-
-    if (rc == TIME_ZONE_ID_DAYLIGHT)
-        bias += timeZoneInformation.DaylightBias;
-    else if (rc == TIME_ZONE_ID_STANDARD || rc == TIME_ZONE_ID_UNKNOWN)
-        bias += timeZoneInformation.StandardBias;
-
-    return -bias * 60 * 1000;
-#else
     time_t localTime = time(0);
     tm localt;
     getLocalTime(&localTime, &localt);
@@ -246,21 +221,9 @@ static int32_t calculateUTCOffset()
 #endif
 
     return static_cast<int32_t>(utcOffset * 1000);
-#endif
 }
 
 #if !HAVE(TM_GMTOFF)
-
-#if OS(WINDOWS)
-// Code taken from <https://learn.microsoft.com/en-us/windows/win32/sysinfo/converting-a-time-t-value-to-a-file-time>
-static void UnixTimeToFileTime(time_t t, LPFILETIME pft)
-{
-    ULARGE_INTEGER timeValue;
-    timeValue.QuadPart = (t * 10000000LL) + 116444736000000000LL;
-    pft->dwLowDateTime = timeValue.LowPart;
-    pft->dwHighDateTime = timeValue.HighPart;
-}
-#endif
 
 /*
  * Get the DST offset for the time passed in.
@@ -274,22 +237,10 @@ static double calculateDSTOffset(time_t localTime, double utcOffset)
     int offsetHour =  msToHours(offsetTime);
     int offsetMinute =  msToMinutes(offsetTime);
 
-#if OS(WINDOWS)
-    FILETIME utcFileTime;
-    UnixTimeToFileTime(localTime, &utcFileTime);
-    SYSTEMTIME utcSystemTime, localSystemTime;
-    if (!::FileTimeToSystemTime(&utcFileTime, &utcSystemTime))
-        return 0;
-    if (!::SystemTimeToTzSpecificLocalTime(nullptr, &utcSystemTime, &localSystemTime))
-        return 0;
-
-    double diff = ((localSystemTime.wHour - offsetHour) * secondsPerHour) + ((localSystemTime.wMinute - offsetMinute) * 60);
-#else
     tm localTM;
     getLocalTime(&localTime, &localTM);
 
     double diff = ((localTM.tm_hour - offsetHour) * secondsPerHour) + ((localTM.tm_min - offsetMinute) * 60);
-#endif
 
     if (diff < 0)
         diff += secondsPerDay;

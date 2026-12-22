@@ -123,8 +123,6 @@ const CString& sandboxedUserRuntimeDirectory()
     std::call_once(onceKey, [] {
 #if PLATFORM(GTK)
         static constexpr ASCIILiteral baseDirectory = "webkitgtk"_s;
-#elif PLATFORM(WPE)
-        static constexpr ASCIILiteral baseDirectory = "wpe"_s;
 #else
         static constexpr ASCIILiteral baseDirectory = "javascriptcore"_s;
 #endif

@@ -24,7 +24,9 @@ Threads are optional. A host with none runs the engine single-threaded: the prog
 
 ## Rust API
 
-In [src/lib.rs](src/lib.rs): the `Platform` trait a host implements (with `Threads` and `Fonts` for the optional parts), `install` and `install_default`, and the services the engine calls: `time`, `random`, `pages`, `stack`, `thread`, `tls`, `sync` (`Mutex` and `Condvar` that work with any host) and `fonts`.
+In [src/lib.rs](src/lib.rs): the `Platform` trait a host implements (with `Threads` and `Fonts` for the optional parts), `install` and `install_default`, and the services the engine calls: `time` (with `Instant`, a point on the host's monotonic clock), `random`, `pages`, `stack`, `thread`, `tls`, `sync` and `fonts`.
+
+`sync` has what the engine's Rust needs in place of `std::sync`, for any host: `Mutex`, `Condvar`, `Once` (runs a function once, however many threads ask) and `OnceLock` (a value set once). `thread::catch_panic` and `thread::resume_panic` carry a panic from one thread to another, as the engine thread does with a job that panics: the host catches it (margen-host-std with `std::panic`), and a host with no threads catches nothing, since the panic is already on the caller's thread.
 
 A host for a board with no operating system, in outline (the methods left out have the same shape):
 

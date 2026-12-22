@@ -14,7 +14,12 @@
 //! assert!(!is_same_origin("https://example.com/", "http://example.com/"));
 //! ```
 
-use std::os::raw::c_char;
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{borrow::ToOwned, string::String};
+use core::ffi::c_char;
 
 // The value types' native code needs WTF and the WebCore base; make sure their static library is part of the link.
 extern crate margen_wtf;
@@ -69,7 +74,7 @@ impl Url {
         let (input, base) = (input.to_owned(), base.to_owned());
         on_engine_thread(move || {
             let part = |index: u32| -> (bool, String, bool) {
-                let (mut out, mut len, mut present) = (std::ptr::null_mut(), 0, false);
+                let (mut out, mut len, mut present) = (core::ptr::null_mut(), 0, false);
                 // SAFETY: the inputs are valid UTF-8 for their lengths; the shim returns a malloc'ed copy of `len` bytes.
                 let valid = unsafe {
                     margen_webdata_url_part(
@@ -113,8 +118,8 @@ impl Url {
     }
 }
 
-impl std::fmt::Display for Url {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Display for Url {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.write_str(&self.href)
     }
 }
@@ -305,16 +310,16 @@ impl ContentType {
     }
 }
 
-impl std::fmt::Display for ContentType {
+impl core::fmt::Display for ContentType {
     /// The value in its normalized form: lowercase type, subtype and parameter names, quoted only where needed.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.write_str(&self.serialization)
     }
 }
 
 /// One part of a `Content-Type` value; runs on the engine thread.
 fn content_type_part(value: &str, part: u32, parameter: &str) -> Option<String> {
-    let (mut out, mut len) = (std::ptr::null_mut(), 0);
+    let (mut out, mut len) = (core::ptr::null_mut(), 0);
     // SAFETY: the inputs are valid UTF-8 for their lengths; the shim returns a malloc'ed copy of `len` bytes.
     let valid = unsafe {
         margen_webdata_content_type_part(
@@ -439,7 +444,7 @@ pub fn decode(bytes: &[u8], kind: TextKind, default_encoding: &str) -> Decoded {
         TextKind::Xml => 2,
     };
     on_engine_thread(move || {
-        let (mut encoding, mut encoding_len, mut len) = (std::ptr::null_mut(), 0, 0);
+        let (mut encoding, mut encoding_len, mut len) = (core::ptr::null_mut(), 0, 0);
         // SAFETY: the inputs are valid for their lengths; the shim returns malloc'ed UTF-8 copies.
         let text = unsafe {
             take_string(
@@ -462,7 +467,7 @@ pub fn decode(bytes: &[u8], kind: TextKind, default_encoding: &str) -> Decoded {
 
 /// Copy a malloc'ed UTF-8 buffer of `len` bytes from the shim into a `String` and free it.
 unsafe fn take_string(ptr: *mut c_char, len: usize) -> String {
-    let bytes = std::slice::from_raw_parts(ptr.cast::<u8>(), len);
+    let bytes = core::slice::from_raw_parts(ptr.cast::<u8>(), len);
     let out = String::from_utf8_lossy(bytes).into_owned();
     margen_webdata_string_free(ptr);
     out

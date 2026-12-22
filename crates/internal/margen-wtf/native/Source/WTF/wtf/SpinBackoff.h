@@ -131,19 +131,8 @@ private:
 #endif
 
 // Tuned empirically.
-#if CPU(ARM64) && OS(MACOS)
-    static constexpr unsigned s_pauseSteps = 9;
-    static constexpr unsigned s_yieldSteps = 5;
-#elif CPU(ARM64) && OS(IOS_FAMILY)
-    static constexpr unsigned s_pauseSteps = 9;
-    static constexpr unsigned s_yieldSteps = 10;
-#elif OS(DARWIN) || OS(WINDOWS)
-    static constexpr unsigned s_pauseSteps = 0;
-    static constexpr unsigned s_yieldSteps = 40;
-#else
     static constexpr unsigned s_pauseSteps = 6 + s_extraPauseSteps;
     static constexpr unsigned s_yieldSteps = 0;
-#endif
     static constexpr unsigned s_spinLimit = s_pauseSteps + s_yieldSteps;
 
     unsigned m_spinCount { 0 };

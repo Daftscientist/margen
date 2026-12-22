@@ -36,10 +36,6 @@
 #include "StyleSheetContents.h"
 #include "TextResourceDecoder.h"
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 namespace WebCore {
 
 CachedCSSStyleSheet::CachedCSSStyleSheet(CachedResourceRequest&& request, PAL::SessionID sessionID, const CookieRequestHeaderProvider* cookieJar)
@@ -152,10 +148,6 @@ bool CachedCSSStyleSheet::canUseSheet(MIMETypeCheckHint mimeTypeCheckHint, bool*
 
     // https://html.spec.whatwg.org/#fetching-and-processing-a-resource-from-a-link-element:processresponseconsumebody
     auto shouldAvoidUsingStyleSheetDueToUnsuccessfulRequest = [&] {
-#if PLATFORM(COCOA)
-        if (!linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::DoNotLoadStyleSheetIfHTTPStatusIsNotOK))
-            return false;
-#endif
         return response().url().protocolIsInHTTPFamily() && !response().isSuccessful();
     }();
 

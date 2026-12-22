@@ -173,10 +173,6 @@ std::optional<MappedFileData> FileHandle::map(MappedFileMode mapMode, FileOpenMo
     case FileOpenMode::ReadWrite:
         pageProtection = PROT_READ | PROT_WRITE;
         break;
-#if OS(DARWIN)
-    case FileOpenMode::EventsOnly:
-        ASSERT_NOT_REACHED();
-#endif
     }
 
     auto fileData = MmapSpan<uint8_t>::mmap(nullptr, size, pageProtection, MAP_FILE | (mapMode == MappedFileMode::Shared ? MAP_SHARED : MAP_PRIVATE), platformHandle());

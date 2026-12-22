@@ -261,13 +261,6 @@
 #include "ContentChangeObserver.h"
 #endif
 
-#if PLATFORM(IOS_FAMILY)
-#include "DeviceMotionClientIOS.h"
-#include "DeviceMotionController.h"
-#include "DeviceOrientationClientIOS.h"
-#include "DeviceOrientationController.h"
-#endif
-
 #if ENABLE(IOS_GESTURE_EVENTS)
 #include "GestureEvent.h"
 #endif
@@ -434,12 +427,6 @@ Document::Document(HostConstruction, DocumentHost* host, const Settings& setting
     , m_xmlVersion("1.0"_s)
     , m_intersectionObserversInitialUpdateTimer(*this, &Document::intersectionObserversInitialUpdateTimerFired)
     , m_loadEventDelayTimer(*this, &Document::loadEventDelayTimerFired)
-#if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
-    , m_deviceMotionClient(makeUnique<DeviceMotionClientIOS>(pageHost() ? pageHost()->deviceOrientationUpdateProvider() : nullptr))
-    , m_deviceMotionController(makeUnique<DeviceMotionController>(*m_deviceMotionClient))
-    , m_deviceOrientationClient(makeUnique<DeviceOrientationClientIOS>(pageHost() ? pageHost()->deviceOrientationUpdateProvider() : nullptr))
-    , m_deviceOrientationController(makeUnique<DeviceOrientationController>(*m_deviceOrientationClient))
-#endif
     , m_pendingTasksTimer(*this, &Document::pendingTasksTimerFired)
     , m_visualUpdatesSuppressionTimer(*this, &Document::visualUpdatesSuppressionTimerFired)
     , m_sharedObjectPoolClearTimer(*this, &Document::clearSharedObjectPool)
@@ -571,11 +558,6 @@ Document::~Document()
     ASSERT(!m_disabledFieldsetElementsCount);
     ASSERT(m_ranges.isEmpty());
     ASSERT(m_inDocumentShadowRoots.isEmptyIgnoringNullReferences());
-
-#if ENABLE(DEVICE_ORIENTATION) && PLATFORM(IOS_FAMILY)
-    m_deviceMotionClient->deviceMotionControllerDestroyed();
-    m_deviceOrientationClient->deviceOrientationControllerDestroyed();
-#endif
 
     if (m_templateDocument)
         m_templateDocument->setTemplateDocumentHost(nullptr); // balanced in templateDocument().
@@ -2106,11 +2088,6 @@ void Document::visibilityStateChanged()
         client.visibilityStateChanged();
     });
 
-#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
-    if (RefPtr host = pageHost(); host && host->shouldUpdateCaptureAfterVisibilityChange())
-        updateCaptureAccordingToMutedState();
-#endif
-
     if (!hidden()) {
         auto callbacks = std::exchange(m_whenIsVisibleHandlers, { });
         for (auto& callback : callbacks)
@@ -2491,12 +2468,6 @@ void Document::suspendDeviceMotionAndOrientationUpdates()
     if (m_areDeviceMotionAndOrientationUpdatesSuspended)
         return;
     m_areDeviceMotionAndOrientationUpdatesSuspended = true;
-#if ENABLE(DEVICE_ORIENTATION) && PLATFORM(IOS_FAMILY)
-    if (m_deviceMotionController)
-        m_deviceMotionController->suspendUpdates();
-    if (m_deviceOrientationController)
-        m_deviceOrientationController->suspendUpdates();
-#endif
 }
 
 void Document::resumeDeviceMotionAndOrientationUpdates()
@@ -2504,12 +2475,6 @@ void Document::resumeDeviceMotionAndOrientationUpdates()
     if (!m_areDeviceMotionAndOrientationUpdatesSuspended)
         return;
     m_areDeviceMotionAndOrientationUpdatesSuspended = false;
-#if ENABLE(DEVICE_ORIENTATION) && PLATFORM(IOS_FAMILY)
-    if (m_deviceMotionController)
-        m_deviceMotionController->resumeUpdates();
-    if (m_deviceOrientationController)
-        m_deviceOrientationController->resumeUpdates();
-#endif
 }
 
 void Document::suspendFontLoading()
@@ -3523,19 +3488,6 @@ void Document::metaElementColorSchemeChanged()
 }
 #endif
 
-#if PLATFORM(IOS_FAMILY)
-
-void Document::processFormatDetection(const String& features)
-{
-    // FIXME: Find a better place for this function.
-    processFeaturesString(features, FeatureMode::Viewport, [this](StringView key, StringView value) {
-        if (equalLettersIgnoringASCIICase(key, "telephone"_s) && equalLettersIgnoringASCIICase(value, "no"_s))
-            m_isTelephoneNumberParsingAllowed = false;
-    });
-}
-
-#endif
-
 void Document::processReferrerPolicy(const String& policy, ReferrerPolicySource source)
 {
     ASSERT(!policy.isNull());
@@ -4017,14 +3969,6 @@ void Document::visibilityAdjustmentStateDidChange()
         audioProducer->visibilityAdjustmentStateDidChange();
 }
 
-#if PLATFORM(IOS_FAMILY)
-void Document::sceneIdentifierDidChange()
-{
-    for (Ref audioProducer : m_audioProducers)
-        audioProducer->sceneIdentifierDidChange();
-}
-#endif
-
 #if ENABLE(MEDIA_STREAM) && ENABLE(MEDIA_SESSION)
 
 void Document::cameraCaptureStateDidChange()
@@ -4250,10 +4194,6 @@ void Document::invalidateRenderingDependentRegions()
     setTouchEventRegionsNeedUpdate();
 #endif
 
-#if PLATFORM(IOS_FAMILY)
-    if (RefPtr host = pageHost(); host && frameView())
-        host->eventTrackingRegionsChanged();
-#endif
 }
 
 bool Document::setFocusedElement(Element* element, BroadcastFocusedElement broadcast)
@@ -4389,7 +4329,7 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
         DOMLayerRegistry::style().updateDriver(*this).setElementFocus(focusedElement.get(), true);
     }
 
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
     // GTK relies on creating the AXObjectCache when a focus change happens.
     if (CheckedPtr cache = ensureAXSink())
 #else
@@ -5751,33 +5691,6 @@ const DocumentImmersive& Document::immersive() const
         return const_cast<Document&>(*this).ensureImmersive();
     return *m_immersive;
 }
-#endif
-
-#if ENABLE(DEVICE_ORIENTATION) && PLATFORM(IOS_FAMILY)
-
-DeviceMotionController& Document::deviceMotionController() const
-{
-    return *m_deviceMotionController;
-}
-
-void Document::simulateDeviceMotionChange(double xAcceleration, double yAcceleration, double zAcceleration, double xAccelerationIncludingGravity, double yAccelerationIncludingGravity, double zAccelerationIncludingGravity, double xRotationRate, double yRotationRate, double zRotationRate)
-{
-    Ref motion = DeviceMotionData::create(DeviceMotionData::Acceleration::create(xAcceleration, yAcceleration, zAcceleration), DeviceMotionData::Acceleration::create(xAccelerationIncludingGravity, yAccelerationIncludingGravity, zAccelerationIncludingGravity), DeviceMotionData::RotationRate::create(xRotationRate, yRotationRate, zRotationRate), std::nullopt);
-
-    deviceMotionController().didChangeDeviceMotion(motion.ptr());
-}
-
-DeviceOrientationController& Document::deviceOrientationController() const
-{
-    return *m_deviceOrientationController;
-}
-
-void Document::simulateDeviceOrientationChange(double alpha, double beta, double gamma)
-{
-    Ref orientation = DeviceOrientationData::create(alpha, beta, gamma, std::nullopt, std::nullopt);
-    deviceOrientationController().didChangeDeviceOrientation(orientation.ptr());
-}
-
 #endif
 
 void Document::decrementLoadEventDelayCount()

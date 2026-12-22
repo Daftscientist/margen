@@ -31,14 +31,8 @@
 #include <wtf/text/ASCIILiteral.h>
 #include <wtf/text/StringToIntegerConversion.h>
 
-#if OS(DARWIN)
-#include <sys/sysctl.h>
-#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU)
+#if OS(LINUX)
 #include <unistd.h>
-#elif OS(QNX)
-#include <sys/syspage.h>
-#elif OS(WINDOWS)
-#include <windows.h>
 #endif
 
 namespace WTF {
@@ -65,50 +59,14 @@ int numberOfProcessorCores()
         SAFE_FPRINTF(stderr, "WARNING: failed to parse %s=%s\n", coresEnvName, coresEnv);
     }
 
-#if OS(DARWIN)
-    unsigned result;
-    size_t length = sizeof(result);
-    std::array name {
-            CTL_HW,
-            HW_AVAILCPU
-    };
-    int sysctlResult = sysctl(name.data(), name.size(), &result, &length, 0, 0);
-
-    s_numberOfCores = sysctlResult < 0 ? defaultIfUnavailable : result;
-#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU)
+#if OS(LINUX)
     long sysconfResult = sysconf(_SC_NPROCESSORS_ONLN);
 
     s_numberOfCores = sysconfResult < 0 ? defaultIfUnavailable : static_cast<int>(sysconfResult);
-#elif OS(QNX)
-    int numCpuQNX = _syspage_ptr->num_cpu;
-    s_numberOfCores = numCpuQNX < 0 ? defaultIfUnavailable : numCpuQNX;
-#elif OS(WINDOWS)
-    UNUSED_PARAM(defaultIfUnavailable);
-    SYSTEM_INFO sysInfo;
-    GetSystemInfo(&sysInfo);
-
-    s_numberOfCores = sysInfo.dwNumberOfProcessors;
 #else
     s_numberOfCores = defaultIfUnavailable;
 #endif
     return s_numberOfCores;
 }
-
-#if OS(DARWIN)
-int numberOfPhysicalProcessorCores()
-{
-    static int32_t numCores = [] {
-        constexpr int32_t defaultIfUnavailable = 1;
-        size_t valueSize = sizeof(numCores);
-        int32_t numCores = 0;
-        int result = sysctlbyname("hw.physicalcpu_max", &numCores, &valueSize, nullptr, 0);
-        if (result < 0)
-            return defaultIfUnavailable;
-        return numCores;
-    }();
-
-    return numCores;
-}
-#endif
 
 }

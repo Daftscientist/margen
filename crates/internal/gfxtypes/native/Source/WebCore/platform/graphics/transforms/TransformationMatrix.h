@@ -42,17 +42,6 @@ typedef struct CATransform3D CATransform3D;
 #if USE(CG)
 typedef struct CGAffineTransform CGAffineTransform;
 #endif
-#if PLATFORM(COCOA)
-#include <simd/simd.h>
-#endif
-
-#if PLATFORM(WIN) || (PLATFORM(GTK) && OS(WINDOWS))
-#if COMPILER(MINGW) && !COMPILER(MINGW64)
-typedef struct _XFORM XFORM;
-#else
-typedef struct tagXFORM XFORM;
-#endif
-#endif
 
 namespace WTF {
 class TextStream;
@@ -74,7 +63,7 @@ class TransformationMatrix {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(TransformationMatrix, WEBCORE_EXPORT);
 public:
 
-#if (PLATFORM(IOS_FAMILY) && CPU(ARM_THUMB2)) || defined(TRANSFORMATION_MATRIX_USE_X86_64_SSE2)
+#if defined(TRANSFORMATION_MATRIX_USE_X86_64_SSE2)
     typedef std::array<std::array<double, 4>, 4> Matrix4 __attribute__((aligned (16)));
 #else
     typedef std::array<std::array<double, 4>, 4> Matrix4;
@@ -401,16 +390,6 @@ public:
 #if USE(CG)
     WEBCORE_EXPORT TransformationMatrix(const CGAffineTransform&);
     WEBCORE_EXPORT operator CGAffineTransform() const;
-#endif
-#if PLATFORM(COCOA)
-    WEBCORE_EXPORT TransformationMatrix(const simd_float4x4&);
-    WEBCORE_EXPORT operator simd_float4x4() const;
-
-    WEBCORE_EXPORT static TransformationMatrix makeLookAt(simd_float3, simd_float3);
-#endif
-
-#if PLATFORM(WIN) || (PLATFORM(GTK) && OS(WINDOWS))
-    WEBCORE_EXPORT operator XFORM() const;
 #endif
 
     bool isIdentityOrTranslation() const

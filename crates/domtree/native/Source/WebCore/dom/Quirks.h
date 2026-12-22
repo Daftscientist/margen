@@ -218,18 +218,11 @@ public:
 
     static bool shouldOmitHTMLDocumentSupportedPropertyNames();
 
-#if PLATFORM(IOS) || PLATFORM(VISION)
-    WEBCORE_EXPORT bool allowLayeredFullscreenVideos() const;
-#endif
     bool shouldEnableFontLoadingAPIQuirk() const;
     bool needsVideoShouldMaintainAspectRatioQuirk() const;
 
 #if ENABLE(TEXT_AUTOSIZING)
     bool shouldIgnoreTextAutoSizing() const;
-#endif
-
-#if PLATFORM(VISION)
-    WEBCORE_EXPORT bool shouldDisableFullscreenVideoAspectRatioAdaptiveSizing() const;
 #endif
 
 #if HAVE(PIP_SKIP_PREROLL)
@@ -261,11 +254,6 @@ public:
     bool NODELETE shouldIgnorePlaysInlineRequirementQuirk() const;
     WEBCORE_EXPORT bool shouldUseEphemeralPartitionedStorageForDOMCookies(const URL&) const;
 
-#if PLATFORM(IOS_FAMILY)
-    bool shouldAllowPopupFromMicrosoftOfficeToOneDrive() const { return m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::ShouldAllowPopupFromMicrosoftOfficeToOneDrive); }
-    bool needsPopupFromMicrosoftOfficeToOneDrive(const URL& targetURL) const;
-#endif
-
     bool needsLaxSameSiteCookieQuirk(const URL&) const;
     WEBCORE_EXPORT bool needsConsistentQueryParameterFilteringQuirk(const URL&) const;
     bool mayBenefitFromFingerprintingProtectionQuirk(const URL&) const;
@@ -282,17 +270,6 @@ public:
 
 #if ENABLE(TWO_PHASE_CLICKS)
     WEBCORE_EXPORT bool shouldIgnoreContentObservationForClick(const Node&) const;
-#endif
-
-#if PLATFORM(IOS_FAMILY)
-    WEBCORE_EXPORT bool shouldSynthesizeTouchEventsAfterNonSyntheticClick(const Element&) const;
-    WEBCORE_EXPORT bool needsPointerTouchCompatibility(const Element&) const;
-    WEBCORE_EXPORT bool shouldHideSoftTopScrollEdgeEffectDuringFocus(const Element&) const;
-
-    bool needsAmazonDesignMenuViewportUnitQuirk(const Style::ComputedStyle&, const Style::ComputedStyle& parentStyle) const;
-    bool needsClaudeSidebarViewportUnitQuirk(Element&, const Style::ComputedStyle&) const;
-    WEBCORE_EXPORT bool needsHideSelectionDuringOverflowScrollQuirk() const;
-    bool needsChromeOSNavigatorUserAgentQuirk(const Document&) const;
 #endif
 
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
@@ -356,14 +333,6 @@ public:
     void clearLogoutSurvivingIdentityCookiesIfNeeded(const URL& fetchURL, int httpStatusCode);
 
     void determineRelevantQuirks();
-
-#if PLATFORM(IOS_FAMILY) && ENABLE(IOS_TOUCH_EVENTS)
-    WEBCORE_EXPORT bool shouldAllowNativeTapsOnMediaElements(const Node*) const;
-#endif
-
-#if PLATFORM(IOS_FAMILY)
-    bool NODELETE shouldSendFakeTouchForceChangeEvent() const;
-#endif
 
 private:
     bool needsQuirks() const;

@@ -20,6 +20,7 @@
 #include "config.h"
 #include "LegacyRenderSVGHiddenContainer.h"
 
+#include "PaintInfo.h"
 #include "VisibleRectContext.h"
 #include <WebCore/SvgGeometryStageClients.h>
 #include <WebCore/SvgGeometryStageState.h>

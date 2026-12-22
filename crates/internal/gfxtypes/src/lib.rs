@@ -15,6 +15,10 @@
 //! assert!((lab[0] - 100.0).abs() < 1e-3);
 //! ```
 
+#![no_std]
+
+extern crate alloc;
+
 // The value types' native code needs WTF; make sure its static library is part of the link.
 extern crate margen_wtf;
 

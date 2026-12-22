@@ -18,7 +18,12 @@
 //! assert!(body.matches("div.a").unwrap());
 //! ```
 
-use std::os::raw::{c_char, c_int};
+#![no_std]
+
+extern crate alloc;
+
+use alloc::string::String;
+use core::ffi::{c_char, c_int};
 
 pub mod localization;
 
@@ -26,6 +31,10 @@ use margen_wtf::engine::{Initializer, NativePtr};
 
 // The native code needs WTF and the css model's lower leaves (names, colours, selectors); make sure their static libraries are part of the link.
 extern crate cssparse;
+// The DOM's C++ calls the font classes (fontcore, with no font backend), so their library is part of the link. The DOM
+// draws nothing and does not depend on the drawing vocabulary: the images and drag images it holds are the paint layer's,
+// which it only passes on.
+extern crate fontcore;
 
 /// What the native DOM needs on the [engine thread](margen_wtf::engine) before its first call: the name tables
 /// (`webnames`), which element and attribute names are atoms of. Every operation here runs after it; the crates built
@@ -74,7 +83,7 @@ fn check(code: c_int) -> Result<(), DomError> {
 
 /// Copies a string the native side allocated and frees it. Runs on the engine thread, inside the job that got it.
 fn take(ptr: *mut c_char, len: usize) -> String {
-    let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
+    let s = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
     unsafe { margen_dom_free_string(ptr) };
     s
 }
@@ -201,7 +210,7 @@ impl Node {
 
     pub fn insert_before(&self, child: &Node, reference: Option<&Node>) -> Result<(), DomError> {
         let (parent, child) = (self.ptr(), child.ptr());
-        let reference = NativePtr::new(reference.map_or(std::ptr::null_mut(), |r| r.raw));
+        let reference = NativePtr::new(reference.map_or(core::ptr::null_mut(), |r| r.raw));
         check(run(move || unsafe { margen_dom_insert_before(parent.get(), child.get(), reference.get()) }))
     }
 
@@ -346,8 +355,8 @@ impl Drop for Node {
     }
 }
 
-impl std::fmt::Debug for Node {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Debug for Node {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "Node({:?} {})", self.kind(), self.node_name())
     }
 }

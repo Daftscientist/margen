@@ -82,9 +82,6 @@ static const URLSchemesMap& allBuiltinSchemes()
         // Other misc schemes that the LegacySchemeRegistry doesn't know about.
         static constexpr auto otherSchemes = WTF::toArray<ASCIILiteral>({
             "webkit-fake-url"_s,
-#if PLATFORM(MAC)
-            "safari-extension"_s,
-#endif
 #if USE(QUICK_LOOK)
             QLPreviewProtocol,
 #endif
@@ -113,9 +110,6 @@ static const URLSchemesMap& builtinLocalURLSchemes() WTF_REQUIRES_LOCK(schemeReg
     ASSERT(schemeRegistryLock.isHeld());
     static NeverDestroyed schemes = URLSchemesMap {
         "file"_s,
-#if PLATFORM(COCOA)
-        "applewebdata"_s,
-#endif
     };
     return schemes;
 }
@@ -144,7 +138,7 @@ static std::span<const ASCIILiteral> builtinSecureSchemes()
 #if ENABLE(SWIFT_DEMO_URI_SCHEME)
         "x-swift-demo"_s,
 #endif
-#if PLATFORM(GTK) || PLATFORM(WPE)
+#if PLATFORM(GTK)
         "resource"_s,
 #endif
 #if ENABLE(PDFJS)
@@ -533,12 +527,7 @@ bool LegacySchemeRegistry::shouldPartitionCacheForURLScheme(const String& scheme
 bool LegacySchemeRegistry::isUserExtensionScheme(StringView scheme)
 {
     // FIXME: Remove this once Safari has adopted WKWebViewConfiguration._corsDisablingPatterns
-#if PLATFORM(MAC)
-    if (scheme == "safari-extension"_s)
-        return true;
-#else
     UNUSED_PARAM(scheme);
-#endif
     return false;
 }
 

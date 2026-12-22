@@ -12,7 +12,7 @@ include!(concat!(env!("OUT_DIR"), "/ffi.rs"));
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RawString {
-    pub data: *mut std::ffi::c_char,
+    pub data: *mut core::ffi::c_char,
     pub len: usize,
 }
 

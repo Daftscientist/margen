@@ -36,7 +36,7 @@ class RandomDevice {
     WTF_MAKE_NONCOPYABLE(RandomDevice);
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(RandomDevice);
 public:
-#if USE(MARGEN_PLATFORM) || OS(DARWIN) || OS(FUCHSIA) || OS(WINDOWS)
+#if USE(MARGEN_PLATFORM)
     RandomDevice() = default;
 #else
     RandomDevice();
@@ -49,7 +49,7 @@ public:
     void cryptographicallyRandomValues(std::span<uint8_t> buffer);
 
 private:
-#if USE(MARGEN_PLATFORM) || OS(DARWIN) || OS(FUCHSIA) || OS(WINDOWS)
+#if USE(MARGEN_PLATFORM)
 #elif OS(UNIX)
     int m_fd { -1 };
 #else

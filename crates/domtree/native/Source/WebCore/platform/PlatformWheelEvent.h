@@ -70,17 +70,6 @@ enum class PlatformWheelEventPhase : uint8_t {
 #endif
 };
 
-#if PLATFORM(WIN)
-// How many pixels should we scroll per line? Gecko uses the height of the
-// current line, which means scroll distance changes as you go through the
-// page or go to different pages. IE 7 is ~50 px/line, although the value
-// seems to vary slightly by page and zoom level. Since IE 7 has a
-// smoothing algorithm on scrolling, it can get away with slightly larger
-// scroll values without feeling jerky. Here we use 100 px per three lines
-// (the default scroll amount on Windows is three lines per wheel tick).
-const float cScrollbarPixelsPerLine = 100.0f / 3.0f;
-#endif
-
 class PlatformWheelEvent : public PlatformEvent {
 public:
     PlatformWheelEvent()
@@ -150,15 +139,6 @@ public:
     MouseEventInputSource inputSource() const { return m_inputSource; }
     void setInputSource(MouseEventInputSource inputSource) { m_inputSource = inputSource; }
 
-#if PLATFORM(COCOA)
-    unsigned scrollCount() const { return m_scrollCount; }
-    FloatSize unacceleratedScrollingDelta() const { return { m_unacceleratedScrollingDeltaX, m_unacceleratedScrollingDeltaY }; }
-    
-    MonotonicTime ioHIDEventTimestamp() const { return m_ioHIDEventTimestamp; }
-
-    std::optional<FloatSize> rawPlatformDelta() const { return m_rawPlatformDelta; }
-#endif
-
 #if ENABLE(ASYNC_SCROLLING)
     bool useLatchedEventElement() const;
     bool isGestureContinuation() const; // The fingers-down part of the gesture excluding momentum.
@@ -184,10 +164,6 @@ public:
     FloatSize swipeVelocity() const;
 #endif
 
-#if PLATFORM(WIN)
-    WEBCORE_EXPORT PlatformWheelEvent(HWND, WPARAM, LPARAM, bool isMouseHWheel);
-#endif
-
 protected:
     PlatformWheelEventGranularity m_granularity { PlatformWheelEventGranularity::ScrollByPixelWheelEvent };
     bool m_directionInvertedFromDevice { false };
@@ -207,13 +183,6 @@ protected:
     PlatformWheelEventPhase m_phase { PlatformWheelEventPhase::None };
     PlatformWheelEventPhase m_momentumPhase { PlatformWheelEventPhase::None };
 
-#if PLATFORM(COCOA)
-    MonotonicTime m_ioHIDEventTimestamp;
-    std::optional<FloatSize> m_rawPlatformDelta;
-    unsigned m_scrollCount { 0 };
-    float m_unacceleratedScrollingDeltaX { 0 };
-    float m_unacceleratedScrollingDeltaY { 0 };
-#endif
 };
 
 #if ENABLE(ASYNC_SCROLLING)

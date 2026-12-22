@@ -100,9 +100,7 @@ public:
     static Ref<SearchFieldResultsButtonElement> create(Document&);
 
     void defaultEventHandler(Event&) final;
-#if !PLATFORM(IOS_FAMILY)
     bool willRespondToMouseClickEventsWithEditability(Editability) const final;
-#endif
 
     bool canAdjustStyleForAppearance() const { return m_canAdjustStyleForAppearance; }
     void setCanAdjustStyleForAppearance(bool canAdjust) { m_canAdjustStyleForAppearance = canAdjust; } // the custom style body (style/StyleCustomStyleResolvers+TextControls.cpp)
@@ -123,9 +121,7 @@ public:
     static Ref<SearchFieldCancelButtonElement> create(Document&);
 
     void defaultEventHandler(Event&) final;
-#if !PLATFORM(IOS_FAMILY)
     bool willRespondToMouseClickEventsWithEditability(Editability) const final;
-#endif
 
 private:
     explicit SearchFieldCancelButtonElement(Document&);

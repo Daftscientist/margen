@@ -77,7 +77,7 @@ Images a host wraps itself with `paintlist::Image::from_bgra` are not drawn by t
 
 | Kind | What |
 |---|---|
-| Margen crates | [`paintlist`](../paintlist/README.md) (with [`resload`](../support/resload/README.md), [`webdata`](../internal/webdata/README.md) and [`gfxtypes`](../internal/gfxtypes/README.md) below it), [`textshape`](../support/textshape/README.md) (glyph runs are drawn from its `Font`, and the raster surfaces take its font render options), [`imgcodec`](../support/imgcodec/README.md) (only the decoded frame type, which the backend wraps as an image), [`margen-skia`](../internal/margen-skia/README.md), [`margen-wtf`](../internal/margen-wtf/README.md) |
+| Margen crates | [`paintlist`](../paintlist/README.md) (with [`resload`](../support/resload/README.md), [`webdata`](../internal/webdata/README.md) and [`gfxtypes`](../internal/gfxtypes/README.md) below it), [`textshape`](../support/textshape/README.md) (glyph runs are drawn from the Skia form of a font, `FontSkia.h`, and the raster surfaces take the font render options in Skia's types, `FontRenderOptionsSkia.h`), [`fontcore`](../support/fontcore/README.md), [`imgcodec`](../support/imgcodec/README.md) (only the decoded frame type, which the backend wraps as an image), [`margen-skia`](../internal/margen-skia/README.md), [`margen-wtf`](../internal/margen-wtf/README.md) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 

@@ -23,7 +23,6 @@
 #include "SVGFEComponentTransferElement.h"
 
 #include "ElementChildIteratorInlines.h"
-#include "FEComponentTransfer.h"
 #include "NodeName.h"
 #include "SVGComponentTransferFunctionElement.h"
 #include "SVGComponentTransferFunctionElementInlines.h"

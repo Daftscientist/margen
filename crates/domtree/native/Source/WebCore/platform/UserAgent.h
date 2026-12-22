@@ -31,16 +31,8 @@
 
 namespace WebCore {
 
-#if PLATFORM(COCOA)
-enum class UserAgentType { Default, Desktop };
-WEBCORE_EXPORT String standardUserAgentWithApplicationName(const String& applicationName, const String& userAgentOSVersion = emptyString(), UserAgentType = UserAgentType::Default);
-
-WEBCORE_EXPORT ASCIILiteral osNameForUserAgent();
-WEBCORE_EXPORT String systemMarketingVersionForUserAgentString();
-#else
 
 WEBCORE_EXPORT String standardUserAgent(const String& applicationName = emptyString(), const String& applicationVersion = emptyString());
 WEBCORE_EXPORT String standardUserAgentForURL(const URL&);
-#endif
 
 }

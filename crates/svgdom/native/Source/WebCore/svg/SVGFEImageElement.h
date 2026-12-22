@@ -59,6 +59,7 @@ private:
 
     void postConnectionSteps() override;
 
+    // The rendering of the element the href names, for the effect. Painting code, defined with createFilterEffect.
     std::tuple<RefPtr<ImageBuffer>, FloatRect> imageBufferForEffect(const GraphicsContext& destinationContext) const;
 
     bool taintsOrigin() const final { return renderingTaintsOrigin(); }

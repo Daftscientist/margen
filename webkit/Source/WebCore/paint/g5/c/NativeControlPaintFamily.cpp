@@ -8,6 +8,7 @@
 #include "config.h"
 
 #include "RenderFileUploadControl.h"
+#include "GraphicsContext.h"
 #include "RenderListBox.h"
 #include "RenderListItem.h"
 #include "RenderListMarker.h"

@@ -12,13 +12,18 @@
 //! assert!(tokens.iter().any(|t| t.kind == TokenKind::Dimension && t.unit.as_deref() == Some("px")));
 //! ```
 
-use std::os::raw::c_char;
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
+use core::ffi::c_char;
 
 // The tokenizer's native code needs WTF; make sure its static library is part of the link.
 extern crate margen_wtf;
-// The CSS font values, and the code above them that measures text, call the font layer, which loads its fonts through
-// Skia: naming the crate links its library together with Skia and the system font libraries.
-extern crate textshape;
+// The CSS font properties and font face rules compute with the font values (font descriptions, feature settings, text
+// flags); naming the crate links its library.
+extern crate fontvalues;
 
 /// Token types of the CSS Syntax specification (same order as WebKit's `CSSParserTokenType`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -63,7 +68,7 @@ impl TokenKind {
     fn from_raw(raw: u32) -> TokenKind {
         assert!(raw <= TokenKind::Comment as u32, "unknown token kind {raw}");
         // SAFETY: repr(u32) enum with contiguous discriminants 0..=Comment, checked above.
-        unsafe { std::mem::transmute::<u32, TokenKind>(raw) }
+        unsafe { core::mem::transmute::<u32, TokenKind>(raw) }
     }
 }
 
@@ -98,7 +103,7 @@ unsafe fn to_string(ptr: *const c_char, len: usize) -> String {
     if len == 0 {
         return String::new();
     }
-    String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned()
+    String::from_utf8_lossy(core::slice::from_raw_parts(ptr as *const u8, len)).into_owned()
 }
 
 /// Tokenize a CSS string. The final token is always [`TokenKind::Eof`].

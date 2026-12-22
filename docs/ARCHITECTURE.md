@@ -71,17 +71,19 @@ The table lists the layers from lowest to highest. Dependencies point toward low
 | Build | `margen-build` | Helper used by every crate's `build.rs` to compile its C++. Build time only. | yes |
 | Base | `margen-platform` | Everything the engine needs from outside itself, as one `no_std` interface a host implements: clocks, random bytes, memory pages, stack bounds, and optionally threads, thread-local storage, locks and fonts. Uses no operating system. See [the platform](#the-platform-what-the-engine-takes-from-outside) | yes |
 | | `margen-wtf` | WebKit's standard library (strings, containers, smart pointers, threads), plus the few WebCore and PAL globals every layer needs (per-thread state, timers, logging, text codecs, SHA-2) and the run loop the host drives, with observers. Shared by everything, like Rust's `std`. | yes |
-| Values | `gfxtypes` | Geometry, colours, colour spaces, transforms, path segments, easing curves. It also holds the colour space objects that image buffers use (`DestinationColorSpace`, which no longer wraps a Skia type) | yes |
+| Values | `gfxtypes` | Geometry, colours, colour spaces, transforms, paths, easing curves, the filter operation list a CSS `filter` becomes. It also holds the colour space objects that image buffers use (`DestinationColorSpace`, which no longer wraps a Skia type). A path's platform form is installed by the paint backend (`PathBackend.h`) | yes |
 | | `webdata` | URLs, origins and security policy, MIME types, HTTP values, text decoding, the numbers and dates of form controls | yes |
 | | `webnames` | The tables of HTML, SVG and XML element and attribute names, and event names | yes |
-| Resources | `resload` | Requests and responses, HTTP cache rules, form data, blob data, integrity metadata, and the memory cache of loaded resources, filled through the application's fetch callback. It sits just above Values, because `textshape` and `imgcodec` read bytes through its `SharedBuffer`, and below `cssparse`, whose style sheets carry its loader options. The cached image is here, with the drawable image installed from above; the other cached resources (style sheets, fonts, SVG documents) are with the crates that own those objects | yes |
+| | `fontvalues` | The font values: font descriptions, families and generic families, weights and the other selection values, feature and variation settings, palettes, text flags and spacing, the system font table (filled by the font backend). No font is loaded here, so the CSS and style crates need no font backend | yes |
+| Resources | `resload` | Requests and responses, HTTP cache rules, form data, blob data, integrity metadata, and the memory cache of loaded resources, filled through the application's fetch callback. It sits just above Values, because the font crates and `imgcodec` read bytes through its `SharedBuffer`, and below `cssparse`, whose style sheets carry its loader options. The cached image is here, with the drawable image installed from above; the other cached resources (style sheets, fonts, SVG documents) are with the crates that own those objects | yes |
+| Fonts | `fontcore` | The fonts, with no font backend: fonts and font cascades with their fallback, the font cache, glyph pages, text runs, bidi, and the two shapers that measure text. Everything that reads font files (finding installed fonts, metrics, glyphs, shaping a run) goes through one interface, `FontBackend.h`, that a font backend implements and the host installs; without one every font is an empty face. Style and layout use this crate and never see a backend | yes |
 | Graphics | `margen-skia` | The Skia graphics library, built once for the crates that draw or measure text: CPU raster, fonts through fontconfig and FreeType. Skia only, no WebCore code | yes |
-| | `paintlist` | A drawing vocabulary and display list, with no backend. First part: recording, dumping and replaying lists; the bitmap image layer is still in the engine tree | yes |
-| | `textshape` | Fonts, font matching, text shaping: the font values, and the font backend (fonts, cascades, the font cache, fallback, shaping with HarfBuzz) on `margen-skia` and fontconfig. Uses `resload` for font data. It draws text runs through `paintlist`'s graphics context and records them into display lists; drawing glyphs into pixels is the paint backend's (`pixpaint`) | yes |
+| | `paintlist` | A drawing vocabulary and display list, with no backend. First part: recording, dumping and replaying lists; the bitmap image layer is still in the engine tree. It also draws a font cascade's text runs (`FontCascade::drawText`) through its graphics context | yes |
+| | `textshape` | The font backend on Skia: installed fonts and system fallback through fontconfig, Skia typefaces, glyph metrics, and shaping with HarfBuzz, behind `fontcore`'s `FontBackend.h`. The host installs it (`textshape::install()`); drawing its glyphs into pixels is the paint backend's (`pixpaint`) | yes |
 | | `imgcodec` | Image decoding: PNG, JPEG, GIF, WebP, BMP and ICO/CUR files to plain pixels with their size, frames and timing, with no paint backend. It reads bytes through `resload`'s `SharedBuffer`. Turning frames into drawable images (the bitmap-image layer) comes later, with `paintlist` | yes |
 | | `pixpaint` | Turns a display list into pixels with Skia on the CPU: the Skia paint backend, which installs itself into `paintlist`'s registry. First part: raster surfaces, paths, gradients, images and glyphs, checked pixel by pixel; filters and form controls are compiled but not offered yet | yes |
-| Parsing | `cssparse` | CSS parser and stylesheet model. Today it also holds the style sheet cache entries; it uses `webnames`, `webdata`, `gfxtypes`, `resload`, `paintlist` and `textshape` | yes |
-| | `htmlparse` | HTML tokenizer. Uses `cssparse` only for headers they share (WebCore's configuration and export macros); the name tables come from `webnames` | yes |
+| Parsing | `cssparse` | CSS parser and stylesheet model. Today it also holds the style sheet cache entries; it uses `webnames`, `webdata`, `gfxtypes`, `fontvalues` and `resload`, and no drawing or font backend code | yes |
+| | `htmlparse` | HTML tokenizer, on `margen-wtf` and the name tables of `webnames` alone | yes |
 | Document | `domtree` | The DOM | yes |
 | | `markdom` | HTML and XML tree building into a `domtree` document | yes |
 | | `svgdom` | SVG elements | yes |
@@ -111,6 +113,61 @@ Two areas cross layers and are split along them:
 
 - **Animation.** Parsing `@keyframes` and `transition` is in `cssparse`; the maths of blending one value into another is in `cssstyle`. The running part (clocks, timelines, play and pause, events, the Web Animations API) is its own optional crate, `animtimeline`. Time moves only when the host drives it. It asks the box tree for what it needs (whether an element has a box, compositing, scroll containers) through an interface, `AnimationRenderServices`, whose defaults answer as for an element with no box, so it also runs on documents without a render tree. A program that renders still pages can leave it out.
 - **Scrolling.** Scroll offsets and limits are state of the box tree (`rendertree`), drawing scrollbars is painting (`paintcompose`), and responding to wheel and keyboard input is interaction (`pagerun`).
+
+## Crate dependencies
+
+The layer table says which way dependencies may point; this table says exactly which crates each crate may depend on, and what it must never reach, directly or through the crates it uses. [`scripts/check-deps.py`](../scripts/check-deps.py) reads the table below from this file, compares it with the workspace's Cargo manifests (`cargo metadata`) and fails if a crate depends on a crate its row does not allow, if anything it reaches is in its "never reaches" column, or if a crate is missing from the table. The repository checks run it on every push ([.github/workflows/checks.yml](../.github/workflows/checks.yml)).
+
+The rules that matter most:
+
+- **Parsing, the DOM, style and layout draw nothing and load no fonts.** `htmlparse`, `cssparse`, `domtree`, `markdom`, `svgdom`, `cssstyle`, `animtimeline`, `rendertree` and `boxlayout` never reach Skia (`margen-skia`), a paint crate (`paintlist`, `pixpaint`), the font backend (`textshape`) or fontconfig. The values they need (colours, paths, filter operations, font descriptions) are in the Values layer, and they reach fonts through `fontcore`, whose font backend interface (`FontBackend.h`) a backend implements and the host installs: `textshape` on Skia, installed by the Margen platform strategies and by the tests that need real fonts.
+- **The HTML tokenizer stands alone:** `htmlparse` is `htmlparse`, `margen-wtf` and the name tables of `webnames`.
+- **fontconfig is an operating system library**, so it stays out of the engine core ([DECISIONS.md](DECISIONS.md), "the core is fully OS- and architecture-independent"). Only Skia's font manager (`margen-skia`) and the Skia font backend (`textshape`) link it; in this table it counts as a dependency of the crates whose `build.rs` asks pkg-config for it.
+
+Only normal dependencies count. Build dependencies (`margen-build`, `cc`) run at build time, and development dependencies are for a crate's own tests, which may use crates above it (a layout test installs the `textshape` font backend to lay text out in a real font).
+
+"Not yet cut" lists the dependencies a crate has today that its row does not allow: they are still to be removed. The check accepts them until then and fails once one is gone and still listed, so the list only shrinks. They count against the "never reaches" column like any other dependency, with everything they bring in, so that column always states what a crate reaches today. No crate has a dependency left to cut.
+
+The DOM keeps what the paint layer draws as handles it only passes on. A loaded image is a `CachedImage` (`resload`): the DOM asks it the questions it has about the image (whether drawing it taints a canvas, its source URL, its SVG document, its animation setting) and the drawable image behind it is the paint layer's (`CachedImageContent`, installed by the host). A drag image is a `DragImage` whose bitmap and text indicator only the host fills in (`DocumentHost::createDragImageForElement` and `createDragImageForImage`). An SVG filter primitive keeps its filter effect as a `RenderingResource` (`gfxtypes`) that the render layer builds and updates (`DOMSVGRenderLayer`), and the filter values the elements parse (`FilterEffectValues.h`) are in `gfxtypes`.
+
+<!-- check-deps: the table starts here -->
+| Crate | May depend on | Never reaches | Not yet cut |
+|---|---|---|---|
+| `margen-build` | — | — | — |
+| `margen-platform` | — | — | — |
+| `margen-host-std` | `margen-platform` | — | — |
+| `margen-host-test` | `margen-platform` | — | — |
+| `margen-wtf` | `margen-platform`, `margen-host-std` | — | — |
+| `margen-abi` | `margen-wtf` | — | — |
+| `margen-bindgen` | — | — | — |
+| `margen-skia` | `fontconfig` | — | — |
+| `gfxtypes` | `margen-wtf` | — | — |
+| `webdata` | `margen-wtf` | — | — |
+| `webnames` | `margen-wtf` | — | — |
+| `fontvalues` | `margen-wtf`, `gfxtypes`, `webnames` | `margen-skia`, `fontconfig` | — |
+| `resload` | `margen-wtf`, `gfxtypes`, `webdata` | — | — |
+| `fontcore` | `margen-wtf`, `gfxtypes`, `webnames`, `fontvalues`, `resload` | `margen-skia`, `paintlist`, `pixpaint`, `textshape`, `fontconfig` | — |
+| `paintlist` | `margen-wtf`, `gfxtypes`, `webdata`, `resload`, `fontcore` | `margen-skia`, `pixpaint`, `textshape`, `fontconfig` | — |
+| `textshape` | `margen-wtf`, `gfxtypes`, `webnames`, `fontvalues`, `resload`, `fontcore`, `margen-skia`, `fontconfig` | `pixpaint`, `paintlist` | — |
+| `imgcodec` | `margen-wtf`, `gfxtypes`, `resload` | `margen-skia`, `paintlist`, `fontconfig` | — |
+| `pixpaint` | `margen-wtf`, `gfxtypes`, `imgcodec`, `paintlist`, `textshape`, `margen-skia` | — | — |
+| `htmlparse` | `margen-wtf`, `webnames` | `cssparse`, `margen-skia`, `pixpaint`, `paintlist`, `fontconfig` | — |
+| `cssparse` | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `fontvalues`, `resload` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `domtree` | `margen-wtf`, `margen-abi`, `webnames`, `webdata`, `resload`, `htmlparse`, `cssparse`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `markdom` | `margen-wtf`, `htmlparse`, `cssparse`, `domtree` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `svgdom` | `margen-wtf`, `cssparse`, `domtree`, `markdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `cssstyle` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `animtimeline` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `rendertree` | `margen-wtf`, `cssparse`, `svgdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `boxlayout` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `cssstyle`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `boxpaint` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `docshot` | — | — | — |
+| `engine-tests` | — | — | — |
+| `webleaf` | — | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
+| `leaf-compare` | — | — | — |
+<!-- check-deps: the table ends here -->
+
+`engine-tests` and `leaf-compare` hold tests across crates and depend on them for their tests only; `docshot`, `boxpaint` and `webleaf` are plain Rust. `margen-wtf` links the ready-made platform host `margen-host-std` only through its default `std-host` feature (`default-features = false` leaves it out); the platform hosts depend on nothing but `margen-platform`. The programs in `examples/` are hosts, which may use any crate, and have no row. A new crate gets a row before it is added to the workspace.
 
 ## Any renderer
 
@@ -162,7 +219,7 @@ The rule: the core crates (every crate under `crates/` except the hosts in `crat
 | Threads, thread-local storage, mutexes, condition variables | no: without them the engine runs single-threaded on the program's one thread |
 | Font faces and their bytes | no |
 
-`std` is for host adapters and tools only. The hosts live in [`crates/hosts/`](../crates/hosts/README.md): `margen-host-std` for Linux, macOS and Windows (the default) and `margen-host-test` with no operating system. A new target needs one new host and no change to the engine. [`scripts/check-core-portable.py`](../scripts/check-core-portable.py) fails on any new OS use in a core crate. Today only `margen-platform` meets the rule in full and WTF's threads, locks, clocks, pages, stack bounds and random bytes come from the host; the rest of the core still has the OS use it had before (GLib, ICU, files, logging, Rust `std`), listed per file in the check's baseline and summarised, with how each part is removed, in [STUBS.md](STUBS.md) ("platforms"). The C++ crates are built and tested only on Linux so far.
+`std` is for host adapters and tools only. The hosts live in [`crates/hosts/`](../crates/hosts/README.md): `margen-host-std` for Linux, macOS and Windows (the default) and `margen-host-test` with no operating system. A new target needs one new host and no change to the engine. [`scripts/check-core-portable.py`](../scripts/check-core-portable.py) fails on any new OS use in a core crate. Today `margen-platform` meets the rule in full, WTF's threads, locks, clocks, pages, stack bounds and random bytes come from the host, and every crate's own Rust is `no_std` (all but `resload`, which keeps one `std` path type). The rest of the core still uses the system for files, time zones, ICU data, memory and process queries, logging, and Skia's and `textshape`'s font discovery, listed per file in the check's baseline and summarised, with how each part is removed, in [STUBS.md](STUBS.md) ("platforms" and "platforms, part 2") and [DECISIONS.md](DECISIONS.md) (2026-12-22). The C++ crates are built and tested only on Linux so far.
 
 One consequence for the base: WebKit's event loop and timers no longer need GLib's main loop. `margen-wtf` builds WTF's generic run loop and the host drives it: it calls `margen_run_pending_work(now)` (in Rust, `margen_wtf::HostLoop::run_pending`) and is told when to call again (a waker callback, and the time of the next timer). One call is one pass: observers registered on the loop (the hook WebCore uses to schedule a rendering update just before the loop would sleep) are called at the start and end of each pass, and nothing runs between calls. See the 2026-12-16 run-loop entry and the 2026-12-17 observers entry in [DECISIONS.md](DECISIONS.md). `margen-wtf` still links GLib for file-system, URL and time-zone helpers; removing that is tracked in [STUBS.md](STUBS.md).
 

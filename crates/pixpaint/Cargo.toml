@@ -8,21 +8,28 @@ repository.workspace = true
 links = "margen_pixpaint"
 build = "build.rs"
 
+[features]
+default = ["std-host"]
+# Links margen-host-std, the ready-made platform host on Rust's std (Linux, macOS, Windows), through margen-wtf.
+# Turn default features off to build with no operating-system host and install one of your own
+# (margen_platform::install); every Margen crate passes the feature on to the crates it uses.
+std-host = ["margen-wtf/std-host", "gfxtypes/std-host", "paintlist/std-host", "textshape/std-host", "imgcodec/std-host"]
+
 [dependencies]
-margen-wtf = { path = "../internal/margen-wtf" }
+margen-wtf = { path = "../internal/margen-wtf", default-features = false }
 # Geometry, colours, colour spaces and transforms, which the backend converts to Skia's types.
-gfxtypes = { path = "../internal/gfxtypes" }
+gfxtypes = { path = "../internal/gfxtypes", default-features = false }
 # The drawing vocabulary this crate is the backend of: GraphicsContext, Path, Gradient, Pattern, NativeImage,
 # ImageBuffer, the filter effect graph, the form control models and the PaintBackend registry it installs itself in.
-paintlist = { path = "../paintlist" }
+paintlist = { path = "../paintlist", default-features = false }
 # Glyph drawing: a glyph run of a Font becomes a Skia text blob (Font::buildTextBlob); the surface properties of the
 # raster surfaces come from the font render options.
-textshape = { path = "../support/textshape" }
+textshape = { path = "../support/textshape", default-features = false }
 # Skia itself: the raster canvas, shaders, image filters and encoders.
 margen-skia = { path = "../internal/margen-skia" }
 # The decoded frame (DecodedFrame.h), which the backend wraps as a drawable image (PaintBackend::createNativeImage).
 # Only the header: no decoder is linked unless a program uses imgcodec itself.
-imgcodec = { path = "../support/imgcodec" }
+imgcodec = { path = "../support/imgcodec", default-features = false }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

@@ -29,50 +29,11 @@
 #include <wtf/Platform.h>
 #include <wtf/StdLibExtras.h>
 
-#if OS(DARWIN)
-#include <mach/exception_types.h>
-#include <mach/thread_act.h>
-#include <signal.h>
-#elif OS(WINDOWS)
-#include <windows.h>
-#elif OS(OPENBSD)
-typedef ucontext_t mcontext_t;
-#elif OS(QNX)
-#include <ucontext.h>
-#else
 #include <sys/ucontext.h>
-#endif
 
 namespace WTF {
 
-#if OS(DARWIN)
-
-#if CPU(X86)
-typedef i386_thread_state_t PlatformRegisters;
-#elif CPU(X86_64)
-typedef x86_thread_state64_t PlatformRegisters;
-#elif CPU(PPC)
-typedef ppc_thread_state_t PlatformRegisters;
-#elif CPU(PPC64)
-typedef ppc_thread_state64_t PlatformRegisters;
-#elif CPU(ARM)
-typedef arm_thread_state_t PlatformRegisters;
-#elif CPU(ARM64)
-typedef arm_thread_state64_t PlatformRegisters;
-#else
-#error Unknown Architecture
-#endif
-
-inline PlatformRegisters& registersFromUContext(ucontext_t* ucontext)
-{
-    return ucontext->uc_mcontext->__ss;
-}
-
-#elif OS(WINDOWS)
-
-using PlatformRegisters = CONTEXT;
-
-#elif HAVE(MACHINE_CONTEXT)
+#if HAVE(MACHINE_CONTEXT)
 
 struct PlatformRegisters {
     mcontext_t machineContext;
@@ -80,9 +41,7 @@ struct PlatformRegisters {
 
 inline PlatformRegisters& registersFromUContext(ucontext_t* ucontext)
 {
-#if OS(OPENBSD)
-    return *std::bit_cast<PlatformRegisters*>(ucontext);
-#elif CPU(PPC)
+#if CPU(PPC)
     return *std::bit_cast<PlatformRegisters*>(ucontext->uc_mcontext.uc_regs);
 #else
     return *std::bit_cast<PlatformRegisters*>(&ucontext->uc_mcontext);

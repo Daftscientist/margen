@@ -44,11 +44,7 @@ class BlobDataItem {
 public:
     WEBCORE_EXPORT static const long long toEndOfFile;
 
-#if PLATFORM(COCOA)
-    template<typename... F> constexpr decltype(auto) switchOn(NOESCAPE F&&... f) const
-#else
     template<typename... F> constexpr decltype(auto) switchOn(F&&... f) const
-#endif
     {
         auto visitor = WTF::makeVisitor(std::forward<F>(f)...);
         return WTF::switchOn(m_data,

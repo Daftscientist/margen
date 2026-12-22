@@ -25,6 +25,7 @@
 #include "LegacyRenderSVGModelObjectInlines.h"
 
 #include "GraphicsContext.h"
+#include "PaintInfo.h"
 #include "RenderView.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"

@@ -27,7 +27,7 @@
 #include "EncodingTables.h"
 
 #include "TextCodecICU.h"
-#include <mutex>
+#include <wtf/Threading.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/unicode/icu/ICUHelpers.h>
@@ -1873,8 +1873,8 @@ const std::array<std::pair<uint16_t, char16_t>, 6067>& jis0212()
 {
     // Allocate this at runtime because building it at compile time would make the binary much larger and this is often not used.
     static std::array<std::pair<uint16_t, char16_t>, 6067>* array;
-    static std::once_flag flag;
-    std::call_once(flag, [] {
+    static OnceFlag flag;
+    callOnce(flag, [] {
         array = new std::array<std::pair<uint16_t, char16_t>, 6067>();
         size_t arrayIndex = 0;
 
@@ -4881,8 +4881,8 @@ const std::array<std::pair<uint16_t, char32_t>, 18590>& big5()
 {
     // Allocate this at runtime because building it at compile time would make the binary much larger and this is often not used.
     static std::array<std::pair<uint16_t, char32_t>, 18590>* array;
-    static std::once_flag flag;
-    std::call_once(flag, [] {
+    static OnceFlag flag;
+    callOnce(flag, [] {
         array = new std::array<std::pair<uint16_t, char32_t>, 18590>();
         size_t arrayIndex = 0;
 
@@ -7071,8 +7071,8 @@ const std::array<std::pair<uint16_t, char16_t>, 17048>& eucKR()
 {
     // Allocate this at runtime because building it at compile time would make the binary much larger and this is often not used.
     static std::array<std::pair<uint16_t, char16_t>, 17048>* array;
-    static std::once_flag flag;
-    std::call_once(flag, [] {
+    static OnceFlag flag;
+    callOnce(flag, [] {
         array = new std::array<std::pair<uint16_t, char16_t>, 17048>;
         UErrorCode error = U_ZERO_ERROR;
         auto icuConverter = ICUConverterPtr { ucnv_open("windows-949", &error) };
@@ -8608,8 +8608,8 @@ const std::array<char16_t, 23940>& gb18030()
 {
     // Allocate this at runtime because building it at compile time would make the binary much larger and this is often not used.
     static std::array<char16_t, 23940>* array;
-    static std::once_flag flag;
-    std::call_once(flag, [] {
+    static OnceFlag flag;
+    callOnce(flag, [] {
         array = new std::array<char16_t, 23940>;
         UErrorCode error = U_ZERO_ERROR;
         auto icuConverter = ICUConverterPtr { ucnv_open("gb18030", &error) };
@@ -8666,8 +8666,8 @@ const std::array<char16_t, 23940>& gb18030()
 
 void checkEncodingTableInvariants()
 {
-    static std::once_flag once;
-    std::call_once(once, [] {
+    static OnceFlag once;
+    callOnce(once, [] {
         ASSERT(isSortedByFirst(jis0208()));
         ASSERT(sortedFirstsAreUnique(jis0208()));
 

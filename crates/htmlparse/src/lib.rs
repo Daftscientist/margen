@@ -1,8 +1,8 @@
 //! HTML tokenizer from WebKit, usable on its own.
 //!
-//! Implements the HTML Standard's tokenization stage (character references, comments, DOCTYPEs, raw text
-//! elements) without a tree builder or DOM: the crate compiles only the tokenizer, the entity table, the
-//! segmented input string and the WTF support library.
+//! Implements the HTML Standard's tokenization stage (character references, comments, processing
+//! instructions, DOCTYPEs, raw text elements) without a tree builder or DOM: the crate compiles only the
+//! tokenizer, the entity table, the segmented input string and the WTF support library.
 //!
 //! ```
 //! use htmlparse::{tokenize, Token};
@@ -11,7 +11,12 @@
 //! assert!(tokens.iter().any(|t| matches!(t, Token::Characters(s) if s == "Hi & bye")));
 //! ```
 
-use std::os::raw::c_char;
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{string::String, vec::Vec};
+use core::ffi::c_char;
 
 // The tokenizer's native code needs WTF; make sure its static library is part of the link.
 extern crate margen_wtf;
@@ -23,6 +28,10 @@ pub enum Token {
     StartTag { name: String, attributes: Vec<(String, String)>, self_closing: bool },
     EndTag { name: String },
     Comment(String),
+    /// A processing instruction, `<?target data>`. The `data` has no leading white space and no `?` at its
+    /// end, so `<?hey   there?>` gives the target `hey` and the data `there`. Markup that does not fit
+    /// (`<?1st>`, `<?a$>`, a target starting with `xml`) is a [`Token::Comment`] instead.
+    ProcessingInstruction { target: String, data: String },
     /// A run of character data (adjacent character tokens are merged).
     Characters(String),
     Eof,
@@ -41,7 +50,7 @@ unsafe fn text(ptr: *const c_char, len: usize) -> String {
     if len == 0 {
         return String::new();
     }
-    String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned()
+    String::from_utf8_lossy(core::slice::from_raw_parts(ptr as *const u8, len)).into_owned()
 }
 
 /// Tokenize an HTML document or fragment. The last token is always [`Token::Eof`].
@@ -69,7 +78,7 @@ pub fn tokenize(html: &str) -> Vec<Token> {
                 2 => {
                     // An empty std::vector has a null data pointer, which from_raw_parts rejects.
                     let attrs: &[margen_html_attr] =
-                        if raw.attr_count == 0 { &[] } else { std::slice::from_raw_parts(raw.attrs, raw.attr_count) };
+                        if raw.attr_count == 0 { &[] } else { core::slice::from_raw_parts(raw.attrs, raw.attr_count) };
                     out.push(Token::StartTag {
                         name: text(raw.name, raw.name_len),
                         attributes: attrs.iter().map(|a| (text(a.name, a.name_len), text(a.value, a.value_len))).collect(),
@@ -87,6 +96,10 @@ pub fn tokenize(html: &str) -> Vec<Token> {
                     }
                 }
                 6 => out.push(Token::Eof),
+                7 => out.push(Token::ProcessingInstruction {
+                    target: text(raw.name, raw.name_len),
+                    data: text(raw.data, raw.data_len),
+                }),
                 _ => {}
             }
         }

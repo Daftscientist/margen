@@ -46,10 +46,6 @@
 #include "TextControlInnerElements.h"
 #include "UserAgentParts.h"
 
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
-
 namespace WebCore {
 using namespace CSS::Literals;
 using namespace HTMLNames;
@@ -66,26 +62,13 @@ static bool NODELETE isAppearanceAllowedForAllElements(StyleAppearance appearanc
 
 static bool devolvableWidgetsSupported()
 {
-#if PLATFORM(COCOA)
-    return WTF::linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::DevolvableWidgets);
-#else
     return true;
-#endif
 }
 
 static bool NODELETE shouldCheckLegacyStylesForNativeAppearance(const Element* element)
 {
-#if PLATFORM(MAC)
-#if ENABLE(FORM_CONTROL_REFRESH)
-    return element && !element->document().settings().formControlRefreshEnabled();
-#else
-    UNUSED_PARAM(element);
-    return true;
-#endif
-#else
     UNUSED_PARAM(element);
     return false;
-#endif
 }
 
 static Color defaultLinkColor(bool useDarkAppearance)
@@ -368,11 +351,7 @@ StyleAppearance StyleThemeBackend::autoAppearanceForElement(Style::ComputedStyle
             return StyleAppearance::SearchField;
 
         if (input->isDateField() || input->isDateTimeLocalField() || input->isMonthField() || input->isTimeField() || input->isWeekField()) {
-#if PLATFORM(IOS_FAMILY)
-            return StyleAppearance::MenulistButton;
-#else
             return StyleAppearance::TextField;
-#endif
         }
 
         if (input->isColorControl())
@@ -398,11 +377,7 @@ StyleAppearance StyleThemeBackend::autoAppearanceForElement(Style::ComputedStyle
     }
 
     if (RefPtr select = dynamicDowncast<HTMLSelectElement>(element)) {
-#if PLATFORM(IOS_FAMILY)
-        return StyleAppearance::MenulistButton;
-#else
         return select->usesMenuList() ? StyleAppearance::Menulist : StyleAppearance::Listbox;
-#endif
     }
 
     if (is<HTMLTextAreaElement>(element))

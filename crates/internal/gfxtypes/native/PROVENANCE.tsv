@@ -10,6 +10,8 @@ native/Source/WebCore/platform/PODIntervalTree.h	webkit/Source/WebCore/platform/
 native/Source/WebCore/platform/PODRedBlackTree.h	webkit/Source/WebCore/platform/PODRedBlackTree.h	identical	-	-
 native/Source/WebCore/platform/RectCorners.h	webkit/Source/WebCore/platform/RectCorners.h	identical	-	-
 native/Source/WebCore/platform/RectEdges.h	webkit/Source/WebCore/platform/RectEdges.h	identical	-	-
+native/Source/WebCore/platform/StyleAppearance.cpp	webkit/Source/WebCore/platform/StyleAppearance.cpp	identical	webkit/Source/WebCore/platform/StyleAppearance.cpp	-
+native/Source/WebCore/platform/StyleAppearance.h	webkit/Source/WebCore/platform/StyleAppearance.h	identical	-	-
 native/Source/WebCore/platform/adwaita/AdwaitaThemeState.cpp	webkit/Source/WebCore/platform/adwaita/AdwaitaThemeState.cpp	added	-	dd8ccdab P0b: share Adwaita accent state below both style and painting
 native/Source/WebCore/platform/adwaita/AdwaitaThemeState.h	webkit/Source/WebCore/platform/adwaita/AdwaitaThemeState.h	added	-	dd8ccdab P0b: share Adwaita accent state below both style and painting
 native/Source/WebCore/platform/animation/AnimationUtilities.h	webkit/Source/WebCore/platform/animation/AnimationUtilities.h	identical	-	-
@@ -122,11 +124,21 @@ native/Source/WebCore/platform/graphics/LayoutRoundedRect.h	webkit/Source/WebCor
 native/Source/WebCore/platform/graphics/LayoutSize.cpp	webkit/Source/WebCore/platform/graphics/LayoutSize.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/LayoutSize.h	webkit/Source/WebCore/platform/graphics/LayoutSize.h	identical	-	-
 native/Source/WebCore/platform/graphics/PaintFont.h	webkit/Source/WebCore/platform/graphics/PaintFont.h	added	-	de17a8c5 G6 P0: paint backend registry, interfaces and text signatures
+native/Source/WebCore/platform/graphics/Path.cpp	webkit/Source/WebCore/platform/graphics/Path.cpp	modified	webkit/Source/WebCore/platform/graphics/Path.cpp	8fc7d73d G3 Z2 (G6 P3, S3): Path takes its platform implementation from the paint backend; 2200a834 P0b: G3 Z2 (PR #61 L2): Path and the filter effects need no paint backend;  nothing in a crate reaches paintBackend()'s abort; e08f67d8 gfxtypes prep: the value types lose their Skia members;  conversions go through SkiaConversions.h (#92)
+native/Source/WebCore/platform/graphics/Path.h	webkit/Source/WebCore/platform/graphics/Path.h	modified	webkit/Source/WebCore/platform/graphics/Path.h	8fc7d73d G3 Z2 (G6 P3, S3): Path takes its platform implementation from the paint backend
+native/Source/WebCore/platform/graphics/PathBackend.cpp	-	added	-	-
+native/Source/WebCore/platform/graphics/PathBackend.h	-	added	-	-
 native/Source/WebCore/platform/graphics/PathElement.h	webkit/Source/WebCore/platform/graphics/PathElement.h	identical	-	-
+native/Source/WebCore/platform/graphics/PathImpl.cpp	webkit/Source/WebCore/platform/graphics/PathImpl.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/PathImpl.h	webkit/Source/WebCore/platform/graphics/PathImpl.h	modified	webkit/Source/WebCore/platform/graphics/PathImpl.h	8fc7d73d G3 Z2 (G6 P3, S3): Path takes its platform implementation from the paint backend
 native/Source/WebCore/platform/graphics/PathSegment.cpp	webkit/Source/WebCore/platform/graphics/PathSegment.cpp	modified	webkit/Source/WebCore/platform/graphics/PathSegment.cpp	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
 native/Source/WebCore/platform/graphics/PathSegment.h	webkit/Source/WebCore/platform/graphics/PathSegment.h	identical	-	-
 native/Source/WebCore/platform/graphics/PathSegmentData.cpp	webkit/Source/WebCore/platform/graphics/PathSegmentData.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/PathSegmentData.h	webkit/Source/WebCore/platform/graphics/PathSegmentData.h	identical	-	-
+native/Source/WebCore/platform/graphics/PathStream.cpp	webkit/Source/WebCore/platform/graphics/PathStream.cpp	modified	webkit/Source/WebCore/platform/graphics/PathStream.cpp	8fc7d73d G3 Z2 (G6 P3, S3): Path takes its platform implementation from the paint backend; 2200a834 P0b: G3 Z2 (PR #61 L2): Path and the filter effects need no paint backend;  nothing in a crate reaches paintBackend()'s abort
+native/Source/WebCore/platform/graphics/PathStream.h	webkit/Source/WebCore/platform/graphics/PathStream.h	modified	webkit/Source/WebCore/platform/graphics/PathStream.h	8fc7d73d G3 Z2 (G6 P3, S3): Path takes its platform implementation from the paint backend
+native/Source/WebCore/platform/graphics/PathTraversalState.cpp	webkit/Source/WebCore/platform/graphics/PathTraversalState.cpp	identical	-	-
+native/Source/WebCore/platform/graphics/PathTraversalState.h	webkit/Source/WebCore/platform/graphics/PathTraversalState.h	identical	-	-
 native/Source/WebCore/platform/graphics/PixelBufferFormat.h	webkit/Source/WebCore/platform/graphics/PixelBufferFormat.h	identical	-	-
 native/Source/WebCore/platform/graphics/PixelFormat.cpp	webkit/Source/WebCore/platform/graphics/PixelFormat.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/PixelFormat.h	webkit/Source/WebCore/platform/graphics/PixelFormat.h	identical	-	-
@@ -141,6 +153,7 @@ native/Source/WebCore/platform/graphics/Region.cpp	webkit/Source/WebCore/platfor
 native/Source/WebCore/platform/graphics/Region.h	webkit/Source/WebCore/platform/graphics/Region.h	identical	-	-
 native/Source/WebCore/platform/graphics/RenderingMode.cpp	webkit/Source/WebCore/platform/graphics/RenderingMode.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/RenderingMode.h	webkit/Source/WebCore/platform/graphics/RenderingMode.h	identical	-	-
+native/Source/WebCore/platform/graphics/RenderingResource.h	webkit/Source/WebCore/platform/graphics/RenderingResource.h	identical	-	-
 native/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	webkit/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	modified	webkit/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	36a8eb13 G4 P0: name the graphics resource identifier marker GraphicsResourceIdentifierType
 native/Source/WebCore/platform/graphics/RotationDirection.cpp	webkit/Source/WebCore/platform/graphics/RotationDirection.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/RotationDirection.h	webkit/Source/WebCore/platform/graphics/RotationDirection.h	identical	-	-
@@ -153,6 +166,12 @@ native/Source/WebCore/platform/graphics/VelocityData.cpp	webkit/Source/WebCore/p
 native/Source/WebCore/platform/graphics/VelocityData.h	webkit/Source/WebCore/platform/graphics/VelocityData.h	identical	-	-
 native/Source/WebCore/platform/graphics/WindRule.h	webkit/Source/WebCore/platform/graphics/WindRule.h	identical	-	-
 native/Source/WebCore/platform/graphics/adwaita/Adwaita.h	webkit/Source/WebCore/platform/graphics/adwaita/Adwaita.h	modified	webkit/Source/WebCore/platform/graphics/adwaita/Adwaita.h	e77e0618 pixpaint preparation: Adwaita painting split, no Font or MIMETypeRegistry in the painter (#73)
+native/Source/WebCore/platform/graphics/filters/FilterOperation.cpp	webkit/Source/WebCore/platform/graphics/filters/FilterOperation.cpp	identical	webkit/Source/WebCore/platform/graphics/filters/FilterOperation.cpp	-
+native/Source/WebCore/platform/graphics/filters/FilterOperation.h	webkit/Source/WebCore/platform/graphics/filters/FilterOperation.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FilterOperations.cpp	webkit/Source/WebCore/platform/graphics/filters/FilterOperations.cpp	identical	webkit/Source/WebCore/platform/graphics/filters/FilterOperations.cpp	-
+native/Source/WebCore/platform/graphics/filters/FilterOperations.h	webkit/Source/WebCore/platform/graphics/filters/FilterOperations.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FilterOutsets.cpp	-	added	-	-
+native/Source/WebCore/platform/graphics/filters/FilterOutsets.h	-	added	-	-
 native/Source/WebCore/platform/graphics/transforms/AffineTransform.cpp	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/transforms/AffineTransform.h	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.h	modified	webkit/Source/WebCore/platform/graphics/transforms/AffineTransform.h	e08f67d8 gfxtypes prep: the value types lose their Skia members; conversions go through SkiaConversions.h (#92)
 native/Source/WebCore/platform/graphics/transforms/IdentityTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/IdentityTransformOperation.cpp	identical	-	-
@@ -183,3 +202,10 @@ native/Source/WebCore/platform/graphics/transforms/TransformationMatrix.h	webkit
 native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	identical	-	-
 native/Source/WebCore/platform/text/WritingMode.h	webkit/Source/WebCore/platform/text/WritingMode.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FilterEffectGeometry.h	webkit/Source/WebCore/platform/graphics/filters/FilterEffectGeometry.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	webkit/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	modified	webkit/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	dep-diet: the effect is declared, not included
+native/Source/WebCore/platform/graphics/filters/FilterEffectValues.h	-	added	-	-
+native/Source/WebCore/platform/graphics/GradientColorStop.h	webkit/Source/WebCore/platform/graphics/GradientColorStop.h	identical	-	-
+native/Source/WebCore/platform/graphics/GradientColorStop.cpp	webkit/Source/WebCore/platform/graphics/GradientColorStop.cpp	identical	webkit/Source/WebCore/platform/graphics/GradientColorStop.cpp	-
+native/Source/WebCore/platform/graphics/GradientColorStops.h	webkit/Source/WebCore/platform/graphics/GradientColorStops.h	identical	-	-
+native/Source/WebCore/platform/graphics/GradientColorStops.cpp	webkit/Source/WebCore/platform/graphics/GradientColorStops.cpp	identical	webkit/Source/WebCore/platform/graphics/GradientColorStops.cpp	-

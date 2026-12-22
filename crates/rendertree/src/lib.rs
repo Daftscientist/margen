@@ -36,11 +36,16 @@
 //! or a layout attachment while a stage of its tree is executing, and dropping a [`Document`] while a tree still names it. A
 //! panic inside a [`StageClient`] callback also aborts, because it would unwind through C++.
 
-use std::ffi::c_void;
-use std::marker::PhantomData;
-use std::ptr::NonNull;
-use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::Arc;
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{boxed::Box, vec, vec::Vec};
+use core::ffi::c_void;
+use core::marker::PhantomData;
+use core::ptr::NonNull;
+use core::sync::atomic::{AtomicU32, Ordering};
+use alloc::sync::Arc;
 
 use margen_wtf::engine::{self, NativePtr};
 
@@ -685,7 +690,7 @@ impl AttachmentProbe {
         let probe = self.native();
         // SAFETY: `self` holds a reference; the buffer has room for `capacity` events.
         let raw = run(move || unsafe {
-            let total = ffi::margen_stage_attachment_probe_events(probe.get(), std::ptr::null_mut(), 0);
+            let total = ffi::margen_stage_attachment_probe_events(probe.get(), core::ptr::null_mut(), 0);
             let mut raw = vec![0u8; total];
             let copied = ffi::margen_stage_attachment_probe_events(probe.get(), raw.as_mut_ptr(), raw.len());
             assert_eq!(copied, total);
@@ -803,14 +808,14 @@ impl Drop for RendererBinding<'_> {
 pub mod integrated {
     use super::{ffi, run, Document, DocumentId, Renderer, StageServices};
     use margen_wtf::engine::NativePtr;
-    use std::ffi::c_void;
+    use core::ffi::c_void;
 
     /// The installer: called with each new tree's services and its document.
     pub type Installer = fn(&StageServices, DocumentId);
 
     unsafe extern "C" fn forward(context: *mut c_void, services: *mut ffi::Services, document: *mut ffi::Document) {
         // SAFETY: `context` is the `Installer` fn pointer stored by `set_installer`; `services` is alive for this call.
-        let installer: Installer = unsafe { std::mem::transmute::<*mut c_void, Installer>(context) };
+        let installer: Installer = unsafe { core::mem::transmute::<*mut c_void, Installer>(context) };
         let services = unsafe { StageServices::retain(NativePtr::new(services)) };
         installer(&services, DocumentId(document as usize));
     }
@@ -825,7 +830,7 @@ pub mod integrated {
                 run(move || unsafe { ffi::margen_stage_set_integrated_installer(Some(forward), context.get()) })
             }
             // SAFETY: clearing takes no context.
-            None => run(|| unsafe { ffi::margen_stage_set_integrated_installer(None, std::ptr::null_mut()) }),
+            None => run(|| unsafe { ffi::margen_stage_set_integrated_installer(None, core::ptr::null_mut()) }),
         }
     }
 

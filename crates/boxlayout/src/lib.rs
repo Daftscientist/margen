@@ -30,16 +30,21 @@
 //!
 //! Every function runs on the [engine thread](margen_wtf::engine), after the [`cssstyle::STYLE_LAYER`].
 
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{string::String, vec::Vec};
 use domtree::{Document, Node};
 use margen_wtf::engine::NativePtr;
-use std::os::raw::{c_char, c_int};
+use core::ffi::{c_char, c_int};
 
 // The native code calls the DOM, the style layer, the SVG classes, the CSS model, resources and the font backend; name
 // the crates so their static libraries are part of the link.
 extern crate cssparse;
 extern crate resload;
 extern crate svgdom;
-extern crate textshape;
+extern crate fontcore;
 
 type RawFragment = margen_boxlayout_fragment;
 
@@ -67,8 +72,8 @@ pub enum LayoutError {
     Unsupported(String),
 }
 
-impl std::fmt::Display for LayoutError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Display for LayoutError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             LayoutError::NoViewport => write!(f, "the document has no viewport"),
             LayoutError::Unsupported(what) => write!(f, "not supported yet: {what}"),
@@ -76,7 +81,7 @@ impl std::fmt::Display for LayoutError {
     }
 }
 
-impl std::error::Error for LayoutError {}
+impl core::error::Error for LayoutError {}
 
 /// A rectangle in CSS pixels, from the top left corner of the viewport.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -166,13 +171,13 @@ pub fn layout(document: &Document) -> Result<Layout, LayoutError> {
     let node = document.node();
     let target = NativePtr::new(node.as_ptr());
     run(move || {
-        let (mut status, mut detail, mut detail_len) = (0 as c_int, std::ptr::null_mut::<c_char>(), 0usize);
+        let (mut status, mut detail, mut detail_len) = (0 as c_int, core::ptr::null_mut::<c_char>(), 0usize);
         let raw = NativePtr::new(unsafe { margen_boxlayout_layout(target.get(), &mut status, &mut detail, &mut detail_len) });
         match status {
             0 => Ok(Layout { raw }),
             2 => Err(LayoutError::NoViewport),
             3 => {
-                let text = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(detail as *const u8, detail_len)).into_owned() };
+                let text = unsafe { String::from_utf8_lossy(core::slice::from_raw_parts(detail as *const u8, detail_len)).into_owned() };
                 unsafe { margen_boxlayout_string_free(detail) };
                 Err(LayoutError::Unsupported(text))
             }
@@ -207,12 +212,12 @@ impl Layout {
     pub fn fragments(&self, node: &Node) -> Vec<Fragment> {
         let (layout, node) = (self.raw, NativePtr::new(node.as_ptr()));
         run(move || {
-            let mut raw = std::ptr::null_mut::<RawFragment>();
+            let mut raw = core::ptr::null_mut::<RawFragment>();
             let count = unsafe { margen_boxlayout_fragments(layout.get(), node.get(), &mut raw) };
             if raw.is_null() {
                 return Vec::new();
             }
-            let fragments = unsafe { std::slice::from_raw_parts(raw, count) }
+            let fragments = unsafe { core::slice::from_raw_parts(raw, count) }
                 .iter()
                 .map(|f| Fragment { rect: Rect { x: f.x, y: f.y, width: f.width, height: f.height }, start: f.start, end: f.end, line: f.line })
                 .collect();
@@ -226,12 +231,12 @@ impl Layout {
     pub fn lines(&self, element: &Node) -> Vec<Rect> {
         let (layout, node) = (self.raw, NativePtr::new(element.as_ptr()));
         run(move || {
-            let mut raw = std::ptr::null_mut::<f32>();
+            let mut raw = core::ptr::null_mut::<f32>();
             let count = unsafe { margen_boxlayout_lines(layout.get(), node.get(), &mut raw) };
             if raw.is_null() {
                 return Vec::new();
             }
-            let lines = unsafe { std::slice::from_raw_parts(raw, count * 4) }
+            let lines = unsafe { core::slice::from_raw_parts(raw, count * 4) }
                 .chunks_exact(4)
                 .map(|v| Rect { x: v[0], y: v[1], width: v[2], height: v[3] })
                 .collect();

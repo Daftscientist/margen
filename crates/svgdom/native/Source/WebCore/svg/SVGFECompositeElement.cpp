@@ -22,7 +22,6 @@
 #include "config.h"
 #include "SVGFECompositeElement.h"
 
-#include "FEComposite.h"
 #include "NodeName.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"

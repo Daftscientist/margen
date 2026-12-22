@@ -1,6 +1,7 @@
 //! Points, rectangles, quads, regions and layout units, computed with WebCore's `FloatRect`, `IntRect`, `LayoutUnit`,
 //! `LayoutRect`, `FloatQuad`, `FloatRoundedRect` and `Region`.
 
+use alloc::{string::String, vec, vec::Vec};
 use crate::ffi;
 
 /// A point in floating-point coordinates (WebCore's `FloatPoint`).

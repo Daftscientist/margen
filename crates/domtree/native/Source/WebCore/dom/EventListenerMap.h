@@ -48,10 +48,6 @@
 #include <wtf/Vector.h>
 #include <wtf/text/AtomString.h>
 
-#if PLATFORM(IOS_FAMILY)
-#include <WebCore/WebCoreThread.h>
-#endif
-
 namespace WebCore {
 
 class EventTarget;
@@ -114,10 +110,6 @@ public:
 private:
     void releaseAssertOrSetThreadUID()
     {
-#if PLATFORM(IOS_FAMILY)
-        if (WebThreadIsEnabled())
-            return;
-#endif
         if (!m_threadUID) {
             ASSERT(!currentThreadMayBeGCThread());
             m_threadUID = currentThreadID();

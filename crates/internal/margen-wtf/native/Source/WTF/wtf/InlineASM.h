@@ -31,19 +31,11 @@
 
 /* asm directive helpers */ 
 
-#if OS(DARWIN) || (OS(WINDOWS) && CPU(X86))
-#define SYMBOL_STRING(name) "_" #name
-#else
 #define SYMBOL_STRING(name) #name
-#endif
 
-#if OS(IOS_FAMILY)
-#define THUMB_FUNC_PARAM(name) SYMBOL_STRING(name)
-#else
 #define THUMB_FUNC_PARAM(name)
-#endif
 
-#if (OS(LINUX) || OS(FREEBSD) || OS(HAIKU) || OS(QNX)) && CPU(X86_64)
+#if OS(LINUX) && CPU(X86_64)
 #define GLOBAL_REFERENCE(name) #name "@plt"
 #elif OS(LINUX) && CPU(X86) && defined(__PIC__)
 #define GLOBAL_REFERENCE(name) SYMBOL_STRING(name) "@plt"
@@ -57,20 +49,7 @@
 #define LABEL_REFERENCE(name) GLOBAL_REFERENCE(name)
 #endif
 
-#if OS(DARWIN)
-    // Mach-O platform
-#define HIDE_SYMBOL(name) ".private_extern _" #name
-#elif OS(AIX)
-    // IBM's own file format
-#define HIDE_SYMBOL(name) ".lglobl " #name
-#elif  OS(LINUX)               \
-    || OS(FREEBSD)             \
-    || OS(FUCHSIA)             \
-    || OS(HAIKU)               \
-    || OS(HPUX)                \
-    || OS(NETBSD)              \
-    || OS(OPENBSD)             \
-    || OS(QNX)
+#if OS(LINUX)
     // ELF platform
 #define HIDE_SYMBOL(name) ".hidden " #name
 #else
@@ -80,17 +59,7 @@
 // FIXME: figure out how this works on all the platforms. I know that
 // on ELF, the preferred form is ".Lstuff" as opposed to "Lstuff".
 // Don't know about any of the others.
-#if OS(DARWIN)
-#define LOCAL_LABEL_STRING(name) "L" #name
-#elif  OS(LINUX)               \
-    || OS(FREEBSD)             \
-    || OS(FUCHSIA)             \
-    || OS(OPENBSD)             \
-    || OS(HAIKU)               \
-    || OS(HURD)                \
-    || OS(NETBSD)              \
-    || OS(QNX)                 \
-    || OS(WINDOWS)
+#if OS(LINUX)
     // GNU as-compatible syntax.
 #define LOCAL_LABEL_STRING(name) ".L" #name
 #endif

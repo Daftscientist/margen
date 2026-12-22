@@ -44,8 +44,6 @@ void WTFGetBacktrace(void** stack, int* size)
 {
 #if HAVE(BACKTRACE)
     *size = backtrace(stack, *size);
-#elif OS(WINDOWS)
-    *size = RtlCaptureStackBackTrace(0, *size, stack, nullptr);
 #else
     UNUSED_PARAM(stack);
     *size = 0;

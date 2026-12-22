@@ -29,7 +29,6 @@
 #include "CSSInvertFunction.h"
 #include "ColorMatrix.h"
 #include "ColorUtilities.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -57,14 +56,6 @@ bool Invert::transformColor(SRGBA<float>& color) const
 auto ToCSS<Invert>::operator()(const Invert& value, const Style::ComputedStyle& style) -> CSS::Invert
 {
     return { .value = CSS::Invert::Parameter { toCSS(value.value, style) } };
-}
-
-// MARK: - Evaluation
-
-auto Evaluation<Invert, Ref<FilterEffect>>::operator()(const Invert& value) -> Ref<FilterEffect>
-{
-    ColorMatrix<5, 4> invertMatrix = invertColorMatrix(evaluate<float>(value));
-    return FEColorMatrix::create(ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX, invertMatrix);
 }
 
 // MARK: - Platform

@@ -30,11 +30,7 @@
 #include <algorithm>
 #include <memory>
 
-#if PLATFORM(COCOA)
-#import <pal/spi/cocoa/AppleJPEGXL/AppleJPEGXLSPI.h>
-#else
 #include <jxl/decode.h>
-#endif
 
 class JXLDecoderDeleter {
 public:

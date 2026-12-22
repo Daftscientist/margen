@@ -23,7 +23,6 @@
 #include "SVGFEMergeElement.h"
 
 #include "ElementChildIteratorInlines.h"
-#include "FEMerge.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGFEMergeNodeElement.h"
 #include "SVGNames.h"

@@ -17,7 +17,7 @@ fn main() {
         .dep("margen_cssstyle")
         .dep("margen_svgdom")
         .dep("margen_domtree")
-        .dep("margen_textshape")
+        .dep("margen_fontcore")
         .dep("margen_wtf")
         .configure(&mut build);
     ffi.configure(&mut build);

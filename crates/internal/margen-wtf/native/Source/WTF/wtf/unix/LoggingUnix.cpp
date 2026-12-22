@@ -21,7 +21,6 @@
 
 #include "config.h"
 
-#if !OS(ANDROID)
 
 #include "Logging.h"
 
@@ -53,4 +52,3 @@ String logLevelString()
 
 #endif // !LOG_DISABLED || !RELEASE_LOG_DISABLED
 
-#endif // !OS(ANDROID)

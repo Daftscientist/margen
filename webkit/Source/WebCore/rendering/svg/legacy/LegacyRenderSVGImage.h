@@ -26,6 +26,7 @@
 #include "AffineTransform.h"
 #include "FloatRect.h"
 #include "LegacyRenderSVGModelObject.h"
+#include "PaintInfo.h"
 
 namespace WebCore {
 

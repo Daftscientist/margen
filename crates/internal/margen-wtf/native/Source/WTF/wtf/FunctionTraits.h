@@ -80,21 +80,9 @@ struct FunctionTraits<Result(Args...)> {
 
 };
 
-#if OS(WINDOWS) && CPU(X86_64)
-template<typename Result, typename... Args>
-struct FunctionTraits<Result SYSV_ABI(Args...)> : public FunctionTraits<Result(Args...)> {
-};
-#endif
-
 template<typename Result, typename... Args>
 struct FunctionTraits<Result(*)(Args...)> : public FunctionTraits<Result(Args...)> {
 };
-
-#if OS(WINDOWS) && CPU(X86_64)
-template<typename Result, typename... Args>
-struct FunctionTraits<Result SYSV_ABI (*)(Args...)> : public FunctionTraits<Result(Args...)> {
-};
-#endif
 
 template<typename Result, typename... Args>
 struct FunctionTraits<Result(Args...) noexcept> : public FunctionTraits<Result(Args...)> {

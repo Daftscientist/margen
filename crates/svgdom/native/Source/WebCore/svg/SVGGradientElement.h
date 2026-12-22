@@ -21,7 +21,10 @@
 
 #pragma once
 
-#include "Gradient.h"
+// Margen: the gradient values, not the paint layer's Gradient, which the renderers build from them.
+#include "ColorInterpolationMethod.h"
+#include "GradientColorStops.h"
+#include "GraphicsTypes.h"
 #include "SVGElement.h"
 #include "SVGNames.h"
 #include "SVGURIReference.h"

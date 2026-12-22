@@ -21,9 +21,14 @@
 //! each time more arrives. The size is known as soon as the header is in ([`Status::SizeAvailable`]), well before
 //! the pixels.
 
-use std::cell::Cell;
-use std::marker::PhantomData;
-use std::time::Duration;
+#![no_std]
+
+extern crate alloc;
+
+use alloc::{string::String, vec::Vec};
+use core::cell::Cell;
+use core::marker::PhantomData;
+use core::time::Duration;
 
 use margen_wtf::engine::{self, NativePtr};
 
@@ -247,7 +252,7 @@ impl Decoder {
         self.with(|decoder| unsafe {
             let mut len = 0;
             let raw = margen_imgcodec_decoder_filename_extension(decoder, &mut len);
-            let text = String::from_utf8_lossy(std::slice::from_raw_parts(raw as *const u8, len)).into_owned();
+            let text = String::from_utf8_lossy(core::slice::from_raw_parts(raw as *const u8, len)).into_owned();
             margen_imgcodec_string_free(raw);
             text
         })
@@ -304,7 +309,7 @@ impl Decoder {
             let (mut len, mut width, mut height, mut premultiplied) = (0, 0, 0, false);
             let pixels = margen_imgcodec_frame_pixels(raw, &mut len, &mut width, &mut height, &mut premultiplied);
             // The engine's pixels are ARGB words in native byte order; written out little-endian they are B, G, R, A.
-            let words = std::slice::from_raw_parts(pixels, len);
+            let words = core::slice::from_raw_parts(pixels, len);
             let bgra = if cfg!(target_endian = "little") {
                 words.to_vec()
             } else {

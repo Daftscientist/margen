@@ -10,6 +10,7 @@
 #include "FilterEffect.h"
 #include "FilterRenderingMode.h"
 #include "Font.h"
+#include "FontSkia.h"
 #include "Gradient.h"
 #include "GraphicsContextSkia.h"
 #include "ImageBuffer.h"
@@ -44,13 +45,13 @@ class SkiaPreparedGlyphRun final : public PreparedGlyphRun, public ThreadSafeRef
     WTF_MAKE_TZONE_ALLOCATED_INLINE(SkiaPreparedGlyphRun);
 public:
     SkiaPreparedGlyphRun(const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, FontSmoothingMode smoothing)
-        : m_blob(font.buildTextBlob(glyphs, advances, smoothing))
+        : m_blob(buildTextBlob(font, glyphs, advances, smoothing))
         , m_font(font)
         , m_glyphs(glyphs)
         , m_advances(advances)
         , m_smoothing(smoothing)
         , m_length(m_blob ? glyphs.size() : 0)
-        , m_antialias(font.enableAntialiasing(smoothing))
+        , m_antialias(enableAntialiasing(font, smoothing))
         , m_vertical(font.platformData().orientation() == FontOrientation::Vertical)
     { }
     void ref() const final { ThreadSafeRefCounted::ref(); }

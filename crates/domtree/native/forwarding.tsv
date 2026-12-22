@@ -155,9 +155,6 @@ WebCore/HTMLSelectElement.h	Source/WebCore/html/HTMLSelectElement.h
 WebCore/HTMLTableCellElement.h	Source/WebCore/html/HTMLTableCellElement.h
 WebCore/HTMLTablePartElement.h	Source/WebCore/html/HTMLTablePartElement.h
 WebCore/HTMLTextFormControlElement.h	Source/WebCore/html/HTMLTextFormControlElement.h
-WebCore/ImageAdapter.h	Source/WebCore/platform/graphics/ImageAdapter.h
-WebCore/ImageFrame.h	Source/WebCore/platform/graphics/ImageFrame.h
-WebCore/ImageSource.h	Source/WebCore/platform/graphics/ImageSource.h
 WebCore/InlineStyleSheetOwner.h	Source/WebCore/dom/InlineStyleSheetOwner.h
 WebCore/InputMode.h	Source/WebCore/html/InputMode.h
 WebCore/IntersectionObserverMarginBox.h	Source/WebCore/dom/IntersectionObserverMarginBox.h

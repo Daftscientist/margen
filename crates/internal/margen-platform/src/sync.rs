@@ -2,13 +2,16 @@
 //!
 //! The raw objects ([`RawMutex`], [`RawCondvar`]) are what a host implements and what C++ gets through the C
 //! header. [`Mutex`] and [`Condvar`] wrap them for Rust code in the engine; both can be created in a `static`
-//! and ask the host for their raw object on first use.
+//! and ask the host for their raw object on first use. [`Once`] and [`OnceLock`] are one-time initialisation on
+//! top of them, for code that would otherwise use `std::sync::Once` and `std::sync::OnceLock`.
 
 use alloc::boxed::Box;
 use core::cell::UnsafeCell;
+use core::fmt;
+use core::mem::MaybeUninit;
 use core::ops::{Deref, DerefMut};
 use core::ptr;
-use core::sync::atomic::{AtomicPtr, Ordering};
+use core::sync::atomic::{AtomicPtr, AtomicU8, Ordering};
 
 use crate::{host, single};
 
@@ -226,5 +229,159 @@ impl Condvar {
 impl Default for Condvar {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+/// A one-time initialisation: [`call_once`](Self::call_once) runs its function the first time only, and every
+/// caller returns once that has finished. The counterpart of `std::sync::Once`, on the host's locks.
+///
+/// If the function panics, the `Once` is *poisoned*: later calls panic too, rather than run the function again
+/// over a half-finished initialisation.
+pub struct Once {
+    state: AtomicU8,
+    // Serialises the first callers; the host's lock is created only if a call finds the work not done.
+    lock: Mutex<()>,
+}
+
+const INCOMPLETE: u8 = 0;
+const RUNNING: u8 = 1;
+const COMPLETE: u8 = 2;
+const POISONED: u8 = 3;
+
+impl Once {
+    /// A `Once` that has not run.
+    pub const fn new() -> Self {
+        Once { state: AtomicU8::new(INCOMPLETE), lock: Mutex::new(()) }
+    }
+
+    /// Whether a call has finished running the function.
+    pub fn is_completed(&self) -> bool {
+        self.state.load(Ordering::Acquire) == COMPLETE
+    }
+
+    /// Runs `function` unless a call has already run it; waits while another thread runs it.
+    ///
+    /// # Panics
+    /// If an earlier call's function panicked, or `function` panics.
+    pub fn call_once(&self, function: impl FnOnce()) {
+        self.run(function, true);
+    }
+
+    /// As [`call_once`](Self::call_once), but a panic leaves the `Once` as if never called, so a later call tries
+    /// again (what `std::sync::OnceLock` does for its initialiser).
+    fn call_once_retrying(&self, function: impl FnOnce()) {
+        self.run(function, false);
+    }
+
+    fn run(&self, function: impl FnOnce(), poison: bool) {
+        if self.is_completed() {
+            return;
+        }
+        let _serialised = self.lock.lock();
+        match self.state.load(Ordering::Acquire) {
+            COMPLETE => return,
+            POISONED => panic!("margen-platform: a Once whose function panicked was used again"),
+            _ => {}
+        }
+        self.state.store(RUNNING, Ordering::Relaxed);
+        // Sets the state the panic leaves behind, unless the function returned.
+        struct OnPanic<'a>(&'a AtomicU8, u8);
+        impl Drop for OnPanic<'_> {
+            fn drop(&mut self) {
+                self.0.store(self.1, Ordering::Release);
+            }
+        }
+        let on_panic = OnPanic(&self.state, if poison { POISONED } else { INCOMPLETE });
+        function();
+        core::mem::forget(on_panic);
+        self.state.store(COMPLETE, Ordering::Release);
+    }
+}
+
+impl Default for Once {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl fmt::Debug for Once {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Once").field("completed", &self.is_completed()).finish()
+    }
+}
+
+/// A value set once, then shared: the counterpart of `std::sync::OnceLock`, on [`Once`]. If the initialiser
+/// of [`get_or_init`](Self::get_or_init) panics, the cell stays empty and a later call tries again.
+pub struct OnceLock<T> {
+    once: Once,
+    value: UnsafeCell<MaybeUninit<T>>,
+}
+
+// SAFETY: the value is written once, under the Once, before any reader can see it (is_completed is an acquire
+// load of the state the writer released); afterwards it is only read. Sharing it needs T: Sync, and setting it
+// from another thread moves a T there, so T: Send.
+unsafe impl<T: Send + Sync> Sync for OnceLock<T> {}
+// SAFETY: moving the cell moves the T it may hold.
+unsafe impl<T: Send> Send for OnceLock<T> {}
+
+impl<T> OnceLock<T> {
+    /// An empty cell.
+    pub const fn new() -> Self {
+        OnceLock { once: Once::new(), value: UnsafeCell::new(MaybeUninit::uninit()) }
+    }
+
+    /// The value, if it has been set.
+    pub fn get(&self) -> Option<&T> {
+        if self.once.is_completed() {
+            // SAFETY: completed means written, and never written again.
+            Some(unsafe { (*self.value.get()).assume_init_ref() })
+        } else {
+            None
+        }
+    }
+
+    /// The value, set first with `initialize` if the cell is empty. Waits while another thread sets it.
+    pub fn get_or_init(&self, initialize: impl FnOnce() -> T) -> &T {
+        self.once.call_once_retrying(|| {
+            let value = initialize();
+            // SAFETY: inside the Once, so no other thread reads or writes the cell now.
+            unsafe { (*self.value.get()).write(value) };
+        });
+        self.get().expect("margen-platform: OnceLock set without a value")
+    }
+
+    /// Sets the value if the cell is empty; gives `value` back if it was set already.
+    pub fn set(&self, value: T) -> Result<(), T> {
+        let mut value = Some(value);
+        self.once.call_once_retrying(|| {
+            let value = value.take().expect("taken once");
+            // SAFETY: as in get_or_init.
+            unsafe { (*self.value.get()).write(value) };
+        });
+        match value {
+            None => Ok(()),
+            Some(value) => Err(value),
+        }
+    }
+}
+
+impl<T> Default for OnceLock<T> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<T: fmt::Debug> fmt::Debug for OnceLock<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("OnceLock").field(&self.get()).finish()
+    }
+}
+
+impl<T> Drop for OnceLock<T> {
+    fn drop(&mut self) {
+        if self.once.is_completed() {
+            // SAFETY: completed means the value was written, and `self` is its only owner now.
+            unsafe { self.value.get_mut().assume_init_drop() };
+        }
     }
 }

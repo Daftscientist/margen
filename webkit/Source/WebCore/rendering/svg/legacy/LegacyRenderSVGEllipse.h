@@ -27,6 +27,7 @@
 #pragma once
 
 #include "LegacyRenderSVGShape.h"
+#include "GraphicsContext.h"
 
 namespace WebCore {
 

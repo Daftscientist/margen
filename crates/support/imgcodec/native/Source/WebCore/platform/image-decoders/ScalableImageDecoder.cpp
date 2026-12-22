@@ -26,14 +26,12 @@
 #include "SharedBuffer.h"
 #include <wtf/TZoneMallocInlines.h>
 
-#if !PLATFORM(COCOA)
 #include "BMPImageDecoder.h"
 #include "GIFImageDecoder.h"
 #include "ICOImageDecoder.h"
 #include "JPEGImageDecoder.h"
 #include "PNGImageDecoder.h"
 #include "WEBPImageDecoder.h"
-#endif
 #if USE(AVIF)
 #include "AVIFImageDecoder.h"
 #endif
@@ -49,19 +47,12 @@
 #include <algorithm>
 #include <cmath>
 
-#if PLATFORM(COCOA) && USE(JPEGXL)
-#include <wtf/darwin/WeakLinking.h>
-
-WTF_WEAK_LINK_FORCE_IMPORT(JxlSignatureCheck);
-#endif
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ScalableImageDecoder);
 
 namespace {
 
-#if !PLATFORM(COCOA)
 static bool matchesGIFSignature(std::span<const uint8_t> contents)
 {
     return spanHasPrefix(contents, "GIF87a"_span) || spanHasPrefix(contents, "GIF89a"_span);
@@ -96,7 +87,6 @@ static bool matchesWebPSignature(std::span<const uint8_t> contents)
 {
     return spanHasPrefix(contents, "RIFF"_span) && spanHasPrefix(contents.subspan(8), "WEBPVP"_span);
 }
-#endif
 
 #if USE(AVIF)
 static bool matchesAVIFSignature(std::span<const uint8_t> contents, FragmentedSharedBuffer& data)
@@ -118,10 +108,6 @@ static bool matchesAVIFSignature(std::span<const uint8_t> contents, FragmentedSh
 #if USE(JPEGXL)
 static bool matchesJPEGXLSignature(std::span<const uint8_t> contents)
 {
-#if PLATFORM(COCOA)
-    if (!&JxlSignatureCheck)
-        return false;
-#endif
     JxlSignature signature = JxlSignatureCheck(contents.data(), contents.size());
     return signature != JXL_SIG_NOT_ENOUGH_BYTES && signature != JXL_SIG_INVALID;
 }
@@ -140,7 +126,6 @@ RefPtr<ScalableImageDecoder> ScalableImageDecoder::create(FragmentedSharedBuffer
 
     std::span contentsSpan { contents };
 
-#if !PLATFORM(COCOA)
     if (matchesGIFSignature(contentsSpan))
         return GIFImageDecoder::create(alphaOption, gammaAndColorProfileOption);
 
@@ -158,7 +143,6 @@ RefPtr<ScalableImageDecoder> ScalableImageDecoder::create(FragmentedSharedBuffer
 
     if (matchesWebPSignature(contentsSpan))
         return WEBPImageDecoder::create(alphaOption, gammaAndColorProfileOption);
-#endif
 
 #if USE(AVIF)
     if (matchesAVIFSignature(contentsSpan, data))

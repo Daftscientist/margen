@@ -42,6 +42,7 @@
 #include "SkiaCompositingLayerOverlapRegions.h"
 #include "SkiaConversions.h"
 #include "SkiaDamageRegion.h"
+#include "SkiaFontBackend.h"
 #include "SkiaUtilities.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkFont.h>
@@ -1007,7 +1008,7 @@ void SkiaCompositingLayer::paintRepaintCounter(SkCanvas& canvas, PaintContext& c
     constexpr float padding = 3;
 
     static SkFont font = [] {
-        auto typeface = FontCache::forCurrentThread().fontManager().matchFamilyStyle("monospace", SkFontStyle::Bold());
+        auto typeface = SkiaFontCache::forCurrentThread().fontManager().matchFamilyStyle("monospace", SkFontStyle::Bold());
         SkFont f(typeface, pointSize);
         f.setEdging(SkFont::Edging::kAntiAlias);
         f.setSubpixel(true);

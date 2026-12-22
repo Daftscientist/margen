@@ -93,10 +93,6 @@ bool TextFieldInputType::isKeyboardFocusable(const FocusEventData&) const
 {
     ASSERT(element());
     Ref element = *this->element();
-#if PLATFORM(IOS_FAMILY)
-    if (element->isReadOnly())
-        return false;
-#endif
     return element->isTextFormControlFocusable();
 }
 
@@ -193,10 +189,8 @@ void TextFieldInputType::handleClickEvent(MouseEvent&)
 
 void TextFieldInputType::showPicker()
 {
-#if !PLATFORM(IOS_FAMILY)
     if (protect(element())->hasDataList())
         displaySuggestions(DataListSuggestionActivationType::ControlClicked);
-#endif
 }
 
 auto TextFieldInputType::handleKeydownEvent(KeyboardEvent& event) -> ShouldCallBaseEventHandler

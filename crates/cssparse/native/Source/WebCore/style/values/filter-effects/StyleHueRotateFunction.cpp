@@ -27,7 +27,6 @@
 
 #include "CSSFilterFunctionDescriptor.h"
 #include "CSSHueRotateFunction.h"
-#include "FEColorMatrix.h"
 #include "FilterOperation.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -51,14 +50,6 @@ bool HueRotate::transformColor(SRGBA<float>& color) const
 auto ToCSS<HueRotate>::operator()(const HueRotate& value, const Style::ComputedStyle& style) -> CSS::HueRotate
 {
     return { .value = toCSS(value.value, style) };
-}
-
-// MARK: - Evaluation
-
-auto Evaluation<HueRotate, Ref<FilterEffect>>::operator()(const HueRotate& value) -> Ref<FilterEffect>
-{
-    auto inputParameters = Vector<float> { evaluate<float>(value) };
-    return FEColorMatrix::create(ColorMatrixType::FECOLORMATRIX_TYPE_HUEROTATE, WTF::move(inputParameters));
 }
 
 // MARK: - Platform

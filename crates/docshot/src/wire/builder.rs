@@ -11,6 +11,8 @@
 //! builder; they are only meaningful to the builder that returned them.
 
 /// FlatBuffers `voffset_t` of field number `id` in a table's vtable.
+use alloc::{vec, vec::Vec};
+
 const fn field_voffset(id: u16) -> u16 {
     4 + 2 * id
 }
