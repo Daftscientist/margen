@@ -239,6 +239,13 @@ void margen_string_free(margen_string string)
     std::free(string.data);
 }
 
+void margen_string_copy_and_free(margen_string string, char* destination)
+{
+    if (string.data && string.len && destination)
+        std::memcpy(destination, string.data, string.len);
+    margen_string_free(string);
+}
+
 void margen_string_array_free(margen_string_array array)
 {
     for (size_t i = 0; i < array.len; ++i)

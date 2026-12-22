@@ -94,6 +94,14 @@ typedef struct margen_string {
 /* Free an owned string. Freeing a null string is allowed and does nothing. */
 MARGEN_API void margen_string_free(margen_string string);
 
+/*
+ * Copy an owned string's len bytes (without the terminator) to destination, then free it as margen_string_free does.
+ * destination must hold string.len bytes; nothing is written for a null or empty string. For bindings that cannot read
+ * native memory at an address they were given: they read the string into memory of their own and give it back in the
+ * same call (Bun's bun:ffi misreads some addresses that it did not produce itself; see bindings/js/lib/backends/bun.js).
+ */
+MARGEN_API void margen_string_copy_and_free(margen_string string, char* destination);
+
 /* A borrowed list of borrowed strings, for sequence<DOMString> arguments. Null when items is NULL. */
 typedef struct margen_str_slice {
     const margen_str* items;

@@ -148,6 +148,16 @@ static void test_strings(void)
     CHECK(string_is(joined, ""));
     margen_string_free(joined);
 
+    /* copied into the caller's memory and freed in one call; null and empty write nothing */
+    CHECK(margen_test_object_set_name(object, margen_str_from_cstr("copied")) == MARGEN_OK);
+    name = margen_test_object_name(object);
+    char copy[8] = "-------";
+    margen_string_copy_and_free(name, copy);
+    CHECK(memcmp(copy, "copied-", 7) == 0);
+    margen_string null_string = { NULL, 0 };
+    margen_string_copy_and_free(null_string, copy);
+    CHECK(memcmp(copy, "copied-", 7) == 0);
+
     margen_test_object_release(object);
 }
 

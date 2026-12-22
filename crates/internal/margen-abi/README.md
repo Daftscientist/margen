@@ -19,11 +19,12 @@ Margen has no JavaScript engine. The web APIs (DOM, CSSOM, events, observers) ar
 | Area | What you get |
 |---|---|
 | Version | `MARGEN_ABI_VERSION` and `margen_abi_version()`; check once at start-up that they agree |
-| Strings | `margen_str` (borrowed, in) and `margen_string` (owned, out, free with `margen_string_free`); null is not the same as empty; strings coming out are valid UTF-8 and NUL-terminated |
+| Strings | `margen_str` (borrowed, in) and `margen_string` (owned, out, free with `margen_string_free`, or copy into your own memory and free in one call with `margen_string_copy_and_free`, for bindings that cannot read native memory); null is not the same as empty; strings coming out are valid UTF-8 and NUL-terminated |
 | Errors | `margen_status` codes (`MARGEN_OK`, the `DOMException` codes browsers use, and a few more); after a failure `margen_last_error_message()` and friends describe it, per thread |
 | Handles | Each interface is an opaque type with `_retain`, `_release` and `_release_later`; every returned handle is a new reference, every handle passed in is borrowed |
 | Callbacks | A struct `{ invoke, user_data, free_user_data }`; `free_user_data` runs exactly once, on the document thread |
 | Threads | `margen_init_document_thread()` makes the calling thread the document thread; releases from other threads are queued with `margen_release_later()` and run by `margen_drain_release_queue()` |
+| Test counters | `margen_testing_enable()`, then `margen_testing_live_objects()`, `_live_strings()`, `_pending_releases()` and `_wrong_thread_calls()`: what the bindings' conformance suite checks after every case. Nothing is counted until it is enabled |
 
 Strings and arrays you receive are allocated with `malloc`, so `margen_string_free` works whichever crate produced them. The document thread is WebKit's main thread: in a program that also uses the crates' Rust APIs, that is the process's engine thread ([`margen_wtf::engine`](../margen-wtf/README.md#the-engine-thread)).
 
