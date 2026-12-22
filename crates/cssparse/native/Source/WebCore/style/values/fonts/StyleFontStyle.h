@@ -45,14 +45,25 @@ struct FontStyle {
     FontStyle(Angle angle)
     {
         auto slope = FontSelectionValue::clampFloat(angle.value);
-        *this = slope == normalItalicValue() ? FontStyle { ZeroAngle { } } : FontStyle { slope, FontStyleAxis::slnt };
+        *this = slope == normalItalicValue() ? FontStyle { ZeroAngle { } } : FontStyle { slope, FontStyleAxis::slnt, true };
     }
 
-    FontStyle(std::optional<FontSelectionValue> slope, FontStyleAxis axis) : m_platformSlope { slope }, m_platformAxis { axis } { }
+    // `oblique` and `oblique 14deg` have the same slope and select the same font, but each computes to what was written.
+    // `hasExplicitAngle` tells them apart; it is dropped for every other value, where the slope and axis say it all.
+    FontStyle(std::optional<FontSelectionValue> slope, FontStyleAxis axis, bool hasExplicitAngle = false)
+        : m_platformSlope { slope }
+        , m_platformAxis { axis }
+        , m_isDefaultAngleExplicit { hasExplicitAngle && axis == FontStyleAxis::slnt && slope == italicValue() }
+    {
+    }
 
     bool isNormal() const { return m_platformAxis == FontStyleAxis::normal; }
     bool isItalic() const { return m_platformSlope == italicValue() && m_platformAxis == FontStyleAxis::ital; }
     bool isOblique() const { return m_platformAxis == FontStyleAxis::slnt; }
+    // True for the keyword `oblique` alone, false when an angle follows it.
+    bool isObliqueKeyword() const { return isOblique() && m_platformSlope == italicValue() && !m_isDefaultAngleExplicit; }
+    // True for `oblique 14deg`, the one angle that the slope alone cannot tell from the keyword.
+    bool isDefaultAngleExplicit() const { return m_isDefaultAngleExplicit; }
 
     std::optional<Angle> angle() const { return m_platformSlope ? std::make_optional(Angle { static_cast<float>(*m_platformSlope) }) : std::nullopt; }
 
@@ -62,11 +73,10 @@ struct FontStyle {
 
         if (m_platformAxis == FontStyleAxis::normal)
             return visitor(CSS::Keyword::Normal { });
-        if (*m_platformSlope == italicValue()) {
-            if (m_platformAxis == FontStyleAxis::ital)
-                return visitor(CSS::Keyword::Italic { });
+        if (isItalic())
+            return visitor(CSS::Keyword::Italic { });
+        if (isObliqueKeyword())
             return visitor(CSS::Keyword::Oblique { });
-        }
         return visitor(SpaceSeparatedTuple { CSS::Keyword::Oblique { }, Angle { static_cast<float>(*m_platformSlope) } });
     }
 
@@ -81,6 +91,7 @@ struct FontStyle {
 private:
     std::optional<FontSelectionValue> m_platformSlope;
     FontStyleAxis m_platformAxis;
+    bool m_isDefaultAngleExplicit { false };
 };
 
 // MARK: - Conversion

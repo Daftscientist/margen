@@ -25,10 +25,12 @@
 #pragma once
 
 #include <optional>
+#include <wtf/Forward.h>
 
 namespace WebCore {
 
 class CSSParserTokenRange;
+class CSSValueList;
 struct ColorInterpolationMethod;
 
 namespace CSS {
@@ -39,6 +41,10 @@ namespace CSSPropertyParserHelpers {
 
 // MARK: <color-interpolation-method> consuming (raw)
 std::optional<ColorInterpolationMethod> consumeColorInterpolationMethod(CSSParserTokenRange&, CSS::PropertyParserState&);
+
+// MARK: <color-interpolation-method> as a CSSValue: a space separated list of its keywords, starting with `in`.
+Ref<CSSValueList> createColorInterpolationMethodValue(const ColorInterpolationMethod&);
+std::optional<ColorInterpolationMethod> colorInterpolationMethodFromValue(const CSSValueList&);
 
 } // namespace CSSPropertyParserHelpers
 } // namespace WebCore

@@ -30,11 +30,13 @@
 #include "CSSPropertyParserConsumer+Font.h"
 
 #include "CSSCalcSymbolTable.h"
+#include "CSSColorMix.h"
 #include "CSSFontFaceSrcValue.h"
 #include "CSSFontFeatureValue.h"
 #include "CSSFontStyleWithAngleValue.h"
 #include "CSSFontVariantLigaturesParser.h"
 #include "CSSFontVariantNumericParser.h"
+#include "CSSFunctionValue.h"
 #include "CSSParser.h"
 #include "CSSParserIdioms.h"
 #include "CSSParserToken.h"
@@ -43,6 +45,7 @@
 #include "CSSPropertyParserConsumer+AngleDefinitions.h"
 #include "CSSPropertyParserConsumer+CSSPrimitiveValueResolver.h"
 #include "CSSPropertyParserConsumer+Color.h"
+#include "CSSPropertyParserConsumer+ColorInterpolationMethod.h"
 #include "CSSPropertyParserConsumer+Ident.h"
 #include "CSSPropertyParserConsumer+IntegerDefinitions.h"
 #include "CSSPropertyParserConsumer+KeywordDefinitions.h"
@@ -51,13 +54,16 @@
 #include "CSSPropertyParserConsumer+MetaConsumer.h"
 #include "CSSPropertyParserConsumer+NumberDefinitions.h"
 #include "CSSPropertyParserConsumer+PercentageDefinitions.h"
+#include "CSSPropertyParserConsumer+Primitives.h"
 #include "CSSPropertyParserConsumer+URL.h"
 #include "CSSPropertyParserOptions.h"
 #include "CSSPropertyParserState.h"
 #include "CSSPropertyParsing.h"
 #include "CSSStringValue.h"
 #include "CSSUnicodeRangeValue.h"
+#include "CSSValueList.h"
 #include "CSSValuePair.h"
+#include "ColorInterpolationMethod.h"
 #include "StyleKeyword+Mappings.h"
 #include "WebKitFontFamilyNames.h"
 #include <wtf/Function.h>
@@ -505,6 +511,125 @@ RefPtr<CSSValue> consumeFontSizeAdjust(CSSParserTokenRange& range, CSS::Property
         return value;
 
     return CSSValuePair::create(metric.releaseNonNull(), value.releaseNonNull());
+}
+
+// MARK: 'font-palette'
+
+// palette-mix() nests, and its values are parsed, converted, serialized and destroyed recursively, so the depth is limited.
+static constexpr unsigned maximumPaletteMixDepth = 64;
+
+using PaletteMixPercentage = CSS::Percentage<CSS::Range { 0, 100 }>;
+
+struct PaletteMixComponent {
+    Ref<CSSValue> palette;
+    std::optional<PaletteMixPercentage> percentage;
+};
+
+static CSSValueListBuilder paletteMixArguments(Vector<PaletteMixComponent>&& components)
+{
+    // The percentages are normalized as those of color-mix() are (see Serialize<ColorMix>): an omitted percentage is written out, its share of
+    // what the others leave of 100%, and all are left out when each is the default, 100% / n. A calc() has no known value yet, so
+    // with one of those every percentage stays as it was written.
+    double defaultPercentage = 100.0 / components.size();
+    double specifiedSum = 0;
+    size_t numberOfOmittedPercentages = 0;
+    bool hasCalc = false;
+    bool allAreDefault = true;
+    for (auto& component : components) {
+        if (!component.percentage) {
+            ++numberOfOmittedPercentages;
+            continue;
+        }
+        WTF::switchOn(*component.percentage,
+            [&](const PaletteMixPercentage::Raw& raw) {
+                specifiedSum += raw.value;
+                if (raw.value != defaultPercentage)
+                    allAreDefault = false;
+            },
+            [&](const PaletteMixPercentage::Calc&) {
+                hasCalc = true;
+            }
+        );
+    }
+
+    double omittedPercentage = 0;
+    if (numberOfOmittedPercentages) {
+        omittedPercentage = std::max(0.0, (100.0 - specifiedSum) / numberOfOmittedPercentages);
+        if (omittedPercentage != defaultPercentage)
+            allAreDefault = false;
+    }
+
+    CSSValueListBuilder arguments;
+    for (auto& component : components) {
+        RefPtr<CSSValue> percentage;
+        if (hasCalc) {
+            if (component.percentage)
+                percentage = CSSPrimitiveValueResolverBase::resolve(WTF::move(*component.percentage));
+        } else if (!allAreDefault) {
+            if (component.percentage)
+                percentage = CSSPrimitiveValueResolverBase::resolve(WTF::move(*component.percentage));
+            else
+                percentage = CSSPrimitiveValue::create(omittedPercentage, CSSUnitType::CSS_PERCENTAGE);
+        }
+        if (percentage)
+            arguments.append(CSSValueList::createSpaceSeparated(WTF::move(component.palette), percentage.releaseNonNull()));
+        else
+            arguments.append(CSSValueList::createSpaceSeparated(WTF::move(component.palette)));
+    }
+    return arguments;
+}
+
+static RefPtr<CSSValue> consumePaletteMixFunction(CSSParserTokenRange& range, CSS::PropertyParserState& state, unsigned depth)
+{
+    // <palette-mix()> = palette-mix( <color-interpolation-method>? , [ [ normal | light | dark | <palette-identifier> | <palette-mix()> ] && <percentage [0,100]>? ]# )
+    // https://drafts.csswg.org/css-fonts-4/#funcdef-palette-mix
+
+    if (range.peek().functionId() != CSSValuePaletteMix || depth > maximumPaletteMixDepth)
+        return nullptr;
+
+    auto rangeCopy = range;
+    auto args = consumeFunction(rangeCopy);
+
+    std::optional<ColorInterpolationMethod> interpolationMethod;
+    if (args.peek().id() == CSSValueIn) {
+        interpolationMethod = consumeColorInterpolationMethod(args, state);
+        if (!interpolationMethod || !consumeCommaIncludingWhitespace(args))
+            return nullptr;
+    }
+
+    auto consumePalette = [&]() -> RefPtr<CSSValue> {
+        if (args.peek().functionId() == CSSValuePaletteMix)
+            return consumePaletteMixFunction(args, state, depth + 1);
+        if (RefPtr keyword = consumeIdent<CSSValueNormal, CSSValueLight, CSSValueDark>(args))
+            return keyword;
+        return consumeDashedIdent(args, state);
+    };
+
+    Vector<PaletteMixComponent> components;
+    do {
+        auto percentage = MetaConsumer<PaletteMixPercentage>::consume(args, state);
+        RefPtr palette = consumePalette();
+        if (!palette)
+            return nullptr;
+        if (!percentage)
+            percentage = MetaConsumer<PaletteMixPercentage>::consume(args, state);
+        components.append({ palette.releaseNonNull(), WTF::move(percentage) });
+    } while (consumeCommaIncludingWhitespace(args));
+
+    if (!args.atEnd())
+        return nullptr;
+
+    auto arguments = paletteMixArguments(WTF::move(components));
+    if (interpolationMethod && *interpolationMethod != CSS::defaultInterpolationMethodForColorMix)
+        arguments.insert(0, createColorInterpolationMethodValue(*interpolationMethod));
+
+    range = rangeCopy;
+    return CSSFunctionValue::create(CSSValuePaletteMix, WTF::move(arguments));
+}
+
+RefPtr<CSSValue> consumePaletteMixFunction(CSSParserTokenRange& range, CSS::PropertyParserState& state)
+{
+    return consumePaletteMixFunction(range, state, 1);
 }
 
 // MARK: - @-rule descriptor consumers:

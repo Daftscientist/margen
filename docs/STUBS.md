@@ -573,7 +573,7 @@ Moving the font values and the drawing values below the CSS parser, and the font
 
 | What | Status |
 |---|---|
-| System fonts with no font backend | `font: caption`, `menu` and the other system font keywords and the `-webkit-*-control` ones all resolve to `system-ui` at 16 px and normal weight, unless a desktop font is set. `textshape` installs a provider that reads the desktop's settings from `SystemSettings` when its font cache starts; only GTK fills those in, so a program that uses the crates always gets `system-ui`, which is Noto Sans in the bundle. The keywords have one size: `small-caption` is not smaller. Removed when the host supplies the system fonts through the platform interface. |
+| System fonts with no font backend | `font: caption`, `menu` and the other system font keywords and the `-webkit-*-control` ones all resolve to `system-ui` at 16 px and normal weight, unless a desktop font is set. `textshape` installs a provider that reads the desktop's settings from `SystemSettings` when its font cache starts; no crate fills those in, so a program that uses the crates always gets `system-ui`, which is Noto Sans in the bundle. The keywords have one size: `small-caption` is not smaller. Removed when the host supplies the system fonts through the platform interface. |
 | Paths with no paint backend | A path is a `PathStream` (its segments, as before) until a paint backend installs its platform path through `PathBackend.h`. Unchanged from before; only the place of the hook moved. |
 | Fonts with no font backend | Until a backend is installed (`textshape::install()`, or the platform strategies), every font is an empty face: zero ascent, descent and line gap, no glyphs, every text zero pixels wide, no web fonts. Parsing, the DOM and computed styles do not need more. A program that lays out or draws text installs the backend; nothing changes for one that does. Removed only in the sense that it is the intended behaviour of a program with no fonts. |
 | `FontPlatformData`'s IPC form | On the Skia port a font was sent to another process as its attributes and Skia's own serialization of its typeface (`IPCData`, `fromIPCData`, `toIPCData`, `attributes()`). With the face behind the backend interface there is no Skia typeface in `fontcore` to serialize, and Margen has one process, so that form is not built under `USE(SKIA)`. Brought back, as an operation of the backend interface, if a process boundary is added. |
@@ -676,8 +676,8 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 
 | What | Status |
 |---|---|
-| `font-style: oblique 14deg` computes to "oblique" | `Style::FontStyle` does not remember that an angle was written ([gap group css-computed-value-keywords](plans/gaps/css-computed-value-keywords.md)). |
-| `text-align-last: match-parent` computes to the parent's value | The keyword is resolved when the style is built, as for `text-align`; the test expects it kept ([same group](plans/gaps/css-computed-value-keywords.md)). |
+| ~~`font-style: oblique 14deg` computes to "oblique"~~ | ~~`Style::FontStyle` does not remember that an angle was written ([gap group css-computed-value-keywords](plans/gaps/css-computed-value-keywords.md)).~~ Superseded 2026-12-22 (gap-css-d): the font description keeps that an angle was written. |
+| ~~`text-align-last: match-parent` computes to the parent's value~~ | ~~The keyword is resolved when the style is built, as for `text-align`; the test expects it kept ([same group](plans/gaps/css-computed-value-keywords.md)).~~ Superseded 2026-12-22 (gap-css-d): the computed value is `match-parent`, and layout reads the alignment it stands for. |
 | `background-position-x` with a lone `x-start`, `x-end` (and `-y`) computes to 0% or 100% | Deliberate: the keyword resolves to a physical offset, in a list as alone; four tests that expect the keyword alone fail by it (docs/DECISIONS.md, same entry). |
 
 ## symbols() and reversed counters (2026-12-22)
@@ -846,3 +846,9 @@ Any thread can call any function of the C API, callbacks run on the thread whose
 | Async loader hooks | The `Load` engine is not on the `Window` yet, so no semantics suite can test an asynchronous loader hook from a binding | the loader package |
 | A wrapper disposed on one thread while another uses it | `Dispose()` in C# during a call that uses the same wrapper on another thread releases the object under that call, as with any `IDisposable`. Finalisers cannot do this: they run only on a wrapper no call still needs | csharp |
 | `margen-abi`'s error tests under AddressSanitizer | `tests/errors.rs` aborts without a report in a sanitizer build, as it did before this work (the threading tests of the same crate pass). Not diagnosed | margen-abi |
+
+## font-palette: palette-mix() (2026-12-22)
+
+| Stub | Reason | Removed by / Phase 2 restores |
+|---|---|---|
+| `font-palette: palette-mix(...)` does not change the painted colours | The value is read, computed and inherited (`FontPaletteMix` in `fontvalues`). `CSSFontSelector::lookupFontPaletteValues()` gives a font colours only for a named palette, so text in a colour font with a mixed palette is painted with the font's default palette | The font selector resolves each palette of the mix to the colours of the font file and blends them entry by entry in the interpolation method's colour space |

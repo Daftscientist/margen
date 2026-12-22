@@ -485,6 +485,61 @@ fn values_the_newer_drafts_leave_out() {
 }
 
 #[test]
+fn content_alignment_takes_a_baseline_across_the_block_axis_only() {
+    assert_round_trips("align-content", &["baseline", "last baseline"]);
+    assert_rejects("justify-content", &["baseline", "first baseline", "last baseline"]);
+}
+
+#[test]
+fn place_content_fills_in_start_next_to_a_single_baseline() {
+    // justify-content has no baseline values, so a lone baseline cannot be copied to it.
+    assert_serializes(
+        "place-content",
+        &[("baseline", "baseline start"), ("first baseline", "baseline start"), ("last baseline", "last baseline start"), ("center", "center")],
+    );
+    assert_rejects("place-content", &["baseline baseline", "first baseline first baseline", "start baseline", "baseline safe"]);
+}
+
+#[test]
+fn font_palette_takes_palette_mix() {
+    // The normalization follows color-mix(); the values come from css/css-fonts/parsing/palette-mix-valid.html.
+    assert_serializes(
+        "font-palette",
+        &[
+            ("palette-mix(in oklab, 30% light, dark)", "palette-mix(light 30%, dark 70%)"),
+            ("palette-mix(in xyz, light 10%, dark)", "palette-mix(in xyz-d65, light 10%, dark 90%)"),
+            ("palette-mix(in hsl shorter hue, light 10%, dark)", "palette-mix(in hsl, light 10%, dark 90%)"),
+            ("palette-mix(in oklch longer hue, light, dark 50%)", "palette-mix(in oklch longer hue, light, dark)"),
+            ("palette-mix(in srgb, light calc(50%), dark)", "palette-mix(in srgb, light calc(50%), dark)"),
+            ("palette-mix(in srgb, dark 100%)", "palette-mix(in srgb, dark)"),
+            ("palette-mix(in srgb, dark 50%, light, --foo)", "palette-mix(in srgb, dark 50%, light 25%, --foo 25%)"),
+            ("palette-mix(light 75%, dark 75%, --foo)", "palette-mix(light 75%, dark 75%, --foo 0%)"),
+            ("palette-mix(palette-mix(in srgb, light 30%, normal) 20%, dark)", "palette-mix(palette-mix(in srgb, light 30%, normal 70%) 20%, dark 80%)"),
+        ],
+    );
+    assert_rejects(
+        "font-palette",
+        &[
+            "palette-mix()",
+            "palette-mix(in srgb)",
+            "palette-mix(in srgb, dark -10%)",
+            "palette-mix(in srgb, dark 150%, light)",
+            "palette-mix(in srgb dark, light)",
+            "palette-mix(in srgb longer hue, dark, light)",
+            "palette-mix(in oklch longer, dark, light)",
+            "palette-mix(dark, , light)",
+            "palette-mix(dark, light,)",
+            "palette-mix(dark, light, in oklab)",
+            "palette-mix(foo, light)",
+        ],
+    );
+    // The functions nest, up to a limit.
+    let nested = |depth: usize| format!("{}dark{}", "palette-mix(".repeat(depth), ")".repeat(depth));
+    assert_round_trips("font-palette", &[&nested(64)]);
+    assert_rejects("font-palette", &[&nested(65), &nested(20_000)]);
+}
+
+#[test]
 fn text_autospace_and_its_size() {
     // The keywords are written in one order, whatever the order in the source.
     assert_serializes(
