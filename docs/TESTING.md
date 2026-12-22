@@ -22,7 +22,7 @@ The crates hold the engine's C++ (each file in the one crate that owns it, the r
 | `build` | The test programs (`margen_smoke`, `margen_render`, `margen_reftest`, `margen_snapshot`, `margen_features`, `margen_wpt`, `margen_treedump`) and every plumbing program (`margen_*_plumbing`, `margen_g4_p7_theme`), built and linked | Everything compiles and links |
 | `plumbing` | Each plumbing program. They check how the split pieces are wired together, for example that each renderer's layout and paint operations go through its stage families and that the stages attach and detach in the right order | Every program exits 0 |
 | `features` | [`scripts/run-features.sh`](../scripts/run-features.sh): the feature tests F01 to F29 (images, SVG, forms, scrolling, selection and more) | Every test in `tests/golden/features-pass.txt` passes |
-| `wpt` | [`scripts/verify/wpt.py`](../scripts/verify/wpt.py): the web-platform-tests subset ([tests/wpt/README.md](../tests/wpt/README.md)) | No test listed as passing in `tests/wpt/baseline.tsv` fails |
+| `wpt` | [`scripts/verify/wpt.py`](../scripts/verify/wpt.py): the web-platform-tests subset ([tests/wpt/README.md](../tests/wpt/README.md)) | No test listed as passing in `tests/wpt/baseline.tsv` fails. The script tests run in [jobs of their own](#one-test-suite-five-languages) |
 | `layouttests` | [`scripts/verify/layouttests.py`](../scripts/verify/layouttests.py): WebKit LayoutTests: the reftests, compared by pixels ([tests/layouttests/README.md](../tests/layouttests/README.md)), then the render tree dump tests, compared as text ([tests/layouttests/dumps/README.md](../tests/layouttests/dumps/README.md)) | No test in `tests/layouttests/pass.txt` or in the two baselines of `tests/layouttests/dumps/` fails, and every dump test gives a dump |
 
 A failed step fails the job; the steps after a failed build are skipped. Results are kept as the workflow's `engine-results` artifact and summarized on the workflow run's page. After a merge to `main`, the workflow writes the two web-platform-tests metrics, [conformance and coverage](#web-platform-tests-conformance-and-coverage), into the [README](../README.md#web-platform-tests-results) ([`scripts/verify/wpt-readme.py`](../scripts/verify/wpt-readme.py)) and commits them.
@@ -33,17 +33,18 @@ The job is fast enough for every pull request. [BUILDING.md](BUILDING.md#times) 
 
 ## Results
 
-Measured on 2026-12-22 by the engine job, except the script tests, which that job does not run: the results of the row that includes them are from [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun), which the engine workflow runs in jobs of its own. The web-platform-tests figures are the README's. The engine workflow rewrites those after every merge, with the script tests as the baseline has them. The build, plumbing, feature-test and LayoutTests rows were measured on the paintcompose branch the same day, with the fonts of the CI image.
+Measured on 2026-12-22 by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the fonts of the CI image.
 
 | Step | Result |
 |---|---|
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset, the engine job's part | 20,163 of 21,757 enrolled tests pass (92.7%) |
-| Web-platform-tests subset, with the script tests run under Bun | Conformance 65.6%: 226,514 of 345,120 enrolled tests pass. Coverage 47.6%: 19,548 of 41,030 applicable test files are enrolled. Before the script tests were enrolled the two were 92.7% and 24.0%: conformance fell because the subset now has the tests of parts that the window lacks, not because a test stopped passing |
-| LayoutTests reftests | 1,440 of 1,682 tests pass (85.6%) |
-| LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
+| Web-platform-tests, engine tests | 21,595 of 22,821 pass (94.6%) |
+| Web-platform-tests, script tests under Bun | 206,498 of 322,804 pass (64.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
+| Web-platform-tests, coverage | 20,078 of 41,030 applicable test files are enrolled (48.9%): 10,487 by the engine tests, and 9,591 more by the script tests |
+| LayoutTests reftests | 1,842 of 2,133 tests pass (86.4%) |
+| LayoutTests render tree dumps | 1,990 of 2,070 tests are exact (96.1%). 64 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
 ### Web-platform-tests subset, by area
 
@@ -55,9 +56,11 @@ The conditional rules and media queries area is the reftests of `css/css-conditi
 
 The generated content area (added 2026-12-22 with the `stylecompose` crate) holds the reftests of `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/` and `css/CSS2/lists/`: the boxes of `::before` and `::after`, counters and quotes, list markers, the other pseudo-elements and the values of `display`, which the style composer builds into the box tree. The web-platform-tests of restyling after a change are script tests and are not in it; the plumbing program `margen_stylecompose_plumbing` checks that ground.
 
-The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,335 of its 3,191 tests pass in the baseline (flexbox 832 of 931, grid 1,073 of 1,591, columns 246 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
+The flex, grid, tables, columns and positioning area (added 2026-12-22 with the second part of `boxlayout`) holds the tests of `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/` and `css/css-position/`: the reftests of each layout mode and their parsing and computed-value tests. 2,816 of its 3,190 tests pass in the baseline (flexbox 855 of 931, grid 1,531 of 1,590, columns 246 of 400, positioning 71 of 129, tables 113 of 140). The README's table counts `css/css-position/` under block and inline layout, where its directory falls.
 
-The painting area (added 2026-12-22 with the `paintcompose` crate) holds the reftests of `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/` and `css/css-masking/`: backgrounds, borders and their images, shadows, colours, gradients, transforms, blending and masks, as WebKit's own painters draw them. Of its 2,454 tests, 2,046 pass: `css-backgrounds` 423 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 35 of 48, `css-masking` 328 of 389. The plumbing program `margen_paintcompose_plumbing` checks the display list the painters record against the engine's own picture.
+The painting area (added 2026-12-22 with the `paintcompose` crate) holds the reftests of `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/` and `css/css-masking/`: backgrounds, borders and their images, shadows, colours, gradients, transforms, blending and masks, as WebKit's own painters draw them. Of its 2,454 tests, 2,048 pass: `css-backgrounds` 424 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 36 of 48, `css-masking` 328 of 389. The plumbing program `margen_paintcompose_plumbing` checks the display list the painters record against the engine's own picture.
+
+The SVG area (added 2026-12-22 with the `svg-render` package) holds the reftests of `svg/` and the parsing and computed-value tests of SVG's own properties (`svg/*/parsing/`), SVG files among them. Of its 1,064 tests, 911 pass. What fails, by feature, is in [plans/svgdom.md](plans/svgdom.md#what-does-not-work); the largest groups are features WebKit does not have or has switched off (`link-parameters`, the CSS property `d`).
 
 The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than the tests at the pinned WPT revision. The rest of the HTML parsing failures are mostly NULL characters in foreign content (the group of processing instructions, 88 tests, was fixed on 2026-12-22). What is left, grouped by cause and with a brief for each, is in [plans/conformance-gaps.md](plans/conformance-gaps.md).
 
@@ -94,6 +97,7 @@ The failures are the engine's, not the harness's: WebKitGTK 2.54.3 is older than
 | `fast/table` | 73 | 75 |
 | `fast/text` | 302 | 405 |
 | `fast/transforms` | 2 | 4 |
+| `svg` | 400 | 451 |
 
 Most `fast/text` failures depend on fonts: WebKit's own test runner installs fonts that the CI image does not have. `fast/dynamic` is scanned too, and every reftest in it is left out because it changes the page from a script. The painting directories (`fast/backgrounds` to `fast/transforms` in the list of [tests/layouttests/README.md](../tests/layouttests/README.md), and those under `css3/`, added 2026-12-22 with the `paintcompose` crate) are 297 tests, of which 239 pass; `fast/reflections` is scanned and has no reftest that runs without a script.
 
@@ -115,11 +119,22 @@ The runner's judging and the list are tested without the engine or a WPT checkou
 
 ## Web-platform-tests: conformance and coverage
 
-Two numbers say where Margen stands on web-platform-tests (WPT). They answer different questions, so they are reported separately, as the two badges at the top of the [README](../README.md) and in its [per-area table](../README.md#web-platform-tests-results).
+Three numbers say where Margen stands on web-platform-tests (WPT). They answer different questions, so they are reported separately, as three badges at the top of the [README](../README.md) and in its [per-area table](../README.md#web-platform-tests-results).
 
-**Conformance** is how well the tests Margen runs pass: the enrolled tests that pass, divided by the enrolled tests. An *enrolled* test is one the subset ([tests/wpt/README.md](../tests/wpt/README.md)) runs and lists in [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv): a reftest, or one check inside a testharness.js file (a parsing case, a selector, a property value, a point of a timing model). The count is of these tests, so a file with a thousand checks counts a thousand times. The engine job measures the reftests and the script tests it can read without running them; the other script tests run under Bun, in [a job of their own](#one-test-suite-five-languages). A page that cannot run at all in Margen's window is not enrolled, and so does not lower conformance; coverage is what shows it.
+Two are results. An *enrolled* test is one Margen runs and has an expected result for: a reftest, or one check inside a testharness.js file. The count is of these tests, so a file with a thousand checks counts a thousand times.
 
-**Coverage** is how much of WPT the subset takes in: the enrolled test files, divided by the applicable test files. A file counts as enrolled when at least one of its tests is. The *applicable* files are the tests of WPT in the directories that Margen implements, or will implement in the first goal and painting. Conformance can be raised by fixing the engine, and coverage by enrolling more tests; a run that passes everything it has still has a low coverage when it has little.
+| | Conformance: the engine tests | The script tests |
+|---|---|---|
+| What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
+| What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. Its `Window` has no layout and no running animations yet |
+| What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
+| Result | 21,595 of 22,821 (94.6%) | 206,498 of 322,804 (64.0%) |
+| Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
+| Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
+
+**The two are never added together.** There are about 14 times as many script tests, and they run on a smaller build. A sum would mostly say how far the `Window` has got, and would hide a change in the engine. Why script tests fail is [counted below](#running-a-page-under-bun). A page that cannot run at all in Margen's window is not enrolled, and so does not lower the result; coverage is what shows it.
+
+**Coverage** is how much of WPT Margen runs: the enrolled test files, divided by the applicable test files. It is one figure for both kinds of test: a file counts once, when at least one of its tests is enrolled in either. The *applicable* files are the tests of WPT in the directories that Margen implements, or will implement in the first goal and painting. The results can be raised by fixing the engine or by letting the `Window` reach more of it, and coverage by enrolling more tests; a run that passes everything it has still has a low coverage when it has little.
 
 The units differ, deliberately. WPT does not say how many checks a testharness.js file makes until the file runs, and not every applicable file runs in Margen's window yet, so the applicable total can only be counted in files, as WPT's own manifest counts tests. Coverage therefore counts files on both sides. Two things follow, and the table shows both counts so that neither hides: a file with many tests (the html5lib page has 1,941 enrolled tests) counts once, so a row can have high conformance and a coverage near zero; and a file the subset enrolls only in part counts as enrolled whole.
 
@@ -157,14 +172,15 @@ scripts/verify/wpt-readme.py --baseline --write       # updates the README's bad
 
 ### Keeping the README right
 
-The engine workflow writes the README's numbers from a run's `areas.json` and `results.tsv` after each merge to `main`. The [Checks workflow](../.github/workflows/checks.yml) checks, without an engine, that they have not gone stale, with `scripts/verify/wpt-readme.py --check-committed`. It reads the README's table and fails when:
+The engine workflow writes the engine tests' numbers into the README from a run's `areas.json` and `results.tsv` after each merge to `main`, unless `main` has moved on to newer engine or test changes, whose own run then writes them. The script tests' numbers come from the repository: `tests/wpt/script/`, which the script test jobs check, and `tests/wpt/script-causes.tsv`. The [Checks workflow](../.github/workflows/checks.yml) checks, without an engine, that they have not gone stale, with `scripts/verify/wpt-readme.py --check-committed`. It reads the README's table and fails when:
 
 - a row's applicable count differs from `scope.tsv`, or a row is missing or extra;
-- a row has fewer enrolled tests, passing tests or enrolled files than `tests/wpt/baseline.tsv` has (the baseline is newer than the README);
-- a percentage does not follow from its counts, the total row is not the sum of the rows, or a badge differs from the total row;
+- a row has fewer engine tests, passing engine tests or enrolled files than the expected results have (they are newer than the README);
+- a row's script tests are not those of `tests/wpt/script/`, or `script-causes.tsv` does not account for every one that does not pass;
+- a percentage does not follow from its counts, the total row is not the sum of the rows, or a badge or the text above the table differs from the total row;
 - the revision the README names is not the pinned one.
 
-A README that is higher than the baseline is not stale: a run that gained passes does not change the baseline until `scripts/margen-engine --update-baselines` is run and committed. The same step, `scripts/verify/wpt-scope.py --lint`, checks the format of `scope.tsv` and that every test in the baseline lies in an `in` directory. When a pull request changes the baseline, run `scripts/verify/wpt-readme.py --baseline --write` in it, so that the check passes.
+A README that is higher than the baseline is not stale: a run that gained passes does not change the baseline until `scripts/margen-engine --update-baselines` is run and committed. The same step, `scripts/verify/wpt-scope.py --lint`, checks the format of `scope.tsv` and that every enrolled test lies in an `in` directory. When a pull request changes the expected results, run `scripts/verify/wpt-readme.py --baseline --write` in it, so that the check passes.
 
 ## One test suite, five languages
 
@@ -174,14 +190,14 @@ Most of web-platform-tests is scripts: pages that load `testharness.js` and chec
 scripts/verify/wpt-bun/margen-wpt-bun                          # everything: every page, then every replay
 scripts/verify/wpt-bun/margen-wpt-bun --pages dom/nodes/Node-cloneNode.html     # one page, or several with commas
 scripts/verify/wpt-bun/margen-wpt-bun --keep                   # also bring back the library and every trace
-scripts/verify/wpt-bun/margen-wpt-bun --update-baseline        # also write the baseline with this run's rows
+scripts/verify/wpt-bun/margen-wpt-bun --update-baseline        # also bring back new expected results (tests/wpt/README.md)
 ```
 
-That command builds on [Depot](BUILDING.md#depot), also when `MARGEN_BUILDER` is not set. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test of the baseline stops passing, or when a language differs from Bun.
+That command builds on [Depot](BUILDING.md#depot), also when `MARGEN_BUILDER` is not set. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test that passed does not, when a listed test or page is missing, or when a language differs from Bun.
 
-**On GitHub** the [engine workflow](../.github/workflows/engine.yml) runs the same steps ([`ci.sh`](../scripts/verify/wpt-bun/ci.sh), [`job.sh`](../scripts/verify/wpt-bun/job.sh)) on every pull request to `main` and every push to `main`, on GitHub's own runners and without any secret. A runner has 4 cores where the Depot builder has 64, so the work is divided. One job builds the library and the replayers, with the compiler's output kept in the GitHub Actions cache. Six jobs side by side each run and replay every sixth page. A last job, [`combine.py`](../scripts/verify/wpt-bun/combine.py), checks that no part, page or language is missing and compares the whole with the baseline. To run it on a branch that has no pull request: `gh workflow run engine.yml --ref BRANCH`. `MARGEN_BUILDER=gha` does not start it from a checkout, as it does for `margen-build` and `margen-engine`: the command says so and stops.
+**On GitHub** the [engine workflow](../.github/workflows/engine.yml) runs the same steps ([`ci.sh`](../scripts/verify/wpt-bun/ci.sh), [`job.sh`](../scripts/verify/wpt-bun/job.sh)) on every pull request to `main` and every push to `main`, on GitHub's own runners and without any secret. A runner has 4 cores where the Depot builder has 64, so the work is divided. One job builds the library and the replayers, with the compiler's output kept in the GitHub Actions cache. Six jobs side by side each run and replay every sixth page. A last job, [`combine.py`](../scripts/verify/wpt-bun/combine.py), checks that no part, page or language is missing and compares the whole with the expected results. To run it on a branch that has no pull request: `gh workflow run engine.yml --ref BRANCH`. `MARGEN_BUILDER=gha` does not start it from a checkout, as it does for `margen-build` and `margen-engine`: the command says so and stops.
 
-The engine job has no Bun, so it reports this part of the baseline as not checked and compares the rest.
+The engine job has no Bun. It says that it does not check the script tests, and compares the engine tests only.
 
 ### Running a page under Bun
 
@@ -189,7 +205,7 @@ The engine job has no Bun, so it reports this part of the baseline as not checke
 
 - [`gen.py`](../scripts/verify/wpt-bun/gen.py) reads libmargen's C headers and writes a table of the whole C interface, and small C functions that Bun can call. [`runtime.js`](../scripts/verify/wpt-bun/runtime.js) builds the web API's classes from that table: `Element`, `Range`, `CSSStyleSheet` and the others, with the prototypes, conversions and exceptions WebIDL gives them. This layer exists for the tests. It is not the `margen` package for Bun, whose classes still cover [a sample of the API](STUBS.md#bindings-on-the-real-engine-2026-12-22).
 - [`page.js`](../scripts/verify/wpt-bun/page.js) parses the page in a Margen `Window`, makes that window and its document the globals of the page's scripts, and runs `testharness.js` and the page's own scripts in document order. Timers, `requestAnimationFrame` and the harness's timeout use a virtual clock, so a page that waits a second does not take one.
-- The harness reports each test's result, and each becomes a row of the baseline.
+- The harness reports each test's result, and each becomes a case of the [expected results](../tests/wpt/README.md#the-expected-results-of-the-script-tests).
 
 **Which pages are enrolled.** A page is enrolled when it tested Margen. Two kinds of page did not:
 
@@ -198,19 +214,20 @@ The engine job has no Bun, so it reports this part of the baseline as not checke
 
 Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
 
-In the run of 2026-12-22, 12,141 pages were run and 9,695 enrolled, with 323,363 tests, of which 206,351 pass. Of the other pages, 1,760 came to no result and 686 did not test the engine. The run sorts the tests that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`):
+In the run of 2026-12-22, 12,037 pages were run and 9,591 enrolled, with 322,804 cases, of which 206,498 pass. Of the other pages, 1,760 came to no result and 686 did not test the engine. The run sorts the 116,306 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
 
-| Why tests do not pass | Tests | Pages |
-|---|---:|---:|
-| Animations and transitions do not run in the window | 46,323 | 958 |
-| The window has no layout, so no positions and sizes | 21,633 | 2,169 |
-| An interface or member is not in the C interface yet | 21,446 | 1,790 |
-| The engine gave another answer than the test expects | 21,352 | 2,388 |
-| Timed out, or never started because an earlier test did not end | 3,519 | 201 |
-| Needs a document in a frame or another window | 1,356 | 61 |
-| Switched off by a setting of the engine | 1,083 | 62 |
+| Why cases do not pass | Cases | Share | Pages |
+|---|---:|---:|---:|
+| Animations and transitions do not run in the window | 46,217 | 39.7% | 958 |
+| The window has no layout, so no positions and sizes | 21,633 | 18.6% | 2,169 |
+| The engine gave another answer than the test expects | 21,313 | 18.3% | 2,381 |
+| An interface or member is not in the C interface yet | 20,885 | 18.0% | 1,687 |
+| Timed out, or never started because an earlier test did not end | 3,519 | 3.0% | 201 |
+| Needs a document in a frame or another window | 1,356 | 1.2% | 61 |
+| Switched off by a setting of the engine | 1,083 | 0.9% | 62 |
+| The page itself ended with an error or ran out of time | 300 | 0.3% | 300 |
 
-Animations and layout are parts of the engine that the `Window` of `libmargen` does not reach yet; the whole engine has both, and the engine job's reftests measure them there. In the group of missing interfaces, four stop almost a third of the tests: `getSelection()`, `customElements`, `DOMParser` and `matchMedia()`. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer.
+Animations and layout are parts of the engine that the `Window` of `libmargen` does not reach yet; the whole engine has both, and the engine job's reftests measure them there. In the group of missing interfaces, four stop almost a third of the tests: `getSelection()`, `customElements`, `DOMParser` and `matchMedia()`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer.
 
 ### The trace
 
@@ -290,7 +307,8 @@ Each suite has a baseline in the repository, and a run fails when a test of the 
 | Suite | Baseline | What a regression is |
 |---|---|---|
 | Feature tests | `tests/golden/features-pass.txt` | A listed test fails |
-| Web-platform-tests subset | `tests/wpt/baseline.tsv`, every test with its status | A test listed as `PASS` does not pass, or a listed test is missing from the run |
+| Web-platform-tests, engine tests | `tests/wpt/baseline.tsv`, every test with its status | A test listed as `PASS` does not pass, or a listed test is missing from the run |
+| Web-platform-tests, script tests | `tests/wpt/script/`, per page the counts, a key for each passing case and the names of the others | A case that passed does not, or a listed case or page is missing from the run |
 | LayoutTests reftests | `tests/layouttests/pass.txt`, the passing tests | A listed test does not pass |
 | LayoutTests render tree dumps | `tests/layouttests/dumps/pass.txt`, the exact tests, and `same-tree.txt`, those with the same tree only | A listed test is not exact, or has lost its tree |
 

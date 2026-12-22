@@ -1,8 +1,8 @@
 # Why script tests do not pass, by their messages (scripts/verify/wpt-bun/run.py): cause, tests, pages
-Animations and transitions do not run in the window	46323	958
+Animations and transitions do not run in the window	46217	958
 The window has no layout, so no positions and sizes	21633	2169
-An interface or member is not in the C interface yet	21446	1790
-The engine gave another answer than the test expects	21352	2388
+The engine gave another answer than the test expects	21313	2381
+An interface or member is not in the C interface yet	20885	1687
 Timed out, or never started because an earlier test did not end	3519	201
 Needs a document in a frame or another window	1356	61
 Switched off by a setting of the engine	1083	62

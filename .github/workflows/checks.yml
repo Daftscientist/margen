@@ -53,8 +53,8 @@ jobs:
           python3 -I scripts/verify/wpt-scope.py --lint
 
       - name: The README's web-platform-tests numbers match the result files
-        # Conformance and coverage are read from the README and checked against tests/wpt/baseline.tsv, the counts in
-        # tests/wpt/scope.tsv and the pinned revision. A stale README fails here; scripts/verify/wpt-readme.py
+        # The results and coverage are read from the README and checked against tests/wpt/baseline.tsv, tests/wpt/script/,
+        # the counts in tests/wpt/scope.tsv and the pinned revision. A stale README fails here; scripts/verify/wpt-readme.py
         # --baseline --write brings it up to date (docs/TESTING.md, "Keeping the README right").
         run: |
           python3 -I scripts/verify/wpt-readme.py --selftest

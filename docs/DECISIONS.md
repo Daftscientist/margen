@@ -1999,3 +1999,99 @@ The repository will have no Depot credentials (the owner's decision), so the bin
 - Mixing the colours now. Not done: it needs the palette of the font file when the style is resolved, which `CSSFontSelector` does not have. A font with a mixed palette is painted with its default palette.
 
 **Result.** Measured with `main` at #194 merged. `margen-build cssparse cssstyle svgdom boxlayout animtimeline fontvalues textshape fontcore` is green (48, 78, 5, 70, 29, 28, 18 and 8 tests). The engine job is green with no regression: 17 of 17 plumbing programs, 29 of 29 feature tests, 20,162 of 21,756 web-platform-tests (88 more than `main`: 78 of 78 in the `palette-mix()` group, 8 of 8 in the alignment group, 2 of 6 in the computed-keyword group), 1,440 of 1,682 LayoutTests, and the 1,060 render tree dumps as before. The four that still fail are the `background-position-x` and `-y` cases that contradict their own test file.
+
+## 2026-12-22: grid lanes follow the CSS Grid 3 draft, not WebKit's masonry code
+
+**Problem.** WebKit's code for grid lanes was written for the masonry proposal and predates most of the present draft. 463 web-platform-tests of `css/css-grid/grid-lanes` failed, for a few shared causes: no `grid-lanes-direction`, no alignment in the stacking axis, automatically placed items that sized one track instead of all of them, and subgrids that lost their place in the lanes.
+
+**Decision.** The code stays WebKit's (`RenderGrid`, `GridMasonryLayout`, `GridTrackSizingAlgorithm`, `GridBaselineAlignment`) and is changed where the draft differs. Some results of that:
+
+- **`grid-lanes-direction` decides the stacking axis**, and `grid-auto-flow` only when the direction is `normal`. The `fill-reverse` and `track-reverse` keywords reverse an axis for placement and for `flex-start` and `flex-end`.
+- **`fit-tolerance` replaces `flow-tolerance`** as the name of the property, without an alias: the draft and the tests only have the new name.
+- **`normal` is `start` in the stacking axis.** Two tests (`independent-formatting-context`) want it to stretch, and the alignment tests of the same directory want `start`. The larger group decides, and it is what the draft says.
+- **A subgrid keeps its own `display`.** A `display: grid` subgrid of a grid lanes container places its items as a grid. WebKit made it grid lanes too.
+- **The repetitions of an intrinsic auto repeat come from a first sizing** in which every item counts as automatically placed, as the draft describes. Tracks are not stretched in it, or a container with a minimum height would always get one repetition.
+- **Baseline positions are distances from the edge the group is aligned to**, computed in one place for grid items, items of subgrids and grid lanes. The separate ascent and descent functions of WebKit are gone.
+
+Fixes that also change normal grids. The first four and the last were each confirmed by a test of its own; the others came with the track sizing the draft describes:
+
+- A subgrid subtracts its block margins from the first and last inherited row in the first layout too, and a negative margin makes that track larger.
+- `width: min-content` on a block also limits its max-content contribution.
+- An absolutely positioned child with automatic insets is aligned in its grid area by `align-self` and `justify-self` ([static position](https://drafts.csswg.org/css-grid-2/#static-position)).
+- An image with `width: stretch` contributes its natural width to its container instead of 0.
+- A track with a `max-content` minimum and an intrinsic maximum also grows beyond its growth limit when [extra space](https://drafts.csswg.org/css-grid-2/#extra-space) is left. Before, only tracks with an `auto` or `min-content` minimum did.
+- While the grid itself is sized under a min-content or max-content constraint, items that span more than one track, one of them flexible, count for the [automatic minimums](https://drafts.csswg.org/css-grid-2/#algo-spanning-items) of the columns.
+- An item with an aspect ratio, an automatic height and `align-self: stretch` sizes its columns with the width that follows from the height of its rows.
+- The automatic minimum of a box with an aspect ratio is its min-content size, also for its max-content contribution. This also changes flex items.
+
+**Alternatives.**
+- Turning the grid lanes feature off. Rejected: the tests are enrolled, and the property values already parse.
+- Following the references that contradict the draft. Rejected; they are listed with the reason in [group 114](plans/gaps/grid-tests-against-reference.md).
+
+**A byte order mark is not text.** `Page::loadHTML` decoded the three bytes at the start of a file as a character, which opened the body before the DOCTYPE. 22 test files (21 of flexbox) start with one. The mark is now removed, as the [Encoding Standard](https://encoding.spec.whatwg.org/#utf-8-decode) says.
+
+**Result.** 471 more tests of `css/css-grid` pass (2,540 of 2,601) and 23 of `css/css-flexbox`. The 61 that remain are in groups 110 to 114 of the [gap list](plans/conformance-gaps.md).
+
+## 2026-12-22: block layout next to floats (gap-block-floats)
+
+**Problem.** A block beside a float has to choose its width, its position and whether it fits, and these three used three different rules for margins. Clearance was decided before all collapsing margins were known. Several web-platform-tests in this area contradict browsers, LayoutTests or each other.
+
+**Decision.**
+
+- **One rule for margins beside floats.** On each side the float and the margin overlap, and the larger one counts. A negative margin pulls the box out of its container only on a side without a float. A float without width counts as a float there, but only while the box makes room for another float; when no float takes room, margins work as if there were none. The three places call the same two functions.
+- **A box without width stays beside a float that leaves no room, unless it has a negative margin.** The specification leaves this to the browser. Chrome does the same. It holds on both sides and also when the float is wider than the container.
+- **Clearance follows CSS 2.2, 9.5.2.** The position of a block is estimated from every margin that collapses with it, through empty siblings and cleared descendants. A cleared descendant whose margins do not take it past the float gets clearance, and its margins no longer count. There is one exception in the estimate: when only the descendant's own negative margin takes it above the end of the float, the margin stays in, because the first layout of the block has to start above the end of the float to see it.
+- **A test that no browser passes does not change WebKit's behaviour when a LayoutTest or real pages depend on it:**
+
+| Web-platform-tests that fail | What they want | Why Margen does not |
+|---|---|---|
+| `css/CSS2/floats/floats-rule3-outside-left-002.xht`, `-right-002.xht` | A float wider than its container moves below a float outside of the container | `fast/block/float/non-intrusive-float-overlap.html` has the same boxes and wants the overlap; WebKit added it for a real page |
+| `css/CSS2/floats/floats-rule7-outside-left-001.xht`, `-right-001.xht` | A float that is too wide moves down although it is at the edge of its container | CSS 2.2, 9.5.1 rule 7 allows it to stick out there |
+| `css/CSS2/floats/floats-wrap-bfc-with-margin-008.tentative.html`, `-009` | A box that overflows its container moves below a float outside of the container | Every browser lets it overlap, and the tests are tentative |
+
+- **`max-height` does not stop margins from collapsing.** `max-height-separates-margin.html` and `margin-collapse-038.xht` want opposite things. The second one passes today, and a baseline only improves. WebKit trunk, Chrome and Firefox chose the first. To follow them, replace `<=` with `==` in `undoBottomMarginCollapsingIfNeeded` (`RenderBlockFlowLayout.cpp`), and record the test that stops passing in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+
+**Alternatives.**
+- Laying out a block a second time when the clearance of a descendant turns out wrong. Rejected: the first, wrong layout confirms itself, because clearance removes the margin that would have shown the mistake.
+- Moving wide floats and boxes below every float they touch, as the text of the specification can be read. Rejected for the reasons in the table.
+
+**Result.** 8 more web-platform-tests (20,074 to 20,082 of 21,756) and 2 more LayoutTests (1,440 to 1,442 of 1,682) pass, with no regression, and the render tree dumps are unchanged. Seven fixes of WebKit after 2.54.3 are in, in whole or in part: `327784@main` and `327832@main` (floats without room and with fractional heights), `327697@main` and `327709@main` (floats in lines; the second one with an addition: a float that sticks out of its container still may not pass a float of the other side, CSS 2.2, 9.5.1 rule 3), and the parts of `328905@main`, `328929@main` and `328950@main` that concern `min-height` and `aspect-ratio`.
+
+## 2026-12-22: drawing SVG: WebKit's default SVG engine, SMIL stays off, and what counts as the SVG tests
+
+**Problem.** The package `svg-render` asks for SVG layout and painting on the real engine. WebKit 2.54 holds two SVG engines (the older one, "legacy", and the layer-based one), a full implementation of SMIL that did not run in Margen, and switches for unfinished features. SVG had no tests of its own in the engine job.
+
+**Decision.**
+
+- **The legacy SVG engine**, because WebKit 2.54 uses it by default (`LayerBasedSVGEngineEnabled` is off). Fixes go to it. The layer-based one stays compiled, and fixes in shared code (markers, text on a path) reach both.
+- **SMIL stays off.** The owner's scope says "SMIL: no" ([PROJECT.md](PROJECT.md)). This package first turned it on, because the tests asked for it, and took it out again: a better test result does not change the scope. [`tests/wpt/scope.tsv`](../tests/wpt/scope.tsv) still counts the 327 tests of `svg/animations` as applicable, because three of them are enrolled; the rest are not planned, so they lower the coverage figure. What turning SMIL on would take, with measurements: [plans/svgdom.md](plans/svgdom.md).
+- **Settings stay at WebKit's defaults.** The CSS property `d` is off there, so its tests fail and stay listed as failures.
+- **Marker positions come from the path data as written**, not from the drawing path. The drawing path has arcs turned into curves and empty segments dropped, so it has other points than the author wrote.
+- **A half change is not merged.** `transform` on an inner `<svg>` needs a tree half, which this package owns, and a paint half, which it does not. With the tree half alone the content is clipped in the wrong place, so both are in the patch.
+- **The SVG area of the web-platform-tests** is every reference test under `svg/` and every parsing and computed-value test in `svg/*/parsing/`, by the rules of the other areas. SVG files count as reference tests, as in WPT.
+
+**Alternatives.**
+
+- The layer-based engine. Rejected: WebKit does not ship it as the default, and it is the way SVG would drift from the WebKit release Margen is made from.
+- Turning the `d` property on. Rejected for the same reason.
+- Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
+
+**Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.
+
+## 2026-12-22: two web-platform-tests results, not one
+
+**Problem.** Running the script tests under Bun added 322,804 tests to the 22,821 that the engine job runs. In one percentage, 94.6% became 66.0%, although no test had stopped passing. The two groups test different things. The engine tests (reftests, and tests whose data is read without running a script) run on the whole engine. The script tests run on the `Window` of `libmargen`, which has no layout and no running animations yet.
+
+**Decision.**
+
+- **Two results, never added together.** Conformance stays the engine tests' result, and stays the headline. The script tests have a result of their own, with its own count and percentage, beside it: in the README's badges, in its per-area table and in the docs. Each says what it measures.
+- **The README says why script tests fail**, from the measured groups in `tests/wpt/script-causes.tsv`. It does not say how many need something Margen leaves out for good, because that is not measured.
+- **Coverage stays one figure.** It counts applicable test files, and a file enrolled in either kind counts once.
+- **The script tests' expected results are compact files of their own**, `tests/wpt/script/`, one per directory of the scope: 4 MB, where one row per case took 44. They hold a four-character key for each passing case, and names only for the cases that do not pass. The names of passing cases are what this gives up; a lost pass, a case that is gone and a page that is gone still fail a run.
+- **A run of every page is compared with every listed page.** Before, a page that was no longer selected was not missed.
+
+**Alternatives.**
+
+- One blended percentage. Rejected: with about 14 times as many script tests, it would mostly follow the `Window`, and a loss in the engine would hardly show.
+- Only a count and one hash per page. Rejected: smaller, but a page that gains a case could not be told from one that loses one.
+- The full results outside the repository. Rejected: a pull request has to show what it changes, and the check has to work from a checkout.

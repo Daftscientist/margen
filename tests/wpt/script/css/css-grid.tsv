@@ -2456,68 +2456,190 @@ grid-items/grid-minimum-size-grid-items-022.html	0/45	15nb4i304qfL69n88IXp9RiXB5
 grid-items/grid-minimum-size-grid-items-023.html	0/60	15nb33cl3KsU4i304qfL69n88IXp9RiXB5YABBNvBTZQC-KBCnjLCqVJGImIG_2rHRT0J304KdiALoJXNDC5NHpWNaRkOmNVPo25RrGCS3exSBjeT82ATK3DT_VwTmS6UCcHW-LPWmCUXBYQZ9zTZn1g_cmF_pOFa_v8aib1bV5ObzFMdak5hIz8lwjlmYqdnP9uoAJppScvqhI3uLQBw2EoxYpUyJLtysbNz-ghzdumztho
 grid-items/grid-minimum-size-grid-items-024.html	0/45	15nb4i304qfL69n88IXp9RiXB5YABBNvBTZQCnjLCqVJG_2rHRT0J304KdiANDC5NHpWNaRkOmNVPo25RrGCSBjeTK3DT_VwUCcHW-LPWmCUXBYQZ9zT_cmFaib1bzFMdak5hIz8mYqdnP9upScvqhI3uLQBw2EoxYpUyJLtysbNz-ghztho
 grid-items/grid-minimum-size-grid-items-025.html	0/60	15nb33cl3KsU4i304qfL69n88IXp9RiXB5YABBNvBTZQC-KBCnjLCqVJGImIG_2rHRT0J304KdiALoJXNDC5NHpWNaRkOmNVPo25RrGCS3exSBjeT82ATK3DT_VwTmS6UCcHW-LPWmCUXBYQZ9zTZn1g_cmF_pOFa_v8aib1bV5ObzFMdak5hIz8lwjlmYqdnP9uoAJppScvqhI3uLQBw2EoxYpUyJLtysbNz-ghzdumztho
-grid-lanes/animation/fit-tolerance-interpolation.html	0/240	
-	+	-YYg_rHgt9ktu
-	+	0GjzpDv
-	+	1hwk
+grid-lanes/animation/fit-tolerance-interpolation.html	106/240	
 	+	2eF7
-	+	3Anc_xNa_BlLO
-	+	48LzKUE
-	+	55gNKc5uiT
-	+	65QvD2iDgtKp8jBXzL6
-	+	7G3KnOhwI9
-	+	8-3jO61WoelWBnWWqsU
-	+	9AT2DM7IxWThP
-	+	A-c8C2ZJ3dWLX_C5wjZ
-	+	B-cgGMnJgKUYMmOwuj9
-	+	CGbsJ_fT9r
-	+	DnA0w1p
-	+	E4EvB8ZGdrGvOVLSVls
-	+	FaPDyDwyZK
-	+	GDHzHJ6Ka9oke
-	+	HQETSmTXMGZR6iZmkQ0xdB
-	+	I6xsE94JcWSxy
-	+	J5PQWKwaLu
-	+	K7LgHYSIe3ZYkpJ7zJa
-	+	L1UAJ4GU9uXN7XTin8Mxs6ypO
-	+	M8CTCx2HCpRw-YPB_EepbQ
-	+	NPTJmBZyer
-	+	OHeMU3lsHQt5ftRP
-	+	P2tOBWNJgtalbmnepYprEz
-	+	R64XTNiWaQfHis-M
-	+	S3gdK_qhKxijlnfZ
-	+	TIqQJiXoRfxPm
-	+	UKG2KhAh-zp2vxhw
-	+	VGjILbx
-	+	W1eY9dfGz3dI4v2-yRP
-	+	XWSIxqL
-	+	Z4D-nDp
-	+	_2utD7cTu1rFwrx8tXs
-	+	aJVCKOCaLRu9x
-	+	b3gOGv_IEXSdwTAGrRr
-	+	cTAde1Hs4Wsmi
-	+	dCQiJ2PvbJ
-	+	eZfBcMVsPv
-	+	fOmuX9VtBT
+	+	3Anc_xNlLO
+	+	5Kc5
+	+	65QvD2iDgtKp8
+	+	7nOhwI9
+	+	8lWB
+	+	9DM7IxWThP
+	+	AC2Z
+	+	B-cgGMnmOw
+	+	CJ_f
+	+	E4EvB8ZGdrVLSVls
+	+	FaPDyZK
+	+	GHJ6oke
+	+	HZR6
+	+	IE94JcWSxy
+	+	J5PQ
+	+	KIe3ZYk
+	+	M8CTRw-
+	+	NmBZ
+	+	OU3lsHQt5f
+	+	PBWNJgtalbmnerEz
+	+	R64XTNi
+	+	SK_q
+	+	TIqQJiXoRf
+	+	Uh-zp2vxhw
+	+	VGjI
+	+	WGz3dI4
+	+	_rFwtXs
+	+	aKOCu9x
+	+	b3gOGv_SdwTAG
+	+	cTAd
+	+	dCQi
+	+	eZfBcMV
+	+	fX9VtBT
 	+	hrby
-	+	iOCFShuX7epcg
-	+	j6Di6liKCQKEUMqtPeMXGzcm1kZFlSRlgqqlNrBc
-	+	k-LOe5XjY_zYg
-	+	lnBHvJJx_L
+	+	iOCFX7epcg
+	+	jKCQPeMcm1rBc
+	+	kjY_zYg
+	+	lnBH
 	+	mRRJt3mz0c
-	+	nUeh
-	+	o0AyG01b8PbfXhGq
+	+	o0Ayb8PbfXhGq
 	+	p7o6wan
-	+	qndb
-	+	ri9Q
-	+	s-ZRLAeqXSqY4
-	+	tJldc6_x8vzto
-	+	uK3rKvmTTdjHd
-	+	v-fKOk1PAkPI-
-	+	wf9tivE
+	+	sLAeqXS
+	+	tJldc6_
+	+	ujHd
+	+	vPAkPI-
+	+	wf9t
 	+	x971vlM
-	+	yDc-TetkDOoL6vHl
-	+	z_OU
+	+	yDc-TetkDO
+	F	CSS Animations: property…(10px + 0%)]~jXGz
+	F	CSS Animations: property…(5px + 25%)]~6jBX
+	F	CSS Animations: property…10px + 20%)]~esPv
+	F	CSS Animations: property…20px + 30%)]~9AT2
+	F	CSS Animations: property…30px + 40%)]~jlSR
+	F	CSS Animations: property…40px + 50%)]~dvbJ
+	F	CSS Animations: property…50px + 60%)]~-_rH
+	F	CSS Animations: property…e [infinite]~-gt9
+	F	CSS Animations: property…e [infinite]~HSmT
+	F	CSS Animations: property…e [infinite]~bIEX
+	F	CSS Animations: property…e [infinite]~ce1H
+	F	CSS Animations: property…e [infinite]~jlgq
+	F	CSS Animations: property…e [infinite]~lvJJ
+	F	CSS Animations: property…e [infinite]~ri9Q
+	F	CSS Animations: property…ld be [10px]~M_Ee
+	F	CSS Animations: property…ld be [10px]~UKG2
+	F	CSS Animations: property…ld be [10px]~aaLR
+	F	CSS Animations: property…ld be [10px]~j6Di
+	F	CSS Animations: property…ld be [20px]~WyRP
+	F	CSS Animations: property…ld be [30px]~6zL6
+	F	CSS Animations: property…ld be [40px]~UKhA
+	F	CSS Animations: property…ld be [50px]~0Gjz
+	F	CSS Animations: property…ld be [50px]~KHYS
+	F	CSS Animations: property…ld be [50px]~MHCp
+	F	CSS Animations: property…ld be [50px]~RWaQ
+	F	CSS Animations: property…ld be [50px]~ShKx
+	F	CSS Animations: property…ld be [50px]~TxPm
+	F	CSS Animations: property…ld be [50px]~csmi
+	F	CSS Animations: property…ld be [50px]~fOmu
+	F	CSS Animations: property…ld be [50px]~nUeh
+	F	CSS Animations: property…ld be [90px]~_D7c
+	F	CSS Animations: property…uld be [0px]~EGvO
+	F	CSS Animations: property…uld be [10%]~MYPB
+	F	CSS Animations: property…uld be [30%]~Ln8M
+	F	CSS Animations: property…uld be [50%]~48Lz
+	F	CSS Animations: property…uld be [50%]~qndb
+	F	CSS Transitions with tra… be [normal]~3a_B
+	F	CSS Transitions with tra… be [normal]~8O61
+	F	CSS Transitions with tra… be [normal]~8Woe
+	F	CSS Transitions with tra… be [normal]~A-c8
+	F	CSS Transitions with tra… be [normal]~A_C5
+	F	CSS Transitions with tra… be [normal]~BUYM
+	F	CSS Transitions with tra… be [normal]~CT9r
+	F	CSS Transitions with tra… be [normal]~LU9u
+	F	CSS Transitions with tra… be [normal]~Lxs6
+	F	CSS Transitions with tra… be [normal]~PpYp
+	F	CSS Transitions with tra… be [normal]~Wv2-
+	F	CSS Transitions with tra… be [normal]~v-fK
+	F	CSS Transitions with tra…(10px + 0%)]~HxdB
+	F	CSS Transitions with tra…(5px + 25%)]~OHeM
+	F	CSS Transitions with tra…10px + 20%)]~P2tO
+	F	CSS Transitions with tra…20px + 30%)]~KzJa
+	F	CSS Transitions with tra…30px + 40%)]~KpJ7
+	F	CSS Transitions with tra…40px + 50%)]~RfHi
+	F	CSS Transitions with tra…e [infinite]~HiZm
+	F	CSS Transitions with tra…e [infinite]~K7Lg
+	F	CSS Transitions with tra…e [infinite]~LXN7
+	F	CSS Transitions with tra…e [infinite]~uTTd
+	F	CSS Transitions with tra…e [infinite]~wivE
+	F	CSS Transitions with tra…e [infinite]~z_OU
+	F	CSS Transitions with tra…ld be [10px]~55gN
+	F	CSS Transitions with tra…ld be [10px]~AJ3d
+	F	CSS Transitions with tra…ld be [10px]~JWKw
+	F	CSS Transitions with tra…ld be [10px]~NPTJ
+	F	CSS Transitions with tra…ld be [10px]~XWSI
+	F	CSS Transitions with tra…ld be [10px]~XxqL
+	F	CSS Transitions with tra…ld be [10px]~j6li
+	F	CSS Transitions with tra…ld be [20px]~ke5X
+	F	CSS Transitions with tra…ld be [30px]~8qsU
+	F	CSS Transitions with tra…ld be [40px]~Sijl
+	F	CSS Transitions with tra…ld be [90px]~HkQ0
+	F	CSS Transitions with tra…uld be [0px]~uKvm
+	F	CSS Transitions with tra…uld be [10%]~GKa9
+	F	CSS Transitions with tra…uld be [30%]~JaLu
+	F	CSS Transitions: propert…(10px + 0%)]~7G3K
+	F	CSS Transitions: propert…(5px + 25%)]~-ktu
+	F	CSS Transitions: propert…10px + 20%)]~Z4D-
+	F	CSS Transitions: propert…20px + 30%)]~_rx8
+	F	CSS Transitions: propert…30px + 40%)]~I6xs
+	F	CSS Transitions: propert…40px + 50%)]~MpbQ
+	F	CSS Transitions: propert…ld be [10px]~5uiT
+	F	CSS Transitions: propert…ld be [20px]~ZnDp
+	F	CSS Transitions: propert…ld be [30px]~0pDv
+	F	CSS Transitions: propert…ld be [40px]~VLbx
+	F	CSS Transitions: propert…ld be [90px]~uK3r
+	F	CSS Transitions: propert…uld be [0px]~SnfZ
+	F	CSS Transitions: propert…uld be [10%]~Rs-M
+	F	CSS Transitions: propert…uld be [30%]~S3gd
+	F	Web Animations: property… be [normal]~1hwk
+	F	Web Animations: property… be [normal]~4KUE
+	F	Web Animations: property… be [normal]~AwjZ
+	F	Web Animations: property… be [normal]~DnA0
+	F	Web Animations: property… be [normal]~LXTi
+	F	Web Animations: property… be [normal]~_Tu1
+	F	Web Animations: property… be [normal]~brRr
+	F	Web Animations: property… be [normal]~jkZF
+	F	Web Animations: property… be [normal]~jqlN
+	F	Web Animations: property… be [normal]~tx8v
+	F	Web Animations: property…(10px + 0%)]~LypO
+	F	Web Animations: property…(5px + 25%)]~dJ2P
+	F	Web Animations: property…10px + 20%)]~LJ4G
+	F	Web Animations: property…20px + 30%)]~yoL6
+	F	Web Animations: property…30px + 40%)]~k-LO
+	F	Web Animations: property…40px + 50%)]~s-ZR
+	F	Web Animations: property…50px + 60%)]~oG01
+	F	Web Animations: property…e [infinite]~8-3j
+	F	Web Animations: property…e [infinite]~BJgK
+	F	Web Animations: property…e [infinite]~Buj9
+	F	Web Animations: property…e [infinite]~GDHz
+	F	Web Animations: property…e [infinite]~Nyer
+	F	Web Animations: property…e [infinite]~W1eY
+	F	Web Animations: property…e [infinite]~jMqt
+	F	Web Animations: property…ld be [10px]~W9df
+	F	Web Animations: property…ld be [10px]~_2ut
+	F	Web Animations: property…ld be [10px]~lx_L
+	F	Web Animations: property…ld be [10px]~sqY4
+	F	Web Animations: property…ld be [20px]~8nWW
+	F	Web Animations: property…ld be [30px]~Dw1p
+	F	Web Animations: property…ld be [40px]~MCx2
+	F	Web Animations: property…ld be [50px]~-YYg
+	F	Web Animations: property…ld be [50px]~CGbs
+	F	Web Animations: property…ld be [50px]~FyDw
+	F	Web Animations: property…ld be [50px]~L1UA
+	F	Web Animations: property…ld be [50px]~OtRP
+	F	Web Animations: property…ld be [50px]~aJVC
+	F	Web Animations: property…ld be [50px]~jKEU
+	F	Web Animations: property…ld be [50px]~tzto
+	F	Web Animations: property…ld be [50px]~yvHl
+	F	Web Animations: property…ld be [90px]~AWLX
+	F	Web Animations: property…uld be [0px]~iShu
+	F	Web Animations: property…uld be [10%]~HXMG
+	F	Web Animations: property…uld be [30%]~HQET
+	F	Web Animations: property…uld be [50%]~cs4W
+	F	Web Animations: property…uld be [50%]~vOk1
 grid-lanes/animation/grid-template-columns-interpolation.html	286/726	
 	+	-QKIXgHpb6uDV
 	+	0c-uhmMwuY
@@ -3712,15 +3834,15 @@ grid-lanes/subgrid/grid-subgridded-to-grid-lanes/track-sizing/row-subgrid-auto-r
 grid-lanes/subgrid/grid-subgridded-to-grid-lanes/track-sizing/row-subgrid-auto-repeat-auto-004.html	0/1	sTe7
 grid-lanes/tentative/intrinsic-sizing/grid-lanes-baseline-alignment-affects-intrinsic-size-006.html	0/1	5xvk
 grid-lanes/tentative/intrinsic-sizing/grid-lanes-baseline-alignment-affects-intrinsic-size-009.html	0/1	5xvk
-grid-lanes/tentative/parsing/fit-tolerance-computed.html	0/7	3B9OAFeXAnrdMRrfpLnzqjTdrdYy
+grid-lanes/tentative/parsing/fit-tolerance-computed.html	7/7	3B9OAFeXAnrdMRrfpLnzqjTdrdYy
 grid-lanes/tentative/parsing/fit-tolerance-invalid.html	12/12	4PvT7ZFE96nZF-S6MDXvNdj-OhXwTguvVbteh4JhiS0HzlzG
-grid-lanes/tentative/parsing/fit-tolerance-valid.html	0/8	4C2sFAokTbUiUoVyWa0vWqhUurGhyISV
-grid-lanes/tentative/parsing/grid-lanes-direction-computed.html	0/11	7EjqDsMeKoHSQaYKYc8UZgJebYkBbdLzbrm4lCQ2npSk
+grid-lanes/tentative/parsing/fit-tolerance-valid.html	8/8	4C2sFAokTbUiUoVyWa0vWqhUurGhyISV
+grid-lanes/tentative/parsing/grid-lanes-direction-computed.html	11/11	7EjqDsMeKoHSQaYKYc8UZgJebYkBbdLzbrm4lCQ2npSk
 grid-lanes/tentative/parsing/grid-lanes-direction-invalid.html	13/13	7NmIIfEGJAr4KI-TLaVyQPhvRBYmTfGNTryfUmzeX5Cadcu8zL_F
-grid-lanes/tentative/parsing/grid-lanes-direction-valid.html	0/11	-_EL2wHE3nw-ClDHEVJIJr-JSWgBWk7ptacLwTmmysc9
-grid-lanes/tentative/parsing/grid-lanes-pack-computed.html	0/2	i4bGmKEd
+grid-lanes/tentative/parsing/grid-lanes-direction-valid.html	11/11	-_EL2wHE3nw-ClDHEVJIJr-JSWgBWk7ptacLwTmmysc9
+grid-lanes/tentative/parsing/grid-lanes-pack-computed.html	2/2	i4bGmKEd
 grid-lanes/tentative/parsing/grid-lanes-pack-invalid.html	5/5	JHlJL1lQl-4-p1R3ruAR
-grid-lanes/tentative/parsing/grid-lanes-pack-valid.html	0/2	VBvSVKPT
+grid-lanes/tentative/parsing/grid-lanes-pack-valid.html	2/2	VBvSVKPT
 grid-lanes/tentative/parsing/grid-lanes-shorthand-computed.html	0/14	0RCA4uyXCsMzJMZHNVn2SBpDX_yI_lw0dB9KdYO1eqiOjjycoMARojFY
 grid-lanes/tentative/parsing/grid-lanes-shorthand-invalid.html	21/21	3L8w7h4_CR2QD9jiEQv5FbcfIJx0KAMQKUm2KxQsLgAOO3_NP590QC_rW5SVX-1ReAZjhybWnIOOnWK6sP22
 grid-lanes/tentative/parsing/grid-lanes-shorthand-serialization.html	0/15	15GU3bJi4YUpH2iHLdU1PB28cpOOeZ-PhWe4hYoZjwenr8gvroWGuB8owslt

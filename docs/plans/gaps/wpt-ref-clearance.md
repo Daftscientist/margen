@@ -22,13 +22,13 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### Result
 
-Done on 2026-12-22 (package `gap-inline-floats`): 1 of 4 passes. The cause was right for three tests, the files were not: see the functions named in [group 69](wpt-ref-bfc-beside-float.md#result). The list keeps the 3 tests that do not pass in this tree.
+Done on 2026-12-22 (packages `gap-inline-floats` and `gap-block-floats`): 3 of 4 pass. The cause was right for three tests; the code is `estimateLogicalTopPosition` and `marginBeforeEstimateForChild` in `webkit/Source/WebCore/layout/algorithms/g5/b4/RenderBlockFlowLayout.cpp`. The list keeps the test that does not pass.
 
 | Test | Cause | State |
 |---|---|---|
 | `clearance-covers-the-margin-of-a-collapsed-through-block-in-inline` | A margin that clearance already covers was counted again after a block inside an inline box. WebKit fixed this upstream (`fe53385f31`); the half in the layout core is in, the half in `RenderBlockFlow` is in the patch. | Passes since the merge of `gap-inline-floats`. |
-| `no-clearance-adjoining-opposite-float`, `no-clearance-due-to-large-margin-after-left-right` | The margin of the cleared block already puts it below the float, so it needs no clearance, but `RenderBlockFlow` adds it. The margin then no longer collapses with the parent, which gets a height and shows red. Seen in the render; not traced to the line. | Fail, also in WebKit trunk. |
-| `margin-collapse-134` | No clearance is involved: the second row of a table with `border-spacing` is 4px from where the reference, inline tables in a line, has it. | Fails, also in WebKit trunk. |
+| `no-clearance-adjoining-opposite-float`, `no-clearance-due-to-large-margin-after-left-right` | A block is placed before its children are laid out, at an estimate of its collapsed margin. The estimate stopped at an empty first child and at a cleared child without a margin of its own, so the cleared block was measured too far up and got clearance. It now follows every margin that collapses, and asks at each cleared block whether those margins take it past the float (CSS 2.2, 9.5.2). | Pass. |
+| `margin-collapse-134` | No clearance is involved. The reference has inline tables in a line, and an inline table whose first row has only empty cells gets no baseline here: it stands on its bottom margin edge, and the line is 4px taller. With `vertical-align: top` on those tables the two pages are equal. | Fails, also in Safari. The code is `RenderTableSection::baselineFromCellContentEdges`. Counting every empty cell passes this test and breaks three others (`fast/css/empty-cell-baseline.html`, `min-height-applies-to-014`, `min-width-applies-to-014`), so it needs its own change in table layout. |
 
 ### Done when
 

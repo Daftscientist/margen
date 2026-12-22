@@ -1,10 +1,12 @@
 # The web-platform-tests subset
 
-The part of [web-platform-tests](https://web-platform-tests.org/) (WPT) that Margen runs, with a pass/fail baseline. It has two halves, both run on every pull request: the areas the integrated engine runs, and the script tests that run as written under Bun. Its results are the table in the [README](../../README.md#web-platform-tests-results); how it fits with the other checks is in [docs/TESTING.md](../../docs/TESTING.md).
+The part of [web-platform-tests](https://web-platform-tests.org/) (WPT) that Margen runs, with the expected result of each test. It has two halves, both run on every pull request and each with a result of its own: the engine tests, which the integrated engine runs, and the script tests, which run as written under Bun. The results are the table in the [README](../../README.md#web-platform-tests-results); how it fits with the other checks is in [docs/TESTING.md](../../docs/TESTING.md).
 
 | File | What it is |
 |---|---|
-| [`baseline.tsv`](baseline.tsv) | Every test of the subset and its expected status (`PASS`, `FAIL`, `ERROR`, `CRASH`, `TIMEOUT`), sorted. Generated, then reviewed like code |
+| [`baseline.tsv`](baseline.tsv) | Every engine test and its expected status (`PASS`, `FAIL`, `ERROR`, `CRASH`, `TIMEOUT`), sorted. Generated, then reviewed like code |
+| [`script/`](script) | The expected results of the script tests, one file per directory of `scope.tsv`, in [a compact form](#the-expected-results-of-the-script-tests). Generated, then reviewed like code |
+| [`script-causes.tsv`](script-causes.tsv) | Why script tests do not pass, counted by their messages. Written with `script/` |
 | [`scope.tsv`](scope.tsv) | The directories of WPT, whether each is in Margen's scope, and why |
 | [`replay-summary.json`](replay-summary.json) | The totals per language of the last recorded [replay](../../docs/TESTING.md#one-test-suite-five-languages) of the script tests' calls. Written by [`replay-readme.py`](../../scripts/verify/wpt-bun/replay-readme.py) `--record` |
 | [`replay-known.tsv`](replay-known.tsv) | Differences between Bun and a replay that are not a fault of the language's binding, each with its reason. Written by hand |
@@ -26,6 +28,7 @@ The WPT revision is the one the reftests use, [`tests/reftests/WPT_REV`](../reft
 | Generated content and the box tree | Reftests of what the style composer ([`stylecompose`](../../crates/stylecompose/README.md)) builds into the box tree: generated content (`::before`, `::after`, `content`, counters, quotes), the other pseudo-elements, list markers and the values of `display` | `css/css-content/`, `css/css-pseudo/`, `css/css-lists/`, `css/css-display/`, `css/CSS2/generate/`, `css/CSS2/lists/` |
 | Flex, grid, tables, columns and positioning | Reftests of the layout modes beyond block and inline layout: flexbox, grid, tables, multi-column layout and positioned boxes (`position: absolute`, `fixed`, `sticky`, `relative`) | `css/css-flexbox/`, `css/css-grid/`, `css/css-tables/`, `css/css-multicol/`, `css/css-position/` |
 | Painting and effects | Reftests of what WebKit's painters ([`paintcompose`](../../crates/paintcompose/README.md)) draw: backgrounds, borders and border images, shadows, colours, gradients and other images, transforms, blending and masks | `css/css-backgrounds/`, `css/css-borders/`, `css/css-color/`, `css/css-images/`, `css/css-transforms/`, `css/compositing/`, `css/css-masking/` |
+| SVG | Reftests of SVG drawing: shapes, paths, text, gradients and patterns, markers, clipping and masks, coordinate systems, `use`, `<foreignObject>`, SVG as an image; and the values of SVG's own properties | reftests in `svg/`; `test_valid_value`, `test_invalid_value` and `test_computed_value` calls in `svg/{geometry,interact,painting,path,pservers,text}/parsing/`, in `.svg` files too |
 | Script tests run under Bun | Every other testharness.js page of the directories in scope, run as written | the directories that [`scope.tsv`](scope.tsv) marks `in`, less the pages the areas above read and the `.sub.` pages that WPT's server must fill in |
 
 The CSS modules read for the CSSOM, computed-style and animation areas are listed in `CSS_PARSING_MODULES` in [`scripts/verify/wpt_cases.py`](../../scripts/verify/wpt_cases.py); the reftest directories and the prefixes of every area in `AREAS` in [`scripts/verify/wpt.py`](../../scripts/verify/wpt.py).
@@ -36,12 +39,33 @@ The CSS modules read for the CSSOM, computed-style and animation areas are liste
 
 ```bash
 scripts/verify/wpt-bun/margen-wpt-bun                       # compares with the baseline, and replays the calls in each language
-scripts/verify/wpt-bun/margen-wpt-bun --update-baseline     # also writes build/.margen-wpt-bun/baseline.tsv
+scripts/verify/wpt-bun/margen-wpt-bun --update-baseline     # also brings back new expected results
 ```
 
-These tests make `baseline.tsv` 46 MB, close to the 50 MB at which GitHub warns about a file. Before more pages are enrolled, it has to be split, one file per area.
+To take the new expected results over:
+
+```bash
+rm -r tests/wpt/script && cp -r build/.margen-wpt-bun/expected/* tests/wpt/
+scripts/verify/wpt-readme.py --baseline --write
+```
 
 A page is enrolled when it tested Margen: at least one of its tests came to a result, `PASS` or `FAIL`, and its scripts called the engine. Its other tests are then listed too, with testharness.js's status (`TIMEOUT`, `NOTRUN`, `PRECONDITION_FAILED`), and the page itself is listed as `ERROR`, `TIMEOUT` or `CRASH` when its harness did not finish cleanly. Any other page is left out, and so are the pages about something Bun or the test layer supplies in place of the engine (`dom/abort/` and `css/css-font-loading/`); the run lists each in `wpt/bun-not-run.tsv` with the reason.
+
+### The expected results of the script tests
+
+There are over 300,000 cases, so `script/` does not list them all by name; as rows of `baseline.tsv` they took 44 MB, and here they take 4. [`wpt_script_baseline.py`](../../scripts/verify/wpt_script_baseline.py) reads and writes the files and describes the format. For each page a file has:
+
+- the number of cases that pass, and of all cases;
+- a key of four characters for each passing case, made from its name;
+- a line for each case that does not pass, with its status and its name (a long name is shortened and ends in its key). A page where nothing passes has the keys of its cases instead.
+
+That is enough to find every loss. A run fails when a case that passed does not, which it names; when a case that was listed is gone, passing or not, even if another one is new; and when a whole page is gone. The tool's self-test covers each, and the [Checks workflow](../../.github/workflows/checks.yml) runs it. What the files do not have is the names of the passing cases: when one of those is gone, the run says how many and on which page, not which.
+
+A page that is no longer a script test, because WPT removed it or the engine tests read it now, counts as gone. This takes it out, after a run of every page:
+
+```bash
+scripts/verify/wpt_script_baseline.py --take build/.margen-wpt-bun/wpt PAGE...
+```
 
 ## How the other tests run without JavaScript
 
@@ -54,12 +78,11 @@ In the other areas no script runs, so only the reftests run as WPT wrote them (t
 
 In every area a case's id is the test file, ` | `, and the subtest name (for html5lib entries, the `.dat` file instead of the wrapper page).
 
-## The baseline
+## The baseline of the engine tests
 
 `baseline.tsv` is the result of a run in the CI environment (fonts included), so a run elsewhere may differ where fonts matter. The default font and `serif` are Noto Serif with the vertical metrics of Times, which the CSS tests are made with ([margen-fonts](../../crates/support/margen-fonts/README.md#the-default-font)); the CI image installs Noto Serif (`fonts-noto-core`). On a machine without it the engine uses fontconfig's `serif` with that font's own metrics, which can move default-font reftests by a pixel or more. [`scripts/verify/wpt.py`](../../scripts/verify/wpt.py) compares every run with it:
 
 - A test listed as `PASS` that does not pass, or a listed test missing from the run, is a **regression** and fails the run.
-- The areas and the script tests are compared separately, each by the job that runs it. A run without Bun says how many tests of the baseline it did not check.
-- A test that passes but is not listed as `PASS` is reported as a new pass. It does not fail the run; add it with `scripts/margen-engine --update-baselines`, which rewrites the areas' rows from a fresh run, or, for a script test, with the command above. Neither changes the other's rows.
+- A test that passes but is not listed as `PASS` is reported as a new pass. It does not fail the run; add it with `scripts/margen-engine --update-baselines`, which rewrites the file from a fresh run.
 
-Never update the baseline to accept a regression: fix it, or record why it is expected in [docs/KNOWN-ISSUES.md](../../docs/KNOWN-ISSUES.md) and change the line by hand in the same commit.
+For both halves: never update the expected results to accept a regression. Fix it, or record why it is expected in [docs/KNOWN-ISSUES.md](../../docs/KNOWN-ISSUES.md) and change it in the same commit: the line in `baseline.tsv` by hand, a script test's page with `--take`, as above.

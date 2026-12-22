@@ -1,5 +1,7 @@
 # Why a render tree dump test does not pass, as read from its difference (README.md). It only groups the report.
 # test <TAB> cause. Tests that WebKitGTK expects to fail are grouped without being listed here.
+fast/backgrounds/background-position-parsing.html	Sizes under a fractional CSS zoom differ, not explained yet
+fast/borders/bidi-012.html	A space beside a bidi control character is collapsed, not explained yet
 fast/css/bidi-override-in-anonymous-block.html	One pixel of difference, not explained yet
 fast/css/text-overflow-ellipsis-bidi.html	White space follows CSS Text and the web-platform-tests, a deliberate difference (docs/DECISIONS.md, "white space where a dump disagrees with the web-platform-tests")
 fast/flexbox/flex-hang.html	One pixel of difference, not explained yet
@@ -11,3 +13,44 @@ fast/text/hyphenate-limit-lines.html	Hyphenation finds the breaks of a word in a
 fast/text/hyphenate-locale.html	WebKit's expected result was made with other dictionaries: it breaks "reciprocity" elsewhere and hyphenates en_GB (docs/plans/gaps/lt-hyphenation.md)
 fast/text/international/unicode-bidi-plaintext-in-textarea.html	The stand-in for the test runner's scrollbars does not widen a textarea of automatic width (15 pixels)
 fast/text/whitespace/018.html	White space follows CSS Text and the web-platform-tests, a deliberate difference (docs/DECISIONS.md, "white space where a dump disagrees with the web-platform-tests")
+svg/W3C-SVG-1.1/animate-elem-02-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-03-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-04-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-05-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-06-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-07-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-08-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-09-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-10-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-11-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-12-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-30-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-31-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-33-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-34-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-39-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-40-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-41-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-46-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-60-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-62-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-63-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-64-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-65-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-66-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-67-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-68-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-69-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-70-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-77-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-78-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-81-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-82-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/animate-elem-85-t.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/W3C-SVG-1.1/paths-data-03-f.svg	One coordinate of an arc differs in its last digit
+svg/custom/animation-currentColor.svg	SMIL animations do not run, by the scope decision "SMIL: no" (docs/PROJECT.md, docs/plans/svgdom.md)
+svg/custom/bug45331.svg	libxml2 words the error of a broken XML page differently in the version the expected result was made with
+svg/custom/svg-fonts-fallback.xhtml	A letter that an SVG font lacks comes from a narrower fallback font, not explained yet
+svg/custom/use-font-face-crash.svg	libxml2 words the error of a broken XML page differently in the version the expected result was made with
+svg/foreignObject/text-tref-02-b.svg	A <tref> before its text stays empty: it follows the text through mutation events, which are off by default in WebKit (docs/STUBS.md, "SVG drawing")
+svg/stroke/nan-stroke-width-crash.html	Sizes under a fractional CSS zoom differ, not explained yet

@@ -33,7 +33,7 @@ compared with the expected results of its own pages, and scripts/verify/wpt-bun/
 that none is missing and compares the whole.
 --update-baseline writes the expected results of the half that ran, or with --pages of those pages, if nothing got worse.
 A page that is no longer a script test (it was removed, or the engine tests read it now) is taken out of tests/wpt/script/
-by hand.
+with wpt_script_baseline.py --take.
 """
 import argparse
 import collections
@@ -75,6 +75,7 @@ AREAS = [
                                                      "css/css-multicol/", "css/css-position/"]),
     ("Painting and effects", ["css/css-backgrounds/", "css/css-borders/", "css/css-color/", "css/css-images/",
                               "css/css-transforms/", "css/compositing/", "css/css-masking/"]),
+    (wpt_cases.SVG_AREA, ["svg/"]),
 ]
 
 
@@ -243,11 +244,9 @@ def write_baseline(results):
 def update_script_baseline(results, pages, causes=None):
     """Writes tests/wpt/script/ with this run's results for `pages`, every other page as it was; causes, when the run had
     every page, go beside it."""
-    scope = _scope()
-    entries = {e["path"]: e for e in scope.read_scope()}
     expected = {page: p for page, p in wpt_script_baseline.read().items() if page not in pages}
     expected.update(wpt_script_baseline.from_results(results))
-    wpt_script_baseline.write(expected, lambda page: scope.entry_for(entries, page)["path"])
+    wpt_script_baseline.write(expected, wpt_script_baseline.scope_directory_of())
     if causes is not None:
         wpt_script_baseline.write_causes(causes)
 

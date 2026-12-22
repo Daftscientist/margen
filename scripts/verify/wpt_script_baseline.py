@@ -23,6 +23,10 @@ Pages and lines are sorted, so the same results give the same files. Two names o
 million pairs; keys are counted, so a case that is gone would go unnoticed only if a new case of its page had its key.
 
 Usage: wpt_script_baseline.py --selftest | --totals
+       wpt_script_baseline.py --take RUN PAGE...
+--take is for a loss that is expected, after its reason is written down (tests/wpt/README.md): it takes the results of the
+named pages, and only those, from RUN, the wpt/ directory of a run of every page (build/.margen-wpt-bun/wpt). A page without
+results there is taken out. RUN's script-causes.tsv comes with them.
 """
 import base64
 import collections
@@ -210,6 +214,25 @@ def read_causes(path=CAUSES):
     return [(cause, int(tests), int(pages)) for cause, tests, pages in rows]
 
 
+def scope_directory_of():
+    """The function that gives a page's directory in tests/wpt/scope.tsv."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("wpt_scope", os.path.join(ROOT, "scripts", "verify", "wpt-scope.py"))
+    scope = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scope)
+    entries = {e["path"]: e for e in scope.read_scope()}
+    return lambda page: scope.entry_for(entries, page)["path"]
+
+
+def taken(expected, results, names):
+    """The expected pages with the named ones as in the results; a page that is in neither is a mistake."""
+    found = from_results({t: s for t, s in results.items() if t.split(" | ", 1)[0] in names})
+    unknown = sorted(names - set(found) - set(expected))
+    if unknown:
+        sys.exit("neither expected nor in the results: %s" % ", ".join(unknown))
+    return dict({page: p for page, p in expected.items() if page not in names}, **found)
+
+
 def selftest():
     import tempfile
     long = "CSS Animations: property <font-palette> from [light] to [dark] at (%s) should be [light]"
@@ -270,6 +293,11 @@ def selftest():
     assert differs({"css/a/one.html | fails": "PASS"}) == (False, ["GAINED css/a/one.html | fails"])
     assert differs({"css/a/b/none.html | n0": "PASS"}) == (False, ["GAINED css/a/b/none.html | n0"])
     assert differs({"css/a/one.html | new": "FAIL", "css/a/one.html | fails": "TIMEOUT"}) == (False, [])
+    # --take changes the named pages only, and removes one that has no results.
+    now = {t: "FAIL" for t in results if not t.startswith("css/a/b/")}
+    after = taken(baseline, now, {"css/a/one.html", "css/a/b/none.html"})
+    assert sorted(after) == ["css/a/one.html", "dom/many.html"] and after["css/a/one.html"].passed == 0
+    assert after["dom/many.html"] == baseline["dom/many.html"]
     print("wpt_script_baseline.py: selftest passed")
     return 0
 
@@ -280,6 +308,13 @@ def main():
     if sys.argv[1:] == ["--totals"]:
         pages = read()
         print("%d of %d cases pass, in %d pages" % (totals(pages) + (len(pages),)))
+        return 0
+    if sys.argv[1:2] == ["--take"] and len(sys.argv) > 3:
+        run, names = sys.argv[2], set(sys.argv[3:])
+        with open(os.path.join(run, "bun-results.tsv"), encoding="utf-8", newline="\n") as f:
+            results = dict(line.rstrip("\n").rsplit("\t", 1) for line in f)
+        write(taken(read(), results, names), scope_directory_of())
+        write_causes(read_causes(os.path.join(run, "bun-causes.tsv")))
         return 0
     sys.exit(__doc__)
 

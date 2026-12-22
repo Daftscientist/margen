@@ -62,6 +62,7 @@ enum class SpaceDistributionLimit : uint8_t  {
 };
 
 class GridTrackSizingAlgorithmStrategy;
+class ScopedOverridingContentSizeForGridItem;
 class GridItemWithSpan;
 
 class GridTrack final : public CanMakeCheckedPtr<GridTrack> {
@@ -115,10 +116,14 @@ class GridTrackSizingAlgorithm final {
     WTF_MAKE_TZONE_ALLOCATED(GridTrackSizingAlgorithm);
     friend class GridTrackSizingAlgorithmStrategy;
     friend class DefiniteSizeStrategy;
+    friend class IndefiniteSizeStrategy;
 
 public:
     GridTrackSizingAlgorithm(const RenderGrid*, Grid&);
     ~GridTrackSizingAlgorithm();
+
+    // In a grid lanes container, sizes the tracks as if every item was auto-placed.
+    void setTreatsAllItemsAsAutoPlaced(bool treatsAllItemsAsAutoPlaced) { m_treatsAllItemsAsAutoPlaced = treatsAllItemsAsAutoPlaced; }
 
     void run(Style::GridTrackSizingDirection, unsigned numTracks, SizingOperation, std::optional<LayoutUnit> availableSpace, RenderGridLayoutState&);
     void reset();
@@ -138,6 +143,9 @@ public:
     std::optional<LayoutUnit> gridAreaBreadthForGridItem(const RenderBox&, Style::GridTrackSizingDirection) const;
     std::optional<LayoutUnit> estimatedGridAreaBreadthForGridItem(const RenderBox&, Style::GridTrackSizingDirection) const;
 
+    // Items share a baseline with the items they share a track with. Has to be called again when items move to
+    // other tracks, as the placement of a grid lanes container does.
+    void computeBaselineAlignmentContext(Style::GridTrackSizingDirection);
     void cacheBaselineAlignedItem(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType, bool cachingRowSubgridsForRootGrid);
     void clearBaselineItemsCache();
 
@@ -155,6 +163,7 @@ public:
     bool hasAllLengthRowSizes() const;
     bool hasAnyPercentSizedRowsIndefiniteHeight() const { return m_hasPercentSizedRowsIndefiniteHeight; }
     bool hasAnyFlexibleMaxTrackBreadth() const { return m_hasFlexibleMaxTrackBreadth; }
+    bool hasBaselineAlignedItemInSubgrid(Style::GridTrackSizingDirection alignmentContextType) const;
     bool hasAnyBaselineAlignmentItem() const { return !m_baselineAlignmentItemsForRows.isEmpty() || !m_baselineAlignmentItemsForColumns.isEmpty(); }
 
 #if ASSERT_ENABLED
@@ -233,7 +242,6 @@ private:
 
     template <TrackSizeComputationVariant variant, TrackSizeComputationPhase phase> void distributeSpaceToTracks(Vector<CheckedRef<GridTrack>>& tracks, Vector<CheckedRef<GridTrack>>* growBeyondGrowthLimitsTracks, LayoutUnit& freeSpace) const;
 
-    void computeBaselineAlignmentContext();
     void updateBaselineAlignmentContext(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType);
     ItemPosition baselineAlignmentPositionForGridItem(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType) const;
     bool canParticipateInBaselineAlignment(const RenderBox&, Style::GridTrackSizingDirection alignmentContextType) const;
@@ -275,12 +283,20 @@ private:
 
     // Shared stack-based traversal that visits every grid item (including those nested inside subgrids).
     // For subgrids, it accumulates margin/border/padding into each spanned track and recurses into children.
-    // For leaf items, it invokes |handleLeafItem(gridItem, gridItemSpan)|.
+    // For leaf items, it invokes |handleLeafItem(gridItem, gridItemSpan, placement)|.
+    enum class SubgridEdges : bool { Ignore, SizeTracks };
+    enum class ItemPlacement : bool { Definite, Anywhere };
     template<typename LeafItemHandler>
-    void traverseSubgridTreeForIntrinsicSizing(LeafItemHandler&&);
+    void traverseSubgridTreeForIntrinsicSizing(SubgridEdges, LeafItemHandler&&);
+    template<typename Function> void forEachPossibleSpan(const GridSpan& tracks, unsigned spanLength, NOESCAPE const Function&) const;
+    bool isAutoPlacedInGridLanes(const RenderBox& gridItem) const;
+    bool canAutoPlaceInTracks(const GridSpan&) const;
 
     void aggregateGridItemsForIntrinsicSizing(Vector<GridItemWithSpan>& itemsSortedByIncreasingSpan, Vector<GridItemWithSpan>& itemsCrossingFlexibleTracks, RenderGridLayoutState&);
 
+    // Only for a direction in which the grid is a subgrid. There is no value before the parent grid sized its tracks.
+    enum class AllowUnfinishedTracks : bool { No, Yes };
+    std::optional<Vector<LayoutUnit>> usedTrackSizesFromParent(Style::GridTrackSizingDirection, AllowUnfinishedTracks) const;
     bool copyUsedTrackSizesForSubgrid();
 
     // State machine.
@@ -292,6 +308,7 @@ private:
     // Data.
     bool wasSetup() const { return !!m_strategy; }
     bool m_needsSetup { true };
+    bool m_treatsAllItemsAsAutoPlaced { false };
     bool m_hasPercentSizedRowsIndefiniteHeight { false };
     bool m_hasFlexibleMaxTrackBreadth { false };
     std::optional<LayoutUnit> m_availableSpaceRows;
@@ -314,6 +331,7 @@ private:
     Grid& m_grid;
 
     const RenderGrid* m_renderGrid;
+    std::optional<Style::GridTrackSizingDirection> m_directionInProgress; // Set while run() sizes these tracks.
     std::unique_ptr<GridTrackSizingAlgorithmStrategy> m_strategy;
 
     // The track sizing algorithm is used for both layout and intrinsic size
@@ -383,6 +401,8 @@ protected:
     LayoutUnit logicalHeightForGridItem(RenderBox&, RenderGridLayoutState&) const;
     bool updateOverridingContainingBlockContentSizeForGridItem(RenderBox&, Style::GridTrackSizingDirection, std::optional<LayoutUnit> = std::nullopt) const;
     bool isComputingColumnIntrinsicWidthForNonOrthogonalItem(const RenderBox&) const;
+    // Gives the item its stretched height for as long as the result lives, if its width depends on that height.
+    std::unique_ptr<ScopedOverridingContentSizeForGridItem> stretchToRowsForIntrinsicWidth(RenderBox&, LayoutUnit rowsSize) const;
 
     // GridTrackSizingAlgorithm accessors for subclasses.
     LayoutUnit computeTrackBasedSize() const { return m_algorithm.computeTrackBasedSize(); }

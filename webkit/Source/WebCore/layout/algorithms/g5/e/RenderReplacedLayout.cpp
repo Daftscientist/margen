@@ -517,8 +517,9 @@ void RenderReplaced::computeIntrinsicLogicalWidthContributionsImplementation()
     ASSERT(hasInvalidContentLogicalWidths());
 
     // We cannot resolve any percent logical width here as the available logical
-    // width may not be set on our containing block.
-    if (style().logicalWidth().isPercentOrCalculated())
+    // width may not be set on our containing block. The stretch keyword depends on
+    // it too, and behaves as auto while it is indefinite.
+    if (style().logicalWidth().isPercentOrCalculated() || style().logicalWidth().isStretch())
         std::tie(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution) = computeAspectRatioAdjustedIntrinsicLogicalWidths();
     else {
         m_maxContentLogicalWidthContribution = computeReplacedLogicalWidth(IsComputingIntrinsicSize::Yes);

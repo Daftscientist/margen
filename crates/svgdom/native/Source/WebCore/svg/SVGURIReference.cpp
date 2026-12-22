@@ -70,8 +70,15 @@ void SVGURIReference::parseAttribute(const QualifiedName& name, const AtomString
         m_href->setBaseValInternal(value);
 }
 
-AtomString SVGURIReference::fragmentIdentifierFromIRIString(const String& url, const Document& document)
+// The URL parser drops leading and trailing white space; the '#' tests below look at the string before it is parsed.
+static String trimmedReference(const String& reference)
 {
+    return reference.trim(isASCIIWhitespace<char16_t>);
+}
+
+AtomString SVGURIReference::fragmentIdentifierFromIRIString(const String& untrimmedURL, const Document& document)
+{
+    auto url = trimmedReference(untrimmedURL);
     size_t start = url.find('#');
     if (start == notFound)
         return emptyAtom();
@@ -98,8 +105,10 @@ AtomString SVGURIReference::fragmentIdentifierFromIRIString(const Style::SVGMark
     return emptyAtom();
 }
 
-auto SVGURIReference::targetElementFromIRIString(const String& iri, const TreeScope& treeScope, RefPtr<Document> externalDocument) -> TargetElementResult
+auto SVGURIReference::targetElementFromIRIString(const String& untrimmedIRI, const TreeScope& treeScope, RefPtr<Document> externalDocument) -> TargetElementResult
 {
+    auto iri = trimmedReference(untrimmedIRI);
+
     // SVG 2 allows <use href="file.svg"> (no fragment) to reference the root
     // element of the external document. This only applies when an external
     // document is supplied by the caller — today only SVGUseElement does.

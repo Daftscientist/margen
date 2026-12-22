@@ -114,6 +114,9 @@ public:
 
     FloatRect currentViewBoxRect() const;
 
+    // True when the viewBox in use, the current view's or the element's own, has a zero size, which disables rendering.
+    bool hasEmptyViewBox() const;
+
     AffineTransform viewBoxToViewTransform(float viewWidth, float viewHeight) const;
     bool hasTransformRelatedAttributes() const final;
 
@@ -130,11 +133,17 @@ public:
     void inheritViewAttributes(const SVGViewElement&);
 
 private:
+    void setCurrentViewToOwnAttributes();
+    bool setCurrentViewToSpatialFragment(StringView fragmentIdentifier);
+    FloatSize naturalSizeForMediaFragment() const;
+
     SVGSVGElement(const QualifiedName&, Document&);
     virtual ~SVGSVGElement();
 
     void attributeChanged(const QualifiedName&, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason) override;
     void svgAttributeChanged(const QualifiedName&) override;
+    bool hasPresentationalHintsForAttribute(const QualifiedName&) const override;
+    void collectPresentationalHintsForAttribute(const QualifiedName&, const AtomString&, MutableStyleProperties&) override;
     bool selfHasRelativeLengths() const override;
     bool isValid() const override;
 
