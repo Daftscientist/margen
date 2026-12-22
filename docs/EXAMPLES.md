@@ -18,7 +18,7 @@ Only the public API of [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-
 
 ## Run them
 
-Rust links the `margen` crate itself. C, C++, Python and Bun load `libmargen`, the shared library that crate builds. Building the engine needs Linux, clang 20 and a few system libraries ([CONTRIBUTING.md](../CONTRIBUTING.md)), and the engine is large, so the first build takes a while.
+Rust links the `margen` crate itself. C, C++, Python and Bun load `libmargen`, the shared library that crate builds. Building the engine needs Linux, clang 20 and a few system libraries ([CONTRIBUTING.md](../CONTRIBUTING.md)), and the engine is large, so the first build takes a while. Once a release is published, [INSTALL.md](INSTALL.md) has the prebuilt library and the `margen` packages (`pip install margen-engine`, `bun add margen`, `cargo add margen`, the C and C++ SDK archive); nothing is published yet.
 
 ```sh
 cargo build --release -p margen          # target/release/libmargen.so

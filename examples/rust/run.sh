@@ -5,8 +5,8 @@
 # Builds and runs the Rust examples: sh examples/rust/run.sh [OUTPUT_DIR]
 #
 # What each example prints goes to OUTPUT_DIR/<example>.txt (default: examples/rust/build/output). Needs a Rust
-# toolchain and what the engine's build needs (CONTRIBUTING.md). Every example runs even when an earlier one fails; the
-# exit status is 1 if any failed.
+# toolchain and what the engine's build needs (CONTRIBUTING.md; docs/INSTALL.md for a prebuilt engine). Every example
+# runs even when an earlier one fails; the exit status is 1 if any failed.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../lib.sh"
