@@ -32,12 +32,14 @@
 
 #include <WebCore/SvgGeometryShared.h>
 
+#include "ImageBuffer.h"
 #include "LegacyRenderSVGImage.h"
 #include "LegacyRenderSVGResourceClipper.h"
 #include "LegacyRenderSVGResourceFilter.h"
 #include "LegacyRenderSVGResourceMasker.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LocalFrameViewBase.h"
+#include "PaintInfo.h"
 #include "PathOperation.h"
 #include "RenderElementInlines.h"
 #include "RenderLayer.h"
@@ -220,7 +222,7 @@ void SVGRenderingContext::renderSubtreeToContext(GraphicsContext& context, Rende
     contentTransformation = savedContentTransformation;
 }
 
-void SVGRenderingContext::clipToImageBuffer(GraphicsContext& context, const FloatRect& targetRect, const FloatSize& scale, RefPtr<ImageBuffer>& imageBuffer, bool safeToClear)
+void SVGRenderingContext::clipToImageBuffer(GraphicsContext& context, const FloatRect& targetRect, const FloatSize& scale, StageOwnedPtr<ImageBuffer>& imageBuffer, bool safeToClear)
 {
     if (!imageBuffer)
         return;
@@ -242,7 +244,7 @@ void SVGRenderingContext::clipToImageBuffer(GraphicsContext& context, const Floa
         imageBuffer = nullptr;
 }
 
-bool SVGRenderingContext::bufferForeground(RefPtr<ImageBuffer>& imageBuffer)
+bool SVGRenderingContext::bufferForeground(StageOwnedPtr<ImageBuffer>& imageBuffer)
 {
     ASSERT(m_paintInfo);
     ASSERT(is<LegacyRenderSVGImage>(*m_renderer));

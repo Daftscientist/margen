@@ -25,6 +25,8 @@
 #include "config.h"
 #include "RenderSVGResourceGradient.h"
 
+#include "Gradient.h"
+#include "GraphicsContext.h"
 #include "RenderObjectNode.h"
 #include "RenderSVGModelObjectInlines.h"
 #include "RenderSVGResourceGradientInlines.h"
@@ -114,7 +116,7 @@ bool RenderSVGResourceGradient::prepareFillOperationImplementation(GraphicsConte
 
     context.setAlpha(Style::evaluate<float>(style.fillOpacity()));
     context.setFillRule(style.fillRule());
-    context.setFillGradient(m_gradient.copyRef().releaseNonNull(), userspaceTransform);
+    context.setFillGradient(Ref { *m_gradient }, userspaceTransform);
     return true;
 }
 
@@ -131,7 +133,7 @@ bool RenderSVGResourceGradient::prepareStrokeOperationImplementation(GraphicsCon
 
     context.setAlpha(Style::evaluate<float>(style.strokeOpacity()));
     SVGRenderSupport::applyStrokeStyleToContext(context, style, targetRenderer);
-    context.setStrokeGradient(m_gradient.copyRef().releaseNonNull(), userspaceTransform);
+    context.setStrokeGradient(Ref { *m_gradient }, userspaceTransform);
     return true;
 }
 

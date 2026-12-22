@@ -597,7 +597,7 @@ RenderLayerFilters* RenderLayer::filtersForPainting(GraphicsContext& context, Op
     if (!shouldHaveFiltersForPainting(context, paintFlags, paintBehavior))
         return nullptr;
 
-    return &ensureLayerFilters();
+    return static_cast<RenderLayerFilters*>(ensureLayerFilters()); // createLayerFilters() in FilterPainting.cpp makes them.
 }
 
 GraphicsContext* RenderLayer::setupFilters(GraphicsContext& destinationContext, LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag>& paintFlags, const LayoutSize& offsetFromRoot, const ClipRect& backgroundRect)
@@ -639,7 +639,8 @@ GraphicsContext* RenderLayer::setupFilters(GraphicsContext& destinationContext, 
 void RenderLayer::applyFilters(GraphicsContext& originalContext, const LayerPaintingInfo& paintingInfo, OptionSet<PaintBehavior> behavior, const ClipRect& backgroundRect)
 {
     GraphicsContextStateSaver stateSaver(originalContext, false);
-    bool needsClipping = m_filters->hasSourceImage();
+    Ref filters = static_cast<RenderLayerFilters&>(*m_filters);
+    bool needsClipping = filters->hasSourceImage();
 
     m_suppressAncestorClippingInsideFilter = false;
 
@@ -649,7 +650,7 @@ void RenderLayer::applyFilters(GraphicsContext& originalContext, const LayerPain
         clipToRect(originalContext, stateSaver, regionContextStateSaver, paintingInfo, behavior, backgroundRect);
     }
 
-    m_filters->applyFilterEffect(originalContext);
+    filters->applyFilterEffect(originalContext);
 }
 
 void RenderLayer::paintLayerContentsImplementation(GraphicsContext& context, const LayerPaintingInfo& paintingInfo, OptionSet<PaintLayerFlag> paintFlags, std::optional<WTF::Range<unsigned>> svgPaintOrderItemRange)
@@ -1312,8 +1313,11 @@ public:
     void paintResourceLayerForSVG(RenderLayer& layer, GraphicsContext& context, const AffineTransform& layerContentTransform) final { layer.paintResourceLayerForSVGImplementation(context, layerContentTransform); }
 };
 
+void installFilterPainter(); // FilterPainting.cpp
+
 void installRenderLayerPaintFamily(RenderStageServices& services)
 {
+    installFilterPainter();
     RELEASE_ASSERT(services.installFamily<RenderLayerPaintClient>(adoptRef(*new IntegratedRenderLayerPaint), RenderStageKind::Paint) == RenderStageStatus::Ok);
 }
 

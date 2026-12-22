@@ -23,6 +23,7 @@
 #include "RenderImage.h"
 #include "RenderReplaced.h"
 #include "RenderReplica.h"
+#include "RenderViewTransitionCapture.h"
 #include "RenderWidget.h"
 #include <wtf/OptionSet.h>
 
@@ -68,6 +69,9 @@ public:
     virtual void paint(RenderImage& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) = 0;
     virtual bool foregroundIsKnownToBeOpaqueInRect(const RenderImage& renderer, const LayoutRect& localRect, unsigned maxDepthToTest) = 0;
     virtual bool computeBackgroundIsKnownToBeObscured(RenderImage& renderer, const LayoutPoint& paintOffset) = 0;
+
+    // RenderViewTransitionCapture.
+    virtual void paintReplaced(RenderViewTransitionCapture& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) = 0;
 
     // RenderWidget.
     virtual void paint(RenderWidget& renderer, PaintInfo& paintInfo, const LayoutPoint& paintOffset) = 0;

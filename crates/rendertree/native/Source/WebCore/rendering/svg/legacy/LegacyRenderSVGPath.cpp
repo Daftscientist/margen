@@ -29,11 +29,7 @@
 #include "LegacyRenderSVGPath.h"
 
 #include "DashArray.h"
-#include "Gradient.h"
-#include "GraphicsContext.h"
-#include "GraphicsContextStateSaver.h"
 #include "LegacyRenderSVGShapeInlines.h"
-#include "PaintInfo.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGPathByteStreamSource.h"
 #include "SVGPathElement.h"

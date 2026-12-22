@@ -1,15 +1,15 @@
 //! The render tree's boundary, checked on the source text of the crates.
 //!
 //! The render tree sits on the DOM and computed style, and under the layout engine, the painters and the style
-//! composer: it may use the crates below it, and no crate below it may use it. Most of its C++ is not compiled by this
-//! crate's own build yet (build.rs compiles the stage contract; the engine job compiles the rest), so nothing else would
-//! notice a wrong-direction include until the whole engine is linked. These tests notice it at once:
+//! composer: it may use the crates below it, and no crate below it may use it. The crate's own build compiles all of its
+//! C++ against the crates below it, so an include of a header from above fails there too; these tests name the header
+//! and the crate that holds it, and also see what no compiler does:
 //!
 //! - every file of the crate is recorded once (`native/PROVENANCE.tsv`, `native/sources.txt`, `native/forwarding.tsv`);
 //! - no crate below the render tree includes one of its headers;
 //! - the render tree includes only its own headers, headers of the crates below it, and the headers recorded in
-//!   `unclaimed-headers.tsv` (still in `webkit/`) and `upper-headers.tsv` (headers of the layout engine and the
-//!   drawing vocabulary that the tree files still name). Both lists only shrink.
+//!   `unclaimed-headers.tsv` (still in `webkit/`) and `upper-headers.tsv` (of the crates above). Both lists are empty
+//!   since the crate builds on its own, and stay so.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -45,7 +45,7 @@ const ABOVE: [&str; 3] = ["stylecompose", "boxlayout", "paintcompose"];
 /// Preprocessor terms that are never true in Margen's build: other ports, and features that are off in it
 /// (PlatformEnable.h and cmakeconfig.h). An include inside a block that only such a term can open is not part of a
 /// file's closure (`never_true`).
-const NEVER_BUILT: [&str; 15] = [
+const NEVER_BUILT: [&str; 16] = [
     "PLATFORM(COCOA)",
     "PLATFORM(IOS_FAMILY)",
     "PLATFORM(MAC)",
@@ -58,14 +58,35 @@ const NEVER_BUILT: [&str; 15] = [
     "ENABLE(THREADED_ANIMATIONS)",
     "ENABLE(MULTI_REPRESENTATION_HEIC)",
     "ENABLE(SERVICE_CONTROLS)",
+    "HAVE(RUBBER_BANDING)",
     "USE(QUICK_LOOK)",
     "USE(CF)",
     "USE(CG)",
 ];
 
 /// Where the render tree's code is, under native/: the renderers, the tree builder, the renderer factory and the
-/// stage contract in rendering/, and the line and box iterators that the tree reads from a block's lines.
-const TREE: [&str; 2] = ["Source/WebCore/rendering/", "Source/WebCore/layout/integration/inline/"];
+/// stage contract in rendering/; the line and box iterators that the tree reads from a block's lines; and the scroll
+/// model that WebKit keeps in platform/ and page/ (docs/ARCHITECTURE.md, scrolling): widgets, scroll views and
+/// scrollable areas, scrollbars, scroll animation and snapping, and the fixed and sticky position constraints.
+const TREE: [&str; 13] = [
+    "Source/WebCore/rendering/",
+    "Source/WebCore/layout/integration/inline/",
+    "Source/WebCore/page/ScrollBehavior.",
+    "Source/WebCore/platform/FixedContainerEdges.",
+    "Source/WebCore/platform/HostWindow.",
+    "Source/WebCore/platform/KeyboardScroll",
+    "Source/WebCore/platform/RubberbandingState.",
+    "Source/WebCore/platform/Scroll",
+    "Source/WebCore/platform/SelectionGeometry.",
+    "Source/WebCore/platform/UserInterfaceLayoutDirection.",
+    "Source/WebCore/platform/WheelEventTestMonitor.",
+    "Source/WebCore/platform/Widget.",
+    "Source/WebCore/platform/generic/ScrollbarsControllerGeneric.",
+];
+
+/// The crates of the layer table in docs/ARCHITECTURE.md that hold no engine code yet. A row of
+/// `unclaimed-headers.tsv` may name one of them as the crate that is to hold a header.
+const PLANNED: [&str; 2] = ["paintcompose", "pagerun"];
 
 /// The crate's test on the whole engine: three files of one program, built by the engine job, and not translation
 /// units of the render tree. As a test of the whole engine, they may include any header of it.
@@ -260,19 +281,54 @@ fn includes(text: &str) -> Vec<Include> {
     out
 }
 
-/// The rows of a header list (`unclaimed-headers.tsv`, `upper-headers.tsv`): the first two columns of every line
-/// that is not a comment, the header's file name and where it is.
-fn header_rows(list: &str) -> BTreeMap<String, String> {
+/// A row of a header list.
+struct HeaderRow {
+    /// Where the header is under webkit/ (`unclaimed-headers.tsv` only).
+    place: Option<String>,
+    /// The crate that holds the header (`upper-headers.tsv`), or that is to hold it (`unclaimed-headers.tsv`).
+    owner: String,
+    /// Why the render tree still includes it, and what removes the include.
+    reason: String,
+}
+
+/// The rows of a header list, by the header's file name. `unclaimed-headers.tsv` has the columns header, where it is,
+/// owner, reason and the files that include it; `upper-headers.tsv` the same without where it is. The last column is
+/// for readers and is not checked.
+fn header_rows(list: &str) -> BTreeMap<String, HeaderRow> {
+    let with_place = list == "unclaimed-headers.tsv";
     let text = fs::read_to_string(crate_dir().join(list)).unwrap();
     let mut rows = BTreeMap::new();
     for line in text.lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()) {
-        let mut columns = line.split('\t');
+        let mut columns = line.split('\t').map(str::trim);
         let name = columns.next().unwrap().to_string();
-        let place = columns.next().unwrap_or_default().to_string();
+        let place = if with_place { Some(columns.next().unwrap_or_default().to_string()) } else { None };
+        let owner = columns.next().unwrap_or_default().to_string();
+        let reason = columns.next().unwrap_or_default().to_string();
         assert!(name.ends_with(".h") && !name.contains('/'), "{list}: {name} is not a header file name");
-        assert!(rows.insert(name.clone(), place).is_none(), "{list} lists {name} twice");
+        assert!(!owner.is_empty() && !reason.is_empty(), "{list}: the row of {name} needs an owner and a reason");
+        assert!(rows.insert(name.clone(), HeaderRow { place, owner, reason }).is_none(), "{list} lists {name} twice");
     }
     rows
+}
+
+#[test]
+fn the_cargo_build_compiles_every_translation_unit() {
+    // The library this test program links must hold one object for each unit of sources.txt: a filter in build.rs would
+    // otherwise go unnoticed until a crate above needs the missing code. Objects are named "<hash>-<unit>.o".
+    let library = fs::read(Path::new(env!("OUT_DIR")).join("libmargen_rendertree.a")).unwrap();
+    let mut objects = BTreeSet::new();
+    for piece in library.split(|byte| matches!(byte, b'/' | b'\n' | b'\0' | b' ')) {
+        let Some(name) = std::str::from_utf8(piece).ok().and_then(|piece| piece.strip_suffix(".o")) else { continue };
+        if let Some((_, unit)) = name.split_once('-') {
+            objects.insert(unit.to_string());
+        }
+    }
+    let sources = fs::read_to_string(crate_dir().join("native/sources.txt")).unwrap();
+    let units: Vec<&str> = sources.lines().map(str::trim).filter(|line| !line.is_empty() && !line.starts_with('#')).collect();
+    assert!(units.len() > 200, "sources.txt lists {} units", units.len());
+    let missing: Vec<&&str> =
+        units.iter().filter(|unit| !objects.contains(Path::new(unit).file_stem().unwrap().to_str().unwrap())).collect();
+    assert!(missing.is_empty(), "the crate's own build does not compile {missing:#?}");
 }
 
 #[test]
@@ -309,8 +365,7 @@ fn every_file_is_recorded_once() {
     }
     assert_eq!(rows, files, "PROVENANCE.tsv lists exactly the crate's files");
 
-    // sources.txt names every translation unit of the render tree. The engine build compiles them all; build.rs
-    // compiles the stage contract out of the same list.
+    // sources.txt names every translation unit of the render tree; build.rs and the engine build compile them all.
     let sources = fs::read_to_string(crate_dir().join("native/sources.txt")).unwrap();
     let units: Vec<&str> = sources.lines().filter(|l| !l.is_empty()).collect();
     let listed: BTreeSet<String> = units.iter().map(|l| l.strip_prefix("native/").unwrap().to_string()).collect();
@@ -457,7 +512,7 @@ fn the_render_tree_includes_only_what_is_below_it() {
                 Some(found) if found.contains("rendertree") || found.iter().any(|c| BELOW.contains(c)) => {}
                 Some(found) => {
                     let owners = found.iter().copied().collect::<Vec<_>>().join(",");
-                    if upper.get(header).is_some_and(|recorded| *recorded == owners) {
+                    if upper.get(header).is_some_and(|row| row.owner == owners) {
                         reaching_up.insert(header.to_string());
                     } else {
                         failures.push(format!("{file}: {name} belongs to {owners}, which is not below the render tree"));
@@ -489,17 +544,30 @@ fn the_render_tree_includes_only_what_is_below_it() {
 }
 
 #[test]
-fn the_cargo_build_compiles_the_stage_contract_only() {
-    // build.rs compiles these units out of sources.txt; the engine job compiles the whole list. The list of units
-    // build.rs names must stay a subset of sources.txt, or the filter would silently compile nothing.
-    let build = fs::read_to_string(crate_dir().join("build.rs")).unwrap();
-    let sources = fs::read_to_string(crate_dir().join("native/sources.txt")).unwrap();
-    let start = build.find("const CARGO_BUILT").expect("build.rs names the units it compiles");
-    let list = &build[start..start + build[start..].find("];").unwrap()];
-    let units: Vec<&str> = list.split('"').skip(1).step_by(2).collect();
-    assert!(!units.is_empty());
-    for unit in units {
-        assert!(sources.lines().any(|line| line == unit), "build.rs compiles {unit}, which sources.txt does not list");
+fn every_listed_header_has_an_owner_and_a_reason() {
+    // header_rows fails on a row with an empty owner or reason; this checks what the columns say.
+    let crates = native_crates();
+    for (header, row) in header_rows("unclaimed-headers.tsv") {
+        let place = row.place.as_deref().unwrap();
+        assert!(
+            place.starts_with("Source/") && place.ends_with(&format!("/{header}")),
+            "unclaimed-headers.tsv: {header} is at {place}, which is not a path under webkit/ that ends in its name"
+        );
+        assert!(
+            crates.contains_key(&row.owner) || PLANNED.contains(&row.owner.as_str()),
+            "unclaimed-headers.tsv: {header} is to go to {}, which is neither a crate nor a planned one",
+            row.owner
+        );
+        assert!(row.reason.len() >= 20, "unclaimed-headers.tsv: say why the render tree includes {header}");
+    }
+    for (header, row) in header_rows("upper-headers.tsv") {
+        // the_render_tree_includes_only_what_is_below_it checks the owner against the crates that hold the header.
+        assert!(
+            row.owner.split(',').all(|owner| crates.contains_key(owner) && !BELOW.contains(&owner)),
+            "upper-headers.tsv: {header} is listed as {}, which is not a crate above the render tree",
+            row.owner
+        );
+        assert!(row.reason.len() >= 20, "upper-headers.tsv: say why the render tree includes {header}");
     }
 }
 

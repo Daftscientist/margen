@@ -24,14 +24,15 @@
 
 #pragma once
 
+#include <WebCore/StylePrimitiveNumeric.h>
 #include <WebCore/StyleValueTypes.h>
 #include <WebCore/TextSpacing.h>
 
 namespace WebCore {
 namespace Style {
 
-// <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric || insert ]
-// FIXME: Current spec is `normal | auto | no-autospace | [ [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ] ]`
+// <'text-autospace'> = normal | auto | no-autospace | [ [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ] ]
+// Layout does not act on `punctuation`, and treats `replace` like `insert`.
 // https://drafts.csswg.org/css-text-4/#propdef-text-autospace
 struct TextAutospace {
     constexpr TextAutospace(CSS::Keyword::Normal) : m_value { WebCore::TextAutospace::Type::Normal } { }
@@ -48,7 +49,9 @@ struct TextAutospace {
     constexpr bool isNoAutospace() const { return m_value.isNoAutospace(); }
     constexpr bool hasIdeographAlpha() const { return m_value.hasIdeographAlpha(); }
     constexpr bool hasIdeographNumeric() const { return m_value.hasIdeographNumeric(); }
+    constexpr bool hasPunctuation() const { return m_value.hasPunctuation(); }
     constexpr bool hasInsert() const { return m_value.hasInsert(); }
+    constexpr bool hasReplace() const { return m_value.hasReplace(); }
 
     template<typename... F> constexpr decltype(auto) switchOn(F&&... f) const
     {
@@ -71,16 +74,29 @@ struct TextAutospace {
                 return CSS::Keyword::IdeographNumeric { };
             return std::nullopt;
         };
+        auto punctuationValue = [&]() -> std::optional<CSS::Keyword::Punctuation> {
+            if (hasPunctuation())
+                return CSS::Keyword::Punctuation { };
+            return std::nullopt;
+        };
         auto insertValue = [&]() -> std::optional<CSS::Keyword::Insert> {
             if (hasInsert())
                 return CSS::Keyword::Insert { };
             return std::nullopt;
         };
 
+        auto replaceValue = [&]() -> std::optional<CSS::Keyword::Replace> {
+            if (hasReplace())
+                return CSS::Keyword::Replace { };
+            return std::nullopt;
+        };
+
         return visitor(SpaceSeparatedTuple {
             ideographAlphaValue(),
             ideographNumericValue(),
+            punctuationValue(),
             insertValue(),
+            replaceValue(),
         });
     }
 
@@ -94,6 +110,11 @@ private:
 
     WebCore::TextAutospace m_value;
 };
+
+// <'text-autospace-size'> = <number>
+// The width of the space that text-autospace adds, as a fraction of the font's ideographic advance (ic).
+// https://github.com/w3c/csswg-drafts/issues/8510
+using TextAutospaceSize = Number<CSS::All, float>;
 
 // MARK: - Conversion
 

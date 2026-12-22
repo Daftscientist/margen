@@ -20,15 +20,17 @@
 
 #pragma once
 
-#include "ImageBuffer.h"
+#include "ImagePaintingOptions.h"
 #include "RenderSVGResourceContainer.h"
-#include "GraphicsContext.h"
-#include "PaintInfo.h"
 #include "SVGUnitTypes.h"
+#include "StageOwnedPtr.h"
 #include <wtf/HashMap.h>
 
 namespace WebCore {
 
+class ImageBuffer;
+
+struct PaintInfo;
 class GraphicsContext;
 class SVGMaskElement;
 
@@ -63,7 +65,7 @@ private:
 
     bool requiresLayer() const final { return true; }
     ASCIILiteral renderName() const final { return "RenderSVGResourceMasker"_s; }
-    HashMap<SingleThreadWeakRef<const RenderLayerModelObject>, RefPtr<ImageBuffer>> m_masker;
+    HashMap<SingleThreadWeakRef<const RenderLayerModelObject>, StageOwnedPtr<ImageBuffer>> m_masker;
 };
 
 }

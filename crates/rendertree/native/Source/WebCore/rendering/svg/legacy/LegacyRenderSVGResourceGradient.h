@@ -22,17 +22,16 @@
 
 #pragma once
 
-#include "ImageBuffer.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "ColorInterpolationMethod.h"
-#include "Gradient.h"
-#include "GraphicsContext.h"
 #include "SVGGradientElement.h"
+#include "StageOwnedPtr.h"
 #include <memory>
 #include <wtf/HashMap.h>
 
 namespace WebCore {
 
+class Gradient;
 class GraphicsContext;
 
 struct GradientData {
@@ -55,7 +54,7 @@ struct GradientData {
         return !gradient;
     }
 
-    RefPtr<Gradient> gradient;
+    StageOwnedPtr<Gradient> gradient;
     AffineTransform userspaceTransform;
     Inputs inputs;
 };
@@ -101,7 +100,7 @@ private:
     virtual SVGUnitTypes::SVGUnitType gradientUnits() const = 0;
     virtual AffineTransform gradientTransform() const = 0;
     virtual bool collectGradientAttributes() = 0;
-    virtual Ref<Gradient> buildGradient(const Style::ComputedStyle&) const = 0;
+    virtual StageOwnedPtr<Gradient> buildGradient(const Style::ComputedStyle&) const = 0;
 
     HashMap<SingleThreadWeakRef<RenderElement>, std::unique_ptr<GradientData>> m_gradientMap;
 

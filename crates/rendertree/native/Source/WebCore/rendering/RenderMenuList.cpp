@@ -35,7 +35,8 @@
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectInlines.h"
-#include "RenderTheme.h"
+#include "FormControlTheme.h"
+#include "RenderTreeTheme.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include <WebCore/ControlStageState.h>
 #include <WebCore/NativeControlStageClients.h>
@@ -112,7 +113,7 @@ void RenderMenuList::updateFromElement()
 
 LayoutRect RenderMenuList::controlClipRect(const LayoutPoint& additionalOffset) const
 {
-    auto internalPadding = theme().popupInternalPaddingBox(style());
+    auto internalPadding = RenderTreeTheme::singleton().formControlTheme().popupInternalPaddingBox(style());
     auto zoom = style().usedZoomForLength();
 
     float paddingBoxTop = 0;

@@ -1,32 +1,7 @@
-# Headers the render tree includes that belong to a crate the render tree must not depend on: the layout engine
-# (boxlayout) and the drawing vocabulary (paintlist). These are what the G5 split left in the tree files' headers:
-# the line layout state that a block still holds by value, and the drawing types (GraphicsContext, ImageBuffer,
-# Gradient) that the SVG resource and image renderers still name (docs/STUBS.md, the "G5" sections). The tree's
-# objects reference no symbol of the layout or paint halves; these are includes, not calls.
-# tests/boundary.rs fails when a render tree file includes a header of such a crate that is not listed here. Delete a
-# row when its header is no longer included (the test prints the rows it finds stale); never add one.
+# Headers the render tree includes that belong to a crate above it: the layout engine (boxlayout), the painters
+# (paintlist, pixpaint) and the style composer (stylecompose). The list is empty: the render tree reaches those only
+# through its stage contract (README.md).
+# tests/boundary.rs fails when a render tree file includes a header of such a crate that is not listed here. Never add
+# a row.
 #
-# header	the crate that owns it	the render tree files that include it
-BlockFormattingState.h	boxlayout	LayoutIntegrationLineLayout.h
-BreakablePositions.h	boxlayout	LegacyInlineTextBox.cpp
-CornerShapeUtilities.h	paintlist	BorderShape.cpp
-FEColorMatrix.h	paintlist	RenderLayer.cpp
-FEMerge.h	paintlist	RenderLayer.cpp
-FilterEffect.h	paintlist	LegacyRenderSVGResourceFilter.cpp, RenderSVGResourceFilterPrimitive.cpp
-FilterResults.h	paintlist	LegacyRenderSVGResourceFilter.h
-Gradient.h	paintlist	LegacyRenderSVGPath.cpp, LegacyRenderSVGResourceGradient.h, LegacyRenderSVGResourceLinearGradient.h, LegacyRenderSVGResourceRadialGradient.h, RenderLayer.cpp, RenderSVGPath.cpp and 2 more
-GraphicsContext.h	paintlist	LegacyInlineTextBox.cpp, LegacyRenderSVGContainer.cpp, LegacyRenderSVGEllipse.cpp, LegacyRenderSVGEllipse.h, LegacyRenderSVGForeignObject.cpp, LegacyRenderSVGImage.cpp and 35 more
-GraphicsContextStateSaver.h	paintlist	LegacyRenderSVGPath.cpp, LegacyRenderSVGRect.cpp, RenderSVGRect.cpp
-GraphicsContextSwitcher.h	paintlist	LegacyRenderSVGResourceFilter.h
-Image.h	paintlist	LegacyRenderSVGResourceMasker.cpp, RenderImage.h, RenderSVGResourceMarker.cpp, RenderSVGResourceMasker.cpp
-ImageBuffer.h	paintlist	LegacyInlineTextBox.cpp, LegacyRenderSVGResourceClipper.h, LegacyRenderSVGResourceGradient.h, LegacyRenderSVGResourceMasker.h, LegacyRenderSVGResourcePattern.h, RenderSVGImage.cpp and 5 more
-InlineContentCache.h	boxlayout	RenderBlockFlow.cpp
-InlineDamage.h	boxlayout	LayoutIntegrationLineLayout.cpp, LayoutIntegrationLineLayout.h
-InlineDisplayBoxInlines.h	boxlayout	InlineIteratorBoxModernPathInlines.h, LayoutIntegrationLayerPaintScope.cpp, LayoutIntegrationLineLayout.cpp
-InlineFormattingConstraints.h	boxlayout	LayoutIntegrationLineLayout.h
-InlineFormattingContext.h	boxlayout	LayoutIntegrationLineLayout.h
-LayoutState.h	boxlayout	LayoutIntegrationLineLayout.h
-NativeImage.h	paintlist	LegacyRenderSVGResourcePattern.cpp, RenderSVGResourceMasker.cpp, RenderSVGResourcePaintServer.cpp, RenderSVGResourcePattern.cpp
-NullGraphicsContext.h	paintlist	RenderImageResource.cpp, SVGRenderTreeAsText.cpp
-Pattern.h	paintlist	LegacyRenderSVGResourcePattern.h, RenderSVGResourcePattern.h
-SourceGraphic.h	paintlist	RenderLayer.cpp
+# header	the crate that holds it	why the render tree includes it	the render tree files that include it

@@ -420,8 +420,12 @@ static bool isKeywordValidForTextSpacingTrim(CSSValueID keyword)
 {
     switch (keyword) {
     case CSSValueID::CSSValueAuto:
+    case CSSValueID::CSSValueNormal:
     case CSSValueID::CSSValueSpaceAll:
+    case CSSValueID::CSSValueSpaceFirst:
     case CSSValueID::CSSValueTrimAll:
+    case CSSValueID::CSSValueTrimBoth:
+    case CSSValueID::CSSValueTrimStart:
         return true;
     default:
         return false;
@@ -3994,7 +3998,7 @@ static RefPtr<CSSValue> consumeTextAutospace(CSSParserTokenRange& range)
     // auto | no-autospace | normal
     if (auto result = consumeIdent(range, isKeywordValidForTextAutospace))
         return result;
-    // [ ideograph-alpha || ideograph-numeric || insert ]@(no-single-item-opt)
+    // [ ideograph-alpha || ideograph-numeric || punctuation || [ insert | replace ] ]@(no-single-item-opt)
     auto consumeMatchOneOrMoreAnyOrder = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
         RefPtr<CSSValue> value0; // ideograph-alpha
         auto tryConsumeTerm0 = [&value0](CSSParserTokenRange& range) -> bool {
@@ -4030,12 +4034,12 @@ static RefPtr<CSSValue> consumeTextAutospace(CSSParserTokenRange& range)
             value1 = consumeTerm1(range);
             return !!value1;
         };
-        RefPtr<CSSValue> value2; // insert
+        RefPtr<CSSValue> value2; // punctuation
         auto tryConsumeTerm2 = [&value2](CSSParserTokenRange& range) -> bool {
             auto consumeTerm2 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
-                // insert
+                // punctuation
                 switch (auto keyword = range.peek().id(); keyword) {
-                case CSSValueID::CSSValueInsert:
+                case CSSValueID::CSSValuePunctuation:
                     range.consumeIncludingWhitespace();
                     return CSSKeywordValue::create(CSS::Keyword { keyword });
                 default:
@@ -4047,8 +4051,26 @@ static RefPtr<CSSValue> consumeTextAutospace(CSSParserTokenRange& range)
             value2 = consumeTerm2(range);
             return !!value2;
         };
-        for (size_t i = 0; i < 3 && !range.atEnd(); ++i) {
-            if (tryConsumeTerm0(range) || tryConsumeTerm1(range) || tryConsumeTerm2(range))
+        RefPtr<CSSValue> value3; // [ insert | replace ]
+        auto tryConsumeTerm3 = [&value3](CSSParserTokenRange& range) -> bool {
+            auto consumeTerm3 = [](CSSParserTokenRange& range) -> RefPtr<CSSValue> {
+                // insert | replace
+                switch (auto keyword = range.peek().id(); keyword) {
+                case CSSValueID::CSSValueInsert:
+                case CSSValueID::CSSValueReplace:
+                    range.consumeIncludingWhitespace();
+                    return CSSKeywordValue::create(CSS::Keyword { keyword });
+                default:
+                    return nullptr;
+                }
+            };
+            if (value3)
+                return false;
+            value3 = consumeTerm3(range);
+            return !!value3;
+        };
+        for (size_t i = 0; i < 4 && !range.atEnd(); ++i) {
+            if (tryConsumeTerm0(range) || tryConsumeTerm1(range) || tryConsumeTerm2(range) || tryConsumeTerm3(range))
                 continue;
             break;
         }
@@ -4057,8 +4079,10 @@ static RefPtr<CSSValue> consumeTextAutospace(CSSParserTokenRange& range)
             list.append(value0.releaseNonNull());
         if (value1) // ideograph-numeric
             list.append(value1.releaseNonNull());
-        if (value2) // insert
+        if (value2) // punctuation
             list.append(value2.releaseNonNull());
+        if (value3) // [ insert | replace ]
+            list.append(value3.releaseNonNull());
         if (list.isEmpty())
             return { };
         return CSSValueList::createSpaceSeparated(WTF::move(list));
@@ -12019,6 +12043,10 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeLetterSpacing(range, state);
     case CSSPropertyID::CSSPropertyTextAutospace:
         return consumeTextAutospace(range);
+    case CSSPropertyID::CSSPropertyTextAutospaceSize:
+    case CSSPropertyID::CSSPropertyShapeImageThreshold:
+    case CSSPropertyID::CSSPropertyWebkitBoxFlex:
+        return CSSPrimitiveValueResolver<CSS::Number<>>::consumeAndResolve(range, state);
     case CSSPropertyID::CSSPropertyTextSpacingTrim:
         return consumeIdent(range, isKeywordValidForTextSpacingTrim);
     case CSSPropertyID::CSSPropertyWordSpacing:
@@ -12459,9 +12487,6 @@ RefPtr<CSSValue> CSSPropertyParsing::parseStylePropertyLonghand(CSSParserTokenRa
         return consumeScrollbarGutter(range);
     case CSSPropertyID::CSSPropertyScrollbarWidth:
         return consumeIdent(range, isKeywordValidForScrollbarWidth);
-    case CSSPropertyID::CSSPropertyShapeImageThreshold:
-    case CSSPropertyID::CSSPropertyWebkitBoxFlex:
-        return CSSPrimitiveValueResolver<CSS::Number<>>::consumeAndResolve(range, state);
     case CSSPropertyID::CSSPropertyShapeOutside:
         return consumeShapeOutside(range, state);
     case CSSPropertyID::CSSPropertyShapeRendering:
@@ -13106,6 +13131,12 @@ bool CSSPropertyParsing::parseStylePropertyShorthand(CSSParserTokenRange& range,
         return CSS::PropertyParserCustom::consumeTextDecorationSkipShorthand(range, state, textDecorationSkipShorthand(), result);
     case CSSPropertyID::CSSPropertyTextEmphasis:
         return CSS::PropertyParserCustom::consumeStandardSpaceSeparatedShorthand(range, state, textEmphasisShorthand(), result);
+    case CSSPropertyID::CSSPropertyTextSpacing:
+        if (!state.context.propertySettings.cssTextSpacingTrimEnabled) {
+            ASSERT_NOT_REACHED();
+            return false;
+        }
+        return CSS::PropertyParserCustom::consumeTextSpacingShorthand(range, state, textSpacingShorthand(), result);
     case CSSPropertyID::CSSPropertyTextWrap:
         return CSS::PropertyParserCustom::consumeTextWrapShorthand(range, state, textWrapShorthand(), result);
     case CSSPropertyID::CSSPropertyTimelineTriggerActivationRange:

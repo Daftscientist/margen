@@ -434,6 +434,19 @@ public:
     {
         builderState.setFontDescriptionTextAutospace(toStyleFromCSSValue<Style::TextAutospace>(builderState, value));
     }
+    static void applyInitialTextAutospaceSize(BuilderState& builderState)
+    {
+        builderState.setFontDescriptionTextAutospaceSize(Style::ComputedStyle::initialTextAutospaceSize());
+    }
+    static void applyInheritTextAutospaceSize(BuilderState& builderState)
+    {
+        auto inheritedValue = builderState.parentStyle().textAutospaceSize();
+        builderState.setFontDescriptionTextAutospaceSize(WTF::move(inheritedValue));
+    }
+    static void applyValueTextAutospaceSize(BuilderState& builderState, CSSValue& value)
+    {
+        builderState.setFontDescriptionTextAutospaceSize(toStyleFromCSSValue<Style::TextAutospaceSize>(builderState, value));
+    }
     static void applyInitialTextSpacingTrim(BuilderState& builderState)
     {
         builderState.setFontDescriptionTextSpacingTrim(Style::ComputedStyle::initialTextSpacingTrim());
@@ -5624,6 +5637,19 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
             break;
         case ApplyValueType::Value:
             BuilderFunctions::applyValueTextAutospace(builderState, value);
+            break;
+        }
+        break;
+    case CSSPropertyID::CSSPropertyTextAutospaceSize:
+        switch (valueType) {
+        case ApplyValueType::Initial:
+            BuilderFunctions::applyInitialTextAutospaceSize(builderState);
+            break;
+        case ApplyValueType::Inherit:
+            BuilderFunctions::applyInheritTextAutospaceSize(builderState);
+            break;
+        case ApplyValueType::Value:
+            BuilderFunctions::applyValueTextAutospaceSize(builderState, value);
             break;
         }
         break;
@@ -11196,6 +11222,10 @@ void BuilderGenerated::applyProperty(CSSPropertyID id, BuilderState& builderStat
         ASSERT_NOT_REACHED();
         break;
     case CSSPropertyID::CSSPropertyTextEmphasis:
+        ASSERT(isShorthand(id));
+        ASSERT_NOT_REACHED();
+        break;
+    case CSSPropertyID::CSSPropertyTextSpacing:
         ASSERT(isShorthand(id));
         ASSERT_NOT_REACHED();
         break;

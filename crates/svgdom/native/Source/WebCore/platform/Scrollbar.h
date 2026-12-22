@@ -91,6 +91,7 @@ public:
     void setPressedPos(int p) { m_pressedPos = p; }
 
     void paint(GraphicsContext&, const IntRect& damageRect, Widget::SecurityOriginPaintPolicy = SecurityOriginPaintPolicy::AnyOrigin, RegionContext* = nullptr) override;
+    void paintImplementation(GraphicsContext&, const IntRect& damageRect); // The paint stage's body of paint().
 
     bool enabled() const { return m_enabled; }
     virtual void setEnabled(bool);

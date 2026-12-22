@@ -1033,7 +1033,10 @@ public:
     const StyleEnvironment* pageStyleEnvironment() const;
     DocumentUIClient* uiClient() const { return m_host ? &m_host->uiClient() : nullptr; }
     DocumentInteraction* interaction() const { return m_host ? &m_host->interaction() : nullptr; }
-    LocalFrameViewBase* frameView() const { return m_frameBinding ? m_frameBinding->frameView() : nullptr; }
+    LocalFrameViewBase* frameView() const { return m_frameBinding ? m_frameBinding->frameView() : m_hostlessFrameView; }
+    // A render tree of a document without a host brings its own view, which is the document's until the tree goes (the tree
+    // owns the view and takes it back with nullptr). Ignored while a frame binding answers.
+    void setHostlessFrameView(LocalFrameViewBase* view) { m_hostlessFrameView = view; }
     void attachToHost(DocumentHost& host) { m_host = host; }
     // Frame binding (formerly FrameDestructionObserver). The bound frame delivers these explicitly.
     void hostWillDetachPage();
@@ -1970,6 +1973,7 @@ private:
 
     void clearInboundViewTransitionParams();
     friend class RenderDocumentUpdateDriver;
+    friend class StandaloneRenderTree;
     friend class RendererFreeDocumentUpdateDriver; // Resolves style ignoring pending style sheets, as the composer's driver does.
     friend class DocumentParserYieldToken;
     friend class DocumentSyncData;
@@ -2125,6 +2129,7 @@ private:
 
     WeakPtr<DocumentHost> m_host; // Services host; cleared when the frame detaches from its page.
     std::unique_ptr<StyleEnvironment> m_hostlessStyleEnvironment; // Set only while there is no host; see styleEnvironment().
+    LocalFrameViewBase* m_hostlessFrameView { nullptr }; // Not owned; see setHostlessFrameView().
     WeakPtr<DocumentHost> m_frameBinding; // Frame binding; cleared by detachFromFrame(). Backs frame().
     RefPtr<WindowServices> m_window;
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_contextDocument;

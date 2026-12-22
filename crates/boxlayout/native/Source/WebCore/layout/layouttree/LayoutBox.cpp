@@ -291,17 +291,6 @@ bool Box::isInlineLevelBox() const
         || display == Style::DisplayType::RubyText);
 }
 
-bool Box::isInlineBox() const
-{
-    // An inline box is one that is both inline-level and whose contents participate in its containing inline formatting context.
-    // A non-replaced element with a 'display' value of 'inline' generates an inline box.
-    auto display = m_style.display();
-    return is<ElementBox>(*this) &&
-          (display == Style::DisplayType::InlineFlow
-        || display == Style::DisplayType::InlineRuby
-        || display == Style::DisplayType::RubyBase) && !isReplacedBox();
-}
-
 bool Box::isAtomicInlineBox() const
 {
     // Inline-level boxes that are not inline boxes (such as replaced inline-level elements, inline-block elements, and inline-table elements)
@@ -592,24 +581,6 @@ const ElementBox* Box::associatedRubyAnnotationBox() const
         return nullptr;
 
     return dynamicDowncast<ElementBox>(next);
-}
-
-Box::RareDataMap& Box::rareDataMap()
-{
-    static NeverDestroyed<RareDataMap> map;
-    return map;
-}
-
-const Box::BoxRareData& Box::rareData() const
-{
-    ASSERT(hasRareData());
-    return *rareDataMap().get(this);
-}
-
-Box::BoxRareData& Box::rareData()
-{
-    ASSERT(hasRareData());
-    return *rareDataMap().get(this);
 }
 
 Box::BoxRareData& Box::ensureRareData()

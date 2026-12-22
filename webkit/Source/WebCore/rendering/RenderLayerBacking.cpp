@@ -55,6 +55,7 @@
 #include "HTMLAnchorElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLNames.h"
+#include "ImageBuffer.h"
 #include "LayerAncestorClippingStack.h"
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
@@ -3573,10 +3574,10 @@ bool RenderLayerBacking::isDirectlyCompositedImage() const
 #endif
 
     if (auto* viewTransitionCapture = dynamicDowncast<RenderViewTransitionCapture>(renderer())) {
-        auto image = viewTransitionCapture->image();
-        if (!image)
+        RefPtr snapshot = viewTransitionCapture->snapshotWithoutViewBox();
+        if (!snapshot)
             return false;
-        return m_graphicsLayer->shouldDirectlyCompositeImageBuffer(image.get());
+        return m_graphicsLayer->shouldDirectlyCompositeImageBuffer(&snapshot->imageBuffer());
     }
 
     CheckedPtr imageRenderer = dynamicDowncast<RenderImage>(renderer());
@@ -3696,8 +3697,8 @@ void RenderLayerBacking::contentChanged(ContentChangeType changeType, const std:
 void RenderLayerBacking::updateImageContents(PaintedContentsInfo& contentsInfo)
 {
     if (auto* viewTransitionCapture = dynamicDowncast<RenderViewTransitionCapture>(renderer())) {
-        if (auto image = viewTransitionCapture->image())
-            m_graphicsLayer->setContentsToImageBuffer(image.get());
+        if (RefPtr snapshot = viewTransitionCapture->snapshotWithoutViewBox())
+            m_graphicsLayer->setContentsToImageBuffer(&snapshot->imageBuffer());
     } else {
         auto& imageRenderer = downcast<RenderImage>(renderer());
 
@@ -5058,6 +5059,23 @@ double RenderLayerBacking::backingStoreMemoryEstimate() const
         backingMemory += m_layerForScrollCorner->backingStoreMemoryEstimate();
     
     return backingMemory;
+}
+
+RenderLayerBacking* RenderLayer::backing() const
+{
+    // Only ensureBacking() makes a backing, and it makes this class.
+    return static_cast<RenderLayerBacking*>(m_backing.get());
+}
+
+uint64_t RenderLayerBacking::primaryLayerIDForDump() const
+{
+    auto primaryLayerID = graphicsLayer()->primaryLayerID();
+    return primaryLayerID ? primaryLayerID->object().toUInt64() : 0;
+}
+
+void RenderLayerBacking::dump(TextStream& ts) const
+{
+    ts << *this;
 }
 
 TextStream& operator<<(TextStream& ts, const RenderLayerBacking& backing)

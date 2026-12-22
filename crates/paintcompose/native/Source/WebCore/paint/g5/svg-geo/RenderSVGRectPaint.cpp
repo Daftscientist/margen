@@ -33,6 +33,7 @@
 
 #include "config.h"
 #include "RenderSVGRect.h"
+#include "GraphicsContext.h"
 #include "RenderObjectNode.h"
 
 #include "RenderSVGShapeInlines.h"

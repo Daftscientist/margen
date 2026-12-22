@@ -107,6 +107,7 @@
 #include "TextDocument.h"
 #include "ValidatedFormListedElement.h"
 #include "ValidationMessageClient.h"
+#include "ViewTransitionSnapshot.h"
 #include "ViewportArguments.h"
 #include "VisitedLinkStore.h"
 #include "WebContentReader.h"
@@ -357,7 +358,19 @@ DragImage LocalFrameServices::createDragImageForImage(CachedImage& image, float 
 {
     return DragImage { createDragImageFromImage(protect(image.image()).get(), ImageOrientation::Orientation::None, hostWindow(), deviceScaleFactor) };
 }
-RefPtr<ImageBuffer> LocalFrameServices::snapshotElementForViewTransition(RenderLayerModelObject& renderer, const LayoutRect& snapshotRect, const LayoutSize& subpixelOffset)
+
+// A snapshot for a view transition, in an image buffer.
+class ImageBufferSnapshot final : public ViewTransitionSnapshot {
+public:
+    explicit ImageBufferSnapshot(Ref<ImageBuffer>&& buffer) : m_buffer(WTF::move(buffer)) { }
+    ImageBuffer& imageBuffer() const final { return m_buffer.get(); }
+    void flushDrawing() final { protect(m_buffer)->flushDrawingContextAsync(); }
+
+private:
+    const Ref<ImageBuffer> m_buffer;
+};
+
+RefPtr<ViewTransitionSnapshot> LocalFrameServices::snapshotElementForViewTransition(RenderLayerModelObject& renderer, const LayoutRect& snapshotRect, const LayoutSize& subpixelOffset)
 {
     Ref protectedFrame = m_frame;
     auto& frame = m_frame;
@@ -404,7 +417,7 @@ RefPtr<ImageBuffer> LocalFrameServices::snapshotElementForViewTransition(RenderL
     layerRenderer->layer()->paint(buffer->context(), paintRect, subpixelOffset, frameView->paintBehavior(), nullptr, paintFlags);
 
     frameView->setPaintBehavior(oldPaintBehavior);
-    return buffer;
+    return adoptRef(*new ImageBufferSnapshot(buffer.releaseNonNull()));
 }
 
 

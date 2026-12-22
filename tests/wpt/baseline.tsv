@@ -14401,36 +14401,36 @@ css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "right" sho
 css/css-text/parsing/text-align-valid.html | e.style['text-align'] = "start" should set the property value	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'auto'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha ideograph-numeric insert'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha ideograph-numeric replace'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha ideograph-numeric replace'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha ideograph-numeric'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha insert'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha replace'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha replace'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-alpha'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-numeric insert'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-numeric replace'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-numeric replace'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'ideograph-numeric'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'initial'	FAIL
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert ideograph-alpha ideograph-numeric'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert ideograph-alpha'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert ideograph-numeric'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation ideograph-alpha ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation ideograph-alpha'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation ideograph-alpha ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation ideograph-alpha'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'insert punctuation'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'no-autospace'	PASS
 css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'normal'	PASS
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha insert'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha replace'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation insert'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation replace'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-alpha ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-alpha'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation ideograph-alpha ideograph-numeric'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation ideograph-alpha'	FAIL
-css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation'	FAIL
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha insert'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha replace'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation ideograph-alpha'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation insert'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation replace'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'punctuation'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-alpha ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-alpha'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation ideograph-alpha ideograph-numeric'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation ideograph-alpha'	PASS
+css/css-text/parsing/text-autospace-computed.html | Property text-autospace value 'replace punctuation'	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "auto ideograph-alpha ideograph-numeric" should not set the property value	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "auto ideograph-alpha" should not set the property value	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "auto insert" should not set the property value	PASS
@@ -14446,51 +14446,51 @@ css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "punctuation normal replace" should not set the property value	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "punctuation normal" should not set the property value	PASS
 css/css-text/parsing/text-autospace-invalid.html | e.style['text-autospace'] = "replace punctuation normal" should not set the property value	PASS
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '-0.25'	FAIL
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '0'	FAIL
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '0.5'	FAIL
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value 'calc(1 / 4)'	FAIL
-css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value 'initial'	FAIL
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '-0.25'	PASS
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '0'	PASS
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value '0.5'	PASS
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value 'calc(1 / 4)'	PASS
+css/css-text/parsing/text-autospace-size-computed.html | Property text-autospace-size value 'initial'	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "10%" should not set the property value	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "10px" should not set the property value	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "calc(1em / 3)" should not set the property value	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "none" should not set the property value	PASS
 css/css-text/parsing/text-autospace-size-invalid.html | e.style['text-autospace-size'] = "normal" should not set the property value	PASS
-css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "-0.25" should set the property value	FAIL
-css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "0" should set the property value	FAIL
-css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "0.5" should set the property value	FAIL
-css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "calc(1 / 7)" should set the property value	FAIL
+css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "-0.25" should set the property value	PASS
+css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "0" should set the property value	PASS
+css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "0.5" should set the property value	PASS
+css/css-text/parsing/text-autospace-size-valid.html | e.style['text-autospace-size'] = "calc(1 / 7)" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "auto" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha ideograph-numeric insert" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha ideograph-numeric replace" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha ideograph-numeric replace" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha ideograph-numeric" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha insert" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha replace" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha replace" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-alpha" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-numeric insert" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-numeric replace" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-numeric replace" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "ideograph-numeric" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert ideograph-alpha ideograph-numeric" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert ideograph-alpha" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert ideograph-numeric" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation ideograph-alpha ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation ideograph-alpha" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation ideograph-alpha ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation ideograph-alpha" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "insert punctuation" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "no-autospace" should set the property value	PASS
 css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "normal" should set the property value	PASS
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha insert" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha replace" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation insert" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation replace" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-alpha ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-alpha" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha ideograph-numeric" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha" should set the property value	FAIL
-css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation" should set the property value	FAIL
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha insert" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha replace" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation ideograph-alpha" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation insert" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation replace" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "punctuation" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-alpha ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-alpha" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha ideograph-numeric" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation ideograph-alpha" should set the property value	PASS
+css/css-text/parsing/text-autospace-valid.html | e.style['text-autospace'] = "replace punctuation" should set the property value	PASS
 css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow consistent 300%'	PASS
 css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow consistent'	PASS
 css/css-text/parsing/text-fit-computed.html | Property text-fit value 'grow per-line 200%'	PASS
@@ -14582,30 +14582,30 @@ css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "auto" 
 css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-character" should set the property value	PASS
 css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "inter-word" should set the property value	PASS
 css/css-text/parsing/text-justify-valid.html | e.style['text-justify'] = "none" should set the property value	PASS
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'auto'	FAIL
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'auto'	PASS
 css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'initial'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace normal'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace space-all'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace trim-start'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'none'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal no-autospace'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal normal'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal trim-start'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'space-all no-autospace'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'space-all'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start no-autospace'	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start normal '	FAIL
-css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start'	FAIL
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace normal'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace space-all'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace trim-start'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'no-autospace'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'none'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal no-autospace'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal normal'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal trim-start'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'normal'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'space-all no-autospace'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'space-all'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start no-autospace'	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start normal '	PASS
+css/css-text/parsing/text-spacing-computed.html | Property text-spacing value 'trim-start'	PASS
 css/css-text/parsing/text-spacing-invalid.html | e.style['text-spacing'] = "normal normal no-autospace" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'auto'	PASS
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'normal'	FAIL
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'normal'	PASS
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-all'	PASS
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-first'	FAIL
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'space-first'	PASS
 css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-all'	PASS
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-both'	FAIL
-css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-start'	FAIL
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-both'	PASS
+css/css-text/parsing/text-spacing-trim-computed.html | Property text-spacing-trim value 'trim-start'	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "allow-end space-first" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "allow-end" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "auto space-all" should not set the property value	PASS
@@ -14616,27 +14616,27 @@ css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "space-first allow-end" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-invalid.html | e.style['text-spacing-trim'] = "trim-auto" should not set the property value	PASS
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "auto" should set the property value	PASS
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "normal" should set the property value	FAIL
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "normal" should set the property value	PASS
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-all" should set the property value	PASS
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-first" should set the property value	FAIL
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "space-first" should set the property value	PASS
 css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-all" should set the property value	PASS
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-both" should set the property value	FAIL
-css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-start" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "auto" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace normal" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace space-all" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace trim-start" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "none" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal no-autospace" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal normal" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal trim-start" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "space-all no-autospace" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "space-all" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start no-autospace" should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start normal " should set the property value	FAIL
-css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start" should set the property value	FAIL
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-both" should set the property value	PASS
+css/css-text/parsing/text-spacing-trim-valid.html | e.style['text-spacing-trim'] = "trim-start" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "auto" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace normal" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace space-all" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace trim-start" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "no-autospace" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "none" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal no-autospace" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal normal" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal trim-start" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "normal" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "space-all no-autospace" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "space-all" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start no-autospace" should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start normal " should set the property value	PASS
+css/css-text/parsing/text-spacing-valid.html | e.style['text-spacing'] = "trim-start" should set the property value	PASS
 css/css-text/parsing/text-transform-computed.html | Property text-transform value 'capitalize full-width'	PASS
 css/css-text/parsing/text-transform-computed.html | Property text-transform value 'capitalize'	PASS
 css/css-text/parsing/text-transform-computed.html | Property text-transform value 'full-size-kana'	PASS
@@ -21240,7 +21240,7 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-rendering: "optimizeLegibility" onto "optimizeSpeed"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-rendering: "optimizeSpeed" onto "optimizeLegibility"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-shadow: shadow	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-spacing-trim: "space-all" onto "normal"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-transform: "capitalize" onto "uppercase"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-transform: "uppercase" onto "capitalize"	PASS
@@ -21814,7 +21814,7 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-rendering: "optimizeLegibility" onto "optimizeSpeed"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-rendering: "optimizeSpeed" onto "optimizeLegibility"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-shadow: shadow	PASS
-web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "normal" onto "space-all"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-spacing-trim: "space-all" onto "normal"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-transform: "capitalize" onto "uppercase"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-transform: "uppercase" onto "capitalize"	PASS
@@ -22575,9 +22575,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-shadow: shadow list	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-shadow: single shadow	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-shadow: with currentcolor	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-spacing-trim uses discrete animation when animating between "normal" and "space-all" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-transform uses discrete animation when animating between "capitalize" and "uppercase" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-transform uses discrete animation when animating between "capitalize" and "uppercase" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-transform uses discrete animation when animating between "capitalize" and "uppercase" with linear easing	PASS

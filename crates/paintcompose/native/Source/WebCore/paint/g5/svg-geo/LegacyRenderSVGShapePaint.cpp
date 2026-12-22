@@ -46,6 +46,7 @@
 #include "LegacyRenderSVGResourceSolidColor.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LegacyRenderSVGShapeInlines.h"
+#include "PaintInfo.h"
 #include "PointerEventsHitRules.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGPathFromElement.h"
