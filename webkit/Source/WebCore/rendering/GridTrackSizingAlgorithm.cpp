@@ -42,6 +42,7 @@
 #include "StyleSelfAlignmentData.h"
 #include <ranges>
 #include <wtf/Range.h>
+#include <wtf/SetForScope.h>
 #include <wtf/StdMap.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>
@@ -71,6 +72,7 @@ private:
 };
 
 class ScopedOverridingContentSizeForGridItem {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(ScopedOverridingContentSizeForGridItem);
 public:
     ScopedOverridingContentSizeForGridItem(const RenderGrid& grid, RenderBox& gridItem, LayoutUnit size, Style::GridTrackSizingDirection direction)
         : m_grid(grid)
@@ -468,7 +470,9 @@ static bool NODELETE trackShouldGrowBeyondGrowthLimitsForTrackSizeComputationPha
     switch (phase) {
     case TrackSizeComputationPhase::ResolveIntrinsicMinimums:
     case TrackSizeComputationPhase::ResolveContentBasedMinimums:
-        return trackSize.hasAutoOrMinContentMinTrackBreadthAndIntrinsicMaxTrackBreadth();
+        // https://drafts.csswg.org/css-grid-2/#extra-space, step 3: "any affected track that happens to also have
+        // an intrinsic max track sizing function". This includes the tracks with a max-content minimum.
+        return trackSize.hasIntrinsicMaxTrackBreadth();
     case TrackSizeComputationPhase::ResolveMaxContentMinimums:
         return trackSize.hasMaxContentMinTrackBreadthAndMaxContentMaxTrackBreadth();
     case TrackSizeComputationPhase::ResolveIntrinsicMaximums:
@@ -703,6 +707,9 @@ void GridTrackSizingAlgorithm::convertIndefiniteItemsToDefiniteMasonry(const Std
             if (endLine > allTracks.size())
                 continue;
 
+            if (!canAutoPlaceInTracks(itemSpan))
+                continue;
+
             // The spec requires items with a span of 1 to be handled earlier.
             if (itemSpan.integerSpan() != 1 && !spanningItemCrossesFlexibleSizedTracks(itemSpan))
                 definiteItemSizes[itemSpan.integerSpan()].append(MasonryMinMaxTrackSizeWithGridSpan { indefiniteItem.second, itemSpan });
@@ -817,6 +824,16 @@ void GridTrackSizingAlgorithm::distributeSpaceToTracks(Vector<CheckedRef<GridTra
 std::optional<LayoutUnit> GridTrackSizingAlgorithm::estimatedGridAreaBreadthForGridItem(const RenderBox& gridItem, Style::GridTrackSizingDirection direction) const
 {
     const GridSpan& span = m_renderGrid->gridSpanForGridItem(gridItem, direction);
+    if (m_renderGrid->isSubgrid(direction)) {
+        // The parent can have sized the tracks already. Items that get their inline size from the block size need it.
+        if (auto trackSizes = usedTrackSizesFromParent(direction, AllowUnfinishedTracks::No); trackSizes && span.endLine() <= trackSizes->size()) {
+            auto size = m_renderGrid->guttersSize(direction, span.startLine(), span.integerSpan(), availableSpace(direction));
+            for (auto trackPosition : span)
+                size += trackSizes->at(trackPosition);
+            return size;
+        }
+    }
+
     LayoutUnit gridAreaSize;
     bool gridAreaIsIndefinite = false;
     std::optional<LayoutUnit> availableSize = availableSpace(direction);
@@ -1079,6 +1096,20 @@ LayoutUnit GridTrackSizingAlgorithmStrategy::logicalHeightForGridItem(RenderBox&
     return gridItemLogicalHeight;
 }
 
+// A box with an aspect ratio gets its width from its height, also when it is an automatic height that fills the rows.
+// hasStretchedLogicalHeight() does not tell: if both sizes are automatic, the final layout stretches the width.
+std::unique_ptr<ScopedOverridingContentSizeForGridItem> GridTrackSizingAlgorithmStrategy::stretchToRowsForIntrinsicWidth(RenderBox& gridItem, LayoutUnit rowsSize) const
+{
+    auto& itemStyle = gridItem.style();
+    if (gridItem.parent() != renderGrid() || !itemStyle.aspectRatio().hasRatio() || !itemStyle.logicalHeight().isAuto()
+        || !(itemStyle.logicalWidth().isAuto() || itemStyle.logicalWidth().isPercentOrCalculated())
+        || itemStyle.marginBefore().isAuto() || itemStyle.marginAfter().isAuto()
+        || !renderGrid()->selfAlignmentForGridItem(gridItem, LogicalBoxAxis::Block).isStretch())
+        return nullptr;
+    auto stretchedSize = rowsSize - GridLayoutFunctions::marginLogicalSizeForGridItem(*renderGrid(), Style::GridTrackSizingDirection::Rows, gridItem);
+    return makeUnique<ScopedOverridingContentSizeForGridItem>(*renderGrid(), gridItem, gridItem.constrainLogicalHeightByMinMax(stretchedSize, { }), Style::GridTrackSizingDirection::Rows);
+}
+
 LayoutUnit GridTrackSizingAlgorithmStrategy::minContentContributionForGridItem(RenderBox& gridItem, RenderGridLayoutState& gridLayoutState) const
 {
     auto gridItemInlineDirection = GridLayoutFunctions::flowAwareDirectionForGridItem(*renderGrid(), gridItem, Style::GridTrackSizingDirection::Columns);
@@ -1104,6 +1135,7 @@ LayoutUnit GridTrackSizingAlgorithmStrategy::minContentContributionForGridItem(R
             if (isComputingColumnIntrinsicWidthForNonOrthogonalItem) {
                 if (auto rowsEstimate = m_algorithm.estimatedGridAreaBreadthForGridItem(gridItem, Style::GridTrackSizingDirection::Rows)) {
                     ScopedGridAreaContentLogicalHeight scope(gridItem, rowsEstimate);
+                    auto stretchScope = stretchToRowsForIntrinsicWidth(gridItem, *rowsEstimate);
                     return gridItem.minContentLogicalWidthContribution();
                 }
             } else if (needsGridItemMinContentContributionForSecondColumnPass) {
@@ -1166,6 +1198,7 @@ LayoutUnit GridTrackSizingAlgorithmStrategy::maxContentContributionForGridItem(R
             if (isComputingColumnIntrinsicWidthForNonOrthogonalItem) {
                 if (auto rowsEstimate = m_algorithm.estimatedGridAreaBreadthForGridItem(gridItem, Style::GridTrackSizingDirection::Rows)) {
                     ScopedGridAreaContentLogicalHeight scope(gridItem, rowsEstimate);
+                    auto stretchScope = stretchToRowsForIntrinsicWidth(gridItem, *rowsEstimate);
                     return gridItem.maxContentLogicalWidthContribution();
                 }
             }
@@ -1233,12 +1266,17 @@ LayoutUnit GridTrackSizingAlgorithmStrategy::minContributionForGridItem(RenderBo
         auto minSize = minContentContributionForGridItem(gridItem, gridLayoutState);
         const GridSpan& span = m_algorithm.m_renderGrid->gridSpanForGridItem(gridItem, direction());
 
+        // https://drafts.csswg.org/css-grid-2/#algo-spanning-items
+        // While the grid itself is sized under a min-content or max-content constraint, auto minimums are resolved
+        // with the min-content contributions, so items that span flexible tracks count too.
+        bool isSizingGridUnderIntrinsicConstraint = isRowAxis && sizingOperation() == SizingOperation::IntrinsicSizeComputation;
+
         LayoutUnit maxBreadth;
         const auto& allTracks = m_algorithm.tracks(direction());
         bool allFixed = true;
         for (auto trackPosition : span) {
             const auto& trackSize = allTracks[trackPosition]->cachedTrackSize();
-            if (trackSize.maxTrackBreadth().isFlex() && span.integerSpan() > 1)
+            if (trackSize.maxTrackBreadth().isFlex() && span.integerSpan() > 1 && !isSizingGridUnderIntrinsicConstraint)
                 return { };
             if (!trackSize.hasFixedMaxTrackBreadth())
                 allFixed = false;
@@ -1331,6 +1369,16 @@ LayoutUnit GridTrackSizingAlgorithm::baselineOffsetForGridItem(const RenderBox& 
     return m_baselineAlignment.baselineOffsetForGridItem(align, alignmentContext, gridItem, alignmentContextType);
 }
 
+bool GridTrackSizingAlgorithm::hasBaselineAlignedItemInSubgrid(Style::GridTrackSizingDirection alignmentContextType) const
+{
+    auto& items = alignmentContextType == Style::GridTrackSizingDirection::Rows ? m_baselineAlignmentItemsForRows : m_baselineAlignmentItemsForColumns;
+    for (auto& item : items.keys()) {
+        if (item->parent() != m_renderGrid)
+            return true;
+    }
+    return false;
+}
+
 void GridTrackSizingAlgorithm::clearBaselineItemsCache()
 {
     m_baselineAlignmentItemsForRows.clear();
@@ -1352,8 +1400,11 @@ void GridTrackSizingAlgorithm::cacheBaselineAlignedItem(const RenderBox& item, S
     const auto* gridItemParent = dynamicDowncast<RenderGrid>(item.parent());
     if (gridItemParent) {
         auto gridItemParentIsSubgridRowsOfRootGrid = GridLayoutFunctions::isOrthogonalGridItem(*m_renderGrid, *gridItemParent) ? gridItemParent->isSubgridColumns() : gridItemParent->isSubgridRows();
-        if (cachingRowSubgridsForRootGrid && gridItemParentIsSubgridRowsOfRootGrid)
-            m_rowSubgridsWithBaselineAlignedItems.add(*gridItemParent);
+        if (cachingRowSubgridsForRootGrid && gridItemParentIsSubgridRowsOfRootGrid) {
+            // The margins of all the subgrids around the item move its baseline.
+            for (CheckedPtr subgrid = gridItemParent; subgrid && subgrid != m_renderGrid; subgrid = dynamicDowncast<RenderGrid>(subgrid->parent()))
+                m_rowSubgridsWithBaselineAlignedItems.add(*subgrid);
+        }
     }
 }
 
@@ -1383,7 +1434,7 @@ bool GridTrackSizingAlgorithmStrategy::updateOverridingContainingBlockContentSiz
             // If the item is subgridded in this direction (and thus the tracks it covers are tracks
             // owned by this sizing algorithm), then we want to take the breadth of the tracks we occupy,
             // and subtract any space occupied by the subgrid itself (and any ancestor subgrids).
-            *overrideSize -= GridLayoutFunctions::extraMarginForSubgridAncestors(subgridDirection, gridItem).extraTotalMargin();
+            *overrideSize -= GridLayoutFunctions::extraMarginForSubgridAncestors(subgridDirection, gridItem, renderGrid()).extraTotalMargin();
         } else {
             // Otherwise the tracks that this grid item covers (in this non-subgridded axis) are owned
             // by one of the intermediate RenderGrids (which are subgrids in the other axis), which may
@@ -1431,8 +1482,6 @@ private:
     bool isComputingSizeContainment() const override { return renderGrid()->shouldApplySizeContainment(); }
     bool isComputingInlineSizeContainment() const override { return renderGrid()->shouldApplyInlineSizeContainment(); }
     bool isComputingSizeOrInlineSizeContainment() const override { return renderGrid()->shouldApplySizeOrInlineSizeContainment(); }
-    void accumulateFlexFraction(double& flexFraction, GridIterator&, Style::GridTrackSizingDirection outermostDirection, SingleThreadWeakHashSet<RenderBox>& itemsSet, RenderGridLayoutState&) const;
-    void accumulateFlexFractionMasonry(double& flexFraction, GridIterator&, Style::GridTrackSizingDirection outermostDirection, unsigned flexTrackIndex, SingleThreadWeakHashSet<RenderBox>& itemsSet, Vector<SingleThreadWeakPtr<RenderBox>> indefiniteItems, RenderGridLayoutState&) const;
 };
 
 void IndefiniteSizeStrategy::layoutGridItemForMinSizeComputation(RenderBox& gridItem, bool overrideSizeHasChanged) const
@@ -1456,64 +1505,6 @@ static inline double normalizedFlexFraction(const GridTrack& track)
     return track.baseSize() / std::max<double>(1, flexFactor);
 }
 
-void IndefiniteSizeStrategy::accumulateFlexFractionMasonry(double& flexFraction, GridIterator& iterator, Style::GridTrackSizingDirection direction, unsigned flexTrackIndex, SingleThreadWeakHashSet<RenderBox>& itemsSet, Vector<SingleThreadWeakPtr<RenderBox>> indefiniteItems, RenderGridLayoutState& gridLayoutState) const
-{
-    // Definite Items
-    while (auto* gridItem = iterator.nextGridItem()) {
-        if (!Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(*m_algorithm.renderGrid(), *gridItem, direction).isIndefinite()) {
-            // Do not include already processed items.
-            if (!itemsSet.add(*gridItem).isNewEntry)
-                continue;
-
-            auto span = m_algorithm.renderGrid()->gridSpanForGridItem(*gridItem, direction);
-
-            // Removing gutters from the max-content contribution of the item, so they are not taken into account in FindFrUnitSize().
-            auto leftOverSpace = maxContentContributionForGridItem(*gridItem, gridLayoutState) - renderGrid()->guttersSize(direction, span.startLine(), span.integerSpan(), availableSpace());
-            flexFraction = std::max(flexFraction, findFrUnitSize(span, leftOverSpace));
-        }
-    }
-
-    auto numTracks = m_algorithm.tracks(direction).size();
-
-    // Indefinite Items
-    for (auto& gridItem : indefiniteItems) {
-        auto span = m_algorithm.renderGrid()->gridSpanForGridItem(*gridItem, direction);
-        auto spanLength = span.integerSpan();
-
-        auto endLine = flexTrackIndex + spanLength;
-        if (endLine > numTracks)
-            continue;
-
-        span = GridSpan::translatedDefiniteGridSpan(flexTrackIndex, flexTrackIndex + spanLength);
-
-        // Removing gutters from the max-content contribution of the item, so they are not taken into account in FindFrUnitSize().
-        auto leftOverSpace = maxContentContributionForGridItem(*gridItem, gridLayoutState) - renderGrid()->guttersSize(direction, span.startLine(), span.integerSpan(), availableSpace());
-        flexFraction = std::max(flexFraction, findFrUnitSize(span, leftOverSpace));
-    }
-}
-
-void IndefiniteSizeStrategy::accumulateFlexFraction(double& flexFraction, GridIterator& iterator, Style::GridTrackSizingDirection outermostDirection, SingleThreadWeakHashSet<RenderBox>& itemsSet, RenderGridLayoutState& gridLayoutState) const
-{
-    while (auto* gridItem = iterator.nextGridItem()) {
-        if (CheckedPtr inner = dynamicDowncast<RenderGrid>(gridItem); inner && inner->isSubgridInParentDirection(iterator.direction())) {
-            const RenderGrid& subgrid = *inner;
-            GridSpan span = downcast<RenderGrid>(subgrid.parent())->gridSpanForGridItem(subgrid, iterator.direction());
-            GridIterator subgridIterator = GridIterator::createForSubgrid(*inner, iterator, span);
-            accumulateFlexFraction(flexFraction, subgridIterator, outermostDirection, itemsSet, gridLayoutState);
-            continue;
-        }
-        // Do not include already processed items.
-        if (!itemsSet.add(*gridItem).isNewEntry)
-            continue;
-
-        GridSpan span = m_algorithm.renderGrid()->gridSpanForGridItem(*gridItem, outermostDirection);
-
-        // Removing gutters from the max-content contribution of the item, so they are not taken into account in FindFrUnitSize().
-        LayoutUnit leftOverSpace = maxContentContributionForGridItem(*gridItem, gridLayoutState) - renderGrid()->guttersSize(outermostDirection, span.startLine(), span.integerSpan(), availableSpace());
-        flexFraction = std::max(flexFraction, findFrUnitSize(span, leftOverSpace));
-    }
-}
-
 double IndefiniteSizeStrategy::findUsedFlexFraction(Vector<unsigned>& flexibleSizedTracksIndex, Style::GridTrackSizingDirection direction, std::optional<LayoutUnit> freeSpace, RenderGridLayoutState& gridLayoutState) const
 {
     UNUSED_PARAM(freeSpace);
@@ -1533,27 +1524,27 @@ double IndefiniteSizeStrategy::findUsedFlexFraction(Vector<unsigned>& flexibleSi
     if (!grid.hasGridItems() || (renderGrid()->shouldCheckExplicitIntrinsicInnerLogicalSize(direction) && !m_algorithm.renderGrid()->explicitIntrinsicInnerLogicalSize(direction)))
         return flexFraction;
 
-    SingleThreadWeakHashSet<RenderBox> itemsSet;
-    if (!m_algorithm.renderGrid()->isMasonry()) {
-        for (const auto& trackIndex : flexibleSizedTracksIndex) {
-            GridIterator iterator(grid, direction, trackIndex);
-            accumulateFlexFraction(flexFraction, iterator, direction, itemsSet, gridLayoutState);
-        }
-    } else {
-        Vector<SingleThreadWeakPtr<RenderBox>> indefiniteItems;
-        for (size_t trackIndex = 0; trackIndex < m_algorithm.tracks(direction).size(); trackIndex++) {
-            GridIterator iterator(grid, direction, trackIndex);
-            while (auto* gridItem = iterator.nextGridItem()) {
-                if (Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(*m_algorithm.renderGrid(), *gridItem, direction).isIndefinite())
-                    indefiniteItems.append(gridItem);
-            }
-        }
+    auto accumulateFlexFraction = [&](RenderBox& gridItem, const GridSpan& span) {
+        bool spansFlexibleTrack = std::ranges::any_of(std::views::iota(span.startLine(), span.endLine()), [&](auto trackIndex) {
+            return flexibleSizedTracksIndex.contains(trackIndex);
+        });
+        if (!spansFlexibleTrack)
+            return;
 
-        for (const auto& trackIndex : flexibleSizedTracksIndex) {
-            GridIterator iterator(grid, direction, trackIndex);
-            accumulateFlexFractionMasonry(flexFraction, iterator, direction, trackIndex, itemsSet, indefiniteItems, gridLayoutState);
+        // Removing gutters from the max-content contribution of the item, so they are not taken into account in FindFrUnitSize().
+        auto leftOverSpace = maxContentContributionForGridItem(gridItem, gridLayoutState) - renderGrid()->guttersSize(direction, span.startLine(), span.integerSpan(), availableSpace());
+        flexFraction = std::max(flexFraction, findFrUnitSize(span, leftOverSpace));
+    };
+
+    m_algorithm.traverseSubgridTreeForIntrinsicSizing(GridTrackSizingAlgorithm::SubgridEdges::Ignore, [&](RenderBox& gridItem, GridSpan span, GridTrackSizingAlgorithm::ItemPlacement placement) {
+        if (placement == GridTrackSizingAlgorithm::ItemPlacement::Definite) {
+            accumulateFlexFraction(gridItem, span);
+            return;
         }
-    }
+        m_algorithm.forEachPossibleSpan(GridSpan::translatedDefiniteGridSpan(0, allTracks.size()), span.integerSpan(), [&](GridSpan possibleSpan) {
+            accumulateFlexFraction(gridItem, possibleSpan);
+        });
+    });
 
     return flexFraction;
 }
@@ -1739,7 +1730,7 @@ static LayoutUnit marginAndBorderAndPaddingForEdge(const RenderGrid& grid, Style
 // FIXME: This is a simplification of the specified behavior, where we add the hypothetical
 // items directly to the edge tracks as if they had a span of 1. This matches the current Gecko
 // behavior.
-static LayoutUnit computeSubgridMarginBorderPadding(const RenderGrid* outermost, Style::GridTrackSizingDirection outermostDirection, GridTrack& track, unsigned trackIndex, GridSpan& span, RenderGrid* subgrid)
+static LayoutUnit computeSubgridMarginBorderPadding(const RenderGrid* outermost, Style::GridTrackSizingDirection outermostDirection, unsigned trackIndex, const GridSpan& span, RenderGrid* subgrid)
 {
     // Convert the direction into the coordinate space of subgrid (which may not be a direct child
     // of the outermost grid for which we're running the track sizing algorithm).
@@ -1747,14 +1738,36 @@ static LayoutUnit computeSubgridMarginBorderPadding(const RenderGrid* outermost,
     bool reversed = GridLayoutFunctions::isSubgridReversedDirection(*outermost, outermostDirection, *subgrid);
 
     LayoutUnit subgridMbp;
-    if (trackIndex == span.startLine() && track.cachedTrackSize().hasIntrinsicMinTrackBreadth()) {
+    if (trackIndex == span.startLine()) {
         // If the subgrid has a reversed flow direction relative to the outermost grid, then
         // we want the MBP from the end edge in its local coordinate space.
         subgridMbp = marginAndBorderAndPaddingForEdge(*subgrid, direction, !reversed);
     }
-    if (trackIndex == span.endLine() - 1 && track.cachedTrackSize().hasIntrinsicMinTrackBreadth())
+    if (trackIndex == span.endLine() - 1)
         subgridMbp += marginAndBorderAndPaddingForEdge(*subgrid, direction, reversed);
     return subgridMbp;
+}
+
+// What the gutters of a subgrid and of the subgrids around it take from one of its tracks, on the sides of the track
+// that are not an edge of the subgrid.
+static LayoutUnit gutterDifferenceInTrack(const RenderGrid& outermost, const RenderGrid& subgrid, unsigned trackIndex, Style::GridTrackSizingDirection outermostDirection)
+{
+    LayoutUnit total;
+    for (CheckedPtr grid = &subgrid; grid && grid != &outermost; grid = dynamicDowncast<RenderGrid>(grid->parent())) {
+        CheckedRef parentGrid = downcast<RenderGrid>(*grid->parent());
+        auto direction = GridLayoutFunctions::flowAwareDirectionForGridItem(outermost, *grid, outermostDirection);
+        std::optional<LayoutUnit> availableSpace;
+        if (!GridLayoutFunctions::hasRelativeOrKeywordOrAutoSizeForGridItem(*grid, direction))
+            availableSpace = grid->availableSpaceForGutters(direction);
+        auto halfOfDifference = (grid->gridGap(direction, availableSpace) - parentGrid->gridGap(GridLayoutFunctions::flowAwareDirectionForParent(*grid, parentGrid, direction))) / 2;
+
+        auto span = outermost.gridSpanForGridItem(*grid, outermostDirection);
+        if (trackIndex > span.startLine())
+            total += halfOfDifference;
+        if (trackIndex + 1 < span.endLine())
+            total += halfOfDifference;
+    }
+    return total;
 }
 
 static std::optional<LayoutUnit> extraMarginFromSubgridAncestorGutters(const RenderBox& gridItem, GridSpan itemSpan, unsigned trackIndex, Style::GridTrackSizingDirection direction)
@@ -1786,44 +1799,113 @@ static std::optional<LayoutUnit> extraMarginFromSubgridAncestorGutters(const Ren
     return gutterTotal;
 }
 
+// The placement of an item in a grid lanes container (or in a subgrid that is one) is only known after the tracks are sized.
+bool GridTrackSizingAlgorithm::isAutoPlacedInGridLanes(const RenderBox& gridItem) const
+{
+    CheckedRef parentGrid = downcast<RenderGrid>(*gridItem.parent());
+    if (!parentGrid->isMasonry())
+        return false;
+    if (m_treatsAllItemsAsAutoPlaced && parentGrid.ptr() == m_renderGrid)
+        return true;
+    auto parentDirection = GridLayoutFunctions::flowAwareDirectionForGridItem(*m_renderGrid, parentGrid, m_direction);
+    return Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(parentGrid, gridItem, parentDirection).isIndefinite();
+}
+
+// No auto-placed item goes into a track that repeat(auto-fit) collapsed.
+bool GridTrackSizingAlgorithm::canAutoPlaceInTracks(const GridSpan& span) const
+{
+    if (!m_grid.hasAutoRepeatEmptyTracks(m_direction))
+        return true;
+    return std::ranges::none_of(std::views::iota(span.startLine(), span.endLine()), [&](auto track) {
+        return m_grid.isEmptyAutoRepeatTrack(m_direction, track);
+    });
+}
+
+template<typename Function>
+void GridTrackSizingAlgorithm::forEachPossibleSpan(const GridSpan& tracks, unsigned spanLength, NOESCAPE const Function& function) const
+{
+    for (auto startLine = tracks.startLine(); startLine + spanLength <= tracks.endLine(); ++startLine) {
+        auto span = GridSpan::translatedDefiniteGridSpan(startLine, startLine + spanLength);
+        if (canAutoPlaceInTracks(span))
+            function(span);
+    }
+}
+
+// Calls handleLeafItem(gridItem, span, placement) for the items of the grid and of its subgrids.
+//
+// https://drafts.csswg.org/css-grid-3/#subgrids: an auto-placed subgrid of a grid lanes container can end up in
+// any of its tracks, so whatever is in the subgrid contributes to all the tracks the subgrid can get. The same
+// holds for the auto-placed items of a subgrid that is a grid lanes container itself. handleLeafItem() is called
+// once for each span such an item can get, with ItemPlacement::Definite. Only the auto-placed items of the grid
+// itself are reported just once, with ItemPlacement::Anywhere: all of them are possible in all the tracks.
 template<typename LeafItemHandler>
-void GridTrackSizingAlgorithm::traverseSubgridTreeForIntrinsicSizing(LeafItemHandler&& handleLeafItem)
+void GridTrackSizingAlgorithm::traverseSubgridTreeForIntrinsicSizing(SubgridEdges subgridEdges, LeafItemHandler&& handleLeafItem)
 {
     auto& allTracks = tracks(m_direction);
-    auto trackCount = allTracks.size();
+    unsigned trackCount = allTracks.size();
 
     struct SizingData {
         CheckedRef<RenderBox> gridItem;
+        // Set when a subgrid around the item is auto-placed: the tracks that subgrid can get.
+        std::optional<GridSpan> possibleTracks;
         Vector<LayoutUnit> accumulatedSubgridMarginBorderPadding;
     };
 
     Vector<SizingData> sizingDataStack;
     if (auto* firstChild = m_renderGrid->firstInFlowChildBox())
-        sizingDataStack.append({ *firstChild, Vector<LayoutUnit>(trackCount) });
+        sizingDataStack.append({ *firstChild, { }, Vector<LayoutUnit>(trackCount) });
 
     while (!sizingDataStack.isEmpty()) {
         auto sizingData = sizingDataStack.takeLast();
         if (auto* nextGridItem = sizingData.gridItem->nextInFlowSiblingBox())
-            sizingDataStack.append({ *nextGridItem, sizingData.accumulatedSubgridMarginBorderPadding });
+            sizingDataStack.append({ *nextGridItem, sizingData.possibleTracks, sizingData.accumulatedSubgridMarginBorderPadding });
 
         CheckedRef gridItem = sizingData.gridItem;
         if (m_renderGrid->currentGrid().orderIterator().shouldSkipChild(gridItem.get()))
             continue;
 
         auto gridItemSpan = m_renderGrid->gridSpanForGridItem(gridItem, m_direction);
+        bool isDirectChild = gridItem->parent() == m_renderGrid;
+
+        auto possibleTracks = sizingData.possibleTracks;
+        if (!possibleTracks && isAutoPlacedInGridLanes(gridItem))
+            possibleTracks = isDirectChild ? GridSpan::translatedDefiniteGridSpan(0, trackCount) : m_renderGrid->gridSpanForGridItem(downcast<RenderGrid>(*gridItem->parent()), m_direction);
 
         if (CheckedPtr subgrid = dynamicDowncast<RenderGrid>(sizingData.gridItem); subgrid && subgrid->isSubgrid(GridLayoutFunctions::flowAwareDirectionForGridItem(*m_renderGrid, *subgrid, m_direction))) {
-            for (auto trackIndex : gridItemSpan) {
-                sizingData.accumulatedSubgridMarginBorderPadding[trackIndex] += computeSubgridMarginBorderPadding(m_renderGrid, m_direction, allTracks[trackIndex], trackIndex, gridItemSpan, subgrid.get());
-                auto& track = allTracks[trackIndex];
-                track->setBaseSize(std::max(track->baseSize(), sizingData.accumulatedSubgridMarginBorderPadding[trackIndex] + extraMarginFromSubgridAncestorGutters(*subgrid, gridItemSpan, trackIndex, m_direction).value_or(0_lu)));
+            if (subgridEdges == SubgridEdges::SizeTracks) {
+                for (auto trackIndex : gridItemSpan) {
+                    auto& marginBorderPadding = sizingData.accumulatedSubgridMarginBorderPadding[trackIndex];
+                    if (!possibleTracks) {
+                        auto extraMargin = extraMarginFromSubgridAncestorGutters(*subgrid, gridItemSpan, trackIndex, m_direction).value_or(0_lu);
+                        auto& track = allTracks[trackIndex];
+                        if (track->cachedTrackSize().hasIntrinsicMinTrackBreadth())
+                            marginBorderPadding += computeSubgridMarginBorderPadding(m_renderGrid, m_direction, trackIndex, gridItemSpan, subgrid.get());
+                        track->setBaseSize(std::max(track->baseSize(), marginBorderPadding + extraMargin));
+                        continue;
+                    }
+                    marginBorderPadding += computeSubgridMarginBorderPadding(m_renderGrid, m_direction, trackIndex, gridItemSpan, subgrid.get());
+                    auto extraMargin = gutterDifferenceInTrack(*m_renderGrid, *subgrid, trackIndex, m_direction);
+                    forEachPossibleSpan(*possibleTracks, 1, [&](GridSpan possibleSpan) {
+                        auto& track = allTracks[possibleSpan.startLine()];
+                        if (track->cachedTrackSize().hasIntrinsicMinTrackBreadth())
+                            track->setBaseSize(std::max(track->baseSize(), marginBorderPadding + extraMargin));
+                    });
+                }
             }
-            if (auto* firstChildBox = subgrid->firstChildBox())
-                sizingDataStack.append({ *firstChildBox, sizingData.accumulatedSubgridMarginBorderPadding });
+            if (auto* firstChildBox = subgrid->firstInFlowChildBox())
+                sizingDataStack.append({ *firstChildBox, possibleTracks, sizingData.accumulatedSubgridMarginBorderPadding });
             continue;
         }
 
-        handleLeafItem(gridItem.get(), gridItemSpan);
+        if (!possibleTracks)
+            handleLeafItem(gridItem.get(), gridItemSpan, ItemPlacement::Definite);
+        else if (isDirectChild)
+            handleLeafItem(gridItem.get(), gridItemSpan, ItemPlacement::Anywhere);
+        else {
+            forEachPossibleSpan(*possibleTracks, gridItemSpan.integerSpan(), [&](GridSpan possibleSpan) {
+                handleLeafItem(gridItem.get(), possibleSpan, ItemPlacement::Definite);
+            });
+        }
     }
 }
 
@@ -1831,7 +1913,7 @@ void GridTrackSizingAlgorithm::aggregateGridItemsForIntrinsicSizing(Vector<GridI
 {
     auto& allTracks = tracks(m_direction);
 
-    traverseSubgridTreeForIntrinsicSizing([&](RenderBox& gridItem, GridSpan gridItemSpan) {
+    traverseSubgridTreeForIntrinsicSizing(SubgridEdges::SizeTracks, [&](RenderBox& gridItem, GridSpan gridItemSpan, ItemPlacement) {
         bool spansContentSizedTracks = std::ranges::any_of(m_contentSizedTracksIndex, [startLine = gridItemSpan.startLine(), endLine = gridItemSpan.endLine()](auto trackIndex) {
             return trackIndex >= startLine && trackIndex < endLine;
         });
@@ -1885,56 +1967,20 @@ void GridTrackSizingAlgorithm::computeDefiniteAndIndefiniteItemsForMasonry(StdMa
         trackSize.minSize = std::max(trackSize.minSize, m_strategy->minContributionForGridItem(gridItem, gridLayoutState));
     };
 
-    auto isTrackContentSized = [&](unsigned trackIndex) {
-        return std::ranges::any_of(m_contentSizedTracksIndex, [trackIndex](auto index) {
-            return index == trackIndex;
-        });
-    };
-
-    traverseSubgridTreeForIntrinsicSizing([&](RenderBox& gridItem, GridSpan gridItemSpan) {
-        // Determine if this item has an indefinite position in the masonry grid-axis.
-        // Check against the item's immediate parent grid, using the direction mapped
-        // into that parent's coordinate space. The parent is always a RenderGrid since
-        // traverseSubgridTreeForIntrinsicSizing only visits children of grid containers.
-        CheckedRef parentGrid = downcast<RenderGrid>(*gridItem.parent());
-        auto parentDirection = GridLayoutFunctions::flowAwareDirectionForGridItem(*m_renderGrid, parentGrid, m_direction);
-        // For display:grid subgrids (not display:grid-lanes) inside a grid-lanes parent,
-        // items have been placed by the grid's auto-placement algorithm, so they should
-        // not be considered indefinite even if their CSS style uses auto placement.
-        // We check isMasonry() (no direction argument) to see if the parent uses grid-lanes
-        // display at all, rather than checking the specific direction.
-        bool isIndefinite = parentGrid->isMasonry() && Style::G4GridPositionsResolver::resolveGridPositionsFromStyle(parentGrid, gridItem, parentDirection).isIndefinite();
-        bool isDirectChildOfMasonryGrid = parentGrid.ptr() == m_renderGrid;
-
-        if (isIndefinite && !isDirectChildOfMasonryGrid) {
-            // Items inside a masonry subgrid with indefinite placement could land in any
-            // track the subgrid spans. Apply their contribution as a definite single-span
-            // item to each content-sized track in the subgrid's span.
-            auto subgridSpan = m_renderGrid->gridSpanForGridItem(parentGrid, m_direction);
-            for (auto trackIndex : subgridSpan) {
-                if (!isTrackContentSized(trackIndex))
-                    continue;
-                addDefiniteItem(GridSpan::translatedDefiniteGridSpan(trackIndex, trackIndex + 1), gridItem);
-            }
+    traverseSubgridTreeForIntrinsicSizing(SubgridEdges::SizeTracks, [&](RenderBox& gridItem, GridSpan gridItemSpan, ItemPlacement placement) {
+        if (placement == ItemPlacement::Anywhere) {
+            // Its contribution goes to all the content-sized tracks, together with those of the other
+            // auto-placed items that have the same span.
+            if (gridItemSpan.integerSpan() <= trackCount)
+                aggregateIndefiniteItem(gridItem, gridItemSpan.integerSpan());
             return;
         }
 
-        // Definite items must overlap at least one content-sized track to contribute.
-        // Indefinite items contribute to all content-sized tracks (aggregated by span
-        // length), so they skip this check.
-        if (!isIndefinite) {
-            bool spansContentSizedTracks = std::ranges::any_of(m_contentSizedTracksIndex, [startLine = gridItemSpan.startLine(), endLine = gridItemSpan.endLine()](auto trackIndex) {
-                return trackIndex >= startLine && trackIndex < endLine;
-            });
-            if (!spansContentSizedTracks)
-                return;
-        }
-
-        auto spanLength = gridItemSpan.integerSpan();
-        if (!isIndefinite)
+        bool spansContentSizedTracks = std::ranges::any_of(m_contentSizedTracksIndex, [startLine = gridItemSpan.startLine(), endLine = gridItemSpan.endLine()](auto trackIndex) {
+            return trackIndex >= startLine && trackIndex < endLine;
+        });
+        if (spansContentSizedTracks)
             addDefiniteItem(gridItemSpan, gridItem);
-        else if (gridItemSpan.startLine() + spanLength <= trackCount)
-            aggregateIndefiniteItem(gridItem, spanLength);
     });
 }
 
@@ -2143,12 +2189,11 @@ void GridTrackSizingAlgorithm::setup(Style::GridTrackSizingDirection direction, 
     if (m_direction == Style::GridTrackSizingDirection::Rows && (m_sizingState == SizingState::RowSizingFirstIteration || m_sizingState == SizingState::RowSizingSecondIteration))
         resolveAndSetNonAutoRowStartMarginsOnRowSubgrids();
 
-    computeBaselineAlignmentContext();
+    computeBaselineAlignmentContext(m_direction);
 }
 
-void GridTrackSizingAlgorithm::computeBaselineAlignmentContext()
+void GridTrackSizingAlgorithm::computeBaselineAlignmentContext(Style::GridTrackSizingDirection alignmentContextType)
 {
-    auto alignmentContextType = m_direction;
     m_baselineAlignment.clear(alignmentContextType);
     m_baselineAlignment.setWritingMode(m_renderGrid->style().writingMode());
     BaselineItemsCache& baselineItemsCache = alignmentContextType == Style::GridTrackSizingDirection::Rows ? m_baselineAlignmentItemsForRows : m_baselineAlignmentItemsForColumns;
@@ -2165,57 +2210,96 @@ void GridTrackSizingAlgorithm::computeBaselineAlignmentContext()
     }
 }
 
-static void removeSubgridMarginBorderPaddingFromTracks(Vector<UniqueRef<GridTrack>>& tracks, LayoutUnit mbp, bool forwards)
+static void removeSubgridMarginBorderPaddingFromTracks(Vector<LayoutUnit>& trackSizes, LayoutUnit mbp, bool forwards)
 {
-    int numTracks = tracks.size();
+    if (trackSizes.isEmpty())
+        return;
+
+    // A negative margin makes the subgrid larger than its area, which the track at that edge takes up.
+    if (mbp < 0) {
+        (forwards ? trackSizes.first() : trackSizes.last()) -= mbp;
+        return;
+    }
+
+    int numTracks = trackSizes.size();
     int i = forwards ? 0 : numTracks - 1;
     while (mbp > 0 && (forwards ? i < numTracks : i >= 0)) {
-        LayoutUnit size = tracks[i]->baseSize();
-        if (size > mbp) {
-            size -= mbp;
-            mbp = 0;
-        } else {
-            mbp -= size;
-            size = 0;
-        }
-        tracks[i]->setBaseSize(size);
-
+        auto removedSize = std::min(trackSizes[i], mbp);
+        trackSizes[i] -= removedSize;
+        mbp -= removedSize;
         forwards ? i++ : i--;
     }
 }
 
+// The sizes of the tracks a subgrid takes over from its parent, or nothing if the parent has not sized them yet.
+// usedTracks returns null for a grid that has no usable track sizes.
+static std::optional<Vector<LayoutUnit>> usedTrackSizesForSubgrid(const RenderGrid& subgrid, Style::GridTrackSizingDirection direction, std::optional<LayoutUnit> availableSpace, NOESCAPE const auto& usedTracks)
+{
+    auto& outer = downcast<RenderGrid>(*subgrid.parent());
+    auto outerDirection = GridLayoutFunctions::flowAwareDirectionForParent(subgrid, outer, direction);
+
+    std::optional<Vector<LayoutUnit>> outerSizes;
+    if (auto* outerTracks = usedTracks(outer, outerDirection))
+        outerSizes = WTF::map(*outerTracks, [](auto& track) { return track->baseSize(); });
+    else if (outer.isSubgrid(outerDirection)) {
+        // The intrinsic size of a nested subgrid can be needed before the subgrid around it was laid out.
+        outerSizes = usedTrackSizesForSubgrid(outer, outerDirection, std::nullopt, usedTracks);
+    }
+
+    auto span = outer.gridSpanForGridItem(subgrid, outerDirection);
+    if (!outerSizes || span.endLine() > outerSizes->size())
+        return { };
+
+    Vector<LayoutUnit> trackSizes(outerSizes->subspan(span.startLine(), span.integerSpan()));
+    if (GridLayoutFunctions::isSubgridReversedDirection(outer, outerDirection, subgrid))
+        trackSizes.reverse();
+
+    auto edges = GridLayoutFunctions::marginBorderPaddingOfSubgrid(subgrid, direction);
+    removeSubgridMarginBorderPaddingFromTracks(trackSizes, edges.extraTrackStartMargin(), true);
+    removeSubgridMarginBorderPaddingFromTracks(trackSizes, edges.extraTrackEndMargin(), false);
+
+    auto gapDifference = (subgrid.gridGap(direction, availableSpace) - outer.gridGap(outerDirection)) / 2;
+    for (size_t i = 0; i < trackSizes.size(); ++i) {
+        if (i)
+            trackSizes[i] -= gapDifference;
+        if (i != trackSizes.size() - 1)
+            trackSizes[i] -= gapDifference;
+    }
+    return trackSizes;
+}
+
+std::optional<Vector<LayoutUnit>> GridTrackSizingAlgorithm::usedTrackSizesFromParent(Style::GridTrackSizingDirection direction, AllowUnfinishedTracks allowUnfinishedTracks) const
+{
+    ASSERT(m_renderGrid->isSubgrid(direction));
+    return usedTrackSizesForSubgrid(*m_renderGrid, direction, availableSpace(direction), [&](auto& grid, auto direction) -> const Vector<UniqueRef<GridTrack>>* {
+        auto& algorithm = grid.trackSizingAlgorithmForSubgrids();
+        if (allowUnfinishedTracks == AllowUnfinishedTracks::No && algorithm.m_directionInProgress == direction)
+            return nullptr;
+        auto& tracks = algorithm.tracks(direction);
+        return tracks.isEmpty() ? nullptr : &tracks;
+    });
+}
+
 bool GridTrackSizingAlgorithm::copyUsedTrackSizesForSubgrid()
 {
-    auto* outer = downcast<RenderGrid>(m_renderGrid->parent());
-    auto& parentAlgo = outer->m_trackSizingAlgorithm;
-    auto direction = GridLayoutFunctions::flowAwareDirectionForParent(*m_renderGrid, *outer, m_direction);
-    auto& parentTracks = parentAlgo.tracks(direction);
-
-    if (!parentTracks.size())
+    auto trackSizes = usedTrackSizesFromParent(m_direction, AllowUnfinishedTracks::Yes);
+    if (!trackSizes)
         return false;
 
-    auto span = outer->gridSpanForGridItem(*m_renderGrid, direction);
+    auto& outer = downcast<RenderGrid>(*m_renderGrid->parent());
+    auto outerDirection = GridLayoutFunctions::flowAwareDirectionForParent(*m_renderGrid, outer, m_direction);
+    auto& outerTracks = outer.trackSizingAlgorithmForSubgrids().tracks(outerDirection);
+    auto startLine = outer.gridSpanForGridItem(*m_renderGrid, outerDirection).startLine();
+    bool isReversed = GridLayoutFunctions::isSubgridReversedDirection(outer, outerDirection, *m_renderGrid);
+
     auto& allTracks = tracks(m_direction);
-    int numTracks = allTracks.size();
-    for (int i = 0; i < numTracks; i++)
-        allTracks[i].get() = parentTracks[i + span.startLine()].get();
-
-    if (GridLayoutFunctions::isSubgridReversedDirection(*outer, direction, *m_renderGrid))
-        allTracks.reverse();
-
-    LayoutUnit startMBP = (m_direction == Style::GridTrackSizingDirection::Columns) ? m_renderGrid->marginAndBorderAndPaddingStart() : m_renderGrid->marginAndBorderAndPaddingBefore();
-    removeSubgridMarginBorderPaddingFromTracks(allTracks, startMBP, true);
-    LayoutUnit endMBP = (m_direction == Style::GridTrackSizingDirection::Columns) ? m_renderGrid->marginAndBorderAndPaddingEnd() : m_renderGrid->marginAndBorderAndPaddingAfter();
-    removeSubgridMarginBorderPaddingFromTracks(allTracks, endMBP, false);
-
-    LayoutUnit gapDifference = (m_renderGrid->gridGap(m_direction, availableSpace(m_direction)) - outer->gridGap(direction)) / 2;
-    for (int i = 0; i < numTracks; i++) {
-        LayoutUnit size = allTracks[i]->baseSize();
-        if (i)
-            size -= gapDifference;
-        if (i != numTracks - 1)
-            size -= gapDifference;
-        allTracks[i]->setBaseSize(size);
+    RELEASE_ASSERT(allTracks.size() == trackSizes->size());
+    for (size_t i = 0; i < allTracks.size(); ++i) {
+        if (outerTracks.isEmpty())
+            allTracks[i]->setCachedTrackSize(calculateGridTrackSize(m_direction, i));
+        else
+            allTracks[i].get() = outerTracks[startLine + (isReversed ? allTracks.size() - 1 - i : i)].get();
+        allTracks[i]->setBaseSize(trackSizes->at(i));
     }
     return true;
 }
@@ -2223,6 +2307,7 @@ bool GridTrackSizingAlgorithm::copyUsedTrackSizesForSubgrid()
 void GridTrackSizingAlgorithm::run(Style::GridTrackSizingDirection direction, unsigned numTracks, SizingOperation sizingOperation, std::optional<LayoutUnit> availableSpace, RenderGridLayoutState& gridLayoutState)
 {
     setup(direction, numTracks, sizingOperation, availableSpace);
+    auto progressScope = SetForScope(m_directionInProgress, direction);
 
     StateMachine stateMachine(*this);
 
@@ -2258,7 +2343,9 @@ void GridTrackSizingAlgorithm::run(Style::GridTrackSizingDirection direction, un
     stretchFlexibleTracks(initialFreeSpace, gridLayoutState);
 
     // Step 5.
-    stretchAutoTracks();
+    // The count of repeated tracks follows from the size their items need, without the space left in the container.
+    if (!m_treatsAllItemsAsAutoPlaced)
+        stretchAutoTracks();
 }
 
 void GridTrackSizingAlgorithm::reset()

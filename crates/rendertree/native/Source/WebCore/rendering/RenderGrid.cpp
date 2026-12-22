@@ -217,7 +217,9 @@ bool RenderGrid::isExtrinsicallySized() const
 
 StyleSelfAlignmentData RenderGrid::selfAlignmentForGridItem(const RenderBox& gridItem, LogicalBoxAxis containingAxis, StretchingMode stretchingMode, const Style::ComputedStyle* gridStyle) const
 {
-    if (isMasonry(containingAxis))
+    // The items of a grid lanes container are aligned in the space that placement left after them.
+    bool isStackingAxis = isMasonry(containingAxis);
+    if (isStackingAxis && !m_masonryLayout.alignmentAreaForGridItem(gridItem))
         return { ItemPosition::Start };
 
     if (CheckedPtr renderGrid = dynamicDowncast<RenderGrid>(gridItem); renderGrid && renderGrid->isSubgridInParentDirection(Style::gridTrackSizingDirection(containingAxis)))
@@ -228,8 +230,25 @@ StyleSelfAlignmentData RenderGrid::selfAlignmentForGridItem(const RenderBox& gri
     auto alignment = containingAxis == LogicalBoxAxis::Inline
         ? gridItem.style().justifySelf().resolve(gridStyle) : gridItem.style().alignSelf().resolve(gridStyle);
 
-    if (alignment.isNormal() && StretchingMode::Explicit != stretchingMode)
+    if (alignment.isNormal() && isStackingAxis)
+        alignment.setPosition(ItemPosition::FlexStart);
+    else if (alignment.isNormal() && StretchingMode::Explicit != stretchingMode)
         alignment.setPosition(gridItem.isRenderReplaced() ? ItemPosition::Start : ItemPosition::Stretch);
+
+    if (isStackingAxis) {
+        // There is no baseline alignment in the stacking axis, the fallback alignment is used.
+        if (alignment.position() == ItemPosition::Baseline)
+            return { ItemPosition::SelfStart, OverflowAlignment::Safe };
+        if (alignment.position() == ItemPosition::LastBaseline)
+            return { ItemPosition::SelfEnd, OverflowAlignment::Safe };
+    }
+    // flex-start and flex-end follow the direction in which the items are stacked or the tracks are laid out.
+    if (isFlowReversed(containingAxis)) {
+        if (alignment.position() == ItemPosition::FlexStart)
+            alignment.setPosition(ItemPosition::End);
+        else if (alignment.position() == ItemPosition::FlexEnd)
+            alignment.setPosition(ItemPosition::Start);
+    }
     return alignment;
 }
 
@@ -378,13 +397,14 @@ bool RenderGrid::isMasonry() const
 // and thus the inline axis will be the grid axis."
 bool RenderGrid::isMasonry(Style::GridTrackSizingDirection direction) const
 {
-    // isSubgrid will return false if the masonry axis matches. Need to check style if we are a subgrid
-    auto& tracks = style().gridTemplateList(direction);
-    if (auto* parentGrid = dynamicDowncast<RenderGrid>(parent()); parentGrid && tracks.subgrid)
-        return parentGrid->isMasonry(direction);
     if (style().display() != Style::DisplayType::BlockGridLanes && style().display() != Style::DisplayType::InlineGridLanes)
         return false;
     return (direction == Style::GridTrackSizingDirection::Columns) == style().gridAutoFlow().isColumn();
+}
+
+GridLanesFlow RenderGrid::gridLanesFlow() const
+{
+    return { .isDense = style().gridAutoFlow().isDense() };
 }
 
 bool RenderGrid::isPlacedWithinExtrinsicallySizedExplicitTracks(const RenderBox& gridItem) const
@@ -450,7 +470,7 @@ bool RenderGrid::isSubgrid() const
     return isSubgrid(Style::GridTrackSizingDirection::Rows) || isSubgrid(Style::GridTrackSizingDirection::Columns);
 }
 
-bool RenderGrid::isSubgrid(Style::GridTrackSizingDirection direction) const
+bool RenderGrid::canBeSubgrid(Style::GridTrackSizingDirection direction) const
 {
     // If the grid container is forced to establish an independent formatting
     // context (like contain layout, or position:absolute), then the used value
@@ -460,12 +480,18 @@ bool RenderGrid::isSubgrid(Style::GridTrackSizingDirection direction) const
         return false;
     if (isExcludedFromNormalLayout())
         return false;
-    if (!style().gridTemplateList(direction).subgrid)
+    return style().gridTemplateList(direction).subgrid;
+}
+
+bool RenderGrid::isSubgrid(Style::GridTrackSizingDirection direction) const
+{
+    if (!canBeSubgrid(direction))
         return false;
     auto* renderGrid = dynamicDowncast<RenderGrid>(parent());
     if (!renderGrid)
         return false;
-    return !renderGrid->isMasonry(direction);
+    // The stacking axis of a grid lanes container has no tracks to inherit.
+    return !renderGrid->isMasonry(GridLayoutFunctions::flowAwareDirectionForParent(*this, *renderGrid, direction));
 }
 
 bool RenderGrid::isSubgridInParentDirection(Style::GridTrackSizingDirection parentDirection) const

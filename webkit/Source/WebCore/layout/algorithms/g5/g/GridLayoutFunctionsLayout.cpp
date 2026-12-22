@@ -89,6 +89,24 @@ bool hasRelativeOrKeywordOrAutoSizeForGridItem(const RenderBox& gridItem, Style:
     return gridItem.hasRelativeLogicalHeight() || gridItem.style().logicalHeight().isSizingKeywordOrAuto();
 }
 
+ExtraMarginsFromSubgrids marginBorderPaddingOfSubgrid(const RenderGrid& subgrid, Style::GridTrackSizingDirection direction)
+{
+    if (direction == Style::GridTrackSizingDirection::Columns)
+        return { { subgrid.marginAndBorderAndPaddingStart(), subgrid.marginAndBorderAndPaddingEnd() } };
+
+    auto& parent = downcast<RenderGrid>(*subgrid.parent());
+    auto marginBefore = subgrid.marginBefore();
+    auto marginAfter = subgrid.marginAfter();
+    if (!isOrthogonalGridItem(parent, subgrid)) {
+        // These margins are only stored at the end of the layout of the subgrid, but its rows are needed before.
+        // They are computed for the block direction of the parent.
+        subgrid.computeBlockDirectionMargins(parent, marginBefore, marginAfter);
+        if (parent.writingMode().blockDirection() != subgrid.writingMode().blockDirection())
+            std::swap(marginBefore, marginAfter);
+    }
+    return { { marginBefore + subgrid.borderAndPaddingBefore(), marginAfter + subgrid.borderAndPaddingAfter() } };
+}
+
 static ExtraMarginsFromSubgrids extraMarginForSubgrid(const RenderGrid& parent, unsigned startLine, unsigned endLine, Style::GridTrackSizingDirection direction)
 {
     unsigned numTracks = parent.numTracks(direction);
@@ -100,24 +118,27 @@ static ExtraMarginsFromSubgrids extraMarginForSubgrid(const RenderGrid& parent, 
         availableSpace = parent.availableSpaceForGutters(direction);
 
     RenderGrid& grandParent = downcast<RenderGrid>(*parent.parent());
+    auto edges = marginBorderPaddingOfSubgrid(parent, direction);
     ExtraMarginsFromSubgrids extraMargins;
     if (!startLine)
-        extraMargins.addTrackStartMargin((direction == Style::GridTrackSizingDirection::Columns) ? parent.marginAndBorderAndPaddingStart() : parent.marginAndBorderAndPaddingBefore());
+        extraMargins.addTrackStartMargin(edges.extraTrackStartMargin());
     else
         extraMargins.addTrackStartMargin((parent.gridGap(direction, availableSpace) - grandParent.gridGap(direction)) / 2);
 
     if (endLine == numTracks)
-        extraMargins.addTrackEndMargin((direction == Style::GridTrackSizingDirection::Columns) ? parent.marginAndBorderAndPaddingEnd() : parent.marginAndBorderAndPaddingAfter());
+        extraMargins.addTrackEndMargin(edges.extraTrackEndMargin());
     else
         extraMargins.addTrackEndMargin((parent.gridGap(direction, availableSpace) - grandParent.gridGap(direction)) / 2);
 
     return extraMargins;
 }
 
-ExtraMarginsFromSubgrids extraMarginForSubgridAncestors(Style::GridTrackSizingDirection direction, const RenderBox& gridItem)
+ExtraMarginsFromSubgrids extraMarginForSubgridAncestors(Style::GridTrackSizingDirection direction, const RenderBox& gridItem, const RenderGrid* gridWithTracks)
 {
     ExtraMarginsFromSubgrids extraMargins;
     for (auto& currentAncestorSubgrid : ancestorSubgridsOfGridItem(gridItem, direction)) {
+        if (&currentAncestorSubgrid == gridWithTracks)
+            break;
         GridSpan span = currentAncestorSubgrid.gridSpanForGridItem(gridItem, direction);
         extraMargins += extraMarginForSubgrid(currentAncestorSubgrid, span.startLine(), span.endLine(), direction);
     }
@@ -130,7 +151,7 @@ LayoutUnit marginLogicalSizeForGridItem(const RenderGrid& grid, Style::GridTrack
 
     if (&grid != gridItem.parent()) {
         auto subgridDirection = flowAwareDirectionForGridItem(grid, *downcast<RenderGrid>(gridItem.parent()), direction);
-        margin += extraMarginForSubgridAncestors(subgridDirection, gridItem).extraTotalMargin();
+        margin += extraMarginForSubgridAncestors(subgridDirection, gridItem, &grid).extraTotalMargin();
     }
 
     return margin;
@@ -282,13 +303,7 @@ LayoutUnit availableAlignmentSpaceForGridItemBeforeStretching(const RenderGrid& 
     return std::max(0_lu, gridAreaBreadthForGridItem - marginLogicalSizeForGridItem(grid, gridItemFlowDirection, gridItem));
 }
 
-void updateAutoMarginsIfNeeded(RenderBox& gridItem, WritingMode writingMode)
-{
-    updateAutoMarginsInRowAxisIfNeeded(gridItem, writingMode);
-    updateAutoMarginsInColumnAxisIfNeeded(gridItem, writingMode);
-}
-
-void updateAutoMarginsInRowAxisIfNeeded(RenderBox& gridItem, WritingMode writingMode)
+void updateAutoMarginsInRowAxisIfNeeded(RenderBox& gridItem, WritingMode writingMode, LayoutUnit alignmentContainerSize)
 {
     ASSERT(!gridItem.isOutOfFlowPositioned());
 
@@ -303,7 +318,7 @@ void updateAutoMarginsInRowAxisIfNeeded(RenderBox& gridItem, WritingMode writing
     if (!marginEnd.isAuto())
         marginLogicalWidth += gridItem.marginEnd();
 
-    auto availableAlignmentSpace = gridItem.gridAreaContentLogicalWidth()->value() - gridItem.logicalWidth() - marginLogicalWidth;
+    auto availableAlignmentSpace = alignmentContainerSize - gridItem.logicalWidth() - marginLogicalWidth;
     if (availableAlignmentSpace <= 0)
         return;
 
@@ -316,7 +331,7 @@ void updateAutoMarginsInRowAxisIfNeeded(RenderBox& gridItem, WritingMode writing
         gridItem.setMarginEnd(availableAlignmentSpace, writingMode);
 }
 
-void updateAutoMarginsInColumnAxisIfNeeded(RenderBox& gridItem, WritingMode writingMode)
+void updateAutoMarginsInColumnAxisIfNeeded(RenderBox& gridItem, WritingMode writingMode, LayoutUnit alignmentContainerSize)
 {
     ASSERT(!gridItem.isOutOfFlowPositioned());
 
@@ -331,7 +346,7 @@ void updateAutoMarginsInColumnAxisIfNeeded(RenderBox& gridItem, WritingMode writ
     if (!marginAfter.isAuto())
         marginLogicalHeight += gridItem.marginAfter();
 
-    auto availableAlignmentSpace = gridItem.gridAreaContentLogicalHeight()->value() - gridItem.logicalHeight() - marginLogicalHeight;
+    auto availableAlignmentSpace = alignmentContainerSize - gridItem.logicalHeight() - marginLogicalHeight;
     if (availableAlignmentSpace <= 0)
         return;
 
