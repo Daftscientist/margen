@@ -9,7 +9,7 @@
 #           libmargen.so and replayers the programs that replay the traces, both in target/; the last two use them
 #   SHARD   I/N: run and replay only the I-th of N parts of the pages (default: all of them)
 #   PAGES   the pages to run, comma-separated (default: every selected page)
-#   UPDATE  if set, write the new rows of tests/wpt/baseline.tsv into /out/baseline.tsv (additions only)
+#   UPDATE  if set, bring back the new expected results: /out/expected/script/ and script-causes.tsv, for tests/wpt/
 #   KEEP    if set, also bring back libmargen.so and every trace, for replaying a page elsewhere
 set -u
 mkdir -p /out
@@ -48,7 +48,7 @@ bun_pages() {
   MARGEN_LIBRARY=$library python3 scripts/verify/wpt.py --bun only --out /out/wpt \
     --traces /tmp/traces "${pages[@]}" ${UPDATE:+--update-baseline}
   local rc=$?
-  [ -z "${UPDATE:-}" ] || cp tests/wpt/baseline.tsv /out/baseline.tsv
+  [ -z "${UPDATE:-}" ] || { mkdir -p /out/expected && cp -r tests/wpt/script tests/wpt/script-causes.tsv /out/expected/; }
   return $rc
 }
 

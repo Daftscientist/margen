@@ -9,9 +9,9 @@
 #                                         [--keep]
 #
 # Setup as for scripts/margen-build (the Depot CLI, `depot login`, and depot.json or DEPOT_PROJECT). Output in
-# build/.margen-wpt-bun/: summary.txt, each step's log, wpt/ (results.tsv, compare.txt, bun-pages.jsonl,
-# bun-not-run.tsv), replay/ and, with --update-baseline, baseline.tsv (copy it to tests/wpt/baseline.tsv). --keep also
-# brings back libmargen.so and every trace, to replay a page on this machine (replay-all.sh). Exit status 0 only if
+# build/.margen-wpt-bun/: summary.txt, each step's log, wpt/ (compare.txt, bun-results.tsv,
+# bun-pages.jsonl, bun-not-run.tsv), replay/ and, with --update-baseline, expected/ (replace tests/wpt/script/ and
+# tests/wpt/script-causes.tsv with what is in it). --keep also brings back libmargen.so and every trace, to replay a page on this machine (replay-all.sh). Exit status 0 only if
 # every step passed.
 #
 # Backend (MARGEN_BUILDER, docs/BUILDING.md): depot, also when unset. It cannot build on GitHub Actions from a checkout: there the

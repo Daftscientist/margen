@@ -6,7 +6,7 @@
 Each part ran every N-th page and replayed its traces (job.sh with SHARD=I/N). This checks that the parts are the whole:
 every one of the N is there, every step of each passed, together they ran every selected page once, and every enrolled
 page was replayed in every language. Then it writes the files one run of everything writes, compares the results with
-tests/wpt/baseline.tsv again as a whole, and prints the totals.
+the whole of tests/wpt/script/, so that a page no part ran is missed, and prints the totals.
 
 Usage: combine.py --out DIR PART...      (PART: the output directory of job.sh of one part)
        combine.py --selftest
@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import replay  # noqa: E402
 import run  # noqa: E402
-import wpt  # noqa: E402
+import wpt_script_baseline  # noqa: E402
 
 STEPS = ["fetch", "bun", "replay"]
 
@@ -94,15 +94,12 @@ def combine(directories, out, baseline):
     results, _ = run.write_results(pages, os.path.join(out, "wpt"), "in %d parts" % len(parts))
     with open(os.path.join(out, "wpt", "bun-summary.txt")) as f:
         print(f.read(), end="")
-    # As scripts/verify/wpt.py --bun only: the baseline's rows of the pages that ran.
-    ran, file_of = {p["page"] for p in pages}, wpt._scope().test_file_of
-    compared, failed = wpt.compare({t: ("", s) for t, s in results.items()},
-                                   {t: s for t, s in baseline.items() if file_of(t) in ran})
+    compared, failed = wpt_script_baseline.compare(results, baseline)
     with open(os.path.join(out, "wpt", "compare.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(compared) + "\n")
     print("\n".join(compared[:60]))
     if failed:
-        problems.append("the results are below tests/wpt/baseline.tsv")
+        problems.append("the results are below tests/wpt/script/")
 
     enrolled = {p["page"] for p in pages if run.is_enrolled(p)}
     for language in replay.LANGUAGES:
@@ -139,19 +136,21 @@ def selftest():
         put("replay/mismatches.txt", "")
         return directory
 
-    baseline = {"dom/a.html | t": "PASS", "dom/b.html | t": "PASS", "dom/not-run.html | t": "PASS"}
+    listed = {"dom/a.html | t": "PASS", "dom/b.html | t": "PASS"}
 
-    def problems_of(second={}, drop=False):   # noqa: B006  (never changed)
+    def problems_of(second={}, drop=False, listed=listed):   # noqa: B006  (never changed)
         with tempfile.TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()):
             directories = [part(root, 1, "dom/a.html")] + ([] if drop else [part(root, 2, **dict({"page": "dom/b.html"}, **second))])
-            problems = combine(directories, os.path.join(root, "out"), baseline)
+            problems = combine(directories, os.path.join(root, "out"), wpt_script_baseline.from_results(listed))
             with open(os.path.join(root, "out", "replay", "summary.json")) as f:
                 return problems, json.load(f)
     problems, summary = problems_of()
     assert not problems, problems
     assert summary["rust"]["translated"] == 6 and summary["rust"]["traces_complete"] == 2, summary
     assert problems_of(drop=True)[0], "a missing part is caught"
-    assert problems_of({"status": "FAIL"})[0] == ["the results are below tests/wpt/baseline.tsv"]
+    assert problems_of({"status": "FAIL"})[0] == ["the results are below tests/wpt/script/"]
+    for gone in ("dom/b.html | t2", "dom/not-run.html | t"):
+        assert problems_of(listed=dict(listed, **{gone: "PASS"}))[0] == ["the results are below tests/wpt/script/"], gone
     assert problems_of({"mismatches": 1})[0] == ["a language differs from Bun"]
     assert problems_of({"languages": ["python", "rust", "c"]})[0] == ["cpp: 1 replays of the 2 enrolled pages"]
     assert "a page is in more than one part" in problems_of({"page": "dom/a.html"})[0]
@@ -166,7 +165,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("parts", nargs="+")
     args = ap.parse_args()
-    problems = combine(args.parts, args.out, wpt.read_baseline())
+    problems = combine(args.parts, args.out, wpt_script_baseline.read())
     for problem in problems:
         print("combine.py: " + problem)
     print("result: %s" % ("FAIL" if problems else "PASS"))

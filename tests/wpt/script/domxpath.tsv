@@ -1,0 +1,24 @@
+# Expected results of the script tests in domxpath/ (scripts/verify/wpt_script_baseline.py has the format).
+absolute-location-path-attribute-context.html	0/5	-axP7Du9Ip0TXB06oyjg
+booleans.html	0/7	309Q7n6hFTBBFXq1Iio3rFMkrgeU
+document.tentative.html	0/1	t-Jo
+elements-are-parents-of-their-attributes.html	0/2	0RO1mlmM
+evaluator-different-document.tentative.html	0/8	-L1hLxSHSr0WUNwUftVbnuZLpfkLrrxM
+expression-different-document.tentative.html	0/8	-8ka1c0j3tHbGLVWOyoyRYIIZmrfvOpY
+fn-concat.html	0/1	bQge
+fn-contains.html	0/1	r-26
+fn-normalize-space.html	0/2	5zbvEmJU
+fn-starts-with.html	0/1	evFi
+fn-substring-after.html	0/1	yeGL
+fn-substring-before.html	0/1	FWYt
+fn-substring.html	0/1	nNDA
+fn-translate.html	0/1	4mU6
+node-set-tree-order.html	0/1	p34D
+node-sets.html	0/1	J3-N
+numbers.html	0/5	35ZFCh8OQmCKiUNBq2LS
+predicates.html	0/1	nnXf
+resolver-callback-interface.html	0/10	DE9kI_dcPnx1RKlOUNopfqlWqThXr9R3v0zkxVrv
+resolver-non-string-result.html	0/6	6wRdEohvbjMKdCNOt2p8v4TT
+text-html-attributes.html	0/15	Ai8TGQVPHuGiMb3SNX0sNitsPleOSui6V5A7VVNBX4zTg_XYmL6wsFBhxW_H
+text-html-elements.html	0/11	0t273rOqI-kJOKwoUVnZZaDob1h8beivcJP1vKGhwWby
+xpath-shadow-dom.html	0/2	R0DYpxJy

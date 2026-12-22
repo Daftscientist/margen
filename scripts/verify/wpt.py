@@ -3,36 +3,37 @@
 # Copyright (c) 2026 Margen contributors
 """Run the curated web-platform-tests subset against the integrated engine and compare it with the baseline.
 
-The subset (tests/wpt/README.md) has twelve areas (the last holds the pages run under Bun) and three parts:
+The subset (tests/wpt/README.md) has two halves, each with its own result and its own expected results.
 
-  - the reference tests of the areas' directories, which need no JavaScript and run as written through margen_reftest
-    (scripts/run-reftests.py);
+The engine tests, in AREAS, need no JavaScript engine and run on the integrated engine (tests/wpt/baseline.tsv):
+  - the reference tests of the areas' directories, as written, through margen_reftest (scripts/run-reftests.py);
   - testharness.js tests whose data can be read without running them (scripts/verify/wpt_cases.py): margen_wpt
-    performs each case with the engine's DOM and CSSOM;
-  - every other testharness.js page of the in-scope directories, run as written under Bun with Margen's own window and
-    document through the C interface of libmargen (scripts/verify/wpt-bun/). This part needs Bun and libmargen.so
-    (MARGEN_LIBRARY); --bun chooses whether it runs.
+    performs each case with the engine's DOM and CSSOM.
+The script tests are every other testharness.js page of the in-scope directories, run as written under Bun with Margen's
+own window and document through the C interface of libmargen (scripts/verify/wpt-bun/; tests/wpt/script/, whose compact form
+scripts/verify/wpt_script_baseline.py describes). They need Bun and libmargen.so (MARGEN_LIBRARY).
 
 Writes to --out:
-  results.tsv    id <TAB> area <TAB> status (PASS FAIL ERROR CRASH TIMEOUT), sorted by id
-  details.tsv    id <TAB> status <TAB> detail, for every case that did not pass
-  areas.json     per area and overall: passed, total, of the tests this run made (read by scripts/verify/wpt-readme.py)
-  compare.txt    the comparison with tests/wpt/baseline.tsv
-Exit status 1 when a case the baseline lists as PASS does not pass, or a baseline case is missing from the run.
+  results.tsv    engine tests: id <TAB> area <TAB> status (PASS FAIL ERROR CRASH TIMEOUT), sorted by id
+  details.tsv    engine tests: id <TAB> status <TAB> detail, for every case that did not pass
+  areas.json     engine tests: per area and overall: passed, total (read by scripts/verify/wpt-readme.py)
+  bun-*          script tests (scripts/verify/wpt-bun/run.py)
+  compare.txt    the comparison with the expected results
+Exit status 1 when a case listed as passing does not pass, or a listed case or page is missing from the run.
 
 Usage: scripts/verify/wpt.py --out DIR [--workers N] [--update-baseline] [--bun auto|require|off|only]
                              [--traces DIR] [--pages FILE | --shard I/N]       (BUILD_DIR selects the build tree)
 
---bun auto (the default) runs the Bun part when `bun` is on PATH and MARGEN_LIBRARY names libmargen.so. When it cannot
-run, the run says so and compares the other two parts only; results.tsv then has the Bun part's tests with their status
-in the baseline, for the README's metrics, and the job that has Bun checks them (scripts/verify/wpt-bun/margen-wpt-bun).
-`require` fails at once without them, `off` runs the other two parts only and leaves the Bun part's tests out of the
-comparison, and `only` runs the Bun part alone (the other two need the integrated engine's build). --traces writes each
-Bun page's trace of calls into the C interface, for the binding replayers. --pages runs the listed Bun pages only (with
---bun only). --shard I/N (with --bun only) runs the I-th of N equal parts of the Bun pages, to spread them over machines:
-each part is compared with the baseline's rows of its own pages, and scripts/verify/wpt-bun/combine.py puts the parts
-together and checks that none is missing.
-With --bun only, --update-baseline changes only the Bun part's rows, and adds new rows; no other row changes.
+--bun auto (the default) runs the script tests too when `bun` is on PATH and MARGEN_LIBRARY names libmargen.so, and says so
+when it cannot (scripts/verify/wpt-bun/margen-wpt-bun runs them on its own). `require` fails at once without them, `off`
+leaves them out, and `only` runs them alone (the engine tests need the integrated engine's build). --traces writes each
+page's trace of calls into the C interface, for the binding replayers. --pages runs the listed pages only (with --bun
+only). --shard I/N (with --bun only) runs the I-th of N equal parts of the pages, to spread them over machines: each part is
+compared with the expected results of its own pages, and scripts/verify/wpt-bun/combine.py puts the parts together, checks
+that none is missing and compares the whole.
+--update-baseline writes the expected results of the half that ran, or with --pages of those pages, if nothing got worse.
+A page that is no longer a script test (it was removed, or the engine tests read it now) is taken out of tests/wpt/script/
+by hand.
 """
 import argparse
 import collections
@@ -49,8 +50,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import wpt_cases  # noqa: E402
-
-BUN_AREA = "Script tests run under Bun"
+import wpt_script_baseline  # noqa: E402
 
 WPT = os.path.join(ROOT, "third_party", "wpt")
 BUILD_DIR = os.path.join(ROOT, os.environ.get("BUILD_DIR") or os.path.join("build", "htmlcss"))
@@ -75,7 +75,6 @@ AREAS = [
                                                      "css/css-multicol/", "css/css-position/"]),
     ("Painting and effects", ["css/css-backgrounds/", "css/css-borders/", "css/css-color/", "css/css-images/",
                               "css/css-transforms/", "css/compositing/", "css/css-masking/"]),
-    (BUN_AREA, []),
 ]
 
 
@@ -241,11 +240,16 @@ def write_baseline(results):
             f.write("%s\t%s\n" % (test, results[test][1]))
 
 
-def merge_baseline(results, keep):
-    """Writes the baseline with this run's rows for the tests `keep(test)` says this run owns, every other row as it was."""
-    merged = {t: ("", s) for t, s in read_baseline().items() if not keep(t)}
-    merged.update({t: v for t, v in results.items() if keep(t)})
-    write_baseline(merged)
+def update_script_baseline(results, pages, causes=None):
+    """Writes tests/wpt/script/ with this run's results for `pages`, every other page as it was; causes, when the run had
+    every page, go beside it."""
+    scope = _scope()
+    entries = {e["path"]: e for e in scope.read_scope()}
+    expected = {page: p for page, p in wpt_script_baseline.read().items() if page not in pages}
+    expected.update(wpt_script_baseline.from_results(results))
+    wpt_script_baseline.write(expected, lambda page: scope.entry_for(entries, page)["path"])
+    if causes is not None:
+        wpt_script_baseline.write_causes(causes)
 
 
 def compare(results, baseline):
@@ -269,10 +273,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
-    ap.add_argument("--update-baseline", action="store_true", help="write tests/wpt/baseline.tsv from this run")
+    ap.add_argument("--update-baseline", action="store_true", help="write the expected results from this run")
     ap.add_argument("--bun", choices=("auto", "require", "off", "only"), default="auto",
-                    help="whether the testharness.js pages run under Bun (see above)")
-    ap.add_argument("--traces", help="with the Bun part: write each page's trace of C calls into this directory")
+                    help="whether the script tests run (see above)")
+    ap.add_argument("--traces", help="with the script tests: write each page's trace of C calls into this directory")
     ap.add_argument("--pages", help="with --bun only: run these Bun pages (one per line) instead of all of them")
     ap.add_argument("--shard", help="with --bun only: I/N, run the I-th of N parts of the Bun pages")
     args = ap.parse_args()
@@ -284,66 +288,54 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     start = time.time()
 
-    results = {}  # id -> (area, status)
-    details = {}
-    skipped = 0
+    lines, failed, said = [], False, []
     if args.bun != "only":
-        cases, skipped = wpt_cases.all_cases(WPT)
-        print("cases read from testharness tests: %d (%d helper calls with non-literal arguments left out)" % (len(cases), skipped), flush=True)
-        case_results = run_cases(cases, args.workers, args.out)
-        refs = reftests()
-        print("reftests in the subset: %d" % len(refs), flush=True)
-        ref_results = run_reftests(refs, args.workers, args.out)
-        for case in cases:
-            status, detail = case_results.get(case["id"], ("MISSING", ""))
-            results[case["id"]] = (case["area"], status)
-            if status != "PASS":
-                details[case["id"]] = (status, detail)
-        for test, area in refs.items():
-            results[test] = (area, ref_results.get(test, "MISSING"))
-
-    # The Bun part. Its tests are those whose file is one of its pages.
-    selected = bun_pages(WPT)
-    pages = selected
-    if args.pages:
-        with open(args.pages) as f:
-            pages = [line.strip() for line in f if line.strip() and not line.startswith("#")]
-    if shard:
-        pages = _bun_runner().shard_of(selected, *shard)
-        with open(os.path.join(args.out, "bun-shard.json"), "w") as f:
-            json.dump({"shard": shard[0], "of": shard[1], "pages": len(pages), "selected": len(selected)}, f)
-    bun_files = set(selected) | set(pages)
-    scope = _scope()
-    is_bun_test = lambda test: scope.test_file_of(test) in bun_files  # noqa: E731
+        engine_lines, engine_failed, summary = run_engine_tests(args)
+        lines += ["engine tests, against tests/wpt/baseline.tsv"] + engine_lines
+        failed = engine_failed
+        said.append("engine tests: %d of %d passed (%.1f%%)" % (
+            summary["passed"], summary["total"], 100.0 * summary["passed"] / max(1, summary["total"])))
     available, library = bun_available()
-    bun_ran = False
     if args.bun in ("require", "only") and not available:
-        print("the Bun part cannot run: it needs bun on PATH and MARGEN_LIBRARY naming libmargen.so (docs/TESTING.md)")
+        print("the script tests cannot run: they need bun on PATH and MARGEN_LIBRARY naming libmargen.so (docs/TESTING.md)")
         return 1
     if args.bun != "off" and available:
-        print("testharness.js pages under Bun: %d" % len(pages), flush=True)
-        rows, page_results = _bun_runner().run_all(pages, library, WPT, args.out, args.traces, args.workers * 2)
-        bun_ran = True
-        for test, status in rows.items():
-            results[test] = (BUN_AREA, status)
-            if status != "PASS":
-                details[test] = (status, "")
-        with open(os.path.join(args.out, "bun-summary.txt")) as f:
-            print(f.read(), end="", flush=True)
-    # The enrolled Bun tests of a run without Bun. They go into results.tsv with their status in the baseline, so that the
-    # README's metrics, which are made from it, cover every enrolled test; they count neither in this run's totals nor in
-    # its comparison.
-    carried = {}
-    if args.bun == "auto" and not bun_ran:
-        carried = {t: s for t, s in read_baseline().items() if is_bun_test(t)}
-        print("the Bun part did not run (it needs bun on PATH and MARGEN_LIBRARY naming libmargen.so): its %d tests in the "
-              "baseline are not checked by this run (scripts/verify/wpt-bun/margen-wpt-bun checks them); results.tsv has "
-              "them with their status in the baseline" % len(carried), flush=True)
+        script_lines, script_failed, (passed, total) = run_script_tests(args, library, shard)
+        lines += ["script tests, against tests/wpt/script/"] + script_lines
+        failed = failed or script_failed
+        said.append("script tests: %d of %d passed (%.1f%%)" % (passed, total, 100.0 * passed / max(1, total)))
+    else:
+        lines.append("script tests: not run and NOT CHECKED (they need bun on PATH and MARGEN_LIBRARY naming libmargen.so; "
+                     "scripts/verify/wpt-bun/margen-wpt-bun runs them)")
+    with open(os.path.join(args.out, "compare.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    print("\n".join(lines[:60]))
+    print("wpt subset: %s in %.0f s; %s" % ("; ".join(said), time.time() - start,
+          "REGRESSED against the expected results" if failed else "no regression against the expected results"))
+    return 1 if failed else 0
 
-    written = dict({t: (BUN_AREA, s) for t, s in carried.items()}, **results)
+
+def run_engine_tests(args):
+    """Runs the engine tests; returns (the lines of the comparison, whether it is worse, areas.json's content)."""
+    results = {}  # id -> (area, status)
+    details = {}
+    cases, skipped = wpt_cases.all_cases(WPT)
+    print("cases read from testharness tests: %d (%d helper calls with non-literal arguments left out)" % (len(cases), skipped), flush=True)
+    case_results = run_cases(cases, args.workers, args.out)
+    refs = reftests()
+    print("reftests in the subset: %d" % len(refs), flush=True)
+    ref_results = run_reftests(refs, args.workers, args.out)
+    for case in cases:
+        status, detail = case_results.get(case["id"], ("MISSING", ""))
+        results[case["id"]] = (case["area"], status)
+        if status != "PASS":
+            details[case["id"]] = (status, detail)
+    for test, area in refs.items():
+        results[test] = (area, ref_results.get(test, "MISSING"))
+
     with open(os.path.join(args.out, "results.tsv"), "w", encoding="utf-8") as f:
-        for test in sorted(written):
-            f.write("%s\t%s\t%s\n" % (test, written[test][0], written[test][1]))
+        for test in sorted(results):
+            f.write("%s\t%s\t%s\n" % (test, results[test][0], results[test][1]))
     with open(os.path.join(args.out, "details.tsv"), "w", encoding="utf-8") as f:
         for test in sorted(details):
             f.write("%s\t%s\t%s\n" % (test, details[test][0], details[test][1]))
@@ -353,46 +345,49 @@ def main():
         areas[area]["passed"] += status == "PASS"
     summary = {"areas": areas, "passed": sum(a["passed"] for a in areas.values()),
                "total": sum(a["total"] for a in areas.values()), "wpt_revision": open(os.path.join(ROOT, "tests", "reftests", "WPT_REV")).read().split()[-1],
-               "left_out_not_literal": skipped, "in_results_from_baseline": len(carried)}
+               "left_out_not_literal": skipped}
     with open(os.path.join(args.out, "areas.json"), "w") as f:
         json.dump(summary, f, indent=1)
     for area, counts in areas.items():
         print("  %-28s %6d / %-6d %5.1f%%" % (area, counts["passed"], counts["total"],
                                              100.0 * counts["passed"] / max(1, counts["total"])))
-
-    baseline = read_baseline()
-    if args.bun == "auto" and not bun_ran:
-        baseline = {t: s for t, s in baseline.items() if t not in carried}
-    elif args.bun == "off" or (args.bun == "only" and (args.pages or shard)):
-        # Compare only what this run could have run.
-        owned = (lambda t: not is_bun_test(t)) if args.bun == "off" else (lambda t: scope.test_file_of(t) in set(pages))
-        baseline = {t: s for t, s in baseline.items() if owned(t)}
-    elif args.bun == "only":
-        baseline = {t: s for t, s in baseline.items() if is_bun_test(t)}
-    lines, failed = compare(results, baseline)
-    if carried:
-        lines.insert(0, "NOT CHECKED: %d tests of the Bun part in the baseline (this run has no Bun)" % len(carried))
+    lines, failed = compare(results, read_baseline())
     if args.update_baseline:
         # Only a run without regressions may become the baseline: a regression is fixed, not accepted.
-        if failed:
-            lines.append("baseline NOT updated: this run has regressions")
-        elif args.bun == "only":
-            run_files = set(pages)
-            merge_baseline(results, lambda t: scope.test_file_of(t) in run_files)
-            lines.append("wrote %s (the Bun part's rows only)" % os.path.relpath(BASELINE, ROOT))
-        elif args.bun == "off" or not bun_ran:
-            merge_baseline(results, lambda t: not is_bun_test(t))
-            lines.append("wrote %s (the Bun part's rows kept as they were)" % os.path.relpath(BASELINE, ROOT))
-        else:
+        if not failed:
             write_baseline(results)
-            lines.append("wrote %s" % os.path.relpath(BASELINE, ROOT))
-    with open(os.path.join(args.out, "compare.txt"), "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    print("\n".join(lines[:60]))
-    print("wpt subset: %d of %d passed (%.1f%%) in %.0f s; %s" % (
-        summary["passed"], summary["total"], 100.0 * summary["passed"] / max(1, summary["total"]), time.time() - start,
-        "REGRESSED against tests/wpt/baseline.tsv" if failed else "no regression against tests/wpt/baseline.tsv"))
-    return 1 if failed else 0
+        lines.append("baseline NOT updated: this run has regressions" if failed else "wrote %s" % os.path.relpath(BASELINE, ROOT))
+    return lines, failed, summary
+
+
+def run_script_tests(args, library, shard):
+    """Runs the script tests; returns (the lines of the comparison, whether it is worse, (passed, total))."""
+    runner = _bun_runner()
+    selected = bun_pages(WPT)
+    pages = selected
+    if args.pages:
+        with open(args.pages) as f:
+            pages = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+    if shard:
+        pages = runner.shard_of(selected, *shard)
+        with open(os.path.join(args.out, "bun-shard.json"), "w") as f:
+            json.dump({"shard": shard[0], "of": shard[1], "pages": len(pages), "selected": len(selected)}, f)
+    print("script tests: %d pages" % len(pages), flush=True)
+    results, page_results = runner.run_all(pages, library, WPT, args.out, args.traces, args.workers * 2)
+    with open(os.path.join(args.out, "bun-summary.txt")) as f:
+        print(f.read(), end="", flush=True)
+    expected = wpt_script_baseline.read()
+    if args.pages or shard:
+        # Only what this run could have run. A run of every page is compared with every listed page, so one that is no longer
+        # selected is missed.
+        expected = {page: p for page, p in expected.items() if page in set(pages)}
+    lines, failed = wpt_script_baseline.compare(results, expected)
+    if args.update_baseline:
+        if not failed:
+            update_script_baseline(results, set(pages), None if args.pages or shard else runner.count_causes(page_results))
+        lines.append("expected results NOT updated: this run has regressions" if failed else
+                     "wrote %s" % os.path.relpath(wpt_script_baseline.DIRECTORY, ROOT))
+    return lines, failed, (sum(s == "PASS" for s in results.values()), len(results))
 
 
 if __name__ == "__main__":

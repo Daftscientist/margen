@@ -1,0 +1,131 @@
+# Expected results of the script tests in selection/ (scripts/verify/wpt_script_baseline.py has the format).
+anchor-removal.html	0/2	dsRDsLMS
+anonymous/details-ancestor.html	0/1	BU-n
+anonymous/setBaseAndExtent-start-or-end-in-anonymous-shadow-container.html	0/11	6CVX7Evq9-GyDOzgDtgbN2P5PfWVRGbLbDcWruoJx8pS
+canvas-click.html	0/1	ybma
+canvas-drag.html	0/1	0Sjw
+caret-position-should-be-correct-while-moveup-movedown.html	0/24	-l7z3Bsi5e2d6fSA8oE68un6AyMqBcbIG2HaI8ulJzFoNlDhXSiyZMonc9gVcGpxd0O9eqNIg9j9mGoXpp9UslJzvnE2wVtp
+caret/empty-elements.html	0/1	GQQi
+caret/move-around-contenteditable-false.html	1/5	d2l3
+	F	Move caret from <br> fol…xt paragraph~p95O
+	F	Move caret from empty ed…xt paragraph~70g7
+	F	Move caret from end of e…xt paragraph~V1QF
+	F	Move caret from start of…le paragraph~gG1j
+caret/move-around-generated-content.html	1/5	d2l3
+	F	Moving caret between lis…e first line~pox-
+	F	Moving caret between lis…g arrow keys~-2bl
+	F	Moving caret past the bl…e first line~L8aK
+	F	Moving caret past the bl…g arrow keys~bOOv
+caret/move-through-overflow-scroll.html	0/2	1wa5Gxnw
+contenteditable/cefalse-on-boundaries.html	0/4	Pmxvl_FZluLmrNoS
+contenteditable/collapse.html	0/3	FZtqMi7Rpo3n
+contenteditable/initial-selection-during-focus-event-propagation.html	0/1	jpJr
+contenteditable/modify-around-inline-element-boundary.tentative.html	0/36	0NtL2DC83GcZ4xWR73At82pBARekC4YTEoQuFS-cGUpcG_HXHyNTL3iNPYfwPfT1Pld6ProgS__aWhpGYP_xavIdc7OTdwOrf7IvffoPfuscg28Egop9jw3RpVPjtEEkwsxIy95SyPDByj2Y
+contenteditable/modify-around-non-editable-span.html	0/16	5JCb9MieBsCrIlONJ1SUN0D-NPVMOtDvUFpZbf5Uh3-4k1hbpHHqtw9iuT1jzORw
+document-selectionchange.html	0/5	-rFiEjRFR8Kie5OOoP0o
+drag-disabled-textarea-shadow-dom.html	0/1	6ufv
+drag-out-of-floated-content.html	0/2	47DEHxF5
+drag-selection-contenteditable-to-out-of-flow-user-select-none.html	0/2	47DEmKRn
+drag-selection-extend-to-user-select-none.html	0/5	47DEXe4PlgaBq2tKqH69
+extend-exception.html	0/1	-teE
+extend-selection-backward-on-input.html	0/1	j8Et
+fire-selectionchange-event-on-deleting-single-character-inside-inline-element.html	0/3	-KOmNwCnrokB
+fire-selectionchange-event-on-document-if-textcontrol-element-is-in-shadow-tree.html	0/1	y2nK
+fire-selectionchange-event-on-pressing-backspace.html	0/2	7HzqO7zr
+fire-selectionchange-event-on-textcontrol-element-on-pressing-backspace.html	0/1	csuP
+getSelection.html	0/19	-gwv0Ajv33ns47DE4TS0B1gYIODXMDt4R_yjSVApYDZbZN2WbtCXceqRdDqAhQhBk6PrtAr6vM4A
+longpress-selection.html	0/1	c0vP
+onselectionchange-on-distinct-text-controls.html	0/2	328HAlz0
+onselectionchange-on-document.html	0/4	EjjshySAmm72xSh8
+onselectstart-on-key-in-contenteditable.html	0/30	0ITY7JVf9YOpAXgpCqdUEDq3GZTEGea2I8SJKGJOMrOLNsHeR_6xV6mbWJ9DZyPSb88FbxBXc4_Vd5ned9N7e7fmeJQkig41ldSCmbpumcPBnRQpox5Aw2vu
+select-end-of-line-image.tentative.html	0/1	8fWt
+selection-content-visibility-hidden.html	0/1	T9l9
+selection-direction-on-double-click.tentative.html	0/1	-jdn
+selection-direction-on-single-click.html	0/1	RGBg
+selection-direction-on-triple-click.tentative.html	0/1	CtRH
+selection-focused-element-becomes-nonfocusable.html	0/2	RnoVX19B
+selection-modify-across-minimum-table.html	0/2	QmnjvkR7
+selection-modify-across-table-containing-caption.html	0/2	QmnjvkR7
+selection-modify-across-table-containing-col.html	0/2	QmnjvkR7
+selection-modify-across-table-containing-tfoot-after-tbody.html	0/2	QmnjvkR7
+selection-modify-across-table-containing-tfoot-before-tbody.html	0/2	QmnjvkR7
+selection-modify-across-table-containing-thead.html	0/2	QmnjvkR7
+selection-modify-extend-word-generated-content.html	0/2	bYNSwcCg
+selection-range-after-editinghost-removed.html	0/4	8P8UeOaMjva6pAvE
+selection-range-after-textcontrol-removed.html	0/2	SoScW2a4
+selection-range-in-shadow-after-the-shadow-removed.tentative.html	0/4	_HhqbbiMn47PxZgq
+shadow-dom/selection-at-nodes-not-part-of-flattened-tree.html	1/16	Rsoi
+	F	Collapse selection after…attened tree~Snuh
+	F	Extend selection from en… of the host~O2m3
+	F	Extend selection from st… of the host~QQv3
+	F	Select all children of the host
+	F	Select set base to end o… of the host~eO_E
+	F	Select set base to start… of the host~Z_9-
+	F	Test Selection API worki…tened tree 1~zLTJ
+	F	containsNode of non-assi…is selected)~I7dM
+	F	containsNode of non-assi…is selected)~RQs8
+	F	containsNode of non-assi…is selected)~fFCM
+	F	containsNode of non-assi…is selected)~nOpG
+	F	getRangeAt(0).comparePoi…is selected)~-9Lg
+	F	getRangeAt(0).comparePoi…is selected)~6ImR
+	F	getRangeAt(0).comparePoi…is selected)~H9fi
+	F	getRangeAt(0).comparePoi…is selected)~_0e1
+shadow-dom/tentative/Range-isPointInRange.html	0/2	qP6FsQll
+shadow-dom/tentative/Selection-anchor-focus-rescoping.tentative.html	0/22	-2qe1doP3Unj47DE7gCXCHTLIRf1IaFPQikUUfnFYJfedHb0hBqchgprkCx-pCQZs2k8srqUtN8gverBwFmowSxV
+shadow-dom/tentative/Selection-collapse-and-extend.html	0/4	YaRhcgJ0fP_Gxxfh
+shadow-dom/tentative/Selection-deleteFromDocument-around-shadow.html	0/11	1smxYTHN_RyueKcDmrMkprU-qUS7uuLzwhaYyxngzZEs
+shadow-dom/tentative/Selection-direction.html	0/7	66ekFFSYUXrCY9C5f3aEtDIHwG54
+shadow-dom/tentative/Selection-getComposedRanges-collapsed.html	0/1	nFYL
+shadow-dom/tentative/Selection-getComposedRanges-dom-mutations-removal.html	0/6	1wnx6Cqm6Zp9H2J1NKa5c5gP
+shadow-dom/tentative/Selection-getComposedRanges-slot.html	0/3	I4YMKlqrahwv
+shadow-dom/tentative/Selection-getComposedRanges.html	0/12	0FXW5EdO6yiLHes9QVAnVVvyYQaIb0wJip11klWFneovuFEk
+textcontrols/click-input-after-iframe-focus.html	0/1	M2rE
+textcontrols/initial-selection-during-focus-event-propagation.html	0/1	y5VO
+textcontrols/selectionchange-on-shadow-dom.html	0/1	E3IG
+textcontrols/selectionchange.html	16/60	2zUw6DdI827GBgqFHhiAJa3wRSwoSEh9ayAFj5hsklvBmWsYnTOpsdUiy23tyMMp
+	F	Calling select() on the input element
+	F	Calling select() on the textarea element
+	F	Calling select() on the …area element~KvTt
+	F	Calling select() on the …nput element~HsTq
+	F	Calling select() twice o…area element~FXxu
+	F	Calling select() twice o…area element~LsD1
+	F	Calling select() twice o…nput element~I49Y
+	F	Calling select() twice o…nput element~kSyi
+	F	Calling setRangeText() a…area element~SEkO
+	F	Calling setRangeText() a…area element~kuB8
+	F	Calling setRangeText() a…nput element~SuHN
+	F	Calling setRangeText() a…nput element~Wal9
+	F	Calling setRangeText() o…area element~Koy-
+	F	Calling setRangeText() o…area element~tcY6
+	F	Calling setRangeText() o…nput element~EXjv
+	F	Calling setRangeText() o…nput element~Y-5t
+	F	Calling setRangeText() r…area element~5vKs
+	F	Calling setRangeText() r…area element~7GM6
+	F	Calling setRangeText() r…nput element~7r5Q
+	F	Calling setRangeText() r…nput element~Yr4z
+	F	Calling setSelectionRang…area element~4YM0
+	F	Calling setSelectionRang…area element~g-k3
+	F	Calling setSelectionRang…nput element~2M3A
+	F	Calling setSelectionRang…nput element~qCgh
+	F	Modifying selectionEnd v…area element~Hk07
+	F	Modifying selectionEnd v…area element~QpYi
+	F	Modifying selectionEnd v…nput element~GS4f
+	F	Modifying selectionEnd v…nput element~Zb7s
+	F	Modifying selectionStart…area element~CANF
+	F	Modifying selectionStart…area element~Dp7I
+	F	Modifying selectionStart…nput element~6Ked
+	F	Modifying selectionStart…nput element~WeNe
+	F	Setting the same selecti…area element~DekG
+	F	Setting the same selecti…area element~HfeF
+	F	Setting the same selecti…area element~LS7P
+	F	Setting the same selecti…area element~NTwf
+	F	Setting the same selecti…area element~YDq_
+	F	Setting the same selecti…area element~bw19
+	F	Setting the same selecti…nput element~SnGc
+	F	Setting the same selecti…nput element~Zo-C
+	F	Setting the same selecti…nput element~dzC0
+	F	Setting the same selecti…nput element~gXQA
+	F	Setting the same selecti…nput element~l3wz
+	F	Setting the same selecti…nput element~lAeu
+toString-user-select-none.html	0/3	MPqpV_GhwDks
+user-select-on-input-and-contenteditable.html	0/5	4evwCaH7It5ASlhmWnMe

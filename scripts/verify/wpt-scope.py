@@ -186,6 +186,13 @@ def baseline_ids(path=BASELINE):
     return ids
 
 
+def script_pages():
+    """{page: (cases passing, cases)} of the script tests, from tests/wpt/script/ (scripts/verify/wpt_script_baseline.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import wpt_script_baseline
+    return {page: (p.passed, p.total) for page, p in wpt_script_baseline.read().items()}
+
+
 def lint(entries):
     """Problems with the format of scope.tsv, and with the directories the baseline's tests are in."""
     problems = []
@@ -215,12 +222,12 @@ def lint(entries):
             problems.append("no directory is counted under the area %r" % area)
     # Every test the subset enrolls must lie in an "in" directory, or its coverage would count it nowhere.
     outside = collections.Counter()
-    for test in baseline_ids():
+    for test in list(baseline_ids()) + list(script_pages()):
         entry = entry_for(by_path, test_file_of(test))
         if entry is None or entry["status"] != "in":
             outside[os.path.dirname(test_file_of(test)) + " (%s)" % (entry["status"] if entry else "not listed")] += 1
     for directory, number in sorted(outside.items()):
-        problems.append("the baseline has %d tests in %s, which is not in scope" % (number, directory))
+        problems.append("the expected results have %d tests or pages in %s, which is not in scope" % (number, directory))
     return problems
 
 

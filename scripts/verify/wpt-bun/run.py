@@ -77,6 +77,7 @@ CAUSES = [
 ]
 UNFINISHED = "Timed out, or never started because an earlier test did not end"
 OTHER = "The engine gave another answer than the test expects"
+HARNESS = "The page itself ended with an error or ran out of time"
 
 
 def parse_shard(text):
@@ -237,7 +238,7 @@ def cause_of(test):
 
 
 def count_causes(results):
-    """[(cause, tests, pages)] for the tests of the enrolled pages that did not pass, most first."""
+    """[(cause, tests, pages)] for the rows (rows_of) of the enrolled pages that did not pass, most first."""
     tests, pages = collections.Counter(), collections.defaultdict(set)
     for result in results:
         if is_enrolled(result):
@@ -246,6 +247,9 @@ def count_causes(results):
                     cause = cause_of(test)
                     tests[cause] += 1
                     pages[cause].add(result["page"])
+            if len(rows_of(result)) > len(result["tests"]):
+                tests[HARNESS] += 1   # the page's own row (rows_of)
+                pages[HARNESS].add(result["page"])
     return [(cause, n, len(pages[cause])) for cause, n in tests.most_common()]
 
 
@@ -333,6 +337,9 @@ def selftest():
         failing("d", 'assert_equals: expected "1" but got "2"')]}
     assert {c: n for c, n, _ in count_causes([page, dict(page, page="d.html", tests=[test("z", "NOTRUN")])])} == {
         CAUSES[2][0]: 1, CAUSES[1][0]: 1, CAUSES[0][0]: 1, UNFINISHED: 1, OTHER: 1}
+    # So the causes add up to the rows that did not pass, a page's own row included.
+    late = dict(page, harness="TIMEOUT")
+    assert sum(n for _, n, _ in count_causes([late])) == sum(s != "PASS" for s in rows_of(late).values()) == 6
     # The parts of a sharded run are all the pages, each once.
     pages = ["%d.html" % i for i in range(11)]
     assert sorted(p for i in range(1, 5) for p in shard_of(pages, i, 4)) == sorted(pages) and parse_shard("2/4") == (2, 4)
