@@ -18,7 +18,7 @@ Every task reads the same page (a profile card with a style sheet inside it) in 
 
 **Parse and read**: make a `Window` from HTML; search the document; read an element's tag name, `id`, `class` and text; read a link's `href` as the page wrote it and as it resolves against the base URL.
 
-<!-- output: rust c cpp / parse_and_read -->
+<!-- output: rust c cpp python bun / parse_and_read -->
 ```text
 viewport: 800 x 600
 title: Ada Lovelace
@@ -31,9 +31,9 @@ link property href: https://example.com/users/ada
 children of the card: H1, P, A
 ```
 
-**Computed style**: run the `Style` engine and read computed values: the cascade, `vw` and `em`, `inherit`, and a media query that matches a window asking for the dark colour scheme. (Python and Bun do not have computed styles yet.)
+**Computed style**: run the `Style` engine and read computed values: the cascade, `vw` and `em`, `inherit`, and a media query that matches a window asking for the dark colour scheme.
 
-<!-- output: rust c cpp / computed_style -->
+<!-- output: rust c cpp python bun / computed_style -->
 ```text
 card color: rgb(102, 51, 153)
 card display: block
@@ -46,7 +46,7 @@ card color in a dark window: rgb(255, 255, 255)
 
 **Change the document**: change a class, an inline style, text and the tree, and read the same computed style after each change, to see that it is live.
 
-<!-- output: rust c cpp / change_document -->
+<!-- output: rust c cpp python bun / change_document -->
 ```text
 before: class=card color=rgb(102, 51, 153)
 after class_list.add: class=card active color=rgb(255, 99, 71)
@@ -58,9 +58,9 @@ new paragraph font-weight: 700
 children after removing the link: H1, P, P
 ```
 
-**Threads**: any thread may use any object, a listener runs on the thread that dispatched the event, and a batch runs many calls in one hop. (C also shows `release_later`, for a thread that must not wait.)
+**Threads**: any thread may use any object, a listener runs on the thread that dispatched the event, and a batch runs many calls in one hop. (C also shows `release_later`, for a thread that must not wait. In Bun, JavaScript objects stay in their thread, so a worker does the same with a window of its own.)
 
-<!-- output: rust cpp / threads -->
+<!-- output: rust cpp python bun / threads -->
 ```text
 the listener ran inside dispatch_event, on the thread that dispatched: true
 another thread counted the words in the heading and wrote them in: 2
@@ -71,7 +71,7 @@ data-count after a batch of 100 updates: 100
 
 **Errors**: failures arrive with the web's names; an absent value is not a failure; a window refuses a setting it does not know.
 
-<!-- output: rust c cpp / errors -->
+<!-- output: rust c cpp python bun / errors -->
 ```text
 query_selector(".missing"): no match, no error
 query_selector("!!"): SyntaxError
@@ -83,7 +83,7 @@ a colour scheme of "sepia": TypeError
 the Layout engine, which is not built yet: NotSupportedError
 ```
 
-The Python and Bun examples do the same tasks with what their packages have today, which is a sample of the API: they cannot search a document or read a computed style yet, so their parse and change examples read and build a tree with `first_child` and `create_element`, and there is no computed style example. [docs/EXAMPLES.md](../docs/EXAMPLES.md#what-the-examples-cannot-do-yet) lists what is missing and shows their output.
+The labels are the same in every language, so that the outputs can be compared: Bun's `querySelector` prints as `query_selector` too.
 
 ## Run them
 

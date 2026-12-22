@@ -5,49 +5,52 @@
 //
 // A failing call throws the web's error: DomException is the base class, with a subclass per name
 // (InvalidCharacterError), the legacy code, the web's name and a message that says what went wrong. The web's
-// TypeError is JavaScript's own TypeError. Nothing that is merely absent is an error: an attribute that is not there is
-// null.
+// TypeError is JavaScript's own TypeError. Nothing that is merely absent is an error: a selector with no match gives null.
 //
 // Run it with `sh examples/bun/run.sh LIBRARY`.
 
-import { DomException, InvalidCharacterError, Layout, Style, Window } from "margen";
-import { expect } from "./common.mjs";
+import assert from "node:assert/strict";
+import { DomException, InvalidCharacterError, Window } from "margen";
+import { Layout } from "margen/boxlayout";
+import { Style } from "margen/cssstyle";
+import { expect, openPage } from "./common.mjs";
 
-// The name of the error a call throws; a call that does not fail is a mistake in this example.
-function errorName(call) {
+// The error a call throws; a call that does not fail is a mistake in this example.
+function errorOf(call) {
   try {
     call();
   } catch (error) {
-    return error.name;
+    return error;
   }
   throw new Error("the call was expected to fail");
 }
 
-const window = new Window();
-const document = window.document;
-const card = document.createElement("article");
-const heading = document.createElement("h1");
-card.appendChild(heading);
+const window = openPage(); // no engines: no computed styles
+const { document } = window;
+const card = document.querySelector(".card");
+const heading = card.querySelector("h1");
 
 // Absent is not an error.
-expect('getAttribute("missing")', card.getAttribute("missing"), null);
+expect('query_selector(".missing")', document.querySelector(".missing") === null ? "no match, no error" : "found", "no match, no error");
 
 // These are errors, each with the name a browser gives it.
-expect('createElement("not a name")', errorName(() => document.createElement("not a name")), "InvalidCharacterError");
-expect("appending the card to its own heading", errorName(() => heading.appendChild(card)), "HierarchyRequestError");
+expect('query_selector("!!")', errorOf(() => document.querySelector("!!")).name, "SyntaxError");
+expect('create_element("not a name")', errorOf(() => document.createElement("not a name")).name, "InvalidCharacterError");
+expect("appending the card to its own heading", errorOf(() => heading.appendChild(card)).name, "HierarchyRequestError");
 
-// The subclass can be caught on its own, and the base class catches all of them.
-try {
-  document.createElement("not a name");
-} catch (error) {
-  expect("an InvalidCharacterError is a DomException", `${error instanceof InvalidCharacterError} ${error instanceof DomException}`, "true true");
-  expect("and has the legacy code", String(error.code), "5");
-}
+// Each name has a class of its own, and all of them are DomExceptions.
+const invalid = errorOf(() => document.createElement("not a name"));
+assert.ok(invalid instanceof InvalidCharacterError && invalid instanceof DomException);
+assert.equal(invalid.code, 5, "the legacy code of DOMException");
+
+// The window's engines are checked too. This window runs none, so it has no computed styles; the error names what to add.
+const unsupported = errorOf(() => window.getComputedStyle(card));
+expect("get_computed_style without the Style engine", unsupported.name, "NotSupportedError");
+console.log(`  the message says: ${unsupported.message}`);
+assert.match(unsupported.message, /MARGEN_ENGINE_STYLE/, "the message names the engine to add");
 
 // A setting the window refuses is refused when it is made, with the error of the web for it.
-expect('a colour scheme of "sepia"', errorName(() => new Window({ colorScheme: "sepia" })), "TypeError");
-expect(
-  "the Layout engine, which is not built yet",
-  errorName(() => new Window({ engines: [new Style(), new Layout()] })),
-  "NotSupportedError",
-);
+const refused = errorOf(() => new Window({ colorScheme: "sepia" }));
+assert.ok(refused instanceof TypeError, "JavaScript's own TypeError");
+expect('a colour scheme of "sepia"', refused.name, "TypeError");
+expect("the Layout engine, which is not built yet", errorOf(() => new Window({ engines: [new Style(), new Layout()] })).name, "NotSupportedError");
