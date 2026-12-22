@@ -4,7 +4,7 @@
 //! A generated binding turns a closure into a C callback struct like this:
 //!
 //! ```text
-//! unsafe extern "C" fn invoke<F: Fn(&TestObject, i32) + 'static>(user_data: *mut c_void, object: *mut raw, value: i32) {
+//! unsafe extern "C" fn invoke<F: Fn(&TestObject, i32) + Send + 'static>(user_data: *mut c_void, object: *mut raw, value: i32) {
 //!     margen_abi::callback::call::<F, _>(user_data, |f| f(&TestObject::borrowed(object), value))
 //! }
 //! let (user_data, free_user_data) = margen_abi::callback::into_user_data(closure);
@@ -12,7 +12,8 @@
 //! ```
 //!
 //! The engine calls `free_user_data` exactly once, on the thread whose call dropped the callback, when it no longer needs it;
-//! that drops the closure.
+//! that drops the closure. Any thread may make that call, and any thread may make the one that runs the closure, so the
+//! closure must be `Send`. It need not be `Sync`: the engine runs one call at a time.
 
 use alloc::{boxed::Box, format, string::String};
 use core::ffi::c_void;
@@ -20,8 +21,9 @@ use core::ffi::c_void;
 use crate::sys;
 
 /// Box `value` as callback user data. Returns the pointer and the function that frees it, for the
-/// `user_data` and `free_user_data` fields of a callback struct.
-pub fn into_user_data<F: 'static>(value: F) -> (*mut c_void, sys::margen_free_fn) {
+/// `user_data` and `free_user_data` fields of a callback struct. `Send`, because the engine calls and frees it on
+/// whichever thread made the call that caused it.
+pub fn into_user_data<F: Send + 'static>(value: F) -> (*mut c_void, sys::margen_free_fn) {
     let user_data = Box::into_raw(Box::new(value)).cast::<c_void>();
     (user_data, Some(free_user_data::<F>))
 }

@@ -1,11 +1,8 @@
 # syntax=docker/dockerfile:1.10
-# The language bindings against the real engine, on a Depot builder (scripts/margen-bindings): builds libmargen (the
-# margen crate), runs the margen crate's tests (the Window, the library's exports, the threads and semantics tests and
-# Rust's conformance runner), once more with the C++ under AddressSanitizer for all but the exports, then the shared
-# conformance suite in C, C++, Python and Bun against the library (bindings/conformance/run-engine.sh), and checks that
-# every supported language ran every case. Node runs its thread tests and the shared suite against the library in the
-# same step, and Go, C# and Swift all of their tests. The results and logs are the output; the build itself never fails,
-# the script reads summary.txt.
+# The language bindings against the real engine (scripts/gha-build/bindings.sh says what runs). On Depot
+# (scripts/margen-bindings) the check stage runs it, with Depot Cache as the compiler cache (sccache). The bindings workflow
+# (.github/workflows/bindings.yml) builds only the toolchain stage and runs the same script in it on a GitHub-hosted runner.
+# The results and logs are the output; the build itself never fails, the script's caller reads summary.txt.
 FROM ubuntu:24.04 AS toolchain
 # The cargo runner's packages (.depot/cargo.Dockerfile: the engine's C++ and the libraries it links), Python for the
 # Python package and the suite's checker, unzip for Bun's release archive.
@@ -34,28 +31,16 @@ RUN curl -fsSL -o /tmp/bun.zip https://github.com/oven-sh/bun/releases/download/
 FROM toolchain AS check
 WORKDIR /src
 COPY . .
+# The steps, shared with the bindings workflow on GitHub's runners; margen-bindings passes scripts/gha-build as the "steps"
+# build context.
+COPY --from=steps bindings.sh /usr/local/bin/margen-bindings-stage
 ARG DEPOT_ORG
 ARG JOBS=
 ARG CACHEBUST
 RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
     --mount=type=cache,target=/root/.cargo/registry \
-    export SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG RUSTC_WRAPPER=sccache CARGO_INCREMENTAL=0; \
-    mkdir -p /out/reports; sccache --start-server >/dev/null; j=${JOBS:-$(nproc)}; \
-    step() { name=$1; shift; s=$(date +%s); if "$@" > /out/$name.log 2>&1; then r=OK; else r=FAIL; fi; \
-             echo "$name=$r $(( $(date +%s)-s ))s" | tee -a /out/summary.txt; }; \
-    under_asan() { env CARGO_TARGET_DIR=target/asan ASAN_OPTIONS=detect_leaks=0 ASAN_SYMBOLIZER_PATH=/usr/lib/llvm-20/bin/llvm-symbolizer \
-             CFLAGS="-fsanitize=address -fno-omit-frame-pointer -O1 -g1" CXXFLAGS="-fsanitize=address -fno-omit-frame-pointer -O1 -g1" \
-             RUSTFLAGS="-C linker=clang-20 -C link-arg=-fuse-ld=lld -C link-arg=-fsanitize=address" \
-             cargo test --release -j $j "$@"; }; \
-    rust_tests() { MARGEN_CONFORMANCE_REPORT=/out/reports/rust.txt cargo test --release -j $j -p margen \
-             && echo "== again, the C++ under AddressSanitizer" \
-             && under_asan -p margen --test semantics --test threads --test conformance --test window \
-             && under_asan -p margen-abi --test hand_over; }; \
-    step build cargo build --release -j $j -p margen; \
-    step rust rust_tests; \
-    step languages sh bindings/conformance/run-engine.sh target/release/libmargen.so /out/reports; \
-    step check python3 bindings/conformance/check.py --engine /out/reports; \
-    sccache --show-stats > /out/sccache.txt 2>&1
+    SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG \
+    JOBS="$JOBS" OUT=/out margen-bindings-stage
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Go, C# and Swift against the C test double, each on its language's own image (the workflow's jobs for them run on

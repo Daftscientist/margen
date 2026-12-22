@@ -239,7 +239,7 @@ Reading guide: milestones M1 to M9 in the entries are Phase 1's milestones, not 
 ## 2026-12-16: language packages over the C ABI
 
 - **Decided:** each language (Python, Node, Go, C#, Swift) has a small hand-written runtime layer in `bindings/<lang>/`; the per-interface code is generated from shared templates in `bindings/templates/`.
-- Releasing a handle from a thread other than the document's thread is queued (`margen_release_later`) and runs when the document thread drains the queue.
+- Releasing a handle from a thread other than the document's thread is queued (`margen_release_later`) and runs when the document thread drains the queue. (Changed 2026-12-22, "any thread can call anything": every binding now releases at once, from any thread.)
 - An exception or panic inside a callback is reported and never unwinds into the engine.
 - Attributes map to each language's idiomatic properties (getters and setters).
 - Bindings never hold an event listener's target strongly; the READMEs explain the reference-cycle problem this avoids.
@@ -1927,3 +1927,12 @@ Package thread-safety-bindings; decided by the worker.
 - **Go and C# keep every wrapper alive until its call returns** (`runtime.KeepAlive`, `GC.KeepAlive`): their finalisers run on another thread, which would otherwise release an object a call is using.
 - **Python queues what its cycle collector finds.** A release waits for the engine, and a collection runs on whichever thread happens to allocate, perhaps holding a lock a listener wants. The package queues those releases and the next call makes them. A wrapper whose last name goes away is still released at once. Using `margen_release_later` instead was rejected: its queue needs a call that drains it, and the package's own queue keeps `free_user_data` on a Python thread. Posting the release to the engine thread was rejected: it would call Python from that thread, at interpreter exit too.
 
+## 2026-12-22: the bindings' engine run is on GitHub's own runners
+
+The repository will have no Depot credentials (the owner's decision), so the bindings workflow's engine job, which skipped itself without them and showed green, tested nothing.
+
+- **The job builds on a GitHub-hosted runner,** the way the engine workflow does since #186: the toolchain stage of `.depot/bindings.Dockerfile` as an image on ghcr.io, sccache on the GitHub Actions cache, and one script with the steps, `scripts/gha-build/bindings.sh`, which `scripts/margen-bindings` runs on Depot too. The Rust semantics suite and the AddressSanitizer pass therefore run in CI, for pull requests from forks as well.
+- **It runs for pull requests, on `main` and by hand,** not for each push to a branch: from an empty compiler cache it takes hours, and the pull request runs it anyway.
+- **Closures given to `margen_abi::callback::into_user_data` must be `Send`.** The generated bindings asked for it already; now a hand-written one cannot leave it out.
+
+**Not changed:** the examples, size, fuzz, sanitizer and release workflows still build on Depot only, so they do not run on GitHub ([STATUS.md](STATUS.md)).

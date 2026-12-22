@@ -34,10 +34,11 @@ let backendName = null;
  * a `bun build --compile` executable); under Node, a Node-API addon does. `MARGEN_BACKEND=bun` or `MARGEN_BACKEND=node`
  * chooses one by hand. See backends/index.js.
  *
- * The JavaScript thread that loads it is the one that uses it; the engine runs on a thread of its own, which each
- * call is handed to (docs/BINDINGS.md, section 18). `file` names what the backend loads: the addon (`margen.node`) for Node, the shared library for Bun.
- * Without it the environment variable `MARGEN_NODE_ADDON` (Node) or `MARGEN_LIBRARY` (Bun) is used. Calling `load`
- * again returns the same object.
+ * Every JavaScript thread, the main one or a worker, loads the package for itself and uses documents of its own; a
+ * document cannot be passed from one to another. The engine runs on a thread of its own, which each call is handed to
+ * (docs/BINDINGS.md, section 18). `file` names what the backend loads: the addon (`margen.node`) for Node, the shared
+ * library for Bun. Without it the environment variable `MARGEN_NODE_ADDON` (Node) or `MARGEN_LIBRARY` (Bun) is used.
+ * Calling `load` again on the same thread returns the same object.
  */
 function load(file) {
   if (loaded) return loaded;

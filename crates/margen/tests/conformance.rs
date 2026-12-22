@@ -5,7 +5,8 @@
 //! result of every case is written to the file named by MARGEN_CONFORMANCE_REPORT (default: the test's scratch
 //! directory), which bindings/conformance/check.py reads.
 //!
-//! One test, because the first window makes its thread the document thread for the whole process.
+//! One test, because the counters it checks after every case (live objects, strings, wrong-thread calls) count for the
+//! whole process. The calls are made on the test's thread and handed to the engine's own.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -442,7 +443,7 @@ fn every_case_of_the_shared_suite() {
     testing::enable();
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let cases: Json = serde_json::from_str(&std::fs::read_to_string(manifest.join("../../bindings/conformance/cases.json")).unwrap()).unwrap();
-    // The document thread is this one, from the first window on.
+    // Starts the engine's thread, which every call below is handed to.
     assert!(margen::init(), "the engine is free for this test");
 
     let mut report = Vec::new();

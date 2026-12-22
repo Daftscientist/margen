@@ -474,11 +474,17 @@ describe('promises', () => {
     const classes = document.createElement('div').classList;
     let timers = 0;
     const timer = setInterval(() => { timers += 1; }, 1);
-    for (let batch = 0; batch < 5; batch += 1) {
-      await Promise.all(Array.from({ length: 40 }, (_, n) => classes.addAsync('t' + (batch * 40 + n))));
+    // A fast machine finishes a few batches before the first timer is due, so go on until one has run: a queue that kept
+    // the event loop to itself would never let it.
+    const deadline = Date.now() + 10000;
+    let batches = 0;
+    while (batches < 5 || (timers === 0 && Date.now() < deadline)) {
+      const first = batches * 40;
+      await Promise.all(Array.from({ length: 40 }, (_, n) => classes.addAsync('t' + (first + n))));
+      batches += 1;
     }
     clearInterval(timer);
-    assert.equal(classes.value, Array.from({ length: 200 }, (_, n) => 't' + n).join(' '));
+    assert.equal(classes.value, Array.from({ length: batches * 40 }, (_, n) => 't' + n).join(' '));
     assert.ok(timers > 0, 'timers ran while the calls were waiting for their turns');
   });
 

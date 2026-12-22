@@ -3,13 +3,12 @@
 #  - against the C test double (bindings/testdouble), which is quick and needs only each language's toolchain: every
 #    language runs the shared conformance suite (bindings/conformance) and its own tests, and measures what a call costs;
 #    the "every language ran every case" job checks the reports;
-#  - against the real engine (the engine job): libmargen is built from the crates on a Depot builder
-#    (scripts/margen-bindings), and the supported languages (Rust, C, C++, Python and Bun) run the same suite against it,
-#    the Rust tests a second time with the C++ under AddressSanitizer; Go, C# and Swift run all of their tests against it
-#    too, and Node the shared suite with its thread tests.
-#
-# The engine job needs the repository secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG; pull requests from
-# forks get no secrets, so for them it reports that it was skipped. See bindings/README.md.
+#  - against the real engine (the engine job): libmargen is built from the crates on a GitHub-hosted runner, in the image and
+#    with the script that scripts/margen-bindings uses on Depot (scripts/gha-build/bindings.sh), and the supported languages
+#    (Rust, C, C++, Python and Bun) run the same suite against it, the Rust tests a second time with the C++ under
+#    AddressSanitizer; Go, C# and Swift run all of their tests against it too, and Node the shared suite with its thread
+#    tests. It needs no secret, so it also runs for pull requests from forks. It runs for pull requests, on main and by hand,
+#    not for every push to a branch. See bindings/README.md.
 
 name: Bindings
 
@@ -48,43 +47,54 @@ jobs:
 
   engine:
     name: Supported languages against the real engine
+    # Not for a push to a branch: its pull request runs this too, and from an empty compiler cache it takes hours.
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      # The toolchain image is kept on ghcr.io, built the first time a version of its Dockerfile is used.
+      packages: write
     env:
-      DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
-      DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
-      DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+      CACHE_NAME: shared
     steps:
       - uses: actions/checkout@v4
-      - name: Check the Depot credentials
-        id: credentials
+        with:
+          # The checkout is mounted into the build container: keep the token out of .git/config.
+          persist-credentials: false
+      - name: Choose a disk with room
+        run: scripts/gha-build/runner.sh prepare 50
+      - name: Get the toolchain image
         env:
-          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-        run: |
-          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then echo "available=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if [ -n "$HEAD_REPOSITORY" ] && [ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" ]; then
-            echo "::notice::Pull requests from forks have no Depot credentials; the engine run happens after the merge."
-            echo "available=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          echo "::notice::The secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG are not set, so the engine run is skipped (see the top of this file)."
-          echo "available=false" >> "$GITHUB_OUTPUT"
-      - uses: depot/setup-action@v1
-        if: steps.credentials.outputs.available == 'true'
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/gha-build/runner.sh image bindings
+      - name: Restore the Cargo registry
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.WORK }}/cargo-registry
+          key: cargo-registry-shared-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-registry-shared-
+      - name: Give sccache the cache service
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const v of ['ACTIONS_RESULTS_URL', 'ACTIONS_RUNTIME_TOKEN', 'ACTIONS_CACHE_URL'])
+              if (process.env[v]) core.exportVariable(v, process.env[v]);
+            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
       - name: Build libmargen and run the suite in every supported language
-        if: steps.credentials.outputs.available == 'true'
-        run: scripts/margen-bindings
+        run: scripts/gha-build/runner.sh bindings
       - name: Summarize the results
-        if: always() && steps.credentials.outputs.available == 'true'
+        if: always()
         run: |
           { echo "## Supported languages against the real engine"; echo; echo '```'
-            cat build/.margen-bindings/summary.txt 2>/dev/null
-            for r in build/.margen-bindings/reports/*.txt; do python3 bindings/conformance/check.py "$(basename "$r" .txt)" "$r" | tail -1; done
+            cat "$WORK/out/summary.txt" 2>/dev/null
+            for r in "$WORK"/out/reports/*.txt; do python3 bindings/conformance/check.py "$(basename "$r" .txt)" "$r" | tail -1; done
             echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: always() && steps.credentials.outputs.available == 'true'
+        if: always()
         with:
           name: engine-results
-          path: build/.margen-bindings
+          path: ${{ env.WORK }}/out
 
   c-cpp:
     name: C and C++
