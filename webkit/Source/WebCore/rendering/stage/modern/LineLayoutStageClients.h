@@ -17,16 +17,34 @@
 // stay in the tree half as forwarders with their original signatures and reach their bodies, the
 // private ...Implementation members, through this family.
 //
-// An operation without its service stops with a capability assertion instead of a silent default: a
-// LineLayout exists only once a layout built it, and from then on layout keeps state in it. The one
-// exception is updateStyle, which takes a renderer, not a LineLayout, and is run by style changes on
-// trees that may have no layout engine: where no layout service was ever installed the renderer has no
-// layout box whose style could be stale, so there is nothing to update.
+// What a forwarder does without the layout service depends on why it is missing. In a context that
+// never had a layout service nothing was laid out, so every operation has a truthful answer that needs
+// no layout code: no box has geometry (contains), an inline box has no border box (the empty rectangle),
+// there is no layout box whose style could be stale (updateStyle does nothing), and lines cannot be
+// repaired in place (the style and tree notifications say so, and the next layout builds the lines
+// again). A tree can therefore be created, styled, edited and destroyed with no layout engine. In a
+// context whose layout service was detached while the tree lives, the lines and layout boxes that
+// service built may still exist and nothing can read or update them: the operation stops with an
+// assertion instead of answering wrongly.
 
-#include "LayoutIntegrationLineLayout.h"
 #include "RenderStageServices.h"
+#include <WebCore/LayoutRect.h>
+#include <WebCore/StyleDifference.h>
 
 namespace WebCore {
+
+class RenderBlockFlow;
+class RenderElement;
+class RenderInline;
+class RenderObject;
+
+namespace LayoutIntegration {
+class LineLayout;
+}
+
+namespace Style {
+class ComputedStyle;
+}
 
 class LineLayoutLayoutClient : public RenderStageClient, public RenderStageFamilyLifecycle {
 public:

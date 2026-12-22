@@ -768,70 +768,95 @@ static LineLayoutLayoutClient* lineLayoutLayoutClientIfAvailable(const RenderObj
     return services ? lineLayoutStageBundle(*services).layout.get() : nullptr;
 }
 
-// A LineLayout exists only because a layout built it, and layout keeps its state in it. Executing one
-// of its layout operations without the service stops explicitly: it is never replaced by a silent
-// default.
-static LineLayoutLayoutClient& lineLayoutLayoutClient(const RenderObject& renderer)
+// The eight operations below are asked by tree code: style changes, tree edits and geometry queries of
+// renderers. Where their layout service is installed they run it. In a context that never had a layout
+// service nothing was ever laid out there, so each has a truthful answer that needs no layout code
+// ("none": no box geometry, no lines that could be repaired in place) and a tree can be created, styled,
+// edited and destroyed without a layout engine. A context whose layout service was detached while the
+// tree lives may still hold lines and layout boxes, and nothing is left that can read or update them:
+// that is a lifetime violation (a layout service must outlive the renderers it laid out), and it stops
+// instead of answering wrongly or leaving stale state behind.
+static LineLayoutLayoutClient* lineLayoutLayoutClientUnlessNeverInstalled(const RenderObject& renderer)
 {
-    auto* client = lineLayoutLayoutClientIfAvailable(renderer);
-    RELEASE_ASSERT_WITH_MESSAGE(client, "LineLayout layout capability is unavailable");
-    return *client;
+    if (auto* client = lineLayoutLayoutClientIfAvailable(renderer))
+        return client;
+    auto* services = renderStageServices(renderer);
+    RELEASE_ASSERT_WITH_MESSAGE(!services || !services->wasDetached(RenderStageKind::Layout), "LineLayout needs the layout service that was detached");
+    return nullptr;
+}
+
+// An operation on a LineLayout asks the services of the block the lines belong to. The root layout box
+// names that block for as long as the block's layout attachment lives, and the layout service takes the
+// lines down before it detaches the attachment (RenderBlockFlow::detachLineLayout). Lines whose root box
+// has no block were kept past their layout service: the same lifetime violation, and it stops here
+// instead of reading through a null renderer.
+static LineLayoutLayoutClient* lineLayoutLayoutClientForLinesOf(const Layout::ElementBox& rootLayoutBox)
+{
+    auto* block = rootLayoutBox.rendererForIntegration();
+    RELEASE_ASSERT_WITH_MESSAGE(block, "LineLayout outlived the layout attachment of its block");
+    return lineLayoutLayoutClientUnlessNeverInstalled(*block);
 }
 
 namespace LayoutIntegration {
 
 // Forwarding members: the original signatures stay here for the tree code that calls them
 // (RenderBlockFlow, RenderInline, RenderButton and the render tree builder); the bodies are
-// LineLayout::<name>Implementation in layout/algorithms/g5/modern/LineLayoutLayout.cpp. An operation on
-// a LineLayout asks the services of the block the lines belong to.
+// LineLayout::<name>Implementation in layout/algorithms/g5/modern/LineLayoutLayout.cpp.
 
+// Without layout no renderer has a box with geometry in these lines.
 bool LineLayout::contains(const RenderElement& renderer) const
 {
-    return lineLayoutLayoutClient(flow()).contains(*this, renderer);
+    auto* client = lineLayoutLayoutClientForLinesOf(rootLayoutBox());
+    return client && client->contains(*this, renderer);
 }
 
+// Without layout an inline box has no border box on any line: the empty rectangle.
 LayoutRect LineLayout::enclosingBorderBoxRectFor(const RenderInline& renderInline) const
 {
-    return lineLayoutLayoutClient(flow()).enclosingBorderBoxRectFor(*this, renderInline);
+    auto* client = lineLayoutLayoutClientForLinesOf(rootLayoutBox());
+    return client ? client->enclosingBorderBoxRectFor(*this, renderInline) : LayoutRect { };
 }
 
-// A style change copies the new style to the renderer's layout box. Styles are applied to trees that
-// have no layout engine: in a context that never had a layout service no layout box was built, so there
-// is no copy to bring up to date. A context whose layout service was detached while the tree lives may
-// still have layout boxes and nothing is left that can update them: that is a lifetime violation (a
-// layout service must outlive the renderers it laid out), and it stops instead of leaving a stale style
-// behind.
+// A style change copies the new style to the renderer's layout box. Without layout no layout box was
+// built, so there is no copy to bring up to date.
 void LineLayout::updateStyle(const RenderObject& renderer)
 {
-    if (auto* client = lineLayoutLayoutClientIfAvailable(renderer))
-        return client->updateStyle(renderer);
-    auto* services = renderStageServices(renderer);
-    RELEASE_ASSERT_WITH_MESSAGE(!services || !services->wasDetached(RenderStageKind::Layout), "LineLayout style update needs the layout service that was detached");
+    if (auto* client = lineLayoutLayoutClientUnlessNeverInstalled(renderer))
+        client->updateStyle(renderer);
 }
 
+// The two style notifications return whether the lines can be repaired in place. Without layout there
+// is nothing to repair: "no", which makes the next layout build the lines again.
 bool LineLayout::rootStyleWillChange(const RenderBlockFlow& root, const Style::ComputedStyle& newStyle)
 {
-    return lineLayoutLayoutClient(flow()).rootStyleWillChange(*this, root, newStyle);
+    auto* client = lineLayoutLayoutClientForLinesOf(rootLayoutBox());
+    return client && client->rootStyleWillChange(*this, root, newStyle);
 }
 
 bool LineLayout::styleWillChange(const RenderElement& renderer, const Style::ComputedStyle& newStyle, Style::Difference diff)
 {
-    return lineLayoutLayoutClient(flow()).styleWillChange(*this, renderer, newStyle, diff);
+    auto* client = lineLayoutLayoutClientForLinesOf(rootLayoutBox());
+    return client && client->styleWillChange(*this, renderer, newStyle, diff);
 }
 
+// Tree edits. Without layout the lines cannot take an inserted or removed renderer in place: they are
+// to be dropped ("yes" here, "not repaired" from the two below), and the next layout builds them again.
 bool LineLayout::shouldInvalidateLineLayoutAfterTreeMutation(const RenderBlockFlow& parent, const RenderObject& renderer, const LineLayout& lineLayout, bool isRemoval)
 {
-    return lineLayoutLayoutClient(parent).shouldInvalidateLineLayoutAfterTreeMutation(parent, renderer, lineLayout, isRemoval);
+    auto* client = lineLayoutLayoutClientUnlessNeverInstalled(parent);
+    return !client || client->shouldInvalidateLineLayoutAfterTreeMutation(parent, renderer, lineLayout, isRemoval);
 }
 
 bool LineLayout::insertedIntoTree(const RenderElement& parent, RenderObject& child)
 {
-    return lineLayoutLayoutClient(flow()).insertedIntoTree(*this, parent, child);
+    auto* client = lineLayoutLayoutClientForLinesOf(rootLayoutBox());
+    return client && client->insertedIntoTree(*this, parent, child);
 }
 
 bool LineLayout::removedFromTree(const RenderElement& parent, RenderObject& child)
 {
-    return lineLayoutLayoutClient(flow()).removedFromTree(*this, parent, child);
+    auto* client = lineLayoutLayoutClientForLinesOf(rootLayoutBox());
+    return client && client->removedFromTree(*this, parent, child);
 }
 
 } // namespace LayoutIntegration
