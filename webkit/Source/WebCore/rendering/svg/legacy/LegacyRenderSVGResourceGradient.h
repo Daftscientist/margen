@@ -24,6 +24,9 @@
 
 #include "ImageBuffer.h"
 #include "LegacyRenderSVGResourceContainer.h"
+#include "ColorInterpolationMethod.h"
+#include "Gradient.h"
+#include "GraphicsContext.h"
 #include "SVGGradientElement.h"
 #include <memory>
 #include <wtf/HashMap.h>

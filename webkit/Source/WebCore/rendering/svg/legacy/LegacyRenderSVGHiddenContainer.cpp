@@ -20,6 +20,7 @@
 #include "config.h"
 #include "LegacyRenderSVGHiddenContainer.h"
 
+#include "PaintInfo.h"
 #include "VisibleRectContext.h"
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>

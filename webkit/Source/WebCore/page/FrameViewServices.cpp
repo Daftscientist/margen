@@ -3,6 +3,7 @@
 #include "config.h"
 #include "FrameViewServices.h"
 #include "DocumentSecurityOrigin.h"
+#include "GraphicsContext.h"
 #include "HTMLFrameOwnerElement.h"
 #include "LocalFrameServices.h"
 #include "SecurityOrigin.h"

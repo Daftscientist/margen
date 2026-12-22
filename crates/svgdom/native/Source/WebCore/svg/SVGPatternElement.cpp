@@ -30,8 +30,6 @@
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "ElementRendererKind.h"
-#include "GraphicsContext.h"
-#include "ImageBuffer.h"
 #include "NodeName.h"
 #include "PatternAttributes.h"
 #include "SVGElementInlines.h"
@@ -39,7 +37,6 @@
 #include "SVGGraphicsElement.h"
 #include "SVGNames.h"
 #include "SVGParsingError.h"
-#include "SVGRenderSupport.h"
 #include "SVGStringList.h"
 #include "Settings.h"
 #include <wtf/NeverDestroyed.h>

@@ -233,6 +233,45 @@ Image* CachedImage::image() const
     return provider ? &provider->nullImage() : nullptr;
 }
 
+bool CachedImage::imageRenderingTaintsOrigin() const
+{
+    auto* content = drawnContent();
+    return content && content->renderingTaintsOrigin();
+}
+
+URL CachedImage::imageSourceURL() const
+{
+    auto* content = drawnContent();
+    return content ? content->sourceURL() : URL();
+}
+
+std::optional<bool> CachedImage::imageAllowsAnimation() const
+{
+    auto* content = drawnContent();
+    return content ? content->allowsAnimation() : std::nullopt;
+}
+
+void CachedImage::setImageAllowsAnimation(std::optional<bool> allowsAnimation)
+{
+    if (auto* content = drawnContent())
+        content->setAllowsAnimation(allowsAnimation);
+}
+
+SVGDocument* CachedImage::imageSVGDocument() const
+{
+    auto* content = drawnContent();
+    return content ? content->svgDocument() : nullptr;
+}
+
+void CachedImage::imageSubresourcesAreFinished(Document* document, CompletionHandler<void()>&& completionHandler)
+{
+    if (RefPtr content = drawnContent()) {
+        content->subresourcesAreFinished(document, WTF::move(completionHandler));
+        return;
+    }
+    completionHandler();
+}
+
 Image* CachedImage::imageForRenderer(const RenderObject* renderer)
 {
     if (errorOccurred() && m_shouldPaintBrokenImage) {

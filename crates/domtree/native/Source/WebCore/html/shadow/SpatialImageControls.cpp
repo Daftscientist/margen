@@ -39,7 +39,6 @@
 #include "HTMLNames.h"
 #include "HTMLSpanElement.h"
 #include "HTMLStyleElement.h"
-#include "Image.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
 #include "RendererHandle.h"
@@ -50,9 +49,11 @@
 #include <wtf/text/AtomString.h>
 
 #if ENABLE(SPATIAL_IMAGE_CONTROLS)
-// The page runtime is only used by the spatial and panorama image controls (disabled in Margen, D12).
+// The page runtime and the drawing vocabulary's Image are only used by the spatial and panorama image controls (disabled in
+// Margen, D12).
 #include "DocumentPage.h"
 #include "FrameDestructionObserverInlines.h"
+#include "Image.h"
 #endif
 
 namespace WebCore {

@@ -22,7 +22,6 @@
 #include "config.h"
 #include "SVGFEColorMatrixElement.h"
 
-#include "FEColorMatrix.h"
 #include "NodeName.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
@@ -84,7 +83,7 @@ void SVGFEColorMatrixElement::svgAttributeChanged(const QualifiedName& attrName)
     case AttributeNames::typeAttr:
     case AttributeNames::valuesAttr: {
         InstanceInvalidationGuard guard(*this);
-        if (!FEColorMatrix::areValuesValidForType(type(), values()))
+        if (!areColorMatrixValuesValidForType(type(), values()))
             markFilterEffectForRebuild();
         else
             primitiveAttributeChanged(attrName);

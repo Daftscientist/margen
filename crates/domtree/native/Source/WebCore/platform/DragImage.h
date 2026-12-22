@@ -30,7 +30,6 @@
 #include <WebCore/IntSize.h>
 #include <WebCore/Path.h>
 #include <WebCore/TextFlags.h>
-#include <WebCore/TextIndicator.h>
 #include <wtf/Forward.h>
 
 #include <wtf/Platform.h>
@@ -47,8 +46,8 @@ typedef struct HBITMAP__* HBITMAP;
 #include "RefPtrCairo.h"
 #elif USE(SKIA)
 // Margen: the drag image is the drawing vocabulary's image handle, so the DOM names no Skia type; the Skia port's
-// functions (platform/skia/DragImageSkia.cpp) read and make the Skia image through it.
-#include <WebCore/NativeImage.h>
+// functions (platform/skia/DragImageSkia.cpp) read and make the Skia image through it. The DOM only passes the handle
+// on, so it is declared here and not defined: the DOM does not depend on the drawing vocabulary.
 #include <wtf/RefPtr.h>
 #endif
 
@@ -57,6 +56,8 @@ namespace WebCore {
 class Element;
 class GraphicsClient;
 class Image;
+class NativeImage;
+class TextIndicator;
 class IntRect;
 class Node;
 
@@ -112,23 +113,22 @@ public:
     WEBCORE_EXPORT DragImage(DragImage&&);
     WEBCORE_EXPORT ~DragImage();
 
-    DragImage(RefPtr<TextIndicator> textIndicator, std::optional<Path>&& visiblePath)
-        : m_textIndicator(WTF::move(textIndicator))
-        , m_visiblePath(WTF::move(visiblePath))
-    { }
+    // Margen: the members that copy or release the text indicator or the image handle are defined in DragImage.cpp, next to
+    // the drawing code that defines both, so the DOM can hold a DragImage without the drawing vocabulary's definitions.
+    WEBCORE_EXPORT DragImage(RefPtr<TextIndicator>, std::optional<Path>&& visiblePath);
 
     WEBCORE_EXPORT DragImage& operator=(DragImage&&);
 
-    void setTextIndicator(const RefPtr<TextIndicator> textIndicator) { m_textIndicator = textIndicator; }
+    WEBCORE_EXPORT void setTextIndicator(const RefPtr<TextIndicator>);
     bool hasTextIndicator() const { return !!m_textIndicator; }
-    const RefPtr<TextIndicator> textIndicator() const { return m_textIndicator; }
+    WEBCORE_EXPORT const RefPtr<TextIndicator> textIndicator() const;
 
     void setVisiblePath(const Path& path) { m_visiblePath = path; }
     bool hasVisiblePath() const { return !!m_visiblePath; }
     const std::optional<Path>& visiblePath() const LIFETIME_BOUND { return m_visiblePath; }
 
     explicit operator bool() const { return !!m_dragImageRef; }
-    DragImageRef get() const { return m_dragImageRef; }
+    WEBCORE_EXPORT DragImageRef get() const;
 
 private:
     DragImageRef m_dragImageRef;

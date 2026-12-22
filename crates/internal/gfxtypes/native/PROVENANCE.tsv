@@ -202,3 +202,10 @@ native/Source/WebCore/platform/graphics/transforms/TransformationMatrix.h	webkit
 native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.cpp	webkit/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.cpp	identical	-	-
 native/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	webkit/Source/WebCore/platform/graphics/transforms/TranslateTransformOperation.h	identical	-	-
 native/Source/WebCore/platform/text/WritingMode.h	webkit/Source/WebCore/platform/text/WritingMode.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FilterEffectGeometry.h	webkit/Source/WebCore/platform/graphics/filters/FilterEffectGeometry.h	identical	-	-
+native/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	webkit/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	modified	webkit/Source/WebCore/platform/graphics/filters/FilterEffectVector.h	dep-diet: the effect is declared, not included
+native/Source/WebCore/platform/graphics/filters/FilterEffectValues.h	-	added	-	-
+native/Source/WebCore/platform/graphics/GradientColorStop.h	webkit/Source/WebCore/platform/graphics/GradientColorStop.h	identical	-	-
+native/Source/WebCore/platform/graphics/GradientColorStop.cpp	webkit/Source/WebCore/platform/graphics/GradientColorStop.cpp	identical	webkit/Source/WebCore/platform/graphics/GradientColorStop.cpp	-
+native/Source/WebCore/platform/graphics/GradientColorStops.h	webkit/Source/WebCore/platform/graphics/GradientColorStops.h	identical	-	-
+native/Source/WebCore/platform/graphics/GradientColorStops.cpp	webkit/Source/WebCore/platform/graphics/GradientColorStops.cpp	identical	webkit/Source/WebCore/platform/graphics/GradientColorStops.cpp	-

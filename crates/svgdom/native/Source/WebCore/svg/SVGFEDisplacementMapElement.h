@@ -20,7 +20,7 @@
 
 #pragma once
 
-#include "FEDisplacementMap.h"
+#include "FilterEffectValues.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include <wtf/TZoneMalloc.h>
 

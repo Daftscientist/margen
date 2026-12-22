@@ -22,6 +22,7 @@
 
 #include "ImageBuffer.h"
 #include "LegacyRenderSVGResourceContainer.h"
+#include "GraphicsContext.h"
 #include "SVGUnitTypes.h"
 
 #include <wtf/EnumeratedArray.h>

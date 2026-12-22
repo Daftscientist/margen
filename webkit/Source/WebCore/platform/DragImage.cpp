@@ -26,6 +26,7 @@
 #include "config.h"
 #include "DragImage.h"
 
+#include "NativeImage.h"
 #include "NotImplemented.h"
 #include "TextIndicator.h"
 
@@ -95,6 +96,28 @@ DragImage::DragImage()
 DragImage::DragImage(DragImageRef dragImageRef)
     : m_dragImageRef { dragImageRef }
 {
+}
+
+DragImage::DragImage(RefPtr<TextIndicator> textIndicator, std::optional<Path>&& visiblePath)
+    : m_dragImageRef { nullptr }
+    , m_textIndicator { WTF::move(textIndicator) }
+    , m_visiblePath { WTF::move(visiblePath) }
+{
+}
+
+void DragImage::setTextIndicator(const RefPtr<TextIndicator> textIndicator)
+{
+    m_textIndicator = textIndicator;
+}
+
+const RefPtr<TextIndicator> DragImage::textIndicator() const
+{
+    return m_textIndicator;
+}
+
+DragImageRef DragImage::get() const
+{
+    return m_dragImageRef;
 }
 
 DragImage::DragImage(DragImage&& other)

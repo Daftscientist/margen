@@ -24,11 +24,11 @@
 #pragma once
 
 #include <WebCore/LayoutRepainter.h>
-#include <WebCore/PaintInfo.h>
 #include <WebCore/RenderObject.h>
 
 namespace WebCore {
 
+class AffineTransform;
 class FloatPoint;
 class FloatRect;
 class ImageBuffer;
@@ -40,6 +40,8 @@ class RenderLayerModelObject;
 class LegacyRenderSVGRoot;
 class SVGElement;
 class TransformState;
+// Margen: declared, not included: the SVG DOM, which reaches this header through the renderer headers, draws nothing.
+struct PaintInfo;
 
 namespace Style {
 class ComputedStyle;

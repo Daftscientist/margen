@@ -26,6 +26,7 @@
 
 #include "RenderImageResource.h"
 #include "RenderSVGModelObject.h"
+#include "PaintInfo.h"
 #include "SVGBoundingBoxComputation.h"
 
 namespace WebCore {

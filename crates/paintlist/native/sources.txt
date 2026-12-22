@@ -6,14 +6,11 @@ native/Source/WebCore/platform/graphics/CrossfadeGeneratedImage.cpp
 native/Source/WebCore/platform/graphics/FontCascadePaint.cpp
 native/Source/WebCore/platform/graphics/GeneratedImage.cpp
 native/Source/WebCore/platform/graphics/Gradient.cpp
-native/Source/WebCore/platform/graphics/GradientColorStop.cpp
-native/Source/WebCore/platform/graphics/GradientColorStops.cpp
 native/Source/WebCore/platform/graphics/GradientImage.cpp
 native/Source/WebCore/platform/graphics/GraphicsContext.cpp
 native/Source/WebCore/platform/graphics/GraphicsContextState.cpp
 native/Source/WebCore/platform/graphics/GraphicsContextSwitcher.cpp
 native/Source/WebCore/platform/graphics/GraphicsStyle.cpp
-native/Source/WebCore/platform/graphics/Icon.cpp
 native/Source/WebCore/platform/graphics/Image.cpp
 native/Source/WebCore/platform/graphics/ImageBuffer.cpp
 native/Source/WebCore/platform/graphics/ImageBufferAllocator.cpp

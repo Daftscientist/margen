@@ -23,20 +23,11 @@
 #pragma once
 
 #include <WebCore/FilterEffect.h>
+// Margen: the primitive's parameter values are in gfxtypes, where the SVG DOM reads them.
+#include <WebCore/FilterEffectValues.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
-
-enum class CompositeOperationType : uint8_t {
-    FECOMPOSITE_OPERATOR_UNKNOWN    = 0,
-    FECOMPOSITE_OPERATOR_OVER       = 1,
-    FECOMPOSITE_OPERATOR_IN         = 2,
-    FECOMPOSITE_OPERATOR_OUT        = 3,
-    FECOMPOSITE_OPERATOR_ATOP       = 4,
-    FECOMPOSITE_OPERATOR_XOR        = 5,
-    FECOMPOSITE_OPERATOR_ARITHMETIC = 6,
-    FECOMPOSITE_OPERATOR_LIGHTER    = 7
-};
 
 class FEComposite final : public FilterEffect {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(FEComposite);

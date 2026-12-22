@@ -22,9 +22,7 @@
 #include "config.h"
 #include "SVGFEOffsetElement.h"
 
-#include "FEOffset.h"
 #include "NodeName.h"
-#include "SVGFilterRenderer.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include <wtf/TZoneMallocInlines.h>

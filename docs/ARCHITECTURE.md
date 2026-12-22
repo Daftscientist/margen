@@ -126,9 +126,9 @@ The rules that matter most:
 
 Only normal dependencies count. Build dependencies (`margen-build`, `cc`) run at build time, and development dependencies are for a crate's own tests, which may use crates above it (a layout test installs the `textshape` font backend to lay text out in a real font).
 
-"Not yet cut" lists the dependencies a crate has today that its row does not allow. They are still to be removed, the check accepts them until then, and it fails once one is gone and still listed, so the list only shrinks. The crates they bring in are not counted against the "never reaches" column. What is left, and the plan for it:
+"Not yet cut" lists the dependencies a crate has today that its row does not allow: they are still to be removed. The check accepts them until then and fails once one is gone and still listed, so the list only shrinks. They count against the "never reaches" column like any other dependency, with everything they bring in, so that column always states what a crate reaches today. No crate has a dependency left to cut.
 
-- **`domtree` on `paintlist`.** The DOM holds drawable images (`Image`, `BitmapImage` and `NativeImage` for images and the drag image, `Icon`, `TextIndicator` for find-in-page and drag images, `Path` for image maps), and `svgdom`'s filter elements build the paint layer's filter effects through the DOM's roots. The images and filter effects are to go behind handles that the paint layer fills. The DOM's text measurement (`FontCascade` in form controls, `HTMLMeterElement`'s fallback) already goes through `fontcore`, and no DOM header names a Skia type any more (the drag image is a `NativeImage`), so the crates above the DOM have no Skia headers on their include path.
+The DOM keeps what the paint layer draws as handles it only passes on. A loaded image is a `CachedImage` (`resload`): the DOM asks it the questions it has about the image (whether drawing it taints a canvas, its source URL, its SVG document, its animation setting) and the drawable image behind it is the paint layer's (`CachedImageContent`, installed by the host). A drag image is a `DragImage` whose bitmap and text indicator only the host fills in (`DocumentHost::createDragImageForElement` and `createDragImageForImage`). An SVG filter primitive keeps its filter effect as a `RenderingResource` (`gfxtypes`) that the render layer builds and updates (`DOMSVGRenderLayer`), and the filter values the elements parse (`FilterEffectValues.h`) are in `gfxtypes`.
 
 <!-- check-deps: the table starts here -->
 | Crate | May depend on | Never reaches | Not yet cut |
@@ -153,7 +153,7 @@ Only normal dependencies count. Build dependencies (`margen-build`, `cc`) run at
 | `pixpaint` | `margen-wtf`, `gfxtypes`, `imgcodec`, `paintlist`, `textshape`, `margen-skia` | — | — |
 | `htmlparse` | `margen-wtf`, `webnames` | `cssparse`, `margen-skia`, `pixpaint`, `paintlist`, `fontconfig` | — |
 | `cssparse` | `margen-wtf`, `webnames`, `webdata`, `gfxtypes`, `fontvalues`, `resload` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
-| `domtree` | `margen-wtf`, `margen-abi`, `webnames`, `webdata`, `resload`, `htmlparse`, `cssparse`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | `paintlist` |
+| `domtree` | `margen-wtf`, `margen-abi`, `webnames`, `webdata`, `resload`, `htmlparse`, `cssparse`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `markdom` | `margen-wtf`, `htmlparse`, `cssparse`, `domtree` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `svgdom` | `margen-wtf`, `cssparse`, `domtree`, `markdom` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |
 | `cssstyle` | `margen-wtf`, `resload`, `cssparse`, `domtree`, `svgdom`, `fontcore` | `margen-skia`, `pixpaint`, `paintlist`, `textshape`, `fontconfig` | — |

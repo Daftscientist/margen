@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "FilterEffect.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 
 namespace WebCore {
@@ -14,6 +15,13 @@ namespace WebCore {
 // before (no outsets; an attribute change leaves the effect as it is).
 class SVGFilterEffectBuilder {
 public:
+    // The effect behind the handle an element keeps (SVGFilterPrimitiveStandardAttributes::m_effect): the handle is only ever
+    // one of the effects createFilterEffect built.
+    static FilterEffect* filterEffect(RenderingResource* handle)
+    {
+        return handle ? &downcast<FilterEffect>(static_cast<FilterFunction&>(*handle)) : nullptr;
+    }
+
     static RefPtr<FilterEffect> createFilterEffect(SVGFilterPrimitiveStandardAttributes&, const FilterEffectVector& inputs, const GraphicsContext& destination);
     // Whether the effect changed (and needs repainting).
     static bool setFilterEffectAttribute(SVGFilterPrimitiveStandardAttributes&, FilterEffect&, const QualifiedName&);

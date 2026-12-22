@@ -27,6 +27,7 @@
 
 #include "RenderPtr.h"
 #include "RenderStyleConstants.h"
+#include "GraphicsContext.h"
 #include "Scrollbar.h"
 #include <wtf/HashMap.h>
 

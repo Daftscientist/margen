@@ -48,8 +48,11 @@ fn only_platform_value_code_lives_here() {
         // the crates above. Paths are values here: their geometry needs no rasteriser, and the platform path a paint
         // backend makes is installed through PathBackend.h. The filter operation list is the platform form of a CSS
         // `filter` value; the filter effects that draw it are paintlist's.
+        // The values those are made from are here: a gradient's colour stops, and the parameters, geometry and input
+        // list of a filter effect, which the SVG filter elements parse and keep without the effects.
+        let values = ["GradientColorStop.", "GradientColorStops.", "FilterEffectValues.h", "FilterEffectGeometry.h", "FilterEffectVector.h"];
         for upper in ["GraphicsContext", "NativeImage", "Font", "Gradient", "DisplayList", "Image.", "FE", "FilterEffect", "PaintBackend"] {
-            assert!(!name.starts_with(upper), "{file} belongs to a paint crate");
+            assert!(!name.starts_with(upper) || values.iter().any(|v| name.starts_with(v)), "{file} belongs to a paint crate");
         }
         assert!(!name.starts_with("ImageBuffer") || name == "ImageBufferFormat.h", "{file} belongs to a paint crate");
         assert!(!name.starts_with("Path") || ["PathSegment", "PathElement", "Path.", "PathImpl", "PathStream", "PathTraversalState", "PathBackend"].iter().any(|p| name.starts_with(p)), "{file}");

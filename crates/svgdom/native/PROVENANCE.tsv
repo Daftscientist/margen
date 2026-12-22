@@ -52,7 +52,6 @@ native/Source/WebCore/rendering/LocalFrameViewBase.h	webkit/Source/WebCore/rende
 native/Source/WebCore/rendering/LocalFrameViewLayoutContext.h	webkit/Source/WebCore/rendering/LocalFrameViewLayoutContext.h	moved-modified	webkit/Source/WebCore/page/LocalFrameViewLayoutContext.h	2a27e5e3 Wire G1 runtime services and relocate lower-layer view helpers; dad95dce P6: extract layout ownership and viewport geometry into the rendering view; 72acecbe P6: restore primary header include order and prune declarations; bc9c571a P4 caller handoff: StyleResolutionContexts.cpp, StyleScope.h, StyleDocumentScope.cpp, StyleTreeResolver.cpp, StyleExtractorCustom.h, PositionedLayoutConstraints.cpp, LocalFrameViewLayoutContext.h, RenderLayerScrollableArea.cpp, RenderBlock.cpp, RenderElement.cpp, LocalFrameView.cpp, DocumentPageRuntime.cpp, Page.cpp; +1 more commits
 native/Source/WebCore/rendering/OverlapTestRequestClient.h	webkit/Source/WebCore/rendering/OverlapTestRequestClient.h	identical	-	-
 native/Source/WebCore/rendering/Pagination.h	webkit/Source/WebCore/rendering/Pagination.h	modified	webkit/Source/WebCore/rendering/Pagination.h	2f2f6524 P4: share pagination mode selection in the computed style layer; ee783026 P0b: Z wiring: value headers split out of rendering/ and style/ headers, unused upper includes dropped, resload headers forward-declare svg types (Z43)
-native/Source/WebCore/rendering/PaintInfo.h	webkit/Source/WebCore/rendering/PaintInfo.h	identical	-	-
 native/Source/WebCore/rendering/PaintPhase.h	webkit/Source/WebCore/rendering/PaintPhase.h	identical	-	-
 native/Source/WebCore/rendering/RegionContext.h	webkit/Source/WebCore/rendering/RegionContext.h	identical	-	-
 native/Source/WebCore/rendering/RenderAncestorIterator.h	webkit/Source/WebCore/rendering/RenderAncestorIterator.h	identical	-	-
@@ -116,7 +115,6 @@ native/Source/WebCore/rendering/svg/SVGBoundingBoxComputation.h	webkit/Source/We
 native/Source/WebCore/rendering/svg/SVGInlineTextBox.h	webkit/Source/WebCore/rendering/svg/SVGInlineTextBox.h	identical	-	-
 native/Source/WebCore/rendering/svg/SVGMarkerData.h	webkit/Source/WebCore/rendering/svg/SVGMarkerData.h	identical	-	-
 native/Source/WebCore/rendering/svg/SVGRenderSupport.h	webkit/Source/WebCore/rendering/svg/SVGRenderSupport.h	identical	-	-
-native/Source/WebCore/rendering/svg/SVGRenderingContext.h	webkit/Source/WebCore/rendering/svg/SVGRenderingContext.h	identical	-	-
 native/Source/WebCore/rendering/svg/SVGTextChunk.h	webkit/Source/WebCore/rendering/svg/SVGTextChunk.h	identical	-	-
 native/Source/WebCore/rendering/svg/SVGTextFragment.h	webkit/Source/WebCore/rendering/svg/SVGTextFragment.h	identical	-	-
 native/Source/WebCore/rendering/svg/SVGTextLayoutAttributes.h	webkit/Source/WebCore/rendering/svg/SVGTextLayoutAttributes.h	identical	-	-
@@ -130,9 +128,6 @@ native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGModelObject.h	webkit/S
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGPath.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGPath.h	identical	-	-
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResource.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResource.h	identical	-	-
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceContainer.h	identical	-	-
-native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceGradient.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceGradient.h	identical	-	-
-native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.h	identical	-	-
-native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	identical	-	-
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGRoot.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGRoot.h	identical	-	-
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGShape.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGShape.h	identical	-	-
 native/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	webkit/Source/WebCore/rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	identical	-	-
@@ -541,8 +536,6 @@ native/Source/WebCore/svg/animation/SMILTimeContainer.cpp	webkit/Source/WebCore/
 native/Source/WebCore/svg/animation/SMILTimeContainer.h	webkit/Source/WebCore/svg/animation/SMILTimeContainer.h	identical	-	-
 native/Source/WebCore/svg/animation/SVGSMILElement.cpp	webkit/Source/WebCore/svg/animation/SVGSMILElement.cpp	modified	webkit/Source/WebCore/svg/animation/SVGSMILElement.cpp	238dccd2 M7 WIP: agent edits (dom, page, html, css, loader, platform) up to the rate limit; 032674cd P7: remove SMIL concrete page includes after event-sender inversion; 2e875de3 G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events through the layer interfaces
 native/Source/WebCore/svg/animation/SVGSMILElement.h	webkit/Source/WebCore/svg/animation/SVGSMILElement.h	identical	-	-
-native/Source/WebCore/svg/graphics/filters/SVGFilterExpression.h	webkit/Source/WebCore/svg/graphics/filters/SVGFilterExpression.h	identical	-	-
-native/Source/WebCore/svg/graphics/filters/SVGFilterRenderer.h	webkit/Source/WebCore/svg/graphics/filters/SVGFilterRenderer.h	identical	-	-
 native/Source/WebCore/svg/properties/SVGAnimatedPropertyBase.cpp	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyBase.cpp	modified	webkit/Source/WebCore/svg/properties/SVGAnimatedPropertyBase.cpp	7726def5 G3 Z2 (svgdom 3.96 -> 2.97 MB, 0 seams): the SVG property registry is not one instantiation per owner and caller; the gate boundary names the lower crates in full
 native/Source/WebCore/svg/properties/SVGAnimationAdditiveValueFunctionImpl.cpp	webkit/Source/WebCore/svg/properties/SVGAnimationAdditiveValueFunctionImpl.cpp	identical	-	-
 native/Source/WebCore/svg/properties/SVGAttributeAnimator.cpp	webkit/Source/WebCore/svg/properties/SVGAttributeAnimator.cpp	identical	-	-

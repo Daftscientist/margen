@@ -66,8 +66,9 @@ fn main() {
 }
 
 /// A C++ build with WebKit's flags and this crate's include roots, then those of the crates below it: htmlparse (SegmentedString,
-/// Attribute), the css model with the name tables, the font classes (fontcore, no font backend), the drawing vocabulary
-/// (not yet cut), resload (requests, responses, form data, cached resources), webdata (origins, URL schemes, MIME types, text decoding, numbers and dates), and WTF.
+/// Attribute), the css model with the name tables, the font classes (fontcore, no font backend), resload (requests, responses,
+/// form data, cached resources), webdata (origins, URL schemes, MIME types, text decoding, numbers and dates), and WTF. The
+/// drawing vocabulary (paintlist) is not among them: the DOM draws nothing.
 fn engine_build(native: &std::path::Path) -> cc::Build {
     let mut build = cc::Build::new();
     margen_build::Native::new()
@@ -75,14 +76,13 @@ fn engine_build(native: &std::path::Path) -> cc::Build {
         .dep("margen_htmlparse")
         .dep("margen_cssparse")
         .dep("margen_fontcore")
-        .dep("margen_paintlist")
         .dep("margen_resload")
         .dep("margen_webdata")
         .dep("margen_wtf")
         .configure(&mut build);
     build.define("BUILDING_WebCore", None);
-    // No Skia header is on the include path: the DOM's image and drag image headers name the drawing vocabulary's
-    // handles (not yet cut), never a Skia type.
+    // No Skia or drawing header is on the include path: the DOM's image and drag image headers only declare the drawing
+    // vocabulary's handles, which they pass on.
     build.define("STATICALLY_LINKED_WITH_PAL", None);
     build.define("STATICALLY_LINKED_WITH_WTF", None);
     build

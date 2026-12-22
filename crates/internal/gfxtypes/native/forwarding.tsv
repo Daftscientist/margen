@@ -97,3 +97,8 @@ WebCore/TransformOperations.h	Source/WebCore/platform/graphics/transforms/Transf
 WebCore/TransformationMatrix.h	Source/WebCore/platform/graphics/transforms/TransformationMatrix.h
 WebCore/WindRule.h	Source/WebCore/platform/graphics/WindRule.h
 WebCore/WritingMode.h	Source/WebCore/platform/text/WritingMode.h
+WebCore/FilterEffectGeometry.h	Source/WebCore/platform/graphics/filters/FilterEffectGeometry.h
+WebCore/FilterEffectVector.h	Source/WebCore/platform/graphics/filters/FilterEffectVector.h
+WebCore/FilterEffectValues.h	Source/WebCore/platform/graphics/filters/FilterEffectValues.h
+WebCore/GradientColorStop.h	Source/WebCore/platform/graphics/GradientColorStop.h
+WebCore/GradientColorStops.h	Source/WebCore/platform/graphics/GradientColorStops.h

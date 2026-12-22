@@ -66,7 +66,8 @@ public:
     void scheduleScrollToFocusedElement(SelectionRevealMode) final;
     String filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const final;
     String readPasteboardMarkup(Pasteboard& pasteboard, WebContentReadingPolicy policy) final;
-    DragImageRef createDragImageForElement(Ref<Element>&& element) final;
+    DragImage createDragImageForElement(Ref<Element>&& element) final;
+    DragImage createDragImageForImage(CachedImage&, float deviceScaleFactor) final;
     bool isAssociatedWithPage(const Page*) const final;
     RefPtr<ImageBuffer> snapshotElementForViewTransition(RenderLayerModelObject&, const LayoutRect&, const LayoutSize&) final;
     bool isMainFrame() const final;

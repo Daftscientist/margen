@@ -35,13 +35,9 @@
 #include "CachedResourceRequest.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentResourceRequester.h"
-#include "FEImage.h"
-#include "Image.h"
-#include "NativeImage.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
 #include "SVGPreserveAspectRatioValue.h"
-#include "SVGRenderingContext.h"
 #include "Settings.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -76,8 +72,7 @@ bool SVGFEImageElement::renderingTaintsOrigin() const
 {
     if (!m_cachedImage)
         return false;
-    RefPtr image = protect(m_cachedImage)->image();
-    return image && image->renderingTaintsOrigin();
+    return protect(m_cachedImage)->imageRenderingTaintsOrigin();
 }
 
 void SVGFEImageElement::clearResourceReferences()
@@ -189,22 +184,6 @@ void SVGFEImageElement::notifyFinished(CachedResource&, const NetworkLoadMetrics
         return;
 
     parentRendererHandle->elementStateDidChange(ElementRendererUpdate::SVGMarkForLayoutAndParentResourceInvalidation);
-}
-
-std::tuple<RefPtr<ImageBuffer>, FloatRect> SVGFEImageElement::imageBufferForEffect(const GraphicsContext& destinationContext) const
-{
-    auto targetElement = dynamicDowncast<SVGElement>(SVGURIReference::targetElementFromIRIString(href(), const_cast<SVGFEImageElement&>(*this).treeScopeForSVGReferences()).element);
-    if (!targetElement)
-        return { };
-
-    if (isShadowIncludingDescendantOf(targetElement.get()))
-        return { };
-
-    std::tuple<RefPtr<ImageBuffer>, FloatRect> result;
-    DOMLayerRegistry::render().svg().renderElementToImageBuffer(*targetElement, destinationContext, [&result](RefPtr<ImageBuffer>&& imageBuffer, const FloatRect& imageRect) {
-        result = { WTF::move(imageBuffer), imageRect };
-    });
-    return result;
 }
 
 void SVGFEImageElement::addSubresourceAttributeURLs(OrderedHashSet<URL>& urls) const

@@ -18,7 +18,8 @@ Fails (exit 1) when
   - a workspace crate has no row, or a row names a crate that is not in the workspace,
   - a crate depends on a crate that its row neither allows nor lists as not yet cut,
   - a dependency listed as not yet cut is gone (remove it from the row, so the list only shrinks) or is also allowed,
-  - a crate reaches something in its "never reaches" column through dependencies other than the ones not yet cut.
+  - a crate reaches something in its "never reaches" column, through any of its dependencies: a dependency not yet cut counts
+    with everything it brings in, so the column states what the crate reaches today.
 It also prints, for every crate with dependencies not yet cut, what those still bring in.
 
 Usage: check-deps.py [--root DIR]                    check the workspace at DIR (default: this repository)
@@ -127,7 +128,7 @@ def check(graph, rows):
             problems.append(f'{crate} no longer depends on {dep}: remove it from the "Not yet cut" cell')
         for dep in sorted(pending & allowed):
             problems.append(f'{crate}: {dep} is both allowed and not yet cut')
-        for target, path in sorted(reach(graph, crate, not_yet_cut).items()):
+        for target, path in sorted(reach(graph, crate).items()):
             if target in never:
                 problems.append(f'{crate} reaches {target}, which it must never reach: {" -> ".join(path)}')
         if pending & deps:
@@ -192,7 +193,7 @@ def self_test():
         'paint': (['wtf'], ['skia', 'fontconfig'], []),
         'fonts': (['wtf', 'paint', 'skia', 'fontconfig'], [], []),
         'parse': (['wtf'], ['skia', 'paint', 'fontconfig'], []),
-        'dom': (['wtf', 'parse'], ['skia', 'paint', 'fontconfig'], ['fonts']),
+        'dom': (['wtf', 'parse'], [], ['fonts']),
     }
 
     def variant(crates=None, table_rows=None):
@@ -217,6 +218,9 @@ def self_test():
         ('a crate with no row', variant({'extra': (['wtf'], [], None)}), 'extra: no row in the dependency table'),
         ('a row for no crate', variant(table_rows={'ghost': (['wtf'], [], [])}), 'ghost: has a row in the dependency table but is not a workspace crate'),
         ('a row naming an unknown crate', variant(table_rows={'parse': (['wtf', 'nothing'], [], [])}), 'its row names nothing'),
+        ('a forbidden crate reached through a not-yet-cut dependency',
+         variant(table_rows={'dom': (['wtf', 'parse'], ['paint'], ['fonts'])}),
+         'dom reaches paint, which it must never reach: dom -> fonts -> paint'),
         ('a forbidden crate reached through a not-yet-cut dependency and an allowed one',
          variant({'dom': (['wtf', 'parse', 'fonts', 'paint'], [], None)}, {'dom': (['wtf', 'parse', 'paint'], ['skia', 'paint', 'fontconfig'], ['fonts'])}),
          'dom reaches paint, which it must never reach: dom -> paint'),

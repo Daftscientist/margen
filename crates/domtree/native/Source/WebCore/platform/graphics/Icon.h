@@ -45,7 +45,8 @@ typedef struct HICON__* HICON;
 #endif
 
 // Margen: WebKitGTK's Icon wraps a GIO GIcon (glib/IconGLib.cpp), which is platform code; in the crates an Icon is
-// WebKit's icon for ports without platform icons (Icon.cpp), which holds no image.
+// WebKit's icon for ports without platform icons (Icon.cpp), which holds no image and draws nothing. It is the DOM's: a
+// file input holds the icon of its chosen files, and the DOM does not depend on the drawing vocabulary.
 
 namespace WebCore {
 

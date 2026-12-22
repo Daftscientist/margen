@@ -36,7 +36,6 @@
 #include "HTMLHeadElement.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLTitleElement.h"
-#include "Image.h"
 #include "ImageDocument.h"
 #include "MIMETypeRegistry.h"
 #include "MediaQueryParser.h"

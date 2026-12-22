@@ -26,6 +26,7 @@
 #include "config.h"
 #include "ScrollbarTheme.h"
 
+#include "GraphicsContext.h"
 #include "PlatformMouseEvent.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -46,6 +47,11 @@ ScrollbarButtonPressAction ScrollbarTheme::handleMousePressEvent(Scrollbar&, con
     if (pressedPart == ThumbPart)
         return ScrollbarButtonPressAction::StartDrag;
     return ScrollbarButtonPressAction::Scroll;
+}
+
+void ScrollbarTheme::defaultPaintScrollCorner(ScrollableArea&, GraphicsContext& context, const IntRect& cornerRect)
+{
+    context.fillRect(cornerRect, Color::white);
 }
 
 }

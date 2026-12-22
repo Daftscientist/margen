@@ -76,3 +76,5 @@ native/Source/WebCore/platform/graphics/PathStream.cpp
 native/Source/WebCore/platform/graphics/PathTraversalState.cpp
 native/Source/WebCore/platform/graphics/filters/FilterOperation.cpp
 native/Source/WebCore/platform/graphics/filters/FilterOperations.cpp
+native/Source/WebCore/platform/graphics/GradientColorStop.cpp
+native/Source/WebCore/platform/graphics/GradientColorStops.cpp

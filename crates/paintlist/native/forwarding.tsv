@@ -21,8 +21,6 @@ WebCore/FELighting.h	Source/WebCore/platform/graphics/filters/FELighting.h
 WebCore/Filter.h	Source/WebCore/platform/graphics/filters/Filter.h
 WebCore/FilterEffect.h	Source/WebCore/platform/graphics/filters/FilterEffect.h
 WebCore/FilterEffectApplier.h	Source/WebCore/platform/graphics/filters/FilterEffectApplier.h
-WebCore/FilterEffectGeometry.h	Source/WebCore/platform/graphics/filters/FilterEffectGeometry.h
-WebCore/FilterEffectVector.h	Source/WebCore/platform/graphics/filters/FilterEffectVector.h
 WebCore/FilterFunction.h	Source/WebCore/platform/graphics/filters/FilterFunction.h
 WebCore/FilterImage.h	Source/WebCore/platform/graphics/filters/FilterImage.h
 WebCore/FilterImageBackingStore.h	Source/WebCore/platform/graphics/FilterImageBackingStore.h
@@ -34,8 +32,6 @@ WebCore/GCGLExtension.h	Source/WebCore/platform/graphics/GCGLExtension.h
 WebCore/GCGLSpan.h	Source/WebCore/platform/graphics/GCGLSpan.h
 WebCore/GeneratedImage.h	Source/WebCore/platform/graphics/GeneratedImage.h
 WebCore/Gradient.h	Source/WebCore/platform/graphics/Gradient.h
-WebCore/GradientColorStop.h	Source/WebCore/platform/graphics/GradientColorStop.h
-WebCore/GradientColorStops.h	Source/WebCore/platform/graphics/GradientColorStops.h
 WebCore/GradientImage.h	Source/WebCore/platform/graphics/GradientImage.h
 WebCore/GradientRendererCache.h	Source/WebCore/platform/graphics/GradientRendererCache.h
 WebCore/GraphicsClient.h	Source/WebCore/platform/GraphicsClient.h
@@ -57,7 +53,6 @@ WebCore/ImageBufferPlatformBackend.h	Source/WebCore/platform/graphics/ImageBuffe
 WebCore/ImageBufferResourceLimits.h	Source/WebCore/platform/graphics/ImageBufferResourceLimits.h
 WebCore/ImageControlsButtonPart.h	Source/WebCore/platform/graphics/controls/ImageControlsButtonPart.h
 WebCore/InnerSpinButtonPart.h	Source/WebCore/platform/graphics/controls/InnerSpinButtonPart.h
-WebCore/LayerHostingContextIdentifier.h	Source/WebCore/platform/graphics/LayerHostingContextIdentifier.h
 WebCore/LayerTreeAsTextOptions.h	Source/WebCore/platform/graphics/LayerTreeAsTextOptions.h
 WebCore/LightSource.h	Source/WebCore/platform/graphics/filters/LightSource.h
 WebCore/MenuListButtonPart.h	Source/WebCore/platform/graphics/controls/MenuListButtonPart.h
@@ -77,7 +72,6 @@ WebCore/PixelBufferConversion.h	Source/WebCore/platform/graphics/PixelBufferConv
 WebCore/PlatformControl.h	Source/WebCore/platform/graphics/controls/PlatformControl.h
 WebCore/PlatformGraphicsContext.h	Source/WebCore/platform/graphics/PlatformGraphicsContext.h
 WebCore/PlatformLayer.h	Source/WebCore/platform/graphics/PlatformLayer.h
-WebCore/PlatformLayerIdentifier.h	Source/WebCore/platform/graphics/PlatformLayerIdentifier.h
 WebCore/PlatformPath.h	Source/WebCore/platform/graphics/PlatformPath.h
 WebCore/PointLightSource.h	Source/WebCore/platform/graphics/filters/PointLightSource.h
 WebCore/PreparedGlyphRun.h	Source/WebCore/platform/graphics/PreparedGlyphRun.h

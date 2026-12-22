@@ -28,7 +28,6 @@
 
 #include "CachedImage.h"
 #include "Document.h"
-#include "Image.h"
 #include "SVGDocument.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -58,8 +57,7 @@ IsolatedSVGDocumentContext::~IsolatedSVGDocumentContext()
 
 SVGDocument* IsolatedSVGDocumentContext::document() const
 {
-    RefPtr image = protect(*m_cachedImage)->image();
-    return image ? image->svgDocument() : nullptr;
+    return protect(*m_cachedImage)->imageSVGDocument();
 }
 
 void IsolatedSVGDocumentContext::imageChanged(CachedImage*, const IntRect*)

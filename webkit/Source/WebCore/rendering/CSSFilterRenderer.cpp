@@ -27,6 +27,7 @@
 #include "config.h"
 #include "CSSFilterRenderer.h"
 
+#include "GraphicsContext.h"
 #include "Logging.h"
 #include "ReferencedSVGResources.h"
 #include "RenderElement.h"

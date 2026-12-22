@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "FEComponentTransfer.h"
+#include "FilterEffectValues.h"
 #include "NodeName.h"
 #include "SVGAnimatedPropertyImpl.h"
 #include "SVGElement.h"

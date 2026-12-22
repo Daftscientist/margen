@@ -25,10 +25,15 @@
 
 #pragma once
 
-#include <WebCore/FilterEffect.h>
+#include <wtf/Ref.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
+
+// Margen: a list of the paint layer's filter effects, declared without the effect's definition so that the SVG DOM can
+// name the inputs of a filter primitive without depending on the drawing vocabulary. Code that uses the effects includes
+// FilterEffect.h.
+class FilterEffect;
 
 using FilterEffectVector = Vector<Ref<FilterEffect>>;
 

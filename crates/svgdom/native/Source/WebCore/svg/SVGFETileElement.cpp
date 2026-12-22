@@ -22,7 +22,6 @@
 #include "config.h"
 #include "SVGFETileElement.h"
 
-#include "FETile.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include <wtf/TZoneMallocInlines.h>

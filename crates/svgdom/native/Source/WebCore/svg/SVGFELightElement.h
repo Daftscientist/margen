@@ -22,12 +22,13 @@
 
 #pragma once
 
-#include "LightSource.h"
 #include "SVGAnimatedPropertyImpl.h"
 #include "SVGElement.h"
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
+
+class LightSource;
 
 class SVGFELightElement : public SVGElement {
     WTF_MAKE_TZONE_ALLOCATED(SVGFELightElement);

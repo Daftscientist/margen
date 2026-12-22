@@ -18,7 +18,6 @@
 
 #pragma once
 
-#include "Image.h"
 #include "SharedBuffer.h"
 #include <wtf/HashMap.h>
 #include <wtf/TZoneMalloc.h>
@@ -26,6 +25,10 @@
 #include <wtf/text/StringHash.h>
 
 namespace WebCore {
+
+// Margen: the pasteboard's image is the drawing vocabulary's Image, which the DOM holds and passes on without drawing it, so
+// it is declared here and the members that store or release it are defined in SelectionData.cpp.
+class Image;
 
 class SelectionData {
     WTF_MAKE_TZONE_ALLOCATED(SelectionData);
@@ -53,10 +56,10 @@ public:
     bool hasFilenames() const { return !m_filenames.isEmpty(); }
     void clearURIList() { m_uriList = emptyString(); }
 
-    void setImage(RefPtr<Image>&& newImage) { m_image = WTF::move(newImage); }
+    void setImage(RefPtr<Image>&&);
     const RefPtr<Image>& image() const { return m_image; }
     bool hasImage() const { return m_image; }
-    void clearImage() { m_image = nullptr; }
+    void clearImage();
 
     void setCanSmartReplace(bool canSmartReplace) { m_canSmartReplace = canSmartReplace; }
     bool canSmartReplace() const { return m_canSmartReplace; }

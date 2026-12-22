@@ -23,6 +23,7 @@
 
 #include "ImageBuffer.h"
 #include "LegacyRenderSVGResourceContainer.h"
+#include "GraphicsContext.h"
 #include "Pattern.h"
 #include "PatternAttributes.h"
 #include "SVGPatternElement.h"

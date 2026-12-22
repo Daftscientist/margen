@@ -41,6 +41,11 @@ public:
     void computeIntrinsicDimensions(float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio) final { m_image->computeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, intrinsicRatio); }
     bool hasHDRContent() const final { return m_image->hasHDRContent(); }
     URL sourceURL() const final { return m_image->sourceURL(); }
+    bool renderingTaintsOrigin() const final { return m_image->renderingTaintsOrigin(); }
+    std::optional<bool> allowsAnimation() const final { return m_image->allowsAnimation(); }
+    void setAllowsAnimation(std::optional<bool> allowsAnimation) final { m_image->setAllowsAnimation(allowsAnimation); }
+    SVGDocument* svgDocument() const final { return m_image->svgDocument(); }
+    void subresourcesAreFinished(Document* document, CompletionHandler<void()>&& completionHandler) final { m_image->subresourcesAreFinished(document, WTF::move(completionHandler)); }
 
     void startAnimationAsynchronously() final { m_image->startAnimationAsynchronously(); }
     void stopAnimation() final { m_image->stopAnimation(); }

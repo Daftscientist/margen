@@ -23,7 +23,6 @@
 #include "config.h"
 #include "SVGFEBlendElement.h"
 
-#include "FEBlend.h"
 #include "NodeName.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"

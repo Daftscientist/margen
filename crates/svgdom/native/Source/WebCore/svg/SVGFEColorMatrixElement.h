@@ -21,7 +21,7 @@
 
 #pragma once
 
-#include "FEColorMatrix.h"
+#include "FilterEffectValues.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include <wtf/TZoneMalloc.h>
 

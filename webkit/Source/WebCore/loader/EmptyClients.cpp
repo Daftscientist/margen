@@ -62,6 +62,7 @@
 #include "SearchPopupMenu.h"
 #include "SecurityOriginData.h"
 #include "TextCheckerClient.h"
+#include "TextIndicator.h"
 #include "VisitedLinkStore.h"
 #include <pal/SessionID.h>
 #include <wtf/NeverDestroyed.h>

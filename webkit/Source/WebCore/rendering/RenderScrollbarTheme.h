@@ -26,6 +26,7 @@
 #pragma once
 
 #include "ScrollbarThemeComposite.h"
+#include "GraphicsContext.h"
 
 namespace WebCore {
 

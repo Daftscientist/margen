@@ -21,6 +21,7 @@
 #pragma once
 
 #include "LegacyRenderSVGResourceGradient.h"
+#include "Gradient.h"
 #include "LinearGradientAttributes.h"
 
 namespace WebCore {
