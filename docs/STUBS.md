@@ -883,3 +883,16 @@ Scope that SVG leaves out. Nothing was stubbed to draw it. What works, and the s
 | SMIL: `<animate>`, `<set>`, `<animateTransform>`, `<animateMotion>` | The elements parse and have their classes; their timeline does not start (`SMILTimeContainer`), so a drawing shows its state without the animation. By the scope decision "SMIL: no" ([PROJECT.md](PROJECT.md)). Removed only if the owner decides otherwise. |
 | `<tref>` before the text it refers to | Stays empty. WebKit updates it through DOM mutation events (`SVGTRefTargetEventListener`), which are off by default (`MutationEventsEnabled`), in WebKitGTK too. A `<tref>` after its text works. SVG 2 has no `<tref>`. Removed if the element gets another way to follow its text. |
 | The CSS property `d` | Off, as WebKit ships it (`CSSDPropertyEnabled`). The `d` attribute works. Removed if WebKit turns it on. |
+
+## Painting gaps (2026-12-22)
+
+What the package `gap-paint` left out. The full list, test by test, is groups 120 to 135 of the [conformance gap list](plans/conformance-gaps.md).
+
+| What | Status |
+|---|---|
+| 3D transforms inside SVG drawings | WebKit's default SVG engine draws SVG flat; its layer-based engine, which is off by default, knows layers. HTML is drawn in space since this package, so the LayoutTest `svg/compositing/svg-poster-circle.html`, which compares an SVG scene with the same scene in HTML and asks for the layer-based engine, no longer passes: it passed while both were flat. Removed when SVG elements have 3D transforms (group 123). The test runner ignores the engine a test asks for; whether the layer-based engine passes this test has not been tried. |
+| 3D scenes in columns and in region collection | Content that is split into columns, and the pass that collects event regions, use the flat code: each layer is painted in CSS order with its transform flattened. |
+| `corner-shape` | The painters draw it, but the engine's setting is off, so no page shows it and none of the 56 tests of group 126 passes. With the setting on, and one fix in `rendertree`'s `BorderShape.cpp`, 24 pass. Both are outside this package's paths and wait for their owners. |
+| `border-shape` | Not parsed, so not painted. Needs `cssparse`, `cssstyle` and `rendertree` first (group 125). |
+| `clip-path` on an inline that is broken over several lines | Measured by the rectangle around all its boxes, as WebKit does and its LayoutTest asks. Four web-platform-tests expect the first line's box (group 124). |
+| Masks and clip paths on SVG elements | They take a reference to a `<mask>` or `<clipPath>` only in part: mask images, `mask-mode`, `mask-clip` and the transforms of the clipped element are not followed (group 123). |

@@ -2076,3 +2076,26 @@ Fixes that also change normal grids. The first four and the last were each confi
 - Leaving out the tests of features that are off. Rejected: a list chosen by result hides what is missing.
 
 **Result.** The SVG area went from 845 to 906 of 1,064 (911 with the patch), all enrolled tests from 20,829 to 20,890 of 22,820, with no regression in any suite.
+
+## 2026-12-22: painting 3D transforms without a compositor, and what the painting tests settled (gap-paint)
+
+**Problem.** WebKit draws 3D scenes in its compositor. The engine has none, and WebKit's software painter flattens every transform: no perspective, no shared space, no depth order, no hidden back faces. Other painting tests failed for smaller reasons, and some of them ask for something that WebKit's own tests contradict.
+
+**Decision.**
+
+- **The painter draws a 3D rendering context itself.** Each layer in it becomes a plane. Planes that cross are split, all are sorted from back to front (`DepthSortedPlanes.h`), and planes in the same place keep the order CSS paints them in. If every plane is in one place, the flat code runs.
+- **Perspective is a separate state of the graphics context, not part of its matrix.** `GraphicsContext::concatProjection()` applies a projection after the current matrix, which is affine and cannot hold one. Code that reads or restores the matrix keeps working on the projected plane. A display list records it as an item of its own (`concatenate-projection`), and a context that cannot project draws the affine part.
+- **A transform on the root element does not move the background of the canvas** (CSS Transforms 1, 3).
+- **Gradient stops keep colours outside sRGB until they are mixed.** Only the mixed colour is clamped. A component that is `none` takes the value of the neighbouring stop, so a stop can have one colour towards each side.
+- **A `<mask>` element in `mask-image` is a layer of its own kind.** It has its own region, and the properties that place, size, repeat and clip an image do not apply to it.
+- **The corners of a spread shadow follow CSS Borders 4.** The rule is in the shadow painter and not in the shared shape code, because outlines and margin boxes grow by other rules. Putting it in the shared code broke them.
+- **`clip-path` on an inline of several lines keeps WebKit's box,** the rectangle around all its boxes. The specification does not say which box to take. Four web-platform-tests want the first line's box and one LayoutTest wants WebKit's; the list of passing LayoutTests only grows.
+
+**Alternatives.**
+
+- Turning on WebKit's compositor in software. Rejected: a display list has to hold the scene without layer backings, and the compositor belongs to hosts that draw on a GPU.
+- Making the current matrix a 4x4 matrix. Rejected: every painter and every backend reads it as an affine one.
+- Drawing each plane into a bitmap and warping it. Rejected: text and shapes would lose their edges, and the display list would hold pictures in place of drawing.
+- Turning on the layer-based SVG engine so that SVG has 3D transforms too. Rejected here: "drawing SVG" above keeps WebKit's default engine.
+
+**Result.** 138 more web-platform-tests pass (21,732 of 22,820), and 3 more LayoutTests, with no regression in the web-platform-tests or the render tree dumps. One LayoutTest regressed: `svg/compositing/svg-poster-circle.html` compares an SVG scene with an HTML scene and passed while both were drawn flat ([STUBS.md](STUBS.md#painting-gaps-2026-12-22)). Until its line leaves `tests/layouttests/pass.txt` together with an entry in [KNOWN-ISSUES.md](KNOWN-ISSUES.md), the engine job fails on it.

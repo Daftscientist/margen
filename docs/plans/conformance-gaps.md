@@ -134,9 +134,25 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 112 | [Form controls as grid items: fixed theme sizes, button text colour, overflow of text fields](gaps/grid-form-control-items.md) (opened 2026-12-22) | 6 |  | 6 |  | 2 | 3.0 | style | cssstyle | checked |
 | 113 | [Grid: sizes that depend on each other across the two axes](gaps/grid-track-sizing-cycles.md) (opened 2026-12-22) | 9 |  | 9 |  | 5 | 1.8 | layout | rendertree, boxlayout | checked |
 | 114 | [Grid tests whose reference does not follow the specification or needs another font](gaps/grid-tests-against-reference.md) (opened 2026-12-22) | 25 | 2 | 23 |  | 1 | 25.0 | harness issue | - | checked |
+| 120 | [3D transforms: perspective, preserve-3d, depth order and hidden back faces](gaps/paint-3d-rendering-contexts.md) **(80 of 82 pass)** (opened 2026-12-22) | 82 |  | 82 |  | 4 | 20.5 | paint | paintcompose, paintlist, pixpaint | checked |
+| 121 | [Backgrounds: sizes of images without a ratio, the canvas background, fixed and local attachment](gaps/paint-background-images.md) **(29 of 36 pass)** (opened 2026-12-22) | 36 |  | 36 |  | 2 | 18.0 | paint | paintcompose, rendertree | checked |
+| 122 | [Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment](gaps/paint-mask-layers.md) **(4 of 9 pass)** (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | paint | paintcompose, cssstyle | checked |
+| 123 | [Masks, clip paths, reference boxes and 3D transforms of SVG elements](gaps/svg-mask-and-clip-path.md) (opened 2026-12-22) | 40 |  | 39 | 1 | 6 | 6.7 | paint | paintcompose, rendertree, svgdom | checked |
+| 124 | [clip-path on inlines and with reference boxes](gaps/paint-clip-path-boxes.md) **(3 of 17 pass)** (opened 2026-12-22) | 17 |  | 17 |  | 2 | 8.5 | paint | paintcompose, rendertree | checked |
+| 125 | [border-shape (CSS Borders 4)](gaps/css-border-shape.md) (opened 2026-12-22) | 35 |  | 35 |  | 8 | 4.4 | style | cssparse, cssstyle, rendertree, paintcompose | checked |
+| 126 | [corner-shape (CSS Borders 4)](gaps/css-corner-shape.md) **(24 of 56 pass)** (opened 2026-12-22) | 56 |  | 56 |  | 4 | 14.0 | paint | rendertree, paintcompose, paintlist | checked |
+| 127 | [Equal images fail where a test's fuzzy range starts above zero for one of its two numbers](gaps/wpt-fuzzy-zero-range.md) **(done: 8 of 8 pass)** (opened 2026-12-22) | 8 |  | 8 |  | 0.2 | 40.0 | harness issue | - | checked |
+| 128 | [Gradients: wide colours, none components, hue interpolation, a single stop](gaps/paint-gradients.md) **(12 of 14 pass)** (opened 2026-12-22) | 14 |  | 14 |  | 2 | 7.0 | paint | pixpaint | checked |
+| 129 | [Newer CSS values that painting tests use](gaps/css-values-in-painting-tests.md) (opened 2026-12-22) | 28 |  | 28 |  | 9 | 3.1 | style | cssparse, cssstyle | checked |
+| 130 | [Colours: rec2020 with gamma 2.4, and Lab colours as light as white](gaps/gfx-colour-conversions.md) **(done: 18 of 18 pass)** (opened 2026-12-22) | 18 |  | 18 |  | 0.5 | 36.0 | paint | gfxtypes | checked |
+| 131 | [image-orientation on backgrounds and borders, and in PNG files](gaps/paint-image-orientation.md) **(8 of 10 pass)** (opened 2026-12-22) | 10 |  | 10 |  | 1.5 | 6.7 | paint | paintcompose, pixpaint, imgcodec | checked |
+| 132 | [background-clip: text and border-area](gaps/paint-background-clip-text.md) **(3 of 9 pass)** (opened 2026-12-22) | 9 |  | 9 |  | 2 | 4.5 | paint | paintcompose, pixpaint | checked |
+| 133 | [Shadows, rounded corners and border images: spread radii, fragments, whole tiles](gaps/paint-shadows-and-borders.md) **(6 of 14 pass)** (opened 2026-12-22) | 14 |  | 14 |  | 3 | 4.7 | paint | paintcompose, paintlist, rendertree | checked |
+| 134 | [Pages that differ from their reference by rounding or edge antialiasing](gaps/paint-rounding-differences.md) (opened 2026-12-22) | 17 |  | 17 |  | 4 | 4.2 | paint | pixpaint | checked |
+| 135 | [Painting tests that fail before painting: style, layout and SVG images](gaps/style-and-layout-in-painting-tests.md) (opened 2026-12-22) | 9 |  | 9 |  | 4 | 2.2 | layout | rendertree, cssstyle | probable |
 | | **All 89 groups** | **1752** | **1461** | **120** | **171** | **170.5** | | | | |
 
-The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals.
+The totals above are those of the first triage. Groups 90 to 95 hold tests of earlier groups that still fail for a new cause (90 to 92 from group 1, 93 from group 39, 94 from group 4, 95 from group 15); they are not new failures, so they are not added to the totals. Group 96 holds 62 reftests of `css/css-lists` that failed in the baseline but were in no group of the first triage; they are not added to the totals either. Group 97 holds four LayoutTests that passed before group 16 was done; they are not in the totals either. Group 100 holds two reftests that failed in the baseline but were in no group, group 101 five tests of group 49, and group 102 two tests of group 7; none is added to the totals. Groups 110 to 114 hold the 61 tests of `css/css-grid` that fail after `gap-grid-lanes`: 59 reftests that were in no group, because grid tests were enrolled after the triage (#175), and two cases of group 94. They are not added to the totals. Groups 120 to 135 hold 401 reftests of the painting area (`css-backgrounds`, `css-borders`, `css-color`, `css-images`, `css-masking`, `css-transforms` and `compositing`), which was enrolled after the triage (#192); they are not added to the totals.
 
 ## Progress
 
@@ -204,6 +220,17 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 32. Align: baseline for content alignment, and anchor-center only for self-alignment | `gap-css-d` (2026-12-22) | Done. 8 of 8 pass. |
 | 39. Computed values that keep a keyword or an angle | `gap-css-d` (2026-12-22) | Done. 2 of 6 pass. The 4 background-position cases contradict their own test file and stay failing ([brief](gaps/css-computed-value-keywords.md)). |
 | 94. Grid lanes: how many times an intrinsic auto repeat repeats | `gap-grid-lanes` (2026-12-22) | Done. 12 of 14 pass; the other two contradict the rest of their files and moved to group 114. |
+| 120. 3D transforms: perspective, preserve-3d, depth order and hidden back faces | `gap-paint` (2026-12-22) | Partly done. 80 of 82 pass with the package's changes outside its paths, 77 without them; the causes of the other 2 are in the [brief](gaps/paint-3d-rendering-contexts.md). |
+| 121. Backgrounds: sizes of images without a ratio, the canvas background, fixed and local attachment | `gap-paint` (2026-12-22) | Partly done. 29 of 36 pass; the causes of the other 7 are in the [brief](gaps/paint-background-images.md). |
+| 122. Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment | `gap-paint` (2026-12-22) | Partly done. 4 of 9 pass; the causes of the other 5 are in the [brief](gaps/paint-mask-layers.md). |
+| 124. clip-path on inlines and with reference boxes | `gap-paint` (2026-12-22) | Partly done. 3 of 17 pass; the causes of the other 14 are in the [brief](gaps/paint-clip-path-boxes.md). |
+| 126. corner-shape (CSS Borders 4) | `gap-paint` (2026-12-22) | Partly done. 24 of 56 pass with the package's changes outside its paths, 0 without them; the causes of the other 32 are in the [brief](gaps/css-corner-shape.md). |
+| 127. Equal images fail where a test's fuzzy range starts above zero for one of its two numbers | `gap-paint` (2026-12-22) | Done. 8 of 8 pass with the package's changes outside its paths, 0 without them. |
+| 128. Gradients: wide colours, none components, hue interpolation, a single stop | `gap-paint` (2026-12-22) | Partly done. 12 of 14 pass; the causes of the other 2 are in the [brief](gaps/paint-gradients.md). |
+| 130. Colours: rec2020 with gamma 2.4, and Lab colours as light as white | `gap-paint` (2026-12-22) | Done. 18 of 18 pass with the package's changes outside its paths, 0 without them. |
+| 131. image-orientation on backgrounds and borders, and in PNG files | `gap-paint` (2026-12-22) | Partly done. 8 of 10 pass with the package's changes outside its paths, 5 without them; the causes of the other 2 are in the [brief](gaps/paint-image-orientation.md). |
+| 132. background-clip: text and border-area | `gap-paint` (2026-12-22) | Partly done. 3 of 9 pass; the causes of the other 6 are in the [brief](gaps/paint-background-clip-text.md). |
+| 133. Shadows, rounded corners and border images: spread radii, fragments, whole tiles | `gap-paint` (2026-12-22) | Partly done. 6 of 14 pass with the package's changes outside its paths, 5 without them; the causes of the other 8 are in the [brief](gaps/paint-shadows-and-borders.md). |
 
 Together `gap-css-a` made 313 more tests pass, with no regression in either baseline.
 
@@ -218,6 +245,8 @@ Together `gap-css-c` made 275 more tests pass together with its changes outside 
 Together `gap-inline-floats` made 10 more tests of its groups pass, 7 web-platform-tests and 3 LayoutTests, with no regression in either baseline. Its changes outside its paths added 15 more: 4 web-platform-tests and 11 LayoutTests, 9 of the 15 in these groups. The counts of the groups above are those of the first triage.
 
 `gap-grid-lanes`, with its changes outside its paths, made 494 more web-platform-tests pass (292 without them), 17,937 to 18,443 of 19,302 in the engine job; the other 12 of the difference are list tests that merges after the last baseline update had fixed. LayoutTests are unchanged at 1,201 of 1,385 and 1,031 of 1,060 render tree dumps, with no regression in either baseline. 471 of them are in `css/css-grid`, where 2,540 of 2,601 pass now: grid lanes (CSS Grid 3) placement, stacking-axis alignment, track sizing, baselines, subgrids and `grid-lanes-direction`, the static position of absolutely positioned boxes in a grid, and intrinsic auto repeats. The other 23 are in `css/css-flexbox`: 21 files start with a byte order mark, which was read as text. With `main` at #197 merged, the engine job passes 20,669 of 21,756 web-platform-tests and 1,440 of 1,682 LayoutTests.
+
+`gap-paint` made 138 reftests of the painting area pass that failed when the area was enrolled, and 195 with its changes outside its paths, with no regression in the web-platform-tests and one in the LayoutTests (`svg/compositing/svg-poster-circle.html`, group 123). It also sorted the 206 that remain by cause: most need a property that is not parsed yet, the shapes of `BorderShape`, or the SVG renderer.
 
 ## By stage
 
@@ -1752,3 +1781,206 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Files:** `tests/wpt/`
 - **Stage:** harness issue. **Effort:** 1 days; 25.0 tests per day. **Cause is:** checked.
 - **Brief:** [gaps/grid-tests-against-reference.md](gaps/grid-tests-against-reference.md)
+
+### 120. 3D transforms: perspective, preserve-3d, depth order and hidden back faces
+
+- **Tests:** 82 (82 WPT reftests). List: [gaps/tests/paint-3d-rendering-contexts.txt](gaps/tests/paint-3d-rendering-contexts.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/compositing/mix-blend-mode/mix-blend-mode-blended-with-transform-and-perspective.html`
+  - WPT reftest: `css/compositing/mix-blend-mode/mix-blend-mode-sibling-with-3D-transform.html`
+- **Cause:** WebKit draws 3D scenes in its compositor, which the engine does not have, and its software painter flattens every transform to a 2D one: no perspective, no shared space, no depth order, and back faces that stay visible. The backgrounds of transformed root elements were also transformed.
+- **Status:** Partly done. 80 of 82 pass with the package's changes outside its paths, 77 without them; the causes of the other 2 are in the [brief](gaps/paint-3d-rendering-contexts.md).
+- **Crates:** `paintcompose`, `paintlist`, `pixpaint`
+- **Files:** `crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerPaint.cpp`; `DepthSortedPlanes.h`; `GraphicsContext::concatProjection`
+- **Stage:** paint. **Effort:** 4 days; 20.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-3d-rendering-contexts.md](gaps/paint-3d-rendering-contexts.md)
+
+### 121. Backgrounds: sizes of images without a ratio, the canvas background, fixed and local attachment
+
+- **Tests:** 36 (36 WPT reftests). List: [gaps/tests/paint-background-images.txt](gaps/tests/paint-background-images.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/background-attachment-fixed-inside-transform-1.html`
+  - WPT reftest: `css/css-backgrounds/background-attachment-local-hidden.html`
+- **Cause:** The size of an image that has only a width, only a height or an extreme ratio was computed with a made-up ratio, tiles could become smaller than a pixel, and the background that the root element gives to the canvas started at the canvas and not at the element.
+- **Status:** Partly done. 29 of 36 pass; the causes of the other 7 are in the [brief](gaps/paint-background-images.md).
+- **Crates:** `paintcompose`, `rendertree`
+- **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp`
+- **Stage:** paint. **Effort:** 2 days; 18.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-background-images.md](gaps/paint-background-images.md)
+
+### 122. Masks: <mask> elements as layers, mask-clip: no-clip, one mask per fragment
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/paint-mask-layers.txt](gaps/tests/paint-mask-layers.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-masking/mask-image/backdrop-filter-good-and-bad-mask-image.html`
+  - WPT reftest: `css/css-masking/mask-image/mask-clip-1.html`
+- **Cause:** A mask layer that refers to a `<mask>` element was drawn like an image, shape by shape and always by its luminance; a mask with `no-clip` was still cut at the border box.
+- **Status:** Partly done. 4 of 9 pass; the causes of the other 5 are in the [brief](gaps/paint-mask-layers.md).
+- **Crates:** `paintcompose`, `cssstyle`
+- **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp` (`paintMaskElement`); `LegacyRenderSVGResourceMaskerPaint.cpp`
+- **Stage:** paint. **Effort:** 2 days; 4.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-mask-layers.md](gaps/paint-mask-layers.md)
+
+### 123. Masks, clip paths, reference boxes and 3D transforms of SVG elements
+
+- **Tests:** 40 (39 WPT reftests and 1 LayoutTest). List: [gaps/tests/svg-mask-and-clip-path.txt](gaps/tests/svg-mask-and-clip-path.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-masking/clip-path-svg-content/clip-path-shape-circle-003.svg`
+  - WPT reftest: `css/css-masking/clip-path-svg-content/clip-path-shape-circle-004.svg`
+- **Cause:** WebKit's default SVG engine takes only the first mask layer, and only when it is a `<mask>` element: images, `mask-repeat`, `mask-position`, `mask-clip` and `mask-composite` have no effect on SVG elements. The basic shapes of `clip-path` ignore the transform and the `viewBox` of the element they clip, and 3D transforms are drawn flat.
+- **Crates:** `paintcompose`, `rendertree`, `svgdom`
+- **Files:** `crates/rendertree/native/Source/WebCore/rendering/svg/SVGRenderSupport.cpp`; `crates/paintcompose/native/Source/WebCore/paint/g5/svg-geo/`
+- **Stage:** paint. **Effort:** 6 days; 6.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/svg-mask-and-clip-path.md](gaps/svg-mask-and-clip-path.md)
+
+### 124. clip-path on inlines and with reference boxes
+
+- **Tests:** 17 (17 WPT reftests). List: [gaps/tests/paint-clip-path-boxes.txt](gaps/tests/paint-clip-path-boxes.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-masking/clip-path/clip-path-element-userSpaceOnUse-003.html`
+  - WPT reftest: `css/css-masking/clip-path/clip-path-element-userSpaceOnUse-004.html`
+- **Cause:** `clip-path` did nothing on an inline element, and a reference box without a shape ignored the corners of the box.
+- **Status:** Partly done. 3 of 17 pass; the causes of the other 14 are in the [brief](gaps/paint-clip-path-boxes.md).
+- **Crates:** `paintcompose`, `rendertree`
+- **Files:** `crates/paintcompose/native/Source/WebCore/paint/g5/h/RenderLayerPaint.cpp` (`clipPathReferenceShape`, `setupClipPath`)
+- **Stage:** paint. **Effort:** 2 days; 8.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-clip-path-boxes.md](gaps/paint-clip-path-boxes.md)
+
+### 125. border-shape (CSS Borders 4)
+
+- **Tests:** 35 (35 WPT reftests). List: [gaps/tests/css-border-shape.txt](gaps/tests/css-border-shape.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/background-clip/clip-border-shape-table-part-background.html`
+  - WPT reftest: `css/css-borders/border-shape-absolute-coords-shape.tentative.html`
+- **Cause:** The property is not in WebKit 2.54.3: it is not parsed, so the boxes keep their rectangular borders.
+- **Crates:** `cssparse`, `cssstyle`, `rendertree`, `paintcompose`
+- **Files:** `webkit/Source/WebCore/css/CSSProperties.json`; `crates/rendertree/native/Source/WebCore/rendering/BorderShape.cpp`
+- **Stage:** style. **Effort:** 8 days; 4.4 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-border-shape.md](gaps/css-border-shape.md)
+
+### 126. corner-shape (CSS Borders 4)
+
+- **Tests:** 56 (56 WPT reftests). List: [gaps/tests/css-corner-shape.txt](gaps/tests/css-corner-shape.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-borders/corner-shape/corner-shape-backdrop-filter-overflow.html`
+  - WPT reftest: `css/css-borders/corner-shape/corner-shape-backdrop-filter.html`
+- **Cause:** The property was behind a setting that is off. With the setting on, the shapes of shadows, outlines and inner edges are not those of the current draft.
+- **Status:** Partly done. 24 of 56 pass with the package's changes outside its paths, 0 without them; the causes of the other 32 are in the [brief](gaps/css-corner-shape.md).
+- **Crates:** `rendertree`, `paintcompose`, `paintlist`
+- **Files:** `webkit/Source/Margen/Engine.cpp`; `crates/rendertree/native/Source/WebCore/rendering/BorderShape.cpp`; `CornerShapeUtilities.cpp`
+- **Stage:** paint. **Effort:** 4 days; 14.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-corner-shape.md](gaps/css-corner-shape.md)
+
+### 127. Equal images fail where a test's fuzzy range starts above zero for one of its two numbers
+
+- **Tests:** 8 (8 WPT reftests). List: [gaps/tests/wpt-fuzzy-zero-range.txt](gaps/tests/wpt-fuzzy-zero-range.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-images/gradient/gradient-eval-001.html`
+  - WPT reftest: `css/css-images/gradient/gradient-eval-002.html`
+- **Cause:** The tests allow, for example, 0 to 1 levels of difference on 100 to 1,000 pixels. The runner asks for both ranges, so a page that equals its reference exactly fails.
+- **Status:** Done. 8 of 8 pass with the package's changes outside its paths, 0 without them.
+- **Crates:** none (the test runner)
+- **Files:** `webkit/Source/Margen/reftest.cpp`
+- **Stage:** harness issue. **Effort:** 0.2 days; 40.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/wpt-fuzzy-zero-range.md](gaps/wpt-fuzzy-zero-range.md)
+
+### 128. Gradients: wide colours, none components, hue interpolation, a single stop
+
+- **Tests:** 14 (14 WPT reftests). List: [gaps/tests/paint-gradients.txt](gaps/tests/paint-gradients.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-images/gradient/display-p3-linear-gradient.html`
+  - WPT reftest: `css/css-images/gradient/gradient-decreasing-hue-lch.html`
+- **Cause:** Stops outside of sRGB were clipped before they were interpolated, `none` counted as 0, and gradients that are linear in Display P3 were interpolated in another space.
+- **Status:** Partly done. 12 of 14 pass; the causes of the other 2 are in the [brief](gaps/paint-gradients.md).
+- **Crates:** `pixpaint`
+- **Files:** `crates/pixpaint/native/Source/WebCore/platform/graphics/skia/GradientSkia.cpp`
+- **Stage:** paint. **Effort:** 2 days; 7.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-gradients.md](gaps/paint-gradients.md)
+
+### 129. Newer CSS values that painting tests use
+
+- **Tests:** 28 (28 WPT reftests). List: [gaps/tests/css-values-in-painting-tests.txt](gaps/tests/css-values-in-painting-tests.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/background-clip/clip-border-area-text.html`
+  - WPT reftest: `css/css-borders/tentative/border-radius-side-shorthands/border-radius-side-shorthands-001.html`
+- **Cause:** The declarations are not parsed, or their computed value is the old one, so the pages are painted without them.
+- **Crates:** `cssparse`, `cssstyle`
+- **Files:** `crates/cssparse/`; `crates/cssstyle/`; `webkit/Source/WebCore/css/CSSProperties.json`
+- **Stage:** style. **Effort:** 9 days; 3.1 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/css-values-in-painting-tests.md](gaps/css-values-in-painting-tests.md)
+
+### 130. Colours: rec2020 with gamma 2.4, and Lab colours as light as white
+
+- **Tests:** 18 (18 WPT reftests). List: [gaps/tests/gfx-colour-conversions.txt](gaps/tests/gfx-colour-conversions.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-color/lch-009.html`
+  - WPT reftest: `css/css-color/lch-010.html`
+- **Cause:** CSS Color 4 changed the transfer function of `rec2020` to a plain gamma of 2.4, and a Lab, LCH, Oklab or Oklch colour with a lightness of 100% or more is white, whatever its hue.
+- **Status:** Done. 18 of 18 pass with the package's changes outside its paths, 0 without them.
+- **Crates:** `gfxtypes`
+- **Files:** `crates/internal/gfxtypes/native/Source/WebCore/platform/graphics/ColorTransferFunctions.h`; `ColorConversion.h`
+- **Stage:** paint. **Effort:** 0.5 days; 36.0 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/gfx-colour-conversions.md](gaps/gfx-colour-conversions.md)
+
+### 131. image-orientation on backgrounds and borders, and in PNG files
+
+- **Tests:** 10 (10 WPT reftests). List: [gaps/tests/paint-image-orientation.txt](gaps/tests/paint-image-orientation.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-images/image-orientation/image-orientation-background-position.html`
+  - WPT reftest: `css/css-images/image-orientation/image-orientation-border-image.html`
+- **Cause:** Backgrounds, border images and scaled content images used the size and the source rectangle of the unrotated image, and Exif data was read from JPEG files only.
+- **Status:** Partly done. 8 of 10 pass with the package's changes outside its paths, 5 without them; the causes of the other 2 are in the [brief](gaps/paint-image-orientation.md).
+- **Crates:** `paintcompose`, `pixpaint`, `imgcodec`
+- **Files:** `BackgroundPainter::orientedImageSize`; `BitmapImage.cpp`; `GraphicsContextSkia.cpp`; `crates/support/imgcodec/native/Source/WebCore/platform/image-decoders/png/PNGImageDecoder.cpp`
+- **Stage:** paint. **Effort:** 1.5 days; 6.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-image-orientation.md](gaps/paint-image-orientation.md)
+
+### 132. background-clip: text and border-area
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/paint-background-clip-text.txt](gaps/tests/paint-background-clip-text.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/background-clip/clip-border-area-complex-color.html`
+  - WPT reftest: `css/css-backgrounds/background-clip/clip-text-blend-mode.html`
+- **Cause:** The text of descendants that have a layer of their own (positioned, translucent or transformed ones) was missing from the mask that `background-clip: text` makes.
+- **Status:** Partly done. 3 of 9 pass; the causes of the other 6 are in the [brief](gaps/paint-background-clip-text.md).
+- **Crates:** `paintcompose`, `pixpaint`
+- **Files:** `crates/paintcompose/native/Source/WebCore/paint/g5/b2/RenderBoxModelPaint.cpp` (`paintTextOfDescendantLayers`)
+- **Stage:** paint. **Effort:** 2 days; 4.5 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-background-clip-text.md](gaps/paint-background-clip-text.md)
+
+### 133. Shadows, rounded corners and border images: spread radii, fragments, whole tiles
+
+- **Tests:** 14 (14 WPT reftests). List: [gaps/tests/paint-shadows-and-borders.txt](gaps/tests/paint-shadows-and-borders.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/css-backgrounds/box-shadow-radius-000.html`
+  - WPT reftest: `css/css-backgrounds/box-shadow-radius-001.html`
+- **Cause:** A shadow with spread had corners that were too round, an inset shadow that fills its box painted over the border, a fragment of an inline shrank its corners for the ones it does not have, and `border-image-repeat: round` rounded the number of tiles up.
+- **Status:** Partly done. 6 of 14 pass with the package's changes outside its paths, 5 without them; the causes of the other 8 are in the [brief](gaps/paint-shadows-and-borders.md).
+- **Crates:** `paintcompose`, `paintlist`, `rendertree`
+- **Files:** `crates/paintcompose/native/Source/WebCore/rendering/BackgroundPainter.cpp`; `crates/paintlist/native/Source/WebCore/platform/graphics/Image.cpp`; `crates/rendertree/native/Source/WebCore/rendering/BorderShape.cpp`
+- **Stage:** paint. **Effort:** 3 days; 4.7 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-shadows-and-borders.md](gaps/paint-shadows-and-borders.md)
+
+### 134. Pages that differ from their reference by rounding or edge antialiasing
+
+- **Tests:** 17 (17 WPT reftests). List: [gaps/tests/paint-rounding-differences.txt](gaps/tests/paint-rounding-differences.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/compositing/mix-blend-mode/mix-blend-mode-blended-element-overflow-hidden-and-border-radius.html`
+  - WPT reftest: `css/compositing/mix-blend-mode/mix-blend-mode-filter.html`
+- **Cause:** The page and its reference reach the same picture in two ways, and 8-bit layers or antialiased edges round differently: most differ by one or two levels.
+- **Crates:** `pixpaint`
+- **Files:** `crates/pixpaint/native/Source/WebCore/platform/graphics/skia/`
+- **Stage:** paint. **Effort:** 4 days; 4.2 tests per day. **Cause is:** checked.
+- **Brief:** [gaps/paint-rounding-differences.md](gaps/paint-rounding-differences.md)
+
+### 135. Painting tests that fail before painting: style, layout and SVG images
+
+- **Tests:** 9 (9 WPT reftests). List: [gaps/tests/style-and-layout-in-painting-tests.txt](gaps/tests/style-and-layout-in-painting-tests.txt). Opened 2026-12-22 by `gap-paint`.
+- **Examples:**
+  - WPT reftest: `css/compositing/svg/mix-blend-mode-in-svg-image.html`
+  - WPT reftest: `css/css-backgrounds/first-letter-space-not-selected.html`
+- **Cause:** Singletons whose cause is in style, layout or the document of an SVG image.
+- **Crates:** `rendertree`, `cssstyle`
+- **Files:** `crates/rendertree/native/`; `crates/cssstyle/native/`; `webkit/Source/WebCore/svg/graphics/SVGImage.cpp`
+- **Stage:** layout. **Effort:** 4 days; 2.2 tests per day. **Cause is:** probable.
+- **Brief:** [gaps/style-and-layout-in-painting-tests.md](gaps/style-and-layout-in-painting-tests.md)
