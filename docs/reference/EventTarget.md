@@ -87,7 +87,7 @@ static margen_status listen(margen_element* button)
 Removes a listener added with `addEventListener`. It must be the same listener, for the same type, with the same
 `capture` setting; the other options do not matter. Removing a listener that was never added does nothing.
 
-Note: in Python, Rust and C++ keep the listener object you added to remove it later; a new closure is a different
+Note: Keep the listener you added, so that you can take it away later. A new one made from the same function is another
 listener.
 
 ```python

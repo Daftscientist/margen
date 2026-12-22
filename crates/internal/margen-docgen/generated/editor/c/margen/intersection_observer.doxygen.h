@@ -19,7 +19,7 @@ extern "C" {
  * @struct margen_intersection_observer
  * The `IntersectionObserver` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#interface-intersectionobserver
  * @see https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver
  */
@@ -37,7 +37,7 @@ extern "C" {
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-intersectionobserver
  */
 margen_status margen_intersection_observer_new(margen_document* document, margen_intersection_observer_callback callback, const margen_intersection_observer_init* options, margen_intersection_observer** result);
@@ -51,7 +51,7 @@ margen_status margen_intersection_observer_new(margen_document* document, margen
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html#root
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-root
  */
 margen_node* margen_intersection_observer_root(margen_intersection_observer* self);
@@ -65,7 +65,7 @@ margen_node* margen_intersection_observer_root(margen_intersection_observer* sel
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html#rootMargin
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-rootmargin
  */
 margen_string margen_intersection_observer_root_margin(margen_intersection_observer* self);
@@ -79,7 +79,7 @@ margen_string margen_intersection_observer_root_margin(margen_intersection_obser
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html#scrollMargin
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-scrollmargin
  */
 margen_string margen_intersection_observer_scroll_margin(margen_intersection_observer* self);
@@ -93,7 +93,7 @@ margen_string margen_intersection_observer_scroll_margin(margen_intersection_obs
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html#thresholds
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-thresholds
  */
 margen_f64_array margen_intersection_observer_thresholds(margen_intersection_observer* self);
@@ -107,7 +107,7 @@ margen_f64_array margen_intersection_observer_thresholds(margen_intersection_obs
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html#observe
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-observe
  */
 margen_status margen_intersection_observer_observe(margen_intersection_observer* self, margen_element* target);
@@ -121,7 +121,7 @@ margen_status margen_intersection_observer_observe(margen_intersection_observer*
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html#unobserve
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-unobserve
  */
 margen_status margen_intersection_observer_unobserve(margen_intersection_observer* self, margen_element* target);
@@ -133,7 +133,7 @@ margen_status margen_intersection_observer_unobserve(margen_intersection_observe
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html#disconnect
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-disconnect
  */
 margen_status margen_intersection_observer_disconnect(margen_intersection_observer* self);
@@ -147,7 +147,7 @@ margen_status margen_intersection_observer_disconnect(margen_intersection_observ
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserver.html#takeRecords
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserver-takerecords
  */
 margen_status margen_intersection_observer_take_records(margen_intersection_observer* self, margen_intersection_observer_entry_array* result);
@@ -156,7 +156,7 @@ margen_status margen_intersection_observer_take_records(margen_intersection_obse
  * @struct margen_intersection_observer_entry
  * The `IntersectionObserverEntry` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserverEntry.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#interface-intersectionobserverentry
  * @see https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserverEntry
  */
@@ -170,7 +170,7 @@ margen_status margen_intersection_observer_take_records(margen_intersection_obse
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserverEntry.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-intersectionobserverentry
  */
 margen_status margen_intersection_observer_entry_new(const margen_intersection_observer_entry_init* intersection_observer_entry_init, margen_intersection_observer_entry** result);
@@ -182,7 +182,7 @@ margen_status margen_intersection_observer_entry_new(const margen_intersection_o
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserverEntry.html#time
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-time
  */
 double margen_intersection_observer_entry_time(margen_intersection_observer_entry* self);
@@ -196,7 +196,7 @@ double margen_intersection_observer_entry_time(margen_intersection_observer_entr
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserverEntry.html#rootBounds
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-rootbounds
  */
 margen_dom_rect_read_only* margen_intersection_observer_entry_root_bounds(margen_intersection_observer_entry* self);
@@ -210,7 +210,7 @@ margen_dom_rect_read_only* margen_intersection_observer_entry_root_bounds(margen
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserverEntry.html#boundingClientRect
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-boundingclientrect
  */
 margen_dom_rect_read_only* margen_intersection_observer_entry_bounding_client_rect(margen_intersection_observer_entry* self);
@@ -224,7 +224,7 @@ margen_dom_rect_read_only* margen_intersection_observer_entry_bounding_client_re
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserverEntry.html#intersectionRect
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-intersectionrect
  */
 margen_dom_rect_read_only* margen_intersection_observer_entry_intersection_rect(margen_intersection_observer_entry* self);
@@ -236,7 +236,7 @@ margen_dom_rect_read_only* margen_intersection_observer_entry_intersection_rect(
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserverEntry.html#isIntersecting
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-isintersecting
  */
 bool margen_intersection_observer_entry_is_intersecting(margen_intersection_observer_entry* self);
@@ -248,7 +248,7 @@ bool margen_intersection_observer_entry_is_intersecting(margen_intersection_obse
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserverEntry.html#intersectionRatio
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-intersectionratio
  */
 double margen_intersection_observer_entry_intersection_ratio(margen_intersection_observer_entry* self);
@@ -262,7 +262,7 @@ double margen_intersection_observer_entry_intersection_ratio(margen_intersection
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/IntersectionObserverEntry.html#target
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://w3c.github.io/IntersectionObserver/#dom-intersectionobserverentry-target
  */
 margen_element* margen_intersection_observer_entry_target(margen_intersection_observer_entry* self);

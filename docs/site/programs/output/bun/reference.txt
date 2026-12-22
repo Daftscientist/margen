@@ -41,6 +41,9 @@ done
 == Event.type
 kind = "click"
 done
+== EventListener.constructor
+click
+done
 == EventTarget.addEventListener
 click
 done

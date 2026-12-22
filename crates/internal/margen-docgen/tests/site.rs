@@ -1,5 +1,6 @@
 //! The site, the files for agents and the editor files, built from the fixture (tests/common/mod.rs): the real
-//! WebIDL, a few descriptions, two guides and a bare page template. tests/checkout.rs checks the real site.
+//! WebIDL, excerpts of the bindings, a few guides and programs, and bare templates. tests/checkout.rs checks the real
+//! site.
 
 mod common;
 
@@ -13,7 +14,7 @@ fn files() -> &'static BTreeMap<String, Vec<u8>> {
     static FILES: OnceLock<BTreeMap<String, Vec<u8>>> = OnceLock::new();
     FILES.get_or_init(|| {
         let theme = site::Theme::load(&common::fixture_inputs().site.join("theme")).expect("the theme loads");
-        site::build(common::fixture(), &theme, None).expect("the site builds").into_iter().collect()
+        site::build(common::fixture(), &theme, None, &site::Options::default()).expect("the site builds").into_iter().collect()
     })
 }
 
@@ -23,52 +24,69 @@ fn text(path: &str) -> String {
 
 #[test]
 fn every_page_is_html_and_markdown_at_the_same_path() {
-    let html: Vec<&String> = files().keys().filter(|p| p.ends_with(".html") && *p != "404.html").collect();
-    assert!(html.len() > 900, "only {} pages", html.len());
-    for p in html {
-        let md = p.replace(".html", ".md");
-        assert!(files().contains_key(&md), "{p} has no Markdown twin {md}");
-        // Each page names its Markdown twin, for agents and for copying.
-        let page = text(p);
-        let leaf = md.rsplit('/').next().unwrap();
-        assert!(page.contains(&format!("type=\"text/markdown\" href=\"{leaf}\"")), "{p} does not link {leaf}");
+    common::assert_every_page_has_a_markdown_twin(files());
+}
+
+#[test]
+fn every_link_leads_somewhere() {
+    common::assert_links_lead_somewhere(files());
+}
+
+#[test]
+fn no_placeholder_is_left() {
+    for (path, bytes) in files().iter().filter(|(p, _)| p.ends_with(".html") || p.ends_with(".md")) {
+        assert!(!String::from_utf8_lossy(bytes).contains("{{"), "{path} has a placeholder nobody filled");
     }
 }
 
 #[test]
-fn every_language_has_the_same_pages() {
-    let paths = |l: Lang| -> Vec<String> {
-        let prefix = format!("{}/", l.slug());
-        files().keys().filter_map(|p| p.strip_prefix(&prefix)).filter(|p| p.ends_with(".md") && !p.starts_with("guides/")).map(String::from).collect()
-    };
-    let rust = paths(Lang::Rust);
-    for l in Lang::ALL {
-        assert_eq!(paths(l), rust, "{} has different reference pages from Rust", l.title());
+fn the_parts_of_the_site() {
+    let pages: Vec<&str> = files().keys().filter_map(|p| p.strip_suffix(".md")).collect();
+    for page in ["index", "status", "learn/index", "learn/threads", "python/index", "python/install", "python/quickstart", "python/read", "python/reference/index", "python/reference/Element"] {
+        assert!(pages.contains(&page), "{page} is built: {pages:?}");
+    }
+    // A guide for one language is only in that language.
+    assert!(pages.contains(&"c/memory") && !pages.contains(&"rust/memory"));
+}
+
+#[test]
+fn a_reference_lists_what_the_language_has() {
+    // Every language has `add`; the excerpts of the Python and the Bun binding lack `contains`.
+    for lang in Lang::ALL {
+        let page = text(&format!("{}/reference/DOMTokenList.md", lang.slug()));
+        assert!(page.contains("{#add}"), "{}: {page}", lang.title());
+        assert_eq!(page.contains("{#contains}"), !matches!(lang, Lang::Python | Lang::Bun), "{}: {page}", lang.title());
     }
 }
 
 #[test]
-fn reference_pages_have_the_same_structure_in_every_language() {
-    // The second-level headings of a page are the same in every language, so a reader (or an agent) who knows where
-    // something is on one page knows where it is on all of them.
-    let headings = |l: Lang, iface: &str| -> Vec<String> { text(&format!("{}/reference/{iface}.md", l.slug())).lines().filter(|x| x.starts_with("## ")).map(String::from).collect() };
-    for iface in ["Element", "DOMTokenList", "Window", "Document", "CSSStyleDeclaration"] {
-        let rust = headings(Lang::Rust, iface);
-        assert!(rust.iter().any(|h| h == "## Members"), "{iface}: {rust:?}");
-        for l in Lang::ALL {
-            assert_eq!(headings(l, iface), rust, "{iface} in {}", l.title());
-        }
+fn a_member_has_its_signature_words_result_and_errors() {
+    let page = text("python/reference/Element.md");
+    for part in [
+        "### `get_attribute` {#getAttribute}\n\nReads an attribute.\n",
+        "```python\nget_attribute(qualified_name: str) -> str | None\n```",
+        "- **Takes:**\n  - `qualified_name`: the name\n",
+        // null is said as Python says it.
+        "- **Gives:** The value, or `None`.",
+        "Example:\n\n```python\nlang = element.get_attribute(\"lang\")\n```\n\nGives:\n\n```text\nlang = \"en\"\n```",
+    ] {
+        assert!(page.contains(part), "{part:?} is on the page: {page}");
     }
+    let tokens = text("python/reference/DOMTokenList.md");
+    assert!(tokens.contains("- **Errors:** `margen.SyntaxError_` if a token is the empty string."), "{tokens}");
+    assert!(text("c/reference/DOMTokenList.md").contains("- **Errors:** `MARGEN_SYNTAX_ERR` if a token is the empty string."));
+    // Only C has rules about who releases what.
+    assert!(text("c/reference/Element.md").contains("Who owns what:") && !page.contains("Who owns what:"));
 }
 
 #[test]
-fn pages_say_what_works_today() {
-    let token_list = text("python/reference/DOMTokenList.md");
-    assert!(token_list.contains("| Available | 9 of 9 members |"), "{token_list}");
-    let window = text("c/reference/Window.md");
-    assert!(window.contains("designed, not implemented yet"), "the Window page says it is designed only");
-    let coverage = text("rust/reference/coverage.md");
-    assert!(coverage.contains("DOMTokenList"));
+fn a_member_that_fails_has_a_badge_and_no_example() {
+    let page = text("python/reference/Element.md");
+    let id = page.split("### `id`").nth(1).unwrap().split("###").next().unwrap();
+    assert!(id.contains("*Does not work yet.*") && !id.contains("Example:"), "{id}");
+    assert!(text("python/reference/Element.html").contains("<a class=\"badge\" href=\"../../status.html\">Does not work yet</a>"));
+    // It does not count as a call that works.
+    assert!(text("python/reference/index.md").contains("6 calls on 4 kinds of object"), "{}", text("python/reference/index.md"));
 }
 
 #[test]
@@ -81,18 +99,25 @@ fn members_link_the_specification_and_mdn() {
 }
 
 #[test]
-fn the_language_switcher_and_search_are_on_every_language_page() {
+fn switching_the_language_keeps_the_page() {
     for l in Lang::ALL {
         let page = text(&format!("{}/reference/Element.html", l.slug()));
-        // The switcher offers every language, and the script keeps the reader's place when switching.
         for other in Lang::ALL {
-            assert!(page.contains(other.title()), "{} page lists {}", l.title(), other.title());
+            let link = if l == other { "Element.html".to_string() } else { format!("../../{}/reference/Element.html", other.slug()) };
+            assert!(page.contains(&format!("href=\"{link}\" data-lang=\"{}\"", other.slug())), "{} page links {}", l.title(), other.title());
         }
-        assert!(page.contains(&format!("placeholder=\"Search {}\"", l.title())), "the search box names the language");
-        let index = text(&format!("{}/search.json", l.slug()));
-        assert!(index.contains("\"u\":\"reference/Element.html\""), "{} search index has Element", l.title());
     }
-    assert_eq!(text("assets/site.js"), std::fs::read_to_string(common::fixture_inputs().site.join("theme/site.js")).unwrap(), "the theme's script is copied");
+    // A page the other language does not have leads to that language's home.
+    assert!(text("c/memory.html").contains("href=\"../rust/index.html\" data-lang=\"rust\""));
+}
+
+#[test]
+fn search_finds_a_member_by_its_own_name_and_by_its_web_name() {
+    let c = text("c/search.json");
+    assert!(c.contains("[\"margen_element_get_attribute\",\"c/reference/Element.html#getAttribute\",\"margen_element\",\"Reads an attribute.\",\"getAttribute\"]"), "{c}");
+    let python = text("python/search.json");
+    assert!(python.contains("\"python/read.html#set-it\"") && python.contains("\"learn/threads.html\""), "sections and Learn Margen are found: {python}");
+    assert!(!python.contains("margen_element") && !python.contains("\"contains\""), "nothing of another language is: {python}");
 }
 
 #[test]
@@ -102,26 +127,29 @@ fn files_for_agents() {
     for l in Lang::ALL {
         assert!(index.contains(&format!("llms-full-{}.txt", l.slug())), "llms.txt links the full {} file", l.title());
         let full = text(&format!("llms-full-{}.txt", l.slug()));
-        assert!(full.contains(&format!("Page: {}/reference/Element.md", l.slug())));
-        assert!(full.contains(&format!("Page: {}/guides/getting-started.md", l.slug())));
+        for page in ["learn/threads.md".to_string(), format!("{}/reference/Element.md", l.slug()), format!("{}/quickstart.md", l.slug())] {
+            assert!(full.contains(&format!("Page: {page}")), "{page} is in the {} file", l.title());
+        }
     }
-    assert!(text("llms-full-c.txt").contains("Page: c/guides/c-memory.md"), "the C memory guide is in the C file");
-    assert!(!text("llms-full-python.txt").contains("c-memory"), "and only there");
+    assert!(text("llms-full-c.txt").contains("Page: c/memory.md"), "the C memory guide is in the C file");
+    assert!(!text("llms-full-python.txt").contains("c/memory"), "and only there");
 }
 
 #[test]
-fn guides_are_in_every_language_with_its_own_code() {
-    let python = text("python/guides/getting-started.md");
-    let c = text("c/guides/getting-started.md");
-    assert!(python.contains("```python") && !python.contains("```ts") && !python.contains("Only for C."), "the Python page has only Python code: {python}");
-    assert!(c.contains("Only for C.") && !c.contains("```python"), "the C page has the C passage and no Python: {c}");
-    // An `example` block, rendered with the language's names, and a {{member}} link in the language's names.
-    assert!(python.contains("classes = element.class_list"), "{python}");
-    assert!(python.contains("[`get_attribute`](../reference/Element.md#getAttribute)"), "{python}");
-    assert!(text("bun/guides/getting-started.md").contains("const classes = element.classList;"));
-    assert!(c.contains("margen_element_class_list(element)"), "{c}");
-    // A guide for one language is only in that language.
-    assert!(files().contains_key("c/guides/c-memory.html") && !files().contains_key("rust/guides/c-memory.html"));
+fn the_status_page_says_what_works_in_each_language() {
+    let page = text("status.md");
+    assert!(page.contains("| Read names and attributes | yes | yes | yes | yes | yes |"), "{page}");
+    assert!(page.contains("| Find with CSS selectors | not yet | not yet | not yet | not yet | not yet |"), "no excerpt has querySelector: {page}");
+    assert!(page.contains("| Paint | Simple pages |"), "the README's table: {page}");
+    assert!(page.contains("Measured on 2026-01-02."));
+}
+
+#[test]
+fn the_home_page_shows_the_programs_that_ran() {
+    let home = text("index.html");
+    assert!(home.contains("<code>open()</code>") && home.contains("data-step=\"tap\""), "{home}");
+    assert!(home.contains("\"rust\":{\"name\":\"Rust\",\"file\":\"demo.rs\""), "{home}");
+    assert!(home.contains("1 by 2"), "the size that a program measured");
 }
 
 #[test]

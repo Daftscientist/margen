@@ -329,6 +329,8 @@ pub fn build(docs: &Docs, theme: &Theme, brand: Option<&Path>, options: &Options
         pieces: vec![Piece::Html { html: "<div class=\"start\"><a class=\"go-first\" href=\"index.html\"><b>Home</b><span>Start again</span></a><a class=\"go-first two\" href=\"learn/index.html\"><b>Learn</b><span>What Margen is</span></a><a class=\"go-first three\" href=\"status.html\"><b>Status</b><span>What works today</span></a></div>".into(), markdown: String::new(), headings: Vec::new() }],
     };
     let html = html_page(docs, theme, &paths, &missing, &options.base);
+    // It is the one page without a Markdown twin: the links to it go.
+    let html = without_links_to(&html, "404.md");
     files.push(("404.html".into(), rooted(&html, &options.base).into_bytes()));
     files.extend(theme.assets.iter().cloned());
     for (name, bytes) in &docs.programs.pictures {
@@ -342,6 +344,17 @@ pub fn build(docs: &Docs, theme: &Theme, brand: Option<&Path>, options: &Options
     }
     files.sort_by(|a, b| a.0.cmp(&b.0));
     Ok(files)
+}
+
+/// The page without its `<a>` and `<link>` elements that lead to `target`.
+fn without_links_to(html: &str, target: &str) -> String {
+    let mut out = html.to_string();
+    while let Some(at) = out.find(&format!("href=\"{target}\"")) {
+        let start = out[..at].rfind('<').unwrap_or(at);
+        let end = if out[start..].starts_with("<a") { out[at..].find("</a>").map(|n| at + n + 4) } else { out[at..].find('>').map(|n| at + n + 1) };
+        out.replace_range(start..end.unwrap_or(out.len()), "");
+    }
+    out
 }
 
 /// Makes the relative links of a page at the site's root start at `base`, so that they work from any address.
@@ -362,6 +375,11 @@ fn rooted(html: &str, base: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_without_a_twin_has_no_link_to_it() {
+        assert_eq!(without_links_to(r#"<link rel="x" href="404.md"><p><a href="a.md">a</a><a class="b" href="404.md">text</a></p>"#, "404.md"), r#"<p><a href="a.md">a</a></p>"#);
+    }
 
     #[test]
     fn links_of_the_404_page_start_at_the_base() {

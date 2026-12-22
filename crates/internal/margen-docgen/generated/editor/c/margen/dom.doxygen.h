@@ -701,7 +701,7 @@ margen_status margen_dom_token_list_contains(margen_dom_token_list* self, margen
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if a token is the empty string; `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if a token contains a space, tab or newline.
+ * `MARGEN_SYNTAX_ERR` if a token is the empty string; `MARGEN_INVALID_CHARACTER_ERR` if a token contains a space, tab or newline.
  *
  * @par Example
  * ```c
@@ -735,7 +735,7 @@ margen_status margen_dom_token_list_add(margen_dom_token_list* self, margen_str_
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if a token is the empty string; `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if a token contains whitespace.
+ * `MARGEN_SYNTAX_ERR` if a token is the empty string; `MARGEN_INVALID_CHARACTER_ERR` if a token contains whitespace.
  *
  * @par Example
  * ```c
@@ -772,7 +772,7 @@ margen_status margen_dom_token_list_remove(margen_dom_token_list* self, margen_s
  * @return true if the token is in the list afterwards.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the token is the empty string; `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if it contains whitespace.
+ * `MARGEN_SYNTAX_ERR` if the token is the empty string; `MARGEN_INVALID_CHARACTER_ERR` if it contains whitespace.
  *
  * @par Example
  * ```c
@@ -813,7 +813,7 @@ margen_status margen_dom_token_list_toggle(margen_dom_token_list* self, margen_s
  * @return true if the old token was found and replaced, false if it was not in the list (and nothing changed).
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if either token is the empty string; `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if either contains whitespace.
+ * `MARGEN_SYNTAX_ERR` if either token is the empty string; `MARGEN_INVALID_CHARACTER_ERR` if either contains whitespace.
  *
  * @par Example
  * ```c
@@ -850,16 +850,16 @@ margen_status margen_dom_token_list_replace(margen_dom_token_list* self, margen_
  * @return true if the token is supported.
  *
  * @par Errors
- * `TypeError` (`MARGEN_TYPE_ERROR`) for lists without a set of supported tokens, such as `classList`.
+ * `MARGEN_TYPE_ERROR` for lists without a set of supported tokens, such as `classList`.
  *
  * @par Example
  * ```c
- * static margen_status example(margen_dom_token_list* list)
+ * static margen_status example(margen_dom_token_list* rel)
  * {
  *     margen_status status = MARGEN_OK;
  *     bool ok = false;
  *
- *     status = margen_dom_token_list_supports(list, margen_str_from_cstr("preload"), &ok);
+ *     status = margen_dom_token_list_supports(rel, margen_str_from_cstr("preload"), &ok);
  *     if (status != MARGEN_OK)
  *         goto done;
  *
@@ -1351,7 +1351,7 @@ margen_document_type* margen_document_doctype(margen_document* self);
 margen_element* margen_document_document_element(margen_document* self);
 
 /**
- * Makes a new element with the given tag name, not yet in the document: add it with `append`, `insertBefore` or similar.
+ * Makes a new element with the given tag name, not yet in the document. Add it with `appendChild`.
  * In an HTML document the name is lower-cased and the element is in the HTML namespace, so `createElement("DIV")` makes
  * a `<div>` that is an `HTMLDivElement`.
  *
@@ -1366,7 +1366,7 @@ margen_element* margen_document_document_element(margen_document* self);
  * @return the new element.
  *
  * @par Errors
- * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not a valid element name (it is empty or contains a space, for example).
+ * `MARGEN_INVALID_CHARACTER_ERR` if the name is not a valid element name (it is empty or contains a space, for example).
  *
  * @par Example
  * ```c
@@ -1406,7 +1406,7 @@ margen_status margen_document_create_element(margen_document* self, margen_str l
  * @return the new element.
  *
  * @par Errors
- * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not valid; `NamespaceError` (`MARGEN_NAMESPACE_ERR`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
+ * `MARGEN_INVALID_CHARACTER_ERR` if the name is not valid; `MARGEN_NAMESPACE_ERR` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml` with the wrong one).
  *
  * @par Example
  * ```c
@@ -1621,24 +1621,32 @@ margen_status margen_document_create_text_node(margen_document* self, margen_str
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @return the new `CDATASection`.
+ * @return the new CDATA section.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) in an HTML document; `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the data contains `]]>`.
+ * `MARGEN_NOT_SUPPORTED_ERR` in an HTML document; `MARGEN_INVALID_CHARACTER_ERR` if the data contains `]]>`.
  *
  * @par Example
  * ```c
  * static margen_status example(margen_document* document)
  * {
  *     margen_status status = MARGEN_OK;
+ *     margen_dom_implementation* factory = NULL;
+ *     margen_xml_document* drawing = NULL;
  *     margen_cdata_section* section = NULL;
  *
- *     status = margen_document_create_cdata_section(document, margen_str_from_cstr("a < b"), &section);
+ *     factory = margen_document_implementation(document);
+ *     status = margen_dom_implementation_create_document(factory, margen_str_from_cstr("http://www.w3.org/2000/svg"), margen_str_from_cstr("svg"), NULL, &drawing);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_document_create_cdata_section(margen_xml_document_as_document(drawing), margen_str_from_cstr("a < b"), &section);
  *     if (status != MARGEN_OK)
  *         goto done;
  *
  * done:
  *     margen_cdata_section_release(section);
+ *     margen_xml_document_release(drawing);
+ *     margen_dom_implementation_release(factory);
  *     return status;
  * }
  * ```
@@ -1699,7 +1707,7 @@ margen_status margen_document_create_comment(margen_document* self, margen_str d
  * @return the new `ProcessingInstruction`.
  *
  * @par Errors
- * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the target is not a valid name or the data contains `?>`.
+ * `MARGEN_INVALID_CHARACTER_ERR` if the target is not a valid name or the data contains `?>`.
  *
  * @par Example
  * ```c
@@ -1740,7 +1748,7 @@ margen_status margen_document_create_processing_instruction(margen_document* sel
  * @return the copy, not yet in the document.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the node is a document or a shadow root.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the node is a document or a shadow root.
  *
  * @par Example
  * ```c
@@ -1780,7 +1788,7 @@ margen_status margen_document_import_node(margen_document* self, margen_node* no
  * @return the same node.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the node is a document; `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if it is a shadow root.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the node is a document; `MARGEN_HIERARCHY_REQUEST_ERR` if it is a shadow root.
  *
  * @par Example
  * ```c
@@ -1820,7 +1828,7 @@ margen_status margen_document_adopt_node(margen_document* self, margen_node* nod
  * @return the new `Attr`.
  *
  * @par Errors
- * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not valid.
+ * `MARGEN_INVALID_CHARACTER_ERR` if the name is not valid.
  *
  * @par Example
  * ```c
@@ -1859,7 +1867,7 @@ margen_status margen_document_create_attribute(margen_document* self, margen_str
  * @return the new `Attr`.
  *
  * @par Errors
- * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not valid; `NamespaceError` (`MARGEN_NAMESPACE_ERR`) if the prefix and namespace do not fit together.
+ * `MARGEN_INVALID_CHARACTER_ERR` if the name is not valid; `MARGEN_NAMESPACE_ERR` if the prefix and namespace do not fit together.
  *
  * @par Example
  * ```c
@@ -1886,7 +1894,7 @@ margen_status margen_document_create_attribute_ns(margen_document* self, margen_
 
 /**
  * The old way to make an event: pass the name of an event interface (`"Event"`, `"MouseEvent"`, `"CustomEvent"`), then
- * call the event's `init...` method before dispatching it. Prefer the event's constructor (`new Event("change")`).
+ * start it with its own old method before you send it. Prefer the constructor of the event.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -1899,7 +1907,7 @@ margen_status margen_document_create_attribute_ns(margen_document* self, margen_
  * @return a new, uninitialised event of that interface.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the name is not an interface this method knows.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the name is not an interface this method knows.
  *
  * @par Example
  * ```c
@@ -2415,7 +2423,7 @@ uint32_t margen_document_child_element_count(margen_document* self);
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would not be a valid document (two root elements, for example).
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if the result would not be a valid document (two root elements, for example).
  *
  * @par Example
  * ```c
@@ -2455,7 +2463,7 @@ margen_status margen_document_prepend(margen_document* self, margen_node_or_stri
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would not be a valid document (two root elements, or text at the top level).
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if the result would not be a valid document (two root elements, or text at the top level).
  *
  * @par Example
  * ```c
@@ -2494,7 +2502,7 @@ margen_status margen_document_append(margen_document* self, margen_node_or_strin
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would not be a valid document.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if the result would not be a valid document.
  *
  * @par Example
  * ```c
@@ -2535,7 +2543,7 @@ margen_status margen_document_replace_children(margen_document* self, margen_nod
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the move would make an invalid document or the node is not in the same document; `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `child` is not a child of the document.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if the move would make an invalid document or the node is not in the same document; `MARGEN_NOT_FOUND_ERR` if `child` is not a child of the document.
  *
  * @par Example
  * ```c
@@ -2572,7 +2580,7 @@ margen_status margen_document_move_before(margen_document* self, margen_node* no
  * @return the first match, or null.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ * `MARGEN_SYNTAX_ERR` if the selector is not valid CSS.
  *
  * @par Example
  * ```c
@@ -2612,7 +2620,7 @@ margen_status margen_document_query_selector(margen_document* self, margen_str s
  * @return a `NodeList` in document order; empty if nothing matches.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ * `MARGEN_SYNTAX_ERR` if the selector is not valid CSS.
  *
  * @par Example
  * ```c
@@ -3385,8 +3393,7 @@ margen_string margen_element_class_name(margen_element* self);
 margen_status margen_element_set_class_name(margen_element* self, margen_str value);
 
 /**
- * The element's classes as a live `DOMTokenList` over the `class` attribute: `add`, `remove`, `toggle` and `contains`
- * work on single classes.
+ * The element's classes as a list. A change to the list changes the `class` attribute, and the other way round.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -3626,7 +3633,7 @@ margen_status margen_element_get_attribute_names(margen_element* self, margen_st
 
 /**
  * The value of an attribute, by name. In an HTML document, the name is matched in lower case for HTML elements, so
- * `getAttribute("HREF")` finds `href`.
+ * `"HREF"` finds `href`.
  *
  * @note an attribute's value and the matching property can differ: `getAttribute("href")` gives what was written (`"/about"`), while `link.href` gives the resolved URL.
  *
@@ -3717,7 +3724,7 @@ margen_status margen_element_get_attribute_ns(margen_element* self, margen_str n
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
+ * `MARGEN_INVALID_CHARACTER_ERR` if the name is not a valid attribute name (it is empty or contains spaces, quotes, `=`, `>` or `/`).
  *
  * @par Example
  * ```c
@@ -3750,7 +3757,7 @@ margen_status margen_element_set_attribute(margen_element* self, margen_str qual
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not valid; `NamespaceError` (`MARGEN_NAMESPACE_ERR`) if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
+ * `MARGEN_INVALID_CHARACTER_ERR` if the name is not valid; `MARGEN_NAMESPACE_ERR` if the prefix and namespace do not fit together (a prefix with no namespace, or `xml`/`xmlns` with the wrong one).
  *
  * @par Example
  * ```c
@@ -3846,7 +3853,7 @@ margen_status margen_element_remove_attribute_ns(margen_element* self, margen_st
  * @return true if the attribute is present afterwards.
  *
  * @par Errors
- * `InvalidCharacterError` (`MARGEN_INVALID_CHARACTER_ERR`) if the name is not a valid attribute name.
+ * `MARGEN_INVALID_CHARACTER_ERR` if the name is not a valid attribute name.
  *
  * @par Example
  * ```c
@@ -4022,7 +4029,7 @@ margen_status margen_element_get_attribute_node_ns(margen_element* self, margen_
  * @return the attribute node it replaced, or null.
  *
  * @par Errors
- * `InUseAttributeError` (`MARGEN_INUSE_ATTRIBUTE_ERR`) if the attribute belongs to another element.
+ * `MARGEN_INUSE_ATTRIBUTE_ERR` if the attribute belongs to another element.
  *
  * @par Example
  * ```c
@@ -4061,7 +4068,7 @@ margen_status margen_element_set_attribute_node(margen_element* self, margen_att
  * @return the attribute node it replaced, or null.
  *
  * @par Errors
- * `InUseAttributeError` (`MARGEN_INUSE_ATTRIBUTE_ERR`) if the attribute belongs to another element.
+ * `MARGEN_INUSE_ATTRIBUTE_ERR` if the attribute belongs to another element.
  *
  * @par Example
  * ```c
@@ -4100,7 +4107,7 @@ margen_status margen_element_set_attribute_node_ns(margen_element* self, margen_
  * @return the removed attribute node.
  *
  * @par Errors
- * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if the attribute is not one of this element's.
+ * `MARGEN_NOT_FOUND_ERR` if the attribute is not one of this element's.
  *
  * @par Example
  * ```c
@@ -4141,7 +4148,7 @@ margen_status margen_element_remove_attribute_node(margen_element* self, margen_
  * @return the new shadow root.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
+ * `MARGEN_NOT_SUPPORTED_ERR` if the element cannot host a shadow root (only custom elements and a fixed list of HTML elements such as `div`, `span`, `article` and `section` can) or already has one.
  *
  * @par Example
  * ```c
@@ -4236,7 +4243,7 @@ margen_shadow_root* margen_element_open_or_closed_shadow_root(margen_element* se
  * @return the matching element, or null if neither it nor any ancestor matches.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ * `MARGEN_SYNTAX_ERR` if the selector is not valid CSS.
  *
  * @par Example
  * ```c
@@ -4273,7 +4280,7 @@ margen_status margen_element_closest(margen_element* self, margen_str selectors,
  * @return true if it matches.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ * `MARGEN_SYNTAX_ERR` if the selector is not valid CSS.
  *
  * @par Example
  * ```c
@@ -4309,7 +4316,7 @@ margen_status margen_element_matches(margen_element* self, margen_str selectors,
  * @return true if the element matches.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ * `MARGEN_SYNTAX_ERR` if the selector is not valid CSS.
  *
  * @par Example
  * ```c
@@ -4457,7 +4464,7 @@ margen_status margen_element_get_elements_by_class_name(margen_element* self, ma
  * @return the inserted element, or null if it could not be placed (before or after an element with no parent).
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if `where` is not one of the four positions.
+ * `MARGEN_SYNTAX_ERR` if `where` is not one of the four positions.
  *
  * @par Example
  * ```c
@@ -4497,7 +4504,7 @@ margen_status margen_element_insert_adjacent_element(margen_element* self, marge
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if `where` is not one of the four positions.
+ * `MARGEN_SYNTAX_ERR` if `where` is not one of the four positions.
  *
  * @par Example
  * ```c
@@ -7472,7 +7479,7 @@ margen_status margen_element_set_aria_value_text(margen_element* self, margen_st
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if a node cannot go there.
  *
  * @par Example
  * ```c
@@ -7506,7 +7513,7 @@ margen_status margen_element_before(margen_element* self, margen_node_or_string_
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if a node cannot go there.
  *
  * @par Example
  * ```c
@@ -7545,7 +7552,7 @@ margen_status margen_element_after(margen_element* self, margen_node_or_string_s
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if a node cannot go there.
  *
  * @par Example
  * ```c
@@ -7792,7 +7799,7 @@ uint32_t margen_element_child_element_count(margen_element* self);
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if a node cannot go there.
  *
  * @par Example
  * ```c
@@ -7827,7 +7834,7 @@ margen_status margen_element_prepend(margen_element* self, margen_node_or_string
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if a node cannot go there.
  *
  * @par Example
  * ```c
@@ -7866,7 +7873,7 @@ margen_status margen_element_append(margen_element* self, margen_node_or_string_
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if a node cannot go there.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if a node cannot go there.
  *
  * @par Example
  * ```c
@@ -7891,7 +7898,7 @@ margen_status margen_element_append(margen_element* self, margen_node_or_string_
 margen_status margen_element_replace_children(margen_element* self, margen_node_or_string_slice nodes);
 
 /**
- * Moves a node to just before `child` inside this element (to the end with `child` null), keeping its state: unlike
+ * Moves a node to just before `child` inside this element (or to the end without `child`), keeping its state: unlike
  * removing and inserting it, it does not reset focus, animations or iframes.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
@@ -7901,7 +7908,7 @@ margen_status margen_element_replace_children(margen_element* self, margen_node_
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the move is not allowed, including moving between documents; `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `child` is not a child of this element.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if the move is not allowed, including moving between documents; `MARGEN_NOT_FOUND_ERR` if `child` is not a child of this element.
  *
  * @par Example
  * ```c
@@ -7939,7 +7946,7 @@ margen_status margen_element_move_before(margen_element* self, margen_node* node
  * @return the first match, or null.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ * `MARGEN_SYNTAX_ERR` if the selector is not valid CSS.
  *
  * @par Example
  * ```c
@@ -7979,7 +7986,7 @@ margen_status margen_element_query_selector(margen_element* self, margen_str sel
  * @return a `NodeList` in document order; empty if nothing matches.
  *
  * @par Errors
- * `SyntaxError` (`MARGEN_SYNTAX_ERR`) if the selector is not valid CSS.
+ * `MARGEN_SYNTAX_ERR` if the selector is not valid CSS.
  *
  * @par Example
  * ```c
@@ -8705,9 +8712,7 @@ margen_status margen_event_target_new(margen_document* document, margen_event_ta
  * listener promises not to call `preventDefault`) and `signal` (an `AbortSignal` that removes the listener when it is
  * aborted).
  *
- * @note a listener is a function in Python, Rust, C++ and JavaScript, or an object with a `handleEvent` method in JavaScript. In C it is a `margen_event_listener` handle made with `margen_event_listener_new` from a function pointer and user data; the engine calls `free_user_data` once when it lets go of the listener.
- *
- * @note an exception or panic inside a listener is reported and does not reach the engine or the caller of `dispatchEvent`, as on the web.
+ * @note An error inside a listener is reported. It does not reach the caller of `dispatchEvent`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -8745,7 +8750,7 @@ margen_status margen_event_target_add_event_listener(margen_event_target* self, 
  * Removes a listener added with `addEventListener`. It must be the same listener, for the same type, with the same
  * `capture` setting; the other options do not matter. Removing a listener that was never added does nothing.
  *
- * @note in Python, Rust and C++ keep the listener object you added to remove it later; a new closure is a different listener.
+ * @note Keep the listener you added, so that you can take it away later. A new one made from the same function is another listener.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -8768,9 +8773,9 @@ margen_status margen_event_target_add_event_listener(margen_event_target* self, 
 margen_status margen_event_target_remove_event_listener(margen_event_target* self, margen_str type, margen_event_listener* listener, const margen_event_listener_options_or_bool* options);
 
 /**
- * Sends an event to this target: it travels down from the window through each ancestor (capture), reaches the target,
+ * Sends an event to this target. It travels down from the window through each ancestor (capture), reaches the target,
  * then travels back up (bubble) if the event `bubbles`. Each listener on the path runs in turn. The call returns when
- * every listener has run.
+ * every listener has run. A listener stops what a cancelable event would do with `preventDefault`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -8778,10 +8783,10 @@ margen_status margen_event_target_remove_event_listener(margen_event_target* sel
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @return false if a listener called `preventDefault` on a cancelable event, true otherwise.
+ * @return false if a listener stopped what the event would do, true otherwise.
  *
  * @par Errors
- * `InvalidStateError` (`MARGEN_INVALID_STATE_ERR`) if the event is already being dispatched, or was never initialised.
+ * `MARGEN_INVALID_STATE_ERR` if the event is already being dispatched, or was never initialised.
  *
  * @par Example
  * ```c
@@ -9378,7 +9383,7 @@ margen_string margen_node_node_name(margen_node* self);
 
 /**
  * The absolute URL relative links in this node's document are resolved against: the document's `<base href>` if it has
- * one, otherwise the window's `baseURL`.
+ * one, otherwise the base URL of the window.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -9938,7 +9943,7 @@ margen_status margen_node_normalize(margen_node* self);
  * @return the copy.
  *
  * @par Errors
- * `NotSupportedError` (`MARGEN_NOT_SUPPORTED_ERR`) for a shadow root, which cannot be cloned this way.
+ * `MARGEN_NOT_SUPPORTED_ERR` for a shadow root, which cannot be cloned this way.
  *
  * @par Example
  * ```c
@@ -10205,7 +10210,7 @@ margen_status margen_node_lookup_namespace_uri(margen_node* self, margen_str pre
 margen_status margen_node_is_default_namespace(margen_node* self, margen_str namespace_uri, bool* result);
 
 /**
- * Inserts a node as a child of this one, just before `child`; with `child` null it goes at the end, like `appendChild`.
+ * Inserts a node as a child of this one, just before `child`. Without `child` it goes at the end, like `appendChild`.
  * If the node is already somewhere in a tree it is moved, not copied. A document fragment inserts all its children
  * instead of itself and is left empty.
  *
@@ -10220,7 +10225,7 @@ margen_status margen_node_is_default_namespace(margen_node* self, margen_str nam
  * @return the inserted node.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `child` is not a child of this node.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if the insertion would make an invalid tree (a node inside itself, a second root element in a document, text directly in a document); `MARGEN_NOT_FOUND_ERR` if `child` is not a child of this node.
  *
  * @par Example
  * ```c
@@ -10265,7 +10270,7 @@ margen_status margen_node_insert_before(margen_node* self, margen_node* node, ma
  * @return the added node.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if the result would be an invalid tree, such as a node inside itself or a second root element in a document.
  *
  * @par Example
  * ```c
@@ -10310,7 +10315,7 @@ margen_status margen_node_append_child(margen_node* self, margen_node* node, mar
  * @return the replaced child, now detached.
  *
  * @par Errors
- * `HierarchyRequestError` (`MARGEN_HIERARCHY_REQUEST_ERR`) if the result would be an invalid tree; `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if `child` is not a child of this node.
+ * `MARGEN_HIERARCHY_REQUEST_ERR` if the result would be an invalid tree; `MARGEN_NOT_FOUND_ERR` if `child` is not a child of this node.
  *
  * @par Example
  * ```c
@@ -10349,7 +10354,7 @@ margen_status margen_node_replace_child(margen_node* self, margen_node* node, ma
  * @return the removed child.
  *
  * @par Errors
- * `NotFoundError` (`MARGEN_NOT_FOUND_ERR`) if it is not a child of this node.
+ * `MARGEN_NOT_FOUND_ERR` if it is not a child of this node.
  *
  * @par Example
  * ```c
@@ -10598,7 +10603,7 @@ margen_string margen_processing_instruction_target(margen_processing_instruction
 
 /**
  * @struct margen_range
- * The `Range` interface, as the specification defines it.
+ * A part of a document between two points.
  *
  * @see https://daftscientist.github.io/margen/c/reference/Range.html
  * @see https://dom.spec.whatwg.org/#interface-range
@@ -10908,7 +10913,9 @@ margen_status margen_range_compare_point(margen_range* self, margen_node* node, 
 margen_status margen_range_intersects_node(margen_range* self, margen_node* node, bool* result);
 
 /**
- * The `expand` method of `Range`, as the specification defines it.
+ * Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
+ *
+ * Needs the Layout engine (and Style) in the window.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -10918,6 +10925,7 @@ margen_status margen_range_intersects_node(margen_range* self, margen_node* node
  *
  * @see https://daftscientist.github.io/margen/c/reference/Range.html#expand
  * @see https://dom.spec.whatwg.org/#dom-range-expand
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Range/expand
  */
 margen_status margen_range_expand(margen_range* self, margen_str unit);
 

@@ -398,9 +398,6 @@ case: `data-user-id` is `userId`. Setting or deleting an entry sets or removes t
 
 Returns: a `DOMStringMap`, the same object every time.
 
-Note: in Python it behaves like a `dict`, in JavaScript like a plain object, in Rust and C++ it has `get`, `set` and
-`remove`.
-
 ```example
 data = element.dataset
 ```

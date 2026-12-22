@@ -28,7 +28,7 @@ class Image:
     png = image.to_png()
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/Image.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     @property
@@ -46,7 +46,7 @@ class Image:
         width = image.width
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Image.html#width
+        See: https://daftscientist.github.io/margen/status.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -65,7 +65,7 @@ class Image:
         height = image.height
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Image.html#height
+        See: https://daftscientist.github.io/margen/status.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -83,7 +83,7 @@ class Image:
         png = image.to_png()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Image.html#toPNG
+        See: https://daftscientist.github.io/margen/status.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -99,7 +99,7 @@ def rasterize(display_list: DisplayList, *, scale: float = 1) -> Image:
 
     Returns: an `Image`.
 
-    Raises: `RangeError` (`ValueError`) if `scale` is not a positive finite number, or the image would be larger than the rasterizer can allocate.
+    Raises: `ValueError` if `scale` is not a positive finite number, or the image would be larger than the rasterizer can allocate.
 
     Example:
     ```python
@@ -109,7 +109,7 @@ def rasterize(display_list: DisplayList, *, scale: float = 1) -> Image:
     Path("page.png").write_bytes(image.to_png())
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/pixpaint.html#rasterize
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     ...

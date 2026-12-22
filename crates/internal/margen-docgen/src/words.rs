@@ -79,6 +79,10 @@ impl Words {
                 return (if late { g + 100 } else { g }, at, title);
             }
         }
+        // `ELEMENT_NODE`: the web writes its constants in capitals.
+        if member.contains('_') && !member.contains(|c: char| c.is_ascii_lowercase()) {
+            return (199, 0, "Constants");
+        }
         (99, 0, OTHER)
     }
 }

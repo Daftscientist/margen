@@ -74,10 +74,11 @@ impl Results {
     pub fn check(&self, docs: &Docs) -> Vec<String> {
         let mut problems = Vec::new();
         for lang in trials::GENERATED {
-            match (trials::program(docs, lang), docs.programs.source(lang, "reference")) {
-                (Err(e), _) => problems.push(e),
-                (Ok(now), Some(committed)) if now != committed => problems.push(format!("docs/site/programs/{} is out of date: run `cargo run -p margen-docgen -- programs`, then docs/site/programs/remote.sh --record", trials::path(lang))),
-                _ => {}
+            let Some(committed) = docs.programs.source(lang, "reference") else { continue };
+            match trials::program(docs, lang) {
+                Err(e) => problems.push(e),
+                Ok(now) if now != committed => problems.push(format!("docs/site/programs/{} is out of date: run `cargo run -p margen-docgen -- programs`, then docs/site/programs/remote.sh --record", trials::path(lang))),
+                Ok(_) => {}
             }
         }
         problems

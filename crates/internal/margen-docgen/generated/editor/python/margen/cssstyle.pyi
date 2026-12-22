@@ -24,7 +24,7 @@ class DOMCSSCustomPropertyDescriptor(TypedDict, total=False):
 class CSS:
     """The `CSS` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSS.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#namespacedef-css
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSS
     """
@@ -32,7 +32,7 @@ class CSS:
     def register_property(document: Document, descriptor: DOMCSSCustomPropertyDescriptor) -> None:
         """The `registerProperty` method of `CSS`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSS.html#registerProperty
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-css-registerproperty
         """
         ...
@@ -41,7 +41,7 @@ class CSS:
     def supports(document: Document, property: str, value: str) -> bool:
         """The `supports` method of `CSS`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSS.html#supports
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-css-supports
         """
         ...
@@ -50,7 +50,7 @@ class CSS:
     def supports(document: Document, condition_text: str) -> bool:
         """The `supports` method of `CSS`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSS.html#supports
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-css-supports
         """
         ...
@@ -58,7 +58,7 @@ class CSS:
     def escape(ident: str) -> str:
         """The `escape` method of `CSS`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSS.html#escape
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-css-escape
         """
         ...
@@ -66,7 +66,7 @@ class CSS:
 class CSSRule:
     """The `CSSRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSRule
     """
@@ -74,7 +74,7 @@ class CSSRule:
     def css_text(self) -> str:
         """The `cssText` property of `CSSRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSRule.html#cssText
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssrule-csstext
         """
         ...
@@ -85,7 +85,7 @@ class CSSRule:
     def parent_rule(self) -> CSSRule | None:
         """The `parentRule` property of `CSSRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSRule.html#parentRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssrule-parentrule
         """
         ...
@@ -93,7 +93,7 @@ class CSSRule:
     def parent_style_sheet(self) -> CSSStyleSheet | None:
         """The `parentStyleSheet` property of `CSSRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSRule.html#parentStyleSheet
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssrule-parentstylesheet
         """
         ...
@@ -101,7 +101,7 @@ class CSSRule:
     def type(self) -> int:
         """The `type` property of `CSSRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSRule.html#type
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssrule-type
         """
         ...
@@ -122,14 +122,14 @@ class CSSRule:
 class CSSRuleList:
     """The `CSSRuleList` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSRuleList.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssrulelist
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSRuleList
     """
     def item(self, index: int) -> CSSRule | None:
         """The `item` method of `CSSRuleList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSRuleList.html#item
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssrulelist-item
         """
         ...
@@ -137,7 +137,7 @@ class CSSRuleList:
     def length(self) -> int:
         """The `length` property of `CSSRuleList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSRuleList.html#length
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssrulelist-length
         """
         ...
@@ -160,7 +160,7 @@ class CSSStyleDeclaration:
     color = style.get_property_value("color")
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssstyledeclaration
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration
     """
@@ -171,7 +171,7 @@ class CSSStyleDeclaration:
 
         Returns: the declarations as text.
 
-        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) when setting it on a computed style, which is read-only.
+        Raises: `margen.NoModificationAllowedError` when setting it on a computed style, which is read-only.
 
         Example:
         ```python
@@ -179,7 +179,7 @@ class CSSStyleDeclaration:
         style.css_text = "color: red; margin: 0"
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#cssText
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-csstext
         See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/cssText
         """
@@ -198,7 +198,7 @@ class CSSStyleDeclaration:
         rules = style.css_rules
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#cssRules
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#the-cssstyledeclaration-interface
         """
         ...
@@ -213,7 +213,7 @@ class CSSStyleDeclaration:
         count = style.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#length
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-length
         See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/length
         """
@@ -229,7 +229,7 @@ class CSSStyleDeclaration:
         name = style.item(0)
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#item
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-item
         See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/item
         """
@@ -244,7 +244,7 @@ class CSSStyleDeclaration:
         color = style.get_property_value("color")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#getPropertyValue
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertyvalue
         See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyValue
         """
@@ -259,7 +259,7 @@ class CSSStyleDeclaration:
         priority = style.get_property_priority("color")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#getPropertyPriority
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-getpropertypriority
         See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/getPropertyPriority
         """
@@ -270,7 +270,7 @@ class CSSStyleDeclaration:
 
         Note: custom properties (`--name`) accept any value and keep it as written.
 
-        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) on a computed style, which is read-only.
+        Raises: `margen.NoModificationAllowedError` on a computed style, which is read-only.
 
         Example:
         ```python
@@ -278,7 +278,7 @@ class CSSStyleDeclaration:
         style.set_property("margin-top", "8px", "important")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#setProperty
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-setproperty
         See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/setProperty
         """
@@ -288,14 +288,14 @@ class CSSStyleDeclaration:
 
         Returns: the value the property had, or the empty string if it was not declared.
 
-        Raises: `NoModificationAllowedError` (`margen.NoModificationAllowedError`) on a computed style, which is read-only.
+        Raises: `margen.NoModificationAllowedError` on a computed style, which is read-only.
 
         Example:
         ```python
         old = style.remove_property("color")
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#removeProperty
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-removeproperty
         See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/removeProperty
         """
@@ -312,7 +312,7 @@ class CSSStyleDeclaration:
         rule = style.parent_rule
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleDeclaration.html#parentRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstyledeclaration-parentrule
         See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration/parentRule
         """
@@ -321,7 +321,7 @@ class CSSStyleDeclaration:
 class MediaList:
     """The `MediaList` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/MediaList.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-medialist
     See: https://developer.mozilla.org/en-US/docs/Web/API/MediaList
     """
@@ -329,7 +329,7 @@ class MediaList:
     def media_text(self) -> str:
         """The `mediaText` property of `MediaList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MediaList.html#mediaText
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-medialist-mediatext
         """
         ...
@@ -340,28 +340,28 @@ class MediaList:
     def length(self) -> int:
         """The `length` property of `MediaList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MediaList.html#length
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-medialist-length
         """
         ...
     def item(self, index: int) -> str | None:
         """The `item` method of `MediaList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MediaList.html#item
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-medialist-item
         """
         ...
     def delete_medium(self, old_medium: str) -> None:
         """The `deleteMedium` method of `MediaList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MediaList.html#deleteMedium
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-medialist-deletemedium
         """
         ...
     def append_medium(self, new_medium: str) -> None:
         """The `appendMedium` method of `MediaList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/MediaList.html#appendMedium
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-medialist-appendmedium
         """
         ...
@@ -369,7 +369,7 @@ class MediaList:
 class StyleSheet:
     """The `StyleSheet` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/StyleSheet.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-stylesheet
     See: https://developer.mozilla.org/en-US/docs/Web/API/StyleSheet
     """
@@ -377,7 +377,7 @@ class StyleSheet:
     def type(self) -> str | None:
         """The `type` property of `StyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheet.html#type
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheet-type
         """
         ...
@@ -385,7 +385,7 @@ class StyleSheet:
     def href(self) -> str | None:
         """The `href` property of `StyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheet.html#href
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheet-href
         """
         ...
@@ -393,7 +393,7 @@ class StyleSheet:
     def owner_node(self) -> Node | None:
         """The `ownerNode` property of `StyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheet.html#ownerNode
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheet-ownernode
         """
         ...
@@ -401,7 +401,7 @@ class StyleSheet:
     def parent_style_sheet(self) -> StyleSheet | None:
         """The `parentStyleSheet` property of `StyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheet.html#parentStyleSheet
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheet-parentstylesheet
         """
         ...
@@ -409,7 +409,7 @@ class StyleSheet:
     def title(self) -> str | None:
         """The `title` property of `StyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheet.html#title
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheet-title
         """
         ...
@@ -417,7 +417,7 @@ class StyleSheet:
     def media(self) -> MediaList | None:
         """The `media` property of `StyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheet.html#media
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheet-media
         """
         ...
@@ -425,7 +425,7 @@ class StyleSheet:
     def disabled(self) -> bool:
         """The `disabled` property of `StyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheet.html#disabled
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheet-disabled
         """
         ...
@@ -436,14 +436,14 @@ class StyleSheet:
 class StyleSheetList:
     """The `StyleSheetList` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/StyleSheetList.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-stylesheetlist
     See: https://developer.mozilla.org/en-US/docs/Web/API/StyleSheetList
     """
     def item(self, index: int) -> StyleSheet | None:
         """The `item` method of `StyleSheetList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheetList.html#item
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheetlist-item
         """
         ...
@@ -451,14 +451,14 @@ class StyleSheetList:
     def length(self) -> int:
         """The `length` property of `StyleSheetList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheetList.html#length
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheetlist-length
         """
         ...
     def named_item(self, name: str) -> CSSStyleSheet:
         """The `namedItem` method of `StyleSheetList`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/StyleSheetList.html#namedItem
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-stylesheetlist-nameditem
         """
         ...
@@ -466,7 +466,7 @@ class StyleSheetList:
 class CSSCounterStyleRule(CSSRule):
     """The `CSSCounterStyleRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csscounterstylerule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSCounterStyleRule
     """
@@ -474,7 +474,7 @@ class CSSCounterStyleRule(CSSRule):
     def name(self) -> str:
         """The `name` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#name
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-name
         """
         ...
@@ -485,7 +485,7 @@ class CSSCounterStyleRule(CSSRule):
     def system(self) -> str:
         """The `system` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#system
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-system
         """
         ...
@@ -496,7 +496,7 @@ class CSSCounterStyleRule(CSSRule):
     def symbols(self) -> str:
         """The `symbols` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#symbols
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-symbols
         """
         ...
@@ -507,7 +507,7 @@ class CSSCounterStyleRule(CSSRule):
     def additive_symbols(self) -> str:
         """The `additiveSymbols` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#additiveSymbols
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-additivesymbols
         """
         ...
@@ -518,7 +518,7 @@ class CSSCounterStyleRule(CSSRule):
     def negative(self) -> str:
         """The `negative` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#negative
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-negative
         """
         ...
@@ -529,7 +529,7 @@ class CSSCounterStyleRule(CSSRule):
     def prefix(self) -> str:
         """The `prefix` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#prefix
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-prefix
         """
         ...
@@ -540,7 +540,7 @@ class CSSCounterStyleRule(CSSRule):
     def suffix(self) -> str:
         """The `suffix` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#suffix
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-suffix
         """
         ...
@@ -551,7 +551,7 @@ class CSSCounterStyleRule(CSSRule):
     def range(self) -> str:
         """The `range` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#range
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-range
         """
         ...
@@ -562,7 +562,7 @@ class CSSCounterStyleRule(CSSRule):
     def pad(self) -> str:
         """The `pad` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#pad
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-pad
         """
         ...
@@ -573,7 +573,7 @@ class CSSCounterStyleRule(CSSRule):
     def speak_as(self) -> str:
         """The `speakAs` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#speakAs
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-speakas
         """
         ...
@@ -584,7 +584,7 @@ class CSSCounterStyleRule(CSSRule):
     def fallback(self) -> str:
         """The `fallback` property of `CSSCounterStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSCounterStyleRule.html#fallback
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscounterstylerule-fallback
         """
         ...
@@ -595,7 +595,7 @@ class CSSCounterStyleRule(CSSRule):
 class CSSFontFaceDescriptors(CSSStyleDeclaration):
     """The `CSSFontFaceDescriptors` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFontFaceDescriptors.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfontfacedescriptors
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFontFaceDescriptors
     """
@@ -603,7 +603,7 @@ class CSSFontFaceDescriptors(CSSStyleDeclaration):
 class CSSFontFaceRule(CSSRule):
     """The `CSSFontFaceRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFontFaceRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfontfacerule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFontFaceRule
     """
@@ -611,7 +611,7 @@ class CSSFontFaceRule(CSSRule):
     def style(self) -> CSSFontFaceDescriptors:
         """The `style` property of `CSSFontFaceRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSFontFaceRule.html#style
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssfontfacerule-style
         """
         ...
@@ -619,7 +619,7 @@ class CSSFontFaceRule(CSSRule):
 class CSSFontFeatureValuesRule(CSSRule):
     """The `CSSFontFeatureValuesRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFontFeatureValuesRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfontfeaturevaluesrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFontFeatureValuesRule
     """
@@ -627,7 +627,7 @@ class CSSFontFeatureValuesRule(CSSRule):
     def font_family(self) -> str:
         """The `fontFamily` property of `CSSFontFeatureValuesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSFontFeatureValuesRule.html#fontFamily
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssfontfeaturevaluesrule-fontfamily
         """
         ...
@@ -638,7 +638,7 @@ class CSSFontFeatureValuesRule(CSSRule):
 class CSSFontPaletteValuesRule(CSSRule):
     """The `CSSFontPaletteValuesRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFontPaletteValuesRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfontpalettevaluesrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFontPaletteValuesRule
     """
@@ -646,7 +646,7 @@ class CSSFontPaletteValuesRule(CSSRule):
     def name(self) -> str:
         """The `name` property of `CSSFontPaletteValuesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSFontPaletteValuesRule.html#name
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssfontpalettevaluesrule-name
         """
         ...
@@ -654,7 +654,7 @@ class CSSFontPaletteValuesRule(CSSRule):
     def font_family(self) -> str:
         """The `fontFamily` property of `CSSFontPaletteValuesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSFontPaletteValuesRule.html#fontFamily
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssfontpalettevaluesrule-fontfamily
         """
         ...
@@ -662,7 +662,7 @@ class CSSFontPaletteValuesRule(CSSRule):
     def base_palette(self) -> str:
         """The `basePalette` property of `CSSFontPaletteValuesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSFontPaletteValuesRule.html#basePalette
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssfontpalettevaluesrule-basepalette
         """
         ...
@@ -670,7 +670,7 @@ class CSSFontPaletteValuesRule(CSSRule):
     def override_colors(self) -> str:
         """The `overrideColors` property of `CSSFontPaletteValuesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSFontPaletteValuesRule.html#overrideColors
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssfontpalettevaluesrule-overridecolors
         """
         ...
@@ -678,7 +678,7 @@ class CSSFontPaletteValuesRule(CSSRule):
 class CSSFunctionDeclarations(CSSRule):
     """The `CSSFunctionDeclarations` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFunctionDeclarations.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfunctiondeclarations
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFunctionDeclarations
     """
@@ -686,7 +686,7 @@ class CSSFunctionDeclarations(CSSRule):
 class CSSFunctionDescriptors(CSSStyleDeclaration):
     """The `CSSFunctionDescriptors` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFunctionDescriptors.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfunctiondescriptors
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFunctionDescriptors
     """
@@ -694,7 +694,7 @@ class CSSFunctionDescriptors(CSSStyleDeclaration):
 class CSSGroupingRule(CSSRule):
     """The `CSSGroupingRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSGroupingRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssgroupingrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSGroupingRule
     """
@@ -702,21 +702,21 @@ class CSSGroupingRule(CSSRule):
     def css_rules(self) -> CSSRuleList:
         """The `cssRules` property of `CSSGroupingRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSGroupingRule.html#cssRules
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssgroupingrule-cssrules
         """
         ...
     def insert_rule(self, rule: str, index: int = 0) -> int:
         """The `insertRule` method of `CSSGroupingRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSGroupingRule.html#insertRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssgroupingrule-insertrule
         """
         ...
     def delete_rule(self, index: int) -> None:
         """The `deleteRule` method of `CSSGroupingRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSGroupingRule.html#deleteRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssgroupingrule-deleterule
         """
         ...
@@ -724,7 +724,7 @@ class CSSGroupingRule(CSSRule):
 class CSSImportRule(CSSRule):
     """The `CSSImportRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSImportRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssimportrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSImportRule
     """
@@ -732,7 +732,7 @@ class CSSImportRule(CSSRule):
     def href(self) -> str:
         """The `href` property of `CSSImportRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSImportRule.html#href
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssimportrule-href
         """
         ...
@@ -740,7 +740,7 @@ class CSSImportRule(CSSRule):
     def media(self) -> MediaList:
         """The `media` property of `CSSImportRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSImportRule.html#media
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssimportrule-media
         """
         ...
@@ -748,7 +748,7 @@ class CSSImportRule(CSSRule):
     def style_sheet(self) -> CSSStyleSheet | None:
         """The `styleSheet` property of `CSSImportRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSImportRule.html#styleSheet
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssimportrule-stylesheet
         """
         ...
@@ -756,7 +756,7 @@ class CSSImportRule(CSSRule):
     def layer_name(self) -> str | None:
         """The `layerName` property of `CSSImportRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSImportRule.html#layerName
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssimportrule-layername
         """
         ...
@@ -764,7 +764,7 @@ class CSSImportRule(CSSRule):
     def supports_text(self) -> str | None:
         """The `supportsText` property of `CSSImportRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSImportRule.html#supportsText
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssimportrule-supportstext
         """
         ...
@@ -772,7 +772,7 @@ class CSSImportRule(CSSRule):
 class CSSKeyframeRule(CSSRule):
     """The `CSSKeyframeRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSKeyframeRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csskeyframerule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSKeyframeRule
     """
@@ -780,7 +780,7 @@ class CSSKeyframeRule(CSSRule):
     def key_text(self) -> str:
         """The `keyText` property of `CSSKeyframeRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSKeyframeRule.html#keyText
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csskeyframerule-keytext
         """
         ...
@@ -791,7 +791,7 @@ class CSSKeyframeRule(CSSRule):
     def style(self) -> CSSStyleProperties:
         """The `style` property of `CSSKeyframeRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSKeyframeRule.html#style
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csskeyframerule-style
         """
         ...
@@ -799,7 +799,7 @@ class CSSKeyframeRule(CSSRule):
 class CSSKeyframesRule(CSSRule):
     """The `CSSKeyframesRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSKeyframesRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csskeyframesrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSKeyframesRule
     """
@@ -807,7 +807,7 @@ class CSSKeyframesRule(CSSRule):
     def name(self) -> str:
         """The `name` property of `CSSKeyframesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSKeyframesRule.html#name
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csskeyframesrule-name
         """
         ...
@@ -818,7 +818,7 @@ class CSSKeyframesRule(CSSRule):
     def css_rules(self) -> CSSRuleList:
         """The `cssRules` property of `CSSKeyframesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSKeyframesRule.html#cssRules
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csskeyframesrule-cssrules
         """
         ...
@@ -826,35 +826,35 @@ class CSSKeyframesRule(CSSRule):
     def length(self) -> int:
         """The `length` property of `CSSKeyframesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSKeyframesRule.html#length
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csskeyframesrule-length
         """
         ...
     def append_rule(self, rule: str) -> None:
         """The `appendRule` method of `CSSKeyframesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSKeyframesRule.html#appendRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csskeyframesrule-appendrule
         """
         ...
     def delete_rule(self, key: str) -> None:
         """The `deleteRule` method of `CSSKeyframesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSKeyframesRule.html#deleteRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csskeyframesrule-deleterule
         """
         ...
     def find_rule(self, key: str) -> CSSKeyframeRule | None:
         """The `findRule` method of `CSSKeyframesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSKeyframesRule.html#findRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csskeyframesrule-findrule
         """
         ...
     def item(self, index: int) -> CSSKeyframeRule:
         """The `item` method of `CSSKeyframesRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSKeyframesRule.html#item
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csskeyframesrule-item
         """
         ...
@@ -862,7 +862,7 @@ class CSSKeyframesRule(CSSRule):
 class CSSLayerStatementRule(CSSRule):
     """The `CSSLayerStatementRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSLayerStatementRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csslayerstatementrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSLayerStatementRule
     """
@@ -870,7 +870,7 @@ class CSSLayerStatementRule(CSSRule):
     def name_list(self) -> list[str]:
         """The `nameList` property of `CSSLayerStatementRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSLayerStatementRule.html#nameList
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csslayerstatementrule-namelist
         """
         ...
@@ -878,7 +878,7 @@ class CSSLayerStatementRule(CSSRule):
 class CSSNamespaceRule(CSSRule):
     """The `CSSNamespaceRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSNamespaceRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssnamespacerule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSNamespaceRule
     """
@@ -886,7 +886,7 @@ class CSSNamespaceRule(CSSRule):
     def namespace_uri(self) -> str:
         """The `namespaceURI` property of `CSSNamespaceRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSNamespaceRule.html#namespaceURI
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssnamespacerule-namespaceuri
         """
         ...
@@ -894,7 +894,7 @@ class CSSNamespaceRule(CSSRule):
     def prefix(self) -> str:
         """The `prefix` property of `CSSNamespaceRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSNamespaceRule.html#prefix
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssnamespacerule-prefix
         """
         ...
@@ -902,7 +902,7 @@ class CSSNamespaceRule(CSSRule):
 class CSSNestedDeclarations(CSSRule):
     """The `CSSNestedDeclarations` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSNestedDeclarations.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssnesteddeclarations
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSNestedDeclarations
     """
@@ -910,7 +910,7 @@ class CSSNestedDeclarations(CSSRule):
     def style(self) -> CSSStyleProperties:
         """The `style` property of `CSSNestedDeclarations`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSNestedDeclarations.html#style
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssnesteddeclarations-style
         """
         ...
@@ -918,7 +918,7 @@ class CSSNestedDeclarations(CSSRule):
 class CSSPageDescriptors(CSSStyleDeclaration):
     """The `CSSPageDescriptors` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSPageDescriptors.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csspagedescriptors
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSPageDescriptors
     """
@@ -926,7 +926,7 @@ class CSSPageDescriptors(CSSStyleDeclaration):
 class CSSPageRule(CSSRule):
     """The `CSSPageRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSPageRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csspagerule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSPageRule
     """
@@ -934,7 +934,7 @@ class CSSPageRule(CSSRule):
     def selector_text(self) -> str:
         """The `selectorText` property of `CSSPageRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSPageRule.html#selectorText
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csspagerule-selectortext
         """
         ...
@@ -945,7 +945,7 @@ class CSSPageRule(CSSRule):
     def style(self) -> CSSPageDescriptors:
         """The `style` property of `CSSPageRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSPageRule.html#style
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csspagerule-style
         """
         ...
@@ -953,7 +953,7 @@ class CSSPageRule(CSSRule):
 class CSSPositionTryDescriptors(CSSStyleDeclaration):
     """The `CSSPositionTryDescriptors` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSPositionTryDescriptors.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csspositiontrydescriptors
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSPositionTryDescriptors
     """
@@ -961,7 +961,7 @@ class CSSPositionTryDescriptors(CSSStyleDeclaration):
 class CSSPositionTryRule(CSSRule):
     """The `CSSPositionTryRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSPositionTryRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csspositiontryrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSPositionTryRule
     """
@@ -969,7 +969,7 @@ class CSSPositionTryRule(CSSRule):
 class CSSPropertyRule(CSSRule):
     """The `CSSPropertyRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSPropertyRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csspropertyrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSPropertyRule
     """
@@ -977,7 +977,7 @@ class CSSPropertyRule(CSSRule):
     def name(self) -> str:
         """The `name` property of `CSSPropertyRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSPropertyRule.html#name
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csspropertyrule-name
         """
         ...
@@ -985,7 +985,7 @@ class CSSPropertyRule(CSSRule):
     def syntax(self) -> str:
         """The `syntax` property of `CSSPropertyRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSPropertyRule.html#syntax
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csspropertyrule-syntax
         """
         ...
@@ -993,7 +993,7 @@ class CSSPropertyRule(CSSRule):
     def inherits(self) -> bool:
         """The `inherits` property of `CSSPropertyRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSPropertyRule.html#inherits
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csspropertyrule-inherits
         """
         ...
@@ -1001,7 +1001,7 @@ class CSSPropertyRule(CSSRule):
     def initial_value(self) -> str | None:
         """The `initialValue` property of `CSSPropertyRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSPropertyRule.html#initialValue
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csspropertyrule-initialvalue
         """
         ...
@@ -1009,7 +1009,7 @@ class CSSPropertyRule(CSSRule):
 class CSSStyleProperties(CSSStyleDeclaration):
     """The `CSSStyleProperties` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSStyleProperties.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssstyleproperties
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleProperties
     """
@@ -1017,7 +1017,7 @@ class CSSStyleProperties(CSSStyleDeclaration):
 class CSSStyleRule(CSSRule):
     """The `CSSStyleRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSStyleRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssstylerule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleRule
     """
@@ -1025,7 +1025,7 @@ class CSSStyleRule(CSSRule):
     def selector_text(self) -> str:
         """The `selectorText` property of `CSSStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleRule.html#selectorText
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylerule-selectortext
         """
         ...
@@ -1036,7 +1036,7 @@ class CSSStyleRule(CSSRule):
     def style(self) -> CSSStyleProperties:
         """The `style` property of `CSSStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleRule.html#style
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylerule-style
         """
         ...
@@ -1044,21 +1044,21 @@ class CSSStyleRule(CSSRule):
     def css_rules(self) -> CSSRuleList:
         """The `cssRules` property of `CSSStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleRule.html#cssRules
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylerule-cssrules
         """
         ...
     def insert_rule(self, rule: str, index: int = 0) -> int:
         """The `insertRule` method of `CSSStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleRule.html#insertRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylerule-insertrule
         """
         ...
     def delete_rule(self, index: int) -> None:
         """The `deleteRule` method of `CSSStyleRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleRule.html#deleteRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylerule-deleterule
         """
         ...
@@ -1066,14 +1066,14 @@ class CSSStyleRule(CSSRule):
 class CSSStyleSheet(StyleSheet):
     """The `CSSStyleSheet` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssstylesheet
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet
     """
     def __init__(self, document: Document, *, base_url: str = None, media: MediaList | str = "", disabled: bool = False) -> None:
         """The `constructor` constructor of `CSSStyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylesheet-cssstylesheet
         """
         ...
@@ -1081,7 +1081,7 @@ class CSSStyleSheet(StyleSheet):
     def owner_rule(self) -> CSSRule | None:
         """The `ownerRule` property of `CSSStyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html#ownerRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylesheet-ownerrule
         """
         ...
@@ -1089,28 +1089,28 @@ class CSSStyleSheet(StyleSheet):
     def css_rules(self) -> CSSRuleList:
         """The `cssRules` property of `CSSStyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html#cssRules
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylesheet-cssrules
         """
         ...
     def insert_rule(self, rule: str, index: int = 0) -> int:
         """The `insertRule` method of `CSSStyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html#insertRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylesheet-insertrule
         """
         ...
     def delete_rule(self, index: int) -> None:
         """The `deleteRule` method of `CSSStyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html#deleteRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylesheet-deleterule
         """
         ...
     def replace_sync(self, text: str) -> None:
         """The `replaceSync` method of `CSSStyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html#replaceSync
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylesheet-replacesync
         """
         ...
@@ -1118,21 +1118,21 @@ class CSSStyleSheet(StyleSheet):
     def rules(self) -> CSSRuleList:
         """The `rules` property of `CSSStyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html#rules
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylesheet-rules
         """
         ...
     def add_rule(self, selector: str | None = None, style: str | None = None, index: int | None = None) -> int:
         """The `addRule` method of `CSSStyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html#addRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylesheet-addrule
         """
         ...
     def remove_rule(self, index: int = 0) -> None:
         """The `removeRule` method of `CSSStyleSheet`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSStyleSheet.html#removeRule
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssstylesheet-removerule
         """
         ...
@@ -1140,7 +1140,7 @@ class CSSStyleSheet(StyleSheet):
 class CSSViewTransitionRule(CSSRule):
     """The `CSSViewTransitionRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSViewTransitionRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssviewtransitionrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSViewTransitionRule
     """
@@ -1148,7 +1148,7 @@ class CSSViewTransitionRule(CSSRule):
     def navigation(self) -> str:
         """The `navigation` property of `CSSViewTransitionRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSViewTransitionRule.html#navigation
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssviewtransitionrule-navigation
         """
         ...
@@ -1156,7 +1156,7 @@ class CSSViewTransitionRule(CSSRule):
     def types(self) -> list[str]:
         """The `types` property of `CSSViewTransitionRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSViewTransitionRule.html#types
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssviewtransitionrule-types
         """
         ...
@@ -1171,7 +1171,7 @@ class Style(Engine):
 
     Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet.
 
-    See: https://daftscientist.github.io/margen/python/reference/Style.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     def __init__(self) -> None:
@@ -1186,7 +1186,7 @@ class Style(Engine):
         style = Style()
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/Style.html#constructor
+        See: https://daftscientist.github.io/margen/status.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -1194,7 +1194,7 @@ class Style(Engine):
 class CSSConditionRule(CSSGroupingRule):
     """The `CSSConditionRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSConditionRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssconditionrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSConditionRule
     """
@@ -1202,7 +1202,7 @@ class CSSConditionRule(CSSGroupingRule):
     def condition_text(self) -> str:
         """The `conditionText` property of `CSSConditionRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSConditionRule.html#conditionText
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssconditionrule-conditiontext
         """
         ...
@@ -1210,7 +1210,7 @@ class CSSConditionRule(CSSGroupingRule):
 class CSSFunctionRule(CSSGroupingRule):
     """The `CSSFunctionRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSFunctionRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssfunctionrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSFunctionRule
     """
@@ -1218,7 +1218,7 @@ class CSSFunctionRule(CSSGroupingRule):
 class CSSLayerBlockRule(CSSGroupingRule):
     """The `CSSLayerBlockRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSLayerBlockRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csslayerblockrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSLayerBlockRule
     """
@@ -1226,7 +1226,7 @@ class CSSLayerBlockRule(CSSGroupingRule):
     def name(self) -> str:
         """The `name` property of `CSSLayerBlockRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSLayerBlockRule.html#name
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csslayerblockrule-name
         """
         ...
@@ -1234,7 +1234,7 @@ class CSSLayerBlockRule(CSSGroupingRule):
 class CSSScopeRule(CSSGroupingRule):
     """The `CSSScopeRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSScopeRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssscoperule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSScopeRule
     """
@@ -1242,7 +1242,7 @@ class CSSScopeRule(CSSGroupingRule):
     def start(self) -> str | None:
         """The `start` property of `CSSScopeRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSScopeRule.html#start
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssscoperule-start
         """
         ...
@@ -1250,7 +1250,7 @@ class CSSScopeRule(CSSGroupingRule):
     def end(self) -> str | None:
         """The `end` property of `CSSScopeRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSScopeRule.html#end
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssscoperule-end
         """
         ...
@@ -1258,7 +1258,7 @@ class CSSScopeRule(CSSGroupingRule):
 class CSSStartingStyleRule(CSSGroupingRule):
     """The `CSSStartingStyleRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSStartingStyleRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssstartingstylerule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSStartingStyleRule
     """
@@ -1266,7 +1266,7 @@ class CSSStartingStyleRule(CSSGroupingRule):
 class CSSContainerRule(CSSConditionRule):
     """The `CSSContainerRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSContainerRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csscontainerrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSContainerRule
     """
@@ -1274,7 +1274,7 @@ class CSSContainerRule(CSSConditionRule):
     def container_name(self) -> str:
         """The `containerName` property of `CSSContainerRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSContainerRule.html#containerName
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscontainerrule-containername
         """
         ...
@@ -1282,7 +1282,7 @@ class CSSContainerRule(CSSConditionRule):
     def container_query(self) -> str:
         """The `containerQuery` property of `CSSContainerRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSContainerRule.html#containerQuery
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-csscontainerrule-containerquery
         """
         ...
@@ -1290,7 +1290,7 @@ class CSSContainerRule(CSSConditionRule):
 class CSSMediaRule(CSSConditionRule):
     """The `CSSMediaRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSMediaRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-cssmediarule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSMediaRule
     """
@@ -1298,7 +1298,7 @@ class CSSMediaRule(CSSConditionRule):
     def media(self) -> MediaList:
         """The `media` property of `CSSMediaRule`, as the specification defines it.
 
-        See: https://daftscientist.github.io/margen/python/reference/CSSMediaRule.html#media
+        See: https://daftscientist.github.io/margen/status.html
         See: https://drafts.csswg.org/cssom/#dom-cssmediarule-media
         """
         ...
@@ -1306,7 +1306,7 @@ class CSSMediaRule(CSSConditionRule):
 class CSSSupportsRule(CSSConditionRule):
     """The `CSSSupportsRule` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/python/reference/CSSSupportsRule.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://drafts.csswg.org/cssom/#interface-csssupportsrule
     See: https://developer.mozilla.org/en-US/docs/Web/API/CSSSupportsRule
     """

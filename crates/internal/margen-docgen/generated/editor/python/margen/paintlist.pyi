@@ -26,7 +26,7 @@ class DisplayList:
     image = rasterize(list)
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/DisplayList.html
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     @property
@@ -44,7 +44,7 @@ class DisplayList:
         count = list.length
         ```
 
-        See: https://daftscientist.github.io/margen/python/reference/DisplayList.html#length
+        See: https://daftscientist.github.io/margen/status.html
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -61,7 +61,7 @@ def record(target: Window | Element) -> DisplayList:
 
     Returns: a `DisplayList`.
 
-    Raises: `NotSupportedError` (`margen.NotSupportedError`) if the window has no `Layout` engine (and `Style`); `WrongDocumentError` (`margen.WrongDocumentError`) if the element is not in a window's document.
+    Raises: `margen.NotSupportedError` if the window has no `Layout` engine (and `Style`); `margen.WrongDocumentError` if the element is not in a window's document.
 
     Example:
     ```python
@@ -71,7 +71,7 @@ def record(target: Window | Element) -> DisplayList:
     card_list = record(window.document.query_selector(".card"))
     ```
 
-    See: https://daftscientist.github.io/margen/python/reference/paintlist.html#record
+    See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     ...

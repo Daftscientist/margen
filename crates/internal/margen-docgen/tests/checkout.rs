@@ -3,7 +3,7 @@
 //!
 //! The other tests check the generator on a small fixture; these check that what is published is right: every
 //! description matches the API, the common interfaces are described in full, the checked-in editor files are current,
-//! and the real site has its theme, fonts, search and the C memory guide as specified.
+//! every link leads somewhere, every language has its guides, and no page speaks of another language.
 //!
 //! The remote builder of scripts/margen-build receives only `crates/`, so this file is built only with
 //! `--features checkout`, which the docs workflow passes:
@@ -26,7 +26,7 @@ fn files() -> &'static BTreeMap<String, Vec<u8>> {
     FILES.get_or_init(|| {
         let root = common::root();
         let theme = site::Theme::load(&root.join("docs/site/theme")).expect("the theme loads");
-        site::build(common::checkout(), &theme, Some(&root.join("docs/assets/brand"))).expect("the site builds").into_iter().collect()
+        site::build(common::checkout(), &theme, Some(&root.join("docs/assets/brand")), &site::Options::default()).expect("the site builds").into_iter().collect()
     })
 }
 
@@ -87,53 +87,94 @@ fn the_generated_editor_files_are_up_to_date() {
 
 #[test]
 fn the_site_has_every_page_in_every_language() {
-    let html = files().keys().filter(|p| p.ends_with(".html") && *p != "404.html").count();
-    assert!(html > 900, "only {html} pages");
+    common::assert_every_page_has_a_markdown_twin(files());
     for l in Lang::ALL {
-        for page in ["index", "reference/index", "reference/coverage", "reference/Element", "reference/Window", "guides/getting-started", "guides/dom", "guides/errors"] {
-            for ext in ["html", "md"] {
-                assert!(files().contains_key(&format!("{}/{page}.{ext}", l.slug())), "{}/{page}.{ext} is built", l.slug());
+        // The tasks every language section covers. Python and Bun cannot search a page yet, so their guide reads it.
+        let find = if matches!(l, Lang::Python | Lang::Bun) { "read" } else { "find" };
+        for page in ["index", "install", "quickstart", find, "change", "events", "errors", "files", "cookbook", "from-the-browser", "reference/index", "reference/Element", "reference/Window"] {
+            assert!(files().contains_key(&format!("{}/{page}.md", l.slug())), "{}/{page}.md is built", l.slug());
+        }
+    }
+    for page in ["index", "status", "learn/index", "learn/pipeline", "learn/windows", "learn/threads", "learn/loading", "learn/determinism"] {
+        assert!(files().contains_key(&format!("{page}.md")), "{page}.md is built");
+    }
+}
+
+#[test]
+fn every_link_leads_somewhere() {
+    common::assert_links_lead_somewhere(files());
+}
+
+#[test]
+fn a_cookbook_has_six_programs() {
+    for l in Lang::ALL {
+        let cookbook = text(&format!("{}/cookbook.md", l.slug()));
+        let programs = cookbook.matches(&format!("```{}\n", l.code())).count();
+        assert!(programs >= 6, "the {} cookbook has {programs} programs", l.title());
+    }
+}
+
+/// The names a reader would take for another language's: its name, its package tools and how it writes a common call.
+const SPEAKS_OF: &[(Lang, &[&str])] = &[
+    (Lang::Python, &["Python", "asyncio", "pip install", "python3"]),
+    (Lang::Bun, &["Bun", "JavaScript", "TypeScript", "Promise", "bun install", "npm"]),
+    (Lang::Rust, &["Rust", "Cargo", "cargo add", "rustc"]),
+    (Lang::Cpp, &["C++", "std::string", "std::optional", "std::vector"]),
+    (Lang::C, &["margen_element_", "margen_status", " C API", "In C "]),
+];
+
+#[test]
+fn no_page_speaks_of_another_language() {
+    let mut found = Vec::new();
+    for l in Lang::ALL {
+        let prefix = format!("{}/", l.slug());
+        for (path, bytes) in files().iter().filter(|(p, _)| p.starts_with(&prefix) && p.ends_with(".md")) {
+            // Building Margen takes Rust whatever the language, and the table for web developers names the browser's words.
+            if path.ends_with("/install.md") || path.ends_with("/from-the-browser.md") {
+                continue;
+            }
+            let page = String::from_utf8_lossy(bytes);
+            for (other, words) in SPEAKS_OF.iter().filter(|(o, _)| *o != l) {
+                for word in words.iter().filter(|w| page.contains(**w)) {
+                    found.push(format!("{path}: {word:?} ({})", other.title()));
+                }
             }
         }
     }
-    let token_list = text("python/reference/DOMTokenList.md");
-    assert!(token_list.contains("| Available | 9 of 9 members |"), "{token_list}");
-    assert!(text("c/reference/Window.md").contains("designed, not implemented yet"), "the Window page says it is designed only");
+    assert!(found.is_empty(), "{} pages speak of another language: {:#?}", found.len(), &found[..found.len().min(30)]);
 }
 
 #[test]
-fn the_theme_has_search_light_and_dark_and_the_brand_fonts() {
+fn nearly_every_member_that_works_has_an_example_that_ran() {
+    let docs = common::checkout();
+    for l in Lang::ALL {
+        let without: Vec<String> = margen_docgen::refpages::interfaces(docs, l)
+            .into_iter()
+            .flat_map(|(_, i, _)| margen_docgen::refpages::members(docs, l, i).into_iter().filter(|m| m.works() && m.group != "Constants" && m.example.is_none()).map(move |m| format!("{i}.{}", m.web)))
+            .collect();
+        assert!(without.is_empty(), "{}: no example of {without:?}", l.title());
+    }
+}
+
+#[test]
+fn the_theme_has_search_light_and_dark_and_its_fonts() {
     let page = text("rust/reference/Element.html");
-    assert!(page.contains("id=\"search-input\""), "the search box");
-    assert!(page.contains("Links to MDN are links only"), "the footer says MDN is linked, not copied");
+    assert!(page.contains("id=\"search\""), "the search");
+    assert!(page.contains("prefers-color-scheme") || text("assets/site.css").contains("prefers-color-scheme: dark"), "the page follows the system's theme");
     assert!(text("assets/site.js").contains("search.json"), "the script loads the search index");
-    let css = text("assets/site.css");
-    assert!(css.contains("[data-theme=\"dark\"]") || css.contains("[data-theme=dark]"), "a dark theme");
-    assert!(text("index.html").contains("prefers-color-scheme: dark"), "the page follows the system theme before it paints");
-    assert!(files().contains_key("assets/fonts/Inter-Regular.ttf"), "the brand fonts are copied");
+    assert!(text("assets/site.css").contains("[data-theme=dark]"), "a dark theme can be chosen");
+    assert!(files().contains_key("assets/fonts/instrument-sans.woff2") && files().contains_key("assets/fonts/OFL.txt"), "the font and its licence are copied");
 }
 
 #[test]
-fn the_dom_guide_is_in_every_language_with_its_own_code() {
-    let python = text("python/guides/dom.md");
-    let c = text("c/guides/dom.md");
-    assert!(python.contains("```python") && !python.contains("```c\n"), "the Python page has only Python code");
-    assert!(c.contains("margen_event_listener_new") && !c.contains("```python"), "the C page has only C code");
-    assert!(python.contains("classes = element.class_list"), "{python}");
-    assert!(text("bun/guides/dom.md").contains("const classes = element.classList;"));
-    assert!(c.contains("margen_element_class_list(element)"));
-}
-
-#[test]
-fn the_c_memory_guide_says_it_plainly_first() {
-    let guide = text("c/guides/c-memory.md");
-    let top: String = guide.lines().take(30).collect::<Vec<_>>().join("\n");
-    for needle in ["C is the hard one", "margen_string_free", "must check", "your bug", "C++"] {
-        assert!(top.contains(needle), "the top of the C memory guide says {needle:?}");
+fn the_c_guides_say_the_rules_of_memory_plainly() {
+    let guide = text("c/ownership.md");
+    assert!(guide.lines().take(4).any(|l| l.contains("What a function gives you is yours")), "the rule comes first: {guide}");
+    for needle in ["margen_string_free", "`_release`", "borrowed", "Do not release it twice", "```c"] {
+        assert!(guide.contains(needle), "the guide says {needle:?}: {guide}");
     }
-    for needle in ["## The rules", "## The checklist", "## A complete example", "AddressSanitizer", "valgrind --leak-check=full"] {
-        assert!(guide.contains(needle), "the C memory guide has {needle:?}");
-    }
-    assert!(text("llms-full-c.txt").contains("Page: c/guides/c-memory.md"), "the C memory guide is in the C file");
-    assert!(!text("llms-full-python.txt").contains("c-memory"), "and only there");
+    assert!(text("c/errors.md").contains("MARGEN_OK"), "every status must be checked");
+    assert!(text("c/sanitizers.md").contains("-fsanitize=address"), "how to find a mistake");
+    assert!(text("llms-full-c.txt").contains("Page: c/ownership.md"), "the memory rules are in the C file");
+    assert!(!text("llms-full-python.txt").contains("c/ownership"), "and only there");
 }

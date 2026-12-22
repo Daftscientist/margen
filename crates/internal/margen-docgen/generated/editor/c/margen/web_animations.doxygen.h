@@ -19,7 +19,7 @@ extern "C" {
  * @struct margen_animation
  * The `Animation` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animation
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Animation
  */
@@ -33,7 +33,7 @@ extern "C" {
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#id
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-id
  */
 margen_string margen_animation_id(margen_animation* self);
@@ -47,7 +47,7 @@ margen_string margen_animation_id(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#id
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-id
  */
 margen_status margen_animation_set_id(margen_animation* self, margen_str value);
@@ -61,7 +61,7 @@ margen_status margen_animation_set_id(margen_animation* self, margen_str value);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#effect
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-effect
  */
 margen_animation_effect* margen_animation_get_effect(margen_animation* self);
@@ -75,7 +75,7 @@ margen_animation_effect* margen_animation_get_effect(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#effect
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-effect
  */
 margen_status margen_animation_set_effect(margen_animation* self, margen_animation_effect* value);
@@ -89,7 +89,7 @@ margen_status margen_animation_set_effect(margen_animation* self, margen_animati
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#timeline
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
  */
 margen_animation_timeline* margen_animation_get_timeline(margen_animation* self);
@@ -103,7 +103,7 @@ margen_animation_timeline* margen_animation_get_timeline(margen_animation* self)
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#timeline
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
  */
 margen_status margen_animation_set_timeline(margen_animation* self, margen_animation_timeline* value);
@@ -115,7 +115,7 @@ margen_status margen_animation_set_timeline(margen_animation* self, margen_anima
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#startTime
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
  */
 margen_status margen_animation_set_start_time(margen_animation* self, margen_optional_f64 value);
@@ -127,7 +127,7 @@ margen_status margen_animation_set_start_time(margen_animation* self, margen_opt
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#currentTime
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
  */
 margen_status margen_animation_set_current_time(margen_animation* self, margen_optional_f64 value);
@@ -141,7 +141,7 @@ margen_status margen_animation_set_current_time(margen_animation* self, margen_o
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#rangeStart
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-rangestart
  */
 margen_status margen_animation_set_range_start(margen_animation* self, margen_timeline_range_offset_or_string value);
@@ -155,7 +155,7 @@ margen_status margen_animation_set_range_start(margen_animation* self, margen_ti
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#rangeEnd
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-rangeend
  */
 margen_status margen_animation_set_range_end(margen_animation* self, margen_timeline_range_offset_or_string value);
@@ -167,7 +167,7 @@ margen_status margen_animation_set_range_end(margen_animation* self, margen_time
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#playbackRate
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playbackrate
  */
 double margen_animation_playback_rate(margen_animation* self);
@@ -179,7 +179,7 @@ double margen_animation_playback_rate(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#playbackRate
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playbackrate
  */
 margen_status margen_animation_set_playback_rate(margen_animation* self, double value);
@@ -191,7 +191,7 @@ margen_status margen_animation_set_playback_rate(margen_animation* self, double 
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#overallProgress
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-overallprogress
  */
 margen_optional_f64 margen_animation_overall_progress(margen_animation* self);
@@ -203,7 +203,7 @@ margen_optional_f64 margen_animation_overall_progress(margen_animation* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#playState
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-playstate
  */
 margen_animation_play_state margen_animation_get_play_state(margen_animation* self);
@@ -215,7 +215,7 @@ margen_animation_play_state margen_animation_get_play_state(margen_animation* se
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#replaceState
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-replacestate
  */
 margen_animation_replace_state margen_animation_get_replace_state(margen_animation* self);
@@ -227,7 +227,7 @@ margen_animation_replace_state margen_animation_get_replace_state(margen_animati
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#pending
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-pending
  */
 bool margen_animation_pending(margen_animation* self);
@@ -239,7 +239,7 @@ bool margen_animation_pending(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#cancel
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-cancel
  */
 margen_status margen_animation_cancel(margen_animation* self);
@@ -251,7 +251,7 @@ margen_status margen_animation_cancel(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#finish
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-finish
  */
 margen_status margen_animation_finish(margen_animation* self);
@@ -263,7 +263,7 @@ margen_status margen_animation_finish(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#play
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-play
  */
 margen_status margen_animation_play(margen_animation* self);
@@ -275,7 +275,7 @@ margen_status margen_animation_play(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#pause
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-pause
  */
 margen_status margen_animation_pause(margen_animation* self);
@@ -287,7 +287,7 @@ margen_status margen_animation_pause(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#updatePlaybackRate
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-updateplaybackrate
  */
 margen_status margen_animation_update_playback_rate(margen_animation* self, double playback_rate);
@@ -299,7 +299,7 @@ margen_status margen_animation_update_playback_rate(margen_animation* self, doub
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#reverse
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-reverse
  */
 margen_status margen_animation_reverse(margen_animation* self);
@@ -311,7 +311,7 @@ margen_status margen_animation_reverse(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#persist
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-persist
  */
 margen_status margen_animation_persist(margen_animation* self);
@@ -323,7 +323,7 @@ margen_status margen_animation_persist(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#commitStyles
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-commitstyles
  */
 margen_status margen_animation_commit_styles(margen_animation* self);
@@ -332,7 +332,7 @@ margen_status margen_animation_commit_styles(margen_animation* self);
  * @struct margen_animation_effect
  * The `AnimationEffect` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEffect.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationeffect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationEffect
  */
@@ -346,7 +346,7 @@ margen_status margen_animation_commit_styles(margen_animation* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEffect.html#getTiming
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-gettiming
  */
 margen_status margen_animation_effect_get_timing(margen_animation_effect* self, margen_effect_timing_result* result);
@@ -360,7 +360,7 @@ margen_status margen_animation_effect_get_timing(margen_animation_effect* self, 
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEffect.html#getComputedTiming
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-getcomputedtiming
  */
 margen_status margen_animation_effect_get_computed_timing(margen_animation_effect* self, margen_computed_effect_timing_result* result);
@@ -376,7 +376,7 @@ margen_status margen_animation_effect_get_computed_timing(margen_animation_effec
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEffect.html#updateTiming
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animationeffect-updatetiming
  */
 margen_status margen_animation_effect_update_timing(margen_document* document, margen_animation_effect* self, const margen_optional_effect_timing* timing);
@@ -385,7 +385,7 @@ margen_status margen_animation_effect_update_timing(margen_document* document, m
  * @struct margen_animation_event
  * The `AnimationEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationEvent
  */
@@ -399,7 +399,7 @@ margen_status margen_animation_effect_update_timing(margen_document* document, m
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationevent
  */
 margen_status margen_animation_event_new(margen_str type, const margen_animation_event_init* animation_event_init_dict, margen_animation_event** result);
@@ -413,7 +413,7 @@ margen_status margen_animation_event_new(margen_str type, const margen_animation
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEvent.html#animation
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animation
  */
 margen_css_animation* margen_animation_event_animation(margen_animation_event* self);
@@ -427,7 +427,7 @@ margen_css_animation* margen_animation_event_animation(margen_animation_event* s
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEvent.html#animationName
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-animationname
  */
 margen_string margen_animation_event_animation_name(margen_animation_event* self);
@@ -439,7 +439,7 @@ margen_string margen_animation_event_animation_name(margen_animation_event* self
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEvent.html#elapsedTime
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-elapsedtime
  */
 double margen_animation_event_elapsed_time(margen_animation_event* self);
@@ -453,7 +453,7 @@ double margen_animation_event_elapsed_time(margen_animation_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationEvent.html#pseudoElement
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animationevent-pseudoelement
  */
 margen_string margen_animation_event_pseudo_element(margen_animation_event* self);
@@ -462,7 +462,7 @@ margen_string margen_animation_event_pseudo_element(margen_animation_event* self
  * @struct margen_animation_playback_event
  * The `AnimationPlaybackEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationPlaybackEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-animationplaybackevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/AnimationPlaybackEvent
  */
@@ -476,7 +476,7 @@ margen_string margen_animation_event_pseudo_element(margen_animation_event* self
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/AnimationPlaybackEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-animationplaybackevent
  */
 margen_status margen_animation_playback_event_new(margen_str type, const margen_animation_playback_event_init* event_init_dict, margen_animation_playback_event** result);
@@ -485,7 +485,7 @@ margen_status margen_animation_playback_event_new(margen_str type, const margen_
  * @struct margen_css_animation
  * The `CSSAnimation` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/CSSAnimation.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-cssanimation
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSAnimation
  */
@@ -499,7 +499,7 @@ margen_status margen_animation_playback_event_new(margen_str type, const margen_
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/CSSAnimation.html#animationName
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-cssanimation-animationname
  */
 margen_string margen_css_animation_animation_name(margen_css_animation* self);
@@ -508,7 +508,7 @@ margen_string margen_css_animation_animation_name(margen_css_animation* self);
  * @struct margen_css_transition
  * The `CSSTransition` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/CSSTransition.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-csstransition
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSSTransition
  */
@@ -522,7 +522,7 @@ margen_string margen_css_animation_animation_name(margen_css_animation* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/CSSTransition.html#transitionProperty
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-csstransition-transitionproperty
  */
 margen_string margen_css_transition_transition_property(margen_css_transition* self);
@@ -553,7 +553,7 @@ margen_string margen_css_transition_transition_property(margen_css_transition* s
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Document.html#timeline
+ * @see https://daftscientist.github.io/margen/c/reference/Document.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-document-timeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/timeline
  */
@@ -590,7 +590,7 @@ margen_document_timeline* margen_document_get_timeline(margen_document* self);
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Document.html#getAnimations
+ * @see https://daftscientist.github.io/margen/c/reference/Document.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations
  */
@@ -600,7 +600,7 @@ margen_status margen_document_get_animations(margen_document* self, margen_anima
  * @struct margen_document_timeline
  * The `DocumentTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DocumentTimeline.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-documenttimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/DocumentTimeline
  */
@@ -616,7 +616,7 @@ margen_status margen_document_get_animations(margen_document* self, margen_anima
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/DocumentTimeline.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-documenttimeline-documenttimeline
  */
 margen_status margen_document_timeline_new(margen_document* document, const margen_document_timeline_options* options, margen_document_timeline** result);
@@ -654,7 +654,7 @@ margen_status margen_document_timeline_new(margen_document* document, const marg
  * }
  * ```
  *
- * @see https://daftscientist.github.io/margen/c/reference/Element.html#getAnimations
+ * @see https://daftscientist.github.io/margen/c/reference/Element.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-animatable-getanimations
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations
  */
@@ -664,7 +664,7 @@ margen_status margen_element_get_animations(margen_element* self, const margen_g
  * @struct margen_keyframe_effect
  * The `KeyframeEffect` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-keyframeeffect
  * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyframeEffect
  */
@@ -678,7 +678,7 @@ margen_status margen_element_get_animations(margen_element* self, const margen_g
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-keyframeeffect
  */
 margen_status margen_keyframe_effect_new_source(margen_keyframe_effect* source, margen_keyframe_effect** result);
@@ -692,7 +692,7 @@ margen_status margen_keyframe_effect_new_source(margen_keyframe_effect* source, 
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html#target
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-target
  */
 margen_element* margen_keyframe_effect_target(margen_keyframe_effect* self);
@@ -706,7 +706,7 @@ margen_element* margen_keyframe_effect_target(margen_keyframe_effect* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html#target
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-target
  */
 margen_status margen_keyframe_effect_set_target(margen_keyframe_effect* self, margen_element* value);
@@ -720,7 +720,7 @@ margen_status margen_keyframe_effect_set_target(margen_keyframe_effect* self, ma
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html#pseudoElement
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
  */
 margen_string margen_keyframe_effect_pseudo_element(margen_keyframe_effect* self);
@@ -734,7 +734,7 @@ margen_string margen_keyframe_effect_pseudo_element(margen_keyframe_effect* self
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html#pseudoElement
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-pseudoelement
  */
 margen_status margen_keyframe_effect_set_pseudo_element(margen_keyframe_effect* self, margen_str value);
@@ -746,7 +746,7 @@ margen_status margen_keyframe_effect_set_pseudo_element(margen_keyframe_effect* 
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html#iterationComposite
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-iterationcomposite
  */
 margen_iteration_composite_operation margen_keyframe_effect_iteration_composite(margen_keyframe_effect* self);
@@ -758,7 +758,7 @@ margen_iteration_composite_operation margen_keyframe_effect_iteration_composite(
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html#iterationComposite
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-iterationcomposite
  */
 margen_status margen_keyframe_effect_set_iteration_composite(margen_keyframe_effect* self, margen_iteration_composite_operation value);
@@ -770,7 +770,7 @@ margen_status margen_keyframe_effect_set_iteration_composite(margen_keyframe_eff
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html#composite
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-composite
  */
 margen_composite_operation margen_keyframe_effect_composite(margen_keyframe_effect* self);
@@ -782,7 +782,7 @@ margen_composite_operation margen_keyframe_effect_composite(margen_keyframe_effe
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/KeyframeEffect.html#composite
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-keyframeeffect-composite
  */
 margen_status margen_keyframe_effect_set_composite(margen_keyframe_effect* self, margen_composite_operation value);
@@ -791,7 +791,7 @@ margen_status margen_keyframe_effect_set_composite(margen_keyframe_effect* self,
  * @struct margen_scroll_timeline
  * The `ScrollTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ScrollTimeline.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-scrolltimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ScrollTimeline
  */
@@ -807,7 +807,7 @@ margen_status margen_keyframe_effect_set_composite(margen_keyframe_effect* self,
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ScrollTimeline.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-scrolltimeline
  */
 margen_status margen_scroll_timeline_new(margen_document* document, const margen_scroll_timeline_options* options, margen_scroll_timeline** result);
@@ -821,7 +821,7 @@ margen_status margen_scroll_timeline_new(margen_document* document, const margen
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ScrollTimeline.html#source
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-source
  */
 margen_element* margen_scroll_timeline_source(margen_scroll_timeline* self);
@@ -833,7 +833,7 @@ margen_element* margen_scroll_timeline_source(margen_scroll_timeline* self);
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ScrollTimeline.html#axis
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-scrolltimeline-axis
  */
 margen_scroll_axis margen_scroll_timeline_axis(margen_scroll_timeline* self);
@@ -847,7 +847,7 @@ margen_scroll_axis margen_scroll_timeline_axis(margen_scroll_timeline* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ShadowRoot.html#getAnimations
+ * @see https://daftscientist.github.io/margen/c/reference/ShadowRoot.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-documentorshadowroot-getanimations
  */
 margen_status margen_shadow_root_get_animations(margen_shadow_root* self, margen_animation_array* result);
@@ -856,7 +856,7 @@ margen_status margen_shadow_root_get_animations(margen_shadow_root* self, margen
  * @struct margen_transition_event
  * The `TransitionEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/TransitionEvent.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-transitionevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/TransitionEvent
  */
@@ -870,7 +870,7 @@ margen_status margen_shadow_root_get_animations(margen_shadow_root* self, margen
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/TransitionEvent.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-transitionevent
  */
 margen_status margen_transition_event_new(margen_str type, const margen_transition_event_init* transition_event_init_dict, margen_transition_event** result);
@@ -884,7 +884,7 @@ margen_status margen_transition_event_new(margen_str type, const margen_transiti
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/TransitionEvent.html#animation
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-animation
  */
 margen_css_transition* margen_transition_event_animation(margen_transition_event* self);
@@ -898,7 +898,7 @@ margen_css_transition* margen_transition_event_animation(margen_transition_event
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/TransitionEvent.html#propertyName
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-propertyname
  */
 margen_string margen_transition_event_property_name(margen_transition_event* self);
@@ -910,7 +910,7 @@ margen_string margen_transition_event_property_name(margen_transition_event* sel
  *
  * @note Returns a plain value: nothing to free. Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/TransitionEvent.html#elapsedTime
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-elapsedtime
  */
 double margen_transition_event_elapsed_time(margen_transition_event* self);
@@ -924,7 +924,7 @@ double margen_transition_event_elapsed_time(margen_transition_event* self);
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/TransitionEvent.html#pseudoElement
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-transitionevent-pseudoelement
  */
 margen_string margen_transition_event_pseudo_element(margen_transition_event* self);
@@ -933,7 +933,7 @@ margen_string margen_transition_event_pseudo_element(margen_transition_event* se
  * @struct margen_view_timeline
  * The `ViewTimeline` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ViewTimeline.html
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#interface-viewtimeline
  * @see https://developer.mozilla.org/en-US/docs/Web/API/ViewTimeline
  */
@@ -949,7 +949,7 @@ margen_string margen_transition_event_pseudo_element(margen_transition_event* se
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ViewTimeline.html#constructor
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-viewtimeline
  */
 margen_status margen_view_timeline_new(margen_document* document, const margen_view_timeline_options* options, margen_view_timeline** result);
@@ -963,7 +963,7 @@ margen_status margen_view_timeline_new(margen_document* document, const margen_v
  *
  * @note Never fails.
  *
- * @see https://daftscientist.github.io/margen/c/reference/ViewTimeline.html#subject
+ * @see https://daftscientist.github.io/margen/status.html
  * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-subject
  */
 margen_element* margen_view_timeline_subject(margen_view_timeline* self);
