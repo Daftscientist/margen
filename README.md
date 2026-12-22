@@ -28,10 +28,10 @@
   <img alt="Compiler: clang 20" src="https://img.shields.io/badge/clang-20-353C2D?logo=llvm&logoColor=white&labelColor=181B17">
   <br>
   <!-- readme-stats:begin -->
-  <img alt="28 crates" src="https://img.shields.io/badge/crates-28-536F0A?labelColor=181B17">
-  <img alt="605 test functions in the crates" src="https://img.shields.io/badge/tests-605-536F0A?labelColor=181B17">
-  <img alt="940,762 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-940%2C762-536F0A?labelColor=181B17">
-  <img alt="counted on 2026-12-21" src="https://img.shields.io/badge/counted-2026--12--21-353C2D?labelColor=181B17">
+  <img alt="30 crates" src="https://img.shields.io/badge/crates-30-536F0A?labelColor=181B17">
+  <img alt="621 test functions in the crates" src="https://img.shields.io/badge/tests-621-536F0A?labelColor=181B17">
+  <img alt="942,685 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-942%2C685-536F0A?labelColor=181B17">
+  <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
   <br>
   <!-- wpt-badge:begin -->
@@ -41,6 +41,8 @@
 
 <p align="center">
   <picture>
+    <source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="docs/assets/pipeline-narrow-dark.svg">
+    <source media="(max-width: 520px)" srcset="docs/assets/pipeline-narrow-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.svg">
     <img alt="The Margen pipeline in four steps: document, style, layout and paint. Stop at any step for a DOM, computed styles, boxes and lines, or pixels" src="docs/assets/pipeline-light.svg" width="680">
   </picture>
@@ -50,7 +52,7 @@
   <sub><a href="crates/htmlparse/README.md">htmlparse</a> · <a href="crates/markdom/README.md">markdom</a> · <a href="crates/domtree/README.md">domtree</a> · <a href="crates/svgdom/README.md">svgdom</a> · <a href="crates/cssparse/README.md">cssparse</a> · <a href="crates/cssstyle/README.md">cssstyle</a> · <a href="crates/animtimeline/README.md">animtimeline</a> · <a href="crates/rendertree/README.md">rendertree</a> · <a href="crates/boxlayout/README.md">boxlayout</a> · <a href="crates/boxpaint/README.md">boxpaint</a> · <a href="crates/paintlist/README.md">paintlist</a> · <a href="crates/pixpaint/README.md">pixpaint</a> · <a href="crates/docshot/README.md">docshot</a></sub>
 </p>
 
-> **Early development, not released.** 28 crates and 2 platform hosts exist. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
+> **Early development, not released.** 30 crates exist, 2 of them platform hosts. The DOM works on its own, the first parts of style, layout, animation and drawing work, and simple pages already go all the way from HTML to a PNG ([example](examples/html-to-png/README.md)). Painting every kind of page and live interaction are still planned. No language binding runs on the engine yet: the packages for Bun, Node, Python, Go, C# and Swift are tested in CI against a test double. Margen is meant to be used from Rust, C, C++, Python and Bun. See [Status](#status).
 
 ## Contents
 
@@ -131,7 +133,7 @@ Each of these uses only the crates it needs. They are what Margen is being built
 
 ## Status
 
-28 crates and 2 platform hosts exist today (13 crates you use; the rest are support crates, internal plumbing and tools, and the hosts in [`crates/hosts/`](crates/hosts/README.md)); 4 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
+30 crates exist today (13 crates you use; the rest are support crates, internal plumbing and tools, and the 2 platform hosts in [`crates/hosts/`](crates/hosts/README.md)); 4 more crates are planned. Most planned crates have a written plan in [`docs/plans/`](docs/plans/) and a "prep" change that cut their dependencies in the old code. The [roadmap](docs/ROADMAP.md) has the detail.
 
 | Crates | State |
 |---|---|
@@ -202,7 +204,7 @@ The API in a binding comes from the crates you link, so a program that links onl
 | UI Events | Keyboard, mouse and focus events | `pagerun` |
 | Pointer Events | Mouse, touch and pen input | `pagerun` |
 | Selection API | Text selection and carets | `pagerun` |
-| Accessibility | The accessibility tree, for a host's platform bridge, such as AT-SPI or UI Automation | `axtree` |
+| Accessibility | The tree that screen readers and other assistive tools read, for a host to pass on to its platform | `axtree` |
 | Mutation Observer | Detecting document changes | `domtree` |
 | Resize Observer | Detecting element size changes | `pagerun` |
 | Intersection Observer | Detecting element visibility | `pagerun` |
@@ -230,7 +232,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | Crate | Takes | Gives |
 |---|---|---|
 | [`cssparse`](crates/cssparse/README.md) | CSS text | A parsed stylesheet; serialization back to CSS |
-| [`cssstyle`](crates/cssstyle/README.md) | A document, stylesheets, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
+| [`cssstyle`](crates/cssstyle/README.md) | A document, its CSS, and the screen: viewport, zoom, pixel ratio, colour scheme, media type | The computed style of every element |
 | [`animtimeline`](crates/animtimeline/README.md) | Computed styles and a time | Animated values |
 | `stylecompose` (planned) | A document | Style and the box tree kept up to date together as the document changes |
 

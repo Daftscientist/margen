@@ -23,7 +23,7 @@ members = [
     "examples/*",
 ]
 # The engine fork and build products are not Rust.
-exclude = ["webkit", "upstream", "third_party", "build"]
+exclude = ["webkit", "third_party", "build"]
 
 [workspace.package]
 version = "0.0.1"

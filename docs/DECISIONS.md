@@ -1155,3 +1155,19 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 **Alternatives.**
 - Asserting in all four operations. Rejected: a style change on a tree with no layout would stop.
 - Splitting RenderVTTCue untested. Rejected: a split that cannot be compiled can only be wrong silently.
+
+## 2026-12-22: the WPT runner sets the current time of an animation; it does not call advance(ms)
+
+**Context.** The web-animations tests of the WPT subset (the "Animations and transitions" area, #144) make animations with `element.animate()` and read computed values at a time the test chooses. The first plan was to drive them with `animtimeline::advance(document, ms)`, the step `Window.advance(ms)` is to call.
+
+**Decision.**
+- **`margen_wpt` sets each animation's `currentTime` and leaves the page's clock alone.** For every sample, the case sets the current time of the animation it examines and then reads the computed style or timing, as the test's own script does. The page never returns to its event loop during a case, so the animation keeps that time.
+- **`advance(ms)` is not used here because it refuses a document that has a window** (the shim function behind it, `margen_animation_update`, returns an error when the document has window services: the window's own clock drives such a document). Engine pages have a window, so the call would fail for every case.
+
+**Why.** Setting the current time is what the tests ask for, so the result does not depend on how the clock is stepped, and the runner needs no clock of its own. Making `advance` work on a document with a window would let two clocks drive one document.
+
+**Alternatives.**
+- Calling `advance(ms)`, as first planned. Not possible: it is refused for every engine page.
+- Letting `advance` step a document that has a window. Not done: both the window's clock and the host's would move its animations, and the `Window` crate that should own that choice does not exist yet (STUBS.md, "Window.advance").
+
+**Result.** The area runs 2,452 of 2,710 tests with the same result on three runs. Stepping a page's clock with `advance(ms)` is covered by the crate's own tests only ([STUBS.md](STUBS.md), "animtimeline (2026-12-22)").
