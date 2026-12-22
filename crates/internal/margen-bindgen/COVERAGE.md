@@ -9,7 +9,7 @@ For every interface of the bound API set: the C functions generated (getters, se
 | Group | Header | Exported by | Interfaces | Functions |
 |---|---|---|---|---|
 | `dom` | `margen/dom.h` | `domtree` | 32 | 403 |
-| `html` | `margen/html.h` | `markdom` | 70 | 932 |
+| `html` | `margen/html.h` | `markdom` | 70 | 920 |
 | `cssom` | `margen/cssom.h` | `cssstyle` | 38 | 127 |
 | `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 59 |
 | `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 179 |
@@ -20,7 +20,7 @@ For every interface of the bound API set: the C functions generated (getters, se
 | `resize_observer` | `margen/resize_observer.h` | `pagerun` | 3 | 10 |
 | `intersection_observer` | `margen/intersection_observer.h` | `pagerun` | 2 | 17 |
 
-In total 1852 functions for 181 interfaces; 842 members skipped; 0 interfaces not generated.
+In total 1840 functions for 181 interfaces; 853 members skipped; 0 interfaces not generated.
 
 ### Skipped members by reason
 
@@ -38,7 +38,7 @@ In total 1852 functions for 181 interfaces; 842 members skipped; 0 interfaces no
 | not exposed in the C ABI by design | 9 |
 | declared in a file outside the bound API set | 131 |
 | CSS property shortcut (use getPropertyValue / setProperty) | 107 |
-| declared in the IDL but not implemented by Margen's engine | 11 |
+| declared in the IDL but not implemented by Margen's engine | 22 |
 
 ## Overloads and renamed functions
 
@@ -101,7 +101,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`DOMImplementation`** (`dom/DOMImplementation.idl`): 4 generated (3 here, 1 in `html` (`markdom`)); nothing skipped.
 - **`DOMTokenList`** (`html/DOMTokenList.idl`): 10 generated; 1 skipped:
   - `iterable`: not exposed in the C ABI by design (iterable<DOMString>: JavaScript iteration protocol; use the interface's own accessors)
-- **`Document`** (`dom/Document.idl`): 106 generated (51 here, 49 in `html` (`markdom`), 1 in `cssom` (`cssstyle`), 2 in `web_animations` (`animtimeline`), 2 in `cssom_view` (`boxlayout`), 1 in `selection` (`pagerun`)); 260 skipped:
+- **`Document`** (`dom/Document.idl`): 94 generated (51 here, 37 in `html` (`markdom`), 1 in `cssom` (`cssstyle`), 2 in `web_animations` (`animtimeline`), 2 in `cssom_view` (`boxlayout`), 1 in `selection` (`pagerun`)); 271 skipped:
   - `static parseHTMLUnsafe(html)`: declared in the IDL but not implemented by Margen's engine (Document::parseHTMLUnsafe is gone)
   - `readonly attribute fragmentDirective`: uses a type outside the bound API set (FragmentDirective (page/FragmentDirective.idl))
   - `readonly attribute customElementRegistry`: uses a type outside the bound API set (CustomElementRegistry (dom/CustomElementRegistry.idl))
@@ -121,9 +121,20 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `readonly attribute webkitCurrentFullScreenElement`: declared in a file outside the bound API set (dom/Document+Fullscreen.idl)
   - `webkitCancelFullScreen()`: declared in a file outside the bound API set (dom/Document+Fullscreen.idl)
   - `readonly attribute location`: uses a type no IDL file defines (removed from the engine) (Location)
+  - `attribute domain`: declared in the IDL but not implemented by Margen's engine (setter of domain: setting document.domain needs a page's security origin (Document::setDomain, in DocumentPageRuntime.cpp, not in the engine))
+  - `readonly attribute referrer`: declared in the IDL but not implemented by Margen's engine (document.referrer comes from the page's navigation (Document::referrerForBindings, in DocumentPageRuntime.cpp, not in the engine))
+  - `attribute cookie`: declared in the IDL but not implemented by Margen's engine (document.cookie needs the network's cookie store (DocumentPageRuntime.cpp, not in the engine))
+  - `readonly attribute lastModified`: declared in the IDL but not implemented by Margen's engine (document.lastModified comes from the page's response (DocumentPageRuntime.cpp, not in the engine))
   - `open(unused1, unused2)`: declared in the IDL but not implemented by Margen's engine (document.open went with script-driven parsing (Document::openForBindings is gone))
   - `open(url, name, features)`: declared in the IDL but not implemented by Margen's engine (document.open went with script-driven parsing (Document::openForBindings is gone))
   - `readonly attribute defaultView`: uses a type outside the bound API set (WindowProxy (the window is not in the bound set))
+  - `hasFocus()`: declared in the IDL but not implemented by Margen's engine (document.hasFocus() needs a page's focus controller (DocumentPageRuntime.cpp, not in the engine))
+  - `execCommand(commandId, showUI, value)`: declared in the IDL but not implemented by Margen's engine (editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine))
+  - `queryCommandEnabled(commandId)`: declared in the IDL but not implemented by Margen's engine (editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine))
+  - `queryCommandIndeterm(commandId)`: declared in the IDL but not implemented by Margen's engine (editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine))
+  - `queryCommandState(commandId)`: declared in the IDL but not implemented by Margen's engine (editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine))
+  - `queryCommandSupported(commandId)`: declared in the IDL but not implemented by Margen's engine (editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine))
+  - `queryCommandValue(commandId)`: declared in the IDL but not implemented by Margen's engine (editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine))
   - `attribute onreadystatechange`: event handler attribute (use addEventListener) (EventHandler)
   - `attribute onreadystatechange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
   - `readonly attribute all`: uses a type outside the bound API set (HTMLAllCollection (html/HTMLAllCollection.idl))

@@ -1082,26 +1082,6 @@ MARGEN_API margen_status margen_dom_string_map_delete_named_property(margen_dom_
  */
 MARGEN_API margen_string margen_document_domain(margen_document* self);
 
-/* Document.attribute USVString domain; (setter)
- */
-MARGEN_API margen_status margen_document_set_domain(margen_document* self, margen_str value);
-
-/* Document.attribute USVString referrer; (getter)
- */
-MARGEN_API margen_string margen_document_referrer(margen_document* self);
-
-/* Document.attribute USVString cookie; (getter)
- */
-MARGEN_API margen_string margen_document_cookie(margen_document* self);
-
-/* Document.attribute USVString cookie; (setter)
- */
-MARGEN_API margen_status margen_document_set_cookie(margen_document* self, margen_str value);
-
-/* Document.attribute DOMString lastModified; (getter)
- */
-MARGEN_API margen_string margen_document_last_modified(margen_document* self);
-
 /* Document.attribute DocumentReadyState readyState; (getter)
  * Named margen_document_get_ready_state instead of margen_document_ready_state to avoid a name collision.
  */
@@ -1179,10 +1159,6 @@ MARGEN_API margen_status margen_document_write(margen_document* self, margen_str
  */
 MARGEN_API margen_status margen_document_writeln(margen_document* self, margen_str_slice text);
 
-/* Document.boolean hasFocus();
- */
-MARGEN_API margen_status margen_document_has_focus(margen_document* self, bool* result);
-
 /* Document.attribute DOMString designMode; (getter)
  */
 MARGEN_API margen_string margen_document_design_mode(margen_document* self);
@@ -1190,30 +1166,6 @@ MARGEN_API margen_string margen_document_design_mode(margen_document* self);
 /* Document.attribute DOMString designMode; (setter)
  */
 MARGEN_API margen_status margen_document_set_design_mode(margen_document* self, margen_str value);
-
-/* Document.boolean execCommand(DOMString commandId, optional boolean showUI = false, optional (DOMString or TrustedHTML) value = "");
- */
-MARGEN_API margen_status margen_document_exec_command(margen_document* self, margen_str command_id, bool show_ui /* optional, default: false */, margen_str value /* optional, default: "" */, bool* result);
-
-/* Document.boolean queryCommandEnabled(DOMString commandId);
- */
-MARGEN_API margen_status margen_document_query_command_enabled(margen_document* self, margen_str command_id, bool* result);
-
-/* Document.boolean queryCommandIndeterm(DOMString commandId);
- */
-MARGEN_API margen_status margen_document_query_command_indeterm(margen_document* self, margen_str command_id, bool* result);
-
-/* Document.boolean queryCommandState(DOMString commandId);
- */
-MARGEN_API margen_status margen_document_query_command_state(margen_document* self, margen_str command_id, bool* result);
-
-/* Document.boolean queryCommandSupported(DOMString commandId);
- */
-MARGEN_API margen_status margen_document_query_command_supported(margen_document* self, margen_str command_id, bool* result);
-
-/* Document.DOMString queryCommandValue(DOMString commandId);
- */
-MARGEN_API margen_status margen_document_query_command_value(margen_document* self, margen_str command_id, margen_string* result);
 
 /* Document.attribute DOMString fgColor; (getter)
  */

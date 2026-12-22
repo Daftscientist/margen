@@ -759,11 +759,6 @@ pub mod ffi {
         pub fn margen_dom_string_map_set_named_item(self_: *mut margen_dom_string_map, name: margen_str, value: margen_str) -> margen_status;
         pub fn margen_dom_string_map_delete_named_property(self_: *mut margen_dom_string_map, name: margen_str) -> margen_status;
         pub fn margen_document_domain(self_: *mut margen_document) -> margen_string;
-        pub fn margen_document_set_domain(self_: *mut margen_document, value: margen_str) -> margen_status;
-        pub fn margen_document_referrer(self_: *mut margen_document) -> margen_string;
-        pub fn margen_document_cookie(self_: *mut margen_document) -> margen_string;
-        pub fn margen_document_set_cookie(self_: *mut margen_document, value: margen_str) -> margen_status;
-        pub fn margen_document_last_modified(self_: *mut margen_document) -> margen_string;
         pub fn margen_document_get_ready_state(self_: *mut margen_document) -> margen_document_ready_state;
         pub fn margen_document_title(self_: *mut margen_document) -> margen_string;
         pub fn margen_document_set_title(self_: *mut margen_document, value: margen_str) -> margen_status;
@@ -783,15 +778,8 @@ pub mod ffi {
         pub fn margen_document_close(self_: *mut margen_document) -> margen_status;
         pub fn margen_document_write(self_: *mut margen_document, text: margen_str_slice) -> margen_status;
         pub fn margen_document_writeln(self_: *mut margen_document, text: margen_str_slice) -> margen_status;
-        pub fn margen_document_has_focus(self_: *mut margen_document, result: *mut bool) -> margen_status;
         pub fn margen_document_design_mode(self_: *mut margen_document) -> margen_string;
         pub fn margen_document_set_design_mode(self_: *mut margen_document, value: margen_str) -> margen_status;
-        pub fn margen_document_exec_command(self_: *mut margen_document, command_id: margen_str, show_ui: bool, value: margen_str, result: *mut bool) -> margen_status;
-        pub fn margen_document_query_command_enabled(self_: *mut margen_document, command_id: margen_str, result: *mut bool) -> margen_status;
-        pub fn margen_document_query_command_indeterm(self_: *mut margen_document, command_id: margen_str, result: *mut bool) -> margen_status;
-        pub fn margen_document_query_command_state(self_: *mut margen_document, command_id: margen_str, result: *mut bool) -> margen_status;
-        pub fn margen_document_query_command_supported(self_: *mut margen_document, command_id: margen_str, result: *mut bool) -> margen_status;
-        pub fn margen_document_query_command_value(self_: *mut margen_document, command_id: margen_str, result: *mut margen_string) -> margen_status;
         pub fn margen_document_fg_color(self_: *mut margen_document) -> margen_string;
         pub fn margen_document_set_fg_color(self_: *mut margen_document, value: margen_str) -> margen_status;
         pub fn margen_document_link_color(self_: *mut margen_document) -> margen_string;
@@ -6529,21 +6517,6 @@ pub trait DocumentHtml {
     /// `Document.attribute USVString domain; (getter)`
     fn domain(&self) -> String;
 
-    /// `Document.attribute USVString domain; (setter)`
-    fn set_domain(&self, value: &str) -> Result<(), DomException>;
-
-    /// `Document.attribute USVString referrer; (getter)`
-    fn referrer(&self) -> String;
-
-    /// `Document.attribute USVString cookie; (getter)`
-    fn cookie(&self) -> String;
-
-    /// `Document.attribute USVString cookie; (setter)`
-    fn set_cookie(&self, value: &str) -> Result<(), DomException>;
-
-    /// `Document.attribute DOMString lastModified; (getter)`
-    fn last_modified(&self) -> String;
-
     /// `Document.attribute DocumentReadyState readyState; (getter)`
     fn get_ready_state(&self) -> DocumentReadyState;
 
@@ -6601,32 +6574,11 @@ pub trait DocumentHtml {
     /// `Document.undefined writeln((TrustedHTML or DOMString)... text)`
     fn writeln(&self, text: &[&str]) -> Result<(), DomException>;
 
-    /// `Document.boolean hasFocus()`
-    fn has_focus(&self) -> Result<bool, DomException>;
-
     /// `Document.attribute DOMString designMode; (getter)`
     fn design_mode(&self) -> String;
 
     /// `Document.attribute DOMString designMode; (setter)`
     fn set_design_mode(&self, value: &str) -> Result<(), DomException>;
-
-    /// `Document.boolean execCommand(DOMString commandId, optional boolean showUI = false, optional (DOMString or TrustedHTML) value = "")`
-    fn exec_command(&self, command_id: &str, show_ui: bool, value: Option<&str>) -> Result<bool, DomException>;
-
-    /// `Document.boolean queryCommandEnabled(DOMString commandId)`
-    fn query_command_enabled(&self, command_id: &str) -> Result<bool, DomException>;
-
-    /// `Document.boolean queryCommandIndeterm(DOMString commandId)`
-    fn query_command_indeterm(&self, command_id: &str) -> Result<bool, DomException>;
-
-    /// `Document.boolean queryCommandState(DOMString commandId)`
-    fn query_command_state(&self, command_id: &str) -> Result<bool, DomException>;
-
-    /// `Document.boolean queryCommandSupported(DOMString commandId)`
-    fn query_command_supported(&self, command_id: &str) -> Result<bool, DomException>;
-
-    /// `Document.DOMString queryCommandValue(DOMString commandId)`
-    fn query_command_value(&self, command_id: &str) -> Result<String, DomException>;
 
     /// `Document.attribute DOMString fgColor; (getter)`
     fn fg_color(&self) -> String;
@@ -6679,41 +6631,6 @@ impl DocumentHtml for Document {
     fn domain(&self) -> String {
         unsafe {
             let result = ffi::margen_document_domain(self.as_raw());
-            take_string(result).unwrap_or_default()
-        }
-    }
-
-    fn set_domain(&self, value: &str) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_document_set_domain(self.as_raw(), str_arg(value)))?;
-            Ok(())
-        }
-    }
-
-    fn referrer(&self) -> String {
-        unsafe {
-            let result = ffi::margen_document_referrer(self.as_raw());
-            take_string(result).unwrap_or_default()
-        }
-    }
-
-    fn cookie(&self) -> String {
-        unsafe {
-            let result = ffi::margen_document_cookie(self.as_raw());
-            take_string(result).unwrap_or_default()
-        }
-    }
-
-    fn set_cookie(&self, value: &str) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_document_set_cookie(self.as_raw(), str_arg(value)))?;
-            Ok(())
-        }
-    }
-
-    fn last_modified(&self) -> String {
-        unsafe {
-            let result = ffi::margen_document_last_modified(self.as_raw());
             take_string(result).unwrap_or_default()
         }
     }
@@ -6855,15 +6772,6 @@ impl DocumentHtml for Document {
         }
     }
 
-    fn has_focus(&self) -> Result<bool, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_document_has_focus(self.as_raw(), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(result)
-        }
-    }
-
     fn design_mode(&self) -> String {
         unsafe {
             let result = ffi::margen_document_design_mode(self.as_raw());
@@ -6875,60 +6783,6 @@ impl DocumentHtml for Document {
         unsafe {
             check(ffi::margen_document_set_design_mode(self.as_raw(), str_arg(value)))?;
             Ok(())
-        }
-    }
-
-    fn exec_command(&self, command_id: &str, show_ui: bool, value: Option<&str>) -> Result<bool, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_document_exec_command(self.as_raw(), str_arg(command_id), show_ui, opt_str_arg(value), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(result)
-        }
-    }
-
-    fn query_command_enabled(&self, command_id: &str) -> Result<bool, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_document_query_command_enabled(self.as_raw(), str_arg(command_id), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(result)
-        }
-    }
-
-    fn query_command_indeterm(&self, command_id: &str) -> Result<bool, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_document_query_command_indeterm(self.as_raw(), str_arg(command_id), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(result)
-        }
-    }
-
-    fn query_command_state(&self, command_id: &str) -> Result<bool, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_document_query_command_state(self.as_raw(), str_arg(command_id), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(result)
-        }
-    }
-
-    fn query_command_supported(&self, command_id: &str) -> Result<bool, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_document_query_command_supported(self.as_raw(), str_arg(command_id), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(result)
-        }
-    }
-
-    fn query_command_value(&self, command_id: &str) -> Result<String, DomException> {
-        unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
-            check(ffi::margen_document_query_command_value(self.as_raw(), str_arg(command_id), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(take_string(result).unwrap_or_default())
         }
     }
 

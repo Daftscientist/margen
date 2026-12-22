@@ -2230,40 +2230,6 @@ MARGEN_API margen_string margen_document_domain(margen_document* self)
     return callDirect<margen_string>([&]() -> decltype(auto) { return impl.domain(); });
 }
 
-MARGEN_API margen_status margen_document_set_domain(margen_document* self, margen_str value)
-{
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_document>(self);
-    auto v_1 = fromC(value);
-    return call([&]() -> decltype(auto) { return impl.setDomain(WTF::move(v_1)); });
-}
-
-MARGEN_API margen_string margen_document_referrer(margen_document* self)
-{
-    auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.referrerForBindings(); });
-}
-
-MARGEN_API margen_string margen_document_cookie(margen_document* self)
-{
-    auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.cookie(); });
-}
-
-MARGEN_API margen_status margen_document_set_cookie(margen_document* self, margen_str value)
-{
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_document>(self);
-    auto v_1 = fromC(value);
-    return call([&]() -> decltype(auto) { return impl.setCookie(WTF::move(v_1)); });
-}
-
-MARGEN_API margen_string margen_document_last_modified(margen_document* self)
-{
-    auto& impl = fromHandle<margen_document>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.lastModified(); });
-}
-
 MARGEN_API margen_document_ready_state margen_document_get_ready_state(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
@@ -2407,15 +2373,6 @@ MARGEN_API margen_status margen_document_writeln(margen_document* self, margen_s
     return call([&]() -> decltype(auto) { return impl.writeln(&impl.document(), WTF::move(variadic_3)); });
 }
 
-MARGEN_API margen_status margen_document_has_focus(margen_document* self, bool* result)
-{
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_document>(self);
-    if (!result)
-        return nullArgument("result");
-    return callResult<bool>([&]() -> decltype(auto) { return impl.hasFocus(); }, result);
-}
-
 MARGEN_API margen_string margen_document_design_mode(margen_document* self)
 {
     auto& impl = fromHandle<margen_document>(self);
@@ -2428,68 +2385,6 @@ MARGEN_API margen_status margen_document_set_design_mode(margen_document* self, 
     auto& impl = fromHandle<margen_document>(self);
     auto v_1 = fromC(value);
     return call([&]() -> decltype(auto) { return impl.setDesignMode(WTF::move(v_1)); });
-}
-
-MARGEN_API margen_status margen_document_exec_command(margen_document* self, margen_str command_id, bool show_ui, margen_str value, bool* result)
-{
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_document>(self);
-    auto v_1 = fromC(command_id);
-    auto v_2 = show_ui;
-    WTF::String v_3 = value.data ? WTF::String { fromC(value) } : WTF::String { WTF::String::fromUTF8("") };
-    if (!result)
-        return nullArgument("result");
-    return callResult<bool>([&]() -> decltype(auto) { return impl.execCommand(WTF::move(v_1), v_2, WTF::move(v_3)); }, result);
-}
-
-MARGEN_API margen_status margen_document_query_command_enabled(margen_document* self, margen_str command_id, bool* result)
-{
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_document>(self);
-    auto v_1 = fromC(command_id);
-    if (!result)
-        return nullArgument("result");
-    return callResult<bool>([&]() -> decltype(auto) { return impl.queryCommandEnabled(WTF::move(v_1)); }, result);
-}
-
-MARGEN_API margen_status margen_document_query_command_indeterm(margen_document* self, margen_str command_id, bool* result)
-{
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_document>(self);
-    auto v_1 = fromC(command_id);
-    if (!result)
-        return nullArgument("result");
-    return callResult<bool>([&]() -> decltype(auto) { return impl.queryCommandIndeterm(WTF::move(v_1)); }, result);
-}
-
-MARGEN_API margen_status margen_document_query_command_state(margen_document* self, margen_str command_id, bool* result)
-{
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_document>(self);
-    auto v_1 = fromC(command_id);
-    if (!result)
-        return nullArgument("result");
-    return callResult<bool>([&]() -> decltype(auto) { return impl.queryCommandState(WTF::move(v_1)); }, result);
-}
-
-MARGEN_API margen_status margen_document_query_command_supported(margen_document* self, margen_str command_id, bool* result)
-{
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_document>(self);
-    auto v_1 = fromC(command_id);
-    if (!result)
-        return nullArgument("result");
-    return callResult<bool>([&]() -> decltype(auto) { return impl.queryCommandSupported(WTF::move(v_1)); }, result);
-}
-
-MARGEN_API margen_status margen_document_query_command_value(margen_document* self, margen_str command_id, margen_string* result)
-{
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_document>(self);
-    auto v_1 = fromC(command_id);
-    if (!result)
-        return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.queryCommandValue(WTF::move(v_1)); }, result);
 }
 
 MARGEN_API margen_string margen_document_fg_color(margen_document* self)
