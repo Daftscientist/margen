@@ -1141,6 +1141,17 @@ Owner: the five stages were too coarse (fetch should not be HTTP; navigate is ma
 **Why.** The first goal needs a render tree that a host can build and inspect without pulling in layout or painting; moving only what is really layout or paint keeps the bodies byte-identical and the review small, and a one-line classification per file records why the rest stays.
 
 
+## 2026-12-22: a visited link is matched by :not(:link)
+
+Since #191 a rule that looks at a link's state inside `:is()`, `:where()` or `:not()` is matched once per link state. `fast/selectors/061.html` has a visited link and the rule `:not(:link) { background-color: lime }`, and says "This anchor should have a green background". WebKit's dump has red, Margen now has green. The visited colour is painted and shown in the dump, and script still reads the unvisited one.
+
+## 2026-12-22: white space where a dump disagrees with the web-platform-tests
+
+Two of WebKit's render tree dumps stopped matching when the inline layout work (#189) landed. Both differences are kept:
+
+- `fast/text/whitespace/018.html`: a line does not break in front of a preserved space that may not wrap, not even at collapsible spaces before it (Unicode line breaking rule LB7). The page is an early copy of `css/CSS2/text/white-space-mixed-001.xht` by the same author. The web-platform-tests keep the reviewed version, with a reference page, and it passes only with this rule.
+- `fast/css/text-overflow-ellipsis-bidi.html`: a collapsible space after a bidi formatting character collapses into the space before that character, because CSS Text ignores those characters when it collapses white space. `css/CSS2/text/white-space-collapsing-bidi-001.xht` tests this.
+
 ## 2026-12-22: scrollable-area updates that need layout do nothing without it; configured-out renderers are not split (G5 E, M and Q)
 
 **Context.** Splitting RenderLayerScrollableArea left four operations that the style change path and scrolling queries reach on any tree: working out the scroll dimensions, whether the overflow is composited, the scrollbars after a style change, and the scrollbar steps. The families of B1 to B4 stop with a capability assertion when their service is missing, which is right for operations only layout calls, but a tree built with no layout engine must still take a style change without stopping (docs/cut/G5-design.md). RenderVTTCue, a replaced renderer, is compiled only with video, which is off here, so a split of it cannot be compiled or checked.
@@ -1773,6 +1784,7 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 
 - The patterns are in the source, because a crate reads no files ([ARCHITECTURE.md](ARCHITECTURE.md)) and a page should break its lines the same way on every machine.
 - Only `en`, `en-US` and `en_US` use them. British English breaks words elsewhere, so `en-GB` stays without hyphenation instead of getting wrong breaks.
+- Letter case does not matter, as in TeX: "Republic" breaks like "republic". libhyphen compares letters as they are, so WebKitGTK does not find the breaks of a word that need its capital letter. One render tree dump test shows the difference (`fast/text/hyphenate-limit-lines.html`).
 - The exceptions are stored as a bit for each position, not as strings, so that layouts on several threads can look them up without sharing a reference count.
 
 **Alternatives.**
@@ -1797,6 +1809,26 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 **Why.** The changes for `float-nowrap-4` and `text-indent-intrinsic` were built and run, and broke the LayoutTests in the table. `white-space-processing-048` and its LayoutTest have the same content (text, a float, text, and no other place to break) and want opposite lines. Pages are written for browsers that behave like WebKit here, and a special case for one test would be a rule no specification has.
 
 **What did change.** A float no longer makes a place to break unbreakable content, a float without height shortens the line at its position, white space collapses across bidi control characters, and two fixes of WebKit after 2.54.3 are in (suspended floats of a line that is built again, `321274@main`; the margin that clearance covers, `fe53385f31`, of which the half in `RenderBlockFlow` is outside the layout core).
+
+## 2026-12-22: render tree dumps are compared under the conditions of WebKit's test runner
+
+**Problem.** WebKit's render tree dump tests hold positions and sizes in pixels, which depend on the fonts, the scrollbars and the platform. Run with the fonts of the CI image, most would differ for reasons that say nothing about the engine.
+
+**Decision.**
+- The expected file is the one WebKitGTK's runner picks: `platform/gtk`, `platform/glib`, `platform/wk2`, then the file next to the test. No expected file is edited, and none of another platform is used.
+- The run takes the fonts, font configuration and font settings of WebKitGTK's runner from the pinned checkout, turns hinting off and gives scrollbars 15 pixels. Only the test program does this; the engine is not changed.
+- Only a dump that is equal character for character is a pass. "Same tree", which ignores positions, sizes and lines of text, is a separate result with its own baseline.
+- A test that WebKitGTK skips is left out. A test that WebKitGTK expects to fail runs, and is reported as such.
+- A crash, a hang or a page without a dump fails the job, whether or not the test is in a baseline.
+
+**Why.** Margen's code is WebKitGTK's, so its results are the ones to compare with. With no change to the engine, the number of exact dumps went from 155 with the runner's fonts alone to 883 without hinting, 994 with the scrollbars and 1,028 with the font settings, all of the same 1,064 tests: the differences came from the conditions. The 18 tests that WebKitGTK expects to fail all differ here too.
+
+**Cost.** The checkout grows by the fonts (51 MB) and the expected results of three platforms. The run says how the engine lays out with these fonts, not with those of the CI image; the reference tests do that.
+
+**Alternatives.**
+- Ignoring text widths and positions. Rejected as a pass: it hides most layout faults. It is kept as the "same tree" result.
+- Making our own expected files. Rejected: they would record what the engine does today, not what is right.
+- Restoring WebKit's mock scrollbar theme in the engine. Not done: it is test code in the product, for two tests.
 
 ## 2026-12-22: paintcompose is a crate now: it owns WebKit's painters, and record(window_or_element) goes through a page painter that the painters install
 

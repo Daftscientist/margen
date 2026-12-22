@@ -2,6 +2,8 @@
 
 Reference tests from WebKit's own test suite, `LayoutTests/`, rendered through the integrated engine and compared pixel by pixel. They complement the web-platform-tests reftests ([`tests/reftests/`](../reftests/), [`tests/wpt/`](../wpt/)): WebKit wrote them for its own layout and text code, which is the code Margen is made of. How they fit with the other checks is in [docs/TESTING.md](../../docs/TESTING.md).
 
+This page is about the reference tests. WebKit's render tree dump tests, which compare the layout of a page as text, run in the same step and are described in [dumps/README.md](dumps/README.md). Their results are counted apart.
+
 One script runs them: [`scripts/verify/layouttests.py`](../../scripts/verify/layouttests.py). The engine job ([`scripts/margen-engine`](../../scripts/margen-engine)) calls it on every pull request.
 
 | File | What it is |
@@ -22,7 +24,7 @@ A LayoutTests reftest is a page `foo.html` with a reference `foo-expected.html` 
 - `margen_reftest` renders both pages at 800x600, device pixel ratio 1, with the system fonts of the CI image ([`.depot/engine.Dockerfile`](../../.depot/engine.Dockerfile)) and the Ahem test font from `LayoutTests/resources`.
 - The comparison is exact unless the test or its reference declares a tolerance, `<meta name="fuzzy" content="maxDifference=A-B; totalPixels=C-D">`, which WebKit's own test runner reads the same way: the largest difference of a colour channel must be within A to B and the number of differing pixels within C to D. The tolerance of each comparison is recorded in `tests.tsv`; 120 comparisons have one.
 - A test with both a match and a mismatch reference passes only if both comparisons pass.
-- A crash or hang affects only the comparison that was running; the run continues.
+- A crash or hang affects only the comparison that was running, which fails; the run continues. [`dumps/test_runner.py`](dumps/test_runner.py) tests this on every run, for both suites. An empty `tests.tsv` is an error.
 
 ## The baseline
 
@@ -41,4 +43,4 @@ scripts/verify/layouttests.py                     # with a local build: BUILD_DI
 scripts/verify/layouttests.py --select            # after changing WEBKIT_REV or the directories
 ```
 
-Results go to `--out` (default `build/layouttests/`): `results.tsv` (test, status, the comparison details), `pass.txt` and `summary.txt`.
+Results go to `--out` (default `build/layouttests/`): `results.tsv` (test, status, the comparison details), `pass.txt` and `summary.txt`, and `dumps/` for the render tree dump tests.
