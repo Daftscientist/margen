@@ -244,20 +244,12 @@ void OutlinePainter::paintOutlineWithLineRects(const RenderInline& renderer, con
 
 static bool NODELETE usePlatformFocusRingColorForOutlineStyleAuto()
 {
-#if PLATFORM(COCOA) || PLATFORM(GTK) || PLATFORM(WPE)
     return true;
-#else
-    return false;
-#endif
 }
 
 static bool NODELETE useShrinkWrappedFocusRingForOutlineStyleAuto()
 {
-#if PLATFORM(COCOA) || PLATFORM(GTK) || PLATFORM(WPE)
     return true;
-#else
-    return false;
-#endif
 }
 
 static void drawFocusRing(GraphicsContext& context, const Path& path, const Style::ComputedStyle& style, const Color& color)
