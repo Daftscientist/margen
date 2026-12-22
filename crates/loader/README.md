@@ -51,8 +51,9 @@ Works and is tested:
 - Rust: hooks (immediate, later, from another thread, futures), the document loader, controls (rules, private addresses, every limit, cache, log), record and replay to and from bytes (`tests/hooks.rs`, `tests/controls.rs`, `tests/record.rs`).
 - C and C++: the whole C interface and the C++ layer (`tests/c/loader_test.c`, `tests/cpp/loader_test.cpp`).
 - The engine side, called directly as WebKit's code calls it: a style sheet, an `@import` sheet, fonts with and without CORS headers, images, `data:` URLs, CSP refusals before the hook is asked, redirects (including too many), and a document with no hook (`tests/engine.rs`).
+- Controls between a page's requester and its hook: private and local addresses refused before the source is asked, rules by host and kind, limits on bytes, requests and the redirects the engine follows, and a page recorded, saved to bytes, read back and replayed with the same answers and no second request to the source (`tests/engine.rs`).
 
-Not done yet (listed in [docs/STUBS.md](../../docs/STUBS.md) by the hub):
+Not done yet (to be listed in [docs/STUBS.md](../../docs/STUBS.md); the guide for users is [docs/LOADING.md](../../docs/LOADING.md)):
 
 - Attaching the requester to a `Window` document (the `Load` engine in `engines`), so that `<link>` and `@import` in parsed markup load, the page restyles and relayouts, and the load event and `ready_state` follow the requests. This needs a per-document requester in `domtree` and the `Window` code in `margen`; both are outside this crate.
 - The `Load` engine in Python and Bun (a coroutine or promise as the hook).
