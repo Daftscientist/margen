@@ -289,13 +289,15 @@ class AXObjectCache final : public AXNotificationSink, public TextControlClassif
     friend WTF::TextStream& operator<<(WTF::TextStream&, AXObjectCache&);
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<AXObjectCache>);
-    explicit AXObjectCache(LocalFrame&, Document*);
+    // A cache for one document; it needs no frame. frameID identifies its tree (see frameID()).
+    AXObjectCache(Document&, FrameIdentifier frameID);
     ~AXObjectCache();
 
     String debugDescription() const;
 
-    // Returns the root object for a specific frame.
-    WEBCORE_EXPORT AXCoreObject* rootObjectForFrame(LocalFrame&);
+    // The root object of a document's tree: the scroll view of the document's frame view when it has one, as before;
+    // without a frame view, the document's own object (its web area). Null when accessibility is off.
+    WEBCORE_EXPORT AXCoreObject* rootObjectForDocument(Document&);
     AccessibilityObject* rootWebArea();
 #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     WEBCORE_EXPORT void setFrameInheritedState(LocalFrame&, const InheritedFrameState&);
@@ -518,7 +520,8 @@ public:
         AtomString newValue;
     };
     struct DeferredRemoteFrameFocus {
-        WeakPtr<RemoteFrame> remoteFrame;
+        // The view of the remote frame that gained focus (the cache knows a remote frame only by its view).
+        SingleThreadWeakPtr<Widget> remoteFrameView;
         WeakPtr<Element, WeakPtrImplWithEventTargetData> oldFocusedElement;
     };
 
@@ -727,6 +730,8 @@ public:
     AXComputedObjectAttributeCache* computedObjectAttributeCache() LIFETIME_BOUND { return m_computedObjectAttributeCache.get(); }
 
     Document* document() const;
+    // The identifier the isolated tree and the frame geometry are keyed by: the frame's, or, for a document without a
+    // frame, one generated for the cache (AXObjectCache::create).
     FrameIdentifier frameID() const { return m_frameID; }
 
     IntPoint mapScreenPointToPagePoint(const IntPoint&) const;
@@ -970,7 +975,9 @@ private:
     void handleAriaHiddenChange(Element&);
     enum class UpdateModal : bool { No, Yes };
     void handleFocusedUIElementChanged(Element* oldFocus, Element* newFocus, UpdateModal = UpdateModal::Yes);
-    void handleRemoteFrameGainedFocus(RemoteFrame&, Element* oldFocusedElement);
+    void handleRemoteFrameGainedFocus(Widget& remoteFrameView, Element* oldFocusedElement);
+    // The root of a document's live (main-thread) tree, as rootObjectForDocument describes it.
+    AccessibilityObject* liveTreeRootObject(Document&);
 #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     // Returns the AXLocalFrame in this cache's tree that proxies the direct child frame leading toward
     // the focused subframe, or nullptr if focus is not in a descendant local frame. Resolves the frame

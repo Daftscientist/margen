@@ -423,7 +423,7 @@ std::string Page::accessibilityTree()
     CheckedPtr cache = ensureAXObjectCache(*frame->document());
     if (!cache)
         return { };
-    auto* root = cache->rootObjectForFrame(*frame);
+    auto* root = cache->rootObjectForDocument(*frame->document());
     if (!root)
         return { };
     return toStdString(accessibilityTreeDump(*root));

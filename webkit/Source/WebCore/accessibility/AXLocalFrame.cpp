@@ -27,11 +27,14 @@
 #include "AXLocalFrame.h"
 
 #include "AXObjectCacheDocument.h"
-
 #include "AccessibilityObjectInlines.h"
 #include "AccessibilityScrollView.h"
+
+#if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
+// Only the local-frame proxy itself (off in this port) reaches the frame and its view.
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
+#endif
 
 namespace WebCore {
 
@@ -87,7 +90,7 @@ AccessibilityObject* AXLocalFrame::crossFrameChildObject() const
     if (!cache)
         return nullptr;
 
-    return downcast<AccessibilityObject>(cache->rootObjectForFrame(*localFrame.get()));
+    return downcast<AccessibilityObject>(cache->rootObjectForDocument(*document));
 }
 
 #endif // ENABLE(ACCESSIBILITY_LOCAL_FRAME)
