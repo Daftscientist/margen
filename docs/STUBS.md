@@ -614,3 +614,9 @@ The generated web API is compiled into `domtree`, `markdom` and `cssstyle`; the 
 | Two Rust runtimes for the C ABI | The generated Rust modules carry their own small `runtime` (status checks, strings, `DomException`) over `margen/abi.h`, next to `margen-abi`'s Rust layer, which does the same job. Both are correct; the duplication stays until the generator's tests can build against `margen-abi` | margen-bindgen |
 | Editor comments in the bindings | `margen-docgen editor` writes the descriptions as rustdoc, docstrings, JSDoc and Doxygen comments, but the generated Rust, C, C++, Python and Bun code does not carry them yet. Removed when `margen-bindgen` and the templates read `docs.json` | margen-bindgen, with the api-docs package |
 | Node, Go, C# and Swift | Keep building and run the suite against the test double only. The Node addon still includes the test double's header names (`margen/runtime.h`); the real library's are `margen/abi.h` and `margen/margen.h` | the language's next package |
+
+## Conformance gaps: CSS values (2026-12-22)
+
+| What | Status |
+|---|---|
+| The computed value of a cross-fade() of more than two images | Style computation paints and computes a cross-fade as two images and a progress, so the entries the author wrote (`cross-fade(red 30%, white 30%, blue)`) are held as nested pairs for it, and `getComputedStyle()` returns the nested pairs in the same grammar (`cross-fade(cross-fade(red 50%, white 50%) 60%, blue 40%)` and so on, with `none` left out), not the author's list. The pixels are the same. Removed when `cssstyle` and `pixpaint` take the list of entries. |

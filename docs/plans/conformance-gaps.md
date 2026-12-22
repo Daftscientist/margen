@@ -53,7 +53,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 23 | [ime-mode](gaps/css-ime-mode.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
 | 24 | [Unprefixed initial-letter](gaps/css-initial-letter-unprefixed.md) | 7 | 7 |  |  | 0.5 | 14.0 | style | cssparse, cssstyle | checked |
 | 25 | [CSS Fonts 5: text-fit](gaps/css-text-fit.md) | 20 | 20 |  |  | 1.5 | 13.3 | style | cssparse, cssstyle | checked |
-| 26 | [Relative colour syntax: the alpha() function](gaps/css-color-alpha-function.md) | 25 | 25 |  |  | 2 | 12.5 | style | cssparse, cssstyle | probable |
+| 26 | [Relative colour syntax: the alpha() function](gaps/css-color-alpha-function.md) | 25 | 25 |  |  | 2 | 12.5 | style | cssparse, cssstyle | checked |
 | 27 | [CSS Text 4: word-space-transform](gaps/css-word-space-transform.md) | 12 | 12 |  |  | 1 | 12.0 | style | cssparse, cssstyle | checked |
 | 28 | [CSS Multicol 2: column-height and column-wrap](gaps/css-multicol-height-wrap.md) | 20 | 20 |  |  | 2 | 10.0 | style | cssparse, cssstyle | checked |
 | 29 | [symbols() as list-style-type](gaps/css-symbols-function.md) | 18 | 18 |  |  | 2 | 9.0 | style | cssparse, cssstyle, boxlayout | checked |
@@ -79,7 +79,7 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 49 | [Four small value additions: opacity: auto, outline-color: auto, word-break: auto-phrase and manual, cursor with gradients](gaps/css-value-additions-misc.md) | 9 | 9 |  |  | 2 | 4.5 | style | cssparse, cssstyle | checked |
 | 50 | [Language-dependent font choice and shaping](gaps/lt-locale-fonts.md) | 12 |  |  | 12 | 3 | 4.0 | paint | textshape | unconfirmed |
 | 51 | [cross-fade() images](gaps/css-cross-fade.md) | 8 | 8 |  |  | 2 | 4.0 | style | cssparse, cssstyle, pixpaint | checked |
-| 52 | [Container query units in math functions with sign()](gaps/css-math-container-units.md) | 6 | 6 |  |  | 1.5 | 4.0 | style | cssparse, cssstyle | probable |
+| 52 | [Container query units in math functions with sign()](gaps/css-math-container-units.md) | 6 | 6 |  |  | 1.5 | 4.0 | harness issue | - | checked |
 | 53 | [HTML parser: form element pointer inside template contents](gaps/html-template-form-pointer.md) | 2 | 2 |  |  | 0.5 | 4.0 | document | markdom | checked |
 | 54 | [Floats: negative margins and image floats](gaps/lt-floats-legacy.md) | 7 |  |  | 7 | 2 | 3.5 | layout | boxlayout | unconfirmed |
 | 55 | [Floats that do not fit beside the line are placed too high or overlap](gaps/wpt-ref-float-does-not-fit.md) | 12 |  | 12 |  | 4 | 3.0 | layout | boxlayout | probable |
@@ -123,11 +123,11 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 
 | Stage | Groups | Tests | Effort (days) |
 |---|---|---|---|
-| style | 45 | 1293 | 75 |
+| style | 44 | 1287 | 73.5 |
 | document | 8 | 160 | 16.5 |
 | layout | 21 | 148 | 52 |
 | paint | 12 | 113 | 25 |
-| harness issue | 3 | 38 | 2 |
+| harness issue | 4 | 44 | 3.5 |
 
 ## By main crate
 
@@ -135,10 +135,10 @@ The first crate named by each group is its main one. A change in the main crate 
 
 | Main crate | Groups | Tests | Effort (days) | Package in flight on it |
 |---|---|---|---|---|
-| `cssparse` | 40 | 1256 | 69.5 | cssom-live |
+| `cssparse` | 39 | 1250 | 68 | cssom-live |
 | `boxlayout` | 20 | 145 | 50.5 | boxlayout-2 and g5-modern |
 | `htmlparse` | 2 | 101 | 5 |  |
-| `(runner and test lists)` | 5 | 93 | 3 |  |
+| `(runner and test lists)` | 6 | 99 | 4.5 |  |
 | `animtimeline` | 5 | 64 | 8.5 | anim-live |
 | `textshape` | 6 | 46 | 15 | fonts-determinism |
 | `cssstyle` | 5 | 27 | 8 | cssom-live |
@@ -524,10 +524,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-color/parsing/alpha-color-computed.html \| Property color value 'alpha(from alpha(from rebeccapurple ...`
   - WPT case: `css/css-color/parsing/alpha-color-computed.html \| Property color value 'alpha(from rgb(0 255 0 / none) / alp...`
   - WPT case: `css/css-color/parsing/alpha-color-parsing-invalid.html \| e.style['color'] = "alpha(from rgba(255, 0, 0, 0.3)...`
-- **Cause:** alpha(from &lt;color> / &lt;alpha-value>) is accepted for the colour property but evaluated as if it were rgba(): the computed values come out in rgb()/rgba() form instead of the color(srgb ...) serialization the tests expect, "none" and out-of-range alpha are not carried through, and the forms without "/ &lt;alpha>" (alpha(from red)) are wrongly accepted.
+- **Cause:** the result of alpha() was kept as 8-bit sRGB when the origin was, so it serialized as rgb()/rgba() with the alpha rounded to 1/255 and could not hold "none"; and the forms without "/ &lt;alpha>" (alpha(from red)) were accepted.
 - **Crates:** `cssparse`, `cssstyle`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Color.cpp`; `crates/cssstyle/native/Source/WebCore/style/StyleExtractorCustom.h`
-- **Stage:** style. **Effort:** 2 days; 12.5 tests per day. **Cause is:** probable.
+- **Stage:** style. **Effort:** 2 days; 12.5 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 25 tests pass in the engine job: web-platform-tests 14,433 to 14,466 of 16,146 (+33 with the cross-fade group), LayoutTests unchanged at 926 of 1,108, no regression. The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-cross-fade-and-alpha-follow-the-current-drafts-the-paint-model-keeps-two-images-gap-css-values).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-color-alpha-function.md](gaps/css-color-alpha-function.md)
 
@@ -877,7 +877,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Cause:** background-image does not accept cross-fade(&lt;mix>? &lt;image> , &lt;mix>? &lt;image> ...) in the current syntax (percentages first, more than two images, nested), and image-set(light-dark(...)) is accepted where it must be rejected.
 - **Crates:** `cssparse`, `cssstyle`, `pixpaint`
 - **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Image.cpp`; `crates/cssparse/native/Source/WebCore/css/CSSCrossfadeValue.cpp`
-- **Stage:** style. **Effort:** 2 days; 4.0 tests per day. **Cause is:** checked.
+- **Stage:** style. **Effort:** 2 days; 4.0 tests per day. **Cause is:** checked. **Status:** done (2026-12-22). All 8 tests pass in the engine job: web-platform-tests 14,433 to 14,466 of 16,146 (+33 with the alpha() group), LayoutTests unchanged at 926 of 1,108, no regression. The choice is in [DECISIONS.md](../DECISIONS.md#2026-12-22-cross-fade-and-alpha-follow-the-current-drafts-the-paint-model-keeps-two-images-gap-css-values).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-cross-fade.md](gaps/css-cross-fade.md)
 
@@ -888,10 +888,10 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
   - WPT case: `css/css-color/parsing/color-computed-color-function.html \| Property color value 'color(srgb calc(0.5 + (sign...`
   - WPT case: `css/css-color/parsing/color-computed-hwb.html \| Property color value 'hwb(calc(110deg + (sign(2cqw - 10px) *...`
   - WPT case: `css/css-color/parsing/color-computed-lab.html \| Property color value 'lab(calc(50 + (sign(2cqw - 10px) * 10)...`
-- **Cause:** calc(0.5 + sign(2cqw - 10px) * 0.1) in colour functions must evaluate cqw against the small viewport when there is no container; the engine returns the value without the sign term (0.6 for the colour channel where 0.4 or 0.6 is expected depends on the unit), so the computed colour differs.
-- **Crates:** `cssparse`, `cssstyle`
-- **Files:** `crates/cssparse/native/Source/WebCore/css/parser/CSSPropertyParserConsumer+Color.cpp`; `crates/cssparse/native/Source/WebCore/css/calc/CSSCalcSymbolTable.cpp`
-- **Stage:** style. **Effort:** 1.5 days; 4.0 tests per day. **Cause is:** probable.
+- **Cause:** the test runner, not the engine (confirmed 2026-12-22). The three files lay out `#container { container-type: inline-size }`, set its width to 1000px with a script, test one color, set it to 100px and test again; the six listed cases are the ones after the second assignment. The runner reads the `test_computed_value` calls without running scripts, so it never sets the width: the container stays as wide as the page, and the engine correctly gives the answer for a wide container (0.6, 60, 110deg + 10deg). The six cases before the second assignment, which expect that answer, pass in the same run.
+- **Crates:** none (the test runner)
+- **Files:** `scripts/verify/wpt_cases.py`; `webkit/Source/Margen/wpt.cpp`
+- **Stage:** harness issue. **Effort:** 1.5 days as first estimated for an engine change; the runner change is about 0.5 day, and the row keeps its place in the list. **Cause is:** checked. **Status:** not fixed here: the files are outside the package that examined it ([the brief](gaps/css-math-container-units.md) says what the runner has to do).
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-math-container-units.md](gaps/css-math-container-units.md)
 
