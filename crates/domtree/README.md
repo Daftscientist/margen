@@ -135,15 +135,16 @@ A translated message that is a `printf` format (`"Value must be less than or equ
 
 ## Inside: the C++ it compiles
 
-520 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+530 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
-| `dom/` | 200 | Nodes, elements, documents, events, ranges, mutation observers |
+| `dom/` | 199 | Nodes, elements, documents, events, ranges, mutation observers |
 | `html/` (with `shadow/`, `forms/`, `closewatcher/`) | 157 | The HTML element classes |
 | `dom/cssom/` | 135 | CSS object model objects attached to the document |
 | `dom/csp/`, `dom/editing/`, `dom/selectors/`, `dom/glib/` | 20 | Content Security Policy, the editing pieces the DOM needs, selector matching, GLib pointer events |
-| `platform/` | 5 | `DeprecatedGlobalSettings.cpp`; the user-visible strings (`LocalizedStrings.cpp`), the `Locale` base class and WebKit's plain locale (`text/PlatformLocale.cpp`, `text/LocaleNone.cpp`), and the bridge to the application's providers (`margen/HostLocalization.cpp`) |
+| `platform/` | 12 | `DeprecatedGlobalSettings.cpp`; the user-visible strings (`LocalizedStrings.cpp`), the `Locale` base class and WebKit's plain locale (`text/PlatformLocale.cpp`, `text/LocaleNone.cpp`), and the bridge to the application's providers (`margen/HostLocalization.cpp`); the small platform classes the DOM's events and form controls use (`SharedStringHash`, `ScrollAlignment`, `PlatformKeyboardEvent`, `SleepDisabler`, `FileChooser`, `graphics/Icon`) |
+| `fileapi/` | 4 | `Blob`, `BlobBuilder`, `File` and `FileList` |
 | generated | 3 | `HTMLElementFactory.cpp`, `Settings.cpp` (the page-less settings the DOM reads), `UserAgentStyleSheetsData.cpp` (the built-in style sheets, from `css/make-css-file-arrays.pl`) |
 
 Plus [shim/domtree_ffi.cpp](shim/domtree_ffi.cpp), the bridge between Rust and C++, and [shim/localization.cpp](shim/localization.cpp), the C functions of `include/margen/localization.h`.
@@ -152,7 +153,7 @@ The URL, origin and security-policy files that used to be here are now in [`webd
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
-To check that a few files compile without building all 515, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
+To check that a few files compile without building all 530, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
 
 The C functions that Rust calls in the C++ are declared once, in [include/margen/domtree.h](include/margen/domtree.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
 
@@ -168,3 +169,7 @@ Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is
 Tests: [tests/tree.rs](tests/tree.rs) covers building and serializing, mutation and its errors, attributes and clones, selectors, and the text-control path. [tests/localization.rs](tests/localization.rs) covers the English and plain-locale defaults, a user-strings provider and a locale provider used by the engine, translated formats with the wrong conversions refused, providers released once, the `<details>` shadow style sheet, and [tests/c/localization_test.c](tests/c/localization_test.c), the same through the C header. The localization tests call the engine through a test-only library ([tests/fixture](tests/fixture)). The examples in this file run as documentation tests.
 
 Every native call runs on the process's one engine thread ([`margen_wtf::engine`](../internal/margen-wtf/README.md#the-engine-thread)), which every Margen crate shares: it is WebKit's main thread, and the crate's `DOM` initializer has `webnames` build the name tables there before the first call, because WebKit's atom strings belong to the thread that made them. `markdom` and `svgdom` use the same thread, as do the other crates' Rust APIs, so a program can use them all together ([engine-tests](../internal/engine-tests/README.md) does). How the tests were made to pass: [docs/plans/stage1-link.md](../../docs/plans/stage1-link.md) ("The tests pass").
+
+## License
+
+Licensed file by file: what Margen's contributors wrote is `MIT OR Apache-2.0`, and the files taken from WebKit keep their licences (BSD, and the LGPL for part of them). The `license` field of this crate's [Cargo.toml](Cargo.toml) is the exact expression for all its files, and [docs/LICENSING.md](../../docs/LICENSING.md#the-crates) says what it asks of a program that uses the crate.

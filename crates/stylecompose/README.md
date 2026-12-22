@@ -88,3 +88,7 @@ scripts/margen-engine             # the whole engine with this crate's code, and
 ```
 
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). `scripts/margen-engine` runs on a remote builder; see [docs/TESTING.md](../../docs/TESTING.md).
+
+## License
+
+Licensed file by file: what Margen's contributors wrote is `MIT OR Apache-2.0`, and the files taken from WebKit keep their licences (BSD, and the LGPL for part of them). The `license` field of this crate's [Cargo.toml](Cargo.toml) is the exact expression for all its files, and [docs/LICENSING.md](../../docs/LICENSING.md#the-crates) says what it asks of a program that uses the crate.

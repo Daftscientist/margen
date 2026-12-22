@@ -189,3 +189,7 @@ If the schema ever needs unions, nested tables or other shapes, switching to the
 | `tests/cpp_parity.rs` | The Rust codec against the engine's C++ codec: same bytes, same JSON, same layout text, each reads the other's files; version 0.1 is accepted and 0.3 and 1.0 are refused. |
 
 The test document is [tests/common/mod.rs](tests/common/mod.rs). The C++ results are stored in `tests/data/cpp/`, made once by compiling the engine's `SnapshotSerialize.cpp`; [tests/data/README.md](tests/data/README.md) says how to regenerate them. The tests themselves need no C++ compiler.
+
+## License
+
+`MIT OR Apache-2.0`, as every file of this crate is Margen's own code ([LICENSE-MIT](../../LICENSE-MIT), [LICENSE-APACHE](../../LICENSE-APACHE)). See [docs/LICENSING.md](../../docs/LICENSING.md#the-crates).

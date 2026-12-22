@@ -125,13 +125,13 @@ Everything is in [src/lib.rs](src/lib.rs).
 
 | Kind | What |
 |---|---|
-| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`fontcore`](../support/fontcore/README.md) (fonts; no font backend is needed to compute styles), [`resload`](../support/resload/README.md), [`markdom`](../markdom/README.md) (its test build only) |
+| Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`domtree`](../domtree/README.md), [`svgdom`](../svgdom/README.md) (SVG elements, and the style and animation data headers it holds), [`cssparse`](../cssparse/README.md), [`fontcore`](../support/fontcore/README.md) (fonts; no font backend is needed to compute styles), [`resload`](../support/resload/README.md), [`margen-abi`](../internal/margen-abi/README.md) (the C conventions of the generated web API), [`markdom`](../markdom/README.md) (its test build only) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
 | System libraries | Those of the crates above. |
 
 ## Inside: the C++ it compiles
 
-326 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+325 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
@@ -140,7 +140,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 | `style/values/`, `style/calc/` | 81 | The style values that `cssparse` does not already hold |
 | `style/computed/` | 35 | Computed style storage and comparison |
 | `style/fonts/`, `style/query/`, `style/theme/` | 16 | `@font-face` and the font selector, media and container query evaluation, the Adwaita style theme |
-| `platform/`, `loader/cache/` | 8 | The Adwaita theme, composite operations and keyframe interpolation, cached fonts, the CSS resource slots and SVG document references |
+| `platform/`, `loader/cache/` | 7 | The Adwaita theme, composite operations and keyframe interpolation, cached fonts, the CSS resource slots and SVG document references |
 | generated | 5 | The style builder, computed style properties, the property extractor, the changed animatable properties and the interpolation wrappers, generated from the CSS property definitions |
 
 Plus [shim/cssstyle_ffi.cpp](shim/cssstyle_ffi.cpp), the bridge between Rust and C++.
@@ -161,3 +161,7 @@ cargo test -p cssstyle    # links and passes
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 Tests: [tests/environment.rs](tests/environment.rs) covers the colour scheme (`prefers-color-scheme`, `color-scheme`, `light-dark()`, system and link colours), the print media type, the device pixel ratio (`resolution` and border snapping) and page zoom (viewport units and queries). [tests/cssom.rs](tests/cssom.rs) covers inserted and deleted rules, rule and element declarations, custom properties, disabled sheets and the errors of the CSSOM. [tests/computed.rs](tests/computed.rs) covers `getComputedStyle()`: longhands, shorthands and custom properties, the list of properties, a block that stays up to date, read-only errors, pseudo-elements and typed values. [tests/sheets.rs](tests/sheets.rs) covers `document.styleSheets`, constructed and adopted sheets with their options and errors, rules of every kind and their parts, edits inside grouping and nested rules, and declaration blocks. [tests/conditional.rs](tests/conditional.rs) covers `@supports` and the `CSS` namespace, cascade layers, `@property` and `CSS.registerProperty()`, container queries, media rules and sheets, and `matchMedia()` with its change events. [tests/style.rs](tests/style.rs) covers display from the user agent and author style sheets, colours, font sizes and families, lengths in `em`, `rem`, `%` and viewport units, inheritance, the cascade with specificity and `!important`, structural and attribute pseudo-classes, media queries on the viewport width, custom properties and `var()`, changes to the tree, and errors. The examples above run as documentation tests.
+
+## License
+
+Licensed file by file: what Margen's contributors wrote is `MIT OR Apache-2.0`, and the files taken from WebKit keep their licences (BSD, and the LGPL for part of them). The `license` field of this crate's [Cargo.toml](Cargo.toml) is the exact expression for all its files, and [docs/LICENSING.md](../../docs/LICENSING.md#the-crates) says what it asks of a program that uses the crate.
