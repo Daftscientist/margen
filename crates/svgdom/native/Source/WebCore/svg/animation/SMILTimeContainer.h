@@ -69,7 +69,6 @@ private:
     SMILTimeContainer(SVGSVGElement& owner);
 
     bool NODELETE isStarted() const;
-    bool hasPage() const;
     void timerFired();
     void startTimer(SMILTime elapsed, SMILTime fireTime, SMILTime minimumDelay = 0);
     void updateAnimations(SMILTime elapsed, bool seekToTime = false);

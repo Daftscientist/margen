@@ -28,6 +28,7 @@
 #include "SMILTimeContainer.h"
 
 #include "DocumentHost.h"
+#include "DocumentServicesProvider.h"
 #include "ElementIterator.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSMILElement.h"
@@ -114,19 +115,13 @@ bool SMILTimeContainer::isStarted() const
     return !!m_beginTime;
 }
 
-// Animations run for a document that is shown in a page. WebKit asks whether any page of the process is not a "utility
-// page"; Margen's pages all count as utility pages, so that question would stop every animation.
-bool SMILTimeContainer::hasPage() const
-{
-    return m_ownerSVGElement->document().pageHost();
-}
-
 void SMILTimeContainer::begin()
 {
     if (isStarted())
         return;
 
-    if (!hasPage())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     MonotonicTime now = MonotonicTime::now();
@@ -157,7 +152,8 @@ void SMILTimeContainer::pause()
 void SMILTimeContainer::resume()
 {
     ASSERT(isPaused());
-    if (!hasPage())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     m_resumeTime = MonotonicTime::now();
@@ -167,7 +163,8 @@ void SMILTimeContainer::resume()
 
 void SMILTimeContainer::setElapsed(SMILTime time)
 {
-    if (!hasPage())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     // If the document didn't begin yet, record a new start time, we'll seek to once its possible.
@@ -204,7 +201,8 @@ void SMILTimeContainer::startTimer(SMILTime elapsed, SMILTime fireTime, SMILTime
     if (!fireTime.isFinite())
         return;
 
-    if (!hasPage())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     SMILTime delay = std::max(fireTime - elapsed, minimumDelay);
@@ -262,7 +260,8 @@ void SMILTimeContainer::processScheduledAnimations(NOESCAPE const Function<void(
 
 void SMILTimeContainer::updateAnimations(SMILTime elapsed, bool seekToTime)
 {
-    if (!hasPage())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     // Don't mutate the DOM while updating the animations.
