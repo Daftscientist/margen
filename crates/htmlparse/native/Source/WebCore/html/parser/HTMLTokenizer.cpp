@@ -1012,7 +1012,7 @@ bool HTMLTokenizer::processToken(SegmentedString& source)
         //    one "?" at its end.
         //  - The end of the input inside a processing instruction drops the markup: no node is made.
         if (m_token.type() == HTMLToken::Type::ProcessingInstruction) {
-            if (character == kEndOfFileMarker) {
+            if (character == kHTMLTokenizerEndOfFile) {
                 m_token.clear();
                 RECONSUME_IN(DataState);
             }
