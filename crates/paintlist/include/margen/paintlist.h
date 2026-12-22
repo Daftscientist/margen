@@ -45,6 +45,15 @@ typedef struct margen_paintlist_context margen_paintlist_context;
 typedef struct margen_paintlist_display_list margen_paintlist_display_list;
 #endif
 
+/*
+ * A window or an element of a document: what margen_paintlist_record() paints. It is the engine's EventTarget, the
+ * object every handle of the web API points at (a margen_element is one), so such a handle is passed as it is. It
+ * has a switch of its own, so that the glue of the crates above, which names the handles above, needs no change.
+ */
+#ifndef MARGEN_PAINTLIST_TARGET_TYPE
+typedef struct margen_paintlist_target margen_paintlist_target;
+#endif
+
 /* A point, in the coordinate space of the call. */
 typedef struct margen_paintlist_point {
     float x;
@@ -240,6 +249,35 @@ void margen_paintlist_draw_display_list(const margen_paintlist_display_list* lis
  * GraphicsContext::drawDisplayList, so that a recorder records the items themselves.
  */
 void margen_paintlist_replay(const margen_paintlist_display_list* list, margen_paintlist_context* context);
+
+/* ==== Recording a page ====================================================================================== */
+
+/*
+ * What margen_paintlist_record() answers.
+ */
+enum {
+    /* The display list was recorded. */
+    MARGEN_PAINTLIST_RECORD_OK = 0,
+    /* No page painter is installed: the program links the display list but not the painters (paintcompose). */
+    MARGEN_PAINTLIST_RECORD_NO_PAGE_PAINTER = 1,
+    /* The target is not a window or an element, or it has nothing to paint (no view, or display: none). */
+    MARGEN_PAINTLIST_RECORD_NOT_PAINTABLE = 2
+};
+
+/*
+ * Whether a page painter is installed. This crate holds the display list and cannot walk a page; the painters are a
+ * crate above it, which installs itself when it is linked and set up.
+ */
+bool margen_paintlist_has_page_painter(void);
+
+/*
+ * Paints `target`, a window or an element, into a new display list: record(window_or_element) of the public API.
+ * A window gives its viewport at the current scroll position; an element gives its box and everything its
+ * descendants draw. Style and layout are brought up to date first. On MARGEN_PAINTLIST_RECORD_OK, `*list` holds the
+ * list (with one reference; free it with margen_paintlist_display_list_free()) and `*width` and `*height` the size of
+ * the picture in CSS pixels. Otherwise nothing is written, and with no page painter installed `target` is not read.
+ */
+int32_t margen_paintlist_record(margen_paintlist_target* target, const margen_paintlist_display_list** list, float* width, float* height);
 
 #ifdef __cplusplus
 }

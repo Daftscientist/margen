@@ -28,6 +28,7 @@
 #include "NativeImage.h"
 #include "NativeImageBackend.h"
 #include "NullPaintBackend.h"
+#include "PagePainter.h"
 #include "PaintBackend.h"
 #include "PaintFont.h"
 #include "Path.h"
@@ -48,6 +49,8 @@ typedef WebCore::PaintFont margen_paintlist_font;
 typedef WebCore::DisplayList::RecorderImpl margen_paintlist_recorder;
 typedef WebCore::GraphicsContext margen_paintlist_context;
 typedef WebCore::DisplayList::DisplayList margen_paintlist_display_list;
+#define MARGEN_PAINTLIST_TARGET_TYPE
+typedef WebCore::EventTarget margen_paintlist_target;
 #include <margen/paintlist.h>
 
 // Every C function defined here is declared in margen/paintlist.h, which the compiler checks it against.
@@ -527,6 +530,28 @@ void margen_paintlist_replay(const DisplayList::DisplayList* list, GraphicsConte
     auto& controlFactory = ControlFactory::singleton();
     for (auto& item : list->items())
         DisplayList::applyItem(*context, baseTransform, controlFactory, item);
+}
+
+// Recording a page.
+
+bool margen_paintlist_has_page_painter()
+{
+    return hasPagePainter();
+}
+
+// Records a window or an element with the installed page painter (PagePainter.h). Without a painter the target is
+// not read, so a caller can ask what is missing before it has a page.
+int32_t margen_paintlist_record(EventTarget* target, const DisplayList::DisplayList** list, float* width, float* height)
+{
+    if (!hasPagePainter())
+        return MARGEN_PAINTLIST_RECORD_NO_PAGE_PAINTER;
+    auto recording = recordPage(*target);
+    if (!recording)
+        return recording.error() == PageRecordingError::NoPagePainter ? MARGEN_PAINTLIST_RECORD_NO_PAGE_PAINTER : MARGEN_PAINTLIST_RECORD_NOT_PAINTABLE;
+    *width = recording->size.width();
+    *height = recording->size.height();
+    *list = &recording->list.leakRef();
+    return MARGEN_PAINTLIST_RECORD_OK;
 }
 
 } // extern "C"
