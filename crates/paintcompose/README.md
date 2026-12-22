@@ -12,7 +12,7 @@ Layout says where every box and every line of text is. Painting decides what is 
 
 The painters draw into `paintlist`'s abstract graphics context and never name a rasteriser. Painting into a recorder gives a display list; that is `record(window_or_element)` of the [public API](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21).
 
-> **Not usable on its own yet.** The painters are the paint half of WebKit's renderer classes, and those classes are still on their way into `rendertree`. Until they are a crate, `cargo build -p paintcompose` compiles none of this crate's C++ and the crate has no Rust API. The code is built, linked and tested as part of the whole engine by the engine job, which every change must keep green ([docs/TESTING.md](../../docs/TESTING.md)). A program built from the crates paints simple pages with [`boxpaint`](../boxpaint/README.md) meanwhile ([`examples/html-to-png`](../../examples/html-to-png/README.md)).
+> **Not usable on its own yet.** The painters are the paint half of WebKit's renderer classes. Those classes are in [`rendertree`](../rendertree/README.md), but that crate's own build does not compile them yet. Until it does, `cargo build -p paintcompose` compiles none of this crate's C++ and the crate has no Rust API. The code is built, linked and tested as part of the whole engine by the engine job, which every change must keep green ([docs/TESTING.md](../../docs/TESTING.md)). A program built from the crates paints simple pages with [`boxpaint`](../boxpaint/README.md) meanwhile ([`examples/html-to-png`](../../examples/html-to-png/README.md)).
 
 ## What it takes and gives
 
@@ -36,7 +36,7 @@ Style and layout are brought up to date before painting, so a list always shows 
 | One element is recorded alone: the picture has its size, the page behind it is not painted, a child placed outside its parent is in the parent's picture, an inline element works, and a change to the document shows in the next recording. A text node, a document, an element with `display: none` and an element outside a document are refused | `margen_paintcompose_plumbing` ¹ |
 | A scrolled window records what it shows; an element's picture does not depend on the scroll position | `margen_paintcompose_plumbing` ¹ |
 | The six reference pages of `boxpaint` that are set in the Ahem test font (text, boxes, floats, stacking, inline, overflow) pass `boxpaint`'s own checks, at scale 1 and 2. In two places WebKit paints differently, and the check follows WebKit ³ | `margen_paintcompose_plumbing` ¹; [tests/boundary.rs](tests/boundary.rs) keeps the pages equal to [`examples/html-to-png/tests/pages`](../../examples/html-to-png/tests/pages) |
-| Pages paint as their references do | The web-platform-tests area "Painting and effects": 2,046 of 2,454 reference tests pass (`css-backgrounds` 423 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 35 of 48, `css-masking` 328 of 389). WebKit's own painting tests (`fast/backgrounds`, `fast/borders`, `fast/box-shadow`, `fast/gradients`, `fast/images`, `css3/filters`, `css3/masking`, `css3/blending` and ten more directories): 239 of 297 pass. A test that passes and stops passing fails the run |
+| Pages paint as their references do | The web-platform-tests area "Painting and effects": 2,046 of 2,454 reference tests pass (`css-backgrounds` 423 of 486, `css-borders` 137 of 238, `css-color` 282 of 309, `css-images` 221 of 278, `css-transforms` 620 of 706, `compositing` 35 of 48, `css-masking` 328 of 389). WebKit's own painting tests (`fast/backgrounds`, `fast/borders`, `fast/box-shadow`, `fast/gradients`, `fast/images`, `css3/filters`, `css3/masking`, `css3/blending` and ten more directories): 238 of 297 pass. A test that passes and stops passing fails the run |
 | Pages render the same as before | The feature tests, the rest of the web-platform-tests subset and the other LayoutTests, all of which paint through this code |
 
 ¹ This crate's own engine test, [native/Source/Margen/paintcompose_plumbing.cpp](native/Source/Margen/paintcompose_plumbing.cpp).
@@ -45,11 +45,12 @@ Style and layout are brought up to date before painting, so a list always shows 
 
 ³ The dark and light sides of `groove`, `ridge`, `inset` and `outset` borders (WebKit lightens and darkens the colour by a third; `boxpaint` uses two thirds of it), and underlines and overlines, which WebKit stops short of the letters they would cross (`text-decoration-skip-ink: auto`) where `boxpaint` draws through.
 
-**Works today, in this crate alone.** Only its boundary is tested ([tests/boundary.rs](tests/boundary.rs)): every file is recorded once; no other crate includes a painter header; the painters include nothing but their own headers, headers of the crates below them, and the 196 renderer, line box and view headers that no crate owns yet ([unclaimed-headers.tsv](unclaimed-headers.tsv)); and no painter includes a header of Skia or Cairo.
+**Works today, in this crate alone.** Only its boundary is tested ([tests/boundary.rs](tests/boundary.rs)): every file is recorded once; no other crate includes a painter header; the painters include nothing but their own headers, headers of the crates below them, and the 44 headers that no crate owns yet ([unclaimed-headers.tsv](unclaimed-headers.tsv)); and no painter includes a header of Skia or Cairo.
 
 **Planned:**
 
-- **Building and linking on its own.** It waits for `rendertree` to hold the renderer classes ([docs/plans/rendertree.md](../../docs/plans/rendertree.md)). Then this crate gets a build script like the other C++ crates, depends on `rendertree`, `boxlayout` and `paintlist`, and installs itself as `paintlist`'s page painter when it is linked.
+- **Building and linking on its own.** It waits for `rendertree`'s own build to compile the renderer classes ([docs/plans/rendertree.md](../../docs/plans/rendertree.md)), and for the 44 unowned headers to get an owner. Then this crate gets a build script like the other C++ crates, depends on `rendertree`, `boxlayout` and `paintlist`, and installs itself as `paintlist`'s page painter when it is linked.
+- **The six painter files that are not here yet**: `TextBoxPainter`, `StyledMarkedText`, `GlyphDisplayListCache`, `RenderLayerFilters`, `CSSFilterRenderer` and `SVGTextBoxPainter`. Files of `rendertree` include their headers, and the painters are above the render tree, so they stay in `webkit/` (where the engine job builds them as before) until `rendertree` cuts those includes.
 - **`record` on the `Window`**, in Rust, C, C++, Python and Bun. The C function is there (`margen_paintlist_record` in `paintlist`) and takes the handles the web API gives; the [`margen`](../margen/README.md) crate's `Window` gets it with its `Layout` engine.
 - **Replacing `boxpaint`.** [`examples/html-to-png`](../../examples/html-to-png/README.md) paints with `boxpaint` because it lays out with `boxlayout` and no render tree. When this crate links, the example paints with it, and `boxpaint` is retired with its tests kept.
 - **The rest of painting that is still outside the crate**: the form control drawing of `RenderTheme`, custom scrollbars, and the compositor (layer backings, tiles, accelerated animations), which is for hosts that composite on a GPU.
@@ -66,7 +67,7 @@ None today: nothing of it is compiled by Cargo. Its C++ includes headers of [`bo
 
 ## Inside: the C++ it owns
 
-92 `.cpp` files and 21 headers under `native/Source/WebCore/`, listed in [native/sources.txt](native/sources.txt), and the engine test under `native/Source/Margen/`:
+86 `.cpp` files and 15 headers under `native/Source/WebCore/`, listed in [native/sources.txt](native/sources.txt), and the engine test under `native/Source/Margen/`:
 
 | Files | What |
 |---|---|
@@ -76,8 +77,8 @@ None today: nothing of it is compiled by Cargo. Its C++ includes headers of [`bo
 | `paint/g5/c`, `paint/g5/e` | List markers, list boxes, the file upload control, scrollbar parts; images, replaced content and embedded views |
 | `paint/g5/svg-geo`, `paint/g5/svg-res` | SVG: shapes, images, containers, text, and the paint servers, clippers, maskers, markers and filters |
 | `rendering/BackgroundPainter`, `BorderPainter`, `NinePieceImagePainter`, `OutlinePainter` | Backgrounds with their layers, borders with every style and radius, border images, outlines and focus rings |
-| `rendering/TextBoxPainter`, `TextPainter`, `TextDecorationPainter`, `TextPaintStyle`, `StyledMarkedText`, `InlineBoxPainter`, `EllipsisBoxPainter`, `rendering/svg/SVGTextBoxPainter`, `layout/integration/inline/LayoutIntegrationInlineContentPainter` | Text: glyph runs, shadows, emphasis marks, selection and marker colours, underlines and the other decoration lines, inline box decorations, the ellipsis of clipped text, and the lines of a block |
-| `rendering/GlyphDisplayListCache`, `ImageQualityController`, `RenderLayerFilters`, `CSSFilterRenderer`, `TransformPaintScope` | Helpers: cached glyph drawing, image scaling quality, the filter chain of a layer |
+| `rendering/TextPainter`, `TextDecorationPainter`, `TextPaintStyle`, `InlineBoxPainter`, `EllipsisBoxPainter`, `layout/integration/inline/LayoutIntegrationInlineContentPainter` | Text: glyph runs, shadows, emphasis marks, the colours text is painted in, underlines and the other decoration lines, inline box decorations, the ellipsis of clipped text, and the lines of a block. The painter of one text box (`TextBoxPainter`, and `SVGTextBoxPainter` for SVG text) is one of the six files not here yet |
+| `rendering/ImageQualityController`, `TransformPaintScope` | Helpers: image scaling quality, and the scope that applies a box's transform while it is painted |
 | `paint/compose/IntegratedCompositing`, `PaintCompositingClient` | The interface through which painting reaches a compositor, and the engine's implementation of it |
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate; headers that belong to a lower crate are reached through that crate. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3: the painters from `rendering/`, and the paint halves from the renderer files they were split out of.
