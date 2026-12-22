@@ -13940,7 +13940,7 @@ css/selectors/has-visited.html	PASS
 css/selectors/historical-xmlid.xht	PASS
 css/selectors/is-default-ns-003.html	PASS
 css/selectors/is-where-pseudo-elements.html	PASS
-css/selectors/is-where-visited.html	FAIL
+css/selectors/is-where-visited.html	PASS
 css/selectors/not-default-ns-003.html	PASS
 css/selectors/not-links.html	PASS
 css/selectors/nth-child-and-nth-last-child.html	PASS

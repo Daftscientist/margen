@@ -39,7 +39,7 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
 | Build | The whole engine and its 22 programs build and link |
 | Plumbing | 16 of 16 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset | Conformance 92.9%: 17,936 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
+| Web-platform-tests subset | Conformance 92.9%: 17,937 of 19,302 enrolled tests pass. Coverage 18.0%: 7,398 of 41,030 applicable test files are enrolled |
 | LayoutTests reftests | 1,201 of 1,385 tests pass (86.7%) |
 
 ### Web-platform-tests subset, by area
