@@ -1,0 +1,730 @@
+diff --git a/crates/boxlayout/tests/inline.rs b/crates/boxlayout/tests/inline.rs
+index 10ae92cee..cf784b03b 100644
+--- a/crates/boxlayout/tests/inline.rs
++++ b/crates/boxlayout/tests/inline.rs
+@@ -137,3 +137,41 @@ fn anonymous_block_boxes_wrap_inline_content_next_to_blocks() {
+     assert_eq!(rect(after[0].rect), (0.0, 15.0, 50.0, 10.0));
+     assert_eq!(border_box(&doc, &layout, "#d").3, 25.0);
+ }
++
++/// The width of the text of `#d`, an inline block with the given style.
++fn text_width(style: &str, content: &str) -> f32 {
++    let (doc, layout) = laid_out(&format!("<div id=d style='display: inline-block; {style}'>{content}</div>"));
++    border_box(&doc, &layout, "#d").2
++}
++
++#[test]
++fn text_autospace_adds_space_between_ideographs_and_letters() {
++    // Ahem has the ideograph U+4E00, a 10px square like the letters. The space is 0.125 of its advance by default.
++    for content in ["\u{4E00}A", "A\u{4E00}", "<span>\u{4E00}</span><span>A</span>"] {
++        for (style, width) in [
++            ("", 20.0),
++            ("text-autospace: no-autospace", 20.0),
++            ("text-autospace: normal", 21.25),
++            ("text-autospace: ideograph-alpha", 21.25),
++            ("text-autospace: ideograph-numeric", 20.0),
++            ("text-autospace: normal; text-autospace-size: 0.5", 25.0),
++            ("text-autospace: normal; text-autospace-size: 0", 20.0),
++            ("text-autospace-size: 0.5", 20.0),
++        ] {
++            assert_eq!(text_width(style, content), width, "{content}: {style}");
++        }
++    }
++    assert_eq!(text_width("text-autospace: normal", "\u{4E00}1\u{4E00}"), 32.5);
++    assert_eq!(text_width("text-autospace: normal", "AA"), 20.0);
++}
++
++#[test]
++fn text_combined_upright_gets_no_text_autospace() {
++    let content = "\u{4E00}<span style=\"text-combine-upright: all\">11</span>\u{4E00}";
++    let height = |style: &str| {
++        let (doc, layout) =
++            laid_out(&format!("<div id=d style='writing-mode: vertical-rl; display: inline-block; {style}'>{content}</div>"));
++        border_box(&doc, &layout, "#d").3
++    };
++    assert_eq!(height("text-autospace: normal"), height("text-autospace: no-autospace"));
++}
+diff --git a/crates/cssparse/native/Source/WebCore/css/ShorthandSerializer.cpp b/crates/cssparse/native/Source/WebCore/css/ShorthandSerializer.cpp
+index 98aea6422..0126057e8 100644
+--- a/crates/cssparse/native/Source/WebCore/css/ShorthandSerializer.cpp
++++ b/crates/cssparse/native/Source/WebCore/css/ShorthandSerializer.cpp
+@@ -316,6 +316,8 @@ String ShorthandSerializerBase::serialize()
+         return serializeTextAlignAll();
+     case CSSPropertyTextBox:
+         return serializeTextBox();
++    case CSSPropertyTextSpacing:
++        return serializeTextSpacing();
+     case CSSPropertyWebkitColumnBreakAfter:
+     case CSSPropertyWebkitColumnBreakBefore:
+         return serializeColumnBreak();
+@@ -1481,6 +1483,29 @@ String ShorthandSerializerBase::serializeTextBox() const
+     return makeString(nameLiteral(textBoxTrim), ' ', textBoxEdge->cssText(m_serializationContext));
+ }
+ 
++String ShorthandSerializerBase::serializeTextSpacing() const
++{
++    // text-spacing: none | auto | [ <'text-spacing-trim'> || <'text-autospace'> ]
++    auto trim = longhandValueID(longhandIndex(0, CSSPropertyTextSpacingTrim));
++    Ref autospace = longhandValue(longhandIndex(1, CSSPropertyTextAutospace));
++
++    bool trimIsAuto = trim == CSSValueAuto;
++    bool autospaceIsAuto = isValueID(autospace, CSSValueAuto);
++    if (trimIsAuto && autospaceIsAuto)
++        return nameString(CSSValueAuto);
++    // The shorthand has no way to set only one of its longhands to auto.
++    if (trimIsAuto || autospaceIsAuto)
++        return { };
++
++    if (trim == CSSValueSpaceAll && isValueID(autospace, CSSValueNoAutospace))
++        return nameString(CSSValueNone);
++    if (isValueID(autospace, CSSValueNormal))
++        return nameString(trim);
++    if (trim == CSSValueNormal)
++        return autospace->cssText(m_serializationContext);
++    return makeString(nameLiteral(trim), ' ', autospace->cssText(m_serializationContext));
++}
++
+ String ShorthandSerializerBase::serializeTextWrap() const
+ {
+     auto mode = longhandValueID(0);
+diff --git a/crates/cssparse/native/Source/WebCore/css/ShorthandSerializer.h b/crates/cssparse/native/Source/WebCore/css/ShorthandSerializer.h
+index d1df26704..ec256898a 100644
+--- a/crates/cssparse/native/Source/WebCore/css/ShorthandSerializer.h
++++ b/crates/cssparse/native/Source/WebCore/css/ShorthandSerializer.h
+@@ -132,6 +132,7 @@ private:
+     String serializeLineClamp() const;
+     String serializeTextAlignAll() const;
+     String serializeTextBox() const;
++    String serializeTextSpacing() const;
+     String serializeTextWrap() const;
+     String serializeWhiteSpace() const;
+     String serializeAnimationRange() const;
+diff --git a/crates/cssparse/native/Source/WebCore/style/values/primitives/StyleKeyword+Mappings.h b/crates/cssparse/native/Source/WebCore/style/values/primitives/StyleKeyword+Mappings.h
+index bfb9396d1..f965d1eda 100644
+--- a/crates/cssparse/native/Source/WebCore/style/values/primitives/StyleKeyword+Mappings.h
++++ b/crates/cssparse/native/Source/WebCore/style/values/primitives/StyleKeyword+Mappings.h
+@@ -2409,7 +2409,7 @@ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+ #undef FOR_EACH
+ 
+ #define TYPE TextSpacingTrim::TrimType
+-#define FOR_EACH(CASE) CASE(SpaceAll) CASE(TrimAll) CASE(Auto)
++#define FOR_EACH(CASE) CASE(SpaceAll) CASE(TrimAll) CASE(Auto) CASE(Normal) CASE(SpaceFirst) CASE(TrimStart) CASE(TrimBoth)
+ DEFINE_TO_FROM_CSS_VALUE_ID_FUNCTIONS
+ #undef TYPE
+ #undef FOR_EACH
+diff --git a/crates/cssparse/tests/parse.rs b/crates/cssparse/tests/parse.rs
+index 216776f6b..d213d0150 100644
+--- a/crates/cssparse/tests/parse.rs
++++ b/crates/cssparse/tests/parse.rs
+@@ -483,3 +483,23 @@ fn values_the_newer_drafts_leave_out() {
+     assert_rejects("cursor", &["radial-gradient(red, blue), pointer", "light-dark(linear-gradient(red), none), pointer"]);
+     assert_rejects("opacity", &["auto"]);
+ }
++
++#[test]
++fn text_autospace_and_its_size() {
++    // The keywords are written in one order, whatever the order in the source.
++    assert_serializes(
++        "text-autospace",
++        &[
++            ("ideograph-numeric ideograph-alpha", "ideograph-alpha ideograph-numeric"),
++            ("replace punctuation ideograph-alpha", "ideograph-alpha punctuation replace"),
++            ("insert ideograph-numeric", "ideograph-numeric insert"),
++        ],
++    );
++    assert_round_trips("text-autospace", &["normal", "auto", "no-autospace", "ideograph-alpha", "punctuation", "insert", "replace"]);
++    assert_rejects(
++        "text-autospace",
++        &["none", "insert replace", "normal insert", "auto ideograph-alpha", "no-autospace punctuation", "punctuation punctuation"],
++    );
++    assert_round_trips("text-autospace-size", &["0", "0.125", "2", "-1"]);
++    assert_rejects("text-autospace-size", &["auto", "1px", "10%", "1 2"]);
++}
+diff --git a/crates/cssstyle/native/Source/WebCore/style/StyleBuilderState.h b/crates/cssstyle/native/Source/WebCore/style/StyleBuilderState.h
+index e6d14c880..feddee02f 100644
+--- a/crates/cssstyle/native/Source/WebCore/style/StyleBuilderState.h
++++ b/crates/cssstyle/native/Source/WebCore/style/StyleBuilderState.h
+@@ -34,6 +34,7 @@
+ #include "RuleSet.h"
+ #include "SelectorChecker.h"
+ #include "StyleComputedStyle.h"
++#include "StyleTextAutospace.h"
+ #include "StyleForVisitedLink.h"
+ #include "StyleSubstitutionContext.h"
+ #include "TextFlags.h"
+@@ -72,7 +73,6 @@ struct FontVariantNumeric;
+ struct FontVariationSettings;
+ struct FontWeight;
+ struct FontWidth;
+-struct TextAutospace;
+ struct TextSpacingTrim;
+ struct WebkitLocale;
+ struct Zoom;
+@@ -221,6 +221,7 @@ public:
+     void setFontDescriptionOpticalSizing(FontOpticalSizing);
+     void setFontDescriptionSpecifiedLocale(WebkitLocale&&);
+     void setFontDescriptionTextAutospace(TextAutospace);
++    void setFontDescriptionTextAutospaceSize(TextAutospaceSize);
+     void setFontDescriptionTextRenderingMode(TextRenderingMode);
+     void setFontDescriptionTextSpacingTrim(TextSpacingTrim);
+     void setFontDescriptionVariantCaps(FontVariantCaps);
+diff --git a/crates/cssstyle/native/Source/WebCore/style/StyleBuilderStateInlines.h b/crates/cssstyle/native/Source/WebCore/style/StyleBuilderStateInlines.h
+index 1851f4b8a..60488cff6 100644
+--- a/crates/cssstyle/native/Source/WebCore/style/StyleBuilderStateInlines.h
++++ b/crates/cssstyle/native/Source/WebCore/style/StyleBuilderStateInlines.h
+@@ -206,6 +206,15 @@ inline void BuilderState::setFontDescriptionTextAutospace(TextAutospace textAuto
+     m_style.mutableFontDescriptionWithoutUpdate().setTextAutospace(toPlatform(textAutospace));
+ }
+ 
++inline void BuilderState::setFontDescriptionTextAutospaceSize(TextAutospaceSize textAutospaceSize)
++{
++    if (m_style.fontDescription().textAutospaceSize() == textAutospaceSize.value)
++        return;
++
++    m_fontDirty = true;
++    m_style.mutableFontDescriptionWithoutUpdate().setTextAutospaceSize(textAutospaceSize.value);
++}
++
+ inline void BuilderState::setFontDescriptionTextRenderingMode(TextRenderingMode textRenderingMode)
+ {
+     if (m_style.fontDescription().textRenderingMode() == textRenderingMode)
+diff --git a/crates/cssstyle/native/Source/WebCore/style/computed/StyleComputedStyleProperties+SettersCustomInlines.h b/crates/cssstyle/native/Source/WebCore/style/computed/StyleComputedStyleProperties+SettersCustomInlines.h
+index 58499659f..4256c8d31 100644
+--- a/crates/cssstyle/native/Source/WebCore/style/computed/StyleComputedStyleProperties+SettersCustomInlines.h
++++ b/crates/cssstyle/native/Source/WebCore/style/computed/StyleComputedStyleProperties+SettersCustomInlines.h
+@@ -125,6 +125,13 @@ inline void ComputedStyleProperties::setTextAutospace(TextAutospace value)
+     setFontDescription(WTF::move(description));
+ }
+ 
++inline void ComputedStyleProperties::setTextAutospaceSize(TextAutospaceSize value)
++{
++    auto description = fontDescription();
++    description.setTextAutospaceSize(value.value);
++    setFontDescription(WTF::move(description));
++}
++
+ inline void ComputedStyleProperties::setFontSize(float size)
+ {
+     // size must be specifiedSize if Text Autosizing is enabled, but computedSize if text
+diff --git a/crates/cssstyle/native/Source/WebCore/style/values/text/StyleTextAutospace.cpp b/crates/cssstyle/native/Source/WebCore/style/values/text/StyleTextAutospace.cpp
+index 75dcc50a5..cd7856ff2 100644
+--- a/crates/cssstyle/native/Source/WebCore/style/values/text/StyleTextAutospace.cpp
++++ b/crates/cssstyle/native/Source/WebCore/style/values/text/StyleTextAutospace.cpp
+@@ -62,9 +62,15 @@ auto CSSValueConversion<TextAutospace>::operator()(BuilderState& state, const CS
+         case CSSValueIdeographNumeric:
+             options.add(WebCore::TextAutospace::Type::IdeographNumeric);
+             break;
++        case CSSValuePunctuation:
++            options.add(WebCore::TextAutospace::Type::Punctuation);
++            break;
+         case CSSValueInsert:
+             options.add(WebCore::TextAutospace::Type::Insert);
+             break;
++        case CSSValueReplace:
++            options.add(WebCore::TextAutospace::Type::Replace);
++            break;
+         default:
+             state.setCurrentPropertyInvalidAtComputedValueTime();
+             return CSS::Keyword::NoAutospace { };
+diff --git a/crates/cssstyle/tests/style.rs b/crates/cssstyle/tests/style.rs
+index 2fbfcaaa9..ded1cbe88 100644
+--- a/crates/cssstyle/tests/style.rs
++++ b/crates/cssstyle/tests/style.rs
+@@ -20,6 +20,24 @@ fn value(doc: &Document, selector: &str, property: &str) -> String {
+     computed_value(&element(doc, selector), property).unwrap()
+ }
+ 
++#[test]
++fn text_autospace_and_its_size_are_inherited() {
++    let doc = document(
++        "<!DOCTYPE html><p id=initial></p>\
++        <div style='text-autospace: replace punctuation; text-autospace-size: 0.25'><p id=child></p>\
++        <p id=reset style='text-autospace: initial; text-autospace-size: initial'></p></div>",
++        800,
++        600,
++    );
++    // The initial value of text-autospace is WebKit's, not the one of the draft (docs/DECISIONS.md, 2026-12-22).
++    for (selector, autospace, size) in
++        [("#initial", "no-autospace", "0.125"), ("#child", "punctuation replace", "0.25"), ("#reset", "no-autospace", "0.125")]
++    {
++        assert_eq!(value(&doc, selector, "text-autospace"), autospace, "{selector}");
++        assert_eq!(value(&doc, selector, "text-autospace-size"), size, "{selector}");
++    }
++}
++
+ #[test]
+ fn display_of_elements_comes_from_the_user_agent_style_sheet() {
+     let doc = document(
+diff --git a/crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontCascadeDescription.cpp b/crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontCascadeDescription.cpp
+index c27546987..9322b8b08 100644
+--- a/crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontCascadeDescription.cpp
++++ b/crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontCascadeDescription.cpp
+@@ -52,6 +52,7 @@ struct SameSizeAsFontCascadeDescription {
+     float zoom;
+     TextSpacingTrim textSpacingTrim;
+     TextAutospace textAutospace;
++    float textAutospaceSize;
+     unsigned bitfields1;
+     unsigned bitfields2 : 22;
+     void* array;
+diff --git a/crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontDescription.h b/crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontDescription.h
+index d18cf03dc..c07aed03a 100644
+--- a/crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontDescription.h
++++ b/crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontDescription.h
+@@ -69,6 +69,7 @@ public:
+     TextRenderingMode textRenderingMode() const { return static_cast<TextRenderingMode>(m_textRendering); }
+     TextSpacingTrim textSpacingTrim() const { return m_textSpacingTrim; }
+     TextAutospace textAutospace() const { return m_textAutospace; }
++    float textAutospaceSize() const { return m_textAutospaceSize; }
+     UScriptCode script() const { return static_cast<UScriptCode>(m_script); }
+     const AtomString& computedLocale() const { return m_locale; } // This is what you should be using for things like text shaping and font fallback
+     const AtomString& specifiedLocale() const { return m_specifiedLocale; } // This is what you should be using for web-exposed things like -webkit-locale
+@@ -122,6 +123,7 @@ public:
+     void setComputedSize(float s, float zoom = 1.0f) { m_computedSize = clampToFloat(s); m_usedZoomFactor = zoom; }
+     void setTextSpacingTrim(TextSpacingTrim v) { m_textSpacingTrim = v; }
+     void setTextAutospace(TextAutospace v) { m_textAutospace = v; }
++    void setTextAutospaceSize(float size) { m_textAutospaceSize = size; }
+     void setFontStyleAxis(FontStyleAxis axis) { m_fontSelectionRequest.slopeAxis = axis; updatePenalizeObliqueFontSelection(); }
+     void setFontStyleSlope(std::optional<FontSelectionValue> slope) { m_fontSelectionRequest.slope = slope; }
+     void setIsItalic(bool isItalic) { setFontStyleSlope(isItalic ? std::optional<FontSelectionValue> { italicValue() } : std::optional<FontSelectionValue> { }); }
+@@ -185,6 +187,7 @@ private:
+     FontSelectionRequest m_fontSelectionRequest;
+     TextSpacingTrim m_textSpacingTrim;
+     TextAutospace m_textAutospace;
++    float m_textAutospaceSize { TextAutospace::initialSize }; // A fraction of the ideographic advance, not a length.
+     float m_computedSize { 0 }; // Computed size adjusted for the minimum font size and the zoom factor.
+     float m_usedZoomFactor { 1.0 };
+ 
+diff --git a/crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.cpp b/crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.cpp
+index 1d4161503..e1594d031 100644
+--- a/crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.cpp
++++ b/crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.cpp
+@@ -37,9 +37,15 @@ bool TextSpacingTrim::shouldTrimSpacing(const CharactersData& charactersData) co
+ {
+     switch (m_trim) {
+     case TrimType::SpaceAll:
+-        return false;
+     case TrimType::Auto:
+         return false;
++    // FIXME: These collapse the space between adjacent punctuation and trim it at the edges of a line. Doing so needs the
++    // neighbouring characters, which the callers do not fill in, and the line's edges, which only inline layout knows.
++    case TrimType::Normal:
++    case TrimType::SpaceFirst:
++    case TrimType::TrimStart:
++    case TrimType::TrimBoth:
++        return false;
+     case TrimType::TrimAll:
+         return charactersData.currentCharacterClass == CharacterClass::FullWidthOpeningPunctuation || charactersData.currentCharacterClass == CharacterClass::FullWidthClosingPunctuation || charactersData.currentCharacterClass == CharacterClass::FullWidthMiddleDotPunctuation;
+     default:
+diff --git a/crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.h b/crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.h
+index f032fc827..0ced1f763 100644
+--- a/crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.h
++++ b/crates/internal/fontvalues/native/Source/WebCore/platform/text/TextSpacing.h
+@@ -74,7 +74,12 @@ public:
+     enum class TrimType : uint8_t {
+         SpaceAll = 0, // equivalent to None in text-spacing shorthand
+         TrimAll,
+-        Auto
++        Auto,
++        // Shaping treats the following four as SpaceAll: they depend on the neighbouring characters and on the line's edges.
++        Normal,
++        SpaceFirst,
++        TrimStart,
++        TrimBoth
+     };
+ 
+     TextSpacingTrim() = default;
+@@ -93,7 +98,6 @@ private:
+ 
+ inline WTF::TextStream& operator<<(WTF::TextStream& ts, const TextSpacingTrim& value)
+ {
+-    // FIXME: add remaining values;
+     switch (value.type()) {
+     case TextSpacingTrim::TrimType::Auto:
+         return ts << "auto"_s;
+@@ -101,6 +105,14 @@ inline WTF::TextStream& operator<<(WTF::TextStream& ts, const TextSpacingTrim& v
+         return ts << "space-all"_s;
+     case TextSpacingTrim::TrimType::TrimAll:
+         return ts << "trim-all"_s;
++    case TextSpacingTrim::TrimType::Normal:
++        return ts << "normal"_s;
++    case TextSpacingTrim::TrimType::SpaceFirst:
++        return ts << "space-first"_s;
++    case TextSpacingTrim::TrimType::TrimStart:
++        return ts << "trim-start"_s;
++    case TextSpacingTrim::TrimType::TrimBoth:
++        return ts << "trim-both"_s;
+     }
+     return ts;
+ }
+@@ -112,7 +124,9 @@ public:
+         IdeographAlpha = 1 << 1,
+         IdeographNumeric = 1 << 2,
+         Normal = 1 << 3,
+-        Insert = 1 << 4
++        Insert = 1 << 4,
++        Punctuation = 1 << 5, // Not applied by shouldApplySpacing() yet.
++        Replace = 1 << 6 // Spacing is added as for Insert; existing spaces are not replaced yet.
+     };
+ 
+     using Options = OptionSet<Type>;
+@@ -128,14 +142,20 @@ public:
+     constexpr bool isNormal() const { return m_options.contains(Type::Normal); }
+     constexpr bool hasIdeographAlpha() const { return m_options.containsAny({ Type::IdeographAlpha, Type::Normal }); }
+     constexpr bool hasIdeographNumeric() const { return m_options.containsAny({ Type::IdeographNumeric, Type::Normal }); }
++    constexpr bool hasPunctuation() const { return m_options.contains(Type::Punctuation); }
+     constexpr bool hasInsert() const { return m_options.contains(Type::Insert); }
++    constexpr bool hasReplace() const { return m_options.contains(Type::Replace); }
+     constexpr Options options() { return m_options; }
+ 
+     bool operator==(const TextAutospace&) const = default;
+ 
+     bool shouldApplySpacing(TextSpacing::CharacterClass firstCharacterClass, TextSpacing::CharacterClass secondCharacterClass) const;
+     bool shouldApplySpacing(char32_t firstCharacter, char32_t secondCharacter) const;
+-    static float NODELETE textAutospaceSize(const Font&);
++
++    // The initial value of text-autospace-size, as a fraction of the font's ideographic advance (ic).
++    static constexpr float initialSize = 0.125;
++    // The width of the space in pixels. `size` is the computed value of text-autospace-size.
++    static float NODELETE textAutospaceSize(const Font&, float size);
+ 
+ private:
+     Options m_options { };
+@@ -143,19 +163,23 @@ private:
+ 
+ inline WTF::TextStream& operator<<(WTF::TextStream& ts, const TextAutospace& value)
+ {
+-    // FIXME: add remaining values;
+     if (value.isAuto())
+         return ts << "auto"_s;
+     if (value.isNoAutospace())
+         return ts << "no-autospace"_s;
+     if (value.isNormal())
+         return ts << "normal"_s;
+-    if (value.hasIdeographAlpha())
+-        ts << "ideograph-alpha"_s;
+-    if (value.hasIdeographNumeric())
+-        ts << "ideograph-numeric"_s;
+-    if (value.hasInsert())
+-        ts << "insert"_s;
++
++    auto separator = ""_s;
++    auto append = [&](bool isSet, ASCIILiteral keyword) {
++        if (isSet)
++            ts << std::exchange(separator, " "_s) << keyword;
++    };
++    append(value.hasIdeographAlpha(), "ideograph-alpha"_s);
++    append(value.hasIdeographNumeric(), "ideograph-numeric"_s);
++    append(value.hasPunctuation(), "punctuation"_s);
++    append(value.hasInsert(), "insert"_s);
++    append(value.hasReplace(), "replace"_s);
+     return ts;
+ }
+ 
+diff --git a/crates/support/fontcore/native/Source/WebCore/platform/graphics/ComplexTextController.cpp b/crates/support/fontcore/native/Source/WebCore/platform/graphics/ComplexTextController.cpp
+index 9e254c2ec..e9067f47d 100644
+--- a/crates/support/fontcore/native/Source/WebCore/platform/graphics/ComplexTextController.cpp
++++ b/crates/support/fontcore/native/Source/WebCore/platform/graphics/ComplexTextController.cpp
+@@ -796,7 +796,7 @@ void ComplexTextController::adjustGlyphsAndAdvances()
+             if (!textAutoSpace.isNoAutospace() && !isCombiningMark(character)) {
+                 characterClass = TextSpacing::characterClass(character);
+                 if (textAutoSpace.shouldApplySpacing(previousCharacterClass, characterClass)) {
+-                    textAutoSpaceSpacing = complexTextRun->textAutospaceSize();
++                    textAutoSpaceSpacing = TextAutospace::textAutospaceSize(font, m_fontCascade->fontDescription().textAutospaceSize());
+                     advance.expand(textAutoSpaceSpacing, 0);
+                 }
+ 
+@@ -858,7 +858,6 @@ ComplexTextController::ComplexTextRun::ComplexTextRun(const Font& font, std::spa
+     , m_indexEnd(indexEnd)
+     , m_stringLocation(stringLocation)
+     , m_isLTR(ltr)
+-    , m_textAutospaceSize(TextAutospace::textAutospaceSize(font))
+ {
+     auto runLengthInCodeUnits = m_indexEnd - m_indexBegin;
+     m_coreTextIndices.reserveInitialCapacity(runLengthInCodeUnits);
+@@ -897,7 +896,6 @@ ComplexTextController::ComplexTextRun::ComplexTextRun(const Vector<FloatSize>& a
+     , m_glyphCount(glyphs.size())
+     , m_stringLocation(stringLocation)
+     , m_isLTR(ltr)
+-    , m_textAutospaceSize(TextAutospace::textAutospaceSize(font))
+ {
+ }
+ 
+diff --git a/crates/support/fontcore/native/Source/WebCore/platform/graphics/ComplexTextController.h b/crates/support/fontcore/native/Source/WebCore/platform/graphics/ComplexTextController.h
+index 9720bf2df..a45269f01 100644
+--- a/crates/support/fontcore/native/Source/WebCore/platform/graphics/ComplexTextController.h
++++ b/crates/support/fontcore/native/Source/WebCore/platform/graphics/ComplexTextController.h
+@@ -123,7 +123,6 @@ public:
+         bool isLTR() const { return m_isLTR; }
+         bool isMonotonic() const { return m_isMonotonic; }
+         void setIsNonMonotonic();
+-        float textAutospaceSize() const { return m_textAutospaceSize; }
+ 
+     private:
+         ComplexTextRun(CTRunRef, const Font&, std::span<const char16_t> characters, unsigned stringLocation, unsigned indexBegin, unsigned indexEnd);
+@@ -149,7 +148,6 @@ public:
+         unsigned m_stringLocation;
+         bool m_isLTR;
+         bool m_isMonotonic { true };
+-        float m_textAutospaceSize { 0 };
+     };
+ private:
+     ComplexTextController(const TextRun&, const FontCascade&);
+diff --git a/crates/support/fontcore/native/Source/WebCore/platform/graphics/Font.cpp b/crates/support/fontcore/native/Source/WebCore/platform/graphics/Font.cpp
+index 6ae84627d..ac46206b8 100644
+--- a/crates/support/fontcore/native/Source/WebCore/platform/graphics/Font.cpp
++++ b/crates/support/fontcore/native/Source/WebCore/platform/graphics/Font.cpp
+@@ -700,11 +700,11 @@ WTF::TextStream& operator<<(WTF::TextStream& ts, const GlyphBuffer& glyphBuffer)
+ // are in the textshape crate's value layer. They read a Font, which that layer does not link, so they are defined
+ // here with the Font they need. Their declarations stay with their classes.
+ 
+-float TextAutospace::textAutospaceSize(const Font& font)
++float TextAutospace::textAutospaceSize(const Font& font, float size)
+ {
+-    // https://www.w3.org/TR/css-text-4/#text-autospace-property
+-    // The amount of space introduced by these keywords is 1/8 of the CJK advance measure, i.e 0.125ic.
+-    return 0.125 * font.fontMetrics().ideogramWidth().value_or(0);
++    // https://drafts.csswg.org/css-text-4/#text-autospace-property
++    // The amount of space introduced by these keywords is a fraction of the CJK advance measure, by default 0.125ic.
++    return size * font.fontMetrics().ideogramWidth().value_or(0);
+ }
+ 
+ namespace TextSpacing {
+diff --git a/crates/support/fontcore/native/Source/WebCore/platform/graphics/WidthIterator.cpp b/crates/support/fontcore/native/Source/WebCore/platform/graphics/WidthIterator.cpp
+index 7c3d84250..8c6c7169b 100644
+--- a/crates/support/fontcore/native/Source/WebCore/platform/graphics/WidthIterator.cpp
++++ b/crates/support/fontcore/native/Source/WebCore/platform/graphics/WidthIterator.cpp
+@@ -646,7 +646,7 @@ TextSpacing::CharacterClass WidthIterator::applyTextAutospaceIfNeededAndGetChara
+ 
+     auto currentCharacterClass = TextSpacing::characterClass(m_run->text().codePointAt(characterIndex));
+     if (textAutospace.shouldApplySpacing(currentCharacterClass, previousCharacterClass)) {
+-        auto textAutospaceSpacing = TextAutospace::textAutospaceSize(glyphBuffer.fontAt(glyphIndexRange.leadingGlyphIndex));
++        auto textAutospaceSpacing = TextAutospace::textAutospaceSize(glyphBuffer.fontAt(glyphIndexRange.leadingGlyphIndex), m_fontCascade->fontDescription().textAutospaceSize());
+         glyphBuffer.expandAdvanceToLogicalRight(glyphIndexRange.leadingGlyphIndex, textAutospaceSpacing);
+         m_runWidthSoFar += textAutospaceSpacing;
+     }
+diff --git a/crates/support/fontcore/native/Source/WebCore/platform/graphics/backend/ComplexTextControllerOnBackend.cpp b/crates/support/fontcore/native/Source/WebCore/platform/graphics/backend/ComplexTextControllerOnBackend.cpp
+index 331429540..33d2f1145 100644
+--- a/crates/support/fontcore/native/Source/WebCore/platform/graphics/backend/ComplexTextControllerOnBackend.cpp
++++ b/crates/support/fontcore/native/Source/WebCore/platform/graphics/backend/ComplexTextControllerOnBackend.cpp
+@@ -51,7 +51,6 @@ ComplexTextController::ComplexTextRun::ComplexTextRun(const FontBackendShapedRun
+     , m_glyphCount(shapedRun.glyphs.size())
+     , m_stringLocation(stringLocation)
+     , m_isLTR(shapedRun.isLTR)
+-    , m_textAutospaceSize(TextAutospace::textAutospaceSize(font))
+ {
+     if (!m_glyphCount)
+         return;
+diff --git a/crates/svgdom/native/Source/WebCore/style/computed/StyleComputedStyleBase.h b/crates/svgdom/native/Source/WebCore/style/computed/StyleComputedStyleBase.h
+index 208f38430..9b707839a 100644
+--- a/crates/svgdom/native/Source/WebCore/style/computed/StyleComputedStyleBase.h
++++ b/crates/svgdom/native/Source/WebCore/style/computed/StyleComputedStyleBase.h
+@@ -451,6 +451,7 @@ using TransformOriginZ = Length<CSS::AllUnzoomed>;
+ using Transitions = CoordinatedValueList<Transition>;
+ using ViewTimelines = CoordinatedValueList<ViewTimeline>;
+ using WebkitBorderSpacing = Length<CSS::NonnegativeUnzoomed>;
++using TextAutospaceSize = Number<CSS::All, float>;
+ using WebkitBoxFlex = Number<CSS::All, float>;
+ using WebkitBoxFlexGroup = Integer<CSS::Nonnegative>;
+ using WebkitBoxOrdinalGroup = Integer<CSS::Positive>;
+diff --git a/crates/svgdom/native/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h b/crates/svgdom/native/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h
+index 13d83d721..b803f6353 100644
+--- a/crates/svgdom/native/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h
++++ b/crates/svgdom/native/Source/WebCore/style/computed/StyleComputedStyleProperties+GettersCustomInlines.h
+@@ -253,6 +253,11 @@ inline TextAutospace ComputedStyleProperties::textAutospace() const
+     return fontDescription().textAutospace();
+ }
+ 
++inline TextAutospaceSize ComputedStyleProperties::textAutospaceSize() const
++{
++    return fontDescription().textAutospaceSize();
++}
++
+ inline TextSpacingTrim ComputedStyleProperties::textSpacingTrim() const
+ {
+     return fontDescription().textSpacingTrim();
+diff --git a/crates/svgdom/native/Source/WebCore/style/values/text/StyleTextAutospace.h b/crates/svgdom/native/Source/WebCore/style/values/text/StyleTextAutospace.h
+index 8a47f6691..98dcfd5d8 100644
+--- a/crates/svgdom/native/Source/WebCore/style/values/text/StyleTextAutospace.h
++++ b/crates/svgdom/native/Source/WebCore/style/values/text/StyleTextAutospace.h
+@@ -24,14 +24,15 @@
+ 
+ #pragma once
+ 
++#include <WebCore/StylePrimitiveNumeric.h>
+ #include <WebCore/StyleValueTypes.h>
+ #include <WebCore/TextSpacing.h>
+ 
+ namespace WebCore {
+ namespace Style {
+ 
+-// <'text-autospace'> = normal | auto | no-autospace | [ ideograph-alpha || ideograph-numeric || insert ]
+-// FIXME: Current spec is `normal | auto | no-autospace | [ [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ] ]`
++// <'text-autospace'> = normal | auto | no-autospace | [ [ ideograph-alpha || ideograph-numeric || punctuation ] || [ insert | replace ] ]
++// Layout does not act on `punctuation`, and treats `replace` like `insert`.
+ // https://drafts.csswg.org/css-text-4/#propdef-text-autospace
+ struct TextAutospace {
+     constexpr TextAutospace(CSS::Keyword::Normal) : m_value { WebCore::TextAutospace::Type::Normal } { }
+@@ -48,7 +49,9 @@ struct TextAutospace {
+     constexpr bool isNoAutospace() const { return m_value.isNoAutospace(); }
+     constexpr bool hasIdeographAlpha() const { return m_value.hasIdeographAlpha(); }
+     constexpr bool hasIdeographNumeric() const { return m_value.hasIdeographNumeric(); }
++    constexpr bool hasPunctuation() const { return m_value.hasPunctuation(); }
+     constexpr bool hasInsert() const { return m_value.hasInsert(); }
++    constexpr bool hasReplace() const { return m_value.hasReplace(); }
+ 
+     template<typename... F> constexpr decltype(auto) switchOn(F&&... f) const
+     {
+@@ -71,16 +74,29 @@ struct TextAutospace {
+                 return CSS::Keyword::IdeographNumeric { };
+             return std::nullopt;
+         };
++        auto punctuationValue = [&]() -> std::optional<CSS::Keyword::Punctuation> {
++            if (hasPunctuation())
++                return CSS::Keyword::Punctuation { };
++            return std::nullopt;
++        };
+         auto insertValue = [&]() -> std::optional<CSS::Keyword::Insert> {
+             if (hasInsert())
+                 return CSS::Keyword::Insert { };
+             return std::nullopt;
+         };
+ 
++        auto replaceValue = [&]() -> std::optional<CSS::Keyword::Replace> {
++            if (hasReplace())
++                return CSS::Keyword::Replace { };
++            return std::nullopt;
++        };
++
+         return visitor(SpaceSeparatedTuple {
+             ideographAlphaValue(),
+             ideographNumericValue(),
++            punctuationValue(),
+             insertValue(),
++            replaceValue(),
+         });
+     }
+ 
+@@ -95,6 +111,11 @@ private:
+     WebCore::TextAutospace m_value;
+ };
+ 
++// <'text-autospace-size'> = <number>
++// The width of the space that text-autospace adds, as a fraction of the font's ideographic advance (ic).
++// https://github.com/w3c/csswg-drafts/issues/8510
++using TextAutospaceSize = Number<CSS::All, float>;
++
+ // MARK: - Conversion
+ 
+ template<> struct CSSValueConversion<TextAutospace> { auto operator()(BuilderState&, const CSSValue&) -> TextAutospace; };
+diff --git a/crates/svgdom/native/Source/WebCore/style/values/text/StyleTextSpacingTrim.h b/crates/svgdom/native/Source/WebCore/style/values/text/StyleTextSpacingTrim.h
+index 35e582cb9..66078791b 100644
+--- a/crates/svgdom/native/Source/WebCore/style/values/text/StyleTextSpacingTrim.h
++++ b/crates/svgdom/native/Source/WebCore/style/values/text/StyleTextSpacingTrim.h
+@@ -31,10 +31,14 @@ namespace WebCore {
+ namespace Style {
+ 
+ // <'text-spacing-trim'> = space-all | normal | space-first | trim-start | trim-both | trim-all | auto
+-// FIXME: Only `space-all`, `trim-all` and `auto` are currently supported.
++// Text shaping acts on `trim-all` only; the other values are laid out like `space-all`.
+ // https://drafts.csswg.org/css-text-4/#propdef-text-spacing-trim
+ struct TextSpacingTrim {
+     constexpr TextSpacingTrim(CSS::Keyword::SpaceAll) : value { WebCore::TextSpacingTrim::TrimType::SpaceAll } { }
++    constexpr TextSpacingTrim(CSS::Keyword::Normal) : value { WebCore::TextSpacingTrim::TrimType::Normal } { }
++    constexpr TextSpacingTrim(CSS::Keyword::SpaceFirst) : value { WebCore::TextSpacingTrim::TrimType::SpaceFirst } { }
++    constexpr TextSpacingTrim(CSS::Keyword::TrimStart) : value { WebCore::TextSpacingTrim::TrimType::TrimStart } { }
++    constexpr TextSpacingTrim(CSS::Keyword::TrimBoth) : value { WebCore::TextSpacingTrim::TrimType::TrimBoth } { }
+     constexpr TextSpacingTrim(CSS::Keyword::TrimAll) : value { WebCore::TextSpacingTrim::TrimType::TrimAll } { }
+     constexpr TextSpacingTrim(CSS::Keyword::Auto) : value { WebCore::TextSpacingTrim::TrimType::Auto } { }
+ 
+diff --git a/crates/svgdom/native/generated/WebCore/DerivedSources/StyleComputedStyleProperties.h b/crates/svgdom/native/generated/WebCore/DerivedSources/StyleComputedStyleProperties.h
+index 1eb581f0d..bfdf38cd8 100644
+--- a/crates/svgdom/native/generated/WebCore/DerivedSources/StyleComputedStyleProperties.h
++++ b/crates/svgdom/native/generated/WebCore/DerivedSources/StyleComputedStyleProperties.h
+@@ -193,6 +193,11 @@ public:
+     inline void setTextAutospace(Style::TextAutospace);
+     static constexpr Style::TextAutospace initialTextAutospace();
+ 
++    // 'text-autospace-size'
++    inline Style::TextAutospaceSize textAutospaceSize() const;
++    inline void setTextAutospaceSize(Style::TextAutospaceSize);
++    static constexpr Style::TextAutospaceSize initialTextAutospaceSize();
++
+     // 'text-spacing-trim'
+     inline Style::TextSpacingTrim textSpacingTrim() const;
+     inline void setTextSpacingTrim(Style::TextSpacingTrim);
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index e1726e559..69c519606 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -98,12 +98,13 @@ Work is done in small work items, each on its own branch with an independent rev
+ | paintcompose | The painters' crate: 99 files move out of `webkit/`; `record(window_or_element)` in `paintlist`, through a page painter the painters install; the engine test `margen_paintcompose_plumbing`; the painting areas of web-platform-tests and of WebKit's LayoutTests in the engine job. Not reached: the crate's own build, `record` on the `Window`, and `boxpaint` retired ([plans/paintcompose.md](plans/paintcompose.md)) | In review |
+ | Licensing | Licences per file in the REUSE standard (`REUSE.toml`, `LICENSES/`, `reuse lint` in the Checks workflow), `MIT OR Apache-2.0` for the project's own code, every crate's exact `license`, `docs/licences.tsv` (which WebKit files are BSD and portable, which are LGPL), and the LGPL guidance for people who use the crates ([LICENSING.md](LICENSING.md)) | In review. Legal review, modification notices and the relinking question are open ([STUBS.md](STUBS.md), "licensing") |
+ 
+-| Conformance gaps, CSS part A | Groups 1, 5 and 9 of the [conformance gap list](plans/conformance-gaps.md): seven CSS feature flags on, `flow-start` and `flow-end`, `safe normal` and `unsafe normal`; 313 more tests pass. Group 7 (text-autospace) is left with its brief | In review |
++| Conformance gaps, CSS part A | Groups 1, 5 and 9 of the [conformance gap list](plans/conformance-gaps.md): seven CSS feature flags on, `flow-start` and `flow-end`, `safe normal` and `unsafe normal`; 313 more tests pass. Group 7 (text-autospace) was left and is done since (CSS text spacing, below) | In review |
+ 
+ | Dependency diet | `htmlparse` on `margen-wtf` and `webnames` only; the font values in `fontvalues`, the fonts behind a font backend interface in `fontcore`, with `textshape` the Skia backend; the drawing values in `gfxtypes`; the DOM's images, drag images and SVG filter effects as handles the paint layer fills; each crate's allowed dependencies checked by `scripts/check-deps.py` | In review |
+ | Conformance gaps, selectors | Groups 31, 37, 45 and 61 of the [conformance gap list](plans/conformance-gaps.md) and group 88: `.foo-*`, `:has-slotted()`, five parser rules, `:nth-last-child(of S)` on the root, `:not()` around `:host`; 57 more WPT tests pass. `:visited` inside `:is()` works since 2026-12-22 (group 88 is done). Left with their causes: the style invalidation of `:has-slotted()`, and 20 of group 20's serialization cases | Done (2026-12-22) |
+ | Conformance gaps, CSS part B | Groups 4, 10, 12, 14 and 15 of the [conformance gap list](plans/conformance-gaps.md): intrinsic sizes in `repeat(auto-fill)` for grid lanes, `display` with `list-item` and an outside or inside keyword, `display: run-in` (laid out as block), `font-language-override`, `min-size` and `max-size`; 277 more WPT tests pass. Left with their causes in groups 94 and 95: repetitions counted from the items in a grid lanes container, and `size`, whose name is the `@page` descriptor | In review |
+ | Conformance gaps, CSS part C | Groups 17 to 19, 21, 25, 27, 28, 30, 33, 49, 90 and 91 of the [conformance gap list](plans/conformance-gaps.md): `fit-content()` and `stretch()`, `hyphenate-limit-*`, `font-synthesis-position`, the scroll marker properties, `text-fit`, `column-height` and `column-wrap`, `user-select` and `interactivity`, `text-align-all`, `word-space-transform`, `line-clamp` as in the current draft, negative `overflow-clip-margin`; 274 more WPT tests and one LayoutTest pass. Most are parsed and computed only ([STUBS.md](STUBS.md#css-values-of-part-c-kept-for-the-computed-value-2026-12-22)). Left with their causes in groups 100 and 101: the arguments of `fit-content()` and `stretch()` in layout, and five tests that other WPT tests contradict | In review |
++| Conformance gaps, CSS text spacing | Groups 7 and 92 of the [conformance gap list](plans/conformance-gaps.md): every value of `text-autospace` and `text-spacing-trim`, `text-autospace-size` (used by shaping and inline layout) and the `text-spacing` shorthand; 90 more WPT tests pass. Left with their cause in group 102: the draft's initial values and the trimming of punctuation | In review |
+ 
+ 
+ | Licensing | Licences per file in the REUSE standard (`REUSE.toml`, `LICENSES/`, `reuse lint` in the Checks workflow), `MIT OR Apache-2.0` for the project's own code, every crate's exact `license`, `docs/licences.tsv` (which WebKit files are BSD and portable, which are LGPL), and the LGPL guidance for people who use the crates ([LICENSING.md](LICENSING.md)) | Merged (#162). The owner's legal review, the modification notices and the relinking question are open ([STUBS.md](STUBS.md), "licensing") |
+diff --git a/docs/TESTING.md b/docs/TESTING.md
+index 53b7c9c18..34a1da7b7 100644
+--- a/docs/TESTING.md
++++ b/docs/TESTING.md
+@@ -39,7 +39,7 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
+ | Build | The whole engine and its 23 programs build and link |
+ | Plumbing | 17 of 17 programs pass |
+ | Feature tests | 29 of 29 pass |
+-| Web-platform-tests subset | Conformance 91.9%: 19,984 of 21,756 enrolled tests pass. Coverage 24.0%: 9,852 of 41,030 applicable test files are enrolled |
++| Web-platform-tests subset | Conformance 92.3%: 20,074 of 21,756 enrolled tests pass. Coverage 24.0%: 9,852 of 41,030 applicable test files are enrolled |
+ | LayoutTests reftests | 1,440 of 1,682 tests pass (85.6%) |
+ | LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
+ 
+@@ -47,7 +47,7 @@ Measured on 2026-12-22 by the engine job: the web-platform-tests figures are the
+ 
+ The [README's table](../README.md#web-platform-tests-results) is the current one, rewritten after every merge: it groups the subset's tests by the directory of web-platform-tests they are in, so that conformance and coverage describe the same part of the suite. This section says what the subset's areas contain, and why some tests fail. (The areas below are those of [tests/wpt/README.md](../tests/wpt/README.md); the README's rows regroup them by directory.)
+ 
+-The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet or supports only in part (for example `column-height`, `text-autospace`). The argument checks that WebKit's script bindings make (an infinite delay, an invalid easing string, keyframe offsets out of order) are done in the engine, so the timing tests pass. The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
++The animations area covers `css/css-animations/`, `css/css-transitions/` and `web-animations/`: the parsing and computed-value tests and the reftests of the two CSS modules, and the web-animations tests that are plain `test()` calls (the interpolation, addition and accumulation of every property, the timing and effect interfaces, the timing model). Of its 2,710 tests, 1,923 are the animation-types tests, 194 other web-animations tests and 593 the two CSS modules. The animation-types failures are properties or values the engine does not support yet or supports only in part (for example `mask`, `initial-letter`). The argument checks that WebKit's script bindings make (an infinite delay, an invalid easing string, keyframe offsets out of order) are done in the engine, so the timing tests pass. The tests that need promises, events, frames or a script engine's objects (`promise_test`, `animation.finished`, `getAnimations()`) are left out and counted in `left_out_not_literal`.
+ 
+ The conditional rules and media queries area is the reftests of `css/css-conditional/` and `css/mediaqueries/` (the `css-conditional` and `mediaqueries` parsing tests are read like the other modules', and none of them is a literal helper call yet). `css/cssom/` is part of the CSSOM area and has no reftest in the selection. `css/css-variables/` is part of the cascade area.
+ 
+diff --git a/webkit/Source/WebCore/css/scripts/process-css-properties.py b/webkit/Source/WebCore/css/scripts/process-css-properties.py
+index 4138e4cdc..872cfba4a 100755
+--- a/webkit/Source/WebCore/css/scripts/process-css-properties.py
++++ b/webkit/Source/WebCore/css/scripts/process-css-properties.py
+@@ -273,7 +273,7 @@ class NumericLiteral(object):
+             raise Exception(f"Invalid numeric literal suffix: {suffix}")
+ 
+     def __init__(self, string):
+-        match = re.fullmatch(r"(\d+)([a-z%]*)", string)
++        match = re.fullmatch(r"(\d+(?:\.\d+)?)([a-z%]*)", string)
+         if not match:
+             raise Exception(f"Invalid numeric literal specified: {string}")
+ 
+@@ -330,7 +330,7 @@ class InitialValue(object):
+     def process(element):
+         if re.fullmatch(r"[A-Za-z-]+", element):
+             return ValueKeywordName(element)
+-        elif re.fullmatch(r"\d+[a-z%]*", element):
++        elif re.fullmatch(r"\d+(?:\.\d+)?[a-z%]*", element):
+             return NumericLiteral(element)
+         elif re.fullmatch(r"@[A-Za-z-]+", element):
+             return SpecialLiteral(element)
+diff --git a/webkit/Source/WebCore/platform/graphics/harfbuzz/ComplexTextControllerHarfBuzz.cpp b/webkit/Source/WebCore/platform/graphics/harfbuzz/ComplexTextControllerHarfBuzz.cpp
+index 5577adfcd..640aa1d0d 100644
+--- a/webkit/Source/WebCore/platform/graphics/harfbuzz/ComplexTextControllerHarfBuzz.cpp
++++ b/webkit/Source/WebCore/platform/graphics/harfbuzz/ComplexTextControllerHarfBuzz.cpp
+@@ -141,7 +141,6 @@ ComplexTextController::ComplexTextRun::ComplexTextRun(hb_buffer_t* buffer, const
+     , m_glyphCount(hb_buffer_get_length(buffer))
+     , m_stringLocation(stringLocation)
+     , m_isLTR(HB_DIRECTION_IS_FORWARD(hb_buffer_get_direction(buffer)))
+-    , m_textAutospaceSize(TextAutospace::textAutospaceSize(font))
+ {
+     if (!m_glyphCount)
+         return;

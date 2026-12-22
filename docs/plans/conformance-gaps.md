@@ -139,7 +139,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 |---|---|---|
 | 1. Turn on the CSS properties WebKit ships switched off | `gap-css-a` (2026-12-22) | Done. 176 of 235 tests pass; 59 still fail and moved to groups 90 (38), 91 (8) and 92 (13). |
 | 5. CSS Align 3: flow-start and flow-end | `gap-css-a` (2026-12-22) | Done. 103 of 103 pass. |
-| 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size | `gap-text-spacing` (2026-12-22) | Done. 77 of 79 pass; the 2 of the initial value `normal` moved to group 102 ([brief](gaps/css-text-autospace-spacing.md)). |
+| 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size | `gap-text-spacing` (2026-12-22) | **This branch does not build yet:** it needs [the changes to files outside the package's paths](gaps/gap-text-spacing.needs-outside.patch), and every result of groups 7 and 92, the README's included, is of the branch with them applied. Done. 77 of 79 pass; the 2 of the initial value `normal` moved to group 102 ([brief](gaps/css-text-autospace-spacing.md)). |
 | 92. text-spacing-trim: normal, space-first, trim-start and trim-both | `gap-text-spacing` (2026-12-22) | Done. 13 of 13 pass (parsing, computed values and animation; shaping treats the four values as `space-all`). |
 | 9. Align: overflow-position keywords before normal | `gap-css-a` (2026-12-22) | Done. 34 of 34 pass. |
 | 20. Serialization details of five properties | `gap-selectors` (2026-12-22) | Partly done. 9 of 29 pass with the package's patch to files outside its paths (`gap-selectors.needs-outside.patch`); without it none changes. The 20 that remain have causes in the computed-value path and the interpolation code ([brief](gaps/css-serialization-details.md)). |
