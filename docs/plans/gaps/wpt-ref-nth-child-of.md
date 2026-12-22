@@ -4,7 +4,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 
 | | |
 |---|---|
-| Tests in this group | 4 (4 WPT reftests); the list is [tests/wpt-ref-nth-child-of.txt](tests/wpt-ref-nth-child-of.txt) |
+| Tests in this group | 4 (4 WPT reftests) (all pass now; the list file is removed) |
 | First goal (stage) | document |
 | Crates | `cssparse`, `domtree` |
 | Effort estimate | 1.5 days |
@@ -24,7 +24,7 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 ### Done when
 
-- every test of [tests/wpt-ref-nth-child-of.txt](tests/wpt-ref-nth-child-of.txt) passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
+- every test of the group's list passes in the engine job, or the ones that still fail are named in this file with the failure line and moved to the group that owns their new cause
 - no regression against `tests/wpt/baseline.tsv` and the LayoutTests baseline; the baselines are updated the way the area's README says
 - `margen-build` of the touched crates is green
 - the crate's plan and README, `docs/STUBS.md` and `docs/DECISIONS.md` say exactly what works and what does not after this change; `scripts/check-doc-links.py` passes
@@ -39,3 +39,7 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (package `gap-selectors`, 2026-12-22)
+
+Done. 4 of 4 reftests pass, no regression. The cause was not the parser: "of" with no space already parsed. In `SelectorChecker::checkOne` the `of S` list of `:nth-last-child()` was matched only inside the branch for an element with a parent element, so the root element (whose parent is the document) skipped it and matched `:nth-last-child(odd of S)` whatever S was. The `of S` list is now matched first, for every element. Test: `nth_last_child_of_applies_to_an_element_without_a_parent_element` in `crates/domtree/tests/tree.rs`.

@@ -36,3 +36,11 @@ Start by running the tests of this group in the engine job (`scripts/margen-engi
 
 - [the conformance gap list](../conformance-gaps.md), the engine result in `build/.margen-engine/result/` and `docs/ARCHITECTURE.md`
 - the in-flight package `cssom-live` owns part of the same paths; start after it merges or coordinate the paths
+
+### Result (package `gap-selectors`, 2026-12-22)
+
+1 of 2 done. `featureless-004` passes and `is-where-visited` does not.
+
+- `featureless-004` was not about declarative shadow DOM: a shadow host is featureless, and the matcher returned false for any selector that is not `:host`, `:scope` or a pseudo-element before it looked inside `:not()`, so `:not(:not(:host))` never matched. `SelectorChecker.cpp` now asks whether a selector can match a featureless host (`canMatchFeaturelessHost`: `:host`, `:scope`, pseudo-elements and the logical combinations that contain one) and `:not()` passes the host match on. `:not(aside)` and `:not(.a:host)` still cannot match it.
+- `is-where-visited`: the first triage's cause was wrong. The reference expects `:is(:visited)` to apply to visited links and `:is(:link):nth-child(even)` to unvisited ones, and also the mixed rule `:is(#parent2 .a + :visited, #parent2 .e:link)`. The style system gives each rule one link-match mask (visited, unvisited or both), computed from the selector by `SelectorChecker::determineLinkMatchType` before any element is matched, and the match of an element is the same for both. Pure lists could be given their mask, but a mixed list gets the mask "both", and then a branch with `:visited` that matched an unvisited link (at selector time `:visited` and `:link` both match every link) would colour it: the page could read which links are visited through `getComputedStyle`. A change that gains no test and adds that risk was not made.
+- What the fix needs, in `cssstyle`: the rule collector matches a rule that contains `:visited` inside a functional pseudo-class twice, once as the unvisited style (where `:visited` does not match) and once as the visited style (where `:link` does not match), and tells the matcher which one it is (a field of `CheckingContext`, which is in `SelectorChecker.h`). Then `determineLinkMatchType` recurses into `:is()` and `:where()` for the mask.
