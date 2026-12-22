@@ -29,11 +29,11 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | # | Group | Tests | WPT cases | WPT reftests | LayoutTests | Effort (days) | Tests per day | Stage | Crates | Cause is |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | [Turn on the CSS properties WebKit ships switched off](gaps/settings-flags-off.md) | 235 | 234 |  | 1 | 2 | 117.5 | style | cssparse, cssstyle, animtimeline | checked |
-| 2 | [Apple system fonts (-apple-system, system-ui design variants, system-font-width)](gaps/lt-apple-system-fonts.md) | 35 |  |  | 35 | 0.5 | 70.0 | paint | - | checked |
+| 2 | [Apple system fonts (-apple-system, system-ui design variants, system-font-width)](gaps/lt-apple-system-fonts.md) | 35 |  |  | 35 | 0.5 | 70.0 | harness issue (scope: removed, not fixed) | - | checked |
 | 3 | [WPT case reader counts test calls that are commented out](gaps/harness-commented-calls.md) | 32 | 32 |  |  | 0.5 | 64.0 | harness issue | - | checked |
-| 4 | [grid-template-columns and -rows: repeat(auto-fill | auto-fit) with intrinsic track sizes](gaps/css-grid-repeat-intrinsic.md) | 106 | 106 |  |  | 2 | 53.0 | style | cssparse, cssstyle, boxlayout | probable |
+| 4 | [grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes](gaps/css-grid-repeat-intrinsic.md) | 106 | 106 |  |  | 2 | 53.0 | style | cssparse, cssstyle, boxlayout | probable |
 | 5 | [CSS Align 3: flow-start and flow-end replace flex-start and flex-end in the spec text](gaps/css-align-flow-keywords.md) | 103 | 103 |  |  | 2.5 | 41.2 | style | cssparse, cssstyle, boxlayout | probable |
-| 6 | [Apple Pay buttons and -webkit-named-image](gaps/lt-apple-pay.md) | 20 |  |  | 20 | 0.5 | 40.0 | paint | - | checked |
+| 6 | [Apple Pay buttons and -webkit-named-image](gaps/lt-apple-pay.md) | 20 |  |  | 20 | 0.5 | 40.0 | harness issue (scope: removed, not fixed) | - | checked |
 | 7 | [CSS Text 4: text-autospace values, text-spacing and text-autospace-size](gaps/css-text-autospace-spacing.md) | 79 | 79 |  |  | 2 | 39.5 | style | cssparse, cssstyle | checked |
 | 8 | [font-palette: palette-mix()](gaps/css-palette-mix.md) | 77 | 77 |  |  | 2 | 38.5 | style | cssparse, cssstyle, textshape | checked |
 | 9 | [Align: overflow-position keywords before normal](gaps/css-align-overflow-position-normal.md) | 34 | 34 |  |  | 1 | 34.0 | style | cssparse, cssstyle | checked |
@@ -209,7 +209,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/harness-commented-calls.md](gaps/harness-commented-calls.md)
 
-### 4. grid-template-columns and -rows: repeat(auto-fill | auto-fit) with intrinsic track sizes
+### 4. grid-template-columns and -rows: repeat(auto-fill or auto-fit) with intrinsic track sizes
 
 - **Tests:** 106 (106 WPT cases). List: [gaps/tests/css-grid-repeat-intrinsic.txt](gaps/tests/css-grid-repeat-intrinsic.txt).
 - **Examples:**
