@@ -8,7 +8,7 @@ repository.workspace = true
 
 # No build script and no dependencies yet. The composer's C++ (native/) builds and updates renderers, and the renderer
 # classes are not in a crate yet, so `cargo build` compiles none of it: the engine job (scripts/margen-engine) builds and
-# tests it with the rest of the engine on every pull request. When `rendertree` holds the renderers, this crate gets the
+# tests it with the rest of the engine. When `rendertree` holds the renderers, this crate gets the
 # build script the other C++ crates have and depends on `rendertree`, `animtimeline`, `cssstyle` and the crates below
 # them (README.md, "What works today, and what is planned"). tests/boundary.rs keeps that step small: it fails when the
 # composer's code starts to include anything but those crates' headers and the recorded headers no crate owns yet.

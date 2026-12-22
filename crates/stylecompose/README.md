@@ -16,7 +16,7 @@ A page is not styled once. A class is added, an attribute changes, text is typed
 
 The next read of geometry, such as `getBoundingClientRect()`, then lays out what became dirty and nothing else. This is what makes a `Window` live.
 
-> **Not usable on its own yet.** The composer builds renderers, and the renderer classes are still on their way into `rendertree`. Until they are a crate, `cargo build -p stylecompose` compiles none of this crate's C++ and the crate has no Rust API. The code is built, linked and tested as part of the whole engine on every pull request ([docs/TESTING.md](../../docs/TESTING.md)). Without this crate, a program built from the crates gets style from `cssstyle` on demand and a fresh layout from `boxlayout` on every call, which is correct but not incremental.
+> **Not usable on its own yet.** The composer builds renderers, and the renderer classes are still on their way into `rendertree`. Until they are a crate, `cargo build -p stylecompose` compiles none of this crate's C++ and the crate has no Rust API. The code is built, linked and tested as part of the whole engine by the engine job, which every change must keep green ([docs/TESTING.md](../../docs/TESTING.md)). Without this crate, a program built from the crates gets style from `cssstyle` on demand and a fresh layout from `boxlayout` on every call, which is correct but not incremental.
 
 ## What it takes and gives
 
@@ -30,7 +30,7 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 
 ## What works today, and what is planned
 
-**Works today, in the whole engine.** The engine job builds this crate's files with the rest of the engine and runs these checks on every pull request:
+**Works today, in the whole engine.** The engine job builds this crate's files with the rest of the engine and runs these checks:
 
 | What | Checked by |
 |---|---|
@@ -43,7 +43,7 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 | A style change starts CSS transitions and CSS animations, on elements and on pseudo-elements | `margen_g4_p9_plumbing` |
 | Pages render the same as before | The feature tests, the web-platform-tests subset and the LayoutTests reference tests, all of which build their render trees through this code |
 
-¹ This crate's own engine test, [native/Source/Margen/stylecompose_plumbing.cpp](native/Source/Margen/stylecompose_plumbing.cpp). It passed in the engine job on 2026-12-22 with its build target added by hand; the target's entry in the engine's build list is a change outside this crate that is still to land ([docs/STUBS.md](../../docs/STUBS.md)). The other programs run on every pull request today.
+¹ This crate's own engine test, [native/Source/Margen/stylecompose_plumbing.cpp](native/Source/Margen/stylecompose_plumbing.cpp). It passed in the engine job on 2026-12-22 with its build target added by hand; the target's entry in the engine's build list is a change outside this crate that is still to land ([docs/STUBS.md](../../docs/STUBS.md)). The other programs run in the engine job today.
 
 **Works today, in this crate alone.** Only its boundary is tested ([tests/boundary.rs](tests/boundary.rs)): every file is recorded once, no crate below the composer includes it or names it, and the composer includes nothing but its own headers, headers of the crates it will depend on, and the 38 renderer and view headers that no crate owns yet ([unclaimed-headers.tsv](unclaimed-headers.tsv)).
 

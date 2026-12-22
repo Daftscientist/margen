@@ -14,8 +14,8 @@
 //! The crate has **no Rust API yet**, and `cargo build -p stylecompose` compiles none of its C++. The composer builds
 //! renderers, and the renderer classes are still in `webkit/`, on their way into `rendertree`; until they are a crate
 //! there is nothing for the composer to link against on its own (`unclaimed-headers.tsv` lists the headers it waits
-//! for). It is built, linked and tested as part of the whole engine instead, on every pull request, by the engine job
-//! (`scripts/margen-engine`).
+//! for). It is built, linked and tested as part of the whole engine instead, by the engine job
+//! (`scripts/margen-engine`), which every change must keep green.
 //!
 //! What this crate's own tests check today is its boundary (`tests/boundary.rs`): every file is recorded, no crate
 //! below includes the composer or names it, and the composer includes only its own headers, headers of the crates it
