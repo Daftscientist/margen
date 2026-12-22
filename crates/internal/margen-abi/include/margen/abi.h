@@ -329,6 +329,36 @@ MARGEN_API void margen_release_later(void* handle, margen_release_fn release);
  */
 MARGEN_API size_t margen_drain_release_queue(void);
 
+/* ==== Test support ========================================================================================= */
+
+/*
+ * Counters for the tests of a language binding (bindings/conformance): they show whether a binding leaks a
+ * reference or a string, or calls the engine from a thread other than the document thread. They count nothing
+ * until margen_testing_enable() is called. Call it once, on the document thread, before any other engine
+ * function: a string or an object handed out before it is not counted. Counting costs a little on every call
+ * that takes or returns a handle, so programs that are not tests leave it off.
+ */
+MARGEN_API void margen_testing_enable(void);
+
+/*
+ * The engine objects that functions have returned since counting began and that are still alive, each counted
+ * once however many handles name it. An object stays alive while a handle or the engine holds it (a node in a
+ * tree, a listener on a target). Objects that live inside another one (an element's classList) are not counted.
+ * Call on the document thread.
+ */
+MARGEN_API int32_t margen_testing_live_objects(void);
+
+/* Strings handed out since counting began and not yet given back with margen_string_free or
+ * margen_string_array_free. */
+MARGEN_API int32_t margen_testing_live_strings(void);
+
+/* Releases queued with margen_release_later that margen_drain_release_queue has not run yet. */
+MARGEN_API int32_t margen_testing_pending_releases(void);
+
+/* Calls, since counting began, to functions that take or return a handle, made on a thread other than the
+ * document thread. */
+MARGEN_API int32_t margen_testing_wrong_thread_calls(void);
+
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
