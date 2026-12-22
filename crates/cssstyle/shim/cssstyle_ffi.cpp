@@ -87,11 +87,11 @@ class MediaChangeListener;
 #define MARGEN_DOMTREE_HANDLE_TYPES
 typedef WebCore::Node margen_dom_node;
 #define MARGEN_CSSSTYLE_HANDLE_TYPES
-typedef WebCore::CSSStyleSheet margen_style_sheet;
-typedef WebCore::CSSRule margen_style_rule;
-typedef WebCore::CSSStyleDeclaration margen_style_declaration;
-typedef WebCore::MediaQueryList margen_style_media_query_list;
-typedef MediaChangeListener margen_style_listener;
+typedef WebCore::CSSStyleSheet margen_cssstyle_sheet;
+typedef WebCore::CSSRule margen_cssstyle_rule;
+typedef WebCore::CSSStyleDeclaration margen_cssstyle_declaration;
+typedef WebCore::MediaQueryList margen_cssstyle_media_query_list;
+typedef MediaChangeListener margen_cssstyle_listener;
 #include <margen/cssstyle.h>
 
 // Every C function defined here is declared in margen/cssstyle.h, which the compiler checks it against.
@@ -193,7 +193,7 @@ CSSRuleList* childRulesOf(CSSRule& rule)
 // listener, which frees it when it is destroyed (once it is removed from the list and its handle is released).
 class MediaChangeListener final : public EventListener {
 public:
-    static Ref<MediaChangeListener> create(margen_style_media_change_callback callback, margen_style_context_free freeContext, void* context)
+    static Ref<MediaChangeListener> create(margen_cssstyle_media_change_callback callback, margen_cssstyle_context_free freeContext, void* context)
     {
         return adoptRef(*new MediaChangeListener(callback, freeContext, context));
     }
@@ -205,7 +205,7 @@ public:
     }
 
 private:
-    MediaChangeListener(margen_style_media_change_callback callback, margen_style_context_free freeContext, void* context)
+    MediaChangeListener(margen_cssstyle_media_change_callback callback, margen_cssstyle_context_free freeContext, void* context)
         : EventListener(CPPEventListenerType)
         , m_callback(callback)
         , m_freeContext(freeContext)
@@ -222,8 +222,8 @@ private:
         m_callback(m_context, media.data(), media.length(), change.matches());
     }
 
-    margen_style_media_change_callback m_callback;
-    margen_style_context_free m_freeContext;
+    margen_cssstyle_media_change_callback m_callback;
+    margen_cssstyle_context_free m_freeContext;
     void* m_context;
 };
 
@@ -235,7 +235,7 @@ extern "C" {
 // DOM layer registry, which the DOM asks for style sheets, style resolution and media queries; without it a document
 // has no style. Called once, by the Rust side's STYLE_LAYER initializer on the engine thread, before any other function
 // here. The integrated engine installs the same theme and registers the same layer (registerEngineDOMLayers()).
-void margen_style_register_layer()
+void margen_cssstyle_register_layer()
 {
     initializeDefaultStyleTheme();
     registerStyleLayer();
@@ -243,7 +243,7 @@ void margen_style_register_layer()
 
 // Gives a document without a host (every document the domtree crate creates) the viewport size, page zoom, device scale
 // factor, colour scheme and media type in `environment`, replacing an earlier one (see margen/cssstyle.h).
-int margen_style_set_environment(Node* documentNode, const margen_style_environment_values* environment)
+int margen_cssstyle_set_environment(Node* documentNode, const margen_cssstyle_environment_values* environment)
 {
     RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document)
@@ -259,9 +259,9 @@ int margen_style_set_environment(Node* documentNode, const margen_style_environm
     return Style::setStandaloneViewport(*document, viewport);
 }
 
-// Reads the environment `margen_style_set_environment` gave the document. Returns 1, or 0 when `documentNode` is not a
+// Reads the environment `margen_cssstyle_set_environment` gave the document. Returns 1, or 0 when `documentNode` is not a
 // document, the document has a host, or it was never given an environment.
-int margen_style_environment(Node* documentNode, margen_style_environment_values* environment)
+int margen_cssstyle_environment(Node* documentNode, margen_cssstyle_environment_values* environment)
 {
     RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document || document->hasHost())
@@ -280,9 +280,9 @@ int margen_style_environment(Node* documentNode, margen_style_environment_values
 }
 
 // The computed value of a property of an element, serialized as getComputedStyle() serializes computed values: a
-// longhand, a shorthand, or a custom property (`--name`). Returns a UTF-8 string (free it with margen_style_string_free()), or
+// longhand, a shorthand, or a custom property (`--name`). Returns a UTF-8 string (free it with margen_cssstyle_string_free()), or
 // null when the node is not a connected element (status 1) or the property name is unknown (status 2).
-char* margen_style_computed_value(Node* node, const char* name, size_t nameLength, size_t* outLength, int* status)
+char* margen_cssstyle_computed_value(Node* node, const char* name, size_t nameLength, size_t* outLength, int* status)
 {
     *status = 0;
     RefPtr element = dynamicDowncast<Element>(node);
@@ -303,8 +303,8 @@ char* margen_style_computed_value(Node* node, const char* name, size_t nameLengt
     return copyOut(Style::ComputedStyleSerializer::propertyValueSerialization(*style, property, context, CSSValuePool::singleton()), outLength);
 }
 
-// Frees a string returned by a margen_style_* function. The strings are allocated here, so they are freed here.
-void margen_style_string_free(char* string)
+// Frees a string returned by a margen_cssstyle_* function. The strings are allocated here, so they are freed here.
+void margen_cssstyle_string_free(char* string)
 {
     std::free(string);
 }
@@ -316,19 +316,19 @@ void margen_style_string_free(char* string)
 
 // MARK: Style sheets
 
-margen_style_sheet* margen_style_sheet_of(Node* styleElement)
+margen_cssstyle_sheet* margen_cssstyle_sheet_of(Node* styleElement)
 {
     RefPtr style = dynamicDowncast<HTMLStyleElement>(styleElement);
     return style ? handOver(style->sheet()) : nullptr;
 }
 
-unsigned margen_style_sheet_list_length(Node* node)
+unsigned margen_cssstyle_sheet_list_length(Node* node)
 {
     RefPtr list = styleSheetListOf(node);
     return list ? list->length() : 0;
 }
 
-margen_style_sheet* margen_style_sheet_list_item(Node* node, unsigned index)
+margen_cssstyle_sheet* margen_cssstyle_sheet_list_item(Node* node, unsigned index)
 {
     RefPtr list = styleSheetListOf(node);
     if (!list)
@@ -337,7 +337,7 @@ margen_style_sheet* margen_style_sheet_list_item(Node* node, unsigned index)
     return handOver(sheet.get());
 }
 
-int margen_style_sheet_new(Node* documentNode, bool hasBaseURL, const char* baseURL, size_t baseURLLength, const char* media, size_t mediaLength, bool disabled, CSSStyleSheet** out)
+int margen_cssstyle_sheet_new(Node* documentNode, bool hasBaseURL, const char* baseURL, size_t baseURLLength, const char* media, size_t mediaLength, bool disabled, CSSStyleSheet** out)
 {
     *out = nullptr;
     RefPtr document = dynamicDowncast<Document>(documentNode);
@@ -355,33 +355,33 @@ int margen_style_sheet_new(Node* documentNode, bool hasBaseURL, const char* base
     return 0;
 }
 
-CSSStyleSheet* margen_style_sheet_retain(CSSStyleSheet* sheet)
+CSSStyleSheet* margen_cssstyle_sheet_retain(CSSStyleSheet* sheet)
 {
     return handOver(sheet);
 }
 
-void margen_style_sheet_release(CSSStyleSheet* sheet)
+void margen_cssstyle_sheet_release(CSSStyleSheet* sheet)
 {
     if (sheet)
         sheet->deref();
 }
 
-int margen_style_sheet_replace_sync(CSSStyleSheet* sheet, const char* text, size_t textLength)
+int margen_cssstyle_sheet_replace_sync(CSSStyleSheet* sheet, const char* text, size_t textLength)
 {
     return code(sheet->replaceSync(fromUTF8(text, textLength)));
 }
 
-unsigned margen_style_sheet_rule_count(CSSStyleSheet* sheet)
+unsigned margen_cssstyle_sheet_rule_count(CSSStyleSheet* sheet)
 {
     return sheet->length();
 }
 
-CSSRule* margen_style_sheet_rule(CSSStyleSheet* sheet, unsigned index)
+CSSRule* margen_cssstyle_sheet_rule(CSSStyleSheet* sheet, unsigned index)
 {
     return handOver(sheet->item(index));
 }
 
-int margen_style_sheet_insert_rule(CSSStyleSheet* sheet, const char* rule, size_t ruleLength, unsigned index, unsigned* inserted)
+int margen_cssstyle_sheet_insert_rule(CSSStyleSheet* sheet, const char* rule, size_t ruleLength, unsigned index, unsigned* inserted)
 {
     auto result = sheet->insertRule(fromUTF8(rule, ruleLength), index);
     if (result.hasException())
@@ -390,57 +390,57 @@ int margen_style_sheet_insert_rule(CSSStyleSheet* sheet, const char* rule, size_
     return 0;
 }
 
-int margen_style_sheet_delete_rule(CSSStyleSheet* sheet, unsigned index)
+int margen_cssstyle_sheet_delete_rule(CSSStyleSheet* sheet, unsigned index)
 {
     return code(sheet->deleteRule(index));
 }
 
-bool margen_style_sheet_disabled(CSSStyleSheet* sheet)
+bool margen_cssstyle_sheet_disabled(CSSStyleSheet* sheet)
 {
     return sheet->disabled();
 }
 
-void margen_style_sheet_set_disabled(CSSStyleSheet* sheet, bool disabled)
+void margen_cssstyle_sheet_set_disabled(CSSStyleSheet* sheet, bool disabled)
 {
     sheet->setDisabled(disabled);
 }
 
-char* margen_style_sheet_media_text(CSSStyleSheet* sheet, size_t* length)
+char* margen_cssstyle_sheet_media_text(CSSStyleSheet* sheet, size_t* length)
 {
     RefPtr media = sheet->media();
     return copyOut(media ? media->mediaText() : emptyString(), length);
 }
 
-void margen_style_sheet_set_media_text(CSSStyleSheet* sheet, const char* media, size_t mediaLength)
+void margen_cssstyle_sheet_set_media_text(CSSStyleSheet* sheet, const char* media, size_t mediaLength)
 {
     if (RefPtr list = sheet->media())
         list->setMediaText(fromUTF8(media, mediaLength));
 }
 
-char* margen_style_sheet_title(CSSStyleSheet* sheet, size_t* length)
+char* margen_cssstyle_sheet_title(CSSStyleSheet* sheet, size_t* length)
 {
     return copyOutNullable(sheet->title(), length);
 }
 
-char* margen_style_sheet_href(CSSStyleSheet* sheet, size_t* length)
+char* margen_cssstyle_sheet_href(CSSStyleSheet* sheet, size_t* length)
 {
     return copyOutNullable(sheet->href(), length);
 }
 
-Node* margen_style_sheet_owner_node(CSSStyleSheet* sheet)
+Node* margen_cssstyle_sheet_owner_node(CSSStyleSheet* sheet)
 {
     return handOver(sheet->ownerNode());
 }
 
 // MARK: Adopted style sheets
 
-unsigned margen_style_adopted_sheet_count(Node* node)
+unsigned margen_cssstyle_adopted_sheet_count(Node* node)
 {
     auto* scope = treeScopeOf(node);
     return scope ? scope->adoptedStyleSheets().size() : 0;
 }
 
-CSSStyleSheet* margen_style_adopted_sheet(Node* node, unsigned index)
+CSSStyleSheet* margen_cssstyle_adopted_sheet(Node* node, unsigned index)
 {
     auto* scope = treeScopeOf(node);
     if (!scope)
@@ -451,7 +451,7 @@ CSSStyleSheet* margen_style_adopted_sheet(Node* node, unsigned index)
     return handOver(sheets[index].ptr());
 }
 
-int margen_style_set_adopted_sheets(Node* node, CSSStyleSheet* const* sheets, size_t count)
+int margen_cssstyle_set_adopted_sheets(Node* node, CSSStyleSheet* const* sheets, size_t count)
 {
     auto* scope = treeScopeOf(node);
     if (!scope)
@@ -465,33 +465,33 @@ int margen_style_set_adopted_sheets(Node* node, CSSStyleSheet* const* sheets, si
 
 // MARK: Rules
 
-CSSRule* margen_style_rule_retain(CSSRule* rule)
+CSSRule* margen_cssstyle_rule_retain(CSSRule* rule)
 {
     return handOver(rule);
 }
 
-void margen_style_rule_release(CSSRule* rule)
+void margen_cssstyle_rule_release(CSSRule* rule)
 {
     if (rule)
         rule->deref();
 }
 
-unsigned margen_style_rule_kind(CSSRule* rule)
+unsigned margen_cssstyle_rule_kind(CSSRule* rule)
 {
     return static_cast<unsigned>(rule->styleRuleType());
 }
 
-char* margen_style_rule_css_text(CSSRule* rule, size_t* length)
+char* margen_cssstyle_rule_css_text(CSSRule* rule, size_t* length)
 {
     return copyOut(rule->cssText(), length);
 }
 
-CSSStyleSheet* margen_style_rule_parent_sheet(CSSRule* rule)
+CSSStyleSheet* margen_cssstyle_rule_parent_sheet(CSSRule* rule)
 {
     return handOver(rule->parentStyleSheet());
 }
 
-char* margen_style_rule_selector_text(CSSRule* rule, size_t* length)
+char* margen_cssstyle_rule_selector_text(CSSRule* rule, size_t* length)
 {
     if (auto* style = dynamicDowncast<CSSStyleRule>(*rule))
         return copyOut(style->selectorText(), length);
@@ -500,7 +500,7 @@ char* margen_style_rule_selector_text(CSSRule* rule, size_t* length)
     return nullptr;
 }
 
-int margen_style_rule_set_selector_text(CSSRule* rule, const char* selector, size_t selectorLength)
+int margen_cssstyle_rule_set_selector_text(CSSRule* rule, const char* selector, size_t selectorLength)
 {
     if (RefPtr style = dynamicDowncast<CSSStyleRule>(*rule)) {
         style->setSelectorText(fromUTF8(selector, selectorLength));
@@ -513,7 +513,7 @@ int margen_style_rule_set_selector_text(CSSRule* rule, const char* selector, siz
     return notApplicable;
 }
 
-CSSStyleDeclaration* margen_style_rule_style(CSSRule* rule)
+CSSStyleDeclaration* margen_cssstyle_rule_style(CSSRule* rule)
 {
     if (auto* style = dynamicDowncast<CSSStyleRule>(*rule))
         return handOver<CSSStyleDeclaration>(&style->style());
@@ -528,7 +528,7 @@ CSSStyleDeclaration* margen_style_rule_style(CSSRule* rule)
     return nullptr;
 }
 
-int margen_style_rule_child_count(CSSRule* rule, unsigned* count)
+int margen_cssstyle_rule_child_count(CSSRule* rule, unsigned* count)
 {
     RefPtr rules = childRulesOf(*rule);
     if (!rules)
@@ -537,13 +537,13 @@ int margen_style_rule_child_count(CSSRule* rule, unsigned* count)
     return 0;
 }
 
-CSSRule* margen_style_rule_child(CSSRule* rule, unsigned index)
+CSSRule* margen_cssstyle_rule_child(CSSRule* rule, unsigned index)
 {
     RefPtr rules = childRulesOf(*rule);
     return rules ? handOver(rules->item(index)) : nullptr;
 }
 
-int margen_style_rule_insert_rule(CSSRule* rule, const char* text, size_t textLength, unsigned index, unsigned* inserted)
+int margen_cssstyle_rule_insert_rule(CSSRule* rule, const char* text, size_t textLength, unsigned index, unsigned* inserted)
 {
     auto insert = [&]() -> std::optional<ExceptionOr<unsigned>> {
         if (RefPtr grouping = dynamicDowncast<CSSGroupingRule>(*rule))
@@ -561,7 +561,7 @@ int margen_style_rule_insert_rule(CSSRule* rule, const char* text, size_t textLe
     return 0;
 }
 
-int margen_style_rule_delete_rule(CSSRule* rule, unsigned index)
+int margen_cssstyle_rule_delete_rule(CSSRule* rule, unsigned index)
 {
     if (RefPtr grouping = dynamicDowncast<CSSGroupingRule>(*rule))
         return code(grouping->deleteRule(index));
@@ -570,7 +570,7 @@ int margen_style_rule_delete_rule(CSSRule* rule, unsigned index)
     return notApplicable;
 }
 
-char* margen_style_rule_condition_text(CSSRule* rule, size_t* length)
+char* margen_cssstyle_rule_condition_text(CSSRule* rule, size_t* length)
 {
     // A condition rule is a kind of grouping rule, and is told apart from the other grouping rules.
     auto* grouping = dynamicDowncast<CSSGroupingRule>(*rule);
@@ -579,7 +579,7 @@ char* margen_style_rule_condition_text(CSSRule* rule, size_t* length)
     return nullptr;
 }
 
-char* margen_style_rule_name(CSSRule* rule, size_t* length)
+char* margen_cssstyle_rule_name(CSSRule* rule, size_t* length)
 {
     if (auto* layer = dynamicDowncast<CSSLayerBlockRule>(*rule))
         return copyOut(layer->name(), length);
@@ -600,13 +600,13 @@ char* margen_style_rule_name(CSSRule* rule, size_t* length)
     return nullptr;
 }
 
-char* margen_style_property_rule_syntax(CSSRule* rule, size_t* length)
+char* margen_cssstyle_property_rule_syntax(CSSRule* rule, size_t* length)
 {
     auto* property = dynamicDowncast<CSSPropertyRule>(*rule);
     return property ? copyOut(property->syntax(), length) : nullptr;
 }
 
-int margen_style_property_rule_inherits(CSSRule* rule, bool* inherits)
+int margen_cssstyle_property_rule_inherits(CSSRule* rule, bool* inherits)
 {
     auto* property = dynamicDowncast<CSSPropertyRule>(*rule);
     if (!property)
@@ -615,7 +615,7 @@ int margen_style_property_rule_inherits(CSSRule* rule, bool* inherits)
     return 0;
 }
 
-char* margen_style_property_rule_initial_value(CSSRule* rule, size_t* length)
+char* margen_cssstyle_property_rule_initial_value(CSSRule* rule, size_t* length)
 {
     auto* property = dynamicDowncast<CSSPropertyRule>(*rule);
     return property ? copyOutNullable(property->initialValue(), length) : nullptr;
@@ -623,13 +623,13 @@ char* margen_style_property_rule_initial_value(CSSRule* rule, size_t* length)
 
 // MARK: Declarations
 
-CSSStyleDeclaration* margen_style_inline_style(Node* node)
+CSSStyleDeclaration* margen_cssstyle_inline_style(Node* node)
 {
     RefPtr element = dynamicDowncast<StyledElement>(node);
     return element ? handOver(&element->cssomStyle()) : nullptr;
 }
 
-CSSStyleDeclaration* margen_style_computed_style(Node* node, const char* pseudoElement, size_t pseudoElementLength)
+CSSStyleDeclaration* margen_cssstyle_computed_style(Node* node, const char* pseudoElement, size_t pseudoElementLength)
 {
     RefPtr element = dynamicDowncast<Element>(node);
     if (!element)
@@ -645,55 +645,55 @@ CSSStyleDeclaration* margen_style_computed_style(Node* node, const char* pseudoE
     return &CSSComputedStyleDeclaration::create(resolved.element.releaseNonNull(), resolved.identifier).leakRef();
 }
 
-CSSStyleDeclaration* margen_style_declaration_retain(CSSStyleDeclaration* declaration)
+CSSStyleDeclaration* margen_cssstyle_declaration_retain(CSSStyleDeclaration* declaration)
 {
     return handOver(declaration);
 }
 
-void margen_style_declaration_release(CSSStyleDeclaration* declaration)
+void margen_cssstyle_declaration_release(CSSStyleDeclaration* declaration)
 {
     if (declaration)
         declaration->deref();
 }
 
-char* margen_style_declaration_css_text(CSSStyleDeclaration* declaration, size_t* length)
+char* margen_cssstyle_declaration_css_text(CSSStyleDeclaration* declaration, size_t* length)
 {
     return copyOut(declaration->cssText(), length);
 }
 
-int margen_style_declaration_set_css_text(CSSStyleDeclaration* declaration, const char* text, size_t textLength)
+int margen_cssstyle_declaration_set_css_text(CSSStyleDeclaration* declaration, const char* text, size_t textLength)
 {
     return code(declaration->setCssText(fromUTF8(text, textLength)));
 }
 
-unsigned margen_style_declaration_length(CSSStyleDeclaration* declaration)
+unsigned margen_cssstyle_declaration_length(CSSStyleDeclaration* declaration)
 {
     return declaration->length();
 }
 
-char* margen_style_declaration_item(CSSStyleDeclaration* declaration, unsigned index, size_t* length)
+char* margen_cssstyle_declaration_item(CSSStyleDeclaration* declaration, unsigned index, size_t* length)
 {
     if (index >= declaration->length())
         return nullptr;
     return copyOut(declaration->item(index), length);
 }
 
-char* margen_style_declaration_property_value(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, size_t* length)
+char* margen_cssstyle_declaration_property_value(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, size_t* length)
 {
     return copyOut(declaration->getPropertyValue(fromUTF8(name, nameLength)), length);
 }
 
-char* margen_style_declaration_property_priority(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, size_t* length)
+char* margen_cssstyle_declaration_property_priority(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, size_t* length)
 {
     return copyOut(declaration->getPropertyPriority(fromUTF8(name, nameLength)), length);
 }
 
-int margen_style_declaration_set_property(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, const char* value, size_t valueLength, const char* priority, size_t priorityLength)
+int margen_cssstyle_declaration_set_property(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, const char* value, size_t valueLength, const char* priority, size_t priorityLength)
 {
     return code(declaration->setProperty(fromUTF8(name, nameLength), fromUTF8(value, valueLength), fromUTF8(priority, priorityLength)));
 }
 
-int margen_style_declaration_remove_property(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, char** removed, size_t* removedLength)
+int margen_cssstyle_declaration_remove_property(CSSStyleDeclaration* declaration, const char* name, size_t nameLength, char** removed, size_t* removedLength)
 {
     auto result = declaration->removeProperty(fromUTF8(name, nameLength));
     if (result.hasException())
@@ -705,9 +705,9 @@ int margen_style_declaration_remove_property(CSSStyleDeclaration* declaration, c
 
 // MARK: Typed computed values
 
-int margen_style_computed_typed_value(Node* node, const char* name, size_t nameLength, margen_style_typed_value* value)
+int margen_cssstyle_computed_typed_value(Node* node, const char* name, size_t nameLength, margen_cssstyle_typed_value* value)
 {
-    *value = { MARGEN_STYLE_TYPED_NONE, 0, nullptr, 0, nullptr, 0 };
+    *value = { MARGEN_CSSSTYLE_TYPED_NONE, 0, nullptr, 0, nullptr, 0 };
     RefPtr element = dynamicDowncast<Element>(node);
     if (!element)
         return notApplicable;
@@ -721,25 +721,25 @@ int margen_style_computed_typed_value(Node* node, const char* name, size_t nameL
         return 0;
     Ref typed = *reified;
     if (auto* keyword = dynamicDowncast<CSSOMKeywordValue>(typed.get())) {
-        value->kind = MARGEN_STYLE_TYPED_KEYWORD;
+        value->kind = MARGEN_CSSSTYLE_TYPED_KEYWORD;
         value->text = copyOut(keyword->value(), &value->text_length);
         return 0;
     }
     if (auto* unit = dynamicDowncast<CSSUnitValue>(typed.get())) {
-        value->kind = MARGEN_STYLE_TYPED_UNIT;
+        value->kind = MARGEN_CSSSTYLE_TYPED_UNIT;
         value->number = unit->value();
         value->unit = copyOut(String { unit->unit() }, &value->unit_length);
         value->text = copyOut(unit->toString(), &value->text_length);
         return 0;
     }
-    value->kind = MARGEN_STYLE_TYPED_OTHER;
+    value->kind = MARGEN_CSSSTYLE_TYPED_OTHER;
     value->text = copyOut(typed->toString(), &value->text_length);
     return 0;
 }
 
 // MARK: matchMedia
 
-MediaQueryList* margen_style_match_media(Node* documentNode, const char* query, size_t queryLength)
+MediaQueryList* margen_cssstyle_match_media(Node* documentNode, const char* query, size_t queryLength)
 {
     RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document)
@@ -748,40 +748,40 @@ MediaQueryList* margen_style_match_media(Node* documentNode, const char* query, 
     return protect(document->mediaQueryMatcher())->matchMedia(fromUTF8(query, queryLength)).leakRef();
 }
 
-MediaQueryList* margen_style_media_query_list_retain(MediaQueryList* list)
+MediaQueryList* margen_cssstyle_media_query_list_retain(MediaQueryList* list)
 {
     return handOver(list);
 }
 
-void margen_style_media_query_list_release(MediaQueryList* list)
+void margen_cssstyle_media_query_list_release(MediaQueryList* list)
 {
     if (list)
         list->deref();
 }
 
-char* margen_style_media_query_list_media(MediaQueryList* list, size_t* length)
+char* margen_cssstyle_media_query_list_media(MediaQueryList* list, size_t* length)
 {
     return copyOut(list->media(), length);
 }
 
-bool margen_style_media_query_list_matches(MediaQueryList* list)
+bool margen_cssstyle_media_query_list_matches(MediaQueryList* list)
 {
     return list->matches();
 }
 
-MediaChangeListener* margen_style_media_query_list_add_change_listener(MediaQueryList* list, margen_style_media_change_callback callback, margen_style_context_free freeContext, void* context)
+MediaChangeListener* margen_cssstyle_media_query_list_add_change_listener(MediaQueryList* list, margen_cssstyle_media_change_callback callback, margen_cssstyle_context_free freeContext, void* context)
 {
     Ref listener = MediaChangeListener::create(callback, freeContext, context);
     list->addEventListener(eventNames().changeEvent, listener.copyRef());
     return &listener.leakRef();
 }
 
-void margen_style_media_query_list_remove_change_listener(MediaQueryList* list, MediaChangeListener* listener)
+void margen_cssstyle_media_query_list_remove_change_listener(MediaQueryList* list, MediaChangeListener* listener)
 {
     list->removeEventListener(eventNames().changeEvent, *listener, { });
 }
 
-void margen_style_listener_release(MediaChangeListener* listener)
+void margen_cssstyle_listener_release(MediaChangeListener* listener)
 {
     if (listener)
         listener->deref();
@@ -789,24 +789,24 @@ void margen_style_listener_release(MediaChangeListener* listener)
 
 // MARK: The CSS namespace
 
-bool margen_style_supports(Node* documentNode, const char* property, size_t propertyLength, const char* value, size_t valueLength)
+bool margen_cssstyle_supports(Node* documentNode, const char* property, size_t propertyLength, const char* value, size_t valueLength)
 {
     RefPtr document = dynamicDowncast<Document>(documentNode);
     return document && DOMCSSNamespace::supports(*document, fromUTF8(property, propertyLength), fromUTF8(value, valueLength));
 }
 
-bool margen_style_supports_condition(Node* documentNode, const char* condition, size_t conditionLength)
+bool margen_cssstyle_supports_condition(Node* documentNode, const char* condition, size_t conditionLength)
 {
     RefPtr document = dynamicDowncast<Document>(documentNode);
     return document && DOMCSSNamespace::supports(*document, fromUTF8(condition, conditionLength));
 }
 
-char* margen_style_escape(const char* ident, size_t identLength, size_t* length)
+char* margen_cssstyle_escape(const char* ident, size_t identLength, size_t* length)
 {
     return copyOut(DOMCSSNamespace::escape(fromUTF8(ident, identLength)), length);
 }
 
-int margen_style_register_property(Node* documentNode, const char* name, size_t nameLength, const char* syntax, size_t syntaxLength, bool inherits, bool hasInitialValue, const char* initialValue, size_t initialValueLength)
+int margen_cssstyle_register_property(Node* documentNode, const char* name, size_t nameLength, const char* syntax, size_t syntaxLength, bool inherits, bool hasInitialValue, const char* initialValue, size_t initialValueLength)
 {
     RefPtr document = dynamicDowncast<Document>(documentNode);
     if (!document)

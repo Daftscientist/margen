@@ -46,7 +46,7 @@ pub mod sys {
 }
 use sys::*;
 
-type RawEnvironment = margen_style_environment_values;
+type RawEnvironment = margen_cssstyle_environment_values;
 
 /// This crate's style layer, registered with the DOM's layer registry on the [engine thread](margen_wtf::engine) before
 /// the crate's first call, after the DOM and the SVG namespace (whose elements the style layer styles). It also installs
@@ -57,7 +57,7 @@ pub static STYLE_LAYER: Initializer = Initializer::new("cssstyle: the style laye
 fn register_style_layer() {
     svgdom::SVG_NAMESPACE.ensure();
     // SAFETY: runs once, on the engine thread, with the DOM ready.
-    unsafe { margen_style_register_layer() }
+    unsafe { margen_cssstyle_register_layer() }
 }
 
 /// Runs `job` on the engine thread, after the style layer is registered.
@@ -164,7 +164,7 @@ pub fn set_environment(document: &Document, environment: &Environment) -> Result
     let raw = environment.to_raw();
     // Documents of the domtree crate have no host, so the environment always applies; it is refused only when a factor is
     // not above zero.
-    let applied = run(move || unsafe { margen_style_set_environment(target.get(), &raw) });
+    let applied = run(move || unsafe { margen_cssstyle_set_environment(target.get(), &raw) });
     if applied == 1 { Ok(()) } else { Err(InvalidEnvironment) }
 }
 
@@ -174,7 +174,7 @@ pub fn environment(document: &Document) -> Option<Environment> {
     let target = NativePtr::new(node.as_ptr());
     run(move || {
         let mut raw = RawEnvironment { width: 0, height: 0, page_zoom_factor: 1.0, device_scale_factor: 1.0, color_scheme: 0, media_type: 0 };
-        let found = unsafe { margen_style_environment(target.get(), &mut raw) };
+        let found = unsafe { margen_cssstyle_environment(target.get(), &mut raw) };
         (found == 1).then(|| Environment::from_raw(&raw))
     })
 }
@@ -192,7 +192,7 @@ pub fn set_viewport(document: &Document, width: u32, height: u32) {
 /// Copies a string the native side allocated and frees it. Runs on the engine thread, inside the job that got it.
 fn take(ptr: *mut c_char, len: usize) -> String {
     let s = unsafe { String::from_utf8_lossy(std::slice::from_raw_parts(ptr as *const u8, len)).into_owned() };
-    unsafe { margen_style_string_free(ptr) };
+    unsafe { margen_cssstyle_string_free(ptr) };
     s
 }
 
@@ -204,7 +204,7 @@ pub fn computed_value(element: &Node, property: &str) -> Result<String, StyleErr
     let target = NativePtr::new(element.as_ptr());
     run(move || {
         let (mut len, mut status) = (0usize, 0 as c_int);
-        let ptr = unsafe { margen_style_computed_value(target.get(), property.as_ptr() as *const c_char, property.len(), &mut len, &mut status) };
+        let ptr = unsafe { margen_cssstyle_computed_value(target.get(), property.as_ptr() as *const c_char, property.len(), &mut len, &mut status) };
         match status {
             0 => Ok(take(ptr, len)),
             1 => Err(StyleError::NotStyled),
@@ -259,7 +259,7 @@ pub mod cssom {
 
     /// The error of a call that does not apply to the object it was made on: a rule of a kind that has no declarations,
     /// a node that is not a document.
-    pub const NOT_APPLICABLE: DomError = DomError(MARGEN_STYLE_NOT_APPLICABLE);
+    pub const NOT_APPLICABLE: DomError = DomError(MARGEN_CSSSTYLE_NOT_APPLICABLE);
 
     fn check(code: c_int) -> Result<()> {
         if code == 0 { Ok(()) } else { Err(DomError(code)) }
@@ -332,21 +332,21 @@ pub mod cssom {
     handle!(
         /// A CSS style sheet (`CSSStyleSheet`): the sheet of a `<style>` element, one of `document.styleSheets`, or one
         /// built with [`StyleSheet::new`] and adopted.
-        StyleSheet, margen_style_sheet, margen_style_sheet_retain, margen_style_sheet_release
+        StyleSheet, margen_cssstyle_sheet, margen_cssstyle_sheet_retain, margen_cssstyle_sheet_release
     );
     handle!(
         /// A rule of a style sheet (`CSSRule` and its kinds: `CSSStyleRule`, `CSSMediaRule`, `CSSLayerBlockRule`...).
-        Rule, margen_style_rule, margen_style_rule_retain, margen_style_rule_release
+        Rule, margen_cssstyle_rule, margen_cssstyle_rule_retain, margen_cssstyle_rule_release
     );
     handle!(
         /// A block of declarations (`CSSStyleDeclaration`): a rule's `style`, an element's `style`, or a computed style
         /// ([`get_computed_style`]), which is read-only and always up to date.
-        StyleDeclaration, margen_style_declaration, margen_style_declaration_retain, margen_style_declaration_release
+        StyleDeclaration, margen_cssstyle_declaration, margen_cssstyle_declaration_retain, margen_cssstyle_declaration_release
     );
     handle!(
         /// A media query list (`MediaQueryList`), made by [`match_media`]. It answers for the document's environment and
         /// tells its change listeners when that answer changes.
-        MediaQueryList, margen_style_media_query_list, margen_style_media_query_list_retain, margen_style_media_query_list_release
+        MediaQueryList, margen_cssstyle_media_query_list, margen_cssstyle_media_query_list_retain, margen_cssstyle_media_query_list_release
     );
 
     /// The options of [`StyleSheet::new`] (`CSSStyleSheetInit`).
@@ -366,7 +366,7 @@ pub mod cssom {
         /// (a `<style>` that is not in a document has none).
         pub fn of(style_element: &Node) -> Option<StyleSheet> {
             let target = node_ptr(style_element);
-            run(move || StyleSheet::adopt(unsafe { margen_style_sheet_of(target.get()) }))
+            run(move || StyleSheet::adopt(unsafe { margen_cssstyle_sheet_of(target.get()) }))
         }
 
         /// `new CSSStyleSheet(options)`: an empty sheet for `document`, with no owner node. It takes part in the cascade
@@ -378,7 +378,7 @@ pub mod cssom {
                 let base = init.base_url.as_deref().unwrap_or("");
                 let mut sheet = std::ptr::null_mut();
                 check(unsafe {
-                    margen_style_sheet_new(
+                    margen_cssstyle_sheet_new(
                         target.get(),
                         init.base_url.is_some(),
                         base.as_ptr() as *const c_char,
@@ -397,19 +397,19 @@ pub mod cssom {
         /// otherwise). `@import` rules are dropped, as on the web.
         pub fn replace_sync(&self, text: &str) -> Result<()> {
             let raw = self.raw;
-            run(move || check(unsafe { margen_style_sheet_replace_sync(raw.get(), text.as_ptr() as *const c_char, text.len()) }))
+            run(move || check(unsafe { margen_cssstyle_sheet_replace_sync(raw.get(), text.as_ptr() as *const c_char, text.len()) }))
         }
 
         /// `cssRules.length`.
         pub fn rule_count(&self) -> u32 {
             let raw = self.raw;
-            run(move || unsafe { margen_style_sheet_rule_count(raw.get()) })
+            run(move || unsafe { margen_cssstyle_sheet_rule_count(raw.get()) })
         }
 
         /// `cssRules[index]`, or `None` past the end.
         pub fn rule(&self, index: u32) -> Option<Rule> {
             let raw = self.raw;
-            run(move || Rule::adopt(unsafe { margen_style_sheet_rule(raw.get(), index) }))
+            run(move || Rule::adopt(unsafe { margen_cssstyle_sheet_rule(raw.get(), index) }))
         }
 
         /// `cssRules`: every rule, in order.
@@ -423,7 +423,7 @@ pub mod cssom {
             let raw = self.raw;
             run(move || {
                 let mut inserted: c_uint = 0;
-                check(unsafe { margen_style_sheet_insert_rule(raw.get(), rule.as_ptr() as *const c_char, rule.len(), index, &mut inserted) })
+                check(unsafe { margen_cssstyle_sheet_insert_rule(raw.get(), rule.as_ptr() as *const c_char, rule.len(), index, &mut inserted) })
                     .map(|()| inserted)
             })
         }
@@ -431,7 +431,7 @@ pub mod cssom {
         /// `deleteRule(index)`.
         pub fn delete_rule(&self, index: u32) -> Result<()> {
             let raw = self.raw;
-            run(move || check(unsafe { margen_style_sheet_delete_rule(raw.get(), index) }))
+            run(move || check(unsafe { margen_cssstyle_sheet_delete_rule(raw.get(), index) }))
         }
 
         /// The declarations of the style rule at `index` (`cssRules[index].style`); [`NOT_APPLICABLE`] when there is no
@@ -443,43 +443,43 @@ pub mod cssom {
         /// `disabled`: a disabled sheet takes no part in the cascade.
         pub fn disabled(&self) -> bool {
             let raw = self.raw;
-            run(move || unsafe { margen_style_sheet_disabled(raw.get()) })
+            run(move || unsafe { margen_cssstyle_sheet_disabled(raw.get()) })
         }
 
         /// Sets `disabled`.
         pub fn set_disabled(&self, disabled: bool) {
             let raw = self.raw;
-            run(move || unsafe { margen_style_sheet_set_disabled(raw.get(), disabled) })
+            run(move || unsafe { margen_cssstyle_sheet_set_disabled(raw.get(), disabled) })
         }
 
         /// `media.mediaText`: the media the sheet applies to, empty for all.
         pub fn media_text(&self) -> String {
             let raw = self.raw;
-            run(move || text(|len| unsafe { margen_style_sheet_media_text(raw.get(), len) }))
+            run(move || text(|len| unsafe { margen_cssstyle_sheet_media_text(raw.get(), len) }))
         }
 
         /// Sets `media.mediaText`.
         pub fn set_media_text(&self, media: &str) {
             let raw = self.raw;
-            run(move || unsafe { margen_style_sheet_set_media_text(raw.get(), media.as_ptr() as *const c_char, media.len()) })
+            run(move || unsafe { margen_cssstyle_sheet_set_media_text(raw.get(), media.as_ptr() as *const c_char, media.len()) })
         }
 
         /// `title`, or `None` when the sheet has none.
         pub fn title(&self) -> Option<String> {
             let raw = self.raw;
-            run(move || nullable(|len| unsafe { margen_style_sheet_title(raw.get(), len) }))
+            run(move || nullable(|len| unsafe { margen_cssstyle_sheet_title(raw.get(), len) }))
         }
 
         /// `href`: the URL of a linked sheet, `None` for an inline or constructed one.
         pub fn href(&self) -> Option<String> {
             let raw = self.raw;
-            run(move || nullable(|len| unsafe { margen_style_sheet_href(raw.get(), len) }))
+            run(move || nullable(|len| unsafe { margen_cssstyle_sheet_href(raw.get(), len) }))
         }
 
         /// `ownerNode`: the `<style>` or `<link>` element, `None` for a constructed sheet.
         pub fn owner_node(&self) -> Option<Node> {
             let raw = self.raw;
-            let owner = run(move || NativePtr::new(unsafe { margen_style_sheet_owner_node(raw.get()) }));
+            let owner = run(move || NativePtr::new(unsafe { margen_cssstyle_sheet_owner_node(raw.get()) }));
             // SAFETY: the function returns an owning node handle, or null.
             (!owner.is_null()).then(|| unsafe { Node::from_raw(owner.get()) })
         }
@@ -490,8 +490,8 @@ pub mod cssom {
     pub fn style_sheets(document_or_shadow_root: &Node) -> Vec<StyleSheet> {
         let target = node_ptr(document_or_shadow_root);
         run(move || {
-            let count = unsafe { margen_style_sheet_list_length(target.get()) };
-            (0..count).filter_map(|index| StyleSheet::adopt(unsafe { margen_style_sheet_list_item(target.get(), index) })).collect()
+            let count = unsafe { margen_cssstyle_sheet_list_length(target.get()) };
+            (0..count).filter_map(|index| StyleSheet::adopt(unsafe { margen_cssstyle_sheet_list_item(target.get(), index) })).collect()
         })
     }
 
@@ -499,8 +499,8 @@ pub mod cssom {
     pub fn adopted_style_sheets(document_or_shadow_root: &Node) -> Vec<StyleSheet> {
         let target = node_ptr(document_or_shadow_root);
         run(move || {
-            let count = unsafe { margen_style_adopted_sheet_count(target.get()) };
-            (0..count).filter_map(|index| StyleSheet::adopt(unsafe { margen_style_adopted_sheet(target.get(), index) })).collect()
+            let count = unsafe { margen_cssstyle_adopted_sheet_count(target.get()) };
+            (0..count).filter_map(|index| StyleSheet::adopt(unsafe { margen_cssstyle_adopted_sheet(target.get(), index) })).collect()
         })
     }
 
@@ -511,8 +511,8 @@ pub mod cssom {
         let target = node_ptr(document_or_shadow_root);
         let raws: Vec<NativePtr> = sheets.iter().map(|sheet| sheet.raw).collect();
         run(move || {
-            let pointers: Vec<*mut margen_style_sheet> = raws.iter().map(|raw| raw.get()).collect();
-            check(unsafe { margen_style_set_adopted_sheets(target.get(), pointers.as_ptr(), pointers.len()) })
+            let pointers: Vec<*mut margen_cssstyle_sheet> = raws.iter().map(|raw| raw.get()).collect();
+            check(unsafe { margen_cssstyle_set_adopted_sheets(target.get(), pointers.as_ptr(), pointers.len()) })
         })
     }
 
@@ -605,38 +605,38 @@ pub mod cssom {
         /// What kind of rule this is.
         pub fn kind(&self) -> RuleKind {
             let raw = self.raw;
-            RuleKind::from_raw(run(move || unsafe { margen_style_rule_kind(raw.get()) }))
+            RuleKind::from_raw(run(move || unsafe { margen_cssstyle_rule_kind(raw.get()) }))
         }
 
         /// `cssText`: the rule, serialized.
         pub fn css_text(&self) -> String {
             let raw = self.raw;
-            run(move || text(|len| unsafe { margen_style_rule_css_text(raw.get(), len) }))
+            run(move || text(|len| unsafe { margen_cssstyle_rule_css_text(raw.get(), len) }))
         }
 
         /// `parentStyleSheet`, `None` once the rule was removed.
         pub fn parent_style_sheet(&self) -> Option<StyleSheet> {
             let raw = self.raw;
-            run(move || StyleSheet::adopt(unsafe { margen_style_rule_parent_sheet(raw.get()) }))
+            run(move || StyleSheet::adopt(unsafe { margen_cssstyle_rule_parent_sheet(raw.get()) }))
         }
 
         /// `selectorText` of a style or `@page` rule; `None` for other kinds.
         pub fn selector_text(&self) -> Option<String> {
             let raw = self.raw;
-            run(move || nullable(|len| unsafe { margen_style_rule_selector_text(raw.get(), len) }))
+            run(move || nullable(|len| unsafe { margen_cssstyle_rule_selector_text(raw.get(), len) }))
         }
 
         /// Sets `selectorText`. A selector that does not parse is ignored, as on the web.
         pub fn set_selector_text(&self, selector: &str) -> Result<()> {
             let raw = self.raw;
-            run(move || check(unsafe { margen_style_rule_set_selector_text(raw.get(), selector.as_ptr() as *const c_char, selector.len()) }))
+            run(move || check(unsafe { margen_cssstyle_rule_set_selector_text(raw.get(), selector.as_ptr() as *const c_char, selector.len()) }))
         }
 
         /// `style`: the declarations of a style, `@font-face`, `@page` or keyframe rule, or of nested declarations;
         /// `None` for other kinds. Edits to them change the rule for every element it matches.
         pub fn style(&self) -> Option<StyleDeclaration> {
             let raw = self.raw;
-            run(move || StyleDeclaration::adopt(unsafe { margen_style_rule_style(raw.get()) }))
+            run(move || StyleDeclaration::adopt(unsafe { margen_cssstyle_rule_style(raw.get()) }))
         }
 
         /// `cssRules` of a rule that holds rules (`@media`, `@supports`, `@container`, `@layer`, `@scope`,
@@ -645,10 +645,10 @@ pub mod cssom {
             let raw = self.raw;
             run(move || {
                 let mut count: c_uint = 0;
-                if unsafe { margen_style_rule_child_count(raw.get(), &mut count) } != 0 {
+                if unsafe { margen_cssstyle_rule_child_count(raw.get(), &mut count) } != 0 {
                     return Vec::new();
                 }
-                (0..count).filter_map(|index| Rule::adopt(unsafe { margen_style_rule_child(raw.get(), index) })).collect()
+                (0..count).filter_map(|index| Rule::adopt(unsafe { margen_cssstyle_rule_child(raw.get(), index) })).collect()
             })
         }
 
@@ -657,7 +657,7 @@ pub mod cssom {
             let raw = self.raw;
             run(move || {
                 let mut inserted: c_uint = 0;
-                check(unsafe { margen_style_rule_insert_rule(raw.get(), rule.as_ptr() as *const c_char, rule.len(), index, &mut inserted) })
+                check(unsafe { margen_cssstyle_rule_insert_rule(raw.get(), rule.as_ptr() as *const c_char, rule.len(), index, &mut inserted) })
                     .map(|()| inserted)
             })
         }
@@ -665,13 +665,13 @@ pub mod cssom {
         /// `deleteRule(index)` of a grouping rule (or a style rule).
         pub fn delete_rule(&self, index: u32) -> Result<()> {
             let raw = self.raw;
-            run(move || check(unsafe { margen_style_rule_delete_rule(raw.get(), index) }))
+            run(move || check(unsafe { margen_cssstyle_rule_delete_rule(raw.get(), index) }))
         }
 
         /// `conditionText` of `@media`, `@supports` and `@container` rules; `None` for other kinds.
         pub fn condition_text(&self) -> Option<String> {
             let raw = self.raw;
-            run(move || nullable(|len| unsafe { margen_style_rule_condition_text(raw.get(), len) }))
+            run(move || nullable(|len| unsafe { margen_cssstyle_rule_condition_text(raw.get(), len) }))
         }
 
         /// The name of a named rule: an `@layer` block's `name` (empty for an anonymous layer), an `@layer` statement's
@@ -679,7 +679,7 @@ pub mod cssom {
         /// `@font-palette-values`, `@container`'s `containerName`, a keyframe's `keyText`. `None` for other kinds.
         pub fn name(&self) -> Option<String> {
             let raw = self.raw;
-            run(move || nullable(|len| unsafe { margen_style_rule_name(raw.get(), len) }))
+            run(move || nullable(|len| unsafe { margen_cssstyle_rule_name(raw.get(), len) }))
         }
 
         /// The descriptors of an `@property` rule, or `None` for other kinds.
@@ -687,14 +687,14 @@ pub mod cssom {
             let raw = self.raw;
             run(move || {
                 let mut inherits = false;
-                if unsafe { margen_style_property_rule_inherits(raw.get(), &mut inherits) } != 0 {
+                if unsafe { margen_cssstyle_property_rule_inherits(raw.get(), &mut inherits) } != 0 {
                     return None;
                 }
                 Some(PropertyDefinition {
-                    name: nullable(|len| unsafe { margen_style_rule_name(raw.get(), len) }).unwrap_or_default(),
-                    syntax: text(|len| unsafe { margen_style_property_rule_syntax(raw.get(), len) }),
+                    name: nullable(|len| unsafe { margen_cssstyle_rule_name(raw.get(), len) }).unwrap_or_default(),
+                    syntax: text(|len| unsafe { margen_cssstyle_property_rule_syntax(raw.get(), len) }),
                     inherits,
-                    initial_value: nullable(|len| unsafe { margen_style_property_rule_initial_value(raw.get(), len) }),
+                    initial_value: nullable(|len| unsafe { margen_cssstyle_property_rule_initial_value(raw.get(), len) }),
                 })
             })
         }
@@ -704,7 +704,7 @@ pub mod cssom {
     /// node, a document). Edits are written back to the attribute.
     pub fn inline_style(element: &Node) -> Option<StyleDeclaration> {
         let target = node_ptr(element);
-        run(move || StyleDeclaration::adopt(unsafe { margen_style_inline_style(target.get()) }))
+        run(move || StyleDeclaration::adopt(unsafe { margen_cssstyle_inline_style(target.get()) }))
     }
 
     /// `getComputedStyle(element, pseudo_element)` (`window.get_computed_style`): the element's computed style, a
@@ -716,7 +716,7 @@ pub mod cssom {
     pub fn get_computed_style(element: &Node, pseudo_element: &str) -> std::result::Result<StyleDeclaration, StyleError> {
         let target = node_ptr(element);
         run(move || {
-            StyleDeclaration::adopt(unsafe { margen_style_computed_style(target.get(), pseudo_element.as_ptr() as *const c_char, pseudo_element.len()) })
+            StyleDeclaration::adopt(unsafe { margen_cssstyle_computed_style(target.get(), pseudo_element.as_ptr() as *const c_char, pseudo_element.len()) })
         })
         .ok_or(StyleError::NotStyled)
     }
@@ -725,19 +725,19 @@ pub mod cssom {
         /// `cssText`: the declarations, serialized (empty for a computed style, as in WebKit).
         pub fn css_text(&self) -> String {
             let raw = self.raw;
-            run(move || text(|len| unsafe { margen_style_declaration_css_text(raw.get(), len) }))
+            run(move || text(|len| unsafe { margen_cssstyle_declaration_css_text(raw.get(), len) }))
         }
 
         /// Sets `cssText`: the declarations of `text` replace the block's. `NoModificationAllowedError` on a computed style.
         pub fn set_css_text(&self, css_text: &str) -> Result<()> {
             let raw = self.raw;
-            run(move || check(unsafe { margen_style_declaration_set_css_text(raw.get(), css_text.as_ptr() as *const c_char, css_text.len()) }))
+            run(move || check(unsafe { margen_cssstyle_declaration_set_css_text(raw.get(), css_text.as_ptr() as *const c_char, css_text.len()) }))
         }
 
         /// `length`: the longhands set in the block, or, for a computed style, every property it has a value for.
         pub fn len(&self) -> u32 {
             let raw = self.raw;
-            run(move || unsafe { margen_style_declaration_length(raw.get()) })
+            run(move || unsafe { margen_cssstyle_declaration_length(raw.get()) })
         }
 
         /// Whether `len()` is 0.
@@ -748,20 +748,20 @@ pub mod cssom {
         /// `item(index)`: the name of a property of the block, `None` past the end.
         pub fn item(&self, index: u32) -> Option<String> {
             let raw = self.raw;
-            run(move || nullable(|len| unsafe { margen_style_declaration_item(raw.get(), index, len) }))
+            run(move || nullable(|len| unsafe { margen_cssstyle_declaration_item(raw.get(), index, len) }))
         }
 
         /// `getPropertyValue(name)`: the value as written (or computed), empty when there is none. Shorthands and custom
         /// properties (`--name`) are named as on the web.
         pub fn property_value(&self, name: &str) -> String {
             let raw = self.raw;
-            run(move || text(|len| unsafe { margen_style_declaration_property_value(raw.get(), name.as_ptr() as *const c_char, name.len(), len) }))
+            run(move || text(|len| unsafe { margen_cssstyle_declaration_property_value(raw.get(), name.as_ptr() as *const c_char, name.len(), len) }))
         }
 
         /// `getPropertyPriority(name)`: `"important"` or empty.
         pub fn property_priority(&self, name: &str) -> String {
             let raw = self.raw;
-            run(move || text(|len| unsafe { margen_style_declaration_property_priority(raw.get(), name.as_ptr() as *const c_char, name.len(), len) }))
+            run(move || text(|len| unsafe { margen_cssstyle_declaration_property_priority(raw.get(), name.as_ptr() as *const c_char, name.len(), len) }))
         }
 
         /// `setProperty(name, value)`. A value that does not parse for the property is ignored, as on the web.
@@ -774,7 +774,7 @@ pub mod cssom {
             let raw = self.raw;
             run(move || {
                 check(unsafe {
-                    margen_style_declaration_set_property(
+                    margen_cssstyle_declaration_set_property(
                         raw.get(),
                         name.as_ptr() as *const c_char,
                         name.len(),
@@ -792,7 +792,7 @@ pub mod cssom {
             let raw = self.raw;
             run(move || {
                 let (mut removed, mut len) = (std::ptr::null_mut(), 0usize);
-                check(unsafe { margen_style_declaration_remove_property(raw.get(), name.as_ptr() as *const c_char, name.len(), &mut removed, &mut len) })?;
+                check(unsafe { margen_cssstyle_declaration_remove_property(raw.get(), name.as_ptr() as *const c_char, name.len(), &mut removed, &mut len) })?;
                 Ok(if removed.is_null() { String::new() } else { take(removed, len) })
             })
         }
@@ -820,15 +820,15 @@ pub mod cssom {
     pub fn computed_typed_value(element: &Node, property: &str) -> Result<Option<TypedValue>> {
         let target = node_ptr(element);
         run(move || {
-            let mut raw = margen_style_typed_value { kind: 0, number: 0.0, text: std::ptr::null_mut(), text_length: 0, unit: std::ptr::null_mut(), unit_length: 0 };
-            let code = unsafe { margen_style_computed_typed_value(target.get(), property.as_ptr() as *const c_char, property.len(), &mut raw) };
+            let mut raw = margen_cssstyle_typed_value { kind: 0, number: 0.0, text: std::ptr::null_mut(), text_length: 0, unit: std::ptr::null_mut(), unit_length: 0 };
+            let code = unsafe { margen_cssstyle_computed_typed_value(target.get(), property.as_ptr() as *const c_char, property.len(), &mut raw) };
             let text = (!raw.text.is_null()).then(|| take(raw.text, raw.text_length)).unwrap_or_default();
             let unit = (!raw.unit.is_null()).then(|| take(raw.unit, raw.unit_length)).unwrap_or_default();
             check(code)?;
             Ok(match raw.kind as u32 {
-                MARGEN_STYLE_TYPED_KEYWORD => Some(TypedValue::Keyword(text)),
-                MARGEN_STYLE_TYPED_UNIT => Some(TypedValue::Unit { value: raw.number, unit }),
-                MARGEN_STYLE_TYPED_OTHER => Some(TypedValue::Other(text)),
+                MARGEN_CSSSTYLE_TYPED_KEYWORD => Some(TypedValue::Keyword(text)),
+                MARGEN_CSSSTYLE_TYPED_UNIT => Some(TypedValue::Unit { value: raw.number, unit }),
+                MARGEN_CSSSTYLE_TYPED_OTHER => Some(TypedValue::Other(text)),
                 _ => None,
             })
         })
@@ -838,7 +838,7 @@ pub mod cssom {
     /// environment ([`set_environment`](crate::set_environment)). `None` when the node is not a document.
     pub fn match_media(document: &Document, query: &str) -> Option<MediaQueryList> {
         let target = node_ptr(&document.node());
-        run(move || MediaQueryList::adopt(unsafe { margen_style_match_media(target.get(), query.as_ptr() as *const c_char, query.len()) }))
+        run(move || MediaQueryList::adopt(unsafe { margen_cssstyle_match_media(target.get(), query.as_ptr() as *const c_char, query.len()) }))
     }
 
     /// A `change` event of a [`MediaQueryList`] (`MediaQueryListEvent`).
@@ -859,7 +859,7 @@ pub mod cssom {
     impl Drop for ChangeListener {
         fn drop(&mut self) {
             let raw = self.raw;
-            run(move || unsafe { margen_style_listener_release(raw.get()) });
+            run(move || unsafe { margen_cssstyle_listener_release(raw.get()) });
         }
     }
 
@@ -892,13 +892,13 @@ pub mod cssom {
         /// `media`: the media queries, serialized.
         pub fn media(&self) -> String {
             let raw = self.raw;
-            run(move || text(|len| unsafe { margen_style_media_query_list_media(raw.get(), len) }))
+            run(move || text(|len| unsafe { margen_cssstyle_media_query_list_media(raw.get(), len) }))
         }
 
         /// `matches`: whether the queries match the document's environment now.
         pub fn matches(&self) -> bool {
             let raw = self.raw;
-            run(move || unsafe { margen_style_media_query_list_matches(raw.get()) })
+            run(move || unsafe { margen_cssstyle_media_query_list_matches(raw.get()) })
         }
 
         /// `addEventListener("change", listener)`: `listener` runs, on the engine thread, each time the answer changes,
@@ -908,7 +908,7 @@ pub mod cssom {
             let raw = self.raw;
             let context = NativePtr::new(Box::into_raw(Box::new(Box::new(listener) as ChangeCallback)));
             let added = run(move || {
-                NativePtr::new(unsafe { margen_style_media_query_list_add_change_listener(raw.get(), Some(call_change), Some(free_change), context.get()) })
+                NativePtr::new(unsafe { margen_cssstyle_media_query_list_add_change_listener(raw.get(), Some(call_change), Some(free_change), context.get()) })
             });
             ChangeListener { raw: added }
         }
@@ -916,7 +916,7 @@ pub mod cssom {
         /// `removeEventListener("change", listener)`.
         pub fn remove_change_listener(&self, listener: &ChangeListener) {
             let (raw, added) = (self.raw, listener.raw);
-            run(move || unsafe { margen_style_media_query_list_remove_change_listener(raw.get(), added.get()) })
+            run(move || unsafe { margen_cssstyle_media_query_list_remove_change_listener(raw.get(), added.get()) })
         }
     }
 
@@ -941,7 +941,7 @@ pub mod cssom {
         pub fn supports(document: &Document, property: &str, value: &str) -> bool {
             let target = node_ptr(&document.node());
             run(move || unsafe {
-                margen_style_supports(target.get(), property.as_ptr() as *const c_char, property.len(), value.as_ptr() as *const c_char, value.len())
+                margen_cssstyle_supports(target.get(), property.as_ptr() as *const c_char, property.len(), value.as_ptr() as *const c_char, value.len())
             })
         }
 
@@ -949,12 +949,12 @@ pub mod cssom {
         /// `"selector(:has(a))"`).
         pub fn supports_condition(document: &Document, condition: &str) -> bool {
             let target = node_ptr(&document.node());
-            run(move || unsafe { margen_style_supports_condition(target.get(), condition.as_ptr() as *const c_char, condition.len()) })
+            run(move || unsafe { margen_cssstyle_supports_condition(target.get(), condition.as_ptr() as *const c_char, condition.len()) })
         }
 
         /// `CSS.escape(ident)`: `ident` escaped for use as a CSS identifier.
         pub fn escape(ident: &str) -> String {
-            run(move || text(|len| unsafe { margen_style_escape(ident.as_ptr() as *const c_char, ident.len(), len) }))
+            run(move || text(|len| unsafe { margen_cssstyle_escape(ident.as_ptr() as *const c_char, ident.len(), len) }))
         }
 
         /// `CSS.registerProperty(definition)`: registers a custom property for the document, as an `@property` rule does,
@@ -965,7 +965,7 @@ pub mod cssom {
             run(move || {
                 let initial = definition.initial_value.as_deref().unwrap_or("");
                 check(unsafe {
-                    margen_style_register_property(
+                    margen_cssstyle_register_property(
                         target.get(),
                         definition.name.as_ptr() as *const c_char,
                         definition.name.len(),
