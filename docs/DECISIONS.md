@@ -1829,3 +1829,22 @@ Switching snapshots clears the family and cascade lookup tables, including faile
 - Ignoring text widths and positions. Rejected as a pass: it hides most layout faults. It is kept as the "same tree" result.
 - Making our own expected files. Rejected: they would record what the engine does today, not what is right.
 - Restoring WebKit's mock scrollbar theme in the engine. Not done: it is test code in the product, for two tests.
+
+## 2026-12-22: palette-mix() is a function value; a computed match-parent carries its used value (gap-css-d)
+
+**Context.** Three groups of the conformance gap list need values that say more than the engine stored: `font-palette: palette-mix()`, `font-style: oblique 14deg` (which computed to `oblique`) and `text-align-last: match-parent` (which computed to the parent's alignment). Most of the change is in files outside the package's paths and is in `gap-css-d.needs-outside.patch`.
+
+**Decision.**
+- **`palette-mix()` is a `CSSFunctionValue`**, as `symbols()` is. Each argument is a list: the interpolation method, then each palette with its percentage. The percentages are normalized when the value is read, with the rules of `color-mix()`; a value with `calc()` stays as written, because its number is not known yet.
+- **The font description points to a shared mix.** `FontPalette` gets one pointer, which is null for every other palette. Two mixes are equal when their contents are, so equal styles share cached fonts.
+- **A mix nests up to 64 deep.** The value is read, converted, written and freed by functions that call themselves, so a style sheet could otherwise overflow the stack.
+- **`oblique 14deg` differs from `oblique` by one bit** in `FontStyle` and in the font description. It is not part of the font selection request: both select the same font.
+- **A computed `match-parent` carries the alignment it stands for.** `TextAlignLast` has the values `MatchParentAuto`, `MatchParentLeft`, `MatchParentRight`, `MatchParentCenter` and `MatchParentJustify`. All serialize as `match-parent`. A child that inherits the value gets the same alignment, which is what resolving it again would give.
+- **`place-content` with one baseline value fills in `start` in the shorthand**, and `justify-content` keeps rejecting baseline values.
+
+**Alternatives.**
+- A CSS value class for `palette-mix()`. Rejected: it needs a class type and a place in every visitor of `CSSValue`, and a function value already serializes, compares and hashes.
+- One `MatchParent` value that line layout resolves by walking up the boxes. Rejected: three readers would need the walk, and the main one is handed only the style of the root box.
+- Mixing the colours now. Not done: it needs the palette of the font file when the style is resolved, which `CSSFontSelector` does not have. A font with a mixed palette is painted with its default palette.
+
+**Not measured yet.** When this was written no engine job had finished with these changes, so the baselines are unchanged.

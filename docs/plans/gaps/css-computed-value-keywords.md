@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssstyle`, `cssparse`, `fontcore`, `boxlayout` |
 | Effort estimate | 1.5 days |
+| Status | the two keyword cases are written (2026-12-22, `gap-css-d`), in the package's patch (`gap-css-d.needs-outside.patch`), not run in the engine job yet; the four background-position cases stay failing |
 | How sure the cause is | checked (test, failure line and engine code read; the first reading of the cause was wrong, see Cause) |
 
 ### Cause
@@ -23,14 +24,19 @@ The group held nine cases and the first reading of the cause was wrong for all o
 ### Brief
 
 1. **font-style.** Keep whether the angle was written: a flag next to the slope in `Style::FontStyle` (`crates/cssparse/native/Source/WebCore/style/values/fonts/StyleFontStyle.h`) and in the font description's style fields (`fontcore`), set by the angle form of the conversion and read by `CSSValueCreation<FontStyle>`. Only the extracted value changes; font selection reads the slope as before, so an explicit 14deg matches the same faces as `oblique`.
-2. **text-align-last.** Add `MatchParent` to `Style::TextAlignLast` (`StyleTextAlignLast.h`, and the keyword mapping in `StyleKeyword+Mappings.h`, both in `cssparse`); make `CSSValueConversion<TextAlignLast>` return it unresolved; resolve it where line layout reads the value, against the parent box's resolved value (start and end become left and right by the parent's direction, as the code in the conversion does today). The three readers are `InlineFormattingUtils.cpp`, `InlineLineBuilder.cpp` and `TextOnlySimpleLineBuilder.cpp` in `crates/boxlayout/native/Source/WebCore/layout/formattingContexts/inline/`; a helper that returns the used value keeps them from each repeating the walk.
+2. **text-align-last.** Keep that the value was `match-parent` next to the alignment it stands for. The first version of this step resolved the keyword in line layout by walking up the boxes; the style builder has the parent's style at hand and already works the alignment out, so the walk is not needed.
 3. The four background-position cases need no engine change (above); if upstream corrects the file, the list case is the one to keep.
 
 Note: 9 cases at the start: font-size-adjust 3, font-style 1, background-position-x/y 4, text-align-last 1. 6 remain in this group.
 
 ### Result
 
-Not changed: the nine cases are not in the files this package owned (`StyleBuilderCustom.h`, `StyleAdjuster.cpp`), and the extractor, which the first brief named, is not involved. Moved: 3 cases to [wpt-web-font-in-runner](wpt-web-font-in-runner.md). Open: 6 (4 background-position cases that contradict their own file, and the two keyword cases written out in the brief). A cssstyle test pins the list case that the background-position decision rests on.
+**`gap-css-d` (2026-12-22).** Both keyword cases are written:
+
+- `Style::FontStyle` has a flag for `oblique 14deg` (on the branch), and the font description carries it (in the patch: `FontDescription.h`, and the functions of `cssstyle` and `svgdom` that copy the style in and out). Without the patch the computed value is still "oblique". Font selection does not read the flag.
+- `Style::TextAlignLast` has five more values, one for each alignment that `match-parent` can stand for. They serialize as `match-parent`, and layout asks `usedTextAlignLast()` for the alignment. All of it is in the patch.
+
+**`gap-style-builder` (2026-12-22).** Not changed: the nine cases are not in the files this package owned (`StyleBuilderCustom.h`, `StyleAdjuster.cpp`), and the extractor, which the first brief named, is not involved. Moved: 3 cases to [wpt-web-font-in-runner](wpt-web-font-in-runner.md). Open: 6 (4 background-position cases that contradict their own file, and the two keyword cases written out in the brief). A cssstyle test pins the list case that the background-position decision rests on.
 
 ### Done when
 

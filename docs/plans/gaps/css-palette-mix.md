@@ -8,6 +8,7 @@ A package brief from the [conformance gap list](../conformance-gaps.md). Package
 | First goal (stage) | style |
 | Crates | `cssparse`, `cssstyle`, `textshape` |
 | Effort estimate | 2 days |
+| Status | written (2026-12-22, `gap-css-d`), in the package's patch to files outside its paths (`gap-css-d.needs-outside.patch`); not run in the engine job yet |
 | How sure the cause is | checked (test, failure line and engine code read) |
 
 ### Cause
@@ -21,6 +22,16 @@ One of the 78 cases is not like the others: `palette-mix(in oklab, light calc(si
 1. Add a palette-mix consumer (colour space, two or more palettes, percentages with the normalisation rules of the spec) and a FontPalette representation that keeps the mix.
 2. Serialize the computed value as the tests expect (percentages resolved).
 3. Mixing the actual colours of a COLR palette can follow; record it in docs/STUBS.md if it does.
+
+### What was done
+
+All of it is in the patch, because the keyword and the grammar are in `CSSValueKeywords.in` and `CSSProperties.json`:
+
+1. `consumePaletteMixFunction` (`CSSPropertyParserConsumer+Font.cpp`) reads one or more palettes with optional percentages, an optional interpolation method, and nested functions up to 64 deep. The percentages are normalized as those of `color-mix()` are.
+2. `WebCore::FontPalette` (it is in `crates/internal/fontvalues` now, not in `textshape`) has a `Mix` type that points to a shared `FontPaletteMix`: the interpolation method and the palettes with their percentages.
+3. The computed value resolves every percentage, `calc()` included, and leaves them out when all are the default.
+
+`StyleExtractorCustom.h` needs no change. Fonts are not painted with the mixed colours: a font with such a palette uses its default palette. The patch adds the row to docs/STUBS.md.
 
 ### Done when
 
