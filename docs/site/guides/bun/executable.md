@@ -7,7 +7,7 @@ short: "`bun build --compile` puts your code and Margen's JavaScript in one file
 ---
 
 ```sh
-bun build --compile hello.js --outfile hello
+bun build --compile quickstart.js --outfile hello
 MARGEN_LIBRARY=./libmargen.so ./hello
 ```
 

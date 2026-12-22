@@ -6,7 +6,7 @@ summary: Open a page, change it and read it back.
 short: A few lines that open a page, change it and print the result.
 ---
 
-Save this as `hello.js` and run it with `bun hello.js`.
+Save this as `quickstart.js` and run it with `bun quickstart.js`.
 
 {{program quickstart}}
 

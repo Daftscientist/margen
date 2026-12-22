@@ -32,9 +32,9 @@ The first build takes a while. The folder in `sdk` now has the library and its h
 
 ```sh
 export PKG_CONFIG_PATH=$(echo ~/margen/sdk/margen-*/lib/pkgconfig)
-cc hello.c $(pkg-config --cflags --libs margen) \
-  -Wl,-rpath,$(pkg-config --variable=libdir margen) -o hello
-./hello
+cc quickstart.c $(pkg-config --cflags --libs margen) \
+  -Wl,-rpath,$(pkg-config --variable=libdir margen) -o quickstart
+./quickstart
 ```
 
 Next, [write that program](quickstart.md).

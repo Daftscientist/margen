@@ -1,10 +1,11 @@
-# The API documentation: margen-docgen checks the sources against the WebIDL,
-# its tests run, every example is compiled or parsed against the generated
-# declarations, the editor files are checked to be up to date, and the site is
-# built. On a push to main the site is published to GitHub Pages.
+# The documentation site. Without an engine: margen-docgen checks the sources against the API and against the recorded
+# results of the programs, its tests run, the site is built, and Chrome opens every page of it on a phone and uses it as
+# a visitor would. With an engine, on Depot: every program that the site shows runs, and must print what the site says.
+# On a push to main the site is published to GitHub Pages.
 #
-# None of this builds the engine: margen-docgen and margen-bindgen are plain
-# Rust host tools.
+# The Depot job needs the repository secret DEPOT_TOKEN and the variables DEPOT_PROJECT and DEPOT_ORG, like the examples
+# workflow, and says so when they are missing. On your own machine: docs/site/programs/README.md and
+# docs/site/checks/README.md.
 name: Docs
 
 on:
@@ -35,7 +36,7 @@ jobs:
       - name: Build margen-docgen
         run: cargo build --locked --release -p margen-docgen
 
-      - name: The descriptions, examples and guides match the API
+      - name: The words are few and plain, and every fact and example matches the API
         run: target/release/margen-docgen check
 
       # --features checkout adds tests/checkout.rs, which checks the real docs/ and WebIDL (the remote builder of
@@ -46,13 +47,19 @@ jobs:
       - name: The editor files the bindings consume are up to date
         run: target/release/margen-docgen editor --check
 
+      - name: Every result on the site was recorded from the program as it is now
+        run: python3 docs/site/programs/check.py
+
+      - name: Every link in the repository's documents leads somewhere
+        run: python3 scripts/check-doc-links.py
+
       - name: Install the TypeScript compiler, to parse the Bun examples
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - run: npm install --no-save --prefix "$RUNNER_TEMP/ts" typescript@5
 
-      - name: Every example compiles (C, C++) or parses (Rust, Python, Bun)
+      - name: The examples in the editor files compile (C, C++) or parse (Rust, Python, Bun)
         env:
           CC: gcc
           CXX: g++
@@ -64,10 +71,47 @@ jobs:
       - name: Build the site
         run: target/release/margen-docgen site --out target/margen-docs
 
+      - name: Every page fits a phone, a small phone and a tablet
+        run: node docs/site/checks/phone.mjs target/margen-docs 390 320 768
+
+      - name: The menu, search, languages, themes, demo and keyboard work
+        run: node docs/site/checks/use.mjs target/margen-docs
+
       - name: Keep the site for GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: target/margen-docs
+
+  programs:
+    name: Every program on the real engine
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      DEPOT_TOKEN: ${{ secrets.DEPOT_TOKEN }}
+      DEPOT_PROJECT: ${{ vars.DEPOT_PROJECT }}
+      DEPOT_ORG: ${{ vars.DEPOT_ORG }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Depot credentials
+        id: credentials
+        run: |
+          if [ -n "$DEPOT_TOKEN" ] && [ -n "$DEPOT_PROJECT" ] && [ -n "$DEPOT_ORG" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::DEPOT_TOKEN, DEPOT_PROJECT and DEPOT_ORG are not set (or this is a fork), so the programs did not run here. Their recorded results are still checked against the programs."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: depot/setup-action@v1
+        if: steps.credentials.outputs.available == 'true'
+      - name: Build the engine, run every program and compare with the site
+        if: steps.credentials.outputs.available == 'true'
+        run: docs/site/programs/remote.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.credentials.outputs.available == 'true'
+        with:
+          name: program-results
+          path: build/.margen-docs
 
   deploy:
     name: Publish to GitHub Pages

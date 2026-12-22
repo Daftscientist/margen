@@ -108,7 +108,7 @@ main > .parts { margin: clamp(84px, 10vw, 140px) -8px 0; padding: 40px 18px 32px
 .pic { height: 180px; border-radius: 24px; background: #F0F6E0; color: var(--ink); display: grid; place-items: center; position: relative; overflow: hidden; }
 .pic svg { width: 86%; }
 .card { position: relative; width: 104px; height: 112px; border-radius: 18px; background: var(--sun); font-weight: 650; display: flex; align-items: flex-end; padding: 13px 15px; }
-.card .fruit { position: absolute; left: 50%; top: 40%; width: 66px; height: 60px; margin: -30px -33px; }
+.card .fruit { position: absolute; left: 50%; top: 36%; width: 54px; height: 50px; margin: -25px -27px; }
 .box { background: none; border: 3px solid var(--ink); box-shadow: 0 0 0 10px #CFE58A, 0 0 0 12px #4F6B08; }
 .dim { position: absolute; bottom: 9px; font-size: 14px; font-weight: 650; background: var(--ink); color: #fff; border-radius: 7px; padding: 1px 8px; }
 
@@ -172,6 +172,7 @@ main > .parts { margin: clamp(84px, 10vw, 140px) -8px 0; padding: 40px 18px 32px
   .flow li { padding: 0 11px; }
   .pic { height: 236px; border-radius: 28px; }
   .card { width: 128px; height: 140px; }
+  .card .fruit { top: 40%; width: 66px; height: 60px; margin: -30px -33px; }
   .box { box-shadow: 0 0 0 16px #CFE58A, 0 0 0 19px #4F6B08; }
   .flow h3 { font-size: 24px; margin-top: 18px; }
   .flow p { font-size: 17px; }

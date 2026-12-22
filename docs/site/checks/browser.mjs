@@ -101,6 +101,11 @@ export async function openBrowser() {
         const at = await tab.run(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
         for (const type of ["mousePressed", "mouseReleased"]) await tab.send("Input.dispatchMouseEvent", { type, x: at[0], y: at[1], button: "left", clickCount: 1 });
       },
+      /** Waits until an expression is true in the page. */
+      async until(expression, milliseconds = 4000) {
+        for (const end = Date.now() + milliseconds; Date.now() < end; await new Promise((done) => setTimeout(done, 30))) if (await tab.run(expression).catch(() => false)) return;
+        throw new Error(`never true: ${expression}`);
+      },
       async picture(full = false) {
         const { data } = await tab.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: full });
         return Buffer.from(data, "base64");

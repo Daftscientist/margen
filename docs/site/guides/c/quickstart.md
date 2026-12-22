@@ -6,7 +6,7 @@ summary: Open a page, change it and print it.
 short: A small program that opens a page, changes a heading and prints the result.
 ---
 
-Save this as `hello.c`.
+Save this as `quickstart.c`.
 
 {{program quickstart}}
 

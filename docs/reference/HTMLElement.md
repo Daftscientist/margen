@@ -113,7 +113,7 @@ element.set_hidden(Some(&BoolOrF64orString::Bool(true)))?;
 ```
 
 ```cpp
-void hide(margen::HtmlElement& element)
+void hide(margen::HTMLElement& element)
 {
     element.set_hidden(true);
 }

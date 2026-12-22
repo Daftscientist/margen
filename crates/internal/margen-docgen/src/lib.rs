@@ -174,6 +174,10 @@ pub fn check(docs: &Docs) -> Vec<String> {
             problems.push(format!("{}: {e}", guide.source()));
         }
     }
+    // The same holds for the pages the tool writes itself.
+    for page in site::pages(docs).unwrap_or_default().iter().filter(|p| p.short.as_ref().is_some_and(|s| limits::sentences(s) > limits::INTRO_SENTENCES)) {
+        problems.push(format!("{}: \"In short\" has more than {} sentences", page.path, limits::INTRO_SENTENCES));
+    }
     problems.extend(refpages::check(docs));
     problems.extend(docs.examples.check(docs));
     problems

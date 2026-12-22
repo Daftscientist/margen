@@ -31,9 +31,11 @@ function follow(ms) {
     const target = (step === "draw" ? sheet : lemon).getBoundingClientRect();
     const frame = see.getBoundingClientRect();
     const half = chip.offsetWidth / 2 + 6;
-    const x = target.left - frame.left + (step === "draw" ? target.width / 2 : target.width * 0.2);
+    // On a phone the tile is small: the chip goes lower, so that the tile's name stays in view.
+    const [across, down] = frame.width < 500 ? [0.05, 1.3] : [0.2, 1.08];
+    const x = target.left - frame.left + target.width * (step === "draw" ? 0.5 : across);
     chip.style.left = `${Math.min(Math.max(x, half), frame.width - half)}px`;
-    chip.style.top = `${step === "draw" ? Math.max(target.top - frame.top, 24) : target.top - frame.top + target.height * 1.08}px`;
+    chip.style.top = `${step === "draw" ? Math.max(target.top - frame.top, 24) : target.top - frame.top + target.height * down}px`;
     following = performance.now() < until;
     if (following) requestAnimationFrame(move);
   });

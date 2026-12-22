@@ -183,6 +183,8 @@ field.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown") choose(chosen + 1);
   else if (event.key === "ArrowUp") choose(chosen - 1);
   else if (event.key === "Enter") all("a", hits)[chosen]?.click();
+  // Otherwise the first press would only empty the field.
+  else if (event.key === "Escape") search.close();
   else return;
   event.preventDefault();
 });

@@ -16,6 +16,8 @@ Wrap a listener in a promise, as above. Use `once: true` so that it goes away by
 
 {{program worker}}
 
+{{program worker-worker}}
+
 The main thread owns the page. A worker takes plain data and sends plain data back. `margen` refuses to load in a second thread.
 
 ## Changes happen at once

@@ -102,7 +102,7 @@ pub fn page(docs: &Docs) -> Page {
         section: Section::Site,
         title: "Status".into(),
         summary: "What works in Margen today, in each language.".into(),
-        short: Some("Reading, changing and styling pages works. Simple pages become pictures. Nothing is released yet, so you build Margen yourself and names may still change.".into()),
+        short: Some("Reading, changing and styling pages works, and simple pages become pictures. Nothing is released yet, so you build Margen yourself.".into()),
         pieces,
     }
 }

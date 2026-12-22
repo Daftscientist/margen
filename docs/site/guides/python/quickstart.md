@@ -3,10 +3,10 @@ title: Quickstart
 group: Start
 order: 2
 summary: Open a page, change it and read it back.
-short: Five lines of Python that open a page, change it and print the result.
+short: A few lines of Python that open a page, change it and print the result.
 ---
 
-Save this as `hello.py` and run it with `python3 hello.py`.
+Save this as `quickstart.py` and run it with `python3 quickstart.py`.
 
 {{program quickstart}}
 
