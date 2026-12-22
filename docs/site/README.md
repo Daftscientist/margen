@@ -1,56 +1,72 @@
 # The documentation site
 
-The sources of the API documentation's site, apart from the reference descriptions in
+The sources of [the site](https://daftscientist.github.io/margen/), apart from the descriptions of the API in
 [`docs/reference/`](../reference/README.md):
 
 | Path | What |
 |---|---|
-| `guides/*.md` | The guides, each written once and shown in every language it applies to |
-| `theme/page.html`, `theme/site.css`, `theme/site.js` | The page template, the style sheet (light and dark) and the script (search, the language switcher, the theme toggle) |
+| `guides/learn/` | "Learn Margen": the ideas, in no particular language |
+| `guides/python/`, `bun/`, `rust/`, `cpp/`, `c/` | The guides of one language, written for that language |
+| `programs/` | [Every program on the site](programs/README.md), run on the real engine, and what each printed |
+| `diagrams/` | The drawings of "Learn Margen", as HTML |
+| `theme/` | The page templates, the style sheets, the scripts, the logos and the font |
+| `checks/` | [A browser that uses the built site](checks/README.md): phones, menus, search, keyboard |
+| `crates.tsv` | The crates listed on "Use one part" |
 
-The fonts and logos come from the brand pack in [`docs/assets/brand/`](../assets/brand/README.md).
-[`margen-docgen`](../../crates/internal/margen-docgen/README.md) builds the site:
+[`margen-docgen`](../../crates/internal/margen-docgen/README.md) builds it:
 
 ```sh
+cargo run -p margen-docgen -- check                        # words, facts and links
 cargo run -p margen-docgen -- site --out target/margen-docs
+mkdir -p target/www && ln -sfn ../margen-docs target/www/margen
+python3 -m http.server -d target/www                       # then open http://localhost:8000/margen/
 ```
 
-and the [docs workflow](../../.github/workflows/docs.yml) builds it on every push and publishes it to GitHub Pages from
-`main`. Open `target/margen-docs/index.html` in a browser to read a local build; the search needs the pages to be
-served (`python3 -m http.server -d target/margen-docs`), since browsers do not let a page read files beside it.
+The [docs workflow](../../.github/workflows/docs.yml) does the same on every push and publishes `main`.
 
-## What the site has
+## What a reader gets
 
-- A home page per language, the guides, a reference index, a coverage page and a page per interface, at the same
-  paths in every language: `<language>/guides/<guide>.html`, `<language>/reference/<Interface>.html`, a member at
-  `#<webName>`. The language switcher keeps your place, down to the member.
-- Each page as Markdown beside it (`.md`), `llms.txt` (an index of the pages) and `llms-full-<language>.txt` (every
-  page of a language in one file), for agents.
-- Search over interfaces, members and guide sections, per language.
+- A home page, "Learn Margen", five language sections, a reference for each language and one status page.
+- Search for each language. It finds a member by its name there and by its name on the web.
+- A language switch that keeps the guide or the member you are at.
+- Every page as Markdown beside it (`.md`), `llms.txt` and `llms-full-<language>.txt`, for agents.
 
 ## Writing a guide
 
-A guide is Markdown with a front matter block:
-
 ```text
 ---
-title: Getting started
+title: Read a page
+group: Tasks
 order: 1
-summary: Install Margen and write a first program.
-languages: all            (or a list, such as: c)
+summary: One line for the cards that link here.
+short: One or two sentences, shown at the top as "In short".
 ---
 ```
 
-In the body:
+Put the program first and explain it after. In the body:
 
-- A code block tagged `rust`, `c`, `cpp`, `python` or `ts` appears only on that language's page. Any other block
-  (`sh`, `html`, `css`, `text`) appears on every page. Language blocks are compiled or parsed by the docs workflow,
-  unless the tag says `nocheck`, and the page says which.
-- An `example` block is written once in the web's notation, as in the reference, and shown in each language.
-- `::: c cpp` ... `:::` keeps a passage for the languages named.
-- `{{Element.querySelector}}` becomes the member's name in the page's language, linked to its reference entry;
-  `{{Element}}` links the interface and `{{reference}}` the reference index. Use these rather than relative links to
-  reference pages, which exist only on the site.
+| Write | To get |
+|---|---|
+| `{{program read}}` | The program `programs/<language>/read.*` and what it printed |
+| `{{output executable}}` | Only what a program printed |
+| `{{file cmake/CMakeLists.txt}}` | A file of `programs/` |
+| `{{picture shop}}` | A picture that Margen drew |
+| `{{diagram threads}}` | A drawing from `diagrams/` |
+| `{{Element.querySelector}}` | The member's name in the page's language, linked to its reference |
+| `[Read a page](read.md)` | A link to another guide |
 
-The rules of [`docs/reference/`](../reference/README.md#rules) apply: our own words, no MDN text, say what Margen does
-and what works today.
+`margen-docgen check` holds every guide to these rules:
+
+- At most 350 words. A quickstart has 200, the home page 120. Code does not count.
+- At most two sentences in `short`, and three sentences or 45 words in a paragraph.
+- Only members that the language has. Only programs whose result was recorded.
+- No name of another language, except in "Coming from the browser".
+
+What works, and in which language, is on the status page alone. The tool makes that page from the bindings and from
+[`docs/STATUS.md`](../STATUS.md), so there is nothing to update by hand.
+
+## Licences
+
+The logos in `theme/assets/logos/` come from [gilbarbara/logos](https://github.com/gilbarbara/logos), under CC0 1.0. The
+names and logos belong to their owners. The font Instrument Sans is under the SIL Open Font License
+([`OFL.txt`](theme/assets/fonts/OFL.txt)).

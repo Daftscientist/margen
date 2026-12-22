@@ -29,4 +29,8 @@ With an engine of your own, `run.sh LIBRARY HTML_TO_PNG OUTPUT_DIR` does the sam
 3. Run `remote.sh --record`.
 4. Name it in a guide, on a line of its own: `{{program read}}`.
 
+The examples of the reference are the program `reference` of each language. For Rust, C++ and C, `margen-docgen programs`
+writes it from the descriptions in [`docs/reference/`](../../reference/README.md), so run that after a change there. For
+Python and Bun it is written by hand.
+
 A `[step name]` mark in a comment picks out the line that the home page shows for that step of its demo.

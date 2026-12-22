@@ -536,9 +536,10 @@ The CSS object model on the crate's own engine ([DECISIONS.md](DECISIONS.md), "c
 
 | What | Status |
 |---|---|
-| The `Window` API (`Window`, `engines`, `boxes`, `record`, `rasterize`) | The `Window` with its content, settings and the `Style` engine is built (2026-12-22, the `margen` crate). `Layout`, `boxes`, `record` and `rasterize` are documented as designed in `docs/BINDINGS.md`, not built yet; their pages say so. Removed with the `Layout` row of "Bindings on the real engine" below. |
-| Examples on the reference pages | Compiled (Rust, C, C++) or parsed (Python, Bun) in CI, not run. The bindings run on the engine since 2026-12-22 (`libmargen`, "Bindings on the real engine" below), so the Rust, C and C++ examples could run against it now, and the Python and Bun ones once those packages have the whole API. Removed when `margen-docgen`'s example check links and runs them against `libmargen` (owner: the api-docs package). |
-| Descriptions | 389 of 1,450 members have a written description; the others show their signature and an MDN link, and are listed on the site's coverage page. |
+| The designed parts of the `Window` API (`Layout`, `boxes`, `record`, `rasterize`) | Not on the site: a reference page shows only what the bindings have, and the status page lists the rest. They stay described in `docs/reference/` and `margen.idl`, and in the editor files. They appear on the site by themselves when a binding has them ("Bindings on the real engine" below). |
+| Calls without an example | Every call that works has an example that ran on the real engine (`docs/site/programs/`), except the 53 constants, which are only names for numbers. The 33 calls of Rust, C++ and C that exist and fail (24 switched off, 6 in need of layout, 3 for popovers) have a badge and no example, and the status page lists them. They get one when they work. `margen-docgen check` prints them. |
+| The programs on GitHub | The docs workflow runs them on Depot, which needs the repository secret `DEPOT_TOKEN`. Until it is set the job says that it did not run, and the workflow only checks that the recorded results belong to the programs as they are. Run `docs/site/programs/remote.sh` by hand. |
+| Editor files show the designed API | The declarations in `generated/editor/` come from the WebIDL and hold more than the bindings do. In C++ some names differ from the binding's own header (`Event::create`, `get_target`), so the C++ examples are compiled against either. Removed when the bindings carry these comments themselves ("Editor comments in the bindings" below). |
 
 ## stylecompose (2026-12-22)
 

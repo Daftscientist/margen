@@ -71,7 +71,8 @@ fn collect(dir: &Path, to: &str, out: &mut Vec<File>) -> Result<(), String> {
         let to = format!("{to}/{}", path.file_name().unwrap_or_default().to_string_lossy());
         if path.is_dir() {
             collect(&path, &to, out)?;
-        } else {
+        } else if !to.ends_with(".license") {
+            // (A `.license` file states the licence of the file beside it, for the repository.)
             out.push((to, std::fs::read(&path).map_err(|e| format!("cannot read {}: {e}", path.display()))?));
         }
     }

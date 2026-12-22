@@ -98,7 +98,7 @@ fn run() -> Result<(), String> {
     match cmd.as_str() {
         "check" => {
             for lang in Lang::SHOWN {
-                println!("{}: {} calls work, {} have an example that ran", lang.title(), margen_docgen::status::calls(&docs, lang), docs.examples.count(lang));
+                println!("{}: {} calls work, {} have an example that ran (the others are constants)", lang.title(), margen_docgen::status::calls(&docs, lang), docs.examples.count(lang));
                 for (member, result) in docs.examples.failed(lang) {
                     println!("  {member} did not run: {result}");
                 }

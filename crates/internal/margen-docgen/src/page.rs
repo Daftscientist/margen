@@ -35,6 +35,16 @@ pub enum Piece {
     Html { html: String, markdown: String, headings: Vec<Heading> },
 }
 
+impl Piece {
+    /// The piece with a line of Markdown under it.
+    pub fn followed_by(self, line: &str) -> Piece {
+        match self {
+            Piece::Markdown(text) => Piece::Markdown(format!("{text}\n\n{line}")),
+            Piece::Html { html, markdown, headings } => Piece::Html { html: html + &crate::markdown::render(line).html, markdown: format!("{markdown}\n\n{line}"), headings },
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Page {
     /// Relative to the site's root, without an extension: `python/reference/Element`.

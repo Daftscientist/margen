@@ -14,6 +14,12 @@ short: Make an element, set its text, and append it. Ask for the HTML when you a
 
 {{Element.innerHTML=}} parses HTML, and repairs it on the way.
 
+## Classes
+
+{{program classes}}
+
+A few functions take a list of strings. Give them an array and its length.
+
 ## An element has one place
 
 Append an element again and it moves. {{Node.cloneNode}} makes a copy.

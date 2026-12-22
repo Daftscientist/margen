@@ -1,24 +1,23 @@
 # The API reference: descriptions
 
-This directory holds what we write by hand about each interface of Margen's API, one Markdown file per interface.
-[`margen-docgen`](../../crates/internal/margen-docgen/README.md) joins it with the WebIDL and the binding generator's
-plan to make a reference page for every interface in each of the five documented languages (Rust, C, C++, Python and
-Bun). The signatures, availability and specification links come from the code; only the words come from here.
-
-The published pages are on the [documentation site](https://daftscientist.github.io/margen/). This README is for
-people writing the descriptions.
+What we write by hand about the calls of Margen's API. [`margen-docgen`](../../crates/internal/margen-docgen/README.md)
+joins it with the bindings to make the reference of [the site](https://daftscientist.github.io/margen/). Names,
+signatures and which language has a call come from the bindings; only the words come from here.
 
 ## What is here
 
 | File | What |
 |---|---|
-| `<Interface>.md` | The description of one interface (`Element.md`, `DOMTokenList.md`) and of its members |
-| `Window.md`, `Engine.md`, `Style.md`, `Layout.md`, `Load.md`, `FontSource.md`, `fonts.md`, `Image.md`, `BoxTree.md`, `DisplayList.md`, `boxlayout.md`, `paintlist.md`, `pixpaint.md` | The Margen-only API: the window, its engines, loading, fonts and the output functions. It is designed in [BINDINGS.md](../BINDINGS.md#the-public-api-decided-2026-12-21), not implemented yet, and its pages say so |
-| [`margen.idl`](margen.idl) | The Margen-only API written as WebIDL, so the generator can print its signatures like any other interface's |
+| `<Interface>.md` | What an interface is, and longer descriptions and examples of its members |
+| `members.tsv` | One sentence for each member that has no longer description |
+| `interfaces.tsv` | The interfaces in the order of the reference, each in one sentence |
+| `groups.tsv` | The task that each member is listed under |
+| `params.tsv` | What each argument is |
+| `objects.tsv`, `values.tsv` | Where the examples get their objects, and the values they set |
+| [`margen.idl`](margen.idl) | The API that only Margen has (`Window` and the output functions), as WebIDL |
 
-An interface with no file still gets a page with every member's signature, availability and specification link; the
-[coverage page](https://daftscientist.github.io/margen/rust/reference/coverage.html) lists which interfaces are
-described in full, in part or not yet.
+A page of the reference shows only what its language has. The parts of `margen.idl` that are not built yet are in no
+page of the site; [the status page](https://daftscientist.github.io/margen/status.html) lists them.
 
 ## The format
 
@@ -81,12 +80,14 @@ language only.
 - **Name the engine.** A member that needs computed style or layout says `Engine: Style` or `Engine: Layout`, so the
   page can say which engine the window must have.
 
-## Checking
+## After a change
 
 ```sh
-cargo run -p margen-docgen -- check
+cargo run -p margen-docgen -- check       # names, words and examples match the API
+cargo run -p margen-docgen -- editor      # the comments for editors; commit them
+cargo run -p margen-docgen -- programs    # the examples as programs; commit them
+docs/site/programs/remote.sh --record     # run them on the engine and keep what they print
 ```
 
-checks every description against the API (members exist, examples parse and call real members with the right number
-of arguments, guides render), and the [docs workflow](../../.github/workflows/docs.yml) also compiles or parses every
-example in every language against the generated declarations.
+The [docs workflow](../../.github/workflows/docs.yml) checks on every push that all of this was done. An example that did
+not run is not shown.

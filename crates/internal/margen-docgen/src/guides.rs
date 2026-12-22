@@ -202,7 +202,14 @@ fn block(docs: &Docs, guide: &Guide, directive: &str) -> Result<Option<Piece>, S
     let lang = || guide.lang.ok_or_else(|| format!("{{{{{directive}}}}}: only a language's guide can show a program"));
     let missing = || format!("{{{{{directive}}}}}: there is none");
     Ok(Some(match kind {
-        "program" => program_piece(lang()?, docs.programs.get(lang()?, name).ok_or_else(missing)?),
+        "program" => {
+            let piece = program_piece(lang()?, docs.programs.get(lang()?, name).ok_or_else(missing)?);
+            if is_first_with_helpers(docs, guide, name) {
+                piece.followed_by("Uses [`helpers.h`](helpers.md).")
+            } else {
+                piece
+            }
+        }
         "output" => {
             let text = docs.programs.output(lang()?, name).ok_or_else(missing)?.trim_end();
             Piece::Html { html: format!("<div class=\"code\">{}</div>", page::output_html("Prints", text)), markdown: format!("```text\n{text}\n```"), headings: Vec::new() }
@@ -228,6 +235,13 @@ fn block(docs: &Docs, guide: &Guide, directive: &str) -> Result<Option<Piece>, S
         "names" => Piece::Markdown(names_table(docs, lang()?)),
         _ => return Ok(None),
     }))
+}
+
+/// Is this the first program of a C guide that includes the helpers? Below it goes a link to the page that has them.
+fn is_first_with_helpers(docs: &Docs, guide: &Guide, name: &str) -> bool {
+    let uses = |name: &str| docs.programs.get(Lang::C, name).is_some_and(|p| p.code.contains("\"helpers.h\""));
+    let mut shown = guide.body.lines().filter_map(|l| l.trim().strip_prefix("{{program ")?.strip_suffix("}}"));
+    guide.lang == Some(Lang::C) && shown.find(|n| uses(n)) == Some(name)
 }
 
 /// A program with what it printed.
