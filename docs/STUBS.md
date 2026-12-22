@@ -894,6 +894,7 @@ What the engine does in another way than the specification. Every failing web-pl
 | `orphans`, `widows` and `break-inside: avoid` when no break can keep them all | The break is made where the content does not fit; an earlier and better place is not looked for. Removed by [group 104](plans/gaps/css-multicol-break-priorities.md). |
 | `column-span: all` inside a box with a height, a margin, an opacity or a forced break | The parent of the spanner is not split at the spanner, so its height and margins count in the wrong place. Removed by [group 105](plans/gaps/css-multicol-nested-spanners.md). |
 | `box-decoration-break: clone` on a block | Works as `slice`; for inline boxes it works. Removed by [group 107](plans/gaps/css-multicol-decoration-clone.md). |
+| `column-fill: auto` with a `max-height` when a table, a flex container or a grid is split between columns | The column that it is split in counts as full, so the container can be taller than its tallest column. Removed when the search for the tallest column looks into these boxes. |
 | `flex-wrap: balance`, `flex-line-count` | Do not parse. Removed by [group 120](plans/gaps/css-flex-wrap-balance.md). |
 | `columns` with a column height (`columns: 2 / 10em`) | Does not parse; `column-height` alone does. Removed by [group 106](plans/gaps/css-multicol-columns-shorthand-height.md). |
 | Static position of an absolutely positioned box in text of the other direction | At the edge that belongs to the direction of the container. Removed by [group 110](plans/gaps/css-position-static-position-rtl.md). |
