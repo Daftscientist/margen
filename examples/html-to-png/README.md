@@ -68,7 +68,7 @@ The path is as wide as its narrowest crate. A page that needs one of these gets 
 |---|---|---|
 | Tables, flex, grid, images, form controls, fixed and sticky positioning | `render` returns `Error::Layout` naming the element | `boxlayout` |
 | `opacity` below 1 | `render` returns `Error::NotSupported` | `paintlist` (transparency layers in its Rust interface) |
-| Background images and gradients, `border-radius`, `box-shadow`, `outline`, `text-shadow`, transforms, filters, list markers | Painted without them; each is listed in `Picture::not_painted` | `boxpaint` |
+| Background images and gradients, `border-radius`, `box-shadow`, `outline`, `text-shadow`, transforms, filters, list markers | Painted without them; each is listed in `Picture::not_painted` | `boxpaint`, until this example paints with WebKit's own painters ([`paintcompose`](../../crates/paintcompose/README.md)), which paint all of them but cannot be linked into a program yet |
 | Style sheets, fonts and images in other files | Not loaded: the page must carry its style | A program that fetches them; the crates do no I/O |
 | Text in a generic family (`serif`, `monospace`, or no `font-family` at all) on a machine where fontconfig has no font for it | Lines of no height | `textshape` |
 
@@ -101,6 +101,8 @@ PATH=$HOME/bin:$HOME/.depot/bin:$PATH margen-build html-to-png
 When a page test fails it prints the picture it painted, as a PNG file in hexadecimal, because the remote builder only sends logs back; the top of [tests/pages.rs](tests/pages.rs) says how to turn that into a file, to look at it or to keep it as the new reference.
 
 The pages were also opened in Chrome 400 pixels wide and compared by eye and by pixel when the references were made: every box is in the same place. The differences are where CSS leaves the choice to the engine (the pattern of dashes and dots, the shades of `groove` and `inset` borders) and in the smoothing of glyph edges.
+
+The six Ahem pages are also the reference pages of WebKit's own painters. The engine job paints them on the whole engine through [`paintcompose`](../../crates/paintcompose/README.md) and applies the checks of [tests/pages.rs](tests/pages.rs) to the result; a test of that crate keeps its copies of the pages equal to the files here. All checks pass, with two adjusted to what WebKit paints: the shades of `groove`, `ridge`, `inset` and `outset` borders, and underlines and overlines, which WebKit stops short of the letters they would cross.
 
 ## License
 
