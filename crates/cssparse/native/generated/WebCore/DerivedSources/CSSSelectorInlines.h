@@ -223,6 +223,8 @@ inline const ASCIILiteral CSSSelector::selectorTextForPseudoClass(PseudoClass ty
 #endif
     case PseudoClass::Has:
         return ":has"_s;
+    case PseudoClass::HasSlotted:
+        return ":has-slotted"_s;
     case PseudoClass::Heading:
         return ":heading"_s;
     case PseudoClass::Horizontal:
@@ -411,6 +413,7 @@ inline bool CSSSelector::pseudoClassMayHaveArgument(PseudoClass type)
     case PseudoClass::ActiveViewTransitionType:
     case PseudoClass::Dir:
     case PseudoClass::Has:
+    case PseudoClass::HasSlotted:
     case PseudoClass::Heading:
     case PseudoClass::Host:
     case PseudoClass::Is:

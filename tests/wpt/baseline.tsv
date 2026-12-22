@@ -10724,7 +10724,7 @@ css/selectors/dir-style-03a.html	PASS
 css/selectors/featureless-001.html	PASS
 css/selectors/featureless-002.html	PASS
 css/selectors/featureless-003.html	PASS
-css/selectors/featureless-004.html	FAIL
+css/selectors/featureless-004.html	PASS
 css/selectors/featureless-005.html	PASS
 css/selectors/first-letter-flag-001.html	PASS
 css/selectors/first-line-bidi-001.html	PASS
@@ -10777,10 +10777,10 @@ css/selectors/nth-last-child-of-classname.html	PASS
 css/selectors/nth-last-child-of-complex-selector.html	PASS
 css/selectors/nth-last-child-of-compound-selector.html	PASS
 css/selectors/nth-last-child-of-nesting.html	PASS
-css/selectors/nth-last-child-of-no-space-after-of.html	FAIL
-css/selectors/nth-last-child-of-style-sharing-1.html	FAIL
-css/selectors/nth-last-child-of-style-sharing-2.html	FAIL
-css/selectors/nth-last-child-of-tagname.html	FAIL
+css/selectors/nth-last-child-of-no-space-after-of.html	PASS
+css/selectors/nth-last-child-of-style-sharing-1.html	PASS
+css/selectors/nth-last-child-of-style-sharing-2.html	PASS
+css/selectors/nth-last-child-of-tagname.html	PASS
 css/selectors/nth-last-child-specificity-1.html	PASS
 css/selectors/nth-last-child-specificity-2.html	PASS
 css/selectors/nth-last-child-specificity-3.html	PASS
@@ -10806,22 +10806,22 @@ css/selectors/parsing/parse-attribute.html | "p[title*=\"hello\"]" should be a v
 css/selectors/parsing/parse-attribute.html | "span[class='example']" should be a valid selector	PASS
 css/selectors/parsing/parse-child.html | "body > p" should be a valid selector	PASS
 css/selectors/parsing/parse-child.html | "div ol>li p" should be a valid selector	PASS
-css/selectors/parsing/parse-class-prefix.tentative.html | "*.foo-*" should be a valid selector	FAIL
+css/selectors/parsing/parse-class-prefix.tentative.html | "*.foo-*" should be a valid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".*" should be an invalid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".-*" should be an invalid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".foo*" should be an invalid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".foo- *" should be a valid selector	PASS
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-* .bar" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-*" should be a valid selector	FAIL
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-* .bar" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-*" should be a valid selector	PASS
 css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-**" should be an invalid selector	PASS
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-*:hover" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo--*" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo---*" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-bar-*" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ":is(.foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | ":not(.foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | "h1.foo-*" should be a valid selector	FAIL
-css/selectors/parsing/parse-class-prefix.tentative.html | "p.foo-*.bar-*" should be a valid selector	FAIL
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-*:hover" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo--*" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo---*" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ".foo-bar-*" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ":is(.foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | ":not(.foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | "h1.foo-*" should be a valid selector	PASS
+css/selectors/parsing/parse-class-prefix.tentative.html | "p.foo-*.bar-*" should be a valid selector	PASS
 css/selectors/parsing/parse-class.html | "*.pastoral" should be a valid selector	PASS
 css/selectors/parsing/parse-class.html | ".pastoral" should be a valid selector	PASS
 css/selectors/parsing/parse-class.html | "h1.pastoral" should be a valid selector	PASS
@@ -10832,48 +10832,48 @@ css/selectors/parsing/parse-descendant.html | "h1 em" should be a valid selector
 css/selectors/parsing/parse-focus-visible.html | ":focus-visible" should be a valid selector	PASS
 css/selectors/parsing/parse-focus-visible.html | ":focus:not(:focus-visible)" should be a valid selector	PASS
 css/selectors/parsing/parse-focus-visible.html | "a:focus-visible" should be a valid selector	PASS
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ".a:has(.foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ".foo-*:has(.a)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(+ .foo-*)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ".a:has(.foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ".foo-*:has(.a)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(+ .foo-*)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo*)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*) .a" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*):has(.bar-*)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*) .a" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*):has(.bar-*)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*, .bar*)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*, .bar-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(> .foo-*) > .a" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(> .foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .bar .foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .bar > .foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .foo-*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-class-prefix.tentative.html | ":not(:has(.foo-*))" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(.foo-*, .bar-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(> .foo-*) > .a" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(> .foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .bar .foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .bar > .foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":has(~ .foo-*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-class-prefix.tentative.html | ":not(:has(.foo-*))" should be a valid selector	PASS
 css/selectors/parsing/parse-has-disallow-nesting-has-inside-has.html | ".a:has(.b:has(.c))" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-forgiving-selector.html | ":has(:is(.a, 123))" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-forgiving-selector.html | ":has(:is(.a, 123))" should be a valid selector	PASS
 css/selectors/parsing/parse-has-forgiving-selector.html | ":has(:is(:has(*)))" should be a valid selector	PASS
 css/selectors/parsing/parse-has-forgiving-selector.html | ":has(:where(:has(*)))" should be a valid selector	PASS
 css/selectors/parsing/parse-has-slotted.tentative.html | "::has-slotted(foo)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(#id)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(#id)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted()" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(*)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(.class)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(*)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(.class)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(0)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:first-child)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:hover)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:not(:nth-last-of-type(2)):not([slot=\"foo\"]))" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:not(foo))" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted([attr=\"foo\"])" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(bar)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div + div)" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:first-child)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:hover)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:not(:nth-last-of-type(2)):not([slot=\"foo\"]))" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(:not(foo))" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted([attr=\"foo\"])" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(bar)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div + div)" should be a valid selector	PASS
 css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div > span)" should be an invalid selector	PASS
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div:has(> span))" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo) + :has-slotted(bar)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):dir(ltr)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):first-child" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):focus" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):hover" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):lang(en)" should be a valid selector	FAIL
-css/selectors/parsing/parse-has-slotted.tentative.html | ":not(:has-slotted(foo))" should be a valid selector	FAIL
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(div:has(> span))" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo) + :has-slotted(bar)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):dir(ltr)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):first-child" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):focus" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):hover" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":has-slotted(foo):lang(en)" should be a valid selector	PASS
+css/selectors/parsing/parse-has-slotted.tentative.html | ":not(:has-slotted(foo))" should be a valid selector	PASS
 css/selectors/parsing/parse-has.html | "*:has(.a)" should be a valid selector	PASS
 css/selectors/parsing/parse-has.html | "*|*:has(*)" should be a valid selector	PASS
 css/selectors/parsing/parse-has.html | ".a .b:has(.c .d) .e" should be a valid selector	PASS
@@ -10934,7 +10934,7 @@ css/selectors/parsing/parse-heading.html | "h1:heading(2)" should be a valid sel
 css/selectors/parsing/parse-id.html | "#chapter1" should be a valid selector	PASS
 css/selectors/parsing/parse-id.html | "*#z98y" should be a valid selector	PASS
 css/selectors/parsing/parse-id.html | "h1#chapter1" should be a valid selector	PASS
-css/selectors/parsing/parse-is-where.html | ":is(# C4єанйтж╕/┘ГЁжЮХєа▓┐ЁЭБМєаСеЁЭЖА%=[ямм0)" should be an invalid selector	FAIL
+css/selectors/parsing/parse-is-where.html | ":is(# C4єанйтж╕/┘ГЁжЮХєа▓┐ЁЭБМєаСеЁЭЖА%=[ямм0)" should be an invalid selector	PASS
 css/selectors/parsing/parse-is.html | ".a.b ~ .c.d:is(span.e + .f, .g.h > .i.j .k)" should be a valid selector	PASS
 css/selectors/parsing/parse-is.html | ".a.b ~ :is(.c.d ~ .e.f)" should be a valid selector	PASS
 css/selectors/parsing/parse-is.html | ":is(#a)" should be a valid selector	PASS
@@ -10943,7 +10943,7 @@ css/selectors/parsing/parse-is.html | ":is(ul,ol,.list) > [hidden]" should be a 
 css/selectors/parsing/parse-is.html | "a:is(:not(:hover))" should be a valid selector	PASS
 css/selectors/parsing/parse-not.html | "*:not(foo)" should be a valid selector	PASS
 css/selectors/parsing/parse-not.html | "*|*:not(*)" should be a valid selector	PASS
-css/selectors/parsing/parse-not.html | ":host(:not(.a .b))" should be an invalid selector	FAIL
+css/selectors/parsing/parse-not.html | ":host(:not(.a .b))" should be an invalid selector	PASS
 css/selectors/parsing/parse-not.html | ":host(:not(.a))" should be a valid selector	PASS
 css/selectors/parsing/parse-not.html | ":not()" should be an invalid selector	PASS
 css/selectors/parsing/parse-not.html | ":not(*|*)" should be a valid selector	PASS
@@ -10985,14 +10985,14 @@ css/selectors/parsing/parse-part.html | "::part(foo):dir(ltr)" should be a valid
 css/selectors/parsing/parse-part.html | "::part(foo):disabled" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):focus" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):focus-within" should be a valid selector	PASS
-css/selectors/parsing/parse-part.html | "::part(foo):has(li)" should be an invalid selector	FAIL
+css/selectors/parsing/parse-part.html | "::part(foo):has(li)" should be an invalid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):hover" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):is(:focus)" should be a valid selector	PASS
-css/selectors/parsing/parse-part.html | "::part(foo):is(nav ul)" should be a valid selector	FAIL
-css/selectors/parsing/parse-part.html | "::part(foo):is(ul)" should be a valid selector	FAIL
+css/selectors/parsing/parse-part.html | "::part(foo):is(nav ul)" should be a valid selector	PASS
+css/selectors/parsing/parse-part.html | "::part(foo):is(ul)" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | "::part(foo):lang(en)" should be a valid selector	PASS
-css/selectors/parsing/parse-part.html | "::part(foo):where(nav ul)" should be a valid selector	FAIL
-css/selectors/parsing/parse-part.html | "::part(foo):where(ul)" should be a valid selector	FAIL
+css/selectors/parsing/parse-part.html | "::part(foo):where(nav ul)" should be a valid selector	PASS
+css/selectors/parsing/parse-part.html | "::part(foo):where(ul)" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | ":dir(ltr)::part(foo)" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | ":lang(en)::part(foo)" should be a valid selector	PASS
 css/selectors/parsing/parse-part.html | ":part('foo')" should be an invalid selector	PASS
