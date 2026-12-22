@@ -8,6 +8,7 @@ Start with the [README](../README.md) for what Margen is.
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How Margen is built: the fork, the crates, the rules that keep them independent, the language bindings |
 | [ROADMAP.md](ROADMAP.md) | What works today, what is being worked on, the stages ahead, open questions |
+| [BINDINGS.md](BINDINGS.md) | The web APIs as a C ABI and the language packages on top of it: the design, the supported languages, the public API |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Setup, building, testing, changing engine code, branches and reviews |
 
 ## Reference
@@ -19,9 +20,11 @@ Start with the [README](../README.md) for what Margen is.
 | [DECISIONS.md](DECISIONS.md) | Every implementation decision, with the reasons (append only) |
 | [STUBS.md](STUBS.md) | Features removed or stubbed on purpose, and why |
 | [SNAPSHOT-SCHEMA.md](SNAPSHOT-SCHEMA.md) | Format of the layout snapshot |
-| [FUZZING.md](FUZZING.md) | Fuzzing |
+| [TESTING.md](TESTING.md) | What is tested where, the engine job and its results (web-platform-tests subset, reference tests) |
+| [FUZZING.md](FUZZING.md) | Fuzzing and sanitizer runs: what runs, what was found, what is not covered |
+| [SIZE.md](SIZE.md) | Release size: measurements, budgets and how the check works |
 | [LICENSING.md](LICENSING.md) | Licence obligations and the release checklist |
-| [assets/](assets/README.md) | The logo and the crate diagram the README shows, and the script that draws them |
+| [assets/](assets/README.md) | The brand pack (logos, colours, fonts) and the crate diagram the README shows, and the script that draws the diagram |
 | [layers.txt](layers.txt) | The directory layering `scripts/dir-deps.py` uses to find wrong-way dependencies in the whole-engine build. Not the crate order (that is in [ARCHITECTURE.md](ARCHITECTURE.md#layers)) |
 
 ## History

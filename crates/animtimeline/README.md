@@ -3,12 +3,14 @@
 **CSS animations, CSS transitions and the Web Animations objects behind them, stepped by a clock your program holds.**
 
 [![Pipeline 2 of 4 · Style](https://img.shields.io/badge/pipeline-2_of_4_%C2%B7_Style-B6DE39?labelColor=181B17)](../../README.md)
-[![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Status: works without boxes](https://img.shields.io/badge/status-works_without_boxes-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
 Where it sits: Document › **Style** › Layout › Paint (it runs on the styles from [`cssstyle`](../cssstyle/README.md)). See the [pipeline graphic](../../README.md) at the top of the main README.
 
 Animation decides which animations each element has, how far along each one is at a given time, which value each animated property has at that moment, and which animation events fire. In a browser the page's rendering update drives it, once per frame. Here your program is the page: `update(document, time)` is one rendering update at the time you choose, so you can step an animation to exact times and read the values. Between updates time stands still, and nothing reads a clock or starts a timer.
+
+Animations you make yourself work the same way: `animate()` takes keyframes and timing as Rust values, as `element.animate()` does on the web, and the animation runs on the same clock. `advance(document, ms)` moves that clock forward by a step, which is what `Window.advance(ms)` of the public API will call.
 
 Stop here when you want styles at a moment in an animation, for example to test an animation, to export frames, or to drive your own renderer.
 
@@ -41,22 +43,27 @@ cargo test -p animtimeline
 | The time, from your program (`update`) | The document's and each element's animations (`getAnimations()`), with their play state, start and current time, and play, pause, seek, cancel and finish |
 | | The CSS animation and transition events (`animationstart`, `transitionend` and the rest), dispatched on the document's elements and recordable |
 | | Whether another update is needed (`needs_update`) |
+| Keyframes and timing as Rust values (`animate`, `new_animation`) | An `Animation` on that element: the Web Animations API of `element.animate()` without a script engine, its effect timing and keyframes (read and replaced), playback control and `commitStyles()` |
 
 ## What works today, and what is planned
 
-**Works today** (the first part, tested on its own):
+**Works today** (tested on its own):
 
 - CSS animations: interpolated opacity, lengths and colours, with the `animationstart` and `animationend` events.
 - The `Animation` object of a CSS animation: play state, pausing, seeking and playing again.
-- CSS transitions started by a style change, halfway and at their end, with `transitionrun`, `transitionstart` and `transitionend`.
+- CSS transitions started by a style change, halfway and at their end, with `transitionrun`, `transitionstart` and `transitionend`, including transitions from `@starting-style` rules for an element that has no earlier style.
+- The cascade after animations: an `!important` declaration wins over an animation, and a value that depends on an animated one (`em` lengths on an animated `font-size`) follows it.
+- Animations made by your program: `animate(element, keyframes, options)` and `new_animation` (the same, left idle), with offsets, easing, composite, `id` and a pseudo-element target; `Animation` reads and updates its effect timing (`getTiming`, `getComputedTiming`, `updateTiming`), reads and replaces its keyframes (`getKeyframes`, `setKeyframes`), sets the playback rate and start time, reverses, and reports and sets its replace state (`persist`) and `commitStyles()`. Arguments that the web refuses fail with the web's error name (`TypeError`, `InvalidStateError`...).
+- `advance(document, ms)`: the host's clock in steps.
 - Style resolved without a box tree: every resolution of an element's style counts as a style change for its animations.
 
 **Planned:**
 
 - Animations that need boxes: transforms with percentages (they resolve against a zero-sized box today), scroll and view timelines (inactive today because nothing is a scroll container), and animations on a compositing layer. These come with `rendertree` and a crate that composites.
-- Animations on pseudo-elements, which are resolved only when read today, and `@starting-style` transitions.
-- Animations created from script (`Element.animate()`, `new Animation()`) and the `ready` and `finished` promises. They need the language bindings, because there is no JavaScript engine here.
+- Animations on pseudo-elements, which are resolved only when read today.
+- The `ready` and `finished` promises, and the script-facing form of the API (`Element.animate()` itself). They need the language bindings, because there is no JavaScript engine here.
 - Telling your program when to call `update` beyond `needs_update`: the frame rate of animations is not exposed yet.
+- The animation, transition and Web Animations tests of the web-platform-tests in the engine's own test run. They are in the test scripts, not in this crate (see [docs/STUBS.md](../../docs/STUBS.md)).
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("animtimeline"); what follows is in [docs/plans/animtimeline.md](../../docs/plans/animtimeline.md).
 
@@ -68,13 +75,16 @@ Everything is in [src/lib.rs](src/lib.rs).
 |---|---|
 | `ANIMATION_LAYER` | Registers the animation layer with the DOM. Ensure it before a document's style is first read (before parsing), so that no style change is missed. |
 | `update(&Document, time_ms)` | One rendering update at `time_ms` milliseconds: update animations and send events, then resolve the document's style. |
+| `advance(&Document, delta_ms) -> f64` | One rendering update `delta_ms` after the last one (the first call starts the clock at 0); returns the new time. |
 | `needs_update(&Document) -> bool` | Whether some animation is running or pending, or has events to send. |
 | `timeline_current_time(&Document) -> Option<f64>` | `document.timeline.currentTime`. |
 | `animations(&Document)`, `element_animations(&Node) -> Vec<Animation>` | `document.getAnimations()` and `element.getAnimations()`. |
-| `Animation` | `kind()` (`AnimationKind::Css(name)`, `Transition(property)` or `Script(id)`), `target()`, `play_state()`, `pending()`, `current_time()`, `start_time()`, `playback_rate()`, `play()`, `pause()`, `cancel()`, `finish()`, `set_current_time(ms)`. |
+| `animate(&Node, &[Keyframe], &AnimateOptions) -> Result<Animation, AnimationError>`, `new_animation(...)` | `element.animate(keyframes, options)`: makes the animation and plays it; `new_animation` leaves it idle. `Keyframe::at(offset)` or `Keyframe::new()`, then `.property(name, value)` and `.easing(..)`; property names are the CSS ones or the web's camelCase. `AnimateOptions` holds `timing: Timing` (delay, end delay, fill, iteration start, iterations, duration, direction, easing), `id`, `composite` and `pseudo_element`. |
+| `Animation` | `kind()` (`AnimationKind::Css(name)`, `Transition(property)` or `Script(id)`), `target()`, `play_state()`, `pending()`, `current_time()`, `start_time()`, `playback_rate()`, `play()`, `pause()`, `cancel()`, `finish()`, `set_current_time(ms)`, and for the Web Animations API: `id()`, `set_id()`, `effect_timing()`, `computed_timing()`, `update_timing(&Timing)`, `keyframes()`, `set_keyframes(..)`, `set_playback_rate(r)`, `update_playback_rate(r)`, `reverse()`, `set_start_time(ms)`, `replace_state()`, `persist()`, `commit_styles()`. |
+| `AnimationError` | A refused argument or state: `name()` is the web's error name (`TypeError`, `InvalidStateError`, `NotSupportedError`...). |
 | `EventRecorder::new(&Document)`, `take() -> Vec<AnimationEvent>` | Records the CSS animation and transition events dispatched to a document: type, target, animation name or property, elapsed time, pseudo-element. |
 
-An animation that becomes pending is ready at an update. One that an update's style change creates starts at that update's time and runs from the next update on; one you play or pause between updates is ready at the next update, with that update's time.
+Playback changes are pending until the animation is ready, as on the web: `reverse()` or `update_playback_rate()` takes effect at the next update, and `play()` and `pause()` as well. An animation that becomes pending is ready at an update. One that an update's style change creates starts at that update's time and runs from the next update on; one you play or pause between updates is ready at the next update, with that update's time.
 
 ## Crates it pulls in
 
@@ -99,6 +109,8 @@ The time type and the animation data types (`WebAnimationTime`, `WebAnimationTyp
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
+The C functions that Rust calls in the C++ are declared once, in [include/margen/animtimeline.h](include/margen/animtimeline.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
+
 ## Build and test
 
 ```bash
@@ -108,4 +120,4 @@ cargo test -p animtimeline    # links and passes
 
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/animations.rs](tests/animations.rs) parses HTML with style sheets and steps the time to fixed points: a CSS animation's interpolated opacity, length and colour, and its `animationstart` and `animationend` events; the state of a CSS animation's `Animation` object through pausing, seeking and playing again; and a CSS transition started by a class change, halfway and at its end, with its events. The example above runs as a documentation test.
+Tests: [tests/web_animations.rs](tests/web_animations.rs) runs the real engine code on parsed documents: an animation made by the host on the document's time, `advance`, keyframe offsets, easing and property names, the arguments the web refuses, effect timing read and updated, keyframes read and replaced, playback rate, reverse and start time, replacement and `persist`, `commitStyles`, the implicit keyframe of a CSS animation, a custom property registered while it animates, a transition started by an edit the host makes, an animation on a pseudo-element, `@starting-style` transitions, and the cascade after animations. [tests/animations.rs](tests/animations.rs) parses HTML with style sheets and steps the time to fixed points: a CSS animation's interpolated opacity, length and colour, and its `animationstart` and `animationend` events; the state of a CSS animation's `Animation` object through pausing, seeking and playing again; and a CSS transition started by a class change, halfway and at its end, with its events. The example above runs as a documentation test.

@@ -113,6 +113,8 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 As in `domtree`, setting `MARGEN_NATIVE_ONLY` to a path substring compiles only the matching files, as a quick compile check.
 
+The C functions that Rust calls in the C++ are declared once, in [include/margen/cssstyle.h](include/margen/cssstyle.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
+
 ## Build and test
 
 ```bash

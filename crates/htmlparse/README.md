@@ -77,6 +77,8 @@ Plus the bridge between Rust and C++, [shim/htmlparse_ffi.cpp](shim/htmlparse_ff
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
+The C functions that Rust calls in the C++ are declared once, in [include/margen/htmlparse.h](include/margen/htmlparse.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
+
 ## Build and test
 
 ```bash

@@ -4,6 +4,8 @@ Go bindings for Margen's web APIs: the same `Document`, `Element`, `EventTarget`
 
 Status: **tested** with Go 1.22 on Linux in CI, against the C test double in `../testdouble`: the shared conformance suite (`../conformance`; 32 of its 34 cases run, 2 cannot exist in Go: no unpaired surrogates, no union of the wrong type), the package's own tests, and a per-call cost benchmark (`bench/bench.sh`). Not tested on Windows or macOS, and not yet run against the real library, which is still being built.
 
+Go is not one of Margen's supported languages yet (Rust, C, C++, Python and Bun are; [docs/BINDINGS.md](../../docs/BINDINGS.md#supported-languages-decided-2026-12-21)). This package is kept building and tested, and is not released or promised until Go is added to that list.
+
 ## How it works
 
 The package uses cgo. It links Margen's shared library and calls its C functions (the ABI is described in `docs/BINDINGS.md`).

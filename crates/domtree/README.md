@@ -154,6 +154,8 @@ The code under `native/` is this crate's own source: edit it here. Each file liv
 
 To check that a few files compile without building all 515, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
 
+The C functions that Rust calls in the C++ are declared once, in [include/margen/domtree.h](include/margen/domtree.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
+
 ## Build and test
 
 ```bash

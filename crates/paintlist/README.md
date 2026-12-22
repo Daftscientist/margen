@@ -54,7 +54,7 @@ cargo test -p paintlist
 
 **Planned:**
 
-- Painting a whole page into a display list: that is the planned `paintcompose` crate, the step missing between layout and `pixpaint`.
+- Painting every kind of page into a display list: that is the planned `paintcompose` crate, the step missing between layout and `pixpaint`. Simple pages (blocks, text, floats, borders, positioned boxes) go through [`boxpaint`](../boxpaint/README.md) today: [`examples/html-to-png`](../../examples/html-to-png/README.md) records its drawing commands into a display list.
 - The Rust API for form controls, filters and image buffers. The models and the filter graph are here and image buffers record lists, but the Rust API does not offer them yet. Their painting is `pixpaint`'s.
 - Drawable images straight from decoded frames, and colour spaces read from image profiles, which need a backend.
 - Paths made of rectangles, rounded rectangles, ellipses and arcs, which need a backend to be walked, transformed or hit-tested.
@@ -106,6 +106,8 @@ No Skia, font, decoder, DOM, style or rendering header is on the include path.
 | Form controls | The `ControlPart` models and `ControlFactory`, which asks the backend for the platform's controls |
 | The backend registry | `PaintBackend`, `NullPaintBackend`, `PreparedGlyphRun`, `NativeImageBackend` |
 
+
+The C functions that Rust calls in the C++ are declared once, in [include/margen/paintlist.h](include/margen/paintlist.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
 
 ## Build and test
 

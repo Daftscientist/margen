@@ -57,6 +57,111 @@ typedef struct margen_animation_event {
     size_t pseudo_element_len;
 } margen_animation_event;
 
+/*
+ * A property of a keyframe: a CSS property name (or a custom property, or the web's attribute name such as
+ * marginLeft) and its value as CSS text. UTF-8, not terminated. As an argument the strings are borrowed for
+ * the call; in a margen_computed_keyframe they are owned (free each with margen_animation_string_free()).
+ */
+typedef struct margen_keyframe_property {
+    const char* name;
+    size_t name_len;
+    const char* value;
+    size_t value_len;
+} margen_keyframe_property;
+
+/*
+ * A keyframe given by the host. has_offset is 0 for a keyframe without an offset. easing is CSS text (length 0:
+ * linear). composite: 0 auto, 1 replace, 2 add, 3 accumulate.
+ */
+typedef struct margen_keyframe {
+    int has_offset;
+    double offset;
+    const char* easing;
+    size_t easing_len;
+    int composite;
+    const margen_keyframe_property* properties;
+    size_t property_count;
+} margen_keyframe;
+
+/*
+ * The timing members to set (OptionalEffectTiming). `present` has one bit for each member that is given: 1 delay,
+ * 2 end_delay, 4 fill, 8 iteration_start, 16 iterations, 32 duration (a number of milliseconds), 64 duration
+ * "auto", 128 direction, 256 easing. Delay, end_delay and duration are in milliseconds. fill: 0 auto, 1 none,
+ * 2 forwards, 3 backwards, 4 both. direction: 0 normal, 1 reverse, 2 alternate, 3 alternate-reverse.
+ */
+typedef struct margen_timing {
+    uint32_t present;
+    double delay;
+    double end_delay;
+    double iteration_start;
+    double iterations;
+    double duration;
+    int fill;
+    int direction;
+    const char* easing;
+    size_t easing_len;
+} margen_timing;
+
+/*
+ * The arguments of Element.animate() and of the constructors: keyframes, timing, the effect's composite (0
+ * replace, 1 add, 2 accumulate), the animation's id and, for a pseudo-element target, its selector text (length
+ * 0: the element itself). play is 1 for animate() (the animation plays at once) and 0 for the constructors (the
+ * animation is idle until played).
+ */
+typedef struct margen_animate_request {
+    const margen_keyframe* keyframes;
+    size_t keyframe_count;
+    margen_timing timing;
+    int composite;
+    const char* id;
+    size_t id_len;
+    const char* pseudo_element;
+    size_t pseudo_element_len;
+    int play;
+} margen_animate_request;
+
+/*
+ * An effect's timing, specified (AnimationEffect.getTiming()) or computed (getComputedTiming()). duration_auto
+ * is 1 when the specified duration is "auto" (the computed one is always a number). Times are in milliseconds; an
+ * unresolved value has its *_resolved flag 0. easing is owned: free it with margen_animation_string_free().
+ */
+typedef struct margen_effect_timing {
+    double delay;
+    double end_delay;
+    int fill;
+    double iteration_start;
+    double iterations;
+    int duration_auto;
+    double duration;
+    int direction;
+    char* easing;
+    size_t easing_len;
+    double end_time;
+    double active_duration;
+    int local_time_resolved;
+    double local_time;
+    int progress_resolved;
+    double progress;
+    int current_iteration_resolved;
+    double current_iteration;
+} margen_effect_timing;
+
+/*
+ * A keyframe as getKeyframes() returns it. easing and the properties' strings are owned (free each string with
+ * margen_animation_string_free()); the properties array and the array of keyframes are freed by
+ * margen_animation_keyframes_free().
+ */
+typedef struct margen_computed_keyframe {
+    int has_offset;
+    double offset;
+    double computed_offset;
+    char* easing;
+    size_t easing_len;
+    int composite;
+    margen_keyframe_property* properties;
+    size_t property_count;
+} margen_computed_keyframe;
+
 /* ==== Functions ============================================================================================= */
 
 /*
@@ -153,6 +258,76 @@ void margen_animation_recorder_free(margen_animation_recorder* handle);
  */
 size_t margen_animation_recorder_take(margen_animation_recorder* handle, margen_animation_event** out);
 
+/* ---- Animations made by the host (Element.animate(), new KeyframeEffect(), new Animation()) ---- */
+
+/*
+ * A keyframe effect for `element` with the request's keyframes, timing and composite operation, and an animation
+ * of it on the document's timeline (playing when request->play is 1). Stores the animation as an owning handle in
+ * *out. Returns 0, or the WebKit ExceptionCode + 1 of the exception the web call would throw: a TypeError for bad
+ * keyframes or timing, a SyntaxError for a pseudo-element selector that does not parse.
+ */
+int margen_animation_animate(margen_dom_node* element, const margen_animate_request* request, margen_animation** out);
+
+/*
+ * The web's name of a WebKit exception code (as returned above, minus 1): "TypeError", "InvalidStateError"...
+ * A static string.
+ */
+const char* margen_animation_exception_name(int code);
+
+/*
+ * animation.id and its setter. The id is owned (free it with margen_animation_string_free()).
+ */
+void margen_animation_id(margen_animation* handle, char** id, size_t* length);
+
+void margen_animation_set_id(margen_animation* handle, const char* id, size_t length);
+
+/*
+ * effect.getTiming() (computed 0) or effect.getComputedTiming() (computed 1). Returns 1 for an animation without
+ * an effect, else 0.
+ */
+int margen_animation_effect_timing(margen_animation* handle, int computed, margen_effect_timing* out);
+
+/*
+ * effect.updateTiming(timing). Returns 0 or the exception code + 1.
+ */
+int margen_animation_update_timing(margen_animation* handle, const margen_timing* timing);
+
+/*
+ * effect.getKeyframes(): stores an array in *out and returns its length (free it with
+ * margen_animation_keyframes_free()). The properties of a keyframe are in no particular order.
+ */
+size_t margen_animation_keyframes(margen_animation* handle, margen_computed_keyframe** out);
+
+/*
+ * effect.setKeyframes(keyframes). Returns 0 or the exception code + 1.
+ */
+int margen_animation_set_keyframes(margen_animation* handle, const margen_keyframe* keyframes, size_t count);
+
+/*
+ * animation.playbackRate = rate, animation.updatePlaybackRate(rate) and animation.reverse() (0 or the exception
+ * code + 1).
+ */
+void margen_animation_set_playback_rate(margen_animation* handle, double rate);
+
+void margen_animation_update_playback_rate(margen_animation* handle, double rate);
+
+int margen_animation_reverse(margen_animation* handle);
+
+/*
+ * animation.startTime = time; `resolved` 0 sets it to null. Returns 0 or the exception code + 1.
+ */
+int margen_animation_set_start_time(margen_animation* handle, double time, int resolved);
+
+/*
+ * animation.replaceState: 0 active, 1 removed, 2 persisted. animation.persist(). animation.commitStyles() (0 or
+ * the exception code + 1).
+ */
+int margen_animation_replace_state(margen_animation* handle);
+
+void margen_animation_persist(margen_animation* handle);
+
+int margen_animation_commit_styles(margen_animation* handle);
+
 /*
  * The strings and arrays returned here are allocated here, so they are freed here.
  */
@@ -161,6 +336,8 @@ void margen_animation_string_free(char* string);
 void margen_animation_list_free(margen_animation** list);
 
 void margen_animation_events_free(margen_animation_event* events);
+
+void margen_animation_keyframes_free(margen_computed_keyframe* keyframes, size_t count);
 
 #ifdef __cplusplus
 }

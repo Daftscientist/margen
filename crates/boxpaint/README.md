@@ -1,10 +1,12 @@
 # boxpaint
 
-Decides what a laid-out page draws, and in which order. It takes boxes with their geometry and the style that painting reads (backgrounds, borders, text runs, stacking), and gives a flat list of drawing commands in CSS painting order.
+**What a laid-out page draws, and in which order: boxes in, drawing commands out, in CSS painting order.**
 
-It is the first crate of Margen that is new code and not WebKit's: safe Rust, `core` and `alloc` only (no `std`, no `unsafe`, no dependencies), licensed `MIT OR Apache-2.0`.
+[![Pipeline step 4 of 4: Paint](https://img.shields.io/badge/pipeline-4_of_4_%C2%B7_Paint-B6DE39?labelColor=181B17)](../../README.md)
+[![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Pure Rust](https://img.shields.io/badge/pure-Rust-353C2D?labelColor=181B17)](#build-and-test)
 
-## What it is
+Where it sits: Document › Style › Layout › **Paint** (the step before the pixels). See the [pipeline graphic](../../README.md) at the top of the main README.
 
 Painting a page has two halves. One knows CSS: which box is in front of which, where a background stops, how a border's corners join, which boxes an `overflow: hidden` cuts. The other knows pixels: how to fill a rectangle or draw a glyph. This crate is the first half, as a function from plain data to plain data:
 
@@ -12,7 +14,40 @@ Painting a page has two halves. One knows CSS: which box is in front of which, w
 BoxTree  ──  paint(&tree, &options)  ──▶  Vec<PaintItem>
 ```
 
-Nothing in it knows about the DOM, a style engine, a layout engine, fonts or a graphics library. The program around it fills a `BoxTree` from whatever laid the page out and hands each `PaintItem` to whatever draws. In Margen that is `boxlayout` on one side and `paintlist` on the other; [`examples/html-to-png`](../../examples/html-to-png/README.md) joins them.
+Nothing in it knows about the DOM, a style engine, a layout engine, fonts or a graphics library. The program around it fills a `BoxTree` from whatever laid the page out and hands each `PaintItem` to whatever draws. In Margen that is [`boxlayout`](../boxlayout/README.md) on one side and [`paintlist`](../paintlist/README.md) on the other; [`examples/html-to-png`](../../examples/html-to-png/README.md) joins them.
+
+It is the first crate of Margen that is new code and not WebKit's: safe Rust, `core` and `alloc` only (no `std`, no `unsafe`, no dependencies), licensed `MIT OR Apache-2.0`.
+
+Stop here when you want the drawing commands of a page for your own renderer: a GPU renderer, a terminal, a game.
+
+## Example
+
+A paragraph with a yellow background, a red border and one line of text. This is the documentation example in [src/lib.rs](src/lib.rs), so `cargo test -p boxpaint` runs it.
+
+```rust
+use boxpaint::{paint, BorderSide, BoxTree, Color, Edges, PaintBox, PaintItem, PaintOptions, Rect, TextFragment};
+
+let canvas = Rect::new(0.0, 0.0, 300.0, 100.0);
+let mut tree = BoxTree::new(canvas, PaintBox::block(canvas));
+
+// A paragraph with a yellow background and a red border, holding one line of text.
+let mut paragraph = PaintBox::block(Rect::new(10.0, 10.0, 280.0, 30.0));
+paragraph.background = Color::rgb(255, 255, 0);
+paragraph.border = Edges::all(BorderSide::solid(2.0, Color::rgb(255, 0, 0)));
+let paragraph = tree.append(tree.root(), paragraph);
+let line = TextFragment { rect: Rect::new(12.0, 12.0, 100.0, 20.0), baseline: 28.0, line: 0 };
+let text = tree.append(paragraph, PaintBox::text(vec![line], Color::BLACK, 16.0));
+
+let items = paint(&tree, &PaintOptions::default());
+// The background first, then the four sides of the border, then the text on top.
+assert_eq!(items.len(), 6);
+assert_eq!(items[0], PaintItem::Rect { rect: Rect::new(10.0, 10.0, 280.0, 30.0), color: Color::rgb(255, 255, 0) });
+assert!(matches!(items[5], PaintItem::Text { text: id, fragment: 0, .. } if id == text));
+```
+
+```bash
+cargo test -p boxpaint
+```
 
 ## What it takes and gives
 
@@ -24,7 +59,9 @@ Nothing in it knows about the DOM, a style engine, a layout engine, fonts or a g
 
 A text item names the run (box and index) and where its baseline starts; the caller, who has the characters and the font, draws it.
 
-## What it paints
+## What works today, and what is planned
+
+**Works today** (the first part, tested on its own):
 
 | CSS | How |
 |---|---|
@@ -39,9 +76,7 @@ A text item names the run (box and index) and where its baseline starts; the cal
 | `visibility: hidden` | The box draws nothing; its visible descendants still do |
 | Device pixels | Box edges and border widths are snapped to whole device pixels so that edges are sharp at any scale; a border never vanishes below one device pixel |
 
-## What it does not paint yet
-
-Background images and gradients, rounded corners (`border-radius`), `box-shadow`, `outline`, `text-shadow`, decoration styles other than a solid line (`wavy`, `dashed`...), list markers, images and form controls, transforms, filters, `clip-path`, masks, `mix-blend-mode`, and scrolling (an `overflow: scroll` box is clipped at its start position). The shades of `groove`, `ridge`, `inset` and `outset` borders are the border colour and two thirds of it; CSS leaves the shades to the engine, and browsers each use their own, so these borders differ a little from any one browser's (a black border looks flat). They are listed with their owner in [docs/STUBS.md](../../docs/STUBS.md).
+**Planned:** background images and gradients, rounded corners (`border-radius`), `box-shadow`, `outline`, `text-shadow`, decoration styles other than a solid line (`wavy`, `dashed`...), list markers, images and form controls, transforms, filters, `clip-path`, masks, `mix-blend-mode`, and scrolling (an `overflow: scroll` box is clipped at its start position). Most of these come with `paintcompose`, which paints with WebKit's own painters. The shades of `groove`, `ridge`, `inset` and `outset` borders are the border colour and two thirds of it; CSS leaves the shades to the engine, and browsers each use their own, so these borders differ a little from any one browser's (a black border looks flat). Each is listed with its owner in [docs/STUBS.md](../../docs/STUBS.md).
 
 ## Rust API
 
@@ -56,18 +91,9 @@ Background images and gradients, rounded corners (`border-radius`), `box-shadow`
 | `PaintItem` | The output: `Rect`, `Quad`, `Ellipse`, `Text`, `PushClip`/`PopClip`, `PushOpacity`/`PopOpacity` |
 | `Rect`, `Point`, `Edges`, `Color` | Geometry and colour as plain numbers |
 
-```rust
-use boxpaint::{paint, BoxTree, Color, PaintBox, PaintItem, PaintOptions, Rect};
+## Crates it pulls in
 
-// A page of 200 x 100 with one green block in it.
-let mut tree = BoxTree::new(Rect::new(0.0, 0.0, 200.0, 100.0), PaintBox::block(Rect::new(0.0, 0.0, 200.0, 100.0)));
-let mut block = PaintBox::block(Rect::new(10.0, 10.0, 50.0, 20.0));
-block.background = Color::rgb(0, 128, 0);
-tree.append(tree.root(), block);
-
-let items = paint(&tree, &PaintOptions::default());
-assert_eq!(items, [PaintItem::Rect { rect: Rect::new(10.0, 10.0, 50.0, 20.0), color: Color::rgb(0, 128, 0) }]);
-```
+None. `boxpaint` has no dependencies, not even other Margen crates, so a program that only wants painting order links no engine code. The program that uses it joins it to the crates around it ([`examples/html-to-png`](../../examples/html-to-png/README.md)).
 
 ## How it was written
 
@@ -81,13 +107,13 @@ The decision record ([docs/DECISIONS.md](../../docs/DECISIONS.md), 2026-12-21) s
 
 So **no file was ported**: there is no MPL-2.0, LGPL or BSD code in this crate, and nothing to record under ported files. The behaviour follows CSS 2.2 appendix E (painting order), CSS Backgrounds and Borders 3 (backgrounds, borders, the canvas background), CSS Text Decoration 3 (which boxes a decoration covers) and CSS Overflow 3 (what a clip covers).
 
-## Tests
+## Build and test
 
-```sh
+```bash
 cargo test -p boxpaint
 ```
 
-The crate has no native code, so it builds and tests in a second on any machine, and it builds for a target with no operating system (`cargo build -p boxpaint --target thumbv7em-none-eabihf`). Unit tests cover the geometry and the borders; `tests/order.rs` the painting order and stacking, `tests/inline.rs` lines, inline boxes and text decoration, `tests/clip.rs` clipping and opacity groups. The crate is tested end to end, against pixels, by [`examples/html-to-png`](../../examples/html-to-png/README.md).
+The crate has no native code, so it builds and tests in a second on any machine, and it builds for a target with no operating system (`cargo build -p boxpaint --target thumbv7em-none-eabihf`). Unit tests cover the geometry and the borders; [tests/order.rs](tests/order.rs) the painting order and stacking, [tests/inline.rs](tests/inline.rs) lines, inline boxes and text decoration, [tests/clip.rs](tests/clip.rs) clipping and opacity groups. The crate is tested end to end, against pixels, by [`examples/html-to-png`](../../examples/html-to-png/README.md).
 
 ## License
 

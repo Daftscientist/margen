@@ -4,6 +4,8 @@ Swift bindings for Margen's web APIs: the same `Document`, `Element`, `EventTarg
 
 Status: **tested** on Linux with Swift 5.10 in CI, against the C test double in `../testdouble`: the shared conformance suite (`../conformance`; 31 of its 34 cases run, 3 cannot exist in Swift: no unpaired surrogates, no union of the wrong type, closures cannot throw), 19 XCTest cases, and a per-call cost benchmark (`bench/bench.sh`). Not tested on macOS, and not yet run against the real library, which is still being built.
 
+Swift is not one of Margen's supported languages yet (Rust, C, C++, Python and Bun are; [docs/BINDINGS.md](../../docs/BINDINGS.md#supported-languages-decided-2026-12-21)). This package is kept building and tested, and is not released or promised until Swift is added to that list.
+
 ## How it works
 
 A small SwiftPM package. The C headers (see `docs/BINDINGS.md`) are imported as the module `CMargen`, and Swift calls the C functions directly; there is nothing to compile besides Swift.

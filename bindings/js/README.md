@@ -9,6 +9,8 @@ The web platform's own APIs (`Document`, `Element`, `EventTarget`, `Event` and f
 | Works in a `bun build --compile` executable | **yes** | not applicable |
 | Chosen | when running under Bun | otherwise |
 
+Bun is a supported language; Node is not yet (see [the supported languages](../../docs/BINDINGS.md#supported-languages-decided-2026-12-21)): its backend is kept building and tested, and is not promised.
+
 The choice is made when the library loads. `MARGEN_BACKEND=bun` or `MARGEN_BACKEND=node` overrides it (Bun can also load the addon, which the tests use to compare the two).
 
 ## Using it with Bun

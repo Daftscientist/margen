@@ -86,6 +86,7 @@
 #include <ranges>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/UUID.h>
+#include <wtf/text/StringBuilder.h>
 #include <wtf/text/TextStream.h>
 
 #if ENABLE(THREADED_ANIMATIONS)
@@ -2662,5 +2663,92 @@ void KeyframeEffect::updateComputedKeyframeOffsetsIfNeeded()
 
     m_needsComputedKeyframeOffsetsUpdate = false;
 };
+
+// The property a keyframe's name stands for: a CSS property name (margin-left), the web's attribute form of it
+// (marginLeft, with cssFloat and cssOffset for the two names that clash with script words), or a custom property.
+static std::optional<CSSPropertyID> keyframePropertyID(const String& name)
+{
+    if (name == "cssFloat"_s)
+        return CSSPropertyFloat;
+    if (name == "cssOffset"_s)
+        return CSSPropertyOffset;
+    if (name.isEmpty() || !name.containsOnlyASCII())
+        return std::nullopt;
+    // camelCase to kebab-case: every upper case letter is a new word (webkitMask is -webkit-mask, as the web does it).
+    StringBuilder builder;
+    for (auto character : StringView(name).codeUnits()) {
+        if (isASCIIUpper(character)) {
+            builder.append('-');
+            builder.append(toASCIILower(character));
+        } else
+            builder.append(character);
+    }
+    auto kebab = builder.toString().utf8();
+    auto id = findCSSProperty(kebab.data(), kebab.length());
+    if (id == CSSPropertyInvalid || id == CSSPropertyCustom)
+        return std::nullopt;
+    return id;
+}
+
+ExceptionOr<void> KeyframeEffect::setKeyframesFromHost(Document& document, Vector<HostKeyframe>&& keyframes)
+{
+    // https://drafts.csswg.org/web-animations-1/#processing-a-keyframes-argument
+
+    // The offsets must be in [0, 1] and, where given, not decreasing.
+    std::optional<double> previousOffset;
+    for (auto& keyframe : keyframes) {
+        if (!keyframe.offset)
+            continue;
+        auto offset = *keyframe.offset;
+        if (std::isnan(offset) || offset < 0 || offset > 1 || (previousOffset && offset < *previousOffset))
+            return Exception { ExceptionCode::TypeError, "Keyframe offsets must be between 0 and 1 and in order"_s };
+        previousOffset = offset;
+    }
+
+    CSSParserContext parserContext(document.cssParserContext());
+    Vector<ParsedKeyframe> parsedKeyframes;
+    for (auto& hostKeyframe : keyframes) {
+        ParsedKeyframe parsedKeyframe;
+        if (hostKeyframe.offset)
+            parsedKeyframe.offset = *hostKeyframe.offset;
+        parsedKeyframe.composite = hostKeyframe.composite;
+
+        if (hostKeyframe.easing.isEmpty()) {
+            parsedKeyframe.easing = "linear"_s;
+            parsedKeyframe.timingFunction = LinearTimingFunction::create();
+        } else {
+            auto timingFunction = CSSPropertyParserHelpers::parseEasingFunctionDeprecated(hostKeyframe.easing, parserContext);
+            if (!timingFunction)
+                return Exception { ExceptionCode::TypeError, "Keyframe easing is not a timing function"_s };
+            parsedKeyframe.easing = hostKeyframe.easing;
+            parsedKeyframe.timingFunction = WTF::move(timingFunction);
+        }
+
+        Ref style = parsedKeyframe.style;
+        for (auto& [name, value] : hostKeyframe.properties) {
+            if (isCustomPropertyName(name))
+                style->setCustomProperty(name, value, parserContext);
+            else if (auto property = keyframePropertyID(name))
+                style->setProperty(*property, value, parserContext);
+        }
+        // What the declarations became: a shorthand sets its longhands, a value that did not parse set nothing.
+        for (unsigned i = 0; i < style->propertyCount(); ++i) {
+            auto property = style->propertyAt(i);
+            if (property.id() == CSSPropertyCustom) {
+                const auto& name = property.cssName();
+                parsedKeyframe.customStyleStrings.set(name, style->getCustomPropertyValue(name));
+            } else
+                parsedKeyframe.styleStrings.set(property.id(), style->getPropertyValue(property.id()));
+        }
+        parsedKeyframes.append(WTF::move(parsedKeyframe));
+    }
+
+    m_parsedKeyframes = WTF::move(parsedKeyframes);
+    m_needsComputedKeyframeOffsetsUpdate = true;
+    // The blending keyframes are made from the parsed ones at the next style resolution of the target.
+    clearBlendingKeyframes();
+    invalidate();
+    return { };
+}
 
 } // namespace WebCore
