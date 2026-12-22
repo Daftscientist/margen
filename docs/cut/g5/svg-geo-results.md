@@ -145,3 +145,27 @@ and the layout repainter headers. Pairs are counted per file with its whole head
 | g5-svg-res (RenderSVGResourceMasker.cpp) | Still includes SVGContainerLayout.h without calling the class (it moved to layout/algorithms/g5/svg-geo/). |
 | R (final manifests) | docs/cut/G5-native-rendertree.sources lists the SVG files (rendertree, correct); the new layout and paint files and SVGContainerLayout.cpp's new path are in no manifest, and SVGContainerLayout.h should move next to its definition. |
 | P0 (plumbing) | margen_g5_plumbing has no S1A or S2A check yet. |
+
+## Verification
+
+- Every non-blank line of the 25 original files (the renderer files, SVGRenderSupport, SVGRenderingContext and
+  SVGContainerLayout.cpp, read from main) is in one of the new files, except 19 lines, all expected (multiset comparison
+  of non-blank lines, base against the tree files and the halves; no `#include` line is lost): the renamed definition
+  lines (`computeLogicalHeight` of the two foreignObject renderers and the four legacy `paint(PaintInfo&, const LayoutPoint&)`
+  definitions, which gained a named parameter in the half), and the file-local statics now in SvgGeometryShared.h (the root
+  default size constants and the lines using them, the two `markerForType` definitions and `currentContentTransformation`).
+- Object check on Depot (`margen-vendor --exec`; the 62 files compiled to objects with WebCore's compile command, then
+  `nm`; table under "Includes"): no tree object references a symbol defined in a layout or paint object; no layout object
+  references a paint or tree-forwarder symbol of the other half; the paint objects reference the layout family's install
+  function in the registrar only. Other tree objects of the SVG directory that call a paint half symbol: RenderSVGDOMUpdates.o.
+- `scripts/margen-vendor --syntax-check` of the 63 touched and new .cpp files: all OK, also with `-Werror=undefined-inline
+  -Werror=undefined-internal -Werror=missing-declarations -Werror=unused-function -UNDEBUG -DASSERT_ENABLED=1`.
+- `margen-vendor --syntax-check-built --bundles webkit/Source/WebCore webkit/Source/Margen` (after rebasing onto a8876ee36):
+  3315 checked, 0 failed; the seven baseline failures (SnapshotSerialize, InsertListCommand, FrameDestructionObserver,
+  LocalFrame, MarkedText, RenderLayerFilters, RenderView) are the same as at the base commit.
+- Engine job (`scripts/margen-engine`, on Depot, after rebasing onto main a8876ee36): build OK, plumbing 15 of 15, feature
+  tests 29 of 29, WPT subset 13951 of 15548 and LayoutTests 903 of 1074, both with no regression against their baselines.
+- `margen-build` on rendertree, svgdom, boxlayout, boxpaint, paintlist, domtree and cssstyle: all green, tests unchanged
+  (16, 5, 32, 52, 25, 15, 60). The other crates (animtimeline, cssparse, docshot, htmlparse, markdom, pixpaint) were built
+  green before the rebase and none of them includes a file this package touched.
+- `scripts/check-one-owner.py` and `scripts/check-doc-links.py` pass.
