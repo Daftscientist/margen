@@ -45,16 +45,12 @@
 #include <wtf/text/StringCommon.h>
 #include <wtf/text/WTFString.h>
 
-#if USE(CF)
-#include <CoreFoundation/CFString.h>
-#endif // USE(CF)
-
 #if ENABLE(JOURNALD_LOG)
 #include <stdlib.h>
 #include <unistd.h>
 #endif
 
-#if !RELEASE_LOG_DISABLED && !USE(OS_LOG)
+#if !RELEASE_LOG_DISABLED
 #include <wtf/StringPrintStream.h>
 #endif
 
@@ -71,15 +67,6 @@ static String createWithFormatAndArguments(const char* format, va_list args)
     auto formatSpan = unsafeSpan(format);
 
 ALLOW_NONLITERAL_FORMAT_BEGIN
-
-#if USE(CF)
-    if (contains(formatSpan, "%@"_span)) {
-        auto cfFormat = adoptCF(CFStringCreateWithCStringNoCopy(kCFAllocatorDefault, format, kCFStringEncodingUTF8, kCFAllocatorNull));
-        auto result = adoptCF(CFStringCreateWithFormatAndArguments(kCFAllocatorDefault, nullptr, cfFormat.get(), args));
-        va_end(argsCopy);
-        return result.get();
-    }
-#endif
 
     // Do the format once to get the length.
     char ch;
@@ -122,24 +109,7 @@ static void vprintf_stderr_common([[maybe_unused]] WTFLogChannel* channel, const
 
 ALLOW_NONLITERAL_FORMAT_BEGIN
 
-#if USE(CF)
-    if (contains(formatSpan, "%@"_span)) {
-        auto cfFormat = adoptCF(CFStringCreateWithCStringNoCopy(nullptr, format, kCFStringEncodingUTF8, kCFAllocatorNull));
-
-        auto str = adoptCF(CFStringCreateWithFormatAndArguments(nullptr, nullptr, cfFormat.get(), args));
-        CFIndex length = CFStringGetMaximumSizeForEncoding(CFStringGetLength(str.get()), kCFStringEncodingUTF8);
-        constexpr unsigned InitialBufferSize { 256 };
-        Vector<char, InitialBufferSize> buffer(length + 1);
-
-        CFStringGetCString(str.get(), buffer.mutableSpan().data(), length, kCFStringEncodingUTF8);
-
-        logToStderr(channel, buffer.span().data());
-        return;
-    }
-
-    // Fall through to write to stderr in the same manner as other platforms.
-
-#elif HAVE(ISDEBUGGERPRESENT)
+#if HAVE(ISDEBUGGERPRESENT)
     if (IsDebuggerPresent()) {
         size_t size = 1024;
         Vector<char> buffer(size);
@@ -544,12 +514,6 @@ static void NODELETE setStateOfAllChannels(WTFLogChannel* channels[], size_t cha
 
 void WTFInitializeLogChannelStatesFromString(WTFLogChannel* channels[], size_t count, const char* logLevel)
 {
-#if USE(OS_LOG) && !RELEASE_LOG_DISABLED
-    for (size_t i = 0; i < count; ++i) {
-        WTFLogChannel* channel = channels[i];
-        channel->osLogChannel = os_log_create(LOG_CHANNEL_WEBKIT_SUBSYSTEM, channel->name);
-    }
-#endif
 
     for (auto logLevelComponent : StringView::fromLatin1(logLevel).split(',')) {
         auto componentInfo = logLevelComponent.split('=');

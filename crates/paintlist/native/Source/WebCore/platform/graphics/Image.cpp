@@ -41,10 +41,6 @@
 #include <wtf/URL.h>
 #include <wtf/text/TextStream.h>
 
-#if USE(CG)
-#include <CoreFoundation/CoreFoundation.h>
-#endif
-
 namespace WebCore {
 
 Image::Image(ImageObserver* observer)

@@ -10,7 +10,6 @@ crates/domtree/native/Source/WebCore/dom/PointerEvent.h	os-cfg	4
 crates/domtree/native/Source/WebCore/dom/ViewportArguments.cpp	os-cfg	1
 crates/domtree/native/Source/WebCore/dom/ViewportArguments.h	os-cfg	1
 crates/domtree/native/Source/WebCore/dom/WindowFeatures.h	os-cfg	1
-crates/domtree/native/Source/WebCore/dom/editing/CharacterRange.h	os-header	1
 crates/domtree/native/Source/WebCore/html/HTMLAnchorElement.cpp	os-cfg	1
 crates/domtree/native/Source/WebCore/html/HTMLFormControlElement.cpp	os-cfg	1
 crates/domtree/native/Source/WebCore/html/HTMLTextFormControlElement.cpp	os-cfg	1
@@ -281,14 +280,12 @@ crates/internal/margen-skia/native/Source/ThirdParty/skia/src/utils/SkOSPath.h	o
 crates/internal/margen-skia/native/Source/ThirdParty/skia/src/xps/SkXPSDevice.cpp	os-cfg	1
 crates/internal/margen-skia/native/Source/ThirdParty/skia/src/xps/SkXPSDevice.h	os-cfg	1
 crates/internal/margen-skia/native/Source/ThirdParty/skia/src/xps/SkXPSDocument.cpp	os-cfg	1
-crates/internal/margen-wtf/native/Source/WTF/wtf/Assertions.cpp	os-header	2
+crates/internal/margen-wtf/native/Source/WTF/wtf/Assertions.cpp	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/Assertions.h	os-cfg	2
-crates/internal/margen-wtf/native/Source/WTF/wtf/Assertions.h	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/Assertions.h	std-hosted	4
 crates/internal/margen-wtf/native/Source/WTF/wtf/AvailableMemory.cpp	os-cfg	8
 crates/internal/margen-wtf/native/Source/WTF/wtf/AvailableMemory.cpp	os-header	3
 crates/internal/margen-wtf/native/Source/WTF/wtf/AvailableMemory.h	os-cfg	2
-crates/internal/margen-wtf/native/Source/WTF/wtf/BitVector.h	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/CheckedArithmetic.h	os-cfg	5
 crates/internal/margen-wtf/native/Source/WTF/wtf/DebugHeap.cpp	std-hosted	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/DebugHeap.h	os-header	1
@@ -301,10 +298,8 @@ crates/internal/margen-wtf/native/Source/WTF/wtf/FileSystem.cpp	os-cfg	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/FileSystem.cpp	os-header	5
 crates/internal/margen-wtf/native/Source/WTF/wtf/FileSystem.cpp	std-hosted	53
 crates/internal/margen-wtf/native/Source/WTF/wtf/FileSystem.h	os-header	1
-crates/internal/margen-wtf/native/Source/WTF/wtf/HashTraits.h	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/InlineASM.h	os-cfg	4
 crates/internal/margen-wtf/native/Source/WTF/wtf/Lock.cpp	os-header	1
-crates/internal/margen-wtf/native/Source/WTF/wtf/Lock.h	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/Lock.h	std-hosted	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/Locker.h	std-hosted	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/MemoryPressureHandler.cpp	os-cfg	1
@@ -324,9 +319,6 @@ crates/internal/margen-wtf/native/Source/WTF/wtf/ProcessMemoryStatus.h	os-cfg	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/RAMSize.cpp	os-cfg	2
 crates/internal/margen-wtf/native/Source/WTF/wtf/RAMSize.cpp	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/RefTrackerMixin.h	std-hosted	2
-crates/internal/margen-wtf/native/Source/WTF/wtf/RetainRef.h	os-header	2
-crates/internal/margen-wtf/native/Source/WTF/wtf/RunLoop.h	os-header	1
-crates/internal/margen-wtf/native/Source/WTF/wtf/RuntimeApplicationChecks.h	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/ScopedLeakSanitizerDisabler.h	os-cfg	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/SequesteredAllocator.h	os-header	2
 crates/internal/margen-wtf/native/Source/WTF/wtf/SequesteredImmortalHeap.h	os-header	6
@@ -335,7 +327,6 @@ crates/internal/margen-wtf/native/Source/WTF/wtf/StackTrace.h	os-header	2
 crates/internal/margen-wtf/native/Source/WTF/wtf/StdFilesystem.h	std-hosted	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/SystemMalloc.h	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/SystemTracing.h	os-cfg	1
-crates/internal/margen-wtf/native/Source/WTF/wtf/SystemTracing.h	os-header	2
 crates/internal/margen-wtf/native/Source/WTF/wtf/ThreadingEnums.h	os-cfg	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/UniStdExtras.h	os-cfg	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/UniStdExtras.h	os-header	1
@@ -384,10 +375,7 @@ crates/internal/margen-wtf/native/Source/WTF/wtf/text/StringImpl.cpp	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp	os-cfg	3
 crates/internal/margen-wtf/native/Source/WTF/wtf/unix/MemoryPressureHandlerUnix.cpp	os-header	1
 crates/internal/margen-wtf/native/Source/WTF/wtf/unix/UniStdExtrasUnix.cpp	os-header	1
-crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/BAssert.h	os-header	1
 crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/BPlatform.h	os-cfg	2
-crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/BVMTags.h	os-header	2
-crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/Gigacage.h	os-header	1
 crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/Mutex.h	std-hosted	3
 crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/SystemHeap.h	os-header	1
 crates/internal/margen-wtf/native/Source/bmalloc/bmalloc/SystemHeap.h	std-hosted	1
@@ -395,8 +383,6 @@ crates/internal/webdata/native/Source/WebCore/dom/SecurityOrigin.cpp	os-cfg	1
 crates/internal/webdata/native/Source/WebCore/dom/SecurityOriginData.cpp	os-cfg	1
 crates/internal/webdata/native/Source/WebCore/platform/LegacySchemeRegistry.cpp	os-cfg	1
 crates/internal/webdata/native/Source/WebCore/platform/MIMETypeRegistry.cpp	os-cfg	1
-crates/paintlist/native/Source/WebCore/platform/graphics/Image.cpp	os-header	1
-crates/pixpaint/native/Source/WebCore/platform/graphics/ImageUtilities.h	os-header	1
 crates/rendertree/shim/rendertree_ffi.cpp	std-hosted	3
 crates/support/resload/src/lib.rs	std	2
 crates/support/textshape/native/Source/WebCore/platform/glib/SystemSettings.cpp	os-cfg	1
@@ -434,5 +420,3 @@ crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystem
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.cpp	os-header	1
 crates/support/textshape/native/Source/WebCore/platform/graphics/skia/SkiaSystemFallbackFontCache.h	os-cfg	1
 crates/support/textshape/native/Source/WebCore/platform/text/BidiContext.cpp	std-hosted	1
-crates/svgdom/native/Source/WebCore/rendering/LocalFrameViewBase.h	os-cfg	2
-crates/svgdom/native/Source/WebCore/rendering/RenderInline.h	os-cfg	1

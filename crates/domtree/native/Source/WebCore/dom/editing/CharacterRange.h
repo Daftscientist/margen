@@ -25,10 +25,6 @@
 
 #pragma once
 
-#if USE(CF)
-#include <CoreFoundation/CoreFoundation.h>
-#endif
-
 #if USE(FOUNDATION)
 typedef struct _NSRange NSRange;
 #endif
@@ -48,11 +44,6 @@ struct CharacterRange {
 
     bool operator==(const CharacterRange&) const = default;
 
-#if USE(CF)
-    constexpr CharacterRange(CFRange);
-    constexpr operator CFRange() const;
-#endif
-
 #if USE(FOUNDATION)
     constexpr CharacterRange(NSRange);
     constexpr operator NSRange() const;
@@ -66,39 +57,5 @@ constexpr CharacterRange::CharacterRange(uint64_t location, uint64_t length)
 }
 
 WEBCORE_EXPORT WTF::TextStream& operator<<(WTF::TextStream&, const CharacterRange&);
-
-#if USE(CF)
-
-constexpr CharacterRange::CharacterRange(CFRange range)
-    : CharacterRange(range.location, range.length)
-{
-    ASSERT(range.location != kCFNotFound);
-}
-
-constexpr CharacterRange::operator CFRange() const
-{
-    CFIndex locationCF = location;
-    CFIndex lengthCF = length;
-    return { locationCF, lengthCF };
-}
-
-#endif
-
-#if USE(FOUNDATION) && defined(__OBJC__)
-
-constexpr CharacterRange::CharacterRange(NSRange range)
-    : CharacterRange { range.location, range.length }
-{
-    ASSERT(range.location != NSNotFound);
-}
-
-constexpr CharacterRange::operator NSRange() const
-{
-    NSUInteger locationNS = location;
-    NSUInteger lengthNS = length;
-    return { locationNS, lengthNS };
-}
-
-#endif
 
 } // namespace WebCore

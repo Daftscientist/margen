@@ -48,10 +48,6 @@
 #include <wtf/ExportMacros.h>
 #include <wtf/StdIntExtras.h>
 
-#if USE(OS_LOG)
-#include <os/log.h>
-#endif
-
 #if ENABLE(JOURNALD_LOG)
 #define SD_JOURNAL_SUPPRESS_LOCATION
 #include <systemd/sd-journal.h>
@@ -104,11 +100,7 @@
 
 #define WTF_PRETTY_FUNCTION __PRETTY_FUNCTION__
 
-#if USE(CF)
-#define WTF_ATTRIBUTE_NSSTRING(formatStringArgument, extraArguments) __attribute__((__format__(__NSString__, formatStringArgument, extraArguments)))
-#else
 #define WTF_ATTRIBUTE_NSSTRING WTF_ATTRIBUTE_PRINTF
-#endif
 
 #define WTF_ATTRIBUTE_PRINTF(formatStringArgument, extraArguments) __attribute__((__format__(printf, formatStringArgument, extraArguments)))
 
@@ -158,9 +150,6 @@ typedef struct {
     WTFLogChannelState state;
     const char* name;
     WTFLogLevel level;
-#if !RELEASE_LOG_DISABLED && USE(OS_LOG)
-    SUPPRESS_UNRETAINED_MEMBER __unsafe_unretained os_log_t osLogChannel;
-#endif
 } WTFLogChannel;
 
 typedef struct {
@@ -184,13 +173,8 @@ typedef struct {
     extern WTFLogChannel LOG_CHANNEL(name);
 
 #if !defined(DEFINE_LOG_CHANNEL)
-#if USE(OS_LOG)
-#define DEFINE_LOG_CHANNEL_WITH_DETAILS(name, initialState, level) \
-    WTFLogChannel LOG_CHANNEL(name) = { initialState, #name, level, OS_LOG_DEFAULT };
-#else
 #define DEFINE_LOG_CHANNEL_WITH_DETAILS(name, initialState, level) \
     WTFLogChannel LOG_CHANNEL(name) = { initialState, #name, level };
-#endif
 #endif
 
 // This file is included from C (not C++) files, so we can't say things like WTFLogChannelState::Off.
@@ -662,15 +646,9 @@ static constexpr bool unreachableForValue = false;
 
 /* RELEASE_LOG */
 
-#if USE(OS_LOG)
-#define PUBLIC_LOG    "{public}"
-#define PRIVATE_LOG   "{private}"
-#define SENSITIVE_LOG "{sensitive}"
-#else
 #define PUBLIC_LOG    ""
 #define PRIVATE_LOG   ""
 #define SENSITIVE_LOG ""
-#endif
 
 // Convenience macros.
 #define PUBLIC_LOG_STRING    PUBLIC_LOG    "s"
@@ -693,33 +671,6 @@ static constexpr bool unreachableForValue = false;
 
 #define RELEASE_LOG_WITH_LEVEL(channel, level, ...) ((void)0)
 #define RELEASE_LOG_WITH_LEVEL_IF(isAllowed, channel, level, ...) do { if (isAllowed) RELEASE_LOG_WITH_LEVEL(channel, level, __VA_ARGS__); } while (0)
-
-#elif USE(OS_LOG)
-
-#define RELEASE_LOG(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_ERROR(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log_error(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_FAULT(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log_fault(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_FAULT_WITH_PAYLOAD(channel, format, ...) do { \
-    RELEASE_LOG_ERROR(channel, format __VA_OPT__(, SAFE_PRINTF_TYPE(__VA_ARGS__))); \
-    std::array<char, 1024> buffer { }; \
-    SAFE_SPRINTF(std::span { buffer }, format, __VA_ARGS__); \
-    os_fault_with_payload(OS_REASON_WEBKIT, 0, nullptr, 0, buffer.data(), 0); \
-} while (0)
-#define RELEASE_LOG_INFO(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log_info(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_DEBUG(channel, ...) WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN SUPPRESS_UNCOUNTED_LOCAL os_log_debug(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__) WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
-#define RELEASE_LOG_WITH_LEVEL(channel, logLevel, ...) do { \
-    if (LOG_CHANNEL(channel).level >= (logLevel)) \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN \
-        SUPPRESS_UNCOUNTED_LOCAL os_log(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__); \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_END \
-} while (0)
-
-#define RELEASE_LOG_WITH_LEVEL_IF(isAllowed, channel, logLevel, ...) do { \
-    if ((isAllowed) && LOG_CHANNEL(channel).level >= (logLevel)) \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN \
-        SUPPRESS_UNCOUNTED_LOCAL os_log(LOG_CHANNEL(channel).osLogChannel, __VA_ARGS__); \
-WTF_ALLOW_UNSAFE_BUFFER_USAGE_END \
-} while (0)
 
 #elif ENABLE(JOURNALD_LOG)
 

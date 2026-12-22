@@ -45,10 +45,6 @@
 #include <wtf/WeakHashSet.h>
 #include <wtf/text/WTFString.h>
 
-#if USE(CF)
-#include <CoreFoundation/CFRunLoop.h>
-#endif
-
 // Margen: which backend RunLoop uses.
 //
 // PlatformUse.h picks GLib's main loop for GLib ports (USE(GLIB_EVENT_LOOP)). In Margen no library owns
@@ -113,13 +109,8 @@ struct SchedulePairHash;
 using SchedulePairHashSet = HashSet<Ref<SchedulePair>, SchedulePairHash>;
 #endif
 
-#if USE(CF)
-using RunLoopMode = CFStringRef;
-#define DefaultRunLoopMode kCFRunLoopDefaultMode
-#else
 using RunLoopMode = unsigned;
 #define DefaultRunLoopMode 0
-#endif
 
 // Classes that offer Timers should be ref-counted of CanMakeCheckedPtr. Please do not add new exceptions.
 template<typename T> struct IsDeprecatedTimerSmartPointerException : std::false_type { };
@@ -381,20 +372,12 @@ private:
     void registerTimer(TimerBase&);
     void unregisterTimer(TimerBase&);
 
-#if ENABLE(UNFAIR_LOCK)
-    mutable UnfairLock m_registeredTimerLock;
-#else
     mutable Lock m_registeredTimerLock;
-#endif
     HashSet<TimerBase *> m_registeredTimers;
 
     Deque<Function<void()>> m_currentIteration;
 
-#if ENABLE(UNFAIR_LOCK)
-    UnfairLock m_nextIterationLock;
-#else
     Lock m_nextIterationLock;
-#endif
     Deque<Function<void()>> m_nextIteration WTF_GUARDED_BY_LOCK(m_nextIterationLock);
 
     bool m_isFunctionDispatchSuspended { false };
