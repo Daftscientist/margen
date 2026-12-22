@@ -1,38 +1,199 @@
-# Licensing: obligations and release checklist
+# Licensing
 
-Not legal advice. Have a lawyer review this before distributing binaries, especially the static-linking and relinking points.
+How Margen's files are licensed, what that asks of a program that uses them, and how the licence records are kept right.
 
-## What applies
+**Not legal advice.** The project's owner has not yet had a lawyer review this. Read [Open questions](#open-questions-for-the-legal-review) before shipping a binary.
 
-Margen is a derivative of WebKit. The licence map is in [LICENSE.md](../LICENSE.md); attribution and the trademark statement are in [NOTICE.md](../NOTICE.md).
+Contents: [In short](#in-short) · [How a file's licence is found](#how-a-files-licence-is-found) · [Margen's own code](#margens-own-code) · [Files from WebKit](#files-from-webkit) · [Third-party code](#third-party-code) · [Generated files](#generated-files) · [The crates](#the-crates) · [Using Margen in your program](#using-margen-in-your-program) · [Contributing](#contributing) · [Keeping the records right](#keeping-the-records-right) · [Open questions](#open-questions-for-the-legal-review) · [Release checklist](#release-checklist)
 
-**Hosting is not distribution.** The LGPL's obligations start when copies of the library go to other people (binaries, crates, wheels, npm packages, container images, downloads). Keeping the repository private, and internal use, trigger nothing. The repository can start private and become public at the first release; nothing in the licence forces it to be public earlier.
+## In short
 
-**When Margen is distributed** (LGPL 2.1; verify against the full text in `COPYING.LGPL-2.1`):
+- Margen is licensed **file by file**. Each file has the licence of where it came from: WebKit's files keep WebKit's licences, third-party code keeps its own, and what Margen's contributors wrote is **`MIT OR Apache-2.0`**.
+- The engine itself is WebKit's code, so most of the crates contain files under the **LGPL** (version 2.1, or version 2, "or any later version") and the **2-clause BSD licence**. A crate with no LGPL file is free of the LGPL's duties; [the table below](#the-crates) says which those are today.
+- Every file's licence is recorded three ways: in the file (an `SPDX-License-Identifier` line, or WebKit's own notice), in [`REUSE.toml`](../REUSE.toml) (checked by `reuse lint`), and in [`licences.tsv`](licences.tsv), one row for every file that is not under Margen's own licence.
+- Hosting the repository, and using Margen inside your company, trigger none of this. The LGPL's duties start when you give copies of a crate, or of a program that contains one, to other people.
 
-1. **Source.** Recipients get the complete corresponding source of the LGPL-covered library, including every Margen modification (or a written offer, valid for at least three years). The simplest way is a public repository at the exact release tag, linked from the package metadata.
-2. **Modification notices (section 2a).** Every modified LGPL file carries a prominent notice that it was changed, and the date. Modified files are listed by `git diff --name-status webkitgtk-2.54.3-pristine -- webkit` (status `M`); a release script adds the notice comment (see the checklist).
-3. **Keep notices.** All copyright and licence headers stay. Binary distributions include the LGPL text and the notices of the BSD and other bundled components (`THIRD_PARTY_NOTICES.md`, generated from the third-party directories that remain in the tree at release; many, such as ANGLE and pdf.js, were removed in Phase 1).
-4. **Relinking (section 6).** Applications that use the library can have any licence, but users must be able to modify the library and relink the application against it. Ship `libmargen` as a shared library (simplest), or ship the object files needed to relink. Language packages that bundle the shared library satisfy this if a user can swap in their own build; document how.
+## How a file's licence is found
 
-   > **Needs review for the crates.** This item was written for the single-library design, one shared `libmargen`. The crates instead build static libraries that Cargo links into the application, so a user cannot swap the library by replacing one file. How the relinking obligation is met for statically linked crates (for example by shipping the object files or the application's source and build, or by offering a shared-library build) has not been worked out and needs legal review.
-5. **No extra restrictions** on the library, such as terms that forbid debugging a modified build.
+In this order:
 
-**Why Margen's own code is LGPL-2.1-or-later.** Code that becomes part of the same library as WebCore must be distributed under the LGPL as a whole, so the new library code uses the same licence. Applications built on Margen are not affected.
+1. **An `SPDX-License-Identifier` line in the file.** This is the answer. Files the project wrote have one; some files from other projects have one too.
+2. **The licence notice in the file's header comment.** WebKit's files carry the full text of their licence there. [`scripts/crate-licence.py`](../scripts/crate-licence.py) reads it (the licence, its version, and whether it says "or any later version") and writes the result to `REUSE.toml` and to `licences.tsv`.
+3. **The rule for the directory**, for a file with neither: a document, a data file, a build file. [`REUSE.toml`](../REUSE.toml) opens with these rules, each with a comment saying why. A file in WebKit's own tree with no notice takes the licence WebKit gives its directory (WebCore's `LICENSE-LGPL-2.1`), so it is treated as LGPL; a file under none of these rules is Margen's own.
 
-**New crates written from the specifications are `MIT OR Apache-2.0`** (rule of 2026-12-21, [DECISIONS.md](DECISIONS.md), "when a crate may be rewritten in Rust, and how the licence stays clean"). A crate that was written for Margen without taking code from WebKit or another project is not part of WebCore's library and does not need the LGPL; [`boxpaint`](../crates/boxpaint/README.md) and the [`html-to-png`](../examples/html-to-png/README.md) example are the first, and carry `LICENSE-MIT` and `LICENSE-APACHE` in their folders. A crate that ports WebCore files keeps their licences. Every Rust crate's README says which method it used, and for ports the files it came from.
+Licence texts (`LICENSE*`, `COPYING*`, `OFL.txt`) are not code and are left out of all of this. The full text of every licence used is in [`LICENSES/`](../LICENSES/LGPL-2.1-or-later.txt) (one file per licence, named by its SPDX identifier), as the [REUSE](https://reuse.software) standard asks. `reuse lint` passes and runs on every push.
 
-**Naming.** Renaming is fine; the licence does not restrict the name. "WebKit" is Apple's trademark: use it descriptively ("based on WebKit"), do not imply endorsement, and keep the disclaimer in `NOTICE.md`.
+To see the licence of one file: look for `SPDX-License-Identifier` in it, or look it up in `licences.tsv` (a file that is not listed there is under `MIT OR Apache-2.0`). To see the licences of a crate's files together: `python3 scripts/crate-licence.py --crate boxlayout`.
 
-**Mixed licences inside the tree.** WebCore, WTF and bmalloc files are mostly LGPL-2-or-later with some BSD-2-clause files. All are compatible with LGPL distribution; keep each file's header. Nobody has audited the third-party directories for anything incompatible (for example GPL-only code); the checklist includes a scan.
+## Margen's own code
 
-## Release checklist (before the first binary distribution or the public flip)
+Everything the project writes itself is `MIT OR Apache-2.0`, at your choice ([LICENSE-MIT](../LICENSE-MIT), [LICENSE-APACHE](../LICENSE-APACHE)), copyright "Margen contributors": the Rust crates, the C headers and the glue code (`shim/`, `include/`) around the engine, scripts and build tooling, tests, documents, examples and the language packages. Crates written from the specifications without WebKit's code (`boxpaint`, `webleaf`, the platform hosts) are entirely in this class, so a program that uses only them owes nothing beyond the MIT or Apache notice.
 
-- [ ] Run a licence scan over the shipped file set (SPDX identifiers and headers); investigate anything that is not LGPL-compatible.
-- [ ] Add modification notices to every modified LGPL file (script, driven by the diff against the pristine tag).
-- [ ] Generate `THIRD_PARTY_NOTICES.md` from the third-party directories still present.
-- [ ] Decide the copyright holder name for Margen files (placeholder: "Margen contributors") and set the real git author identity.
-- [ ] Re-check tracked files and history for machine-specific or personal details (the history was rebuilt clean before the first push).
-- [ ] Choose the distribution form that satisfies relinking (open for the statically linked crates; see item 4) and document how to swap it in each language package.
-- [ ] Legal review.
+Two kinds of files that Margen wrote are **not** `MIT OR Apache-2.0`, on purpose:
+
+- **C++ written as part of the engine library**, under `webkit/` and the crates' `native/` folders: the code that splits WebKit's renderers into stages, and the registrations built into the engine. It is compiled into the same library as WebCore and much of it contains function bodies moved unchanged out of WebKit files, so each such file keeps the tag `LGPL-2.1-or-later` that it was written with. The embedding layer and the engine's own test programs in `Source/Margen/`, which were written from scratch, are `MIT OR Apache-2.0`. A file can move to `MIT OR Apache-2.0` later by changing its tag, once someone has checked that it contains nothing from WebKit.
+- **Files generated from WebKit's WebIDL files** (see [Generated files](#generated-files)).
+
+Until 2026-12-22 all of Margen's own code, scripts included, was tagged `LGPL-2.1-or-later`. The tags of the files that are not in the two groups above were changed in one commit; the reasoning is in [DECISIONS.md](DECISIONS.md) ("the licensing model").
+
+## Files from WebKit
+
+The WebCore, WTF and bmalloc files come from WebKitGTK 2.54.3. Each keeps the licence in its own header, **including the files Margen has changed**: changing a file does not change its licence. The licences found:
+
+| Licence | What it is | Typical files |
+|---|---|---|
+| `BSD-2-Clause` | Permissive: keep the copyright notice and the disclaimer. | Files written by Apple, which are most of WebKit's files |
+| `BSD-3-Clause` | Permissive, and the author's name may not be used to endorse your product. | Google's contributions and BSD libraries that WebKit includes |
+| `LGPL-2.0-or-later` | The GNU Library General Public Licence 2, or any later version. You may use such a file under the LGPL 2.1. | The older, KDE-derived files (DOM, rendering, SVG) |
+| `LGPL-2.1-or-later` | The GNU Lesser General Public Licence 2.1, or any later version. | Newer files, and the engine files of Margen described above |
+| `(LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-only)` | Files that came with Netscape's tri-licence notice: you pick one. Margen uses them under the LGPL. | A few DOM and platform files |
+| `LGPL-2.0-only` | The LGPL 2 without "or later". See the [open questions](#open-questions-for-the-legal-review). | Five table-layout files in `rendering/` |
+| others | `MIT`, `Apache-2.0`, `MPL-1.1`, `ISC` | A few files of other authors inside WebCore and WTF |
+
+**Which files are portable with attribution, and which need a clean-room rewrite.** [`licences.tsv`](licences.tsv) has a column `kind`. `permissive` means the file can be copied or translated into code under another licence as long as its copyright notice stays. `copyleft` means a copy or translation is itself bound by the LGPL (or MPL or GPL): a crate that wants to be free of it has to rewrite the file from the specifications ([DECISIONS.md](DECISIONS.md), 2026-12-21, "when a crate may be rewritten in Rust, and how the licence stays clean"). For one crate:
+
+```bash
+awk -F'\t' '$6 == "boxlayout" && $3 == "copyleft"' docs/licences.tsv   # what stands between boxlayout and MIT OR Apache-2.0
+python3 scripts/crate-licence.py --crate boxlayout                       # the counts per licence
+```
+
+**Modification notices.** The LGPL asks that a changed file says it was changed, and when (section 2a). Margen's change history from the tag `webkitgtk-2.54.3-pristine` is public, but the notice inside each modified file is **not written yet**. It is a step of the [release checklist](#release-checklist).
+
+## Third-party code
+
+Libraries inside the tree keep their own licences, in their files and in the `LICENSE*` files next to them. [`licences.tsv`](licences.tsv) shows each of their files with `origin` set to `third-party`. The main ones:
+
+| Code | Where | Licence |
+|---|---|---|
+| Skia | `crates/internal/margen-skia/native/Source/ThirdParty/skia` | `BSD-3-Clause` (a few files `MIT`) |
+| ICU headers | `webkit/Source/WTF/icu` | `Unicode-DFS-2016` |
+| mimalloc | `webkit/Source/bmalloc/mimalloc` | `MIT` |
+| libpas, simdutf, fast_float, dragonbox, libc++, simde, double-conversion | `webkit/Source/bmalloc`, `webkit/Source/WTF` | Their own: `BSD-2-Clause`, `MIT`, `Apache-2.0`, `Apache-2.0 WITH LLVM-exception`, `BSD-3-Clause` |
+| xdgmime, unifdef | `webkit/Source/ThirdParty` | `LGPL-2.0-or-later` (xdgmime is also offered under the Academic Free License), `BSD-2-Clause` |
+| Fonts in tests and in the brand pack | `**/tests/data`, `docs/assets/brand/fonts` | `OFL-1.1` (Inter, Poppins, Noto, Rochester), `CC0-1.0` (the Ahem test font), `BSD-3-Clause` (Chromium's variable-font test fonts) |
+| Standards test data | `crates/support/webleaf/tests/data` | web-platform-tests `BSD-3-Clause`, WHATWG `CC-BY-4.0`, Unicode `Unicode-3.0` |
+
+Nobody has audited these directories for a licence that does not fit (for example a GPL-only file) except through the scan this page describes; see the [open questions](#open-questions-for-the-legal-review).
+
+## Generated files
+
+A generated file has the licence of the files it is generated from.
+
+| Generated by | Output | Licence |
+|---|---|---|
+| `margen-bindgen`, from the WebIDL files | The C, C++ and Rust API of each group (`crates/internal/margen-bindgen/generated/`, `crates/*/include/margen/`) | `LGPL-2.1-or-later`: the WebIDL files come from WebKit and are LGPL or BSD, and the glue is compiled with WebCore. The generator's own source is `MIT OR Apache-2.0`; the tag its templates write into the output is the output's |
+| `margen-docgen`, from `docs/reference` and the WebIDL | The signatures in the API documents (`crates/internal/margen-docgen/generated/`) | `LGPL-2.1-or-later`, for the same reason |
+| The engine build, from WebCore's inputs | `crates/*/native/generated/` | `LGPL-2.1-or-later` unless the file says otherwise |
+| gi-docgen, from the WebKitGTK headers | `webkit/Documentation` | `BSD-2-Clause AND LGPL-2.1-or-later`. The files' own tag, `BSD, LGPL-2.1`, is not a valid SPDX expression, so `REUSE.toml` states the closest valid one |
+
+## The crates
+
+Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **all** the files in the crate's folder (native code, tests and test data included). `scripts/crate-licence.py` writes it and the Checks workflow keeps it current. `AND` means every part applies to the files of that licence; `OR` is a choice.
+
+<!-- crate-table:begin (written by scripts/crate-licence.py --write) -->
+
+| Crate | Licence expression | Files under the project's own licence | Portable with attribution | Copyleft (LGPL and similar) |
+|---|---|---|---|---|
+| `animtimeline` (`crates/animtimeline`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 13 | 120 | 7 |
+| `boxlayout` (`crates/boxlayout`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND (MIT OR Apache-2.0)` | 14 | 153 | 5 |
+| `boxpaint` (`crates/boxpaint`) | `MIT OR Apache-2.0` | 12 | 0 | 0 |
+| `cssparse` (`crates/cssparse`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 11 | 1026 | 109 |
+| `cssstyle` (`crates/cssstyle`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 15 | 349 | 105 |
+| `docshot` (`crates/docshot`) | `MIT OR Apache-2.0` | 49 | 0 | 0 |
+| `domtree` (`crates/domtree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 17 | 926 | 382 |
+| `engine-tests` (`crates/internal/engine-tests`) | `MIT OR Apache-2.0` | 7 | 0 | 0 |
+| `gfxtypes` (`crates/internal/gfxtypes`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 25 | 161 | 23 |
+| `html-to-png` (`examples/html-to-png`) | `CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 27 | 3 | 0 |
+| `htmlparse` (`crates/htmlparse`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 10 | 13 | 3 |
+| `imgcodec` (`crates/support/imgcodec`) | `(LGPL-2.1-only OR MPL-1.1 OR GPL-2.0-only) AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 33 | 28 | 6 |
+| `leaf-compare` (`crates/internal/leaf-compare`) | `MIT OR Apache-2.0` | 5 | 0 | 0 |
+| `margen-abi` (`crates/internal/margen-abi`) | `MIT OR Apache-2.0` | 23 | 0 | 0 |
+| `margen-bindgen` (`crates/internal/margen-bindgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 346 | 0 | 59 |
+| `margen-build` (`crates/internal/margen-build`) | `MIT OR Apache-2.0` | 6 | 0 | 0 |
+| `margen-docgen` (`crates/internal/margen-docgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 34 | 0 | 42 |
+| `margen-fuzz` (`fuzz`) | `MIT OR Apache-2.0` | 533 | 0 | 0 |
+| `margen-host-std` (`crates/hosts/margen-host-std`) | `MIT OR Apache-2.0` | 12 | 0 | 0 |
+| `margen-host-test` (`crates/hosts/margen-host-test`) | `MIT OR Apache-2.0` | 4 | 0 | 0 |
+| `margen-platform` (`crates/internal/margen-platform`) | `MIT OR Apache-2.0` | 19 | 0 | 0 |
+| `margen-skia` (`crates/internal/margen-skia`) | `BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND MIT` | 11 | 3006 | 0 |
+| `margen-wtf` (`crates/internal/margen-wtf`) | `LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND MPL-1.1 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND ISC AND MIT` | 26 | 745 | 95 |
+| `markdom` (`crates/markdom`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 10 | 82 | 24 |
+| `paintlist` (`crates/paintlist`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND (MIT OR Apache-2.0)` | 19 | 162 | 55 |
+| `pixpaint` (`crates/pixpaint`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND CC0-1.0 AND (MIT OR Apache-2.0)` | 17 | 81 | 41 |
+| `rendertree` (`crates/rendertree`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 11 | 0 | 7 |
+| `resload` (`crates/support/resload`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 14 | 102 | 32 |
+| `stylecompose` (`crates/stylecompose`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 9 | 15 | 16 |
+| `svgdom` (`crates/svgdom`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 10 | 227 | 333 |
+| `textshape` (`crates/support/textshape`) | `LGPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)` | 23 | 94 | 22 |
+| `webdata` (`crates/internal/webdata`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 12 | 60 | 6 |
+| `webleaf` (`crates/support/webleaf`) | `BSD-3-Clause AND CC-BY-4.0 AND CC0-1.0 AND OFL-1.1 AND Unicode-3.0 AND (MIT OR Apache-2.0)` | 35 | 34 | 0 |
+| `webnames` (`crates/internal/webnames`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 11 | 22 | 4 |
+
+**Crates with no copyleft file today:** `boxpaint`, `docshot`, `engine-tests`, `html-to-png`, `leaf-compare`, `margen-abi`, `margen-build`, `margen-fuzz`, `margen-host-std`, `margen-host-test`, `margen-platform`, `margen-skia`, `webleaf`.
+
+<!-- crate-table:end -->
+
+A crate with a copyleft file is, as a built library, licensed under the LGPL (see the next section). To make such a crate free of it, its copyleft files have to be rewritten from the specifications; `licences.tsv` lists them. The column of files that are **portable with attribution** counts the BSD, MIT and similar files, which can be translated with their notices kept.
+
+## Using Margen in your program
+
+This section says what the licences ask of a program that gives Margen to other people. It is a summary of the licence texts (the [LGPL 2.1](../LICENSES/LGPL-2.1-or-later.txt), section 6, and the others), not a substitute for them.
+
+**Which duties apply.** Only the crates you use count. If a crate has no copyleft file (see the last line of the table above), you owe its copyright and licence notices (`MIT OR Apache-2.0`, BSD) in your documentation or an about box, and nothing else. If it has LGPL files, the rest of this section applies to that crate's built library.
+
+**Your program can have any licence**, including closed source, as long as it only *uses* the LGPL part: it calls the crates' functions and does not copy WebKit's code into itself. Margen's Rust and C interfaces are thin, and a program that uses them is a "work that uses the Library" in the sense of the LGPL.
+
+**What you must give the people who get your program** (LGPL 2.1, section 6, and the notices of the BSD files):
+
+1. A notice that your program uses Margen and that Margen is covered by the LGPL, with a copy of the LGPL text and of the other licence texts of the files you ship (`LICENSES/` has them). Keep every copyright notice. The BSD licences ask for their notices in your documentation when you ship binaries.
+2. The **source of the LGPL part, including every change you made to it**, or a written offer, valid for three years, to give it. The simplest way is to link to the public repository at the exact release tag you built from, and to publish your changes beside it.
+3. A way for the people who get your program to **replace the library with a modified one and still run your program**. This duty depends on how you link, below.
+4. Terms for your program that allow its users to modify it for their own use and to reverse engineer it as far as needed to debug such a change. You may not forbid these.
+
+**Dynamic linking** (the easy case). If your program loads Margen as a shared library (`libmargen.so`, or a `cdylib` you build from the crates) that a user can replace, duty 3 is met by that: the user swaps the file. You give the library's source (duty 2) and the notices (duty 1); your own code stays closed. This is the form to prefer for a closed-source program.
+
+**Static linking** (what Cargo does by default). The crates build static libraries that Cargo links into your executable, so the library is *inside* your program and a user cannot replace a file. The LGPL then asks that the user can **relink**: give them the object files of your program (not its source) and the way to link them with a modified library, or give your program's source and build, or use a shared library. A closed-source program that links the LGPL crates statically and ships only the finished executable does not meet the LGPL. How to meet it for programs built by Cargo is not settled ([open questions](#open-questions-for-the-legal-review)); until it is, ship a shared library.
+
+**Language packages.** The packages for Bun, Python and the other languages are source under `MIT OR Apache-2.0` that loads the library through the C interface. That is dynamic linking: ship the library as a separate file the user can replace, and give its source.
+
+**What does not change.** Your program's licence does not become LGPL, MIT or BSD because it uses Margen. Files you write are yours. Files of Margen that you copy into your program, rather than link, keep their licences and bind you to them.
+
+## Contributing
+
+The rule is *inbound = outbound*: a contribution is licensed under the licence of the file it goes into, and a new file under `MIT OR Apache-2.0`. Commits carry a `Signed-off-by` line, the Developer Certificate of Origin. [CONTRIBUTING.md](../CONTRIBUTING.md#licensing-of-your-contribution) says what that asks of a contributor.
+
+## Keeping the records right
+
+| What | Kept right by |
+|---|---|
+| `REUSE.toml`, `licences.tsv`, each crate's `license`, the table above | `python3 scripts/crate-licence.py --write` writes them. `python3 scripts/crate-licence.py`, run on every push by the Checks workflow, fails when any of them is out of date |
+| That every file has a licence and a copyright holder, and that every licence text is in `LICENSES/` | `reuse lint`, run on every push by the Checks workflow |
+| That a file you add keeps the licence of its source | Review. A new file with a notice that `REUSE.toml` has not seen makes `crate-licence.py` fail: run it with `--write` and look at the licence it found |
+
+A file that `crate-licence.py` misreads is fixed by giving the file an `SPDX-License-Identifier` line, which wins over everything, or by a rule in the script. Moving a file between `webkit/` and a crate, or between crates, needs nothing for `REUSE.toml`, which names files by name and not by place. A crate's `license` and `licences.tsv` do change when files move, and the check says so.
+
+## Open questions for the legal review
+
+These are decisions this work could not make for the owner.
+
+1. **Relinking for statically linked crates.** How a closed-source program built with Cargo meets duty 3 above: shipping object files, offering a shared-library build, or something else. The earlier single-library design shipped one `libmargen`; the crates do not.
+2. **Relicensing Margen's own code** from `LGPL-2.1-or-later` to `MIT OR Apache-2.0` ([DECISIONS.md](DECISIONS.md)). The files concerned were written by the project alone, but someone who knows the code should confirm, file by file, that none of them contains WebKit code that has to keep the LGPL. This matters most for the engine's `Source/Margen/` folder.
+3. **Files under `LGPL-2.0-only`** (the five table-layout files named above) in one library with files under `LGPL-2.1-or-later`.
+4. **Reading the notices.** `crate-licence.py` reads each header by rule. A notice that mentions a licence in passing, or names it only by a link, can be read wrongly in either direction. A scan of the files that ship with a licence scanner should confirm the map before a release.
+5. **The generated documentation of WebKitGTK** carries the tag `BSD, LGPL-2.1`. The expression the project uses for it is a reading, not what the file says.
+6. **The language packages' metadata** (`bindings/js/package.json`, `bindings/python/pyproject.toml`, the C# project) still names `LGPL-2.1-or-later`. What a published package that bundles the shared library should state is decided together with the question of relinking.
+7. **A copyright holder name** other than "Margen contributors", and whether the owner wants a contributor agreement in addition to the sign-off.
+
+## Release checklist
+
+Before the first binary distribution, or the public flip of the repository:
+
+- [x] A licence scan of the whole tree: `reuse lint` and `scripts/crate-licence.py` (each file's licence, every crate's expression).
+- [x] The full text of every licence used, in `LICENSES/`.
+- [ ] Add modification notices to every modified LGPL file (a script driven by `git diff --name-status webkitgtk-2.54.3-pristine -- webkit` and the crates' `PROVENANCE.tsv`).
+- [ ] Generate `THIRD_PARTY_NOTICES.md` from `licences.tsv` for the files that ship.
+- [ ] Set the real git author identity and decide the copyright holder name.
+- [ ] Re-check tracked files and history for machine-specific or personal details.
+- [ ] Decide how the relinking duty is met for statically linked crates, and document it in each language package.
+- [ ] Legal review of this page and of the open questions.
 - [ ] Tag the release; the public repository at that tag is the source offer.

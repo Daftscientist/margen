@@ -3,7 +3,7 @@ name = "html-to-png"
 description = "Example: an HTML string to a PNG picture, through the Margen crates one step at a time"
 version.workspace = true
 edition.workspace = true
-license = "MIT OR Apache-2.0"
+license = "CC0-1.0 AND OFL-1.1 AND (MIT OR Apache-2.0)"
 repository.workspace = true
 publish = false
 

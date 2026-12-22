@@ -3,7 +3,7 @@ name = "docshot"
 description = "Document snapshots: a columnar, versioned record of a laid-out document (DOM nodes, boxes, text runs, styles, images) with a binary FlatBuffers codec, a JSON view and a layout text view, in pure Rust"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "MIT OR Apache-2.0"
 repository.workspace = true
 
 # The snapshot model and its codecs are plain Rust with no dependencies: a
