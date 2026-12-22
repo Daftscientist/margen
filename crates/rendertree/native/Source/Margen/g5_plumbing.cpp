@@ -38,10 +38,17 @@
 #include <WebCore/InlineRendererStageClients.h>
 #include "RenderObjectInlines.h"
 #include "../WebCore/layout/algorithms/g5/i1/RenderTextLayoutInlines.h"
+#include <WebCore/FrameDestructionObserverInlines.h>
+#include <WebCore/RenderObjectNode.h>
+#include <WebCore/RenderTreeAsText.h>
 #include <WebCore/RenderView.h>
 #include <wtf/RefCounted.h>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
+#include <iterator>
+#include <sstream>
+#include <string>
 #include <signal.h>
 #include <sys/resource.h>
 #include <sys/wait.h>
@@ -1093,6 +1100,204 @@ static void checkTreeOnlyTextAttachment(Margen::Engine& engine)
     builder.destroy(measured);
 }
 
+// Render tree v1: the tree half on real pages.
+//
+// The pages and WebKit's render tree dumps of them are in render-tree-dumps/ (see its README.md). The program runs from
+// the root of the engine tree, where the crates' native/Source is reassembled into webkit/Source.
+static const char renderTreeDumps[] = "webkit/Source/Margen/render-tree-dumps/";
+
+static std::string readFile(const std::string& path)
+{
+    std::ifstream input(path, std::ios::binary);
+    if (!input)
+        return { };
+    return std::string(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
+}
+
+// The renderer tree of a render tree dump, line by line: each renderer's name, flags and node, and each layer, with the
+// indentation that gives the nesting. The geometry ("at (x,y) size WxH", the text runs and what follows them) is left
+// out: it is the layout engine's answer and depends on the fonts, and WebKit's dumps were made on macOS.
+static std::vector<std::string> rendererTree(const std::string& dump)
+{
+    std::vector<std::string> lines;
+    std::istringstream input(dump);
+    for (std::string line; std::getline(input, line);) {
+        auto start = line.find_first_not_of(' ');
+        if (start == std::string::npos)
+            continue;
+        auto indent = line.substr(0, start);
+        auto text = line.substr(start);
+        if (text.starts_with("text run at "))
+            continue;
+        if (text.starts_with("layer at ")) {
+            lines.push_back(indent + "layer");
+            continue;
+        }
+        if (text.starts_with("Render")) {
+            if (auto at = text.find(" at ("); at != std::string::npos)
+                text.resize(at);
+        }
+        while (!text.empty() && (text.back() == ' ' || text.back() == '\r'))
+            text.pop_back();
+        lines.push_back(indent + text);
+    }
+    return lines;
+}
+
+static std::string renderTreeAsText(Document& document)
+{
+    CHECK(document.frame());
+    auto dump = externalRepresentation(document.frame()).utf8();
+    return std::string(dump.data(), dump.length());
+}
+
+// Every page of render-tree-dumps/tests.txt is loaded at WebKit's test size (800x600) and laid out; the renderer tree of
+// its dump must equal the one of WebKit's dump, line for line. All differences are printed before the check fails.
+static void checkRenderTreeDumps(Margen::Engine& engine)
+{
+    std::string root = renderTreeDumps;
+    auto list = readFile(root + "tests.txt");
+    CHECK(!list.empty());
+    unsigned compared = 0;
+    unsigned failed = 0;
+    std::istringstream tests(list);
+    for (std::string test; std::getline(tests, test);) {
+        if (test.empty() || test[0] == '#')
+            continue;
+        CHECK(test.ends_with(".html"));
+        auto html = readFile(root + test);
+        auto expected = readFile(root + test.substr(0, test.size() - 5) + "-expected.txt");
+        CHECK(!html.empty() && !expected.empty());
+        // A UTF-8 byte order mark is the file's encoding signature, not text: a browser's decoder drops it. loadHTML
+        // takes the page as text, so the signature is dropped here.
+        if (html.starts_with("\xEF\xBB\xBF"))
+            html.erase(0, 3);
+        std::string url = "http://layouttests.test/" + test;
+        auto page = engine.createPage(test, 800, 600); CHECK(page);
+        CHECK(page->loadHTML(html, url));
+        page->layout();
+        auto document = documentWithURL(url.c_str()); CHECK(document);
+        auto want = rendererTree(expected);
+        auto got = rendererTree(renderTreeAsText(*document));
+        ++compared;
+        if (want == got)
+            continue;
+        ++failed;
+        size_t line = 0;
+        while (line < want.size() && line < got.size() && want[line] == got[line])
+            ++line;
+        std::fprintf(stderr, "render tree differs: %s, line %zu of %zu (expected %zu)\n  expected: %s\n  actual:   %s\n", test.c_str(), line + 1, got.size(), want.size(),
+            line < want.size() ? want[line].c_str() : "(end)", line < got.size() ? got[line].c_str() : "(end)");
+    }
+    std::printf("render tree dumps: %u of %u pages match WebKit's renderer tree\n", compared - failed, compared);
+    CHECK(compared >= 93 && !failed);
+}
+
+// The renderers of a document as a tree of names: renderer name and flags, and the node's name. Unlike a render tree
+// dump it reads no geometry, so it can be taken before any layout.
+static void appendRendererOutline(const RenderObject& renderer, unsigned depth, std::string& out)
+{
+    out.append(depth * 2, ' ');
+    out += renderer.renderName().characters();
+    if (auto* node = renderer.node()) {
+        out += " {";
+        out += node->nodeName().utf8().data();
+        out += '}';
+    }
+    out += '\n';
+    for (auto* child = renderer.firstChildSlow(); child; child = child->nextSibling())
+        appendRendererOutline(*child, depth + 1, out);
+}
+
+static std::string rendererOutline(Document& document)
+{
+    auto* view = renderViewOf(document); CHECK(view);
+    std::string out;
+    appendRendererOutline(*view, 0, out);
+    return out;
+}
+
+// Each element's renderer points back at the element and carries the element's computed style; each anonymous
+// renderer has no element of its own.
+static void checkRendererStyles(Document& document)
+{
+    for (RenderObject* renderer = renderViewOf(document); renderer; renderer = renderer->nextInPreOrder()) {
+        auto* element = dynamicDowncast<Element>(renderer->node());
+        if (renderer->isAnonymous() || !element)
+            continue;
+        if (element->renderer() != renderer)
+            continue; // A continuation: the element's renderer is the first part.
+        CHECK(element->existingComputedStyle() == &renderer->style());
+    }
+}
+
+// Tree mutation needs no layout. A page is edited through the DOM (a block inserted into an inline, an element hidden,
+// one removed, a list item added, an inline made a block), and the style update alone rebuilds the render tree: the
+// layout has not run when the tree is read (the view still needs layout). The tree equals the one of a fresh page
+// with the final markup, before and after layout, and so does the render tree dump with its geometry.
+static void checkTreeMutationWithoutLayout(Margen::Engine& engine)
+{
+    const char* editedURL = "http://app.test/rendertree-edited";
+    const char* freshURL = "http://app.test/rendertree-fresh";
+    auto edited = engine.createPage("rendertree-edited", 800, 600); CHECK(edited);
+    CHECK(edited->loadHTML(
+        "<!doctype html><body>"
+        "<div id=text><span id=inline>one <b id=hidden>two</b> three</span></div>"
+        "<ul id=list><li>first</li></ul>"
+        "<div id=removed>gone</div>"
+        "<p><span id=block>block</span></p>"
+        "<table><tr><td>cell</td></tr></table>"
+        "</body>", editedURL));
+    edited->layout();
+    auto document = documentWithURL(editedURL); CHECK(document);
+    auto element = [&](const char* id) {
+        RefPtr<Element> result = document->getElementById(WTF::String::fromUTF8(id));
+        CHECK(result);
+        return result;
+    };
+    auto* view = renderViewOf(*document); CHECK(view && !view->needsLayout());
+
+    CHECK(!element("inline")->setInnerHTML("one <b id=hidden>two</b><div>split</div> three"_s).hasException());
+    element("hidden")->setAttribute(HTMLNames::styleAttr, AtomString("display:none"_s));
+    CHECK(!element("list")->setInnerHTML("<li>first</li><li>second</li>"_s).hasException());
+    CHECK(!element("removed")->remove().hasException());
+    element("block")->setAttribute(HTMLNames::styleAttr, AtomString("display:block"_s));
+    (void)document->updateStyleIfNeeded();
+    CHECK(view->needsLayout()); // The tree below was built by the style update; no layout ran since the edits.
+    checkRendererStyles(*document);
+    auto* split = element("inline")->renderer(); CHECK(split && split->isRenderInline());
+    CHECK(!element("hidden")->renderer());
+    auto* block = element("block")->renderer(); CHECK(block && block->isRenderBlockFlow() && !block->isAnonymous());
+    auto* list = element("list")->renderer(); CHECK(list && list->firstChild() && list->firstChild()->nextSibling());
+    auto editedOutline = rendererOutline(*document);
+
+    auto fresh = engine.createPage("rendertree-fresh", 800, 600); CHECK(fresh);
+    CHECK(fresh->loadHTML(
+        "<!doctype html><body>"
+        "<div id=text><span id=inline>one <b id=hidden style=\"display:none\">two</b><div>split</div> three</span></div>"
+        "<ul id=list><li>first</li><li>second</li></ul>"
+        "<p><span id=block style=\"display:block\">block</span></p>"
+        "<table><tr><td>cell</td></tr></table>"
+        "</body>", freshURL));
+    fresh->layout();
+    auto freshDocument = documentWithURL(freshURL); CHECK(freshDocument);
+    checkRendererStyles(*freshDocument);
+    auto freshOutline = rendererOutline(*freshDocument);
+    if (editedOutline != freshOutline)
+        std::fprintf(stderr, "edited tree:\n%s\nfresh tree:\n%s\n", editedOutline.c_str(), freshOutline.c_str());
+    CHECK(editedOutline == freshOutline);
+
+    edited->layout();
+    CHECK(!view->needsLayout());
+    CHECK(rendererOutline(*document) == freshOutline);
+    auto editedDump = renderTreeAsText(*document);
+    auto freshDump = renderTreeAsText(*freshDocument);
+    if (editedDump != freshDump)
+        std::fprintf(stderr, "edited dump:\n%s\nfresh dump:\n%s\n", editedDump.c_str(), freshDump.c_str());
+    CHECK(editedDump == freshDump);
+    std::puts("render tree mutation: the style update rebuilds the tree with no layout, and it equals a fresh page's");
+}
+
 int main()
 {
     registerIntegratedRenderStageInstaller(installProbe);
@@ -1238,5 +1443,7 @@ int main()
     checkTreeOnlyTextAttachment(*engine);
     checkRendererFamilyStages(*engine);
     checkLineLayoutStages(*engine);
-    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families, tree-only text attachment, grid, layer, block, block-flow, flex, table and control stage families, line layout stage family");
+    checkRenderTreeDumps(*engine);
+    checkTreeMutationWithoutLayout(*engine);
+    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families, tree-only text attachment, grid, layer, block, block-flow, flex, table and control stage families, line layout stage family, render tree dumps of LayoutTests pages, tree mutation without layout");
 }

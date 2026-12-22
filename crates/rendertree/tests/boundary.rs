@@ -72,6 +72,9 @@ const TREE: [&str; 2] = ["Source/WebCore/rendering/", "Source/WebCore/layout/int
 const ENGINE_TEST: [&str; 3] =
     ["Source/Margen/g5_plumbing.cpp", "Source/Margen/g5_family_plumbing.cpp", "Source/Margen/g5_modern_plumbing.cpp"];
 
+/// The pages that test reads, with WebKit's render tree dumps of them (copies of LayoutTests, see its README.md).
+const ENGINE_TEST_DATA: &str = "Source/Margen/render-tree-dumps/";
+
 fn crate_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -277,8 +280,26 @@ fn every_file_is_recorded_once() {
     let files: BTreeSet<String> = native_files().into_iter().collect();
     assert!(files.len() >= 440, "the crate holds the render tree: {} files", files.len());
     for file in &files {
-        assert!(is_tree_file(file) || ENGINE_TEST.contains(&file.as_str()), "{file} is not render tree code");
+        let test_data = file.starts_with(ENGINE_TEST_DATA)
+            && (file.ends_with(".html") || file.ends_with("-expected.txt") || file.ends_with("/tests.txt") || file.ends_with("/README.md"));
+        assert!(is_tree_file(file) || ENGINE_TEST.contains(&file.as_str()) || test_data, "{file} is not render tree code");
     }
+
+    // Each page of the engine test comes with WebKit's dump of it, and the list names every page.
+    let data: BTreeSet<&String> = files.iter().filter(|f| f.starts_with(ENGINE_TEST_DATA)).collect();
+    let pages: BTreeSet<String> = data
+        .iter()
+        .filter_map(|f| f.strip_prefix(ENGINE_TEST_DATA).filter(|p| p.ends_with(".html")).map(str::to_string))
+        .collect();
+    assert!(pages.len() >= 90, "render-tree-dumps holds {} pages", pages.len());
+    for page in &pages {
+        let expected = format!("{ENGINE_TEST_DATA}{}-expected.txt", page.strip_suffix(".html").unwrap());
+        assert!(files.contains(&expected), "{page} has no -expected.txt");
+    }
+    let list = fs::read_to_string(crate_dir().join("native").join(ENGINE_TEST_DATA).join("tests.txt")).unwrap();
+    let listed: BTreeSet<String> =
+        list.lines().filter(|l| !l.is_empty() && !l.starts_with('#')).map(str::to_string).collect();
+    assert_eq!(listed, pages, "tests.txt lists every page of render-tree-dumps/");
 
     let provenance = fs::read_to_string(crate_dir().join("native/PROVENANCE.tsv")).unwrap();
     let mut rows = BTreeSet::new();
