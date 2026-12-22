@@ -9,6 +9,7 @@ Plumbing. Everything here is modular and tested like any other crate, but nobody
 | [`webdata`](webdata/README.md) | URLs, MIME types, origins, HTTP values, text decoding |
 | [`gfxtypes`](gfxtypes/README.md) | Geometry, colours, colour spaces and transforms |
 | [`margen-skia`](margen-skia/README.md) | The Skia graphics library (the one Chrome and Android draw with), built once for the crates that draw |
+| [`margen-platform`](margen-platform/README.md) | Everything the engine takes from outside itself, as one `no_std` interface a host implements: clocks, random bytes, memory pages, stack bounds, and optionally threads, locks and fonts. The hosts are in [`crates/hosts/`](../hosts/README.md) |
 | [`margen-build`](margen-build/README.md) | The build helper every crate's `build.rs` uses to compile its C++ |
 | [`margen-abi`](margen-abi/README.md) | The C ABI runtime the language bindings share: handles, strings, errors, callbacks, threads |
 | [`margen-bindgen`](margen-bindgen/README.md) | The generator that turns WebIDL into the C ABI and the language bindings |

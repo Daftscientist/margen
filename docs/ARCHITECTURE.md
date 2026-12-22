@@ -64,7 +64,7 @@ The functions a crate's Rust calls in its C++ are declared once, in C, in the cr
 
 ### Layers
 
-The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 29 do. The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`, `webleaf`, `leaf-compare` and the platform hosts) are listed after the table.
+The table lists the layers from lowest to highest. Dependencies point toward lower layers. The [README pipeline graphic](../README.md) shows the steps from document to pixels, with each step using earlier steps as needed. "Exists" means the crate is in `crates/` today; 30 do (28 in `crates/`, `crates/support/` and `crates/internal/`, and the 2 platform hosts). The rest are planned, most with a written plan in [`plans/`](plans/) (`animtimeline` has one too; `webnames` and the other existing crates are described in [DECISIONS.md](DECISIONS.md)). Crates that exist but are not layers of the engine (`margen-abi`, `margen-bindgen`, `webleaf`, `leaf-compare` and the platform hosts) are listed after the table.
 
 | Layer | Crate | Contents | Exists |
 |---|---|---|---|
@@ -181,12 +181,12 @@ The [engine-tests](../crates/internal/engine-tests/README.md) crate checks this 
 
 Margen has no JavaScript engine. Instead, the APIs that JavaScript sees (DOM, CSSOM, events, observers and the rest; the list is in the [README](../README.md#web-apis-in-any-language)) will be generated from WebKit's WebIDL files into a C ABI, and from there into language packages.
 
-- **Source.** The `.idl` files under `webkit/Source/WebCore` define each interface exactly as browsers expose it. WebKit's IDL parser (`webkit/Source/WebCore/bindings/scripts/`) is kept; a new generator writes C instead of JavaScript bindings.
+- **Source.** The `.idl` files under `webkit/Source/WebCore` define each interface exactly as browsers expose it. `margen-bindgen` reads them, in WebKit's dialect, and writes C instead of JavaScript bindings (WebKit's own generator scripts in `webkit/Source/WebCore/bindings/scripts/` are not used).
 - **Shape.** Objects are opaque handles with explicit reference counting; attributes become getter and setter functions; callbacks (event listeners, observer callbacks) are function pointers with a user-data pointer; errors are returned, not thrown.
 - **Per crate.** Each crate exports the interfaces it implements, so a program gets exactly the APIs of the crates it links.
-- **Languages.** Rust wrappers come first, generated on top of the C ABI. Other languages bind the same C ABI.
+- **Languages.** Rust, C, C++, Python and Bun are the supported languages. Rust wrappers are generated on top of the C ABI, C++ is a header-only layer over it, and the other languages bind the same C ABI with their own foreign function interface. Packages for Node, Go, C# and Swift are kept building but are not promised.
 
-The detailed design is not written yet; it is on the [roadmap](ROADMAP.md).
+The design is written in [BINDINGS.md](BINDINGS.md). The generator, [`margen-bindgen`](../crates/internal/margen-bindgen/README.md), and the packages in [`bindings/`](../bindings/README.md) exist and are tested against a stand-in library; none runs on the engine yet, because the engine crates do not export the generated interfaces yet (see the [roadmap](ROADMAP.md)).
 
 ## Building
 

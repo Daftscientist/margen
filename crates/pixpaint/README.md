@@ -51,7 +51,7 @@ cargo test -p pixpaint
 
 **Planned:**
 
-- Painting whole pages: the planned `paintcompose` crate turns a laid-out document into the display list this crate draws.
+- Painting every kind of page: the planned `paintcompose` crate turns a laid-out document into the display list this crate draws. Simple pages (blocks, text, floats, borders, positioned boxes) already reach it through [`boxpaint`](../boxpaint/README.md) and `paintlist` in [`examples/html-to-png`](../../examples/html-to-png/README.md).
 - GPU drawing and compositing, which stay outside this crate. An optional `gpu` feature is designed in [docs/plans/pixpaint.md](../../docs/plans/pixpaint.md); an accelerated buffer request gives an unaccelerated one for now.
 - Filters, patterns, shadows and form controls: they are compiled and linked, but the Rust API does not offer them and no test checks them yet.
 - Radial and conic gradients and colour spaces other than sRGB are drawn by the same code but not yet checked by a pixel test.
@@ -99,6 +99,8 @@ No GPU, compositing, DOM, style, rendering or page code is on the include path: 
 | Form controls | The Adwaita control painters (`adwaita/`), which the backend's `ControlFactory` hands out |
 | Glyphs | `FontPaintSkia`: a glyph run of a `Font` drawn as a Skia text blob, and glyph outlines as Skia paths |
 
+
+The C functions that Rust calls in the C++ are declared once, in [include/margen/pixpaint.h](include/margen/pixpaint.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
 
 ## Build and test
 
