@@ -239,12 +239,12 @@ A step the language's API does not have cannot be made. If it might have changed
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Python | 9,695 | 0 | 47,807 | 33 | 918,818 | 9,038,036 | 0 | 0 |
-| Rust | 9,695 | 9,695 | 9,085,843 | 1,662 | 918,818 | 0 | 1,535 | 0 |
-| C | 9,695 | 9,695 | 9,085,843 | 1,662 | 918,818 | 0 | 1,846 | 0 |
-| C++ | 9,695 | 9,695 | 9,085,843 | 1,662 | 918,818 | 0 | 1,982 | 0 |
+| Rust | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,713 | 0 |
+| C | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,768 | 0 |
+| C++ | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,595 | 0 |
 
-Replayed on 2026-12-22 at commit [`0fb0e646`](https://github.com/Daftscientist/margen/commit/0fb0e6469a706cfaeaf7df66719702a960a46874) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,982 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
-Of the 1,662 callbacks, 145 are mutation records that the replay delivered itself, as a host's event loop does.
+Replayed on 2026-12-22 at commit [`f834ec24`](https://github.com/Daftscientist/margen/commit/f834ec243fd9436900f3da14ae776d2ff2b512ae) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,768 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Not in the callbacks column: up to 145 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 Python's package has a first part of the API, so none of its replays reach the end of their page: it makes 0.5% of the calls, and a replay stops at the first change it cannot make.
 <!-- replay-results:end -->
 
