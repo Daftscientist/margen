@@ -37,8 +37,8 @@ const BELOW: [&str; 17] = [
     "rendertree",
 ];
 
-/// Preprocessor conditions that are never true in Margen's build: other ports and features that were removed. An
-/// include inside such a block is not part of the composer's closure.
+/// Preprocessor terms that are never true in Margen's build: other ports and features that were removed. An include
+/// inside a block that only such a term can open is not part of the composer's closure (`never_true`).
 const NEVER_BUILT: [&str; 8] = [
     "PLATFORM(COCOA)",
     "PLATFORM(IOS_FAMILY)",
@@ -167,19 +167,55 @@ struct Include {
     quoted: bool,
 }
 
-/// The includes of a C++ file that Margen's build can reach: those inside a `NEVER_BUILT` block are left out.
+/// The operands of a preprocessor condition at its top level, split at `separator` (`&&` or `||`). An operator inside
+/// parentheses belongs to a sub-expression and does not split.
+fn top_level_operands<'a>(condition: &'a str, separator: &str) -> Vec<&'a str> {
+    let mut operands = Vec::new();
+    let mut depth = 0usize;
+    let mut start = 0;
+    for (at, character) in condition.char_indices() {
+        match character {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            _ if depth == 0 && at >= start && condition[at..].starts_with(separator) => {
+                operands.push(condition[start..at].trim());
+                start = at + separator.len();
+            }
+            _ => {}
+        }
+    }
+    operands.push(condition[start..].trim());
+    operands
+}
+
+/// Whether the condition of an `#if` or `#elif` can never be true in Margen's build.
+///
+/// Only two shapes count: one `NEVER_BUILT` term on its own, and an `&&` chain in which one operand is exactly such a
+/// term. Every other condition is taken as live, so that its includes are checked: an `||` (the other side may be
+/// true), a negated term, and a term buried in parentheses. Erring that way can only report an include that is in
+/// fact dead; it can never hide one that is compiled.
+fn never_true(condition: &str) -> bool {
+    if top_level_operands(condition, "||").len() > 1 {
+        return false;
+    }
+    top_level_operands(condition, "&&").iter().any(|operand| NEVER_BUILT.contains(operand))
+}
+
+/// The includes of a C++ file that Margen's build can reach: those inside a block that `never_true` rules out are
+/// left out.
 fn includes(text: &str) -> Vec<Include> {
-    let never = |condition: &str| NEVER_BUILT.iter().any(|c| condition.contains(c) && !condition.contains(&format!("!{c}")));
-    // One entry per open #if: whether that branch is never compiled.
+    // One entry per open #if: whether the branch being read is never compiled.
     let mut dead: Vec<bool> = Vec::new();
     let mut out = Vec::new();
     for line in code_lines(text) {
         let Some(rest) = line.trim_start().strip_prefix('#').map(str::trim_start) else { continue };
-        if rest.starts_with("if") {
-            dead.push(never(rest));
+        if rest.starts_with("ifdef") || rest.starts_with("ifndef") {
+            dead.push(false);
+        } else if let Some(condition) = rest.strip_prefix("if") {
+            dead.push(never_true(condition));
         } else if let Some(condition) = rest.strip_prefix("elif") {
             if let Some(top) = dead.last_mut() {
-                *top = never(condition);
+                *top = never_true(condition);
             }
         } else if rest.starts_with("else") {
             if let Some(top) = dead.last_mut() {
@@ -355,4 +391,32 @@ fn comments_and_dead_branches_are_not_code() {
     assert_eq!(names, ["A.h", "WebCore/E.h", "G.h", "wtf/H.h"]);
     let code = code_lines("a(); // StyleCompose::x\n/* StyleCompose::y */ b();");
     assert_eq!(code, ["a(); ", " b();"]);
+}
+
+#[test]
+fn only_a_condition_that_cannot_be_true_hides_its_includes() {
+    // Dead: the term alone, or an `&&` chain with the term as one operand.
+    for condition in [" PLATFORM(COCOA)", " ENABLE(MATHML) && ENABLE(VIDEO)", " defined(X) && (A || B) && USE(CF)"] {
+        assert!(never_true(condition), "{condition} is never true");
+    }
+    // Live: the other side of an `||` may hold, a negation is true here, and a term inside parentheses is not read.
+    for condition in [
+        " PLATFORM(COCOA) || ENABLE(VIDEO)",
+        " ENABLE(VIDEO) || (PLATFORM(MAC) && USE(CF))",
+        " !PLATFORM(COCOA)",
+        " !(PLATFORM(COCOA) && ENABLE(VIDEO))",
+        " ENABLE(VIDEO) && !(USE(CF) && PLATFORM(MAC))",
+        " (PLATFORM(COCOA))",
+        " ENABLE(VIDEO)",
+    ] {
+        assert!(!never_true(condition), "{condition} can be true");
+    }
+
+    // An include behind `dead || live` is checked; so is the `#else` of a dead branch and an `#ifdef`.
+    let text = "#if PLATFORM(COCOA) || ENABLE(VIDEO)\n#include \"A.h\"\n#endif\n\
+                #if PLATFORM(MAC) && ENABLE(VIDEO)\n#include \"B.h\"\n#elif ENABLE(VIDEO)\n#include \"C.h\"\n#endif\n\
+                #ifdef PLATFORM\n#include \"D.h\"\n#endif\n\
+                #if USE(CF)\n#if ENABLE(VIDEO)\n#include \"E.h\"\n#endif\n#else\n#include \"F.h\"\n#endif\n";
+    let names: Vec<String> = includes(text).into_iter().map(|i| i.name).collect();
+    assert_eq!(names, ["A.h", "C.h", "D.h", "F.h"]);
 }
