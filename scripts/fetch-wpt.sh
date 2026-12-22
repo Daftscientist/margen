@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Margen contributors
 # Recreate the sparse web-platform-tests checkout at the pinned revision (third_party/wpt, untracked).
 # Directories: support dirs, CSS modules from PHASE1-GOAL.md, html/rendering, svg, web-animations (about 290 MB), then
-# every directory tests/wpt/scope.tsv marks "in" (some GB), whose testharness.js pages the WPT subset runs under Bun.
+# every directory tests/wpt/scope.tsv marks "in" (about 330 MB in all), whose testharness.js pages the WPT subset runs under Bun.
 # images/ is the top-level support directory behind /images/... URLs (about 270 KB; KI-3: the list-style-image
 # test names /images/green-16x16.png, and without the directory both test and reference rendered a broken image).
 set -euo pipefail

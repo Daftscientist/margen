@@ -36,26 +36,35 @@ def n(x):
 
 
 def table(summary, document="README.md"):
-    """The Markdown between the markers of `document`, whose links are relative to it."""
+    """The Markdown between the markers of `document`, whose links are relative to it. README.md has the short table,
+    docs/TESTING.md also how many tests were replayed to their end and the known differences."""
+    full = document != "README.md"
     up = "../" * document.count(os.sep)
-    lines = ["| Language | Tests replayed | To the end | Steps translated | Callbacks checked | JavaScript-only steps, skipped "
-             "| Steps beyond its API | Known differences | Mismatches |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    columns = [("Test pages replayed", lambda s: s["traces"])]
+    if full:
+        columns.append(("Replayed to the end", lambda s: s["traces_complete"]))
+    columns += [("Calls translated", lambda s: s["translated"]), ("Callbacks checked", lambda s: s["callbacks"]),
+                ("JavaScript-only steps, skipped", lambda s: s["js_only"]),
+                ("Calls beyond its API", lambda s: s["not_in_api"] + s["not_reached"])]
+    if full:
+        columns.append(("Known differences", lambda s: s["known"]))
+    columns.append(("Mismatches", lambda s: s["mismatches"]))
+    lines = ["| Language | " + " | ".join(name for name, _ in columns) + " |", "|---|" + "---:|" * len(columns)]
     for key, name in LANGUAGES:
-        s = summary["languages"][key]
-        lines.append("| " + " | ".join([name, n(s["traces"]), n(s["traces_complete"]), n(s["translated"]), n(s["callbacks"]),
-                                        n(s["js_only"]), n(s["not_in_api"] + s["not_reached"]), n(s["known"]),
-                                        n(s["mismatches"])]) + " |")
+        lines.append("| " + " | ".join([name] + [n(value(summary["languages"][key])) for _, value in columns]) + " |")
     commit = summary.get("commit")
     at = (" at commit [`%s`](https://github.com/Daftscientist/margen/commit/%s)" % (commit[:8], commit)) if commit else ""
-    lines.append("")
-    lines.append("Replayed on %s%s by [`margen-wpt-bun`](%sscripts/verify/wpt-bun/margen-wpt-bun): %s calls and %s "
-                 "JavaScript-only steps per language. A mismatch is a result, an error, a callback or an object that "
-                 "differs from Bun's. Known differences are not the binding's fault and are listed with their reasons in "
-                 "[replay-known.tsv](%stests/wpt/replay-known.tsv). Steps beyond a language's API are calls its package "
-                 "does not have yet, and what follows them in the same test." % (
-                     summary["date"], at, up, n(summary["languages"]["c"]["engine_steps"]),
-                     n(summary["languages"]["c"]["js_only"]), up))
+    lines += ["", "Replayed on %s%s by [`margen-wpt-bun`](%sscripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, "
+              "an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to %s "
+              "differences per language that are not the binding's fault, [listed with their reasons](%stests/wpt/replay-known.tsv)." % (
+                  summary["date"], at, up, n(max(s["known"] for s in summary["languages"].values())), up)]
+    for key, name in LANGUAGES:
+        s = summary["languages"][key]
+        if s["traces_complete"] < s["traces"]:
+            lines.append("%s's package has a first part of the API, so %s of its replays reach the end of their page: it "
+                         "makes %.1f%% of the calls, and a replay stops at the first change it cannot make." % (
+                             name, n(s["traces_complete"]) if s["traces_complete"] else "none",
+                             100.0 * s["translated"] / s["engine_steps"]))
     return "\n".join(lines)
 
 
@@ -112,8 +121,10 @@ def selftest():
             "not_reached": 2, "known": 4, "mismatches": 0, "traces_with_mismatches": 0, "traces_complete": 1} for k, _ in LANGUAGES}}
     assert not validate(s), validate(s)
     t = table(s)
-    assert "| C++ | 2 | 1 | 7 | 1 | 3 | 3 | 4 | 0 |" in t and "](tests/wpt/replay-known.tsv)" in t, t
-    assert "](../tests/wpt/replay-known.tsv)" in table(s, os.path.join("docs", "TESTING.md"))
+    assert "| C++ | 2 | 7 | 1 | 3 | 3 | 0 |" in t and "](tests/wpt/replay-known.tsv)" in t, t
+    assert "C++'s package has a first part of the API, so 1 of its replays" in t and "makes 70.0% of the calls" in t, t
+    full = table(s, os.path.join("docs", "TESTING.md"))
+    assert "| C++ | 2 | 1 | 7 | 1 | 3 | 3 | 4 | 0 |" in full and "](../tests/wpt/replay-known.tsv)" in full, full
     s["languages"]["rust"]["translated"] = 8
     assert validate(s), "a total that does not add up is caught"
     del s["languages"]["c"]

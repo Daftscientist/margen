@@ -19,10 +19,14 @@ did (it needs something Margen's window does not have before its first test, suc
 an input device) has not tested Margen; it gives no result, so it counts neither as passing nor as covered. The run
 lists those pages with the reason in bun-not-run.tsv.
 
+Why tests fail: every enrolled test that did not pass is sorted into one of CAUSES by its message, so that a run says
+what stands between it and more passes (bun-causes.tsv). The groups are a guide, not a diagnosis of each test.
+
 Used by scripts/verify/wpt.py (`--bun`); on its own:
   run.py --library target/release/libmargen.so --wpt third_party/wpt --out DIR [--traces DIR] [--pages FILE] [--workers N]
-writes DIR/bun-results.tsv (id, status), DIR/bun-pages.jsonl (one line per page), DIR/bun-not-run.tsv and
-DIR/bun-summary.txt.
+writes DIR/bun-results.tsv (id, status), DIR/bun-pages.jsonl (one line per page), DIR/bun-not-run.tsv,
+DIR/bun-causes.tsv and DIR/bun-summary.txt.
+  run.py --causes DIR/bun-pages.jsonl     print the causes of a run's failures again
   run.py --selftest     check how pages become results, on made-up pages
 """
 import argparse
@@ -44,6 +48,24 @@ sys.path.insert(0, HERE)
 PAGE_TIMEOUT = 90.0   # seconds of real time for one page, the Bun process included
 INCLUDES = ["crates/internal/margen-abi/include", "crates/domtree/webapi", "crates/markdom/webapi",
             "crates/cssstyle/webapi", "crates/margen/include"]
+
+
+# Why an enrolled test did not pass: the first cause whose pattern is found in "<test name> \n <message>".
+CAUSES = [
+    ("Animations and transitions do not run in the window",
+     r"^(CSS (Animations|Transitions)|Web Animations|Compositing (CSS|Web) Animations)\b|Web Animations should be supported"
+     r"|KeyframeEffect|\.animate\b|getAnimations|(Document|Scroll|View)Timeline|pauseAnimations"),
+    ("The window has no layout, so no positions and sizes",
+     r"getBoundingClientRect|getClientRects|(offset|client|scroll)(Left|Top|Width|Height)\b|scroll(To|By|IntoView)\b"
+     r"|data-(expected|offset|total)-|(elements?|caretPosition)FromPoint|getBBox|get(ComputedText|Total)Length"),
+    ("An interface or member is not in the C interface yet",
+     r"Can't find variable|is not a function|is not a constructor|undefined is not an object|is not an Object"
+     r"|got( disallowed value)? \(?undefined\b"),
+    ("Needs a document in a frame or another window", r"fully active|contentDocument|contentWindow"),
+    ("Switched off by a setting of the engine", r"disabled by a runtime setting"),
+]
+UNFINISHED = "Timed out, or never started because an earlier test did not end"
+OTHER = "The engine gave another answer than the test expects"
 
 
 def _scope_module():
@@ -167,6 +189,27 @@ def rows_of(result):
     return rows
 
 
+def cause_of(test):
+    """The cause (see CAUSES) of a test that did not pass."""
+    if test["status"] in ("TIMEOUT", "NOTRUN"):
+        return UNFINISHED
+    text = "%s\n%s" % (test["name"], test.get("message") or "")
+    return next((cause for cause, pattern in CAUSES if re.search(pattern, text)), OTHER)
+
+
+def count_causes(results):
+    """[(cause, tests, pages)] for the tests of the enrolled pages that did not pass, most first."""
+    tests, pages = collections.Counter(), collections.defaultdict(set)
+    for result in results:
+        if is_enrolled(result):
+            for test in result["tests"]:
+                if test["status"] != "PASS":
+                    cause = cause_of(test)
+                    tests[cause] += 1
+                    pages[cause].add(result["page"])
+    return [(cause, n, len(pages[cause])) for cause, n in tests.most_common()]
+
+
 def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
     """Runs the pages; returns ({id: status}, [page results])."""
     bun = bun or shutil.which("bun") or os.path.expanduser("~/.bun/bin/bun")
@@ -206,12 +249,17 @@ def run_all(pages, library, wpt, out, traces=None, workers=None, bun=None):
     with open(os.path.join(out, "bun-results.tsv"), "w", encoding="utf-8") as f:
         for test in sorted(rows):
             f.write("%s\t%s\n" % (test, rows[test]))
+    causes = count_causes(results)
+    with open(os.path.join(out, "bun-causes.tsv"), "w", encoding="utf-8") as f:
+        f.write("# why enrolled tests did not pass\ttests\tpages\n")
+        f.writelines("%s\t%d\t%d\n" % row for row in causes)
     harness = collections.Counter(r.get("harness") for r in results)
     statuses = collections.Counter(rows.values())
     with open(os.path.join(out, "bun-summary.txt"), "w") as f:
         f.write("pages: %d (%s)\n" % (len(results), ", ".join("%s %d" % kv for kv in sorted(harness.items()))))
         f.write("tests: %d (%s)\n" % (len(rows), ", ".join("%s %d" % kv for kv in sorted(statuses.items()))))
         f.write("pages enrolled: %d; not enrolled, no test came to a result: %d\n" % (len(results) - len(not_run), len(not_run)))
+        f.writelines("not passing: %6d tests in %4d pages: %s\n" % (n, in_pages, cause) for cause, n, in_pages in causes)
         f.write("time: %.0f s with %d workers\n" % (time.time() - start, workers))
     return rows, results
 
@@ -226,6 +274,14 @@ def selftest():
     for tests in ([], [test("one", "TIMEOUT"), test("two", "NOTRUN")]):
         idle = {"page": "b.html", "harness": "ERROR", "tests": tests, "errors": ["ReferenceError: x\n at b.html:1"]}
         assert rows_of(idle) == {} and reason_not_run(idle) == "ReferenceError: x"
+    # Every test of an enrolled page that did not pass has one cause.
+    failing = lambda name, message, status="FAIL": dict(test(name, status), message=message)  # noqa: E731
+    page = {"page": "c.html", "tests": [
+        test("fine", "PASS"), failing("a", "Can't find variable: DOMParser"), failing("b", "x.getBoundingClientRect is not a function"),
+        failing("CSS Transitions: property <top>", "assert_equals: expected 1 but got 2"), failing("c", None, "NOTRUN"),
+        failing("d", 'assert_equals: expected "1" but got "2"')]}
+    assert {c: n for c, n, _ in count_causes([page, dict(page, page="d.html", tests=[test("z", "NOTRUN")])])} == {
+        CAUSES[2][0]: 1, CAUSES[1][0]: 1, CAUSES[0][0]: 1, UNFINISHED: 1, OTHER: 1}
     print("run.py: selftest passed")
     return 0
 
@@ -233,6 +289,11 @@ def selftest():
 def main():
     if sys.argv[1:] == ["--selftest"]:
         return selftest()
+    if sys.argv[1:2] == ["--causes"] and len(sys.argv) == 3:
+        with open(sys.argv[2], encoding="utf-8") as f:
+            for cause, tests, pages in count_causes(json.loads(line) for line in f):
+                print("%7d tests in %5d pages: %s" % (tests, pages, cause))
+        return 0
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--library", required=True, help="libmargen.so")
     ap.add_argument("--wpt", default=os.path.join(ROOT, "third_party", "wpt"))
