@@ -40,8 +40,8 @@ Measured on 2026-12-22 by the engine job, except the script tests, which that jo
 | Build | The whole engine and its 23 programs build and link |
 | Plumbing | 17 of 17 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests subset, the engine job's part | 19,985 of 21,757 enrolled tests pass (91.9%) |
-| Web-platform-tests subset, with the script tests run under Bun | Conformance 65.6%: 226,345 of 345,120 enrolled tests pass. Coverage 47.6%: 19,548 of 41,030 applicable test files are enrolled. Before the script tests were enrolled the two were 91.9% and 24.0%: conformance fell because the subset now has the tests of parts that the window lacks, not because a test stopped passing |
+| Web-platform-tests subset, the engine job's part | 20,163 of 21,757 enrolled tests pass (92.7%) |
+| Web-platform-tests subset, with the script tests run under Bun | Conformance 65.6%: 226,514 of 345,120 enrolled tests pass. Coverage 47.6%: 19,548 of 41,030 applicable test files are enrolled. Before the script tests were enrolled the two were 92.7% and 24.0%: conformance fell because the subset now has the tests of parts that the window lacks, not because a test stopped passing |
 | LayoutTests reftests | 1,440 of 1,682 tests pass (85.6%) |
 | LayoutTests render tree dumps | 1,031 of 1,060 tests are exact (97.3%). 26 more have the same tree with a different position, size or line of text, which is not a pass, and 3 fail |
 
@@ -198,14 +198,14 @@ The engine job has no Bun, so it reports this part of the baseline as not checke
 
 Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
 
-In the run of 2026-12-22, 12,141 pages were run and 9,695 enrolled, with 323,363 tests, of which 206,360 pass. Of the other pages, 1,760 came to no result and 686 did not test the engine. The run sorts the tests that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`):
+In the run of 2026-12-22, 12,141 pages were run and 9,695 enrolled, with 323,363 tests, of which 206,351 pass. Of the other pages, 1,760 came to no result and 686 did not test the engine. The run sorts the tests that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`):
 
 | Why tests do not pass | Tests | Pages |
 |---|---:|---:|
-| Animations and transitions do not run in the window | 46,309 | 958 |
+| Animations and transitions do not run in the window | 46,323 | 958 |
 | The window has no layout, so no positions and sizes | 21,633 | 2,169 |
 | An interface or member is not in the C interface yet | 21,446 | 1,790 |
-| The engine gave another answer than the test expects | 21,357 | 2,389 |
+| The engine gave another answer than the test expects | 21,352 | 2,388 |
 | Timed out, or never started because an earlier test did not end | 3,519 | 201 |
 | Needs a document in a frame or another window | 1,356 | 61 |
 | Switched off by a setting of the engine | 1,083 | 62 |
@@ -244,12 +244,12 @@ A step the language's API does not have cannot be made. If it might have changed
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 9,695 | 0 | 47,807 | 33 | 918,818 | 9,038,036 | 0 | 0 |
-| Rust | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,518 | 0 |
-| C | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,522 | 0 |
-| C++ | 9,695 | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 1,586 | 0 |
+| Python | 9,695 | 0 | 47,807 | 33 | 918,896 | 9,039,194 | 0 | 0 |
+| Rust | 9,695 | 9,695 | 9,087,001 | 1,517 | 918,896 | 0 | 1,618 | 0 |
+| C | 9,695 | 9,695 | 9,087,001 | 1,517 | 918,896 | 0 | 1,433 | 0 |
+| C++ | 9,695 | 9,695 | 9,087,001 | 1,517 | 918,896 | 0 | 1,605 | 0 |
 
-Replayed on 2026-12-22 at commit [`0a59896b`](https://github.com/Daftscientist/margen/commit/0a59896b79a45fdd9dea720b6016a3a233755941) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,586 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Replayed on 2026-12-22 at commit [`e4ec3164`](https://github.com/Daftscientist/margen/commit/e4ec31642494a1d715d20e6b5c3b8c48a6bbe1e5) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,618 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 Not in the callbacks column: up to 145 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 **Python is only sampled.** Its package holds a small part of the API, so it can make 0.5% of the calls, and none of its replays reach the end of their page; its mismatches count only the calls it made. The full API is planned.
 <!-- replay-results:end -->

@@ -20,7 +20,7 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 65.6%: 226,345 of 345,120 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-65.6%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 65.6%: 226,514 of 345,120 enrolled tests pass" src="https://img.shields.io/badge/WPT%20conformance-65.6%25-536F0A?labelColor=181B17"></a>
   <a href="#web-platform-tests-results"><img alt="WPT coverage 47.6%: 19,548 of 41,030 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-47.6%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
@@ -118,19 +118,19 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 | DOM | 56,481 | 67,794 | 83.3% | 822 | 1,257 | 65.4% |
 | HTML elements and rendering | 69,806 | 85,195 | 81.9% | 1,311 | 2,666 | 49.2% |
 | CSS selectors | 5,465 | 6,301 | 86.7% | 616 | 1,127 | 54.7% |
-| CSS cascade, values and syntax | 11,043 | 17,908 | 61.7% | 1,277 | 1,860 | 68.7% |
-| CSS block and inline layout | 24,081 | 39,377 | 61.2% | 4,465 | 11,569 | 38.6% |
+| CSS cascade, values and syntax | 11,045 | 17,908 | 61.7% | 1,277 | 1,860 | 68.7% |
+| CSS block and inline layout | 24,092 | 39,377 | 61.2% | 4,465 | 11,569 | 38.6% |
 | CSS flexbox, grid, tables and columns | 7,508 | 28,157 | 26.7% | 4,554 | 7,149 | 63.7% |
-| CSS text and fonts | 7,620 | 14,920 | 51.1% | 688 | 4,525 | 15.2% |
+| CSS text and fonts | 7,771 | 14,920 | 52.1% | 688 | 4,525 | 15.2% |
 | CSS painting and effects | 31,092 | 56,628 | 54.9% | 3,354 | 5,818 | 57.6% |
-| Animations and transitions | 5,097 | 11,362 | 44.9% | 884 | 1,751 | 50.5% |
+| Animations and transitions | 5,102 | 11,362 | 44.9% | 884 | 1,751 | 50.5% |
 | CSSOM and CSSOM View | 2,124 | 4,250 | 50.0% | 478 | 968 | 49.4% |
 | SVG | 480 | 4,029 | 11.9% | 445 | 883 | 50.4% |
 | Events, selection and observers | 334 | 1,584 | 21.1% | 351 | 835 | 42.0% |
 | Images | 1 | 1 | 100.0% | 1 | 68 | 1.5% |
-| **All** | **226,345** | **345,120** | **65.6%** | **19,548** | **41,030** | **47.6%** |
+| **All** | **226,514** | **345,120** | **65.6%** | **19,548** | **41,030** | **47.6%** |
 
-Measured on 2026-12-22 at commit [`2da4fa02`](https://github.com/Daftscientist/margen/commit/2da4fa022f0560342e22930827edaafd9757e0d5), against web-platform-tests `4f52a077`. The script tests that run in Bun were measured by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun), run by hand, and the other tests by the engine job. The [engine workflow](.github/workflows/engine.yml) updates this table on every merge to `main`, with the script tests as [the baseline](tests/wpt/baseline.tsv) has them. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-22 at commit [`e4ec3164`](https://github.com/Daftscientist/margen/commit/e4ec31642494a1d715d20e6b5c3b8c48a6bbe1e5), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates this table on every merge to `main`. The script tests that run in Bun are the exception: their results are those of [the baseline](tests/wpt/baseline.tsv), which [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun) measured and the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
@@ -151,12 +151,12 @@ Most of those tests are JavaScript. [Bun](https://bun.sh) runs them once, on Mar
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|
-| Python | 9,695 | 47,807 | 33 | 918,818 | 9,038,036 | 0 |
-| Rust | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 0 |
-| C | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 0 |
-| C++ | 9,695 | 9,085,843 | 1,517 | 918,818 | 0 | 0 |
+| Python | 9,695 | 47,807 | 33 | 918,896 | 9,039,194 | 0 |
+| Rust | 9,695 | 9,087,001 | 1,517 | 918,896 | 0 | 0 |
+| C | 9,695 | 9,087,001 | 1,517 | 918,896 | 0 | 0 |
+| C++ | 9,695 | 9,087,001 | 1,517 | 918,896 | 0 | 0 |
 
-Replayed on 2026-12-22 at commit [`0a59896b`](https://github.com/Daftscientist/margen/commit/0a59896b79a45fdd9dea720b6016a3a233755941) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,586 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Replayed on 2026-12-22 at commit [`e4ec3164`](https://github.com/Daftscientist/margen/commit/e4ec31642494a1d715d20e6b5c3b8c48a6bbe1e5) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,618 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 **Python is only sampled.** Its package holds a small part of the API, so it can make 0.5% of the calls, and none of its replays reach the end of their page; its mismatches count only the calls it made. The full API is planned.
 <!-- replay-results:end -->
 
@@ -165,8 +165,8 @@ Replayed on 2026-12-22 at commit [`0a59896b`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="38 crates" src="https://img.shields.io/badge/crates-38-536F0A?labelColor=181B17">
-  <img alt="875 test functions in the crates" src="https://img.shields.io/badge/tests-875-536F0A?labelColor=181B17">
-  <img alt="1,176,175 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C176%2C175-536F0A?labelColor=181B17">
+  <img alt="923 test functions in the crates" src="https://img.shields.io/badge/tests-923-536F0A?labelColor=181B17">
+  <img alt="1,178,812 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C178%2C812-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-22" src="https://img.shields.io/badge/counted-2026--12--22-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

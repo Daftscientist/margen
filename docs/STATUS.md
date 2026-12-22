@@ -40,11 +40,11 @@ Two parts, measured on 2026-12-22:
 
 | Part | Enrolled tests passing | What runs it |
 |---|---:|---|
-| Reftests, and script tests whose data is read without running them, on the whole engine | 19,985 of 21,757 (91.9%) | The engine job |
-| Script tests run as written under Bun, on `libmargen` | 206,360 of 323,363 (63.8%) | The script test jobs |
-| Both | 226,345 of 345,120 (65.6%) | |
+| Reftests, and script tests whose data is read without running them, on the whole engine | 20,163 of 21,757 (92.7%) | The engine job |
+| Script tests run as written under Bun, on `libmargen` | 206,351 of 323,363 (63.8%) | The script test jobs |
+| Both | 226,514 of 345,120 (65.6%) | |
 
-The second part was enrolled on 2026-12-22. It took coverage from 24.0% to 47.6% of the applicable test files, and conformance down from 91.9% to 65.6%, because it has the tests of parts the window does not have yet, above all layout and running animations.
+The second part was enrolled on 2026-12-22. It took coverage from 24.0% to 47.6% of the applicable test files, and conformance down from 92.7% to 65.6%, because it has the tests of parts the window does not have yet, above all layout and running animations.
 
 **One test suite, five languages.** The calls those script tests make under Bun are replayed through the other languages' APIs ([how](TESTING.md#one-test-suite-five-languages)). Rust, C and C++ make every call and get what Bun got, but for differences that are listed with their reasons. Python does not yet: its package holds only a sample of the API and can make 0.5% of the calls. The full Python API is planned. The `margen` package for Bun is not what runs the pages, so they do not test it.
 

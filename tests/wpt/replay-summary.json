@@ -1,44 +1,44 @@
 {
- "commit": "0a59896b79a45fdd9dea720b6016a3a233755941",
+ "commit": "e4ec31642494a1d715d20e6b5c3b8c48a6bbe1e5",
  "date": "2026-12-22",
  "languages": {
   "c": {
    "callbacks": 1517,
    "delivered": 145,
-   "engine_steps": 9085843,
-   "js_only": 918818,
-   "known": 1522,
+   "engine_steps": 9087001,
+   "js_only": 918896,
+   "known": 1433,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
    "traces": 9695,
    "traces_complete": 9695,
    "traces_with_mismatches": 0,
-   "translated": 9085843
+   "translated": 9087001
   },
   "cpp": {
    "callbacks": 1517,
    "delivered": 145,
-   "engine_steps": 9085843,
-   "js_only": 918818,
-   "known": 1586,
+   "engine_steps": 9087001,
+   "js_only": 918896,
+   "known": 1605,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
    "traces": 9695,
    "traces_complete": 9695,
    "traces_with_mismatches": 0,
-   "translated": 9085843
+   "translated": 9087001
   },
   "python": {
    "callbacks": 33,
    "delivered": 0,
-   "engine_steps": 9085843,
-   "js_only": 918818,
+   "engine_steps": 9087001,
+   "js_only": 918896,
    "known": 0,
    "mismatches": 0,
    "not_in_api": 99260,
-   "not_reached": 8938776,
+   "not_reached": 8939934,
    "traces": 9695,
    "traces_complete": 0,
    "traces_with_mismatches": 0,
@@ -47,16 +47,16 @@
   "rust": {
    "callbacks": 1517,
    "delivered": 145,
-   "engine_steps": 9085843,
-   "js_only": 918818,
-   "known": 1518,
+   "engine_steps": 9087001,
+   "js_only": 918896,
+   "known": 1618,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
    "traces": 9695,
    "traces_complete": 9695,
    "traces_with_mismatches": 0,
-   "translated": 9085843
+   "translated": 9087001
   }
  }
 }
