@@ -1,5 +1,7 @@
 # Headers the style composer includes that no crate owns yet: they are still in webkit/, which a crate's own build
-# cannot see. They are why `cargo build -p stylecompose` compiles none of the composer's C++ (README.md).
+# cannot see. They are one of the two reasons `cargo build -p stylecompose` compiles none of the composer's C++; the
+# other is that `rendertree`'s own build does not compile the renderers yet (README.md).
+# 25 rows were deleted on 2026-12-22 when `rendertree` took their headers (rendertree v1); 13 are left.
 # tests/boundary.rs fails when a composer file includes a header that is in no crate and is not listed here.
 # When a crate below the composer takes one of these headers, delete its row (the test prints the rows it found stale).
 #
@@ -7,38 +9,13 @@
 AppHighlightStorage.h	Source/WebCore/Modules/highlight/AppHighlightStorage.h	DocumentUpdateDriver.cpp
 ScrollAnimator.h	Source/WebCore/platform/ScrollAnimator.h	DocumentUpdateDriver.cpp
 ContentfulPaintChecker.h	Source/WebCore/rendering/ContentfulPaintChecker.h	DocumentUpdateDriver.cpp
-HitTestResult.h	Source/WebCore/rendering/HitTestResult.h	DocumentUpdateDriver.cpp
-LayoutDisallowedScope.h	Source/WebCore/rendering/LayoutDisallowedScope.h	DocumentUpdateDriver.cpp
-NodeRendererInlines.h	Source/WebCore/rendering/NodeRendererInlines.h	DocumentUpdateDriver.cpp, RenderTreeUpdater.cpp
 PositionedLayoutConstraints.h	Source/WebCore/rendering/PositionedLayoutConstraints.h	StyleAnchorSessionAdapter.cpp, StyleTreeResolver.cpp
-RenderCounter.h	Source/WebCore/rendering/RenderCounter.h	RenderTreeUpdaterGeneratedContent.cpp
-RenderDescendantIterator.h	Source/WebCore/rendering/RenderDescendantIterator.h	DocumentUpdateDriver.cpp, RenderTreeUpdater.cpp, RenderTreeUpdaterGeneratedContent.cpp, RenderTreeUpdaterViewTransition.cpp
-RenderDocumentExtension.h	Source/WebCore/rendering/RenderDocumentExtension.h	DocumentUpdateDriver.cpp
-RenderEditingNotifications.h	Source/WebCore/rendering/RenderEditingNotifications.h	RenderTreeUpdaterGeneratedContent.cpp
-RenderElementStyleInlines.h	Source/WebCore/rendering/RenderElementStyleInlines.h	RenderTreeUpdaterGeneratedContent.cpp, StyleScopeInvalidationAdapter.cpp, StyleUsedValueExtractorCustom.h
-RenderFlexibleBox.h	Source/WebCore/rendering/RenderFlexibleBox.h	RenderTreeUpdater.cpp
-RenderGrid.h	Source/WebCore/rendering/RenderGrid.h	StyleUsedValueExtractorCustom.h
-RenderImage.h	Source/WebCore/rendering/RenderImage.h	RenderTreeUpdaterGeneratedContent.cpp
-RenderLayer.h	Source/WebCore/rendering/RenderLayer.h	RenderTreeUpdater.cpp, StyleAnchorSessionAdapter.cpp
 RenderLayerCompositor.h	Source/WebCore/rendering/RenderLayerCompositor.h	DocumentUpdateDriver.cpp
 RenderLayoutState.h	Source/WebCore/rendering/RenderLayoutState.h	DocumentUpdateDriver.cpp
-RenderLineBreak.h	Source/WebCore/rendering/RenderLineBreak.h	DocumentUpdateDriver.cpp
-RenderListItem.h	Source/WebCore/rendering/RenderListItem.h	RenderTreeUpdater.cpp
-RenderMultiColumnFlow.h	Source/WebCore/rendering/RenderMultiColumnFlow.h	RenderTreeUpdater.cpp, StylePipeline.cpp
-RenderMultiColumnSet.h	Source/WebCore/rendering/RenderMultiColumnSet.h	RenderTreeUpdater.cpp
-RenderQuote.h	Source/WebCore/rendering/RenderQuote.h	RenderTreeUpdaterGeneratedContent.cpp
-RenderTextFragment.h	Source/WebCore/rendering/RenderTextFragment.h	RenderTreeUpdaterGeneratedContent.cpp
 RenderViewTransition.h	Source/WebCore/rendering/RenderViewTransition.h	RenderTreeUpdaterViewTransition.cpp
 RenderViewTransitionCapture.h	Source/WebCore/rendering/RenderViewTransitionCapture.h	RenderTreeUpdaterViewTransition.cpp
-RenderWidgetInlines.h	Source/WebCore/rendering/RenderWidgetInlines.h	DocumentUpdateDriver.cpp
 StyleableRenderAdapter.h	Source/WebCore/rendering/StyleableRenderAdapter.h	StyleAnchorSessionAdapter.cpp, StyleResolverInputsAdapter.cpp, StyleScopeInvalidationAdapter.cpp, StyleTreeResolver.cpp, StyleUsedValueExtractor.cpp
-TextAutoSizing.h	Source/WebCore/rendering/TextAutoSizing.h	DocumentUpdateDriver.cpp
 G4AnchorGeometry.h	Source/WebCore/rendering/anchors/G4AnchorGeometry.h	StyleAnchorSessionAdapter.cpp, StyleScopeInvalidationAdapter.cpp, StyleTreeResolver.cpp, StyleUsedValueExtractorCustom.h
 TextIterator.h	Source/WebCore/rendering/editing/TextIterator.h	DocumentUpdateDriver.cpp
 StyleQueryFactsAdapter.h	Source/WebCore/rendering/style-inputs/StyleQueryFactsAdapter.h	StyleScopeInvalidationAdapter.cpp
 StyleRenderValueOverloads.h	Source/WebCore/rendering/style-inputs/StyleRenderValueOverloads.h	DocumentUpdateDriver.cpp
-ElementRendererFactory.h	Source/WebCore/rendering/updating/ElementRendererFactory.h	RenderTreeUpdater.cpp
-RenderTreeBuilder.h	Source/WebCore/rendering/updating/RenderTreeBuilder.h	RenderTreeUpdater.h
-RenderTreeBuilderGeneratedContent.h	Source/WebCore/rendering/updating/RenderTreeBuilderGeneratedContent.h	RenderTreeUpdaterGeneratedContent.cpp
-RenderTreePosition.h	Source/WebCore/rendering/updating/RenderTreePosition.h	RenderTreeUpdater.h
-RenderTreeTeardown.h	Source/WebCore/rendering/updating/RenderTreeTeardown.h	DocumentUpdateDriver.cpp, RenderTreeUpdater.cpp, RenderTreeUpdater.h, RenderTreeUpdaterGeneratedContent.cpp
