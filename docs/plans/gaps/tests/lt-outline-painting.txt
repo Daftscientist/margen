@@ -1,0 +1,7 @@
+layouttest	fast/block/inside-inlines/hidpi-missing-hugging-outline.html
+layouttest	fast/css/focus-ring-border-radius-outline-offset.html
+layouttest	fast/css/ignore-empty-focus-ring-rects.html
+layouttest	fast/inline/hidpi-outline-inline-box-writing-modes.html
+layouttest	fast/inline/inline-outline-with-border-radius.html
+layouttest	fast/inline/inline-with-outline-offset.html
+layouttest	fast/inline/outline-corners-with-offset.html

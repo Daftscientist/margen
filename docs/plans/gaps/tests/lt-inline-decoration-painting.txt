@@ -1,0 +1,3 @@
+layouttest	fast/inline/box-decoration-clone-with-padding-end.html
+layouttest	fast/inline/decorating-box-style-with-anon-block-container.html
+layouttest	fast/inline/inline-background-clip-text-multiline.html

@@ -1,0 +1,6 @@
+wpt-case	css/css-color/parsing/color-computed-color-function.html | Property color value 'color(srgb calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0 0 / 0.52)'
+wpt-case	css/css-color/parsing/color-computed-hwb.html | Property color value 'hwb(calc(110deg + (sign(2cqw - 10px) * 10deg)) 30 50 / 52%)'
+wpt-case	css/css-color/parsing/color-computed-lab.html | Property color value 'lab(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)'
+wpt-case	css/css-color/parsing/color-computed-lab.html | Property color value 'lch(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)'
+wpt-case	css/css-color/parsing/color-computed-lab.html | Property color value 'oklab(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 0.5 / 0.52)'
+wpt-case	css/css-color/parsing/color-computed-lab.html | Property color value 'oklch(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 50 / 0.52)'

@@ -1,0 +1,10 @@
+layouttest	fast/text/all-small-caps-whitespace.html
+layouttest	fast/text/combining-mark-paint.html
+layouttest	fast/text/empty-shadow.html
+layouttest	fast/text/empty-trailing-content-trimming.html
+layouttest	fast/text/image-alt-text-bidi-2.html
+layouttest	fast/text/image-alt-text-bidi.html
+layouttest	fast/text/incorrect-baseline-with-nested-inline-box.html
+layouttest	fast/text/line-break-between-text-nodes-latin1.html
+layouttest	fast/text/space-width.html
+layouttest	fast/text/word-break-keep-all.html

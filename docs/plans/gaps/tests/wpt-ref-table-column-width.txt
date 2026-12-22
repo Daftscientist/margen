@@ -1,0 +1,6 @@
+wpt-reftest	css/CSS2/normal-flow/max-width-applies-to-005.xht
+wpt-reftest	css/CSS2/normal-flow/max-width-applies-to-006.xht
+wpt-reftest	css/CSS2/normal-flow/max-width-applies-to-013.xht
+wpt-reftest	css/CSS2/normal-flow/max-width-applies-to-014.xht
+wpt-reftest	css/CSS2/normal-flow/min-width-applies-to-005.xht
+wpt-reftest	css/CSS2/normal-flow/min-width-applies-to-006.xht

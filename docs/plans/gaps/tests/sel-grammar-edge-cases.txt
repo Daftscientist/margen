@@ -1,0 +1,8 @@
+wpt-case	css/selectors/parsing/parse-has-forgiving-selector.html | ":has(:is(.a, 123))" should be a valid selector
+wpt-case	css/selectors/parsing/parse-is-where.html | ":is(# C4єанйтж╕/┘ГЁжЮХєа▓┐ЁЭБМєаСеЁЭЖА%=[ямм0)" should be an invalid selector
+wpt-case	css/selectors/parsing/parse-not.html | ":host(:not(.a .b))" should be an invalid selector
+wpt-case	css/selectors/parsing/parse-part.html | "::part(foo):has(li)" should be an invalid selector
+wpt-case	css/selectors/parsing/parse-part.html | "::part(foo):is(nav ul)" should be a valid selector
+wpt-case	css/selectors/parsing/parse-part.html | "::part(foo):is(ul)" should be a valid selector
+wpt-case	css/selectors/parsing/parse-part.html | "::part(foo):where(nav ul)" should be a valid selector
+wpt-case	css/selectors/parsing/parse-part.html | "::part(foo):where(ul)" should be a valid selector

@@ -1,0 +1,4 @@
+layouttest	fast/inline/text-box-trim-with-underline3.html
+layouttest	fast/text/text-box-edge-no-half-leading-simple.html
+layouttest	fast/text/text-box-edge-no-half-leading-with-line-height-simple.html
+layouttest	fast/text/text-box-edge-with-margin-padding-border-simple.html

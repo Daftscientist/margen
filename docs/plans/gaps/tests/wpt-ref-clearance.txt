@@ -1,0 +1,4 @@
+wpt-reftest	css/CSS2/floats-clear/margin-collapse-134.xht
+wpt-reftest	css/CSS2/floats-clear/no-clearance-adjoining-opposite-float.html
+wpt-reftest	css/CSS2/floats-clear/no-clearance-due-to-large-margin-after-left-right.html
+wpt-reftest	css/CSS2/normal-flow/clearance-covers-the-margin-of-a-collapsed-through-block-in-inline.html

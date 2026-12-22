@@ -1,0 +1,46 @@
+wpt-case	css/css-flexbox/parsing/flex-basis-fit-content-function.html | Property flex-basis value 'fit-content(10px)'
+wpt-case	css/css-flexbox/parsing/flex-basis-fit-content-function.html | Property flex-basis value 'fit-content(20%)'
+wpt-case	css/css-flexbox/parsing/flex-basis-fit-content-function.html | Property flex-basis value 'fit-content(calc(10px + 0.5em))'
+wpt-case	css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(10%)" should set the property value
+wpt-case	css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(10px)" should set the property value
+wpt-case	css/css-flexbox/parsing/flex-basis-fit-content-function.html | e.style['flex-basis'] = "fit-content(calc(10% - 0.5em))" should set the property value
+wpt-case	css/css-flexbox/parsing/flex-basis-stretch-function.html | Property flex-basis value 'stretch(10px)'
+wpt-case	css/css-flexbox/parsing/flex-basis-stretch-function.html | Property flex-basis value 'stretch(20%)'
+wpt-case	css/css-flexbox/parsing/flex-basis-stretch-function.html | Property flex-basis value 'stretch(calc(10px + 0.5em))'
+wpt-case	css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(10%)" should set the property value
+wpt-case	css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(10px)" should set the property value
+wpt-case	css/css-flexbox/parsing/flex-basis-stretch-function.html | e.style['flex-basis'] = "stretch(calc(10% - 0.5em))" should set the property value
+wpt-case	css/css-sizing/parsing/height-valid.html | e.style['height'] = "fit-content(0.5em)" should set the property value
+wpt-case	css/css-sizing/parsing/height-valid.html | e.style['height'] = "fit-content(10%)" should set the property value
+wpt-case	css/css-sizing/parsing/height-valid.html | e.style['height'] = "fit-content(calc(10% - 0.5em))" should set the property value
+wpt-case	css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(10px)'
+wpt-case	css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(20%)'
+wpt-case	css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(calc(10% + 40px))'
+wpt-case	css/css-sizing/parsing/max-height-computed.html | Property max-height value 'fit-content(calc(10px + 0.5em))'
+wpt-case	css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "fit-content(0.5em)" should set the property value
+wpt-case	css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "fit-content(10%)" should set the property value
+wpt-case	css/css-sizing/parsing/max-height-valid.html | e.style['max-height'] = "fit-content(calc(10% - 0.5em))" should set the property value
+wpt-case	css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(10px)'
+wpt-case	css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(20%)'
+wpt-case	css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(calc(10% + 40px))'
+wpt-case	css/css-sizing/parsing/max-width-computed.html | Property max-width value 'fit-content(calc(10px + 0.5em))'
+wpt-case	css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "fit-content(0.5em)" should set the property value
+wpt-case	css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "fit-content(10%)" should set the property value
+wpt-case	css/css-sizing/parsing/max-width-valid.html | e.style['max-width'] = "fit-content(calc(10% - 0.5em))" should set the property value
+wpt-case	css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(10px)'
+wpt-case	css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(20%)'
+wpt-case	css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(calc(10% + 40px))'
+wpt-case	css/css-sizing/parsing/min-height-computed.html | Property min-height value 'fit-content(calc(10px + 0.5em))'
+wpt-case	css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "fit-content(0.5em)" should set the property value
+wpt-case	css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "fit-content(10%)" should set the property value
+wpt-case	css/css-sizing/parsing/min-height-valid.html | e.style['min-height'] = "fit-content(calc(10% - 0.5em))" should set the property value
+wpt-case	css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(10px)'
+wpt-case	css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(20%)'
+wpt-case	css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(calc(10% + 40px))'
+wpt-case	css/css-sizing/parsing/min-width-computed.html | Property min-width value 'fit-content(calc(10px + 0.5em))'
+wpt-case	css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "fit-content(0.5em)" should set the property value
+wpt-case	css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "fit-content(10%)" should set the property value
+wpt-case	css/css-sizing/parsing/min-width-valid.html | e.style['min-width'] = "fit-content(calc(10% - 0.5em))" should set the property value
+wpt-case	css/css-sizing/parsing/width-valid.html | e.style['width'] = "fit-content(0.5em)" should set the property value
+wpt-case	css/css-sizing/parsing/width-valid.html | e.style['width'] = "fit-content(10%)" should set the property value
+wpt-case	css/css-sizing/parsing/width-valid.html | e.style['width'] = "fit-content(calc(10% - 0.5em))" should set the property value

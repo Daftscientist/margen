@@ -1,0 +1,30 @@
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5 2 3'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5 2 calc(3.1)'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5 2'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value '5'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto 2 2'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto 2 auto'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto 2'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto auto 2'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto auto auto'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto auto'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-computed.html | Property hyphenate-limit-chars value 'auto'
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5 2 2" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5 2 3" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5 2" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "5" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto 2 2" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto 2 auto" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto 2" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto auto 2" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto auto auto" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto auto" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-chars-valid.html | e.style['hyphenate-limit-chars'] = "auto" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value '0'
+wpt-case	css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value '4'
+wpt-case	css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value 'calc(2 + 2)'
+wpt-case	css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value 'calc(4.1)'
+wpt-case	css/css-text/parsing/hyphenate-limit-lines-computed.html | Property hyphenate-limit-lines value 'no-limit'
+wpt-case	css/css-text/parsing/hyphenate-limit-lines-valid.html | e.style['hyphenate-limit-lines'] = "0" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-lines-valid.html | e.style['hyphenate-limit-lines'] = "4" should set the property value
+wpt-case	css/css-text/parsing/hyphenate-limit-lines-valid.html | e.style['hyphenate-limit-lines'] = "no-limit" should set the property value
