@@ -1,0 +1,25 @@
+Applied in this package's branch (g5-modern owns Sources.txt, Headers.cmake and webkit/Source/Margen). Packages E, Q and M
+are split at the same time and add lines next to these; the hub keeps all of them.
+
+WebCore/Sources.txt, alphabetical blocks:
+layout/algorithms/g5/modern/LegacyInlineFlowBoxLayout.cpp @no-unify
+layout/algorithms/g5/modern/LegacyLineLayoutLayout.cpp @no-unify
+layout/algorithms/g5/modern/LineLayoutLayout.cpp @no-unify
+paint/g5/modern/LayoutIntegrationLineLayoutPaint.cpp @no-unify      (replaces paint/g5/l3/LayoutIntegrationLineLayoutPaint.cpp @no-unify)
+rendering/stage/modern/LayoutIntegrationLayerPaintScope.cpp @no-unify
+
+WebCore/Headers.cmake:
+    rendering/stage/modern/LayoutIntegrationLayerPaintScope.h
+    rendering/stage/modern/LineLayoutStageClients.h
+    rendering/stage/modern/LineLayoutStageState.h
+
+Margen/CMakeLists.txt, margen_COMMON_SOURCES:
+    ../WebCore/paint/g5/modern/LineLayoutStageRegistration.cpp
+
+The existing lines of the files that were split stay as they are (layout/integration/inline/LayoutIntegrationLineLayout.cpp,
+rendering/LegacyLineLayout.cpp and rendering/LegacyInlineFlowBox.cpp are still members of their unified bundles).
+
+Margen/CMakeLists.txt, the plumbing program gains this package's check:
+    set(margen_g5_plumbing_SOURCES g5_plumbing.cpp g5_family_plumbing.cpp g5_modern_plumbing.cpp ${margen_COMMON_SOURCES})
+
+Margen/g5_plumbing.cpp declares and calls checkLineLayoutStages (g5_modern_plumbing.cpp) after checkRendererFamilyStages.
