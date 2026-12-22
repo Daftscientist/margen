@@ -21,6 +21,11 @@
 //   computed          page, property, specified, expected[]  test_computed_value of css/support/computed-testcommon.js
 //   selector-valid    page, selector, expected[], forgiving  test_valid_selector
 //   selector-invalid  page, selector                     test_invalid_selector
+//   animate           page, element, inline[], animations[], samples[]
+//                                                    web-animations/animation-model/animation-types: make the element,
+//                                                    play each animation (Element.animate() with the keyframes and timing
+//                                                    the test passes), then for each sample set the last animation's
+//                                                    current time and compare the computed value of its property
 // An empty expected[] means "the value itself", as the helpers default. page is a path below --root, loaded at the WPT
 // origin http://web-platform.test/ (its scripts do not run).
 // Output (stdout, flushed per case): id <TAB> PASS|FAIL|ERROR <TAB> detail (tabs and newlines escaped as \t and \n).
@@ -43,9 +48,11 @@
 #include "CSSStyleProperties.h"
 #include "CSSStyleRule.h"
 #include "CSSStyleSheet.h"
+#include "DOMException.h"
 #include "ContainerNodeInlines.h"
 #include "DOMCSSNamespace.h"
 #include "Document.h"
+#include "DocumentAnimationExtension.h"
 #include "DocumentFragment.h"
 #include "DocumentType.h"
 #include "ElementInlines.h"
@@ -55,12 +62,16 @@
 #include "HTMLNames.h"
 #include "HTMLStyleElement.h"
 #include "HTMLTemplateElement.h"
+#include "KeyframeEffect.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
 #include "NodeList.h"
+#include "OptionalEffectTiming.h"
 #include "Page.h"
 #include "ProcessingInstruction.h"
 #include "StyledElement.h"
+#include "WebAnimation.h"
+#include "WebAnimationTime.h"
 #include <wtf/JSONValues.h>
 #include <wtf/text/StringBuilder.h>
 
@@ -70,6 +81,7 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <string>
 
@@ -565,6 +577,243 @@ Verdict runComputed(LoadedPage& loaded, JSON::Object& testCase)
     return pass();
 }
 
+// ---- Web Animations (web-animations/animation-model/animation-types) ----
+
+// The page is a real engine page, so its document has a window and its timeline runs on the window's clock. The cases
+// do not wait for it: as the tests do, they set the current time of the animation under test, and the animation holds
+// that time (the page's clock does not move during the case, which never returns to the event loop). A case that
+// needs a stepped clock instead uses Page::seekAnimations (the engine's animation clock, margen.h).
+
+// A number as the cases write it: a JSON number, or "Infinity", "-Infinity" or "NaN" (JSON has no such numbers).
+std::optional<double> numberOf(const RefPtr<JSON::Value>& value)
+{
+    if (!value)
+        return std::nullopt;
+    if (auto number = value->asDouble())
+        return *number;
+    String text = value->asString();
+    if (text == "Infinity"_s)
+        return std::numeric_limits<double>::infinity();
+    if (text == "-Infinity"_s)
+        return -std::numeric_limits<double>::infinity();
+    if (text == "NaN"_s)
+        return std::numeric_limits<double>::quiet_NaN();
+    return std::nullopt;
+}
+
+CompositeOperationOrAuto compositeOrAuto(const String& name)
+{
+    if (name == "replace"_s)
+        return CompositeOperationOrAuto::Replace;
+    if (name == "add"_s)
+        return CompositeOperationOrAuto::Add;
+    if (name == "accumulate"_s)
+        return CompositeOperationOrAuto::Accumulate;
+    return CompositeOperationOrAuto::Auto;
+}
+
+// The keyframes of a case: [{offset?, easing?, composite?, properties: [[name, value], ...]}, ...], which is what
+// "process a keyframes argument" makes of a keyframes argument, taken apart by scripts/verify/wpt_animation_cases.py.
+Vector<KeyframeEffect::HostKeyframe> hostKeyframes(JSON::Array& keyframes)
+{
+    Vector<KeyframeEffect::HostKeyframe> result;
+    for (unsigned i = 0; i < keyframes.length(); ++i) {
+        auto keyframe = keyframes.get(i)->asObject();
+        if (!keyframe)
+            continue;
+        KeyframeEffect::HostKeyframe host;
+        if (auto offset = numberOf(keyframe->getValue("offset"_s)))
+            host.offset = *offset;
+        host.easing = keyframe->getString("easing"_s);
+        host.composite = compositeOrAuto(keyframe->getString("composite"_s));
+        if (auto properties = keyframe->getArray("properties"_s)) {
+            for (unsigned j = 0; j < properties->length(); ++j) {
+                auto pair = properties->get(j)->asArray();
+                if (pair && pair->length() == 2)
+                    host.properties.append({ pair->get(0)->asString(), pair->get(1)->asString() });
+            }
+        }
+        result.append(WTF::move(host));
+    }
+    return result;
+}
+
+// The timing members a case gives: delay, endDelay, fill, iterationStart, iterations, duration (a number or "auto"),
+// direction and easing (the effect's composite is read separately).
+OptionalEffectTiming effectTiming(JSON::Object* timing)
+{
+    OptionalEffectTiming result;
+    if (!timing)
+        return result;
+    if (auto delay = numberOf(timing->getValue("delay"_s)))
+        result.delay = *delay;
+    if (auto endDelay = numberOf(timing->getValue("endDelay"_s)))
+        result.endDelay = *endDelay;
+    if (auto iterationStart = numberOf(timing->getValue("iterationStart"_s)))
+        result.iterationStart = *iterationStart;
+    if (auto iterations = numberOf(timing->getValue("iterations"_s)))
+        result.iterations = *iterations;
+    if (auto duration = timing->getValue("duration"_s)) {
+        if (auto number = numberOf(duration))
+            result.duration = Variant<double, String> { *number };
+        else
+            result.duration = Variant<double, String> { duration->asString() };
+    }
+    String fill = timing->getString("fill"_s);
+    if (fill == "none"_s)
+        result.fill = FillMode::None;
+    else if (fill == "forwards"_s)
+        result.fill = FillMode::Forwards;
+    else if (fill == "backwards"_s)
+        result.fill = FillMode::Backwards;
+    else if (fill == "both"_s)
+        result.fill = FillMode::Both;
+    else if (fill == "auto"_s)
+        result.fill = FillMode::Auto;
+    String direction = timing->getString("direction"_s);
+    if (direction == "normal"_s)
+        result.direction = PlaybackDirection::Normal;
+    else if (direction == "reverse"_s)
+        result.direction = PlaybackDirection::Reverse;
+    else if (direction == "alternate"_s)
+        result.direction = PlaybackDirection::Alternate;
+    else if (direction == "alternate-reverse"_s)
+        result.direction = PlaybackDirection::AlternateReverse;
+    result.easing = timing->getString("easing"_s);
+    return result;
+}
+
+// The comma-separated items of a list value, sorted (toOrderedArray of property-list.js).
+Vector<String> sortedItems(const String& list)
+{
+    Vector<String> items;
+    for (auto item : list.splitAllowingEmptyEntries(','))
+        items.append(item.trim(isASCIIWhitespace));
+    std::sort(items.begin(), items.end(), [](auto& a, auto& b) { return codePointCompareLessThan(a, b); });
+    return items;
+}
+
+// The web's name for an exception, as the tests assert it.
+std::string exceptionName(ExceptionCode code)
+{
+    if (code == ExceptionCode::TypeError)
+        return "TypeError";
+    if (code == ExceptionCode::RangeError)
+        return "RangeError";
+    auto name = DOMException::name(code);
+    return name.characters() ? name.characters() : "Error";
+}
+
+// element.animate(keyframes, options) for one animation of a case: {keyframes, timing, composite}.
+// Returns the animation (playing), or the error text of the exception the call throws.
+Ref<WebAnimation> animateElement(Element& element, JSON::Object& spec, std::string& error)
+{
+    Ref document = element.document();
+    Ref effect = KeyframeEffect::create(element, std::nullopt);
+    Ref animation = WebAnimation::create(document, effect.ptr());
+    auto keyframes = spec.getArray("keyframes"_s);
+    if (keyframes) {
+        if (auto result = effect->setKeyframesFromHost(document, hostKeyframes(*keyframes)); result.hasException())
+            error = "the keyframes threw " + exceptionName(result.exception().code());
+    }
+    if (error.empty()) {
+        if (auto result = effect->bindingsUpdateTiming(document, effectTiming(spec.getObject("timing"_s).get())); result.hasException())
+            error = "the timing threw " + exceptionName(result.exception().code());
+    }
+    String composite = spec.getString("composite"_s);
+    if (composite == "add"_s)
+        effect->setBindingsComposite(CompositeOperation::Add);
+    else if (composite == "accumulate"_s)
+        effect->setBindingsComposite(CompositeOperation::Accumulate);
+    if (error.empty()) {
+        // The document's timeline is the window's: the animation is pending until the page's next frame, and holds the
+        // time the case sets in the meantime.
+        if (auto result = animation->play(); result.hasException())
+            error = "play() threw " + exceptionName(result.exception().code());
+    }
+    return animation;
+}
+
+// The test element of createElement(t, tagName): in the body (as the SVG tests use it, an SVG element for "path" or
+// "rect"), removed when the case is done.
+struct TestElement {
+    RefPtr<Element> element;
+    ~TestElement()
+    {
+        if (element)
+            (void)element->remove();
+    }
+};
+
+Verdict runAnimate(LoadedPage& loaded, JSON::Object& testCase)
+{
+    std::string error;
+    if (!loadTestPage(loaded, utf8(testCase.getString("page"_s)), error))
+        return { false, "ERROR " + error };
+    Document& document = *loaded.document;
+    if (!document.body())
+        return { false, "ERROR the page has no body" };
+
+    String tag = testCase.getString("element"_s);
+    if (tag.isEmpty())
+        tag = "div"_s;
+    TestElement holder;
+    auto created = (tag == "path"_s || tag == "rect"_s)
+        ? document.createElementNS(AtomString("http://www.w3.org/2000/svg"_s), AtomString(tag))
+        : document.createElementForBindings(AtomString(tag));
+    if (created.hasException())
+        return { false, "ERROR cannot create <" + utf8(tag) + ">" };
+    holder.element = created.releaseReturnValue();
+    if (document.body()->appendChild(*holder.element).hasException())
+        return { false, "ERROR cannot append the test element" };
+    auto& element = *holder.element;
+    auto* styled = dynamicDowncast<StyledElement>(element);
+    if (!styled)
+        return { false, "ERROR the test element has no style" };
+
+    // The style the test's setup() gives the element (inline-style pairs), then the value the test sets before animating.
+    if (auto inlineStyle = testCase.getArray("inline"_s)) {
+        for (unsigned i = 0; i < inlineStyle->length(); ++i) {
+            auto pair = inlineStyle->get(i)->asArray();
+            if (pair && pair->length() == 2)
+                (void)styled->cssomStyle().setProperty(pair->get(0)->asString(), pair->get(1)->asString(), emptyString());
+        }
+    }
+
+    RefPtr<WebAnimation> last;
+    auto animations = testCase.getArray("animations"_s);
+    for (unsigned i = 0; animations && i < animations->length(); ++i) {
+        auto spec = animations->get(i)->asObject();
+        if (!spec)
+            continue;
+        std::string animateError;
+        last = animateElement(element, *spec, animateError);
+        if (!animateError.empty())
+            return fail(animateError);
+    }
+    if (!last)
+        return { false, "ERROR the case makes no animation" };
+
+    auto samples = testCase.getArray("samples"_s);
+    for (unsigned i = 0; samples && i < samples->length(); ++i) {
+        auto sample = samples->get(i)->asObject();
+        if (!sample)
+            continue;
+        double time = numberOf(sample->getValue("time"_s)).value_or(0);
+        if (auto result = last->setBindingsCurrentTime(WebAnimationTime::fromMilliseconds(time)); result.hasException())
+            return fail("setting the current time threw " + exceptionName(result.exception().code()));
+        String property = sample->getString("property"_s);
+        String expected = sample->getString("expected"_s);
+        String actual = computedValue(element, property).convertToASCIILowercase();
+        // testAnimationSamplesWithAnyOrder: a list whose serialization does not fix the order of its items.
+        bool anyOrder = false;
+        testCase.getBoolean("any_order"_s, anyOrder);
+        if (anyOrder ? sortedItems(actual) != sortedItems(expected) : actual != expected)
+            return fail("at " + std::to_string(static_cast<long long>(time)) + "ms " + utf8(property) + " is \"" + utf8(actual) + "\", expected \"" + utf8(expected) + "\"");
+    }
+    return pass();
+}
+
 // A style sheet of a <style> element that was appended to the head and removed again, as the helpers make it.
 RefPtr<CSSStyleSheet> detachedSheet(Document& document)
 {
@@ -646,6 +895,8 @@ Verdict run(LoadedPage& loaded, JSON::Object& testCase)
         return runSelector(loaded, testCase, true);
     if (kind == "selector-invalid"_s)
         return runSelector(loaded, testCase, false);
+    if (kind == "animate"_s)
+        return runAnimate(loaded, testCase);
     return { false, "ERROR unknown kind " + utf8(kind) };
 }
 
