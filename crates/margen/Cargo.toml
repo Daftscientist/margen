@@ -1,0 +1,32 @@
+[package]
+name = "margen"
+description = "The Window and the web API (DOM, HTML elements, CSSOM) of Margen's engine for Rust, and libmargen, the shared library every other language loads"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_window"
+build = "build.rs"
+
+[lib]
+# rlib for Rust programs; cdylib is libmargen, the C library that C, C++, Python and Bun load.
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+margen-wtf = { path = "../internal/margen-wtf" }
+# The C ABI conventions (strings, handles, errors, the document thread) and its test counters.
+margen-abi = { path = "../internal/margen-abi" }
+# The DOM core and its generated web API (margen/dom.h).
+domtree = { path = "../domtree" }
+# The HTML and XML parsers and the HTML elements' web API (margen/html.h).
+markdom = { path = "../markdom" }
+# Computed styles (the Style engine) and the CSS object model's web API (margen/cssom.h).
+cssstyle = { path = "../cssstyle" }
+svgdom = { path = "../svgdom" }
+
+[dev-dependencies]
+serde_json = "1"
+
+[build-dependencies]
+margen-build = { path = "../internal/margen-build" }
+cc = { version = "1", features = ["parallel"] }
