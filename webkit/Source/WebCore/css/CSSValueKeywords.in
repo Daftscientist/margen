@@ -1990,3 +1990,9 @@ no-ellipsis
 
 // CSS Spatial Layout (spatial: portal)
 portal enable-if=ENABLE_SPATIAL_PORTAL
+
+// CSS Counter Styles Level 3, the symbols() function
+symbols
+
+// CSS Lists Level 3, the reversed() counter name
+reversed

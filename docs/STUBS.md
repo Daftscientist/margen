@@ -649,6 +649,14 @@ The engine turns on a CSS property that WebKit ships behind an off-by-default fl
 | `text-align-last: match-parent` computes to the parent's value | The keyword is resolved when the style is built, as for `text-align`; the test expects it kept ([same group](plans/gaps/css-computed-value-keywords.md)). |
 | `background-position-x` with a lone `x-start`, `x-end` (and `-y`) computes to 0% or 100% | Deliberate: the keyword resolves to a physical offset, in a list as alone; four tests that expect the keyword alone fail by it (docs/DECISIONS.md, same entry). |
 
+## symbols() and reversed counters (2026-12-22)
+
+| What | Status |
+|---|---|
+| `symbols()` takes strings only | `symbols(<symbols-type>? <string>+)` is read by `list-style-type` and the `list-style` shorthand. An `<image>` symbol (`symbols(cyclic url(...))`) makes the value invalid, because `CSSCounterStyleDescriptors::Symbol` holds text and the marker draws text. Removed when a symbol can be an image that the marker paints. |
+| `symbols()` is not accepted in `counter()`, `counters()` or `@counter-style` references | The typed `CSS::CounterStyle` (used by `content: counter(name, style)`) has a keyword or a custom identifier and no function, so `counter(x, symbols("a"))` is still invalid. `Style::CounterStyle` can hold a `symbols()` already (`list-style-type` uses it); removed when `CSS::CounterStyle` gets the alternative and `consumeUnresolvedCounterStyle` reads the function. |
+| A reversed counter without an integer starts at 0 | `counter-reset: reversed(name)` is parsed, serialized and computed (`reversed(name)`, no integer), and the used directives give the counter the starting value 0. The specification calculates the value when the counter is used, from the elements in its scope that increment it ([instantiate a counter](https://drafts.csswg.org/css-lists/#instantiate-a-counter)): the counters count down as a list does. That belongs to the counter tree in `rendering/CounterNode.cpp` and `RenderCounter.cpp` (`planCounter`), which is outside the package, and it needs a reftest of a counting-down list, which the package has no place for. A reversed counter with an integer, and the `list-item` counter of `<ol reversed>`, count as before. Removed when `planCounter` calculates the value. |
+
 ## rendertree v1 (2026-12-22)
 
 `rendertree` owns the render tree's tree half: the renderer classes, the tree builder, the renderer factory and the dump, moved from `webkit/` with their records ([DECISIONS.md](DECISIONS.md), "2026-12-22: rendertree owns the render tree's tree half"). The engine job builds them with the whole engine and tests them on 93 LayoutTests pages. Nothing was stubbed and no placeholder was added. These are the limits.

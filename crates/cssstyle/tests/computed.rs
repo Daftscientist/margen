@@ -127,3 +127,34 @@ fn typed_values_carry_numbers_with_their_unit_and_keywords() {
     // A name that is not a property is a TypeError, which has no legacy code.
     assert!(computed_typed_value(&p, "no-such-property").unwrap_err().0 >= DomError::NO_LEGACY_CODE);
 }
+
+#[test]
+fn symbols_function_is_a_computed_list_style_type() {
+    let doc = document(
+        r#"<!DOCTYPE html><style>#a { list-style-type: symbols(cyclic "x" "y") } #b { list-style: symbols("z") inside } #c { list-style-type: symbols(symbolic "w") }</style>
+        <p id=a>a</p><p id=b>b</p><p id=c>c</p><p id=d>d</p>"#,
+    );
+    let list_style_type = |id: &str| get_computed_style(&element(&doc, id), "").unwrap().property("list-style-type").unwrap();
+    assert_eq!(list_style_type("#a"), r#"symbols(cyclic "x" "y")"#);
+    assert_eq!(list_style_type("#b"), r#"symbols("z")"#);
+    // The default type is not part of the computed value.
+    assert_eq!(list_style_type("#c"), r#"symbols("w")"#);
+    assert_eq!(list_style_type("#d"), "disc");
+}
+
+#[test]
+fn symbols_function_is_inherited_as_a_list_style_type() {
+    let doc = document(r#"<!DOCTYPE html><style>#a { list-style-type: symbols(fixed "1" "2") }</style><div id=a><p id=b>b</p></div>"#);
+    let style = get_computed_style(&element(&doc, "#b"), "").unwrap();
+    assert_eq!(style.property("list-style-type").unwrap(), r#"symbols(fixed "1" "2")"#);
+}
+
+#[test]
+fn counter_reset_computes_reversed_counters() {
+    let doc = document(
+        "<!DOCTYPE html><style>#a { counter-reset: reversed(c) } #b { counter-reset: d reversed(e) 5 reversed(f) g -2 }</style><p id=a>a</p><p id=b>b</p>",
+    );
+    let counter_reset = |id: &str| get_computed_style(&element(&doc, id), "").unwrap().property("counter-reset").unwrap();
+    assert_eq!(counter_reset("#a"), "reversed(c)");
+    assert_eq!(counter_reset("#b"), "d 0 reversed(e) 5 reversed(f) g -2");
+}

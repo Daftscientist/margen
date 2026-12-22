@@ -31,23 +31,22 @@
 namespace WebCore {
 namespace Style {
 
-// <'counter-reset'> = [ <counter-name> <integer>?@(default=0) ]+ | none
-// https://drafts.csswg.org/css-lists/#propdef-counter-set
+// <'counter-reset'> = [ <counter-name> <integer>?@(default=0) | <reversed-counter-name> <integer>? ]+ | none
+// https://drafts.csswg.org/css-lists/#propdef-counter-reset
 
-// <counter-reset-value> = [ <counter-name> <integer>?@(default=0) ]
+// <counter-reset-value> = [ <counter-name> <integer>?@(default=0) | <reversed-counter-name> <integer>? ]
+//
+// <reversed-counter-name> = reversed( <counter-name> )
+// A reversed counter without an integer has no starting value here: it gets one when the counter is used, from
+// the elements that increment it (https://drafts.csswg.org/css-lists/#instantiate-a-counter). A counter that is
+// not reversed always has its integer.
 struct CounterResetValue {
     CustomIdent name;
-    Integer<> value;
+    bool isReversed { false };
+    std::optional<Integer<>> value;
 
     bool operator==(const CounterResetValue&) const = default;
 };
-template<size_t I> const auto& get(const CounterResetValue& value)
-{
-    if constexpr (!I)
-        return value.name;
-    else if constexpr (I == 1)
-        return value.value;
-}
 
 // <counter-reset-list> = <counter-reset-value>+
 using CounterResetList = SpaceSeparatedFixedVector<CounterResetValue>;
@@ -60,9 +59,10 @@ struct CounterReset : ListOrNone<CounterResetList> {
 // MARK: - Conversion
 
 template<> struct CSSValueConversion<CounterResetValue> { auto operator()(BuilderState&, const CSSValue&) -> CounterResetValue; };
+template<> struct CSSValueCreation<CounterResetValue> { auto operator()(CSSValuePool&, const Style::ComputedStyle&, const CounterResetValue&) -> Ref<CSSValue>; };
+template<> struct Serialize<CounterResetValue> { void operator()(StringBuilder&, const CSS::SerializationContext&, const Style::ComputedStyle&, const CounterResetValue&); };
 
 } // namespace Style
 } // namespace WebCore
 
-DEFINE_SPACE_SEPARATED_TUPLE_LIKE_CONFORMANCE(WebCore::Style::CounterResetValue, 2)
 DEFINE_VARIANT_LIKE_CONFORMANCE(WebCore::Style::CounterReset)

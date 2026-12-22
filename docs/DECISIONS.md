@@ -1310,6 +1310,23 @@ Confirmed by the hub (2026-12-22): the stylecompose crate is accepted as a decla
 
 **Result.** All 88 tests of the group pass in the engine job: web-platform-tests 14,345 to 14,433 of 16,146, LayoutTests unchanged at 926 of 1,108, no regression. `margen-build htmlparse markdom domtree` is green.
 
+## 2026-12-22: symbols() and reversed() are CSS functions with their own keywords; a computed counter style may carry its symbols
+
+**Context.** `list-style-type` and the `list-style` shorthand rejected `symbols(<symbols-type>? <string>+)`, and `counter-reset` rejected `reversed(<counter-name>)` with an optional integer. Both are functions of the CSS Counter Styles and CSS Lists specifications. The WPT subset has 23 cases for them (18 and 5).
+
+**Decision.**
+- **Both functions are `CSSFunctionValue`s with new keywords `symbols` and `reversed`** (appended to `CSSValueKeywords.in`; the generated tables are regenerated). The alternative is a CSS value class of their own, which needs a class type in `CSSValue` and a place in every visitor; a function value already serializes, compares, hashes and clones. `symbols()` has one argument, a space separated list of the type keyword and the strings, so it serializes as `symbols(cyclic "a" "b")`.
+- **The type `symbolic`, the default, is not kept**, so `symbols(symbolic "a")` and `symbols("a")` are the same value and serialize as `symbols("a")` (the test expects this).
+- **A computed `Style::CounterStyle` holds either a name or a `SymbolsFunction`**, a shared, immutable object (type and symbols). `ListStyleType` keeps it next to its identifier, so a list marker resolves the anonymous counter style through the same registry call as a named one (`CSSCounterStyleRegistry::resolvedCounterStyle`). The registry builds the counter style from `CSSCounterStyleDescriptors::createForSymbolsFunction`: no name, prefix empty, suffix a space, automatic range, fallback decimal, as the specification says. Nothing is registered, because the style has no name.
+- **`counter-reset` items keep the integer apart from the name.** A counter that is not reversed is always a pair of name and integer (0 when left out, as before). A reversed counter is `reversed(name)` alone, or paired with its integer. The computed `Style::CounterResetValue` has a flag and an optional integer; only a reversed counter has none.
+- **`none` is not a counter name** in `counter-reset`, `counter-increment` and `counter-set` (`reversed(chapter) none` and `chapter none` are invalid, as the specification says). It was accepted as a name before.
+- **A reversed counter without an integer starts at 0 for now** (docs/STUBS.md). The starting value the specification calculates belongs to the counter tree, which this package does not own.
+
+**Alternatives.**
+- Store the symbols function as its text in the identifier of the list style type. Rejected: the identifier would hold something that is not an identifier, and every comparison and serialization would need to know.
+- Register each anonymous counter style in the document's registry under a made-up name. Rejected: the names would leak into `@counter-style` lookups and the registry would grow with every `symbols()` in every style sheet.
+- Read `<image>` symbols now. Rejected: a symbol is text everywhere downstream (`CSSCounterStyleDescriptors::Symbol`, the marker), so it is a change to the marker, not to the parser. Listed in STUBS.
+
 ## 2026-12-21: dependency diet, parsing needs no graphics or font backend (dep-diet)
 
 **Problem.** The owner asked why everything relied on all of the graphics crates. `htmlparse` depended on `cssparse`, `cssparse` on `textshape` (Skia, HarfBuzz, fontconfig) and `paintlist`, so a program that only tokenized HTML linked Skia and the font backend, and fontconfig, an operating system library, was inside the engine core ("the core is fully OS- and architecture-independent", above).
