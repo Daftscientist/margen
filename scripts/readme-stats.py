@@ -17,7 +17,8 @@ the commit and is the same on every machine:
                fast_float, dragonbox and dtoa, under
                crates/internal/margen-wtf/native/Source/WTF/wtf);
              - files written by a generator and checked in: each crate's
-               native/generated directory, and
+               native/generated directory, each crate's webapi directory
+               (the web API bindings margen-bindgen writes), and
                crates/internal/margen-bindgen/generated.
            Everything in webkit/ (code no crate owns yet) is left out too.
            Each of these is printed on its own line, so nothing is hidden.
@@ -87,8 +88,12 @@ def path_in_crate(parts):
 
 def is_generated(rel, parts):
     """True for a checked-in file that a generator wrote: one in a crate's native/generated
-    directory, or in the output directory of the bindings generator."""
-    return rel.startswith(BINDGEN_OUTPUT) or path_in_crate(parts)[:2] == ["native", "generated"]
+    directory, in a crate's webapi directory (the web API bindings of the groups it compiles), or
+    in the output directory of the bindings generator."""
+    if parts[0] != "crates":
+        return False
+    in_crate = path_in_crate(parts)
+    return rel.startswith(BINDGEN_OUTPUT) or in_crate[:2] == ["native", "generated"] or in_crate[:1] == ["webapi"]
 
 
 def collect():

@@ -65,12 +65,12 @@ func BenchmarkPerCallOverhead(b *testing.B) {
 }
 
 func runPerCallBenchmark() {
-	document := must(margen.NewDocument())
-	element := must(document.CreateElement("div"))
+	document := must(margen.NewDocument(nil))
+	element := must(document.CreateElement("div", nil))
 	must(document.AppendChild(element))
-	target := must(document.CreateElement("span"))
+	target := must(document.CreateElement("span", nil))
 	ok(target.AddEventListener("ping", margen.NewEventListener(func(*margen.Event) {}), nil))
-	event := must(margen.NewEvent(document, "ping", nil))
+	event := must(margen.NewEvent("ping", nil))
 
 	cases := []struct {
 		name      string

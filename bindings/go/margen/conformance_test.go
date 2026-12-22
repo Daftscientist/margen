@@ -132,7 +132,7 @@ func makeListener(s *scenario, actions []any) *margen.EventListener {
 			case action["appendChild"] != nil:
 				target := margen.NodeFrom(event.CurrentTarget())
 				document := s.vars[action["document"].(string)].(*margen.Document)
-				child, err := document.CreateElement(action["appendChild"].(string))
+				child, err := document.CreateElement(action["appendChild"].(string), nil)
 				if err != nil {
 					panic(err)
 				}
@@ -211,9 +211,9 @@ var operations map[string]operation
 
 func init() {
 	operations = map[string]operation{
-		"Document.new": func(s *scenario, on any, a []any, step map[string]any) (any, error) { return margen.NewDocument() },
+		"Document.new": func(s *scenario, on any, a []any, step map[string]any) (any, error) { return margen.NewDocument(nil) },
 		"Document.createElement": func(s *scenario, on any, a []any, step map[string]any) (any, error) {
-			return on.(*margen.Document).CreateElement(str(a[0]))
+			return on.(*margen.Document).CreateElement(str(a[0]), nil)
 		},
 		"Node.nodeName": func(s *scenario, on any, a []any, step map[string]any) (any, error) {
 			return on.(margen.NodeLike).AsNode().NodeName(), nil
@@ -274,10 +274,10 @@ func init() {
 		},
 		"Event.new": func(s *scenario, on any, a []any, step map[string]any) (any, error) {
 			var init *margen.EventInit
-			if len(a) > 2 && a[2] != nil {
-				init = a[2].(*margen.EventInit)
+			if len(a) > 1 && a[1] != nil {
+				init = a[1].(*margen.EventInit)
 			}
-			return margen.NewEvent(a[0].(margen.DocumentLike), str(a[1]), init)
+			return margen.NewEvent(str(a[0]), init)
 		},
 		"Event.type": func(s *scenario, on any, a []any, step map[string]any) (any, error) {
 			return on.(*margen.Event).Type(), nil

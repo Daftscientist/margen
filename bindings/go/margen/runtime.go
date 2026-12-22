@@ -2,8 +2,8 @@
 // Event and friends that a web page's script has, with the same names and behaviour, over the engine's C ABI
 // (docs/BINDINGS.md).
 //
-//	document, err := margen.NewDocument()
-//	div, err := document.CreateElement("div")
+//	document, err := margen.NewDocument(nil)
+//	div, err := document.CreateElement("div", nil)
 //	err = div.ClassList().Add("card", "wide")
 //	_, err = document.AppendChild(div)
 //

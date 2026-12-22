@@ -122,6 +122,20 @@
      "has_flag": null
     }
    ]
+  },
+  {
+   "name": {
+    "snake": "element_creation_options",
+    "py": "element_creation_options",
+    "camel": "elementCreationOptions",
+    "pascal": "ElementCreationOptions",
+    "local": "elementCreationOptions",
+    "idl": "ElementCreationOptions"
+   },
+   "c": "margen_element_creation_options",
+   "c_default": "margen_element_creation_options_default",
+   "idl": "dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)",
+   "fields": []
   }
  ],
  "unions": [
@@ -169,6 +183,39 @@
      "tag_value": 1,
      "type": {
       "kind": "bool"
+     }
+    }
+   ]
+  },
+  {
+   "name": {
+    "snake": "string_or_element_creation_options",
+    "py": "string_or_element_creation_options",
+    "camel": "stringOrElementCreationOptions",
+    "pascal": "StringOrElementCreationOptions",
+    "local": "stringOrElementCreationOptions",
+    "idl": "StringOrElementCreationOptions"
+   },
+   "c": "margen_string_or_element_creation_options",
+   "idl": "(DOMString or ElementCreationOptions)",
+   "members": [
+    {
+     "name": {
+      "snake": "element_creation_options",
+      "py": "element_creation_options",
+      "camel": "elementCreationOptions",
+      "pascal": "ElementCreationOptions",
+      "local": "elementCreationOptions"
+     },
+     "c_field": "element_creation_options",
+     "tag_const": "MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS",
+     "tag_value": 1,
+     "type": {
+      "kind": "dict",
+      "interface": "ElementCreationOptions",
+      "snake": "element_creation_options",
+      "c": "margen_element_creation_options",
+      "c_default": "margen_element_creation_options_default"
      }
     }
    ]
@@ -663,8 +710,25 @@
    "downcast_fn": "margen_document_downcast",
    "constructor": {
     "c_name": "margen_document_new",
-    "params": [],
-    "idl": "constructor()"
+    "params": [
+     {
+      "name": {
+       "snake": "document",
+       "py": "document",
+       "camel": "document",
+       "pascal": "Document",
+       "local": "document"
+      },
+      "type": {
+       "kind": "nullable_handle",
+       "interface": "Document",
+       "c": "margen_document"
+      },
+      "optional": false,
+      "variadic": false
+     }
+    ],
+    "idl": "[CallWith=CurrentDocument] constructor()"
    },
    "callback": null,
    "members": [
@@ -692,6 +756,23 @@
        },
        "optional": false,
        "variadic": false
+      },
+      {
+       "name": {
+        "snake": "options",
+        "py": "options",
+        "camel": "options",
+        "pascal": "Options",
+        "local": "options"
+       },
+       "type": {
+        "kind": "union",
+        "interface": "StringOrElementCreationOptions",
+        "snake": "string_or_element_creation_options",
+        "c": "margen_string_or_element_creation_options"
+       },
+       "optional": true,
+       "variadic": false
       }
      ],
      "returns": {
@@ -699,7 +780,7 @@
       "interface": "Element",
       "c": "margen_element"
      },
-     "idl": "[CEReactions] Element createElement(DOMString localName)"
+     "idl": "[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})"
     }
    ]
   },
@@ -733,22 +814,6 @@
    "constructor": {
     "c_name": "margen_event_new",
     "params": [
-     {
-      "name": {
-       "snake": "document",
-       "py": "document",
-       "camel": "document",
-       "pascal": "Document",
-       "local": "document"
-      },
-      "type": {
-       "kind": "handle",
-       "interface": "Document",
-       "c": "margen_document"
-      },
-      "optional": false,
-      "variadic": false
-     },
      {
       "name": {
        "snake": "type",

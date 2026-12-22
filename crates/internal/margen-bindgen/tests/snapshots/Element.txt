@@ -978,19 +978,19 @@ MARGEN_API margen_string margen_element_prefix(margen_element* self)
 MARGEN_API margen_string margen_element_local_name(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.localName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.localName(); }));
 }
 
 MARGEN_API margen_string margen_element_tag_name(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.tagName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.tagName(); }));
 }
 
 MARGEN_API margen_string margen_element_id(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.getIdAttribute(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.getIdAttribute(); }));
 }
 
 MARGEN_API margen_status margen_element_set_id(margen_element* self, margen_str value)
@@ -1004,7 +1004,7 @@ MARGEN_API margen_status margen_element_set_id(margen_element* self, margen_str 
 MARGEN_API margen_string margen_element_class_name(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::classAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::classAttr); }));
 }
 
 MARGEN_API margen_status margen_element_set_class_name(margen_element* self, margen_str value)
@@ -1024,7 +1024,7 @@ MARGEN_API margen_dom_token_list* margen_element_class_list(margen_element* self
 MARGEN_API margen_string margen_element_slot(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::slotAttr); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::slotAttr); }));
 }
 
 MARGEN_API margen_status margen_element_set_slot(margen_element* self, margen_str value)
@@ -1515,7 +1515,7 @@ MARGEN_API margen_status margen_element_scroll_into_view_if_needed(margen_elemen
 MARGEN_API margen_string margen_element_outer_html(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.outerHTML(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.outerHTML(); }));
 }
 
 MARGEN_API margen_status margen_element_set_outer_html(margen_element* self, margen_str value)
@@ -2395,13 +2395,16 @@ MARGEN_API margen_status margen_element_get_html(margen_element* self, const mar
     if (auto s = dictFromC(options, v_1)) return s;
     if (!result)
         return nullArgument("result");
-    return callResult<margen_string>([&]() -> decltype(auto) { return impl.getHTML(WTF::move(v_1)); }, result);
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.getHTML(WTF::move(v_1)); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
 }
 
 MARGEN_API margen_string margen_element_inner_html(margen_element* self)
 {
     auto& impl = fromHandle<margen_element>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.innerHTML(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.innerHTML(); }));
 }
 
 MARGEN_API margen_status margen_element_set_inner_html(margen_element* self, margen_str value)
@@ -2550,7 +2553,7 @@ impl Element {
     /// `Element.boolean hasAttributes()`
     pub fn has_attributes(&self) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_has_attributes(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2574,7 +2577,7 @@ impl Element {
     /// `Element.sequence<DOMString> getAttributeNames()`
     pub fn get_attribute_names(&self) -> Result<Vec<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
             check(ffi::margen_element_get_attribute_names(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string_array(result))
@@ -2587,7 +2590,7 @@ impl Element {
     /// `Element.DOMString? getAttribute(DOMString qualifiedName)`
     pub fn get_attribute(&self, qualified_name: &str) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_element_get_attribute(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -2600,7 +2603,7 @@ impl Element {
     /// `Element.DOMString? getAttributeNS(DOMString? namespaceURI, DOMString localName)`
     pub fn get_attribute_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<Option<String>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
             check(ffi::margen_element_get_attribute_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result))
@@ -2657,7 +2660,7 @@ impl Element {
     /// `Element.boolean toggleAttribute(DOMString qualifiedName, optional boolean force)`
     pub fn toggle_attribute(&self, qualified_name: &str, force: Option<bool>) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_toggle_attribute(self.as_raw(), str_arg(qualified_name), match force { Some(x) => ffi::margen_optional_bool { has_value: true, value: x }, None => ffi::margen_optional_bool { has_value: false, value: false } }, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2670,7 +2673,7 @@ impl Element {
     /// `Element.boolean hasAttribute(DOMString qualifiedName)`
     pub fn has_attribute(&self, qualified_name: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_has_attribute(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2683,7 +2686,7 @@ impl Element {
     /// `Element.boolean hasAttributeNS(DOMString? namespaceURI, DOMString localName)`
     pub fn has_attribute_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_has_attribute_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2696,7 +2699,7 @@ impl Element {
     /// `Element.Attr? getAttributeNode(DOMString qualifiedName)`
     pub fn get_attribute_node(&self, qualified_name: &str) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_get_attribute_node(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -2709,7 +2712,7 @@ impl Element {
     /// `Element.Attr? getAttributeNodeNS(DOMString? namespaceURI, DOMString localName)`
     pub fn get_attribute_node_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_get_attribute_node_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -2722,7 +2725,7 @@ impl Element {
     /// `Element.Attr? setAttributeNode(Attr attr)`
     pub fn set_attribute_node(&self, attr: &Attr) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_set_attribute_node(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -2735,7 +2738,7 @@ impl Element {
     /// `Element.Attr? setAttributeNodeNS(Attr attr)`
     pub fn set_attribute_node_ns(&self, attr: &Attr) -> Result<Option<Attr>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_set_attribute_node_ns(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result))
@@ -2748,7 +2751,7 @@ impl Element {
     /// `Element.Attr removeAttributeNode(Attr attr)`
     pub fn remove_attribute_node(&self, attr: &Attr) -> Result<Attr, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_attr>::uninit();
             check(ffi::margen_element_remove_attribute_node(self.as_raw(), attr.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Attr::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2763,7 +2766,7 @@ impl Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = init.to_c(&mut arena);
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_shadow_root>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_shadow_root>::uninit();
             check(ffi::margen_element_attach_shadow(self.as_raw(), &d1 as *const _, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(ShadowRoot::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2798,7 +2801,7 @@ impl Element {
     /// `Element.Element? closest(DOMString selectors)`
     pub fn closest(&self, selectors: &str) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_element_closest(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -2811,7 +2814,7 @@ impl Element {
     /// `Element.boolean matches(DOMString selectors)`
     pub fn matches(&self, selectors: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_matches(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2824,7 +2827,7 @@ impl Element {
     /// `Element.boolean webkitMatchesSelector(DOMString selectors)`
     pub fn webkit_matches_selector(&self, selectors: &str) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_webkit_matches_selector(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -2837,7 +2840,7 @@ impl Element {
     /// `Element.HTMLCollection getElementsByTagName(DOMString qualifiedName)`
     pub fn get_elements_by_tag_name(&self, qualified_name: &str) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_element_get_elements_by_tag_name(self.as_raw(), str_arg(qualified_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2850,7 +2853,7 @@ impl Element {
     /// `Element.HTMLCollection getElementsByTagNameNS(DOMString? namespaceURI, DOMString localName)`
     pub fn get_elements_by_tag_name_ns(&self, namespace_uri: Option<&str>, local_name: &str) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_element_get_elements_by_tag_name_ns(self.as_raw(), opt_str_arg(namespace_uri), str_arg(local_name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2863,7 +2866,7 @@ impl Element {
     /// `Element.HTMLCollection getElementsByClassName(DOMString name)`
     pub fn get_elements_by_class_name(&self, name: &str) -> Result<HtmlCollection, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_html_collection>::uninit();
             check(ffi::margen_element_get_elements_by_class_name(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(HtmlCollection::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2876,7 +2879,7 @@ impl Element {
     /// `Element.Element? insertAdjacentElement(DOMString where, Element element)`
     pub fn insert_adjacent_element(&self, where_: &str, element: &Element) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_element_insert_adjacent_element(self.as_raw(), str_arg(where_), element.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -2927,7 +2930,7 @@ impl Element {
 impl ElementCssomView for Element {
     fn get_client_rects(&self) -> Result<DomRectList, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect_list>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect_list>::uninit();
             check(ffi::margen_element_get_client_rects(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRectList::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2939,7 +2942,7 @@ impl ElementCssomView for Element {
 impl ElementCssomView for Element {
     fn get_bounding_client_rect(&self) -> Result<DomRect, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_dom_rect>::uninit();
             check(ffi::margen_element_get_bounding_client_rect(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRect::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -2953,8 +2956,8 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
-            check(ffi::margen_element_check_visibility(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_element_check_visibility(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
         }
@@ -2967,7 +2970,7 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let u1 = arg.map(|u| u.to_c(&mut arena));
-            check(ffi::margen_element_scroll_into_view(self.as_raw(), u1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_element_scroll_into_view(self.as_raw(), u1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -2979,7 +2982,7 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_element_scroll(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_element_scroll(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -3001,7 +3004,7 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_element_scroll_to(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_element_scroll_to(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -3023,7 +3026,7 @@ impl ElementCssomView for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            check(ffi::margen_element_scroll_by(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _)))?;
+            check(ffi::margen_element_scroll_by(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -3143,7 +3146,7 @@ impl ElementCssomView for Element {
 impl ElementCssomView for Element {
     fn current_css_zoom(&self) -> Result<f64, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<f64>::uninit();
+            let mut result = core::mem::MaybeUninit::<f64>::uninit();
             check(ffi::margen_element_current_css_zoom(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -3215,7 +3218,7 @@ impl ElementPointerEvents for Element {
 impl ElementPointerEvents for Element {
     fn has_pointer_capture(&self, pointer_id: i32) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_has_pointer_capture(self.as_raw(), pointer_id, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -3261,7 +3264,7 @@ impl Element {
     /// `Element.attribute Element? ariaActiveDescendantElement; (setter)`
     pub fn set_aria_active_descendant_element(&self, value: Option<&Element>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_element_set_aria_active_descendant_element(self.as_raw(), value.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_element_set_aria_active_descendant_element(self.as_raw(), value.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -4219,8 +4222,8 @@ impl ElementWebAnimations for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<ffi::margen_animation_array>::uninit();
-            check(ffi::margen_element_get_animations(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<ffi::margen_animation_array>::uninit();
+            check(ffi::margen_element_get_animations(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| Animation::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_animation_array_free(result); v })
         }
@@ -4389,7 +4392,7 @@ impl Element {
     /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
     pub fn move_before(&self, node: &Node, child: Option<&Node>) -> Result<(), DomException> {
         unsafe {
-            check(ffi::margen_element_move_before(self.as_raw(), node.as_raw(), child.map_or(std::ptr::null_mut(), |x| x.as_raw())))?;
+            check(ffi::margen_element_move_before(self.as_raw(), node.as_raw(), child.map_or(core::ptr::null_mut(), |x| x.as_raw())))?;
             Ok(())
         }
     }
@@ -4400,7 +4403,7 @@ impl Element {
     /// `Element.Element? querySelector(DOMString selectors)`
     pub fn query_selector(&self, selectors: &str) -> Result<Option<Element>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_element>::uninit();
             check(ffi::margen_element_query_selector(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Element::from_owned(result))
@@ -4413,7 +4416,7 @@ impl Element {
     /// `Element.NodeList querySelectorAll(DOMString selectors)`
     pub fn query_selector_all(&self, selectors: &str) -> Result<NodeList, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_node_list>::uninit();
             check(ffi::margen_element_query_selector_all(self.as_raw(), str_arg(selectors), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(NodeList::from_owned(result).expect("the engine returned null for a non-nullable object"))
@@ -4447,8 +4450,8 @@ impl ElementHtml for Element {
         unsafe {
             let mut arena = Arena::default();
             let d1 = options.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<ffi::margen_string>::uninit();
-            check(ffi::margen_element_get_html(self.as_raw(), d1.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_element_get_html(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(take_string(result).unwrap_or_default())
         }

@@ -145,7 +145,27 @@ const NOT_IN_ENGINE: &[(&str, &str, &str)] = &[
     ("HTMLScriptElement", "fetchPriority", "scripts do not run, so HTMLScriptElement keeps no loading state"),
     ("HTMLScriptElement", "blocking", "scripts do not run, so HTMLScriptElement keeps no loading state"),
     ("HTMLScriptElement", "supports", "scripts do not run, so HTMLScriptElement keeps no loading state"),
+    // Document members whose C++ is in WebKit's page runtime (page/DocumentPageRuntime.cpp), which no crate compiles: they
+    // need a page, its editor, its focus controller or the network's cookie store.
+    ("Document", "cookie", "document.cookie needs the network's cookie store (DocumentPageRuntime.cpp, not in the engine)"),
+    ("Document", "referrer", "document.referrer comes from the page's navigation (Document::referrerForBindings, in DocumentPageRuntime.cpp, not in the engine)"),
+    ("Document", "lastModified", "document.lastModified comes from the page's response (DocumentPageRuntime.cpp, not in the engine)"),
+    ("Document", "hasFocus", "document.hasFocus() needs a page's focus controller (DocumentPageRuntime.cpp, not in the engine)"),
+    ("Document", "execCommand", "editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine)"),
+    ("Document", "queryCommandEnabled", "editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine)"),
+    ("Document", "queryCommandIndeterm", "editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine)"),
+    ("Document", "queryCommandState", "editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine)"),
+    ("Document", "queryCommandSupported", "editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine)"),
+    ("Document", "queryCommandValue", "editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine)"),
 ];
+
+/// Attributes whose getter the engine implements but whose setter it does not, for the same reason as NOT_IN_ENGINE:
+/// only the getter is generated.
+const SETTER_NOT_IN_ENGINE: &[(&str, &str, &str)] = &[(
+    "Document",
+    "domain",
+    "setting document.domain needs a page's security origin (Document::setDomain, in DocumentPageRuntime.cpp, not in the engine)",
+)];
 
 /// Members marked `[Custom...]` only because of JavaScript-engine optimisations (DOMJIT); the C++ method exists and is
 /// called like any other.
@@ -314,7 +334,9 @@ fn plan_interface(m: &Model, name: &str, plan: &mut Plan) -> InterfaceReport {
                 let getter = make_function(m, name, im, &ext, fgroup, FnKind::Getter, *is_static, aname, &[], ty, None);
                 push(getter, &mut report, plan, &desc);
                 if !readonly {
-                    if ext.has("CustomSetter") && glue_override(name, aname).is_none() {
+                    if let Some((_, _, why)) = SETTER_NOT_IN_ENGINE.iter().find(|(i, n, _)| *i == name && *n == aname.as_str()) {
+                        skip(&mut report, Skip::new(SkipKind::NotInEngine, format!("setter of {aname}: {why}")));
+                    } else if ext.has("CustomSetter") && glue_override(name, aname).is_none() {
                         skip(&mut report, Skip::new(SkipKind::Custom, format!("setter of {aname}: [CustomSetter]")));
                     } else {
                         let arg = Argument { name: "value".into(), ty: ty.clone(), optional: false, variadic: false, default: None, ext: ExtAttrs::default() };

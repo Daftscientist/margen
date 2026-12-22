@@ -66,7 +66,7 @@ class EngineTestCase: XCTestCase {
 final class HandleTests: EngineTestCase {
     func testCreateAndNavigate() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             let div = try document.createElement("div")
             XCTAssertEqual(div.tagName, "DIV")
             XCTAssertNil(div.firstChild)
@@ -79,7 +79,7 @@ final class HandleTests: EngineTestCase {
 
     func testObjectsAreReleasedWhenTheLastReferenceGoes() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             // Swift may release a value as soon as it is last used, so the element is kept alive to the end of the check.
             let div = try document.createElement("div")
             XCTAssertEqual(testdoubleLiveObjects(), 2)
@@ -91,7 +91,7 @@ final class HandleTests: EngineTestCase {
     func testTheTreeKeepsChildrenAlive() throws {
         var child: Node?
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             try document.appendChild(try document.createElement("p"))
             child = document.firstChild
         }
@@ -104,7 +104,7 @@ final class HandleTests: EngineTestCase {
 
     func testDowncast() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             let node = try document.appendChild(try document.createElement("span"))
             let element = node.downcast(to: Element.self)
             XCTAssertEqual(element?.tagName, "SPAN")
@@ -115,7 +115,7 @@ final class HandleTests: EngineTestCase {
 
     func testAnElementIsANodeAndAnEventTarget() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             let element = try document.createElement("div")
             let node: Node = element
             let target: EventTarget = element
@@ -128,7 +128,7 @@ final class HandleTests: EngineTestCase {
 final class StringTests: EngineTestCase {
     func testAttributesRoundTripUtf8() throws {
         try onDocumentThread {
-            let div = try Document().createElement("div")
+            let div = try Document(nil).createElement("div")
             let text = "héllo 世界 😀"
             try div.setId(text)
             XCTAssertEqual(div.id, text)
@@ -139,13 +139,13 @@ final class StringTests: EngineTestCase {
 
     func testNullString() throws {
         try onDocumentThread {
-            XCTAssertNil(try Document().createElement("div").getAttribute("missing"))
+            XCTAssertNil(try Document(nil).createElement("div").getAttribute("missing"))
         }
     }
 
     func testStringsArePassedWithTheirLength() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             // The test double checks every byte of a name. If the binding stopped at the NUL ("a") this would succeed.
             XCTAssertThrowsError(try document.createElement("a\0b")) { error in
                 XCTAssertEqual((error as? DOMException)?.kind, .invalidCharacter)
@@ -155,7 +155,7 @@ final class StringTests: EngineTestCase {
 
     func testSequencesOfStrings() throws {
         try onDocumentThread {
-            let div = try Document().createElement("div")
+            let div = try Document(nil).createElement("div")
             let classes = div.classList
             try classes.add("a", "b", "a")
             XCTAssertEqual(classes.value, "a b")
@@ -169,7 +169,7 @@ final class StringTests: EngineTestCase {
 final class ErrorTests: EngineTestCase {
     func testInvalidCharacter() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             do {
                 _ = try document.createElement("not a name")
                 XCTFail("should have thrown")
@@ -185,7 +185,7 @@ final class ErrorTests: EngineTestCase {
 
     func testHierarchyRequest() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             let parent = try document.createElement("div")
             let child = try document.createElement("div")
             try parent.appendChild(child)
@@ -197,7 +197,7 @@ final class ErrorTests: EngineTestCase {
 
     func testAFailedCallChangesNothing() throws {
         try onDocumentThread {
-            let classes = try Document().createElement("div").classList
+            let classes = try Document(nil).createElement("div").classList
             try classes.add("ok")
             XCTAssertThrowsError(try classes.add("fine", "has space"))
             XCTAssertEqual(classes.value, "ok")
@@ -208,16 +208,16 @@ final class ErrorTests: EngineTestCase {
 final class DictionaryAndUnionTests: EngineTestCase {
     func testEventInitDictionary() throws {
         try onDocumentThread {
-            let document = try Document()
-            XCTAssertFalse(try Event(document, "click").bubbles)
-            XCTAssertTrue(try Event(document, "click", EventInit(bubbles: true)).bubbles)
-            XCTAssertFalse(try Event(document, "click", EventInit()).bubbles)
+            let document = try Document(nil)
+            XCTAssertFalse(try Event("click").bubbles)
+            XCTAssertTrue(try Event("click", EventInit(bubbles: true)).bubbles)
+            XCTAssertFalse(try Event("click", EventInit()).bubbles)
         }
     }
 
     func testAUnionTakesADictionaryABooleanOrNothing() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             let div = try document.createElement("div")
             var calls: [String] = []
             let listener = EventListener { event in calls.append(event.type) }
@@ -227,7 +227,7 @@ final class DictionaryAndUnionTests: EngineTestCase {
             try div.addEventListener("d", listener)
             try div.addEventListener("e", nil)
             for name in ["a", "a", "b"] {
-                try div.dispatchEvent(try Event(document, name))
+                try div.dispatchEvent(try Event(name))
             }
             XCTAssertEqual(calls, ["a", "b"])
         }
@@ -237,7 +237,7 @@ final class DictionaryAndUnionTests: EngineTestCase {
 final class CallbackTests: EngineTestCase {
     func testTheListenerReceivesTheEvent() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             let div = try document.createElement("div")
             var seen: [String] = []
             // The closure must not hold div: the engine keeps it alive as long as div lives, so the pair would never be
@@ -245,18 +245,18 @@ final class CallbackTests: EngineTestCase {
             try div.addEventListener("click", EventListener { event in
                 seen.append("\(event.type) \(event.currentTarget != nil)")
             })
-            XCTAssertTrue(try div.dispatchEvent(try Event(document, "click")))
+            XCTAssertTrue(try div.dispatchEvent(try Event("click")))
             XCTAssertEqual(seen, ["click true"])
         }
     }
 
     func testAnEventMayBeKeptAfterTheCallback() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             let div = try document.createElement("div")
             var kept: Event?
             try div.addEventListener("x", EventListener { event in kept = event })
-            try div.dispatchEvent(try Event(document, "x"))
+            try div.dispatchEvent(try Event("x"))
             XCTAssertEqual(kept?.type, "x")
             kept = nil
         }
@@ -264,13 +264,13 @@ final class CallbackTests: EngineTestCase {
 
     func testAListenerMayChangeTheTree() throws {
         try onDocumentThread {
-            let document = try Document()
+            let document = try Document(nil)
             let div = try document.createElement("div")
             try div.addEventListener("x", EventListener { event in
                 let target = event.currentTarget!.downcast(to: Node.self)!
                 _ = try? target.appendChild(try! document.createElement("i"))
             })
-            try div.dispatchEvent(try Event(document, "x"))
+            try div.dispatchEvent(try Event("x"))
             XCTAssertTrue(try div.hasChildNodes())
         }
     }
@@ -280,7 +280,7 @@ final class ThreadTests: EngineTestCase {
     func testAReleaseOnAnotherThreadIsQueuedThenRunOnTheDocumentThread() throws {
         var object: Element?
         try onDocumentThread {
-            object = try Document().createElement("div")
+            object = try Document(nil).createElement("div")
         }
         // Drop the last reference on a thread that is not the document thread: the release must be queued, not run.
         let done = DispatchSemaphore(value: 0)

@@ -1,0 +1,14 @@
+*
+!Cargo.toml
+!Cargo.lock
+!.cargo
+!crates
+!examples
+!bindings
+crates/*/target
+bindings/**/build
+bindings/**/node_modules
+bindings/**/.build
+bindings/**/bin
+bindings/**/obj
+bindings/**/__pycache__

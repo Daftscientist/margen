@@ -12,6 +12,7 @@ members = [
     "crates/docshot",
     "crates/domtree",
     "crates/htmlparse",
+    "crates/margen",
     "crates/markdom",
     "crates/paintlist",
     "crates/pixpaint",

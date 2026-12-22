@@ -11,6 +11,7 @@
 //! | Callbacks | `{ invoke, user_data, free_user_data }` | [`callback`] |
 //! | Threads | the document thread, the release queue | [`init_document_thread`], [`release_later`], [`drain_release_queue`] |
 //! | Version | `margen_abi_version()` | [`check_abi_version`] |
+//! | Test support | counters of live objects and strings, queued releases and wrong-thread calls | [`testing`] |
 //!
 //! The C++ side, `include/margen/abi_glue.h`, gives the glue that implements those functions conversions
 //! between these types and WebKit's (`WTF::String`, `Ref`, `RefCounted`). Crates that export C functions include
@@ -32,6 +33,7 @@ mod error;
 mod handle;
 mod string;
 pub mod sys;
+pub mod testing;
 
 use core::ffi::c_void;
 use core::fmt;

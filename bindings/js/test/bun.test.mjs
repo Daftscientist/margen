@@ -29,7 +29,7 @@ function check(name, body) {
 check('Bun picks the bun:ffi backend by itself', () => {
   const margen = require('../lib');
   assert.equal(margen.backend(), 'bun');
-  const document = new margen.Document();
+  const document = new margen.Window().document;
   const div = document.createElement('div');
   div.classList.add('card', 'wide');
   assert.equal(div.classList.value, 'card wide');
@@ -39,14 +39,14 @@ check('Bun picks the bun:ffi backend by itself', () => {
 check('the generated classes are the ones Node uses', () => {
   // dom.js is one file for both backends; only the table under backends/ differs.
   const margen = require('../lib');
-  const document = new margen.Document();
+  const document = new margen.Window().document;
   assert.ok(document instanceof margen.Node);
   assert.ok(document instanceof margen.EventTarget);
 });
 
 check('a failing call throws the web platform error', () => {
   const margen = require('../lib');
-  const document = new margen.Document();
+  const document = new margen.Window().document;
   assert.throws(() => document.createElement('not a name'), (error) => error instanceof margen.DomException && error.name === 'InvalidCharacterError');
 });
 
@@ -56,7 +56,7 @@ check('a program using the package still works after bun build --compile', () =>
     const entry = path.join(directory, 'app.js');
     fs.writeFileSync(entry, `
       const margen = require(${JSON.stringify(path.join(here, '..', 'lib'))});
-      const document = new margen.Document();
+      const document = new margen.Window().document;
       const p = document.createElement('p');
       p.id = 'caf\\u00e9';
       document.appendChild(p);

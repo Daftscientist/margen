@@ -6,6 +6,11 @@
 #![allow(clippy::all, unused_imports, unused_mut, unused_variables, dead_code, non_camel_case_types)]
 
 use super::runtime::{self, ffi as ffi_runtime, *};
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use super::dom::*;
 use super::ui_events::*;
 
@@ -108,15 +113,15 @@ pub mod ffi {
 
 /// interface `PointerEvent`: a counted reference to an engine object.
 #[repr(transparent)]
-pub struct PointerEvent(std::ptr::NonNull<ffi::margen_pointer_event>);
+pub struct PointerEvent(core::ptr::NonNull<ffi::margen_pointer_event>);
 
 unsafe impl Handle for PointerEvent {
     type Raw = ffi::margen_pointer_event;
     unsafe fn from_owned(raw: *mut ffi::margen_pointer_event) -> Option<Self> {
-        std::ptr::NonNull::new(raw).map(PointerEvent)
+        core::ptr::NonNull::new(raw).map(PointerEvent)
     }
     unsafe fn from_borrowed(raw: *mut ffi::margen_pointer_event) -> Option<Self> {
-        std::ptr::NonNull::new(ffi::margen_pointer_event_retain(raw)).map(PointerEvent)
+        core::ptr::NonNull::new(ffi::margen_pointer_event_retain(raw)).map(PointerEvent)
     }
     fn as_raw(&self) -> *mut ffi::margen_pointer_event {
         self.0.as_ptr()
@@ -160,7 +165,7 @@ impl PartialEq for PointerEvent {
 
 impl Eq for PointerEvent {}
 
-impl std::ops::Deref for PointerEvent {
+impl core::ops::Deref for PointerEvent {
     type Target = MouseEvent;
     fn deref(&self) -> &MouseEvent {
         // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
@@ -287,7 +292,7 @@ impl PointerEventInit {
     pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_pointer_event_init {
         let _ = &arena;
         unsafe {
-            let mut c = std::mem::MaybeUninit::<ffi::margen_pointer_event_init>::uninit();
+            let mut c = core::mem::MaybeUninit::<ffi::margen_pointer_event_init>::uninit();
             ffi::margen_pointer_event_init_default(c.as_mut_ptr());
             let mut c = c.assume_init();
             c.bubbles = self.bubbles;
@@ -360,7 +365,7 @@ impl ElementPointerEvents for Element {
 
     fn has_pointer_capture(&self, pointer_id: i32) -> Result<bool, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<bool>::uninit();
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
             check(ffi::margen_element_has_pointer_capture(self.as_raw(), pointer_id, result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)
@@ -375,8 +380,8 @@ impl PointerEvent {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_pointer_event>::uninit();
-            check(ffi::margen_pointer_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_pointer_event>::uninit();
+            check(ffi::margen_pointer_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(PointerEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -465,7 +470,7 @@ impl PointerEvent {
     /// `PointerEvent.sequence<PointerEvent> getCoalescedEvents()`
     pub fn get_coalesced_events(&self) -> Result<Vec<PointerEvent>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_pointer_event_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_pointer_event_array>::uninit();
             check(ffi::margen_pointer_event_get_coalesced_events(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| PointerEvent::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_pointer_event_array_free(result); v })
@@ -475,7 +480,7 @@ impl PointerEvent {
     /// `PointerEvent.sequence<PointerEvent> getPredictedEvents()`
     pub fn get_predicted_events(&self) -> Result<Vec<PointerEvent>, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<ffi::margen_pointer_event_array>::uninit();
+            let mut result = core::mem::MaybeUninit::<ffi::margen_pointer_event_array>::uninit();
             check(ffi::margen_pointer_event_get_predicted_events(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok({ let v: Vec<_> = (0..result.len).map(|i| PointerEvent::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_pointer_event_array_free(result); v })

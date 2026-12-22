@@ -128,7 +128,7 @@ MARGEN_API margen_status margen_event_new(margen_str type, const margen_event_in
 MARGEN_API margen_string margen_event_type(margen_event* self)
 {
     auto& impl = fromHandle<margen_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.type(); }));
 }
 
 MARGEN_API margen_event_target* margen_event_get_target(margen_event* self)
@@ -263,8 +263,8 @@ impl Event {
         unsafe {
             let mut arena = Arena::default();
             let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
-            let mut result = std::mem::MaybeUninit::<*mut ffi::margen_event>::uninit();
-            check(ffi::margen_event_new(str_arg(type_), d2.as_ref().map_or(std::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_event>::uninit();
+            check(ffi::margen_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(Event::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -430,7 +430,7 @@ impl Event {
     /// `Event.attribute DOMHighResTimeStamp timeStamp; (getter)`
     pub fn time_stamp(&self, document: &Document) -> Result<f64, DomException> {
         unsafe {
-            let mut result = std::mem::MaybeUninit::<f64>::uninit();
+            let mut result = core::mem::MaybeUninit::<f64>::uninit();
             check(ffi::margen_event_time_stamp(document.as_raw(), self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(result)

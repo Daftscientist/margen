@@ -43,12 +43,12 @@ def measure(operation, unit=1):
 def main():
     margen.load()
     abi_version = _runtime.Function("margen_abi_version", [], _runtime.c_int32)
-    document = margen.Document()
+    document = margen.Window().document
     element = document.create_element("div")
     document.append_child(element)
     target = document.create_element("span")
     target.add_event_listener("ping", margen.EventListener(lambda event: None))
-    event = margen.Event(document, "ping")
+    event = margen.Event("ping")
 
     def no_op(count):
         call = abi_version

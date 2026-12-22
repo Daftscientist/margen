@@ -4054,12 +4054,11 @@ declare module "margen" {
          */
         caretPositionFromPoint(x: number, y: number, options?: CaretPositionFromPointOptions): CaretPosition | null;
         /**
-         * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access;
-         * Margen follows the specification's checks.
+         * The host part of the document's URL. Setting it is an old way for pages on sibling subdomains to share access.
+         *
+         * Note: only reading it is in Margen's API. Setting it is implemented in WebKit's page runtime, which no crate compiles yet; it comes with `pagerun` (docs/STUBS.md, "Bindings on the real engine").
          *
          * @returns the host, or the empty string for documents with no host (such as `about:blank`).
-         *
-         * @throws setting it raises `SecurityError` (`DOMException` named `SecurityError`) when the new value is not a suffix of the current host, and in documents with no host.
          *
          * @example
          * ```ts
@@ -4071,57 +4070,6 @@ declare module "margen" {
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/domain
          */
         domain: string;
-        /**
-         * The address of the page that linked to this one. A Margen window is never reached by following a link, so this is the
-         * empty string.
-         *
-         * @returns the empty string.
-         *
-         * @example
-         * ```ts
-         * const from = document.referrer;
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#referrer
-         * @see https://html.spec.whatwg.org/#dom-document-referrer
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/referrer
-         */
-        readonly referrer: string;
-        /**
-         * The cookies of the document's address, as one `name=value; name=value` string. Margen keeps no cookies of its own:
-         * cookie storage is one of the browsing hooks a host will supply, which are still being designed. Until then, reading
-         * gives the empty string and setting has no lasting effect.
-         *
-         * @returns the cookies as one string.
-         *
-         * @throws `SecurityError` (`DOMException` named `SecurityError`) for documents that cannot have cookies (such as `about:blank` or a `data:` URL).
-         *
-         * @example
-         * ```ts
-         * const cookies = document.cookie;
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#cookie
-         * @see https://html.spec.whatwg.org/#dom-document-cookie
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
-         */
-        cookie: string;
-        /**
-         * When the document was last changed, as its server reported it, in the form `MM/DD/YYYY hh:mm:ss`. Content passed as a
-         * string has no such date, so this is the time the document was made, on the window's clock.
-         *
-         * @returns the date and time as a string.
-         *
-         * @example
-         * ```ts
-         * const modified = document.lastModified;
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#lastModified
-         * @see https://html.spec.whatwg.org/#dom-document-lastmodified
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/lastModified
-         */
-        readonly lastModified: string;
         /**
          * How far loading has got: `"loading"` while the content is being parsed, `"interactive"` once parsing is done, and
          * `"complete"` once every resource the page asked for has arrived (or failed). A window made from a string with nothing
@@ -4376,21 +4324,6 @@ declare module "margen" {
          */
         writeln(...text: string[]): void;
         /**
-         * Whether this document, or something inside it, has focus.
-         *
-         * @returns true if the document's window is focused and the focus is in this document.
-         *
-         * @example
-         * ```ts
-         * const focused = document.hasFocus();
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#hasFocus
-         * @see https://html.spec.whatwg.org/#dom-document-hasfocus
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/hasFocus
-         */
-        hasFocus(): boolean;
-        /**
          * Whether the whole document is editable, as if every element had `contenteditable`. Set it to `"on"` or `"off"`; other
          * values are ignored.
          *
@@ -4407,98 +4340,6 @@ declare module "margen" {
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/designMode
          */
         designMode: string;
-        /**
-         * Runs an editing command (`"bold"`, `"insertText"`, `"delete"`, ...) on the current selection in editable content
-         * (`contenteditable` elements, or the whole document with `designMode`). This is an old API that each browser implements a
-         * little differently; Margen behaves as WebKit does.
-         *
-         * @returns true if the command ran, false if it is unknown or not possible here.
-         *
-         * @example
-         * ```ts
-         * const done = document.execCommand("bold");
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#execCommand
-         * @see https://html.spec.whatwg.org/#dom-document-execcommand
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand
-         */
-        execCommand(commandId: string, showUI?: boolean, value?: string): boolean;
-        /**
-         * Whether an editing command could run now, on the current selection.
-         *
-         * @returns true if `execCommand` with this command would do something.
-         *
-         * @example
-         * ```ts
-         * const enabled = document.queryCommandEnabled("bold");
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandEnabled
-         * @see https://html.spec.whatwg.org/#dom-document-querycommandenabled
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandEnabled
-         */
-        queryCommandEnabled(commandId: string): boolean;
-        /**
-         * Whether an editing command's state is mixed for the current selection (part bold, part not).
-         *
-         * @returns true if the state is mixed.
-         *
-         * @example
-         * ```ts
-         * const mixed = document.queryCommandIndeterm("bold");
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandIndeterm
-         * @see https://html.spec.whatwg.org/#dom-document-querycommandindeterm
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandIndeterm
-         */
-        queryCommandIndeterm(commandId: string): boolean;
-        /**
-         * Whether an editing command's state is on for the current selection (the selection is bold, for `"bold"`).
-         *
-         * @returns true if it is on.
-         *
-         * @example
-         * ```ts
-         * const bold = document.queryCommandState("bold");
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandState
-         * @see https://html.spec.whatwg.org/#dom-document-querycommandstate
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandState
-         */
-        queryCommandState(commandId: string): boolean;
-        /**
-         * Whether the editing command is one this engine knows.
-         *
-         * @returns true if it is supported.
-         *
-         * @example
-         * ```ts
-         * const supported = document.queryCommandSupported("insertText");
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandSupported
-         * @see https://html.spec.whatwg.org/#dom-document-querycommandsupported
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandSupported
-         */
-        queryCommandSupported(commandId: string): boolean;
-        /**
-         * The value of an editing command for the current selection, such as the font name for `"fontName"`.
-         *
-         * @returns the value as a string, or the empty string if the command has none.
-         *
-         * @example
-         * ```ts
-         * const font = document.queryCommandValue("fontName");
-         * ```
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#queryCommandValue
-         * @see https://html.spec.whatwg.org/#dom-document-querycommandvalue
-         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/queryCommandValue
-         */
-        queryCommandValue(commandId: string): string;
         /**
          * The `text` attribute of `<body>`: the default text colour in old HTML. Obsolete; use CSS `color` instead.
          *

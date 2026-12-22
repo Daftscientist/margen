@@ -4,4 +4,6 @@
 !.cargo
 !crates
 !examples
+# The shared conformance suite of the language bindings, which the margen crate's Rust runner reads.
+!bindings/conformance/cases.json
 crates/*/target

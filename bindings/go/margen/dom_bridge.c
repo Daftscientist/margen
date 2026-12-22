@@ -23,6 +23,12 @@ void margen_add_event_listener_options_or_bool_go_set_bool_value(margen_add_even
     value->value.bool_value = member;
 }
 
+void margen_string_or_element_creation_options_go_set_element_creation_options(margen_string_or_element_creation_options* value, const margen_element_creation_options* member)
+{
+    value->tag = MARGEN_STRING_OR_ELEMENT_CREATION_OPTIONS_ELEMENT_CREATION_OPTIONS;
+    value->value.element_creation_options = member;
+}
+
 static void trampoline_event_listener(void* user_data, margen_event* event)
 {
     goEventListenerHandleEvent((uintptr_t)user_data, event);

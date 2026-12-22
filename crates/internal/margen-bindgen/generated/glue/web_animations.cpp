@@ -422,7 +422,7 @@ MARGEN_API void margen_effect_timing_result_clear(margen_effect_timing_result* v
 MARGEN_API margen_string margen_animation_id(margen_animation* self)
 {
     auto& impl = fromHandle<margen_animation>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.id(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.id(); }));
 }
 
 MARGEN_API margen_status margen_animation_set_id(margen_animation* self, margen_str value)
@@ -642,7 +642,7 @@ MARGEN_API margen_css_animation* margen_animation_event_animation(margen_animati
 MARGEN_API margen_string margen_animation_event_animation_name(margen_animation_event* self)
 {
     auto& impl = fromHandle<margen_animation_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.animationName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.animationName(); }));
 }
 
 MARGEN_API double margen_animation_event_elapsed_time(margen_animation_event* self)
@@ -654,7 +654,7 @@ MARGEN_API double margen_animation_event_elapsed_time(margen_animation_event* se
 MARGEN_API margen_string margen_animation_event_pseudo_element(margen_animation_event* self)
 {
     auto& impl = fromHandle<margen_animation_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.pseudoElement(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.pseudoElement(); }));
 }
 
 MARGEN_API margen_status margen_animation_playback_event_new(margen_str type, const margen_animation_playback_event_init* event_init_dict, margen_animation_playback_event** result)
@@ -670,13 +670,13 @@ MARGEN_API margen_status margen_animation_playback_event_new(margen_str type, co
 MARGEN_API margen_string margen_css_animation_animation_name(margen_css_animation* self)
 {
     auto& impl = fromHandle<margen_css_animation>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.animationName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.animationName(); }));
 }
 
 MARGEN_API margen_string margen_css_transition_transition_property(margen_css_transition* self)
 {
     auto& impl = fromHandle<margen_css_transition>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.transitionProperty(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.transitionProperty(); }));
 }
 
 MARGEN_API margen_document_timeline* margen_document_get_timeline(margen_document* self)
@@ -836,7 +836,7 @@ MARGEN_API margen_css_transition* margen_transition_event_animation(margen_trans
 MARGEN_API margen_string margen_transition_event_property_name(margen_transition_event* self)
 {
     auto& impl = fromHandle<margen_transition_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.propertyName(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.propertyName(); }));
 }
 
 MARGEN_API double margen_transition_event_elapsed_time(margen_transition_event* self)
@@ -848,7 +848,7 @@ MARGEN_API double margen_transition_event_elapsed_time(margen_transition_event* 
 MARGEN_API margen_string margen_transition_event_pseudo_element(margen_transition_event* self)
 {
     auto& impl = fromHandle<margen_transition_event>(self);
-    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.pseudoElement(); });
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.pseudoElement(); }));
 }
 
 MARGEN_API margen_status margen_view_timeline_new(margen_document* document, const margen_view_timeline_options* options, margen_view_timeline** result)
