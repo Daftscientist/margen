@@ -79,14 +79,14 @@ static inline void updateLogicalHeightForCell(RenderTableSection::RowStruct& row
 }
 
 RenderTableSection::RenderTableSection(Element& element, Style::ComputedStyle&& style)
-    : RenderBlock(Type::TableSection, element, WTF::move(style), { })
+    : RenderBox(Type::TableSection, element, WTF::move(style))
 {
     setInline(false);
     ASSERT(isRenderTableSection());
 }
 
 RenderTableSection::RenderTableSection(Document& document, Style::ComputedStyle&& style)
-    : RenderBlock(Type::TableSection, document, WTF::move(style), { })
+    : RenderBox(Type::TableSection, document, WTF::move(style))
 {
     setInline(false);
     ASSERT(isRenderTableSection());
@@ -121,7 +121,7 @@ ASCIILiteral RenderTableSection::renderName() const
 
 void RenderTableSection::styleDidChange(Style::Difference diff, const Style::ComputedStyle* oldStyle)
 {
-    RenderBlock::styleDidChange(diff, oldStyle);
+    RenderBox::styleDidChange(diff, oldStyle);
     propagateStyleToAnonymousChildren(StylePropagationType::AllChildren);
 
     if (CheckedPtr table = this->table(); table && oldStyle)
@@ -130,7 +130,7 @@ void RenderTableSection::styleDidChange(Style::Difference diff, const Style::Com
 
 void RenderTableSection::willBeRemovedFromTree()
 {
-    RenderBlock::willBeRemovedFromTree();
+    RenderBox::willBeRemovedFromTree();
 
     // Preventively invalidate our cells as we may be re-inserted into
     // a new table which would require us to rebuild our structure.

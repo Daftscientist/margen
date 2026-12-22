@@ -66,12 +66,6 @@ RenderTableCol::RenderTableCol(Document& document, Style::ComputedStyle&& style)
 
 RenderTableCol::~RenderTableCol() = default;
 
-LayoutUnit RenderTableCol::fixedLogicalMinWidth() const
-{
-    auto minWidth = style().logicalMinWidth().tryFixed();
-    return minWidth ? LayoutUnit { minWidth->resolveZoom(style().usedZoomForLength()) } : 0_lu;
-}
-
 Style::PreferredSize RenderTableCol::constrainedLogicalWidth() const
 {
     auto& logicalWidth = style().logicalWidth();

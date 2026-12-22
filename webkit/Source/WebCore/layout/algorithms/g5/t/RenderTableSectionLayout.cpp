@@ -595,7 +595,6 @@ void RenderTableSection::layoutRows()
     updateLayerTransform();
 
     computeOverflowFromCells(numberOfRows, numberOfEffectiveColumns);
-    layoutOutOfFlowBoxes(RelayoutChildren::Yes);
 }
 
 void RenderTableSection::computeOverflowFromCells()
