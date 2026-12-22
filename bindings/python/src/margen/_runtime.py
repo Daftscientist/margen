@@ -8,22 +8,28 @@ Nothing here is specific to one interface. It implements, for Python, the rules 
 * a callback is a function pointer plus user data that the engine frees once (section 8);
 * any thread may call anything: the library hands a call to the document thread, and the GIL is released while the call
   waits, because ctypes releases it around every foreign call (section 18). The one thing that never waits is Python's
-  cycle collector: what it finds is released by the next call (see `release_handle`).
+  cycle collector: what it finds is released by the next call (see `release_handle`);
+* one object of the engine has one Python object, of the most specific class, for as long as the program holds it (see `wrap`).
 
-The generated modules (`dom.py`, ...) import from here; application code does not.
+The generated module `web.py` imports from here; application code does not.
 """
 
 import ctypes
 import ctypes.util
+import functools
 import gc
 import itertools
+import operator
 import os
 import sys
 import threading
 import traceback
+import weakref
 from collections import deque
-from ctypes import POINTER, byref, c_bool, c_int32, c_size_t, c_uint32, c_void_p
+from collections.abc import Mapping
+from ctypes import POINTER, byref, c_bool, c_char_p, c_int32, c_size_t, c_uint16, c_uint32, c_void_p
 from pathlib import Path
+from types import FunctionType
 from typing import Any, Callable, Dict, Optional
 
 from .errors import exception_for
@@ -45,9 +51,9 @@ class LibraryNotFoundError(OSError):
 # ---------------------------------------------------------------------------------------------------------------------
 
 class Str(ctypes.Structure):
-    """`margen_str`: a borrowed UTF-8 string. `data` is NULL for null."""
+    """`margen_str`: a borrowed UTF-8 string. `data` is NULL for null. ctypes keeps the bytes alive with the struct."""
 
-    _fields_ = [("data", c_void_p), ("len", c_size_t)]
+    _fields_ = [("data", c_char_p), ("len", c_size_t)]
 
 
 class OwnedString(ctypes.Structure):
@@ -56,20 +62,16 @@ class OwnedString(ctypes.Structure):
     _fields_ = [("data", c_void_p), ("len", c_size_t)]
 
 
-class StrSlice(ctypes.Structure):
-    """`margen_str_slice`: a borrowed list of strings."""
+class Slice(ctypes.Structure):
+    """Every `margen_*_slice`: a borrowed list. What it points to is kept alive in `keep`."""
 
-    _fields_ = [("items", POINTER(Str)), ("len", c_size_t)]
+    _fields_ = [("items", c_void_p), ("len", c_size_t)]
 
 
-# The names the generated modules use for argument and result types.
-T_STR = Str
-T_STRING = OwnedString
-T_STR_SLICE = StrSlice
-T_POINTER = c_void_p
-T_BOOL = c_bool
-T_U32 = c_uint32
-T_STATUS = c_int32
+class Array(ctypes.Structure):
+    """Every `margen_*_array`: an owned list returned by the engine."""
+
+    _fields_ = [("items", c_void_p), ("len", c_size_t)]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -145,57 +147,57 @@ def library() -> ctypes.CDLL:
     return _library if _library is not None else load()
 
 
-class Function:
-    """A C function of the library, with its signature, looked up on first use.
+class Library:
+    """The C functions a module uses, as attributes: `_c.margen_node_first_child(pointer)`.
 
-    Declaring them lazily lets `import margen` succeed before a library is available, for example while building
-    documentation.
+    A function gets its signature from `signatures` when it is first used, and is then an attribute of this object, so a
+    call goes straight to ctypes. Looking them up late lets `import margen` succeed before a library is available, for
+    example while building documentation.
     """
 
-    __slots__ = ("name", "argtypes", "restype", "_function")
+    def __init__(self, signatures: Dict[str, tuple]):
+        self._signatures = signatures
 
-    def __init__(self, name: str, argtypes, restype):
-        self.name = name
-        self.argtypes = argtypes
-        self.restype = restype
-        self._function = None
-
-    def _resolve(self):
-        function = getattr(library(), self.name)
-        function.argtypes = self.argtypes
-        function.restype = self.restype
-        self._function = function
+    def __getattr__(self, name: str):
+        try:
+            result, arguments = self._signatures[name]
+        except KeyError:
+            raise AttributeError(name) from None
+        function = getattr(library(), name)
+        function.restype = result
+        function.argtypes = arguments
+        setattr(self, name, function)
         return function
 
-    def __call__(self, *args):
-        if _collected:
-            _release_collected()
-        function = self._function or self._resolve()
-        return function(*args)
-
-    @property
-    def address(self) -> int:
-        """The address of the C function, for `margen_release_later`."""
-        function = self._function or self._resolve()
-        return ctypes.cast(function, c_void_p).value
+    def find(self, name: str):
+        """The function, or None if the loaded library does not have it (a library built for a part of the API)."""
+        try:
+            return getattr(self, name)
+        except AttributeError:
+            return None
 
 
-_string_free = Function("margen_string_free", [OwnedString], None)
-_last_error_name = Function("margen_last_error_name", [], OwnedString)
-_last_error_message = Function("margen_last_error_message", [], OwnedString)
-_release_later = Function("margen_release_later", [c_void_p, c_void_p], None)
-_drain_release_queue = Function("margen_drain_release_queue", [], c_size_t)
+_JOB = ctypes.CFUNCTYPE(None, c_void_p)
+
+_c = Library({
+    "margen_string_free": (None, [OwnedString]),
+    "margen_string_array_free": (None, [Array]),
+    "margen_last_error_name": (OwnedString, []),
+    "margen_last_error_message": (OwnedString, []),
+    "margen_release_later": (None, [c_void_p, c_void_p]),
+    "margen_drain_release_queue": (c_size_t, []),
+    "margen_run_on_document_thread": (c_bool, [_JOB, c_void_p]),
+    "margen_element_local_name": (OwnedString, [c_void_p]),
+    "margen_node_node_type": (c_uint16, [c_void_p]),
+})
 
 
 def drain_release_queue() -> int:
     """Runs the releases that `margen_release_later` queued, and returns how many; like every call, it first makes the
-    releases the cycle collector found. Python itself never uses the library's queue: it is here for code that calls
-    `margen_release_later` itself."""
-    return _drain_release_queue()
-
-
-_JOB = ctypes.CFUNCTYPE(None, c_void_p)
-_run_on_document_thread = Function("margen_run_on_document_thread", [_JOB, c_void_p], c_bool)
+    releases the cycle collector found."""
+    if _collected:
+        _release_collected()
+    return _c.margen_drain_release_queue()
 
 
 def run_on_document_thread(function: Callable[[], Any]) -> Any:
@@ -210,8 +212,7 @@ def run_on_document_thread(function: Callable[[], Any]) -> Any:
         except BaseException as error:   # noqa: BLE001 - carried to the caller's thread
             outcome.append((False, error))
 
-    trampoline = _JOB(job)
-    if not _run_on_document_thread(trampoline, None):
+    if not _c.margen_run_on_document_thread(_JOB(job), None):
         raise RuntimeError("the Margen engine could not run the function: it has no document thread")
     succeeded, value = outcome[0]
     if not succeeded:
@@ -248,58 +249,176 @@ async def run_async(function: Callable[..., Any], *args: Any) -> Any:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Plain values
+# ---------------------------------------------------------------------------------------------------------------------
+
+class _Missing:
+    """The default of an argument that only some overloads of a method have."""
+
+    def __repr__(self):
+        return "<left out>"
+
+
+MISSING = _Missing()
+
+
+def integer(value) -> int:
+    """An `int` for an integer parameter. As on the web, a number outside the C type's range wraps around."""
+    try:
+        return operator.index(value)
+    except TypeError:
+        raise TypeError(f"expected an int, not {type(value).__name__}") from None
+
+
+def number(value) -> float:
+    """A `float` for a floating-point parameter; an int is one too, a string is not."""
+    if isinstance(value, (str, bytes)):
+        raise TypeError(f"expected a number, not {type(value).__name__}")
+    try:
+        return float(value)
+    except TypeError:
+        raise TypeError(f"expected a number, not {type(value).__name__}") from None
+
+
+class OptionalU32(ctypes.Structure):
+    """`margen_optional_u32`."""
+
+    _fields_ = [("has_value", c_bool), ("value", c_uint32)]
+
+    @classmethod
+    def make(cls, value):
+        return cls(False, 0) if value is None else cls(True, integer(value))
+
+
+class OptionalBool(ctypes.Structure):
+    """`margen_optional_bool`."""
+
+    _fields_ = [("has_value", c_bool), ("value", c_bool)]
+
+    @classmethod
+    def make(cls, value):
+        return cls(False, False) if value is None else cls(True, bool(value))
+
+
+def take_optional(value):
+    """The value of a `margen_optional_*` result, or None."""
+    return value.value if value.has_value else None
+
+
+class Enumeration:
+    """An IDL enumeration: a string in Python, the string's position in C."""
+
+    def __init__(self, name: str, values: tuple):
+        self.name = name
+        self.values = values
+        self._numbers = {value: i for i, value in enumerate(values)}
+
+    def arg(self, value) -> int:
+        try:
+            return self._numbers[value]
+        except (KeyError, TypeError):
+            raise TypeError(f"{value!r} is not a {self.name}: use one of {', '.join(map(repr, self.values))}") from None
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # Strings
 # ---------------------------------------------------------------------------------------------------------------------
 
-def str_arg(value: Optional[str]) -> Str:
-    """A `margen_str` for a Python string (`None` is null). The returned object keeps the bytes alive; keep it until
-    the call has returned."""
-    if value is None:
-        return Str(None, 0)
-    # A lone surrogate cannot be encoded as UTF-8. The engine replaces invalid bytes with U+FFFD, like TextDecoder.
-    data = value.encode("utf-8", "surrogatepass")
-    buffer = ctypes.create_string_buffer(data, len(data) + 1)   # never zero bytes: an empty string is not null
-    result = Str(ctypes.cast(buffer, c_void_p), len(data))
-    result._keepalive = buffer
-    return result
+_NULL_STRING = Str(None, 0)
 
 
-def str_slice_arg(values) -> StrSlice:
-    """A `margen_str_slice` for a list of Python strings. Keep the returned object until the call has returned."""
-    strings = [str_arg(v) for v in values]
-    items = (Str * max(len(strings), 1))(*strings)
-    result = StrSlice(ctypes.cast(items, POINTER(Str)), len(strings))
-    result._keepalive = (strings, items)
-    return result
-
-
-def take_string(value: OwnedString, nullable: bool = False) -> Optional[str]:
-    """Converts an owned `margen_string` to `str` and frees it. A null string is `None` when `nullable`, else ''."""
-    if not value.data:
-        return None if nullable else ""
+def str_arg(value: str) -> Str:
+    """A `margen_str` for a Python string."""
+    if not isinstance(value, str):
+        raise TypeError(f"expected a str, not {type(value).__name__}")
     try:
-        return ctypes.string_at(value.data, value.len).decode("utf-8", "replace")
+        data = value.encode()
+    except UnicodeEncodeError:
+        # A lone surrogate cannot be encoded as UTF-8. The engine replaces invalid bytes with U+FFFD, like TextDecoder.
+        data = value.encode("utf-8", "surrogatepass")
+    return Str(data, len(data))
+
+
+def optional_str_arg(value: Optional[str]) -> Str:
+    """`str_arg`, where None is null or an argument that was left out."""
+    return _NULL_STRING if value is None else str_arg(value)
+
+
+def str_or_empty_arg(value: Optional[str]) -> Str:
+    """`str_arg` for the attributes that take null as the empty string (`element.inner_html = None`)."""
+    return str_arg("" if value is None else value)
+
+
+def _slice(items, *keep) -> Slice:
+    result = Slice(ctypes.addressof(items), len(items))
+    result.keep = (items, *keep)
+    return result
+
+
+def str_slice_arg(values) -> Slice:
+    """A `margen_str_slice` for the strings in `values`."""
+    if isinstance(values, str):
+        raise TypeError("expected a list of strings, not a str")
+    strings = [str_arg(v) for v in values]
+    return _slice((Str * len(strings))(*strings), strings)
+
+
+def number_slice_arg(values, ctype) -> Slice:
+    """A slice of numbers of a C type."""
+    numbers = [number(v) for v in values]
+    return _slice((ctype * len(numbers))(*numbers))
+
+
+def take_nullable_string(value: OwnedString) -> Optional[str]:
+    """Converts an owned `margen_string` to `str` and frees it. A null string is None."""
+    data = value.data
+    if not data:
+        return None
+    try:
+        return ctypes.string_at(data, value.len).decode("utf-8", "replace")
     finally:
-        _string_free(value)
+        _c.margen_string_free(value)
 
 
-def pointer_to(value) -> Optional[Any]:
-    """`byref(value)`, or NULL for None. Used for optional dictionaries and unions, which are passed by pointer."""
-    return None if value is None else byref(value)
+def take_string(value: OwnedString) -> str:
+    """`take_nullable_string` for a type that is never null."""
+    return take_nullable_string(value) or ""
+
+
+def take_string_array(array: Array) -> list:
+    """The strings of an owned `margen_string_array`, which is freed."""
+    try:
+        items = ctypes.cast(array.items, POINTER(OwnedString))
+        return [ctypes.string_at(items[i].data, items[i].len).decode("utf-8", "replace") if items[i].data else "" for i in range(array.len)]
+    finally:
+        _c.margen_string_array_free(array)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Errors
 # ---------------------------------------------------------------------------------------------------------------------
 
+#: What a callback whose result the engine waits for (a NodeFilter) raised, by the thread that made the call. The web
+#: throws it out of the call that ran the callback, and so does `check`.
+_raised_in_callback: Dict[int, BaseException] = {}
+
+
 def check(status: int) -> None:
     """Raises the matching exception for a failed call. Must be called straight after the call: the message is the
     last error of this thread."""
-    if status == 0:
-        return
-    name = take_string(_last_error_name())
-    message = take_string(_last_error_message())
-    raise exception_for(status, name, message)
+    if status:
+        name = take_string(_c.margen_last_error_name())
+        message = take_string(_c.margen_last_error_message())
+        if not _raised_in_callback:
+            raise exception_for(status, name, message)
+    if _raised_in_callback:
+        error = _raised_in_callback.pop(threading.get_ident(), None)
+        if error is not None:
+            raise error
+        if status:
+            raise exception_for(status, name, message)
+    if _collected:
+        _release_collected()
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -322,13 +441,24 @@ def _on_collection(phase: str, _info: dict) -> None:
 gc.callbacks.append(_on_collection)
 
 
-def release_handle(pointer: int, release: Function) -> None:
-    """Drops one reference. On any thread: a release from another thread is handed to the document thread, and this thread
-    waits for it with the interpreter lock released. Inside a garbage collection it is queued instead, and nothing waits."""
+def release_handle(pointer: int, release, count: int = 1) -> None:
+    """Drops `count` references. On any thread: a release from another thread is handed to the document thread, and this
+    thread waits for it with the interpreter lock released. Inside a garbage collection it is queued instead, and nothing
+    waits."""
     if getattr(_collector, "running", False):
-        _collected.append((release, pointer))
+        _collected.append((release, pointer, count))
     else:
-        release(pointer)
+        _release_now(release, pointer, count)
+
+
+def _release_now(release, pointer: int, count: int) -> None:
+    if count > 1:
+        # All in one hand-over: the library's queue takes them without waiting, and draining it is one call.
+        address = ctypes.cast(release, c_void_p)
+        for _ in range(count - 1):
+            _c.margen_release_later(pointer, address)
+        _c.margen_drain_release_queue()
+    release(pointer)
 
 
 def _release_collected() -> None:
@@ -340,105 +470,451 @@ def _release_collected() -> None:
     try:
         while True:
             try:
-                release, pointer = _collected.popleft()
+                release, pointer, count = _collected.popleft()
             except IndexError:
                 return
-            (release._function or release._resolve())(pointer)
+            _release_now(release, pointer, count)
     finally:
         _collector.releasing = False
 
 
+class _Reference:
+    """The references a wrapper owns: one, and one more for every later time the engine returned the same object. They are
+    dropped together when the wrapper dies.
+
+    It is an object of its own, not a `__del__` of the wrapper, so that a wrapper is out of the table below before its
+    references are dropped: a thread that looks the address up gets a live wrapper or none.
+    """
+
+    __slots__ = ("pointer", "release", "count")
+
+    def __init__(self, pointer, release):
+        self.pointer = pointer
+        self.release = release
+        self.count = 1
+
+    def __del__(self):
+        release_handle(self.pointer, self.release, self.count)
+
+
+# Guards the tables of wrappers and the counts above. Reentrant, because a collection can start while it is held; nothing
+# calls the engine under it.
+_wrappers_lock = threading.RLock()
+
+# The most extra references a wrapper collects before it gives them back.
+_MOST_REFERENCES = 64
+
+
 class Handle:
-    """Base class of every interface wrapper: owns one reference to a Margen object.
+    """Base class of every interface: owns references to one object of the engine.
 
     Subclasses are generated, one per interface. Python's inheritance mirrors the IDL's: an `Element` is a `Node` is an
     `EventTarget`, and since every handle of one object holds the same address (docs/BINDINGS.md, section 12) an
     `Element` can be passed anywhere a `Node` is expected without conversion.
 
-    The reference is dropped when the wrapper is garbage collected. Two wrappers are equal when they hold the same object.
+    One object of the engine has one wrapper at a time, so `a is b` compares nodes as `===` does in a page. The engine's
+    object is released when the wrapper is garbage collected.
     """
 
-    __slots__ = ("_ptr", "__weakref__")
+    __slots__ = ("_ptr", "_reference", "__weakref__")
 
-    # Set by each generated class.
-    _release: Function
-    _retain: Function
+    # Set by each generated class: its C functions and the start of their names, and the checked cast from the root class.
+    _library: Library
+    _c_name: str
+    _downcast_name: Optional[str] = None
 
-    def __init__(self, *args, **kwargs):
-        raise TypeError(
-            f"{type(self).__name__} cannot be created directly; get one from the API that returns it"
-        )
+    #: The classes directly below this one, and the live wrappers of this family of classes by address.
+    _children: list
+    _wrappers: "weakref.WeakValueDictionary[int, Handle]"
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        if "_c_name" not in cls.__dict__:
+            return   # a class an application derives: the engine never returns one
+        cls._children = []
+        _classes[cls._c_name] = cls
+        parent = next((base for base in cls.__mro__[1:] if "_c_name" in base.__dict__), None)
+        if parent is None:
+            cls._wrappers = weakref.WeakValueDictionary()
+        elif "_downcast_name" in cls.__dict__:
+            parent._children.append(cls)
+        if "__new__" not in cls.__dict__:
+            cls.__new__ = _illegal_constructor
+        for name, function in list(cls.__dict__.items()):
+            if isinstance(function, FunctionType) and not name.startswith("_"):
+                setattr(cls, name + "_async", _async_variant(function))
 
     @classmethod
-    def _wrap(cls, pointer):
-        """Takes over one reference. `None` (a NULL handle) stays `None`."""
-        if not pointer:
-            return None
-        wrapper = object.__new__(cls)
-        wrapper._ptr = pointer
-        return wrapper
+    def _function(cls, operation: str):
+        return getattr(cls._library, f"{cls._c_name}_{operation}")
 
     @classmethod
-    def _downcast(cls, other: "Handle", downcast: Function):
-        """The same object as `cls`, or None if it is not one. Adds a reference of its own: casts reuse the caller's."""
-        pointer = downcast(other._ptr)
-        if not pointer:
-            return None
-        return cls._wrap(cls._retain(pointer))
+    def _is(cls, pointer: int) -> bool:
+        """Is the object an instance of this interface? No, if the library does not know the interface."""
+        downcast = cls._library.find(cls._downcast_name)
+        return downcast is not None and bool(downcast(pointer))
 
-    def __del__(self):
-        pointer = getattr(self, "_ptr", None)
-        if pointer:
-            self._ptr = None
-            release_handle(pointer, self._release)
+    @classmethod
+    def _borrow(cls, pointer):
+        """The wrapper for a handle the engine lends (a callback's argument): takes a reference of its own."""
+        return wrap(cls._function("retain")(pointer), cls) if pointer else None
+
+    @classmethod
+    def _borrow_all(cls, handles: Slice) -> list:
+        items = ctypes.cast(handles.items, POINTER(c_void_p))
+        return [cls._borrow(items[i]) for i in range(handles.len)]
+
+    @classmethod
+    def downcast(cls, object: "Handle"):
+        """`object` if it implements this interface, else None. Objects already come as their most specific class, so
+        `isinstance(object, margen.HTMLInputElement)` says the same."""
+        if not isinstance(object, Handle):
+            raise TypeError(f"expected an object of the engine, not {type(object).__name__}")
+        return object if isinstance(object, cls) else None
 
     def __reduce_ex__(self, protocol):
         # A copy or an unpickled object would hold the same pointer and release it a second time.
         raise TypeError(f"{type(self).__name__} wraps an object of the engine and cannot be copied or pickled")
 
-    def __eq__(self, other):
-        return isinstance(other, Handle) and self._ptr == other._ptr
-
-    def __hash__(self):
-        return hash(self._ptr)
-
     def __repr__(self):
         return f"<{type(self).__name__} at {self._ptr:#x}>"
+
+
+def _illegal_constructor(cls, *args, **kwargs):
+    raise TypeError(f"{cls.__name__} cannot be created directly; get one from the API that returns it")
+
+
+def _async_variant(function):
+    async def variant(self, *args, **kwargs):
+        return await run_async(functools.partial(function, self, *args, **kwargs))
+
+    variant.__name__ = function.__name__ + "_async"
+    variant.__qualname__ = function.__qualname__ + "_async"
+    variant.__doc__ = f"`{function.__name__}` for asyncio: the event loop goes on while the engine works (see `margen.run_async`)."
+    return variant
+
+
+def wrap(pointer, cls):
+    """The wrapper of an object the engine returned as `cls`, taking over one reference. NULL is None.
+
+    The wrapper is of the most specific class (`query_selector("a")` gives an `HTMLAnchorElement`), and the same one as
+    last time while the program still holds it.
+    """
+    if _collected:
+        _release_collected()
+    if not pointer:
+        return None
+    wrapper = _known_wrapper(pointer, cls)
+    if wrapper is not None:
+        return wrapper
+    try:
+        actual = _most_specific(pointer, cls)
+        reference = _Reference(pointer, cls._function("release"))
+    except BaseException:
+        cls._function("release")(pointer)
+        raise
+    with _wrappers_lock:
+        wrapper = cls._wrappers.get(pointer)
+        if wrapper is None:
+            wrapper = object.__new__(actual)
+            wrapper._ptr = pointer
+            wrapper._reference = reference
+            cls._wrappers[pointer] = wrapper
+    # If another thread was first, `reference` drops the extra one here.
+    return wrapper
+
+
+def _known_wrapper(pointer, cls):
+    surplus = 0
+    with _wrappers_lock:
+        wrapper = cls._wrappers.get(pointer)
+        if wrapper is None:
+            return None
+        reference = wrapper._reference
+        reference.count += 1
+        if reference.count >= _MOST_REFERENCES:
+            surplus = reference.count - 1
+            reference.count = 1
+    if surplus:
+        release_handle(pointer, reference.release, surplus)
+    return wrapper
+
+
+def wrap_new(pointer, cls):
+    """What a constructor returns."""
+    return wrap(pointer, cls)
+
+
+# The classes that a node's type says without a cast (`Node.TEXT_NODE` is 3). Elements, documents and fragments have more
+# specific classes, which are looked for.
+_NODE_CLASSES = {
+    1: "margen_element", 2: "margen_attr", 3: "margen_text", 4: "margen_cdata_section", 7: "margen_processing_instruction",
+    8: "margen_comment", 9: "margen_document", 10: "margen_document_type", 11: "margen_document_fragment",
+}
+
+# Every generated class by the start of its C functions' names.
+_classes: Dict[str, type] = {}
+
+# The class of the elements with a local name, learned from the first of them (`a` is HTMLAnchorElement).
+_element_classes: Dict[str, type] = {}
+
+
+def _most_specific(pointer: int, cls):
+    """The most specific class of an object known to be a `cls`, by the library's checked casts."""
+    while cls._children:
+        if cls._c_name in ("margen_element", "margen_html_element"):
+            return _element_class(pointer, cls)
+        if cls._c_name == "margen_node" and _c.find("margen_node_node_type") is not None:
+            node_type = _c.margen_node_node_type(pointer)
+            cls = _classes[_NODE_CLASSES[node_type]]
+            if node_type not in (1, 9, 11):
+                return cls
+            continue
+        for child in sorted(cls._children, key=_family_size, reverse=True):
+            if child._is(pointer):
+                cls = child
+                break
+        else:
+            break
+    return cls
+
+
+@functools.lru_cache(maxsize=None)
+def _family_size(cls) -> int:
+    """How many classes derive from `cls`: the likelier casts are tried first (an `Element` before an `Attr`)."""
+    return 1 + sum(_family_size(child) for child in cls._children)
+
+
+def _element_class(pointer: int, cls):
+    if _c.find("margen_element_local_name") is None:
+        return cls
+    name = take_string(_c.margen_element_local_name(pointer))
+    known = _element_classes.get(name)
+    # The cast is still checked: an SVG `a` has the same name and is no HTMLAnchorElement.
+    if known is not None and known._is(pointer):
+        return known
+    html = cls if cls._c_name == "margen_html_element" else cls._children[0]
+    if html is not cls and not html._is(pointer):
+        return cls
+
+    def search():
+        return next((child for child in html._children if child._is(pointer)), html)
+
+    _element_classes[name] = found = run_on_document_thread(search)   # one hand-over for all the casts
+    return found
+
+
+def handle_arg(value, cls) -> int:
+    """The address in a wrapper, checked to be of the interface the C function needs."""
+    if isinstance(value, cls):
+        return value._ptr
+    raise TypeError(f"expected {cls.__name__}, not {type(value).__name__}")
+
+
+def optional_handle_arg(value, cls) -> Optional[int]:
+    """`handle_arg`, where None is null or an argument that was left out."""
+    return None if value is None else handle_arg(value, cls)
+
+
+def handle_slice_arg(values, cls) -> Slice:
+    """A slice of handles."""
+    values = list(values)
+    return _slice((c_void_p * len(values))(*[handle_arg(v, cls) for v in values]), values)
+
+
+def take_handle_array(array: Array, cls, free) -> list:
+    """The objects in an owned array of handles. Each wrapper takes over its reference; the array itself is freed."""
+    items = ctypes.cast(array.items, POINTER(c_void_p))
+    pointers = [items[i] for i in range(array.len)]
+    array.len = 0
+    free(array)
+    return [wrap(pointer, cls) for pointer in pointers]
+
+
+def list_item(collection, position):
+    """`collection[position]` for the interfaces with `length` and `item`: an index (from the end if negative) or a slice."""
+    length = collection.length
+    if isinstance(position, slice):
+        return [collection.item(i) for i in range(*position.indices(length))]
+    try:
+        i = operator.index(position)
+    except TypeError:
+        raise TypeError(f"{type(collection).__name__} indices are integers or slices, not {type(position).__name__}") from None
+    if i < 0:
+        i += length
+    if not 0 <= i < length:
+        raise IndexError(f"{type(collection).__name__} index out of range")
+    return collection.item(i)
+
+
+def list_iter(collection):
+    """Iterates over a live list as JavaScript does: by position, until there is nothing at the next one."""
+    i = 0
+    while True:
+        item = collection.item(i)
+        if item is None or item == "":
+            return
+        yield item
+        i += 1
+
+
+class Named:
+    """`element.dataset["status"]`: the named properties of a `DOMStringMap`. As the engine's C API answers it, a name that
+    is not there reads as the empty string, and the names cannot be listed."""
+
+    __slots__ = ()
+
+    def __getitem__(self, name):
+        return self.named_item(name)
+
+    def __setitem__(self, name, value):
+        self.set_named_item(name, value)
+
+    def __delitem__(self, name):
+        self.delete_named_property(name)
+
+    __iter__ = None
+    __contains__ = None
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Dictionaries and unions
+# ---------------------------------------------------------------------------------------------------------------------
+
+class Dictionary:
+    """An IDL dictionary: a `dict` in Python, a struct in C.
+
+    `fields` maps each Python key to `(C field, conversion, required, C flag, nullable, by pointer)`. The flag is the
+    `has_...` member that says the value is set, for members without a default.
+    """
+
+    def __init__(self, library: Library, name: str, struct, default: str, fields: Dict[str, tuple]):
+        self.name = name
+        self.struct = struct
+        self.fields = fields
+        self.required = [key for key, field in fields.items() if field[2]]
+        self._library = library
+        self._default = default
+
+    def make(self, values):
+        """The C struct: first filled with the IDL defaults by the library, then with the values given. A value of None
+        leaves the member out, unless null is one of its values."""
+        if not isinstance(values, Mapping):
+            raise TypeError(f"expected a dict with the keys of {self.name}, not {type(values).__name__}")
+        result = self.struct()
+        getattr(self._library, self._default)(byref(result))
+        result.keep = keep = []
+        for key, value in values.items():
+            field = self.fields.get(key)
+            if field is None:
+                raise TypeError(f"{self.name} has no member {key!r}")
+            c_name, convert, required, flag, nullable, by_pointer = field
+            if value is None:
+                if required and not nullable:
+                    raise TypeError(f"{self.name} needs a value for {key!r}")
+                if nullable:
+                    setattr(result, c_name, None)
+                continue
+            converted = convert(value)
+            keep.append(converted)
+            setattr(result, c_name, ctypes.addressof(converted) if by_pointer else converted)
+            if flag:
+                setattr(result, flag, True)
+        for key in self.required:
+            if key not in values:
+                raise TypeError(f"{self.name} needs {key!r}")
+        return result
+
+    def arg(self, values):
+        return byref(self.make(values))
+
+    def optional_arg(self, values):
+        """NULL, every default, when there are no values."""
+        return byref(self.make(values)) if values else None
+
+
+class UnionType:
+    """An IDL union: the type of the Python value chooses the member.
+
+    `struct` is the ctypes struct of an argument, None for a union that is only returned. `members` holds, in tag order,
+    `(kind, C field, class, conversion, conversion of a result)`.
+    """
+
+    def __init__(self, name: str, struct, members: tuple):
+        self.name = name
+        self.struct = struct
+        self.members = members
+
+    def _member(self, value) -> int:
+        kinds = [member[0] for member in self.members]
+        for i, (kind, _, cls, _, _) in enumerate(self.members):
+            if kind == "interface" and isinstance(value, cls()):
+                return i
+        if isinstance(value, bool) and "bool" in kinds:
+            return kinds.index("bool")
+        if isinstance(value, str):
+            kind = "string"
+        elif isinstance(value, Mapping):
+            kind = "dictionary"
+        elif isinstance(value, (int, float)):
+            kind = "number"
+        else:
+            kind = "sequence" if hasattr(value, "__iter__") and not isinstance(value, Handle) else None
+        if kind not in kinds:
+            raise TypeError(f"expected {self.name}, not {type(value).__name__}")
+        return kinds.index(kind)
+
+    def arg(self, value):
+        """The C struct for the value."""
+        tag = self._member(value)
+        kind, field, _, convert, _ = self.members[tag]
+        converted = convert(value)
+        result = self.struct()
+        result.tag = tag
+        result.keep = converted
+        if kind == "dictionary":
+            converted = ctypes.addressof(converted)
+        holder, name = (result, "value") if self.struct._fields_[1][1] is c_void_p else (result.value, field)
+        setattr(holder, name, converted)
+        return result
+
+    def optional_arg(self, value):
+        """A pointer to the struct; NULL for None."""
+        return None if value is None else byref(self.arg(value))
+
+    def slice_arg(self, values) -> Slice:
+        """A slice of the union."""
+        values = list(values)
+        structs = [self.arg(value) for value in values]
+        return _slice((self.struct * len(structs))(*structs), structs, values)
+
+    def take(self, value):
+        """The Python value of a result."""
+        if value.tag < 0:
+            return None
+        _, field, _, _, convert = self.members[value.tag]
+        return convert(value.value if isinstance(value.value, (int, type(None))) else getattr(value.value, field))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Callbacks
 # ---------------------------------------------------------------------------------------------------------------------
 
-# The user data handed to the engine is a number that names a Python callable. The table keeps the callable alive until
-# the engine calls `free_user_data`, which happens when the object holding the callback is destroyed.
-_callbacks: Dict[int, Callable] = {}
-_callback_ids = itertools.count(1)
-# Reentrant: a garbage collection that starts while this thread holds the lock can release a wrapper, the last holder of
-# a listener, and the engine then calls `_free_user_data` on this same thread.
-_callbacks_lock = threading.RLock()
+# The user data handed to the engine is a number that names a Python callable, with what to do when the engine lets go of
+# it. The table keeps the callable alive until the engine calls `free_user_data`, which happens when the object holding the
+# callback is destroyed.
+_callbacks: Dict[int, tuple] = {}
+_callback_ids = itertools.count(1)   # `next` and the dict's own operations are atomic
 
 
-def register_callback(function: Callable) -> int:
-    with _callbacks_lock:
-        identifier = next(_callback_ids)
-        _callbacks[identifier] = function
+def _nothing() -> None:
+    pass
+
+
+def register_callback(function: Callable, freed: Callable[[], None] = _nothing) -> int:
+    identifier = next(_callback_ids)
+    _callbacks[identifier] = (function, freed)
     return identifier
-
-
-def call_callback(user_data: int, make_arguments: Callable[[], tuple]) -> None:
-    """Runs a registered callable from a C trampoline.
-
-    An exception must not unwind into the engine. As on the web, where an exception in a listener is reported and the
-    other listeners still run, it is printed and dispatch goes on.
-    """
-    function = _callbacks.get(user_data)
-    if function is None:
-        return
-    try:
-        function(*make_arguments())
-    except BaseException:
-        traceback.print_exc()
 
 
 FREE_USER_DATA = ctypes.CFUNCTYPE(None, c_void_p)
@@ -447,9 +923,147 @@ FREE_USER_DATA = ctypes.CFUNCTYPE(None, c_void_p)
 def _free_user_data(user_data: int) -> None:
     if _callbacks is None:   # the interpreter is shutting down and has already cleared the module
         return
-    with _callbacks_lock:
-        _callbacks.pop(user_data, None)
+    entry = _callbacks.pop(user_data, None)
+    if entry is not None:
+        entry[1]()
 
 
 #: Passed to every `*_new` that takes a callback. Module level, so the function pointer lives as long as the process.
 free_user_data = FREE_USER_DATA(_free_user_data)
+
+
+def _run_callback(user_data: int, make_arguments: Callable[[], tuple]) -> None:
+    """Runs a registered callable from a C trampoline.
+
+    An exception must not unwind into the engine. As on the web, where an exception in a listener is reported and the
+    other listeners still run, it is printed and dispatch goes on.
+    """
+    entry = _callbacks.get(user_data)
+    if entry is None:
+        return
+    try:
+        entry[0](*make_arguments())
+    except BaseException:
+        traceback.print_exc()
+
+
+class Callback:
+    """An IDL callback function (`MutationCallback`): any callable in Python, a function pointer with user data in C."""
+
+    def __init__(self, name: str, struct, convert: Callable[..., tuple]):
+        self.name = name
+        self._struct = struct
+        self._invoke = struct.Function(
+            lambda user_data, *arguments: _run_callback(user_data, lambda: convert(*arguments)))
+
+    def arg(self, function):
+        if not callable(function):
+            raise TypeError(f"expected a callable ({self.name}), not {type(function).__name__}")
+        return self._struct(self._invoke, register_callback(function), ctypes.cast(free_user_data, c_void_p))
+
+
+class _HeldHandle:
+    """A handle passed to one call and released after it: ctypes keeps the argument until the call has returned."""
+
+    __slots__ = ("_as_parameter_", "_reference")
+
+    def __init__(self, pointer, release):
+        self._as_parameter_ = pointer
+        self._reference = _Reference(pointer, release)
+
+
+class CallbackInterface:
+    """An IDL callback interface (`EventListener`, `NodeFilter`): a callable in Python, or an object with the interface's
+    method (`handle_event`); an object of its own in the engine.
+
+    The web compares listeners by identity: `remove_event_listener` takes off the function that was added. So while the
+    engine holds the object made for a callable, the same callable gets the same object.
+    """
+
+    #: What a filter answers after it raised, so that the traversal ends: NodeFilter.FILTER_REJECT.
+    _AFTER_AN_ERROR = 2
+
+    def __init__(self, library: Library, name: str, c_name: str, method: str, result, arguments: tuple, convert: Callable[..., tuple]):
+        self.name = name
+        self._library = library
+        self._c_name = c_name
+        self._method = method
+        self._convert = convert
+        self._held: Dict[Any, int] = {}   # callable: the engine's object; changed only on the document thread
+        self._invoke = ctypes.CFUNCTYPE(result, c_void_p, *arguments)(self._report if result is None else self._answer)
+
+    def _report(self, user_data, *arguments):
+        _run_callback(user_data, lambda: self._convert(*arguments))
+
+    def _answer(self, user_data, *arguments) -> int:
+        thread = threading.get_ident()
+        if thread in _raised_in_callback:
+            return self._AFTER_AN_ERROR
+        try:
+            return integer(_callbacks[user_data][0](*self._convert(*arguments)))
+        except BaseException as error:   # noqa: BLE001 - raised by `check`, in the call that ran the callback
+            _raised_in_callback[thread] = error
+            return self._AFTER_AN_ERROR
+
+    def arg(self, value):
+        if value is None:
+            return None
+        function = value if callable(value) else getattr(value, self._method, None)
+        if not callable(function):
+            raise TypeError(f"expected a callable ({self.name}) or None, not {type(value).__name__}")
+        try:
+            hash(value)
+            key = value
+        except TypeError:
+            key = id(value)   # `function` keeps the object alive while the engine holds the callback
+
+        def acquire():
+            # On the document thread, where the engine also destroys the object and `forget` runs: nothing comes between
+            # finding it and taking a reference.
+            pointer = self._held.get(key)
+            if pointer is not None:
+                return getattr(self._library, self._c_name + "_retain")(pointer)
+            user_data = register_callback(function, lambda: self._held.pop(key, None))
+            pointer = getattr(self._library, self._c_name + "_new")(self._invoke, user_data, free_user_data)
+            self._held[key] = pointer
+            return pointer
+
+        return _HeldHandle(run_on_document_thread(acquire), getattr(self._library, self._c_name + "_release"))
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The window and events
+# ---------------------------------------------------------------------------------------------------------------------
+
+#: The window made last, for events that are not in any document (see `document_of_event`).
+_newest_window: Callable[[], Any] = _nothing
+
+
+def note_window(window) -> None:
+    global _newest_window
+    _newest_window = weakref.ref(window)
+
+
+class _Kept:
+    """The address of a wrapper as an argument that keeps the wrapper until the call has returned."""
+
+    __slots__ = ("_as_parameter_", "_wrapper")
+
+    def __init__(self, wrapper):
+        self._as_parameter_ = wrapper._ptr
+        self._wrapper = wrapper
+
+
+def document_of_event(event) -> _Kept:
+    """The document whose time origin `event.time_stamp` is measured from. In a page that is the page's own; here it is the
+    document of the event's target, or, for an event that was not dispatched, the document of the window made last."""
+    target = event.target
+    document = None
+    if target is not None:
+        document = getattr(target, "owner_document", None) or (target if hasattr(target, "create_element") else None)
+    if document is None:
+        window = _newest_window()
+        document = window.document if window is not None and not window.closed else None
+    if document is None:
+        raise exception_for(11, "InvalidStateError", "the event has no document to measure its time from")
+    return _Kept(document)

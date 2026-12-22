@@ -90,10 +90,9 @@ class HandleTests(Common):
         div = document.create_element("div")
         self.assertEqual(div.tag_name, "DIV")
         returned = document.append_child(div)
-        self.assertEqual(returned, div, "the same object gives equal wrappers")
-        self.assertIsNot(returned, div)
+        self.assertIs(returned, div, "one object has one wrapper")
         self.assertTrue(document.has_child_nodes())
-        self.assertEqual(document.first_child, div)
+        self.assertIs(document.first_child, div)
 
     def test_handles_are_released_when_dropped(self):
         document = margen.Window().document
@@ -118,18 +117,25 @@ class HandleTests(Common):
 
     def test_downcast(self):
         document = margen.Window().document
-        element = document.create_element("span")
-        as_node = document.append_child(element)
-        self.assertIsInstance(as_node, margen.Node)
-        self.assertNotIsInstance(as_node, margen.Element)
-        again = margen.Element.downcast(as_node)
-        self.assertIsInstance(again, margen.Element)
-        self.assertEqual(again.tag_name, "SPAN")
+        document.append_child(document.create_element("span"))
+        node = document.first_child   # declared as Node; the wrapper has the object's own class
+        self.assertIsInstance(node, margen.Element)
+        self.assertIs(margen.Element.downcast(node), node)
         self.assertIsNone(margen.Element.downcast(document), "a document is not an element")
-        self.assertIsInstance(margen.Document.downcast(document), margen.Document)
-        del element, as_node, again
-        gc.collect()
-        self.assertEqual(live_objects(), 2, "downcasting added and released its own reference")
+        self.assertIs(margen.Document.downcast(document), document)
+        with self.assertRaises(TypeError):
+            margen.Element.downcast("span")
+        self.assertEqual(live_objects(), 2)
+
+    def test_one_object_has_one_wrapper_however_often_it_is_returned(self):
+        document = margen.Window().document
+        div = document.append_child(document.create_element("div"))
+        for _ in range(500):   # more than the references a wrapper collects before it gives them back
+            self.assertIs(document.first_child, div)
+        del div
+        self.assertEqual(live_objects(), 2, "the document still owns the element")
+        del document
+        self.assertEqual(live_objects(), 0, "every extra reference was given back")
 
     def test_an_element_is_a_node_and_an_event_target(self):
         document = margen.Window().document
@@ -235,15 +241,15 @@ class DictionaryAndUnionTests(Common):
         document = margen.Window().document
         plain = margen.Event("click")
         self.assertFalse(plain.bubbles, "no dictionary: the defaults")
-        bubbling = margen.Event("click", margen.EventInit(bubbles=True))
+        bubbling = margen.Event("click", bubbles=True)
         self.assertTrue(bubbling.bubbles)
-        self.assertEqual(bubbling.type_, "click")
+        self.assertEqual(bubbling.type, "click")
 
     def test_union_accepts_dictionary_bool_or_none(self):
         document = margen.Window().document
         div = document.create_element("div")
         calls = []
-        listener = margen.EventListener(lambda event: calls.append(event.type_))
+        listener = lambda event: calls.append(event.type)
         div.add_event_listener("a", listener, margen.AddEventListenerOptions(once=True))
         div.add_event_listener("b", listener, True)
         div.add_event_listener("c", listener, None)
@@ -254,16 +260,21 @@ class DictionaryAndUnionTests(Common):
 
     def test_union_rejects_other_types(self):
         div = margen.Window().document.create_element("div")
-        listener = margen.EventListener(lambda event: None)
+        listener = lambda event: None
         with self.assertRaises(TypeError):
             div.add_event_listener("a", listener, "capture")
 
-    def test_optional_dictionary_member(self):
-        passive = margen.AddEventListenerOptions(passive=True)
-        c = passive._to_c()
-        self.assertTrue(c.has_passive and c.passive)
-        self.assertFalse(margen.AddEventListenerOptions()._to_c().has_passive)
-        self.assertGreater(c.struct_size, 0)
+    def test_dictionaries_are_checked(self):
+        make = margen.web.ADD_EVENT_LISTENER_OPTIONS.make
+        self.assertTrue(make({"passive": True}).has_passive)
+        self.assertFalse(make({}).has_passive, "a member without a default is absent unless given")
+        self.assertFalse(make({"passive": None}).has_passive, "None leaves it out")
+        self.assertGreater(make({}).struct_size, 0)
+        with self.assertRaisesRegex(TypeError, "no member 'passiv'"):
+            make({"passiv": True})
+        with self.assertRaisesRegex(TypeError, "no member 'bubble'"):
+            margen.Event("click", bubble=True)
+        self.assertEqual(margen.EventInit(bubbles=True), {"bubbles": True}, "a dictionary is a plain dict")
 
 
 class CallbackTests(Common):
@@ -274,9 +285,9 @@ class CallbackTests(Common):
         weak_div = weakref.ref(div)   # a closure holding its own target would be a cycle the engine cannot see
 
         def on_click(event):
-            seen.append((event.type_, event.current_target == weak_div(), type(event).__name__))
+            seen.append((event.type, event.current_target == weak_div(), type(event).__name__))
 
-        listener = margen.EventListener(on_click)
+        listener = on_click
         div.add_event_listener("click", listener)
         self.assertTrue(div.dispatch_event(margen.Event("click")))
         self.assertEqual(seen, [("click", True, "Event")])
@@ -285,9 +296,9 @@ class CallbackTests(Common):
         document = margen.Window().document
         div = document.create_element("div")
         kept = []
-        div.add_event_listener("x", margen.EventListener(kept.append))
+        div.add_event_listener("x", kept.append)
         div.dispatch_event(margen.Event("x"))
-        self.assertEqual(kept[0].type_, "x", "the wrapper holds its own reference")
+        self.assertEqual(kept[0].type, "x", "the wrapper holds its own reference")
 
     def test_exception_in_listener_is_reported_and_dispatch_goes_on(self):
         document = margen.Window().document
@@ -298,8 +309,8 @@ class CallbackTests(Common):
             order.append("bad")
             raise RuntimeError("boom")
 
-        div.add_event_listener("x", margen.EventListener(bad))
-        div.add_event_listener("x", margen.EventListener(lambda event: order.append("good")))
+        div.add_event_listener("x", bad)
+        div.add_event_listener("x", lambda event: order.append("good"))
         import io
         import contextlib
         stderr = io.StringIO()
@@ -312,15 +323,47 @@ class CallbackTests(Common):
         document = margen.Window().document
         div = document.create_element("div")
         before = len(_runtime._callbacks)
-        listener = margen.EventListener(lambda event: None)
-        self.assertEqual(len(_runtime._callbacks), before + 1)
+        listener = lambda event: None
         div.add_event_listener("x", listener)
+        self.assertEqual(len(_runtime._callbacks), before + 1)
         del listener
         gc.collect()
         self.assertEqual(len(_runtime._callbacks), before + 1, "the target keeps the listener alive")
         del div
         gc.collect()
         self.assertEqual(len(_runtime._callbacks), before, "the engine freed the user data when the listener died")
+
+    def test_the_same_function_is_the_same_listener(self):
+        div = margen.Window().document.create_element("div")
+        before = len(_runtime._callbacks)
+
+        class Counter:
+            count = 0
+
+            def heard(self, event):
+                self.count += 1
+
+        counter = Counter()
+        div.add_event_listener("x", counter.heard)
+        div.add_event_listener("x", counter.heard)   # the web adds a listener once
+        div.add_event_listener("y", counter.heard)
+        self.assertEqual(len(_runtime._callbacks), before + 1)
+        div.dispatch_event(margen.Event("x"))
+        self.assertEqual(counter.count, 1)
+
+    def test_listeners_are_callables_or_objects_with_handle_event(self):
+        div = margen.Window().document.create_element("div")
+        heard = []
+
+        class Listener:
+            def handle_event(self, event):
+                heard.append(event.type)
+
+        div.add_event_listener("x", Listener())
+        div.dispatch_event(margen.Event("x"))
+        self.assertEqual(heard, ["x"])
+        with self.assertRaises(TypeError):
+            div.add_event_listener("x", 5)
 
     def test_listener_may_mutate_the_tree(self):
         document = margen.Window().document
@@ -330,10 +373,9 @@ class CallbackTests(Common):
         weak_document = weakref.ref(document)
 
         def grow(event):
-            target = margen.Node.downcast(event.current_target)
-            target.append_child(weak_document().create_element("i"))
+            event.current_target.append_child(weak_document().create_element("i"))
 
-        div.add_event_listener("x", margen.EventListener(grow))
+        div.add_event_listener("x", grow)
         div.dispatch_event(margen.Event("x"))
         self.assertTrue(div.has_child_nodes())
 

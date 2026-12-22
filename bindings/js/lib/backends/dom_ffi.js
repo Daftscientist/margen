@@ -20,20 +20,7 @@ function define(rt) {
   const { bind } = rt;
   const functions = {};
 
-  // dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }
-  const margen_event_init = rt.dictionary('margen_event_init_default', [
-    { member: 'struct_size', kind: 'size' },
-    { member: 'bubbles', kind: 'bool' },
-    { member: 'cancelable', kind: 'bool' },
-    { member: 'composed', kind: 'bool' },
-    { member: 'trusted', kind: 'bool' },
-  ], [
-    { name: 'bubbles', member: 'bubbles', flag: null },
-    { name: 'cancelable', member: 'cancelable', flag: null },
-    { name: 'composed', member: 'composed', flag: null },
-  ]);
-
-  // dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; } (capture is inherited)
+  // dictionary AddEventListenerOptions
   const margen_add_event_listener_options = rt.dictionary('margen_add_event_listener_options_default', [
     { member: 'struct_size', kind: 'size' },
     { member: 'capture', kind: 'bool' },
@@ -48,10 +35,23 @@ function define(rt) {
     { name: 'once', member: 'once', flag: null },
   ]);
 
-  // dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)
+  // dictionary ElementCreationOptions
   const margen_element_creation_options = rt.dictionary('margen_element_creation_options_default', [
     { member: 'struct_size', kind: 'size' },
   ], [
+  ]);
+
+  // dictionary EventInit
+  const margen_event_init = rt.dictionary('margen_event_init_default', [
+    { member: 'struct_size', kind: 'size' },
+    { member: 'bubbles', kind: 'bool' },
+    { member: 'cancelable', kind: 'bool' },
+    { member: 'composed', kind: 'bool' },
+    { member: 'trusted', kind: 'bool' },
+  ], [
+    { name: 'bubbles', member: 'bubbles', flag: null },
+    { name: 'cancelable', member: 'cancelable', flag: null },
+    { name: 'composed', member: 'composed', flag: null },
   ]);
 
   // (AddEventListenerOptions or boolean)
@@ -72,37 +72,37 @@ function define(rt) {
   // Node
   functions.margen_node_downcast = rt.downcast('margen_node_downcast', 'margen_node_retain', 'margen_node_release');
   functions.margen_node_node_name = bind('margen_node_node_name', ['handle'], { returns: 'string' });
+  functions.margen_node_has_child_nodes = bind('margen_node_has_child_nodes', ['handle'], { status: true, out: 'bool' });
   functions.margen_node_first_child = bind('margen_node_first_child', ['handle'], { returns: 'handle:margen_node_release' });
   functions.margen_node_append_child = bind('margen_node_append_child', ['handle', 'handle'], { status: true, out: 'handle:margen_node_release' });
-  functions.margen_node_has_child_nodes = bind('margen_node_has_child_nodes', ['handle'], { status: true, out: 'bool' });
 
-  // Element
-  functions.margen_element_downcast = rt.downcast('margen_element_downcast', 'margen_element_retain', 'margen_element_release');
-  functions.margen_element_tag_name = bind('margen_element_tag_name', ['handle'], { returns: 'string' });
-  functions.margen_element_id = bind('margen_element_id', ['handle'], { returns: 'string' });
-  functions.margen_element_set_id = bind('margen_element_set_id', ['handle', 'str'], { status: true });
-  functions.margen_element_get_attribute = bind('margen_element_get_attribute', ['handle', 'str'], { status: true, out: 'nstring' });
-  functions.margen_element_set_attribute = bind('margen_element_set_attribute', ['handle', 'str', 'str'], { status: true });
-  functions.margen_element_class_list = bind('margen_element_class_list', ['handle'], { returns: 'handle:margen_dom_token_list_release' });
+  // Event
+  functions.margen_event_new = bind('margen_event_new', ['str', margen_event_init], { status: true, out: 'handle:margen_event_release' });
+  functions.margen_event_type = bind('margen_event_type', ['handle'], { returns: 'string' });
+  functions.margen_event_current_target = bind('margen_event_current_target', ['handle'], { returns: 'handle:margen_event_target_release' });
+  functions.margen_event_bubbles = bind('margen_event_bubbles', ['handle'], { returns: 'bool' });
+
+  // DOMTokenList
+  functions.margen_dom_token_list_length = bind('margen_dom_token_list_length', ['handle'], { returns: 'u32' });
+  functions.margen_dom_token_list_add = bind('margen_dom_token_list_add', ['handle', 'slice'], { status: true });
+  functions.margen_dom_token_list_value = bind('margen_dom_token_list_value', ['handle'], { returns: 'string' });
 
   // Document
   functions.margen_document_downcast = rt.downcast('margen_document_downcast', 'margen_document_retain', 'margen_document_release');
   functions.margen_document_new = bind('margen_document_new', ['handle'], { status: true, out: 'handle:margen_document_release' });
   functions.margen_document_create_element = bind('margen_document_create_element', ['handle', 'str', margen_string_or_element_creation_options], { status: true, out: 'handle:margen_element_release' });
 
-  // Event
-  functions.margen_event_new = bind('margen_event_new', ['str', margen_event_init], { status: true, out: 'handle:margen_event_release' });
-  functions.margen_event_type = bind('margen_event_type', ['handle'], { returns: 'string' });
-  functions.margen_event_bubbles = bind('margen_event_bubbles', ['handle'], { returns: 'bool' });
-  functions.margen_event_current_target = bind('margen_event_current_target', ['handle'], { returns: 'handle:margen_event_target_release' });
+  // Element
+  functions.margen_element_downcast = rt.downcast('margen_element_downcast', 'margen_element_retain', 'margen_element_release');
+  functions.margen_element_tag_name = bind('margen_element_tag_name', ['handle'], { returns: 'string' });
+  functions.margen_element_id = bind('margen_element_id', ['handle'], { returns: 'string' });
+  functions.margen_element_set_id = bind('margen_element_set_id', ['handle', 'str'], { status: true });
+  functions.margen_element_class_list = bind('margen_element_class_list', ['handle'], { returns: 'handle:margen_dom_token_list_release' });
+  functions.margen_element_get_attribute = bind('margen_element_get_attribute', ['handle', 'str'], { status: true, out: 'nstring' });
+  functions.margen_element_set_attribute = bind('margen_element_set_attribute', ['handle', 'str', 'str'], { status: true });
 
   // EventListener
   functions.margen_event_listener_new = rt.callback('margen_event_listener_new', 'margen_event_listener_release', ['margen_event']);
-
-  // DOMTokenList
-  functions.margen_dom_token_list_length = bind('margen_dom_token_list_length', ['handle'], { returns: 'u32' });
-  functions.margen_dom_token_list_value = bind('margen_dom_token_list_value', ['handle'], { returns: 'string' });
-  functions.margen_dom_token_list_add = bind('margen_dom_token_list_add', ['handle', 'slice'], { status: true });
 
   return functions;
 }

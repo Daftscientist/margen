@@ -61,14 +61,14 @@ def snake(name):
 
 
 def make_listener(ctx, actions):
-    """A callback for margen.EventListener that does what the actions say (bindings/conformance/README.md)."""
+    """A listener that does what the actions say (bindings/conformance/README.md)."""
 
     def callback(event):
         for action in actions:
             if "log" in action:
                 kind = action["log"]
                 if kind == "type":
-                    ctx.log.append(event.type_)
+                    ctx.log.append(event.type)
                 elif kind == "currentTargetIs":
                     ctx.log.append(event.current_target == ctx.vars[action["var"]])
                 elif kind == "eventClass":
@@ -84,7 +84,7 @@ def make_listener(ctx, actions):
                 target.append_child(ctx.vars[action["document"]].create_element(action["appendChild"]))
 
     ctx.callbacks.append(weakref.ref(callback))
-    return margen.EventListener(callback)
+    return callback
 
 
 def drop_on_another_thread(ctx, name):
@@ -101,10 +101,6 @@ def drop_on_another_thread(ctx, name):
 
 def collect(ctx):
     gc.collect()
-
-
-def event_listener_new(ctx, args):
-    return make_listener(ctx, args[0])
 
 
 # The operations of the suite. Each takes the context, the receiver (None for those without one) and the resolved
@@ -128,8 +124,8 @@ OPERATIONS = {
     "DOMTokenList.length": lambda ctx, on, a: on.length,
     "EventTarget.addEventListener": lambda ctx, on, a: on.add_event_listener(*a),
     "EventTarget.dispatchEvent": lambda ctx, on, a: on.dispatch_event(*a),
-    "Event.new": lambda ctx, on, a: margen.Event(*a),
-    "Event.type": lambda ctx, on, a: on.type_,
+    "Event.new": lambda ctx, on, a: margen.Event(a[0], **((a[1:] and a[1]) or {})),
+    "Event.type": lambda ctx, on, a: on.type,
     "Event.bubbles": lambda ctx, on, a: on.bubbles,
     "Event.currentTarget": lambda ctx, on, a: on.current_target,
     "EventListener.new": lambda ctx, on, a: make_listener(ctx, a[0]),

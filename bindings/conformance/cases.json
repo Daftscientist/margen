@@ -117,6 +117,10 @@
       "id": "identity.a-wrapper-keeps-the-class-of-the-interface-that-returned-it",
       "area": "identity",
       "summary": "An object returned as a Node is a Node wrapper, not an Element wrapper, even when the object is an element.",
+      "notApplicable": {
+        "python": "an object comes as its most specific class, as in a page: a Node that is an element is an Element (tests/test_dom.py, test_downcast)",
+        "bun": "an object comes as its most specific class, as in a page: a Node that is an element is an Element (test/web.test.mjs)"
+      },
       "steps": [
         {"op": "Document.new", "as": "$doc"},
         {"op": "Document.createElement", "on": "$doc", "args": ["span"], "as": "$element"},

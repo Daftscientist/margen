@@ -14,18 +14,7 @@
 const { native, kHandle, TOKEN, Handle, handleOf, handleOrNull, guardCallback, runAsync } = require('./runtime');
 
 /**
- * `dictionary EventInit { boolean bubbles = false; boolean cancelable = false; boolean composed = false; }`
- *
- * A dictionary is a plain object; members left out take the IDL default.
- *
- * @typedef {object} EventInit
- * @property {boolean} [bubbles] default false
- * @property {boolean} [cancelable] default false
- * @property {boolean} [composed] default false
- */
-
-/**
- * `dictionary AddEventListenerOptions : EventListenerOptions { boolean passive; boolean once = false; } (capture is inherited)`
+ * `dictionary AddEventListenerOptions`
  *
  * A dictionary is a plain object; members left out take the IDL default.
  *
@@ -36,11 +25,22 @@ const { native, kHandle, TOKEN, Handle, handleOf, handleOrNull, guardCallback, r
  */
 
 /**
- * `dictionary ElementCreationOptions { } (WebKit's has no member the engine reads)`
+ * `dictionary ElementCreationOptions`
  *
  * A dictionary is a plain object; members left out take the IDL default.
  *
  * @typedef {object} ElementCreationOptions
+ */
+
+/**
+ * `dictionary EventInit`
+ *
+ * A dictionary is a plain object; members left out take the IDL default.
+ *
+ * @typedef {object} EventInit
+ * @property {boolean} [bubbles] default false
+ * @property {boolean} [cancelable] default false
+ * @property {boolean} [composed] default false
  */
 
 /**
@@ -113,42 +113,13 @@ class Node extends EventTarget {
   }
 
   /**
-   * `readonly attribute DOMString nodeName`
+   * `attribute DOMString nodeName; (getter)`
    *
    * @type {string}
    */
   get nodeName() {
     const result = native.margen_node_node_name(this[kHandle]);
     return result;
-  }
-
-  /**
-   * `readonly attribute Node? firstChild`
-   *
-   * @type {Node|null}
-   */
-  get firstChild() {
-    const result = native.margen_node_first_child(this[kHandle]);
-    return Node._wrap(result);
-  }
-
-  /**
-   * `[CEReactions] Node appendChild(Node node)`
-   * @param {Node} node
-   * @returns {Node}
-   */
-  appendChild(node) {
-    const result = native.margen_node_append_child(this[kHandle], handleOf(node, Node, 'node'));
-    return Node._wrap(result);
-  }
-
-  /**
-   * `appendChild` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
-   * used when the call runs, not when this method returns.
-   * @returns {Promise<Node>}
-   */
-  appendChildAsync(node) {
-    return runAsync(() => this.appendChild(node));
   }
 
   /**
@@ -168,6 +139,161 @@ class Node extends EventTarget {
   hasChildNodesAsync() {
     return runAsync(() => this.hasChildNodes());
   }
+
+  /**
+   * `attribute Node? firstChild; (getter)`
+   *
+   * @type {Node|null}
+   */
+  get firstChild() {
+    const result = native.margen_node_first_child(this[kHandle]);
+    return Node._wrap(result);
+  }
+
+  /**
+   * `Node appendChild(Node node)`
+   * @param {Node} node
+   * @returns {Node}
+   */
+  appendChild(node) {
+    const result = native.margen_node_append_child(this[kHandle], handleOf(node, Node, 'node'));
+    return Node._wrap(result);
+  }
+
+  /**
+   * `appendChild` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<Node>}
+   */
+  appendChildAsync(node) {
+    return runAsync(() => this.appendChild(node));
+  }
+}
+
+/**
+ * The `Event` interface (`margen_event`).
+ */
+class Event extends Handle {
+  /**
+   * `constructor(DOMString type, optional EventInit eventInitDict = {})`
+   */
+  constructor(type_, eventInitDict) {
+    super(TOKEN, native.margen_event_new(type_, eventInitDict));
+  }
+
+  /**
+   * `attribute DOMString type; (getter)`
+   *
+   * @type {string}
+   */
+  get type() {
+    const result = native.margen_event_type(this[kHandle]);
+    return result;
+  }
+
+  /**
+   * `attribute EventTarget? currentTarget; (getter)`
+   *
+   * @type {EventTarget|null}
+   */
+  get currentTarget() {
+    const result = native.margen_event_current_target(this[kHandle]);
+    return EventTarget._wrap(result);
+  }
+
+  /**
+   * `attribute boolean bubbles; (getter)`
+   *
+   * @type {boolean}
+   */
+  get bubbles() {
+    const result = native.margen_event_bubbles(this[kHandle]);
+    return result;
+  }
+}
+
+/**
+ * The `DOMTokenList` interface (`margen_dom_token_list`).
+ */
+class DOMTokenList extends Handle {
+  /**
+   * `attribute unsigned long length; (getter)`
+   *
+   * @type {number}
+   */
+  get length() {
+    const result = native.margen_dom_token_list_length(this[kHandle]);
+    return result;
+  }
+
+  /**
+   * `undefined add(DOMString... tokens)`
+   * @param {...string[]} tokens
+   */
+  add(...tokens) {
+    native.margen_dom_token_list_add(this[kHandle], tokens);
+  }
+
+  /**
+   * `add` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<void>}
+   */
+  addAsync(...tokens) {
+    return runAsync(() => this.add(...tokens));
+  }
+
+  /**
+   * `attribute DOMString value; (getter)`
+   *
+   * @type {string}
+   */
+  get value() {
+    const result = native.margen_dom_token_list_value(this[kHandle]);
+    return result;
+  }
+}
+
+/**
+ * The `Document` interface (`margen_document`).
+ */
+class Document extends Node {
+  /**
+   * The same object seen as a `Document`, or null if it is not one.
+   *
+   * @param {EventTarget} other
+   * @returns {Document|null}
+   */
+  static downcast(other) {
+    return Document._wrap(native.margen_document_downcast(handleOf(other, EventTarget, 'other')));
+  }
+
+  /**
+   * `constructor()`
+   */
+  constructor(document) {
+    super(TOKEN, native.margen_document_new(handleOrNull(document, Document, 'document')));
+  }
+
+  /**
+   * `Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`
+   * @param {string} localName
+   * @param {StringOrElementCreationOptions} [options]
+   * @returns {Element}
+   */
+  createElement(localName, options) {
+    const result = native.margen_document_create_element(this[kHandle], localName, options);
+    return Element._wrap(result);
+  }
+
+  /**
+   * `createElement` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
+   * used when the call runs, not when this method returns.
+   * @returns {Promise<Element>}
+   */
+  createElementAsync(localName, options) {
+    return runAsync(() => this.createElement(localName, options));
+  }
 }
 
 /**
@@ -185,7 +311,7 @@ class Element extends Node {
   }
 
   /**
-   * `readonly attribute DOMString tagName`
+   * `attribute DOMString tagName; (getter)`
    *
    * @type {string}
    */
@@ -195,7 +321,7 @@ class Element extends Node {
   }
 
   /**
-   * `[CEReactions, Reflect] attribute DOMString id`
+   * `attribute DOMString id; (getter)`
    *
    * @type {string}
    */
@@ -206,6 +332,16 @@ class Element extends Node {
 
   set id(value) {
     native.margen_element_set_id(this[kHandle], value);
+  }
+
+  /**
+   * `attribute DOMTokenList classList; (getter)`
+   *
+   * @type {DOMTokenList}
+   */
+  get classList() {
+    const result = native.margen_element_class_list(this[kHandle]);
+    return DOMTokenList._wrap(result);
   }
 
   /**
@@ -228,7 +364,7 @@ class Element extends Node {
   }
 
   /**
-   * `[CEReactions] undefined setAttribute(DOMString qualifiedName, DOMString value)`
+   * `undefined setAttribute(DOMString qualifiedName, (TrustedType or DOMString) value)`
    * @param {string} qualifiedName
    * @param {string} value
    */
@@ -244,100 +380,6 @@ class Element extends Node {
   setAttributeAsync(qualifiedName, value) {
     return runAsync(() => this.setAttribute(qualifiedName, value));
   }
-
-  /**
-   * `[SameObject, PutForwards=value] readonly attribute DOMTokenList classList`
-   *
-   * @type {DOMTokenList}
-   */
-  get classList() {
-    const result = native.margen_element_class_list(this[kHandle]);
-    return DOMTokenList._wrap(result);
-  }
-}
-
-/**
- * The `Document` interface (`margen_document`).
- */
-class Document extends Node {
-  /**
-   * The same object seen as a `Document`, or null if it is not one.
-   *
-   * @param {EventTarget} other
-   * @returns {Document|null}
-   */
-  static downcast(other) {
-    return Document._wrap(native.margen_document_downcast(handleOf(other, EventTarget, 'other')));
-  }
-
-  /**
-   * `[CallWith=CurrentDocument] constructor()`
-   */
-  constructor(document) {
-    super(TOKEN, native.margen_document_new(handleOrNull(document, Document, 'document')));
-  }
-
-  /**
-   * `[CEReactions] Element createElement(DOMString localName, optional (DOMString or ElementCreationOptions) options = {})`
-   * @param {string} localName
-   * @param {StringOrElementCreationOptions} [options]
-   * @returns {Element}
-   */
-  createElement(localName, options) {
-    const result = native.margen_document_create_element(this[kHandle], localName, options);
-    return Element._wrap(result);
-  }
-
-  /**
-   * `createElement` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
-   * used when the call runs, not when this method returns.
-   * @returns {Promise<Element>}
-   */
-  createElementAsync(localName, options) {
-    return runAsync(() => this.createElement(localName, options));
-  }
-}
-
-/**
- * The `Event` interface (`margen_event`).
- */
-class Event extends Handle {
-  /**
-   * `constructor(DOMString type, optional EventInit eventInitDict = {})`
-   */
-  constructor(type_, eventInitDict) {
-    super(TOKEN, native.margen_event_new(type_, eventInitDict));
-  }
-
-  /**
-   * `readonly attribute DOMString type`
-   *
-   * @type {string}
-   */
-  get type() {
-    const result = native.margen_event_type(this[kHandle]);
-    return result;
-  }
-
-  /**
-   * `readonly attribute boolean bubbles`
-   *
-   * @type {boolean}
-   */
-  get bubbles() {
-    const result = native.margen_event_bubbles(this[kHandle]);
-    return result;
-  }
-
-  /**
-   * `readonly attribute EventTarget? currentTarget`
-   *
-   * @type {EventTarget|null}
-   */
-  get currentTarget() {
-    const result = native.margen_event_current_target(this[kHandle]);
-    return EventTarget._wrap(result);
-  }
 }
 
 /**
@@ -345,7 +387,7 @@ class Event extends Handle {
  */
 class EventListener extends Handle {
   /**
-   * `callback interface EventListener { undefined handleEvent(Event event); }`
+   * `callback interface EventListener`
    *
    * `callback` is called, on the JavaScript thread whose call caused the event, each time the engine calls this listener. An exception it throws is
    * reported (to `console.error`) and does not stop the engine. The listener stays alive while it is attached to a
@@ -365,54 +407,12 @@ class EventListener extends Handle {
   }
 }
 
-/**
- * The `DOMTokenList` interface (`margen_dom_token_list`).
- */
-class DOMTokenList extends Handle {
-  /**
-   * `readonly attribute unsigned long length`
-   *
-   * @type {number}
-   */
-  get length() {
-    const result = native.margen_dom_token_list_length(this[kHandle]);
-    return result;
-  }
-
-  /**
-   * `[CEReactions] stringifier attribute DOMString value`
-   *
-   * @type {string}
-   */
-  get value() {
-    const result = native.margen_dom_token_list_value(this[kHandle]);
-    return result;
-  }
-
-  /**
-   * `[CEReactions] undefined add(DOMString... tokens)`
-   * @param {...string[]} tokens
-   */
-  add(...tokens) {
-    native.margen_dom_token_list_add(this[kHandle], tokens);
-  }
-
-  /**
-   * `add` as a promise: the call runs in a later turn of the event loop (see `runAsync`). The arguments are
-   * used when the call runs, not when this method returns.
-   * @returns {Promise<void>}
-   */
-  addAsync(...tokens) {
-    return runAsync(() => this.add(...tokens));
-  }
-}
-
 module.exports = {
   EventTarget,
   Node,
-  Element,
-  Document,
   Event,
-  EventListener,
   DOMTokenList,
+  Document,
+  Element,
+  EventListener,
 };

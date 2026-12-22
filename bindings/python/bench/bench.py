@@ -47,7 +47,7 @@ def main():
     element = document.create_element("div")
     document.append_child(element)
     target = document.create_element("span")
-    target.add_event_listener("ping", margen.EventListener(lambda event: None))
+    target.add_event_listener("ping", lambda event: None)
     event = margen.Event("ping")
 
     def no_op(count):
