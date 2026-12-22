@@ -1,0 +1,15 @@
+native/Source/WebCore/stylecompose/DocumentUpdateDriver.cpp
+native/Source/WebCore/stylecompose/G4StyleServices.cpp
+native/Source/WebCore/stylecompose/RenderTreeUpdater.cpp
+native/Source/WebCore/stylecompose/RenderTreeUpdaterGeneratedContent.cpp
+native/Source/WebCore/stylecompose/RenderTreeUpdaterViewTransition.cpp
+native/Source/WebCore/stylecompose/StyleAnchorSessionAdapter.cpp
+native/Source/WebCore/stylecompose/StyleComputedStyleServices.cpp
+native/Source/WebCore/stylecompose/StylePipeline.cpp
+native/Source/WebCore/stylecompose/StylePipelineUpdate.cpp
+native/Source/WebCore/stylecompose/StyleResolutionSessionAssembly.cpp
+native/Source/WebCore/stylecompose/StyleResolverInputsAdapter.cpp
+native/Source/WebCore/stylecompose/StyleScopeInvalidationAdapter.cpp
+native/Source/WebCore/stylecompose/StyleTreeResolver.cpp
+native/Source/WebCore/stylecompose/StyleUpdate.cpp
+native/Source/WebCore/stylecompose/StyleUsedValueExtractor.cpp
