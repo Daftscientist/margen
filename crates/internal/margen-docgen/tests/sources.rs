@@ -1,15 +1,16 @@
 //! The documentation sources: examples written once, guides, the reference files, and the check that keeps them true
 //! to the API.
+//!
+//! They read the fixture (tests/common/mod.rs); tests/checkout.rs checks the real sources the same way.
 
 mod common;
 
-use margen_docgen::api::Availability;
 use margen_docgen::example::Example;
 use margen_docgen::guides;
 use margen_docgen::lang::Lang;
 
 fn render(code: &str, iface: &str, lang: Lang) -> String {
-    let api = &common::docs().api;
+    let api = &common::fixture().api;
     Example::parse(code).and_then(|e| e.resolve(api, iface)).map(|r| r.render(api, lang).trim_end().to_string()).unwrap_or_else(|e| panic!("{e}"))
 }
 
@@ -44,7 +45,7 @@ fn variables_are_named_as_each_language_names_them() {
 
 #[test]
 fn examples_are_checked_against_the_api() {
-    let api = &common::docs().api;
+    let api = &common::fixture().api;
     let check = |code: &str, iface: &str| Example::parse(code).and_then(|e| e.check(api, iface));
     assert!(check("x = element.getAttribute(\"id\")", "Element").is_ok());
     assert!(check("x = element.noSuchMember", "Element").unwrap_err().contains("has no member noSuchMember"));
@@ -55,7 +56,7 @@ fn examples_are_checked_against_the_api() {
 
 #[test]
 fn a_guide_shows_each_language_its_own_passages() {
-    let api = &common::docs().api;
+    let api = &common::fixture().api;
     let g = guides::parse(
         "test",
         "---\ntitle: Test\norder: 1\nsummary: A test.\n---\n\nFor everyone.\n\n::: c\nOnly C.\n:::\n\n```python\nprint(1)\n```\n\n```ts\nconsole.log(1);\n```\n\nSee {{Element.getAttribute}}.\n",
@@ -72,7 +73,7 @@ fn a_guide_shows_each_language_its_own_passages() {
 
 #[test]
 fn guide_errors_are_reported() {
-    let api = &common::docs().api;
+    let api = &common::fixture().api;
     assert!(guides::parse("x", "no front matter").is_err());
     assert!(guides::parse("x", "---\norder: 1\n---\n").unwrap_err().contains("title"));
     let open = guides::parse("x", "---\ntitle: X\n---\n::: c\nnever closed\n").unwrap();
@@ -82,20 +83,20 @@ fn guide_errors_are_reported() {
 }
 
 #[test]
-fn the_sources_are_consistent() {
-    // Loading runs margen_docgen::check, which fails on a description of a member that does not exist and on an
-    // example or guide that does not render. common::docs() loading at all is the test; also make sure the common
-    // interfaces are described in full.
-    let docs = common::docs();
-    assert!(margen_docgen::check(docs).is_empty());
-    for iface in [
-        "Window", "Document", "Node", "Element", "HTMLElement", "CSSStyleDeclaration", "DOMTokenList", "Event", "EventTarget", "DOMRect", "DOMRectReadOnly", "NodeList",
-        "HTMLCollection", "Style", "Layout", "Load", "boxlayout", "paintlist", "pixpaint", "fonts",
-    ] {
-        // Every member Margen exposes or designs; the ones the engine does not have are listed as not available.
-        let i = &docs.api.interfaces[iface];
-        let page = &docs.reference.pages[iface];
-        let missing: Vec<&str> = i.members.iter().filter(|m| !matches!(m.availability, Availability::Skipped { .. }) && page.member(&m.name).is_none()).map(|m| m.name.as_str()).collect();
-        assert!(missing.is_empty(), "{iface}: not described: {missing:?}");
-    }
+fn loading_checks_the_descriptions_against_the_api() {
+    // The fixture loads, so it passed the check.
+    assert!(margen_docgen::check(common::fixture()).is_empty());
+    // A description of a member that does not exist, and an example that calls one wrongly, stop the load.
+    let dir = std::env::temp_dir().join(format!("margen-docgen-test-{}-reference", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::copy(common::crate_dir().join("tests/fixture/reference/margen.idl"), dir.join("margen.idl")).unwrap();
+    let page = "---\ninterface: Element\n---\n\n# Element\n\nAn element.\n\n## noSuchMember\n\nNot there.\n\n## getAttribute\n\nReads one.\n\n```example\nx = element.getAttribute()\n```\n";
+    std::fs::write(dir.join("Element.md"), page).unwrap();
+    let inputs = margen_docgen::Inputs { reference: dir.clone(), ..common::fixture_inputs() };
+    let err = margen_docgen::load(&inputs).err().expect("the load fails");
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(err.contains("2 problem(s)"), "{err}");
+    assert!(err.contains("Element has no member noSuchMember"), "{err}");
+    assert!(err.contains("example of Element.getAttribute"), "{err}");
 }

@@ -38,8 +38,10 @@ jobs:
       - name: The descriptions, examples and guides match the API
         run: target/release/margen-docgen check
 
-      - name: The generator's tests
-        run: cargo test --locked --release -p margen-docgen
+      # --features checkout adds tests/checkout.rs, which checks the real docs/ and WebIDL (the remote builder of
+      # scripts/margen-build has only crates/, so it runs the fixture tests alone).
+      - name: The generator's tests, and the real sources
+        run: cargo test --locked --release -p margen-docgen --features checkout
 
       - name: The editor files the bindings consume are up to date
         run: target/release/margen-docgen editor --check

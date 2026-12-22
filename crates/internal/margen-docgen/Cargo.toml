@@ -14,3 +14,13 @@ margen-bindgen = { path = "../margen-bindgen" }
 [[bin]]
 name = "margen-docgen"
 path = "src/main.rs"
+
+[features]
+# Builds tests/checkout.rs, which reads the real documentation sources outside crates/ (docs/, webkit/). The docs
+# workflow passes it; the remote builder of scripts/margen-build, which receives only crates/, does not.
+checkout = []
+
+[[test]]
+name = "checkout"
+path = "tests/checkout.rs"
+required-features = ["checkout"]

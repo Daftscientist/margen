@@ -1,4 +1,5 @@
-//! The site, the files for agents and the editor files, built from this checkout's sources.
+//! The site, the files for agents and the editor files, built from the fixture (tests/common/mod.rs): the real
+//! WebIDL, a few descriptions, two guides and a bare page template. tests/checkout.rs checks the real site.
 
 mod common;
 
@@ -11,9 +12,8 @@ use std::sync::OnceLock;
 fn files() -> &'static BTreeMap<String, Vec<u8>> {
     static FILES: OnceLock<BTreeMap<String, Vec<u8>>> = OnceLock::new();
     FILES.get_or_init(|| {
-        let root = common::root();
-        let theme = site::Theme::load(&root.join("docs/site/theme")).expect("the theme loads");
-        site::build(common::docs(), &theme, Some(&root.join("docs/assets/brand"))).expect("the site builds").into_iter().collect()
+        let theme = site::Theme::load(&common::fixture_inputs().site.join("theme")).expect("the theme loads");
+        site::build(common::fixture(), &theme, None).expect("the site builds").into_iter().collect()
     })
 }
 
@@ -72,12 +72,12 @@ fn pages_say_what_works_today() {
 }
 
 #[test]
-fn members_link_the_specification_and_mdn_without_copying_it() {
+fn members_link_the_specification_and_mdn() {
     let page = text("bun/reference/Element.md");
     assert!(page.contains("[Specification](https://dom.spec.whatwg.org/#dom-element-getattribute)"), "the spec anchor of getAttribute");
     assert!(page.contains("[MDN](https://developer.mozilla.org/en-US/docs/Web/API/Element/getAttribute)"));
-    let footer = text("bun/reference/Element.html");
-    assert!(footer.contains("Links to MDN are links only"));
+    // A link given in the description replaces the one found from the IDL file.
+    assert!(page.contains("[Specification](https://dom.spec.whatwg.org/#dom-element-id-test)"), "the description's spec link of id");
 }
 
 #[test]
@@ -88,21 +88,11 @@ fn the_language_switcher_and_search_are_on_every_language_page() {
         for other in Lang::ALL {
             assert!(page.contains(other.title()), "{} page lists {}", l.title(), other.title());
         }
-        assert!(page.contains("id=\"search-input\""));
+        assert!(page.contains(&format!("placeholder=\"Search {}\"", l.title())), "the search box names the language");
         let index = text(&format!("{}/search.json", l.slug()));
         assert!(index.contains("\"u\":\"reference/Element.html\""), "{} search index has Element", l.title());
     }
-    let js = text("assets/site.js");
-    assert!(js.contains("search.json"), "the script loads the search index");
-}
-
-#[test]
-fn light_and_dark_themes() {
-    let css = text("assets/site.css");
-    assert!(css.contains("[data-theme=\"dark\"]") || css.contains("[data-theme=dark]"), "a dark theme");
-    let page = text("index.html");
-    assert!(page.contains("prefers-color-scheme: dark"), "the page follows the system theme before it paints");
-    assert!(files().contains_key("assets/fonts/Inter-Regular.ttf"), "the brand fonts are copied");
+    assert_eq!(text("assets/site.js"), std::fs::read_to_string(common::fixture_inputs().site.join("theme/site.js")).unwrap(), "the theme's script is copied");
 }
 
 #[test]
@@ -121,31 +111,22 @@ fn files_for_agents() {
 
 #[test]
 fn guides_are_in_every_language_with_its_own_code() {
-    let python = text("python/guides/dom.md");
-    let c = text("c/guides/dom.md");
-    assert!(python.contains("```python") && !python.contains("```c\n"), "the Python page has only Python code");
-    assert!(c.contains("margen_event_listener_new") && !c.contains("```python"), "the C page has only C code");
-    // An `example` block, rendered with the language's names.
+    let python = text("python/guides/getting-started.md");
+    let c = text("c/guides/getting-started.md");
+    assert!(python.contains("```python") && !python.contains("```ts") && !python.contains("Only for C."), "the Python page has only Python code: {python}");
+    assert!(c.contains("Only for C.") && !c.contains("```python"), "the C page has the C passage and no Python: {c}");
+    // An `example` block, rendered with the language's names, and a {{member}} link in the language's names.
     assert!(python.contains("classes = element.class_list"), "{python}");
-    assert!(text("bun/guides/dom.md").contains("const classes = element.classList;"));
-    assert!(c.contains("margen_element_class_list(element)"));
-}
-
-#[test]
-fn the_c_memory_guide_says_it_plainly_first() {
-    let guide = text("c/guides/c-memory.md");
-    let top: String = guide.lines().take(30).collect::<Vec<_>>().join("\n");
-    for needle in ["C is the hard one", "margen_string_free", "must check", "your bug", "C++"] {
-        assert!(top.contains(needle), "the top of the C memory guide says {needle:?}");
-    }
-    for needle in ["## The rules", "## The checklist", "## A complete example", "AddressSanitizer", "valgrind --leak-check=full"] {
-        assert!(guide.contains(needle), "the C memory guide has {needle:?}");
-    }
+    assert!(python.contains("[`get_attribute`](../reference/Element.md#getAttribute)"), "{python}");
+    assert!(text("bun/guides/getting-started.md").contains("const classes = element.classList;"));
+    assert!(c.contains("margen_element_class_list(element)"), "{c}");
+    // A guide for one language is only in that language.
+    assert!(files().contains_key("c/guides/c-memory.html") && !files().contains_key("rust/guides/c-memory.html"));
 }
 
 #[test]
 fn editor_files_for_every_language() {
-    let files = margen_docgen::editor::files(common::docs());
+    let files = margen_docgen::editor::files(common::fixture());
     let get = |suffix: &str| files.iter().find(|(p, _)| p.ends_with(suffix)).map(|(_, t)| t.clone()).unwrap_or_else(|| panic!("{suffix} is generated"));
     let docs_json = get("docs.json");
     assert!(docs_json.contains("\"margen_dom_token_list_add\""), "docs.json is keyed by C function, for rustdoc");
@@ -161,12 +142,3 @@ fn editor_files_for_every_language() {
     assert!(cpp.contains("void add(std::initializer_list<std::string_view> tokens = {});"));
 }
 
-#[test]
-fn the_generated_editor_files_are_up_to_date() {
-    // generated/editor is checked in for the bindings to consume; `margen-docgen editor` must have been run.
-    let dir = common::root().join("crates/internal/margen-docgen/generated/editor");
-    for (path, text) in margen_docgen::editor::files(common::docs()) {
-        let on_disk = std::fs::read_to_string(dir.join(&path)).unwrap_or_default();
-        assert!(on_disk == text, "generated/editor/{path} is stale: run `cargo run -p margen-docgen -- editor`");
-    }
-}

@@ -73,20 +73,29 @@ under each example that it was checked this way. Nothing is run yet, because no 
 ## Tests
 
 ```sh
-cargo test -p margen-docgen
+cargo test -p margen-docgen                      # the generator, on a small fixture: runs anywhere
+cargo test -p margen-docgen --features checkout  # also the real sources of this checkout
 ```
 
-The tests read the checkout's `docs/` and WebIDL, so they run with cargo in a checkout and in the docs workflow. `scripts/margen-build margen-docgen` builds the tool, but its builder receives only `crates/` and `examples/`, so the tests that read the sources fail there with a message saying so.
+Most tests check the generator on [tests/fixture/](tests/fixture/README.md): a few descriptions, two guides and a bare
+page template, with the real WebIDL from margen-bindgen's test copy. Everything they read is under `crates/`, so they
+also pass on the remote builder (`scripts/margen-build margen-docgen`), which receives nothing else.
+`tests/checkout.rs` checks the real `docs/reference`, `docs/site`, brand pack and WebIDL; it is built only with
+`--features checkout`, and the docs workflow runs it on every push.
 
-- `tests/signatures.rs`: exact signatures in all five languages for the most used members, and, for every available
-  member, that the C signature is the one in margen-bindgen's headers, the Rust signature the one its wrappers define,
-  and the C++, Python and TypeScript signatures the ones in the editor files; every member links its specification.
-- `tests/site.rs`: every page as HTML and Markdown, the same pages and headings in every language, the switcher,
-  search, both themes, `llms.txt` and `llms-full-<language>.txt`, the guides per language, the C memory guide, and
-  that the committed editor files are up to date.
-- `tests/sources.rs`: examples in every language, variable names, the checks on examples and guides, and that the
-  common interfaces are described in full.
+- `tests/signatures.rs`: exact signatures in all five languages for the most used members, the designed window,
+  engines and output functions, and, for every available member, that the C signature is the one in margen-bindgen's
+  headers, the Rust signature the one its wrappers define, and the C++, Python and TypeScript signatures the ones in
+  the editor files; every member links its specification.
+- `tests/site.rs`: every page as HTML and Markdown, the same pages and headings in every language, what works today,
+  specification and MDN links, the switcher and search, `llms.txt` and `llms-full-<language>.txt`, guides per
+  language, and the editor files.
+- `tests/sources.rs`: examples in every language, variable names, the checks on examples and guides, and that a wrong
+  description stops the load.
 - `tests/markdown.rs`: the Markdown renderer: anchors, escaping, tables, links between pages, raw HTML not trusted.
+- `tests/checkout.rs`: the real sources: every description matches the API, the common interfaces are described in
+  full, every member links its specification, the committed editor files are up to date, and the real site has its
+  theme, search, both themes, the brand fonts, the guides and the C memory guide as specified.
 
 ## Where things are
 

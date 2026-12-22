@@ -5,6 +5,8 @@
 //! C); and agreement with the code the bindings are made from, for every available member: each C signature is the
 //! one margen-bindgen's headers declare, each Rust signature the one its wrappers define, and the C++, Python and
 //! TypeScript signatures are the ones in the editor files the bindings consume.
+//!
+//! They read the fixture (tests/common/mod.rs): the real WebIDL and a small stand-in for docs/reference.
 
 mod common;
 
@@ -12,7 +14,7 @@ use margen_docgen::api::Availability;
 use margen_docgen::lang::{self, Lang};
 
 fn sigs(iface: &str, member: &str, lang: Lang) -> Vec<String> {
-    let docs = common::docs();
+    let docs = common::fixture();
     let (owner, m) = docs.api.find_member(iface, member).unwrap_or_else(|| panic!("{iface}.{member} exists"));
     lang::signatures(&docs.api, lang, owner, m)
 }
@@ -64,8 +66,19 @@ fn the_designed_window() {
 }
 
 #[test]
+fn the_designed_output_functions() {
+    // A namespace function takes a union: a window or one element.
+    assert_eq!(sigs("paintlist", "record", Lang::Rust), ["pub fn record(target: &WindowOrElement) -> Result<DisplayList, DomException>"]);
+    assert_eq!(sigs("paintlist", "record", Lang::C), ["margen_status margen_paintlist_record(margen_window_or_element target, margen_display_list** result);"]);
+    assert_eq!(sigs("paintlist", "record", Lang::Cpp), ["DisplayList record(const std::variant<const Window*, const Element*>& target);"]);
+    assert_eq!(sigs("paintlist", "record", Lang::Python), ["def record(target: Window | Element) -> DisplayList: ..."]);
+    assert_eq!(sigs("paintlist", "record", Lang::Bun), ["function record(target: Window | Element): DisplayList;"]);
+    assert_eq!(sigs("Window", "advance", Lang::C), ["margen_status margen_window_advance(margen_window* self, double ms);"]);
+}
+
+#[test]
 fn names_follow_each_language() {
-    let docs = common::docs();
+    let docs = common::fixture();
     let (i, m) = docs.api.find_member("Element", "querySelectorAll").unwrap();
     assert_eq!(lang::member_name(Lang::Rust, i, m), "query_selector_all");
     assert_eq!(lang::member_name(Lang::Python, i, m), "query_selector_all");
@@ -78,7 +91,7 @@ fn names_follow_each_language() {
 
 /// Every signature of every available member, in one language.
 fn all_signatures(lang: Lang) -> Vec<(String, String)> {
-    let docs = common::docs();
+    let docs = common::fixture();
     let mut out = Vec::new();
     for i in docs.api.interfaces.values() {
         for m in i.members.iter().filter(|m| m.availability == Availability::Generated) {
@@ -122,7 +135,7 @@ fn rust_signatures_are_the_generated_wrappers() {
 
 #[test]
 fn designed_signatures_match_the_editor_files() {
-    let docs = common::docs();
+    let docs = common::fixture();
     let files = margen_docgen::editor::files(docs);
     let text = |suffix: &str| squash(&files.iter().filter(|(p, _)| p.ends_with(suffix)).map(|(_, t)| t.as_str()).collect::<Vec<_>>().join("\n"));
     let cpp = text(".hpp");
@@ -142,12 +155,5 @@ fn designed_signatures_match_the_editor_files() {
 
 #[test]
 fn every_member_links_its_specification() {
-    let docs = common::docs();
-    for i in docs.api.interfaces.values() {
-        let page = docs.reference.pages.get(&i.name);
-        for m in &i.members {
-            let link = margen_docgen::pages::member_spec(i, m, page.and_then(|p| p.members.iter().find(|(n, _)| *n == m.name).map(|(_, d)| d)));
-            assert!(link.starts_with("https://"), "{}.{} has no specification link: {link:?}", i.name, m.name);
-        }
-    }
+    common::assert_every_member_links_its_specification(common::fixture());
 }
