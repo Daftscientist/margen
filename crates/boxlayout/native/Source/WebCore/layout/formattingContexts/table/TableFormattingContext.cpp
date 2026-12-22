@@ -28,8 +28,12 @@
 #include "TableFormattingContext.h"
 
 #include "BlockFormattingState.h"
+#include "InlineDisplayContent.h"
+#include "InlineFormattingContext.h"
+#include "InlineFormattingContextAdapter.h"
 #include "LayoutBox.h"
 #include "LayoutBoxGeometry.h"
+#include "LayoutBoxInlines.h"
 #include "LayoutChildIterator.h"
 #include "LayoutContext.h"
 #include "LayoutInitialContainingBlock.h"
@@ -69,9 +73,20 @@ void TableFormattingContext::layoutInFlowContent(const ConstraintsForInFlowConte
 
 LayoutUnit TableFormattingContext::usedContentHeight() const
 {
-    // Table has to have some section content, at least one <tbody>.
-    auto top = BoxGeometry::marginBoxRect(geometryForBox(*root().firstInFlowChild())).top();
-    auto bottom = BoxGeometry::marginBoxRect(geometryForBox(*root().lastInFlowChild())).bottom();
+    // Table has to have some section content, at least one <tbody>. The column group comes first and has no geometry.
+    const ElementBox* firstSection = nullptr;
+    const ElementBox* lastSection = nullptr;
+    for (auto& child : childrenOfType<ElementBox>(root())) {
+        if (child.isTableColumnGroup())
+            continue;
+        if (!firstSection)
+            firstSection = &child;
+        lastSection = &child;
+    }
+    if (!firstSection)
+        return { };
+    auto top = BoxGeometry::marginBoxRect(geometryForBox(*firstSection)).top();
+    auto bottom = BoxGeometry::marginBoxRect(geometryForBox(*lastSection)).bottom();
     return bottom - top;
 }
 
@@ -128,20 +143,29 @@ void TableFormattingContext::setUsedGeometryForCells(LayoutUnit availableHorizon
             auto intrinsicPaddingTop = LayoutUnit { };
             auto intrinsicPaddingBottom = LayoutUnit { };
 
+            // The space the cell's content leaves in the rows it spans (CSS 2 17.5.3).
+            auto extraVerticalSpace = std::max(0_lu, cellLogicalHeight - cellBoxGeometry.verticalMarginBorderAndPadding() - cellBoxGeometry.contentBoxHeight());
+            auto alignAtBaseline = [&] {
+                // Both baselines are measured from the top of the cells' border boxes.
+                auto rowBaseline = LayoutUnit { rowList[cell->startRow()].baseline() };
+                auto cellBaseline = LayoutUnit { cell->baseline() };
+                intrinsicPaddingTop = std::min(extraVerticalSpace, std::max(0_lu, rowBaseline - cellBaseline));
+                intrinsicPaddingBottom = extraVerticalSpace - intrinsicPaddingTop;
+            };
             WTF::switchOn(cellBox->style().verticalAlign(),
                 [&](const CSS::Keyword::Middle&) {
-                    auto intrinsicVerticalPadding = std::max(0_lu, cellLogicalHeight - cellBoxGeometry.verticalMarginBorderAndPadding() - cellBoxGeometry.contentBoxHeight());
-                    intrinsicPaddingTop = intrinsicVerticalPadding / 2;
-                    intrinsicPaddingBottom = intrinsicVerticalPadding / 2;
+                    intrinsicPaddingTop = extraVerticalSpace / 2;
+                    intrinsicPaddingBottom = extraVerticalSpace - intrinsicPaddingTop;
                 },
-                [&](const CSS::Keyword::Baseline&) {
-                    auto rowBaseline = LayoutUnit { rowList[cell->startRow()].baseline() };
-                    auto cellBaseline = LayoutUnit { cell->baseline() };
-                    intrinsicPaddingTop = std::max(0_lu, rowBaseline - cellBaseline - cellBoxGeometry.borderBefore());
-                    intrinsicPaddingBottom = std::max(0_lu, cellLogicalHeight - cellBoxGeometry.verticalMarginBorderAndPadding() - intrinsicPaddingTop - cellBoxGeometry.contentBoxHeight());
+                [&](const CSS::Keyword::Top&) {
+                    intrinsicPaddingBottom = extraVerticalSpace;
+                },
+                [&](const CSS::Keyword::Bottom&) {
+                    intrinsicPaddingTop = extraVerticalSpace;
                 },
                 [&](const auto&) {
-                    ASSERT_NOT_IMPLEMENTED_YET();
+                    // 'baseline', and the values that do not apply to cells, which align them as 'baseline' does.
+                    alignAtBaseline();
                 }
             );
             if (intrinsicPaddingTop && cellBox->hasInFlowOrFloatingChild()) {
@@ -159,8 +183,14 @@ void TableFormattingContext::setUsedGeometryForCells(LayoutUnit availableHorizon
                         formattingState.boxGeometry(*child).moveVertically(intrinsicPaddingTop);
                     }
                     if (cellBox->establishesInlineFormattingContext()) {
-                        // FIXME: Adjust inline display content when applicable.
-                        ASSERT_NOT_IMPLEMENTED_YET();
+                        // The lines and their display boxes are in the coordinates of the cell's border box too.
+                        if (auto* contentLayout = layoutState().inlineContentLayout(cellBox); contentLayout && contentLayout->result) {
+                            auto& displayContent = contentLayout->result->displayContent;
+                            for (size_t lineIndex = 0; lineIndex < displayContent.lines.size(); ++lineIndex)
+                                displayContent.moveLineInBlockDirection(lineIndex, intrinsicPaddingTop);
+                            for (auto& displayBox : displayContent.boxes)
+                                displayBox.moveVertically(intrinsicPaddingTop);
+                        }
                     }
                 };
                 adjustCellContentWithInstrinsicPaddingBefore();
@@ -231,23 +261,6 @@ void TableFormattingContext::setUsedGeometryForRows(LayoutUnit availableHorizont
         rowLogicalTop += row.logicalHeight() + grid.verticalSpacing();
         previousRow = rowBox.ptr();
     }
-
-    auto& columns = grid.columns();
-    Vector<InlineLayoutUnit> rowBaselines(FillWith { }, rows.size(), 0);
-    // Now that cells are laid out, let's compute the row baselines.
-    for (size_t rowIndex = 0; rowIndex < rows.size(); ++rowIndex) {
-        for (size_t columnIndex = 0; columnIndex < columns.size(); ++columnIndex) {
-            auto& slot = *grid.slot({ columnIndex, rowIndex });
-            if (slot.isRowSpanned())
-                continue;
-            if (slot.hasRowSpan())
-                continue;
-            CheckedRef cell = slot.cell();
-            rowBaselines[rowIndex] = std::max(rowBaselines[rowIndex], cell->baseline());
-        }
-    }
-    for (size_t rowIndex = 0; rowIndex < rows.size(); ++rowIndex)
-        rows[rowIndex].setBaseline(rowBaselines[rowIndex]);
 }
 
 void TableFormattingContext::setUsedGeometryForSections(const ConstraintsForInFlowContent& constraints)
@@ -260,6 +273,9 @@ void TableFormattingContext::setUsedGeometryForSections(const ConstraintsForInFl
     auto paddingBefore = std::optional<LayoutUnit> { verticalSpacing };
     auto paddingAfter = verticalSpacing;
     for (CheckedRef sectionBox : childrenOfType<ElementBox>(tableBox)) {
+        // The column group is not laid out; its columns only size the grid.
+        if (sectionBox->isTableColumnGroup())
+            continue;
         auto& sectionBoxGeometry = formattingState().boxGeometry(sectionBox);
         // Section borders are either collapsed or ignored.
         sectionBoxGeometry.setBorder({ });
@@ -317,8 +333,13 @@ IntrinsicWidthConstraints TableFormattingContext::computedIntrinsicWidthForColum
     // 2. Collect the fixed width <col>s.
     auto& columnList = grid.columns().list();
     auto& formattingGeometry = this->formattingGeometry();
+    auto hasColumnWithPercentWidth = false;
+    auto hasColumnWithFixedWidth = false;
+    Vector<std::optional<LayoutUnit>> maximumFixedColumnWidths(columnList.size());
+    Vector<std::optional<float>> maximumPercentColumnWidths(columnList.size());
     auto collectColsFixedWidth = [&] {
-        for (auto& column : columnList) {
+        for (size_t columnIndex = 0; columnIndex < columnList.size(); ++columnIndex) {
+            auto& column = columnList[columnIndex];
             auto fixedWidth = [&] () -> std::optional<LayoutUnit> {
                 CheckedPtr columnBox = column.box();
                 if (!columnBox) {
@@ -329,16 +350,16 @@ IntrinsicWidthConstraints TableFormattingContext::computedIntrinsicWidthForColum
                     return width;
                 return formattingGeometry.computedColumnWidth(*columnBox);
             }();
-        if (fixedWidth)
+            if (!fixedWidth)
+                continue;
             column.setComputedLogicalWidth(Style::Length<CSS::Nonnegative, float> { *fixedWidth });
+            // A <col> width is the width of the column's cells' border boxes, and counts as a fixed cell width does.
+            maximumFixedColumnWidths[columnIndex] = *fixedWidth;
+            hasColumnWithFixedWidth = true;
         }
     };
     collectColsFixedWidth();
 
-    auto hasColumnWithPercentWidth = false;
-    auto hasColumnWithFixedWidth = false;
-    Vector<std::optional<LayoutUnit>> maximumFixedColumnWidths(columnList.size());
-    Vector<std::optional<float>> maximumPercentColumnWidths(columnList.size());
 
     auto collectCellsIntrinsicWidthConstraints = [&] {
         for (auto& cell : grid.cells()) {
@@ -551,6 +572,27 @@ void TableFormattingContext::computeAndDistributeExtraSpace(LayoutUnit available
         row.setLogicalTop(rowLogicalTop);
         rowLogicalTop += distributedVerticalSpaces[rowIndex] + grid.verticalSpacing();
     }
+
+    // Now that cells are laid out, let's compute the row baselines. The cells read them to align their content
+    // (setUsedGeometryForCells), so this is done before the cells are finalized.
+    Vector<InlineLayoutUnit> rowBaselines(FillWith { }, rows.size(), 0);
+    for (size_t rowIndex = 0; rowIndex < rows.size(); ++rowIndex) {
+        for (size_t columnIndex = 0; columnIndex < columns.size(); ++columnIndex) {
+            auto& slot = *grid.slot({ columnIndex, rowIndex });
+            if (slot.isRowSpanned())
+                continue;
+            if (slot.hasRowSpan())
+                continue;
+            CheckedRef cell = slot.cell();
+            // The baseline of a row is that of its cells aligned at the baseline (CSS 2 17.5.3); a cell aligned otherwise
+            // does not move it.
+            if (!WTF::holdsAlternative<CSS::Keyword::Baseline>(cell->box().style().verticalAlign()))
+                continue;
+            rowBaselines[rowIndex] = std::max(rowBaselines[rowIndex], cell->baseline());
+        }
+    }
+    for (size_t rowIndex = 0; rowIndex < rows.size(); ++rowIndex)
+        rows[rowIndex].setBaseline(rowBaselines[rowIndex]);
 }
 
 }
